@@ -155,17 +155,17 @@
     /// draws what it moves; whether the state took it.
     @discardableResult
     public func report(
-        _ value: CarriedForm, through binding: HostStateAttachment, origin: WriteOrigin = .user
+        _ value: CarriedForm, through attachment: HostStateAttachment, origin: WriteOrigin = .user
     ) -> Bool {
-        guard core.report(value, through: binding, origin: origin) else { return false }
-        displayCycle.drain(now: clock.now(), reported: [binding.state: value])
+        guard core.report(value, through: attachment, origin: origin) else { return false }
+        displayCycle.drain(now: clock.now(), reported: [attachment.state: value])
         return true
     }
 
     /// Takes a channel the host carries at the position the user set; whether it took it.
     @discardableResult
-    public func take(_ value: [Double], through binding: HostStateAttachment) -> Bool {
-        guard stateChannels.take(value, through: binding) else { return false }
+    public func take(_ value: [Double], through attachment: HostStateAttachment) -> Bool {
+        guard stateChannels.take(value, through: attachment) else { return false }
         displayCycle.drain(now: clock.now())
         return true
     }

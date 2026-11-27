@@ -398,9 +398,9 @@ final class CarriedStateTests: XCTestCase {
         let grid = Renders().render(Grid {}.rowSpacing(rows.projectedValue).columnSpacing(columns.projectedValue).node)
         let text = Renders().render(Text("Words").lineHeight(line.projectedValue).node)
 
-        XCTAssertEqual(grid.driven?["Grid.rowSpacing"]?.kind, .animated)
-        XCTAssertEqual(grid.driven?[.columnSpacing]?.kind, .animated)
-        XCTAssertEqual(text.driven?[.lineHeight]?.kind, .animated)
+        XCTAssertEqual(grid.driven?["Grid.rowSpacing"]?.door, .animated)
+        XCTAssertEqual(grid.driven?[.columnSpacing]?.door, .animated)
+        XCTAssertEqual(text.driven?[.lineHeight]?.door, .animated)
     }
 
     /// `Slider($volume)` over a plain `Double` is HANDED OVER: the host walks
@@ -414,8 +414,8 @@ final class CarriedStateTests: XCTestCase {
         let patch = renders.render(Slider(volume.projectedValue).node)
 
         XCTAssertNil(patch.props[.value], "nothing is described: the value rides the image")
-        XCTAssertEqual(patch.driven?[.value]?.mode, .inOut)
-        XCTAssertEqual(patch.driven?[.value]?.kind, .animated)
+        XCTAssertEqual(patch.driven?[.value]?.direction, .inOut)
+        XCTAssertEqual(patch.driven?[.value]?.door, .animated)
 
         let board = Renderer.shared.board
         board.cycle(now: 0, reducesMotion: false)
@@ -575,12 +575,12 @@ final class CarriedStateTests: XCTestCase {
     func testABindingMadeBeforeAdoptionLendsTheAdoptedState() async throws {
         let renders = Renders()
         let first = renders.render(EarlyBinding(seed: 0.2, revision: 0).node)
-        let original = try XCTUnwrap(first.child("slider")?.driven?.bindings[.value]?.state)
+        let original = try XCTUnwrap(first.child("slider")?.driven?.attachments[.value]?.state)
 
         let fresh = EarlyBinding(seed: 0.9, revision: 1)
         let next = renders.render(fresh.node)
         // A tie that stands crosses as nothing; one sent again names its state.
-        let carried = next.child("slider")?.driven?.bindings[.value]?.state ?? original
+        let carried = next.child("slider")?.driven?.attachments[.value]?.state ?? original
 
         XCTAssertEqual(fresh.owner, 0.2, "the state adopted")
         XCTAssertEqual(carried, original, "the binding carries the adopted state, on its number")
@@ -625,7 +625,7 @@ final class CarriedStateTests: XCTestCase {
             renders.render(EarlyConversion(seed: 0.2, revision: 0, multi: multi).node)
             let fresh = EarlyConversion(seed: 0.9, revision: 1, multi: multi)
             let patch = renders.render(fresh.node)
-            let number = try XCTUnwrap(patch.driven?.bindings[.value]?.state, "the fresh view's derived state is tied")
+            let number = try XCTUnwrap(patch.driven?.attachments[.value]?.state, "the fresh view's derived state is tied")
             let board = Renderer.shared.board
             board.cycle(now: 0, reducesMotion: false)
 
@@ -680,7 +680,7 @@ final class CarriedStateTests: XCTestCase {
             let first = renders.render(tree(0))
             let second = renders.render(tree(1))
             let number = try XCTUnwrap(
-                second.driven?.bindings[.value]?.state ?? first.driven?.bindings[.value]?.state, early ? "early" : "kept")
+                second.driven?.attachments[.value]?.state ?? first.driven?.attachments[.value]?.state, early ? "early" : "kept")
             board.cycle(now: 0, reducesMotion: false)
             XCTAssertEqual(destination(number), 20, early ? "early" : "kept")
 
@@ -706,13 +706,13 @@ final class CarriedStateTests: XCTestCase {
     func testAViewRenderedAgainAfterAnotherAdoptedItsStateKeepsIt() throws {
         let renders = Renders()
         let (first, second) = (OwnedSlider(revision: 0), OwnedSlider(revision: 1))
-        let number = try XCTUnwrap(renders.render(first.node).driven?.bindings[.value]?.state)
+        let number = try XCTUnwrap(renders.render(first.node).driven?.attachments[.value]?.state)
         renders.render(second.node)
         XCTAssertTrue(first.$value.storage === second.$value.storage, "the second adopted the first's state")
 
         // Tied as it stands, the state crosses as nothing; one sent again names its number.
         let again = renders.render(first.node)
-        let tied = again.driven?.bindings[.value]?.state ?? number
+        let tied = again.driven?.attachments[.value]?.state ?? number
         XCTAssertTrue(first.$value.storage.standsFor === first.$value.storage, "the state stands for itself")
         XCTAssertTrue(first.$value.storage === second.$value.storage, "both hold it still")
 
@@ -803,7 +803,7 @@ final class CarriedStateTests: XCTestCase {
 
         XCTAssertEqual(
             patch.driven?[.opacity],
-            HostStateAttachment(state: fade.number, mode: .inOut, kind: .animated, laneKind: .number))
+            HostStateAttachment(state: fade.number, direction: .inOut, door: .animated, laneKind: .number))
     }
 
     /// A scroller handed its offset registers it WALKED both ways - one
@@ -821,7 +821,7 @@ final class CarriedStateTests: XCTestCase {
 
         XCTAssertEqual(
             patch.driven?[.scrollOffset],
-            HostStateAttachment(state: offset.number, mode: .inOut, kind: .animated, laneKind: .number))
+            HostStateAttachment(state: offset.number, direction: .inOut, door: .animated, laneKind: .number))
         XCTAssertNil(patch.events, "the offset is carried, and nothing hears it besides")
     }
 

@@ -68,7 +68,7 @@ public struct DatePicker: ElementView, TextColorElement, FontElement, DatePicker
 
     /// The day from a state carried both ways.
     func date(_ state: Binding<CalendarDate>) -> Modified {
-        plain(.date, by: state, mode: .inOut)
+        plain(.date, by: state, direction: .inOut)
     }
 
     // MARK: Events

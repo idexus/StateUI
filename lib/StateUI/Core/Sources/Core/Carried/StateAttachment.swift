@@ -45,10 +45,10 @@ struct StateAttachment {
     var conversion: Conversion? = nil
 
     /// Which way it crosses.
-    let mode: AttachmentDirection
+    let direction: AttachmentDirection
 
     /// Which door the value goes through.
-    let kind: AttachmentDoor
+    let door: AttachmentDoor
 
     /// What the host reads the lanes as - the value's own type says; nil for text, which has none.
     let laneKind: LaneKind?
@@ -73,7 +73,7 @@ extension StateAttachment {
     /// now and which field drives it follow from the state and the lane.
     /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
     func ties(alike other: StateAttachment) -> Bool {
-        state === other.state && lane == other.lane && mode == other.mode && kind == other.kind
+        state === other.state && lane == other.lane && direction == other.direction && door == other.door
             && laneKind == other.laneKind && values == other.values && conversion == nil && other.conversion == nil
     }
 }

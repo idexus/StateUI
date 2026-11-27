@@ -150,7 +150,7 @@ final class ControlStateTests: XCTestCase {
         let on = State(wrappedValue: false)
         let renders = Renders()
         let first = try XCTUnwrap(render(renders, Switch(on.projectedValue).controlState(.on) { $0.background(.green) }.id("c").node))
-        let binding = try XCTUnwrap(first.driven?.bindings["isOn"], "isOn is carried")
+        let binding = try XCTUnwrap(first.driven?.attachments["isOn"], "isOn is carried")
 
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(Renderer.shared.hostReported(.lanes([1]), through: binding, origin: .user))

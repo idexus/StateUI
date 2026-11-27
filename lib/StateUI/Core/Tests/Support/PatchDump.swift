@@ -63,10 +63,10 @@ enum PatchDump {
 
         if case .replace(let driven, _)? = patch.driven {
             let all = driven.keys
-                .sorted { ($0.name, driven[$0]!.kind.rawValue) < ($1.name, driven[$1]!.kind.rawValue) }
+                .sorted { ($0.name, driven[$0]!.door.rawValue) < ($1.name, driven[$1]!.door.rawValue) }
                 .map { key in
                     let entry = driven[key]!
-                    return "\(key.name)<-\(entry.state) \(entry.mode) \(entry.kind)"
+                    return "\(key.name)<-\(entry.state) \(entry.direction) \(entry.door)"
                 }
 
             out += indent + "  driven " + (all.isEmpty ? "none" : all.joined(separator: " ")) + "\n"

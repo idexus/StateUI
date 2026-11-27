@@ -59,7 +59,7 @@ public struct TimePicker: ElementView, TextColorElement, FontElement, TimePicker
 
     /// The time from a state carried both ways.
     func time(_ state: Binding<ClockTime>) -> Modified {
-        plain(.time, by: state, mode: .inOut)
+        plain(.time, by: state, direction: .inOut)
     }
 
     // MARK: Events

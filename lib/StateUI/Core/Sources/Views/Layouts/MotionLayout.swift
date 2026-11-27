@@ -928,7 +928,7 @@ extension PropertyContainer {
     func parameters<Parameters>(_ binding: Binding<Parameters>?) -> Modified {
         guard let walked = binding as? any ChannelBinding<Parameters> else { return modified { _ in } }
 
-        return walked.tie(MotionLayoutContract.parameters.token, of: self, mode: .inOut, kind: .animated)
+        return walked.tie(MotionLayoutContract.parameters.token, of: self, direction: .inOut, door: .animated)
     }
 }
 

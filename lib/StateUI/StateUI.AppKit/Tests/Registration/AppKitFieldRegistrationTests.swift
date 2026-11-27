@@ -47,7 +47,7 @@ final class AppKitFieldRegistrationTests: XCTestCase {
         var entry = HostPatch(id: .manual("entry"), type: .textField)
         entry.properties[.text] = .string("from the tree")
         entry.driven = .replace([
-            .text: HostStateAttachment(state: handMadeState(5), mode: .in, kind: .text, laneKind: nil),
+            .text: HostStateAttachment(state: handMadeState(5), direction: .in, door: .text, laneKind: nil),
         ])
         renderer.applyForTesting(tree(entry))
 

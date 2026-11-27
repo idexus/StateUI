@@ -11,7 +11,7 @@ typealias StateChannelEmit = (StateChannel, HostChannelLaneGroups?, [StateChanne
 /// Design: docs/design/host/motion.md#a-channel-lane-by-lane
 @MainActor
 final class StateChannel {
-    var binding: HostStateAttachment
+    var attachment: HostStateAttachment
 
     let animator: Animator
     var value: [Double]
@@ -50,7 +50,7 @@ final class StateChannel {
     private let watch: (Int, HostMotionResult?) -> Void
 
     init(
-        binding: HostStateAttachment,
+        attachment: HostStateAttachment,
         standing: HostChannelLanes,
         animator: Animator,
         now: Double,
@@ -58,7 +58,7 @@ final class StateChannel {
         watch: @escaping (Int, HostMotionResult?) -> Void,
         emit: StateChannelEmit
     ) {
-        self.binding = binding
+        self.attachment = attachment
         self.animator = animator
         self.watch = watch
         value = standing.value
@@ -221,7 +221,7 @@ final class StateChannel {
     /// Ends the channel as its last consumer leaves: every run stops, unanswered.
     func end() {
         for number in runs.keys.sorted() {
-            animator.halt(.state(binding.state, run: number))
+            animator.halt(.state(attachment.state, run: number))
             watch(number, .detached)
         }
         runs.removeAll()
@@ -239,7 +239,7 @@ final class StateChannel {
             guard let run = runs[number] else { continue }
 
             guard !step.rested else {
-                animator.halt(.state(binding.state, run: number))
+                animator.halt(.state(attachment.state, run: number))
                 runs[number] = nil
                 for lane in run.lanes {
                     value[lane] = destination[lane]
@@ -353,7 +353,7 @@ final class StateChannel {
 
         numbered += 1
         runs[numbered] = Run(lanes: lanes, completion: completion)
-        animator.start(animation, for: .state(binding.state, run: numbered))
+        animator.start(animation, for: .state(attachment.state, run: numbered))
         watch(numbered, nil)
         emit(self, .position, [], origin)
     }
@@ -372,7 +372,7 @@ final class StateChannel {
             }
             watch(number, result)
 
-            let target = AnimationTarget.state(binding.state, run: number)
+            let target = AnimationTarget.state(attachment.state, run: number)
             guard !kept.isEmpty, let animation = animator.animation(for: target) else {
                 animator.halt(target)
                 runs[number] = nil
@@ -394,7 +394,7 @@ final class StateChannel {
     /// Brings every run to where it stands at `now`, before a change lands.
     func sample(now: Double, emit: StateChannelEmit) {
         let steps = runs.keys.sorted().compactMap { number -> (run: Int, step: AnimationStep)? in
-            let target = AnimationTarget.state(binding.state, run: number)
+            let target = AnimationTarget.state(attachment.state, run: number)
             guard let animation = animator.animation(for: target) else { return nil }
 
             let position = animation.position(at: now)

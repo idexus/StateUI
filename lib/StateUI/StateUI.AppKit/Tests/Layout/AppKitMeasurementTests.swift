@@ -57,7 +57,7 @@ final class AppKitMeasurementTests: XCTestCase {
         card.properties[VisualElementContract.width.token] = .number(120)
         card.properties[VisualElementContract.height.token] = .number(60)
         card.driven = .replace([
-            .translationX: HostStateAttachment(state: handMadeState(91), mode: .inOut, kind: .animated, laneKind: .number),
+            .translationX: HostStateAttachment(state: handMadeState(91), direction: .inOut, door: .animated, laneKind: .number),
         ])
         var caption = HostPatch(id: .manual("caption"), type: .text)
         caption.properties[.text] = .string("A card that slides sideways")

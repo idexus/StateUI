@@ -16,7 +16,7 @@ final class ReportBetweenCyclesTests: XCTestCase {
     }
 
     /// A state shown as an opacity, published by a first cycle and read by the host.
-    private func shown() throws -> (fade: State<Double>, binding: HostStateAttachment, standing: HostChannelLanes) {
+    private func shown() throws -> (fade: State<Double>, attachment: HostStateAttachment, standing: HostChannelLanes) {
         let fade = State(wrappedValue: 1.0)
         Renders().render(Rectangle().opacity(fade.projectedValue).node)
         board.cycle(now: 0, reducesMotion: false)
@@ -27,8 +27,8 @@ final class ReportBetweenCyclesTests: XCTestCase {
     }
 
     /// The channel lanes the host reads of `binding` whole, as a registration does.
-    private func whole(_ binding: HostStateAttachment) throws -> HostChannelLanes {
-        try XCTUnwrap(HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)))
+    private func whole(_ attachment: HostStateAttachment) throws -> HostChannelLanes {
+        try XCTUnwrap(HostBoundary.value(for: attachment).flatMap(HostBoundary.channelLanes(from:)))
     }
 
     private func frame(_ standing: HostChannelLanes, value: Double, velocity: Double) -> HostChannelLanes {

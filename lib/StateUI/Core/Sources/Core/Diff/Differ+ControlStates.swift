@@ -68,7 +68,7 @@ extension Differ {
         // A setter laid over a property a binding carries covers it - Normal's too: the host shows the setter, and
         // the binding's channel goes on.
         // Design: docs/design/views/styles.md#a-state-over-a-binding
-        let covered = node.driven.filter { laid[$0.key] != nil && $0.value.kind == .animated }.keys.sorted()
+        let covered = node.driven.filter { laid[$0.key] != nil && $0.value.door == .animated }.keys.sorted()
 
         guard let previous, previous != state else { return (state, [], covered) }
 
@@ -88,7 +88,7 @@ struct Enablement {
     /// What `node` says; nil where it says nothing of its enablement.
     init?(_ node: Node) {
         stated = node.props[.isEnabled]?.bool
-        bound = node.driven[.isEnabled].flatMap { $0.mode == .in ? nil : $0 }
+        bound = node.driven[.isEnabled].flatMap { $0.direction == .in ? nil : $0 }
         if stated == nil, bound == nil { return nil }
     }
 
@@ -115,7 +115,7 @@ struct Enablement {
     /// `property` of `node` as the host shows it: the bound state's value while it is carried both ways, else the
     /// stated one.
     static func shown(_ property: Prop, of node: Node) -> Bool? {
-        if let binding = node.driven[property], binding.mode != .in,
+        if let binding = node.driven[property], binding.direction != .in,
            let value = binding.current.flatMap({ Bool(carried: $0()) }) {
             return value
         }

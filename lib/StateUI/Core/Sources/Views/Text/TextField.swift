@@ -60,7 +60,7 @@ public struct TextField: TextInput, TextualElement, FontElement, TextAlignmentEl
 
     /// Its text from a state carried both ways.
     func text(_ state: Binding<String>) -> Modified {
-        words(TextElementContract.text.token, by: state, mode: .inOut)
+        words(TextElementContract.text.token, by: state, direction: .inOut)
     }
 }
 

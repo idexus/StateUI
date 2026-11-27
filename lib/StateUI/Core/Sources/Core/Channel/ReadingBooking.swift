@@ -67,7 +67,7 @@ final class ReadingBooking {
 /// One reading, as the value it reads knows it: weakly.
 @MainActor
 final class WeakReadingBooking {
-    weak var sampling: ReadingBooking?
+    weak var booking: ReadingBooking?
 
-    init(_ sampling: ReadingBooking) { self.sampling = sampling }
+    init(_ booking: ReadingBooking) { self.booking = booking }
 }

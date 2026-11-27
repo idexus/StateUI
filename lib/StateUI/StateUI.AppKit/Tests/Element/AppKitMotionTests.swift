@@ -277,7 +277,7 @@ final class AppKitMotionTests: XCTestCase {
             child.properties[VisualElementContract.height.token] = .number(40)
             child.driven = .replace([
                 VisualElementContract.height.token: HostStateAttachment(
-                    state: state, mode: .inOut, kind: .animated, laneKind: .number),
+                    state: state, direction: .inOut, door: .animated, laneKind: .number),
             ])
             return child
         }

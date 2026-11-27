@@ -23,7 +23,7 @@ public struct Interaction {
     struct Leaf {
         let state: ObjectIdentifier
         let image: @MainActor () -> CarriedImage?
-        let consumer: ConsumedChannel
+        let consumed: ConsumedChannel
         let axis: AnyKeyPath
         let lane: Int?
         let input: InteractionInput
@@ -72,7 +72,7 @@ public struct Interaction {
     public static func value(_ state: Binding<Double>, input: InteractionInput) -> Interaction {
         let axis = state.axis
         let leaf = Leaf(
-            state: axis.state, image: { axis.consumer.image() }, consumer: axis.consumer, axis: axis.keyPath,
+            state: axis.state, image: { axis.consumed.image() }, consumed: axis.consumed, axis: axis.keyPath,
             lane: axis.lane, input: input)
         return Interaction(leaves: [leaf], isSet: false, refused: input.complaint.map { [$0] } ?? [])
     }
@@ -265,7 +265,7 @@ extension Interaction {
     }
 
     /// The states the values move, each a consumer of its channel while the view stands.
-    var consumers: [ConsumedChannel] { leaves.map(\.consumer) }
+    var consumed: [ConsumedChannel] { leaves.map(\.consumed) }
 
     /// The interaction as the host is handed it, each state by the number `numbered` gives its image: a value whose
     /// state the host does not walk, or that is no number of its state, moves nothing.

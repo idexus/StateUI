@@ -40,7 +40,7 @@ final class NoParametersLayoutTests: XCTestCase {
         let patch = Renders().render(fields(Asked()).node)
         let layout = try XCTUnwrap(patch.first(.motionLayout))
 
-        XCTAssertNil(layout.driven?.bindings[.parameters], "no state is tied to its parameters")
+        XCTAssertNil(layout.driven?.attachments[.parameters], "no state is tied to its parameters")
         XCTAssertNil(layout.consumed, "and it consumes no channel")
         XCTAssertTrue(Renderer.shared.states.isEmpty, "no state the host carries stands for the layout")
         XCTAssertFalse(hasComplained("parameters name no axes"), "placed by none is no mistake")

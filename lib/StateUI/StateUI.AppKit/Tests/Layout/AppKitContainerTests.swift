@@ -210,11 +210,11 @@ final class AppKitContainerTests: XCTestCase {
     func testAHostDrivenChildHeightRefreshesItsAncestorLayoutItem() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        let binding = HostStateAttachment(state: handMadeState(71), mode: .inOut, kind: .animated, laneKind: .number)
+        let attachment = HostStateAttachment(state: handMadeState(71), direction: .inOut, door: .animated, laneKind: .number)
 
         var frame = HostPatch(id: .manual("frame"), type: .zStack)
         frame.properties[VisualElementContract.height.token] = .number(90)
-        frame.driven = .replace([VisualElementContract.height.token: binding])
+        frame.driven = .replace([VisualElementContract.height.token: attachment])
         var stack = HostPatch(id: .manual("stack"), type: .vStack)
         stack.children = .arranged([frame])
         renderer.applyForTesting(stack)
@@ -461,13 +461,13 @@ final class AppKitContainerTests: XCTestCase {
     func testAZStacksSubviewsFollowTheDrawingOrder() throws {
         let renderer = testRenderer(resourceDirectory: nil, presentsWindows: false)
         defer { renderer.finish() }
-        let binding = HostStateAttachment(state: handMadeState(72), mode: .inOut, kind: .animated, laneKind: .number)
+        let attachment = HostStateAttachment(state: handMadeState(72), direction: .inOut, door: .animated, laneKind: .number)
         func layers(front: String) -> HostPatch {
             var layers = HostPatch(id: .manual("layers"), type: .zStack)
             layers.children = .arranged(["red", "blue", "bound"].map { id in
                 var layer = box(id, [VisualElementContract.width.token: .number(20), VisualElementContract.height.token: .number(20)])
                 layer.properties[.zIndex] = .number(id == front ? 1 : 0)
-                if id == "bound" { layer.driven = .replace([.zIndex: binding]) }
+                if id == "bound" { layer.driven = .replace([.zIndex: attachment]) }
                 return layer
             })
             return layers

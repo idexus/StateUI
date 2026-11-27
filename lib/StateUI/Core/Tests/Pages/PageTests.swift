@@ -675,7 +675,7 @@ final class PageTests: XCTestCase {
     /// The kind of each channel a patch carries, in the order of their names.
     private static func kinds(of patch: HostPatch) -> [AttachmentDoor] {
         guard case .replace(let ties, _)? = patch.driven else { return [] }
-        return ties.sorted { $0.key.name < $1.key.name }.map(\.value.kind)
+        return ties.sorted { $0.key.name < $1.key.name }.map(\.value.door)
     }
 
     /// What a page's first message carries, the way the renderer sends it.

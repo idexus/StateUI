@@ -9,7 +9,7 @@
     public let state: Int32
 
     /// How the controls wear the state.
-    public let binding: HostStateAttachment
+    public let attachment: HostStateAttachment
 
     /// Where the state's channel stands.
     public let standing: HostChannelLanes
@@ -76,35 +76,35 @@
 
     /// The value a bound property draws, opening the state's channel for its first consumer.
     public func presentedValue(
-        for binding: HostStateAttachment,
+        for attachment: HostStateAttachment,
         from carried: CarriedForm,
         now: Double,
         reducesMotion: Bool
     ) -> CarriedForm {
-        guard binding.kind == .animated,
+        guard attachment.door == .animated,
               let incoming = HostBoundary.channelLanes(from: carried)
         else { return carried }
 
         let channel: StateChannel
 
         // The channel is known by its state whole, whatever lane the property asking wears.
-        if let existing = channels[binding.state] {
-            if binding.lane == nil { existing.binding = binding }
+        if let existing = channels[attachment.state] {
+            if attachment.lane == nil { existing.attachment = attachment }
             channel = existing
-        } else if wearers[binding.state] == nil {
+        } else if wearers[attachment.state] == nil {
             // No consumer, no channel: a value read for an element that wears nothing is the state's own.
             return carried
         } else {
-            let state = binding.state
+            let state = attachment.state
             channel = StateChannel(
-                binding: binding.whole,
+                attachment: attachment.whole,
                 standing: incoming,
                 animator: animator,
                 now: now,
                 reducesMotion: reducesMotion,
                 watch: { [weak self] run, ended in self?.watching?(state, run, ended) },
                 emit: emit)
-            channels[binding.state] = channel
+            channels[attachment.state] = channel
         }
 
         return HostBoundary.value(of: channel.presented)
@@ -208,11 +208,11 @@
     /// The user takes the state at `value` on a two-way control; its animation stops there. A control that
     /// wears one lane takes that lane alone, and the others travel on.
     @discardableResult
-    public func take(_ value: [Double], through binding: HostStateAttachment) -> Bool {
-        guard binding.kind == .animated, binding.mode != .out, let channel = channels[binding.state] else {
+    public func take(_ value: [Double], through attachment: HostStateAttachment) -> Bool {
+        guard attachment.door == .animated, attachment.direction != .out, let channel = channels[attachment.state] else {
             return false
         }
-        if let lane = binding.lane { return channel.take(lane: lane, at: value, emit: emit) }
+        if let lane = attachment.lane { return channel.take(lane: lane, at: value, emit: emit) }
         return channel.take(value, emit: emit)
     }
 
@@ -275,8 +275,8 @@
         _ channel: StateChannel, report reported: HostChannelLaneGroups?, answered: [StateChannelCompletion], origin: WriteOrigin
     ) {
         outputs.append(StateChannelOutput(
-            state: channel.binding.state,
-            binding: channel.binding,
+            state: channel.attachment.state,
+            attachment: channel.attachment,
             standing: channel.presented,
             reported: reported,
             origin: origin))

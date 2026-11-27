@@ -178,8 +178,8 @@ final class ObservedPartTests: XCTestCase {
         let patch = renders.render(PlayerEditor(player: player.projectedValue, counts: counts).node)
 
         return (
-            try XCTUnwrap(find("field", in: patch)?.driven?.bindings[.text]?.state),
-            try XCTUnwrap(find("slider", in: patch)?.driven?.bindings[.value]?.state))
+            try XCTUnwrap(find("field", in: patch)?.driven?.attachments[.text]?.state),
+            try XCTUnwrap(find("slider", in: patch)?.driven?.attachments[.value]?.state))
     }
 
     /// What the state carried under `number` holds, as this side last wrote it or the host last reported it.
@@ -296,8 +296,8 @@ final class ObservedPartTests: XCTestCase {
             TextField(player.projectedValue.title).id("field")
             Slider(player.projectedValue.volume).id("volume")
         }.node)
-        let field = try XCTUnwrap(find("field", in: patch)?.driven?.bindings[.text]?.state)
-        let volume = try XCTUnwrap(find("volume", in: patch)?.driven?.bindings[.value]?.state)
+        let field = try XCTUnwrap(find("field", in: patch)?.driven?.attachments[.text]?.state)
+        let volume = try XCTUnwrap(find("volume", in: patch)?.driven?.attachments[.value]?.state)
 
         typed(field, "Hull")
         XCTAssertEqual(model.volume, 0)
@@ -454,7 +454,7 @@ final class ObservedPartTests: XCTestCase {
         let ties = try form(over: player, Counts(), renders)
         let image = try XCTUnwrap(Renderer.shared.storage(of: ties.field))
         let field = HostStateAttachment(
-            state: ties.field, mode: .inOut, kind: try XCTUnwrap(image.door), laneKind: image.laneKind)
+            state: ties.field, direction: .inOut, door: try XCTUnwrap(image.door), laneKind: image.laneKind)
         let new = Player(title: "same")
 
         player.wrappedValue = new

@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class ChannelLanesTests: XCTestCase {
     /// The state the tests open, of two lanes.
-    private let binding = HostStateAttachment(state: 31, mode: .inOut, kind: .animated, laneKind: .number)
+    private let attachment = HostStateAttachment(state: 31, direction: .inOut, door: .animated, laneKind: .number)
 
     /// A NEW DESTINATION OF ONE LANE LEAVES THE OTHER'S TRAVEL AS IT IS: it lands when it would have.
     func testANewDestinationOfOneLaneLeavesTheOthersTravelAsItIs() throws {
@@ -57,7 +57,7 @@ final class ChannelLanesTests: XCTestCase {
         let written = HostChannelLanes(
             value: [0.3, 0], destination: [0.3, 1], velocity: [0, 0], law: Self.law, completion: nil, stopped: 0)
         channels.receive(
-            HostStateChange(state: binding.state, changed: Self.value(0) | Self.destination(0),
+            HostStateChange(state: attachment.state, changed: Self.value(0) | Self.destination(0),
                             value: HostBoundary.value(of: written)),
             now: 100, reducesMotion: false)
 
@@ -97,8 +97,8 @@ final class ChannelLanesTests: XCTestCase {
         let standing = HostChannelLanes(
             value: [0, 0], destination: [1, 1], velocity: [0, 0], law: Self.law, completion: completion, stopped: 0)
 
-        channels.attach(binding.state)
-        _ = channels.presentedValue(for: binding, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
+        channels.attach(attachment.state)
+        _ = channels.presentedValue(for: attachment, from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
         _ = channels.takeOutputs()
 
         return (animator, channels)
@@ -113,7 +113,7 @@ final class ChannelLanesTests: XCTestCase {
             stopped: 0)
 
         channels.receive(
-            HostStateChange(state: binding.state, changed: changed, value: HostBoundary.value(of: standing)),
+            HostStateChange(state: attachment.state, changed: changed, value: HostBoundary.value(of: standing)),
             now: now, reducesMotion: false)
     }
 }

@@ -206,7 +206,7 @@ extension Differ {
             return MotionDeclarations.Declaration(key: animator.key, mover: .animator(engine), owner: animator.owner)
         }
         Renderer.shared.motionLaws.declare(
-            node.laws + animators, by: ObjectIdentifier(kept), at: "the \(node.type) `\(id)`")
+            node.motionDeclarations + animators, by: ObjectIdentifier(kept), at: "the \(node.type) `\(id)`")
 
         // Worn before the ones it wore are let go, so a conversion it keeps never leaves the graph between.
         let graph = Renderer.shared.board.conversions
@@ -234,7 +234,7 @@ extension Differ {
         hand?.press = local?.press
         hand?.drag = local?.drag
         let worn = Set(node.driven.values.map { ObjectIdentifier($0.state) })
-        let held = (hand?.consumers ?? []).filter { consumer in
+        let held = (hand?.consumed ?? []).filter { consumer in
             consumer.image().map { !worn.contains(ObjectIdentifier($0)) } ?? false
         }
         // An engine handed a state the host writes itself would wait for a sample that never comes: said.
@@ -249,7 +249,7 @@ extension Differ {
             if state.laneKind == nil { state.laneKind = consumer.laneKind }
             state.inherited = law
             let number = Renderer.shared.number(for: state)
-            followedStates[number] = (state, HostStateAttachment(state: number, mode: .inOut, kind: .animated, laneKind: consumer.laneKind))
+            followedStates[number] = (state, HostStateAttachment(state: number, direction: .inOut, door: .animated, laneKind: consumer.laneKind))
         }
         let followed = followedStates.keys.sorted().map { followedStates[$0]!.entry }
         let followedBefore = Set(previous?.consumed.map(\.state) ?? [])
@@ -422,13 +422,13 @@ extension Differ {
             // and no receiver's own `.motionLaw(_:)` decides it.
             // Design: docs/design/core/channels.md#which-motion
             state.inherited = standing
-            state.door = registration.kind
+            state.door = registration.door
             state.laneKind = registration.laneKind
 
             driven[key] = HostStateAttachment(
                 state: Renderer.shared.number(for: state),
-                mode: registration.mode,
-                kind: registration.kind,
+                direction: registration.direction,
+                door: registration.door,
                 laneKind: registration.laneKind,
                 lane: registration.lane)
 

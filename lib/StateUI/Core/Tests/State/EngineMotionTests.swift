@@ -244,7 +244,7 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 0)
         _ = try XCTUnwrap(offset.motionChannel).move(to: 50)
         cycle(at: 16)
-        XCTAssertNil(offset.storage.animatorSeat?.finished, "the call that finished is over: nothing is said of it")
+        XCTAssertNil(offset.storage.animatingEngine?.finished, "the call that finished is over: nothing is said of it")
 
         try XCTUnwrap(handle.kept).update(value: 7, velocity: 0)
         XCTAssertEqual(offset.storage.channelLanes?.value, 50, "nothing written")

@@ -13,30 +13,30 @@ extension Renderer {
 
     /// The number the host quotes this value by, issued once and kept on it.
     /// Design: docs/design/core/cycle.md#state-numbers
-    func number(for storage: CarriedImage) -> Int32 {
-        if let issued = storage.number { return issued }
+    func number(for image: CarriedImage) -> Int32 {
+        if let issued = image.number { return issued }
 
         let issued = nextNumber
         nextNumber += 1
-        storage.number = issued
+        image.number = issued
 
-        states[issued] = { [weak storage] in storage }
+        states[issued] = { [weak image] in image }
 
         return issued
     }
 
     /// Reads one state attachment for a Swift host: the whole image, or nil for an
     /// inward-only, stale or orphaned attachment.
-    func hostValue(for binding: HostStateAttachment) -> CarriedForm? {
-        guard binding.mode != .in,
-              let storage = storage(of: binding.state),
-              storage.door == binding.kind,
-              let bytes = board.whole(binding.state)
+    func hostValue(for attachment: HostStateAttachment) -> CarriedForm? {
+        guard attachment.direction != .in,
+              let storage = storage(of: attachment.state),
+              storage.door == attachment.door,
+              let bytes = board.whole(attachment.state)
         else { return nil }
 
         return ImageBytes.carried(
             of: bytes,
-            lanes: binding.kind == .text ? 0 : LaneCount.own)
+            lanes: attachment.door == .text ? 0 : LaneCount.own)
     }
 
     /// Takes one native control's report into the state's image, for a Swift host.
@@ -44,19 +44,19 @@ extension Renderer {
     /// property reports through its channel instead.
     func hostReported(
         _ value: CarriedForm,
-        through binding: HostStateAttachment,
+        through attachment: HostStateAttachment,
         origin: WriteOrigin
     ) -> Bool {
-        guard binding.mode != .out,
-              binding.kind == .text || binding.kind == .plain || binding.kind == .feed,
-              let storage = storage(of: binding.state),
-              storage.door == binding.kind,
+        guard attachment.direction != .out,
+              attachment.door == .text || attachment.door == .plain || attachment.door == .feed,
+              let storage = storage(of: attachment.state),
+              storage.door == attachment.door,
               !storage.speaksOfTheModelBefore()
         else { return false }
 
         let mask: UInt64
 
-        switch (binding.kind, value) {
+        switch (attachment.door, value) {
         case (.text, .string):
             mask = ~0
 
@@ -87,18 +87,18 @@ extension Renderer {
     func hostReported(
         _ reported: HostChannelLanes,
         updating groups: HostChannelLaneGroups,
-        through binding: HostStateAttachment,
+        through attachment: HostStateAttachment,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
-        guard binding.mode != .out,
-              binding.kind == .animated,
+        guard attachment.direction != .out,
+              attachment.door == .animated,
               !groups.isEmpty,
-              let storage = storage(of: binding.state),
-              storage.door == binding.kind,
+              let storage = storage(of: attachment.state),
+              storage.door == attachment.door,
               !storage.engineAnimates,
               !storage.speaksOfTheModelBefore(),
-              let bytes = board.whole(binding.state)
+              let bytes = board.whole(attachment.state)
         else { return false }
 
         let current = ImageBytes.carried(of: bytes, lanes: LaneCount.own)

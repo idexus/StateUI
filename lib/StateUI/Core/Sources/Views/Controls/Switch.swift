@@ -69,7 +69,7 @@ public struct Switch: ElementView, TextualElement, TintElement, FocusElement, To
 
     /// Whether it is on, from a state carried both ways.
     func isOn(_ state: Binding<Bool>) -> Modified {
-        plain(ToggleElementContract.isOn.token, by: state, mode: .inOut)
+        plain(ToggleElementContract.isOn.token, by: state, direction: .inOut)
     }
 
 }

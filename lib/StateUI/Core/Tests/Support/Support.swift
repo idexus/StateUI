@@ -57,15 +57,15 @@ extension HostPatch {
 
 extension HostDrivenUpdate {
     /// The ties a replacement names; none where it only says which stand covered.
-    var bindings: [Prop: HostStateAttachment] {
+    var attachments: [Prop: HostStateAttachment] {
         switch self {
         case .replace(let bindings, _): bindings
         case .cover: [:]
         }
     }
 
-    var isEmpty: Bool { bindings.isEmpty }
-    subscript(property: Prop) -> HostStateAttachment? { bindings[property] }
+    var isEmpty: Bool { attachments.isEmpty }
+    subscript(property: Prop) -> HostStateAttachment? { attachments[property] }
 }
 
 extension HostEventUpdate {
@@ -1014,7 +1014,7 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
         return XCTFail("state \(number) rides no host channel")
     }
 
-    guard binding.kind == .animated else {
+    guard binding.door == .animated else {
         XCTAssertTrue(
             HostBoundary.report(.lanes(lanes), through: binding),
             "the host's report of state \(number) was refused")
@@ -1095,7 +1095,7 @@ func typed(_ number: Int32, _ text: String) {
 private func hostBinding(of number: Int32) -> HostStateAttachment? {
     guard let storage = Renderer.shared.storage(of: number), let kind = storage.door else { return nil }
 
-    return HostStateAttachment(state: number, mode: .inOut, kind: kind, laneKind: storage.laneKind)
+    return HostStateAttachment(state: number, direction: .inOut, door: kind, laneKind: storage.laneKind)
 }
 
 /// The same, for a value of one lane.

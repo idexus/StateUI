@@ -46,7 +46,7 @@ final class PartSource<Value>: AnyPartSource {
     private var passage = PassedObjects()
 
     /// Who says that the part changed, as the road this source was made for hears it.
-    var hearing: PartSpeaker { road.hearing }
+    var speaker: PartSpeaker { road.speaker }
 
     /// Whether the owner had nothing where the road leads as it was last asked: a position its collection lost.
     private var lost = false
@@ -71,7 +71,7 @@ final class PartSource<Value>: AnyPartSource {
         // Held by what uses it, the storage keeps its source; with nobody to hold it, the source keeps both.
         if DerivationScope.hold(made) { made.ofSource = self } else { held = made }
 
-        guard road.hearing != .nothing else { return }
+        guard road.speaker != .nothing else { return }
 
         // Every other road a value comes in by ends at the owner: its word on the whole record, and one write.
         made.refuses = { [weak owner] value in owner.flatMap { road.refusal(of: value, in: $0) } }
@@ -80,7 +80,7 @@ final class PartSource<Value>: AnyPartSource {
 
             _ = road.put(value, into: owner, as: .taken)
             // An object's setter may take another value than it was handed: the source is sent to what it took.
-            if road.hearing == .object { self?.catchUp(owner, landing: false) }
+            if road.speaker == .object { self?.catchUp(owner, landing: false) }
         }
         made.partOf = PartTie(owner: owner, road: road)
     }
@@ -94,7 +94,7 @@ final class PartSource<Value>: AnyPartSource {
     }
 
     func follow(_ owner: any AnyStateStorage, landing: Bool, in parts: Parts) {
-        switch road.hearing {
+        switch road.speaker {
         case .owner:
             show(owner, landing: landing)
         case .object:
@@ -157,7 +157,7 @@ final class PartSource<Value>: AnyPartSource {
     /// same, and what follows it wakes.
     func written(since stamp: Int?, in owner: any AnyStateStorage) {
         // An object's record is no owner's to follow: the source takes what the setter left.
-        if road.hearing == .object { catchUp(owner, landing: false) }
+        if road.speaker == .object { catchUp(owner, landing: false) }
         guard let storage, storage.stamp == stamp else { return }
 
         lay(storage.value, on: storage, landing: false)
@@ -195,7 +195,7 @@ extension State.Storage {
     /// the source last asked is another's, and what stood for the one before stands for nothing.
     /// Design: docs/design/core/channels.md#a-bindings-channel
     func catchUpWithItsModel() {
-        guard let tie = partOf, tie.road.hearing == .object, let owner = tie.owner else { return }
+        guard let tie = partOf, tie.road.speaker == .object, let owner = tie.owner else { return }
 
         owner.madeParts?.known(Value.self, at: tie.road.identity)?.catchUp(owner, landing: false)
     }

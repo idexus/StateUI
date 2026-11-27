@@ -17,7 +17,7 @@ final class RefreshPullTests: XCTestCase {
         withheld.events = .replace([.refreshRequested: 4])
         withheld.properties = [.isRefreshEnabled: .bool(false)]
         var carried = HostPatch(id: .manual("carried"), type: .itemsView)
-        carried.driven = .replace([.isRefreshing: Self.binding])
+        carried.driven = .replace([.isRefreshing: Self.attachment])
         let root = try mounted([handled, withheld, carried, HostPatch(id: .manual("bare"), type: .scrollView)])
 
         XCTAssertEqual(try offer(of: "handled", in: root), .bool(true))
@@ -85,7 +85,7 @@ final class RefreshPullTests: XCTestCase {
     func testThePullsSpinnerStaysOnlyWhereSomethingEndsIt() throws {
         let runtime = HostRuntime.still()
         var carried = HostPatch(id: .manual("carried"), type: .scrollView)
-        carried.driven = .replace([.isRefreshing: Self.binding])
+        carried.driven = .replace([.isRefreshing: Self.attachment])
         var described = HostPatch(id: .manual("described"), type: .scrollView)
         described.properties = [.isRefreshing: .bool(false)]
         let root = try mounted([carried, described, HostPatch(id: .manual("bare"), type: .scrollView)], in: runtime)
@@ -96,7 +96,7 @@ final class RefreshPullTests: XCTestCase {
     }
 
     /// A state of `isRefreshing` the pull writes into.
-    private static let binding = HostStateAttachment(state: 901, mode: .inOut, kind: .plain, laneKind: .bool)
+    private static let attachment = HostStateAttachment(state: 901, direction: .inOut, door: .plain, laneKind: .bool)
 
     /// `children` mounted in a stack.
     private func mounted(_ children: [HostPatch], in runtime: HostRuntime = .still()) throws -> MountedElement {

@@ -248,8 +248,8 @@
     /// Text and plain values arrive in their declared shape. A moving
     /// property carries its channel's complete lanes so a host can retain one motion
     /// channel for every state number.
-    public static func value(for binding: HostStateAttachment) -> CarriedForm? {
-        Renderer.shared.hostValue(for: binding)
+    public static func value(for attachment: HostStateAttachment) -> CarriedForm? {
+        Renderer.shared.hostValue(for: attachment)
     }
 
     // What a report carries besides its value is who made it - the user, the platform's measurement, the host's
@@ -270,10 +270,10 @@
     @discardableResult
     public static func report(
         _ value: CarriedForm,
-        through binding: HostStateAttachment,
+        through attachment: HostStateAttachment,
         origin: WriteOrigin
     ) -> Bool {
-        Renderer.shared.hostReported(value, through: binding, origin: origin)
+        Renderer.shared.hostReported(value, through: attachment, origin: origin)
     }
 
     /// Reports the host-owned position of a moving property state.
@@ -294,11 +294,11 @@
     public static func report(
         _ lanes: HostChannelLanes,
         updating groups: HostChannelLaneGroups,
-        through binding: HostStateAttachment,
+        through attachment: HostStateAttachment,
         at time: Double,
         origin: WriteOrigin
     ) -> Bool {
-        Renderer.shared.hostReported(lanes, updating: groups, through: binding, at: time, origin: origin)
+        Renderer.shared.hostReported(lanes, updating: groups, through: attachment, at: time, origin: origin)
     }
 
     /// Answers the waiter of a movement after its host run ends, once.

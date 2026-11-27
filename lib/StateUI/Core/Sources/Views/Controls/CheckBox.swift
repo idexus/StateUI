@@ -67,7 +67,7 @@ public struct CheckBox: ElementView, TextualElement, TintElement, FocusElement, 
 
     /// Whether it is checked, from a state carried both ways.
     func isOn(_ state: Binding<Bool>) -> Modified {
-        plain(ToggleElementContract.isOn.token, by: state, mode: .inOut)
+        plain(ToggleElementContract.isOn.token, by: state, direction: .inOut)
     }
 
 }

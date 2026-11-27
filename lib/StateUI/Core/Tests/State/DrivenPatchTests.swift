@@ -47,16 +47,16 @@ final class DrivenPatchTests: XCTestCase {
 
     /// The registrations of the element at `path` below `page`.
     private func ties(_ page: HostPatch, _ path: ElementID...) -> [Prop: HostStateAttachment] {
-        page.at(path)?.driven?.bindings ?? [:]
+        page.at(path)?.driven?.attachments ?? [:]
     }
 
     /// Each of `properties` tied to one state, one way, on one channel, its lanes read as `laneKind`.
     private func tied(
-        _ properties: [Prop], to state: Int32, _ mode: AttachmentDirection, _ kind: AttachmentDoor,
+        _ properties: [Prop], to state: Int32, _ direction: AttachmentDirection, _ door: AttachmentDoor,
         _ laneKind: LaneKind?
     ) -> [Prop: HostStateAttachment] {
         Dictionary(uniqueKeysWithValues: properties.map {
-            ($0, HostStateAttachment(state: state, mode: mode, kind: kind, laneKind: laneKind))
+            ($0, HostStateAttachment(state: state, direction: direction, door: door, laneKind: laneKind))
         })
     }
 
@@ -325,13 +325,13 @@ final class DrivenPatchTests: XCTestCase {
                 }
                 .node)
         let layout = try XCTUnwrap(page.subtree.first { $0.type == .motionLayout })
-        let ties = layout.driven?.bindings ?? [:]
+        let ties = layout.driven?.attachments ?? [:]
 
         XCTAssertNotNil(layout.program, "the run and its room go through the layout's program")
         XCTAssertNil(ties[.area])
         XCTAssertNil(ties[.layoutFrame])
-        XCTAssertEqual(ties[.parameters]?.kind, .animated, "the phase worn, so the host walks it")
-        XCTAssertEqual(ties[.parameters]?.mode, .inOut)
+        XCTAssertEqual(ties[.parameters]?.door, .animated, "the phase worn, so the host walks it")
+        XCTAssertEqual(ties[.parameters]?.direction, .inOut)
         XCTAssertEqual(layout.children.map(\.type), [.grid, .grid], "each face wrapped")
         XCTAssertEqual(layout.children.prefix(2).map(\.children.count), [2, 2], "the face, then its shade")
         XCTAssertTrue(
@@ -523,7 +523,7 @@ final class DrivenPatchTests: XCTestCase {
             XCTAssertNil(node.props[member], "\(what) describes no copy of it")
         }
         for (node, member, what) in changed {
-            XCTAssertEqual(node.driven[member]?.mode, .inOut, "\(what): the user's change comes back")
+            XCTAssertEqual(node.driven[member]?.direction, .inOut, "\(what): the user's change comes back")
         }
     }
 

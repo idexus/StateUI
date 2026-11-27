@@ -40,7 +40,7 @@ final class GeometryBoundsTests: XCTestCase {
         let runtime = HostRuntime.still()
         var patch = HostPatch(id: .manual("item"), type: .button)
         patch.driven = .replace([
-            .padding: HostStateAttachment(state: 900, mode: .inOut, kind: .plain, laneKind: .number),
+            .padding: HostStateAttachment(state: 900, direction: .inOut, door: .plain, laneKind: .number),
         ])
         runtime.tree.apply(patch, complete: true)
         _ = runtime.tree.present(states: [900: .lanes([.nan, 8, .infinity, -4])], properties: [:])
@@ -55,7 +55,7 @@ final class GeometryBoundsTests: XCTestCase {
         var patch = HostPatch(id: .manual("item"), type: .button)
         patch.properties = [.padding: .numbers([2, 4, 6, 8])]
         patch.driven = .replace([
-            .padding: HostStateAttachment(state: 900, mode: .inOut, kind: .animated, laneKind: .number),
+            .padding: HostStateAttachment(state: 900, direction: .inOut, door: .animated, laneKind: .number),
         ])
         runtime.tree.apply(patch, complete: true)
         let standing = HostChannelLanes(
@@ -74,7 +74,7 @@ final class GeometryBoundsTests: XCTestCase {
         let runtime = HostRuntime.still()
         var patch = HostPatch(id: .manual("item"), type: .button)
         patch.driven = .replace([
-            .padding: HostStateAttachment(state: 900, mode: .inOut, kind: .animated, laneKind: .number),
+            .padding: HostStateAttachment(state: 900, direction: .inOut, door: .animated, laneKind: .number),
         ])
         runtime.tree.apply(patch, complete: true)
         let standing = HostChannelLanes(

@@ -323,7 +323,7 @@ extension FramePresenter {
             // Every report of one frame names its time: the samples the core keeps are of one frame.
             if let reported = output.reported {
                 _ = core.report(
-                    output.standing, updating: reported, through: output.binding, at: time, origin: output.origin)
+                    output.standing, updating: reported, through: output.attachment, at: time, origin: output.origin)
             }
         }
     }

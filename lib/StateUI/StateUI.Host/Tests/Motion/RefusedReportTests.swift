@@ -31,17 +31,17 @@ final class RefusedReportTests: XCTestCase {
         board.cycle(now: 0, reducesMotion: false)
         _ = board.dirty()
         let image = try XCTUnwrap(a.storage.channelImage())
-        let binding = HostStateAttachment(state: try XCTUnwrap(image.number), mode: .inOut, kind: .animated, laneKind: .number)
+        let attachment = HostStateAttachment(state: try XCTUnwrap(image.number), direction: .inOut, door: .animated, laneKind: .number)
         let animator = Animator()
         let channels = StateChannels(animator: animator)
-        channels.attach(binding.state)
-        let initial = try XCTUnwrap(Renderer.shared.hostValue(for: binding))
-        _ = channels.presentedValue(for: binding, from: initial, now: 0, reducesMotion: false)
+        channels.attach(attachment.state)
+        let initial = try XCTUnwrap(Renderer.shared.hostValue(for: attachment))
+        _ = channels.presentedValue(for: attachment, from: initial, now: 0, reducesMotion: false)
         _ = (channels.takeOutputs(), channels.takeCompletions())
         // A tenth of the way, the host reports where the value stands.
         channels.follow(animator.advance(to: 100))
         for output in channels.takeOutputs() {
-            if let report = output.reported { _ = Renderer.shared.hostReported(output.standing, updating: report, through: binding, at: 100, origin: output.origin) }
+            if let report = output.reported { _ = Renderer.shared.hostReported(output.standing, updating: report, through: attachment, at: 100, origin: output.origin) }
         }
         board.cycle(now: 100, reducesMotion: false)
         _ = board.dirty()
@@ -50,7 +50,7 @@ final class RefusedReportTests: XCTestCase {
             return XCTFail("the report refused: two windows of a kind asked for one value")
         }
         board.cycle(now: 100, reducesMotion: false)
-        for change in board.dirty() where change.number == binding.state {
+        for change in board.dirty() where change.number == attachment.state {
             let carried = ImageBytes.carried(of: change.bytes, lanes: LaneCount.own)
             channels.receive(HostStateChange(state: change.number, changed: change.mask, value: carried), now: 100, reducesMotion: false)
         }

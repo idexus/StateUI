@@ -50,8 +50,8 @@ public struct EngineMotion<Value: ChannelValue> {
     ///   - value: where the value stands on this frame.
     ///   - velocity: how fast it goes: signed amounts a second.
     public func update(value: Value, velocity: Value.Velocity) {
-        guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.channelLanes else {
-            if storage.animatorSeat?.finished == token {
+        guard let animating = storage.animatingEngine, animating.admits(token), var lanes = storage.channelLanes else {
+            if storage.animatingEngine?.finished == token {
                 complain("An engine moved a value it had finished in the same frame: nothing is written. Return "
                     + "`.again` without `finish()` to go on.")
             }
@@ -85,14 +85,14 @@ public struct EngineMotion<Value: ChannelValue> {
 
     /// Lands the value on its destination and answers the movements handed to the engine `result`.
     func finish(as result: HostMotionResult) {
-        guard let seat = storage.animatorSeat, seat.admits(token), var lanes = storage.channelLanes else { return }
+        guard let animating = storage.animatingEngine, animating.admits(token), var lanes = storage.channelLanes else { return }
 
         lanes.value = lanes.destination
         lanes.velocity = ChannelLanes<Value>.still
         storage.lay([.value, .velocity], of: lanes)
         storage.offerSample(of: lanes)
-        seat.end(result, afterPresentation: true)
-        seat.finish(token)
+        animating.end(result, afterPresentation: true)
+        animating.finish(token)
     }
 }
 
@@ -209,12 +209,12 @@ struct AnimatorDeclaration {
 }
 
 extension State.Storage where Value: ChannelValue {
-    /// The seat of this state's animator, made as one is first declared.
-    var seat: AnimatingEngine {
-        if let made = animatorSeat { return made }
+    /// The engine that animates this state, made as one is first declared.
+    var madeAnimatingEngine: AnimatingEngine {
+        if let made = animatingEngine { return made }
 
         let made = AnimatingEngine { [weak self] id in self?.animatorChanged(to: id) }
-        animatorSeat = made
+        animatingEngine = made
         return made
     }
 
@@ -245,10 +245,10 @@ extension State.Storage where Value: ChannelValue {
     func animate(
         _ cycle: EngineCycle, as id: Int, _ run: @MainActor (EngineCycle, EngineMotion<Value>) -> EngineAnswer
     ) -> EngineAnswer {
-        guard imageIsChannel, seat.engine == id, seat.putAt != stamp else { return .wait }
+        guard imageIsChannel, madeAnimatingEngine.engine == id, madeAnimatingEngine.putAt != stamp else { return .wait }
 
-        let motion = EngineMotion(storage: self, token: seat.open())
-        defer { seat.close() }
+        let motion = EngineMotion(storage: self, token: madeAnimatingEngine.open())
+        defer { madeAnimatingEngine.close() }
 
         if cycle.reducesMotion {
             motion.finish(as: .immediate(.reducedMotion))
@@ -275,7 +275,7 @@ extension State.Storage where Value: ChannelValue {
         write(target)
         askForRender()
         let run = MotionRun()
-        seat.book(run)
+        madeAnimatingEngine.book(run)
         return run
     }
 
@@ -283,23 +283,23 @@ extension State.Storage where Value: ChannelValue {
     /// movements handed to the engine before it over - answered once the host has shown it there.
     func put(_ target: Value) -> MotionRun {
         snap(target)
-        seat.putAt = stamp
+        madeAnimatingEngine.putAt = stamp
         if let lanes = channelLanes { offerSample(of: lanes) }
         askForRender()
 
         let run = MotionRun()
-        seat.book(run)
-        seat.end(.immediate(.motionDisabled), afterPresentation: true)
+        madeAnimatingEngine.book(run)
+        madeAnimatingEngine.end(.immediate(.motionDisabled), afterPresentation: true)
         return run
     }
 
     /// Stops what the engine left open with the whole state at rest: whoever waits hears `.stopped`, nothing is
     /// written, and the engine idles until the state is written again.
     func stopTheEngineAtRest() {
-        guard let seat = animatorSeat, seat.holdsRuns else { return }
+        guard let animating = animatingEngine, animating.holdsRuns else { return }
 
-        seat.end(.stopped, afterPresentation: false)
-        seat.putAt = stamp
+        animating.end(.stopped, afterPresentation: false)
+        animating.putAt = stamp
     }
 
     /// Stops the engine's movement where it stands, still: whoever waits hears `.stopped`, the state is put where
@@ -307,9 +307,9 @@ extension State.Storage where Value: ChannelValue {
     func stopTheEngine() {
         guard let lanes = channelLanes else { return }
 
-        animatorSeat?.end(.stopped, afterPresentation: false)
+        animatingEngine?.end(.stopped, afterPresentation: false)
         snap(lanes.value)
-        seat.putAt = stamp
+        madeAnimatingEngine.putAt = stamp
         if let stood = channelLanes { offerSample(of: stood) }
         askForRender()
     }
@@ -337,7 +337,7 @@ extension Binding where Value: ChannelValue {
             declared.refused = "animates a whole state, and was given a conversion's result: it stands idle."
             return declared
         }
-        _ = storage.seat
+        _ = storage.madeAnimatingEngine
         return AnimatorDeclaration(
             key: declared.key, owner: storage, run: { id, cycle in storage.animate(cycle, as: id, run) })
     }

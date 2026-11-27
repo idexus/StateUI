@@ -58,14 +58,14 @@ struct LentPart<Value> {
     func read() -> Value {
         let owner = whole.owner()
 
-        if road.hearing == .nothing {
+        if road.speaker == .nothing {
             whole.record()
         } else if ReadScope.isOpen {
             source(in: owner).noteRead()
         }
         #if DEBUG
         // A handler's write built on a value gone is told by what it read of the owner.
-        if road.hearing == .owner { HandlerRun.noteRead(of: owner) }
+        if road.speaker == .owner { HandlerRun.noteRead(of: owner) }
         #endif
         return road.get(owner) ?? road.gone()
     }
@@ -84,7 +84,7 @@ struct LentPart<Value> {
 
         // Past an object no state's own write stands guard: a superseded run's write is refused here, and one
         // from a conversion's arithmetic, which may be worked out again.
-        if road.hearing != .owner {
+        if road.speaker != .owner {
             let name = "\(owner.authorName ?? "a state")\(road.identity)"
 
             guard !ConversionScope.running else {
@@ -119,7 +119,7 @@ struct LentPart<Value> {
     var sourceReach: () -> State<Value>.Storage? {
         let held = HeldSource<Value>()
 
-        if road.hearing == .nothing { silent() }
+        if road.speaker == .nothing { silent() }
         return { [reach = whole.reach, road] in
             held.source = reach().map { $0.parts.source(of: road, in: $0) }
             return held.source
@@ -127,7 +127,7 @@ struct LentPart<Value> {
     }
 
     private func source(in owner: any AnyStateStorage) -> State<Value>.Storage {
-        if road.hearing == .nothing { silent() }
+        if road.speaker == .nothing { silent() }
         return owner.parts.source(of: road, in: owner)
     }
 
@@ -162,7 +162,7 @@ extension LentPart where Value == Double {
         else { return nil }
 
         return StateAxis(
-            state: ObjectIdentifier(owner), consumer: owner.axisConsumer, keyPath: keyPath,
+            state: ObjectIdentifier(owner), consumed: owner.axisConsumed, keyPath: keyPath,
             lane: owner.lane(of: keyPath), owner: owner)
     }
 }

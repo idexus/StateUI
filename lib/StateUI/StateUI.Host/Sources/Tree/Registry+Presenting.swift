@@ -21,7 +21,7 @@ extension Registry {
                 return atRest(property)
                     ? element.destination(property) ?? element.presented(property) : element.presented(property)
             },
-            carriedIn: { [weak element] in element?.driven[$0]?.mode == .in },
+            carriedIn: { [weak element] in element?.driven[$0]?.direction == .in },
             heading: { [weak element] in element?.destination($0) })
     }
 }

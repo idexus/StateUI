@@ -27,8 +27,8 @@ struct CycleReport: Equatable {
 /// Design: docs/design/core/cycle.md#the-board
 @MainActor
 final class CycleBoard {
-    /// Every storage of this board, weakly: a state belongs to its view.
-    private var storages: [WeakStorage] = []
+    /// Every image of this board, weakly: a state belongs to its view.
+    private var images: [WeakImage] = []
 
     /// The engines in running order: ascending priority, then registration.
     private var engines: [EngineEntry] = []
@@ -58,8 +58,8 @@ final class CycleBoard {
     private var readings: [WeakReadingBooking] = []
 
     /// Books `sampling` for the first frame shown at or past the end of its window; `wake` says when that is.
-    func book(_ sampling: ReadingBooking) {
-        readings.append(WeakReadingBooking(sampling))
+    func book(_ booking: ReadingBooking) {
+        readings.append(WeakReadingBooking(booking))
     }
 
     /// What changed since a frame was last shown - a state's sample, what a view shows of a property: the readings
@@ -83,8 +83,8 @@ final class CycleBoard {
         let changed = sampled
         sampled = []
         for source in changed { source.sampleTaken(at: now) }
-        readings.removeAll { $0.sampling?.takeBooked(at: now) ?? true }
-        return readings.compactMap { $0.sampling?.booked }.min()
+        readings.removeAll { $0.booking?.takeBooked(at: now) ?? true }
+        return readings.compactMap { $0.booking?.booked }.min()
     }
 
     /// Whether a cycle is between its latch and its publish - which decides where a
@@ -111,10 +111,10 @@ final class CycleBoard {
         guard !cycling, time > frameTime else { return }
 
         frameTime = time
-        for held in storages { held.storage?.writers = [:] }
+        for held in images { held.image?.writers = [:] }
     }
 
-    /// A storage's image, what of it waits to be published and its counts, as they stand.
+    /// An image's working copy, what of it waits to be published and its counts, as they stand.
     struct Held {
         let working: [UInt8]
         let pending: [UInt8]?
@@ -126,38 +126,38 @@ final class CycleBoard {
         let writers: [Int: UInt64]
     }
 
-    /// What `storage` holds now, for `restore` to put back.
-    func held(_ storage: CarriedImage) -> Held {
+    /// What `image` holds now, for `restore` to put back.
+    func held(_ image: CarriedImage) -> Held {
         Held(
-            working: storage.working, pending: storage.pending, pendingMask: storage.pendingMask, dirty: storage.dirty,
-            stamp: storage.stamp, targetRevision: storage.targetRevision, awaited: storage.awaited,
-            writers: storage.writers)
+            working: image.working, pending: image.pending, pendingMask: image.pendingMask, dirty: image.dirty,
+            stamp: image.stamp, targetRevision: image.targetRevision, awaited: image.awaited,
+            writers: image.writers)
     }
 
-    /// Puts `storage` back as `held` had it - its image, what waited to be published then and its counts, no
+    /// Puts `image` back as `held` had it - its image, what waited to be published then and its counts, no
     /// more: writes taken back publish nothing and wake nobody, and what waited before them still does.
     /// Design: docs/design/core/channels.md#the-way-back
-    func restore(_ held: Held, to storage: CarriedImage) {
-        (storage.working, storage.pending) = (held.working, held.pending)
-        (storage.pendingMask, storage.dirty) = (held.pendingMask, held.dirty)
-        (storage.stamp, storage.targetRevision) = (held.stamp, held.targetRevision)
-        (storage.awaited, storage.writers) = (held.awaited, held.writers)
+    func restore(_ held: Held, to image: CarriedImage) {
+        (image.working, image.pending) = (held.working, held.pending)
+        (image.pendingMask, image.dirty) = (held.pendingMask, held.dirty)
+        (image.stamp, image.targetRevision) = (held.stamp, held.targetRevision)
+        (image.awaited, image.writers) = (held.awaited, held.writers)
     }
 
     /// The numbers of the host-carried states written while a presentation change runs its writes; nil while
     /// none does. Design: docs/design/core/channels.md#a-change-and-what-it-started
     var recording: Set<Int32>?
 
-    /// Takes a storage into this board's keeping.
-    func hold(_ storage: CarriedImage) {
-        storages.removeAll { $0.storage == nil }
-        storages.append(WeakStorage(storage: storage))
+    /// Takes an image into this board's keeping.
+    func hold(_ image: CarriedImage) {
+        images.removeAll { $0.image == nil }
+        images.append(WeakImage(image: image))
     }
 
     /// What a value stands at: the running cycle's image inside a cycle, the newest
     /// write or the last published picture outside one.
-    func read(_ storage: CarriedImage, lanes: Int) -> CarriedForm {
-        let bytes = cycling ? storage.working : (storage.pending ?? storage.published)
+    func read(_ image: CarriedImage, lanes: Int) -> CarriedForm {
+        let bytes = cycling ? image.working : (image.pending ?? image.published)
 
         return ImageBytes.carried(of: bytes, lanes: lanes)
     }
@@ -167,67 +167,67 @@ final class CycleBoard {
     /// bytes did not move; `stamping` says the write is one of the state's value - the
     /// destination, on a walked image - which moves the stamp, equal bytes included.
     /// Design: docs/design/core/cycle.md#where-a-write-lands
-    func write(_ bytes: [UInt8], to storage: CarriedImage, forcing forced: UInt64 = 0, stamping: Bool = true) {
-        if stamping { storage.stamp &+= 1 }
+    func write(_ bytes: [UInt8], to image: CarriedImage, forcing forced: UInt64 = 0, stamping: Bool = true) {
+        if stamping { image.stamp &+= 1 }
         // A presentation change being made notes the states a host carries that its writes send somewhere.
-        if recording != nil, stamping, let number = storage.number { recording?.insert(number) }
+        if recording != nil, stamping, let number = image.number { recording?.insert(number) }
 
         let engine = cycling ? FrameArithmetic.engine : nil
-        let tracks = engine != nil || !storage.writers.isEmpty
-        let width = tracks && !storage.engineAnimates ? storage.channelWidth ?? 0 : 0
+        let tracks = engine != nil || !image.writers.isEmpty
+        let width = tracks && !image.engineAnimates ? image.channelWidth ?? 0 : 0
         let change: (lanes: UInt64, axes: UInt64)
         if cycling {
-            change = CarriedImage.lay(bytes, into: &storage.working, channelWidth: width)
-            storage.dirty |= change.lanes | forced
+            change = CarriedImage.lay(bytes, into: &image.working, channelWidth: width)
+            image.dirty |= change.lanes | forced
         } else {
-            var slot = storage.pending ?? storage.working
+            var slot = image.pending ?? image.working
             change = CarriedImage.lay(bytes, into: &slot, channelWidth: width)
-            storage.pendingMask |= change.lanes | forced
-            storage.pending = slot
+            image.pendingMask |= change.lanes | forced
+            image.pending = slot
         }
-        if change.lanes & storage.targetMask != 0 { storage.targetRevision &+= 1 }
+        if change.lanes & image.targetMask != 0 { image.targetRevision &+= 1 }
 
         if change.axes != 0 {
-            for (writer, axes) in storage.writers where axes & change.axes != 0 {
+            for (writer, axes) in image.writers where axes & change.axes != 0 {
                 let remaining = axes & ~change.axes
-                storage.writers[writer] = remaining == 0 ? nil : remaining
+                image.writers[writer] = remaining == 0 ? nil : remaining
             }
             if let engine {
-                storage.awaited |= change.axes
+                image.awaited |= change.axes
                 // Only an axis with its own bit identifies the engine whose write the host answers.
                 let owned = width > UInt64.bitWidth ? change.axes & (UInt64.max >> 1) : change.axes
-                if owned != 0 { storage.writers[engine, default: 0] |= owned }
+                if owned != 0 { image.writers[engine, default: 0] |= owned }
             }
         }
         if !cycling { UIThreadExecutor.shared.askForTurn() }
     }
 
-    /// Closes what was written to `storage` since it was last closed as a crossing of its own: a command's
+    /// Closes what was written to `image` since it was last closed as a crossing of its own: a command's
     /// lanes, its motion and its waiter reach the host together, apart from what was written before and after.
     /// Design: docs/design/core/cycle.md#a-commands-own-crossing
-    func seal(_ storage: CarriedImage) {
+    func seal(_ image: CarriedImage) {
         if cycling {
-            guard storage.dirty != 0 else { return }
+            guard image.dirty != 0 else { return }
 
-            storage.sealed.append((storage.working, storage.dirty))
-            storage.dirty = 0
+            image.sealed.append((image.working, image.dirty))
+            image.dirty = 0
             return
         }
-        guard storage.pendingMask != 0, let pending = storage.pending else { return }
+        guard image.pendingMask != 0, let pending = image.pending else { return }
 
-        storage.sealed.append((pending, storage.pendingMask))
-        storage.pendingMask = 0
+        image.sealed.append((pending, image.pendingMask))
+        image.pendingMask = 0
     }
 
     /// Marks `lanes` of a value as written though no byte of them moved: the host reads it at the next cycle.
-    func mark(_ storage: CarriedImage, lanes: UInt64) {
+    func mark(_ image: CarriedImage, lanes: UInt64) {
         if cycling {
-            storage.dirty |= lanes
+            image.dirty |= lanes
             return
         }
 
-        storage.pending = storage.pending ?? storage.working
-        storage.pendingMask |= lanes
+        image.pending = image.pending ?? image.working
+        image.pendingMask |= lanes
         UIThreadExecutor.shared.askForTurn()
     }
 
@@ -236,8 +236,8 @@ final class CycleBoard {
     /// lanes laid. A report naming every lane may change the value's length.
     /// Design: docs/design/core/cycle.md#what-the-host-reports
     @discardableResult
-    func told(_ bytes: [UInt8], mask: UInt64, to storage: CarriedImage, keepsUnread: Bool = false) -> UInt64 {
-        let laid = keepsUnread ? mask & ~storage.unread : mask
+    func told(_ bytes: [UInt8], mask: UInt64, to image: CarriedImage, keepsUnread: Bool = false) -> UInt64 {
+        let laid = keepsUnread ? mask & ~image.unread : mask
         var moved: UInt64 = 0
 
         func lay(into slot: inout [UInt8]) {
@@ -246,28 +246,28 @@ final class CycleBoard {
                 : CarriedImage.lay(bytes, into: &slot, only: laid)
         }
 
-        if laid != 0 { storage.reports &+= 1 }
+        if laid != 0 { image.reports &+= 1 }
 
         if cycling {
-            lay(into: &storage.working)
-            storage.dirty &= ~laid
-        } else if var slot = storage.pending {
+            lay(into: &image.working)
+            image.dirty &= ~laid
+        } else if var slot = image.pending {
             lay(into: &slot)
-            storage.pending = slot
-            storage.pendingMask &= ~laid
-            storage.dirty &= ~laid
+            image.pending = slot
+            image.pendingMask &= ~laid
+            image.dirty &= ~laid
         } else {
             // With no write waiting the host's word is the picture at once: nothing is left for a cycle to latch.
             // Design: docs/design/core/cycle.md#what-the-host-reports
-            lay(into: &storage.working)
-            storage.published = storage.working
-            storage.dirty &= ~laid
+            lay(into: &image.working)
+            image.published = image.working
+            image.dirty &= ~laid
         }
 
         // A channel's frame - where it stands, how fast - is no write of the state: its destination moved is one.
         // Design: docs/design/core/cycle.md#what-wakes-an-engine
-        if storage.channelWidth == nil || moved & storage.destinationMask != 0 { storage.stamp &+= 1 }
-        if moved & storage.targetMask != 0 { storage.targetRevision &+= 1 }
+        if image.channelWidth == nil || moved & image.destinationMask != 0 { image.stamp &+= 1 }
+        if moved & image.targetMask != 0 { image.targetRevision &+= 1 }
         return laid
     }
 
@@ -277,23 +277,23 @@ final class CycleBoard {
     func dirty() -> [(number: Int32, mask: UInt64, bytes: [UInt8])] {
         var answered: [(number: Int32, mask: UInt64, bytes: [UInt8])] = []
 
-        for held in storages {
-            guard let storage = held.storage, storage.dirty != 0 || !storage.sealed.isEmpty else { continue }
+        for held in images {
+            guard let image = held.image, image.dirty != 0 || !image.sealed.isEmpty else { continue }
 
             // A state with no number has no reader; a registration later reads it whole. The crossings commands
             // closed come first, in the order they were closed, then what is left.
-            if let number = storage.number {
-                for crossing in storage.sealed {
-                    answered.append((number, crossing.mask, storage.crossing(of: crossing.bytes)))
+            if let number = image.number {
+                for crossing in image.sealed {
+                    answered.append((number, crossing.mask, image.crossing(of: crossing.bytes)))
                 }
-                if storage.dirty != 0 {
-                    storage.settleLaw()
-                    answered.append((number, storage.dirty, storage.crossing()))
+                if image.dirty != 0 {
+                    image.settleLaw()
+                    answered.append((number, image.dirty, image.crossing()))
                 }
             }
 
-            storage.sealed = []
-            storage.dirty = 0
+            image.sealed = []
+            image.dirty = 0
         }
 
         // By number, a state's crossings in the order they were closed.
@@ -305,7 +305,7 @@ final class CycleBoard {
     /// One state whole, nothing cleared - what a registration reads; nil where no
     /// state rides that number.
     func whole(_ number: Int32) -> [UInt8]? {
-        storages.first { $0.storage?.number == number }?.storage?.crossing()
+        images.first { $0.image?.number == number }?.image?.crossing()
     }
 
     /// Registers an engine, which runs from the next cycle. One entry a number: an entry the board still holds
@@ -369,8 +369,8 @@ final class CycleBoard {
 
     /// Whether a write waits: one to latch, or one latched the host has not read.
     private var written: Bool {
-        storages.contains {
-            $0.storage?.pending != nil || ($0.storage?.dirty ?? 0) != 0 || $0.storage?.sealed.isEmpty == false
+        images.contains {
+            $0.image?.pending != nil || ($0.image?.dirty ?? 0) != 0 || $0.image?.sealed.isEmpty == false
         }
     }
 
@@ -391,15 +391,15 @@ final class CycleBoard {
         if !settling { count &+= 1 }
         cycling = true
 
-        for held in storages {
+        for held in images {
             // What a cycle awaited the host has answered or will not on this frame.
-            held.storage?.awaited = 0
-            guard let storage = held.storage, let pending = storage.pending else { continue }
+            held.image?.awaited = 0
+            guard let image = held.image, let pending = image.pending else { continue }
 
-            storage.working = pending
-            storage.dirty |= storage.pendingMask
-            storage.pending = nil
-            storage.pendingMask = 0
+            image.working = pending
+            image.dirty |= image.pendingMask
+            image.pending = nil
+            image.pendingMask = 0
             report.latched += 1
         }
 
@@ -464,12 +464,12 @@ final class CycleBoard {
         // And what the engines wrote, before it is published.
         conversions.settle()
 
-        for held in storages {
-            guard let storage = held.storage else { continue }
+        for held in images {
+            guard let image = held.image else { continue }
 
-            storage.published = storage.working
+            image.published = image.working
 
-            if storage.dirty != 0, let number = storage.number {
+            if image.dirty != 0, let number = image.number {
                 report.written.append(number)
             }
         }
@@ -491,13 +491,13 @@ final class CycleBoard {
         putOff = true
     }
 
-    /// The host said `storage` anew, `changed` axes of it, by no hand of the user's: an engine that wrote every
+    /// The host said `image` anew, `changed` axes of it, by no hand of the user's: an engine that wrote every
     /// one of those a watch asks of made that sample itself, and has seen it - where it had seen all `before`.
     /// Design: docs/design/core/cycle.md#what-wakes-an-engine
     func answered(
-        _ storage: CarriedImage, changed: UInt64, from before: [(watch: any EngineWatch, axes: UInt64, stamp: Int)]
+        _ image: CarriedImage, changed: UInt64, from before: [(watch: any EngineWatch, axes: UInt64, stamp: Int)]
     ) {
-        for (id, wrote) in storage.writers {
+        for (id, wrote) in image.writers {
             // A watch asks of its own axes: what changed of those is the engine's echo where it wrote them all.
             let own = before.filter { changed & $0.axes != 0 && changed & $0.axes & ~wrote == 0 }
             if !own.isEmpty { place(of: id).map { engines[$0].noticed(own.map { ($0.watch, $0.stamp) }) } }
@@ -517,7 +517,7 @@ final class CycleBoard {
 
     /// Forgets everything - a fresh process's board, for a test.
     func clear() {
-        storages = []
+        images = []
         engines = []
         readings = []
         sampled = []
@@ -537,8 +537,8 @@ final class CycleBoard {
     /// Where the engine registered under `id` stands in the running order.
     private func place(of id: Int) -> Int? { engines.firstIndex { $0.id == id } }
 
-    /// A storage this board holds, weakly.
-    private struct WeakStorage {
-        weak var storage: CarriedImage?
+    /// An image this board holds, weakly.
+    private struct WeakImage {
+        weak var image: CarriedImage?
     }
 }

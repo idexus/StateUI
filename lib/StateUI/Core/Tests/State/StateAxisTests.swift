@@ -84,7 +84,7 @@ final class StateAxisTests: XCTestCase {
 extension StateAxisTests {
     /// The binding the host is told ties `id`'s value in `patch`.
     private func tie(of id: String, in patch: HostPatch) -> HostStateAttachment? {
-        if patch.id == .manual(id) { return patch.driven?.bindings[.value] }
+        if patch.id == .manual(id) { return patch.driven?.attachments[.value] }
 
         return patch.children.lazy.compactMap { self.tie(of: id, in: $0) }.first
     }
@@ -99,7 +99,7 @@ extension StateAxisTests {
             layout.id("layout").node, Slider(orbit.projectedValue.zoom).id("thumb").node,
         ], id: "page"))
 
-        let whole = try XCTUnwrap(find("layout", in: patch)?.driven?.bindings[.parameters])
+        let whole = try XCTUnwrap(find("layout", in: patch)?.driven?.attachments[.parameters])
         let thumb = try XCTUnwrap(tie(of: "thumb", in: patch))
         XCTAssertEqual(thumb.state, whole.state, "the thumb was tied to a state of its own")
         XCTAssertEqual(thumb.lane, 1)
@@ -128,7 +128,7 @@ extension StateAxisTests {
             layout.id("layout").node, Slider(orbit.projectedValue.weight).id("thumb").node,
         ], id: "page"))
 
-        let whole = try XCTUnwrap(find("layout", in: patch)?.driven?.bindings[.parameters])
+        let whole = try XCTUnwrap(find("layout", in: patch)?.driven?.attachments[.parameters])
         let thumb = try XCTUnwrap(tie(of: "thumb", in: patch))
         XCTAssertNotEqual(thumb.state, whole.state)
         XCTAssertNil(thumb.lane)
@@ -157,7 +157,7 @@ extension StateAxisTests {
         let renders = Renders()
         func page(_ field: Binding<Double>) -> Node { stack([Bar().width(field).node], id: "page") }
         func width(in patch: HostPatch) -> HostStateAttachment? {
-            if let tie = patch.driven?.bindings[VisualElementContract.width.token] { return tie }
+            if let tie = patch.driven?.attachments[VisualElementContract.width.token] { return tie }
             return patch.children.lazy.compactMap(width).first
         }
 

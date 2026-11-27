@@ -211,8 +211,8 @@ final class SplitViewTests: XCTestCase {
             flyout(menu.projectedValue, section.projectedValue).sidebarOverlays(into: overlays.projectedValue).node)
         let place = try XCTUnwrap(patch.driven?[.sidebarOverlays])
 
-        XCTAssertEqual(place.mode, .in)
-        XCTAssertEqual(place.kind, .plain)
+        XCTAssertEqual(place.direction, .in)
+        XCTAssertEqual(place.door, .plain)
         moved(place.state, to: [1])
         XCTAssertTrue(overlays.wrappedValue, "over the detail")
         moved(place.state, to: [0])

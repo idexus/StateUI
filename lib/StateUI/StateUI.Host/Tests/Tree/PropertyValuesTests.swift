@@ -18,8 +18,8 @@ final class PropertyValuesTests: XCTestCase {
             .background: (811, .color), .isEnabled: (812, .bool), .isVisible: (813, .bool),
             .horizontalAlignment: (814, .choice), .opacity: (815, .number), .margin: (816, .number),
         ]
-        var bindings = plain.mapValues { HostStateAttachment(state: $0.0, mode: .out, kind: .plain, laneKind: $0.1) }
-        bindings[.tint] = HostStateAttachment(state: 817, mode: .out, kind: .animated, laneKind: .color)
+        var bindings = plain.mapValues { HostStateAttachment(state: $0.0, direction: .out, door: .plain, laneKind: $0.1) }
+        bindings[.tint] = HostStateAttachment(state: 817, direction: .out, door: .animated, laneKind: .color)
         var label = HostPatch(id: .manual("label"), type: .text)
         label.driven = .replace(bindings)
         runtime.tree.apply(label, complete: true)

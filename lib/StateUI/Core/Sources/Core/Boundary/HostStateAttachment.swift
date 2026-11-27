@@ -7,10 +7,10 @@
     public let state: Int32
 
     /// Which direction the value crosses.
-    public let mode: AttachmentDirection
+    public let direction: AttachmentDirection
 
     /// Which native-host channel carries the value.
-    public let kind: AttachmentDoor
+    public let door: AttachmentDoor
 
     /// What the value's lanes are read as - its type says; nil for text, which has none.
     public let laneKind: LaneKind?
@@ -20,10 +20,10 @@
     public let lane: Int?
 
     /// One attachment between a state channel and a native property.
-    public init(state: Int32, mode: AttachmentDirection, kind: AttachmentDoor, laneKind: LaneKind?, lane: Int? = nil) {
+    public init(state: Int32, direction: AttachmentDirection, door: AttachmentDoor, laneKind: LaneKind?, lane: Int? = nil) {
         self.state = state
-        self.mode = mode
-        self.kind = kind
+        self.direction = direction
+        self.door = door
         self.laneKind = laneKind
         self.lane = lane
     }
@@ -31,6 +31,6 @@
     /// The attachment of the same channel whole: what the channel itself is known by, whatever lane a property
     /// showing it wears.
     public var whole: HostStateAttachment {
-        lane == nil ? self : HostStateAttachment(state: state, mode: mode, kind: kind, laneKind: laneKind)
+        lane == nil ? self : HostStateAttachment(state: state, direction: direction, door: door, laneKind: laneKind)
     }
 }

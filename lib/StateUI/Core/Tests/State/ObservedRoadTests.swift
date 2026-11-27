@@ -135,10 +135,10 @@ final class ObservedRoadTests: XCTestCase {
 
     /// The tie a host would be handed the text of the field `id` on.
     private func text(_ id: String, in patch: HostPatch) throws -> HostStateAttachment {
-        let number = try XCTUnwrap(find(id, in: patch)?.driven?.bindings[.text]?.state)
+        let number = try XCTUnwrap(find(id, in: patch)?.driven?.attachments[.text]?.state)
         let image = try XCTUnwrap(Renderer.shared.storage(of: number))
 
-        return HostStateAttachment(state: number, mode: .inOut, kind: try XCTUnwrap(image.door), laneKind: image.laneKind)
+        return HostStateAttachment(state: number, direction: .inOut, door: try XCTUnwrap(image.door), laneKind: image.laneKind)
     }
 
     /// WHAT THE HOST SAYS OF A MODEL EXCHANGED INSIDE ITS MODEL IS THE OLD ONE'S, though the exchange's own word is

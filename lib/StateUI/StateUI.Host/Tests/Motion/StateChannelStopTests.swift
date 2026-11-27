@@ -20,7 +20,7 @@ final class StateChannelStopTests: XCTestCase {
             value: [0, 0], destination: destination, velocity: [0, 0], law: linear, completion: completion,
             stopped: 0)
         _ = channels.presentedValue(
-            for: HostStateAttachment(state: 5, mode: .inOut, kind: .animated, laneKind: .number),
+            for: HostStateAttachment(state: 5, direction: .inOut, door: .animated, laneKind: .number),
             from: HostBoundary.value(of: standing), now: 0, reducesMotion: false)
         _ = channels.takeOutputs()
         _ = channels.takeCompletions()

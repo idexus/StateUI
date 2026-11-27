@@ -29,7 +29,7 @@ final class HostRenderTests: XCTestCase {
             lanes: [.x, .height])
         patch.transitions[.opacity] = HostTransition(law: .eased(.milliseconds(120), curve: .linear))
         patch.driven = .replace([
-            .opacity: HostStateAttachment(state: 17, mode: .inOut, kind: .animated, laneKind: .number),
+            .opacity: HostStateAttachment(state: 17, direction: .inOut, door: .animated, laneKind: .number),
         ])
         patch.events = .replace([.clicked: 23])
         patch.children = .arranged([child])
@@ -47,8 +47,8 @@ final class HostRenderTests: XCTestCase {
             return XCTFail("expected a complete driven-state replacement")
         }
         XCTAssertEqual(driven[.opacity]?.state, 17)
-        XCTAssertEqual(driven[.opacity]?.mode, .inOut)
-        XCTAssertEqual(driven[.opacity]?.kind, .animated)
+        XCTAssertEqual(driven[.opacity]?.direction, .inOut)
+        XCTAssertEqual(driven[.opacity]?.door, .animated)
 
         guard case .replace(let events)? = patch.events else {
             return XCTFail("expected a complete event replacement")
@@ -156,7 +156,7 @@ final class HostRenderTests: XCTestCase {
 
         let binding = try XCTUnwrap(driven[.text])
 
-        XCTAssertEqual(binding.mode, .out)
+        XCTAssertEqual(binding.direction, .out)
         XCTAssertFalse(HostBoundary.report(.string("Changed"), through: binding))
         XCTAssertEqual(caption.wrappedValue, "Waiting")
     }

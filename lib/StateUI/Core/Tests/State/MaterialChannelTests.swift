@@ -54,7 +54,7 @@ final class MaterialChannelTests: XCTestCase {
         let patch = renders.render(Text("x").background(material.projectedValue).id("text").node)
         XCTAssertEqual(
             patch.driven?[.background],
-            HostStateAttachment(state: material.number, mode: .out, kind: .plain, laneKind: .material))
+            HostStateAttachment(state: material.number, direction: .out, door: .plain, laneKind: .material))
         Renderer.shared.clearInvalidation()
 
         material.wrappedValue = .glass(.regular)

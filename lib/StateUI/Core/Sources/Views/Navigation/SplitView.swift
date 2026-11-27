@@ -193,7 +193,7 @@ extension SplitView {
     /// - Parameter state: the state the sidebar's place is written into.
     /// - Returns: the split view, reporting its sidebar's place there.
     public func sidebarOverlays(into state: Binding<Bool>) -> Modified {
-        plain(SplitViewContract.sidebarOverlays.token, by: state, mode: .in)
+        plain(SplitViewContract.sidebarOverlays.token, by: state, direction: .in)
     }
 
     /// `sidebarBackground` from a state, `$x`: the host shows each new material

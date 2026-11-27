@@ -189,8 +189,8 @@ final class MotionLayoutTests: XCTestCase {
         let (patch, _) = bench.laid(renders, tree)
         let worn = try XCTUnwrap(patch.first(.motionLayout)?.driven?[.parameters])
 
-        XCTAssertEqual(worn.mode, .inOut)
-        XCTAssertEqual(worn.kind, .animated)
+        XCTAssertEqual(worn.direction, .inOut)
+        XCTAssertEqual(worn.door, .animated)
 
         phase.wrappedValue = 2
         bench.cycle()

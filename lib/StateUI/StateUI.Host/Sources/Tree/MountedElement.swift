@@ -312,7 +312,7 @@
     }
 
     /// Where a split view last said its sidebar stands, and onto which state; nil before it said.
-    var reportedOverlays: (binding: HostStateAttachment, over: Bool)?
+    var reportedOverlays: (attachment: HostStateAttachment, over: Bool)?
 
     /// A drag between views over the element's view, as the element tells it.
     var dropTarget = DropTarget()
@@ -540,7 +540,7 @@
         if case .replace(let driven, _) = patch.driven {
             self.driven = driven
             drivenValues = drivenValues.filter { driven[$0.key] != nil }
-            let presented = driven.values.filter { $0.mode != .in }.map(\.state).sorted()
+            let presented = driven.values.filter { $0.direction != .in }.map(\.state).sorted()
             if presented != presentedStates {
                 tree.presents(self, presented, before: presentedStates)
                 presentedStates = presented
@@ -586,7 +586,7 @@
         // A reader of where the element stands come since hears the standing report (MountedElement+Frames.swift).
         settleFrameReaders(from: readFrameBefore)
 
-        for (property, binding) in driven where binding.mode != .in {
+        for (property, binding) in driven where binding.direction != .in {
             drivenValues[property] = tree.core.value(for: binding)
         }
         // What hears the pull changed: the offer its view is given follows (`offeredRefresh`).
@@ -684,7 +684,7 @@
         stoodAt = nil
         let changed = applying.changed
         for property in applying.received.sorted() {
-            let hasDrivenPresentation = driven[property].map { $0.mode != .in } ?? false
+            let hasDrivenPresentation = driven[property].map { $0.direction != .in } ?? false
             tree.receiveProperty(
                 mount: mount,
                 property: property,
@@ -831,7 +831,7 @@
 
     /// Ties this element to the channels of the states its properties wear and of those whose channel it follows.
     private func wear(_ driven: [Prop: HostStateAttachment]) {
-        let worn = (driven.values.filter { $0.kind == .animated } + consumed).map(\.state).sorted()
+        let worn = (driven.values.filter { $0.door == .animated } + consumed).map(\.state).sorted()
         guard worn != wornStates, let tree else { return }
 
         for state in wornStates { tree.stateChannels.detach(state) }
@@ -1048,7 +1048,7 @@
                 element.tree?.frameVisits += 1
 
                 var changed = propertiesByMount[mount] ?? []
-                for (property, binding) in element.driven where binding.mode != .in {
+                for (property, binding) in element.driven where binding.direction != .in {
                     guard let value = valuesByState[binding.state] else { continue }
                     element.drivenValues[property] = value
                     changed.insert(property)
@@ -1128,7 +1128,7 @@
         if covered.contains(property) {
             return tree?.presentedPropertyValue(mount: mount, property: property) ?? properties[property]
         }
-        if driven[property].map({ $0.mode != .in }) == true, lifecycle == .active || standsAt[property] == nil {
+        if driven[property].map({ $0.direction != .in }) == true, lifecycle == .active || standsAt[property] == nil {
             return resolvedValue(property)
         }
         return tree?.presentedPropertyValue(mount: mount, property: property)
@@ -1218,7 +1218,7 @@
     /// or a control state's setter covers it - what it settles at is then the setter, as described.
     /// Design: docs/design/views/styles.md#a-state-over-a-binding
     public func destination(_ property: Prop) -> HostValue? {
-        guard let binding = driven[property], binding.mode != .in, binding.kind == .animated,
+        guard let binding = driven[property], binding.direction != .in, binding.door == .animated,
               !covered.contains(property),
               let carried = carriedValue(property),
               let standing = HostBoundary.channelLanes(from: tree?.presentedValue(for: binding, from: carried) ?? carried)
@@ -1228,7 +1228,7 @@
 
     /// The value `property` settles at: the bound state's, else the described one.
     public func resolvedValue(_ property: Prop) -> HostValue? {
-        guard let binding = driven[property], binding.mode != .in, !covered.contains(property) else {
+        guard let binding = driven[property], binding.direction != .in, !covered.contains(property) else {
             return properties[property]
         }
 
@@ -1236,7 +1236,7 @@
             return properties[property]
         }
 
-        switch (binding.kind, state) {
+        switch (binding.door, state) {
         case (.text, .string(let text)):
             return .string(text)
 

@@ -11,7 +11,7 @@ extension MountedElement {
     /// animation; nought where nothing runs.
     func speed(of property: Prop) -> Double {
         guard let tree else { return 0 }
-        if lifecycle == .active, let binding = driven[property], binding.kind == .animated {
+        if lifecycle == .active, let binding = driven[property], binding.door == .animated {
             return tree.stateChannels.standing(of: binding.state, lane: binding.lane, now: tree.time)?.velocity ?? 0
         }
         return tree.standingProperty(mount: mount, property: property)?.velocity.first ?? 0

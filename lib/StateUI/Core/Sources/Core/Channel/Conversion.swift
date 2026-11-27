@@ -310,7 +310,7 @@ struct BackCandidate {
             tie.owner.map { owner in
                 PartCandidate(
                     owner: owner,
-                    pastAnObject: tie.road.hearing == .object,
+                    pastAnObject: tie.road.speaker == .object,
                     lay: { tie.road.put(value, into: owner, as: .staged) },
                     holds: { tie.road.get(owner) == value })
             }

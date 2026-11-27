@@ -370,11 +370,11 @@ final class CarriedViewTests: XCTestCase {
         let reused = MotionDeclarations.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
         let old = gone!.projectedValue.law(law)
         var kept = Node(contract: TextContract.self)
-        kept.laws = [MotionDeclarations.Declaration(key: reused, mover: old.mover, owner: old.owner)]
+        kept.motionDeclarations = [MotionDeclarations.Declaration(key: reused, mover: old.mover, owner: old.owner)]
         gone = nil
 
         var fresh = Node(contract: TextContract.self)
-        fresh.laws = [standing.projectedValue.law(law)]
+        fresh.motionDeclarations = [standing.projectedValue.law(law)]
 
         XCTAssertFalse(fresh.sameWriting(as: kept), "a carry would keep the gone state's law")
         _ = gone

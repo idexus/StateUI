@@ -43,20 +43,20 @@ class PartRoad<Value> {
     let identity: PartIdentity
 
     /// Who says that the part changed.
-    let hearing: PartSpeaker
+    let speaker: PartSpeaker
 
     /// The state itself.
-    init(hearing: PartSpeaker) {
+    init(speaker: PartSpeaker) {
         path = nil
         identity = PartIdentity()
-        self.hearing = hearing
+        self.speaker = speaker
     }
 
     /// The part `step` reaches from `whole`.
-    init<Whole>(_ step: any Hashable & Sendable, from whole: PartRoad<Whole>, hearing: PartSpeaker) {
+    init<Whole>(_ step: any Hashable & Sendable, from whole: PartRoad<Whole>, speaker: PartSpeaker) {
         path = .step(step, from: whole.path)
         identity = whole.identity.stepping(AnyHashable(step))
-        self.hearing = hearing
+        self.speaker = speaker
     }
 
     /// The part as `owner` holds it, read without recording; nil where a collection no longer has the element.
@@ -117,8 +117,8 @@ struct FieldIdentity: Equatable {
 
 /// Where every road starts: the state itself, as its storage holds it.
 final class WholeRoad<Value>: PartRoad<Value> {
-    override init(hearing: PartSpeaker) {
-        super.init(hearing: hearing)
+    override init(speaker: PartSpeaker) {
+        super.init(speaker: speaker)
     }
 
     override func get(_ owner: any AnyStateStorage) -> Value? {
@@ -142,7 +142,7 @@ final class PropertyRoad<Whole, Value>: PartRoad<Value> {
     init(_ keyPath: WritableKeyPath<Whole, Value> & Sendable, of whole: PartRoad<Whole>) {
         self.whole = whole
         self.keyPath = keyPath
-        super.init(keyPath, from: whole, hearing: whole.hearing)
+        super.init(keyPath, from: whole, speaker: whole.speaker)
     }
 
     override func get(_ owner: any AnyStateStorage) -> Value? {
@@ -190,8 +190,8 @@ final class ObjectRoad<Whole, Value>: PartRoad<Value> {
         self.whole = whole
         self.keyPath = keyPath
         // The object is heard where what holds it is: under nothing that follows, nothing is.
-        let observed = Whole.self is any Observable.Type && whole.hearing != .nothing
-        super.init(step, from: whole, hearing: observed ? .object : .nothing)
+        let observed = Whole.self is any Observable.Type && whole.speaker != .nothing
+        super.init(step, from: whole, speaker: observed ? .object : .nothing)
     }
 
     override func get(_ owner: any AnyStateStorage) -> Value? {
@@ -237,7 +237,7 @@ final class ElementRoad<Whole: MutableCollection>: PartRoad<Whole.Element> where
         self.whole = whole
         self.index = index
         last = LastElement(standing)
-        super.init(index, from: whole, hearing: whole.hearing)
+        super.init(index, from: whole, speaker: whole.speaker)
     }
 
     override func passed(in owner: any AnyStateStorage) -> [AnyObject] {

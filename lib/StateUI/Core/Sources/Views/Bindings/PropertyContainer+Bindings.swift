@@ -18,7 +18,7 @@ extension ModifiableElement {
         as passage: StatePassage<Value>
     ) -> Modified {
         Wearing.takes(node.declaration, property)
-        return setValue(property.token, on: state, mode: passage.mode, kind: passage.kind)
+        return setValue(property.token, on: state, direction: passage.direction, door: passage.door)
     }
 
     /// The same, for text: the host writes the words as the state changes,
@@ -35,7 +35,7 @@ extension ModifiableElement {
         as passage: StatePassage<String>
     ) -> Modified {
         Wearing.takes(node.declaration, property)
-        return setValue(property.token, on: state, mode: passage.mode)
+        return setValue(property.token, on: state, direction: passage.direction)
     }
 
     /// The same, for a value the host can animate - a number, a color, a
@@ -58,7 +58,7 @@ extension ModifiableElement {
         as passage: StatePassage<Value>
     ) -> Modified {
         Wearing.takes(node.declaration, property)
-        return setValue(property.token, on: state, mode: passage.mode, kind: passage.kind)
+        return setValue(property.token, on: state, direction: passage.direction, door: passage.door)
     }
 }
 
@@ -68,15 +68,15 @@ extension PropertyContainer {
     func setValue<Value: LaneValue>(
         _ property: Prop,
         on state: Binding<Value>,
-        mode: AttachmentDirection,
-        kind: AttachmentDoor
+        direction: AttachmentDirection,
+        door: AttachmentDoor
     ) -> Modified {
-        register(property, on: state, mode: mode, kind: kind, laneKind: Value.laneKind)
+        register(property, on: state, direction: direction, door: door, laneKind: Value.laneKind)
     }
 
     /// Carries a text property from a state by its token, through the host's one door for words.
-    func setValue(_ property: Prop, on state: Binding<String>, mode: AttachmentDirection) -> Modified {
-        register(property, on: state, mode: mode, kind: .text, laneKind: nil)
+    func setValue(_ property: Prop, on state: Binding<String>, direction: AttachmentDirection) -> Modified {
+        register(property, on: state, direction: direction, door: .text, laneKind: nil)
     }
 
     /// The registration both are written over.
@@ -84,17 +84,17 @@ extension PropertyContainer {
     private func register<Value: CarriedValue>(
         _ property: Prop,
         on state: Binding<Value>,
-        mode: AttachmentDirection,
-        kind: AttachmentDoor,
+        direction: AttachmentDirection,
+        door: AttachmentDoor,
         laneKind: LaneKind?
     ) -> Modified {
         // The image, never the value: nothing is read at build. A feed is the host's to write, and stands
         // beside no walked image.
-        guard !(kind == .feed && state.storage.imageIsChannel), let image = state.image else {
+        guard !(door == .feed && state.storage.imageIsChannel), let image = state.image else {
             complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
             return modified { _ in }
         }
-        if image.door == nil { image.door = kind }
+        if image.door == nil { image.door = door }
 
         state.storage.wearThemedPair()
 
@@ -102,8 +102,8 @@ extension PropertyContainer {
             $0.driven[property] = StateAttachment(
                 state: image,
                 conversion: state.conversion,
-                mode: mode,
-                kind: kind,
+                direction: direction,
+                door: door,
                 laneKind: laneKind,
                 values: property.facts.moves.union(Value.moving),
                 current: { state.wrappedValue.carried(in: .current) },
@@ -116,21 +116,21 @@ extension PropertyContainer {
     func setValue<Value: ChannelValue>(
         _ property: Prop,
         on state: Binding<Value>,
-        mode: AttachmentDirection,
-        kind: AttachmentDoor
+        direction: AttachmentDirection,
+        door: AttachmentDoor
     ) -> Modified {
-        if kind == .animated, let worn = onItsOwnersLane(property, state, mode: mode) { return worn }
+        if door == .animated, let worn = onItsOwnersLane(property, state, direction: direction) { return worn }
 
-        guard kind == .animated else {
-            guard !(kind == .feed && state.storage.imageIsChannel), let image = state.image else {
+        guard door == .animated else {
+            guard !(door == .feed && state.storage.imageIsChannel), let image = state.image else {
                 complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
                 return modified { _ in }
             }
-            if image.door == nil { image.door = kind }
+            if image.door == nil { image.door = door }
 
             state.storage.wearThemedPair()
 
-            return setValue(property, onImage: image, mode: mode, kind: kind,
+            return setValue(property, onImage: image, direction: direction, door: door,
                             moving: Value.moving, laneKind: Value.laneKind, conversion: state.conversion,
                             driving: DrivingState(state))
         }
@@ -143,7 +143,7 @@ extension PropertyContainer {
 
         state.storage.wearThemedPair()
 
-        return setValue(property, onImage: image, mode: mode, kind: kind,
+        return setValue(property, onImage: image, direction: direction, door: door,
                         moving: ChannelLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
                         driving: DrivingState(state))
     }
@@ -153,8 +153,8 @@ extension PropertyContainer {
     func setValue(
         _ property: Prop,
         onImage image: CarriedImage,
-        mode: AttachmentDirection,
-        kind: AttachmentDoor,
+        direction: AttachmentDirection,
+        door: AttachmentDoor,
         moving: MotionValues,
         laneKind: LaneKind,
         conversion: Conversion? = nil,
@@ -164,8 +164,8 @@ extension PropertyContainer {
             $0.driven[property] = StateAttachment(
                 state: image,
                 conversion: conversion,
-                mode: mode,
-                kind: kind,
+                direction: direction,
+                door: door,
                 laneKind: laneKind,
                 values: property.facts.moves.union(moving),
                 driving: driving)
@@ -177,17 +177,17 @@ extension PropertyContainer {
     /// a channel of its own. Nil for any other state.
     /// Design: docs/design/core/state.md#a-field-that-is-an-axis
     private func onItsOwnersLane<Value: ChannelValue>(
-        _ property: Prop, _ state: Binding<Value>, mode: AttachmentDirection
+        _ property: Prop, _ state: Binding<Value>, direction: AttachmentDirection
     ) -> Modified? {
         guard let field = state as? Binding<Double>, let axis = field.ownedAxis(), let lane = axis.lane,
-              let image = axis.consumer.image()
+              let image = axis.consumed.image()
         else { return nil }
 
         return modified {
             $0.driven[property] = StateAttachment(
                 state: image,
-                mode: mode,
-                kind: .animated,
+                direction: direction,
+                door: .animated,
                 laneKind: Double.laneKind,
                 values: property.facts.moves.union(ChannelLanes<Double>.moving),
                 driving: DrivingState(axis: field),
@@ -200,7 +200,7 @@ extension PropertyContainer {
     /// written over.
     /// Design: docs/design/views/bindings.md#binding-twins
     func animated<Value: ChannelValue>(_ property: Prop, by state: Binding<Value>) -> Modified {
-        if let worn = onItsOwnersLane(property, state, mode: .inOut) { return worn }
+        if let worn = onItsOwnersLane(property, state, direction: .inOut) { return worn }
 
         guard let image = state.storage.channelImage() else {
             complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
@@ -210,21 +210,21 @@ extension PropertyContainer {
 
         state.storage.wearThemedPair()
 
-        return setValue(property, onImage: image, mode: .inOut, kind: .animated,
+        return setValue(property, onImage: image, direction: .inOut, door: .animated,
                         moving: ChannelLanes<Value>.moving, laneKind: Value.laneKind, conversion: state.conversion,
                         driving: DrivingState(state))
     }
 
     /// A property the host sets as the state's value stands, with no animation;
     /// `.inOut` where the control reports it back, as a switch does.
-    func plain<Value: LaneValue>(_ property: Prop, by state: Binding<Value>, mode: AttachmentDirection = .out) -> Modified {
-        setValue(property, on: state, mode: mode, kind: .plain)
+    func plain<Value: LaneValue>(_ property: Prop, by state: Binding<Value>, direction: AttachmentDirection = .out) -> Modified {
+        setValue(property, on: state, direction: direction, door: .plain)
     }
 
     /// Text the host writes into a property as the state changes; `.inOut`
     /// where the user types into it.
-    func words(_ property: Prop, by state: Binding<String>, mode: AttachmentDirection = .out) -> Modified {
-        setValue(property, on: state, mode: mode)
+    func words(_ property: Prop, by state: Binding<String>, direction: AttachmentDirection = .out) -> Modified {
+        setValue(property, on: state, direction: direction)
     }
 
     /// A value modifier's binding twin over a member of the type its contract declares: the host walks the value
@@ -263,13 +263,13 @@ extension PropertyContainer {
         plain(property.token, by: state)
     }
 
-    /// `words(_:by:mode:)` over a text member.
+    /// `words(_:by:direction:)` over a text member.
     func words<Owner: WornContract>(
         _ property: ElementProperty<Owner, String>,
         by state: Binding<String>,
-        mode: AttachmentDirection = .out
+        direction: AttachmentDirection = .out
     ) -> Modified {
-        words(property.token, by: state, mode: mode)
+        words(property.token, by: state, direction: direction)
     }
 }
 

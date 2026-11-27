@@ -91,7 +91,7 @@ extension Node {
         props.merge(writing.props) { _, wrote in wrote }
         driven.merge(writing.driven) { _, wrote in wrote }
         motion = MotionPlan.merged(motion, under: writing.motion)
-        laws += writing.laws
+        motionDeclarations += writing.motionDeclarations
         for (name, handlers) in writing.events.sorted(by: { $0.key < $1.key }) {
             addHandlers(name, handlers)
         }
@@ -121,7 +121,7 @@ extension Node {
             props == kept.props,
             driven.count == kept.driven.count,
             motion == kept.motion,
-            laws.count == kept.laws.count,
+            motionDeclarations.count == kept.motionDeclarations.count,
             Set(events.keys) == Set(kept.events.keys),
             programs.isEmpty, kept.programs.isEmpty,
             watches.count == kept.watches.count,
@@ -141,7 +141,7 @@ extension Node {
         for (key, fresh) in driven {
             guard let old = kept.driven[key], fresh.ties(alike: old) else { return false }
         }
-        return zip(laws, kept.laws).allSatisfy { $0.key == $1.key && $0.mover == $1.mover && $0.owner === $1.owner }
+        return zip(motionDeclarations, kept.motionDeclarations).allSatisfy { $0.key == $1.key && $0.mover == $1.mover && $0.owner === $1.owner }
             && zip(describedReads, kept.describedReads).allSatisfy { $0.source != nil && $0.source === $1.source }
             && zip(watches, kept.watches).allSatisfy { $0.matches($1.value) == true }
             && zip(environments, kept.environments).allSatisfy { $0.key == $1.key && $0.object === $1.object }

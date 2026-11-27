@@ -256,7 +256,7 @@ final class StructuralEntryTests: XCTestCase {
     /// A NUMBER A STATE OWNS IS LEFT TO ITS STATE: the entry moves the others.
     func testANumberAStateOwnsIsLeftToIt() {
         let transition = Transition.symmetric(.opacity.combined(with: .translation(y: 12)))
-        let owned = HostStateAttachment(state: 7, mode: .in, kind: .animated, laneKind: nil)
+        let owned = HostStateAttachment(state: 7, direction: .in, door: .animated, laneKind: nil)
         let (runtime, _, element) = label([.transition: transition.propValue], driven: [.opacity: owned])
         XCTAssertNotNil(element.transition)
 

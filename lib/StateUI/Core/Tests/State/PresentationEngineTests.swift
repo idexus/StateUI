@@ -29,7 +29,7 @@ final class PresentationEngineTests: XCTestCase {
         XCTAssertTrue(image.hasChannel)
         XCTAssertEqual(
             followed(in: mounted),
-            [HostStateAttachment(state: x.number, mode: .inOut, kind: .animated, laneKind: .number)])
+            [HostStateAttachment(state: x.number, direction: .inOut, door: .animated, laneKind: .number)])
 
         let again = renders.render(following())
         XCTAssertEqual(followed(in: again), nil, "described again alike, the host is told nothing")

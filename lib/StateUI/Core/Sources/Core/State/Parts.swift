@@ -46,9 +46,9 @@ final class Parts {
     /// what its owner or its model holds as it is handed. One made for a spelling nothing says the changes of
     /// serves no road that hears: the road that hears takes its place.
     func source<Value>(of road: PartRoad<Value>, in owner: any AnyStateStorage) -> State<Value>.Storage {
-        if let known = known(Value.self, at: road.identity), known.hearing != .nothing || road.hearing == .nothing,
+        if let known = known(Value.self, at: road.identity), known.speaker != .nothing || road.speaker == .nothing,
            let storage = known.handed() {
-            switch known.hearing {
+            switch known.speaker {
             case .owner: break
             case .object: if known.catchUp(owner, landing: false, asked: true) { hear(road, in: owner) }
             case .nothing: known.show(owner, landing: true)
@@ -65,7 +65,7 @@ final class Parts {
             places[road.identity] = sources.count
             sources.append(StandingPart(made))
         }
-        if road.hearing == .object { hear(road, in: owner) }
+        if road.speaker == .object { hear(road, in: owner) }
         // Made a moment ago, it stands.
         return made.storage!
     }
@@ -156,7 +156,7 @@ final class ObjectHearing {
     static var armed = 0
 
     let identity: PartIdentity
-    private let passage: PassedObjects
+    private let passed: PassedObjects
     private weak var parts: Parts?
     private weak var owner: (any AnyStateStorage)?
 
@@ -164,14 +164,14 @@ final class ObjectHearing {
         self.identity = identity
         self.parts = parts
         self.owner = owner
-        passage = PassedObjects(passed)
+        self.passed = PassedObjects(passed)
     }
 
     /// Whether every object it was armed in still lives.
-    var stands: Bool { passage.stands }
+    var stands: Bool { passed.stands }
 
     /// Whether it was armed in these very objects.
-    func passes(_ objects: [AnyObject]) -> Bool { passage.passes(objects) }
+    func passes(_ objects: [AnyObject]) -> Bool { passed.passes(objects) }
 
     /// The model spoke, and its setter is done.
     func spoke() {

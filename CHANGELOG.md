@@ -215,12 +215,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `HostChannelLaneGroups` and `HostBoundary.journey(from:)` is `channelLanes(from:)`; in the host layer
   `JourneyCompletion` is `StateChannelCompletion`, and what `StateChannelOutput` called `journey` and `report` are
   `standing` and `reported`. The names alone change.
-- **For a host: what an attachment and a law are called.** `HostStateBinding` is `HostStateAttachment`, its
-  `StateKind` is `AttachmentDoor`, whose `.property` is `.animated`, and its `StateMode` is `AttachmentDirection`; the
-  aliases `HostStateMode`, `HostStateKind`, `HostLaneKind` and `HostStateValue` are gone - write `LaneKind` and
-  `CarriedForm`. `HostMotionLaw` is `MotionLawArithmetic` and `HostMotionSample` `MotionLawInstant`. A `MotionLaw`
-  is called a law wherever it is held or handed: `HostChannelLanes.law`, `HostTransition(law:)`,
-  `HostLayoutMotion(law:)`. The host layer does all of it.
+- **For a host: what an attachment and a law are called.** `HostStateBinding` is `HostStateAttachment`, whose `kind`
+  is its `door` (an `AttachmentDoor`, was `StateKind`, whose `.property` is `.animated`) and whose `mode` is its
+  `direction` (an `AttachmentDirection`, was `StateMode`); what holds one calls it an attachment
+  (`StateChannelOutput.attachment`, `StateChannel.attachment`). The aliases `HostStateMode`, `HostStateKind`,
+  `HostLaneKind` and `HostStateValue` are gone - write `LaneKind` and `CarriedForm`. `HostMotionLaw` is
+  `MotionLawArithmetic` and `HostMotionSample` `MotionLawInstant`. A `MotionLaw` is called a law wherever it is held
+  or handed: `HostChannelLanes.law`, `HostTransition(law:)`, `HostLayoutMotion(law:)`. The host layer does all of it.
 - **For a host: a layout says its room.** `TravelingPlaces.begin(width:)` is `begin(width:height:)`: a view
   entering or leaving wholly out of its room is moved out of sight: past its layout's room where that clips its
   content, else past the nearest scroller or page above, read off the frames the host reports.

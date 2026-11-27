@@ -144,7 +144,7 @@ extension State {
         /// A property of an observable model is asked for its model as the host speaks of it.
         /// Design: docs/design/core/state.md#an-observable-model
         private func tieToItsModel(_ image: CarriedImage) {
-            guard partOf?.road.hearing == .object else { return }
+            guard partOf?.road.speaker == .object else { return }
 
             image.catchUp = { [weak self] in self?.catchUpWithItsModel() }
         }
@@ -222,13 +222,13 @@ extension State {
         /// The seat of the engine that animates this state, made as an `engine(animating:)` is first declared
         /// for it.
         /// Design: docs/design/core/channels.md#an-engine-that-animates
-        var animatorSeat: AnimatingEngine?
+        var animatingEngine: AnimatingEngine?
 
         /// Whether an engine of the application's animates this state now: one is mounted for it, alone.
-        var engineAnimates: Bool { animatorSeat?.engine != nil }
+        var engineAnimates: Bool { animatingEngine?.engine != nil }
 
         func animatorSettled(_ engine: Int?, disagreeing: Bool) {
-            animatorSeat?.settle(engine, ending: disagreeing ? .superseded : .detached)
+            animatingEngine?.settle(engine, ending: disagreeing ? .superseded : .detached)
         }
 
         /// Whether any build ever read this state - sticky, and what a write consults
@@ -488,7 +488,7 @@ extension State.Storage where Value: ChannelValue {
                 // What follows the sample, and the axes each asks of: the whole of it, or one number.
                 return [(presentation, ~0)] + laneWatches.map { (watch: $0.value, axes: CarriedImage.bit(of: $0.key)) }
             }
-            made.closed = { [weak self] in self?.animatorSeat?.end(.detached, afterPresentation: false) }
+            made.closed = { [weak self] in self?.animatingEngine?.end(.detached, afterPresentation: false) }
             image = made
             imageIsChannel = true
             held = nil
@@ -517,7 +517,7 @@ extension State.Storage where Value: ChannelValue {
 
                 // An engine's state: a newer destination ends the movements handed to the engine before it.
                 let engineAnimates = lanes.law.kind == .custom
-                if engineAnimates { self?.animatorSeat?.end(.superseded, afterPresentation: false) }
+                if engineAnimates { self?.animatingEngine?.end(.superseded, afterPresentation: false) }
 
                 // Nobody animates it - no consumer, and no engine: the value lands where it is sent.
                 // Design: docs/design/core/state.md#a-state-nobody-wears
@@ -553,7 +553,7 @@ extension State.Storage where Value: ChannelValue {
             hostSnap = { [weak self] landed in
                 var lanes = Self.channelLanes(on: made)
 
-                self?.animatorSeat?.end(.superseded, afterPresentation: false)
+                self?.animatingEngine?.end(.superseded, afterPresentation: false)
 
                 lanes.value = landed
                 lanes.destination = landed

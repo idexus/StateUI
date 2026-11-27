@@ -16,7 +16,7 @@ protocol ChannelBinding<Value> {
 
     /// Ties `property` of `element` to the state, as a value the host walks.
     func tie<Element: PropertyContainer>(
-        _ property: Prop, of element: Element, mode: AttachmentDirection, kind: AttachmentDoor
+        _ property: Prop, of element: Element, direction: AttachmentDirection, door: AttachmentDoor
     ) -> Element.Modified
 }
 
@@ -32,8 +32,8 @@ extension Binding: ChannelBinding where Value: ChannelValue {
     var going: Value { storage.value }
 
     func tie<Element: PropertyContainer>(
-        _ property: Prop, of element: Element, mode: AttachmentDirection, kind: AttachmentDoor
+        _ property: Prop, of element: Element, direction: AttachmentDirection, door: AttachmentDoor
     ) -> Element.Modified {
-        element.setValue(property, on: self, mode: mode, kind: kind)
+        element.setValue(property, on: self, direction: direction, door: door)
     }
 }

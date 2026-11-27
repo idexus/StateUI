@@ -10,7 +10,7 @@ struct StateAxis {
     let state: ObjectIdentifier
 
     /// The walked image the host carries that state on, made as its consumer mounts.
-    let consumer: ConsumedChannel
+    let consumed: ConsumedChannel
 
     /// The number, from the state's value, and its place among the state's lanes; no place where it is a field
     /// of a state of several numbers whose axes do not name it - nothing the host walks.
@@ -28,7 +28,7 @@ protocol AxisOwner: AnyObject {
     func lane(of keyPath: AnyKeyPath) -> Int?
 
     /// The consumer of the state's channel, whatever number of it is moved.
-    var axisConsumer: ConsumedChannel { get }
+    var axisConsumed: ConsumedChannel { get }
 
     /// The image the host shows the state on, while it has a channel there.
     var shownChannel: CarriedImage? { get }
@@ -59,7 +59,7 @@ extension State.Storage: AxisOwner where Value: LayoutParameters {
         Value.axes.firstIndex { $0 == keyPath }
     }
 
-    var axisConsumer: ConsumedChannel {
+    var axisConsumed: ConsumedChannel {
         ConsumedChannel(image: { [self] in channelImage() }, laneKind: Value.laneKind)
     }
 
@@ -100,7 +100,7 @@ extension Binding where Value == Double {
 
         let storage = storage
         return StateAxis(
-            state: ObjectIdentifier(storage), consumer: ConsumedChannel(of: self), keyPath: \Double.self,
+            state: ObjectIdentifier(storage), consumed: ConsumedChannel(of: self), keyPath: \Double.self,
             lane: Double.axes.firstIndex(of: \.self), owner: storage)
     }
 }

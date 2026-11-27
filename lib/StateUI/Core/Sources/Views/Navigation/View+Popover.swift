@@ -72,7 +72,7 @@ struct PopoverElement: ElementView {
     /// writes false.
     init(content: @escaping () -> [Node], presented state: Binding<Bool>) {
         node.producer = content
-        self = plain(PresentedElementContract.isPresented.token, by: state, mode: .inOut)
+        self = plain(PresentedElementContract.isPresented.token, by: state, direction: .inOut)
         node.destroying.append { if state.wrappedValue { state.wrappedValue = false } }
     }
 

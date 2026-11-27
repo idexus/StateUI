@@ -344,7 +344,7 @@ public struct Node {
     var motion: MotionPlan?
 
     /// The laws it declares for how states travel - what `.motionLaw(_:for:)` wrote (MotionDeclarations.swift).
-    var laws: [MotionDeclarations.Declaration] = []
+    var motionDeclarations: [MotionDeclarations.Declaration] = []
 
     /// The values `.onChanged` watches, in written order (Changes.swift).
     var watches: [ChangeWatch] = []

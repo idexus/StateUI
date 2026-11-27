@@ -134,8 +134,8 @@ final class FieldLaneCycleTests: XCTestCase {
         let standing = HostChannelLanes(
             value: [1, 2], destination: [1, 4], velocity: [0, 0],
             law: .eased(.milliseconds(320), curve: .linear), completion: nil, stopped: 0)
-        let whole = HostStateAttachment(state: 7, mode: .inOut, kind: .animated, laneKind: .number)
-        let lane = HostStateAttachment(state: 7, mode: .inOut, kind: .animated, laneKind: .number, lane: 1)
+        let whole = HostStateAttachment(state: 7, direction: .inOut, door: .animated, laneKind: .number)
+        let lane = HostStateAttachment(state: 7, direction: .inOut, door: .animated, laneKind: .number, lane: 1)
 
         for order in [[whole, lane], [lane, whole], [lane]] {
             let animator = Animator()
@@ -148,7 +148,7 @@ final class FieldLaneCycleTests: XCTestCase {
             channels.follow(animator.advance(to: 100))
 
             let said = try XCTUnwrap(channels.takeOutputs().last)
-            XCTAssertNil(said.binding.lane, "the channel took a lane's binding for its own: \(order.map(\.lane))")
+            XCTAssertNil(said.attachment.lane, "the channel took a lane's binding for its own: \(order.map(\.lane))")
             XCTAssertEqual(said.standing.value.count, 2)
         }
     }

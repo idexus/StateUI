@@ -70,7 +70,7 @@ extension VisualElement {
     ///   - binding: the state, or the part of one, the law is for.
     /// - Returns: the view, with the law declared on it.
     public func motionLaw<Value: ChannelValue>(_ law: MotionLaw, for binding: Binding<Value>) -> Modified {
-        modified { node in node.laws.append(binding.law(law)) }
+        modified { node in node.motionDeclarations.append(binding.law(law)) }
     }
 
     /// Who this view is among its siblings: its key across renders.

@@ -210,9 +210,9 @@ final class PartBindingTests: XCTestCase {
         let patch = renders.render(DraftEditor(draft: draft.projectedValue, counts: counts).node)
 
         return (
-            try XCTUnwrap(find("field", in: patch)?.driven?.bindings[.text]?.state),
-            try XCTUnwrap(find("slider", in: patch)?.driven?.bindings[.value]?.state),
-            try XCTUnwrap(find("bar", in: patch)?.driven?.bindings[.opacity]?.state))
+            try XCTUnwrap(find("field", in: patch)?.driven?.attachments[.text]?.state),
+            try XCTUnwrap(find("slider", in: patch)?.driven?.attachments[.value]?.state),
+            try XCTUnwrap(find("bar", in: patch)?.driven?.attachments[.opacity]?.state))
     }
 
     /// What the state carried under `number` holds, as this side last wrote it or the host last reported it.
@@ -247,10 +247,10 @@ final class PartBindingTests: XCTestCase {
         }.node)
 
         return (
-            try XCTUnwrap(find("measured", in: patch)?.driven?.bindings[CaliperContract.measured.token]?.state),
-            try XCTUnwrap(find("width", in: patch)?.driven?.bindings[.value]?.state),
-            try XCTUnwrap(find("scroller", in: patch)?.driven?.bindings[.scrollOffset]?.state),
-            try XCTUnwrap(find("y", in: patch)?.driven?.bindings[.value]?.state))
+            try XCTUnwrap(find("measured", in: patch)?.driven?.attachments[CaliperContract.measured.token]?.state),
+            try XCTUnwrap(find("width", in: patch)?.driven?.attachments[.value]?.state),
+            try XCTUnwrap(find("scroller", in: patch)?.driven?.attachments[.scrollOffset]?.state),
+            try XCTUnwrap(find("y", in: patch)?.driven?.attachments[.value]?.state))
     }
 
     // MARK: - A form over one record
@@ -378,13 +378,13 @@ final class PartBindingTests: XCTestCase {
     func testAFieldMadeBeforeAdoptionLendsTheAdoptedRecord() throws {
         let renders = Renders()
         let first = renders.render(EarlyField(seed: 0.2, revision: 0).node)
-        let original = try XCTUnwrap(find("slider", in: first)?.driven?.bindings[.value]?.state)
-        let percent = try XCTUnwrap(find("percent", in: first)?.driven?.bindings[.value]?.state)
+        let original = try XCTUnwrap(find("slider", in: first)?.driven?.attachments[.value]?.state)
+        let percent = try XCTUnwrap(find("percent", in: first)?.driven?.attachments[.value]?.state)
 
         let fresh = EarlyField(seed: 0.9, revision: 1)
         let next = renders.render(fresh.node)
         // A tie that stands crosses as nothing; one sent again names its state.
-        let carried = find("slider", in: next)?.driven?.bindings[.value]?.state ?? original
+        let carried = find("slider", in: next)?.driven?.attachments[.value]?.state ?? original
 
         XCTAssertEqual(fresh.owner.progress, 0.2, "the record adopted")
         XCTAssertEqual(carried, original, "the field's binding carries the adopted record's field, on its number")
@@ -392,7 +392,7 @@ final class PartBindingTests: XCTestCase {
         dragged(carried, to: 0.4)
         XCTAssertEqual(fresh.owner.progress, 0.4, "the control's report reached the owner")
 
-        dragged(find("percent", in: next)?.driven?.bindings[.value]?.state ?? percent, to: 60)
+        dragged(find("percent", in: next)?.driven?.attachments[.value]?.state ?? percent, to: 60)
         XCTAssertEqual(fresh.owner.progress, 0.6, "the conversion's way back reached it too")
     }
 
@@ -465,7 +465,7 @@ final class PartBindingTests: XCTestCase {
         let flags = State([false, false, false])
         let renders = Renders()
         let patch = renders.render(VStack { Switch(flags.projectedValue[1]).id("second") }.node)
-        let tie = try XCTUnwrap(find("second", in: patch)?.driven?.bindings[.isOn]?.state)
+        let tie = try XCTUnwrap(find("second", in: patch)?.driven?.attachments[.isOn]?.state)
 
         moved(tie, to: 1)
         XCTAssertEqual(flags.wrappedValue, [false, true, false], "the switch wrote its own position")
@@ -528,7 +528,7 @@ final class PartBindingTests: XCTestCase {
             Caliper().measured(into: room.projectedValue).id("measured")
             Slider(room.projectedValue.width).maximum(100).id("slider")
         }.node)
-        let tie = try XCTUnwrap(find("slider", in: patch)?.driven?.bindings[.value]?.state)
+        let tie = try XCTUnwrap(find("slider", in: patch)?.driven?.attachments[.value]?.state)
 
         dragged(tie, to: 90)
         XCTAssertEqual(room.wrappedValue, Rect(x: 0, y: 0, width: 90, height: 20), "the side alone moved")
@@ -680,7 +680,7 @@ final class PartBindingTests: XCTestCase {
         XCTAssertEqual(model.wrappedValue.name, "posted")
 
         let patch = renders.render(VStack { TextField(name).id("field") }.node)
-        let tie = try XCTUnwrap(find("field", in: patch)?.driven?.bindings[.text]?.state)
+        let tie = try XCTUnwrap(find("field", in: patch)?.driven?.attachments[.text]?.state)
         XCTAssertTrue(hasComplained("reaches a property of an object"))
         XCTAssertEqual(held(tie, as: String.self), "posted", "the field shows the value as built")
 

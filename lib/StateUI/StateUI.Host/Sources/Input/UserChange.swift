@@ -91,7 +91,7 @@ extension MountedElement {
         guard lifecycle == .active else { return }
         var reported = false
         if let carried = CarriedForm(carrying: value), let binding = driven[property] {
-            if case .lanes(let lanes) = carried, binding.kind == .animated {
+            if case .lanes(let lanes) = carried, binding.door == .animated {
                 reported = runtime.take(lanes, through: binding)
             } else {
                 reported = runtime.report(carried, through: binding)

@@ -40,7 +40,7 @@ extension RefreshElement {
     /// - Parameter state: the state the spinner follows, and the pull writes into.
     /// - Returns: the element, showing and reporting that state.
     public func isRefreshing(_ state: Binding<Bool>) -> Modified {
-        plain(RefreshElementContract.isRefreshing.token, by: state, mode: .inOut)
+        plain(RefreshElementContract.isRefreshing.token, by: state, direction: .inOut)
     }
 
     /// Whether the user can pull to refresh - by default wherever the element hears the pull, through

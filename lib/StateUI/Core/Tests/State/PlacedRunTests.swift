@@ -90,7 +90,7 @@ final class PlacedRunTests: XCTestCase {
 
         XCTAssertEqual(
             patch.driven?[CaliperContract.measured.token],
-            HostStateAttachment(state: room.number, mode: .in, kind: .feed, laneKind: .number))
+            HostStateAttachment(state: room.number, direction: .in, door: .feed, laneKind: .number))
     }
 
     /// A DRAWING ORDER IS WRITTEN AS AN ORDER, never as the number the

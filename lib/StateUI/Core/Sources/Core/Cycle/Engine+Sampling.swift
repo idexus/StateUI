@@ -9,7 +9,7 @@ struct SampledState<Value: ChannelValue> {
     let watch: any EngineWatch
 
     /// The state's channel, which the engine is a consumer of while its view stands.
-    let consumer: ConsumedChannel
+    let consumed: ConsumedChannel
 
     /// The host's last word of the channel; nil with none.
     private let said: () -> ChannelSample?
@@ -25,7 +25,7 @@ struct SampledState<Value: ChannelValue> {
         if let axis = (binding as? Binding<Double>)?.ownedAxis(), let lane = axis.lane {
             let lanes = axis.owner.laneWatch(lane)
             watch = lanes
-            consumer = axis.consumer
+            consumed = axis.consumed
             said = { lanes.sample }
             awaited = { [weak owner = axis.owner] in
                 (owner?.shownChannel?.awaited ?? 0) & CarriedImage.bit(of: lane) != 0
@@ -35,7 +35,7 @@ struct SampledState<Value: ChannelValue> {
 
         let storage = binding.storage
         watch = storage.presentation
-        consumer = ConsumedChannel(of: binding)
+        consumed = ConsumedChannel(of: binding)
         said = { storage.shownChannel?.sample }
         awaited = { (storage.shownChannel?.awaited ?? 0) != 0 }
     }
@@ -95,10 +95,10 @@ extension ModifiableElement {
         let head = SampledState(first)
         let rest = (repeat SampledState(each more))
         var follows: [any EngineWatch] = [head.watch]
-        var consumes = [head.consumer]
+        var consumes = [head.consumed]
         for state in repeat each rest {
             follows.append(state.watch)
-            consumes.append(state.consumer)
+            consumes.append(state.consumed)
         }
 
         return engine(follows, consuming: consumes, priority: priority) { cycle in

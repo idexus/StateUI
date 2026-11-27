@@ -22,7 +22,7 @@ public struct StatePassage<Value>: Equatable, Sendable {
     public static var twoWay: Self { Self(way: .twoWay) }
 
     /// Which way the value crosses at the host.
-    var mode: AttachmentDirection {
+    var direction: AttachmentDirection {
         switch way {
         case .oneWay: .out
         case .twoWay, .animated: .inOut
@@ -31,7 +31,7 @@ public struct StatePassage<Value>: Equatable, Sendable {
     }
 
     /// Which of the host's doors a value of numbers goes through.
-    var kind: AttachmentDoor {
+    var door: AttachmentDoor {
         switch way {
         case .oneWay, .twoWay: .plain
         case .feed: .feed

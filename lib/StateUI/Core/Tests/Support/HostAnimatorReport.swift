@@ -11,12 +11,12 @@ import XCTest
 enum HostAnimatorReport {
     /// The binding a host wears `state` by and the lanes it reads off the board for it - what the board wrote since
     /// read first, as a host reads it; nil for a state the host carries no channel of.
-    static func standing(_ state: Int32) -> (binding: HostStateAttachment, lanes: HostChannelLanes)? {
+    static func standing(_ state: Int32) -> (attachment: HostStateAttachment, lanes: HostChannelLanes)? {
         guard let storage = Renderer.shared.storage(of: state), let kind = storage.door else { return nil }
 
-        let binding = HostStateAttachment(state: state, mode: .inOut, kind: kind, laneKind: storage.laneKind)
+        let attachment = HostStateAttachment(state: state, direction: .inOut, door: kind, laneKind: storage.laneKind)
         _ = Renderer.shared.board.dirty()
-        return HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)).map { (binding, $0) }
+        return HostBoundary.value(for: attachment).flatMap(HostBoundary.channelLanes(from:)).map { (attachment, $0) }
     }
 
     /// `state` as the host's animator leaves a movement that ended: at its destination, standing still.
@@ -40,19 +40,19 @@ enum HostAnimatorReport {
 extension HostBoundary {
     /// A whole value the user set on a control.
     @discardableResult
-    static func report(_ value: CarriedForm, through binding: HostStateAttachment) -> Bool {
-        report(value, through: binding, origin: .user)
+    static func report(_ value: CarriedForm, through attachment: HostStateAttachment) -> Bool {
+        report(value, through: attachment, origin: .user)
     }
 
     /// Where a channel stands on the frame at `time`: the user's where the report moves the destination - a thumb
     /// dragged - the animation's otherwise.
     @discardableResult
     static func report(
-        _ lanes: HostChannelLanes, updating update: HostChannelLaneGroups, through binding: HostStateAttachment,
+        _ lanes: HostChannelLanes, updating update: HostChannelLaneGroups, through attachment: HostStateAttachment,
         at time: Double = 0
     ) -> Bool {
         report(
-            lanes, updating: update, through: binding, at: time,
+            lanes, updating: update, through: attachment, at: time,
             origin: update.contains(.destination) ? .user : .animation)
     }
 }

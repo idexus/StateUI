@@ -141,7 +141,7 @@ final class AnchorTests: XCTestCase {
             Plain().motionLaw(law, for: phase.projectedValue).samples(\.layoutFrame, into: room.projectedValue)
         }.node.built.children.first)
         XCTAssertEqual(composed.type, .text)
-        XCTAssertEqual(composed.laws.count, 1, "a law written on a composed view")
+        XCTAssertEqual(composed.motionDeclarations.count, 1, "a law written on a composed view")
         XCTAssertEqual(composed.shownReadings.count, 1, "a reading written on a composed view")
 
         let anchor = try XCTUnwrap(VStack {
@@ -153,8 +153,8 @@ final class AnchorTests: XCTestCase {
         let held = try XCTUnwrap(anchor.children.first)
         XCTAssertEqual(anchor.type, .anchor)
         XCTAssertEqual(anchor.watches.count, 1, "what outlives the branch stays on the anchor")
-        XCTAssertTrue(anchor.laws.isEmpty && anchor.shownReadings.isEmpty && anchor.props.isEmpty)
-        XCTAssertEqual(held.laws.count, 2, "a law written before the anchor and after")
+        XCTAssertTrue(anchor.motionDeclarations.isEmpty && anchor.shownReadings.isEmpty && anchor.props.isEmpty)
+        XCTAssertEqual(held.motionDeclarations.count, 2, "a law written before the anchor and after")
         XCTAssertEqual(held.shownReadings.count, 1, "a reading written after the anchor, once")
         XCTAssertEqual(held.props[.isEnabled], .bool(false), "a value asked as it is described")
     }

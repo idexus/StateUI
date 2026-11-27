@@ -612,9 +612,9 @@
         describedMotion.presentedValue(for: DescribedKey(mount: mount, property: property))
     }
 
-    func presentedValue(for binding: HostStateAttachment, from carried: CarriedForm) -> CarriedForm {
+    func presentedValue(for attachment: HostStateAttachment, from carried: CarriedForm) -> CarriedForm {
         stateChannels.presentedValue(
-            for: binding, from: carried, now: patchTime ?? now(), reducesMotion: patchReducesMotion ?? reducesMotion())
+            for: attachment, from: carried, now: patchTime ?? now(), reducesMotion: patchReducesMotion ?? reducesMotion())
     }
 
     /// Consumers of state channels came or went: settled once the message being applied is whole, at once outside
