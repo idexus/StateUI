@@ -1,4 +1,4 @@
-# revision 49.1
+# revision 50.1
 Button.layoutFrameChanged: ✅
 Button.margin: ✅
 Button.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.

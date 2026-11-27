@@ -134,6 +134,7 @@ final class WinUIMotionTests: XCTestCase {
             host.step()
             XCTAssertTrue(stateui_winui_holds_frames(), "frames while it moves")
             host.settle(until: { arrived.wrappedValue })
+            XCTAssertTrue(arrived.wrappedValue, "the movement reached its destination")
             for _ in 0..<10 { host.step() }
             XCTAssertFalse(host.frameClock.held)
             XCTAssertFalse(stateui_winui_holds_frames(), "and none once it stands again")

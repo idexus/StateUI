@@ -94,21 +94,22 @@
     }
 
     /// A pressed look over a property a state carries covers it: the native control holds the look while the press
-    /// holds and the state's value again as it lets go, and the state itself is never written.
+    /// holds - the state written meanwhile included - and the state's value as it lets go; the tap is heard, and the
+    /// look never writes the state.
     @MainActor
     static var coversABoundLook: ConformanceCase {
         ConformanceCase("ZStack.aPressedLookCoversABoundBackground", proves: [
             Covered(ViewContract.tapped, on: "ZStack"),
         ], needs: [Covered(BackgroundElementContract.background, on: "ZStack")]) { s in
-            let tint = State(wrappedValue: Color.steelBlue)
-            s.start {
+            let (clock, tint, tapped) = (TestClock(), State(wrappedValue: Color.steelBlue), Received<String>())
+            s.start(clock: clock) {
                 VStack {
                     ZStack { Text("Row") }
                         .width(80)
                         .height(40)
                         .background(tint.projectedValue)
                         .controlState(.pressed) { $0.background(.firebrick) }
-                        .onTapped {}
+                        .onTapped { tapped.values.append("tapped") }
                         .id("row")
                 }
                 .horizontalAlignment(.start)
@@ -121,11 +122,17 @@
             try s.perform(.pressDown(at: Point(x: 40, y: 20)), on: row)
             try s.settle { try background() == .color(.firebrick) }
             s.expect(try background(), .color(.firebrick), "the pressed look covers the state's value")
-            s.expect(tint.wrappedValue, .steelBlue, "and the state is not written")
+
+            tint.wrappedValue = .gold
+            s.frames(of: clock, until: clock.now + 600)
+            s.expect(try background(), .color(.firebrick), "and the state written beneath it")
+            s.expect(tint.wrappedValue, .gold, "the state the program's alone")
 
             try s.perform(.lift(at: Point(x: 40, y: 20)), on: row)
-            try s.settle { try background() == .color(.steelBlue) }
-            s.expect(try background(), .color(.steelBlue), "the state's value again")
+            try s.settle { try background() == .color(.gold) }
+            s.expect(try background(), .color(.gold), "let go, the state's value as it stands now")
+            s.settle { tapped.values == ["tapped"] }
+            s.expect(tapped.values, ["tapped"], "the tap heard")
         }
     }
 
