@@ -222,7 +222,9 @@ alone from a sample, at the speed it has.
 The built-in `Walked` values are `Double`, `Point`, `Rect`, `Insets`, and
 `Color`. Each has a fixed set of numeric lanes. A field that is an axis of a
 state of several numbers (`$table.zoom`) is one lane of that state's channel;
-its own channel moves and stops that lane alone.
+its own channel moves and stops that lane alone - where an engine animates the
+whole state, a stop of an axis the engine moves ends the engine's one
+movement.
 
 A state is shown once a control, a driven modifier or a scroller is handed
 it; an engine sampling it counts too, while a reading of what a view shows
@@ -378,11 +380,10 @@ for it.
 | for a conversion's result, `for: barWidth` | the result's: it travels under it as its sources are written |
 
 Numbers of one state written in one turn travel under one motion, the last
-laid; written a frame apart, each goes under its own. A hand let go still
-comes to rest under the one law the state's channel holds: the law every
-number of it goes by, else the last write's - so where the axes of one state
-declare laws of their own, a hand on one axis after a write of another rests
-under that other's law, and before any write under the application's.
+laid; written a frame apart, each goes under its own. A hand let go still, a
+wheel's notch or a hand taken away rests each number under the law declared
+for it - its own axis's, else the whole state's, else the application's -
+whatever was written last.
 
 ### Commanded through its channel
 
@@ -457,8 +458,9 @@ again, the slider still mounted.
 A field has a channel of its own, `$draft.progress.motionChannel`. A field
 that is an axis of its state has the channel of that axis alone:
 `try $table.zoom.motionChannel?.stop()` stops the zoom and leaves the other
-axes travelling - unless an engine animates the whole state, whose one
-movement a stop of any axis ends whole.
+axes travelling. Where an engine animates the whole state, a stop of an axis
+the engine moves ends its one movement whole, and a stop of an axis at rest
+stops nothing.
 
 A `MotionChannel` stands for the channel it was taken on and keeps nothing
 alive. Kept past the last view showing the state, it refuses - `move` answers
