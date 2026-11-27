@@ -123,9 +123,10 @@ struct Journey<Value: Walked> {
         }
         let name = storage.origin ?? "a state"
         // An engine's movement is the engine's to stop, and one movement: the host walks nothing of it, and a
-        // number of it that moves stops it whole - at rest, as a put leaves it, there is nothing to stop.
+        // number of it that moves stops it whole. At rest nothing is written: a movement the engine left open
+        // there hears `.stopped`, and a put waiting for its frame is left to it.
         guard !storage.engineAnimates else {
-            guard !moving.isEmpty else { return }
+            guard !moving.isEmpty else { return storage.animatorSeat?.end(.stopped, afterPresentation: false) ?? () }
             guard storage.admits(standing.value) else {
                 throw StateUIError.notPerformed(act: "stop", reason: "`\(name)` refuses the value it stands at")
             }

@@ -135,6 +135,80 @@ final class EngineMotionTests: XCTestCase {
         _ = renders
     }
 
+    /// A STOP ANSWERS A MOVEMENT THE ENGINE LEFT OPEN AT ITS DESTINATION: stopped, and nothing written.
+    func testAStopAnswersAMovementTheEngineLeftOpen() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Settling(handle: handle).node], id: "root"))
+        let offset = try XCTUnwrap(handle.offset)
+        cycle(at: 0)
+        let run = try XCTUnwrap(offset.motionChannel).move(to: 50)
+        cycle(at: 16)
+        XCTAssertNil(run.outcome, "the engine stands there and finished nothing")
+        let stamp = offset.storage.stamp
+
+        try XCTUnwrap(offset.motionChannel).stop()
+
+        XCTAssertEqual(run.outcome, .stopped)
+        XCTAssertEqual(offset.storage.stamp, stamp, "nothing written")
+        _ = renders
+    }
+
+    /// A STOPPED ENGINE'S STATE IS SAMPLED WHERE IT STOOD: an engine sampling it reads the stop - there, going
+    /// nowhere, still.
+    func testAStoppedEnginesStateIsSampledWhereItStood() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Dot(handle: handle, sampled: true).node], id: "root"))
+        let offset = try XCTUnwrap(handle.offset)
+        cycle(at: 0)
+        _ = try XCTUnwrap(offset.motionChannel).move(to: 50)
+        cycle(at: 16)
+        cycle(at: 32)
+
+        try XCTUnwrap(offset.motionChannel).stop()
+        let stood = offset.wrappedValue
+        cycle(at: 48)
+
+        let read = try XCTUnwrap(handle.read.last)
+        XCTAssertEqual(read.value, stood, accuracy: 0.000_1)
+        XCTAssertEqual(read.destination, stood, accuracy: 0.000_1)
+        XCTAssertEqual(read.velocity, 0)
+        _ = renders
+    }
+
+    /// A PUT ITS LAST RECEIVER LEAVES BEFORE ANY FRAME IS DETACHED: nothing showed it there.
+    func testAPutWhoseLastReceiverLeavesBeforeAFrameIsDetached() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Dot(handle: handle).node], id: "root"))
+        let channel = try XCTUnwrap(handle.offset?.motionChannel)
+        cycle(at: 0)
+
+        let put = try channel.move(to: 10, .none)
+        renders.render(stack([], id: "root"))
+        for finished in cycle(at: 16) { HostBoundary.complete(finished.completion, as: finished.outcome) }
+
+        XCTAssertEqual(put.outcome, .detached)
+    }
+
+    /// A FINISHED TOKEN KEPT PAST ITS CALL WRITES NOTHING AND IS SAID NOTHING OF: only an update in the frame it
+    /// finished is said.
+    func testAFinishedTokenKeptPastItsCallIsSaidNothing() throws {
+        let handle = Handle()
+        let renders = Renders()
+        renders.render(stack([Keeping(handle: handle).node], id: "root"))
+        let offset = try XCTUnwrap(handle.offset)
+        cycle(at: 0)
+        _ = try XCTUnwrap(offset.motionChannel).move(to: 50)
+        cycle(at: 16)
+        XCTAssertNil(offset.storage.animatorSeat?.finished, "the call that finished is over: nothing is said of it")
+
+        try XCTUnwrap(handle.kept).update(value: 7, velocity: 0)
+        XCTAssertEqual(offset.storage.journeyLanes?.value, 50, "nothing written")
+        _ = renders
+    }
+
     /// A FINISHED MOVEMENT TAKES NO UPDATE IN ITS FRAME: what is answered reached is what the frame shows.
     func testAFinishedMovementTakesNoUpdateInItsFrame() throws {
         let handle = Handle()
@@ -575,22 +649,32 @@ final class EngineMotionTests: XCTestCase {
     }
 }
 
-/// Where the dot's state is lent out to the test, and how often its arithmetic ran.
+/// Where the dot's state is lent out to the test, how often its arithmetic ran, what an engine sampling it read,
+/// and a call's motion kept past it.
 @MainActor
 private final class Handle {
     var offset: Binding<Double>?
     var ran = 0
+    var read: [(value: Double, destination: Double, velocity: Double)] = []
+    var kept: EngineMotion<Double>?
 }
 
-/// A dot an engine of its own springs to where its state is sent.
+/// A dot an engine of its own springs to where its state is sent - and another engine samples, where `sampled`.
 private struct Dot: View {
     @State private var offset = 0.0
     let handle: Handle
+    var sampled = false
 
     var body: some View {
         handle.offset = $offset
-        return Rectangle()
-            .translationX($offset)
+        let dot = Rectangle().translationX($offset)
+        let read = sampled
+            ? dot.engine(sampling: $offset) { _, sample in
+                handle.read.append((sample.value, sample.destination, sample.velocity))
+                return .wait
+            }
+            : dot
+        return read
             .engine(animating: $offset) { cycle, motion in
                 handle.ran += 1
                 let seconds = cycle.elapsedSeconds
@@ -619,6 +703,39 @@ private struct Overshooting: View {
             .engine(animating: $offset) { _, motion in
                 motion.finish()
                 motion.update(value: motion.destination + 10, velocity: 0)
+                return .wait
+            }
+    }
+}
+
+/// A dot whose engine puts the value at its destination, still, and waits without finishing.
+private struct Settling: View {
+    @State private var offset = 0.0
+    let handle: Handle
+
+    var body: some View {
+        handle.offset = $offset
+        return Rectangle()
+            .translationX($offset)
+            .engine(animating: $offset) { _, motion in
+                motion.update(value: motion.destination, velocity: 0)
+                return .wait
+            }
+    }
+}
+
+/// A dot whose engine finishes at once and keeps the call's motion past it.
+private struct Keeping: View {
+    @State private var offset = 0.0
+    let handle: Handle
+
+    var body: some View {
+        handle.offset = $offset
+        return Rectangle()
+            .translationX($offset)
+            .engine(animating: $offset) { _, motion in
+                motion.finish()
+                handle.kept = motion
                 return .wait
             }
     }

@@ -504,9 +504,12 @@ kept is let go: the value stands at a color between two, which no pair names.
 A state with no channel is unaffected.
 
 A state an engine animates is one movement, the engine's: a number of it that
-moves stops it whole, and one at rest - as a put leaves it - stops nothing. The value the engine showed is the state's first, so one
+moves stops it whole. At rest nothing is written: a movement the engine left
+open there - its value put at the destination, never finished - hears
+`.stopped`, and a put waiting for its frame is left to it. The value the engine showed is the state's first, so one
 it refuses throws as above; taken, the waiters hear `.stopped`, the state is
-put where it stood - value, destination and speed still - and the engine idles
+put where it stood - value, destination and speed still, offered as its
+sample, so an engine sampling the state reads the stop - and the engine idles
 until the state is written again, as after a `.none` move
 ([an engine that animates](#an-engine-that-animates)).
 
@@ -563,7 +566,8 @@ way, and the movements handed to it.
                        and offers them as the frame's sample; no destination
   finish               lays the value on its destination, still, and ends the
                        movements handed over `.reached(.animated)`; the call is
-                       over - an update after it writes nothing and is said
+                       over - an update after it in that call writes nothing and is said; one
+                       from a motion kept past its call is silent
   .wait                waits for the next destination; it is no arrival
   less motion          the value is landed for the engine and the author's
                        arithmetic is not run: `.reached(.immediate(.reducedMotion))`
@@ -575,8 +579,9 @@ the animator or the last consumer leaving `.detached`. A finished movement is
 answered by the host once it has shown the frame: the cycle hands the ids over
 in `HostCycle.finished`. A `.none` move is booked with the seat and answered
 the same way, so a newer destination before that frame - a second put in the
-turn - takes it back from the list and ends it `.superseded`: nothing answers
-reached for a value no frame showed.
+turn - takes it back from the list and ends it `.superseded`, and the last
+receiver leaving ends it `.detached`: nothing answers reached for a value no
+frame showed.
 
 Animators run before every other engine of a cycle, each on what the frame
 before left, and the samples they offer are published together once they have

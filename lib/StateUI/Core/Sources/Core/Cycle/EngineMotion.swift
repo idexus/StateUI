@@ -148,9 +148,9 @@ final class AnimatorSeat {
         return calls
     }
 
-    /// Closes the call under way: its token is void from here.
+    /// Closes the call under way: its token is void from here, finished or not.
     func close() {
-        live = nil
+        (live, finished) = (nil, nil)
     }
 
     /// Closes the call `token` as its movement finished.
@@ -167,14 +167,14 @@ final class AnimatorSeat {
     }
 
     /// Answers every movement handed to the engine `outcome`: once the host has shown the frame, or at once - and,
-    /// superseded, those waiting for a frame that never shows their value.
+    /// superseded or detached, those waiting for a frame that never shows their value.
     /// Design: docs/design/core/journeys.md#an-engine-that-animates
     func end(_ outcome: HostMotionOutcome, afterPresentation: Bool) {
         let board = Renderer.shared.board
         presenting.removeAll { id in !board.finished.contains { $0.completion == id } }
         var ended = runs
         runs = []
-        if outcome == .superseded {
+        if outcome == .superseded || outcome == .detached {
             board.finished.removeAll { presenting.contains($0.completion) }
             (ended, presenting) = (presenting + ended, [])
         }
@@ -281,6 +281,7 @@ extension State.Storage where Value: Walked {
     func put(_ target: Value) -> MotionRun {
         snap(target)
         seat.putAt = stamp
+        if let lanes = journeyLanes { offerSample(of: lanes) }
         askForRender()
 
         let run = MotionRun()
@@ -297,6 +298,7 @@ extension State.Storage where Value: Walked {
         animatorSeat?.end(.stopped, afterPresentation: false)
         snap(lanes.value)
         seat.putAt = stamp
+        if let stood = journeyLanes { offerSample(of: stood) }
         askForRender()
     }
 }
