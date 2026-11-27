@@ -191,8 +191,8 @@ result nobody needs is simply left
 ([a movement and its result](#a-movement-and-its-result)). The width and the
 color start together, and the caption grows once both arrived. *Restore* puts
 the width and the caption's size back with `.none`, and the color - no motion
-named - travels under the law declared for its binding, else the state's own
-motion, then the application's.
+named - travels under the law declared for its binding, else the
+application's.
 
 A field handed on with `$` makes no reader: the body is not built again as
 the three travel, and a command of one leaves the others as they were. The
@@ -457,7 +457,8 @@ again, the slider still mounted.
 A field has a channel of its own, `$draft.progress.motionChannel`. A field
 that is an axis of its state has the channel of that axis alone:
 `try $table.zoom.motionChannel?.stop()` stops the zoom and leaves the other
-axes travelling.
+axes travelling - unless an engine animates the whole state, whose one
+movement a stop of any axis ends whole.
 
 A `MotionChannel` stands for the channel it was taken on and keeps nothing
 alive. Kept past the last view showing the state, it refuses - `move` answers
