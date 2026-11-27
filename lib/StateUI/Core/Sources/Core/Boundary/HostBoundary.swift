@@ -236,6 +236,13 @@
         Renderer.shared.storage(of: number)?.restingLaw?(lane)
     }
 
+    /// Whether an engine of the application's animates the state `number` - what the host's runs of it give way to
+    /// as its law crosses.
+    /// Design: docs/design/core/journeys.md#an-engine-that-animates
+    public static func engineAnimates(_ number: Int32) -> Bool {
+        Renderer.shared.storage(of: number)?.engineAnimates ?? false
+    }
+
     /// Reads the complete image for an outward state attachment.
     ///
     /// Text and plain values arrive in their declared shape. A moving

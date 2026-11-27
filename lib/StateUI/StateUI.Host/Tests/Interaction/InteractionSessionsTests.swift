@@ -293,6 +293,69 @@ final class InteractionSessionsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(bench.journey).value[0], 3, accuracy: 0.000_1, "where the program sent it last")
     }
 
+    /// AN ANIMATOR COMING WHILE THE HAND HOLDS A NUMBER STILL WRITES NOTHING OF IT: under either policy the hand
+    /// keeps the number, and let go it rests where the hand's release says.
+    func testAnAnimatorComingWhileTheHandHoldsStillLeavesTheHandItsNumber() throws {
+        for policy in [InteractionProgramWrites.interrupt, .deferLatest] {
+            let orbit = State(wrappedValue: Orbit())
+            let animated = Switched()
+            bench.laid {
+                let moved = orbit.projectedValue
+                let layout = MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+                    [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+                }
+                .interaction(
+                    .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4)
+                        .snaps(.every(1)).release(.nearest(self.linear)).programWrites(policy))
+                return (animated.on ? layout.engine(animating: moved) { _, _ in .wait } : layout).node
+            }
+            let (layout, runtime) = (try XCTUnwrap(bench.layout), try XCTUnwrap(bench.runtime))
+
+            bench.hand(.began)
+            bench.hand(.changed, moved: Point(x: 140, y: 0))
+            bench.frames(4)
+            animated.on = true
+            bench.render()
+            bench.cycle()
+            XCTAssertTrue(runtime.interactions.holds(layout), "the hand keeps its number (\(policy))")
+
+            bench.hand(.ended)
+            bench.cycle()
+            XCTAssertEqual(try XCTUnwrap(bench.journey).destination[0], 1, "the channel goes where the release says (\(policy))")
+            XCTAssertEqual(orbit.wrappedValue.turn, 1, "and the state rests there (\(policy))")
+        }
+    }
+
+    /// AN ANIMATOR COMING ENDS WHAT THE HOST WALKS AND LEAVES THE HAND WHAT IT HOLDS: the tilt's run is superseded,
+    /// the turn under the hand stays the hand's.
+    func testAnAnimatorComingEndsTheRunAndLeavesTheHandItsNumber() throws {
+        let orbit = State(wrappedValue: Orbit())
+        let animated = Switched()
+        bench.laid {
+            let moved = orbit.projectedValue
+            let layout = MotionLayout([0], parameters: moved) { Text("\($0)") } placements: { _, _ in
+                [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
+            }
+            .interaction(
+                .value(moved.turn, input: .translation(.horizontal, unit: .points(100))).range(0...4).snaps(.every(1)))
+            return (animated.on ? layout.engine(animating: moved) { _, _ in .wait } : layout).node
+        }
+        let (layout, runtime) = (try XCTUnwrap(bench.layout), try XCTUnwrap(bench.runtime))
+        let tilt = try XCTUnwrap(orbit.projectedValue.tilt.motionChannel)
+        let run = try tilt.move(to: 3, .eased(.milliseconds(1000), curve: .linear))
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: 140, y: 0))
+        bench.frames(4)
+        animated.on = true
+        bench.render()
+        bench.cycle()
+
+        XCTAssertEqual(run.outcome, .superseded, "the tilt's run the engine's now")
+        XCTAssertTrue(runtime.interactions.holds(layout), "the turn the hand's still")
+    }
+
+    /// A PROGRAM DESCRIBED AGAIN LEAVES WHAT IT STILL MOVES UNDER THE HAND: the number it moves no longer goes onto
     /// A PROGRAM DESCRIBED AGAIN LEAVES WHAT IT STILL MOVES UNDER THE HAND: the number it moves no longer goes onto
     /// where it was bound, once - the other stays held.
     func testAProgramDescribedAgainLeavesWhatItStillMovesUnderTheHand() throws {
@@ -530,4 +593,9 @@ final class InteractionSessionsTests: XCTestCase {
         bench.frames(4)
         XCTAssertEqual(page.wrappedValue, 0.5, accuracy: 0.000_1, "half its width, half a unit")
     }
+}
+
+/// Whether an animator stands for the state, read as the page is described.
+@MainActor private final class Switched {
+    var on = false
 }

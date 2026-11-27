@@ -192,6 +192,21 @@ final class StateChannel {
         }
     }
 
+    /// Whether `changed` names the lanes of the law.
+    func namesTheLaw(_ changed: UInt64) -> Bool {
+        let first = value.count * 3
+        return (first..<(first + 3)).contains { changed & (UInt64(1) << UInt64(min($0, 63))) != 0 }
+    }
+
+    /// Ends `.superseded`, where they stand, the runs of every lane no hand holds: an engine took the state over.
+    func yieldToTheEngine(now: Double, emit: StateChannelEmit) {
+        let walked = Set(runs.values.flatMap(\.lanes)).filter { held[$0] == nil }.sorted()
+        guard !walked.isEmpty else { return }
+
+        sample(now: now, emit: emit)
+        halt(walked, as: .superseded, emit: emit)
+    }
+
     /// Ends the channel as its last consumer leaves: every run stops, unanswered.
     func end() {
         for number in runs.keys.sorted() {

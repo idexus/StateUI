@@ -86,6 +86,11 @@
         HostBoundary.restingLaw(of: number, lane: lane)
     }
 
+    /// Whether an engine of the application's animates the state `number`.
+    public func engineAnimates(_ number: Int32) -> Bool {
+        HostBoundary.engineAnimates(number)
+    }
+
     /// The complete image of an attached state.
     public func value(for binding: HostStateBinding) -> HostStateValue? {
         HostBoundary.value(for: binding)

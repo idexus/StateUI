@@ -542,9 +542,11 @@ way, and the movements handed to it.
   who animates         settled with the laws, after the pass; an engine not
                        settled on stands idle
   coming               the animator goes on from where the host shows the
-                       value, as fast as it goes there; the value is named in
-                       the crossing, so the host ends what it walked
-                       `.superseded` even while the animator only waits
+                       value, as fast as it goes there; its law crossing, the
+                       host asks the core (`HostBoundary.engineAnimates`) and
+                       ends `.superseded` what it walked, even while the
+                       animator only waits - a number a hand holds stays the
+                       hand's: the arrival writes nothing
   leaving              its movements end `.detached`; whoever still shows the
                        state stands at its destination, and the next one
                        travels under the state's law

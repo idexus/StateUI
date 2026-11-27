@@ -54,6 +54,9 @@
     /// core says none - the channel's own then.
     var restingLaw: (_ state: Int32, _ lane: Int) -> MotionLaw? = { _, _ in nil }
 
+    /// Whether an engine of the application's animates a state, as the core says it.
+    var engineAnimates: (_ state: Int32) -> Bool = { _ in false }
+
     /// State channels whose animations `animator` advances.
     public init(animator: Animator) {
         self.animator = animator
@@ -142,6 +145,12 @@
             channel.sample(now: now, emit: emit)
             interrupts?(change.state, taken)
             channel.drop(taken)
+        }
+        // Its law crossing as an engine of the application's took the state over: what the host walks of it ends
+        // where it stands, and a number a hand holds stays the hand's.
+        // Design: docs/design/core/journeys.md#an-engine-that-animates
+        if channel.namesTheLaw(change.changed), engineAnimates(change.state) {
+            channel.yieldToTheEngine(now: now, emit: emit)
         }
 
         channel.receive(
