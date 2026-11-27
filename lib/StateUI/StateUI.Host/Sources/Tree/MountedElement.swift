@@ -531,8 +531,10 @@
 
         var eventsReplaced = false
         if case .replace(let events) = patch.events {
+            let heardHeld = handler(.heldChanged) != nil
             self.events = events
             eventsReplaced = true
+            heldHeardAnew(heardBefore: heardHeld, in: tree)
         }
 
         if case .replace(let driven, _) = patch.driven {

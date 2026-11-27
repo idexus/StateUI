@@ -144,6 +144,9 @@
     /// Where a page's or a window's phase goes: the runtime's handlers, each rendered in its turn.
     var tellPhase: (Int32) -> Void = { _ in }
 
+    /// Where what an element tells as a message changes it goes: the runtime's handlers, held while it applies.
+    var raise: (_ handler: Int32, _ payload: [HostValue]) -> Void = { _, _ in }
+
     /// Who hears that the element of a mount left: the runtime's frame readers, which follow it no more, and a split's
     /// sidebar slide, which stops where it stands.
     var left: (UInt64) -> Void = { _ in }

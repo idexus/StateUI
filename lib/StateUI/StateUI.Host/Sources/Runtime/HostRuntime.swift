@@ -103,6 +103,7 @@
         pump.presenter = self
         displayCycle.presenter = self
         tree.tellPhase = { [weak pump] handler in pump?.handlers.enqueuePhase(handler) }
+        tree.raise = { [weak pump] handler, payload in pump?.dispatch(handler, payload: payload) }
         tree.left = { [weak self] mount in
             self?.frames.forget(mount)
             self?.sidebarSlide.forget(mount)

@@ -335,9 +335,13 @@ at its place at once; a hand taken away gives it no speed.
 
 The element is told the hand took it by its drag, and let it go, by
 `ViewContract.heldChanged` - `true` as the drag takes it, after the long press
-where it begins so; `false` once as it is lifted, taken away or thrown, though
-its drag left it meanwhile - only where it hears it, which a declared
-`.dragging` state does. The hand's moves between tell nothing (`toldHeld`).
+where it begins so; `false` once as it is lifted, taken away or thrown, or as
+its drag leaves it under the hand, the lift then telling nothing more - only
+where it hears it, which a declared `.dragging` state does. A view that comes
+to hear it while the hand holds it - its Dragging declared mid-drag - is told
+`true` as the message that made it so applies. The hand's moves between tell
+nothing (`toldHeld`). What an element tells as a message applies waits for the
+message's end, as every handler raised then does (`MountedTree.raise`).
 A view disabled while held stays held; its Disabled state comes first.
 
 Over its own transform the offset is the outer layer - the view's own move

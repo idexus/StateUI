@@ -140,7 +140,8 @@ does; that is the state `.onControlStateChanged` hears. What each follows:
 - Dragging: a view the hand holds by its own drag, `.interaction(.drag(…))` -
   from the drag taking it, after its long press where it begins so, until it
   is lifted, taken away or thrown, or the drag leaves it; the host layer says
-  so by `ViewContract.heldChanged`, only where a declared state hears it.
+  so by `ViewContract.heldChanged`, only where a declared state hears it - and
+  to a view that comes to hear it mid-drag, as it does.
 - Pressed: a button held down; Hovered: a pointer hovering over the control;
   Focused: the keyboard in it ([what the user does](#what-the-user-does)).
 - On, Off: `isOn`.

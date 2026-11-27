@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A view the hand holds by its own drag is in its Dragging state: told once as the drag takes it and once as it
-// is let go - lifted, taken away, thrown, its drag gone - and never for the hand's moves between.
+// is let go - lifted, taken away, thrown, its drag gone - and never for the hand's moves between; a view that comes
+// to hear it mid-drag is told it is held.
 
 import XCTest
 
@@ -16,16 +17,19 @@ final class HeldStateTests: XCTestCase {
     /// What the card heard, and whether it still takes a drag.
     private final class Card {
         var heard: [String] = []
+        var held: [Bool] = []
         var draggable = true
+        var declares = true
+        var hearsHeld = false
     }
 
     /// A card 100 by 40, larger while the hand holds it, its drag as `drag` says while `card` takes one.
     private func page(_ card: Card, _ drag: Interaction) -> () -> Node {
         {
             VStack {
-                Rectangle().width(100).height(40)
-                    .interaction(card.draggable ? drag : nil)
-                    .controlState(.dragging) { $0.scale(1.18) }
+                let shown = Rectangle().width(100).height(40).interaction(card.draggable ? drag : nil)
+                let heard = card.hearsHeld ? shown.onEvent(ViewContract.heldChanged) { card.held.append($0) } : shown
+                (card.declares ? heard.controlState(.dragging) { $0.scale(1.18) } : heard)
                     .motionLaw(.none)
                     .onControlStateChanged { card.heard.append($0.name) }
             }.node
@@ -101,6 +105,38 @@ final class HeldStateTests: XCTestCase {
         hand(.ended, speed: .zero, on: view)
         bench.cycle()
         XCTAssertEqual(card.heard, ["Dragging", "Normal"], "the lift told nothing more")
+    }
+
+    /// ITS DRAG GONE WHILE HELD, THE VIEW IS TOLD IT IS LET GO then, as the drag goes - the lift tells nothing more.
+    func testACardWhoseDragGoesWhileHeldIsToldItIsLetGo() throws {
+        let card = Card()
+        card.hearsHeld = true
+        bench.mounted(page(card, .drag(.both)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        taken(view)
+        card.draggable = false
+        bench.render()
+        bench.cycle()
+        XCTAssertEqual(card.held, [true, false], "let go as its drag went")
+
+        hand(.ended, speed: .zero, on: view)
+        bench.cycle()
+        XCTAssertEqual(card.held, [true, false], "the lift told nothing more")
+    }
+
+    /// DRAGGING DECLARED WHILE THE HAND HOLDS THE CARD holds at once: the hand took it before anything heard it.
+    func testDraggingDeclaredWhileTheHandHoldsTheCardHolds() throws {
+        let card = Card()
+        card.declares = false
+        bench.mounted(page(card, .drag(.both)))
+        let view = try XCTUnwrap(bench.element(.rectangle))
+
+        taken(view)
+        card.declares = true
+        bench.render()
+        bench.cycle()
+        XCTAssertEqual(view.number(.scale), 1.18, "larger in the hand as Dragging is declared")
     }
 
     /// A LONG PRESS: the card is not Dragging while the press stands; it is once the press has stood its time and
