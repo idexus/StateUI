@@ -127,6 +127,25 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         for _ in 0..<5 { frame(runtime) }
         XCTAssertEqual(run.outcome, .superseded, "answered once")
     }
+
+    /// AN ANIMATOR THAT WAITS, COMING WHILE THE HOST WALKS THE STATE, TAKES IT OVER ALL THE SAME: the host's
+    /// movement ends `.superseded` and the thumb stands where it stood - the host walks no more of it.
+    func testAWaitingAnimatorComingDuringTheHostsMovementStopsTheHost() throws {
+        let (runtime, model, thumb) = try mounted(animated: false)
+        let run = try XCTUnwrap(model.$drift.motionChannel).move(to: 0.8, .eased(.milliseconds(1000)))
+        runtime.pump.turn()
+        for _ in 0..<5 { frame(runtime) }
+        let stood = try XCTUnwrap(thumb.number(.value))
+
+        model.waits = true
+        model.animated = true
+        runtime.pump.turn()
+        frame(runtime)
+        XCTAssertEqual(run.outcome, .superseded, "the engine took the state over")
+        for _ in 0..<10 { frame(runtime) }
+        XCTAssertEqual(try XCTUnwrap(thumb.number(.value)), stood, accuracy: 0.02, "the host walks no more of it")
+        XCTAssertEqual(run.outcome, .superseded, "answered once")
+    }
 }
 
 /// The state the page shows, and whether an animator stands for it - one that finishes at once, or one that walks
@@ -136,6 +155,7 @@ private final class Model {
     @State var drift = 0.2
     @State var animated: Bool
     var endless = false
+    var waits = false
 
     /// How many times the animator was asked.
     var asked = 0
@@ -156,6 +176,7 @@ private struct DriftPage: View {
         if model.animated {
             Slider(model.$drift).engine(animating: model.$drift) { _, motion in
                 model.asked += 1
+                guard !model.waits else { return .wait }
                 guard model.endless else {
                     motion.finish()
                     return .wait

@@ -537,7 +537,9 @@ way, and the movements handed to it.
   who animates         settled with the laws, after the pass; an engine not
                        settled on stands idle
   coming               the animator goes on from where the host shows the
-                       value, as fast as it goes there
+                       value, as fast as it goes there; the value is named in
+                       the crossing, so the host ends what it walked
+                       `.superseded` even while the animator only waits
   leaving              its movements end `.detached`; whoever still shows the
                        state stands at its destination, and the next one
                        travels under the state's law

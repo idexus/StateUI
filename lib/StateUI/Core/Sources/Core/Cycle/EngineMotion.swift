@@ -215,9 +215,10 @@ extension State.Storage where Value: Walked {
         return made
     }
 
-    /// The engine that animates this state changed, to `id` or to none. One that came goes on from where the host
-    /// shows the value, as fast as it goes there; one gone leaves whoever still shows the state at its destination,
-    /// and the next destination travels under the state's law.
+    /// The engine that animates this state changed, to `id` or to none. One that came takes the state over from
+    /// where the host shows the value, as fast as it goes there - the value named, so the host ends what it walks
+    /// of it; one gone leaves whoever still shows the state at its destination, and the next destination travels
+    /// under the state's law.
     /// Design: docs/design/core/journeys.md#an-engine-that-animates
     func animatorChanged(to id: Int?) {
         guard journeyed, var lanes = journeyLanes else { return }
@@ -231,7 +232,7 @@ extension State.Storage where Value: Walked {
             lanes.velocity = shown.velocity
         }
         lanes.motion = travelling().law
-        lay([.value, .velocity, .motion], of: lanes)
+        lay([.value, .velocity, .motion], of: lanes, forcing: id == nil ? 0 : JourneyLanes<Value>.mask(of: .value))
         askForRender()
     }
 
