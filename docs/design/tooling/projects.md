@@ -225,8 +225,10 @@ when the folder changed in between.
 
 A release is a tag of three numbers on StateUI's repository - `stateui releases
 list` reads them with `git ls-remote`, newest first - cloned at its tag with its
-tree alone. The tool builds with 0.5.0 and newer: the first release whose
-checkout holds the library's heads and HelloWorld. An older one is refused
-before anything is cloned. A release is cloned, not named by URL, since SwiftPM
-cannot depend on a package in a subfolder of a remote repository, as a head's
-host and the testing package stand.
+tree alone. The tool builds with 0.8.6 and newer: the first release whose
+heads are packages of their own, each a manifest the tool reads and builds
+(`Platforms/<Host>/Package.swift`) - the editor's floor too
+(`stateui.minimumRelease`). An older one is refused before anything is cloned.
+A release is cloned, not named by URL, since SwiftPM cannot depend on a package
+in a subfolder of a remote repository, as a head's host and the testing package
+stand.

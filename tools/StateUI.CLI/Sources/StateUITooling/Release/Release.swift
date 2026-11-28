@@ -11,9 +11,9 @@ public enum Release {
     /// StateUI's own repository, which releases are read and cloned from.
     public static let repository = "https://github.com/idexus/StateUI.git"
 
-    /// The oldest release the tool can make an application from: its checkout has the library's heads and
-    /// HelloWorld.
-    public static let oldestUsable = "0.5.0"
+    /// The oldest release the tool can make an application from: its heads are packages of their own, each a
+    /// manifest the tool reads and builds (`Platforms/<Host>/Package.swift`) - the editor's floor too.
+    public static let oldestUsable = "0.8.6"
 
     /// The tooling API versions this tool speaks.
     public static let apiVersions = [APIVersionRange(major: 1, minMinor: 0, maxMinor: 0)]
