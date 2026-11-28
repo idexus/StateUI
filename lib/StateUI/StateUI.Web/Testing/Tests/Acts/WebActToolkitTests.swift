@@ -22,6 +22,13 @@ final class WebActToolkitTests: XCTestCase {
         XCTAssertNil(WebRelay.utcOffset(of: "Nowhere/Land", on: summer))
     }
 
+    /// The offset is the one in force at noon in the zone asked, not at noon UTC: where the zone changes its offset in
+    /// the morning, the two stand on either side of it - Samoa left summer time at four on 2 April 2011.
+    func testTheOffsetIsTheZonesAtItsOwnNoon() {
+        XCTAssertEqual(WebRelay.utcOffset(of: "Pacific/Apia", on: CalendarDate(year: 2011, month: 4, day: 2)), -660)
+        XCTAssertEqual(WebRelay.utcOffset(of: "Pacific/Apia", on: CalendarDate(year: 2011, month: 4, day: 1)), -600)
+    }
+
     /// A day of the first century is that day, not one of the twentieth: Warsaw kept its mean time then.
     func testADayOfTheFirstCenturyIsItsOwn() {
         for year in [1, 50, 99, 100] {
