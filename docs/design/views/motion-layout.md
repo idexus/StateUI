@@ -390,7 +390,7 @@ which the initializer fixes.
 ```text
   LayoutAxes         what a layout is placed by: `axes`, `init()` - the struct's constraint
   LayoutParameters   axes a state carries: `LayoutAxes` and `ChannelValue`; an application's type
-  NoLayoutParameters       no axis, and no `ChannelValue`: no state carries one, so a binding of it has
+  NoLayoutParameters  no axis, and no `ChannelValue`: no state carries one, so a binding of it has
                      no channel image and no channel by its type
 ```
 

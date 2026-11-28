@@ -16,7 +16,7 @@ borrowed, carried, kept and provided.
                           object that means "this state" across renders
         |
         v  once a host carries it
-  CarriedImage             the value as bytes both sides read (the image)
+  CarriedImage            the value as bytes both sides read (the image)
 ```
 
 The value lives one level deeper than the box, and that is load-bearing. A

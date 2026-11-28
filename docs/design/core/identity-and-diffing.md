@@ -8,9 +8,9 @@ stands on the host, and it persists.
 
 ```text
   Node (this render)          RenderedNode (what the host holds)
-  type, id, key, props,  -->  id, type, props, handler ids, reads, views,
-  events, children,           placeholder, watched values, engines,
-  placeholders                driven states, children
+  type, id, key,         -->  id, type, properties, handler ids, reads,
+  properties, events,         views, placeholder, watched values, engines,
+  children, placeholders      driven states, children
                   \               /
                    Differ.element
                          |

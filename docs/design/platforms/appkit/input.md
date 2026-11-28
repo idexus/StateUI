@@ -118,7 +118,7 @@ out, so the movement rests there - and every move of the clip view.
   AppKit moves the clip view            (inside its own frame step)
         |
         v
-  UserScroll.userMoved              joins the move before it: one move
+  UserScroll.userMoved                  joins the move before it: one move
         |                               per frame, from where it began
         v
   the display's next frame              frame(now:) hands the reports over:

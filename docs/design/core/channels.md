@@ -279,8 +279,8 @@ field, arms no hearing of a model and opens no channel.
   .motionLaw(m, for: binding)     Node.laws: MotionDeclarations.Declaration
       key    what the binding lends: (the owner's storage, the part's PartIdentity or none)
       |
-  the differ, describing the element     MotionDeclarations.declare(_:by:at:)   - gone with the element (retract)
-  the walk done                          MotionDeclarations.settle()            - beside the channels' settling
+  the differ, describing the element     MotionDeclarations.declare(_:by:at:)  - gone with the element (retract)
+  the walk done                          MotionDeclarations.settle()    - beside the channels' settling
       |
   a write, a move                        State.Storage.travelling(_:) -> (law, the lanes that land)
   a hand let go, a notch                 HostBoundary.restingLaw(of:lane:), asked per number
@@ -404,7 +404,7 @@ Every movement ends once, and `MotionRun.result()` answers how:
                                           nothing
   .notStarted(.invalidDestination)        the state refuses it; nothing written
   .notStarted(.incompatibleAnimator)      an engine's state takes no motion
-  .notStarted(.readOnlyConversion)           a derived state with no way back
+  .notStarted(.readOnlyConversion)        a conversion with no way back
 ```
 
 The host says how a run ended as a `HostMotionResult` through

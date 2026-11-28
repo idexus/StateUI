@@ -101,7 +101,7 @@ frame, and never computes again what the core decides.
                                    what refuses a value, what derives from it
   StateUIHost    StateChannels     a bound state's value on this frame, its
                  Animator          speed and its runs; a described property's
-                 DescribedMotions   and a child's place on the way
+                 DescribedMotions  and a child's place on the way
                  TravelingLayouts
   a host         NativeElement     the toolkit's property set to the frame's
                                    result

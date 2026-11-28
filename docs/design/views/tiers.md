@@ -32,9 +32,9 @@ allowed can be written" a compiler rule rather than a convention.
   │       └── TextInputProperties                          ├── Layout
   └── the mixins, one file each:                           │   └── Stack
       TextColorElement  TextualElement  FontElement        ├── Shape
-      TextAlignmentElement  LetterSpacingElement                │   ├── FilledShape
+      TextAlignmentElement  LetterSpacingElement           │   ├── FilledShape
       LineHeightElement  LineBreakElement                  │   └── CorneredShape
-      TextDecorationsElement  PlaceholderElement             └── TextInput
+      TextDecorationsElement  PlaceholderElement           └── TextInput
       PaddingElement  BorderElement  TintElement
       ContentModeElement  PointsShape  BarElement
       BarItemElement  TextAndIconElement  ButtonMenuElement

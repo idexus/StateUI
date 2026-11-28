@@ -50,8 +50,8 @@ kind is made of.
   GridLength.proportional(2)       [1, 2]
   GridLength.automatic             [2, 1]      every length carries both parts
   BoxShape.roundedRectangle(12) [1, 12]
-  BoxShape.ellipse              [2]
-  BoxShape.capsule              [3]
+  BoxShape.ellipse                    [2]
+  BoxShape.capsule                    [3]
   Brush.solidColor(.red)           [1, #FFFF0000]
 ```
 

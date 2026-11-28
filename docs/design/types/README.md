@@ -53,15 +53,15 @@ the member its contract declares, and the differ carries it to the host.
   an application's value              Color(hex: 0x512BD4)   Insets(24)
                                       .tailTruncation    CalendarDate(year: 2026, month: 8, day: 2)
        |
-       |  value.memberValue             the type says what it is
+       |  value.memberValue           the type says what it is
        v
-  MemberValue                           .color(81, 43, 212, 255)   .numbers([24, 24, 24, 24])
+  MemberValue                         .color(81, 43, 212, 255)   .numbers([24, 24, 24, 24])
                                       .enumeration(4)            .numbers([2026, 8, 2])
        |
        |  setValue(LineBreakElementContract.lineBreak, .tailTruncation)
        |  a modifier writes through its member
        v
-  Node.props   [PropertyKey: MemberValue]      what the element says this render
+  Node.properties  [PropertyKey: MemberValue]  what the element says this render
        |
        |  the differ: styles applied, each .themed value and the accent
        |  resolved to what is in force, the result compared with the last
@@ -82,7 +82,7 @@ declares their types, and the payload is read as exactly those or refused.
   the user picks a day in a DatePicker
        |
        v
-  payload   [MemberValue]               [.numbers([2026, 8, 2])]
+  payload   [MemberValue]             [.numbers([2026, 8, 2])]
        |
        |  MemberValues.decode as ElementEvent<DatePickerContract, CalendarDate>
        |  one value of another shape refuses the whole payload,

@@ -17,7 +17,7 @@ frame.
     2 WORK OUT  the engines with a reason run, in order, over that one picture
     3 WRITE     the image is published; what moved is marked dirty
     |
-    |  HostCycleResult.changes                           ascending state numbers
+    |  HostCycleResult.changes                     ascending state numbers
     v
   host writes the moved values onto its controls
 ```

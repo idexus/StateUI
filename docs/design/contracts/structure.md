@@ -25,7 +25,7 @@ own.
   ToolbarGroup, ToolbarButton      a page's actions in its bar or toolbar
   TitleView                          the view a page shows in its bar in place of its title
   TextSpans, TextSpan                the runs of text a label is made of
-  MapMarker                             a pin on a map, which stands only among its map's pins
+  MapMarker                          a pin on a map, which stands only among its map's pins
 ```
 
 ## Slots

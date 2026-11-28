@@ -61,7 +61,7 @@ Everything a view builder collects is `Views`: something that answers
 
 ```text
   a control              struct Text: ElementView { var node: Node }
-    Text("Total")         body is its node: Node(Text, props: [text: "Total"])
+    Text("Total")         body is its node: Node(Text, properties: [text: "Total"])
 
   a container            VStack { … }
                            Node(VStack) whose content closure runs only when
@@ -72,7 +72,7 @@ Everything a view builder collects is `Views`: something that answers
                            `body` into it, keeping the view's @State - or
                            carries the view whole
 
-  a modifier             .fontSize(20)        props[fontSize] = 20
+  a modifier             .fontSize(20)        properties[fontSize] = 20
   (a modified copy)      .onTapped { … }      events[tapped] gains a handler
                          .opacity($fade)      driven[opacity] = the state's registration
                          .id("total")         the node's key

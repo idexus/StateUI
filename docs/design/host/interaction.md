@@ -11,7 +11,7 @@ channel. The core runs none of it.
 ```text
   toolkit ── a press dragged, a trackpad, a wheel, two fingers
      │
-  HandReading / FingersReading / HandRecognition      one stream a gesture,
+  HandReading / FingersReading / HandRecognition    one stream a gesture,
      │                                              said at a frame's start
   HandHolds ── one hand a number
      │   InteractionAxis        one number's ends, snaps, turn, release

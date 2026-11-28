@@ -48,7 +48,7 @@ The core's sources stand in one folder per topic, one element to a file, and
   |                     RenderedNode tree  +  HostPatch (sparse)      |     |
   |                                                                  |     |
   |   handed on as $x ---------------------------------------------- +     |
-  |     CarriedImage image  --  CycleBoard: latch, engines, publish         |
+  |     CarriedImage image  --  CycleBoard: latch, engines, publish        |
   |                                                                        |
   |   act queue, completions        UIThreadExecutor (MainActor), doorbell |
   +------------------------------------------------------------------------+
@@ -148,7 +148,7 @@ relay beneath the Swift host and never calls the core.
   -----------------------------------------    ----------------------------------
   event   HostBoundary.dispatch(id, payload)    a Task.detached or a group's child
           Renderer.dispatch -> each handler      posts to a @State ($x.post):
-          through its gate (GateRuns.start):      one job booked on MainActor
+          through its gate (GateRuns.start):     one job booked on MainActor
           Task.immediate on MainActor                |  its enqueue posts, outside
           -> it runs to its first await              |  the executor's lock
              inside the event, unless its            v
@@ -175,7 +175,7 @@ and stand in the folder of the topic they serve, usually the type's own.
   Core/State        @State and its storage, Binding and its parts,        state
                     posting, kept state, @Environment, the hearing of
                     an @Observable model
-  Core/Carried      what a carried value is: CarriedValue and its image,    state, cycle
+  Core/Carried      what a carried value is: CarriedValue and its image,  state, cycle
                     the attachments, CarriedImage's three copies
   Core/Channel      the channel's lanes, the law on the image, the        channels
                     three motion laws, readings, conversions, .multi
