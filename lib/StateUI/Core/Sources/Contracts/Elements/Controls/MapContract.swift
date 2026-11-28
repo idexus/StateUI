@@ -13,7 +13,7 @@ public enum MapContract: ElementContract {
     public static let tiers: [any Tier.Type] = [ViewContract.self]
 
     /// Whether a drag pans it.
-    public static let isScrollEnabled = ElementProperty<Self, Bool>("isScrollEnabled", layer: .native)
+    public static let isScrollEnabled = ElementProperty<Self, Bool>("isScrollEnabled", layer: .provider)
 
     /// Whether the roads are colored by traffic.
     public static let showsTraffic = ElementProperty<Self, Bool>("showsTraffic", layer: .provider)
