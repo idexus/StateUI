@@ -99,7 +99,7 @@ delegate, a question's answer and a file dialog's, a drag between views and
 files dropped to its source and the window's drop routing, the toolbar's and a
 sheet's way back, a toolbar item to the toolbar's entry, a web page's end to
 its navigation delegate, and a window's phases as the notifications AppKit
-would post. A few reads are the host's own too: the tab it chose, a spinner's
+would post. A few reads are the host's own too: the tab it selected, a spinner's
 flag, the input traits it keeps, a transform checked against the layer it
 composed, the restoration record, the menu bar's items as built at the read,
 the captions of a question, the panel it holds, what it announced and what it

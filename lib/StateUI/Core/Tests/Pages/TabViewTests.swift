@@ -110,9 +110,9 @@ final class TabViewTests: XCTestCase {
                       "every page moved and none of them was built again")
     }
 
-    /// Choosing a tab from code is assigning the binding, and what goes out is
+    /// Selecting a tab from code is assigning the binding, and what goes out is
     /// one property - no rearrangement, because nothing was rearranged.
-    func testChoosingATabIsAssigningTheBinding() {
+    func testSelectingATabIsAssigningTheBinding() {
         let selection = State<Tab>(.home)
         let renders = Renders()
 
@@ -277,7 +277,7 @@ final class TabViewTests: XCTestCase {
 
     /// The one report: which page is showing now. It writes the binding, and
     /// the render that follows finds the platform already right.
-    func testAChosenTabIsWrittenToTheBinding() {
+    func testASelectedTabIsWrittenToTheBinding() {
         let selection = State<Tab>(.home)
         let renders = Renders()
 
@@ -340,7 +340,7 @@ final class TabViewTests: XCTestCase {
     /// nothing says which is current or listens for one.
     ///
     /// This is what `Picker` without `selectedIndex` already does: the control
-    /// remains usable without reporting its current choice into state.
+    /// remains usable without reporting its current selection into state.
     func testTabsWithoutASelectionDescribeThemselvesAndReportNothing() {
         let node = TabView(Tab.allCases) { TabPage(tab: $0) }.node.built
 

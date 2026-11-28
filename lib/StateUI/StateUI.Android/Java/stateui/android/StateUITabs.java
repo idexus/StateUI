@@ -15,7 +15,7 @@ import android.widget.TextView;
 
 /**
  * A tabbed view's tabs along the bottom: one button each, its picture over its
- * title, the chosen one in its own color and selected, as TalkBack tells it. A
+ * title, the selected one in its own color and said selected by TalkBack. A
  * tap goes to the Swift view by its number.
  */
 final class StateUITabs extends LinearLayout implements View.OnClickListener {
@@ -28,10 +28,10 @@ final class StateUITabs extends LinearLayout implements View.OnClickListener {
     }
 
     /**
-     * The tabs, in order, the one chosen, the bar's color (0 for Android's own) and the colors of a tab
-     * and of the chosen one (0 for the text's own).
+     * The tabs, in order, the one selected, the bar's color (0 for Android's own) and the colors of a tab
+     * and of the selected one (0 for the text's own).
      */
-    void setTabs(String[] titles, Bitmap[] pictures, int chosen, int background, int color, int chosenColor) {
+    void setTabs(String[] titles, Bitmap[] pictures, int selected, int background, int color, int selectedColor) {
         removeAllViews();
         if (background != 0) setBackgroundColor(background); else setBackground(null);
         float density = getResources().getDisplayMetrics().density;
@@ -41,7 +41,7 @@ final class StateUITabs extends LinearLayout implements View.OnClickListener {
             tab.setGravity(Gravity.CENTER);
             tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             tab.setPadding(0, (int) (8 * density), 0, (int) (8 * density));
-            int tint = index == chosen ? chosenColor : color;
+            int tint = index == selected ? selectedColor : color;
             if (tint != 0) tab.setTextColor(tint);
             if (pictures[index] != null) {
                 BitmapDrawable picture = StateUIViews.glyph(getContext(), pictures[index]);
@@ -49,8 +49,8 @@ final class StateUITabs extends LinearLayout implements View.OnClickListener {
                 tab.setCompoundDrawablePadding((int) (2 * density));
                 if (tint != 0) tab.setCompoundDrawableTintList(ColorStateList.valueOf(tint));
             }
-            tab.setAlpha(index == chosen || tint != 0 ? 1f : 0.6f);
-            tab.setSelected(index == chosen);
+            tab.setAlpha(index == selected || tint != 0 ? 1f : 0.6f);
+            tab.setSelected(index == selected);
             tab.setTag(index);
             tab.setOnClickListener(this);
             addView(tab, new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));

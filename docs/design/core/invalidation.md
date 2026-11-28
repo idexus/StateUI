@@ -37,7 +37,7 @@ render, because a structural expansion in a test builds everything eagerly.
 ## An element reads what it was handed
 
 A member handed a state whose value the library translates to the
-host's shape - a picker's place in its list, a tab's index, a list's chosen
+host's shape - a picker's place in its list, a tab's index, a list's selected
 identities, a stack's pages, a sheet's page - does not read it while the body
 writing the member builds. It leaves a closure on the element's node
 (`readsWhenDescribed`), and the differ runs it as it describes that element,

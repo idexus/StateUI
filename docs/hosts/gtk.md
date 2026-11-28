@@ -10,7 +10,7 @@ It presents StateUI's controls, arrangements and pages over the runtime every
 host shares - the [platform contract](../platform-contract.md#control-creation) says
 which, member by member. Each page stands under a header bar of its own that
 slides with it, a sidebar beside the detail or over it in a narrow window,
-tabs chosen by a switcher in a bar of its own beneath the header bar, as
+tabs selected by a switcher in a bar of its own beneath the header bar, as
 GNOME's applications stand. Opacity, sizes and transforms animate, a turn in
 depth included, a stack's children travel to their new places, and a child the
 tree hides fades out first. A layout paints its own box and cuts what it holds

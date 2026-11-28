@@ -12,9 +12,9 @@ extension GTKElement {
     /// What stands in a frame of its own, with a header bar: a page, and a tabbed view.
     static let framedTypes: Set<NodeType> = [.page, .tabView]
 
-    /// The tab the user chose on a tabbed view, which the host layer shows.
+    /// The tab the user selected on a tabbed view, which the host layer shows.
     var selectedTabIndex: Int? {
-        (view as? GTKTabView)?.choice.chosen
+        (view as? GTKTabView)?.selection.selected
     }
 
     /// Whether a split view's sidebar shows on screen.
@@ -25,7 +25,7 @@ extension GTKElement {
     // MARK: - The header bar
 
     /// What a framed element's header bar shows. A page's own: its title or title view, its actions as the host layer
-    /// orders them, whether its bar shows and whether it offers the way back. A tabbed view's: the chosen tab's
+    /// orders them, whether its bar shows and whether it offers the way back. A tabbed view's: the selected tab's
     /// page's, named by the page that names the window (`titledPage`), its switcher beneath the bar.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
     var chrome: GTKPageChrome {
@@ -126,7 +126,7 @@ extension GTKElement {
     }
 
     /// Keeps an arrangement's own parts with the tree: a stack hears the user take its top page away, a tabbed view
-    /// names its tabs and hears the user choose one, a split view shows its sidebar as the tree says.
+    /// names its tabs and hears the user select one, a split view shows its sidebar as the tree says.
     func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .navigationStack:
@@ -134,7 +134,7 @@ extension GTKElement {
         case .tabView:
             guard let tabs = view as? GTKTabView else { return }
             tabs.show(arranged.map { $0.value(PageElementContract.title.token)?.string ?? "" }, requested: element.whole(.selectedTab))
-            tabs.onSelection = { [weak self] previous, selected in self?.tabChosen(from: previous, to: selected) }
+            tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         case .splitView:
             guard let split = view as? GTKSplitView else { return }
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
@@ -144,9 +144,9 @@ extension GTKElement {
         }
     }
 
-    /// The user chose another tab: the host layer tells the pages and the state, and shows the chrome again.
-    private func tabChosen(from previous: Int, to selected: Int) {
-        host?.runtime.tabChosen(element, from: previous, to: selected)
+    /// The user selected another tab: the host layer tells the pages and the state, and shows the chrome again.
+    private func tabSelected(from previous: Int, to selected: Int) {
+        host?.runtime.tabSelected(element, from: previous, to: selected)
     }
 
     // MARK: - The way back, and the sidebar

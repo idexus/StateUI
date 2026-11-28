@@ -1,16 +1,16 @@
 # Pages on every host
 
 How the host layer reads an application's pages the same way on every host:
-what an arrangement shows, the phases its pages hear, a tabbed view's choice,
+what an arrangement shows, the phases its pages hear, a tabbed view's selection,
 a sidebar's first room, the way back, what stands in a slot, and the one
 chrome a window composes. A host turns each into its toolkit's calls and
-supplies two facts only it knows: the tab the user chose, and whether a split
+supplies two facts only it knows: the tab the user selected, and whether a split
 view shows its sidebar on screen (`NativeElement.selectedTabIndex`, `showsSidebar`).
 
 ## The page path
 
 An arrangement shows one page at a time on its path: a stack its top page, a
-tabbed view its chosen tab, a split view its detail - and, while it shows,
+tabbed view its selected tab, a split view its detail - and, while it shows,
 its sidebar beside it (`MountedElement.shownChildren`). The visible page is
 found down that path, and so are the stack and the tabbed view around it.
 Whatever asks whether an element stands where the user meets it asks each
@@ -18,7 +18,7 @@ arrangement around it whether it shows the branch holding it (`shows`): a
 shortcut, the next field, a key and a page's bottom view alike, so a hidden
 sidebar takes no shortcut and a split view gives both its pages their bars, a
 stack in its detail its top page's alone. The
-tab shown is the one the user chose, else the one the tree says, kept within
+tab shown is the one the user selected, else the one the tree says, kept within
 the tabs; the sidebar shows as it stands on screen, else as the tree says.
 
 A tabbed view's tabs stand in its window's row where it is the first tabbed
@@ -48,9 +48,9 @@ When what an arrangement shows changes - a push or a pop, another tab, the
 sidebar shown or hidden - what stopped showing leaves first, then what started
 showing arrives (`reconcilePresentation`); on a stack it is a move. The tree
 does this itself after each patch of an arrangement shown, and the host layer
-after the user's own choices (`HostRuntime.tabChosen`, `sidebarShown`),
-before the state the choice carries hears it. A choice is an entry from the
-toolkit: it ends in a turn wherever the phases it queued wait, so a tab view
+after the user's own changes (`HostRuntime.tabSelected`, `sidebarShown`),
+before the state the change carries hears it. Such a change is an entry from
+the toolkit: it ends in a turn wherever the phases it queued wait, so a tab view
 with no selection bound tells its pages at once, on every host.
 
 A window's page - its top sheet, else its arrangement - hears it is shown as
@@ -72,13 +72,13 @@ host tells it.
 
 ## Tabs
 
-A tabbed view's choice (`TabChoice`) is none until the tree or the user makes
-one. A tab the tree asks for anew is chosen, so the application can move the
-user; the same tab asked for again changes nothing, so the user's own choice
-is not argued with. The user's choice stands where it is another tab that
-exists, and says which tab showed before it. The tab shown among the tabs
-there are is one answer for the view and its row alike: the chosen one while
-it is there, else the last there is (`shown(among:)`).
+A tabbed view's selection (`TabSelection`) is none until the tree or the user
+makes one. A tab the tree asks for anew is selected, so the application can
+move the user; the same tab asked for again changes nothing, so the user's
+own selection is not argued with. The user's selection stands where it is
+another tab that exists, and says which tab showed before it. The tab shown
+among the tabs there are is one answer for the view and its row alike: the
+selected one while it is there, else the last there is (`shown(among:)`).
 
 ## A sidebar on the first room
 
@@ -438,7 +438,7 @@ pair for every sheet in order, so a sheet's notice stands over that sheet and
 a sheet over the window's notices. The host lays a sheet's in the sheet's own
 surface - its dialog, card or window - as it lays the window's in the
 window. Each is one layer holding the views declared together. A page that
-stops being shown - a page pushed over it, a tab chosen away - takes its
+stops being shown - a page pushed over it, another tab selected - takes its
 overlays with it; nothing is restored, because nothing was overwritten.
 
 ## A popover
@@ -476,7 +476,7 @@ A window composes one chrome from what it shows (`WindowChrome`): the title
 of the page that names it (`titledPage`) - the visible page, but tabs on a
 stack are its last place and name the window by their own title, else by the
 page beneath, never by a page they show, their pages naming their tabs alone;
-a chosen tab that is itself an arrangement names the window as that
+a selected tab that is itself an arrangement names the window as that
 arrangement does - else the window's, else the host's own; the way back, in the
 words the page beneath gives, else "Back"; the actions the visible page's
 path declares (`chromeActions`) - none where the page hides its bar - each

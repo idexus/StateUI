@@ -3,11 +3,11 @@
 
 @_spi(Host) import StateUI
 
-/// What an arrangement of pages shows, the same on every host: a stack's top page, the chosen tab, a split view's
+/// What an arrangement of pages shows, the same on every host: a stack's top page, the selected tab, a split view's
 /// detail and, while it shows, its sidebar.
 /// Design: docs/design/host/pages.md#the-page-path
 extension MountedElement {
-    /// The page the user sees in this arrangement: a stack's top, the chosen tab, a split view's detail.
+    /// The page the user sees in this arrangement: a stack's top, the selected tab, a split view's detail.
     public var visiblePage: MountedElement? {
         switch type {
         case .page: self
@@ -108,7 +108,7 @@ extension MountedElement {
         }
     }
 
-    /// What this arrangement shows while it is shown itself: a stack's top page, the chosen tab, a split view's
+    /// What this arrangement shows while it is shown itself: a stack's top page, the selected tab, a split view's
     /// detail and - while it shows - its sidebar.
     public var shownChildren: [MountedElement] {
         switch type {
@@ -120,13 +120,13 @@ extension MountedElement {
         }
     }
 
-    /// The tab a tabbed view shows: the one the user chose, else the one the tree says, within the tabs.
+    /// The tab a tabbed view shows: the one the user selected, else the one the tree says, within the tabs.
     public var selectedTab: MountedElement? {
         let tabs = arrangedChildren
         guard !tabs.isEmpty else { return nil }
 
-        let chosen = native.selectedTabIndex ?? whole(.selectedTab) ?? 0
-        return tabs[min(max(chosen, 0), tabs.count - 1)]
+        let selected = native.selectedTabIndex ?? whole(.selectedTab) ?? 0
+        return tabs[min(max(selected, 0), tabs.count - 1)]
     }
 
     /// Whether a split view shows its sidebar: as it stands on screen, else as the tree says.

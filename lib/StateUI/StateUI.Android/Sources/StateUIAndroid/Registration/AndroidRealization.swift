@@ -39,7 +39,7 @@ enum AndroidRealization {
         .complete(BarElementContract.barScrollEdge),
         .notPlanned(BarElementContract.barButtonStyle, reason: "The toolbar's actions keep Android's own look."),
         .partial(BarElementContract.barForegroundColor,
-            missing: "The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the chosen tab's words."),
+            missing: "The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words."),
         .complete(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),
         .complete(ButtonMenuElementContract.menuOpening, on: ButtonContract.self),
         .partial(ButtonMenuElementContract.menuOpening, on: ToolbarButtonContract.self,

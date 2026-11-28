@@ -602,8 +602,8 @@ namespace {
             }
             if (what == "selected") {
                 uint32_t index = 0;
-                auto chosen = tabs.SelectedItem() && tabs.Items().IndexOf(tabs.SelectedItem(), index);
-                return number(chosen ? static_cast<double>(index) : -1);
+                auto selected = tabs.SelectedItem() && tabs.Items().IndexOf(tabs.SelectedItem(), index);
+                return number(selected ? static_cast<double>(index) : -1);
             }
         }
         if (auto found = button(object, what)) return found;

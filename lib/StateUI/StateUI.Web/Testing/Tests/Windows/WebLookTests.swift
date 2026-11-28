@@ -756,7 +756,7 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try look(".stateui-window .stateui-bar", "color"), "rgb(0, 0, 0)", "the window's bar")
         XCTAssertEqual(
             try look(".stateui-tab-strip > button:not([aria-selected=true])", "color"), "rgb(0, 0, 0)",
-            "a tab not chosen")
+            "a tab not selected")
     }
 
     /// The page itself holds still under a finger: the window stands over the browser's, and a finger pulling past a

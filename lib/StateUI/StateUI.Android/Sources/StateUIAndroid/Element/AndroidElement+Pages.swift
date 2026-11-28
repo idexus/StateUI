@@ -8,9 +8,9 @@
 /// the user's choices on them handed to the host layer, which tells the pages and the states.
 /// Design: docs/design/platforms/android/pages.md
 extension AndroidElement {
-    /// The tab the user chose on a tabbed view, which the host layer shows.
+    /// The tab the user selected on a tabbed view, which the host layer shows.
     var selectedTabIndex: Int? {
-        (view as? AndroidTabView)?.choice.chosen
+        (view as? AndroidTabView)?.selection.selected
     }
 
     /// Whether a split view's sidebar shows on screen.
@@ -59,7 +59,7 @@ extension AndroidElement {
     /// What an arrangement declares of the bars under it.
     static let barValues: Set<PropertyKey> = [.barBackground, .barForegroundColor]
 
-    /// Shows on a tabbed view's row its tabs' titles and pictures, and the tab the tree chose.
+    /// Shows on a tabbed view's row its tabs' titles and pictures, and the tab the tree selects.
     private func refreshTabs() {
         guard let tabs = view as? AndroidTabView else { return }
 
@@ -74,17 +74,17 @@ extension AndroidElement {
         // Words on a written color: white on a dark one, the text's own on a light one (`BandTextColor`); the selected
         // tab's in the color written for them.
         if let background = row.background, BandTextColor.light(on: background) == true {
-            row.chosenColor = .color(red: 255, green: 255, blue: 255, alpha: 255)
+            row.selectedColor = .color(red: 255, green: 255, blue: 255, alpha: 255)
             row.color = .color(red: 255, green: 255, blue: 255, alpha: 170)
         }
-        if let written = colors.foreground { row.chosenColor = written }
+        if let written = colors.foreground { row.selectedColor = written }
         tabs.show(row, requested: element.whole(.selectedTab))
         tabs.onSelection = { [weak self] previous, selected in self?.selectTab(from: previous, to: selected) }
     }
 
-    /// The user chose another tab: the host layer tells the pages and the state, and shows the chrome again.
+    /// The user selected another tab: the host layer tells the pages and the state, and shows the chrome again.
     private func selectTab(from previous: Int, to selected: Int) {
-        host?.runtime.tabChosen(element, from: previous, to: selected)
+        host?.runtime.tabSelected(element, from: previous, to: selected)
     }
 
     // MARK: - The way back

@@ -129,7 +129,7 @@ extension View {
         pageSays { $0.modified { $0.addHandler(PageContract.appearing, gate: gate, handler) } }
     }
 
-    /// Runs as the page leaves the screen - covered, left, or another tab chosen.
+    /// Runs as the page leaves the screen - covered, left, or another tab selected.
     public func onDisappearing(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.disappearing, handler) } }
     }

@@ -37,7 +37,7 @@ struct AppKitTabsPlacement {
 /// as that column's own accessory; otherwise the title bar's bottom
 /// accessory, which AppKit lays beside a full-height sidebar. A native
 /// select-one segmented control whose tabs share the width equally, each
-/// tab's glyph beside its title and the chosen tab a pill - a capsule on
+/// tab's glyph beside its title and the selected tab a pill - a capsule on
 /// macOS 26 and later, the platform's own shape there. The row is as tall as
 /// its tabs, and where the system has a soft scroll edge the page shows
 /// beneath it.
@@ -120,7 +120,7 @@ final class AppKitTabsView: NSView {
         insets.top + control.fittingSize.height + insets.bottom
     }
 
-    /// The user chose a tab.
+    /// The user selected a tab.
     @objc private func chose(_ sender: NSSegmentedControl) {
         tabs?.select(sender.selectedSegment)
     }

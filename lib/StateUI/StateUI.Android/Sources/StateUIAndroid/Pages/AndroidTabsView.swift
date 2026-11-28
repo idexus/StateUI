@@ -17,17 +17,17 @@ final class AndroidTabsView: AndroidView {
         }
     }
 
-    /// Shows `row`'s tabs, `chosen` in its own color.
-    func show(_ row: AndroidTabView.Row, chosen: Int) {
+    /// Shows `row`'s tabs, `selected` in its own color.
+    func show(_ row: AndroidTabView.Row, selected: Int) {
         Java.frame {
             let titles = Java.strings(row.tabs.map(\.title))
             let bitmaps = row.tabs.map { $0.picture.flatMap(AndroidPictures.bitmap) }
             let pictures = Java.array(of: JavaAPI.bitmap, bitmaps.map { $0?.reference })
             withExtendedLifetime(bitmaps) {
                 Java.call(
-                    reference, JavaAPI.setTabs, .object(titles), .object(pictures), .int(Int32(chosen)),
+                    reference, JavaAPI.setTabs, .object(titles), .object(pictures), .int(Int32(selected)),
                     .int(row.background.flatMap(Self.argb) ?? 0), .int(row.color.flatMap(Self.argb) ?? 0),
-                    .int(row.chosenColor.flatMap(Self.argb) ?? 0))
+                    .int(row.selectedColor.flatMap(Self.argb) ?? 0))
             }
         }
     }

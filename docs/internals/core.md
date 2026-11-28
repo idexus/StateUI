@@ -133,7 +133,7 @@ turns the nodes into the patch.
   [applications and sessions](../interface/application-and-sessions.md))
 - **`NavigationStack`**, **`TabView`** and **`SplitView`** (`Navigation/`)
   are arrangements: views standing where a page stands, which key the pages
-  they hold, whose stack, chosen tab and sidebar are state; `.sheet`
+  they hold, whose stack, selected tab and sidebar are state; `.sheet`
   presents a page while a state says so. `Menu`,
   `MenuItem`, `MenuSeparator` and `ToolbarButton` (`Menus/`) are a menu's
   entries and a page's actions, collected without keys. *Application.*

@@ -464,10 +464,10 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(words() ?? -1, 0, accuracy: 0.01, "dark on yellow")
     }
 
-    /// A tab the user chooses from UIKit's More list - a phone offers six and more so - is the tab chosen: the
+    /// A tab the user selects from UIKit's More list - a phone offers six and more so - is the tab selected: the
     /// selection follows it.
     @MainActor
-    func testATabChosenFromTheMoreListIsChosen() throws {
+    func testATabSelectedFromTheMoreListIsSelected() throws {
         let tab = State(wrappedValue: 0)
         let host = UIKitRuntime.running(reducesMotion: true) {
             TabView(0..<7) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }.selection(tab.projectedValue)

@@ -382,8 +382,8 @@ unseen - it takes no touch, no keyboard and no assistive technology - so a
 page sized by its own frame knows it before it shows, rather than standing a
 frame at no width when it does. A view says where it stands only where the
 browser lays it out, so nothing covered says it stands nowhere. Which tab shows is the host
-layer's (`TabChoice`): the tree's word, until the user chooses another - and
-the user's choice is heard by the host layer (`tabChosen`), which tells the
+layer's (`TabSelection`): the tree's word, until the user selects another -
+and the user's selection is heard by the host layer (`tabSelected`), which tells the
 pages and the state, and the bar follows the page the user now sees.
 
 ## A stack

@@ -47,7 +47,7 @@ final class IntegerBoundsTests: XCTestCase {
         }
     }
 
-    func testInvalidTabNumbersChooseTheFirstTab() throws {
+    func testInvalidTabNumbersSelectTheFirstTab() throws {
         for number in invalid {
             let runtime = HostRuntime.still()
             runtime.tree.apply(node("tabs", .tabView, [.selectedTab: .number(number)], children: [

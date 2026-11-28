@@ -250,11 +250,11 @@
         tell(SessionPhases.ending(windows: tree.root?.windows ?? []))
     }
 
-    /// The user chose tab `selected` of `tabbed`, which showed `previous`: the pages hear it, then the state the
-    /// choice carries - in a turn taken here where nothing the choice carries takes one - and the window's chrome
-    /// shows again for the page the user sees, whether or not anything renders.
+    /// The user selected tab `selected` of `tabbed`, which showed `previous`: the pages hear it, then the state the
+    /// selection carries - in a turn taken here where nothing the selection carries takes one - and the window's
+    /// chrome shows again for the page the user sees, whether or not anything renders.
     /// Design: docs/design/host/pages.md#a-pages-phases
-    public func tabChosen(_ tabbed: MountedElement, from previous: Int, to selected: Int) {
+    public func tabSelected(_ tabbed: MountedElement, from previous: Int, to selected: Int) {
         let tabs = tabbed.arrangedChildren
         guard tabs.indices.contains(selected) else { return }
 

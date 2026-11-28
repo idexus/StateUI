@@ -5,10 +5,10 @@
 @testable import StateUIWeb
 import XCTest
 
-/// A tabbed view shows the tab chosen, the others kept beside it covered, and tells the user's choice.
+/// A tabbed view shows the tab selected, the others kept beside it covered, and tells the user's selection.
 @MainActor
 final class WebTabViewTests: XCTestCase {
-    func testTheTabTheUserChoosesShowsAndIsTold() {
+    func testTheTabTheUserSelectsShowsAndIsTold() {
         let tabs = WebTabView()
         let (first, second) = (WebDOMView(tag: "section"), WebDOMView(tag: "section"))
         defer { for view in [tabs, first, second] { view.release() } }
@@ -34,7 +34,7 @@ final class WebTabViewTests: XCTestCase {
     }
 
     /// Every page stands in the one cell the pages share: a covered page is laid out unseen, so a page in a cell of
-    /// its own would push the chosen one down and halve its room.
+    /// its own would push the selected one down and halve its room.
     func testEveryPageStandsInTheOneCell() {
         let tabs = WebTabView()
         let pages = [WebDOMView(tag: "section"), WebDOMView(tag: "section"), WebDOMView(tag: "section")]

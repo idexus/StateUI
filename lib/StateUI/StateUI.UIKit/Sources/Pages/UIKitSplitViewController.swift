@@ -222,7 +222,7 @@ extension UIKitSplitViewController {
         standTheDetail(0, rested: true)
     }
 
-    /// The pages a controller shows now: a stack's top, a tabbed view's chosen tab, or the page itself.
+    /// The pages a controller shows now: a stack's top, a tabbed view's selected tab, or the page itself.
     private static func shownPages(in controller: UIViewController) -> [UIKitPageController] {
         if let page = controller as? UIKitPageController { return [page] }
         if let stack = controller as? UINavigationController {

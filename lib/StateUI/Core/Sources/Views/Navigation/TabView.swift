@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The tabs: which tabs there are is a collection the author holds, and which
-// one shows is a state of the same type, written back when the user chooses.
+// one shows is a state of the same type, written back when the user selects one.
 // Design: docs/design/views/pages.md#tabs-report-an-index
 
 /// Several pages shown one at a time, with a bar to choose between them - a
@@ -37,7 +37,7 @@
 /// its own path while the user is on another tab.
 ///
 /// Moving between tabs from code is assigning the binding, `tab = .settings`;
-/// a tab the user chooses is written back into it. Tabs are data: describing
+/// a tab the user selects is written back into it. Tabs are data: describing
 /// another array adds or removes tabs, and when the showing tab is removed the
 /// platform picks another and the binding follows.
 ///
@@ -70,7 +70,7 @@ public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, Auto
     }
 
     /// The tab that is showing, both ways: the tab view reads the state as it is described, and the tab the user
-    /// chooses lands on it. Without it the platform chooses which shows until the user does.
+    /// selects lands on it. Without it the platform chooses which shows until the user does.
     ///
     ///     TabView(Tab.allCases) { tab in … }
     ///         .selection($tab)
@@ -85,7 +85,7 @@ public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, Auto
                 }
             }
 
-            // The user's choice, as that index, written only when it moved.
+            // The user's selection, as that index, written only when it moved.
             node.addHandler(TabViewContract.selectedTabChanged.token) {
                 guard let index = EventBuffer.current.value()?.int, ordered.indices.contains(index),
                       ordered[index] != state.wrappedValue

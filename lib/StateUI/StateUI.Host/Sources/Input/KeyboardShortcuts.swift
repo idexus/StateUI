@@ -134,7 +134,7 @@
     }
 
     /// Whether the element stands where the user meets it: it and everything holding it shown, on the page each
-    /// arrangement around it shows (`shows`) - a stack's top, the chosen tab, a split view's sidebar while it shows -
+    /// arrangement around it shows (`shows`) - a stack's top, the selected tab, a split view's sidebar while it shows -
     /// under no sheet shown after its own.
     public var standsInSight: Bool {
         guard standsShown else { return false }

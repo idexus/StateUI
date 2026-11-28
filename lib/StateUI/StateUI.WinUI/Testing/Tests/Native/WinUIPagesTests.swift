@@ -213,8 +213,8 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// A row of tabs marks the tab the view shows as the tabs change, and what the program changes is no choice of the
-    /// user's.
+    /// A row of tabs marks the tab the view shows as the tabs change, and what the program changes is no selection
+    /// of the user's.
     func testTheRowMarksTheTabShownAsTheTabsChange() throws {
         try onUIThread {
             let tabs = State(wrappedValue: [0, 1, 2])
@@ -231,7 +231,7 @@ final class WinUIPagesTests: XCTestCase {
             let now = try XCTUnwrap(host.views(WinUITabView.self).first)
             XCTAssertEqual(now.tabs.count, 2)
             XCTAssertEqual(Self.selected(row), now.shownIndex, "the row marks the tab shown")
-            XCTAssertEqual(tab.wrappedValue, 2, "and no choice of the user's heard")
+            XCTAssertEqual(tab.wrappedValue, 2, "and no selection of the user's heard")
         }
     }
 

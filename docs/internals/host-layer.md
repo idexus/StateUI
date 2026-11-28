@@ -56,7 +56,7 @@ what only its toolkit has:
 | Seam | What the host gives |
 | --- | --- |
 | `FrameClock` | the toolkit's display link: `now` in milliseconds on one monotonic clock, frames only while `held`, each calling `onFrame` with its time |
-| `makeNative` | a `NativeElement` for each `MountedElement`: its view and everything hung on it, and the tab the user chose or the sidebar shown on screen, where its toolkit knows them |
+| `makeNative` | a `NativeElement` for each `MountedElement`: its view and everything hung on it, and the tab the user selected or the sidebar shown on screen, where its toolkit knows them |
 | `RuntimeToolkit` | set as `runtime.toolkit`: shows what a render changed around the tree - the windows, their pages, their chrome - follows a frame that moved the chrome, and performs an act; the runtime keeps the rest of a turn and a frame |
 | the doorbell | Android, WinUI, GTK: the way a `pump.turn()` is posted to the UI thread from any thread, given to the core at the start (`CoreLink.postTurns`) - for work the UI thread makes, and for a job queued from any thread; AppKit and UIKit hold a `RunLoopTurns`, a turn after every pass of the main run loop; the Web turns as each call from the page ends |
 | `reducesMotion` | whether the user asked the platform for less motion |
@@ -112,7 +112,7 @@ every host:
 | something was laid out or moved | `FrameFollowers.laidOut`; on the frame, `MountedElement.reportFrame` |
 | a handler runs with its payload | `HostRuntime.dispatch` |
 | several changes are one gesture | `HostRuntime.performUserTransaction` |
-| the user chose a tab | `HostRuntime.tabChosen` |
+| the user selected a tab | `HostRuntime.tabSelected` |
 | a split view's sidebar showed or hid | `HostRuntime.sidebarShown` |
 | the user went back | `HostRuntime.goBack` with the window's `backNavigation` |
 | the theme, locale, power or network changed | `HostRuntime.environmentChanged` |
@@ -310,11 +310,11 @@ toolkit's calls:
 - **`setPagePresented`**, **`reconcilePresentation`** and
   **`PagePresentationReason`** give the phases a page hears as it is shown and
   hidden, each rendered before the next. The tree tells them after each patch
-  of an arrangement shown, and `HostRuntime.tabChosen` and `sidebarShown`
-  after the user's own choices.
+  of an arrangement shown, and `HostRuntime.tabSelected` and `sidebarShown`
+  after the user's own changes.
   ([A page's phases](../design/host/pages.md#a-pages-phases))
-- **`TabChoice`** is which tab a tabbed view shows: a tab the tree asks for
-  anew is chosen, and the user's choice stands.
+- **`TabSelection`** is which tab a tabbed view shows: a tab the tree asks for
+  anew is selected, and the user's selection stands.
   ([Tabs](../design/host/pages.md#tabs))
 - **`SidebarAdaptation`** decides once, on a split view's first room, whether
   its sidebar shows; the breakpoint is the platform's, which the host hands

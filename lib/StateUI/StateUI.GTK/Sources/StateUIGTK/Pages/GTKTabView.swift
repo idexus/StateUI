@@ -5,15 +5,15 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A TabView: a `GtkStack` of its tabs, chosen by a `GtkStackSwitcher` - its tabs' captions joined in one
+/// A TabView: a `GtkStack` of its tabs, selected by a `GtkStackSwitcher` - its tabs' captions joined in one
 /// control - which stands beneath the header bar of the frame the tabbed view stands in.
 /// Design: docs/design/platforms/gtk/pages.md#tabs
 @MainActor
 final class GTKTabView: GTKLayoutView {
     /// Which tab the view shows, by the host layer's rule.
-    private(set) var choice = TabChoice()
+    private(set) var selection = TabSelection()
 
-    /// What the view does when the user chooses a tab, handed the one it showed and the one it shows.
+    /// What the view does when the user selects a tab, handed the one it showed and the one it shows.
     var onSelection: ((_ previous: Int, _ selected: Int) -> Void)?
 
     /// The switcher its frame shows beneath its header bar.
@@ -33,8 +33,8 @@ final class GTKTabView: GTKLayoutView {
         }
     }
 
-    /// The tab the view shows among its tabs (`TabChoice.shown(among:)`); nil while it has none.
-    var shownIndex: Int? { choice.shown(among: tabs.count) }
+    /// The tab the view shows among its tabs (`TabSelection.shown(among:)`); nil while it has none.
+    var shownIndex: Int? { selection.shown(among: tabs.count) }
 
     /// The tabs: each a view of the stack, named as its title, in the tree's order - the stack adds a page last
     /// alone, so from the first tab out of its place each is taken off and added again in turn.
@@ -61,14 +61,14 @@ final class GTKTabView: GTKLayoutView {
         return true
     }
 
-    /// Names the tabs and shows the one the tree asks for, where the user has not chosen another since.
+    /// Names the tabs and shows the one the tree asks for, where the user has not selected another since.
     func show(_ titles: [String], requested: Int?) {
         self.titles = titles
         for (index, view) in tabs.enumerated() {
             guard let page = gtk_stack_get_page(stack.widget.opaque, view.widget) else { continue }
             gtk_stack_page_set_title(page, title(at: index))
         }
-        if choice.request(requested) {
+        if selection.request(requested) {
             ProgramWrite.perform { showSelected() }
         }
     }
@@ -82,11 +82,11 @@ final class GTKTabView: GTKLayoutView {
         gtk_stack_set_visible_child(stack.widget.opaque, tabs[shownIndex].widget)
     }
 
-    /// The switcher showed another tab: the user chose it.
+    /// The switcher showed another tab: the user selected it.
     private func visibleChildMoved() {
         guard !ProgramWrite.isWriting, let shown = gtk_stack_get_visible_child(stack.widget.opaque),
               let index = tabs.firstIndex(where: { $0.widget == shown }),
-              let previous = choice.choose(index, of: tabs.count)
+              let previous = selection.select(index, of: tabs.count)
         else { return }
 
         onSelection?(previous, index)

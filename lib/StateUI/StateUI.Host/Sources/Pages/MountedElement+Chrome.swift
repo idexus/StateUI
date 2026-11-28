@@ -84,7 +84,7 @@ extension MountedElement {
         return declared(.bottomView).last?.element.children.lazy.compactMap(\.presentingElement).first
     }
 
-    /// Whether every arrangement around this page shows it (`shows`): the top of each stack, the chosen tab, a split
+    /// Whether every arrangement around this page shows it (`shows`): the top of each stack, the selected tab, a split
     /// view's sidebar while it shows - each by the branch it holds the page in.
     private var isShownByItsArrangements: Bool {
         var (child, each) = (self, parent)

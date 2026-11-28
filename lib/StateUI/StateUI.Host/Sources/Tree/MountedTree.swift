@@ -105,7 +105,7 @@
     /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
     var keepsExits: Bool { get }
 
-    /// The tab the user chose on a tabbed view, which the tree may not say yet; nil where none.
+    /// The tab the user selected on a tabbed view, which the tree may not say yet; nil where none.
     var selectedTabIndex: Int? { get }
 
     /// Whether a split view shows its sidebar on screen; nil where the tree's word stands.

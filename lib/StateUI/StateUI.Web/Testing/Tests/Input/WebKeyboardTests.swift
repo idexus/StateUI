@@ -61,7 +61,7 @@ final class WebKeyboardTests: XCTestCase {
         try WebBrowser.evaluate("document.activeElement?.textContent ?? ''", on: 0) ?? ""
     }
 
-    func testTheArrowsChooseTheNextTab() throws {
+    func testTheArrowsSelectTheNextTab() throws {
         let host = WebRuntime.running { TabView([0, 1, 2]) { tab in Text("Page \(tab)").pageTitle("Tab \(tab)") } }
         host.step()
         let tabs = try XCTUnwrap(host.views(WebTabView.self).first)
@@ -77,7 +77,7 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertEqual(try focused(), "Tab 0")
         XCTAssertEqual(
             try WebBrowser.evaluate("[...e.querySelectorAll('\(strip)')].map((t) => t.tabIndex).join(' ')", on: tabs.node),
-            "0 -1 -1", "the keyboard comes to the chosen tab alone")
+            "0 -1 -1", "the keyboard comes to the selected tab alone")
     }
 
     func testTheArrowsGoThroughAMenu() throws {

@@ -517,7 +517,7 @@ final class GTKPagesTests: XCTestCase {
         }
     }
 
-    /// A tabbed view's bar goes to the stack's page at once as a tab that is a stack is chosen: hidden with the tab's
+    /// A tabbed view's bar goes to the stack's page at once as a tab that is a stack is selected: hidden with the tab's
     /// page, never slid away by libadwaita's reveal, which jumped the page by the bar's height.
     func testATabbedViewsBarGoesToTheStacksPageAtOnce() throws {
         try onUIThread {

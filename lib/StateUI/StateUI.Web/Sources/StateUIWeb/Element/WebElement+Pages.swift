@@ -13,9 +13,9 @@ extension WebElement {
         (view as? WebSplitView)?.isPresented
     }
 
-    /// The tab the user chose on a tabbed view, which the tree may not say yet.
+    /// The tab the user selected on a tabbed view, which the tree may not say yet.
     var selectedTabIndex: Int? {
-        (view as? WebTabView)?.choice.chosen
+        (view as? WebTabView)?.selection.selected
     }
 
     /// Stands an arrangement's pages where they go: a stack's one over another, a split view's in its panes.
@@ -50,7 +50,7 @@ extension WebElement {
             tabs.show(element.arrangedChildren.map { $0.value(PageElementContract.title.token)?.string ?? "" },
                       icons: element.arrangedChildren.map { HostPicture($0.value(.icon)) },
                       requested: element.whole(.selectedTab))
-            tabs.onSelection = { [weak self] previous, selected in self?.tabChosen(from: previous, to: selected) }
+            tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         }
         guard let split = view as? WebSplitView else { return }
         split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
@@ -63,9 +63,9 @@ extension WebElement {
         }
     }
 
-    /// The user chose another tab: the host layer tells the pages and the state, and shows the chrome again.
-    private func tabChosen(from previous: Int, to selected: Int) {
-        host?.runtime.tabChosen(element, from: previous, to: selected)
+    /// The user selected another tab: the host layer tells the pages and the state, and shows the chrome again.
+    private func tabSelected(from previous: Int, to selected: Int) {
+        host?.runtime.tabSelected(element, from: previous, to: selected)
     }
 
     /// The sidebar showed or hid: the host layer tells its page and the state, and the chrome follows.

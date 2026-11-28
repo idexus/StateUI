@@ -8,9 +8,9 @@
 /// user's choices on them handed to the host layer, which tells the pages and the states.
 /// Design: docs/design/platforms/winui/pages.md
 extension WinUIElement {
-    /// The tab the user chose on a tabbed view, which the host layer shows.
+    /// The tab the user selected on a tabbed view, which the host layer shows.
     var selectedTabIndex: Int? {
-        (view as? WinUITabView)?.choice.chosen
+        (view as? WinUITabView)?.selection.selected
     }
 
     /// Whether a split view's sidebar shows on screen.
@@ -25,7 +25,7 @@ extension WinUIElement {
             guard let tabs = view as? WinUITabView else { return }
             tabs.tabsShownByWindow = element.tabsStandInWindow
             tabs.show(arranged.map { WinUITab(of: $0.element) }, requested: element.whole(.selectedTab))
-            tabs.onSelection = { [weak self] previous, selected in self?.tabChosen(from: previous, to: selected) }
+            tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         case .splitView:
             guard let split = view as? WinUISplitView else { return }
             if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
@@ -40,9 +40,9 @@ extension WinUIElement {
         }
     }
 
-    /// The user chose another tab: the host layer tells the pages and the state, and shows the chrome again.
-    private func tabChosen(from previous: Int, to selected: Int) {
-        host?.runtime.tabChosen(element, from: previous, to: selected)
+    /// The user selected another tab: the host layer tells the pages and the state, and shows the chrome again.
+    private func tabSelected(from previous: Int, to selected: Int) {
+        host?.runtime.tabSelected(element, from: previous, to: selected)
     }
 
     /// The user showed or hid a split view's sidebar through the window's chrome.

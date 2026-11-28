@@ -156,7 +156,7 @@ final class WinUIWindow {
         }
         if let tabs {
             tabRow.onSelectionChanged = tabs.select
-            tabRow.show(tabs.tabs, chosen: tabs.selected)
+            tabRow.show(tabs.tabs, selected: tabs.selected)
         }
 
         let inWindow = tabs != nil && tabs?.split == nil

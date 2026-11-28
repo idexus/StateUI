@@ -4,15 +4,15 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A TabView: the chosen tab's page, under a row of tabs - WinUI's `SelectorBar` - of its own, or under the
+/// A TabView: the selected tab's page, under a row of tabs - WinUI's `SelectorBar` - of its own, or under the
 /// window's where its tabs are the window's.
 /// Design: docs/design/platforms/winui/pages.md#tabs
 @MainActor
 final class WinUITabView: WinUILayoutView {
     /// Which tab the view shows, by the host layer's rule.
-    private(set) var choice = TabChoice()
+    private(set) var selection = TabSelection()
 
-    /// What the view does when the user chooses a tab, handed the one it showed and the one it shows.
+    /// What the view does when the user selects a tab, handed the one it showed and the one it shows.
     var onSelection: ((_ previous: Int, _ selected: Int) -> Void)?
 
     /// Whether its tabs stand in the window's row, beneath the window's chrome, rather than in a row of its own.
@@ -45,30 +45,30 @@ final class WinUITabView: WinUILayoutView {
     }
 
     /// The tab the view shows, as an index into its tabs; -1 for none.
-    var shownIndex: Int { choice.shown(among: tabs.count) ?? -1 }
+    var shownIndex: Int { selection.shown(among: tabs.count) ?? -1 }
 
-    /// Shows the tabs and the one the tree asks for, where the user has not chosen another since.
+    /// Shows the tabs and the one the tree asks for, where the user has not selected another since.
     func show(_ tabs: [WinUITab], requested: Int?) {
-        if choice.request(requested) {
+        if selection.request(requested) {
             holdChildren()
             invalidateMeasurements()
         }
         self.tabs = tabs
-        row.show(tabs, chosen: shownIndex)
+        row.show(tabs, selected: shownIndex)
     }
 
-    /// The user chose a tab: it shows, and the view says so.
+    /// The user selected a tab: it shows, and the view says so.
     func selectByUser(_ index: Int) {
-        guard let previous = choice.choose(index, of: items.count) else { return }
+        guard let previous = selection.select(index, of: items.count) else { return }
 
-        row.show(tabs, chosen: index)
+        row.show(tabs, selected: index)
         holdChildren()
         invalidateMeasurements()
         onSelection?(previous, index)
     }
 
     private var selectedItem: WinUILayoutChild? {
-        choice.shown(among: items.count).map { items[$0] }
+        selection.shown(among: items.count).map { items[$0] }
     }
 
     override func contentSize(width: Double?) -> Size {

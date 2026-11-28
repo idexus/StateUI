@@ -81,7 +81,7 @@ A run of a text's words is its text view's spans over the letters the host
 layer's runs place it at (`TextRunPlace`), the view's own look where none is.
 A window's title is the activity's. A tab's title is the words on its tab and
 its icon the picture the tab shows, told by its very pixels among the
-pictures the suite shows; the tab chosen is the one marked selected, as
+pictures the suite shows; the tab selected is the one marked selected, as
 TalkBack tells it. A scroller's offset is where Android's scrollers stand.
 
 The rest a view holds is read through one reader, `TestRead`, by the name of

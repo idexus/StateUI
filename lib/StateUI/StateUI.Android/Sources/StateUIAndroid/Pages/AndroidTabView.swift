@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIAndroid
 
-/// A TabView: the chosen tab's page over a row of tabs along the bottom, the host's `StateUITabs`.
+/// A TabView: the selected tab's page over a row of tabs along the bottom, the host's `StateUITabs`.
 /// Design: docs/design/platforms/android/pages.md#tabs
 @MainActor
 final class AndroidTabView: AndroidLayoutView {
@@ -20,13 +20,13 @@ final class AndroidTabView: AndroidLayoutView {
         var tabs: [Tab] = []
         var background: MemberValue?
         var color: MemberValue?
-        var chosenColor: MemberValue?
+        var selectedColor: MemberValue?
     }
 
     /// Which tab the view shows, by the host layer's rule.
-    private(set) var choice = TabChoice()
+    private(set) var selection = TabSelection()
 
-    /// What the view does when the user chooses a tab, handed the one it showed and the one it shows.
+    /// What the view does when the user selects a tab, handed the one it showed and the one it shows.
     var onSelection: ((_ previous: Int, _ selected: Int) -> Void)?
 
     private let row = AndroidTabsView()
@@ -43,34 +43,34 @@ final class AndroidTabView: AndroidLayoutView {
         (selectedItem.map { [$0.view] } ?? []) + [row]
     }
 
-    /// Shows `row` and the tab the tree asks for, where the user has not chosen another since.
+    /// Shows `row` and the tab the tree asks for, where the user has not selected another since.
     /// Design: docs/design/host/pages.md#tabs
     func show(_ row: Row, requested: Int?) {
-        if choice.request(requested) {
+        if selection.request(requested) {
             holdChildren()
             invalidateMeasurements()
         }
-        let chosen = choice.shown(among: row.tabs.count) ?? -1
-        guard row != shownRow || chosen != markedTab else { return }
+        let selected = selection.shown(among: row.tabs.count) ?? -1
+        guard row != shownRow || selected != markedTab else { return }
 
         shownRow = row
-        markedTab = chosen
-        self.row.show(row, chosen: chosen)
+        markedTab = selected
+        self.row.show(row, selected: selected)
     }
 
-    /// The user chose a tab: it shows, and the view says so.
+    /// The user selected a tab: it shows, and the view says so.
     func selectByUser(_ index: Int) {
-        guard let previous = choice.choose(index, of: items.count) else { return }
+        guard let previous = selection.select(index, of: items.count) else { return }
 
         markedTab = index
         holdChildren()
         invalidateMeasurements()
-        row.show(shownRow, chosen: index)
+        row.show(shownRow, selected: index)
         onSelection?(previous, index)
     }
 
     private var selectedItem: AndroidLayoutChild? {
-        choice.shown(among: items.count).map { items[$0] }
+        selection.shown(among: items.count).map { items[$0] }
     }
 
     override func contentSize(width: Double?) -> Size {
@@ -78,7 +78,7 @@ final class AndroidTabView: AndroidLayoutView {
         return RowEdge.size(page: page, row: rowHeight(width: width))
     }
 
-    /// The row across the bottom, the chosen tab's page over the rest (`RowEdge`).
+    /// The row across the bottom, the selected tab's page over the rest (`RowEdge`).
     override func arrange(in bounds: Rect) {
         // The row reaches under what stands over the bottom, its tabs clear of it; the page takes the rest.
         let (rowInsets, pageInsets) = roomInsets.overABarAtTheBottom

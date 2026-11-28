@@ -5,14 +5,14 @@
 @_spi(Host) import StateUIHost
 
 /// A TabView: a strip of its tabs - each its picture beside its name - over its pages, which stand in one cell, the
-/// chosen one shown - the others kept as they stood.
+/// selected one shown - the others kept as they stood.
 /// Design: docs/design/platforms/web/pages.md#tabs
 @MainActor
 final class WebTabView: WebDOMView {
     /// Which tab the view shows, by the host layer's rule.
-    private(set) var choice = TabChoice()
+    private(set) var selection = TabSelection()
 
-    /// The user chose a tab: the one shown before, and the one chosen.
+    /// The user selected a tab: the one shown before, and the one selected.
     var onSelection: ((_ previous: Int, _ selected: Int) -> Void)?
 
     let strip = WebDOMView(tag: "div")
@@ -46,11 +46,11 @@ final class WebTabView: WebDOMView {
     func setTabs(_ views: [WebDOMView]) {
         pages.setItems(views.map { ($0, { LayoutValues() }) })
         tabs = views
-        showChosen()
+        showSelected()
     }
 
     /// Names the tabs and gives them their pictures - none for an empty name - and shows the one the tree asks for
-    /// where the user has not chosen another since.
+    /// where the user has not selected another since.
     func show(_ titles: [String], icons: [HostPicture?], requested: Int?) {
         while names.count < titles.count { names.append(name(at: names.count)) }
         while names.count > titles.count {
@@ -65,11 +65,11 @@ final class WebTabView: WebDOMView {
             WebRelay.setText(words[index].node, title)
             WebRelay.insert(names[index].node, into: strip.node, at: index)
         }
-        _ = choice.request(requested)
-        showChosen()
+        _ = selection.request(requested)
+        showSelected()
     }
 
-    /// A button naming the tab at `index` - its picture, then its words - which chooses it.
+    /// A button naming the tab at `index` - its picture, then its words - which selects it.
     private func name(at index: Int) -> WebDOMView {
         let button = WebDOMView(tag: "button")
         button.attribute("type", "button")
@@ -79,21 +79,21 @@ final class WebTabView: WebDOMView {
         WebRelay.insert(said.node, into: button.node, at: 1)
         pictures.append(picture)
         words.append(said)
-        button.listen("click") { [weak self] in self?.userChose(index) }
+        button.listen("click") { [weak self] in self?.userSelected(index) }
         return button
     }
 
-    /// Chooses a tab as the user's strip does.
-    func userChose(_ index: Int) {
-        guard let previous = choice.choose(index, of: tabs.count) else { return }
-        showChosen()
+    /// Selects a tab as the user's strip does.
+    func userSelected(_ index: Int) {
+        guard let previous = selection.select(index, of: tabs.count) else { return }
+        showSelected()
         onSelection?(previous, index)
     }
 
-    private func showChosen() {
-        let shown = choice.shown(among: tabs.count)
+    private func showSelected() {
+        let shown = selection.shown(among: tabs.count)
         for (index, tab) in tabs.enumerated() { tab.attribute("data-covered", index == shown ? nil : "") }
-        // The keyboard comes to the chosen tab alone; the arrows go on from it to the others.
+        // The keyboard comes to the selected tab alone; the arrows go on from it to the others.
         for (index, name) in names.enumerated() {
             name.attribute("aria-selected", index == shown ? "true" : "false")
             name.attribute("tabindex", index == shown ? "0" : "-1")

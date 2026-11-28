@@ -66,7 +66,7 @@ every render, and written on the header bar of each page shown:
 - a split view's sidebar toggle, at the start of the bar of the page the user
   sees in its detail, pressed in while the sidebar shows - where the split view
   offers it (`offersSidebarToggle`);
-- for a tabbed view, its switcher beneath the bar, under the chosen tab's
+- for a tabbed view, its switcher beneath the bar, under the selected tab's
   page's chrome;
 - the bar's look ([the bar's look](#the-bars-look)).
 
@@ -183,11 +183,11 @@ out of its place each is taken off and added again in turn - and its
 the middle of a bar of its own beneath the header bar of the frame the
 tabbed view stands in, painted as the header bar is. The header bar keeps its room
 for the title - the host layer's: tabs on a stack name it by their own
-title, else by the page beneath - the chosen tab's actions and the window's buttons,
+title, else by the page beneath - the selected tab's actions and the window's buttons,
 and the tabs' bar scrolls them across where the page is narrower than they
 are. The
-switcher's choice is the user's: the pages hear it, then the selection's
-state, and the header bar follows the chosen tab whether or not the
+switcher's selection is the user's: the pages hear it, then the selection's
+state, and the header bar follows the selected tab whether or not the
 application renders again. Over a tab that is a stack the stack's bar is the
 one (the host layer's `showsTheStacksBar`): the tabbed view's frame shows no
 header bar - hidden at once with the tab's page, as it comes back at once

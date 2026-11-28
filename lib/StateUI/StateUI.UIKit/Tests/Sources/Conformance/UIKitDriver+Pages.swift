@@ -8,7 +8,7 @@ import UIKit
 @_spi(Host) import StateUIConformance
 
 /// What the UIKit driver reads of windows and pages, and does to them: each from UIKit's own controllers - a window's
-/// scene, a page's bar and tab item, a tab bar's choice, a split view's sidebar - and through their own paths.
+/// scene, a page's bar and tab item, a tab bar's selection, a split view's sidebar - and through their own paths.
 /// Design: docs/design/platforms/uikit/conformance.md#what-the-driver-reads
 extension UIKitDriver {
     /// A window's title, as its scene holds it, and its background.
@@ -176,7 +176,7 @@ extension UIKitDriver {
         return asked
     }
 
-    /// The user's acts on pages: the way back a stack's bar offers, a tab chosen on the tab bar, an action taken on
+    /// The user's acts on pages: the way back a stack's bar offers, a tab selected on the tab bar, an action taken on
     /// a page's bar.
     func performOnPages(_ act: DriverAction, on element: MountedElement) throws {
         let native = element.native as? UIKitElement

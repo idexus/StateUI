@@ -59,8 +59,8 @@ namespace {
         if (found.trailing) found.trailing.MaxWidth(found.trailingRoom);
     }
 
-    /// Whether the program is setting a row of tabs: a selection it makes - a tab chosen, or the row's own after
-    /// the chosen tab is taken away - is heard by nobody.
+    /// Whether the program is setting a row of tabs: a selection it makes - a tab selected, or the row's own after
+    /// the selected tab is taken away - is heard by nobody.
     bool settingTabs = false;
 
     /// The actions on the bar stand in its words' color where the tree gives one, "more" and the lines between

@@ -56,7 +56,7 @@ final class AnchorsTests: XCTestCase {
         XCTAssertTrue(chrome.showsSidebarToggle)
     }
 
-    /// A tab an anchor holds is the tab: chosen, its stack's top page is the page shown.
+    /// A tab an anchor holds is the tab: selected, its stack's top page is the page shown.
     func testATabAnAnchorHoldsIsTheTab() throws {
         let (_, window) = try mounted(node("window", .window, [
             node("tabs", .tabView, [
@@ -91,8 +91,8 @@ final class AnchorsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(window.first(id: .named("detail"))).splitBarPane?.pane, .detail)
     }
 
-    /// What stands on a chosen tab an anchor holds stands in sight: its shortcut acts.
-    func testWhatStandsOnAChosenTabAnAnchorHoldsIsInSight() throws {
+    /// What stands on a selected tab an anchor holds stands in sight: its shortcut acts.
+    func testWhatStandsOnASelectedTabAnAnchorHoldsIsInSight() throws {
         let save = node("save", .button, [], [.keyboardShortcut: KeyboardShortcut("s", modifiers: [.primary]).memberValue])
         let (_, window) = try mounted(node("window", .window, [
             node("tabs", .tabView, [node("anchor", .anchor, [node("first", .page, [save])]), node("second", .page)]),

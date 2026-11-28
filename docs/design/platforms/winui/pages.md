@@ -15,7 +15,7 @@ Windows' own applications stand. The runtime composes it again from what
 the window shows after every render that changed what it is made of ([a
 render that touches the chrome](../../host/pages.md#a-render-that-touches-the-chrome)),
 and after every change the user makes that the application may not render
-for - a tab chosen, the sidebar shown:
+for - a tab selected, the sidebar shown:
 
 - the title of the page that names the window, on the chrome and to the
   system - the visible page, but tabs on a stack name it by their own title,
@@ -292,8 +292,8 @@ application's pictures hold ([pictures](controls.md#pictures)) - as tall as the
 theme's tab icons (`TabViewItemHeaderIconSize`) and as wide as its shape makes
 it. The tab's template bounds no icon, and an SVG tells WinUI a size of
 thousands of pixels: an icon given no height stands the row as tall as the
-window. Choosing a tab
-is the user choosing it: the pages hear it, then the selection's state, and
+window. Selecting a tab
+is the user selecting it: the pages hear it, then the selection's state, and
 the chrome follows at once.
 
 ## A page's phases

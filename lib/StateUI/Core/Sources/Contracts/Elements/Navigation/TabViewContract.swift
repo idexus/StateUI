@@ -21,7 +21,7 @@ public enum TabViewContract: ElementContract {
     public static let selectedTab = ElementProperty<Self, Int>(
         "selectedTab", layer: .structure, travels: false, cleared: false)
 
-    /// The user chose another tab, the one it carries.
+    /// The user selected another tab, the one it carries.
     public static let selectedTabChanged = ElementEvent<Self, Int>("selectedTabChanged", layer: .adaptive)
 
     /// The element's own members.

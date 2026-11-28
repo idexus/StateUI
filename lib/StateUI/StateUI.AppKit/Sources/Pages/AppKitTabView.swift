@@ -18,7 +18,7 @@ struct AppKitTab {
 /// pages StateUI owns.
 ///
 /// Where the window serves the tabbed view, the tab view shows no tabs and no
-/// border, and the row of tabs beneath the window's toolbar chooses; anywhere
+/// border, and the row of tabs beneath the window's toolbar selects; anywhere
 /// else its tabs stand on the top edge of its content, as a Mac tab view's do.
 /// The tab view is the system's, and nothing is painted on it.
 @MainActor
@@ -51,10 +51,10 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     private var items: [AppKitTab] = []
 
     /// Which tab the view shows, by the host layer's rule.
-    private(set) var choice = TabChoice()
+    private(set) var selection = TabSelection()
 
-    /// The tab shown, as an index into the tabs (`TabChoice.shown(among:)`); -1 for none.
-    var selectedIndex: Int { choice.shown(among: items.count) ?? -1 }
+    /// The tab shown, as an index into the tabs (`TabSelection.shown(among:)`); -1 for none.
+    var selectedIndex: Int { selection.shown(among: items.count) ?? -1 }
 
     /// Set while this side selects, so the tab view's report of it is not
     /// taken for the user's.
@@ -74,10 +74,10 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
 
     override var isFlipped: Bool { true }
 
-    /// Shows `items`, and the tab the tree asks for where the user has not chosen another since.
+    /// Shows `items`, and the tab the tree asks for where the user has not selected another since.
     /// Design: docs/design/host/pages.md#tabs
     func setItems(_ items: [AppKitTab], requestedIndex: Int?) {
-        let requested = choice.request(requestedIndex)
+        let requested = selection.request(requestedIndex)
         // THE TABS IT HAS, CHOSEN AS THEY ARE: a patch on its way to a page
         // applies this view again, and that asks nothing of it.
         guard requested || !Self.sameTabs(self.items, items) else { return }
@@ -97,7 +97,7 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     /// Selects a tab as the user does from the window's row of tabs. A tab the
     /// user clicks on the tab view itself arrives through its delegate.
     func selectByUser(_ next: Int) {
-        guard let previous = choice.choose(next, of: items.count) else { return }
+        guard let previous = selection.select(next, of: items.count) else { return }
         show(next)
         onSelection?(previous, next)
     }
@@ -109,18 +109,18 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
 
     func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         guard !selecting, let tabViewItem,
-              let previous = choice.choose(tabView.indexOfTabViewItem(tabViewItem), of: items.count)
+              let previous = selection.select(tabView.indexOfTabViewItem(tabViewItem), of: items.count)
         else { return }
         invalidateIntrinsicContentSize()
         needsLayout = true
-        onSelection?(previous, choice.shown)
+        onSelection?(previous, selection.shown)
     }
 
     override var intrinsicContentSize: NSSize {
         fittingContentSize(width: nil)
     }
 
-    /// The chosen page's size, measured by the page for the width inside the
+    /// The selected page's size, measured by the page for the width inside the
     /// tab view's own frame, and that frame around it.
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
         let chrome = Self.chrome(of: tabView.tabViewType)

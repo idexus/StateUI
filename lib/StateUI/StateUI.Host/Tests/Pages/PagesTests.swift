@@ -214,8 +214,8 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(named.tree.root?.first(id: .named("sidebar"))?.barTitle(applicationName: "Notes"), "Folders")
     }
 
-    /// A stack shows its bar over a page that keeps one, and over tabs only where the chosen tab stands in no stack of
-    /// its own, whose bar is the one.
+    /// A stack shows its bar over a page that keeps one, and over tabs only where the selected tab stands in no stack
+    /// of its own, whose bar is the one.
     func testAStacksBarShowsOnlyWhereNoStackBelowHasOne() throws {
         let hidden = [PropertyKey.showsNavigationBar: MemberValue.bool(false)]
         let runtime = runtime(node("window", .window, children: [node("stack", .navigationStack, children: [
@@ -248,10 +248,10 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(read, ["sidebar": false, "detail": true])
     }
 
-    /// A tab the tree asks for anew is chosen; the user's choice stands where it is another tab there is.
-    /// A tab the user chooses on a tab view with no selection bound tells its pages at once: the phases the choice
+    /// A tab the tree asks for anew is selected; the user's selection stands where it is another tab there is.
+    /// A tab the user selects on a tab view with no selection bound tells its pages at once: the phases the selection
     /// queues take a turn of their own, whatever else the choice carries.
-    func testATabChosenWithNothingBoundTellsItsPagesAtOnce() throws {
+    func testATabSelectedWithNothingBoundTellsItsPagesAtOnce() throws {
         let runtime = HostRuntime.still()
         runtime.tree.apply(node("window", .window, children: [node("tabs", .tabView, children: [
             node("a", .page, events: [.appearing: 2, .disappearing: 3]),
@@ -260,14 +260,14 @@ final class PagesTests: XCTestCase {
         _ = ShownWindow().show(try XCTUnwrap(runtime.tree.root), in: runtime.sessionPhases)
 
         let tabs = try XCTUnwrap(runtime.tree.root?.first(id: .named("tabs")))
-        runtime.tabChosen(tabs, from: 0, to: 1)
+        runtime.tabSelected(tabs, from: 0, to: 1)
 
         XCTAssertFalse(runtime.pump.handlers.hasQueued, "the pages' phases wait for a turn nothing takes")
     }
 
-    /// A tab the user chooses shows another page in the window: the host shows its chrome again, as a render
+    /// A tab the user selects shows another page in the window: the host shows its chrome again, as a render
     /// changing the chrome has it - the page's title, its bar - whatever the choice carries.
-    func testATabChosenShowsTheChromeAgain() throws {
+    func testATabSelectedShowsTheChromeAgain() throws {
         let runtime = HostRuntime.still()
         runtime.tree.apply(node("window", .window, children: [node("tabs", .tabView, children: [
             node("a", .page), node("b", .page),
@@ -276,7 +276,7 @@ final class PagesTests: XCTestCase {
         let presented = Presented()
         runtime.toolkit = presented
 
-        runtime.tabChosen(try XCTUnwrap(runtime.tree.root?.first(id: .named("tabs"))), from: 0, to: 1)
+        runtime.tabSelected(try XCTUnwrap(runtime.tree.root?.first(id: .named("tabs"))), from: 0, to: 1)
 
         XCTAssertEqual(presented.chrome, [true])
     }
@@ -328,33 +328,33 @@ final class PagesTests: XCTestCase {
         func focus(_ element: MountedElement) {}
     }
 
-    func testATabChoiceFollowsTheTreeAndTheUser() {
-        var choice = TabChoice()
-        XCTAssertEqual(choice.shown, 0)
-        XCTAssertFalse(choice.request(nil))
-        XCTAssertTrue(choice.request(2))
-        XCTAssertFalse(choice.request(2), "asked again, nothing changes")
-        XCTAssertEqual(choice.choose(1, of: 3), 2, "the tab shown before")
-        XCTAssertNil(choice.choose(1, of: 3), "the tab shown already")
-        XCTAssertNil(choice.choose(5, of: 3), "no such tab")
-        XCTAssertEqual(choice.shown, 1)
+    func testATabSelectionFollowsTheTreeAndTheUser() {
+        var selection = TabSelection()
+        XCTAssertEqual(selection.shown, 0)
+        XCTAssertFalse(selection.request(nil))
+        XCTAssertTrue(selection.request(2))
+        XCTAssertFalse(selection.request(2), "asked again, nothing changes")
+        XCTAssertEqual(selection.select(1, of: 3), 2, "the tab shown before")
+        XCTAssertNil(selection.select(1, of: 3), "the tab shown already")
+        XCTAssertNil(selection.select(5, of: 3), "no such tab")
+        XCTAssertEqual(selection.shown, 1)
 
-        // The tabs shrank under a choice: the tab shown before is the one there is, not the one that went.
-        var shrunk = TabChoice()
+        // The tabs shrank under a selection: the tab shown before is the one there is, not the one that went.
+        var shrunk = TabSelection()
         _ = shrunk.request(4)
-        XCTAssertEqual(shrunk.choose(0, of: 3), 2, "the last of the three shown, not the fifth that went")
-        XCTAssertEqual(shrunk.choose(2, of: 3), 0)
+        XCTAssertEqual(shrunk.select(0, of: 3), 2, "the last of the three shown, not the fifth that went")
+        XCTAssertEqual(shrunk.select(2, of: 3), 0)
     }
 
-    /// The tab shown among the tabs there are: the chosen one while it is there, else the last - one answer for the
+    /// The tab shown among the tabs there are: the selected one while it is there, else the last - one answer for the
     /// view and its row; none among no tabs.
     func testTheTabShownIsOneOfTheTabsThereAre() {
-        var choice = TabChoice()
-        XCTAssertEqual(choice.shown(among: 3), 0)
-        _ = choice.request(2)
-        XCTAssertEqual(choice.shown(among: 3), 2)
-        XCTAssertEqual(choice.shown(among: 2), 1, "the chosen tab gone, the last there is")
-        XCTAssertNil(choice.shown(among: 0))
+        var selection = TabSelection()
+        XCTAssertEqual(selection.shown(among: 3), 0)
+        _ = selection.request(2)
+        XCTAssertEqual(selection.shown(among: 3), 2)
+        XCTAssertEqual(selection.shown(among: 2), 1, "the selected tab gone, the last there is")
+        XCTAssertNil(selection.shown(among: 0))
     }
 
     /// Only the first room wider than nothing decides: a room at least the breakpoint shows a hidden sidebar.
@@ -809,11 +809,11 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(root.first(id: .named("stack"))).children.map(\.id), [.named("page")])
     }
 
-    /// Tabs: the chosen tab's page shows its own actions, and choosing another tab composes the chrome from it.
-    func testTheChosenTabsActionsAreItsOwn() throws {
-        let tabs = { (chosen: Double) in
+    /// Tabs: the selected tab's page shows its own actions, and selecting another tab composes the chrome from it.
+    func testTheSelectedTabsActionsAreItsOwn() throws {
+        let tabs = { (selected: Double) in
             self.node("window", .window, children: [
-                self.node("tabs", .tabView, [.selectedTab: .number(chosen)], children: [
+                self.node("tabs", .tabView, [.selectedTab: .number(selected)], children: [
                     self.node("one", .page, children: [self.toolbarGroup("one.group", [self.toolbarAction("first")])]),
                     self.node("two", .page, children: [self.toolbarGroup("two.group", [self.toolbarAction("second")])]),
                 ]),
@@ -951,7 +951,7 @@ final class PagesTests: XCTestCase {
 
         XCTAssertEqual(root.first(id: .named("detail"))?.chromeBottomView?.id, .named("own"), "the page's own")
         XCTAssertNil(root.first(id: .named("home"))?.chromeBottomView, "a page under the top")
-        XCTAssertNil(root.first(id: .named("top"))?.chromeBottomView, "the top of a tab not chosen")
+        XCTAssertNil(root.first(id: .named("top"))?.chromeBottomView, "the top of a tab not selected")
     }
 
     /// A split view shows both its pages, each with its own bottom view - the sidebar's while it shows - and a stack in
@@ -1049,7 +1049,7 @@ final class PagesTests: XCTestCase {
     }
 
     /// Tabs pushed onto a stack keep the title of the page beneath them; tabs with nothing beneath name the window by
-    /// the chosen tab, and a stack in a tab by its top page.
+    /// the selected tab, and a stack in a tab by its top page.
     func testTabsPushedOntoAStackKeepTheTitleBeneathThem() throws {
         let runtime = runtime(node("window", .window, [WindowContract.title.token: .string("Window")], children: [
             node("stack", .navigationStack, children: [
@@ -1068,12 +1068,12 @@ final class PagesTests: XCTestCase {
         let title = { (id: String) in WindowChrome(window: root, arrangement: root.first(id: .named(id))).title }
 
         XCTAssertEqual(title("stack"), "Items and Cards", "the page the tabs were pushed onto")
-        XCTAssertEqual(title("alone"), "Tab", "the chosen tab, where nothing lies beneath")
+        XCTAssertEqual(title("alone"), "Tab", "the selected tab, where nothing lies beneath")
         XCTAssertEqual(title("stacked"), "Top", "a stack in a tab names the window by its top page")
     }
 
     /// Tabs pushed onto a stack are its last place: a title of their own names the window, never what the tabs show.
-    /// A window's own tabs name it by the chosen tab, and a stack in the chosen tab by its top page, titled or not.
+    /// A window's own tabs name it by the selected tab, and a stack in the selected tab by its top page, titled or not.
     func testTabsWithATitleNameTheWindowByItOnAStack() throws {
         let runtime = runtime(node("window", .window, [WindowContract.title.token: .string("Window")], children: [
             node("stack", .navigationStack, children: [
@@ -1093,7 +1093,7 @@ final class PagesTests: XCTestCase {
         let title = { (id: String) in WindowChrome(window: root, arrangement: root.first(id: .named(id))).title }
 
         XCTAssertEqual(title("stack"), "ItemsView", "the pushed tabs' own title")
-        XCTAssertEqual(title("alone"), "Tab", "a window's own tabs: the chosen tab")
+        XCTAssertEqual(title("alone"), "Tab", "a window's own tabs: the selected tab")
         XCTAssertEqual(title("stacked"), "Top", "a stack in a tab names the window by its top page")
     }
 

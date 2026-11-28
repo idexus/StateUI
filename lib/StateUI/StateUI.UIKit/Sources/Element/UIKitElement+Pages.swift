@@ -20,9 +20,9 @@ extension UIKitElement {
         }
     }
 
-    /// The tab the user chose on a tabbed view, which the host layer shows.
+    /// The tab the user selected on a tabbed view, which the host layer shows.
     var selectedTabIndex: Int? {
-        (controller as? UIKitTabBarController)?.choice.chosen
+        (controller as? UIKitTabBarController)?.selection.selected
     }
 
     /// Whether a split view's sidebar shows on screen.
@@ -33,8 +33,9 @@ extension UIKitElement {
     // MARK: - The bar
 
     /// What a page's bar shows: its title or title view, the line under it and the colors its path declares, its
-    /// actions as the host layer orders them, and whether the bar shows and offers the way back. A tabbed view's: its chosen tab's page's, titled as the host
-    /// layer names it (`titledPage`) - tabs on a stack by their own title, else by the page beneath.
+    /// actions as the host layer orders them, and whether the bar shows and offers the way back. A tabbed view's:
+    /// its selected tab's page's, titled as the host layer names it (`titledPage`) - tabs on a stack by their own
+    /// title, else by the page beneath.
     /// Design: docs/design/platforms/uikit/pages.md#the-bar
     var chrome: UIKitPageChrome {
         if type == .tabView {
@@ -62,7 +63,7 @@ extension UIKitElement {
     }
 
     /// What the bar at a page's foot shows: its actions as the host layer orders them (`chromeBottomActions`). A tabbed
-    /// view's: its chosen tab's page's.
+    /// view's: its selected tab's page's.
     /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
     var toolbar: UIKitBottomToolbar {
         if type == .tabView { return element.selectedTab?.visiblePage?.uiKit.toolbar ?? UIKitBottomToolbar() }
@@ -155,7 +156,7 @@ extension UIKitElement {
                     tab.controller.map { ($0, tab.value(PageElementContract.title.token)?.string ?? "", HostPicture(tab.value(.icon))) }
                 },
                 requested: element.whole(.selectedTab))
-            tabs.onSelection = { [weak self] previous, selected in self?.tabChosen(from: previous, to: selected) }
+            tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
             tabs.onBarResized = { [weak self] in self?.paintBarsGradientAgain() }
         case .splitView:
             guard let split = controller as? UIKitSplitViewController else { return }
@@ -201,9 +202,9 @@ extension UIKitElement {
         host?.runtime.stackPopped(element, staying: staying)
     }
 
-    /// The user chose another tab: the host layer tells the pages and the state, and shows the chrome again.
-    private func tabChosen(from previous: Int, to selected: Int) {
-        host?.runtime.tabChosen(element, from: previous, to: selected)
+    /// The user selected another tab: the host layer tells the pages and the state, and shows the chrome again.
+    private func tabSelected(from previous: Int, to selected: Int) {
+        host?.runtime.tabSelected(element, from: previous, to: selected)
     }
 
     /// The sidebar showed or hid: the host layer tells its page and the state.

@@ -140,7 +140,7 @@ another type does not compile.
 
 `isVisible` animates rather than blinking a view in and out: a view being
 hidden fades to nothing first and goes when it gets there, and one being shown
-appears at nothing and fades in. Two views in one place - a tab chosen, a
+appears at nothing and fades in. Two views in one place - a tab selected, a
 panel swapped - therefore cross-fade. The view stays in the tree the whole
 time and is hidden once the fade lands. A view on its way out answers no
 input on every host, so a tap during the change reaches what is arriving;

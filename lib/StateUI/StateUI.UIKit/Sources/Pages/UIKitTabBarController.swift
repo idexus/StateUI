@@ -7,7 +7,7 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// A TabView: UIKit's own tab bar controller over its tabs, each named by its page's title and picture. Which tab
-/// shows is the host layer's rule (`TabChoice`); the user's choice is told as the tab before and the tab now.
+/// shows is the host layer's rule (`TabSelection`); the user's selection is told as the tab before and the tab now.
 /// Design: docs/design/platforms/uikit/pages.md#tabs
 @MainActor
 final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegate, UINavigationControllerDelegate,
@@ -26,9 +26,9 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     static let lowGlyphHeight = 18.0
 
     /// Which tab the controller shows.
-    private(set) var choice = TabChoice()
+    private(set) var selection = TabSelection()
 
-    /// What the controller does when the user chooses a tab, handed the one it showed and the one it shows.
+    /// What the controller does when the user selects a tab, handed the one it showed and the one it shows.
     var onSelection: ((_ previous: Int, _ selected: Int) -> Void)?
 
     /// Whether the stack the tabs stand on shows its bar over them, as the host layer says (`showsTheStacksBar`) -
@@ -84,7 +84,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     }
 
     /// The tabs, each its controller, its title and its picture, and the tab the tree asks for, where the user has
-    /// not chosen another since.
+    /// not selected another since.
     func show(_ tabs: [(controller: UIViewController, title: String, icon: HostPicture?)], requested: Int?) {
         let controllers = tabs.map(\.controller)
         if !(viewControllers ?? []).elementsEqual(controllers, by: ===) {
@@ -99,8 +99,8 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
                 item.landscapeImagePhone = icon.flatMap { UIKitRuntime.glyph($0, height: Self.lowGlyphHeight) }
             }
         }
-        _ = choice.request(requested)
-        if let shown = choice.shown(among: controllers.count), selectedIndex != shown { selectedIndex = shown }
+        _ = selection.request(requested)
+        if let shown = selection.shown(among: controllers.count), selectedIndex != shown { selectedIndex = shown }
     }
 
     /// The tab bar's material and colors: its own where the tree says none.
@@ -126,8 +126,8 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         (tabBar.standardAppearance, tabBar.scrollEdgeAppearance) = (appearance, appearance)
     }
 
-    /// A tab the user chose from the More list - a phone offers six and more so - which the list shows on its own
-    /// stack, never through the tab bar's choice.
+    /// A tab the user selected from the More list - a phone offers six and more so - which the list shows on its own
+    /// stack, never through the tab bar's selection.
     func navigationController(_ navigation: UINavigationController, didShow shown: UIViewController, animated: Bool) {
         guard navigation === moreNavigationController else { return }
         tabBarController(self, didSelect: shown)
@@ -135,7 +135,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
 
     func tabBarController(_ controller: UITabBarController, didSelect selected: UIViewController) {
         guard let tabs = viewControllers, let index = tabs.firstIndex(where: { $0 === selected }),
-              let previous = choice.choose(index, of: tabs.count)
+              let previous = selection.select(index, of: tabs.count)
         else { return }
         onSelection?(previous, index)
     }

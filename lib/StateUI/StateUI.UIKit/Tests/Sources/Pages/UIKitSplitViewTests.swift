@@ -238,7 +238,7 @@ final class UIKitSplitViewTests: XCTestCase {
         XCTAssertFalse(menuOpen.wrappedValue, "the host's own move is not the user's: the sidebar stays hidden")
     }
 
-    /// Tabs whose chosen tab is a stack stand under that stack's bar alone: the bar of the stack UIKit stands them on
+    /// Tabs whose selected tab is a stack stand under that stack's bar alone: the bar of the stack UIKit stands them on
     /// hides over them, and shows again over the sidebar.
     @MainActor
     func testTabsOfStacksStandUnderOneBar() throws {

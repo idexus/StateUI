@@ -11,9 +11,9 @@ import AppKit
 /// host layer's walk.
 /// Design: docs/design/host/pages.md
 extension AppKitElement {
-    /// The tab the user chose on a tabbed view, which the host layer shows.
+    /// The tab the user selected on a tabbed view, which the host layer shows.
     var selectedTabIndex: Int? {
-        (view as? AppKitTabView)?.choice.chosen
+        (view as? AppKitTabView)?.selection.selected
     }
 
     /// Whether a split view's sidebar shows on screen.
@@ -36,7 +36,7 @@ extension AppKitElement {
     /// whether they stand in the window's row.
     func arrangeTabs(_ tabs: AppKitTabView) {
         tabs.tabsShownByWindow = element.tabsStandInWindow
-        tabs.onSelection = { [weak self] previous, selected in self?.tabChosen(from: previous, to: selected) }
+        tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         tabs.setItems(
             element.arrangedChildren.map(\.appKit).compactMap { child in
                 child.layoutItem.map {
@@ -46,9 +46,9 @@ extension AppKitElement {
             requestedIndex: element.whole(.selectedTab))
     }
 
-    /// The user chose another tab: the host layer tells the pages and the state, and shows the chrome again.
-    private func tabChosen(from previous: Int, to selected: Int) {
-        host?.runtime.tabChosen(element, from: previous, to: selected)
+    /// The user selected another tab: the host layer tells the pages and the state, and shows the chrome again.
+    private func tabSelected(from previous: Int, to selected: Int) {
+        host?.runtime.tabSelected(element, from: previous, to: selected)
     }
 
     /// The sidebar showed or hid on screen: the host layer tells its page and the state.

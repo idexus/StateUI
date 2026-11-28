@@ -12,9 +12,9 @@ import XCTest
 @MainActor
 final class GTKTabViewTests: XCTestCase {
     /// A tabbed view shown by the window stands in a frame whose switcher stands in a bar of its own beneath the
-    /// header bar, which carries the selected tab's title; the user's choice reaches the selection, the pages hear it,
-    /// and the header bar carries the selected tab's actions.
-    func testTheSwitcherChoosesATabBeneathTheHeaderBar() throws {
+    /// header bar, which carries the selected tab's title; what the user selects reaches the selection, the pages
+    /// hear it, and the header bar carries the selected tab's actions.
+    func testTheSwitcherSelectsATabBeneathTheHeaderBar() throws {
         try onUIThread {
             let tab = State(wrappedValue: "one")
             let log = Received<String>()
@@ -29,7 +29,7 @@ final class GTKTabViewTests: XCTestCase {
             let tabs = try XCTUnwrap(host.views(GTKTabView.self).first)
             let bars = try XCTUnwrap(host.window?.pageBars)
             XCTAssertTrue(bars.chrome.tabs === tabs.switcher)
-            XCTAssertEqual(bars.chrome.title, "One", "nothing beneath: the chosen tab names the frame")
+            XCTAssertEqual(bars.chrome.title, "One", "nothing beneath: the selected tab names the frame")
             XCTAssertEqual(gtk_widget_is_ancestor(tabs.switcher.widget, bars.header), 0, "not in the header bar")
             XCTAssertNotEqual(gtk_widget_is_ancestor(tabs.switcher.widget, bars.widget), 0, "but in the frame's bars")
 

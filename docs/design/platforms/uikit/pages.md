@@ -67,7 +67,7 @@ and tinted red on the bar. A setting is UIKit's two-state bar button
 (`changesSelectionAsPrimaryAction`), selected while on, and checked
 (`UIAction.state`) behind the overflow. A clear bar is UIKit's transparent bar: nothing
 under it and no line - an opaque bar of a clear color would draw its line
-under nothing. A tabbed view's bar is its chosen tab's page's, but for its
+under nothing. A tabbed view's bar is its selected tab's page's, but for its
 title: the page the window is named by ([the window's
 chrome](../../host/pages.md#the-windows-chrome)) - tabs pushed onto a stack
 by their own title, else by the page beneath - which names the window's
@@ -151,10 +151,11 @@ place, where UIKit would lay it out within that move and grow it from nothing.
 ## Tabs
 
 A TabView is UIKit's tab bar controller, each tab named by its page's
-title and picture. Which tab shows is the host layer's rule: none chosen
-until the tree or the user chooses one, a tab the tree asks for anew chosen,
-the user's choice standing where it is a tab there is. The user's choice is
-told as the tab before and the tab now; one the program makes is not.
+title and picture. Which tab shows is the host layer's rule: none selected
+until the tree or the user selects one, a tab the tree asks for anew
+selected, the user's selection standing where it is a tab there is. The
+user's selection is told as the tab before and the tab now; one the program
+makes is not.
 
 ## A split view
 

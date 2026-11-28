@@ -545,11 +545,11 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertEqual(control.selectedSegment, 1)
     }
 
-    /// A tab the user chooses changes the window's chrome at once - its
+    /// A tab the user selects changes the window's chrome at once - its
     /// title and its row - whether or not the application binds the selection
     /// and renders again.
     @MainActor
-    func testAUserChosenTabRenamesTheWindowAtOnce() throws {
+    func testAUserSelectedTabRenamesTheWindowAtOnce() throws {
         let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)

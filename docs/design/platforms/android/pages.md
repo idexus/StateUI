@@ -154,12 +154,13 @@ room](../../host/pages.md#a-sidebar-on-the-first-room)).
 
 ## Tabs
 
-A tabbed view shows the chosen tab's page over a row of tabs along the
+A tabbed view shows the selected tab's page over a row of tabs along the
 bottom, one for each tab with its picture over its title. On a bar color
 the tree writes, the words are white where the color is dark and the
-text's own where it is light, the chosen tab full and the others dimmed; the
-chosen one is selected, so TalkBack says which it is. A tab the user chooses shows its page, and is reported into the selection; a
-value the tree writes chooses the tab, by the host layer's rule
+text's own where it is light, the selected tab full and the others dimmed;
+the selected one is marked selected, so TalkBack says which it is. A tab the
+user selects shows its page, and is reported into the selection; a value the
+tree writes selects the tab, by the host layer's rule
 ([tabs](../../host/pages.md#tabs)); the row stands at the bottom edge
 (`RowEdge`).
 

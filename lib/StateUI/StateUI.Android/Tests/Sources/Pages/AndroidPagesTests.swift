@@ -31,7 +31,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testASidebarWithNoPictureOpensFromTheMenuGlyph", testASidebarWithNoPictureOpensFromTheMenuGlyph),
             ("testAClosedDrawerStandsInvisible", testAClosedDrawerStandsInvisible),
             ("testADrawerUnderAClearWindowStandsOnASurfaceOfItsOwn", testADrawerUnderAClearWindowStandsOnASurfaceOfItsOwn),
-            ("testATabChosenShowsItsPageAndSaysSo", testATabChosenShowsItsPageAndSaysSo),
+            ("testATabSelectedShowsItsPageAndSaysSo", testATabSelectedShowsItsPageAndSaysSo),
             ("testTheRowMarksTheTabShown", testTheRowMarksTheTabShown),
             ("testAPagesToolbarItemsAreTheBarsActions", testAPagesToolbarItemsAreTheBarsActions),
             ("testGroupsBehindTheOverflowAreSectionsOfItsMenu", testGroupsBehindTheOverflowAreSectionsOfItsMenu),
@@ -660,8 +660,8 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// The tabs' titles along the bottom; a tab the user chooses shows its page and lands on the selection.
-    func testATabChosenShowsItsPageAndSaysSo() throws {
+    /// The tabs' titles along the bottom; a tab the user selects shows its page and lands on the selection.
+    func testATabSelectedShowsItsPageAndSaysSo() throws {
         try onMainActor {
             let tab = State(wrappedValue: 0)
             let host = AndroidRuntime.running {
@@ -681,7 +681,7 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// A tab asked for past the last shows the last there is, and the row marks that one - no choice of the user's.
+    /// A tab asked for past the last shows the last there is, and the row marks that one - no selection of the user's.
     func testTheRowMarksTheTabShown() throws {
         try onMainActor {
             let tab = State(wrappedValue: 0)
@@ -698,7 +698,7 @@ final class AndroidPagesTests: XCTestCase {
             host.layOut()
             XCTAssertEqual(tabs.markedTab, 2, "the row marks the tab shown")
             XCTAssertTrue(tabs.heldViews().first === pages.last, "the last there is")
-            XCTAssertEqual(tab.wrappedValue, 0, "and no choice of the user's heard")
+            XCTAssertEqual(tab.wrappedValue, 0, "and no selection of the user's heard")
         }
     }
 
@@ -919,7 +919,7 @@ extension AndroidPagesTests {
         }
     }
 
-    /// Tabs whose chosen tab is a stack, pushed on a stack, stand under that tab's bar alone: the outer stack's bar
+    /// Tabs whose selected tab is a stack, pushed on a stack, stand under that tab's bar alone: the outer stack's bar
     /// hides over them and shows again over its own page.
     func testTabsOfStacksOnAStackStandUnderOneBar() throws {
         try onMainActor {
