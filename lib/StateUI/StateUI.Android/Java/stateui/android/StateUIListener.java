@@ -56,9 +56,9 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
 
     /** A long press the view took is no tap of the gestures' counting. */
     @Override
-    public boolean onLongClick(View held) {
+    public boolean onLongClick(View pressed) {
         boolean taken = StateUIHost.longClicked(view);
-        if (taken && gestures != null) gestures.held();
+        if (taken && gestures != null) gestures.longPressed();
         return taken;
     }
 

@@ -20,7 +20,7 @@ final class WinUIBottomToolbarView: WinUIView {
     var drawnBehindMore: [Bool] { actions.drawnBehindMore }
 
     init() {
-        super.init { number in stateui_winui_foot_bar_make(number) }
+        super.init { number in stateui_winui_bottom_toolbar_make(number) }
     }
 
     /// Shows `chosen`, drawing only what changed.

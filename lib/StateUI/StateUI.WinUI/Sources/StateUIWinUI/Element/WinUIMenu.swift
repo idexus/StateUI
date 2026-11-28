@@ -83,9 +83,9 @@ struct WinUIMenu {
             case .separator:
                 append(.separator, "", true, nil)
             case .submenu:
-                append(.menuOpening, entry.title, entry.isEnabled, entry.identifier)
+                append(.submenuStart, entry.title, entry.isEnabled, entry.identifier)
                 add(entry.entries)
-                append(.menuClosing, "", true, nil)
+                append(.submenuEnd, "", true, nil)
             }
         }
     }

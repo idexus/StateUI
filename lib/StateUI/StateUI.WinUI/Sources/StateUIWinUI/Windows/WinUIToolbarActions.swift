@@ -54,7 +54,7 @@ struct WinUIToolbarActions {
         case .titleBar: stateui_winui_title_bar_set_actions
         case .sheet: stateui_winui_sheet_set_actions
         case .pane: stateui_winui_split_set_actions
-        case .foot: stateui_winui_foot_bar_set_actions
+        case .foot: stateui_winui_bottom_toolbar_set_actions
         }
         // Each button's place on a capsule, its group's on the bar; none behind "more".
         // Design: docs/design/platforms/winui/pages.md#a-bars-buttons
@@ -105,7 +105,7 @@ struct WinUIToolbarActions {
         case .titleBar: stateui_winui_title_bar_set_action_menu
         case .sheet: stateui_winui_sheet_set_action_menu
         case .pane: stateui_winui_split_set_action_menu
-        case .foot: stateui_winui_foot_bar_set_action_menu
+        case .foot: stateui_winui_bottom_toolbar_set_action_menu
         }
         for (place, held, first, menu) in Self.menus(of: actions, places: places) {
             menu.relayed { set(handle, place, held, first, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9) }

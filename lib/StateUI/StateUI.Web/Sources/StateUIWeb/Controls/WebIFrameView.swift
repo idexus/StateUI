@@ -57,7 +57,7 @@ final class WebIFrameView: WebDOMView {
         case .html(let document, _): WebDocumentAddress.address(of: document)
         }
         onNavigating(cause.begin(told: told), given)
-        if let made = WebRelay.showInFrame(frame.node, source) { written[made] = given }
+        if let made = WebRelay.showInIFrame(frame.node, source) { written[made] = given }
     }
 
     /// The frame's document loaded: where it is, as far as the page can know, and its history.
@@ -68,8 +68,8 @@ final class WebIFrameView: WebDOMView {
         } else {
             reloadSource.takenOver()
         }
-        let state = WebRelay.frameState(frame.node)
-        let address = state.reachable ? WebRelay.frameAddress(frame.node) : ""
+        let state = WebRelay.iFrameState(frame.node)
+        let address = state.reachable ? WebRelay.iFrameAddress(frame.node) : ""
         shown = written[address] ?? (address.isEmpty ? given : address)
         onNavigated(.success, cause.current, shown)
         let changed = history.changes(back: state.back, forward: state.forward)
@@ -82,7 +82,7 @@ final class WebIFrameView: WebDOMView {
     /// be answered here; a reachable history with no destination is an ordinary no-op.
     func step(_ step: WebNavigationKind) -> Bool {
         let taken: WebRelay.IFrameStep = step == .back ? .back : step == .forward ? .forward : .reload
-        let state = WebRelay.frameState(frame.node)
+        let state = WebRelay.iFrameState(frame.node)
         let possible: Bool = switch taken {
         case .back: state.back
         case .forward: state.forward
@@ -91,7 +91,7 @@ final class WebIFrameView: WebDOMView {
         guard possible else { return state.reachable || (given.isEmpty && shown.isEmpty) }
         // The frame tells its load later, so what each road took is the step's admission (`WebNavigationCause`).
         let source = taken == .reload ? reloadSource.value : nil
-        let stepped = source == nil && WebRelay.frameStep(frame.node, taken)
+        let stepped = source == nil && WebRelay.iFrameStep(frame.node, taken)
         let fetched = source == nil && !stepped && taken == .reload && !given.isEmpty && !given.hasPrefix("data:")
         guard cause.ask(step, if: source != nil || stepped || fetched) else { return false }
         if let source {
@@ -112,7 +112,7 @@ final class WebIFrameView: WebDOMView {
 
     /// The script's answer, from the JSON its value writes; nil where the document is of another site.
     func evaluate(_ script: String) -> (ran: Bool, answer: String?) {
-        guard let json = WebRelay.evaluateInFrame(frame.node, script) else { return (false, nil) }
+        guard let json = WebRelay.evaluateInIFrame(frame.node, script) else { return (false, nil) }
         return (true, ScriptAnswer.text(json: json))
     }
 

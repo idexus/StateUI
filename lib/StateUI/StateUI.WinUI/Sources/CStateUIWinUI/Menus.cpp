@@ -42,12 +42,12 @@ namespace {
         void write(int32_t number, char const *title, bool enabled, char const *identifier, char const *icon,
                    bool destructive, int32_t key, int32_t modifiers, bool givesWay) {
             auto kind = static_cast<StateUIMenuEntry>(number);
-            if (kind == StateUIMenuEntryMenuClosing) {
+            if (kind == StateUIMenuEntrySubmenuEnd) {
                 if (levels.size() > (bar ? 0u : 1u)) levels.pop_back();
                 return;
             }
             if (bar && levels.empty()) {
-                if (kind != StateUIMenuEntryMenuOpening) return;
+                if (kind != StateUIMenuEntrySubmenuStart) return;
                 controls::MenuBarItem menu;
                 menu.Title(text(title));
                 menu.IsEnabled(enabled);
@@ -89,9 +89,9 @@ namespace {
             case StateUIMenuEntrySeparator:
                 levels.back().Append(controls::MenuFlyoutSeparator());
                 break;
-            case StateUIMenuEntryMenuClosing:
+            case StateUIMenuEntrySubmenuEnd:
                 break;
-            case StateUIMenuEntryMenuOpening: {
+            case StateUIMenuEntrySubmenuStart: {
                 controls::MenuFlyoutSubItem sub;
                 sub.Text(text(title));
                 sub.IsEnabled(enabled);
@@ -288,7 +288,7 @@ extern "C" int32_t stateui_winui_title_bar_action_menu(StateUIObjectRef handle, 
     }
 }
 
-extern "C" int32_t stateui_winui_foot_bar_action_menu(StateUIObjectRef handle, int32_t place, char *utf8, int32_t capacity) {
+extern "C" int32_t stateui_winui_bottom_toolbar_action_menu(StateUIObjectRef handle, int32_t place, char *utf8, int32_t capacity) {
     try {
         return actionMenu(footActionEdges(borrow<controls::Grid>(handle)), place, utf8, capacity);
     } catch (...) {
@@ -305,7 +305,7 @@ extern "C" void stateui_winui_title_bar_action_menu_choose(StateUIObjectRef hand
     }
 }
 
-extern "C" void stateui_winui_foot_bar_action_menu_choose(StateUIObjectRef handle, int32_t place, int32_t index) {
+extern "C" void stateui_winui_bottom_toolbar_action_menu_choose(StateUIObjectRef handle, int32_t place, int32_t index) {
     try {
         chooseInActionMenu(footActionEdges(borrow<controls::Grid>(handle)), place, index);
     } catch (...) {

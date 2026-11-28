@@ -32,7 +32,7 @@ final class WebItemsView: WebDOMView {
         // The room an empty cell keeps, down and across, as every host's does (`ItemHolders.estimatedExtent`).
         style("--stateui-item-down", WebCSS.pixels(ItemHolders.estimatedExtent(across: false)))
         style("--stateui-item-across", WebCSS.pixels(ItemHolders.estimatedExtent(across: true)))
-        style("--stateui-chosen-band", WebCSS.number(SelectionHighlight.opacity * 100) + "%")
+        style("--stateui-selection-highlight", WebCSS.number(SelectionHighlight.opacity * 100) + "%")
         content.attribute("class", "stateui-items-content")
         WebRelay.insert(content.node, into: node, at: 0)
         lay(.list())

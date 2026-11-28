@@ -349,33 +349,33 @@ enum WebRelay {
     /// The `<iframe>` `element` shows `source`: the address made for a document written in place; nil for an
     /// address shown.
     @discardableResult
-    static func showInFrame(_ element: Int32, _ source: WebViewSource) -> String? {
+    static func showInIFrame(_ element: Int32, _ source: WebViewSource) -> String? {
         switch source {
         case .address(let address):
-            utf8(address) { _ = stateui_web_frame_show(element, IFrameSource.address.rawValue, $0, $1) }
+            utf8(address) { _ = stateui_web_iframe_show(element, IFrameSource.address.rawValue, $0, $1) }
             return nil
         case .html(let words, let base):
             let length = utf8(WebDocumentAddress.document(words, base: base)) {
-                stateui_web_frame_show(element, IFrameSource.document.rawValue, $0, $1)
+                stateui_web_iframe_show(element, IFrameSource.document.rawValue, $0, $1)
             }
             return copyRead(length: length)
         }
     }
 
     /// What the page can know of the frame's document: whether it is of the page's own site, and its history.
-    static func frameState(_ element: Int32) -> (reachable: Bool, back: Bool, forward: Bool) {
-        let state = stateui_web_frame_state(element)
+    static func iFrameState(_ element: Int32) -> (reachable: Bool, back: Bool, forward: Bool) {
+        let state = stateui_web_iframe_state(element)
         return (state & 1 != 0, state & 2 != 0, state & 4 != 0)
     }
 
     /// The frame's document's address where it is of the page's own site; "" where not.
-    static func frameAddress(_ element: Int32) -> String {
-        copyRead(length: stateui_web_frame_address(element))
+    static func iFrameAddress(_ element: Int32) -> String {
+        copyRead(length: stateui_web_iframe_address(element))
     }
 
     /// A step of the frame's own; whether it could take it.
-    static func frameStep(_ element: Int32, _ step: IFrameStep) -> Bool {
-        stateui_web_frame_step(element, step.rawValue) != 0
+    static func iFrameStep(_ element: Int32, _ step: IFrameStep) -> Bool {
+        stateui_web_iframe_step(element, step.rawValue) != 0
     }
 
     /// What a frame is given to show: an address, or a document written in place.
@@ -392,8 +392,8 @@ enum WebRelay {
     }
 
     /// The JSON a script run in the frame's document answers; nil where it could not run.
-    static func evaluateInFrame(_ element: Int32, _ script: String) -> String? {
-        let length = utf8(script) { stateui_web_frame_evaluate(element, $0, $1) }
+    static func evaluateInIFrame(_ element: Int32, _ script: String) -> String? {
+        let length = utf8(script) { stateui_web_iframe_evaluate(element, $0, $1) }
         return length < 0 ? nil : copyRead(length: length)
     }
 

@@ -63,7 +63,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
      */
     private boolean hand;
     private boolean handTaking;
-    private VelocityTracker handSpeed;
+    private VelocityTracker handVelocityTracker;
 
     /** Where the touch went down, on the screen: a moving view moves where its own touches are. */
     private float downX;
@@ -81,7 +81,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
     private boolean cancelling;
 
     /** Whether the view took a long press in the touch under way: its lift is no tap. */
-    private boolean held;
+    private boolean longPressed;
 
     /** Whether the press as a button was called off in the touch under way - a second finger, a pinch, a long press. */
     private boolean pressCalledOff;
@@ -122,7 +122,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
         cancelling = event.getActionMasked() == MotionEvent.ACTION_CANCEL;
         if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
             pinched = false;
-            held = false;
+            longPressed = false;
         }
         boolean wasPinched = pinched;
         if (pinch) scale.onTouchEvent(event);
@@ -158,7 +158,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 if (pointer) report(RELEASED, 0, event.getX() / density, event.getY() / density, 0);
                 if (pressing) press(LET_GO, event);
                 if (hand) handReport(event);
-                if (!moved && !pinched && !held && countsTaps) tap(event);
+                if (!moved && !pinched && !longPressed && countsTaps) tap(event);
                 pressing = false;
                 dragging = false;
                 break;
@@ -187,7 +187,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
         if (action == MotionEvent.ACTION_DOWN) pressCalledOff = false;
         if (pressCalledOff) return false;
         // A second finger, a pinch or a long press calls the press off: no tap, however still the touch ends.
-        if (action == MotionEvent.ACTION_POINTER_DOWN || pinched || held) {
+        if (action == MotionEvent.ACTION_POINTER_DOWN || pinched || longPressed) {
             pressCalledOff = true;
             report(BUTTON_PRESS, CANCELLED, event.getX() / density, event.getY() / density, 1);
             return false;
@@ -208,8 +208,8 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
     }
 
     /** The view took a long press in the touch under way. */
-    void held() {
-        held = true;
+    void longPressed() {
+        longPressed = true;
     }
 
     /** Whether the element listens for any of the user's input. */
@@ -268,14 +268,14 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
     private void handReport(MotionEvent event) {
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
-            if (handSpeed != null) handSpeed.recycle();
-            handSpeed = VelocityTracker.obtain();
+            if (handVelocityTracker != null) handVelocityTracker.recycle();
+            handVelocityTracker = VelocityTracker.obtain();
         }
-        if (handSpeed != null) {
+        if (handVelocityTracker != null) {
             // The speed is read where the finger stands on the screen: a view the hand moves moves under it.
             MotionEvent onScreen = MotionEvent.obtain(event);
             onScreen.offsetLocation(event.getRawX() - event.getX(), event.getRawY() - event.getY());
-            handSpeed.addMovement(onScreen);
+            handVelocityTracker.addMovement(onScreen);
             onScreen.recycle();
         }
         boolean had = handTaking;
@@ -294,17 +294,17 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 break;
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
-                float speedX = 0, speedY = 0;
-                if (handSpeed != null) {
-                    handSpeed.computeCurrentVelocity(1000);
-                    speedX = handSpeed.getXVelocity() / density;
-                    speedY = handSpeed.getYVelocity() / density;
-                    handSpeed.recycle();
-                    handSpeed = null;
+                float velocityX = 0, velocityY = 0;
+                if (handVelocityTracker != null) {
+                    handVelocityTracker.computeCurrentVelocity(1000);
+                    velocityX = handVelocityTracker.getXVelocity() / density;
+                    velocityY = handVelocityTracker.getYVelocity() / density;
+                    handVelocityTracker.recycle();
+                    handVelocityTracker = null;
                 }
                 int phase = action == MotionEvent.ACTION_UP ? LET_GO : TAKEN;
                 for (int index = 0; index < event.getPointerCount(); index++) {
-                    handTaking = finger(event, index, phase, speedX, speedY);
+                    handTaking = finger(event, index, phase, velocityX, velocityY);
                 }
                 break;
             default:
@@ -318,12 +318,12 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
     }
 
     /** The finger of `event` at `index`, at `phase`, lifting at a speed: whether the layout has the hand now. */
-    private boolean finger(MotionEvent event, int index, int phase, float speedX, float speedY) {
+    private boolean finger(MotionEvent event, int index, int phase, float velocityX, float velocityY) {
         float offsetX = event.getRawX() - event.getX(), offsetY = event.getRawY() - event.getY();
         return StateUIHost.finger(
             view, phase, event.getPointerId(index), (event.getX(index) + offsetX) / density,
-            (event.getY(index) + offsetY) / density, event.getX(index) / density, event.getY(index) / density, speedX,
-            speedY);
+            (event.getY(index) + offsetY) / density, event.getX(index) / density, event.getY(index) / density, velocityX,
+            velocityY);
     }
 
     /** Follows the pointer hovering over the view - a mouse's, a stylus's; it takes nothing. */

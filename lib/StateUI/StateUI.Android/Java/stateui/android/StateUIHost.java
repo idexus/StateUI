@@ -156,7 +156,7 @@ final class StateUIHost {
      * rule, which then takes the rest of the touch.
      */
     static native boolean finger(
-        long view, int phase, int finger, float x, float y, float inViewX, float inViewY, float speedX, float speedY);
+        long view, int phase, int finger, float x, float y, float inViewX, float inViewY, float velocityX, float velocityY);
 
     /**
      * Two fingers over a layout that turns with them - begun, moved, lifted or taken away - where each stands in the

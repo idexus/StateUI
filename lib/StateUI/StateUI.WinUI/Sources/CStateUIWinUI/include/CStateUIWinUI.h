@@ -178,8 +178,8 @@ typedef enum STATEUI_CLOSED_ENUM {
 typedef enum STATEUI_CLOSED_ENUM {
     StateUIMenuEntryItem,
     StateUIMenuEntrySeparator,
-    StateUIMenuEntryMenuOpening,
-    StateUIMenuEntryMenuClosing,
+    StateUIMenuEntrySubmenuStart,
+    StateUIMenuEntrySubmenuEnd,
     StateUIMenuEntryItemOff,
     StateUIMenuEntryItemOn,
 } StateUIMenuEntry;
@@ -443,9 +443,9 @@ typedef struct {
     bool (*keyTaken)(int64_t view, int32_t key, int32_t modifiers);
 
     /// The hand over a layout - a press dragged by any pointer, a trackpad's fingers: its `StateUIGesturePhase`, moved by
-    /// (x, y) DIPs since the last, let go at (speedX, speedY) DIPs a second - NaN where untold - `time` its
+    /// (x, y) DIPs since the last, let go at (velocityX, velocityY) DIPs a second - NaN where untold - `time` its
     /// milliseconds on the pointer's clock: whether the layout took it.
-    bool (*hand)(int64_t view, int32_t phase, double x, double y, double time, double speedX, double speedY);
+    bool (*hand)(int64_t view, int32_t phase, double x, double y, double time, double velocityX, double velocityY);
 
     /// A finger over a layout a hand moves - a press of the primary button, a finger, a pen - at its
     /// `StateUIPressPhase`, by its number, at (x, y) DIPs of the window's content and (inX, inY) of the view, `time`
@@ -1345,14 +1345,14 @@ void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, 
 /// A page's bar at its foot (`.toolbar(.bottom)`): its actions at its leading edge, at its trailing edge and behind
 /// "more", and an action's menu, as the title bar's are (`stateui_winui_title_bar_set_actions`,
 /// `stateui_winui_title_bar_set_action_menu`), a press chosen on `view` by its place.
-StateUIObjectRef stateui_winui_foot_bar_make(int64_t view);
-void stateui_winui_foot_bar_set_actions(StateUIObjectRef bar, char const *const *texts, char const *const *identifiers,
+StateUIObjectRef stateui_winui_bottom_toolbar_make(int64_t view);
+void stateui_winui_bottom_toolbar_set_actions(StateUIObjectRef bar, char const *const *texts, char const *const *identifiers,
                                         char const *const *icons, bool const *words, bool const *destructive,
                                         int32_t const *groups, int32_t leadingGroups, bool const *enabled,
                                         int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                         int32_t const *states, int32_t const *openings, int32_t const *capsules,
                                         int32_t count);
-void stateui_winui_foot_bar_set_action_menu(StateUIObjectRef bar, int32_t place, bool held, int32_t first,
+void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t place, bool held, int32_t first,
                                             int32_t const *kinds, char const *const *titles, bool const *enabled,
                                             char const *const *identifiers, char const *const *icons,
                                             bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -1360,8 +1360,8 @@ void stateui_winui_foot_bar_set_action_menu(StateUIObjectRef bar, int32_t place,
 
 /// What a test reads: the menu of the foot bar's action at `place`, as `stateui_winui_title_bar_action_menu` writes
 /// one; the length it needs. And the item at `index` of it chosen, as assistive technology does.
-int32_t stateui_winui_foot_bar_action_menu(StateUIObjectRef bar, int32_t place, char *utf8, int32_t capacity);
-void stateui_winui_foot_bar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
+int32_t stateui_winui_bottom_toolbar_action_menu(StateUIObjectRef bar, int32_t place, char *utf8, int32_t capacity);
+void stateui_winui_bottom_toolbar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
 
 /// Asks WinUI to measure a split view's pane and everything in it again, as its height changes: WinUI applies an
 /// arrange inside the pane only to what it measured in that pass.

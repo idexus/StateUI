@@ -33,7 +33,7 @@ extension WinUIDriver {
     /// button's on the title bar or on the bar at its page's foot, or its submenu behind either's "more".
     func buttonMenu(of button: MountedElement) throws -> String {
         if button.type == .toolbarButton, let (foot, place) = footPlace(of: button) {
-            return WinUIStrings.read { stateui_winui_foot_bar_action_menu(foot.handle, Int32(place), $0, $1) }
+            return WinUIStrings.read { stateui_winui_bottom_toolbar_action_menu(foot.handle, Int32(place), $0, $1) }
         }
         if button.type == .toolbarButton {
             let titleBar = try window(of: button).titleBar

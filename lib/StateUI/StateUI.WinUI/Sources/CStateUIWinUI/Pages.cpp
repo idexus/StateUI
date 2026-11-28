@@ -710,7 +710,7 @@ ActionEdges stateui::paneActionEdges(controls::SplitView const &split) {
     return headEdges(paneHead(split));
 }
 
-extern "C" StateUIObjectRef stateui_winui_foot_bar_make(int64_t view) {
+extern "C" StateUIObjectRef stateui_winui_bottom_toolbar_make(int64_t view) {
     try {
         // A row of its own beneath the page: its leading actions at its start, the rest at its end.
         controls::Grid foot;
@@ -734,7 +734,7 @@ extern "C" StateUIObjectRef stateui_winui_foot_bar_make(int64_t view) {
     }
 }
 
-extern "C" void stateui_winui_foot_bar_set_actions(
+extern "C" void stateui_winui_bottom_toolbar_set_actions(
     StateUIObjectRef handle, char const *const *texts, char const *const *identifiers, char const *const *icons,
     bool const *words, bool const *destructive, int32_t const *groups, int32_t leadingGroups, bool const *enabled,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t const *states,
@@ -750,7 +750,7 @@ extern "C" void stateui_winui_foot_bar_set_actions(
     }
 }
 
-extern "C" void stateui_winui_foot_bar_set_action_menu(
+extern "C" void stateui_winui_bottom_toolbar_set_action_menu(
     StateUIObjectRef handle, int32_t place, bool held, int32_t first, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count

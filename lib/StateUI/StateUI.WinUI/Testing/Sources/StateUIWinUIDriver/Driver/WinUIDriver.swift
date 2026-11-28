@@ -369,7 +369,7 @@ final class WinUIDriver: HostDriver {
         if Self.menuEntries.contains(element.type), let (button, index) = barMenuPlace(of: element) {
             if let (foot, place) = footPlace(of: button) {
                 let before = Self.itemsBefore(button, behindMore: foot.drawnBehindMore[place])
-                return stateui_winui_foot_bar_action_menu_choose(foot.handle, Int32(place), Int32(before + index))
+                return stateui_winui_bottom_toolbar_action_menu_choose(foot.handle, Int32(place), Int32(before + index))
             }
             if let place = try actionPlace(of: button) {
                 let bar = try window(of: button).titleBar
