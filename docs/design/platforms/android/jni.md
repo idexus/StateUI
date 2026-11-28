@@ -39,7 +39,7 @@ for number, both ways complete (`RelayVocabularyTests`), so a member one side
 adds or renumbers fails a test rather than compile and mean something else.
 Where the vocabulary is the library's or the host layer's own - a gesture's
 phase, an anchor, a path's command, a canvas instruction - the mirror is that
-enum; one the Android host alone speaks stands in `JavaVocabularies.swift`.
+enum; one the Android host alone speaks is an `Android…` enum of its own, in its `Java` folder.
 
 ## Finding a class
 

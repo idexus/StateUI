@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+#if os(macOS)
 import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
@@ -12,3 +13,4 @@ extension MeasurementCache {
         return NSSize(width: size.width, height: size.height)
     }
 }
+#endif

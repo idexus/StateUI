@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+#if os(macOS)
 import AppKit
 import Foundation
 @_spi(Host) import StateUI
@@ -28,5 +29,4 @@ final class AppKitWindowRestorer: NSObject, NSWindowRestoration {
         completionHandler(window, nil)
     }
 }
-
 #endif
