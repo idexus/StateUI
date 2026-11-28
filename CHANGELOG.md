@@ -9,7 +9,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 - **A member's value is a `MemberValue`.** `PropValue` - the value of a property, an event's payload, an act's
   argument and a kept value alike - is `MemberValue`, and a type the host carries says it with `memberValue` and
-  `init?(memberValue:)`, where it said `propValue` and `init?(propValue:)`. Rename the two requirements.
+  `init?(memberValue:)`, where it said `propValue` and `init?(propValue:)`, and a list's own encoding is
+  `static func memberValue(of:)`, where it was `static func propValue(of:)`. Rename all three: a list encoder
+  left under its old name still compiles, and the list crosses as the default's `.values(…)` instead.
 - **A value's protocols say what carries it.** `Walked` is `ChannelValue`, a value a channel can carry;
   `StateValue` is `CarriedValue` and `StateCarried` is `CarriedForm`, so a type of the application's own declares
   `extension Temperature: ChannelValue {}`. `Binding.multi` answers `ConversionSources`, where it answered a
@@ -21,16 +23,17 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `pointerEntered` and `pointerExited`. What the states are and how they hold is unchanged: rename the calls. A
   state that sets nothing, or one only `.onControlStateChanged` names, never changes the look: Normal's values
   show while no state with values holds.
-- **A state's value is where it is going; the host shows it on a channel, and `$x.journey` is gone.** The state is
-  the destination. Where it stands, how fast and its movement are the channel's, which stands while something shows
-  the state: `$x.motionChannel` is nil until then, and taking it starts nothing. `journey.move(to:)` is
-  `try $x.motionChannel?.move(to:)`, `journey.stop()` is `try $x.motionChannel?.stop()`, and `journey.snap(to:)` is
-  a movement under `.none` - or, where nothing shows the state, an assignment. Where the value stands is handed to an
+- **A state's value is where it is going; the host shows it on a channel, and `$x.journey` is gone.** The state is the
+  destination. Where it stands, how fast and its movement are the channel's, which stands while something consumes
+  the state - a view showing it, an engine or a reading sampling it, a hand moving it: `$x.motionChannel` is nil
+  until then, and taking it starts nothing. `journey.move(to:)` is `try $x.motionChannel?.move(to:)`,
+  `journey.stop()` is `try $x.motionChannel?.stop()`, and `journey.snap(to:)` is a movement under `.none` - or,
+  where nothing consumes the state, an assignment. Where the value stands is handed to an
   engine, `.engine(sampling: $x) { cycle, sample in ... }`, as a `MotionSample` - its `value`, the `destination` the
   host is taking it to, its `velocity` and the frame's `time`, all of one frame - and `sample.reach(_:)` is what
-  `journey.reach(_:)` was. What one view shows of a property is read by its key, `.samples(\.opacity) { ... }`. A
-  body no longer reads where a value stands:
-
+  `journey.reach(_:)` was, but optional: it answers nil for `.inherited`, which names no law a sample knows, so code
+  that relied on the inherited law names one - `sample.reach(.spring())`. What one view shows of a property is read by
+  its key, `.samples(\.opacity) { ... }`. A body no longer reads where a value stands:
   ```swift
   // before
   Text("\(Int($fade.journey.value * 100))%")
@@ -42,7 +45,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
           return .wait
       }
   ```
-
 - **A movement answers a `MotionRun`, which ends one way.** `Arrival` and `arrived() -> Bool` are gone. A channel's
   `move(to:)` answers a `MotionRun`, and `try await run.result()` a `MotionResult`: `.reached(.animated)`,
   `.reached(.immediate(reason))` - already there, motion off, the user asking for less motion - `.superseded` by a
@@ -50,8 +52,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.notStarted(reason)` where no movement was made: a channel kept past its last view (`.noConsumer` - nothing is
   written), a destination its validator refused, a conversion with no way back, an engine's state given a motion,
   laws that disagree. `run.resultSoFar` reads the same without waiting. `try await $x.journey.move(to: 1).arrived()`
-  becomes `try await $x.motionChannel?.move(to: 1).result()`; code that tested the `Bool` compares with
-  `.reached(.animated)` or switches over the result.
+  becomes `try await $x.motionChannel?.move(to: 1).result()`; code that tested the `Bool` matches any arrival -
+  `if case .reached = result` - since an arrival at once, `.reached(.immediate(…))`, was `true` too; it compares
+  with `.reached(.animated)` only where it asks whether the value traveled.
 - **A state travels under the law declared for its binding, whichever control shows it.** A write that names no
   motion animates under the law a view declares for the binding - `.motionLaw(law, for: $x)`, on any view that
   stands while it should hold - else the application's, else the library's standard one. The `.motionLaw(_:)` of a
@@ -92,7 +95,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
       .samples(\.presentationFrame, into: $drawn)
   ```
 
-  A host built on `StateUIHost` answers `NativeElement.frameReadersChanged()` with what it does as a patch is in:
+  A host built on `StateUIHost` answers `NativeElement.viewFrameReadersChanged()` with what it does as a patch is in:
   it follows its view while the tree reads where it stands. Its `standingValue(_:)` says where a scroller stands
   within its reach and what a slider and a stepper show, which a reading of them delivers.
 - **A reading reads what a view shows, by its key.** `.samples($fade, into: $shown, cadence)` becomes
@@ -105,8 +108,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and ends the movements waiting on it. An engine that wrote `journey.value` and `journey.velocity` under
   `.engine(tracking:)` moves there. A state has one animator: two, or one beside a `.motionLaw(_:for:)` of the state,
   disagree - none animates, writes land at once, a movement is refused `.notStarted(.conflictingDeclarations)` and both
-  places are said. `move(to:_:)` with a motion of its own is refused on such a state as
-  `.notStarted(.incompatibleAnimator)`, and `move(to:)` hands the destination to the engine. Its view gone, the
+  places are said. `move(to:_:)` with an animating motion of its own is refused on such a state as
+  `.notStarted(.incompatibleAnimator)`; under `.none` it puts the state at its destination at once, and under
+  `.inherited`, or `move(to:)`, it hands the destination to the engine. Its view gone, the
   movements handed to it end `.detached` and the state is the host's to move again. `@State(animatedBy: .engine)`,
   `AnimationOwner` and `MotionResult`'s `.notStarted(.noAnimator)` are gone: drop `animatedBy:` from the declaration.
   No hand moves a state an engine animates: an `.interaction` naming it moves the program's other states and is
@@ -135,12 +139,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   state where it should change. A hand let go short of a rest comes onto it under the same law.
 - **What the hand moves is one declaration, `.interaction(_:)`.** A motion layout's `.axis(_:input:range:keyframes:
   snaps:periodic:)` no longer says the hand: an `Interaction` names the state and the input - for parameters of
-  several axes, the axis too (`.value($orbit, axis: \.turn, gesture: ...)`) - and says the
+  several axes, the field of that axis (`.value($orbit.turn, gesture: ...)`), else the state itself - and says the
   rest - `.interaction(.value($turn, gesture: .translation(.horizontal, unit: .frontItem))
   .reversed(true).range(0...6).snaps(.every(1)))`. Several axes moved at once are `Interaction.simultaneous([...])`;
   an interaction said again takes the other's place, and two values moving one axis are refused together.
   `LayoutInput` is `InteractionGesture`: `.scroll(way)` is `.translation(way, unit: .frontItem)`, `lengthPerUnit: n`
-  is `unit: .points(n)`, `.pages(way)` is `.swipe(way, unit: .containerLength)`; magnification and rotation keep
+  is `unit: .points(n)`, `.pages(way)` is `.swipe(way, unit: .containerLength)`, and a bare `.swipe(way)` is
+  `.swipe(way, unit: .frontItem)` - left bare it now moves a point a unit; magnification and rotation keep
   their names. A unit is a point unless said - say `.frontItem` where the hand should carry the view in front.
 - **A value grows as the hand moves right or down.** It grew as the hand moved left or up. A row of cards whose
   growing number moves them left says `.reversed(true)`; every `.scroll`, `.swipe` and `.pages` moved over says it.
@@ -182,8 +187,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   measurement says `.motionLaw(.none)` itself - on the view for its size, on the layout for where it puts its
   children. A host built on `StateUIHost` no longer sets `TravelingPlaces.framesRead`.
 - **A frame is read where the layout puts the view.** `.onFrameChanged` and a reading of `\.layoutFrame` report the
-  layout's rectangle: a view traveling to a new place reports where it is going, once, where it reported every step of the
-  way. The steps are the presentation's (`stage: .presentation`, below). In the contracts
+  layout's rectangle: a view traveling to a new place reports where it is going, once, where it reported every step of
+  the way. The steps are the presentation's (`stage: .presentation`, below). In the contracts
   `VisualElementContract.frame` is `layoutFrame` and `ViewContract.frameChanged` is `layoutFrameChanged`.
 - **A hand's speed is no longer written into a value.** `$x.journey.velocity = update.velocity.x` is gone with the
   setter. A throw is a movement of its own: a cubic-out movement sets out three times as fast as it averages, so one
@@ -192,9 +197,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `Placement.lanes` are gone, and `Placement` is no `LaneValue`: a motion layout hands the host its views' places
   typed, so nothing reads a placement as twelve numbers any more. A `Placement` is what `placements:` answers, as
   before.
-- **A motion layout's arithmetic is handed a context.** `placements:` takes a `LayoutPlacementContext` in place of the room's
-  `Rect`: the room is `context.bounds`, and `context.subviews` are the views, which the arithmetic may measure.
-
+- **A motion layout's arithmetic is handed a context.** `placements:` takes a `LayoutPlacementContext` in place of the
+  room's `Rect`: the room is `context.bounds`, and `context.subviews` are the views, which the arithmetic may measure.
   ```swift
   // before
   } placements: { room, turn in
@@ -212,17 +216,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   was `StateUIApplicationDelegate`; a Web element of the application's own is a `WebDOMElement`, where it was a
   `WebPageElement`; the web view's backends registered by a GTK and a WinUI head are `GTKWebViewBackend` and
   `WinUIWebViewBackend`, where they were `WebViewGTK` and `WebViewWinUI`. The names alone change.
-- **A test's act and a shown view's identity say what they are.** What a test does to a view is a `UserAction`, where
-  it was a `UserAct`, and the identity of a view a test reads as shown is a `TestViewID`, where it was a
-  `TestPresentationID`. The names alone change.
+- **A test's act says what it is.** What a test does to a view is a `UserAction`, where it was a `UserAct`. The name
+  alone changes.
 - **Public types say what they are.** `Icon` is `PlatformIcon`, `Section` (an ItemsView's) `ItemsSection`, `Location`
   `MapLocation`, `LocaleTag` `LanguageTag`, `ScrollEdge` `ScrollEdgeTreatment`, `GalleryArrangement` `GalleryLayout`,
-  `ContainerShape` `BoxShape`, `PressInput` `PressUpdate`, `ItemDrag` `ItemDragUpdate`, `ConnectionProfile`
-  `NetworkTransport`, `EnergySaverStatus` `EnergySaver`, `LayoutProgramDefinition` `LayoutProgram`,
-  `PresentationApplication` `PresentationDelivery`, `WebNavigated` `WebNavigationEnd` and `StyleScope.ControlState`
-  `StyleScope.InControlState`; how a button's menu opens is `ButtonMenuOpening` (was `ButtonMenuKind`), and the
-  host's resolved one `ResolvedButtonMenuOpening`. `DisplayRotation`'s turns are `.none`, `.quarter`, `.half` and
-  `.threeQuarters`, where they were `.rotation0` to `.rotation270`. The names alone change.
+  `ContainerShape` `BoxShape`, `ItemDrag` `ItemDragUpdate`, `ConnectionProfile` `NetworkTransport`,
+  `EnergySaverStatus` `EnergySaver` and `WebNavigated` `WebNavigationEnd`; how a button's menu opens is
+  `ButtonMenuOpening` (was `ButtonMenuKind`), and the host's resolved one `ResolvedButtonMenuOpening`.
+  `DisplayRotation`'s turns are `.none`, `.quarter`, `.half` and `.threeQuarters`, where they were `.rotation0` to
+  `.rotation270`. The names alone change.
 - **A tier, an element and two members say what they are.** The space between letters is `letterSpacing`:
   `.letterSpacing(_:)`, the sample key `\.letterSpacing` and the tier `LetterSpacingElement`, where they were
   `.tracking(_:)`, `\.tracking` and `TrackingElement`. A text's decorations are the tier `TextDecorationsElement`,
@@ -232,17 +234,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   was its `PickerPresentation`, `.presentation(_:)` and `Style<Picker>(presentation:)`. The contracts' names follow,
   and with them the dictionary's pages and every host's marks.
 - **The ways on the screen, a theme and a size say what they are.** The ways a scroller scrolls and a dragged view
-  follows the hand are one `Orientations` - `.horizontal`, `.vertical`, `.all` or `[]` - where they were `ScrollAxes`
-  and `DragAxes`, and `.drag(.both)` is `.drag(.all)`; a drag given none, `.drag([])`, is refused. What of the hand
-  moves a value is an `InteractionGesture`, handed as `.value($x, gesture:)`, where it was an `InteractionInput` handed
-  as `input:`. The application's theme is a `Theme`: `application.theme` and `info.theme`, where they were
-  `ColorScheme`, `application.colorScheme` and `info.colorScheme`. A size is `Size`, beside `Point` and `Rect`, where it
-  was `LayoutSize`. `ScrollAnchor` is `ScrollAlignment`, `SwipeDirection` and `SwipeDirections` `ScreenDirection` and
-  `ScreenDirections`, `ParameterLayout` `ParameterizedLayout`, `LocaleInfo` `UserLocale`, `NoParameters`
-  `NoLayoutParameters`, `GeometryStage` `ViewFrameStage`, `LocalizationCatalog` `LanguageCatalog`, `IconPosition`
-  `IconSide` and `TextStyle` `TextRole`. For a host, `HostInteractionInput` is `HostInteractionGesture`,
-  `HostLocaleInfo` `HostUserLocale`, and `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are `setTheme(_:)`
-  and `setUserLocale(_:)`.
+  follows the hand are one `Orientations` - `.horizontal`, `.vertical`, `.all` or `[]` - where they were `ScrollAxes`;
+  a drag given none, `.drag([])`, is refused. The application's theme is a `Theme`: `application.theme` and
+  `info.theme`, and `ApplicationInfo(theme:)`, where they were `ColorScheme`, `application.colorScheme`,
+  `info.colorScheme` and `ApplicationInfo(colorScheme:)`. A size is `Size`, beside `Point` and `Rect`, where it was
+  `LayoutSize`. `ScrollAnchor` is `ScrollAlignment`, `SwipeDirection` and `SwipeDirections` `ScreenDirection` and
+  `ScreenDirections`, `LocaleInfo` `UserLocale`, `LocalizationCatalog` `LanguageCatalog`, `IconPosition` `IconSide`
+  and `TextStyle` `TextRole`. For a host, `HostLocaleInfo` is `HostUserLocale`, and `HostBoundary.setColorScheme(_:)`
+  and `setLocaleInfo(_:)` are `setTheme(_:)` and `setUserLocale(_:)`.
 - **A text's role, a bar's buttons and a split view's pane say what they are.** The step of the platform's type ramp
   a text stands at is set by `.textRole(_:)`, where it was `.textStyle(_:)`. How a bar's buttons stand and the room
   between its groups are `.barButtonStyle(_:)` and `.barItemSpacing(_:)`, where they were `.toolbarStyle(_:)` and
@@ -262,20 +261,20 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   were `BottomBarPlace` and `chromeBottomBar`. The dictionary's page and every host's marks follow.
 - **A spacer says what it is.** The room that pushes along a stack is a `Spacer`, where it was a `Space` - "space"
   stays the word of a coordinate space and the key: `Spacer()`, `Style<Spacer>`, its contract `SpacerContract` and its
-  node type `"Spacer"`. What a motion layout's placements are handed is a `LayoutPlacementContext`, beside the
-  `LayoutMeasurementContext` its measurement is handed, where it was a `LayoutContext`.
+  node type `"Spacer"`.
 - **Labels and members name what they hold.** `ItemsView`'s aim scrolls by `scroll(to:alignment:)`, where it was
   `anchor:`; a scroller's ways are `.orientations(_:)`, where they were `.axes(_:)`; a button's icon stands at
   `.iconSide(_:)`, where it was `.iconPosition(_:)`; how a bar's buttons stand is a `BarButtonStyle`, where it was a
-  `ToolbarStyle`; a battery's energy saver is `battery.energySaver`, where it was `energySaverStatus`; how a button's
-  menu opens is its member `ButtonMenuElementContract.menuOpening`, where it was `menuKind`; a gallery's shape is set
-  by `.galleryLayout(_:)`, beside `ItemsView`'s `.itemsLayout(_:)`, where it was `.arrangement(_:)`; and the
-  transports a device's network uses are `connectivity.transports`, made by `Connectivity(networkAccess:transports:)`,
-  where they were `connectionProfiles`. The contracts' members follow (`ScrollViewContract.orientations`,
-  `ButtonContract.iconSide`), and with them the dictionary's pages and every host's marks. For a host,
-  `HostConnectivityInfo(networkAccess:transports:)` reports them, a drag's ways are `HostDrag.orientations`, a
-  text's role `TextLook.role` (`standing(roleSize:roleWeight:)`), a scroll target's `ItemsScrollTarget.alignment`
-  and a menu's opening `ResolvedButtonMenuOpening(holdsMenu:clicks:opening:)`.
+  `ToolbarStyle`; a battery's energy saver is `battery.energySaver`, and `Battery(energySaver:)`, where they were
+  `energySaverStatus` and `Battery(energySaverStatus:)`; how a button's menu opens is its member
+  `ButtonMenuElementContract.menuOpening`, where it was `menuKind`; a gallery's shape is set by `.galleryLayout(_:)`,
+  beside `ItemsView`'s `.itemsLayout(_:)`, where it was `.arrangement(_:)`; and the transports a device's network uses
+  are `connectivity.transports`, made by `Connectivity(networkAccess:transports:)`, where they were
+  `connectionProfiles`. The contracts' members follow (`ScrollViewContract.orientations`, `ButtonContract.iconSide`),
+  and with them the dictionary's pages and every host's marks. For a host,
+  `HostConnectivityInfo(networkAccess:transports:)` reports them, a drag's ways are `HostDrag.orientations`, a text's
+  role `TextLook.role` (`standing(roleSize:roleWeight:)`), a scroll target's `ItemsScrollTarget.alignment` and a
+  menu's opening `ResolvedButtonMenuOpening(holdsMenu:clicks:opening:)`.
 - **Events and fields say what they carry.** A text dropped on a view is heard by `ViewContract.textDropped`,
   where it was `dropped` - `.onDropped` stays, beside `filesDropped`; the items an `ItemsView` holds standing are
   told by `ItemsViewContract.itemsReachChanged`, where it was `realizedChanged`; a dragged item's bounds and a press's
@@ -288,12 +287,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `WornContract` - the element's own contract or a tier it wears - as `raise(_:_:)` does. An event of an
   application tier, which every call refused at run time, no longer compiles: the host raises those, and an
   application hears them through `HostEvents.on`.
-- **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
-  and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
-  `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
-  the frame's time; `complete(_:as:)` takes a `HostMotionResult` in place of a `Bool`, and the movements an engine
-  ended come in `HostCycleResult.finished`. A state an engine samples or animates, or a reading reads, with no property
-  showing it, reaches the host in `HostPatch.consumed`. The host layer does all of it; a host built on `StateUIHost` changes nothing.
+- **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)` and
+  `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved, `.animation`
+  for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and the frame's time;
+  `complete(_:as:)` takes a `HostMotionResult` in place of a `Bool`, and the movements an engine ended come in
+  `HostCycleResult.finished`. A state an engine samples or animates, or a reading reads, with no property showing it,
+  reaches the host in `HostPatch.consumed`. The host layer does all of it; a host built on `StateUIHost` changes
+  nothing.
 - **For a host: a channel's types say channel.** `HostJourney` is `HostChannelLanes`, `HostJourneyUpdate` is
   `HostChannelLaneGroups` and `HostBoundary.journey(from:)` is `channelLanes(from:)`; in the host layer
   `JourneyCompletion` is `StateChannelCompletion`, and what `StateChannelOutput` called `journey` and `report` are
@@ -304,41 +304,36 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   (`StateChannelOutput.attachment`, `StateChannel.attachment`). The aliases `HostStateMode`, `HostStateKind`,
   `HostLaneKind` and `HostStateValue` are gone - write `LaneKind` and `CarriedForm`. `HostMotionLaw` is
   `MotionLawArithmetic` and `HostMotionSample` `MotionLawInstant`. A `MotionLaw` is called a law wherever it is held
-  or handed: `HostChannelLanes.law`, `HostDescribedMotion(law:)`, `HostLayoutMotion(law:)`. The host layer does all of it.
+  or handed: `HostChannelLanes.law`, `HostDescribedMotion(law:)`, `HostLayoutMotion(law:)`. The host layer does all of
+  it.
 - **For a host: the tree's and the boundary's values say what they are.** `HostTransition` is `HostDescribedMotion`
-  (`HostPatch.describedMotions`), and the layout's own motion is `HostPatch.layoutMotion`; `HostLayoutView` is
-  `HostLayoutChild` (`HostLayoutAnswer.children`), `HostChildMeasured` `HostChildSize`, `HostInteractionProgram`
-  `HostInteraction`, `HostPlacementRun` `HostPlacements` (its `places`), `HostCycle` `HostCycleResult` and
-  `HostCurveCommand` `HostArclessCommand`. An `ElementID` is `.numbered` or `.named`, where it was `.auto` or
-  `.manual` (`isNamed`); `HostDeclaration.Element` is `HostDeclaration.DeclaredElement`, and a record's
-  `.unrealized` says its `reason:`. The host layer does all of it.
+  (`HostPatch.describedMotions`), and the layout's own motion is `HostPatch.layoutMotion`; `HostPlacementRun` is
+  `HostPlacements` (its `places`), `HostCycle` `HostCycleResult` and `HostCurveCommand` `HostArclessCommand`. An
+  `ElementID` is `.numbered` or `.named`, where it was `.auto` or `.manual` (`isNamed`); `HostDeclaration.Element` is
+  `HostDeclaration.DeclaredElement`, and a record's `.unrealized` says its `reason:`. The host layer does all of it.
 - **For a host: a key says it is one.** `Prop`, `Event` and `Act` are `PropertyKey`, `EventKey` and `ActKey`, and
   `KeyName` is `InternedName`; the alias `HostValue` is gone - its type is `MemberValue`. The host layer does all of it.
 - **For a host: the host layer's types say what they are.** `HostPresenter` is `RuntimeToolkit`
-  (`HostRuntime.toolkit`), `ApplicationLifecycle` `SessionPhases` (`HostRuntime.sessionPhases`, its `Told` and
-  `Moves` now `Heard` and `Changes`), `InteractionSessions` `HandHolds` (`holds`), `HandPace` `FramedHands`
-  (`framedHands`) and `LayoutMotion` `TravelingLayouts` (`travelingLayouts`, while `TravelingPlaces.layoutMotion`
-  holds the layout's own motion). `DescribedMotion` is `DescribedMotions` and `DescribedTransition` `DescribedMotion`
-  (`DescribedMotionKey`, `DescribedMotionFrame`); `SidebarSlide` is `SidebarSlides` and `SplitSlide` `SidebarSlide`;
-  `Arrangement` is `ArrangementMotion`, `TransitionSurface` `TravelingProperties`, `SharedTransitions`
-  `SharedPresentations`, `KeptExits` `RetainedExits` and `PresentationOperation` `DismissalFlight`, how an exit ends
-  the type `ExitResult`. `WindowPresentation` is `ShownWindow` (its `sizeLimits`, its `backNavigation`),
-  `WindowFrame` `WindowFrameRequest`, `WindowBounds` `WindowSizeLimits`, `WayBack` `BackNavigation` and
-  `WindowRecord` `KeptWindow`; `ItemsCells` is `ItemHolders`, `ItemsHolding` `ItemHolder` and `ItemsPlacement`
-  `ItemsSpans` (its `margins`). A space of pure functions says so: `RangeArithmetic`, `ExtentArithmetic`,
-  `ItemsGridArithmetic`, `FieldWidthArithmetic`, `SheetSizeArithmetic`, `PressedFillArithmetic`,
-  `ColorChoiceArithmetic`, `TextAndIconArithmetic`, `InputWordsArithmetic`, `MapFramingArithmetic` and
-  `DrawingOrderArithmetic`. The rest: `FrameReporter` is `ViewFrameReporter`, `PinchReading` `FingersReading`,
-  `PointerMiddle` `FingersMiddle`, `ScrollMovement` `UserScroll`, `PinchStep` and `RotationStep` `PinchSteps` and
-  `RotationSteps`, `SpeedReading` `GestureVelocity`, `PressReading` `FramedPress`, `RectSpeed` `RectVelocity`,
-  `CanvasPen` `CanvasSettings`, `LocalTime` `LocalDateTime` (`ActToolkit.localDateTime()`), `ChosenBand`
-  `SelectionHighlight`, `BarCapsule` `CapsulePlace`, `TextEdge` `TextSide`, `AccessibilityWords`
-  `AccessibilityDescription` (`MountedElement.accessibilityDescription`), `DragAndDrop` `DragAndDropOffer`
-  (`MountedElement.dragAndDropOffer`), `DropTarget` `DragOver`, `BandWords` `BandTextColor`, `KeptWord`
-  `KeptValueWord`, `HostAccents` `HostAccent`, `HostThemes` `HostTheme`, `DiagnosticText` `Diagnostics`,
-  `PictureDrawings` `PictureRasters`, `PathChange` `StackPathChange`, `Numbered` `NumberedTable`, `InteropActs`
-  `RegisteredActs`, `WebHistory` `WebHistoryWays`, `WebDocument` `WebDocumentAddress`, `RenderTally` `ApplyTally`
-  and `FrameDeadline` `FrameWake`; a driver's `Question` and `FileDialog` are `ShownQuestion` and `ShownFileDialog`.
+  (`HostRuntime.toolkit`), `ApplicationLifecycle` `SessionPhases` (`HostRuntime.sessionPhases`, its `Told` and `Moves`
+  now `Heard` and `Changes`), `HandPace` `FramedHands` (`framedHands`) and `LayoutMotion` `TravelingLayouts`
+  (`travelingLayouts`, while `TravelingPlaces.layoutMotion` holds the layout's own motion). `DescribedMotion` is
+  `DescribedMotions`; `SidebarSlide` is `SidebarSlides` and `SplitSlide` `SidebarSlide`; `Arrangement` is
+  `ArrangementMotion`, and `TransitionSurface` `TravelingProperties`. `WindowPresentation` is `ShownWindow` (its
+  `sizeLimits`, its `backNavigation`), `WindowFrame` `WindowFrameRequest`, `WindowBounds` `WindowSizeLimits`,
+  `WayBack` `BackNavigation` and `WindowRecord` `KeptWindow`; `ItemsCells` is `ItemHolders`, `ItemsHolding`
+  `ItemHolder` and `ItemsPlacement` `ItemsSpans` (its `margins`). A space of pure functions says so:
+  `RangeArithmetic`, `ExtentArithmetic`, `ItemsGridArithmetic`, `FieldWidthArithmetic`, `SheetSizeArithmetic`,
+  `PressedFillArithmetic`, `ColorChoiceArithmetic`, `TextAndIconArithmetic`, `InputWordsArithmetic`,
+  `MapFramingArithmetic` and `DrawingOrderArithmetic`. The rest: `FrameReporter` is `ViewFrameReporter`,
+  `PinchReading` `FingersReading`, `PointerMiddle` `FingersMiddle`, `ScrollMovement` `UserScroll`, `PinchStep` and
+  `RotationStep` `PinchSteps` and `RotationSteps`, `SpeedReading` `GestureVelocity`, `CanvasPen` `CanvasSettings`,
+  `LocalTime` `LocalDateTime` (`ActToolkit.localDateTime()`), `ChosenBand` `SelectionHighlight`, `BarCapsule`
+  `CapsulePlace`, `TextEdge` `TextSide`, `AccessibilityWords` `AccessibilityDescription`
+  (`MountedElement.accessibilityDescription`), `DragAndDrop` `DragAndDropOffer` (`MountedElement.dragAndDropOffer`),
+  `DropTarget` `DragOver`, `BandWords` `BandTextColor`, `KeptWord` `KeptValueWord`, `HostAccents` `HostAccent`,
+  `HostThemes` `HostTheme`, `DiagnosticText` `Diagnostics`, `PathChange` `StackPathChange`, `Numbered`
+  `NumberedTable`, `InteropActs` `RegisteredActs`, `WebHistory` `WebHistoryWays`, `WebDocument` `WebDocumentAddress`,
+  and `RenderTally` `ApplyTally`; a driver's `Question` and `FileDialog` are `ShownQuestion` and `ShownFileDialog`.
   The names alone change.
 - **For a host: the host layer's members say what they are.** What was a speed is a velocity throughout the host
   layer: `HandReading.Report.velocity`, `HandReading.lifted(at:velocity:)`,
@@ -417,7 +412,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `.interaction(.drag(.all, begins: .longPress))` on each view, and `.itemDrag(begins: .perpendicular)` on a layout
   that scrolls sideways is `.interaction(.drag(.vertical, begins: .directional))`; `.onItemDismissed` is told as
   before, and `.onItemDragged` is `.onItemDragUpdated`, named as its event `itemDragUpdated` and as `.onPanUpdated`
-  is. Said inside the view's own body, the drag leaves the layout building no view again as its order changes.
+  is. Said inside the view's own body, the drag leaves the layout building no view again as its order changes. The
+  event carries a fifth value, the view's place among the layout's views, so a handler written on the event itself -
+  `onEvent(MotionLayoutContract.itemDragUpdated) { phase, at, velocity, still, index in ... }` - takes five values
+  where it took four; `.onItemDragUpdated` hands one `ItemDragUpdate`, which names the view by its item's `id`.
 - **A view says its own dismissal.** `MotionLayout.onItemDismissed(directions:threshold:_:)` is
   `.onItemDismissed(_:)`, with its `policy:` and `gate:` forms: which throw dismisses a view is the view's to say -
   `.interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))` in its own body.
@@ -553,34 +551,33 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `$table.zoom.motionChannel` is that axis's.
 - **A movement that does not travel says why.** `.reached(.immediate(...))` with `.alreadyAtDestination`,
   `.motionDisabled` or `.reducedMotion`.
-- **A view the hand has taken taps nothing as it is let go.** A drag of the view's own - `.interaction(.drag(_:begins:))`
-  - takes the press it began from, as a pan does: a view lifted by a long press and put down where it stood is no
-  longer tapped open by its release, whatever its platform tells.
-
-- **Two views of one transition id are one to the eye.** `.transitionID(_:)` shares a view's presentation on its
-  page: as a view of that id leaves and one of the same id comes elsewhere on the page in the same change - in
-  another holder, or another kind of view in its place - the one coming takes over from the one leaving where it
-  was drawn, how fast it was moving and its corner, and grows onto its own place under its own `.motionLaw(_:)`;
-  going back during the movement turns it from where it has got to, as fast as it was going. The two stay two
-  views, of any kinds: what is shared is where each is drawn, its size and its corner. `.transitionScope(_:)` on
-  the same view narrows where the views meet to those naming the same scope, so a component's title written once
-  meets only the title of the same card; a scope with no transition id is said. A transition id is what a view is drawn as, not who it is: `.id(_:)` and a
-  `ForEach`'s items share nothing, and among the same siblings one `.id(_:)` on two views of one kind is one view
-  continued. One change carries as many transition ids as it holds: a row of tiles laid out again as a grid
-  sends each tile onto its own cell, with no `MotionLayout`. Where no single partner is found - none, two of one
-  id, another window or page, a view coming with a `MotionLayout` laid out in a room of nothing, which places
-  nothing - each goes by its own `.transition(_:)`; a transition id standing on more than one view of the page as
-  the change runs - two leaving, two coming, or one staying beside them - is said once on the standard output,
-  or where `Complaints.route` sends it; a view coming with the `MotionLayout` that places it - a card coming back
-  from its detail into its deck - is one with its partner. A host compares no value: the core hands it numbers.
-  On its way the entering view is drawn in front of what it passes over - every sibling in a stack, what stood
-  before it in a layout that layers its children - until it lands. Where the layout that held the leaving view
-  keeps a view that leaves - a stack, a grid, a ZStack - the two are drawn as one: the leaving one goes along
-  onto where the entering one lands; they cross over near the smaller, a rounded corner - a rectangle's, a
-  layout's rounded shape - going from the one's to the other's as drawn, whatever either is scaled to, and only
-  the one in front, the larger, fades, so the two never let through what lies under them. What goes along is the
-  view with the transition id, with what it holds: anything else that left with it - a caption under a picture -
-  stands where it is drawn and fades out there, so a view meant to travel whole has the id itself.
+- **A view the hand has taken taps nothing as it is let go.** A drag of the view's own -
+  `.interaction(.drag(_:begins:))` - takes the press it began from, as a pan does: a view lifted by a long press and
+  put down where it stood is no longer tapped open by its release, whatever its platform tells.
+- **Two views of one transition id are one to the eye.** `.transitionID(_:)` shares a view's presentation on its page:
+  as a view of that id leaves and one of the same id comes elsewhere on the page in the same change - in another
+  holder, or another kind of view in its place - the one coming takes over from the one leaving where it was drawn,
+  how fast it was moving and its corner, and grows onto its own place under its own `.motionLaw(_:)`; going back
+  during the movement turns it from where it has got to, as fast as it was going. The two stay two views, of any
+  kinds: what is shared is where each is drawn, its size and its corner. `.transitionScope(_:)` on the same view
+  narrows where the views meet to those naming the same scope, so a component's title written once meets only the
+  title of the same card; a scope with no transition id is said. A transition id is what a view is drawn as, not who
+  it is: `.id(_:)` and a `ForEach`'s items share nothing, and among the same siblings one `.id(_:)` on two views of
+  one kind is one view continued. One change carries as many transition ids as it holds: a row of tiles laid out again
+  as a grid sends each tile onto its own cell, with no `MotionLayout`. Where no single partner is found - none, two of
+  one id, another window or page, a view coming with a `MotionLayout` laid out in a room of nothing, which places
+  nothing - each goes by its own `.transition(_:)`; a transition id standing on more than one view of the page as the
+  change runs - two leaving, two coming, or one staying beside them - is said once on the standard output, or where
+  `Complaints.route` sends it; a view coming with the `MotionLayout` that places it - a card coming back from its
+  detail into its deck - is one with its partner. A host compares no value: the core hands it numbers. On its way the
+  entering view is drawn in front of what it passes over - every sibling in a stack, what stood before it in a layout
+  that layers its children - until it lands. Where the layout that held the leaving view keeps a view that leaves - a
+  stack, a grid, a ZStack - the two are drawn as one: the leaving one goes along onto where the entering one lands;
+  they cross over near the smaller, a rounded corner - a rectangle's, a layout's rounded shape - going from the one's
+  to the other's as drawn, whatever either is scaled to, and only the one in front, the larger, fades, so the two
+  never let through what lies under them. What goes along is the view with the transition id, with what it holds:
+  anything else that left with it - a caption under a picture - stands where it is drawn and fades out there, so a
+  view meant to travel whole has the id itself.
 - **For a host: a layout draws its children in one order.** `DrawingOrderArithmetic.of(_:placedBy:inFront:)`, and
   `TravelingPlaces.drawingOrder(of:placedBy:)` over the children's mounts, replace
   `ZStackArithmetic.drawingOrder(of:placedBy:)`: a run's ranks, else the tree's order, and last a child a shared
@@ -596,37 +593,34 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   every child the layout holds, else its program asked then - and takes that run without asking for another
   pass: each child's first place is its program's, never across the layout's room.
 
-- **A change says how what it started ended.** `Aim.presentationChange { ... }`, on the aim of any view, runs
-  the writes at once and answers a `PresentationChange`: `applied()` waits until the host took them, and
-  `settled()` until every movement they started under the aimed view has ended - `.settled`,
-  `.interrupted` with why (`.superseded` by a later write, `.stopped`, `.detached` as a view left,
-  `.unsupported` for an exit not drawn where the view stood, `.limited` for one cut short), or
-  `.notPresented` where nothing shows the view. It watches the properties the writes move under a view's own
-  `.motionLaw(_:)`, the places a layout carries its views to, the entry of a view the writes bring, the exit of
-  one they drop, and the states the writes send somewhere that the view shows - a motion layout such a state
-  runs, until it rests; a movement started later is no part of it, and it stops nothing. For a host: nothing to write - a render carries the
-  change beside its patch (`HostRender.changes`) and the host layer answers it.
-
+- **A change says how what it started ended.** `Aim.presentationChange { ... }`, on the aim of any view, runs the
+  writes at once and answers a `PresentationChange`: `applied()` waits until the host took them, and `settled()` until
+  every movement they started under the aimed view has ended - `.settled`, `.interrupted` with why (`.superseded` by a
+  later write, `.stopped`, `.detached` as a view left, `.unsupported` for an exit not drawn where the view stood,
+  `.limited` for one cut short), or `.notPresented` where nothing shows the view. It watches the properties the writes
+  move under a view's own `.motionLaw(_:)`, the places a layout carries its views to, the entry of a view the writes
+  bring, the exit of one they drop, and the states the writes send somewhere that the view shows - a motion layout
+  such a state runs, until it rests; a movement started later is no part of it, and it stops nothing. For a host:
+  nothing to write - a render carries the change beside its patch (`HostRender.changes`) and the host layer answers
+  it.
 - **A view's aim says how it stands now.** `Aim.presentationSample()`, on the aim of any view, answers a
   `PresentationSample`: `layoutFrame`, where its layout puts it; `presentationFrame`, the rectangle around what is
   drawn of it; and `translation`, `scaleX`, `scaleY`, `rotation` and `opacity` as it is drawn at that moment -
   mid-movement, where the movement has got it to. One reading, following nothing; a view not yet laid out or no longer
   shown throws. For a host: `NativeElement.frameNumbers()` hands the numbers a frame report says, on demand, and the
   host layer answers the act (`ViewContract.presentationSample`).
-- **A view says how it comes and goes.** `.transition(_:)`, on any view, names the effect the view comes from as
-  the tree gains it and the one it goes to as the tree drops it: a `TransitionEffect` - `.opacity`,
-  `.translation(x:y:)`, `.scale(_:)`, `.outside(_:)` out of sight, combined in the order written - in a
-  `Transition`, `init(enter:exit:)` or
+- **A view says how it comes and goes.** `.transition(_:)`, on any view, names the effect the view comes from as the
+  tree gains it and the one it goes to as the tree drops it: a `TransitionEffect` - `.opacity`, `.translation(x:y:)`,
+  `.scale(_:)`, `.outside(_:)` out of sight, combined in the order written - in a `Transition`, `init(enter:exit:)` or
   `symmetric(_:)`. The view travels from the effect to how it stands, under its own `.motionLaw(_:)`, else the
   application's, in place of the fade a view joining a standing layout otherwise comes with. It enters as it joins
   what already stands, and with `initialAppearance(true)` as it appears with its page too; given to a view already
-  standing, a transition moves nothing. A view the tree drops is the application's no more at once - the views
-  around it take its place - and is drawn until it has gone to its exit's effect, two seconds at most, where the
-  host keeps a view as it leaves: on every host, in a stack, a grid and a ZStack. A view that comes back under the same `.id(_:)` - a name, a number, a UUID - or as the same item of a
-  `ForEach` while it is still leaving goes on from how the leaving one is drawn, at its speed - another view,
-  with its own state and handlers. A view holding a web view or a map goes at once on every host: its engine
-  would run on for as long as it was drawn.
-
+  standing, a transition moves nothing. A view the tree drops is the application's no more at once - the views around
+  it take its place - and is drawn until it has gone to its exit's effect, two seconds at most, where the host keeps a
+  view as it leaves: on every host, in a stack, a grid and a ZStack. A view that comes back under the same `.id(_:)` -
+  a name, a number, a UUID - or as the same item of a `ForEach` while it is still leaving goes on from how the leaving
+  one is drawn, at its speed - another view, with its own state and handlers. A view holding a web view or a map goes
+  at once on every host: its engine would run on for as long as it was drawn.
 - **A gesture taken away ends once, as cancelled, the same on every platform.** A press, a pan, a pinch, a value
   under the hand and a view the hand carries each end as `.cancelled` when the platform takes the touch, a scroller
   around the view begins to scroll, or the view stops being a target - disabled, or drawn at no size: no tap, no
@@ -830,6 +824,23 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A program's write takes from the hand only what it writes.** A write of a number two fingers held also took
   from the hand the numbers it moved on the same view, and every other number of the fingers - a zoom sent while a
   light table was spread, turned and panned stopped the pan and the turn.
+
+- **A zone's offset on the Web is the one at the zone's own noon.** `application.clock.utcOffset(of:on:)` read the
+  offset at noon UTC, so on a day a zone changed its clock in the morning - Samoa on 2 April 2011 - it answered the
+  day before's.
+
+- **WinUI's display facts are those of the screen the window stands on.** The density, refresh rate and rotation
+  were the system's and the main screen's, whichever screen the window stood on.
+
+- **On the Web a listener let go leaves nothing hung.** A handler a press, a long press or an event hung in a web
+  view's own document, its listening to the frame's loads, and a long press still waiting stayed after their
+  listener was let go.
+
+### Tooling
+
+- The tool builds releases from 0.8.6 on - the first whose heads are packages of their own - and refuses an older
+  one before anything is cloned; the editor's least release is the same.
+- `stateui doctor --host gtk` asks for GTK 4.20 or newer, the least the GTK host is written against.
 
 ## 0.8.6 - 2026-11-16
 
