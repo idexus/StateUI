@@ -59,7 +59,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
 
     /**
      * Whether the element is a layout a hand moves - each finger on it told to the Swift host, which reads them as
-     * one hand and says whether the layout has it - and a wheel; whether it has it, and the hand's speed.
+     * one hand and says whether the layout has it - and a wheel; whether it has it, and the hand's velocity.
      */
     private boolean hand;
     private boolean handTaking;
@@ -261,9 +261,9 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
 
     /**
      * Each finger on a layout a hand moves, told as it goes down, moves and lifts - where it stands on the screen and
-     * in the view, in points - the last as it lets go with the hand's speed: the Swift host reads them as one hand and
-     * says whether the layout has it, which then takes the rest of the touch - the parent may intercept it no more,
-     * and the view's own press is called off.
+     * in the view, in points - the last as it lets go with the hand's velocity: the Swift host reads them as one hand
+     * and says whether the layout has it, which then takes the rest of the touch - the parent may intercept it no
+     * more, and the view's own press is called off.
      */
     private void handReport(MotionEvent event) {
         int action = event.getActionMasked();
@@ -272,7 +272,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
             handVelocityTracker = VelocityTracker.obtain();
         }
         if (handVelocityTracker != null) {
-            // The speed is read where the finger stands on the screen: a view the hand moves moves under it.
+            // The velocity is read where the finger stands on the screen: a view the hand moves moves under it.
             MotionEvent onScreen = MotionEvent.obtain(event);
             onScreen.offsetLocation(event.getRawX() - event.getX(), event.getRawY() - event.getY());
             handVelocityTracker.addMovement(onScreen);
@@ -317,7 +317,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
         }
     }
 
-    /** The finger of `event` at `index`, at `phase`, lifting at a speed: whether the layout has the hand now. */
+    /** The finger of `event` at `index`, at `phase`, lifting at a velocity: whether the layout has the hand now. */
     private boolean finger(MotionEvent event, int index, int phase, float velocityX, float velocityY) {
         float offsetX = event.getRawX() - event.getX(), offsetY = event.getRawY() - event.getY();
         return StateUIHost.finger(

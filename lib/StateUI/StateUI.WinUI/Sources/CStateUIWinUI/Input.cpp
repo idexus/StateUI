@@ -173,7 +173,7 @@ namespace {
 
     /// A trackpad's fingers and a wheel over a layout a hand moves, heard as WinUI's own scroller hears them: by an
     /// InteractionTracker the input is redirected to. Its states say the hand - fingers down, how they move, the
-    /// lift and its speed - and its resting place how far a wheel's step goes. Nothing is bound to its position:
+    /// lift and its velocity - and its resting place how far a wheel's step goes. Nothing is bound to its position:
     /// the layout moves by what the host is told.
     /// Design: docs/design/platforms/winui/input.md#the-hand-over-a-layout
     struct HandTracker : winrt::implements<HandTracker, interactions::IInteractionTrackerOwner> {

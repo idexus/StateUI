@@ -88,7 +88,7 @@ STATEUI_WEB(listen_menu) void stateui_web_listen_menu(int32_t element, double ho
 
 /// Calls listener `listener` whenever the user holds the element down - a finger, a pen or the mouse's main button -
 /// `hold` milliseconds no farther than `fingerReach` points from where a finger pressed, `reach` for the others; the
-/// held press's click is taken.
+/// long press's click is taken.
 STATEUI_WEB(listen_long_press) void stateui_web_listen_long_press(
     int32_t element, double hold, double fingerReach, double reach, int32_t listener);
 
@@ -116,7 +116,7 @@ STATEUI_WEB(show_popover) void stateui_web_show_popover(
     int32_t element, int32_t anchor, double x, double y, int32_t side);
 STATEUI_WEB(hide_popover) void stateui_web_hide_popover(int32_t element);
 
-/// The `<iframe>` shows `words` as `kind` - a `WebRelay.FrameSource` - says: an address, or a document at an address
+/// The `<iframe>` shows `words` as `kind` - a `WebRelay.IFrameSource` - says: an address, or a document at an address
 /// of the page's own made for it, read as `read_value` is: its length, then `copy_read`; 0 for an address shown.
 STATEUI_WEB(iframe_show) int32_t stateui_web_iframe_show(int32_t element, int32_t kind, const char *words, int32_t length);
 
@@ -126,7 +126,7 @@ STATEUI_WEB(iframe_state) int32_t stateui_web_iframe_state(int32_t element);
 /// The frame's document's address where it is of the page's site, read in two steps: its length, then `copy_read`.
 STATEUI_WEB(iframe_address) int32_t stateui_web_iframe_address(int32_t element);
 
-/// A step of the frame's own - a `WebRelay.FrameStep`; whether it could take it.
+/// A step of the frame's own - a `WebRelay.IFrameStep`; whether it could take it.
 STATEUI_WEB(iframe_step) int32_t stateui_web_iframe_step(int32_t element, int32_t step);
 
 /// Runs the script in the frame's document: its value as JSON, read as `copy_read` reads; -1 where it could not.

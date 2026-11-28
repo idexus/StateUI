@@ -152,8 +152,8 @@ final class StateUIHost {
 
     /**
      * A finger on a layout a hand moves - down, moved, let go or taken away - where it stands on the screen and in
-     * the view, in points, the last lifting at the hand's speed; whether the layout has the hand, by the host layer's
-     * rule, which then takes the rest of the touch.
+     * the view, in points, the last lifting at the hand's velocity; whether the layout has the hand, by the host
+     * layer's rule, which then takes the rest of the touch.
      */
     static native boolean finger(
         long view, int phase, int finger, float x, float y, float inViewX, float inViewY, float velocityX, float velocityY);

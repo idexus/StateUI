@@ -236,7 +236,7 @@ What every element drawing its words itself has: the case they are drawn in, the
 
 ## From [PlaceholderElement](tiers/PlaceholderElement.md)
 
-The words an element shows while it holds nothing: a field while it is empty, a picker while nothing is chosen.
+The words an element shows while it holds nothing: a field while it is empty, a picker while nothing is selected.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

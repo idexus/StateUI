@@ -27,7 +27,7 @@ its words, the label beside it left out (`UIKitAccessibilityPresenting`).
 
 A Picker is UIKit's pop-up button: its menu holds the choices, the chosen one
 ticked and its caption on the button, and the picker's title stands there
-while nothing is chosen, which UIKit's own selection-changing button cannot
+while nothing is selected, which UIKit's own selection-changing button cannot
 say, so the host keeps the tick itself. Its caption takes the font and color
 the tree gives it, as a button's title does, and its tint colors the arrow
 beside it alone. A menu cannot be opened from code, so a picker's `isOpen` is

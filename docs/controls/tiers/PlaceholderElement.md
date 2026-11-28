@@ -2,7 +2,7 @@
 
 # PlaceholderElement
 
-The words an element shows while it holds nothing: a field while it is empty, a picker while nothing is chosen.
+The words an element shows while it holds nothing: a field while it is empty, a picker while nothing is selected.
 
 ```swift
 @State var city = ""

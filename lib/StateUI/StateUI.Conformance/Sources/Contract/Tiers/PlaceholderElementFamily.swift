@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// `PlaceholderElementContract` on a host: an element holding nothing shows the words the tree gives it, and the words
-/// the tree changes them to - a field while it is empty, a picker while nothing is chosen.
+/// the tree changes them to - a field while it is empty, a picker while nothing is selected.
 @_spi(Host) public enum PlaceholderElementFamily: ConformanceFamily {
     public static let name = "PlaceholderElement"
 

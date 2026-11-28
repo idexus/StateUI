@@ -54,7 +54,7 @@ typedef enum STATEUI_CLOSED_ENUM {
 
 /// What of the user's input a view listens for, each a bit: taps; the pointer entering, leaving, moving, and its
 /// button going down and up; a press dragged; two fingers pinching; the hand over a layout; two fingers turning; a
-/// press held. Its bits stand as the host layer's `Hearing` does (`WinUIGesturesTests`).
+/// long press. Its bits stand as the host layer's `Hearing` does (`WinUIGesturesTests`).
 // Swift: none
 typedef enum {
     StateUIHearingTaps = 1,
@@ -70,7 +70,7 @@ typedef enum {
 /// pointer at (x, y) DIPs of the view; a pinch's `StateUIGesturePhase`, its scale since the last, at (x, y) as shares of the
 /// view's size; a rotation's `StateUIGesturePhase` and its degrees clockwise since the last, in the scale's
 /// place; a wheel turned with Control, as Windows tells a trackpad's pinch, its notches in the scale's place - or,
-/// over a layout WinUI's own scroller hears, the scale it scales for it; a press held, at (x, y) DIPs of the view; a
+/// over a layout WinUI's own scroller hears, the scale it scales for it; a long press, at (x, y) DIPs of the view; a
 /// press on a view that hears taps, its `StateUIGesturePhase` at (x, y) DIPs of the view, 1 in the scale's place where a
 /// finger presses; a tap assistive technology made.
 typedef enum STATEUI_CLOSED_ENUM {

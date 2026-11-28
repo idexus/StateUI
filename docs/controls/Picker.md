@@ -207,7 +207,7 @@ What every view a layout positions has: where it sits in its layout, the space k
 
 ## From [PlaceholderElement](tiers/PlaceholderElement.md)
 
-The words an element shows while it holds nothing: a field while it is empty, a picker while nothing is chosen.
+The words an element shows while it holds nothing: a field while it is empty, a picker while nothing is selected.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
