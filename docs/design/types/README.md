@@ -67,7 +67,7 @@ the member its contract declares, and the differ carries it to the host.
        |  resolved to what is in force, the result compared with the last
        |  render
        v
-  HostPatch   (MemberValue = MemberValue)
+  HostPatch        the same MemberValue, only what changed
        |
        v
   a host sets its native control

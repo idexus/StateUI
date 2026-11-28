@@ -382,7 +382,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 - **`Node`**, **`Element`**, **`MemberValue`** and **`ElementID`** are one
   element as written this render, anything that describes itself as one, a
   value in the tree and at the boundary, and an element's key. *Application*;
-  a host reads `MemberValue` as `MemberValue` and `ElementID` in every patch.
+  a host reads `MemberValue` and `ElementID` in every patch.
   ([Keys](../design/core/identity-and-diffing.md#keys),
   [how a value crosses](../design/types/values.md))
 - **`Differ`** and **`RenderedNode`** walk the tree a render built against the

@@ -34,12 +34,13 @@ struct HostPatch {
     var replace = false
     var properties: [PropertyKey: MemberValue] = [:]
     var clearedProperties: [PropertyKey] = []
-    var transitions: [PropertyKey: HostDescribedMotion] = [:]
+    var describedMotions: [PropertyKey: HostDescribedMotion] = [:]
     var driven: HostDrivenUpdate?
-    var followed: HostConsumedUpdate?
+    var consumed: HostConsumedUpdate?
     var layout: HostLayoutUpdate?
+    var interaction: HostInteractionUpdate?
     var events: HostEventUpdate?
-    var motion: HostLayoutMotion?
+    var layoutMotion: HostLayoutMotion?
     var children: HostChildrenUpdate = .unchanged
 }
 
@@ -68,9 +69,10 @@ enum HostEventUpdate {
 
 struct HostStateAttachment {
     let state: Int32
-    let mode: AttachmentDirection
-    let kind: AttachmentDoor
+    let direction: AttachmentDirection
+    let door: AttachmentDoor
     let laneKind: LaneKind?
+    let lane: Int?
 }
 
 struct HostDescribedMotion {
