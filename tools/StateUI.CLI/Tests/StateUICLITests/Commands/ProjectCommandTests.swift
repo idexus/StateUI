@@ -29,9 +29,9 @@ final class ProjectCommandTests: XCTestCase {
 
     /// `--format json` writes the project in its envelope; words name the root, each application and its hosts.
     func testAProjectIsDescribedInJSONAndInWords() async throws {
-        let (outcome, output, _) = try await Stateui.run(
+        let (result, output, _) = try await Stateui.run(
             "project", "describe", "--project", Self.repository.path, "--format", "json")
-        XCTAssertTrue(outcome.succeeded)
+        XCTAssertTrue(result.succeeded)
         let envelope = try ToolingJSON.decoder().decode(Envelope<Project>.self, from: Data(output.joined(separator: "\n").utf8))
         XCTAssertEqual(envelope.result.applications.map(\.id), ["apps/Gallery", "apps/HelloWorld"])
 
@@ -43,8 +43,8 @@ final class ProjectCommandTests: XCTestCase {
     /// No project is a refusal: status 2, and in JSON the error's envelope alone on standard output.
     func testNoProjectIsRefusedWithStatus2() async throws {
         let empty = try folder(["notes.txt"])
-        let (outcome, output, _) = try await Stateui.run("project", "describe", "--project", empty.path, "--format", "jsonl")
-        XCTAssertEqual(outcome.termination, .exited(2))
+        let (result, output, _) = try await Stateui.run("project", "describe", "--project", empty.path, "--format", "jsonl")
+        XCTAssertEqual(result.termination, .exited(2))
         let envelope = try ToolingJSON.decoder().decode(ErrorEnvelope.self, from: Data(output.joined().utf8))
         XCTAssertEqual(envelope.error.code, .projectNotFound)
     }

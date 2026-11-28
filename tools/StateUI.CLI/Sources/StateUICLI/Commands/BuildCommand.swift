@@ -141,8 +141,8 @@ struct RunCommand: AsyncParsableCommand {
             let program = try FileURI.url(built.programUri)
             FileHandle.standardError.write(Data("stateui: running \(program.path)\n".utf8))
             let started = ProcessRequest(.path(program.path), streams: .terminal)
-            let outcome = try await ProcessRunner().run(started)
-            if outcome.exitStatus != 0 { throw ExitCode(outcome.exitStatus) }
+            let result = try await ProcessRunner().run(started)
+            if result.exitStatus != 0 { throw ExitCode(result.exitStatus) }
         } catch let error as ToolingError {
             try OutputFormat.text.write(error)
             throw ExitCode(ExitStatus.of(error))

@@ -125,11 +125,11 @@ final class GTKHeadTests: XCTestCase {
         #endif
         for (script, status, stops) in [("exit 3", Int32(3), false), ("exit 0", 0, false), ("kill -SEGV $$", 139, true)] {
             let said = Gathered()
-            let outcome = try await ProcessRunner().run(
+            let result = try await ProcessRunner().run(
                 ProcessRequest(.path("/usr/bin/gdb"), arguments: ["-batch", "-x", commands.path, "--args", "/bin/sh", "-c", script]),
                 output: said.add)
             let words = said.lines(of: .standardOutput) + said.lines(of: .standardError)
-            XCTAssertEqual(outcome.exitStatus, status, "\(script): \(words.suffix(4))")
+            XCTAssertEqual(result.exitStatus, status, "\(script): \(words.suffix(4))")
             XCTAssertEqual(words.contains("=== STOPPED"), stops, script)
         }
     }

@@ -129,9 +129,9 @@ struct WebSuite {
     }
 
     private func node(_ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter) async throws -> Bool {
-        let outcome = try await ProcessRunner().run(ProcessRequest(.name("node"), arguments: arguments, environment: environment), output: reporter.output)
+        let result = try await ProcessRunner().run(ProcessRequest(.name("node"), arguments: arguments, environment: environment), output: reporter.output)
         try Task.checkCancellation()
-        return outcome.succeeded
+        return result.succeeded
     }
 
     /// The facade the WebAssembly build made, held to its API record.
@@ -145,10 +145,10 @@ struct WebSuite {
             .setting("STATEUI_API_MODULES", to: products).setting("STATEUI_API_TRIPLE", to: "wasm32-unknown-wasip1")
             .setting("STATEUI_API_SDK", to: value("sdkRootPath"))
             .setting("STATEUI_API_ARGUMENTS", to: ["-resource-dir", value("swiftResourcesPath"), "-Xcc", "-fmodule-map-file=\(map)"].joined(separator: "\n"))
-        let outcome = try await ProcessRunner().run(ProcessRequest(tools.swift, arguments: [
+        let result = try await ProcessRunner().run(ProcessRequest(tools.swift, arguments: [
             "test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord",
         ], environment: held), output: reporter.output)
         try Task.checkCancellation()
-        return outcome.succeeded
+        return result.succeeded
     }
 }

@@ -48,14 +48,14 @@ public struct ReleaseCatalog: Sendable {
 
     private func git(_ arguments: [String], doing what: String) async throws -> String {
         let output = Gathered()
-        let outcome: ProcessResult
+        let result: ProcessResult
         do {
-            outcome = try await runner.run(ProcessRequest(tools.git, arguments: arguments, timeout: .seconds(600)), output: output.add)
+            result = try await runner.run(ProcessRequest(tools.git, arguments: arguments, timeout: .seconds(600)), output: output.add)
         } catch ProcessFailure.notFound {
             throw ToolingError(.missingToolchain, "Git cannot be found: install it to \(what).")
         }
         try Task.checkCancellation()
-        guard outcome.succeeded else {
+        guard result.succeeded else {
             let said = output.lines(of: .standardError).suffix(3).joined(separator: "\n")
             throw ToolingError(.toolFailed, "Git could not \(what):\n\(said)")
         }

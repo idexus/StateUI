@@ -432,10 +432,10 @@ public struct RemoteWork: Sendable {
     /// The files git tracks and would track in `folder`, by their paths from it; nil where `folder` is no git work tree.
     static func gitFiles(in folder: URL) async -> [String]? {
         let said = Gathered()
-        guard let outcome = try? await ProcessRunner().run(
+        guard let result = try? await ProcessRunner().run(
             ProcessRequest(.name("git"), arguments: ["-C", folder.path, "-c", "core.quotePath=false", "ls-files", "--cached", "--others", "--exclude-standard"],
                            timeout: .seconds(120)),
-            output: said.add), outcome.succeeded else { return nil }
+            output: said.add), result.succeeded else { return nil }
         return said.lines(of: .standardOutput).filter { !$0.isEmpty }.map(unquoted)
     }
 

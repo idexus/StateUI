@@ -12,14 +12,14 @@ enum TestRun {
         _ swift: ProcessExecutable, _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter
     ) async throws -> Bool {
         let said = Gathered()
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(swift, arguments: arguments, environment: environment),
             output: { line in
                 said.add(line)
                 reporter.output(line)
             })
         try Task.checkCancellation()
-        guard outcome.succeeded else { return false }
+        guard result.succeeded else { return false }
         if arguments.first == "test", !ranAny(said.lines(of: .standardOutput) + said.lines(of: .standardError)) {
             let why = arguments.contains("--filter") ? "No test matched the filter" : "No test ran"
             reporter.output(ProcessOutput(stream: .standardError, text: "\(why): a run of none proves nothing."))

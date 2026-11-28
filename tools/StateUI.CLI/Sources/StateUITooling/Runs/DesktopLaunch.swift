@@ -30,10 +30,10 @@ struct DesktopLaunch: Sendable {
         if underGDB { try Data(GTKHead.gdbCommands(for: built.architecture).utf8).write(to: commands) }
         reporter.started(LaunchedApplication(build: built, process: nil, held: false))
         let said = reporter.output
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             Self.request(program, gdbCommands: underGDB ? commands : nil), output: { line in if !underGDB || !Self.gdbNoise(line.text) { said(line) } })
         try Task.checkCancellation()
-        return RunResult(launched: LaunchedApplication(build: built, process: nil, held: false), exitStatus: Int(outcome.exitStatus))
+        return RunResult(launched: LaunchedApplication(build: built, process: nil, held: false), exitStatus: Int(result.exitStatus))
     }
 
     /// `program` held for LLDB by the toolchain's `lldb-dap`, listening on a free port of the loopback, which starts
@@ -46,11 +46,11 @@ struct DesktopLaunch: Sendable {
         return try await DebugPorts.holding(port) {
             let launched = LaunchedApplication(
                 build: built, process: nil, held: true, debugger: DebugDescriptors.adapter(program: program, port: port))
-            let outcome = try await ProcessRunner().run(
+            let result = try await ProcessRunner().run(
                 ProcessRequest(.path(adapter.path), arguments: ["--connection", "listen://127.0.0.1:\(port)"]),
                 output: Self.announcing(output: reporter.output, started: { reporter.started(launched) }))
             try Task.checkCancellation()
-            return RunResult(launched: launched, exitStatus: Int(outcome.exitStatus))
+            return RunResult(launched: launched, exitStatus: Int(result.exitStatus))
         }
     }
 

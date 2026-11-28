@@ -57,21 +57,21 @@ enum Stateui {
         #endif
     }
 
-    /// Runs `stateui` with `arguments`: its outcome, standard output and standard error.
+    /// Runs `stateui` with `arguments`: its result, standard output and standard error.
     static func run(_ arguments: String...) async throws -> (ProcessResult, [String], [String]) {
         try await run(arguments)
     }
 
-    /// Runs `stateui` with `arguments`: its outcome, standard output and standard error.
+    /// Runs `stateui` with `arguments`: its result, standard output and standard error.
     static func run(_ arguments: [String]) async throws -> (ProcessResult, [String], [String]) {
         XCTAssertTrue(FileManager.default.fileExists(atPath: path), "stateui is not built at \(path)")
         let lines = Mutex<[ProcessOutput]>([])
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(.path(path), arguments: arguments, timeout: .seconds(60))
         ) { line in lines.withLock { $0.append(line) } }
         let written = lines.withLock { $0 }
         return (
-            outcome,
+            result,
             written.filter { $0.stream == .standardOutput }.map(\.text),
             written.filter { $0.stream == .standardError }.map(\.text)
         )

@@ -18,7 +18,7 @@ public struct ProcessRunner: Sendable {
     /// tasks at once, standard output and standard error in no order between them.
     ///
     /// A program that runs past its time limit, or whose task is cancelled, is stopped - captured, with every
-    /// program it started - and the run returns once they are gone, its outcome saying why.
+    /// program it started - and the run returns once they are gone, its result saying why.
     ///
     /// - Throws: ``ProcessFailure`` when the program cannot start.
     public func run(

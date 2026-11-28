@@ -181,10 +181,10 @@ public struct ServiceAutostart: Sendable {
     @discardableResult
     private func run(_ program: String, _ arguments: [String]) async throws -> String {
         let said = Gathered()
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(.name(program), arguments: arguments, timeout: .seconds(60)), output: said.add)
         let text = (said.lines(of: .standardOutput) + said.lines(of: .standardError)).joined(separator: "\n")
-        guard outcome.succeeded else {
+        guard result.succeeded else {
             throw ToolingError(.toolFailed, "\(program) \(arguments.joined(separator: " ")) failed:\n\(text)")
         }
         return text

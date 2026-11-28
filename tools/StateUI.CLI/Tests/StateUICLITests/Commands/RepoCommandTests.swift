@@ -10,8 +10,8 @@ final class RepoCommandTests: XCTestCase {
     /// A suite's own options are refused with a plan before anything runs - none of them quietly dropped.
     func testASuitesOptionsAreRefusedWithAPlan() async throws {
         for options in [["--filter", "ServeCommandTests"], ["--build-only"], ["--architecture", "arm64"], ["--artifact", "/tmp/apk"]] {
-            let (outcome, _, errors) = try await Stateui.run(["repo", "test", "--plan", "portable", "--suite", "nothing"] + options)
-            XCTAssertFalse(outcome.succeeded, "\(options)")
+            let (result, _, errors) = try await Stateui.run(["repo", "test", "--plan", "portable", "--suite", "nothing"] + options)
+            XCTAssertFalse(result.succeeded, "\(options)")
             XCTAssertTrue(errors.joined().contains("--suite alone"), "\(options): \(errors)")
         }
     }

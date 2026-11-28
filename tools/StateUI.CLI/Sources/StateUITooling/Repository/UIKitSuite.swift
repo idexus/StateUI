@@ -94,12 +94,12 @@ struct UIKitSuite {
             let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: module)
                 .setting("STATEUI_API_MODULES", to: binaries.path).setting("STATEUI_API_TRIPLE", to: triple)
                 .setting("STATEUI_API_SDK", to: sdk.path).setting("STATEUI_API_ARGUMENTS", to: "")
-            let outcome = try await ProcessRunner().run(
+            let result = try await ProcessRunner().run(
                 ProcessRequest(tools.swift, arguments: [
                     "test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord",
                 ], environment: held), output: reporter.output)
             try Task.checkCancellation()
-            phases.append(SuiteResult.Phase(name: "api \(module)", passed: outcome.succeeded))
+            phases.append(SuiteResult.Phase(name: "api \(module)", passed: result.succeeded))
         }
         return phases
     }

@@ -143,8 +143,8 @@ public struct ToolingService: Sendable {
         if files.fileExists(atPath: clone.path) {
             let changes = Gathered()
             let status = ProcessRequest(ToolResolver().git, arguments: ["-C", clone.path, "status", "--porcelain"])
-            let outcome = try? await ProcessRunner().run(status, output: changes.add)
-            guard outcome?.succeeded == true, changes.lines(of: .standardOutput).isEmpty else {
+            let result = try? await ProcessRunner().run(status, output: changes.add)
+            guard result?.succeeded == true, changes.lines(of: .standardOutput).isEmpty else {
                 throw ToolingError(.alreadyExists, "\(clone.path) holds changes of its own; it is left as it is.")
             }
         }

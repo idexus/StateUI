@@ -41,11 +41,11 @@ enum Probe {
         ProcessRequest(.path(path), arguments: arguments, timeout: timeout)
     }
 
-    /// Runs `request` and gives its outcome with every line it wrote, in the order each stream wrote them.
-    static func run(_ request: ProcessRequest) async throws -> (outcome: ProcessResult, lines: Lines) {
+    /// Runs `request` and gives its result with every line it wrote, in the order each stream wrote them.
+    static func run(_ request: ProcessRequest) async throws -> (result: ProcessResult, lines: Lines) {
         let lines = Lines()
-        let outcome = try await ProcessRunner().run(request) { lines.add($0) }
-        return (outcome, lines)
+        let result = try await ProcessRunner().run(request) { lines.add($0) }
+        return (result, lines)
     }
 
     /// Whether the process `identifier` still runs.

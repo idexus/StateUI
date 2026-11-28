@@ -183,7 +183,7 @@ public struct ApplicationBuilder: Sendable {
         }
         reporter.progress("building \(context.product)")
         let said = Gathered()
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(compiler, arguments: ["build", "--product", context.product] + common, environment: environment),
             output: { line in
                 said.add(line)
@@ -191,7 +191,7 @@ public struct ApplicationBuilder: Sendable {
                 reporter.output(line)
             })
         try Task.checkCancellation()
-        guard outcome.succeeded else {
+        guard result.succeeded else {
             let last = (said.lines(of: .standardOutput) + said.lines(of: .standardError)).suffix(12).joined(separator: "\n")
             throw ToolingError(.toolFailed, "\(context.product) did not build; nothing was published:\n\(last)")
         }

@@ -124,10 +124,10 @@ struct AndroidSuite {
         let common = ["--package-path", tests.path, "--scratch-path", context.scratch.path, "--configuration", "debug"] + target.arguments
         let building = target.environment.reduce(environment) { $0.setting($1.key, to: $1.value) }
         reporter.progress("building the Android host's tests for \(abi)")
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(compiler, arguments: ["build", "--product", product] + common, environment: building), output: reporter.output)
         try Task.checkCancellation()
-        guard outcome.succeeded else { throw ToolingError(.toolFailed, "The Android host's tests did not build.") }
+        guard result.succeeded else { throw ToolingError(.toolFailed, "The Android host's tests did not build.") }
         let binaries = try await ProductFolder.of(compiler, placing: common, environment: building)
 
         let work = context.scratch.appendingPathComponent("stateui")
@@ -329,10 +329,10 @@ struct AndroidSuite {
         let held = environment.forAPIRecord(recording: recordingAPI).setting("STATEUI_API_MODULE", to: "StateUIAndroid")
             .setting("STATEUI_API_MODULES", to: built.binaries.path).setting("STATEUI_API_TRIPLE", to: built.triple)
             .setting("STATEUI_API_SDK", to: value("sdkRootPath")).setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
-        let outcome = try await ProcessRunner().run(ProcessRequest(tools.swift, arguments: [
+        let result = try await ProcessRunner().run(ProcessRequest(tools.swift, arguments: [
             "test", "--package-path", checkout.path, "--filter", "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord",
         ], environment: held), output: reporter.output)
         try Task.checkCancellation()
-        return outcome.succeeded
+        return result.succeeded
     }
 }

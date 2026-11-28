@@ -53,8 +53,8 @@ final class NewCommandTests: XCTestCase {
     func testNewMakesAnApplicationAndRefusesWhatCannotBe() async throws {
         let parent = try folder()
         let base = ["--directory", parent.path, "--checkout", Self.repository.path, "--format", "json"]
-        let (outcome, output) = try await run(["new", "Notes"] + base, in: parent)
-        XCTAssertTrue(outcome.succeeded)
+        let (result, output) = try await run(["new", "Notes"] + base, in: parent)
+        XCTAssertTrue(result.succeeded)
         let creation = try ToolingJSON.decoder().decode(Envelope<ProjectCreation>.self, from: Data(output.joined(separator: "\n").utf8))
         XCTAssertEqual(creation.result.project.applications.map(\.name), ["Notes"])
         let ignored = try String(contentsOf: parent.appendingPathComponent("Notes/.gitignore"), encoding: .utf8)
@@ -75,8 +75,8 @@ final class NewCommandTests: XCTestCase {
             .write(to: workspace.appendingPathComponent("stateui-workspace.json"))
         let clients = workspace.appendingPathComponent("clients")
         try FileManager.default.createDirectory(at: clients, withIntermediateDirectories: true)
-        let (outcome, _) = try await run(["new", "Notes"], in: clients)
-        XCTAssertTrue(outcome.succeeded)
+        let (result, _) = try await run(["new", "Notes"], in: clients)
+        XCTAssertTrue(result.succeeded)
 
         XCTAssertTrue(FileManager.default.fileExists(atPath: clients.appendingPathComponent("Notes/Package.swift").path))
         let file = try String(contentsOf: workspace.appendingPathComponent("stateui-workspace.json"), encoding: .utf8)

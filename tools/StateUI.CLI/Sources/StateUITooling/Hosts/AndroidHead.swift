@@ -71,7 +71,7 @@ struct AndroidHead {
         try? files.removeItem(at: outputs)
         reporter.progress("packaging \(name).apk")
         let said = Gathered()
-        let outcome = try await ProcessRunner().run(ProcessRequest(
+        let result = try await ProcessRunner().run(ProcessRequest(
             .path(gradle.path), arguments: [
                 "--project-dir", application.appendingPathComponent("Platforms/Android").path,
                 "--project-cache-dir", work.appendingPathComponent("gradle-project").path,
@@ -89,7 +89,7 @@ struct AndroidHead {
             })
         try Task.checkCancellation()
         let made = ((try? files.contentsOfDirectory(atPath: outputs.path)) ?? []).sorted().first { $0.hasSuffix(".apk") }
-        guard outcome.succeeded, let made else {
+        guard result.succeeded, let made else {
             let last = (said.lines(of: .standardError) + said.lines(of: .standardOutput)).suffix(12).joined(separator: "\n")
             throw ToolingError(.toolFailed, "Gradle made no APK of \(name); nothing was published:\n\(last)")
         }

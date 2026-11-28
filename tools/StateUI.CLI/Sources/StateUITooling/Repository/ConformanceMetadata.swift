@@ -18,11 +18,11 @@ struct ConformanceMetadata {
     func status(of host: HostFamily, reporter: BuildReporter) async throws -> ConformanceStatus {
         let program = try await helper(reporter: reporter)
         let said = Gathered()
-        let outcome = try await ProcessRunner().run(
+        let result = try await ProcessRunner().run(
             ProcessRequest(.path(program.path), arguments: ["--repository", checkout.path, "--host", host.rawValue, "--format", "json"]),
             output: said.add)
         let json = said.lines(of: .standardOutput).joined(separator: "\n")
-        guard outcome.succeeded, let status = try? JSONDecoder().decode(ConformanceStatus.self, from: Data(json.utf8)) else {
+        guard result.succeeded, let status = try? JSONDecoder().decode(ConformanceStatus.self, from: Data(json.utf8)) else {
             throw ToolingError(.toolFailed, "stateui-conformance-metadata did not say where \(host.rawValue)'s verdicts stand: \(said.lines(of: .standardError).suffix(3).joined(separator: " "))")
         }
         return status

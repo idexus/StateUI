@@ -51,7 +51,7 @@ struct Checkout: Sendable {
     private static func lines(_ runner: ProcessRunner, _ tools: ToolResolver, _ arguments: [String]) async -> [String]? {
         let output = Gathered()
         let request = ProcessRequest(tools.git, arguments: arguments, timeout: .seconds(30))
-        guard let outcome = try? await runner.run(request, output: output.add), outcome.succeeded else { return nil }
+        guard let result = try? await runner.run(request, output: output.add), result.succeeded else { return nil }
         return output.lines(of: .standardOutput)
     }
 }
