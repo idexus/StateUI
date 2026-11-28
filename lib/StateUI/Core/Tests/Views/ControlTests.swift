@@ -830,8 +830,9 @@ final class ControlTests: XCTestCase {
     /// is written - and a value that makes its element anew, which a state
     /// the host carries past the tree cannot.
     func testEveryValueModifierHasABindingTwin() throws {
-        let remaking = Set(LibraryContracts.remaking.map { $0.memberName })
-        let allowed: Set<String> = remaking.union([
+        // A key is its owner's, as the modifier's file is: `Picker.kind` remakes a picker and spares no other `kind`.
+        let remaking = Set(LibraryContracts.remaking.map(\.name))
+        let allowed: Set<String> = Set([
             // A button's purpose in its window, said where it is written.
             "role",
             // Named rather than valued.
@@ -899,7 +900,7 @@ final class ControlTests: XCTestCase {
             "Views/Mixins/TextualElement.swift|text:String", "Views/Text/Text.swift|text:String",
             "Views/Text/Text.swift|background:Color", "Views/Text/Text.swift|background:Material",
             "Views/Controls/Map.swift|label:String", "Views/Controls/Map.swift|subtitle:String",
-            "Views/Controls/Map.swift|kind:MarkerKind",
+            "Views/Controls/Map.swift|kind:MapMarkerKind",
             "Views/Collections/GalleryView.swift|arrangement:GalleryLayout",
             "Views/Collections/GalleryView.swift|fade:Double", "Views/Collections/GalleryView.swift|isSwipeEnabled:Bool",
             "Views/Collections/GalleryView.swift|itemBody:LayoutBody",
@@ -910,8 +911,10 @@ final class ControlTests: XCTestCase {
             .filter { value in
                 let parts = value.split(separator: "|")
                 let name = parts[1].split(separator: ":")[0]
+                let owner = parts[0].split(separator: "/").last.map { $0.split(separator: ".")[0].split(separator: "+")[0] }
                 // A brush is handed whole only as a value: its stops are no lane a state rides.
                 return !twins.contains(value) && !allowed.contains(String(name)) && !value.hasSuffix(":Brush")
+                    && !remaking.contains("\(owner ?? "").\(name)")
                     && !tiersNoViewWears.contains(String(parts[0])) && !perControl.contains(value)
             }
             .sorted()

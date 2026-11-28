@@ -257,7 +257,7 @@ A page's bar holds the groups its own tree declares (`declarations`) - a page
 pushed onto a stack carries none of the page under it - and those the stacks
 and tabs around it declare for every page they show (`arrangementsGroups`),
 further out than its own, the outermost at the edge. Under a split view the page stands under one part of the split view's one
-bar (`splitBarPart`), which holds the split view's groups naming that part, the
+bar (`splitBarPane`), which holds the split view's groups naming that pane, the
 page's own and those the other column's shown page names for it; a group's part
 unsaid is its declarer's - a sidebar page's the sidebar's, a detail page's and
 the split view's the detail's. While the sidebar is not shown, its part's

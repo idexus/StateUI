@@ -39,7 +39,7 @@ extension MapProperties {
 ///
 ///     Map()
 ///         .markers {
-///             Marker(at: Location(latitude: 52.2479, longitude: 21.0155))
+///             MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
 ///                 .title("Royal Castle")
 ///                 .subtitle("Plac Zamkowy 4")
 ///                 .onSelected { chosen = "castle" }
@@ -66,7 +66,7 @@ public struct Map: ElementView, MapProperties {
 
     /// A map opening on a region.
     ///
-    ///     Map(region: MapRegion(center: Location(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
+    ///     Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
     ///
     /// Where a map opens belongs here, not in an act from `.onCreated`, which
     /// the platform's own opening region overwrites. Moving later is the act,
@@ -118,7 +118,7 @@ public struct Map: ElementView, MapProperties {
 
 /// A marker on the map, where it stands.
 ///
-///     Marker(at: Location(latitude: 52.2479, longitude: 21.0155))
+///     MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
 ///         .title("Royal Castle")
 ///         .subtitle("Plac Zamkowy 4")
 ///
@@ -264,7 +264,7 @@ public struct MapLocation: Equatable, Sendable, HostRepresentable {
 
 /// The part of the world a map shows: the region around a place.
 ///
-///     Map(region: MapRegion(center: Location(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
+///     Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
 ///
 /// It crosses as its three numbers - latitude, longitude, and the radius in
 /// meters.
@@ -334,12 +334,12 @@ extension Aim where Target == Map {
     ///
     ///     @Aim(Map.self) private var map
     ///
-    ///     Map(region: MapRegion(center: Location(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
+    ///     Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
     ///         .aim(map)
     ///
     ///     Button("Old Town").onClicked(policy: .cancelPrevious) {
     ///         try await map.show(
-    ///             MapRegion(center: Location(latitude: 52.2497, longitude: 21.0135), radiusMeters: 800))
+    ///             MapRegion(center: MapLocation(latitude: 52.2497, longitude: 21.0135), radiusMeters: 800))
     ///     }
     ///
     /// For moving a map that is already up; where one opens is

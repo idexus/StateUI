@@ -94,7 +94,7 @@ extension Interaction {
     ///     `.directional` once the first move goes the drag's one axis.
     /// - Returns: the interaction.
     public static func drag(_ orientations: Orientations, begins: DragStart = .immediately) -> Interaction {
-        Interaction(leaves: [], isSet: false, drag: Drag(orientations: orientations, begins: begins))
+        Interaction(leaves: [], isSet: false, drag: Drag(orientations: orientations.intersection(.all), begins: begins))
     }
 
     /// The drag letting its view go as a dismissal where the hand took it far enough one of `directions`, or threw

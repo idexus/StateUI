@@ -5,7 +5,7 @@
 /// it has them.
 ///
 ///     ItemsView(sections: shelves.map { shelf in
-///         Section(shelf.items) { Text($0) }
+///         ItemsSection(shelf.items) { Text($0) }
 ///             .id(shelf.name)
 ///             .header { Text(shelf.name).fontWeight(.bold) }
 ///     })

@@ -177,14 +177,25 @@ final class InteractionLocalTests: XCTestCase {
     }
 
     /// A DRAG NAMES AT LEAST ONE ORIENTATION: given none, the hand would hold the view and never move it, so it
-    /// takes the view no way and the author is told.
+    /// takes the view no way and the author is told - bits that name no orientation are none.
     func testADragOfNoOrientationIsRefused() throws {
         for begins in [DragStart.immediately, .longPress, .directional] {
-            let patch = Renders().render(Rectangle().interaction(.drag([], begins: begins)).id("dragged").node)
+            for none in [Orientations(), Orientations(rawValue: 4)] {
+                let patch = Renders().render(Rectangle().interaction(.drag(none, begins: begins)).id("dragged").node)
 
-            XCTAssertNil(program(patch), "\(begins)")
-            XCTAssertTrue(hasComplained("An interaction's drag was given no orientation"), "\(begins)")
+                XCTAssertNil(program(patch), "\(begins), \(none.rawValue)")
+                XCTAssertTrue(hasComplained("An interaction's drag was given no orientation"), "\(begins)")
+            }
         }
+    }
+
+    /// A DRAG TAKES ONLY THE ORIENTATIONS THERE ARE: other bits beside them say nothing, so recognizing the hand and
+    /// moving the view see the same ways.
+    func testADragKeepsOnlyTheOrientationsThereAre() throws {
+        let patch = Renders().render(
+            Rectangle().interaction(.drag(Orientations(rawValue: 5), begins: .directional)).id("dragged").node)
+
+        XCTAssertEqual(program(patch)?.drag, HostDrag(orientations: .horizontal, begins: .directional))
     }
 
     /// TWO PRESSES, OR TWO DRAGS, SAID AT ONCE ARE REFUSED TOGETHER: neither is the one the author meant.

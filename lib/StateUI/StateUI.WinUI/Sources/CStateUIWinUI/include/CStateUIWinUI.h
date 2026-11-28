@@ -1218,7 +1218,7 @@ void stateui_winui_items_set_choice(StateUIObjectRef items, int32_t mode, char c
                                     bool invokable);
 
 /// Brings the entry at `index` into view: at the start (0), the center (1), the end (2), or the nearest edge (3).
-void stateui_winui_items_scroll_to(StateUIObjectRef items, int32_t index, int32_t anchor, bool animated);
+void stateui_winui_items_scroll_to(StateUIObjectRef items, int32_t index, int32_t alignment, bool animated);
 
 /// The ItemsView left: nothing waits, and every cell is let go.
 void stateui_winui_items_release(StateUIObjectRef items);

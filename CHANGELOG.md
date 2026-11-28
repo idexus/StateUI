@@ -398,7 +398,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A press held is a long press.** `.onHeld(minimum:_:)` is `.onLongPressed(minimum:_:)`, with its `policy:` and
   `gate:` forms; a button's menu a held press opens is `.menu(.longPress)` (`ButtonMenuOpening.held` is gone). An
   extension reads `ViewContract.longPressed` and `ViewContract.longPressDuration` for `held` and `holdDuration`,
-  and a test sends `UserAction.longPress`. "Hold" names only the hand's hold on a value or a view it moves.
+  and a test sends `DriverAction.longPress`. "Hold" names only the hand's hold on a value or a view it moves.
 - **A part of a state is a binding.** `$draft.title` and `$rows[2]` are `Binding<String>` and `Binding<Row>`:
   `StatePart` is gone. A field of a record goes wherever a binding goes - `TextField($draft.title)`,
   `Slider($draft.progress)`, `.opacity($draft.progress)`, a child's `@Binding`, `convert`, `engine(following:)` -

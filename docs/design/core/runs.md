@@ -109,7 +109,7 @@ A policy or a gate is written only where a body awaits, in the library as in
 an application (`GateSourceTests` reads `.runConcurrently` given before a
 body). A step is written with none and kept with
 none: a modifier's step overload goes down by step roads to the handler's
-storage - `Handler(step:)`, `GatedValueHandler(step:)`, a watch's own - and never
+storage - `GatedHandler(step:)`, `GatedValueHandler(step:)`, a watch's own - and never
 through its gated twin with `.runConcurrently`. The overloads mirror each
 other, each naming the event it hears, which is where the matrix's pages read
 a modifier's name from; what they would share beyond a line or two stands

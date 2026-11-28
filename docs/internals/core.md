@@ -250,7 +250,7 @@ declarations and each host's verdicts ([marks](../design/contracts/dictionary.md
 
 `Core/` holds the machinery: one folder a topic, one element to a file - a
 small type its element works with may share it, as `RunOwner` does
-`GateRuns.swift` and `Fired` `Handler.swift` - a type's extensions named
+`GateRuns.swift` and `FoundHandler` `GatedHandler.swift` - a type's extensions named
 `Type+Responsibility.swift`, in the folder of the topic they serve, usually
 the type's own ([where things live](../design/core/README.md#where-things-live)).
 

@@ -211,13 +211,13 @@ namespace {
                                                                    : controls::ScrollingContentOrientation::Vertical);
     }
 
-    /// Brings the item at `index` where `anchor` says, gliding there or not.
-    void bring(controls::ItemsView const &list, int32_t index, int32_t anchor, bool animated) {
+    /// Brings the item at `index` where `alignment` says, gliding there or not.
+    void bring(controls::ItemsView const &list, int32_t index, int32_t alignment, bool animated) {
         xaml::BringIntoViewOptions options;
         options.AnimationDesired(animated);
         // Nearest leaves the ratios unset: WinUI then moves the item only as far as brings it wholly into view.
-        if (anchor != 3) {
-            auto ratio = anchor == 0 ? 0.0 : anchor == 1 ? 0.5 : 1.0;
+        if (alignment != 3) {
+            auto ratio = alignment == 0 ? 0.0 : alignment == 1 ? 0.5 : 1.0;
             if (cellsOf(list)->shape == StateUIItemsLayoutKindRow) options.HorizontalAlignmentRatio(ratio);
             else options.VerticalAlignmentRatio(ratio);
         }
@@ -383,22 +383,22 @@ extern "C" void stateui_winui_items_set_choice(
     }
 }
 
-extern "C" void stateui_winui_items_scroll_to(StateUIObjectRef handle, int32_t index, int32_t anchor, bool animated) {
+extern "C" void stateui_winui_items_scroll_to(StateUIObjectRef handle, int32_t index, int32_t alignment, bool animated) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         winrt::weak_ref<controls::ItemsView> weak = list;
-        cells->change([cells, weak, index, anchor, animated] {
+        cells->change([cells, weak, index, alignment, animated] {
             auto list = weak.get();
             if (!list) return;
             // A list not loaded yet has nowhere to glide from: it brings the item once it is, unanimated.
             if (!list.IsLoaded()) {
-                cells->bringing = [weak, index, anchor] {
-                    if (auto list = weak.get()) bring(list, index, anchor, false);
+                cells->bringing = [weak, index, alignment] {
+                    if (auto list = weak.get()) bring(list, index, alignment, false);
                 };
                 return;
             }
-            bring(list, index, anchor, animated);
+            bring(list, index, alignment, animated);
         });
     } catch (...) {
         report("scrolling an ItemsView to an item");
