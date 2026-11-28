@@ -23,7 +23,8 @@ public struct MotionLaw: Equatable, Sendable {
     /// What a motion is, each kind with only its own numbers.
     /// Design: docs/design/types/motion.md#three-laws
     @_spi(Host) public enum Kind: Equatable, Sendable {
-        /// The element's motion, else the application's, else `standard`.
+        /// Resolved where the change lands: the element's motion for a property it describes, the law declared for
+        /// the binding for a state; else the application's, else `standard`.
         case inherited
 
         /// No animation.
@@ -45,8 +46,8 @@ public struct MotionLaw: Equatable, Sendable {
     /// What this motion is.
     @_spi(Host) public let kind: Kind
 
-    /// An eased motion's length or a spring's response, in milliseconds; nought for a motion the host does not
-    /// time.
+    /// An eased motion's length, a spring's response or the longest a glide takes, in milliseconds; nought for a
+    /// motion the host does not time.
     @_spi(Host) public var milliseconds: UInt32 {
         switch kind {
         case .eased(let milliseconds, _), .spring(let milliseconds, _), .glide(let milliseconds): milliseconds
@@ -54,8 +55,8 @@ public struct MotionLaw: Equatable, Sendable {
         }
     }
 
-    /// Whether the host animates a change under this motion: an eased or a spring one - never `none`, an engine's
-    /// own, or the inherited one before it is resolved.
+    /// Whether the host animates a change under this motion: an eased, a spring or a glide one - never `none`, an
+    /// engine's own, or the inherited one before it is resolved.
     @_spi(Host) public var animates: Bool {
         switch kind {
         case .eased, .spring, .glide: true
@@ -63,12 +64,15 @@ public struct MotionLaw: Equatable, Sendable {
         }
     }
 
-    /// The motion the element resolves to: its own, else the application's,
-    /// else `standard`.
+    /// The motion a change takes where none is named, resolved where it lands:
+    /// a property an element describes takes the element's own motion, else
+    /// the application's, else `standard`; a state takes the law declared for
+    /// its binding (`.motionLaw(_:for:)`), else the application's, else
+    /// `standard` - never a receiver's own `.motionLaw(_:)`.
     ///
-    /// What a write means when it names no motion, so a plain assignment and
-    /// `move(to:)` agree about the motion and differ only in `move(to:)`
-    /// answering a `MotionRun` whose `result()` waits.
+    /// A plain assignment and `move(to:)` naming no motion agree about it; the
+    /// move answers a `MotionRun` whose `result()` waits, and starts only on a
+    /// state something consumes (`.notStarted(.noConsumer)` else).
     public static let inherited = MotionLaw(kind: .inherited)
 
     /// No animation: the change is applied at once.

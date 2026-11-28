@@ -168,7 +168,7 @@ layer worked it out: its opacity, how its transform draws it
 whether the hand reaches it, and how assistive technology meets it. A
 property a movement carries reads where the movement has got to, while the
 state holds where it is going. The window's views take every movement
-the host layer can walk (`ToolkitlessView.animates`), so a property described anew
+the host layer can animate (`ToolkitlessView.animates`), so a property described anew
 under a motion stands where it has got to as well, and a movement's waiter is
 answered on the frame that ends it. It is no proof of a platform's pixels: a
 host's own tests and the conformance cases prove those.

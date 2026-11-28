@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// How a state crosses to the host for a property a control takes from it - what `setValue(_:on:as:)` is told. A
-/// state takes only the ways its value can: animated where the host can walk it, a feed where it is numbers.
+/// state takes only the ways its value can: animated where the host can animate it, a feed where it is numbers.
 ///
 ///     setValue(RatingBarContract.rating, on: state, as: .animated)
 public struct StatePassage<Value>: Equatable, Sendable {

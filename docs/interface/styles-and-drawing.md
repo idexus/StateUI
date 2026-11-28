@@ -276,7 +276,7 @@ A state holding a material is a channel: `.background($material)` -
 `.pageBackground($material)`, a split view's `.sidebarBackground($material)`
 and `.sidebarOverlayBackground($material)` alike - shows each material written into
 the state as it stands, and no body is built again for it; a pair in it
-follows the theme. A color's channel walks the color instead:
+follows the theme. A color's channel animates the color instead:
 `.background($color)` animates it as the state moves. A window's background
 is a material too (`window.background`, in *Application and sessions*). A
 region that is only its material, holding nothing, is a `Surface` -

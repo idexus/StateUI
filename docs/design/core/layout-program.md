@@ -118,7 +118,7 @@ parameters the caller names: the layout's numbers in its axes' order, where
 its motion set out, and a room. It asks the arithmetic - through the
 keyframes where an axis has them - and writes nothing: no state of the
 layout moves and no cycle is asked. A host asks it in its own frame, at the
-samples its channel walked that frame, so a frame of the parameters' way
+samples its channel reached that frame, so a frame of the parameters' way
 needs no turn of the core.
 
 `answered` is the same asked where the parameters stand, the motion

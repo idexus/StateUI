@@ -12,8 +12,8 @@
 /// declared with.
 @MainActor
 public struct ConversionSources<Out: CarriedValue, Sources> {
-    /// Every source's value, read afresh when the engine runs - off the storage, so
-    /// nothing that reads it at build becomes the sources' reader.
+    /// Every source's destination, read afresh when the conversions' graph works the derived one out - off the
+    /// storage, so nothing that reads it at build becomes the sources' reader.
     let values: () -> Sources
 
     /// The sources' storages in the order named.
@@ -56,8 +56,9 @@ extension Binding where Value: CarriedValue {
 }
 
 extension ConversionSources {
-    /// The one value the sources make, worked out by an engine the differ writes - so it costs the arithmetic on
-    /// the host's own frames and no render.
+    /// The one value the sources make: the conversions' graph works its destination out from theirs whenever one
+    /// moves, before anything reads it, and builds no body again. A program that needs each value the host shows
+    /// samples the states in `engine(sampling:)`.
     ///
     /// - Parameters:
     ///   - transform: the derived value, from each source in turn.

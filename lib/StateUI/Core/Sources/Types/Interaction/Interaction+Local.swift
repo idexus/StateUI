@@ -109,7 +109,7 @@ extension Interaction {
     /// - Parameters:
     ///   - directions: which ways a throw dismisses the view; at least one.
     ///   - threshold: how far the view must go that way, or be thrown, in points; above nought.
-    ///   - motionLaw: the law a throw is carried by, and the pace of the view's way out; a spring unless said.
+    ///   - law: the law a throw is carried by, and the pace of the view's way out; a spring unless said.
     /// - Returns: the interaction; one saying no drag, no direction or no such threshold refuses the dismissal.
     public func dismissal(
         directions: ScreenDirections, threshold: Double, motionLaw law: MotionLaw = .spring()

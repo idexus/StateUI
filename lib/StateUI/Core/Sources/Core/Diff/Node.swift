@@ -101,9 +101,10 @@ public enum MemberValue: Equatable, Sendable {
         }
     }
 
-    /// The text, when this value is text - nil for any other kind. What an
-    /// `onEvent` handler reads a TextField's new text with, and what the few
-    /// places that read a property back off a node use.
+    /// The text, when this value is text - nil for any other kind: a look at
+    /// a value as it is carried, which the few places that read a property
+    /// back off a node use. An event's handler takes its value typed -
+    /// `TextField("").onTextChanged { text in }` hears a `String`.
     public var string: String? {
         if case .string(let value) = self { return value }
         return nil

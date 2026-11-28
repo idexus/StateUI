@@ -222,7 +222,7 @@ grows, the release and what a write does under the hand. Snaps between the
 ends of a range are listed with the ends; with no range, a step is handed
 as a step (`.every`), worked out by the host and never listed, and a list
 as written. A value that is no number of its state, or whose state the host
-does not walk, is handed as nothing.
+does not animate, is handed as nothing.
 
 `HostPatch.interaction` carries it: `.replace` where the values changed,
 `.clear` where the hand moves nothing any more, nil for no change. The

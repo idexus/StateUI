@@ -73,7 +73,7 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
     ///     ToolbarButton("Add folder").placement(.sidebar, at: .start, order: 1)
     ///
     /// - Parameters:
-    ///   - part: over the sidebar or over the detail; off any split view it
+    ///   - pane: over the sidebar or over the detail; off any split view it
     ///     changes nothing.
     ///   - position: at the bar's start, its end - unsaid - or behind its
     ///     overflow menu.

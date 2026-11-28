@@ -97,7 +97,7 @@ engines and readings follow with no property are told to the host apart, in
 `HostPatch.consumed`, so the host carries a channel for a state nothing draws.
 
 The trap is a getter that makes a channel. Taking `$x.motionChannel` makes no
-image and asks for no cycle - it is nil while nothing shows the state - so a
+image and asks for no cycle - it is nil while nothing consumes the state - so a
 thousand handles cost nothing (`ChannelLifetimeTests`).
 
 ## A binding's channel

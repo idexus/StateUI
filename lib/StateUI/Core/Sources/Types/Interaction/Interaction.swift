@@ -268,7 +268,7 @@ extension Interaction {
     var consumed: [ConsumedChannel] { leaves.map(\.consumed) }
 
     /// The interaction as the host is handed it, each state by the number `numbered` gives its image: a value whose
-    /// state the host does not walk, or that is no number of its state, moves nothing.
+    /// state the host does not animate, or that is no number of its state, moves nothing.
     /// Design: docs/design/views/interaction.md#what-the-host-is-handed
     func program(pressedBy effect: HostPressEffect? = nil, numbered: (CarriedImage) -> Int32) -> HostInteraction {
         let press = press.flatMap { press in

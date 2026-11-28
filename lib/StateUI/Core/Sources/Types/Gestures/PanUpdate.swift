@@ -8,7 +8,7 @@
 ///
 ///     Rectangle()
 ///         .fill(.cornflowerBlue)
-///         .translationX(offsetX)
+///         .translationX($offsetX)
 ///         .onPanUpdated { pan in
 ///             if pan.phase == .changed { offsetX = pan.total.x }
 ///         }
@@ -16,7 +16,7 @@
 /// One of these arrives per movement, each carrying `phase`, how far the
 /// press has come since the pan began, how fast it goes and where it is now.
 /// The speed at the end is how fast the finger lifted - what a throw goes on
-/// from:
+/// from, on the channel of the state the view shows:
 ///
 ///     .onPanUpdated { pan in
 ///         guard pan.phase == .ended else { return }

@@ -60,8 +60,8 @@ public struct Brush: Equatable, Sendable, HostRepresentable {
     ///
     /// - Parameters:
     ///   - stops: the colors, and how far along each one sits.
-    ///   - from: where the gradient begins.
-    ///   - to: where it ends.
+    ///   - start: where the gradient begins.
+    ///   - end: where it ends.
     public static func linearGradient(
         _ stops: [GradientStop],
         from start: Point = Point(x: 0, y: 0),

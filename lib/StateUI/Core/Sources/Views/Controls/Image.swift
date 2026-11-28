@@ -28,7 +28,7 @@ extension ImageProperties {
 ///
 ///     Image(ImageSource(light: "tab_list.png", dark: "tab_list_dark.png"))
 ///
-/// and the picture follows the system theme.
+/// and the picture follows the theme in force.
 public struct Image: ElementView, ContentModeElement, ImageProperties {
     /// The node this control describes.
     public var node: Node

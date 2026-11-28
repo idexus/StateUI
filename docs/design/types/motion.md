@@ -62,7 +62,7 @@ the law sets out (`MotionLawArithmetic.setsOut`): an eased law on its curve's fi
 slope, never under a tenth; a glide and a spring as `cubicOut` does - a
 spring's length its response. A law that does not animate carries it
 nowhere. `MotionSample.reach(_:)` is that, lane by lane, from where the sample
-says the value stands at the speed it has - nil where nothing shows the
+says the value stands at the speed it has - nil where nothing consumes the
 state; a motion layout's throw finds the snap it goes on
 to by the same rule, so a value an application throws and a run the hand
 throws reach alike.
@@ -84,10 +84,15 @@ law
 
 ## Inherited and none
 
-`.inherited` is what a write means when it says nothing about motion: the
-element's own motion, else the application's, else the standard one. It is
-what makes `move(to:)` without a motion and a plain assignment agree, so the
-two differ only in being awaited. `.none` applies a change at once, and an
+`.inherited` is what a write means when it says nothing about motion,
+resolved where the change lands. A property an element describes takes the
+element's own motion, else the application's, else the standard one. A state
+takes the law declared for its binding (`.motionLaw(_:for:)`), else the
+application's, else the standard one - never a receiver's own
+`.motionLaw(_:)`, since its channel is every receiver's. It is what makes
+`move(to:)` without a motion and a plain assignment agree about the motion;
+the move answers a run that can be awaited, and starts only on a state
+something consumes (`.notStarted(.noConsumer)` else). `.none` applies a change at once, and an
 ordinary property that snaps carries no `HostDescribedMotion` beside its value.
 
 Each is a kind of its own: a motion is one of five kinds - inherited, none,
@@ -98,7 +103,7 @@ eased motion of no time is `none`, so nothing has two spellings, and a host
 asks a motion whether it animates (`animates`) rather than reading flags
 that could disagree. On a carried state each kind crosses as itself, the
 first of a law's three lanes naming which, and an inherited law is resolved
-against the element's motion on its way out.
+on its way out, against the application's motion.
 
 ## The standard motion
 

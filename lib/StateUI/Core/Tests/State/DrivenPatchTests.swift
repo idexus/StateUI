@@ -435,7 +435,7 @@ final class DrivenPatchTests: XCTestCase {
     private static let animatedTypes: Set<String> = ["Double", "Color", "Insets", "Point"]
 
     /// A VALUE MODIFIER'S TWIN IS DECIDED BY ITS CONTRACT. Every twin goes through `twin(_:by:)` or
-    /// `twin(_:carrying:)`, which walk the value where its member travels and set it as it stands where it does
+    /// `twin(_:carrying:)`, which animate the value where its member travels and set it as it stands where it does
     /// not; an `animated(` or a `plain(` written straight would be a second owner of that choice, which is how a
     /// grid's spacing came to jump where a stack's glides. A control's own value, carried both ways (`direction:`), and
     /// the values the host animates by a key of their own stand apart.

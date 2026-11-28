@@ -135,7 +135,7 @@ A host attachment declares its direction:
 | input | native report to state | measured `frame` |
 | input/output | both directions on one channel | `Slider($value)` |
 
-One state has one carried shape. A walked channel cannot simultaneously be a
+One state has one carried shape. An animated channel cannot simultaneously be a
 plain text/feed channel. Declare a second state when the two roles are
 different.
 

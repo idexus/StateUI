@@ -79,7 +79,8 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     ///     static let surface = Color(light: .white, dark: AppColors.offBlack)
     ///
     /// It goes anywhere a color goes - a `Style`, a control, a page's background,
-    /// a state - and follows the system theme wherever it is written.
+    /// a state - and follows the theme in force, the application's else the
+    /// system's, wherever it is written.
     ///
     /// Design: docs/design/types/color-and-theme.md#a-pair-for-each-theme
     public init(light: Color, dark: Color) {

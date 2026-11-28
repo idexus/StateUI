@@ -24,7 +24,9 @@
 ///
 ///     Window(.debugInspector) { DebugInspector() }
 ///
-/// Nothing is recorded while every inspector is closed or paused.
+/// Nothing is recorded while every inspector is closed or paused - unless the
+/// host takes the renders as text for its diagnostic log, which keeps recording
+/// from the first time it asks.
 ///
 /// `DebugInspector()` is that window's view, showing the renders that reached
 /// its scene - opened by a docked inspector's "Open in a window", or by

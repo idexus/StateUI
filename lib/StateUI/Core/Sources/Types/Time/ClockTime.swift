@@ -17,8 +17,9 @@ public struct ClockTime: Equatable, Hashable, Comparable, Sendable, HostRepresen
     /// The minute, 0 to 59.
     public var minute: Int
 
-    /// The second, 0 to 59. A `TimePicker` picks hours and minutes, so a
-    /// second is only ever what the application set.
+    /// The second, 0 to 59. A `TimePicker` picks hours and minutes; the
+    /// seconds are the application's, but where the platform's field steps by
+    /// seconds once its time holds some - the Web's - the user picks them too.
     public var second: Int
 
     /// The millisecond, 0 to 999, filled in by `now()` so a clock can sleep to

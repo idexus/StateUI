@@ -38,7 +38,7 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
         return file
     }
 
-    /// The file to use when the system is in dark mode, when there is one.
+    /// The file to use while the dark theme is in force, when there is one.
     public var dark: String? {
         guard case .file(_, let dark) = kind else { return nil }
         return dark
@@ -50,7 +50,7 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
     }
 
     /// Two files, one for each theme; the element showing the picture follows
-    /// the system theme.
+    /// the theme in force, the application's else the system's.
     ///
     ///     ImageSource(light: "logo.png", dark: "logo_dark.png")
     ///

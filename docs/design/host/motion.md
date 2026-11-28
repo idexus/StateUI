@@ -159,7 +159,7 @@ A described change starts no animation, and the property is put at its target
 at once, where no motion is said or the one said does not animate, where less
 motion is asked for, where the property has no value to start from or stands
 at the target already, where its toolkit does not animate it
-(`NativeElement.animates`), and where nothing walks from the one value to the
+(`NativeElement.animates`), and where nothing animates the one value to the
 other (`DescribedMotions.receive`).
 
 Where a property starts is `standingValue`: the value an animation of it
@@ -252,7 +252,7 @@ travel: `TravelingProperties` names them, element type by element type - a
 view's opacity, background, size and transform; a rectangle's corners; a
 label's size and color of type; a layout's padding and spacing;
 a shape's fill and stroke; a window's place. A host's element answers
-`animates(_:)` from it, and the host layer then walks the value and hands
+`animates(_:)` from it, and the host layer then animates the value and hands
 it each frame's. Every other pair arrives at once, rather than
 keeping a motion alive that nothing shows: a host that answers no pair
 animates nothing, however the tree asks.

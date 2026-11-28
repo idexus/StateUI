@@ -19,7 +19,7 @@ extension VisualElement {
     /// view only, not to the views inside it; `application.motionLaw` sets the
     /// whole application.
     ///
-    /// - Parameter motion: how its values animate.
+    /// - Parameter law: how its values animate.
     /// - Returns: the view, with the law on it.
     public func motionLaw(_ law: MotionLaw) -> Modified {
         modified { node in
@@ -40,7 +40,7 @@ extension VisualElement {
     /// animating to its new place.
     ///
     /// - Parameters:
-    ///   - motion: how those values animate.
+    ///   - law: how those values animate.
     ///   - values: which of them. See `MotionValues` for what each name covers.
     /// - Returns: the view, with the law on it.
     public func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Modified {
@@ -66,7 +66,7 @@ extension VisualElement {
     /// state of several numbers takes a law of its own, `for: $table.zoom`, beside its whole state's.
     ///
     /// - Parameters:
-    ///   - motion: how its destinations travel.
+    ///   - law: how its destinations travel.
     ///   - binding: the state, or the part of one, the law is for.
     /// - Returns: the view, with the law declared on it.
     public func motionLaw<Value: ChannelValue>(_ law: MotionLaw, for binding: Binding<Value>) -> Modified {

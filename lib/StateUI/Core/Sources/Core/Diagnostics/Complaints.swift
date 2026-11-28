@@ -7,12 +7,13 @@ import Synchronization
 // Design: docs/design/core/diagnostics.md#complaints
 
 /// What this library says, once a process, when an application hands it something it cannot use - a value held to
-/// what it can be, a write refused. Each goes to the standard output, or where the application routes them.
+/// what it can be, a write refused. Each goes where the application routes them; else to the host's log, where the
+/// host keeps one, else to the standard output.
 ///
 ///     Complaints.route { words in logger.notice("\(words)") }
 public enum Complaints {
-    /// Routes every complaint from now on to `hear`, called on the thread that complains; nil sends them to the
-    /// standard output again.
+    /// Routes every complaint from now on to `hear`, called on the thread that complains; nil sends them back to the
+    /// host's log, or to the standard output where the host keeps none.
     public static func route(to hear: (@Sendable (String) -> Void)?) {
         SaidOnce.shared.route(hear)
     }

@@ -46,7 +46,7 @@ public final class TestWindow {
     /// Where the press under way stands; nil with none.
     var pressedAt: Point?
 
-    /// Shows `page` in a window, every change in it animating under `motion` - `.none` for a change shown at once,
+    /// Shows `page` in a window, every change in it animating under `law` - `.none` for a change shown at once,
     /// where a test reads what it changed with no waiting.
     public convenience init(
         motionLaw law: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor () -> some View
@@ -80,7 +80,7 @@ public final class TestWindow {
         try await flush()
     }
 
-    /// Shows `page` through `driver` - a host's own, on its toolkit - every change animating under `motion`, a second
+    /// Shows `page` through `driver` - a host's own, on its toolkit - every change animating under `law`, a second
     /// of its frames run: what a host's suite walks a window through (`TestWindowWalk`).
     @_spi(Host) public convenience init(
         driver: any HostDriver, motionLaw law: MotionLaw = .standard,

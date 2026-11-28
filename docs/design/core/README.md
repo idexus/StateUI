@@ -125,11 +125,13 @@ relay beneath the Swift host and never calls the core.
      |  the user's changes and its frames, lane by lane
      v                                    HostBoundary.report
   CycleBoard.cycle(now:reducesMotion:)
-     1  latch     pending writes -> image; reported lanes are never echoed
-     2  engines   by ascending priority - a conversion's back (-2) and
-                  forward (-1) engines ahead of the author's (0 unless said) -
-                  each only with a reason: armed by a render, stirred by a
-                  followed write, or awake after answering .again
+     1  latch     pending writes -> image; reported lanes are never echoed;
+                  the conversions' graph carries the destinations written to
+                  what is derived from them
+     2  engines   by ascending priority (0 unless said), each only with a
+                  reason: armed by a render, stirred by a followed write, or
+                  awake after answering .again; the graph carries what they
+                  wrote
      3  publish   image -> published; dirty lanes collected
      |
      v                                    HostCycleResult.changes

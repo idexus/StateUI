@@ -6,7 +6,7 @@
 /// An element's key, stable for as long as the element lives.
 ///
 /// `.named` keeps a literal string name, including structural names StateUI
-/// assigns; `.auto` numbers every other element. Both survive while the element
+/// assigns; `.numbered` numbers every other element. Both survive while the element
 /// matches by its authored value, builder path or position. The representation
 /// does not decide how an element matches, and the two namespaces never collide.
 @_spi(Host) public enum ElementID: Hashable, Sendable {

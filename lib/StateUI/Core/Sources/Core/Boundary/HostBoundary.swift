@@ -265,7 +265,7 @@
     ///
     /// - Parameters:
     ///   - value: The whole value.
-    ///   - binding: The inward-capable attachment it is reported through.
+    ///   - attachment: The inward-capable attachment it is reported through.
     ///   - origin: Who made it: the user on a control, or the platform measuring.
     @discardableResult
     public static func report(
@@ -285,7 +285,7 @@
     /// - Parameters:
     ///   - lanes: The channel's complete lanes after the host-side change.
     ///   - groups: The groups of lanes the host changed.
-    ///   - binding: Any inward-capable property attachment on this state.
+    ///   - attachment: Any inward-capable property attachment on this state.
     ///   - time: The frame's time on the display's clock, in milliseconds: the lanes are the channel's sample
     ///     of that frame, which every report of one frame names alike.
     ///   - origin: Who moved it: the host's animation, the user taking the value, or the program stopping it.

@@ -415,9 +415,10 @@ STATEUI_TALLY=1 stateui run --project apps/Gallery --host android --device emula
 When an application hands the library something it cannot use - a gallery's
 fade of 1.4, a write from a run that a later event, or its element leaving,
 superseded, a kept key the application did not list - the library carries on
-with what it can use and says so once per process, on the standard output. An
-application routes those complaints to its own log or crash reporter, each on
-the thread that complained:
+with what it can use and says so once per process - in the host's log, where
+the host keeps one, else on the standard output. An application routes those
+complaints to its own log or crash reporter, each on the thread that
+complained:
 
 ```swift
 struct LoggingApp: Application {
@@ -431,7 +432,8 @@ struct LoggingApp: Application {
 }
 ```
 
-`Complaints.route(to: nil)` sends them back to the standard output.
+`Complaints.route(to: nil)` sends them back to the host's log, or to the
+standard output where the host keeps none.
 
 ## Recovery and resynchronization
 

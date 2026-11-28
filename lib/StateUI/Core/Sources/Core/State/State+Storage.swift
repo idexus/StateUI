@@ -641,7 +641,7 @@ extension State.Storage where Value: ChannelValue {
         return channelImage()
     }
 
-    /// The image the host shows this state on, while it has a channel there; nil where nothing shows
+    /// The image the host moves this state on, while it has a channel there; nil where nothing consumes
     /// it. Asking carries nothing.
     var shownChannel: CarriedImage? {
         guard imageIsChannel, let image, image.hasChannel else { return nil }

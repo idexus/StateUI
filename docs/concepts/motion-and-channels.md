@@ -415,8 +415,9 @@ struct CommandedTogether: View {
 }
 ```
 
-`motionChannel` is nil while nothing shows the state, so
-`try $width.motionChannel?.move(to: 200)` moves the width if it is shown and
+`motionChannel` is nil while nothing consumes the state - no view showing it,
+no engine or reading sampling it, no hand moving it - so
+`try $width.motionChannel?.move(to: 200)` moves the width if it is consumed and
 otherwise does nothing: the state is not written. `width = 260` says the width
 is 260 from here on, shown or not, and the first view to show it starts there.
 

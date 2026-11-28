@@ -251,7 +251,7 @@ animated by the host on the state's channel and what the user moves reported
 back; `.oneWay`, written to the host as it stands; `.twoWay`, written so, and
 what the control reports landing back on the state; `.feed`, written by the
 host alone and read by the application. A state takes only the ways its value
-can - animated where the host can walk it, a feed where it is numbers - so a
+can - animated where the host can animate it, a feed where it is numbers - so a
 flag or words animated does not compile:
 
 ```swift listing extending.md.state

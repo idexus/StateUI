@@ -102,7 +102,7 @@
         HostBoundary.report(value, through: attachment, origin: origin)
     }
 
-    /// Reports where a host-walked channel stands on the frame at `time`, and who moved it.
+    /// Reports where a host-animated channel stands on the frame at `time`, and who moved it.
     @discardableResult
     public func report(
         _ standing: HostChannelLanes,

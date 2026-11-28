@@ -52,7 +52,9 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     /// The node this control describes.
     public var node: Node
 
-    /// A button with no caption. Use `.text(_:)` to supply one.
+    /// A button with no caption - one an icon alone stands for. A captioned
+    /// one is `Button("Save")`, or `Button($caption)` for a caption a state
+    /// carries.
     public init() {
         node = Node(contract: ButtonContract.self)
     }

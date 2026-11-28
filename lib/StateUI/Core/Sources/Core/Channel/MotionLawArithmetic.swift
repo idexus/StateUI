@@ -51,7 +51,7 @@ import StateUIFoundation
     /// when all of them have.
     ///
     /// - Parameters:
-    ///   - motion: The law and its numbers.
+    ///   - law: The law and its numbers.
     ///   - elapsed: Milliseconds since the animation began.
     ///   - from: Where each lane began.
     ///   - destination: Where each lane is going.

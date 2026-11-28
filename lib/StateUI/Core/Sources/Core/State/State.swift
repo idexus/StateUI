@@ -133,7 +133,7 @@ extension State where Value: PersistentValue {
     ///
     /// - Parameters:
     ///   - wrappedValue: what the state holds when the store has nothing.
-    ///   - persistentKey: the name it is kept under, of this state's type.
+    ///   - key: the name it is kept under, of this state's type.
     public convenience init(
         wrappedValue: @autoclosure @escaping () -> Value,
         persistentKey key: PersistentKey<Value>
@@ -173,7 +173,7 @@ extension State where Value: Codable {
     ///
     /// - Parameters:
     ///   - wrappedValue: what the state holds in a scene that kept nothing.
-    ///   - sceneKey: the name it is kept under, of this state's type.
+    ///   - key: the name it is kept under, of this state's type.
     public convenience init(
         wrappedValue: @autoclosure @escaping () -> Value,
         sceneKey key: SceneKey<Value>

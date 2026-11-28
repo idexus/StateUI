@@ -50,8 +50,8 @@ is shared by is its transition id
 do. Among the same siblings, of one kind, an `.id()` still continues one
 element, whatever transition id it wears.
 
-`ElementID` has two namespaces: `.manual` preserves a literal string name,
-including a structural name StateUI writes; `.auto` numbers every other
+`ElementID` has two namespaces: `.named` preserves a literal string name,
+including a structural name StateUI writes; `.numbered` numbers every other
 element. An authored value can have either representation. Position matches
 only an element with no authored identity, whatever its runtime key looks
 like. The root uses the same value equality when it has an authored identity.
@@ -187,7 +187,7 @@ element: its state starts anew and its handlers are new. A host may still
 be drawing the one that left
 ([a view kept as it leaves](../host/tree.md#a-view-kept-as-it-leaves)), and
 the new one goes on from how that one is drawn only if the host can tell
-they are one view. A name tells it by itself - `.manual` is the same id in
+they are one view. A name tells it by itself - `.named` is the same id in
 every life. Any other identity - a number, a UUID, a list's item - is a
 number never given again, so the differ says it (`Departures`):
 

@@ -69,8 +69,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   is read-only: a write to it is refused and said, and a movement of it answers `.notStarted(.readOnlyConversion)`. A
   program's write to a result is one the conversion gives back unchanged, or it is refused. A conversion's closures
   read only the states they are handed and write none.
-- **A walked state crosses to an application's control as `.animated`.** `StatePassage.journey` is
-  `StatePassage.animated`: `setValue(RatingBarContract.rating, on: state, as: .animated)`. The host walks the
+- **An animated state crosses to an application's control as `.animated`.** `StatePassage.journey` is
+  `StatePassage.animated`: `setValue(RatingBarContract.rating, on: state, as: .animated)`. The host animates the
   property on the state's channel, and what the native control reports lands on the state as the user's before its
   event is raised, so an event handler that wrote the reported value back - `rating.journey.snap(to: $0)` - goes.
 - **A view's frame is read by its key.** `.frame(into:stage:)` is gone. A view's two rectangles are properties it
@@ -398,7 +398,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `ZStackArithmetic.size(of:padding:width:motionLayout:program:)` the element's `programSize`. `Size` is
   declared in `StateUI`: a source naming it imports `StateUI` beside `StateUIHost`. The program answers where the
   layout puts each child at the parameters the host names (`place`, a `HostLayoutAnswer`: a view's key, target and
-  body) and writes nothing, so the host layer asks it in its own frame, at the sample its channel walked: a frame
+  body) and writes nothing, so the host layer asks it in its own frame, at the sample its channel reached: a frame
   of the parameters' way costs no cycle of the core, and the views stand where that frame's sample puts them. The
   host layer keeps where a motion set out, by the marks the program's axes name (`HostLayoutAxis`), measures what
   a layout built again moved, keeps each child's way and steps it on the display's frames, and tells the layout
@@ -473,7 +473,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   .value($table, axis: \.zoom, input: .magnification)   // before
   .value($table.zoom, gesture: .magnification)            // now
   ```
-- **A test window walks every movement.** In a `TestWindow` a property described anew under a `.motionLaw` used to
+- **A test window animates every movement.** In a `TestWindow` a property described anew under a `.motionLaw` used to
   be put at its new value at once; it travels now, on the window's clock, as a state's movement always did. A test
   that reads such a property straight after `send(_:)` reads where it has got to: advance the clock, `perform(_:)`
   the act, or open the window with `motionLaw: .none`.
@@ -506,15 +506,16 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   after its view left too. An engine and a layout's `placements` command no channel: `motionChannel?.move(to:)` and
   `stop()` are refused there and said - a handler commands a channel.
 
-- **A binding's channel: `motionChannel`.** `$width.motionChannel` is the channel a state is shown on, there while a
-  view shows it: `try channel.move(to: 200)` sends the state there - every view showing it together - and answers
-  the movement, and `try channel.stop()` stops it where it stands. It is nil while nothing shows the state, so
-  `try $width.motionChannel?.move(to: 200)` moves the width if it is shown and writes nothing otherwise; `width =
-  200` is the write that holds shown or not. A field has a channel of its own, and a field that is an axis of its
-  state the channel of that axis alone. A `MotionChannel` kept past the last view showing the state refuses, with
+- **A binding's channel: `motionChannel`.** `$width.motionChannel` is the channel a state moves on, there while
+  something consumes the state - a view showing it, an engine or a reading sampling it, a hand moving it:
+  `try channel.move(to: 200)` sends the state there - every view showing it together - and answers the movement, and
+  `try channel.stop()` stops it where it stands. It is nil while nothing consumes the state, so
+  `try $width.motionChannel?.move(to: 200)` moves the width if it is consumed and writes nothing otherwise;
+  `width = 200` is the write that holds shown or not. A field has a channel of its own, and a field that is an axis of
+  its state the channel of that axis alone. A `MotionChannel` kept past the state's last consumer refuses, with
   nothing written. On a state an engine animates, `.none` puts it at its destination at once. Commands sent in one
-  handler before a frame has passed are heard in their order, each with its own motion and result - under a hand
-  that waits too.
+  handler before a frame has passed are heard in their order, each with its own motion and result - under a hand that
+  waits too.
 - **One state for a view that travels and a view that sets it as it stands.** `Rectangle().width($limit)` beside
   `Slider(0.5).maximum($limit)`, mounted in either order: the bar travels to a new limit, and the slider's maximum
   is the new limit at once. A state handed to both was refused with a complaint; a state an element's own host

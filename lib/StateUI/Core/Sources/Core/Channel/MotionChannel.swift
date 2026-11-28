@@ -30,7 +30,7 @@ public struct MotionChannel<Value: ChannelValue> {
     /// Which of the host's channels for the state the handle was taken on.
     private let opened: Int
 
-    /// The channel `source` is shown on; nil where nothing shows it.
+    /// The channel `source` moves on; nil where nothing consumes it.
     init?(of source: State<Value>.Storage) {
         guard let image = source.shownChannel else { return nil }
 
@@ -39,7 +39,7 @@ public struct MotionChannel<Value: ChannelValue> {
         opened = image.generation
     }
 
-    /// The channel of the number on `lane` of `owner`; nil where nothing shows the owner.
+    /// The channel of the number on `lane` of `owner`; nil where nothing consumes the owner.
     init?(axis owner: any AxisOwner, lane: Int) where Value == Double {
         guard let image = owner.shownChannel else { return nil }
 
@@ -71,14 +71,14 @@ public struct MotionChannel<Value: ChannelValue> {
         try send(to: target, under: nil)
     }
 
-    /// Sends the state there under `motion`, which is this movement's alone.
+    /// Sends the state there under `law`, which is this movement's alone.
     ///
     ///     let run = try channel.move(to: 200, .eased(.milliseconds(260), curve: .backOut))
     ///     guard case .reached = try await run.result() else { return }
     ///
     /// - Parameters:
     ///   - target: where to send it.
-    ///   - motion: the motion to travel under - `.none` to arrive at once,
+    ///   - law: the motion to travel under - `.none` to arrive at once,
     ///     `.inherited` for the law declared for the state.
     /// - Returns: the movement, to await its result or leave going.
     /// - Throws: as `move(to:)` does.
@@ -150,7 +150,9 @@ public struct MotionChannel<Value: ChannelValue> {
 }
 
 extension Binding where Value: ChannelValue {
-    /// The channel the borrowed state is shown on - nil while no view shows
+    /// The channel the borrowed state moves on - a value a channel carries
+    /// (`ChannelValue`) alone has one - nil while nothing consumes the state:
+    /// no view showing it, no engine or reading sampling it, no hand moving
     /// it. Taking it starts nothing, and a body that takes it is no reader of
     /// anything. A field that is an axis of its state has the channel of that
     /// axis alone: `try $table.zoom.motionChannel?.stop()` leaves the others

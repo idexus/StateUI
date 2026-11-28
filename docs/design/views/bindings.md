@@ -32,7 +32,7 @@ Each twin is one line over `twin(_:by:)` - or `twin(_:carrying:)`, where the
 state carries another type than its member's, a radius into its corners - or
 over `words(_:by:mode:)` for text, and stands beside its value form, in the
 file of the tier or the control it belongs to. `twin` reads the member's
-`travels` fact: a value the host can walk, for a member that travels, is
+`travels` fact: a value the host can animate, for a member that travels, is
 animated, anything else is plain - the contract decides, once, and
 `testEveryTwinIsDecidedByItsContract` refuses a twin written straight over
 `animated` or `plain`. A control's own value carried both ways (`mode: .inOut`)
@@ -94,7 +94,7 @@ registering a control of its own picks the passage on the public
 platform answers: a `StatePassage`, whose four ways - animated, one way,
 two ways, a feed - each name a mode and a door, so a mode and a door that
 make no sense together cannot be written. The passage is generic over the
-state's value: the animated way stands only for a value the host can walk, a feed
+state's value: the animated way stands only for a value the host can animate, a feed
 only for one of numbers, and words take one way or two through the one door
 they have.
 
