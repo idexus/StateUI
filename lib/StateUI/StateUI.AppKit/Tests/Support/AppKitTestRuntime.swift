@@ -40,7 +40,7 @@ func testRuntime(
 /// The suite answers for the machine rather than reading it.
 @MainActor
 final class AppKitTestRuntimeTests: XCTestCase {
-    /// EVERY TEST MAKES ITS RENDERER THROUGH `testRenderer`. The host's own
+    /// EVERY TEST MAKES ITS HOST THROUGH `testRuntime`. The host's own
     /// initializer asks macOS whether it should reduce motion, and a machine
     /// that says yes - a CI runner is a virtual machine, and says yes - snaps
     /// every described motion to its destination. A test built on the
@@ -60,7 +60,7 @@ final class AppKitTestRuntimeTests: XCTestCase {
         XCTAssertEqual(
             direct, [],
             "these make a runtime through AppKitRuntime, which reads the machine's own Reduce "
-                + "Motion setting - make it with testRenderer, which answers for the machine")
+                + "Motion setting - make it with testRuntime, which answers for the machine")
     }
 
     /// EVERY STATE A TEST NUMBERS BY HAND IS ONE THE CORE NEVER ISSUES - `handMadeState`.

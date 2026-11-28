@@ -15,10 +15,10 @@ extension GTKDriver {
     /// main menu of the page it shows holds them.
     func menu(of element: MountedElement) throws -> String {
         if element.type == .window {
-            guard let page = renderer?.windows.first(where: { $0.element === element })?.shownWindow.arrangement?
+            guard let page = runtime?.windows.first(where: { $0.element === element })?.shownWindow.arrangement?
                 .visiblePage
             else { throw DriverCannot("read the menu of \(element.type.name)") }
-            guard let main = try frame(of: page).mainMenu,
+            guard let main = try bars(of: page).mainMenu,
                   let model = gtk_menu_button_get_menu_model(main.button.opaque)
             else { return "" }
             return Self.said(model, actions: main.menu.actions)
@@ -100,12 +100,12 @@ extension GTKDriver {
     /// own menu, a bar's button on the bar at the top or the foot, or behind either's overflow - the menu, and the name
     /// of its action.
     private func menuItem(_ element: MountedElement) -> (GTKWidget, GTKMenu, String)? {
-        let bars = frames().flatMap { frame in
-            frame.buttons + frame.overflowButtons + (frame.footBar.map { $0.buttons + $0.overflowButtons } ?? [])
+        let bars = pageBars().flatMap { each in
+            each.buttons + each.overflowButtons + (each.bottomToolbar.map { $0.buttons + $0.overflowButtons } ?? [])
         }
-        let shown: [(GTKWidget, GTKMenu)] = frames().compactMap { frame in frame.mainMenu.map { ($0.button, $0.menu) } }
-            + (renderer?.views(GTKView.self) ?? []).compactMap { view in view.contextMenu.map { (view.widget, $0.menu) } }
-            + ((renderer?.views(GTKButtonView.self) ?? []) + bars).compactMap { button in button.menu.map { (button.widget, $0) } }
+        let shown: [(GTKWidget, GTKMenu)] = pageBars().compactMap { each in each.mainMenu.map { ($0.button, $0.menu) } }
+            + (runtime?.views(GTKView.self) ?? []).compactMap { view in view.contextMenu.map { (view.widget, $0.menu) } }
+            + ((runtime?.views(GTKButtonView.self) ?? []) + bars).compactMap { button in button.menu.map { (button.widget, $0) } }
         for (widget, menu) in shown {
             if let name = menu.items.first(where: { $0.value() === element })?.key { return (widget, menu, name) }
         }

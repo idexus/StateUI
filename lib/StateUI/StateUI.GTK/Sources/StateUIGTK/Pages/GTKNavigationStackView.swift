@@ -14,7 +14,7 @@ final class GTKNavigationStackView: GTKLayoutView {
     var onPopped: ((Int) -> Void)?
 
     /// The pages the view holds, bottom first, each in its frame and its navigation page.
-    private(set) var stack: [(frame: GTKPageBars, page: GTKWidget)] = []
+    private(set) var stack: [(bars: GTKPageBars, page: GTKWidget)] = []
 
     private let navigation = GTKWidgetView { adw_navigation_view_new() }
 
@@ -35,7 +35,7 @@ final class GTKNavigationStackView: GTKLayoutView {
     }
 
     /// The frame of every page, bottom first.
-    var frames: [GTKPageBars] { stack.map(\.frame) }
+    var pageBars: [GTKPageBars] { stack.map(\.bars) }
 
     /// The pages as the host layer says they change (`StackPathChange`) - pushed, the last arriving; popped to the
     /// pages that stay; replaced otherwise - each as the program's move.
@@ -43,7 +43,7 @@ final class GTKNavigationStackView: GTKLayoutView {
     @discardableResult
     override func setItems(_ items: [GTKLayoutChild]) -> Bool {
         let pages = items.map(\.view)
-        guard let change = StackPathChange.of(from: stack.map(\.frame.page), to: pages, same: ===) else { return false }
+        guard let change = StackPathChange.of(from: stack.map(\.bars.page), to: pages, same: ===) else { return false }
         for page in pages { page.placingLayout = nil }
 
         ProgramWrite.perform {
@@ -67,7 +67,7 @@ final class GTKNavigationStackView: GTKLayoutView {
             case .replace:
                 let previous = stack
                 stack = pages.enumerated().map { index, page in
-                    previous.first { $0.frame.page === page } ?? entry(for: page, at: index)
+                    previous.first { $0.bars.page === page } ?? entry(for: page, at: index)
                 }
                 let going = previous.map(\.page).filter { page in !stack.contains { $0.page == page } }
                 let focused = takeFocus(from: going)
@@ -82,12 +82,12 @@ final class GTKNavigationStackView: GTKLayoutView {
     }
 
     /// A page in a frame, in a navigation page of its own, named as the tree names it (`name(ofPage:)`).
-    private func entry(for page: GTKView, at index: Int) -> (frame: GTKPageBars, page: GTKWidget) {
-        let frame = GTKPageBars(page: page)
+    private func entry(for page: GTKView, at index: Int) -> (bars: GTKPageBars, page: GTKWidget) {
+        let bars = GTKPageBars(page: page)
         let native = adw_navigation_page_new(
-            frame.widget, Self.name(ofPage: titles.indices.contains(index) ? titles[index] : ""))!.of(GtkWidget.self)
+            bars.widget, Self.name(ofPage: titles.indices.contains(index) ? titles[index] : ""))!.of(GtkWidget.self)
         g_object_ref_sink(native)
-        return (frame, native)
+        return (bars, native)
     }
 
     /// The name libadwaita holds for a page titled `title`: the title, else the application's name, else a space -
@@ -98,8 +98,8 @@ final class GTKNavigationStackView: GTKLayoutView {
     }
 
     /// Names a page, for its header bar and for assistive technology, and says whether the user may take it away.
-    func describe(_ frame: GTKPageBars, title: String, canPop: Bool) {
-        guard let native = stack.first(where: { $0.frame === frame })?.page else { return }
+    func describe(_ bars: GTKPageBars, title: String, canPop: Bool) {
+        guard let native = stack.first(where: { $0.bars === bars })?.page else { return }
         adw_navigation_page_set_title(native.of(AdwNavigationPage.self), Self.name(ofPage: title))
         adw_navigation_page_set_can_pop(native.of(AdwNavigationPage.self), canPop ? 1 : 0)
     }

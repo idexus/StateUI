@@ -12,12 +12,12 @@ final class WinUITextStyleTests: XCTestCase {
     /// pages head with, in proportion to the other platforms' largest.
     func testEachStyleStandsAtItsStepOfTheRamp() {
         onUIThread {
-            let styles: [TextRole] = [.display, .title, .subtitle, .headline, .body, .caption]
+            let roles: [TextRole] = [.display, .title, .subtitle, .headline, .body, .caption]
             let host = WinUIRuntime.running {
-                VStack { ForEach(Array(styles.enumerated()), id: \.offset) { Text("Words").textRole($0.element) } }
+                VStack { ForEach(Array(roles.enumerated()), id: \.offset) { Text("Words").textRole($0.element) } }
             }
             let words = host.views(WinUITextView.self)
-            host.settle { words.count == styles.count }
+            host.settle { words.count == roles.count }
 
             XCTAssertEqual(words.map(\.wordsStyle.size), [40, 28, 20, 14, 14, 12])
             XCTAssertEqual(words.map(\.wordsStyle.weight), [600, 600, 600, 600, 400, 400])

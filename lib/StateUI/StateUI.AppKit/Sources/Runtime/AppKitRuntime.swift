@@ -33,9 +33,9 @@ final class AppKitRuntime {
 
     private(set) lazy var environment = AppKitEnvironment(core: runtime.core)
     /// AppKit's part of the acts every host performs, and the host layer's performer of them.
-    lazy var actToolkit = AppKitActToolkit(renderer: self)
+    lazy var actToolkit = AppKitActToolkit(runtime: self)
     /// AppKit's part of the files the user opens and saves, and of what macOS launches.
-    lazy var fileToolkit = AppKitFileToolkit(renderer: self)
+    lazy var fileToolkit = AppKitFileToolkit(runtime: self)
     lazy var acts = HostActPerformer(
         toolkit: actToolkit, files: fileToolkit, network: URLSessionNetwork(), tree: { [unowned self] in runtime.tree })
     var focusReportQueued = false

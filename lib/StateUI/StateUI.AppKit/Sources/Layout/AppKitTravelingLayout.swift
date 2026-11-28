@@ -17,7 +17,7 @@ class AppKitTravelingLayout: AppKitPanelView, AppKitDirectedLayout {
     }
 
     /// The layout's own box: its background and outline on its shape, and its cut.
-    let decoration = AppKitBox()
+    let box = AppKitBox()
 
     /// How the children travel to their places, by the host layer's rule.
     let places = TravelingPlaces()
@@ -43,14 +43,14 @@ class AppKitTravelingLayout: AppKitPanelView, AppKitDirectedLayout {
 
     override func layout() {
         super.layout()
-        decoration.clip(self)
+        box.clip(self)
     }
 
     /// A plain box is its layer's color, with no backing store; only a drawn one draws.
-    override var wantsUpdateLayer: Bool { !decoration.draws }
+    override var wantsUpdateLayer: Bool { !box.draws }
 
     override func updateLayer() {
-        layer?.backgroundColor = decoration.layerColor
+        layer?.backgroundColor = box.layerColor
     }
 
     /// The whole of the view under a transform, which AppKit leaves out of what it takes for visible.
@@ -58,7 +58,7 @@ class AppKitTravelingLayout: AppKitPanelView, AppKitDirectedLayout {
 
     override func draw(_ dirtyRect: NSRect) {
         super.draw(dirtyRect)
-        decoration.draw(in: bounds)
+        box.draw(in: bounds)
     }
 
     /// The size the layout is bound for while its place travels: its children stand there meanwhile, as they will

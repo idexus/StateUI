@@ -58,8 +58,8 @@ extension AppKitDriver {
 
     /// The map a marker stands on, and MapKit's annotation for it.
     private func mapPin(_ element: MountedElement) throws -> (AppKitMapView, MapKitMarker) {
-        guard let renderer, let map = (element.parent?.native as? AppKitElement)?.view as? AppKitMapView,
-              let pin = map.pin(of: ControlChild(element.asChild(in: renderer.runtime)))
+        guard let runtime, let map = (element.parent?.native as? AppKitElement)?.view as? AppKitMapView,
+              let pin = map.pin(of: ControlChild(element.asChild(in: runtime.runtime)))
         else { throw DriverCannot("find a MapMarker on its map") }
         return (map, pin)
     }

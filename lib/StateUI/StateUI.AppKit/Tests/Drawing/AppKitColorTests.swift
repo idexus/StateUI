@@ -14,14 +14,14 @@ import XCTest
 final class AppKitColorTests: XCTestCase {
     @MainActor
     func testAnAuthoredColorReachesAppKitInSRGB() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var box = HostPatch(id: .named("box"), type: .rectangle)
         box.properties[.fill] = .color(red: 128, green: 64, blue: 32, alpha: 255)
-        renderer.applyForTesting(tree(box))
+        host.applyForTesting(tree(box))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("box")) as? AppKitShapeView)
+            host.viewForTesting(id: .named("box")) as? AppKitShapeView)
         assertSRGB(try XCTUnwrap(native.fillForTesting.color), red: 128, green: 64, blue: 32)
     }
 

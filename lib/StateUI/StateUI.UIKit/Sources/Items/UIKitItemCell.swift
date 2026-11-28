@@ -20,24 +20,24 @@ final class UIKitItemHolder: ItemHolder {
     /// Whether the cell is as tall as the list, and asks for its width - in a row.
     var across = false
 
-    private let holder = UIKitSingleChildView()
+    private let itemView = UIKitSingleChildView()
 
     /// The cell, which UIKit measures again when told its size may have changed.
     private weak var cell: UIView?
 
     init(in content: UIView, of cell: UIView) {
         self.cell = cell
-        holder.frame = content.bounds
-        holder.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        content.addSubview(holder)
+        itemView.frame = content.bounds
+        itemView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        content.addSubview(itemView)
     }
 
     /// Holds the entry of `identity`: its subtree where it is built, and nothing until it is.
     func hold(_ identity: String, _ item: MountedElement?) {
         self.identity = identity
-        guard showsAnew(item, viewShowing: !holder.items.isEmpty) else { return }
+        guard showsAnew(item, viewShowing: !itemView.items.isEmpty) else { return }
         shown = item
-        holder.setItems(item?.uiKit.layoutItem.map { [$0] } ?? [])
+        itemView.setItems(item?.uiKit.layoutItem.map { [$0] } ?? [])
         if item != nil { forget() }
     }
 
@@ -45,14 +45,14 @@ final class UIKitItemHolder: ItemHolder {
     func letGo() {
         identity = nil
         shown = nil
-        holder.setItems([])
+        itemView.setItems([])
     }
 
     /// The entry's size would change: UIKit measures the cell again (its self-sizing invalidation).
     /// Design: docs/design/platforms/uikit/items.md#a-cell
     func forget() {
-        holder.forgetMeasurements()
-        holder.setNeedsLayout()
+        itemView.forgetMeasurements()
+        itemView.setNeedsLayout()
         cell?.invalidateIntrinsicContentSize()
     }
 
@@ -60,13 +60,13 @@ final class UIKitItemHolder: ItemHolder {
     /// height in a row. A cell whose entry is still on its way keeps the size UIKit estimated: a size measured of
     /// nothing would fold its whole row away.
     func fitting(_ attributes: UICollectionViewLayoutAttributes) -> UICollectionViewLayoutAttributes {
-        guard shown != nil, !holder.items.isEmpty, let fitted = attributes.copy() as? UICollectionViewLayoutAttributes else {
+        guard shown != nil, !itemView.items.isEmpty, let fitted = attributes.copy() as? UICollectionViewLayoutAttributes else {
             return attributes
         }
         if across {
-            fitted.size.width = max(1, holder.measuredSize(width: nil).width)
+            fitted.size.width = max(1, itemView.measuredSize(width: nil).width)
         } else {
-            fitted.size.height = max(1, holder.measuredSize(width: attributes.size.width).height)
+            fitted.size.height = max(1, itemView.measuredSize(width: attributes.size.width).height)
         }
         return fitted
     }
@@ -77,7 +77,7 @@ final class UIKitItemHolder: ItemHolder {
 /// Design: docs/design/platforms/uikit/items.md#a-cell
 @MainActor
 final class UIKitItemCell: UICollectionViewListCell {
-    private(set) lazy var holding = UIKitItemHolder(in: contentView, of: self)
+    private(set) lazy var holder = UIKitItemHolder(in: contentView, of: self)
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -106,19 +106,19 @@ final class UIKitItemCell: UICollectionViewListCell {
     override func preferredLayoutAttributesFitting(
         _ attributes: UICollectionViewLayoutAttributes
     ) -> UICollectionViewLayoutAttributes {
-        holding.fitting(attributes)
+        holder.fitting(attributes)
     }
 }
 
 /// A header or a footer of an ItemsView or of one of its groups.
 @MainActor
 final class UIKitItemSupplement: UICollectionReusableView {
-    private(set) lazy var holding = UIKitItemHolder(in: self, of: self)
+    private(set) lazy var holder = UIKitItemHolder(in: self, of: self)
 
     override func preferredLayoutAttributesFitting(
         _ attributes: UICollectionViewLayoutAttributes
     ) -> UICollectionViewLayoutAttributes {
-        holding.fitting(attributes)
+        holder.fitting(attributes)
     }
 }
 #endif

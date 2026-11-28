@@ -11,7 +11,7 @@ import CStateUIWinUI
 /// Design: docs/design/platforms/winui/runtime.md#files
 @MainActor
 final class WinUIFileToolkit: FileToolkit {
-    private unowned let renderer: WinUIRuntime
+    private unowned let runtime: WinUIRuntime
 
     /// What hears each dialog's files, each file's bytes and each launch's answer, by the ticket the relay hands back.
     private let dialogs = NumberedTable<(Result<[ChosenFile], ActFailure>) -> Void>()
@@ -25,15 +25,15 @@ final class WinUIFileToolkit: FileToolkit {
     /// holds the launches.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: WinUIRuntime) {
-        self.renderer = renderer
+    init(runtime: WinUIRuntime) {
+        self.runtime = runtime
     }
 
     func show(
         _ dialog: HostFileDialog, over window: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window) else { return nil }
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window) else { return nil }
         let ticket = dialogs.hold(answered)
         let kind: StateUIFileDialogKind = switch dialog.kind {
         case .open: .open

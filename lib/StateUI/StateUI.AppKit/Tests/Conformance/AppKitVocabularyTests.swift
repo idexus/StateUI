@@ -47,7 +47,7 @@ final class AppKitVocabularyTests: XCTestCase {
     @MainActor
     func testEveryCaseOfEveryClosedVocabularyIsTaken() throws {
         let driver = AppKitDriver()
-        defer { driver.renderer?.finish() }
+        defer { driver.runtime?.finish() }
         XCTAssertEqual(try ClosedVocabularyWalk.untaken(on: driver), [])
     }
 
@@ -56,7 +56,7 @@ final class AppKitVocabularyTests: XCTestCase {
     @MainActor
     func testEachStartsLogIsHeardFromItsStart() throws {
         let driver = SayingOnceEachStart()
-        defer { driver.driver.renderer?.finish() }
+        defer { driver.driver.runtime?.finish() }
         let elements = Array(ClosedVocabularyWalk.walked.prefix(2))
         let untaken = try ClosedVocabularyWalk.untaken(on: driver, elements)
 

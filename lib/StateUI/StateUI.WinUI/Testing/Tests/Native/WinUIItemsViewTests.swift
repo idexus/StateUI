@@ -53,7 +53,7 @@ final class WinUIItemsViewTests: XCTestCase {
                     ItemsView(0..<1_000) { Text("Item \($0)").padding(12) }.itemsLayout(.row(spacing: 8)).width(300).height(60)
                 }
             }
-            let host = try XCTUnwrap(driver.renderer)
+            let host = try XCTUnwrap(driver.runtime)
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
             host.settle { !host.views(WinUITextView.self).isEmpty }
             var state = [Double](repeating: 0, count: 8)
@@ -73,7 +73,7 @@ final class WinUIItemsViewTests: XCTestCase {
             _ = driver.start(clock: nil, reducesMotion: true) {
                 ItemsView(0..<1_000) { Text("Item \($0)").padding(12) }.height(300)
             }
-            let host = try XCTUnwrap(driver.renderer)
+            let host = try XCTUnwrap(driver.runtime)
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
             host.settle { list.standing.reach.y > 0 }
             let item = try XCTUnwrap(host.views(WinUITextView.self).first).laidOutFrame.height
@@ -150,7 +150,7 @@ final class WinUIItemsViewTests: XCTestCase {
                 .onSelectionChanged { heard.append(chosen.wrappedValue) }
                 .height(360)
             }
-            let host = try XCTUnwrap(driver.renderer)
+            let host = try XCTUnwrap(driver.runtime)
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
             XCTAssertEqual(list.holders.identities, Self.choiceIdentities,
                 "distinct authored strings reached the host whole")
@@ -181,7 +181,7 @@ final class WinUIItemsViewTests: XCTestCase {
                 .onSelectionChanged { heard.append(chosen.wrappedValue) }
                 .height(360)
             }
-            let host = try XCTUnwrap(driver.renderer)
+            let host = try XCTUnwrap(driver.runtime)
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
             XCTAssertEqual(list.holders.identities, Self.choiceIdentities)
 

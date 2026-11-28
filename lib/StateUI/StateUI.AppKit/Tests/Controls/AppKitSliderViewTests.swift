@@ -34,13 +34,13 @@ final class AppKitSliderViewTests: XCTestCase {
     /// slider would place its thumb at NaN and stop the application.
     @MainActor
     func testAnEndOfNoNumberLeavesTheSliderItsOwnRange() throws {
-        let renderer = AppKitRuntime.running { Slider(0.5).minimum(-.infinity).maximum(.nan) }
-        defer { renderer.finish() }
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        let host = AppKitRuntime.running { Slider(0.5).minimum(-.infinity).maximum(.nan) }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         window.layoutIfNeeded()
         window.displayIfNeeded()
 
-        let slider = try XCTUnwrap(renderer.nativeViews(AppKitSliderView.self).first)
+        let slider = try XCTUnwrap(host.nativeViews(AppKitSliderView.self).first)
         XCTAssertEqual(slider.minValue, 0)
         XCTAssertEqual(slider.maxValue, 1)
         XCTAssertEqual(slider.doubleValue, 0.5)
@@ -134,13 +134,13 @@ final class AppKitSliderViewTests: XCTestCase {
     @MainActor
     func testAUsersDragReachesTheSlidersDragHandlers() throws {
         let moments = Received<String>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             Slider(0.5)
                 .onPressed { moments.values.append("started") }
                 .onReleased { moments.values.append("completed") }
         }
-        defer { renderer.finish() }
-        let slider = try XCTUnwrap(renderer.nativeViews(AppKitSliderView.self).first)
+        defer { host.finish() }
+        let slider = try XCTUnwrap(host.nativeViews(AppKitSliderView.self).first)
 
         slider.beginDrag()
         XCTAssertEqual(moments.values, ["started"])

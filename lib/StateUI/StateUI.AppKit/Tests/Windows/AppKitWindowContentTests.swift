@@ -28,10 +28,10 @@ final class AppKitWindowContentTests: XCTestCase {
     /// raises over such a frame, which ends the application.
     @MainActor
     func testAWindowAskedASizePastAnyScreenKeepsItsOwn() throws {
-        let renderer = AppKitRuntime.running { WideWindowPage() }
-        defer { renderer.finish() }
-        for _ in 0..<3 { renderer.runtime.pump.turn() }
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        let host = AppKitRuntime.running { WideWindowPage() }
+        defer { host.finish() }
+        for _ in 0..<3 { host.runtime.pump.turn() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
 
         XCTAssertEqual(window.contentRect(forFrameRect: window.frame).size, NSSize(width: 560, height: 440))
     }
@@ -72,20 +72,20 @@ final class AppKitWindowContentTests: XCTestCase {
 
     @MainActor
     func testWindowPatchPresentsOverlayAboveItsStablePage() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        renderer.applyForTesting(tree(withOverlay: true))
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        host.applyForTesting(tree(withOverlay: true))
 
-        let nativeWindow = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        let nativeWindow = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(nativeWindow.contentView as? AppKitWindowContentView)
-        let page = try XCTUnwrap(renderer.viewForTesting(id: .named("page")))
-        let panel = try XCTUnwrap(renderer.viewForTesting(id: .named("panel")))
+        let page = try XCTUnwrap(host.viewForTesting(id: .named("page")))
+        let panel = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
 
         XCTAssertTrue(page.superview === content)
         XCTAssertTrue(panel.isDescendant(of: content))
-        XCTAssertNil(renderer.viewForTesting(id: .named("overlay")), "the window places the overlay's child itself")
+        XCTAssertNil(host.viewForTesting(id: .named("overlay")), "the window places the overlay's child itself")
 
-        renderer.applyForTesting(tree(withOverlay: false))
+        host.applyForTesting(tree(withOverlay: false))
 
         XCTAssertTrue(page.superview === content)
         XCTAssertNil(panel.superview)
@@ -93,8 +93,8 @@ final class AppKitWindowContentTests: XCTestCase {
 
     @MainActor
     func testTransparentOverlayLayoutLetsUnusedAreaReachThePage() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var action = HostPatch(id: .named("action"), type: .button)
         action.properties = [
@@ -112,14 +112,14 @@ final class AppKitWindowContentTests: XCTestCase {
         var overlay = HostPatch(id: .named("overlay"), type: .overlay)
         overlay.children = .arranged([panel])
 
-        renderer.applyForTesting(tree(overlay: overlay))
+        host.applyForTesting(tree(overlay: overlay))
 
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let body = try XCTUnwrap(renderer.viewForTesting(id: .named("body")))
-        let panelView = try XCTUnwrap(renderer.viewForTesting(id: .named("panel")))
+        let body = try XCTUnwrap(host.viewForTesting(id: .named("body")))
+        let panelView = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
         let panelLayout = try XCTUnwrap(panelView as? AppKitGridView)
-        let button = try XCTUnwrap(renderer.viewForTesting(id: .named("action")))
+        let button = try XCTUnwrap(host.viewForTesting(id: .named("action")))
         window.setContentSize(NSSize(width: 300, height: 180))
         content.layoutSubtreeIfNeeded()
 

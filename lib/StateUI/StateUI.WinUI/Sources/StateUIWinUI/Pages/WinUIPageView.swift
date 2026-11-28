@@ -94,7 +94,7 @@ final class WinUIPageView: WinUISingleChildView {
 
     /// How tall the bottom view and the bar at the foot stand at `width`; nought for neither.
     private func footHeight(width: Double?) -> Double {
-        (shownBar.map { SingleChildArithmetic.size(of: $0, width: width).height } ?? 0)
+        (shownBottomView.map { SingleChildArithmetic.size(of: $0, width: width).height } ?? 0)
             + (toolbar?.measured(width: width).height ?? 0)
     }
 
@@ -113,12 +113,15 @@ final class WinUIPageView: WinUISingleChildView {
         let foot = footHeight(width: room.width)
         if foot > 0 {
             let place = BottomViewPlace(height: foot, safe: room, whole: room)
-            let barHeight = shownBar.map { SingleChildArithmetic.size(of: $0, width: room.width).height } ?? 0
-            if let bar = shownBar {
-                let barRoom = Rect(x: place.bar.x, y: place.bar.y, width: place.bar.width, height: barHeight)
-                bar.view.layout(SingleChildArithmetic.place(of: bar, in: barRoom, direction: direction))
+            let bottomViewHeight = shownBottomView.map {
+                SingleChildArithmetic.size(of: $0, width: room.width).height
+            } ?? 0
+            if let shown = shownBottomView {
+                let shownRoom = Rect(x: place.bar.x, y: place.bar.y, width: place.bar.width, height: bottomViewHeight)
+                shown.view.layout(SingleChildArithmetic.place(of: shown, in: shownRoom, direction: direction))
             }
-            toolbar?.layout(Rect(x: room.x, y: place.bar.y + barHeight, width: room.width, height: foot - barHeight))
+            toolbar?.layout(
+                Rect(x: room.x, y: place.bar.y + bottomViewHeight, width: room.width, height: foot - bottomViewHeight))
             line.layout(Rect(x: room.x, y: place.bar.y, width: room.width, height: 1))
             room = place.above
         }
@@ -126,7 +129,7 @@ final class WinUIPageView: WinUISingleChildView {
     }
 
     /// The bottom view while it shows.
-    private var shownBar: WinUILayoutChild? {
+    private var shownBottomView: WinUILayoutChild? {
         bottomView.flatMap { $0.isShown ? $0 : nil }
     }
 }

@@ -38,22 +38,22 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     /// and follows the tree when it says otherwise.
     @MainActor
     func testASwitchShowsWhatTheTreeSays() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var on = HostPatch(id: .named("toggle"), type: .switch)
         on.properties[.isOn] = .bool(true)
         on.properties[.isEnabled] = .bool(false)
-        renderer.applyForTesting(tree(on))
+        host.applyForTesting(tree(on))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("toggle")) as? AppKitSwitchView)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("toggle")) as? AppKitSwitchView)
         XCTAssertEqual(native.state, .on)
         XCTAssertFalse(native.control.isEnabled)
 
         var off = HostPatch(id: .named("toggle"), type: .switch)
         off.properties[.isOn] = .bool(false)
         off.properties[.isEnabled] = .bool(true)
-        renderer.applyForTesting(changedTree(off))
+        host.applyForTesting(changedTree(off))
 
         XCTAssertEqual(native.state, .off)
         XCTAssertTrue(native.control.isEnabled)
@@ -65,15 +65,15 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     @MainActor
     func testATogglesWordsStandBesideIt() throws {
         let on = State(wrappedValue: false)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Switch("Wi-Fi", isOn: on.projectedValue)
                 CheckBox("agree", isOn: true).textCase(.uppercase)
             }
         }
-        defer { renderer.finish() }
-        let toggle = try XCTUnwrap(renderer.nativeViews(AppKitSwitchView.self).first)
-        let box = try XCTUnwrap(renderer.nativeViews(AppKitCheckBoxView.self).first)
+        defer { host.finish() }
+        let toggle = try XCTUnwrap(host.nativeViews(AppKitSwitchView.self).first)
+        let box = try XCTUnwrap(host.nativeViews(AppKitCheckBoxView.self).first)
 
         XCTAssertEqual(box.title, "AGREE")
         XCTAssertEqual(toggle.caption.stringValue, "Wi-Fi")
@@ -91,20 +91,20 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     @MainActor
     func testASwitchStandsWideEnoughForItsWords() throws {
         let words = State(wrappedValue: "Wi-Fi")
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Switch(words.wrappedValue, isOn: true).horizontalAlignment(.start)
             }
             .motionLaw(.none)
         }
-        defer { renderer.finish() }
-        let toggle = try XCTUnwrap(renderer.nativeViews(AppKitSwitchView.self).first)
+        defer { host.finish() }
+        let toggle = try XCTUnwrap(host.nativeViews(AppKitSwitchView.self).first)
         let layOut = { toggle.window?.contentView?.layoutSubtreeIfNeeded() }
         layOut()
         XCTAssertGreaterThanOrEqual(toggle.caption.frame.width, try XCTUnwrap(toggle.caption.cell).cellSize.width - 0.01)
 
         words.wrappedValue = "Platform look and every word after it"
-        renderer.runtime.pump.turn()
+        host.runtime.pump.turn()
         layOut()
 
         XCTAssertGreaterThanOrEqual(
@@ -123,19 +123,19 @@ final class AppKitToggleRegistrationTests: XCTestCase {
             }
             .motionLaw(.eased(.milliseconds(1000), curve: .linear))
         })
-        let renderer = testRuntime(clock: { now })
-        renderer.startForTesting()
-        defer { renderer.finish() }
-        let toggle = try XCTUnwrap(renderer.nativeViews(AppKitSwitchView.self).first)
+        let host = testRuntime(clock: { now })
+        host.startForTesting()
+        defer { host.finish() }
+        let toggle = try XCTUnwrap(host.nativeViews(AppKitSwitchView.self).first)
         let layOut = { toggle.window?.contentView?.layoutSubtreeIfNeeded() }
         layOut()
 
         words.wrappedValue = "Platform look and every word after it"
-        renderer.runtime.pump.turn()
+        host.runtime.pump.turn()
         layOut()
         for step in 1...6 {
             now = Double(step) * 250
-            renderer.displayFrameForTesting()
+            host.displayFrameForTesting()
             layOut()
         }
 
@@ -147,11 +147,11 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     /// otherwise draw them in.
     @MainActor
     func testATintedCheckBoxsWordsKeepThePlatformsColor() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack { CheckBox("WWWWWW", isOn: false).tint(Color(hex: 0xFF0000)) }
         }
-        defer { renderer.finish() }
-        let box = try XCTUnwrap(renderer.nativeViews(AppKitCheckBoxView.self).first)
+        defer { host.finish() }
+        let box = try XCTUnwrap(host.nativeViews(AppKitCheckBoxView.self).first)
         box.frame = NSRect(origin: .zero, size: box.fittingSize)
 
         let drawn = try XCTUnwrap(box.bitmapImageRepForCachingDisplay(in: box.bounds))
@@ -168,15 +168,15 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     /// number.
     @MainActor
     func testACheckBoxTakesItsValueAndItsTint() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var checked = HostPatch(id: .named("box"), type: .checkBox)
         checked.properties[.isOn] = .bool(true)
         checked.properties[.tint] = .color(red: 51, green: 102, blue: 153, alpha: 255)
-        renderer.applyForTesting(tree(checked))
+        host.applyForTesting(tree(checked))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")) as? AppKitCheckBoxView)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("box")) as? AppKitCheckBoxView)
         let tint = try XCTUnwrap(native.contentTintColor?.usingColorSpace(.sRGB))
 
         XCTAssertEqual(native.state, .on)
@@ -191,15 +191,15 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     func testAUsersToggleReachesTheStateAndTheHandler() throws {
         let on = State(wrappedValue: false)
         let heard = Received<Bool>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Switch(on.projectedValue)
                     .onToggled { heard.values.append($0) }
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        let native = try XCTUnwrap(renderer.nativeViews(AppKitSwitchView.self).first)
+        let native = try XCTUnwrap(host.nativeViews(AppKitSwitchView.self).first)
         native.toggleForTesting()
 
         XCTAssertTrue(on.wrappedValue, "the state the switch is tied to takes the user's value")
@@ -212,27 +212,27 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     /// pass, whatever had changed.
     @MainActor
     func testAToggleNobodyTakesKeepsTheUsersValueUntilTheTreeSaysOtherwise() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var off = HostPatch(id: .named("toggle"), type: .switch)
         off.properties[.isOn] = .bool(false)
-        renderer.applyForTesting(tree(off))
+        host.applyForTesting(tree(off))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("toggle")) as? AppKitSwitchView)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("toggle")) as? AppKitSwitchView)
         native.toggleForTesting()
 
         XCTAssertEqual(native.state, .on, "nothing carries the value, so nothing answers the user")
 
         var moved = HostPatch(id: .named("toggle"), type: .switch)
         moved.properties[.margin] = .numbers([4, 4, 4, 4])
-        renderer.applyForTesting(changedTree(moved))
+        host.applyForTesting(changedTree(moved))
 
         XCTAssertEqual(native.state, .on, "another member changing does not put the old value back")
 
         var described = HostPatch(id: .named("toggle"), type: .switch)
         described.properties[.isOn] = .bool(false)
-        renderer.applyForTesting(changedTree(described))
+        host.applyForTesting(changedTree(described))
 
         XCTAssertEqual(native.state, .off, "the tree describing it again does")
     }

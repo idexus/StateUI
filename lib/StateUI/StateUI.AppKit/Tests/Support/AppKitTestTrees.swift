@@ -49,9 +49,9 @@ extension AppKitRuntime {
     @MainActor
     static func running(@ViewBuilder _ page: @escaping @MainActor () -> any View) -> AppKitRuntime {
         Renderer.shared.setApplication(OneWindowApplication(page: page))
-        let renderer = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
-        renderer.startForTesting()
-        return renderer
+        let host = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
+        host.startForTesting()
+        return host
     }
 
     /// Every native view of `type` in the first window, in the order a

@@ -23,7 +23,7 @@ extension GTKDriver {
         let controllers = { (kind: Hearing) in listening.controllers[kind] ?? [] }
         // The press a tap is made of, or the one a view hears with no tap.
         let press = controllers(.taps).last ?? controllers(.presses).last
-        renderer?.layOut()
+        runtime?.layOut()
         switch act {
         // Each tap a press - the press's drag gesture from its fall to its lift - and the click counting its run.
         case .tap, .activate:

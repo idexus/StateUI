@@ -46,14 +46,14 @@ final class AppKitItemsViewTests: XCTestCase {
     /// the user's choice; an item at rest lays nothing.
     @MainActor
     func testAChosenItemShowsTheAccentOverThePage() throws {
-        let renderer = autoreleasepool { AppKitRuntime.running { ChoosingPage() } }
-        defer { renderer.finish() }
-        let items = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first)
+        let host = autoreleasepool { AppKitRuntime.running { ChoosingPage() } }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
         for _ in 0..<100 {
             guard items.collection.visibleItems().isEmpty else { break }
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
-            renderer.windowsForTesting.first?.window?.layoutIfNeeded()
+            host.runtime.pump.turn()
+            host.windowsForTesting.first?.window?.layoutIfNeeded()
         }
 
         let holders = items.collection.visibleItems()
@@ -69,14 +69,14 @@ final class AppKitItemsViewTests: XCTestCase {
     /// Design: docs/design/platforms/appkit/items.md#a-row-to-accessibility
     @MainActor
     func testEveryRowsWordsStandInTheListsAccessibility() throws {
-        let renderer = autoreleasepool { AppKitRuntime.running { ChoresPage() } }
-        defer { renderer.finish() }
-        let items = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first)
+        let host = autoreleasepool { AppKitRuntime.running { ChoresPage() } }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
         for _ in 0..<100 {
             guard items.collection.visibleItems().isEmpty else { break }
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
-            renderer.windowsForTesting.first?.window?.layoutIfNeeded()
+            host.runtime.pump.turn()
+            host.windowsForTesting.first?.window?.layoutIfNeeded()
         }
 
         var said: [String] = []
@@ -100,7 +100,7 @@ final class AppKitItemsViewTests: XCTestCase {
     @MainActor
     func testASectionAddedOnTopBringsItsOwnHeader() throws {
         let days = State(wrappedValue: ["Yesterday"])
-        let renderer = autoreleasepool {
+        let host = autoreleasepool {
             AppKitRuntime.running {
                 ItemsView(sections: days.wrappedValue.map { day in
                     ItemsSection([day + " note"]) { Text($0) }.id(day).header { Text(day) }
@@ -108,8 +108,8 @@ final class AppKitItemsViewTests: XCTestCase {
                 .width(300).height(400)
             }
         }
-        defer { renderer.finish() }
-        let items = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first)
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
         func texts(in view: NSView) -> [String] {
             ((view as? AppKitTextView)?.stringValue).map { [$0] } ?? view.subviews.flatMap(texts)
         }
@@ -121,8 +121,8 @@ final class AppKitItemsViewTests: XCTestCase {
             for _ in 0..<100 {
                 guard !done() else { break }
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
-                renderer.runtime.pump.turn()
-                renderer.windowsForTesting.first?.window?.layoutIfNeeded()
+                host.runtime.pump.turn()
+                host.windowsForTesting.first?.window?.layoutIfNeeded()
             }
         }
         settle { headers() == ["Yesterday"] }
@@ -138,34 +138,34 @@ final class AppKitItemsViewTests: XCTestCase {
     @MainActor
     func testTheListsHeaderStandsWhileItsRowsMove() throws {
         let numbers = State(wrappedValue: Array(0..<1_000))
-        let renderer = autoreleasepool {
+        let host = autoreleasepool {
             AppKitRuntime.running {
                 ItemsView(numbers.wrappedValue) { Text("Row \($0)").padding(10) }
                     .header { Text("Rows").padding(8) }
                     .width(300).height(500)
             }
         }
-        defer { renderer.finish() }
-        let items = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first)
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
         func header() -> AppKitItemSupplement? {
             items.collection.visibleSupplementaryViews(ofKind: AppKitItemsLayout.listHeader).first as? AppKitItemSupplement
         }
         func step() {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
-            renderer.windowsForTesting.first?.window?.layoutIfNeeded()
+            host.runtime.pump.turn()
+            host.windowsForTesting.first?.window?.layoutIfNeeded()
         }
         for _ in 0..<100 {
-            guard header()?.holding.shown == nil || items.collection.visibleItems().count < 5 else { break }
+            guard header()?.holder.shown == nil || items.collection.visibleItems().count < 5 else { break }
             step()
         }
-        XCTAssertNotNil(header()?.holding.shown, "the header stands at rest")
+        XCTAssertNotNil(header()?.holder.shown, "the header stands at rest")
 
         numbers.wrappedValue = [999] + Array(0..<999)
         var gone: [Int] = []
         for index in 0..<40 {
             step()
-            if header().map({ $0.holding.shown == nil || $0.isHidden }) ?? true { gone.append(index) }
+            if header().map({ $0.holder.shown == nil || $0.isHidden }) ?? true { gone.append(index) }
         }
 
         XCTAssertEqual(gone, [], "the steps the header was gone in")
@@ -175,14 +175,14 @@ final class AppKitItemsViewTests: XCTestCase {
     @MainActor
     func testAHeaderTheListGainsStandsAndOneItLosesLeaves() throws {
         let headed = State(wrappedValue: false)
-        let renderer = autoreleasepool {
+        let host = autoreleasepool {
             AppKitRuntime.running {
                 let list = ItemsView(0..<3) { Text("Row \($0)") }
                 (headed.wrappedValue ? list.header { Text("Rows") } : list).width(300).height(400)
             }
         }
-        defer { renderer.finish() }
-        let items = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first)
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
         func texts(in view: NSView) -> [String] {
             ((view as? AppKitTextView)?.stringValue).map { [$0] } ?? view.subviews.flatMap(texts)
         }
@@ -196,8 +196,8 @@ final class AppKitItemsViewTests: XCTestCase {
             for _ in 0..<100 {
                 guard !done() else { break }
                 RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
-                renderer.runtime.pump.turn()
-                renderer.windowsForTesting.first?.window?.layoutIfNeeded()
+                host.runtime.pump.turn()
+                host.windowsForTesting.first?.window?.layoutIfNeeded()
             }
         }
         settle { shown() == ["Row 0", "Row 1", "Row 2"] }
@@ -205,7 +205,7 @@ final class AppKitItemsViewTests: XCTestCase {
         headed.wrappedValue = true
         settle { shown() == ["Rows", "Row 0", "Row 1", "Row 2"] }
         XCTAssertEqual(shown(), ["Rows", "Row 0", "Row 1", "Row 2"])
-        XCTAssertTrue(renderer.nativeViews(AppKitItemsView.self).first === items, "the same list gains the header")
+        XCTAssertTrue(host.nativeViews(AppKitItemsView.self).first === items, "the same list gains the header")
 
         headed.wrappedValue = false
         settle { shown() == ["Row 0", "Row 1", "Row 2"] }
@@ -217,27 +217,27 @@ final class AppKitItemsViewTests: XCTestCase {
     @MainActor
     func testRowsMovedOnePlaceDownTravelStraightToTheirPlace() throws {
         let numbers = State(wrappedValue: Array(0..<1_000))
-        let renderer = autoreleasepool {
+        let host = autoreleasepool {
             AppKitRuntime.running {
                 ItemsView(numbers.wrappedValue) { Text("Row \($0)").padding(10) }.width(300).height(500)
             }
         }
-        defer { renderer.finish() }
-        let items = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first)
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
         func drawn() -> [String: CGFloat] {
             Dictionary(uniqueKeysWithValues: items.collection.visibleItems().compactMap { item in
-                guard let cell = item as? AppKitItemCell, let identity = cell.holding.identity else { return nil }
+                guard let cell = item as? AppKitItemCell, let identity = cell.holder.identity else { return nil }
                 return (identity, cell.view.layer?.presentation()?.frame.minY ?? cell.view.frame.minY)
             })
         }
         func step() {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
-            renderer.windowsForTesting.first?.window?.layoutIfNeeded()
+            host.runtime.pump.turn()
+            host.windowsForTesting.first?.window?.layoutIfNeeded()
         }
         for _ in 0..<100 {
             let holders = items.collection.visibleItems().compactMap { $0 as? AppKitItemCell }
-            guard holders.count < 5 || holders.contains(where: { $0.holding.shown == nil }) else { break }
+            guard holders.count < 5 || holders.contains(where: { $0.holder.shown == nil }) else { break }
             step()
         }
         let ids = Array(items.holders.entries.sections.flatMap(\.items).prefix(6))

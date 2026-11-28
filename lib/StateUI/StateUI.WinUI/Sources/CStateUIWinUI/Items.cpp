@@ -56,7 +56,7 @@ namespace {
         std::vector<controls::ItemContainer> aside[StateUIItemKindEdge + 1];
 
         /// How the entries stand.
-        StateUIItemsLayoutKind shape = StateUIItemsLayoutKindList;
+        StateUIItemsLayoutKind layoutKind = StateUIItemsLayoutKindList;
 
         /// Whether the program is choosing, which the user's choice is not told of.
         bool choosing = false;
@@ -204,10 +204,10 @@ namespace {
     }
 
     /// The scroller moves across for a row, down otherwise.
-    void standScroller(controls::ItemsView const &list, StateUIItemsLayoutKind shape) {
+    void standScroller(controls::ItemsView const &list, StateUIItemsLayoutKind layoutKind) {
         auto scroller = list.ScrollView();
         if (!scroller) return;
-        scroller.ContentOrientation(shape == StateUIItemsLayoutKindRow ? controls::ScrollingContentOrientation::Horizontal
+        scroller.ContentOrientation(layoutKind == StateUIItemsLayoutKindRow ? controls::ScrollingContentOrientation::Horizontal
                                                                    : controls::ScrollingContentOrientation::Vertical);
     }
 
@@ -218,7 +218,7 @@ namespace {
         // Nearest leaves the ratios unset: WinUI then moves the item only as far as brings it wholly into view.
         if (alignment != 3) {
             auto ratio = alignment == 0 ? 0.0 : alignment == 1 ? 0.5 : 1.0;
-            if (cellsOf(list)->shape == StateUIItemsLayoutKindRow) options.HorizontalAlignmentRatio(ratio);
+            if (cellsOf(list)->layoutKind == StateUIItemsLayoutKindRow) options.HorizontalAlignmentRatio(ratio);
             else options.VerticalAlignmentRatio(ratio);
         }
         list.StartBringItemIntoView(index, options);
@@ -252,7 +252,7 @@ extern "C" StateUIObjectRef stateui_winui_items_make(int64_t view) {
         list.Loaded(guarded("handling Loaded", [view](IInspectable const &sender, xaml::RoutedEventArgs const &) {
             auto list = sender.as<controls::ItemsView>();
             auto cells = cellsOf(list);
-            standScroller(list, cells->shape);
+            standScroller(list, cells->layoutKind);
             if (auto scroller = list.ScrollView(); scroller && cells->heard.get() != scroller) {
                 cells->heard = winrt::make_weak(scroller);
                 cells->scrollerHandlers = 0;
@@ -322,17 +322,17 @@ extern "C" void stateui_winui_items_set_entries(
 }
 
 extern "C" void stateui_winui_items_set_layout(
-    StateUIObjectRef handle, StateUIItemsLayoutKind shape, double spacing, double minimumItemWidth
+    StateUIObjectRef handle, StateUIItemsLayoutKind layoutKind, double spacing, double minimumItemWidth
 ) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         winrt::weak_ref<controls::ItemsView> weak = list;
-        cells->change([cells, weak, shape, spacing, minimumItemWidth] {
+        cells->change([cells, weak, layoutKind, spacing, minimumItemWidth] {
             auto list = weak.get();
             if (!list) return;
-            cells->shape = shape;
-            if (shape == StateUIItemsLayoutKindGrid) {
+            cells->layoutKind = layoutKind;
+            if (layoutKind == StateUIItemsLayoutKindGrid) {
                 controls::UniformGridLayout grid;
                 grid.MinItemWidth(minimumItemWidth);
                 grid.MinColumnSpacing(spacing);
@@ -341,11 +341,11 @@ extern "C" void stateui_winui_items_set_layout(
                 list.Layout(grid);
             } else {
                 controls::StackLayout stack;
-                stack.Orientation(shape == StateUIItemsLayoutKindRow ? controls::Orientation::Horizontal : controls::Orientation::Vertical);
+                stack.Orientation(layoutKind == StateUIItemsLayoutKindRow ? controls::Orientation::Horizontal : controls::Orientation::Vertical);
                 stack.Spacing(spacing);
                 list.Layout(stack);
             }
-            standScroller(list, shape);
+            standScroller(list, layoutKind);
         });
     } catch (...) {
         report("setting an ItemsView's layout");

@@ -171,10 +171,10 @@ extension AppKitDriver {
             let kern = title.length > 0 ? title.attribute(.kern, at: 0, effectiveRange: nil) as? NSNumber : nil
             return (kern?.doubleValue ?? 0).memberValue
         case .iconSide:
-            let positions: [NSControl.ImagePosition: IconSide] = [
+            let sides: [NSControl.ImagePosition: IconSide] = [
                 .imageAbove: .top, .imageTrailing: .end, .imageBelow: .bottom, .imageLeading: .start,
             ]
-            return positions[button.imagePosition]?.memberValue
+            return sides[button.imagePosition]?.memberValue
         default: return nil
         }
     }

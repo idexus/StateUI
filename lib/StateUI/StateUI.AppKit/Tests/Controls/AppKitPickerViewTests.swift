@@ -134,35 +134,35 @@ final class AppKitPickerViewTests: XCTestCase {
     @MainActor
     func testEachPresentationMakesItsOwnControl() throws {
         let size = State<String?>(wrappedValue: nil)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
                 Picker(["One", "Two"], selection: size.projectedValue).kind(.segmented)
                 Picker(["A", "B", "C"], selection: size.projectedValue).kind(.radio)
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        XCTAssertEqual(renderer.nativeViews(AppKitPickerView.self).map(\.itemTitles), [["Small", "Medium", "Large"]])
-        XCTAssertEqual(renderer.nativeViews(AppKitSegmentedPickerView.self).map(\.itemTitles), [["One", "Two"]])
-        XCTAssertEqual(renderer.nativeViews(AppKitRadioPickerView.self).map(\.itemTitles), [["A", "B", "C"]])
+        XCTAssertEqual(host.nativeViews(AppKitPickerView.self).map(\.itemTitles), [["Small", "Medium", "Large"]])
+        XCTAssertEqual(host.nativeViews(AppKitSegmentedPickerView.self).map(\.itemTitles), [["One", "Two"]])
+        XCTAssertEqual(host.nativeViews(AppKitRadioPickerView.self).map(\.itemTitles), [["A", "B", "C"]])
     }
 
     /// The item a user chooses lands on the state as the value at its place, in every presentation.
     @MainActor
     func testTheUsersChoiceLandsAsItsValue() throws {
         let size = State<String?>(wrappedValue: nil)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue)
                 Picker(["Small", "Medium", "Large"], selection: size.projectedValue).kind(.radio)
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        try XCTUnwrap(renderer.nativeViews(AppKitPickerView.self).first).chooseForTesting(index: 2)
+        try XCTUnwrap(host.nativeViews(AppKitPickerView.self).first).chooseForTesting(index: 2)
         XCTAssertEqual(size.wrappedValue, "Large")
-        try XCTUnwrap(renderer.nativeViews(AppKitRadioPickerView.self).first).chooseForTesting(index: 0)
+        try XCTUnwrap(host.nativeViews(AppKitRadioPickerView.self).first).chooseForTesting(index: 0)
         XCTAssertEqual(size.wrappedValue, "Small")
     }
 
@@ -175,11 +175,11 @@ final class AppKitPickerViewTests: XCTestCase {
         AppKitPickerView.opensMenuForTesting = { opened.append($0) }
         defer { AppKitPickerView.opensMenuForTesting = nil }
 
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State<String?>(wrappedValue: nil).projectedValue).isOpen(true)
         }
-        defer { renderer.finish() }
-        let picker = try XCTUnwrap(renderer.nativeViews(AppKitPickerView.self).first)
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.nativeViews(AppKitPickerView.self).first)
 
         // The menu opens on a later turn of the main queue: turns of the run loop, not the time a busy machine takes.
         for _ in 0..<300 {
@@ -199,11 +199,11 @@ final class AppKitPickerViewTests: XCTestCase {
         AppKitPickerView.opensMenuForTesting = { opened.append($0) }
         defer { AppKitPickerView.opensMenuForTesting = nil }
 
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State<String?>(wrappedValue: nil).projectedValue).isOpen(true)
         }
-        defer { renderer.finish() }
-        let picker = try XCTUnwrap(renderer.nativeViews(AppKitPickerView.self).first)
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.nativeViews(AppKitPickerView.self).first)
         for _ in 0..<300 {
             guard opened.isEmpty else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
@@ -223,16 +223,16 @@ final class AppKitPickerViewTests: XCTestCase {
     /// of its items.
     @MainActor
     func testAPickersTextAlignmentComesThroughTheHost() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var picker = HostPatch(id: .named("picker"), type: .picker)
         picker.properties = [
             .options: .strings(["One", "Two"]),
             .horizontalTextAlignment: .enumeration(TextAlignment.center.rawValue),
         ]
-        renderer.applyForTesting(tree(picker))
+        host.applyForTesting(tree(picker))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("picker")))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("picker")))
         let button = try XCTUnwrap(native.subviews.compactMap { $0 as? NSPopUpButton }.first)
         XCTAssertEqual(button.alignment, .center)
         XCTAssertEqual(

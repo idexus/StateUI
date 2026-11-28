@@ -172,7 +172,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     private func makeSource() -> UICollectionViewDiffableDataSource<String, String> {
         let cell = UICollectionView.CellRegistration<UIKitItemCell, String> { [weak self] cell, _, identity in
-            self?.hold(identity, in: cell.holding)
+            self?.hold(identity, in: cell.holder)
         }
         let source = UICollectionViewDiffableDataSource<String, String>(collectionView: collection) {
             collection, indexPath, identity in
@@ -183,8 +183,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         let registrations = kinds.map { kind in
             UICollectionView.SupplementaryRegistration<UIKitItemSupplement>(elementKind: kind) { [weak self] view, kind, indexPath in
                 guard let self, let identity = self.supplement(kind,
-                    at: indexPath) else { return self?.holders.endShowing(in: view.holding) ?? () }
-                self.hold(identity, in: view.holding)
+                    at: indexPath) else { return self?.holders.endShowing(in: view.holder) ?? () }
+                self.hold(identity, in: view.holder)
             }
         }
         source.supplementaryViewProvider = { collection, kind, indexPath in
@@ -195,10 +195,10 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     }
 
     /// Holds the entry of `identity` in a cell, as the host layer keeps one cell an entry.
-    private func hold(_ identity: String, in holding: UIKitItemHolder) {
-        holding.across = layout.isAcross
+    private func hold(_ identity: String, in holder: UIKitItemHolder) {
+        holder.across = layout.isAcross
         asking = true
-        holders.hold(identity, in: holding)
+        holders.hold(identity, in: holder)
         asking = false
     }
 
@@ -251,9 +251,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         _ collection: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath
     ) {
         guard let identity = source.itemIdentifier(for: indexPath) else { return }
-        if let holding = (cell as? UIKitItemCell)?.holding {
-            holding.across = layout.isAcross
-            holders.show(identity, in: holding)
+        if let holder = (cell as? UIKitItemCell)?.holder {
+            holder.across = layout.isAcross
+            holders.show(identity, in: holder)
         }
         holders.showing(shownIdentities + [identity])
     }
@@ -262,25 +262,25 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         _ collection: UICollectionView, willDisplaySupplementaryView view: UICollectionReusableView,
         forElementKind kind: String, at indexPath: IndexPath
     ) {
-        guard let holding = (view as? UIKitItemSupplement)?.holding, let identity = supplement(kind, at: indexPath)
+        guard let holder = (view as? UIKitItemSupplement)?.holder, let identity = supplement(kind, at: indexPath)
         else { return }
-        holding.across = layout.isAcross
-        holders.show(identity, in: holding)
+        holder.across = layout.isAcross
+        holders.show(identity, in: holder)
     }
 
     func collectionView(
         _ collection: UICollectionView, didEndDisplaying cell: UICollectionViewCell, forItemAt indexPath: IndexPath
     ) {
-        guard let holding = (cell as? UIKitItemCell)?.holding else { return }
-        holders.endShowing(in: holding)
+        guard let holder = (cell as? UIKitItemCell)?.holder else { return }
+        holders.endShowing(in: holder)
     }
 
     func collectionView(
         _ collection: UICollectionView, didEndDisplayingSupplementaryView view: UICollectionReusableView,
         forElementOfKind kind: String, at indexPath: IndexPath
     ) {
-        guard let holding = (view as? UIKitItemSupplement)?.holding else { return }
-        holders.endShowing(in: holding)
+        guard let holder = (view as? UIKitItemSupplement)?.holder else { return }
+        holders.endShowing(in: holder)
     }
 
     func collectionView(_ collection: UICollectionView, didSelectItemAt indexPath: IndexPath) {

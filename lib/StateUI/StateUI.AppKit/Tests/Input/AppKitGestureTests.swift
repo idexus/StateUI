@@ -13,19 +13,19 @@ import XCTest
 final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testRemovingPointerEventsDetachesTheNativeRecognizer() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var box = HostPatch(id: .named("box"), type: .rectangle)
         box.events = .replace([.pointerEntered: 20])
-        renderer.applyForTesting(tree(box))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
+        host.applyForTesting(tree(box))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("box")))
         XCTAssertEqual(
             native.gestureRecognizers.compactMap { $0 as? AppKitPointerRecognizer }.count,
             1)
 
         var changed = HostPatch(id: .named("box"), type: .rectangle)
         changed.events = .replace([:])
-        renderer.applyForTesting(changedTree(changed))
+        host.applyForTesting(changedTree(changed))
 
         XCTAssertTrue(
             native.gestureRecognizers.compactMap { $0 as? AppKitPointerRecognizer }.isEmpty)
@@ -36,7 +36,7 @@ final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testAPressOnARowsWordsIsTheRows() throws {
         let taps = Received<String>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 ZStack {
                     HStack {
@@ -49,9 +49,9 @@ final class AppKitGestureTests: XCTestCase {
                 .onTapped { taps.values.append("row") }
             }
         }
-        defer { renderer.finish() }
-        for controller in renderer.windowsForTesting { controller.window?.layoutIfNeeded() }
-        let row = try XCTUnwrap(renderer.nativeViews(NSView.self).first { view in
+        defer { host.finish() }
+        for controller in host.windowsForTesting { controller.window?.layoutIfNeeded() }
+        let row = try XCTUnwrap(host.nativeViews(NSView.self).first { view in
             view.gestureRecognizers.contains { $0 is AppKitPressRecognizer }
         })
         let press = try XCTUnwrap(row.gestureRecognizers.compactMap { $0 as? AppKitPressRecognizer }.first)
@@ -66,9 +66,9 @@ final class AppKitGestureTests: XCTestCase {
                 type == .leftMouseDown ? press.mouseDown(with: event) : press.mouseUp(with: event)
             }
         }
-        try click(try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first))
-        try click(try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first))
-        for _ in 0..<5 { renderer.runtime.pump.turn() }
+        try click(try XCTUnwrap(host.nativeViews(AppKitTextView.self).first))
+        try click(try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first))
+        for _ in 0..<5 { host.runtime.pump.turn() }
 
         XCTAssertEqual(taps.values, ["row"], "the words' press is the row's; the button's is the button's")
     }
@@ -77,7 +77,7 @@ final class AppKitGestureTests: XCTestCase {
     /// recognizer and no tap's, and is drawn as its effect says while the mouse is down on it.
     @MainActor
     func testAViewsOwnPressIsHeardWithNoTap() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.red)
@@ -86,14 +86,14 @@ final class AppKitGestureTests: XCTestCase {
                     .interaction(.press(values: .translation) { _ in PresentationOffset(translation: Point(x: 12, y: 0)) })
             }
         }
-        defer { renderer.finish() }
-        for controller in renderer.windowsForTesting { controller.window?.layoutIfNeeded() }
-        let view = try XCTUnwrap(renderer.nativeViews(NSView.self).first { view in
+        defer { host.finish() }
+        for controller in host.windowsForTesting { controller.window?.layoutIfNeeded() }
+        let view = try XCTUnwrap(host.nativeViews(NSView.self).first { view in
             view.gestureRecognizers.contains { $0 is AppKitPressRecognizer }
         })
         XCTAssertFalse(view.gestureRecognizers.contains { $0 is AppKitTapRecognizer }, "no tap comes of it")
         let press = try XCTUnwrap(view.gestureRecognizers.compactMap { $0 as? AppKitPressRecognizer }.first)
-        let element = try XCTUnwrap(renderer.runtime.tree.root?.first(type: .rectangle))
+        let element = try XCTUnwrap(host.runtime.tree.root?.first(type: .rectangle))
 
         func mouse(_ type: NSEvent.EventType) throws {
             let point = view.convert(NSPoint(x: view.bounds.midX, y: view.bounds.midY), to: nil)
@@ -102,7 +102,7 @@ final class AppKitGestureTests: XCTestCase {
                 windowNumber: view.window?.windowNumber ?? 0, context: nil, eventNumber: 0, clickCount: 1,
                 pressure: 1))
             type == .leftMouseDown ? press.mouseDown(with: event) : press.mouseUp(with: event)
-            renderer.runtime.displayCycle.frame(now: renderer.runtime.clock.now())
+            host.runtime.displayCycle.frame(now: host.runtime.clock.now())
         }
 
         try mouse(.leftMouseDown)
@@ -118,7 +118,7 @@ final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testOnlyAOnePointerPanIsRecognized() throws {
         let totals = Received<Double>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.red)
@@ -128,8 +128,8 @@ final class AppKitGestureTests: XCTestCase {
                     .onPanUpdated(touchCount: 2) { totals.values.append($0.total.x) }
             }
         }
-        defer { renderer.finish() }
-        let boxes = renderer.nativeViews(AppKitShapeView.self)
+        defer { host.finish() }
+        let boxes = host.nativeViews(AppKitShapeView.self)
         XCTAssertEqual(boxes.count, 2)
         guard boxes.count == 2 else { return }
         let onePointer = boxes[0].gestureRecognizers.compactMap { $0 as? AppKitPanRecognizer }
@@ -151,7 +151,7 @@ final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testAnOptionDragIsTwoFingers() throws {
         let zoom = State(wrappedValue: 1.0)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             MotionLayout([0, 1], parameters: zoom.projectedValue) { Text("\($0)") } placements: { _, at in
                 [Placement(Rect(x: 0, y: 0, width: 10 * at, height: 10)), Placement(Rect(x: 20, y: 0, width: 10, height: 10))]
             }
@@ -159,9 +159,9 @@ final class AppKitGestureTests: XCTestCase {
                 .value(zoom.projectedValue, gesture: .magnification).range(1...3).snaps([2])
                     .release(.projected(.eased(.milliseconds(400)))))
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
         let mirrored = try XCTUnwrap(
-            renderer.nativeViews(AppKitZStackView.self).lazy
+            host.nativeViews(AppKitZStackView.self).lazy
                 .compactMap { $0.gestureRecognizers.compactMap { $0 as? AppKitMirroredRecognizer }.first }.first)
 
         XCTAssertTrue(AppKitMirroredRecognizer.takes([.option]))
@@ -173,8 +173,8 @@ final class AppKitGestureTests: XCTestCase {
         for _ in 0..<150 {
             guard zoom.wrappedValue != 2 else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.displayCycle.frame(now: renderer.runtime.clock.now())
-            renderer.runtime.pump.turn()
+            host.runtime.displayCycle.frame(now: host.runtime.clock.now())
+            host.runtime.pump.turn()
         }
 
         XCTAssertEqual(zoom.wrappedValue, 2, "twice as far from the middle: twice as large")
@@ -186,14 +186,14 @@ final class AppKitGestureTests: XCTestCase {
     /// the window.
     @MainActor
     func testAViewThatAnswersATapTakesTheFirstClick() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 HStack { Text("Fundamentals") }.onTapped {}
                 HStack { Text("Plain") }
             }
         }
-        defer { renderer.finish() }
-        let stacks = renderer.nativeViews(AppKitStackView.self)
+        defer { host.finish() }
+        let stacks = host.nativeViews(AppKitStackView.self)
         XCTAssertEqual(stacks.count, 3)
 
         XCTAssertTrue(stacks[1].acceptsFirstMouse(for: nil), "the row that answers a tap")
@@ -207,7 +207,7 @@ final class AppKitGestureTests: XCTestCase {
     @MainActor
     func testAHandsDragBeginsByItsFirstMoveTheInnermostFirst() throws {
         let turn = State(wrappedValue: 0.0)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 MotionLayout([0, 1], parameters: turn.projectedValue) { _ in
                     Rectangle()
@@ -220,8 +220,8 @@ final class AppKitGestureTests: XCTestCase {
                 .height(60)
             }
         }
-        defer { renderer.finish() }
-        let root = try XCTUnwrap(renderer.runtime.tree.root)
+        defer { host.finish() }
+        let root = try XCTUnwrap(host.runtime.tree.root)
         let layout = try XCTUnwrap((root.first(type: .motionLayout)?.native as? AppKitElement)?.handReader)
         let card = try XCTUnwrap((root.first(type: .rectangle)?.native as? AppKitElement)?.handReader)
         for reader in [card, layout] { reader.dragging.pressed(at: Point(x: 10, y: 10)) }

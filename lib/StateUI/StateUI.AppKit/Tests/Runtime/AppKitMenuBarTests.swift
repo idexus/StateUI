@@ -72,7 +72,7 @@ final class AppKitMenuBarTests: XCTestCase {
     /// Window; an entry the tree disables stays disabled there, and the bar is as it was once the menus go.
     @MainActor
     func testAPagesMenusJoinTheBarByIdentity() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             Text("Page").menuBar {
                 Menu("Plik") {
                     MenuItem("Eksportuj").id("export")
@@ -84,18 +84,18 @@ final class AppKitMenuBarTests: XCTestCase {
                 Menu("Format") { MenuItem("Pogrub") }
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
         let main = AppKitHost.mainMenu(newWindow: nil)
-        let controller = try XCTUnwrap(renderer.windowsForTesting.first)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
 
-        renderer.installPageMenus(controller.pageMenus, into: main)
+        host.installPageMenus(controller.pageMenus, into: main)
         XCTAssertEqual(Array(main.items.map(\.title).dropFirst()), ["File", "Edit", "Widok", "Format", "Window", "Pomoc"])
         let file = try XCTUnwrap(main.items[1].submenu)
         XCTAssertEqual(file.items.map { $0.isSeparatorItem ? "-" : $0.title }, ["New Window", "-", "Eksportuj", "Zapisz"])
         file.update()
         XCTAssertEqual(file.items.suffix(2).map(\.isEnabled), [true, false], "enabled as the tree says")
 
-        renderer.installPageMenus([], into: main)
+        host.installPageMenus([], into: main)
         XCTAssertEqual(Array(main.items.map(\.title).dropFirst()), ["File", "Edit", "Window"])
         XCTAssertEqual(file.items.map(\.title), ["New Window"])
     }
@@ -104,17 +104,17 @@ final class AppKitMenuBarTests: XCTestCase {
     /// shows and answers ⌘⇧S, not ⌘S.
     @MainActor
     func testAPagesEntryStandsOnTheBarWithItsShortcutWhole() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             Text("Page").menuBar {
                 Menu("Format") { MenuItem("Save As").keyboardShortcut("s", modifiers: [.primary, .shift]) }
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
         let main = AppKitHost.mainMenu(newWindow: nil)
-        let controller = try XCTUnwrap(renderer.windowsForTesting.first)
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
 
-        renderer.installPageMenus(controller.pageMenus, into: main)
-        defer { renderer.installPageMenus([], into: main) }
+        host.installPageMenus(controller.pageMenus, into: main)
+        defer { host.installPageMenus([], into: main) }
         let format = try XCTUnwrap(main.items.first { $0.title == "Format" }?.submenu)
         XCTAssertEqual(format.items.first?.keyEquivalent, "s")
         XCTAssertEqual(format.items.first?.keyEquivalentModifierMask, [.command, .shift])

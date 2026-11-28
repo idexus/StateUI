@@ -118,7 +118,7 @@ final class AndroidFrameReportTests: XCTestCase {
                 .verticalAlignment(.start)
             }
             defer { driver.close() }
-            let host = try XCTUnwrap(driver.renderer)
+            let host = try XCTUnwrap(driver.runtime)
             Self.settleInTheWindow(host) { !heard.values.isEmpty }
             let before = try XCTUnwrap(heard.values.last)
             let list = try XCTUnwrap(host.views(AndroidItemsView.self).first)

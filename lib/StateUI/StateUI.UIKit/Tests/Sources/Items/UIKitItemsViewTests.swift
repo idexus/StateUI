@@ -167,7 +167,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let collection = items.collection
         host.settle {
             collection.visibleCells.count > 5
-                && collection.visibleCells.allSatisfy { ($0 as? UIKitItemCell)?.holding.shown != nil }
+                && collection.visibleCells.allSatisfy { ($0 as? UIKitItemCell)?.holder.shown != nil }
         }
 
         let lastIdentity = try XCTUnwrap(items.holders.entries.sections.first?.items.last)
@@ -177,15 +177,15 @@ final class UIKitItemsViewTests: XCTestCase {
         collection.layoutIfNeeded()
         XCTAssertGreaterThan(host.runtime.core.tally.renders, renders, "the holders asked for rendered the tree")
         XCTAssertEqual(items.appliedWhileAskingForTesting, 0, "no snapshot while the collection asked for a cell")
-        host.settle { collection.visibleCells.contains { ($0 as? UIKitItemCell)?.holding.shown != nil } }
+        host.settle { collection.visibleCells.contains { ($0 as? UIKitItemCell)?.holder.shown != nil } }
         collection.setContentOffset(.zero, animated: false)
         host.settle {
             collection.layoutIfNeeded()
-            return (collection.cellForItem(at: IndexPath(item: 0, section: 0)) as? UIKitItemCell)?.holding.identity == lastIdentity
+            return (collection.cellForItem(at: IndexPath(item: 0, section: 0)) as? UIKitItemCell)?.holder.identity == lastIdentity
         }
 
         let first = collection.cellForItem(at: IndexPath(item: 0, section: 0)) as? UIKitItemCell
-        XCTAssertEqual(first?.holding.identity, lastIdentity, "the change stands once the cell is returned")
+        XCTAssertEqual(first?.holder.identity, lastIdentity, "the change stands once the cell is returned")
     }
 
     /// A scroll the program asks for stands its item though the bars over the list change what it keeps clear while
@@ -301,7 +301,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let collection = items.collection
         func drawn() -> [String: CGFloat] {
             Dictionary(uniqueKeysWithValues: collection.visibleCells.compactMap { cell in
-                (cell as? UIKitItemCell)?.holding.identity.map { ($0, (cell.layer.presentation() ?? cell.layer).frame.minY) }
+                (cell as? UIKitItemCell)?.holder.identity.map { ($0, (cell.layer.presentation() ?? cell.layer).frame.minY) }
             })
         }
         func header() -> UIKitItemSupplement? {
@@ -309,7 +309,7 @@ final class UIKitItemsViewTests: XCTestCase {
         }
         host.settle {
             collection.visibleCells.count > 5
-                && collection.visibleCells.allSatisfy { ($0 as? UIKitItemCell)?.holding.shown != nil }
+                && collection.visibleCells.allSatisfy { ($0 as? UIKitItemCell)?.holder.shown != nil }
         }
         collection.layoutIfNeeded()
         let ids = Array(items.holders.entries.sections.flatMap(\.items).prefix(6))
@@ -327,7 +327,7 @@ final class UIKitItemsViewTests: XCTestCase {
             for (row, before) in stood.sorted(by: { $0.key < $1.key }) where (now[row] ?? before) < before - 0.5 {
                 astray.append("step \(step): row \(row) drawn at \(now[row]!), above \(before)")
             }
-            if header()?.holding.shown == nil { astray.append("step \(step): no header") }
+            if header()?.holder.shown == nil { astray.append("step \(step): no header") }
         }
 
         XCTAssertEqual(astray, [])

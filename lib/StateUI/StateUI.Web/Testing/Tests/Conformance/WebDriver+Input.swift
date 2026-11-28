@@ -143,7 +143,7 @@ extension WebDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = DriverAction.dragAndDrop(onto: target, across: across)
         func mark(_ id: String?, as role: String) throws {
-            let found = id.map { renderer?.runtime.tree.root?.first(id: .named($0)) } ?? element
+            let found = id.map { runtime?.runtime.tree.root?.first(id: .named($0)) } ?? element
             guard let node = (found?.native as? WebElement)?.view?.node else { throw DriverCannot(act, on: element) }
             try WebBrowser.run("e.dataset.stateuiDrag = '\(role)'", on: node)
         }
@@ -393,14 +393,14 @@ extension WebDriver {
     /// The bar of the sheet `element` stands in.
     func sheetBar(over element: MountedElement) throws -> Int32 {
         let page = element.enclosing(type: .sheet)?.children.first
-        guard let sheet = renderer?.roster.controllers.lazy.flatMap(\.sheets).first(where: { $0.element === page })
+        guard let sheet = runtime?.roster.controllers.lazy.flatMap(\.sheets).first(where: { $0.element === page })
         else { throw DriverCannot("find the bar of the sheet over \(element.type.name)") }
         return sheet.sheet.bar.node
     }
 
     /// The element of the bar of the window `element` stands in.
     func bar(over element: MountedElement) throws -> Int32 {
-        guard let bar = renderer?.roster.controllers.first?.window.bar else { throw DriverCannot("find the window's bar") }
+        guard let bar = runtime?.roster.controllers.first?.window.bar else { throw DriverCannot("find the window's bar") }
         return bar.node
     }
 }

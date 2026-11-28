@@ -14,26 +14,26 @@ import CStateUIGTK
 extension GTKDriver {
     /// The bar `page` shows: each edge's groups as their boxes hold them, then the overflow's menu.
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
-        let frame = try frame(of: page)
-        guard edge == .top else { return foot(of: frame) }
+        let bars = try bars(of: page)
+        guard edge == .top else { return foot(of: bars) }
         let word = { (button: GTKWidget) -> String? in
-            guard let item = frame.action(on: button)?.item else { return nil }
+            guard let item = bars.action(on: button)?.item else { return nil }
             return BarTranscript.word(item, enabled: gtk_widget_get_sensitive(button) != 0)
         }
         let groups = { (edge: GTKWidget) in
             GTKTestHost.children(of: edge).map { GTKTestHost.children(of: $0).compactMap(word) }.filter { !$0.isEmpty }
         }
-        let overflow = zip(frame.overflowButtons, frame.chrome.overflow.joined()).compactMap { button, action in
+        let overflow = zip(bars.overflowButtons, bars.chrome.overflow.joined()).compactMap { button, action in
             action.item.map { BarTranscript.word($0, enabled: gtk_widget_get_sensitive(button.widget) != 0) }
         }
         return BarTranscript.said(
-            leading: groups(frame.leadingGroups), trailing: groups(frame.trailingGroups), overflow: overflow)
+            leading: groups(bars.leadingGroups), trailing: groups(bars.trailingGroups), overflow: overflow)
     }
 
-    /// The bar at the foot of `frame`'s page: each edge's groups as their boxes hold them, then its More's menu;
+    /// The bar at the foot of `bars`'s page: each edge's groups as their boxes hold them, then its More's menu;
     /// nothing while it shows none.
-    private func foot(of frame: GTKPageBars) -> String {
-        guard let foot = frame.footBar, gtk_widget_get_visible(foot.widget) != 0 else {
+    private func foot(of bars: GTKPageBars) -> String {
+        guard let foot = bars.bottomToolbar, gtk_widget_get_visible(foot.widget) != 0 else {
             return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
         let groups = { (atStart: Bool) in
@@ -52,7 +52,7 @@ extension GTKDriver {
     /// What the words on a bar standing for the toolbar's label `element` show: its words, and its picture; nil where
     /// no bar shows it.
     func labelHolds(_ property: PropertyKey, _ element: MountedElement) -> MemberValue? {
-        let labels = frames().flatMap { $0.labels + ($0.footBar?.labels ?? []) }
+        let labels = pageBars().flatMap { $0.labels + ($0.bottomToolbar?.labels ?? []) }
         guard let label = labels.first(where: { $0.action.item === element }) else { return nil }
         switch property {
         case .text: return String(cString: gtk_label_get_text(label.words.opaque)).memberValue
@@ -126,25 +126,25 @@ extension GTKDriver {
         guard let page = element.type == .page ? element : element.visiblePage else {
             throw DriverCannot(reading: property, of: element)
         }
-        let frame = try frame(of: page)
-        renderer?.layOut()
+        let bars = try bars(of: page)
+        runtime?.layOut()
         switch property {
         case .barBackground:
             // What the header's class paints - a color, a blur's stand-in among them, whose pixels mix with what lies
             // under it, read as the blur it stands in for, as GNOME blurs nothing inside a window; or a gradient.
             return Self.barPaint(
-                of: frame.header, width: Double(gtk_widget_get_width(frame.header)),
-                height: Double(gtk_widget_get_height(frame.header)))?.memberValue
+                of: bars.header, width: Double(gtk_widget_get_width(bars.header)),
+                height: Double(gtk_widget_get_height(bars.header)))?.memberValue
         case .barForegroundColor:
-            return Self.color(of: frame.header).memberValue
+            return Self.color(of: bars.header).memberValue
         default: throw DriverCannot(reading: property, of: element)
         }
     }
 
     /// The button of the toolbar item `element`, on the bar or in the overflow's menu; nil where no bar shows it.
     func actionButton(of element: MountedElement) throws -> GTKButtonView? {
-        for frame in frames() {
-            if let foot = frame.footBar {
+        for bars in pageBars() {
+            if let foot = bars.bottomToolbar {
                 let onBar = (foot.actions.leading + foot.actions.trailing).joined().filter { !$0.isLabel }
                 if let at = onBar.firstIndex(where: { $0.item === element }), at < foot.buttons.count {
                     return foot.buttons[at]
@@ -154,34 +154,34 @@ extension GTKDriver {
                     return foot.overflowButtons[at]
                 }
             }
-            let onBar = (frame.chrome.leading + frame.chrome.trailing).flatMap { $0 }.filter { !$0.isLabel }
-            if let at = onBar.firstIndex(where: { $0.item === element }), at < frame.buttons.count {
-                return frame.buttons[at]
+            let onBar = (bars.chrome.leading + bars.chrome.trailing).flatMap { $0 }.filter { !$0.isLabel }
+            if let at = onBar.firstIndex(where: { $0.item === element }), at < bars.buttons.count {
+                return bars.buttons[at]
             }
-            if let at = Array(frame.chrome.overflow.joined()).firstIndex(where: { $0.item === element }),
-               at < frame.overflowButtons.count {
-                return frame.overflowButtons[at]
+            if let at = Array(bars.chrome.overflow.joined()).firstIndex(where: { $0.item === element }),
+               at < bars.overflowButtons.count {
+                return bars.overflowButtons[at]
             }
         }
         return nil
     }
 
     /// The frame whose header bar stands over `page`: the innermost holding its view.
-    func frame(of page: MountedElement) throws -> GTKPageBars {
+    func bars(of page: MountedElement) throws -> GTKPageBars {
         guard let view = (page.native as? GTKElement)?.view else { throw DriverCannot("read the bar of \(page.type.name)") }
-        let holding = frames().filter { $0.page === view || gtk_widget_is_ancestor(view.widget, $0.widget) != 0 }
-        guard let innermost = holding.first(where: { frame in
-            !holding.contains { $0 !== frame && gtk_widget_is_ancestor($0.widget, frame.widget) != 0 }
+        let holding = pageBars().filter { $0.page === view || gtk_widget_is_ancestor(view.widget, $0.widget) != 0 }
+        guard let innermost = holding.first(where: { bars in
+            !holding.contains { $0 !== bars && gtk_widget_is_ancestor($0.widget, bars.widget) != 0 }
         }) else { throw DriverCannot("read the bar of \(page.type.name)") }
         return innermost
     }
 
     /// Every page's frame the window shows: a page by itself, a stack's pages, a split view's panes, a sheet's page.
-    func frames() -> [GTKPageBars] {
-        guard let renderer else { return [] }
-        return (renderer.window?.pageFrame.map { [$0] } ?? []) + renderer.views(GTKNavigationStackView.self).flatMap(\.frames)
-            + renderer.views(GTKSplitView.self).flatMap { [$0.sidebarFrame, $0.detailFrame].compactMap { $0 } }
-            + renderer.windows.flatMap { $0.sheets.compactMap(\.sheet.frame) }
+    func pageBars() -> [GTKPageBars] {
+        guard let runtime else { return [] }
+        return (runtime.window?.pageBars.map { [$0] } ?? []) + runtime.views(GTKNavigationStackView.self).flatMap(\.pageBars)
+            + runtime.views(GTKSplitView.self).flatMap { [$0.sidebarBars, $0.detailBars].compactMap { $0 } }
+            + runtime.windows.flatMap { $0.sheets.compactMap(\.sheet.frame) }
     }
 }
 

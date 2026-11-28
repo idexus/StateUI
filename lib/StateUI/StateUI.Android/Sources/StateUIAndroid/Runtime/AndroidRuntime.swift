@@ -115,21 +115,21 @@ final class AndroidRuntime {
         // new window alone.
         if let previous { Java.call(previous.root.reference, JavaAPI.removeAllViews) }
 
-        let renderer = AndroidRuntime(context: context, root: root, density: density)
-        shared = renderer
+        let host = AndroidRuntime(context: context, root: root, density: density)
+        shared = host
         // The same root - a new density - is watched already.
         if previous.map({ Java.jni.IsSameObject(Java.env, $0.root.reference, root.reference) == 0 }) ?? true {
-            renderer.watchLayout()
+            host.watchLayout()
         }
-        if let previous { renderer.scenes = previous.scenes }
-        renderer.start(restoringKept: previous == nil, restoringScenes: !sceneStands, turns: AndroidDoorbell.install)
+        if let previous { host.scenes = previous.scenes }
+        host.start(restoringKept: previous == nil, restoringScenes: !sceneStands, turns: AndroidDoorbell.install)
         AndroidMainQueue.watch()
         if previous != nil {
             // The activity before left its dialogs unanswered: the question showing is asked again in this one.
             actToolkit.forgetDialogs()
             acts.askAgain()
         }
-        return renderer
+        return host
     }
 
     /// Hears every layout pass and scroll of the root's window: where a view stands may have moved.
@@ -153,8 +153,8 @@ final class AndroidRuntime {
     }
 
     /// The pages the window presents over its page.
-    private lazy var modals = AndroidSheets(root: root, reducesMotion: reducesMotion)
-    var modalsForTesting: AndroidSheets { modals }
+    private lazy var sheets = AndroidSheets(root: root, reducesMotion: reducesMotion)
+    var sheetsForTesting: AndroidSheets { sheets }
 
     /// Android's part of the acts every host performs, the files the user opens and saves and what the system
     /// launches, and the host layer's performer of them - the process's: a question, a document chosen or a script
@@ -282,7 +282,7 @@ final class AndroidRuntime {
             AndroidEnvironment.report(to: runtime.core, activity: context.reference)
             Java.call(root.reference, JavaAPI.requestLayout)
         }
-        modals.standAtTheirSizes()
+        sheets.standAtTheirSizes()
         standUnderTheWindowsInsets()
     }
 
@@ -337,7 +337,7 @@ final class AndroidRuntime {
             showBackground(traits.background.painted)
             for page in window.pages { (page.native as? AndroidElement)?.paintBackground() }
             // The surfaces over the page stand on it too: the sheets, and the sidebars over the detail.
-            modals.ground()
+            sheets.ground()
             for split in window.splitViews { (split.native as? AndroidElement)?.groundSidebar() }
         }
         if let (_, arrangement) = changes.arrangement {
@@ -349,9 +349,9 @@ final class AndroidRuntime {
                 Java.call(root.reference, JavaAPI.addViewAt, .object(page.reference), .int(0))
             }
         }
-        if let sheets = changes.sheets { modals.present(sheets) }
-        if let sheetOverlays = changes.sheetOverlays { modals.lay(sheetOverlays) }
-        modals.standAtTheirSizes()
+        if let sheets = changes.sheets { self.sheets.present(sheets) }
+        if let sheetOverlays = changes.sheetOverlays { sheets.lay(sheetOverlays) }
+        sheets.standAtTheirSizes()
         standUnderTheWindowsInsets()
         showStatusWords()
         // The pages losing their bottom view let go of it before the one shown takes it: one view stands in one place.
@@ -401,7 +401,7 @@ final class AndroidRuntime {
     private func standUnderTheWindowsInsets() {
         (shownWindow.arrangement?.android.view as? AndroidLayoutView)?.roomInsets = windowInsets
         for overlay in shownWindow.overlays { (overlay.android.view as? AndroidLayoutView)?.roomInsets = windowInsets }
-        modals.standUnder(windowInsets)
+        sheets.standUnder(windowInsets)
     }
 
     /// Shows the first window's chrome again where a frame moved what it shows (`WindowChrome.follows`): its title,

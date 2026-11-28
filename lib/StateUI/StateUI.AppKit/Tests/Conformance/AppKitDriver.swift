@@ -70,7 +70,7 @@ final class AppKitDriver: HostDriver {
     }
 
     /// The host the driver started last.
-    private(set) var renderer: AppKitRuntime?
+    private(set) var runtime: AppKitRuntime?
 
     var register: HostRegister { AppKitRealization.register }
 
@@ -110,24 +110,24 @@ final class AppKitDriver: HostDriver {
     private func run(
         clock: DriverClock?, reducesMotion: Bool, _ application: @escaping @MainActor () -> any Application
     ) -> MountedTree {
-        restorable = renderer.map { Self.encoded($0.windowsForTesting) } ?? []
+        restorable = runtime.map { Self.encoded($0.windowsForTesting) } ?? []
         close()
         Renderer.shared.setApplication(application())
         written.listen()
-        let renderer = testRuntime(
+        let runtime = testRuntime(
             resourceDirectory: Self.pictures, preferences: store, clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
-        self.renderer = renderer
+        self.runtime = runtime
         Self.emptyFiles()
-        renderer.fileToolkit.holdsLaunchesForTesting = true
-        renderer.actToolkit.announcedForTesting = []
+        runtime.fileToolkit.holdsLaunchesForTesting = true
+        runtime.actToolkit.announcedForTesting = []
         // A pasteboard of the driver's own name: a run never writes over the user's clipboard.
-        renderer.actToolkit.pasteboard = NSPasteboard(name: NSPasteboard.Name("org.stateui.conformance"))
-        AppKitRestorationBroker.shared.host = renderer
+        runtime.actToolkit.pasteboard = NSPasteboard(name: NSPasteboard.Name("org.stateui.conformance"))
+        AppKitRestorationBroker.shared.host = runtime
         for window in restorable { Self.restore(window) }
-        renderer.startForTesting()
-        comeToTheFront(renderer.windowsForTesting.first?.window)
-        return renderer.runtime.tree
+        runtime.startForTesting()
+        comeToTheFront(runtime.windowsForTesting.first?.window)
+        return runtime.runtime.tree
     }
 
     /// Each window's restorable state as the system keeps it: what its delegate encodes, and its frame.
@@ -163,27 +163,27 @@ final class AppKitDriver: HostDriver {
         autoreleasepool {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
             _ = HostBoundary.runJobs()
-            guard let renderer else { return }
-            renderer.runtime.pump.turn()
-            if renderer.frameClock.held { renderer.displayFrameForTesting() }
+            guard let runtime else { return }
+            runtime.runtime.pump.turn()
+            if runtime.frameClock.held { runtime.displayFrameForTesting() }
             layOutWindows()
         }
     }
 
     func close() {
-        renderer?.finish()
-        renderer = nil
+        runtime?.finish()
+        runtime = nil
     }
 
     /// Lays each window out as the display cycle does: the windows stand off the screen, where none runs. A user
     /// sees a window laid out, and acts on it laid out.
     /// Design: docs/design/platforms/appkit/conformance.md#windows
     func layOutWindows() {
-        for controller in renderer?.windowsForTesting ?? [] { controller.window?.layoutIfNeeded() }
+        for controller in runtime?.windowsForTesting ?? [] { controller.window?.layoutIfNeeded() }
     }
 
     func turn() {
-        renderer?.runtime.pump.turn()
+        runtime?.runtime.pump.turn()
     }
 
     /// The edge the band under the toolbar shows over `page`: the band of the room nearest the page's view.
@@ -199,7 +199,7 @@ final class AppKitDriver: HostDriver {
     }
 
     func frame() {
-        renderer?.displayFrameForTesting()
+        runtime?.displayFrameForTesting()
         layOutWindows()
     }
 

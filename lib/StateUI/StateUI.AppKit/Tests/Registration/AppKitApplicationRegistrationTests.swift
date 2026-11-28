@@ -123,18 +123,18 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
 
     /// Pumps until `done` holds.
     @MainActor
-    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
+    private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
+            host.runtime.pump.turn()
         }
     }
 
     /// The last thing the page said.
     @MainActor
-    private func said(_ renderer: AppKitRuntime) -> String? {
-        renderer.nativeViews(AppKitTextView.self).last?.textForTesting.string
+    private func said(_ host: AppKitRuntime) -> String? {
+        host.nativeViews(AppKitTextView.self).last?.textForTesting.string
     }
 
     /// The application's own element is made by its registration and takes the
@@ -143,10 +143,10 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     func testTheApplicationsOwnElementIsMadeAndTakesItsProperty() throws {
         registerLamp()
 
-        let renderer = AppKitRuntime.running { Pulling() }
-        defer { renderer.finish() }
+        let host = AppKitRuntime.running { Pulling() }
+        defer { host.finish() }
 
-        let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
+        let lamp = try XCTUnwrap(host.nativeViews(LampView.self).first)
         XCTAssertTrue(lamp.lit, "the registration put the described value on the view")
     }
 
@@ -156,14 +156,14 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     func testAnEventTheApplicationsViewRaisesReachesItsHandler() throws {
         registerLamp()
 
-        let renderer = AppKitRuntime.running { Pulling() }
-        defer { renderer.finish() }
-        let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
+        let host = AppKitRuntime.running { Pulling() }
+        defer { host.finish() }
+        let lamp = try XCTUnwrap(host.nativeViews(LampView.self).first)
 
         lamp.pull()
-        settle(renderer) { said(renderer) != "-" }
+        settle(host) { said(host) != "-" }
 
-        XCTAssertEqual(said(renderer), "pulled 1")
+        XCTAssertEqual(said(host), "pulled 1")
     }
 
     /// An act AIMED at the application's own element is handed that element's
@@ -172,16 +172,16 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     func testAnAimedActIsHandedTheApplicationsOwnView() throws {
         registerLamp()
 
-        let renderer = AppKitRuntime.running { Pulling() }
-        defer { renderer.finish() }
-        let lamp = try XCTUnwrap(renderer.nativeViews(LampView.self).first)
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        let host = AppKitRuntime.running { Pulling() }
+        defer { host.finish() }
+        let lamp = try XCTUnwrap(host.nativeViews(LampView.self).first)
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         XCTAssertEqual(lamp.flashes, 0)
 
         button.clickForTesting()
-        settle(renderer) { said(renderer) != "-" }
+        settle(host) { said(host) != "-" }
 
-        XCTAssertEqual(said(renderer), "flashed")
+        XCTAssertEqual(said(host), "flashed")
         XCTAssertEqual(lamp.flashes, 1, "the performer was handed the aimed view itself")
     }
 

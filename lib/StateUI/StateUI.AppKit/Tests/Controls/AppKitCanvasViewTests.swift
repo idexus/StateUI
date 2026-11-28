@@ -88,10 +88,10 @@ final class AppKitCanvasViewTests: XCTestCase {
 
     @MainActor
     func testHostPatchMapsTheDrawing() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
-        defer { renderer.finish() }
+        defer { host.finish() }
         let element = Canvas {
             Draw.fillColor(.blue)
             Draw.fillEllipse(x: 0, y: 0, width: 20, height: 20)
@@ -99,9 +99,9 @@ final class AppKitCanvasViewTests: XCTestCase {
         var canvas = HostPatch(id: .named("canvas"), type: .canvas)
         canvas.properties[.drawing] = try XCTUnwrap(element.node.props[.drawing])
 
-        renderer.applyForTesting(tree(canvas))
+        host.applyForTesting(tree(canvas))
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("canvas")) as? AppKitCanvasView)
+            host.viewForTesting(id: .named("canvas")) as? AppKitCanvasView)
         XCTAssertEqual(native.instructionsForTesting.count, 2)
         XCTAssertEqual(native.instructionsForTesting.last, .fillEllipse(Rect(x: 0, y: 0, width: 20, height: 20)))
     }

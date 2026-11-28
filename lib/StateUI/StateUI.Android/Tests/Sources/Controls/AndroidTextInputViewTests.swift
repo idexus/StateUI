@@ -218,8 +218,8 @@ final class AndroidTextInputViewTests: XCTestCase {
                 driver.close()
                 TestWindow.touchMode(true)
             }
-            let renderer = try XCTUnwrap(driver.renderer)
-            let typed = try XCTUnwrap(renderer.views(AndroidTextInputView.self).first)
+            let host = try XCTUnwrap(driver.runtime)
+            let typed = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
             XCTAssertTrue(Java.callBool(typed.reference, TestJava.requestFocus))
             TestWindow.touchMode(false)
 
@@ -233,8 +233,8 @@ final class AndroidTextInputViewTests: XCTestCase {
             }
 
             XCTAssertEqual(path.wrappedValue, [1])
-            let field = try XCTUnwrap(renderer.views(AndroidTextInputView.self).last)
-            let below = try XCTUnwrap(renderer.views(AndroidButtonView.self).first)
+            let field = try XCTUnwrap(host.views(AndroidTextInputView.self).last)
+            let below = try XCTUnwrap(host.views(AndroidButtonView.self).first)
             XCTAssertTrue(
                 Java.callBool(field.reference, TestJava.hasFocus), "the field the page aimed at, not \(TestWindow.focused)")
             XCTAssertFalse(Java.callBool(below.reference, TestJava.hasFocus), "the button below it")

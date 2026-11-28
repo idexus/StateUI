@@ -129,12 +129,12 @@ extension WebDriver {
         switch (element.type, property) {
         case (.window, WindowContract.title.token): return try WebBrowser.evaluate("document.title", on: 0)?.memberValue
         case (.window, .background):
-            guard let frame = renderer?.roster.controllers.first?.window.frame else { return nil }
+            guard let frame = runtime?.roster.controllers.first?.window.frame else { return nil }
             return .some(try color("getComputedStyle(e).backgroundColor", on: frame.node, unlessClear: true)
                 .map { StandIns.material(painted: $0).memberValue })
         case (.sheet, .background):
             let page = element.children.first
-            guard let sheet = renderer?.roster.controllers.lazy.flatMap(\.sheets).first(where: { $0.element === page })
+            guard let sheet = runtime?.roster.controllers.lazy.flatMap(\.sheets).first(where: { $0.element === page })
             else { return nil }
             return .some(try color("getComputedStyle(e).backgroundColor", on: sheet.sheet.dialogNode, unlessClear: true)
                 .map { Material.color($0).memberValue })
@@ -191,7 +191,7 @@ extension WebDriver {
 
     /// The bar `element` stands under: the bar of the sheet it stands in, else the window's.
     private func standingBar(over element: MountedElement) throws -> WebWindowBar {
-        guard let controller = renderer?.roster.controllers.first else { throw DriverCannot("find the window's bar") }
+        guard let controller = runtime?.roster.controllers.first else { throw DriverCannot("find the window's bar") }
         let sheet = controller.sheets.last { shown in
             var each: MountedElement? = element
             while let found = each, found !== shown.element { each = found.parent }

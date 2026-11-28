@@ -66,13 +66,13 @@ final class AppKitMapViewTests: XCTestCase {
         HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000))
                 .markers { MapMarker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home") }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        let map = try XCTUnwrap(renderer.nativeViews(AppKitMapView.self).first)
+        let map = try XCTUnwrap(host.nativeViews(AppKitMapView.self).first)
         let pin = try XCTUnwrap(map.annotations.compactMap { $0 as? MapKitMarker }.first)
         let marker = MKMarkerAnnotationView(annotation: pin, reuseIdentifier: nil)
         map.dressCallout(marker, of: pin)

@@ -24,7 +24,7 @@ final class WebDriverAimTests: XCTestCase {
                 Button("Another").onClicked {}.id("another")
             }
         }
-        defer { driver.renderer?.finish() }
+        defer { driver.runtime?.finish() }
         shows.wrappedValue = true
         var button: MountedElement?
         for _ in 0..<10 {

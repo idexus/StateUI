@@ -75,7 +75,7 @@ final class AndroidDriver: HostDriver {
     }
 
     /// The host the driver started last.
-    private(set) var renderer: AndroidRuntime?
+    private(set) var runtime: AndroidRuntime?
 
     /// What the hosts wrote to their log since the last one started.
     private let written = AndroidLogLines()
@@ -108,38 +108,38 @@ final class AndroidDriver: HostDriver {
         Renderer.shared.setApplication(application())
         let window = TestContext.window!
         let root = Java.new(TestJava.frameLayout, TestJava.newFrameLayout, .object(window.reference))
-        let renderer = AndroidRuntime(
+        let runtime = AndroidRuntime(
             context: window, root: root, density: 2, clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
-        AndroidRuntime.shared = renderer
-        self.renderer = renderer
-        renderer.actToolkit.announcedForTesting = []
-        renderer.actToolkit.holdsShareForTesting = true
+        AndroidRuntime.shared = runtime
+        self.runtime = runtime
+        runtime.actToolkit.announcedForTesting = []
+        runtime.actToolkit.holdsShareForTesting = true
         Java.call(window.reference, Self.setContentView, .object(root.reference))
         Java.callStatic(Self.testPixels, Self.paintNothing, .object(window.reference))
         AndroidKeptValues.writeScenes("", context: window.reference)  // no scenes an earlier case kept
         Java.callStatic(Self.files, Self.holdForTesting)
         filesFolder = Java.frame { Java.text(Java.callStaticObject(Self.testFiles, Self.emptied, .object(window.reference))) }
-        renderer.start()
+        runtime.start()
         layOut()
         // The activity comes to the front: onResume.
-        renderer.setPhase(.active)
-        return renderer.runtime.tree
+        runtime.setPhase(.active)
+        return runtime.runtime.tree
     }
 
     /// Lays the root out in the room its window gives it, and tells the host so, as the window's traversal does - at
     /// once, so a case acts on what it shows and reads what a frame changed without waiting for the display's next.
     /// Design: docs/design/platforms/android/conformance.md#layout
     private func layOut() {
-        guard let renderer else { return }
+        guard let runtime else { return }
         // A root just shown stands at no size until the window's traversal: its window's content frame gives it.
-        let frame = Java.callObject(renderer.root.reference, Self.getParent)
-        let room = frame ?? renderer.root.reference
+        let frame = Java.callObject(runtime.root.reference, Self.getParent)
+        let room = frame ?? runtime.root.reference
         let width = Java.callInt(room, TestJava.getWidth)
         let height = Java.callInt(room, TestJava.getHeight)
         Java.release(local: frame)
-        if width > 0, height > 0 { renderer.layOut(width: width, height: height) }
-        renderer.runtime.frames.laidOut()
+        if width > 0, height > 0 { runtime.layOut(width: width, height: height) }
+        runtime.runtime.frames.laidOut()
     }
 
     /// What the hosts wrote to their log since the driver last started one.
@@ -154,26 +154,26 @@ final class AndroidDriver: HostDriver {
     /// Lets the last host's tree go - the questions it put over the window, the keyboard and the focus with it - as
     /// an activity's end does: each case starts in a window as a new activity's.
     func close() {
-        renderer?.finish()
-        renderer = nil
+        runtime?.finish()
+        runtime = nil
         told = (0, 0, 0)
     }
 
     func step() {
         Self.runLooper(10)
         _ = HostBoundary.runJobs()
-        guard let renderer else { return }
-        renderer.runtime.pump.turn()
+        guard let runtime else { return }
+        runtime.runtime.pump.turn()
         layOut()
-        if renderer.frameClock.held { renderer.frame() }
+        if runtime.frameClock.held { runtime.frame() }
     }
 
     func turn() {
-        renderer?.runtime.pump.turn()
+        runtime?.runtime.pump.turn()
     }
 
     func frame() {
-        renderer?.frame()
+        runtime?.frame()
         layOut()
     }
 
@@ -225,9 +225,9 @@ final class AndroidDriver: HostDriver {
 
     /// Tells the host what the driver says stands over the window, in pixels, as Android reports a window's insets.
     private func tellInsets() {
-        guard let renderer else { return }
-        func pixels(_ points: Double) -> Int32 { Int32((points * renderer.density).rounded()) }
-        renderer.insetsChanged(
+        guard let runtime else { return }
+        func pixels(_ points: Double) -> Int32 { Int32((points * runtime.density).rounded()) }
+        runtime.insetsChanged(
             left: 0, top: pixels(told.top), right: 0, bottom: pixels(told.bottom), keyboard: pixels(told.keyboard))
     }
 
@@ -238,12 +238,12 @@ final class AndroidDriver: HostDriver {
 
     /// What the chooser the host holds offers: its words, then its address on a line of its own.
     func shared(over element: MountedElement) throws -> String? {
-        renderer?.actToolkit.sharing?.shared.together
+        runtime?.actToolkit.sharing?.shared.together
     }
 
     /// What the host handed Android to say to the screen reader, in order.
     func announced() throws -> [String] {
-        renderer?.actToolkit.announcedForTesting ?? []
+        runtime?.actToolkit.announcedForTesting ?? []
     }
 
     /// What the relay handed the system to launch, in order: an address as written, a document by its name.
@@ -279,12 +279,12 @@ final class AndroidDriver: HostDriver {
     /// Whether a press at `point` of the view reaches it or what stands in it, by the rule Android's layouts hand a
     /// touch by (`StateUIViewGroup.reaches`): from the window's root, the frontmost view under it at each level.
     func reaches(_ element: MountedElement, at point: Point) throws -> Bool {
-        guard let renderer, let native = element.native as? AndroidElement, let view = native.view else {
+        guard let runtime, let native = element.native as? AndroidElement, let view = native.view else {
             throw DriverCannot("read what reaches \(element.type.name)")
         }
         layOut()
         let window = Java.ints([0, 0])
-        Java.call(renderer.root.reference, JavaAPI.getLocationInWindow, .object(window))
+        Java.call(runtime.root.reference, JavaAPI.getLocationInWindow, .object(window))
         let origin = window.map(Java.intsOf) ?? [0, 0]
         Java.release(local: window)
         // The point is of the element's laid-out rectangle, no transform in it.
@@ -292,7 +292,7 @@ final class AndroidDriver: HostDriver {
         let x = Float((corner.x + point.x) * view.density) - Float(origin[0])
         let y = Float((corner.y + point.y) * view.density) - Float(origin[1])
         return Java.callStaticBool(
-            JavaAPI.viewGroupHost, Self.reachesAt, .object(renderer.root.reference), .float(x), .float(y),
+            JavaAPI.viewGroupHost, Self.reachesAt, .object(runtime.root.reference), .float(x), .float(y),
             .object(view.outermost))
     }
 

@@ -24,19 +24,19 @@ final class GTKPagesTests: XCTestCase {
                 }
             }
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
-            XCTAssertEqual(navigation.frames.map(\.chrome.title), ["Root"])
+            XCTAssertEqual(navigation.pageBars.map(\.chrome.title), ["Root"])
             XCTAssertEqual(host.windowTitle, "Root")
             XCTAssertFalse(host.goBack(), "no way back from the root")
 
             path.wrappedValue.append(7)
             host.runtime.pump.turn()
-            XCTAssertEqual(navigation.frames.map(\.chrome.title), ["Root", "Detail 7"])
+            XCTAssertEqual(navigation.pageBars.map(\.chrome.title), ["Root", "Detail 7"])
             XCTAssertEqual(navigation.visiblePageTitle, "Detail 7", "GTK shows the pushed page")
             XCTAssertEqual(host.windowTitle, "Detail 7")
 
             XCTAssertTrue(host.goBack())
             XCTAssertEqual(path.wrappedValue, [], "the user's back pops the page")
-            XCTAssertEqual(navigation.frames.map(\.chrome.title), ["Root"])
+            XCTAssertEqual(navigation.pageBars.map(\.chrome.title), ["Root"])
             XCTAssertEqual(host.windowTitle, "Root")
         }
     }
@@ -94,11 +94,11 @@ final class GTKPagesTests: XCTestCase {
     func testAPageByItselfStandsInAFrameWithItsHeaderBar() throws {
         try onUIThread {
             let host = GTKRuntime.running { TitledPage(title: "Alone") }
-            let frame = try XCTUnwrap(host.window?.pageFrame)
+            let bars = try XCTUnwrap(host.window?.pageBars)
 
-            XCTAssertEqual(frame.chrome.title, "Alone")
+            XCTAssertEqual(bars.chrome.title, "Alone")
             XCTAssertEqual(host.windowTitle, "Alone")
-            XCTAssertTrue(gtk_widget_get_parent(frame.page.widget) != nil, "the page stands in the frame")
+            XCTAssertTrue(gtk_widget_get_parent(bars.page.widget) != nil, "the page stands in the frame")
         }
     }
 
@@ -118,12 +118,12 @@ final class GTKPagesTests: XCTestCase {
                     TitledPage(title: "Note")
                 }
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
-            XCTAssertEqual(frame.buttons.map(\.text), ["Add", "Save"])
-            XCTAssertEqual(frame.overflowButtons.map(\.text), ["Delete"])
-            XCTAssertEqual(gtk_widget_get_sensitive(frame.buttons[0].widget), 0, "Add cannot be chosen")
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            XCTAssertEqual(bars.buttons.map(\.text), ["Add", "Save"])
+            XCTAssertEqual(bars.overflowButtons.map(\.text), ["Delete"])
+            XCTAssertEqual(gtk_widget_get_sensitive(bars.buttons[0].widget), 0, "Add cannot be chosen")
 
-            for button in frame.buttons + frame.overflowButtons where gtk_widget_get_sensitive(button.widget) != 0 {
+            for button in bars.buttons + bars.overflowButtons where gtk_widget_get_sensitive(button.widget) != 0 {
                 button.click()
             }
             host.runtime.pump.turn()
@@ -154,7 +154,7 @@ final class GTKPagesTests: XCTestCase {
             gtk_widget_grab_focus(host.views(GTKButtonView.self)[0].widget)
             host.settle { false }
             XCTAssertNotNil(host.window?.typed, "the window keeps the words typed into")
-            let main = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last?.mainMenu)
+            let main = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last?.mainMenu)
             @MainActor func choose(_ command: EditCommand) throws {
                 let named = main.menu.edits[command]
                 let name = try XCTUnwrap(named, "the Edit menu holds \(command)")
@@ -201,9 +201,9 @@ final class GTKPagesTests: XCTestCase {
             more.wrappedValue = true
             host.runtime.pump.turn()
 
-            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
-            XCTAssertEqual(frame.overflowButtons.count, 2)
-            XCTAssertEqual(gtk_widget_get_last_child(frame.endBox), frame.mainMenu?.button, "the main menu stands last")
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            XCTAssertEqual(bars.overflowButtons.count, 2)
+            XCTAssertEqual(gtk_widget_get_last_child(bars.endBox), bars.mainMenu?.button, "the main menu stands last")
         }
     }
 
@@ -235,9 +235,9 @@ final class GTKPagesTests: XCTestCase {
                 GTKTestHost.children(of: list).map { String(cString: gtk_widget_get_css_name($0)) == "separator" ? "-" : "item" }
             }
 
-            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
-            XCTAssertEqual(rows(frame.overflowListForTesting), ["item", "item", "-", "item"])
-            XCTAssertEqual(rows(try XCTUnwrap(frame.footBar).moreListForTesting), ["item", "-", "item"])
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            XCTAssertEqual(rows(bars.overflowListForTesting), ["item", "item", "-", "item"])
+            XCTAssertEqual(rows(try XCTUnwrap(bars.bottomToolbar).moreListForTesting), ["item", "-", "item"])
         }
     }
 
@@ -248,8 +248,8 @@ final class GTKPagesTests: XCTestCase {
             let host = GTKRuntime.running {
                 TitledPage(title: "Notes", actions: [ToolbarButton("Later").placement(at: .overflow)])
             }
-            let frame = try XCTUnwrap(host.window?.pageFrame)
-            let more = try XCTUnwrap(gtk_widget_get_last_child(frame.endBox))
+            let bars = try XCTUnwrap(host.window?.pageBars)
+            let more = try XCTUnwrap(gtk_widget_get_last_child(bars.endBox))
             XCTAssertEqual(gtk_widget_get_tooltip_text(more).map { String(cString: $0) }, CoreLink().chromeWords.more)
         }
     }
@@ -265,16 +265,16 @@ final class GTKPagesTests: XCTestCase {
                     ToolbarButton("Later").icon("test_wide.png").placement(at: .overflow),
                 ])
             }
-            let frame = try XCTUnwrap(host.window?.pageFrame)
-            let wide = try XCTUnwrap(frame.buttons.first)
+            let bars = try XCTUnwrap(host.window?.pageBars)
+            let wide = try XCTUnwrap(bars.buttons.first)
             let image = try XCTUnwrap(gtk_button_get_child(wide.widget.of(GtkButton.self)))
 
             XCTAssertEqual(g_type_name(UnsafeMutablePointer<GTypeInstance>(image.opaque).pointee.g_class.pointee.g_type)
                 .map { String(cString: $0) }, "GtkImage")
             XCTAssertNotEqual(gtk_widget_has_css_class(wide.widget, "image-button"), 0)
             XCTAssertEqual(gtk_widget_get_tooltip_text(wide.widget).map { String(cString: $0) }, "Wide")
-            XCTAssertEqual(frame.buttons.map(\.text), ["", "Lost"])
-            XCTAssertEqual(frame.overflowButtons.map(\.text), ["Later"])
+            XCTAssertEqual(bars.buttons.map(\.text), ["", "Lost"])
+            XCTAssertEqual(bars.overflowButtons.map(\.text), ["Later"])
         }
     }
 
@@ -289,11 +289,11 @@ final class GTKPagesTests: XCTestCase {
                     ToolbarButton("Later").placement(at: .overflow),
                 ])
             }
-            let frame = try XCTUnwrap(host.window?.pageFrame)
-            let remove = try XCTUnwrap(frame.buttons.first)
+            let bars = try XCTUnwrap(host.window?.pageBars)
+            let remove = try XCTUnwrap(bars.buttons.first)
             XCTAssertNotEqual(gtk_widget_has_css_class(remove.widget, "destructive-action"), 0)
 
-            let colors = frame.overflowButtons.map { button in
+            let colors = bars.overflowButtons.map { button in
                 var color = GdkRGBA()
                 gtk_widget_get_color(button.widget, &color)
                 return color
@@ -316,11 +316,11 @@ final class GTKPagesTests: XCTestCase {
                 .barBackground(Color(hex: 0xFF0000))
                 .barForegroundColor(Color(hex: 0xFFFFFF))
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
             host.layOut()
 
-            XCTAssertNotEqual(gtk_widget_has_css_class(frame.header, "stateui-bar-bFF0000FF-fFFFFFFFF"), 0)
-            XCTAssertEqual(GTKTestHost.pixels(of: frame.header, at: [(4, 4)]), [0xFFFF_0000])
+            XCTAssertNotEqual(gtk_widget_has_css_class(bars.header, "stateui-bar-bFF0000FF-fFFFFFFFF"), 0)
+            XCTAssertEqual(GTKTestHost.pixels(of: bars.header, at: [(4, 4)]), [0xFFFF_0000])
         }
     }
 
@@ -334,12 +334,12 @@ final class GTKPagesTests: XCTestCase {
                     TitledPage(title: "Next")
                 }
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
             host.layOut()
 
             // Past the words, where the page's box shows alone.
-            let (width, height) = (gtk_widget_get_width(frame.page.widget), gtk_widget_get_height(frame.page.widget))
-            XCTAssertEqual(GTKTestHost.pixels(of: frame.page.widget, at: [(Double(width) - 4, Double(height) - 4)]), [0xFFFF_0000])
+            let (width, height) = (gtk_widget_get_width(bars.page.widget), gtk_widget_get_height(bars.page.widget))
+            XCTAssertEqual(GTKTestHost.pixels(of: bars.page.widget, at: [(Double(width) - 4, Double(height) - 4)]), [0xFFFF_0000])
         }
     }
 
@@ -354,12 +354,12 @@ final class GTKPagesTests: XCTestCase {
                 }
                 .pageBackground(Color(hex: 0xFF0000))
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
             host.layOut()
 
             // Past the words, where the page's box shows alone.
-            let (width, height) = (gtk_widget_get_width(frame.page.widget), gtk_widget_get_height(frame.page.widget))
-            XCTAssertEqual(GTKTestHost.pixels(of: frame.page.widget, at: [(Double(width) - 4, Double(height) - 4)]), [0xFFFF_0000])
+            let (width, height) = (gtk_widget_get_width(bars.page.widget), gtk_widget_get_height(bars.page.widget))
+            XCTAssertEqual(GTKTestHost.pixels(of: bars.page.widget, at: [(Double(width) - 4, Double(height) - 4)]), [0xFFFF_0000])
         }
     }
 
@@ -383,14 +383,14 @@ final class GTKPagesTests: XCTestCase {
             searching.wrappedValue = true
             host.settle { navigation.visiblePageTitle == "Search" }
             XCTAssertEqual(navigation.visiblePageTitle, "Search")
-            XCTAssertEqual(navigation.frames.map(\.chrome.title), ["Search"])
+            XCTAssertEqual(navigation.pageBars.map(\.chrome.title), ["Search"])
             XCTAssertNotNil(host.views(GTKTextFieldView.self).first.flatMap { gtk_widget_get_mapped($0.widget) != 0 ? $0 : nil },
                             "its title view shows")
             XCTAssertEqual(host.windowTitle, "Search")
 
             searching.wrappedValue = false
             host.settle { navigation.visiblePageTitle == "Reader" }
-            XCTAssertEqual(navigation.frames.map(\.chrome.title), ["Reader"])
+            XCTAssertEqual(navigation.pageBars.map(\.chrome.title), ["Reader"])
             XCTAssertEqual(host.windowTitle, "Reader")
         }
     }
@@ -689,11 +689,11 @@ final class GTKPagesTests: XCTestCase {
                     } destination: { _ in TitledPage(title: "Next") }
                     .barBackground(Color(hex: band))
                 }
-                let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
+                let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
                 host.layOut()
 
                 var color = GdkRGBA()
-                gtk_widget_get_color(frame.header, &color)
+                gtk_widget_get_color(bars.header, &color)
                 let shade = { (value: Float) in Int((value * 255).rounded()) }
                 XCTAssertEqual(
                     Color(red: shade(color.red), green: shade(color.green), blue: shade(color.blue)), words,
@@ -712,10 +712,10 @@ final class GTKPagesTests: XCTestCase {
                 .barBackground(Color(hex: 0x00FF00))
                 .barForegroundColor(Color(hex: 0xFFFFFF))
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
-            host.settle { gtk_widget_has_css_class(frame.header, "stateui-bar-b00FF00FF-fFFFFFFFF") != 0 }
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            host.settle { gtk_widget_has_css_class(bars.header, "stateui-bar-b00FF00FF-fFFFFFFFF") != 0 }
 
-            XCTAssertNotEqual(gtk_widget_has_css_class(frame.header, "stateui-bar-b00FF00FF-fFFFFFFFF"), 0)
+            XCTAssertNotEqual(gtk_widget_has_css_class(bars.header, "stateui-bar-b00FF00FF-fFFFFFFFF"), 0)
         }
     }
 
@@ -732,14 +732,14 @@ final class GTKPagesTests: XCTestCase {
             }
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
-            let root = try XCTUnwrap(navigation.frames.first)
+            let root = try XCTUnwrap(navigation.pageBars.first)
             XCTAssertTrue(root.chrome.titleView === field)
             XCTAssertTrue(adw_header_bar_get_title_widget(root.header.opaque) == field.widget)
 
             path.wrappedValue = [1]
             host.runtime.pump.turn()
-            XCTAssertNil(navigation.frames.last?.chrome.titleView)
-            XCTAssertEqual(navigation.frames.last?.chrome.title, "Result")
+            XCTAssertNil(navigation.pageBars.last?.chrome.titleView)
+            XCTAssertEqual(navigation.pageBars.last?.chrome.title, "Result")
             XCTAssertTrue(adw_header_bar_get_title_widget(root.header.opaque) == field.widget, "still the root's")
         }
     }
@@ -759,29 +759,29 @@ final class GTKPagesTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: false).projectedValue)
             }
             let window = try XCTUnwrap(host.window).widget
-            let frame = try XCTUnwrap(host.views(GTKSplitView.self).first?.detailFrame)
+            let bars = try XCTUnwrap(host.views(GTKSplitView.self).first?.detailBars)
             let least = { () -> Int32 in
                 var least: Int32 = 0
-                gtk_widget_measure(frame.header, GTK_ORIENTATION_HORIZONTAL, -1, &least, nil, nil, nil)
+                gtk_widget_measure(bars.header, GTK_ORIENTATION_HORIZONTAL, -1, &least, nil, nil, nil)
                 return least
             }
             for _ in 0..<3 { GTKTestHost.layOut(window, width: 1600, height: 600) }
-            XCTAssertTrue(frame.overflowButtons.isEmpty, "a wide window: every group on the bar")
+            XCTAssertTrue(bars.overflowButtons.isEmpty, "a wide window: every group on the bar")
             let wide = least()
 
             for _ in 0..<3 { GTKTestHost.layOut(window, width: 700, height: 600) }
-            XCTAssertGreaterThan(wide, gtk_widget_get_width(window) - gtk_widget_get_width(frame.header),
+            XCTAssertGreaterThan(wide, gtk_widget_get_width(window) - gtk_widget_get_width(bars.header),
                                  "the groups ask more than the narrowed window leaves the bar")
             // Past which widget around it the bar runs, unseen there - but for the pixel of its own edge a header
             // bar stands past its toolbar on each side.
             let overrun = { () -> [String] in
                 var past: [String] = []
-                var around = gtk_widget_get_parent(frame.header)
+                var around = gtk_widget_get_parent(bars.header)
                 while let each = around {
                     var from = graphene_point_t(x: 0, y: 0)
                     var to = graphene_point_t(x: 0, y: 0)
-                    _ = gtk_widget_compute_point(frame.header, each, &from, &to)
-                    if Int32(to.x.rounded(.down)) + gtk_widget_get_width(frame.header) > gtk_widget_get_width(each) + 1 {
+                    _ = gtk_widget_compute_point(bars.header, each, &from, &to)
+                    if Int32(to.x.rounded(.down)) + gtk_widget_get_width(bars.header) > gtk_widget_get_width(each) + 1 {
                         past.append(String(cString: g_type_name_from_instance(each.of(GTypeInstance.self))))
                     }
                     around = gtk_widget_get_parent(each)
@@ -789,13 +789,13 @@ final class GTKPagesTests: XCTestCase {
                 return past
             }
             XCTAssertEqual(overrun(), [], "the bar within everything around it, the window too")
-            XCTAssertLessThanOrEqual(least(), gtk_widget_get_width(frame.header), "every button within the bar")
-            let behind = frame.overflowButtons.map(\.text)
+            XCTAssertLessThanOrEqual(least(), gtk_widget_get_width(bars.header), "every button within the bar")
+            let behind = bars.overflowButtons.map(\.text)
             XCTAssertEqual(behind.last, "Duplicate", "the last group leaves first: \(behind)")
             XCTAssertFalse(behind.contains("Save"), "the first group stays on the bar")
 
             for _ in 0..<3 { GTKTestHost.layOut(window, width: 1600, height: 600) }
-            XCTAssertTrue(frame.overflowButtons.isEmpty, "given room, every group back on the bar")
+            XCTAssertTrue(bars.overflowButtons.isEmpty, "given room, every group back on the bar")
         }
     }
 
@@ -809,9 +809,9 @@ final class GTKPagesTests: XCTestCase {
                     TitledPage(title: "Bare", actions: [ToolbarButton("Save")], hidesBar: true)
                 }
             }
-            let frame = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.frames.last)
-            XCTAssertFalse(frame.chrome.showsBar)
-            XCTAssertEqual(adw_toolbar_view_get_reveal_top_bars(frame.widget.opaque), 0)
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            XCTAssertFalse(bars.chrome.showsBar)
+            XCTAssertEqual(adw_toolbar_view_get_reveal_top_bars(bars.widget.opaque), 0)
         }
     }
 }

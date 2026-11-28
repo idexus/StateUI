@@ -37,9 +37,9 @@ final class AppKitDropTests: XCTestCase {
     /// land in it.
     func testATargetComingUnderADragTakesItsDrop() throws {
         let landed = Landed()
-        let renderer = AppKitRuntime.running { SwappedTarget(landed: landed) }
-        defer { renderer.finish() }
-        let target = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+        let host = AppKitRuntime.running { SwappedTarget(landed: landed) }
+        defer { host.finish() }
+        let target = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
         let root = try XCTUnwrap(target.window?.contentView as? AppKitWindowContentView)
         let drops = try XCTUnwrap(root.drops)
         let carried = AppKitDrops.Carried(words: "words")
@@ -47,8 +47,8 @@ final class AppKitDropTests: XCTestCase {
         let middle = target.convert(NSPoint(x: target.bounds.midX, y: target.bounds.midY), to: nil)
         XCTAssertEqual(drops.entered(at: middle, carrying: carried, in: root), .copy, "the drag is over the target")
 
-        renderer.nativeViews(AppKitButtonView.self).first?.clickForTesting()
-        renderer.runtime.pump.turn()
+        host.nativeViews(AppKitButtonView.self).first?.clickForTesting()
+        host.runtime.pump.turn()
         root.layoutSubtreeIfNeeded()
 
         XCTAssertEqual(drops.moved(to: middle, carrying: carried, in: root), .copy, "the drag is over the new target")

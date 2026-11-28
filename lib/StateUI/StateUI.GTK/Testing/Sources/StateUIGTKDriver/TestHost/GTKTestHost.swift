@@ -145,23 +145,23 @@ extension GTKRuntime {
         application: @escaping @MainActor () -> any Application
     ) -> GTKRuntime {
         Renderer.shared.setApplication(application())
-        let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
+        let host = replacing(clock: clock, reducesMotion: reducesMotion)
         if !keeping {
-            unlink(GTKKeptValues.file(for: renderer.applicationID))
-            unlink(GTKKeptValues.scenesFile(for: renderer.applicationID))
+            unlink(GTKKeptValues.file(for: host.applicationID))
+            unlink(GTKKeptValues.scenesFile(for: host.applicationID))
         }
-        renderer.start()
+        host.start()
         GTKTestHost.pump(0.02)
-        renderer.layOut()
-        return renderer
+        host.layOut()
+        return host
     }
 
     /// A host whose tree takes only what a test applies; its root stands in the test's window. The core's own
     /// render is taken and set aside, so no frame renders the core's tree over the test's.
     static func bare(clock: DriverClock? = nil, reducesMotion: Bool = false) -> GTKRuntime {
-        let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
-        _ = renderer.runtime.core.render(baseline: 0)
-        return renderer
+        let host = replacing(clock: clock, reducesMotion: reducesMotion)
+        _ = host.runtime.core.render(baseline: 0)
+        return host
     }
 
     /// A host in place of the one before it, which leaves; its window closes.
@@ -171,11 +171,11 @@ extension GTKRuntime {
         shared?.finish()
         GTKTestHost.window.show(nil)
 
-        let renderer = GTKRuntime(
+        let host = GTKRuntime(
             application: GTKTestHost.application, clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
-        shared = renderer
-        return renderer
+        shared = host
+        return host
     }
 
     /// Ends this test host without changing its kept values or another host's windows.

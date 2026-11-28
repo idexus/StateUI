@@ -204,22 +204,22 @@ final class UIKitWindowController {
     }
 
     /// Each sheet's overlay layer, by its page.
-    private var sheetLayers: [ObjectIdentifier: UIKitOverlayView] = [:]
+    private var sheetOverlayViews: [ObjectIdentifier: UIKitOverlayView] = [:]
 
     /// Lays each sheet's overlays over that sheet, in its own layer; a sheet gone takes its layer with it.
     /// Design: docs/design/platforms/uikit/pages.md#a-sheets-overlays
     private func laySheetOverlays(_ sheets: [(sheet: MountedElement, overlays: [MountedElement])]) {
         let standing = Set(sheets.map { ObjectIdentifier($0.sheet) })
-        for (key, layer) in sheetLayers where !standing.contains(key) {
-            layer.removeFromSuperview()
-            sheetLayers[key] = nil
+        for (key, overlayView) in sheetOverlayViews where !standing.contains(key) {
+            overlayView.removeFromSuperview()
+            sheetOverlayViews[key] = nil
         }
         for (sheet, overlays) in sheets {
             guard let controller = sheet.uiKit.controller else { continue }
-            let layer = sheetLayers[ObjectIdentifier(sheet)] ?? UIKitOverlayView()
-            sheetLayers[ObjectIdentifier(sheet)] = layer
-            layer.stand(over: controller)
-            layer.lay(overlays.compactMap(\.uiKit.view))
+            let overlayView = sheetOverlayViews[ObjectIdentifier(sheet)] ?? UIKitOverlayView()
+            sheetOverlayViews[ObjectIdentifier(sheet)] = overlayView
+            overlayView.stand(over: controller)
+            overlayView.lay(overlays.compactMap(\.uiKit.view))
         }
     }
 }

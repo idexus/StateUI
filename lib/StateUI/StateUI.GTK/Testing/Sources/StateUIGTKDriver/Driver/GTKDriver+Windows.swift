@@ -13,7 +13,7 @@ import CStateUIGTK
 extension GTKDriver {
     /// The window `element` - a window element - is shown in.
     func window(of element: MountedElement) throws -> GTKWindow {
-        guard element.type == .window, let controller = renderer?.windows.first(where: { $0.element === element })
+        guard element.type == .window, let controller = runtime?.windows.first(where: { $0.element === element })
         else { throw DriverCannot("find the window of \(element.type.name)") }
         return controller.window
     }

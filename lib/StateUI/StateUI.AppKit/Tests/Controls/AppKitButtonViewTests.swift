@@ -29,7 +29,7 @@ final class AppKitButtonViewTests: XCTestCase {
             let button = AppKitButtonView(frame: NSRect(x: 0, y: 0, width: 100, height: 24))
             button.apply(
                 text: "Words enough to break across more than one line", image: nil, imagePosition: .noImage,
-                imageScaling: .scaleNone, font: .systemFont(ofSize: 13), textColor: .controlTextColor, tracking: 0,
+                imageScaling: .scaleNone, font: .systemFont(ofSize: 13), textColor: .controlTextColor, letterSpacing: 0,
                 backgroundColor: nil, strokeColor: nil, lineWidth: 0, shape: .rectangle,
                 lineBreakMode: wraps ? .byWordWrapping : .byClipping, wraps: wraps, enabled: true)
             button.widthAnchor.constraint(equalToConstant: 100).isActive = true
@@ -51,9 +51,9 @@ final class AppKitButtonViewTests: XCTestCase {
         AppKitButtonView.showsMenu = { _, _, _ in opened += 1 }
         defer { AppKitButtonView.showsMenu = showing }
         let enabled = State(wrappedValue: false)
-        let renderer = autoreleasepool { AppKitRuntime.running { SplitPage(enabled: enabled) } }
-        defer { renderer.finish() }
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        let host = autoreleasepool { AppKitRuntime.running { SplitPage(enabled: enabled) } }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         button.window?.contentView?.layoutSubtreeIfNeeded()
         func pressArrow() throws {
             let point = NSPoint(x: button.bounds.maxX - 6, y: button.bounds.midY)
@@ -68,7 +68,7 @@ final class AppKitButtonViewTests: XCTestCase {
         try pressArrow()
         XCTAssertEqual(opened, 0, "disabled, its arrow opens nothing")
         enabled.wrappedValue = true
-        renderer.runtime.pump.turn()
+        host.runtime.pump.turn()
         try pressArrow()
         XCTAssertGreaterThan(opened, 0, "enabled, its arrow opens its menu")
     }
@@ -85,7 +85,7 @@ final class AppKitButtonViewTests: XCTestCase {
             imageScaling: .scaleProportionallyUpOrDown,
             font: .systemFont(ofSize: 15),
             textColor: .systemPurple,
-            tracking: 2,
+            letterSpacing: 2,
             backgroundColor: .systemYellow,
             strokeColor: .systemBlue,
             lineWidth: 2,
@@ -113,7 +113,7 @@ final class AppKitButtonViewTests: XCTestCase {
             button.apply(
                 text: "Log out", image: NSImage(size: NSSize(width: 16, height: 16)), imagePosition: position,
                 imageScaling: .scaleProportionallyDown, font: .systemFont(ofSize: 13), textColor: .labelColor,
-                tracking: 0, backgroundColor: nil, strokeColor: nil, lineWidth: 0, shape: .rectangle,
+                letterSpacing: 0, backgroundColor: nil, strokeColor: nil, lineWidth: 0, shape: .rectangle,
                 lineBreakMode: .byTruncatingTail, wraps: false, enabled: true)
             let cell = try XCTUnwrap(button.cell as? NSButtonCell)
             let image = cell.imageRect(forBounds: button.bounds)
@@ -134,7 +134,7 @@ final class AppKitButtonViewTests: XCTestCase {
             imageScaling: .scaleNone,
             font: .systemFont(ofSize: 13),
             textColor: .controlTextColor,
-            tracking: 0,
+            letterSpacing: 0,
             backgroundColor: nil,
             strokeColor: nil,
             lineWidth: 1,
@@ -183,7 +183,7 @@ final class AppKitButtonViewTests: XCTestCase {
         let button = AppKitButtonView()
         button.apply(
             text: "Save", image: nil, imagePosition: .noImage, imageScaling: .scaleNone,
-            font: .systemFont(ofSize: 13), textColor: .labelColor, tracking: 0, backgroundColor: .systemBlue,
+            font: .systemFont(ofSize: 13), textColor: .labelColor, letterSpacing: 0, backgroundColor: .systemBlue,
             strokeColor: nil,
             lineWidth: 0, shape: .rectangle, lineBreakMode: .byTruncatingTail, wraps: false, enabled: true)
         let alpha = { Double(button.layer?.backgroundColor?.alpha ?? 0) }
@@ -205,7 +205,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// the layout direction.
     @MainActor
     func testAButtonsIconSideComesThroughTheHost() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Button("Leading").icon("save.png").iconSide(.start)
                 Button("Top").icon("save.png").iconSide(.top)
@@ -213,8 +213,8 @@ final class AppKitButtonViewTests: XCTestCase {
                 Button("Bottom").icon("save.png").iconSide(.bottom)
             }
         }
-        defer { renderer.finish() }
-        let buttons = renderer.nativeViews(AppKitButtonView.self)
+        defer { host.finish() }
+        let buttons = host.nativeViews(AppKitButtonView.self)
 
         XCTAssertEqual(
             buttons.map { $0.imagePosition },
@@ -233,11 +233,11 @@ final class AppKitButtonViewTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }))
-        let renderer = testRuntime(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
-        renderer.startForTesting()
-        defer { renderer.finish() }
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
-        renderer.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
+        let host = testRuntime(resourceDirectory: AppKitDriver.pictures, presentsWindows: false)
+        host.startForTesting()
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
+        host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
 
         // The columns the picture's color is drawn in.
         let drawn = try XCTUnwrap(button.bitmapImageRepForCachingDisplay(in: button.bounds))
@@ -260,7 +260,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// push button's - and one of the push button's height keeps the push button's bezel.
     @MainActor
     func testATallButtonsBezelIsAsTallAsTheButton() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Button().icon(ImageSource("save.png")).width(48).height(48).padding(10)
                 Button("Save")
@@ -268,9 +268,9 @@ final class AppKitButtonViewTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }
-        defer { renderer.finish() }
-        renderer.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
-        let buttons = renderer.nativeViews(AppKitButtonView.self)
+        defer { host.finish() }
+        host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
+        let buttons = host.nativeViews(AppKitButtonView.self)
 
         XCTAssertEqual(buttons.map(\.bezelStyle), [.flexiblePush, .push])
     }
@@ -279,7 +279,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// AppKit's accent, and a color the tree states wins over the role's.
     @MainActor
     func testARoleDrawsAsAppKitDrawsIt() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Button("Delete").role(.destructive)
                 Button("Save").role(.primary)
@@ -287,8 +287,8 @@ final class AppKitButtonViewTests: XCTestCase {
                 Button("Plain")
             }
         }
-        defer { renderer.finish() }
-        let buttons = renderer.nativeViews(AppKitButtonView.self)
+        defer { host.finish() }
+        let buttons = host.nativeViews(AppKitButtonView.self)
         let words = buttons.map { $0.attributedTitle.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor }
 
         XCTAssertEqual(words[0], .systemRed, "a destructive action's words")
@@ -301,7 +301,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// cell.
     @MainActor
     func testAButtonsLineBreakReachesItsNativeCell() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Button("Clip").lineBreak(.noWrap)
                 Button("Words").lineBreak(.wordWrap)
@@ -311,8 +311,8 @@ final class AppKitButtonViewTests: XCTestCase {
                 Button("Middle").lineBreak(.middleTruncation)
             }
         }
-        defer { renderer.finish() }
-        let buttons = renderer.nativeViews(AppKitButtonView.self)
+        defer { host.finish() }
+        let buttons = host.nativeViews(AppKitButtonView.self)
 
         XCTAssertEqual(buttons.map { $0.cell?.lineBreakMode }, [
             .byClipping, .byWordWrapping, .byCharWrapping,
@@ -325,8 +325,8 @@ final class AppKitButtonViewTests: XCTestCase {
     /// or is fitted - which is also what a covering aspect does on a button.
     @MainActor
     func testAButtonsPaddingOutlineAndIconAspectComeThroughTheHost() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         func button(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {
             var button = HostPatch(id: .named(id), type: .button)
             button.properties = properties
@@ -348,9 +348,9 @@ final class AppKitButtonViewTests: XCTestCase {
             button("centered", icon(.center)),
             button("covering", icon(.fill)),
         ])
-        renderer.applyForTesting(tree(stack))
+        host.applyForTesting(tree(stack))
 
-        let padded = try XCTUnwrap(renderer.viewForTesting(id: .named("padded")) as? NSButton)
+        let padded = try XCTUnwrap(host.viewForTesting(id: .named("padded")) as? NSButton)
         // A corner rounds no more than half the side it rounds: the button's sides are known once it is laid out.
         padded.frame.size = padded.fittingSize
         padded.layoutSubtreeIfNeeded()
@@ -363,7 +363,7 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertEqual(outline.cornerRadius, 6)
 
         func scaling(_ id: String) -> NSImageScaling? {
-            (renderer.viewForTesting(id: .named(id)) as? NSButton)?.imageScaling
+            (host.viewForTesting(id: .named(id)) as? NSButton)?.imageScaling
         }
         XCTAssertEqual(scaling("stretched"), .scaleAxesIndependently)
         XCTAssertEqual(scaling("centered"), .scaleNone)
@@ -374,7 +374,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// pointing down just after its words, inside the room it keeps; it is a menu button to assistive technology.
     @MainActor
     func testAButtonOpeningAMenuWearsItsBoxAndAnArrowDown() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             HStack {
                 Button("Share").menu {
                     MenuItem("Mail")
@@ -384,8 +384,8 @@ final class AppKitButtonViewTests: XCTestCase {
                 .padding(horizontal: 16, vertical: 8)
             }
         }
-        defer { renderer.finish() }
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         button.frame = NSRect(origin: .zero, size: button.fittingSize)
         button.layoutSubtreeIfNeeded()
 
@@ -407,7 +407,7 @@ final class AppKitButtonViewTests: XCTestCase {
     @MainActor
     func testASplitButtonsArrowIsAPartOfItsOwn() throws {
         let heard = Received<String>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             HStack {
                 Button("Save").onClicked { heard.values.append("save") }.menu {
                     MenuItem("Save as")
@@ -415,8 +415,8 @@ final class AppKitButtonViewTests: XCTestCase {
                 }
             }
         }
-        defer { renderer.finish() }
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         button.frame = NSRect(origin: .zero, size: button.fittingSize)
         button.layoutSubtreeIfNeeded()
 
@@ -446,12 +446,12 @@ final class AppKitButtonViewTests: XCTestCase {
         HostBoundary.setUserLocale(HostUserLocale(
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             HStack { Button("Save").onClicked {}.menu { MenuItem("Save as") } }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         let part = try XCTUnwrap(button.subviews.compactMap { $0 as? NSButton }.first)
         XCTAssertEqual(part.cell?.accessibilityLabel(), "Więcej")
     }
@@ -459,7 +459,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// A split button draws its words in the middle of the room before its arrow part, styled or AppKit's own.
     @MainActor
     func testASplitButtonsWordsStandInTheMiddleBeforeItsArrow() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Button("Save").onClicked {}.menu { MenuItem("Save as") }
                     .background(Color(hex: 0x8E6BF0)).textColor(Color(hex: 0xFF0000)).shape(.capsule)
@@ -467,8 +467,8 @@ final class AppKitButtonViewTests: XCTestCase {
                 Button("Save").onClicked {}.menu { MenuItem("Save as") }.textColor(Color(hex: 0xFF0000))
             }
         }
-        defer { renderer.finish() }
-        for button in renderer.nativeViews(AppKitButtonView.self) {
+        defer { host.finish() }
+        for button in host.nativeViews(AppKitButtonView.self) {
             button.frame = NSRect(origin: .zero, size: button.fittingSize)
             button.layoutSubtreeIfNeeded()
             let room = button.bounds.width - AppKitButtonArrow.partWidth
@@ -496,13 +496,13 @@ final class AppKitButtonViewTests: XCTestCase {
     @MainActor
     func testAButtonsClickIsItsOwnItsLongPressMenuAsked() throws {
         let heard = Received<String>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             HStack {
                 Button("Open").onClicked { heard.values.append("open") }.menu(.longPress) { MenuItem("Report.txt") }
             }
         }
-        defer { renderer.finish() }
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
 
         XCTAssertTrue(button.subviews.isEmpty, "no arrow")
         button.performClick(nil)
@@ -518,11 +518,11 @@ final class AppKitButtonViewTests: XCTestCase {
     /// over the room a picture would fill.
     @MainActor
     func testAnIconAloneIsNeverDrawnLarger() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             HStack { Button().icon(.platform(.settings)).accessibilityLabel("Settings") }
         }
-        defer { renderer.finish() }
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         button.frame = NSRect(x: 0, y: 0, width: 60, height: 60)
 
         let image = try XCTUnwrap(button.image)
@@ -533,7 +533,7 @@ final class AppKitButtonViewTests: XCTestCase {
     /// A button's icon is drawn in its words' color: the platform's, a destructive role's red, the tree's own.
     @MainActor
     func testAButtonsIconIsDrawnInItsWordsColor() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Button("Share").icon(.platform(.share))
                 Button("Delete").icon(.platform(.delete)).role(.destructive)
@@ -542,10 +542,10 @@ final class AppKitButtonViewTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }
-        defer { renderer.finish() }
-        renderer.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
+        defer { host.finish() }
+        host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
 
-        for button in renderer.nativeViews(AppKitButtonView.self) {
+        for button in host.nativeViews(AppKitButtonView.self) {
             let cell = try XCTUnwrap(button.cell as? NSButtonCell)
             let (image, title) = (cell.imageRect(forBounds: button.bounds), cell.titleRect(forBounds: button.bounds))
             let icon = try inkColor(of: button, columns: image.minX...image.maxX)
@@ -559,11 +559,11 @@ final class AppKitButtonViewTests: XCTestCase {
     /// not stretch it over the words.
     @MainActor
     func testAnIconBesideWordsIsNeverDrawnLarger() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             HStack { Button("Share").icon(.platform(.share)) }
         }
-        defer { renderer.finish() }
-        let button = try XCTUnwrap(renderer.nativeViews(AppKitButtonView.self).first)
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
         button.frame = NSRect(x: 0, y: 0, width: 160, height: 60)
 
         let image = try XCTUnwrap(button.image)

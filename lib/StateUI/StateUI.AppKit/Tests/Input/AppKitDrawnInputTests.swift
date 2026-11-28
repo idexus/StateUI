@@ -35,15 +35,15 @@ final class AppKitDrawnInputTests: XCTestCase {
     /// A press meets a view where it is drawn: a click there is its tap, and one where its frame lies is not.
     func testAPressMeetsAViewWhereItIsDrawn() throws {
         let taps = Tapped()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             ZStack {
                 Text("Moved").width(40).height(20).translationX(100).onTapped { taps.values.append("moved") }
             }
             .width(240).height(100)
         }
-        defer { renderer.finish() }
-        for controller in renderer.windowsForTesting { controller.window?.layoutIfNeeded() }
-        let moved = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+        defer { host.finish() }
+        for controller in host.windowsForTesting { controller.window?.layoutIfNeeded() }
+        let moved = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
         let press = try XCTUnwrap(moved.gestureRecognizers.compactMap { $0 as? AppKitPressRecognizer }.first)
         let content = try XCTUnwrap(moved.window?.contentView)
         let frame = try XCTUnwrap(content.superview)
@@ -54,10 +54,10 @@ final class AppKitDrawnInputTests: XCTestCase {
         XCTAssertTrue(content.hitTest(frame.convert(drawn, from: nil))?.isDescendant(of: moved) == true, "found where drawn")
         XCTAssertTrue(content.hitTest(frame.convert(middle, from: nil)) === moved.superview, "its frame's place is the layout's")
         try click(press, at: drawn)
-        for _ in 0..<5 { renderer.runtime.pump.turn() }
+        for _ in 0..<5 { host.runtime.pump.turn() }
         XCTAssertEqual(taps.values, ["moved"], "the click where it is drawn taps it")
         try click(press, at: middle)
-        for _ in 0..<5 { renderer.runtime.pump.turn() }
+        for _ in 0..<5 { host.runtime.pump.turn() }
 
         XCTAssertEqual(taps.values, ["moved"], "the one at its frame does not")
     }

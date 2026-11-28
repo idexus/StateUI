@@ -82,15 +82,15 @@ extension WinUIRuntime {
         application: @escaping @MainActor () -> any Application
     ) -> WinUIRuntime {
         Renderer.shared.setApplication(application())
-        let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
-        renderer.start()
-        for controller in renderer.windows {
+        let host = replacing(clock: clock, reducesMotion: reducesMotion)
+        host.start()
+        for controller in host.windows {
             let asked = controller.element.map { WindowFrameRequest(of: $0) } ?? WindowFrameRequest()
             controller.window.request(WindowFrameRequest(
                 width: asked.width == nil ? room.width : nil, height: asked.height == nil ? room.height : nil))
         }
-        renderer.waitForFirstLayout()
-        return renderer
+        host.waitForFirstLayout()
+        return host
     }
 
     /// Runs the thread's messages until the window's content is laid out - its first frame - at most half a second:
@@ -105,9 +105,9 @@ extension WinUIRuntime {
     /// A host whose tree takes only what a test applies; its root stands in the test's window. The core's own
     /// render is taken and set aside, so no frame renders the core's tree over the test's.
     static func bare(clock: DriverClock? = nil, reducesMotion: Bool = false) -> WinUIRuntime {
-        let renderer = replacing(clock: clock, reducesMotion: reducesMotion)
-        _ = renderer.runtime.core.render(baseline: 0)
-        return renderer
+        let host = replacing(clock: clock, reducesMotion: reducesMotion)
+        _ = host.runtime.core.render(baseline: 0)
+        return host
     }
 
     /// A host in place of the one before it, which leaves; its window closes.
@@ -115,9 +115,9 @@ extension WinUIRuntime {
         shared?.finish()
         WinUITestHost.window.show(nil)
 
-        let renderer = WinUIRuntime(clock: clock.map { clock in { clock.now } }, reducesMotion: { reducesMotion })
-        shared = renderer
-        return renderer
+        let host = WinUIRuntime(clock: clock.map { clock in { clock.now } }, reducesMotion: { reducesMotion })
+        shared = host
+        return host
     }
 
     /// Ends this test host without changing its kept values or another host's windows; a file dialog still asking is

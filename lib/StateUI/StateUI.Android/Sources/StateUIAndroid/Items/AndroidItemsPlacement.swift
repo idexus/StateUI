@@ -5,11 +5,12 @@
 @_spi(Host) import StateUIHost
 
 /// How an ItemsView's entries stand in AndroidX's recycler, as the host layer places them in a collection without
-/// sections (`ItemsSpans`), in the relay's numbers: its shape, each entry's kind and columns, and its room in pixels.
+/// sections (`ItemsSpans`), in the relay's numbers: its layout kind, each entry's kind and columns, and its room in
+/// pixels.
 /// Design: docs/design/platforms/android/items.md#the-layout
 struct AndroidItemsPlacement: Equatable {
-    /// The relay's shape: down, across, or in columns (`AndroidItemsLayoutKind`).
-    let shape: Int32
+    /// The relay's layout kind: down, across, or in columns (`AndroidItemsLayoutKind`).
+    let layoutKind: Int32
 
     /// The grid's columns; one for a list or a row.
     let columns: Int
@@ -24,16 +25,16 @@ struct AndroidItemsPlacement: Equatable {
 
     /// How `entries` stand as `layout` says in `width` points, `density` pixels a point.
     init(_ entries: ItemsEntries, layout: ItemsLayout, width: Double, density: Double) {
-        let placement = ItemsSpans(entries, layout: layout, width: width, spanning: true)
-        shape = switch layout {
+        let itemsSpans = ItemsSpans(entries, layout: layout, width: width, spanning: true)
+        layoutKind = switch layout {
         case .list: AndroidItemsLayoutKind.list.rawValue
         case .row: AndroidItemsLayoutKind.row.rawValue
         case .grid: AndroidItemsLayoutKind.grid.rawValue
         }
-        columns = placement.columns
-        kinds = placement.edges.map { ($0 ? AndroidItemKind.edge : .item).rawValue }
-        spans = placement.spans.map { Int32(exactly: $0) ?? 1 }
-        insets = placement.margins.flatMap { margin in
+        columns = itemsSpans.columns
+        kinds = itemsSpans.edges.map { ($0 ? AndroidItemKind.edge : .item).rawValue }
+        spans = itemsSpans.spans.map { Int32(exactly: $0) ?? 1 }
+        insets = itemsSpans.margins.flatMap { margin in
             [margin.start, margin.top, margin.end, 0].map { AndroidPixels.distance($0, density: density) }
         }
     }

@@ -41,18 +41,18 @@ final class AppKitFieldRegistrationTests: XCTestCase {
     /// binding is not written onto the control: the control is the source.
     @MainActor
     func testAFieldWhoseTextIsCarriedInIsNotWrittenFromTheTree() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.text] = .string("from the tree")
         entry.driven = .replace([
             .text: HostStateAttachment(state: handMadeState(5), direction: .in, door: .text, laneKind: nil),
         ])
-        renderer.applyForTesting(tree(entry))
+        host.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
+            host.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
 
         XCTAssertEqual(
             view.textField.stringValue, "",
@@ -64,20 +64,20 @@ final class AppKitFieldRegistrationTests: XCTestCase {
     /// reaches the control.
     @MainActor
     func testAFieldNothingCarriesTakesTheTreesWords() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.text] = .string("Ada")
-        renderer.applyForTesting(tree(entry))
+        host.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
+            host.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
         XCTAssertEqual(view.textField.stringValue, "Ada")
 
         var renamed = HostPatch(id: .named("entry"), type: .textField)
         renamed.properties[.text] = .string("Grace")
-        renderer.applyForTesting(changedTree(renamed))
+        host.applyForTesting(changedTree(renamed))
 
         XCTAssertEqual(view.textField.stringValue, "Grace")
     }
@@ -86,17 +86,17 @@ final class AppKitFieldRegistrationTests: XCTestCase {
     /// whether it is a password, read only, or enabled.
     @MainActor
     func testAFieldTakesTheMembersOfTheTiersItWears() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var entry = HostPatch(id: .named("entry"), type: .textField)
         entry.properties[.placeholder] = .string("Name")
         entry.properties[.isPassword] = .bool(true)
         entry.properties[.isEnabled] = .bool(false)
-        renderer.applyForTesting(tree(entry))
+        host.applyForTesting(tree(entry))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
+            host.viewForTesting(id: .named("entry")) as? AppKitTextFieldView)
 
         XCTAssertEqual(view.textField.placeholderString, "Name")
         XCTAssertTrue(view.isSecure, "a password field swaps in the secure native field")
@@ -106,16 +106,16 @@ final class AppKitFieldRegistrationTests: XCTestCase {
     /// A search field's words reach it the same way, through the same members.
     @MainActor
     func testASearchFieldTakesItsWordsAndPlaceholder() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var search = HostPatch(id: .named("search"), type: .searchField)
         search.properties[.text] = .string("alpha")
         search.properties[.placeholder] = .string("Search")
-        renderer.applyForTesting(tree(search))
+        host.applyForTesting(tree(search))
 
         let view = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("search")) as? AppKitSearchFieldView)
+            host.viewForTesting(id: .named("search")) as? AppKitSearchFieldView)
 
         XCTAssertEqual(view.stringValue, "alpha")
         XCTAssertEqual(view.placeholderString, "Search")

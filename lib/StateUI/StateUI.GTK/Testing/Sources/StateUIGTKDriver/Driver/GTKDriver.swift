@@ -141,7 +141,7 @@ final class GTKDriver: HostDriver {
         "openMenu": "the view's popover popped up as its secondary click pops it up, no click sent",
     ]
 
-    var renderer: GTKRuntime?
+    var runtime: GTKRuntime?
 
     /// The pointer's press the driver holds down.
     let pressed = GTKPress()
@@ -159,14 +159,14 @@ final class GTKDriver: HostDriver {
     ) -> MountedTree {
         written.listen()
         GTKActToolkit.announcedForTesting = []
-        let renderer = GTKRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
-        self.renderer = renderer
-        Self.holdFiles(of: renderer)
-        return renderer.runtime.tree
+        let runtime = GTKRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
+        self.runtime = runtime
+        Self.holdFiles(of: runtime)
+        return runtime.runtime.tree
     }
 
     func step() {
-        if let renderer { renderer.step() }
+        if let runtime { runtime.step() }
         else {
             GTKTestHost.pump(0.002)
             _ = HostBoundary.runJobs()
@@ -174,29 +174,29 @@ final class GTKDriver: HostDriver {
     }
 
     func close() {
-        renderer?.finish()
-        renderer = nil
+        runtime?.finish()
+        runtime = nil
     }
 
     func turn() {
-        renderer?.runtime.pump.turn()
+        runtime?.runtime.pump.turn()
     }
 
     func frame() {
-        renderer?.frame()
+        runtime?.frame()
     }
 
     func perform(_ act: DriverAction, on element: MountedElement) throws {
         if case .pressKeys(let shortcut) = act, [.toolbarButton, .toolbarToggle, .menuItem, .menuToggle].contains(element.type) {
             // The window's shortcut for the keys, run as its controller runs it for them.
-            guard let window = renderer?.windows.first(where: { window in
+            guard let window = runtime?.windows.first(where: { window in
                 window.element.map { owner in element.enclosing(type: .window) === owner } == true
             }) else { throw DriverCannot(act, on: element) }
             _ = window.shortcuts.runForTesting(shortcut)
             return
         }
         if case .pressKeys(let shortcut) = act,
-           let window = renderer?.windows.first(where: { window in
+           let window = runtime?.windows.first(where: { window in
                window.element.map { owner in element === owner || element.enclosing(type: .window) === owner } == true
            }),
            window.keys.pressForTesting(shortcut) {
@@ -221,7 +221,7 @@ final class GTKDriver: HostDriver {
             return drop.heard?(.filesDropped(names.map { ChosenFile(address: Self.files + "/" + $0, name: $0) })) ?? ()
         }
         if case .answerFiles(let names) = act {
-            guard let files = renderer?.fileToolkit, files.held != nil else { throw DriverCannot(act, on: element) }
+            guard let files = runtime?.fileToolkit, files.held != nil else { throw DriverCannot(act, on: element) }
             return files.chooseForTesting(names.map { Self.files + "/" + $0 })
         }
         if act == .openMenu {
@@ -237,8 +237,8 @@ final class GTKDriver: HostDriver {
             // The close button of the dialog the page's sheet is, as a click presses it: libadwaita closes the
             // dialog as its close button does, which tells the closing.
             let page = element.enclosing(type: .sheet)?.children.first
-            guard (try? frame(of: element)).map({ adw_header_bar_get_show_end_title_buttons($0.header.opaque) }) == 1,
-                  let shown = renderer?.windows.lazy.flatMap(\.sheets).first(where: { $0.element === page })
+            guard (try? bars(of: element)).map({ adw_header_bar_get_show_end_title_buttons($0.header.opaque) }) == 1,
+                  let shown = runtime?.windows.lazy.flatMap(\.sheets).first(where: { $0.element === page })
             else { throw DriverCannot(act, on: element) }
             _ = adw_dialog_close(shown.sheet.dialog)
             return
@@ -248,12 +248,12 @@ final class GTKDriver: HostDriver {
             guard let shown = popover.popover else { throw DriverCannot(act, on: element) }
             return gtk_popover_popdown(shown.of(GtkPopover.self))
         }
-        if case .openLink(let address) = act { return renderer?.openLinks([address]) ?? () }
+        if case .openLink(let address) = act { return runtime?.openLinks([address]) ?? () }
         if case .answer = act, try windowAct(act, on: element) { return }
         if element.type == .window, try windowAct(act, on: element) { return }
         if try backendPerforms(act, on: element) { return }
         if act == .goBack {
-            guard renderer?.goBack() == true else { throw DriverCannot(act, on: element) }
+            guard runtime?.goBack() == true else { throw DriverCannot(act, on: element) }
             return
         }
         let view = (element.native as? GTKElement)?.view
@@ -308,7 +308,7 @@ final class GTKDriver: HostDriver {
         if element.type == .window { return try windowHolds(property, element) }
         if element.type == .sheet, property == .background {
             let page = element.children.first
-            guard let sheet = renderer?.windows.lazy.flatMap(\.sheets).first(where: { $0.element === page })
+            guard let sheet = runtime?.windows.lazy.flatMap(\.sheets).first(where: { $0.element === page })
             else { throw DriverCannot(reading: property, of: element) }
             return Self.sheetGround(of: sheet.sheet.dialog.of(GtkWidget.self)).map { StandIns.material(painted: $0).memberValue }
         }
@@ -354,7 +354,7 @@ final class GTKDriver: HostDriver {
         case (.showsText, let button as GTKButtonView): return (button.captionLabel != nil).memberValue
         case (.icon, let button as GTKButtonView), (ImageContract.source.token, let button as GTKButtonView):
             return button.picture.flatMap { $0.found ? $0.picture?.value : nil }
-        case (.iconSide, let button as GTKButtonView): return Self.position(in: button)?.memberValue
+        case (.iconSide, let button as GTKButtonView): return Self.side(in: button)?.memberValue
         case (.iconSpacing, let button as GTKButtonView):
             return button.pictureAndCaption.map { Double(gtk_box_get_spacing($0.of(GtkBox.self))).memberValue }
         case (.lineBreak, let button as GTKButtonView): return button.captionLabel.map { Self.lineBreak(of: $0).memberValue }
@@ -368,7 +368,7 @@ final class GTKDriver: HostDriver {
         case (.text, let toggle as GTKSwitchView): return toggle.text.memberValue
         case (.showsSidebar, let split as GTKSplitView): return split.showsSidebar.memberValue
         // The toggle at the start of the bar over a detail standing in no stack of its own.
-        case (.showsSidebarToggle, let split as GTKSplitView): return (split.detailFrame?.sidebarToggle != nil).memberValue
+        case (.showsSidebarToggle, let split as GTKSplitView): return (split.detailBars?.sidebarToggle != nil).memberValue
         case (.sidebarOverlays, let split as GTKSplitView): return split.isCollapsed.memberValue
         case (.sidebarBackground, let split as GTKSplitView), (.sidebarOverlayBackground, let split as GTKSplitView):
             // The sidebar's class in the place it stands; the other place's color as the split keeps it.
@@ -405,7 +405,7 @@ final class GTKDriver: HostDriver {
     }
 
     /// Where a button's picture stands by its words: across or down the box, first or last.
-    private static func position(in button: GTKButtonView) -> IconSide? {
+    private static func side(in button: GTKButtonView) -> IconSide? {
         guard let box = button.pictureAndCaption, let picture = button.picture else { return nil }
         let first = gtk_widget_get_first_child(box) == picture.widget
         return gtk_orientable_get_orientation(box.opaque) == GTK_ORIENTATION_HORIZONTAL
@@ -433,7 +433,7 @@ final class GTKDriver: HostDriver {
         }
         // A widget standing in no window reaches nothing.
         guard let root = gtk_widget_get_root(view.widget) else { return false }
-        renderer?.layOut()
+        runtime?.layOut()
         let window = UnsafeMutableRawPointer(root).assumingMemoryBound(to: GtkWidget.self)
         // The point is of the element's laid-out rectangle, no transform in it.
         guard let corner = native.windowCorner,
@@ -476,7 +476,7 @@ final class GTKDriver: HostDriver {
     /// Moves the scrolled window in `view` to `offset`, as a wheel does: through its adjustments, which hold it
     /// within what it shows - laid out first, as a frame lays out what the user sees before they scroll it.
     private func scroll(_ view: GTKView, to offset: Point, on element: MountedElement, _ act: DriverAction) throws {
-        renderer?.layOut()
+        runtime?.layOut()
         var child = gtk_widget_get_first_child(view.widget)
         while let each = child, g_type_check_instance_is_a(each.of(GTypeInstance.self), gtk_scrolled_window_get_type()) == 0 {
             child = gtk_widget_get_first_child(each)
@@ -526,7 +526,7 @@ extension GTKDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = DriverAction.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> GTKDragAndDrop {
-            let found = renderer?.runtime.tree.root?.first(id: .named(id))?.native as? GTKElement
+            let found = runtime?.runtime.tree.root?.first(id: .named(id))?.native as? GTKElement
             guard let drop = found?.view?.dragAndDrop, drop.offered.takesWords else { throw DriverCannot(act, on: element) }
             return drop
         }

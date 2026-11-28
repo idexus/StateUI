@@ -16,7 +16,7 @@ import AppKit
 /// Design: docs/design/host/runtime.md#acts
 @MainActor
 final class AppKitActToolkit: ActToolkit {
-    private unowned let renderer: AppKitRuntime
+    private unowned let runtime: AppKitRuntime
 
     /// The question showing now, where one is.
     private(set) var showing: AppKitQuestion?
@@ -24,8 +24,8 @@ final class AppKitActToolkit: ActToolkit {
     /// What the host told the screen reader, in order, where a test asked for it with `[]`; nil keeps nothing.
     var announcedForTesting: [String]?
 
-    init(renderer: AppKitRuntime) {
-        self.renderer = renderer
+    init(runtime: AppKitRuntime) {
+        self.runtime = runtime
     }
 
     let host = "AppKit"
@@ -44,12 +44,12 @@ final class AppKitActToolkit: ActToolkit {
         _ question: HostQuestion, over window: MountedElement?,
         answered: @escaping (Result<HostQuestion.Given, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window) else {
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window) else {
             return nil
         }
         let asked = AppKitQuestion(question, in: window)
         showing = asked
-        asked.ask(presenting: renderer.presentsWindows) { [weak self] given in
+        asked.ask(presenting: runtime.presentsWindows) { [weak self] given in
             self?.showing = nil
             answered(.success(given))
         }
@@ -60,7 +60,7 @@ final class AppKitActToolkit: ActToolkit {
     func announce(_ words: String) {
         announcedForTesting?.append(words)
         NSAccessibility.post(
-            element: renderer.userWindow ?? NSApp as Any, notification: .announcementRequested,
+            element: runtime.userWindow ?? NSApp as Any, notification: .announcementRequested,
             userInfo: [.announcement: words, .priority: NSAccessibilityPriorityLevel.high.rawValue])
     }
 
@@ -70,12 +70,12 @@ final class AppKitActToolkit: ActToolkit {
     func share(
         _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window),
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window),
               let view = window.contentView
         else { return nil }
         let sheet = AppKitShareSheet(shared)
         sharing = sheet
-        sheet.offer(over: view, presenting: renderer.presentsWindows) { [weak self] done in
+        sheet.offer(over: view, presenting: runtime.presentsWindows) { [weak self] done in
             self?.sharing = nil
             answered(done)
         }
@@ -109,7 +109,7 @@ final class AppKitActToolkit: ActToolkit {
 
     /// Takes the focus off whatever holds it in the window asked; whether anything did.
     func hideOnScreenKeyboard(in window: MountedElement?) -> Bool {
-        guard let window = renderer.window(asked: window),
+        guard let window = runtime.window(asked: window),
               let holder = window.firstResponder as? NSView,
               holder !== window.contentView
         else { return false }
@@ -131,8 +131,8 @@ final class AppKitActToolkit: ActToolkit {
 
     func keep(_ call: HostActCall) -> Bool {
         switch call.act {
-        case .persistValue: renderer.savePersistent(call)
-        case .persistSceneValue: renderer.keepSceneValue(call)
+        case .persistValue: runtime.savePersistent(call)
+        case .persistSceneValue: runtime.keepSceneValue(call)
         default: return false
         }
         return true
@@ -147,7 +147,7 @@ final class AppKitActToolkit: ActToolkit {
         guard let owner = owners[call.act] else { return false }
         let core = CoreLink()
         do {
-            let element = try renderer.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.aimed(call)
             switch (call.act, (element.native as? AppKitElement)?.view) {
             case (.scrollTo, let items as AppKitItemsView):
                 items.scroll(
@@ -176,7 +176,7 @@ final class AppKitActToolkit: ActToolkit {
 
     func performRegistered(_ call: HostActCall) -> Bool {
         AppKitInterop.acts.perform(
-            call, in: renderer.runtime.tree, core: CoreLink(), view: { ($0.native as? AppKitElement)?.view },
+            call, in: runtime.runtime.tree, core: CoreLink(), view: { ($0.native as? AppKitElement)?.view },
             log: { AppKitRuntime.log.error($0) })
     }
 

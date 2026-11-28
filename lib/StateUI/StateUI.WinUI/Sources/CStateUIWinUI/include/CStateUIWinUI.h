@@ -1210,7 +1210,7 @@ void stateui_winui_items_set_entries(StateUIObjectRef items, char const *const *
                                      int32_t const *inserted, int32_t insertedCount);
 
 /// How the entries stand - in columns at least `minimumItemWidth` DIPs wide for a grid - `spacing` DIPs apart.
-void stateui_winui_items_set_layout(StateUIObjectRef items, StateUIItemsLayoutKind shape, double spacing, double minimumItemWidth);
+void stateui_winui_items_set_layout(StateUIObjectRef items, StateUIItemsLayoutKind layoutKind, double spacing, double minimumItemWidth);
 
 /// How many items the user may choose - none (0), one (1), many (2) - the identities chosen, and whether an item is
 /// invoked.

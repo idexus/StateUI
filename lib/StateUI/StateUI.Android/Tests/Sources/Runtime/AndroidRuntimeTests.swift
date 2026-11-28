@@ -84,7 +84,7 @@ final class AndroidRuntimeTests: XCTestCase {
             ("testAnActivityMadeAgainShowsTheSceneWithItsState", testAnActivityMadeAgainShowsTheSceneWithItsState),
             ("testAnActivityMadeAgainLeavesItsWindowsPhaseAlone", testAnActivityMadeAgainLeavesItsWindowsPhaseAlone),
             ("testANewDensityMakesTheWindowAgainInIt", testANewDensityMakesTheWindowAgainInIt),
-            ("testARendererStartedOnALaidOutRootStandsThereAlone", testARendererStartedOnALaidOutRootStandsThereAlone),
+            ("testAHostStartedOnALaidOutRootStandsThereAlone", testAHostStartedOnALaidOutRootStandsThereAlone),
             ("testAPictureStandsAtItsOwnSizeAfterTheDensityChanges", testAPictureStandsAtItsOwnSizeAfterTheDensityChanges),
             ("testAQuestionWaitingAsTheActivityFinishesIsDismissedOnceItsWindowWent", testAQuestionWaitingAsTheActivityFinishesIsDismissedOnceItsWindowWent),
             ("testAQuestionWaitingAsTheActivityIsMadeAgainIsAnsweredInTheNext", testAQuestionWaitingAsTheActivityIsMadeAgainIsAnsweredInTheNext),
@@ -288,7 +288,7 @@ final class AndroidRuntimeTests: XCTestCase {
 
     /// A renderer started on the root another laid out - the activity's, at a new density - stands there alone: what
     /// the one before laid in it leaves with that one's tree, whatever density the device stands at.
-    func testARendererStartedOnALaidOutRootStandsThereAlone() {
+    func testAHostStartedOnALaidOutRootStandsThereAlone() {
         onMainActor {
             let first = AndroidRuntime.running { CounterPage() }
             XCTAssertEqual(Java.callInt(first.root.reference, TestJava.getChildCount), 1, "the window")

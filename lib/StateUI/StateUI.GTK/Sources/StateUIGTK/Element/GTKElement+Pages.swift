@@ -83,15 +83,15 @@ extension GTKElement {
         case .navigationStack:
             guard let navigation = view as? GTKNavigationStackView else { return }
             let pages = arranged
-            for (index, (page, frame)) in zip(pages, navigation.frames).enumerated() {
+            for (index, (page, bars)) in zip(pages, navigation.pageBars).enumerated() {
                 var chrome = page.chrome
                 if index == pages.count - 1 {
                     chrome.sidebar = sidebar
                     if let tabs { chrome.tabs = tabs }
                 }
-                frame.show(chrome)
+                bars.show(chrome)
                 navigation.describe(
-                    frame, title: page.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "", canPop: chrome.offersBack)
+                    bars, title: page.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "", canPop: chrome.offersBack)
                 page.composeChrome()
             }
         case .splitView:
@@ -103,14 +103,14 @@ extension GTKElement {
                 ? (shows, { [weak self] in self?.changeSidebarVisibility(to: !shows) })
                 : nil
             if let sidebar = arranged.first {
-                split.sidebarFrame?.show(sidebar.chrome)
+                split.sidebarBars?.show(sidebar.chrome)
                 sidebar.composeChrome()
             }
             if let detail = arranged.dropFirst().first {
-                if let frame = split.detailFrame {
+                if let bars = split.detailBars {
                     var chrome = detail.chrome
                     chrome.sidebar = showing
-                    frame.show(chrome)
+                    bars.show(chrome)
                     detail.composeChrome(showingSidebar: chrome.showsBar ? nil : showing)
                 } else {
                     detail.composeChrome(showingSidebar: showing)

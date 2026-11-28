@@ -61,10 +61,10 @@ final class UIKitTextEditorView: UITextView, UIKitTextInputView {
     }
 
     /// Editable only while it takes input, as a text view made editable is made selectable too.
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitInputTraits) {
+    func setBehavior(enabled: Bool, readOnly: Bool, inputTraits: UIKitInputTraits) {
         isEditable = enabled && !readOnly
         isSelectable = enabled
-        keyboard.apply(to: self)
+        inputTraits.apply(to: self)
     }
 
     func setLook(_ look: TextLook) {

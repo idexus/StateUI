@@ -11,7 +11,7 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/runtime.md#files
 @MainActor
 final class GTKFileToolkit: FileToolkit {
-    private unowned let renderer: GTKRuntime
+    private unowned let runtime: GTKRuntime
 
     /// Whether a dialog and a launch are only held, never shown or handed to the desktop: a test's.
     var holdsForTesting = false
@@ -23,15 +23,15 @@ final class GTKFileToolkit: FileToolkit {
     /// test holds the files.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: GTKRuntime) {
-        self.renderer = renderer
+    init(runtime: GTKRuntime) {
+        self.runtime = runtime
     }
 
     func show(
         _ dialog: HostFileDialog, over window: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window) else { return nil }
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window) else { return nil }
         if holdsForTesting {
             held = (dialog, answered)
             return element
@@ -102,7 +102,7 @@ final class GTKFileToolkit: FileToolkit {
             g_object_unref(UnsafeMutableRawPointer(source))
             MainActor.assumeIsolated { answered(taken) }
         }
-        start(renderer.userWindow?.widget.of(GtkWindow.self), Pending.finished, Unmanaged.passRetained(pending).toOpaque())
+        start(runtime.userWindow?.widget.of(GtkWindow.self), Pending.finished, Unmanaged.passRetained(pending).toOpaque())
     }
 
     // MARK: - GIO

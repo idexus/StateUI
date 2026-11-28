@@ -169,7 +169,7 @@ extension AppKitDriver {
         guard let shown else { return nil }
         let names = ["test_dot.png", "test_wide.png", "photo.png"]
         let picture = shown.glyphSource ?? shown
-        return names.first { renderer?.image(named: $0) === picture }.map { .string($0) }
+        return names.first { runtime?.image(named: $0) === picture }.map { .string($0) }
     }
 
     /// The color the bar of the window `element` stands in - its sheet's, in one - is painted: the band the title bar
@@ -187,14 +187,14 @@ extension AppKitDriver {
     /// The words the host keeps under `key`, as the next launch reads them: a value every scene shares from the
     /// driver's preferences; one of the first scene from its first window's restoration record.
     func kept(_ key: String, inScene: Bool) throws -> String? {
-        guard let renderer else { throw DriverCannot("read what is kept before a host runs") }
-        if inScene { return renderer.windowsForTesting.first?.keptWindowForTesting.kept[key]?.string }
+        guard let runtime else { throw DriverCannot("read what is kept before a host runs") }
+        if inScene { return runtime.windowsForTesting.first?.keptWindowForTesting.kept[key]?.string }
         return store.string(forKey: key)
     }
 
     /// The question AppKit's alert shows now, as it shows it.
     func question(over element: MountedElement) throws -> ShownQuestion? {
-        guard let showing = renderer?.actToolkit.showing else { return nil }
+        guard let showing = runtime?.actToolkit.showing else { return nil }
         // A question stands as a sheet on the window that asked it: over another window, none.
         if element.type == .window, showing.window !== (try? window(of: element)) { return nil }
         let shown = showing.shownForTesting
@@ -203,7 +203,7 @@ extension AppKitDriver {
 
     /// What the host told the screen reader, in order, as it posted it.
     func announced() throws -> [String] {
-        renderer?.actToolkit.announcedForTesting ?? []
+        runtime?.actToolkit.announcedForTesting ?? []
     }
 
     /// The application's effective appearance, which its windows show.
@@ -213,17 +213,17 @@ extension AppKitDriver {
 
     /// The file dialog AppKit's panel shows now: one that opens or one that saves.
     func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
-        renderer?.fileToolkit.showing.map { $0.dialog.kind == .save ? .save : .open }
+        runtime?.fileToolkit.showing.map { $0.dialog.kind == .save ? .save : .open }
     }
 
     /// What the sharing picker the host holds offers: its words, then its address on a line of its own.
     func shared(over element: MountedElement) throws -> String? {
-        renderer?.actToolkit.sharing?.shared.together
+        runtime?.actToolkit.sharing?.shared.together
     }
 
     /// What the host handed macOS to launch, in order: an address as written, a file by its name.
     func launched() throws -> [String] {
-        (renderer?.fileToolkit.launchedForTesting ?? []).map { target in
+        (runtime?.fileToolkit.launchedForTesting ?? []).map { target in
             target.contains("://") ? target : URL(fileURLWithPath: target).lastPathComponent
         }
     }

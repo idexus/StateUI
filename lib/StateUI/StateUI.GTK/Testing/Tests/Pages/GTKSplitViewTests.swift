@@ -25,8 +25,8 @@ final class GTKSplitViewTests: XCTestCase {
                 .showsSidebar(open.projectedValue)
             }
             let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
-            XCTAssertEqual(split.sidebarFrame?.chrome.title, "Menu")
-            XCTAssertEqual(split.detailFrame?.chrome.title, "Detail")
+            XCTAssertEqual(split.sidebarBars?.chrome.title, "Menu")
+            XCTAssertEqual(split.detailBars?.chrome.title, "Detail")
             XCTAssertEqual(host.windowTitle, "Detail")
 
             host.settle { open.wrappedValue }
@@ -83,9 +83,9 @@ final class GTKSplitViewTests: XCTestCase {
             host.layOut()
             let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
             let words = CoreLink().chromeWords
-            let toggle = try XCTUnwrap(split.detailFrame?.sidebarToggle)
+            let toggle = try XCTUnwrap(split.detailBars?.sidebarToggle)
             XCTAssertEqual(gtk_widget_get_tooltip_text(toggle.widget).map { String(cString: $0) }, words.sidebar)
-            let menu = try XCTUnwrap(split.detailFrame?.mainMenu?.button)
+            let menu = try XCTUnwrap(split.detailBars?.mainMenu?.button)
             XCTAssertEqual(gtk_widget_get_tooltip_text(menu).map { String(cString: $0) }, words.mainMenu)
         }
     }
@@ -102,8 +102,8 @@ final class GTKSplitViewTests: XCTestCase {
             let name = host.runtime.core.applicationName
 
             XCTAssertFalse(name.isEmpty, "the host reported the application's name")
-            XCTAssertEqual(split.sidebarFrame?.chrome.title, name)
-            XCTAssertEqual(split.detailFrame?.chrome.title, "")
+            XCTAssertEqual(split.sidebarBars?.chrome.title, name)
+            XCTAssertEqual(split.detailBars?.chrome.title, "")
         }
     }
 
@@ -145,8 +145,8 @@ final class GTKSplitViewTests: XCTestCase {
                 .barForegroundColor(Color(hex: 0xFFFFFF))
             }
             let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
-            let sidebar = try XCTUnwrap(split.sidebarFrame)
-            let detail = try XCTUnwrap(split.detailFrame)
+            let sidebar = try XCTUnwrap(split.sidebarBars)
+            let detail = try XCTUnwrap(split.detailBars)
             host.layOut()
 
             XCTAssertEqual(GTKTestHost.pixels(of: sidebar.header, at: [(4, 4)]), [0xFFFF_0000], "the sidebar's")
@@ -171,7 +171,7 @@ final class GTKSplitViewTests: XCTestCase {
             let leave = try XCTUnwrap(host.views(GTKButtonView.self).first { $0.text == "Sign out" })
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
             host.settle { split.isPresented }
-            try XCTUnwrap(split.detailFrame?.sidebarToggle ?? nil).click()
+            try XCTUnwrap(split.detailBars?.sidebarToggle ?? nil).click()
             host.settle { !split.isPresented }
             XCTAssertFalse(open.wrappedValue)
             host.layOut()
@@ -187,7 +187,7 @@ final class GTKSplitViewTests: XCTestCase {
             }
             XCTAssertFalse(reaches(), "the closed sidebar's button")
 
-            try XCTUnwrap(split.detailFrame?.sidebarToggle ?? nil).click()
+            try XCTUnwrap(split.detailBars?.sidebarToggle ?? nil).click()
             host.settle { split.isPresented }
             XCTAssertTrue(reaches(), "open again, it takes the focus")
         }
@@ -207,7 +207,7 @@ final class GTKSplitViewTests: XCTestCase {
                 .showsSidebar(open.projectedValue)
             }
             let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
-            let toggle = try XCTUnwrap(split.detailFrame?.sidebarToggle)
+            let toggle = try XCTUnwrap(split.detailBars?.sidebarToggle)
             XCTAssertEqual(gtk_toggle_button_get_active(toggle.widget.of(GtkToggleButton.self)), 1)
 
             toggle.click()
@@ -239,13 +239,13 @@ final class GTKSplitViewTests: XCTestCase {
             }
             let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
-            XCTAssertNil(split.detailFrame, "the stack carries its pages' frames")
-            XCTAssertNotNil(navigation.frames.last?.sidebarToggle)
+            XCTAssertNil(split.detailBars, "the stack carries its pages' frames")
+            XCTAssertNotNil(navigation.pageBars.last?.sidebarToggle)
 
             path.wrappedValue = [2]
             host.runtime.pump.turn()
-            XCTAssertEqual(navigation.frames.map(\.chrome.title), ["Home", "Page 2"])
-            XCTAssertNotNil(navigation.frames.last?.sidebarToggle)
+            XCTAssertEqual(navigation.pageBars.map(\.chrome.title), ["Home", "Page 2"])
+            XCTAssertNotNil(navigation.pageBars.last?.sidebarToggle)
             XCTAssertEqual(host.windowTitle, "Page 2")
         }
     }
@@ -269,18 +269,18 @@ final class GTKTabViewTests: XCTestCase {
                 .selection(tab.projectedValue)
             }
             let tabs = try XCTUnwrap(host.views(GTKTabView.self).first)
-            let frame = try XCTUnwrap(host.window?.pageFrame)
-            XCTAssertTrue(frame.chrome.tabs === tabs.switcher)
-            XCTAssertEqual(frame.chrome.title, "One", "nothing beneath: the chosen tab names the frame")
-            XCTAssertEqual(gtk_widget_is_ancestor(tabs.switcher.widget, frame.header), 0, "not in the header bar")
-            XCTAssertNotEqual(gtk_widget_is_ancestor(tabs.switcher.widget, frame.widget), 0, "but in the frame's bars")
+            let bars = try XCTUnwrap(host.window?.pageBars)
+            XCTAssertTrue(bars.chrome.tabs === tabs.switcher)
+            XCTAssertEqual(bars.chrome.title, "One", "nothing beneath: the chosen tab names the frame")
+            XCTAssertEqual(gtk_widget_is_ancestor(tabs.switcher.widget, bars.header), 0, "not in the header bar")
+            XCTAssertNotEqual(gtk_widget_is_ancestor(tabs.switcher.widget, bars.widget), 0, "but in the frame's bars")
 
             log.values = []
             tabs.selectByUser(1)
             host.runtime.pump.turn()
             XCTAssertEqual(tab.wrappedValue, "two")
             XCTAssertEqual(log.values, ["One disappearing", "Two appearing"])
-            XCTAssertEqual(frame.buttons.map(\.text), ["Share"])
+            XCTAssertEqual(bars.buttons.map(\.text), ["Share"])
         }
     }
 
@@ -309,8 +309,8 @@ final class GTKTabViewTests: XCTestCase {
             }
             let tabs = try XCTUnwrap(host.views(GTKTabView.self).first)
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
-            XCTAssertTrue(navigation.frames.last?.chrome.tabs === tabs.switcher)
-            XCTAssertEqual(navigation.frames.last?.chrome.title, "Home")
+            XCTAssertTrue(navigation.pageBars.last?.chrome.tabs === tabs.switcher)
+            XCTAssertEqual(navigation.pageBars.last?.chrome.title, "Home")
             XCTAssertEqual(host.windowTitle, "Home")
         }
     }

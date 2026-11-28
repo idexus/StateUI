@@ -15,29 +15,29 @@ final class AppKitProgressBarViewTests: XCTestCase {
     /// view's, and neither writes the other.
     @MainActor
     func testASpinnerIsShownOnlyWhileVisibleAndRunning() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var stopped = HostPatch(id: .named("activity"), type: .spinner)
         stopped.properties[SpinnerContract.isAnimating.token] = .bool(false)
-        renderer.applyForTesting(tree(stopped))
+        host.applyForTesting(tree(stopped))
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("activity")) as? AppKitSpinnerView)
+            host.viewForTesting(id: .named("activity")) as? AppKitSpinnerView)
         XCTAssertFalse(shows(native))
 
         var margin = HostPatch(id: .named("activity"), type: .spinner)
         margin.properties[.margin] = .numbers([4, 4, 4, 4])
-        renderer.applyForTesting(changedTree(margin))
+        host.applyForTesting(changedTree(margin))
         XCTAssertFalse(shows(native))
 
         var runningButInvisible = HostPatch(id: .named("activity"), type: .spinner)
         runningButInvisible.properties[SpinnerContract.isAnimating.token] = .bool(true)
         runningButInvisible.properties[.isVisible] = .bool(false)
-        renderer.applyForTesting(changedTree(runningButInvisible))
+        host.applyForTesting(changedTree(runningButInvisible))
         XCTAssertFalse(shows(native))
 
         var shown = HostPatch(id: .named("activity"), type: .spinner)
         shown.properties[.isVisible] = .bool(true)
-        renderer.applyForTesting(changedTree(shown))
+        host.applyForTesting(changedTree(shown))
         XCTAssertTrue(shows(native))
     }
 

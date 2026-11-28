@@ -26,8 +26,8 @@ final class GTKSplitView: GTKLayoutView {
     var framedPanes: [Bool] = []
 
     /// The frames of the panes that are framed: the sidebar's, the detail's.
-    private(set) var sidebarFrame: GTKPageBars?
-    private(set) var detailFrame: GTKPageBars?
+    private(set) var sidebarBars: GTKPageBars?
+    private(set) var detailBars: GTKPageBars?
 
     /// The colors the sidebar stands on beside the detail and over it, as the split view says them; nil for
     /// libadwaita's own sidebar.
@@ -79,10 +79,10 @@ final class GTKSplitView: GTKLayoutView {
         panes = views
         for view in views { view.placingLayout = nil }
         unground()
-        sidebarFrame = frame(views.first, framed: framedPanes.first == true, keeping: sidebarFrame)
-        detailFrame = frame(views.dropFirst().first, framed: framedPanes.dropFirst().first == true, keeping: detailFrame)
-        adw_overlay_split_view_set_sidebar(native, sidebarFrame?.widget ?? views.first?.widget)
-        adw_overlay_split_view_set_content(native, detailFrame?.widget ?? views.dropFirst().first?.widget)
+        sidebarBars = bars(views.first, framed: framedPanes.first == true, keeping: sidebarBars)
+        detailBars = bars(views.dropFirst().first, framed: framedPanes.dropFirst().first == true, keeping: detailBars)
+        adw_overlay_split_view_set_sidebar(native, sidebarBars?.widget ?? views.first?.widget)
+        adw_overlay_split_view_set_content(native, detailBars?.widget ?? views.dropFirst().first?.widget)
         ground()
         keepTheClosedSidebarOutOfReach()
         invalidateMeasurements()
@@ -129,7 +129,7 @@ final class GTKSplitView: GTKLayoutView {
     }
 
     /// A frame around `view`, the one it stands in already where it does.
-    private func frame(_ view: GTKView?, framed: Bool, keeping kept: GTKPageBars?) -> GTKPageBars? {
+    private func bars(_ view: GTKView?, framed: Bool, keeping kept: GTKPageBars?) -> GTKPageBars? {
         guard let view, framed else { return nil }
         return kept?.page === view ? kept : GTKPageBars(page: view)
     }

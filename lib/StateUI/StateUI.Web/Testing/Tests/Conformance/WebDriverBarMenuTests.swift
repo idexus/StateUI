@@ -33,7 +33,7 @@ final class WebDriverBarMenuTests: XCTestCase {
             }
             .showsSidebar(State(wrappedValue: true).projectedValue)
         }
-        defer { driver.renderer?.finish() }
+        defer { driver.runtime?.finish() }
         for _ in 0..<5 { driver.step() }
         let element = { (id: String) in try XCTUnwrap(tree.root?.first(id: .named(id)), id) }
         let shown = "!e.hidden && !e.closest('[hidden]')"
@@ -65,7 +65,7 @@ final class WebDriverBarMenuTests: XCTestCase {
                     .menu { MenuItem("Shared action").onClicked { heard.values.append("shared") }.id("action") }
             }
         }
-        defer { driver.renderer?.finish() }
+        defer { driver.runtime?.finish() }
         let element = { (id: String) in try XCTUnwrap(tree.root?.first(id: .named(id)), id) }
         for (pushed, feet) in [([1], 2), ([], 1)] {
             path.wrappedValue = pushed

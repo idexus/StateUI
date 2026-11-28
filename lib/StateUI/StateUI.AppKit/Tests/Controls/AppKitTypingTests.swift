@@ -18,26 +18,26 @@ final class AppKitTypingTests: XCTestCase {
     func testEveryBoundTextControlKeepsEachKeystroke() throws {
         let form = TypingForm()
         Renderer.shared.setApplication(TypingApp(form: form))
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        renderer.startForTesting()
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        host.startForTesting()
 
-        let content = try XCTUnwrap(renderer.windowsForTesting.first?.window?.contentView)
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
         let field = try XCTUnwrap(Self.first(AppKitTextFieldView.self, in: content))
         let editor = try XCTUnwrap(Self.first(AppKitTextEditorView.self, in: content))
         let search = try XCTUnwrap(Self.first(AppKitSearchFieldView.self, in: content))
 
         for typed in ["a", "ad", "ada"] {
             field.typeForTesting(typed)
-            renderer.runtime.pump.turn()
+            host.runtime.pump.turn()
             XCTAssertEqual(field.textField.stringValue, typed, "the field")
 
             editor.typeForTesting(typed)
-            renderer.runtime.pump.turn()
+            host.runtime.pump.turn()
             XCTAssertEqual(editor.textView.string, typed, "the editor")
 
             search.typeForTesting(typed)
-            renderer.runtime.pump.turn()
+            host.runtime.pump.turn()
             XCTAssertEqual(search.stringValue, typed, "the search field")
         }
 

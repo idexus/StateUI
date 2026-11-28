@@ -11,7 +11,7 @@ import XCTest
 final class AppKitTestWindowTests: XCTestCase {
     func testATestWindowWalksOnAppKit() {
         let driver = AppKitDriver()
-        defer { driver.renderer?.finish() }
+        defer { driver.runtime?.finish() }
         XCTAssertEqual(TestWindowWalk.failures(on: driver), [])
     }
 }

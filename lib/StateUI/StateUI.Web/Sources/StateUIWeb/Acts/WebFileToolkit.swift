@@ -10,17 +10,17 @@
 /// Design: docs/design/platforms/web/runtime.md#files
 @MainActor
 final class WebFileToolkit: FileToolkit {
-    private unowned let renderer: WebRuntime
+    private unowned let runtime: WebRuntime
 
-    init(renderer: WebRuntime) {
-        self.renderer = renderer
+    init(runtime: WebRuntime) {
+        self.runtime = runtime
     }
 
     func show(
         _ dialog: HostFileDialog, over window: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window) else { return nil }
+        guard let window = runtime.window(asked: window) else { return nil }
         let listener = WebRelay.once {
             guard WebRelay.fileKept else { return answered(.failure(ActFailure(WebRelay.fileWords))) }
             answered(.success(WebRelay.filesChosen.map { ChosenFile(address: String($0.number), name: $0.name) }))

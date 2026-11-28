@@ -141,7 +141,7 @@ extension AppKitElement {
         }
 
         if let layout = view as? AppKitTravelingLayout {
-            layout.decoration.apply(
+            layout.box.apply(
                 background: element.drawnBackground, stroke: value(BorderElementContract.stroke.token),
                 lineWidth: value(BorderElementContract.lineWidth.token)?.number, shape: value(.shape),
                 clips: value(.clipsContent)?.bool ?? false, to: layout)

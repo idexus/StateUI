@@ -53,7 +53,7 @@ final class StateUIItemsView extends RecyclerView {
     private int[] spans = new int[0];
     private int[] insets = new int[0];
 
-    private int shape = LIST;
+    private int layoutKind = LIST;
     private final HashSet<String> chosen = new HashSet<>();
     private int mode;
     private boolean tappable;
@@ -140,14 +140,14 @@ final class StateUIItemsView extends RecyclerView {
         });
     }
 
-    /** How the entries stand - `shape`, in `columns` for a grid - with each one's columns and room. */
-    void setPlacement(int shape, int columns, int[] spans, int[] insets) {
+    /** How the entries stand - `layoutKind`, in `columns` for a grid - with each one's columns and room. */
+    void setPlacement(int layoutKind, int columns, int[] spans, int[] insets) {
         change(() -> {
             this.spans = spans;
             this.insets = insets;
-            if (shape != this.shape) {
-                this.shape = shape;
-                setLayoutManager(manager(shape, columns));
+            if (layoutKind != this.layoutKind) {
+                this.layoutKind = layoutKind;
+                setLayoutManager(manager(layoutKind, columns));
                 return;
             }
             LayoutManager manager = getLayoutManager();
@@ -215,10 +215,10 @@ final class StateUIItemsView extends RecyclerView {
         LinearLayoutManager manager = (LinearLayoutManager) getLayoutManager();
         View shown = manager == null ? null : manager.findViewByPosition(position);
         if (shown != null) {
-            int dt = shape == ROW
+            int dt = layoutKind == ROW
                     ? distance(shown.getLeft(), shown.getRight(), getPaddingLeft(), getWidth() - getPaddingRight(), alignment)
                     : distance(shown.getTop(), shown.getBottom(), getPaddingTop(), getHeight() - getPaddingBottom(), alignment);
-            if (dt != 0) smoothScrollBy(shape == ROW ? -dt : 0, shape == ROW ? 0 : -dt);
+            if (dt != 0) smoothScrollBy(layoutKind == ROW ? -dt : 0, layoutKind == ROW ? 0 : -dt);
             return;
         }
         if (manager == null) return;
@@ -242,12 +242,12 @@ final class StateUIItemsView extends RecyclerView {
 
     /** Scrolls by `pixels` along the list, as far as it goes: a test's scroll. */
     void scrollAlong(int pixels) {
-        if (shape == ROW) scrollBy(pixels, 0); else scrollBy(0, pixels);
+        if (layoutKind == ROW) scrollBy(pixels, 0); else scrollBy(0, pixels);
     }
 
     /** How far along the list stands now, in pixels. */
     int scrolled() {
-        return shape == ROW ? computeHorizontalScrollOffset() : computeVerticalScrollOffset();
+        return layoutKind == ROW ? computeHorizontalScrollOffset() : computeVerticalScrollOffset();
     }
 
     /**
@@ -259,12 +259,12 @@ final class StateUIItemsView extends RecyclerView {
         int count = manager == null ? 0 : manager.getItemCount();
         View last = count == 0 ? null : manager.findViewByPosition(count - 1);
         if (last != null) {
-            int beyond = shape == ROW
+            int beyond = layoutKind == ROW
                     ? manager.getDecoratedRight(last) - (getWidth() - getPaddingRight())
                     : manager.getDecoratedBottom(last) - (getHeight() - getPaddingBottom());
             return scrolled() + Math.max(0, beyond);
         }
-        return shape == ROW
+        return layoutKind == ROW
                 ? Math.max(0, computeHorizontalScrollRange() - computeHorizontalScrollExtent())
                 : Math.max(0, computeVerticalScrollRange() - computeVerticalScrollExtent());
     }
@@ -297,7 +297,7 @@ final class StateUIItemsView extends RecyclerView {
     /** A room past the list's own each way, while an item about to be glided to is laid out. */
     private void reach(int[] extraLayoutSpace) {
         if (!reaching) return;
-        int room = shape == ROW ? getWidth() : getHeight();
+        int room = layoutKind == ROW ? getWidth() : getHeight();
         extraLayoutSpace[0] = Math.max(extraLayoutSpace[0], room);
         extraLayoutSpace[1] = Math.max(extraLayoutSpace[1], room);
     }
@@ -367,9 +367,9 @@ final class StateUIItemsView extends RecyclerView {
         while (!waiting.isEmpty()) waiting.poll().run();
     }
 
-    private LayoutManager manager(int shape, int columns) {
-        if (shape != GRID) {
-            return new Line(getContext(), shape == ROW ? HORIZONTAL : VERTICAL);
+    private LayoutManager manager(int layoutKind, int columns) {
+        if (layoutKind != GRID) {
+            return new Line(getContext(), layoutKind == ROW ? HORIZONTAL : VERTICAL);
         }
         GridLayoutManager grid = new Lattice(getContext(), Math.max(columns, 1));
         grid.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
@@ -386,7 +386,7 @@ final class StateUIItemsView extends RecyclerView {
     private void settle(int position, int alignment) {
         View shown = getLayoutManager().findViewByPosition(position);
         if (shown == null) return;
-        boolean across = shape == ROW;
+        boolean across = layoutKind == ROW;
         int dt = across
                 ? distance(shown.getLeft(), shown.getRight(), getPaddingLeft(), getWidth() - getPaddingRight(), alignment)
                 : distance(shown.getTop(), shown.getBottom(), getPaddingTop(), getHeight() - getPaddingBottom(), alignment);
@@ -395,7 +395,7 @@ final class StateUIItemsView extends RecyclerView {
 
     /** How far the item from `start` to `end` moves to stand where `alignment` says in the room from `boxStart` to `boxEnd`. */
     private int distance(int start, int end, int boxStart, int boxEnd, int alignment) {
-        if (shape == ROW && getLayoutDirection() == LAYOUT_DIRECTION_RTL) {
+        if (layoutKind == ROW && getLayoutDirection() == LAYOUT_DIRECTION_RTL) {
             int width = getWidth();
             return -StateUIHost.itemsDistance(view, alignment, width - end, width - start, width - boxEnd, width - boxStart);
         }
@@ -429,8 +429,8 @@ final class StateUIItemsView extends RecyclerView {
 
     /** A cell as wide as the list, or as tall as the row, and as long as its entry asks. */
     private void fit(View cell) {
-        int width = shape == ROW ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT;
-        int height = shape == ROW ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
+        int width = layoutKind == ROW ? ViewGroup.LayoutParams.WRAP_CONTENT : ViewGroup.LayoutParams.MATCH_PARENT;
+        int height = layoutKind == ROW ? ViewGroup.LayoutParams.MATCH_PARENT : ViewGroup.LayoutParams.WRAP_CONTENT;
         ViewGroup.LayoutParams params = cell.getLayoutParams();
         if (params == null) {
             cell.setLayoutParams(new LayoutParams(width, height));

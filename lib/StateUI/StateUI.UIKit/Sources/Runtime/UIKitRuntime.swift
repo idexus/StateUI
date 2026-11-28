@@ -44,9 +44,9 @@ final class UIKitRuntime {
     private(set) lazy var environment = UIKitEnvironment(core: runtime.core)
 
     /// UIKit's part of the acts every host performs, and the host layer's performer of them.
-    private(set) lazy var actToolkit = UIKitActToolkit(renderer: self)
+    private(set) lazy var actToolkit = UIKitActToolkit(runtime: self)
     /// UIKit's part of the files the user opens and saves, and of what iOS launches.
-    private(set) lazy var fileToolkit = UIKitFileToolkit(renderer: self)
+    private(set) lazy var fileToolkit = UIKitFileToolkit(runtime: self)
     private(set) lazy var acts = HostActPerformer(
         toolkit: actToolkit, files: fileToolkit, network: URLSessionNetwork(), answers: runtime.core,
         tree: { [unowned self] in runtime.tree })

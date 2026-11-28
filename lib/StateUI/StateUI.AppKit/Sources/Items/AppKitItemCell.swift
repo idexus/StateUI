@@ -23,46 +23,46 @@ final class AppKitItemHolder: ItemHolder {
     /// Whether the cell is taking an entry: what that asks of the list's measure, the cell's own measure answers.
     private(set) var taking = false
 
-    private let holder = AppKitSingleChildView()
+    private let itemView = AppKitSingleChildView()
 
     init(in content: NSView) {
-        holder.frame = content.bounds
-        holder.autoresizingMask = [.width, .height]
-        content.addSubview(holder)
+        itemView.frame = content.bounds
+        itemView.autoresizingMask = [.width, .height]
+        content.addSubview(itemView)
     }
 
     func hold(_ identity: String, _ item: MountedElement?) {
         self.identity = identity
-        guard showsAnew(item, viewShowing: holder.item != nil) else { return }
+        guard showsAnew(item, viewShowing: itemView.item != nil) else { return }
         taking = true
         defer { taking = false }
         shown = item
-        holder.setItem(item?.appKit.layoutItem)
+        itemView.setItem(item?.appKit.layoutItem)
     }
 
     func letGo() {
         identity = nil
         shown = nil
-        holder.setItem(nil)
+        itemView.setItem(nil)
     }
 
     /// Whether the entry asks for another size than the cell stands at `size` - the side its layout measures.
     func asksAnotherSize(than size: NSSize) -> Bool {
-        guard shown != nil, holder.item != nil else { return false }
-        if across { return abs(holder.fittingContentSize(width: nil).width - size.width) > 0.5 }
-        return abs(holder.fittingContentSize(width: size.width).height - size.height) > 0.5
+        guard shown != nil, itemView.item != nil else { return false }
+        if across { return abs(itemView.fittingContentSize(width: nil).width - size.width) > 0.5 }
+        return abs(itemView.fittingContentSize(width: size.width).height - size.height) > 0.5
     }
 
     /// The size the entry asks for in `attributes`: its height at the cell's width, or its width at the cell's
     /// height in a row. A cell whose entry is still on its way keeps the size AppKit estimated: a size measured of
     /// nothing would fold its whole row away.
     func fitting(_ attributes: NSCollectionViewLayoutAttributes) -> NSCollectionViewLayoutAttributes {
-        guard shown != nil, holder.item != nil, let fitted = attributes.copy() as? NSCollectionViewLayoutAttributes
+        guard shown != nil, itemView.item != nil, let fitted = attributes.copy() as? NSCollectionViewLayoutAttributes
         else { return attributes }
         if across {
-            fitted.size.width = max(1, holder.fittingContentSize(width: nil).width)
+            fitted.size.width = max(1, itemView.fittingContentSize(width: nil).width)
         } else {
-            fitted.size.height = max(1, holder.fittingContentSize(width: attributes.size.width).height)
+            fitted.size.height = max(1, itemView.fittingContentSize(width: attributes.size.width).height)
         }
         return fitted
     }
@@ -73,7 +73,7 @@ final class AppKitItemHolder: ItemHolder {
 @MainActor
 final class AppKitItemCellView: NSView {
     var resized: (() -> Void)?
-    weak var holding: AppKitItemHolder?
+    weak var holder: AppKitItemHolder?
 
     /// Whether the cell's item is chosen.
     var chosen = false {
@@ -90,7 +90,7 @@ final class AppKitItemCellView: NSView {
 
     override func invalidateIntrinsicContentSize() {
         super.invalidateIntrinsicContentSize()
-        if holding?.taking != true { resized?() }
+        if holder?.taking != true { resized?() }
     }
 
     /// The whole of the view under a transform, which AppKit leaves out of what it takes for visible.
@@ -106,7 +106,7 @@ final class AppKitItemCellView: NSView {
 /// A cell of an ItemsView, holding one item.
 @MainActor
 final class AppKitItemCell: NSCollectionViewItem {
-    private(set) lazy var holding = AppKitItemHolder(in: view)
+    private(set) lazy var holder = AppKitItemHolder(in: view)
 
     override func loadView() {
         view = AppKitItemCellView()
@@ -119,21 +119,21 @@ final class AppKitItemCell: NSCollectionViewItem {
     override func preferredLayoutAttributesFitting(
         _ attributes: NSCollectionViewLayoutAttributes
     ) -> NSCollectionViewLayoutAttributes {
-        holding.fitting(attributes)
+        holder.fitting(attributes)
     }
 }
 
 /// A header or a footer of an ItemsView or of one of its sections.
 @MainActor
 final class AppKitItemSupplement: NSView, NSCollectionViewElement {
-    private(set) lazy var holding = AppKitItemHolder(in: self)
+    private(set) lazy var holder = AppKitItemHolder(in: self)
 
     override var isFlipped: Bool { true }
 
     func preferredLayoutAttributesFitting(
         _ attributes: NSCollectionViewLayoutAttributes
     ) -> NSCollectionViewLayoutAttributes {
-        holding.fitting(attributes)
+        holder.fitting(attributes)
     }
 }
 #endif

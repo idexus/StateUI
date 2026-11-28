@@ -12,10 +12,10 @@ import XCTest
 final class AppKitContextMenuTests: XCTestCase {
     @MainActor
     func testAViewOwnsItsNativeNestedContextMenuAndDispatchesTheChosenItem() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         var duplicate = HostPatch(id: .named("duplicate"), type: .menuItem)
         duplicate.properties[.text] = .string("Duplicate")
@@ -32,9 +32,9 @@ final class AppKitContextMenuTests: XCTestCase {
         label.properties[.text] = .string("Alpha")
         label.children = .arranged([menu])
 
-        renderer.applyForTesting(tree(label))
+        host.applyForTesting(tree(label))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("row")))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("row")))
         let context = try XCTUnwrap(native.menu)
         XCTAssertEqual(context.items.map(\.title), ["Duplicate", "", "Move"])
         XCTAssertEqual(context.items.last?.submenu?.items.map(\.title), ["To the top"])
@@ -44,10 +44,10 @@ final class AppKitContextMenuTests: XCTestCase {
 
     @MainActor
     func testSparseMenuChangesKeepItsNativeOwnerAndRemovalDetachesIt() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         var originalItem = HostPatch(id: .named("item"), type: .menuItem)
         originalItem.properties[.text] = .string("Rename")
@@ -56,9 +56,9 @@ final class AppKitContextMenuTests: XCTestCase {
         originalMenu.children = .arranged([originalItem])
         var originalLabel = HostPatch(id: .named("row"), type: .text)
         originalLabel.children = .arranged([originalMenu])
-        renderer.applyForTesting(tree(originalLabel))
+        host.applyForTesting(tree(originalLabel))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("row")))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("row")))
         let nativeMenu = try XCTUnwrap(native.menu)
         let nativeItem = try XCTUnwrap(nativeMenu.items.first)
 
@@ -69,7 +69,7 @@ final class AppKitContextMenuTests: XCTestCase {
         changedMenu.children = .changed([changedItem])
         var changedLabel = HostPatch(id: .named("row"), type: .text)
         changedLabel.children = .changed([changedMenu])
-        renderer.applyForTesting(changedTree(changedLabel))
+        host.applyForTesting(changedTree(changedLabel))
 
         XCTAssertTrue(native.menu === nativeMenu)
         XCTAssertTrue(native.menu?.items.first === nativeItem)
@@ -78,7 +78,7 @@ final class AppKitContextMenuTests: XCTestCase {
 
         var withoutMenu = HostPatch(id: .named("row"), type: .text)
         withoutMenu.children = .arranged([])
-        renderer.applyForTesting(changedTree(withoutMenu))
+        host.applyForTesting(changedTree(withoutMenu))
         XCTAssertNil(native.menu)
     }
 
@@ -87,8 +87,8 @@ final class AppKitContextMenuTests: XCTestCase {
     /// identifier; a menu is disabled as a whole.
     @MainActor
     func testAnEntrysIconStateAndIdentifierReachItsNativeItem() throws {
-        let renderer = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
+        defer { host.finish() }
         var delete = HostPatch(id: .named("delete"), type: .menuItem)
         delete.properties = [
             .text: .string("Delete"),
@@ -108,9 +108,9 @@ final class AppKitContextMenuTests: XCTestCase {
         label.properties[.text] = .string("Alpha")
         label.children = .arranged([menu])
 
-        renderer.applyForTesting(tree(label))
+        host.applyForTesting(tree(label))
 
-        let items = try XCTUnwrap(renderer.viewForTesting(id: .named("row"))?.menu).items
+        let items = try XCTUnwrap(host.viewForTesting(id: .named("row"))?.menu).items
         XCTAssertEqual(items.map(\.title), ["Delete", "Move"])
         guard items.count == 2 else { return }
         XCTAssertEqual(items[0].image?.size.height, NSImage.glyphHeight, "a picture at a menu's glyph height")

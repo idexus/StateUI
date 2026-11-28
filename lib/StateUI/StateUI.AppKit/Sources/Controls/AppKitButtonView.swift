@@ -117,7 +117,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         imageScaling: NSImageScaling,
         font: NSFont,
         textColor: NSColor,
-        tracking: Double,
+        letterSpacing: Double,
         backgroundColor: NSColor?,
         strokeColor: NSColor?,
         lineWidth: Double,
@@ -136,7 +136,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         }
         let former = words
         words = NSAttributedString(
-            string: text, attributes: [.font: font, .foregroundColor: textColor, .kern: tracking])
+            string: text, attributes: [.font: font, .foregroundColor: textColor, .kern: letterSpacing])
         // New words while some are held back show at once.
         if text != former.string, heldWords != nil {
             heldWords = nil

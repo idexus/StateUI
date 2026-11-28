@@ -143,7 +143,7 @@ final class UIKitImageViewTests: XCTestCase {
 
     /// The renderer's pictures hear the system say memory runs short.
     @MainActor
-    func testTheRenderersPicturesHearMemoryRunShort() {
+    func testTheHostsPicturesHearMemoryRunShort() {
         XCTAssertTrue(UIKitRuntime.pictures.hearsMemoryPressure)
     }
 

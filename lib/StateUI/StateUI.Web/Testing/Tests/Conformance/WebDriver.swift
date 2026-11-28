@@ -78,7 +78,7 @@ final class WebDriver: HostDriver {
         "notch": "a wheel's notches handed to the host's entry, no wheel sent",
     ]
 
-    var renderer: WebRuntime?
+    var runtime: WebRuntime?
 
     /// What the host writes to its log, as the driver hears it.
     let written = WebLogLines()
@@ -92,18 +92,18 @@ final class WebDriver: HostDriver {
         written.listen()
         emptyFiles()
         park()
-        let renderer = WebRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
-        self.renderer = renderer
-        return renderer.runtime.tree
+        let runtime = WebRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
+        self.runtime = runtime
+        return runtime.runtime.tree
     }
 
     func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
         emptyFiles()
         park()
-        let renderer = WebRuntime.running(clock: clock, keeping: true, application: application)
-        self.renderer = renderer
-        return renderer.runtime.tree
+        let runtime = WebRuntime.running(clock: clock, keeping: true, application: application)
+        self.runtime = runtime
+        return runtime.runtime.tree
     }
 
     func forgetWhatIsKept() {
@@ -111,7 +111,7 @@ final class WebDriver: HostDriver {
     }
 
     func step() {
-        if let renderer { renderer.step() }
+        if let runtime { runtime.step() }
         else {
             WebBrowser.pause()
             _ = HostBoundary.runJobs()
@@ -119,26 +119,26 @@ final class WebDriver: HostDriver {
     }
 
     func close() {
-        if renderer?.keyboard != 0 { try? standUnderKeyboard(height: 0) }
-        renderer?.finish()
-        renderer = nil
+        if runtime?.keyboard != 0 { try? standUnderKeyboard(height: 0) }
+        runtime?.finish()
+        runtime = nil
     }
 
     /// The keyboard docked at the page's foot, told the host as a phone's browser tells it: the visible part of the
     /// page `height` shorter than the page's own viewport, at its own scale; the next case finds none.
     /// Design: docs/design/platforms/web/runtime.md#the-conformance-run
     func standUnderKeyboard(height: Double) throws {
-        guard let renderer else { throw DriverCannot("stand the window under a keyboard: no page shows") }
+        guard let runtime else { throw DriverCannot("stand the window under a keyboard: no page shows") }
         let layout = WebRelay.viewport.layout
-        renderer.viewportMoved(layout: layout, top: 0, visible: layout - height, scale: 1)
+        runtime.viewportMoved(layout: layout, top: 0, visible: layout - height, scale: 1)
     }
 
     func turn() {
-        renderer?.runtime.pump.turn()
+        runtime?.runtime.pump.turn()
     }
 
     func frame() {
-        renderer?.frame()
+        runtime?.frame()
     }
 
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
@@ -181,8 +181,8 @@ final class WebDriver: HostDriver {
 
     /// The renderer of the case.
     func running() throws -> WebRuntime {
-        guard let renderer else { throw DriverCannot("reach a host before one starts") }
-        return renderer
+        guard let runtime else { throw DriverCannot("reach a host before one starts") }
+        return runtime
     }
 }
 

@@ -43,18 +43,18 @@ final class AppKitPickerRegistrationTests: XCTestCase {
     /// carried in, never as an instant in a zone.
     @MainActor
     func testADatePickerWearsItsDateAndReportsTheUsersChoice() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         var due = HostPatch(id: .named("due"), type: .datePicker)
         due.properties[.date] = .numbers([2026, 9, 16])
         due.events = .replace([.dateChanged: 21])
-        renderer.applyForTesting(tree(due))
+        host.applyForTesting(tree(due))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("due")) as? AppKitDatePickerView)
+            host.viewForTesting(id: .named("due")) as? AppKitDatePickerView)
         XCTAssertEqual(native.date, CalendarDate(year: 2026, month: 9, day: 16))
 
         native.chooseForTesting(CalendarDate(year: 2027, month: 1, day: 1))
@@ -64,18 +64,18 @@ final class AppKitPickerRegistrationTests: XCTestCase {
     /// A time picker does the same with a time of day.
     @MainActor
     func testATimePickerWearsItsTimeAndReportsTheUsersChoice() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         var alarm = HostPatch(id: .named("alarm"), type: .timePicker)
         alarm.properties[.time] = .numbers([9, 30, 0])
         alarm.events = .replace([.timeChanged: 33])
-        renderer.applyForTesting(tree(alarm))
+        host.applyForTesting(tree(alarm))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("alarm")) as? AppKitTimePickerView)
+            host.viewForTesting(id: .named("alarm")) as? AppKitTimePickerView)
         XCTAssertEqual(native.time, ClockTime(hour: 9, minute: 30))
 
         native.chooseForTesting(ClockTime(hour: 7, minute: 15))
@@ -86,17 +86,17 @@ final class AppKitPickerRegistrationTests: XCTestCase {
     /// applier reads beside the date itself.
     @MainActor
     func testADatePickersRangeComesFromItsOwnMembers() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var due = HostPatch(id: .named("due"), type: .datePicker)
         due.properties[.date] = .numbers([2026, 9, 16])
         due.properties[DatePickerContract.minimum.token] = .numbers([2026, 1, 1])
         due.properties[DatePickerContract.maximum.token] = .numbers([2026, 12, 31])
-        renderer.applyForTesting(tree(due))
+        host.applyForTesting(tree(due))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("due")) as? AppKitDatePickerView)
+            host.viewForTesting(id: .named("due")) as? AppKitDatePickerView)
 
         XCTAssertEqual(native.earliestForTesting, CalendarDate(year: 2026, month: 1, day: 1))
         XCTAssertEqual(native.latestForTesting, CalendarDate(year: 2026, month: 12, day: 31))

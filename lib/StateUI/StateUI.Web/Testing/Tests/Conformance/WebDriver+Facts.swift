@@ -272,7 +272,7 @@ extension WebDriver {
     func barView(of element: MountedElement) throws -> WebDOMView? {
         switch element.type {
         case .toolbarButton, .toolbarToggle, .toolbarLabel: return try barButtons().first { $0.item === element }
-        case .toolbarGroup: return renderer?.roster.controllers.first?.window.bar.shownGroups.first { $0.group === element }
+        case .toolbarGroup: return runtime?.roster.controllers.first?.window.bar.shownGroups.first { $0.group === element }
         default: return nil
         }
     }
@@ -281,7 +281,7 @@ extension WebDriver {
     /// More - at its top the window's bar, at its foot the page's own.
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         guard edge == .top else { return try toolbar(of: page) }
-        guard let bar = renderer?.roster.controllers.first?.window.bar else { throw DriverCannot("read the bar of \(page.type.name)") }
+        guard let bar = runtime?.roster.controllers.first?.window.bar else { throw DriverCannot("read the bar of \(page.type.name)") }
         let groups = { (edge: String) throws -> [[String]] in try Self.groups(edge, on: bar.node, buttons: Array(bar.buttons.values)) }
         // A split view's page reads its part: the sidebar's over the sidebar, the detail's beside it.
         guard page.splitBarPane?.pane == .sidebar else {
@@ -344,7 +344,7 @@ extension WebDriver {
             + " out.push((c.disabled ? '!' : '') + ([...c.querySelectorAll('span')].pop()?.textContent ?? '')); }"
             + " return out.join(String.fromCharCode(10)); })(\(open))"
         let said = try WebBrowser.evaluate(script, on: 0) ?? ""
-        let items = toolbarItems(in: renderer?.runtime.tree.root)
+        let items = toolbarItems(in: runtime?.runtime.tree.root)
         return said.split(separator: "\n").compactMap { line in
             let enabled = !line.hasPrefix("!")
             let caption = String(enabled ? line : line.dropFirst())
@@ -361,10 +361,10 @@ extension WebDriver {
 
     /// The bar's items, in their order on the page, then those of the bars at the pages' feet.
     func barButtons() throws -> [WebBarButton] {
-        guard let bar = renderer?.roster.controllers.first?.window.bar else { return [] }
+        guard let bar = runtime?.roster.controllers.first?.window.bar else { return [] }
         let order = try numbers("[...e.querySelectorAll('.stateui-bar-group > *')].map(stateui.numberOf)", on: bar.node)
         let buttons = bar.buttons.values
-        let feet = footToolbars(in: renderer?.runtime.tree.root).flatMap(\.buttons.values)
+        let feet = footToolbars(in: runtime?.runtime.tree.root).flatMap(\.buttons.values)
         return order.compactMap { node in buttons.first { Double($0.node) == node } } + feet
     }
 

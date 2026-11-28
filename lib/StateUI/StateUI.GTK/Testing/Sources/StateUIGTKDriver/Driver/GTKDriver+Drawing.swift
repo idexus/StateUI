@@ -16,7 +16,7 @@ extension GTKDriver {
         guard let view = (element.native as? GTKElement)?.view else {
             throw DriverCannot("read the color of \(element.type.name)")
         }
-        renderer?.layOut()
+        runtime?.layOut()
         guard let pixel = view.pixels(at: [(point.x, point.y)]).first, pixel >> 24 != 0 else { return nil }
         let alpha = Int(pixel >> 24)
         let channel = { (shift: UInt32) in min(255, Int((pixel >> shift) & 0xFF) * 255 / alpha) }

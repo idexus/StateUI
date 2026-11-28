@@ -73,15 +73,15 @@ final class AppKitLeaveTests: XCTestCase {
     @MainActor
     func testAViewIsLetGoOfWhenItsElementLeaves() throws {
         // AppKit autoreleases what it hands back - a walk of `subviews` an array of them: each pool drained here.
-        let renderer = autoreleasepool { AppKitRuntime.running { NotePage() } }
-        defer { renderer.finish() }
+        let runtime = autoreleasepool { AppKitRuntime.running { NotePage() } }
+        defer { runtime.finish() }
         let before = AppKitElement.liveViewCount
 
         autoreleasepool {
-            XCTAssertEqual(renderer.nativeViews(AppKitTextView.self).count, 1)
-            renderer.nativeViews(AppKitButtonView.self).first?.clickForTesting()
-            renderer.runtime.pump.turn()
-            XCTAssertEqual(renderer.nativeViews(AppKitTextView.self).count, 0)
+            XCTAssertEqual(runtime.nativeViews(AppKitTextView.self).count, 1)
+            runtime.nativeViews(AppKitButtonView.self).first?.clickForTesting()
+            runtime.runtime.pump.turn()
+            XCTAssertEqual(runtime.nativeViews(AppKitTextView.self).count, 0)
         }
 
         XCTAssertEqual(AppKitElement.liveViewCount, before - 1, "the label's view outlived its element")
@@ -91,12 +91,12 @@ final class AppKitLeaveTests: XCTestCase {
     /// let go of.
     @MainActor
     func testADragEndedHoldsNoViewTakingDrops() throws {
-        let renderer = autoreleasepool { AppKitRuntime.running { DropPage() } }
-        defer { renderer.finish() }
+        let runtime = autoreleasepool { AppKitRuntime.running { DropPage() } }
+        defer { runtime.finish() }
         let before = AppKitElement.liveViewCount
 
         try autoreleasepool {
-            let target = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+            let target = try XCTUnwrap(runtime.nativeViews(AppKitTextView.self).first)
             let root = try XCTUnwrap(target.window?.contentView as? AppKitWindowContentView)
             let drops = try XCTUnwrap(root.drops)
             let carried = AppKitDrops.Carried(words: "words")
@@ -106,8 +106,8 @@ final class AppKitLeaveTests: XCTestCase {
             drops.exited()
             _ = drops.entered(at: middle, carrying: carried, in: root)
             XCTAssertTrue(drops.dropped(carried))
-            renderer.nativeViews(AppKitButtonView.self).first?.clickForTesting()
-            renderer.runtime.pump.turn()
+            runtime.nativeViews(AppKitButtonView.self).first?.clickForTesting()
+            runtime.runtime.pump.turn()
         }
 
         XCTAssertEqual(AppKitElement.liveViewCount, before - 1, "the target's view outlived its element")
@@ -139,21 +139,21 @@ final class AppKitLeaveTests: XCTestCase {
     private func targetLeavesUnderADrag(
         _ end: (AppKitDrops, AppKitWindowContentView, NSPoint, AppKitDrops.Carried) -> Void
     ) throws {
-        let renderer = autoreleasepool { AppKitRuntime.running { DropPage() } }
-        defer { renderer.finish() }
+        let runtime = autoreleasepool { AppKitRuntime.running { DropPage() } }
+        defer { runtime.finish() }
         let before = AppKitElement.liveViewCount
 
         try autoreleasepool {
-            let target = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+            let target = try XCTUnwrap(runtime.nativeViews(AppKitTextView.self).first)
             let root = try XCTUnwrap(target.window?.contentView as? AppKitWindowContentView)
             let drops = try XCTUnwrap(root.drops)
             let carried = AppKitDrops.Carried(words: "words")
             root.layoutSubtreeIfNeeded()
             let middle = target.convert(NSPoint(x: target.bounds.midX, y: target.bounds.midY), to: nil)
             XCTAssertEqual(drops.entered(at: middle, carrying: carried, in: root), .copy, "the drag is over the target")
-            renderer.nativeViews(AppKitButtonView.self).first?.clickForTesting()
-            renderer.runtime.pump.turn()
-            XCTAssertEqual(renderer.nativeViews(AppKitTextView.self).count, 0)
+            runtime.nativeViews(AppKitButtonView.self).first?.clickForTesting()
+            runtime.runtime.pump.turn()
+            XCTAssertEqual(runtime.nativeViews(AppKitTextView.self).count, 0)
             end(drops, root, middle, carried)
         }
 
@@ -165,7 +165,7 @@ final class AppKitLeaveTests: XCTestCase {
     @MainActor
     func testAWalkWhoseClicksChangeNothingFails() throws {
         let driver = LosingClicks()
-        defer { driver.driver.renderer?.finish() }
+        defer { driver.driver.runtime?.finish() }
         XCTAssertThrowsError(try LeavingWalk.outlived(on: driver, ["Text"])) { error in
             XCTAssertEqual("\(error)", "Text: the specimen did not go though its toggle was clicked")
         }
@@ -175,7 +175,7 @@ final class AppKitLeaveTests: XCTestCase {
     @MainActor
     func testEveryElementsViewIsLetGoOfEachTimeItLeaves() throws {
         let driver = AppKitDriver()
-        defer { driver.renderer?.finish() }
+        defer { driver.runtime?.finish() }
         XCTAssertEqual(try LeavingWalk.outlived(on: driver), [])
     }
 }

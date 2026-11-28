@@ -38,23 +38,23 @@ final class AppKitValueRegistrationTests: XCTestCase {
     /// fit inside it, and follows the tree when either changes.
     @MainActor
     func testASliderShowsItsRangeAndItsValue() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var slider = HostPatch(id: .named("slider"), type: .slider)
         slider.properties[RangeElementContract.minimum.token] = .number(0)
         slider.properties[RangeElementContract.maximum.token] = .number(10)
         slider.properties[.value] = .number(2.5)
-        renderer.applyForTesting(tree(slider))
+        host.applyForTesting(tree(slider))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("slider")) as? AppKitSliderView)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("slider")) as? AppKitSliderView)
         XCTAssertEqual(native.minValue, 0)
         XCTAssertEqual(native.maxValue, 10)
         XCTAssertEqual(native.doubleValue, 2.5, accuracy: 1e-9)
 
         var moved = HostPatch(id: .named("slider"), type: .slider)
         moved.properties[.value] = .number(7.5)
-        renderer.applyForTesting(changedTree(moved))
+        host.applyForTesting(changedTree(moved))
 
         XCTAssertEqual(native.doubleValue, 7.5, accuracy: 1e-9)
     }
@@ -64,21 +64,21 @@ final class AppKitValueRegistrationTests: XCTestCase {
     /// hand on the thumb is never argued with.
     @MainActor
     func testASliderWhoseValueTheTreeLeavesAloneKeepsIts() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var slider = HostPatch(id: .named("slider"), type: .slider)
         slider.properties[RangeElementContract.minimum.token] = .number(0)
         slider.properties[RangeElementContract.maximum.token] = .number(1)
         slider.properties[.value] = .number(0.25)
-        renderer.applyForTesting(tree(slider))
+        host.applyForTesting(tree(slider))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("slider")) as? AppKitSliderView)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("slider")) as? AppKitSliderView)
         native.doubleValue = 0.8
 
         var elsewhere = HostPatch(id: .named("slider"), type: .slider)
         elsewhere.properties[.isEnabled] = .bool(true)
-        renderer.applyForTesting(changedTree(elsewhere))
+        host.applyForTesting(changedTree(elsewhere))
 
         XCTAssertEqual(native.doubleValue, 0.8, accuracy: 1e-9)
     }
@@ -90,15 +90,15 @@ final class AppKitValueRegistrationTests: XCTestCase {
     func testAUsersMoveTakesTheMovementAndIsHeard() throws {
         let volume = State(wrappedValue: 0.25)
         let heard = Received<Double>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Slider(volume.projectedValue)
                     .onValueChanged { heard.values.append($0) }
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        let native = try XCTUnwrap(renderer.nativeViews(AppKitSliderView.self).first)
+        let native = try XCTUnwrap(host.nativeViews(AppKitSliderView.self).first)
         native.doubleValue = 0.625
         native.valueChanged(native)
 
@@ -112,7 +112,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
     func testAStepperShowsItsRangeAndReportsWhatTheUserSteps() throws {
         let servings = State(wrappedValue: 2.0)
         let heard = Received<Double>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Stepper(servings.projectedValue)
                     .minimum(0)
@@ -121,9 +121,9 @@ final class AppKitValueRegistrationTests: XCTestCase {
                     .onValueChanged { heard.values.append($0) }
             }
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        let native = try XCTUnwrap(renderer.nativeViews(AppKitStepperView.self).first)
+        let native = try XCTUnwrap(host.nativeViews(AppKitStepperView.self).first)
         XCTAssertEqual(native.minValue, 0)
         XCTAssertEqual(native.maxValue, 8)
         XCTAssertEqual(native.increment, 2)

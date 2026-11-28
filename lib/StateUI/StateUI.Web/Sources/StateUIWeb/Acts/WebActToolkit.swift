@@ -11,10 +11,10 @@
 /// Design: docs/design/platforms/web/runtime.md#acts
 @MainActor
 final class WebActToolkit: ActToolkit {
-    private unowned let renderer: WebRuntime
+    private unowned let runtime: WebRuntime
 
-    init(renderer: WebRuntime) {
-        self.renderer = renderer
+    init(runtime: WebRuntime) {
+        self.runtime = runtime
     }
 
     let host = "Web"
@@ -35,7 +35,7 @@ final class WebActToolkit: ActToolkit {
         _ question: HostQuestion, over window: MountedElement?,
         answered: @escaping (Result<HostQuestion.Given, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window) else { return nil }
+        guard let window = runtime.window(asked: window) else { return nil }
         let shown = WebQuestion(question) { [weak self] given in
             self?.asking = nil
             answered(.success(given))
@@ -61,7 +61,7 @@ final class WebActToolkit: ActToolkit {
     func share(
         _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window) else { return nil }
+        guard let window = runtime.window(asked: window) else { return nil }
         let listener = WebRelay.once {
             let words = WebRelay.fileWords
             answered(WebRelay.fileKept ? .success(words == "1") : .failure(ActFailure(words)))
@@ -97,7 +97,7 @@ final class WebActToolkit: ActToolkit {
 
     /// Takes the focus off the field holding it in the window the browser shows, the one asked.
     func hideOnScreenKeyboard(in window: MountedElement?) -> Bool {
-        renderer.window(asked: window) != nil && WebRelay.blurField()
+        runtime.window(asked: window) != nil && WebRelay.blurField()
     }
 
     func focus(_ element: MountedElement) -> Bool? {
@@ -114,11 +114,11 @@ final class WebActToolkit: ActToolkit {
     func keep(_ call: HostActCall) -> Bool {
         switch call.act {
         case .persistValue:
-            WebKeptValues.keep(call, application: renderer.keptUnder)
+            WebKeptValues.keep(call, application: runtime.keptUnder)
         case .persistSceneValue:
-            let scenes = renderer.scenes
-            if scenes.keep(call.arguments), let text = scenes.changed(root: renderer.runtime.tree.root) {
-                WebKeptValues.writeScenes(text, application: renderer.keptUnder)
+            let scenes = runtime.scenes
+            if scenes.keep(call.arguments), let text = scenes.changed(root: runtime.runtime.tree.root) {
+                WebKeptValues.writeScenes(text, application: runtime.keptUnder)
             }
         default:
             return false
@@ -134,10 +134,10 @@ final class WebActToolkit: ActToolkit {
             .goBack: "a web view", .goForward: "a web view", .reload: "a web view", .evaluateJavaScript: "a web view",
         ]
         guard let owner = owners[call.act] else { return false }
-        let core = renderer.runtime.core
+        let core = runtime.runtime.core
         let elsewhere = "the page cannot reach into a document of another site"
         do {
-            let element = try renderer.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.aimed(call)
             switch (call.act, (element.native as? WebElement)?.view) {
             case (.scrollTo, let items as WebItemsView):
                 items.scroll(
@@ -171,7 +171,7 @@ final class WebActToolkit: ActToolkit {
 
     func performRegistered(_ call: HostActCall) -> Bool {
         WebInterop.acts.perform(
-            call, in: renderer.runtime.tree, core: renderer.runtime.core, view: { ($0.native as? WebElement)?.view },
+            call, in: runtime.runtime.tree, core: runtime.runtime.core, view: { ($0.native as? WebElement)?.view },
             log: log)
     }
 

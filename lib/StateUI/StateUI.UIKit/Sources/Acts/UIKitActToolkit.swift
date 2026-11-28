@@ -12,7 +12,7 @@ import UIKit
 /// Design: docs/design/platforms/uikit/runtime.md#acts
 @MainActor
 final class UIKitActToolkit: ActToolkit {
-    private unowned let renderer: UIKitRuntime
+    private unowned let runtime: UIKitRuntime
 
     /// The question showing now, where one is.
     private(set) var showing: UIKitQuestion?
@@ -20,8 +20,8 @@ final class UIKitActToolkit: ActToolkit {
     /// What the host told VoiceOver, in order, where a test asked for it with `[]`; nil keeps nothing.
     var announcedForTesting: [String]?
 
-    init(renderer: UIKitRuntime) {
-        self.renderer = renderer
+    init(runtime: UIKitRuntime) {
+        self.runtime = runtime
     }
 
     let host = "UIKit"
@@ -39,7 +39,7 @@ final class UIKitActToolkit: ActToolkit {
         _ question: HostQuestion, over window: MountedElement?,
         answered: @escaping (Result<HostQuestion.Given, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let root = renderer.root(asked: window), let window = root.view.window.flatMap(renderer.element(of:))
+        guard let root = runtime.root(asked: window), let window = root.view.window.flatMap(runtime.element(of:))
         else { return nil }
         let asked = UIKitQuestion(question)
         showing = asked
@@ -61,7 +61,7 @@ final class UIKitActToolkit: ActToolkit {
     func share(
         _ shared: HostShare, over window: MountedElement?, answered: @escaping (Result<Bool, ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let root = renderer.root(asked: window), let window = root.view.window.flatMap(renderer.element(of:))
+        guard let root = runtime.root(asked: window), let window = root.view.window.flatMap(runtime.element(of:))
         else { return nil }
         let sheet = UIKitShareSheet(shared)
         sharing = sheet
@@ -87,7 +87,7 @@ final class UIKitActToolkit: ActToolkit {
 
     /// Shows every window in `theme`: each window's own style, unspecified for the system's.
     func useTheme(_ theme: Theme?) {
-        for (_, controller) in renderer.roster.windows {
+        for (_, controller) in runtime.roster.windows {
             controller.window?.overrideUserInterfaceStyle = Self.style(theme)
         }
     }
@@ -95,7 +95,7 @@ final class UIKitActToolkit: ActToolkit {
     /// Tints every window in `accent`, the system's again where nil: iOS lets the user choose no accent, so the
     /// application's stands.
     func useAccentColor(_ accent: Color?) -> Bool {
-        for (_, controller) in renderer.roster.windows { controller.window?.tintColor = Self.tint(accent) }
+        for (_, controller) in runtime.roster.windows { controller.window?.tintColor = Self.tint(accent) }
         return true
     }
 
@@ -115,7 +115,7 @@ final class UIKitActToolkit: ActToolkit {
 
     /// Takes the keyboard down: whatever holds the focus in the window asked gives it up; whether anything did.
     func hideOnScreenKeyboard(in window: MountedElement?) -> Bool {
-        guard let window = renderer.window(asked: window), Self.holder(in: window) != nil else { return false }
+        guard let window = runtime.window(asked: window), Self.holder(in: window) != nil else { return false }
         return window.endEditing(true)
     }
 
@@ -123,21 +123,21 @@ final class UIKitActToolkit: ActToolkit {
         guard let view = (element.native as? UIKitElement)?.view else { return nil }
         guard let focusable = Self.focusable(in: view) else { return false }
         // Not every view that takes the focus says so: the elements hear it moved.
-        defer { renderer.focusMoved() }
+        defer { runtime.focusMoved() }
         return focusable.becomeFirstResponder()
     }
 
     func unfocus(_ element: MountedElement) -> Bool {
         guard let view = (element.native as? UIKitElement)?.view else { return false }
         Self.holder(in: view)?.resignFirstResponder()
-        renderer.focusMoved()
+        runtime.focusMoved()
         return true
     }
 
     func keep(_ call: HostActCall) -> Bool {
         switch call.act {
-        case .persistValue: renderer.savePersistent(call)
-        case .persistSceneValue: renderer.keepSceneValue(call)
+        case .persistValue: runtime.savePersistent(call)
+        case .persistSceneValue: runtime.keepSceneValue(call)
         default: return false
         }
         return true
@@ -152,7 +152,7 @@ final class UIKitActToolkit: ActToolkit {
         let core = CoreLink()
         let element: MountedElement
         do {
-            element = try renderer.runtime.tree.aimed(call)
+            element = try runtime.runtime.tree.aimed(call)
         } catch {
             core.fail(call, error.reason, log: { UIKitRuntime.log.error($0) })
             return true
@@ -192,7 +192,7 @@ final class UIKitActToolkit: ActToolkit {
     /// The application's own acts, registered through `StateUIActs`.
     func performRegistered(_ call: HostActCall) -> Bool {
         UIKitInterop.acts.perform(
-            call, in: renderer.runtime.tree, core: CoreLink(), view: { ($0.native as? UIKitElement)?.view },
+            call, in: runtime.runtime.tree, core: CoreLink(), view: { ($0.native as? UIKitElement)?.view },
             log: { UIKitRuntime.log.error($0) })
     }
 

@@ -38,12 +38,12 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testATextsWordsStandAtTheWidthItTravelsTo() throws {
         var now = 0.0
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
             reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         func caption(_ text: String) -> HostPatch {
             var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -53,21 +53,21 @@ final class AppKitLayoutMotionTests: XCTestCase {
             stack.children = .arranged([label])
             return stack
         }
-        renderer.applyForTesting(caption("Text"))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
-        let label = try XCTUnwrap(renderer.viewForTesting(id: .named("caption")))
+        host.applyForTesting(caption("Text"))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
+        let label = try XCTUnwrap(host.viewForTesting(id: .named("caption")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let start = label.frame.width
 
-        renderer.applyForTesting(caption("Text & typing"))
+        host.applyForTesting(caption("Text & typing"))
         native.layoutSubtreeIfNeeded()
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
         let midway = label.frame.width
         now = 200
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
 
         XCTAssertGreaterThan(label.frame.width, start + 1, "the caption grew")
@@ -79,12 +79,12 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testAButtonTakingAWiderRoomGrowsTheWholeWay() throws {
         var now = 0.0
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
             reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         func row(filling: Bool) -> HostPatch {
             var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -95,21 +95,21 @@ final class AppKitLayoutMotionTests: XCTestCase {
             stack.children = .arranged([button])
             return stack
         }
-        renderer.applyForTesting(row(filling: false))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
-        let button = try XCTUnwrap(renderer.viewForTesting(id: .named("details")))
+        host.applyForTesting(row(filling: false))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
+        let button = try XCTUnwrap(host.viewForTesting(id: .named("details")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let start = button.frame.width
 
-        renderer.applyForTesting(row(filling: true))
+        host.applyForTesting(row(filling: true))
         native.layoutSubtreeIfNeeded()
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
         let midway = button.frame.width
         now = 200
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
 
         XCTAssertEqual(button.frame.width, 300, accuracy: 0.5, "it lands filling the stack")
@@ -121,12 +121,12 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testAButtonsGrownWordsShowOnceItsBoxHoldsThem() throws {
         var now = 0.0
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
             reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         func row(_ words: String) -> HostPatch {
             var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -136,21 +136,21 @@ final class AppKitLayoutMotionTests: XCTestCase {
             stack.children = .arranged([button])
             return stack
         }
-        renderer.applyForTesting(row("On"))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
-        let button = try XCTUnwrap(renderer.viewForTesting(id: .named("toggle")) as? NSButton)
+        host.applyForTesting(row("On"))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
+        let button = try XCTUnwrap(host.viewForTesting(id: .named("toggle")) as? NSButton)
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let start = button.frame.width
 
-        renderer.applyForTesting(row("Switched off"))
+        host.applyForTesting(row("Switched off"))
         native.layoutSubtreeIfNeeded()
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
         let (midway, saidMidway) = (button.frame.width, button.title)
         now = 200
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
 
         XCTAssertEqual(saidMidway, "On", "midway, its former words")
@@ -164,12 +164,12 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testALabelInAStackThatTravelsKeepsItsWordsOnOneLine() throws {
         var now = 0.0
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
             reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         func caption(_ text: String) -> HostPatch {
             var outer = HostPatch(id: .named("outer"), type: .vStack)
@@ -182,19 +182,19 @@ final class AppKitLayoutMotionTests: XCTestCase {
             outer.children = .arranged([stack])
             return outer
         }
-        renderer.applyForTesting(caption("The popover shows"))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("outer")))
-        let label = try XCTUnwrap(renderer.viewForTesting(id: .named("caption")))
+        host.applyForTesting(caption("The popover shows"))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("outer")))
+        let label = try XCTUnwrap(host.viewForTesting(id: .named("caption")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         let line = label.frame.height
 
-        renderer.applyForTesting(caption("The popover is closed"))
+        host.applyForTesting(caption("The popover is closed"))
         native.layoutSubtreeIfNeeded()
         var heights = [label.frame.height]
         for step in 1...4 {
             now = Double(step) * 50
-            renderer.advanceAnimationsForTesting()
+            host.advanceAnimationsForTesting()
             native.layoutSubtreeIfNeeded()
             heights.append(label.frame.height)
         }
@@ -207,34 +207,34 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testAChildAPatchMovesTravelsToItsNewPlace() throws {
         var now = 0.0
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
             reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        renderer.applyForTesting(stack(["a", "b"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
-        let moved = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
+        host.applyForTesting(stack(["a", "b"]))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
+        let moved = try XCTUnwrap(host.viewForTesting(id: .named("b")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
         XCTAssertEqual(moved.frame.minY, 40, accuracy: 0.001, "the first arrangement is an arrival")
 
-        renderer.applyForTesting(stack(["b", "a"]))
+        host.applyForTesting(stack(["b", "a"]))
         native.layoutSubtreeIfNeeded()
         XCTAssertEqual(moved.frame.minY, 40, accuracy: 0.001, "a child starts from where it stood")
 
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
         XCTAssertEqual(moved.frame.minY, 20, accuracy: 0.001, "halfway through a linear 200 ms animation")
 
         now = 200
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
         XCTAssertEqual(moved.frame.minY, 0, accuracy: 0.001, "and it lands exactly")
-        XCTAssertFalse(renderer.animatingForTesting)
+        XCTAssertFalse(host.animatingForTesting)
     }
 
     /// A room that resizes with no patch behind it holds nothing different:
@@ -243,12 +243,12 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testARoomThatResizesSnapsItsChildren() throws {
         var now = 0.0
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
             reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
 
         var layout = HostPatch(id: .named("layout"), type: .zStack)
         layout.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
@@ -258,9 +258,9 @@ final class AppKitLayoutMotionTests: XCTestCase {
         box.properties[.horizontalAlignment] = .enumeration(Alignment.end.rawValue)
         layout.children = .arranged([box])
 
-        renderer.applyForTesting(layout)
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("layout")))
-        let moved = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
+        host.applyForTesting(layout)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("layout")))
+        let moved = try XCTUnwrap(host.viewForTesting(id: .named("box")))
         native.frame = NSRect(x: 0, y: 0, width: 200, height: 100)
         native.layoutSubtreeIfNeeded()
         XCTAssertEqual(moved.frame.minX, 150, accuracy: 0.001)
@@ -270,7 +270,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         native.layoutSubtreeIfNeeded()
 
         XCTAssertEqual(moved.frame.minX, 350, accuracy: 0.001, "the child follows the room exactly")
-        XCTAssertFalse(renderer.animatingForTesting, "a resize starts no animation")
+        XCTAssertFalse(host.animatingForTesting, "a resize starts no animation")
     }
 
     /// A child that joins a standing layout fades in under the layout's law;
@@ -278,33 +278,33 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testAChildThatJoinsAStandingLayoutFadesIn() throws {
         var now = 0.0
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
             reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        renderer.applyForTesting(stack(["a"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        host.applyForTesting(stack(["a"]))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
-        let first = try XCTUnwrap(renderer.viewForTesting(id: .named("a")))
+        let first = try XCTUnwrap(host.viewForTesting(id: .named("a")))
         XCTAssertEqual(first.alphaValue, 1, accuracy: 0.001, "a first arrangement does not fade")
 
-        renderer.applyForTesting(stack(["a", "b"]))
+        host.applyForTesting(stack(["a", "b"]))
         native.layoutSubtreeIfNeeded()
-        let joined = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
+        let joined = try XCTUnwrap(host.viewForTesting(id: .named("b")))
         XCTAssertEqual(joined.alphaValue, 0, accuracy: 0.001, "it starts unseen")
 
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         XCTAssertEqual(joined.alphaValue, 0.5, accuracy: 0.001, "halfway on a linear 200 ms fade")
 
         now = 200
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         XCTAssertEqual(joined.alphaValue, 1, accuracy: 0.001)
-        XCTAssertFalse(renderer.animatingForTesting)
+        XCTAssertFalse(host.animatingForTesting)
     }
 
     /// A row leaving a standing stack by its exit stays drawn where it stood - a subview still, deaf to input,
@@ -313,12 +313,12 @@ final class AppKitLayoutMotionTests: XCTestCase {
     @MainActor
     func testARowLeavingByItsExitIsDrawnUntilItLands() throws {
         var now = 0.0
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { now },
             reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
         let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func rows(_ order: [String]) -> HostPatch {
@@ -337,15 +337,15 @@ final class AppKitLayoutMotionTests: XCTestCase {
             return stack
         }
 
-        renderer.applyForTesting(rows(["a", "b", "c"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        host.applyForTesting(rows(["a", "b", "c"]))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
-        let b = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
-        let c = try XCTUnwrap(renderer.viewForTesting(id: .named("c")))
+        let b = try XCTUnwrap(host.viewForTesting(id: .named("b")))
+        let c = try XCTUnwrap(host.viewForTesting(id: .named("c")))
         let (stood, below) = (b.frame, c.frame)
 
-        renderer.applyForTesting(rows(["a", "c"]))
+        host.applyForTesting(rows(["a", "c"]))
         native.layoutSubtreeIfNeeded()
         XCTAssertTrue(b.superview === native, "still drawn in its stack")
         XCTAssertEqual(b.frame, stood, "where it stood")
@@ -353,27 +353,27 @@ final class AppKitLayoutMotionTests: XCTestCase {
         XCTAssertEqual(native.subviews.filter { $0 === b || $0 === c }.count, 2)
 
         now = 100
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
         XCTAssertEqual(b.alphaValue, 0.5, accuracy: 0.001, "half way out")
         XCTAssertEqual(b.frame, stood, "no layout places it any more")
         XCTAssertEqual(c.frame.minY, (below.minY + stood.minY) / 2, accuracy: 0.001, "the row under it closes meanwhile")
 
         now = 200
-        renderer.advanceAnimationsForTesting()
+        host.advanceAnimationsForTesting()
         native.layoutSubtreeIfNeeded()
         XCTAssertNil(b.superview, "gone as its exit lands")
         XCTAssertEqual(c.frame, stood, "and the row under it stands in its place")
-        XCTAssertFalse(renderer.animatingForTesting)
+        XCTAssertFalse(host.animatingForTesting)
     }
 
     /// A view entering by a move is drawn where it sets out in the very layout pass that gives it its first
     /// place - before any display frame - never one frame whole at its place first.
     @MainActor
     func testAViewEnteringByAMoveIsDrawnWhereItSetsOutFromItsFirstPass() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil, presentsWindows: false, clock: { 0 }, reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         let entering = Transition(enter: .translation(y: 40), exit: .identity)
         func rows(_ order: [String]) -> HostPatch {
@@ -392,14 +392,14 @@ final class AppKitLayoutMotionTests: XCTestCase {
             return stack
         }
 
-        renderer.applyForTesting(rows(["a"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        host.applyForTesting(rows(["a"]))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
 
-        renderer.applyForTesting(rows(["a", "b"]))
+        host.applyForTesting(rows(["a", "b"]))
         native.layoutSubtreeIfNeeded()
-        let b = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
+        let b = try XCTUnwrap(host.viewForTesting(id: .named("b")))
         XCTAssertEqual(try XCTUnwrap(b.layer).transform.m42, 40, accuracy: 0.001, "where it sets out, at once")
     }
 
@@ -409,10 +409,10 @@ final class AppKitLayoutMotionTests: XCTestCase {
     /// it alone crosses over, late - and the thumbnail stands whole under it.
     @MainActor
     func testAThumbnailComingBackSetsOutUnderItsPictureFromItsFirstPass() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil, presentsWindows: false, clock: { 0 }, reducesMotion: { false })
-        defer { renderer.finish() }
-        renderer.runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        defer { host.finish() }
+        host.runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
         let law = HostLayoutMotion(law: .eased(.milliseconds(700), curve: .linear), lanes: .all)
         func keyed(_ id: String, _ key: Int, width: Double?, height: Double) -> HostPatch {
             var box = HostPatch(id: .named(id), type: .rectangle)
@@ -432,8 +432,8 @@ final class AppKitLayoutMotionTests: XCTestCase {
         row.properties[.verticalAlignment] = .enumeration(Alignment.start.rawValue)
         row.children = .arranged((0..<3).map { keyed("thumbnail\($0)", $0, width: 56, height: 40) })
 
-        renderer.applyForTesting(scope([keyed("picture", 1, width: nil, height: 150)]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("scope")))
+        host.applyForTesting(scope([keyed("picture", 1, width: nil, height: 150)]))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("scope")))
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 150), styleMask: .borderless, backing: .buffered,
             defer: false)
@@ -441,11 +441,11 @@ final class AppKitLayoutMotionTests: XCTestCase {
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 150)
         native.layoutSubtreeIfNeeded()
         // Frames pass before the picture is pressed: the scope is no layout its patch made any more.
-        for _ in 0..<3 { renderer.runtime.displayCycle.frame(now: 0) }
+        for _ in 0..<3 { host.runtime.displayCycle.frame(now: 0) }
 
-        renderer.applyForTesting(scope([row]))
+        host.applyForTesting(scope([row]))
         native.layoutSubtreeIfNeeded()
-        let thumbnail = try XCTUnwrap(renderer.viewForTesting(id: .named("thumbnail1")))
+        let thumbnail = try XCTUnwrap(host.viewForTesting(id: .named("thumbnail1")))
         let layer = try XCTUnwrap(thumbnail.layer)
         XCTAssertEqual(layer.transform.m11, 300.0 / 56, accuracy: 0.01, "as wide as the picture, at once")
         XCTAssertEqual(layer.transform.m22, 150.0 / 40, accuracy: 0.01, "as tall as the picture, at once")
@@ -456,11 +456,11 @@ final class AppKitLayoutMotionTests: XCTestCase {
             shown = view.superview
         }
         XCTAssertEqual(thumbnail.alphaValue, 1, accuracy: 0.001, "behind the picture, whole")
-        let kept = renderer.runtime.tree.root?.retainedExits.first { $0.id == .named("picture") }
+        let kept = host.runtime.tree.root?.retainedExits.first { $0.id == .named("picture") }
         let picture = try XCTUnwrap((kept?.native as? AppKitElement)?.view)
         XCTAssertTrue(picture.superview === native, "the picture kept as it goes along")
         XCTAssertEqual(picture.alphaValue, 1, accuracy: 0.001, "drawn whole as it sets out")
-        let thumbnails = try XCTUnwrap(renderer.viewForTesting(id: .named("row")))
+        let thumbnails = try XCTUnwrap(host.viewForTesting(id: .named("row")))
         let drawn = native.subviews.filter { $0 === thumbnails || $0 === picture }
         XCTAssertEqual(drawn, [thumbnails, picture], "the picture in front")
     }
@@ -472,7 +472,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     func testACardComingBackIntoItsDeckSetsOutFromItsDetail() throws {
         let opened = State(wrappedValue: true)
         let way = MotionLaw.eased(.milliseconds(600), curve: .linear)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 if opened.wrappedValue {
                     Rectangle().id(5).transitionID(5).height(200).motionLaw(way)
@@ -487,17 +487,17 @@ final class AppKitLayoutMotionTests: XCTestCase {
                 }
             }
         }
-        defer { renderer.finish() }
-        let content = try XCTUnwrap(renderer.windowsForTesting.first?.window?.contentView)
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
         content.layoutSubtreeIfNeeded()
-        for _ in 0..<3 { renderer.runtime.displayCycle.frame(now: 0) }
-        let detail = try XCTUnwrap(renderer.runtime.tree.root?.first(type: .rectangle))
+        for _ in 0..<3 { host.runtime.displayCycle.frame(now: 0) }
+        let detail = try XCTUnwrap(host.runtime.tree.root?.first(type: .rectangle))
         let width = try XCTUnwrap((detail.native as? AppKitElement)?.view).frame.width
 
         opened.wrappedValue = false
-        renderer.runtime.pump.turn()
+        host.runtime.pump.turn()
         content.layoutSubtreeIfNeeded()
-        let deck = try XCTUnwrap(renderer.runtime.tree.root?.first(type: .motionLayout))
+        let deck = try XCTUnwrap(host.runtime.tree.root?.first(type: .motionLayout))
         let card = try XCTUnwrap(deck.children.first?.children.first)
         let view = try XCTUnwrap((card.native as? AppKitElement)?.view)
         XCTAssertEqual(view.frame.size, NSSize(width: 60, height: 80), "first placed in its holder")
@@ -510,9 +510,9 @@ final class AppKitLayoutMotionTests: XCTestCase {
     /// scroller's edge - the stack draws beyond its own room - as AppKit lays both out.
     @MainActor
     func testAViewLeavingOutOfItsRoomGoesPastTheScrollerShowingIt() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil, presentsWindows: false, clock: { 0 }, reducesMotion: { false })
-        defer { renderer.finish() }
+        defer { host.finish() }
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func scroller(_ notes: [String]) -> HostPatch {
             var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -531,21 +531,21 @@ final class AppKitLayoutMotionTests: XCTestCase {
             return scroll
         }
 
-        renderer.applyForTesting(scroller(["note"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("scroll")))
+        host.applyForTesting(scroller(["note"]))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("scroll")))
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: .borderless, backing: .buffered,
             defer: false)
         window.contentView?.addSubview(native)
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
-        let view = try XCTUnwrap(renderer.viewForTesting(id: .named("note")))
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("note")))
         let across = view.convert(view.bounds, to: native).minX
-        let stack = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
+        let stack = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
         XCTAssertLessThan(stack.frame.width, 300, "the stack is narrower than its scroller")
-        let note = try XCTUnwrap(renderer.runtime.tree.root?.first(id: .named("note")))
+        let note = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("note")))
 
-        renderer.applyForTesting(scroller([]))
+        host.applyForTesting(scroller([]))
         XCTAssertEqual(note.lifecycle, .exiting)
         XCTAssertEqual(note.exitEnds[.translationX] ?? .nan, 300 - across, accuracy: 0.5, "past the scroller's edge")
     }
@@ -554,26 +554,26 @@ final class AppKitLayoutMotionTests: XCTestCase {
     /// fades in.
     @MainActor
     func testUnderReducedMotionEveryChildArrives() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false,
             clock: { 0 },
             reducesMotion: { true })
-        defer { renderer.finish() }
+        defer { host.finish() }
 
-        renderer.applyForTesting(stack(["a", "b"]))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
-        let moved = try XCTUnwrap(renderer.viewForTesting(id: .named("b")))
+        host.applyForTesting(stack(["a", "b"]))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
+        let moved = try XCTUnwrap(host.viewForTesting(id: .named("b")))
         native.frame = NSRect(x: 0, y: 0, width: 300, height: 200)
         native.layoutSubtreeIfNeeded()
 
-        renderer.applyForTesting(stack(["b", "a", "c"]))
+        host.applyForTesting(stack(["b", "a", "c"]))
         native.layoutSubtreeIfNeeded()
-        let joined = try XCTUnwrap(renderer.viewForTesting(id: .named("c")))
+        let joined = try XCTUnwrap(host.viewForTesting(id: .named("c")))
 
         XCTAssertEqual(moved.frame.minY, 0, accuracy: 0.001)
         XCTAssertEqual(joined.alphaValue, 1, accuracy: 0.001)
-        XCTAssertFalse(renderer.animatingForTesting)
+        XCTAssertFalse(host.animatingForTesting)
     }
 }
 #endif

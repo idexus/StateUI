@@ -31,10 +31,10 @@ final class WinUIRuntime {
     let scenes = SceneKeeper()
 
     /// WinUI's part of the acts: the clock, the dialogs, Narrator, the focus, the store.
-    private(set) lazy var actToolkit = WinUIActToolkit(renderer: self)
+    private(set) lazy var actToolkit = WinUIActToolkit(runtime: self)
 
     /// WinUI's part of the files the user opens and saves, and of what Windows launches.
-    private(set) lazy var fileToolkit = WinUIFileToolkit(renderer: self)
+    private(set) lazy var fileToolkit = WinUIFileToolkit(runtime: self)
 
     /// WinUI's part of the requests the application sends.
     private(set) lazy var network = WinUINetworkToolkit()
@@ -106,12 +106,12 @@ final class WinUIRuntime {
         shared?.runtime.tree.root?.leave()
 
         let previous = shared
-        let renderer = WinUIRuntime()
-        shared = renderer
-        renderer.start(restoringKept: previous == nil, turns: WinUIDoorbell.install)
+        let host = WinUIRuntime()
+        shared = host
+        host.start(restoringKept: previous == nil, turns: WinUIDoorbell.install)
         WinUIMainQueue.watch()
         stateui_winui_watch_environment()
-        return renderer
+        return host
     }
 
     /// The user answered a question put under `ticket`, or WinUI could not ask it: its caller hears the answer, and

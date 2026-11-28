@@ -120,7 +120,7 @@ final class GTKWindowController {
 
         let arrangement = shownWindow.arrangement?.gtk
         if let arrangement, GTKElement.framedTypes.contains(arrangement.type) {
-            window.pageFrame?.show(arrangement.chrome)
+            window.pageBars?.show(arrangement.chrome)
         }
         arrangement?.composeChrome()
         for (page, sheet) in sheets {

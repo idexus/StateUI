@@ -141,18 +141,18 @@ final class AppKitScrollViewTests: XCTestCase {
 
     @MainActor
     func testHostUsesThePublicScrollAxesValuesDirectly() throws {
-        let renderer = testRuntime(
+        let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
-        defer { renderer.finish() }
+        defer { host.finish() }
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.properties = [
             .orientations: .enumeration(Orientations.horizontal.rawValue),
         ]
-        renderer.applyForTesting(tree(scroll))
+        host.applyForTesting(tree(scroll))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
+            host.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
 
         XCTAssertEqual(native.orientations, .horizontal)
         XCTAssertTrue(native.hasHorizontalScroller)
@@ -277,15 +277,15 @@ final class AppKitScrollViewTests: XCTestCase {
     /// scroller that says neither leaves AppKit to show and hide it.
     @MainActor
     func testAVerticalScrollersBarVisibilityReachesItsNativeScroller() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 ScrollView { Text("Default") }
                 ScrollView { Text("Never") }.verticalScrollIndicator(.never)
                 ScrollView { Text("Always") }.verticalScrollIndicator(.visible)
             }
         }
-        defer { renderer.finish() }
-        let scrollers = renderer.nativeViews(AppKitScrollView.self)
+        defer { host.finish() }
+        let scrollers = host.nativeViews(AppKitScrollView.self)
 
         XCTAssertEqual(scrollers.map { $0.hasVerticalScroller }, [true, false, true])
         XCTAssertEqual(scrollers.map { $0.autohidesScrollers }, [true, true, false])
@@ -295,7 +295,7 @@ final class AppKitScrollViewTests: XCTestCase {
     /// the same way.
     @MainActor
     func testAHorizontalScrollersBarVisibilityReachesItsNativeScroller() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 ScrollView { Text("Default") }
                     .orientations(.horizontal)
@@ -307,8 +307,8 @@ final class AppKitScrollViewTests: XCTestCase {
                     .horizontalScrollIndicator(.visible)
             }
         }
-        defer { renderer.finish() }
-        let scrollers = renderer.nativeViews(AppKitScrollView.self)
+        defer { host.finish() }
+        let scrollers = host.nativeViews(AppKitScrollView.self)
 
         XCTAssertEqual(scrollers.map { $0.hasHorizontalScroller }, [true, false, true])
         XCTAssertEqual(scrollers.map { $0.autohidesScrollers }, [true, true, false])
@@ -321,16 +321,16 @@ final class AppKitScrollViewTests: XCTestCase {
     @MainActor
     func testATrackpadPushTurnsARunOfCards() throws {
         let positions = Received<Int>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             GalleryView(0..<7) { number in Text("\(number)") }
                 .onPositionChanged { positions.values.append($0) }
         }
-        defer { renderer.finish() }
-        let layout = try XCTUnwrap(Self.layout(in: renderer))
+        defer { host.finish() }
+        let layout = try XCTUnwrap(Self.layout(in: host))
         // The cards drawn, as a window has them before a hand reaches them: the run knows its room.
         layout.window?.contentView?.layoutSubtreeIfNeeded()
-        renderer.displayFrameForTesting()
-        renderer.runtime.pump.turn()
+        host.displayFrameForTesting()
+        host.runtime.pump.turn()
 
         // The hand carries the card in front: on the wheel 0.52 of a card a turn,
         // 92 to 128 points as the window draws it. The push goes 80 - past half
@@ -345,8 +345,8 @@ final class AppKitScrollViewTests: XCTestCase {
         let settled = Date(timeIntervalSinceNow: 2)
         while positions.values.last != 1, Date() < settled {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-            renderer.displayFrameForTesting()
-            renderer.runtime.pump.turn()
+            host.displayFrameForTesting()
+            host.runtime.pump.turn()
         }
 
         XCTAssertEqual(positions.values.last, 1)
@@ -357,9 +357,9 @@ final class AppKitScrollViewTests: XCTestCase {
     /// move says whose it is.
     @MainActor
     func testAGestureAcrossTheRunIsLeftToWhatHoldsIt() throws {
-        let renderer = AppKitRuntime.running { GalleryView(0..<7) { number in Text("\(number)") } }
-        defer { renderer.finish() }
-        let layout = try XCTUnwrap(Self.layout(in: renderer))
+        let host = AppKitRuntime.running { GalleryView(0..<7) { number in Text("\(number)") } }
+        defer { host.finish() }
+        let layout = try XCTUnwrap(Self.layout(in: host))
         func reader(_ event: NSEvent) -> Bool { Self.taken(by: layout, event) }
 
         XCTAssertTrue(reader(try Self.scroll(phase: .began)), "a gesture begun is the layout's until it moves")
@@ -373,21 +373,21 @@ final class AppKitScrollViewTests: XCTestCase {
     @MainActor
     func testAViewOfAnyClassHearsATrackpadsHand() throws {
         let moved = State(wrappedValue: 0.0)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             Rectangle()
                 .fill(.red)
                 .width(200)
                 .height(100)
                 .interaction(.value(moved.projectedValue, gesture: .translation(.horizontal)).release(.stay))
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
         let deadline = Date(timeIntervalSinceNow: 2)
         var panel: NSView?
         while panel == nil, Date() < deadline {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-            renderer.runtime.pump.turn()
-            if renderer.frameClock.held { renderer.displayFrameForTesting() }
-            panel = renderer.nativeViews(AppKitShapeView.self).first { AppKitHandScroll.hears($0) }
+            host.runtime.pump.turn()
+            if host.frameClock.held { host.displayFrameForTesting() }
+            panel = host.nativeViews(AppKitShapeView.self).first { AppKitHandScroll.hears($0) }
         }
         let view = try XCTUnwrap(panel, "the rectangle hears no hand")
 
@@ -397,22 +397,22 @@ final class AppKitScrollViewTests: XCTestCase {
         let settled = Date(timeIntervalSinceNow: 2)
         while moved.wrappedValue != 60, Date() < settled {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-            renderer.runtime.pump.turn()
-            renderer.displayFrameForTesting()
+            host.runtime.pump.turn()
+            host.displayFrameForTesting()
         }
         XCTAssertEqual(moved.wrappedValue, 60, accuracy: 0.001, "as far as the fingers went, and left there")
     }
 
     /// The view of the layout a hand moves, once the host stood it.
     @MainActor
-    private static func layout(in renderer: AppKitRuntime) -> AppKitZStackView? {
+    private static func layout(in host: AppKitRuntime) -> AppKitZStackView? {
         let deadline = Date(timeIntervalSinceNow: 2)
-        while !renderer.nativeViews(AppKitZStackView.self).contains(where: { AppKitHandScroll.hears($0) }), Date() < deadline {
+        while !host.nativeViews(AppKitZStackView.self).contains(where: { AppKitHandScroll.hears($0) }), Date() < deadline {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-            renderer.runtime.pump.turn()
-            if renderer.frameClock.held { renderer.displayFrameForTesting() }
+            host.runtime.pump.turn()
+            if host.frameClock.held { host.displayFrameForTesting() }
         }
-        return renderer.nativeViews(AppKitZStackView.self).first { AppKitHandScroll.hears($0) }
+        return host.nativeViews(AppKitZStackView.self).first { AppKitHandScroll.hears($0) }
     }
 
     /// Whether a hand over `layout` took `event`, as the host offers it before AppKit dispatches it.
@@ -440,15 +440,15 @@ final class AppKitScrollViewTests: XCTestCase {
     /// the platform's own scroll interrupted on every report.
     @MainActor
     func testAUsersScrollIsNotWrittenBackToItsScroller() throws {
-        let renderer = AppKitRuntime.running { BoundStrip() }
-        defer { renderer.finish() }
-        let scroller = try XCTUnwrap(renderer.nativeViews(AppKitScrollView.self).first)
+        let host = AppKitRuntime.running { BoundStrip() }
+        defer { host.finish() }
+        let scroller = try XCTUnwrap(host.nativeViews(AppKitScrollView.self).first)
         scroller.window?.contentView?.layoutSubtreeIfNeeded()
         let moves = scroller.programmaticMovesForTesting
 
         scroller.contentView.scroll(to: NSPoint(x: 0, y: 120))
         scroller.reflectScrolledClipView(scroller.contentView)
-        renderer.displayFrameForTesting()
+        host.displayFrameForTesting()
 
         XCTAssertEqual(scroller.contentView.bounds.origin.y, 120, accuracy: 0.5)
         XCTAssertEqual(scroller.programmaticMovesForTesting, moves, "the user's own offset is not written back")
@@ -461,30 +461,30 @@ final class AppKitScrollViewTests: XCTestCase {
     /// behind it arrive merged into one jump.
     @MainActor
     func testWhatAMovingScrollerReportsIsTakenOnTheNextDisplayFrame() throws {
-        let renderer = AppKitRuntime.running { BoundStrip() }
-        defer { renderer.finish() }
-        let scroller = try XCTUnwrap(renderer.nativeViews(AppKitScrollView.self).first)
-        let reading = try XCTUnwrap(renderer.nativeViews(AppKitTextView.self).first)
+        let host = AppKitRuntime.running { BoundStrip() }
+        defer { host.finish() }
+        let scroller = try XCTUnwrap(host.nativeViews(AppKitScrollView.self).first)
+        let reading = try XCTUnwrap(host.nativeViews(AppKitTextView.self).first)
         scroller.window?.contentView?.layoutSubtreeIfNeeded()
-        XCTAssertFalse(renderer.frameClockRunningForTesting, "a still page keeps no clock")
+        XCTAssertFalse(host.frameClockRunningForTesting, "a still page keeps no clock")
 
         NotificationCenter.default.post(name: NSScrollView.willStartLiveScrollNotification, object: scroller)
-        let renders = renderer.runtime.core.tally.renders
+        let renders = host.runtime.core.tally.renders
         for y: CGFloat in [40, 80, 120] {
             scroller.contentView.scroll(to: NSPoint(x: 0, y: y))
             scroller.reflectScrolledClipView(scroller.contentView)
         }
 
         XCTAssertEqual(reading.stringValue, "0 down", "nothing is taken inside the platform's scroll step")
-        XCTAssertTrue(renderer.frameClockRunningForTesting, "a moving scroller holds the frame clock")
+        XCTAssertTrue(host.frameClockRunningForTesting, "a moving scroller holds the frame clock")
 
-        renderer.displayFrameForTesting()
+        host.displayFrameForTesting()
         XCTAssertEqual(reading.stringValue, "120 down")
-        XCTAssertEqual(renderer.runtime.core.tally.renders, renders + 1, "one render for the frame")
+        XCTAssertEqual(host.runtime.core.tally.renders, renders + 1, "one render for the frame")
 
         NotificationCenter.default.post(name: NSScrollView.didEndLiveScrollNotification, object: scroller)
-        renderer.displayFrameForTesting()
-        XCTAssertFalse(renderer.frameClockRunningForTesting, "a scroller that stands lets the clock go")
+        host.displayFrameForTesting()
+        XCTAssertFalse(host.frameClockRunningForTesting, "a scroller that stands lets the clock go")
     }
 
 }

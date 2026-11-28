@@ -62,7 +62,7 @@ final class UIKitDriver: HostDriver {
     }
 
     /// The host the driver started last.
-    private(set) var renderer: UIKitRuntime?
+    private(set) var runtime: UIKitRuntime?
 
     /// What the hosts wrote to their log since the last one started.
     private let written = UIKitLogLines()
@@ -78,20 +78,20 @@ final class UIKitDriver: HostDriver {
         close()
         forgetWhatIsKept()
         written.listen()
-        let renderer = UIKitRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
-        self.renderer = renderer
-        Self.holdFiles(of: renderer)
-        return renderer.runtime.tree
+        let runtime = UIKitRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
+        self.runtime = runtime
+        Self.holdFiles(of: runtime)
+        return runtime.runtime.tree
     }
 
     /// Runs `application` on a new host, as the next launch does: what the last kept stands.
     func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         close()
         written.listen()
-        let renderer = UIKitRuntime.running(clock: clock, application: application)
-        self.renderer = renderer
-        Self.holdFiles(of: renderer)
-        return renderer.runtime.tree
+        let runtime = UIKitRuntime.running(clock: clock, application: application)
+        self.runtime = runtime
+        Self.holdFiles(of: runtime)
+        return runtime.runtime.tree
     }
 
     func forgetWhatIsKept() {
@@ -122,7 +122,7 @@ final class UIKitDriver: HostDriver {
     /// Builds the menus `element` stands in, as UIKit asks for them: the menu bar's, or the context menu of the view
     /// it stands under.
     private func builtMenus(around element: MountedElement) {
-        _ = renderer?.menuBar
+        _ = runtime?.menuBar
         var holder = element.parent
         while let each = holder, (each.native as? UIKitElement)?.view == nil { holder = each.parent }
         _ = (holder?.native as? UIKitElement)?.builtContextMenu
@@ -155,8 +155,8 @@ final class UIKitDriver: HostDriver {
     /// Ends the host the driver started last.
     func close() {
         if keyboardTold { try? standUnderKeyboard(height: 0) }
-        renderer?.finish()
-        renderer = nil
+        runtime?.finish()
+        runtime = nil
     }
 
     /// Whether the driver told of a keyboard since none: the next case finds it gone.
@@ -166,7 +166,7 @@ final class UIKitDriver: HostDriver {
     /// the screen's coordinates, at once; below the screen for none.
     /// Design: docs/design/platforms/uikit/conformance.md#a-keyboard
     func standUnderKeyboard(height: Double) throws {
-        guard let screen = renderer?.roster.windows.first?.1.window?.screen else {
+        guard let screen = runtime?.roster.windows.first?.1.window?.screen else {
             throw DriverCannot("stand the window under a keyboard: no window shows")
         }
         let foot = screen.bounds.maxY - (height > 0 ? height : 0)
@@ -184,7 +184,7 @@ final class UIKitDriver: HostDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = DriverAction.dragAndDrop(onto: target, across: across)
         func interactions(_ id: String) throws -> UIKitDragAndDrop {
-            let found = renderer?.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement
+            let found = runtime?.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement
             guard let dragAndDrop = found?.dragAndDrop, dragAndDrop.offered.takesWords else {
                 throw DriverCannot(act, on: element)
             }
@@ -208,14 +208,14 @@ final class UIKitDriver: HostDriver {
     /// The folder the files a test opens and saves stand in, the process's own.
     static let files = FileManager.default.temporaryDirectory.appendingPathComponent("stateui-conformance-files")
 
-    /// Empties the files folder, so no case reads a file another saved, and holds `renderer`'s launches back.
-    private static func holdFiles(of renderer: UIKitRuntime) {
+    /// Empties the files folder, so no case reads a file another saved, and holds `runtime`'s launches back.
+    private static func holdFiles(of runtime: UIKitRuntime) {
         try? FileManager.default.removeItem(at: files)
         try? FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
-        renderer.fileToolkit.holdsLaunchesForTesting = true
-        renderer.actToolkit.announcedForTesting = []
+        runtime.fileToolkit.holdsLaunchesForTesting = true
+        runtime.actToolkit.announcedForTesting = []
         // A pasteboard of the driver's own name: a run never writes over the simulator's, which the Mac's follows.
-        renderer.actToolkit.pasteboard = UIPasteboard(name: UIPasteboard.Name("org.stateui.conformance"), create: true)!
+        runtime.actToolkit.pasteboard = UIPasteboard(name: UIPasteboard.Name("org.stateui.conformance"), create: true)!
     }
 
     /// One pass of the main loop, 20 ms long: a case's 150 steps wait three seconds, which a page WebKit loads in a
@@ -224,21 +224,21 @@ final class UIKitDriver: HostDriver {
         autoreleasepool {
             RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.02))
             _ = HostBoundary.runJobs()
-            guard let renderer else { return }
-            renderer.runtime.pump.turn()
-            renderer.layOut()
-            if renderer.frameClock.held { renderer.frame() }
+            guard let runtime else { return }
+            runtime.runtime.pump.turn()
+            runtime.layOut()
+            if runtime.frameClock.held { runtime.frame() }
         }
     }
 
     func turn() {
-        renderer?.runtime.pump.turn()
-        renderer?.layOut()
+        runtime?.runtime.pump.turn()
+        runtime?.layOut()
     }
 
     func frame() {
-        renderer?.frame()
-        renderer?.layOut()
+        runtime?.frame()
+        runtime?.layOut()
     }
 
     /// Does `act`, what UIKit autoreleases on the way let go as it ends.
@@ -257,7 +257,7 @@ final class UIKitDriver: HostDriver {
             if let command = root.keyCommands?.first(where: { UIKitShortcuts.shortcut(of: $0) == shortcut }),
                let action = command.action {
                 _ = root.perform(action, with: command)
-            } else if let command = Self.keyCommands(in: renderer?.menuBar ?? []).first(where: {
+            } else if let command = Self.keyCommands(in: runtime?.menuBar ?? []).first(where: {
                           UIKitShortcuts.shortcut(of: $0) == shortcut
                       }),
                       !command.attributes.contains(.disabled),
@@ -329,9 +329,9 @@ final class UIKitDriver: HostDriver {
             // A finger in a field: it takes the keyboard.
             guard let focusable = Self.focusable(in: view) else { throw DriverCannot(act, on: element) }
             focusable.becomeFirstResponder()
-            renderer?.focusMoved()
+            runtime?.focusMoved()
         case (.answer(let button, let words), _):
-            guard renderer?.actToolkit.showing?.press(button, typing: words) == true else {
+            guard runtime?.actToolkit.showing?.press(button, typing: words) == true else {
                 throw DriverCannot("press \(button): no question shows it")
             }
         case (.dragAndDrop(let target, let across), _):
@@ -344,34 +344,34 @@ final class UIKitDriver: HostDriver {
             for file in files { try Data(file.lastPathComponent.utf8).write(to: file) }
             dragAndDrop.hearForTesting(.filesDropped(files.map(ChosenFile.init)))
         case (.answerShare(let shared), _):
-            guard let sheet = renderer?.actToolkit.sharing else { throw DriverCannot("answer a share sheet: none shows") }
+            guard let sheet = runtime?.actToolkit.sharing else { throw DriverCannot("answer a share sheet: none shows") }
             sheet.answerForTesting(shared: shared)
         case (.answerFiles(let names), _):
-            guard let dialog = renderer?.fileToolkit.showing, dialog.picker != nil else {
+            guard let dialog = runtime?.fileToolkit.showing, dialog.picker != nil else {
                 throw DriverCannot("answer a file dialog: none shows")
             }
             dialog.chooseForTesting(names.map { Self.files.appendingPathComponent($0) })
         case (.openLink(let address), _):
             // The scene's delegate hands its URL contexts to the host's entry, which no driver can make.
             let window = element.type == .window ? element : element.enclosing(type: .window)
-            guard let scene = renderer?.roster.windows.first(where: { $0.0 === window })?.1.window?.windowScene else {
+            guard let scene = runtime?.roster.windows.first(where: { $0.0 === window })?.1.window?.windowScene else {
                 throw DriverCannot(act, on: element)
             }
-            renderer?.openLinks([address], in: scene)
-        case (.switchAway, _) where element.type == .window: renderer?.window(element, movedTo: .inactive)
-        case (.switchBack, _) where element.type == .window: renderer?.window(element, movedTo: .active)
+            runtime?.openLinks([address], in: scene)
+        case (.switchAway, _) where element.type == .window: runtime?.window(element, movedTo: .inactive)
+        case (.switchBack, _) where element.type == .window: runtime?.window(element, movedTo: .active)
         case (.minimize, _) where element.type == .window:
-            renderer?.window(element, movedTo: .inactive)
-            renderer?.window(element, movedTo: .background)
+            runtime?.window(element, movedTo: .inactive)
+            runtime?.window(element, movedTo: .background)
         case (.restore, _) where element.type == .window:
-            renderer?.window(element, movedTo: .inactive)
-            renderer?.window(element, movedTo: .active)
+            runtime?.window(element, movedTo: .inactive)
+            runtime?.window(element, movedTo: .active)
         case (.bringToFront, _) where element.type == .window:
             // The window taken to the front is the active one; every other window's scene resigns.
-            for (other, _) in renderer?.roster.windows ?? [] where other !== element {
-                renderer?.window(other, movedTo: .inactive)
+            for (other, _) in runtime?.roster.windows ?? [] where other !== element {
+                runtime?.window(other, movedTo: .inactive)
             }
-            renderer?.window(element, movedTo: .active)
+            runtime?.window(element, movedTo: .active)
         case (.close, _) where element.type == .popover:
             // As a tap beside it: UIKit takes the popover away, then tells its delegate.
             guard let popover = (element.native as? UIKitElement)?.shownPopover,
@@ -386,9 +386,9 @@ final class UIKitDriver: HostDriver {
             UIButton().sendAction(close)
         case (.close, _) where element.type == .window:
             // As the user swipes a window's scene away: it leaves the front, goes behind, then closes.
-            renderer?.window(element, movedTo: .inactive)
-            renderer?.window(element, movedTo: .background)
-            renderer?.runtime.userClosed(element)
+            runtime?.window(element, movedTo: .inactive)
+            runtime?.window(element, movedTo: .background)
+            runtime?.runtime.userClosed(element)
         case (.goBack, _) where element.type == .window || NodeType.pageTypes.contains(element.type):
             try performOnPages(act, on: element)
         case (.choose, _) where NodeType.pageTypes.contains(element.type):
@@ -463,7 +463,7 @@ final class UIKitDriver: HostDriver {
 
     /// Where the element's view stands in its window once UIKit has laid it out, as the display's next pass shows it.
     func place(of element: MountedElement) throws -> Rect {
-        renderer?.layOut()
+        runtime?.layOut()
         guard let view = (element.native as? UIKitElement)?.view else {
             throw DriverCannot("read where \(element.type.name) stands")
         }
@@ -473,7 +473,7 @@ final class UIKitDriver: HostDriver {
     }
 
     func drawnRect(of element: MountedElement) throws -> Rect {
-        renderer?.layOut()
+        runtime?.layOut()
         guard let view = (element.native as? UIKitElement)?.view else {
             throw DriverCannot("read where \(element.type.name) is drawn")
         }

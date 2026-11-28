@@ -38,7 +38,7 @@ final class GTKWindow {
     private(set) var content: GTKView?
 
     /// The frame a page shown by itself stands in; nil while the window shows an arrangement.
-    private(set) var pageFrame: GTKPageBars?
+    private(set) var pageBars: GTKPageBars?
 
     /// The layers the window's content and its overlays stand in.
     private let layers: GTKWidget
@@ -230,18 +230,18 @@ final class GTKWindow {
 
     /// Shows `view` as the window's content, as it stands: an arrangement whose pages carry their header bars.
     func show(_ view: GTKView?) {
-        guard view !== content || pageFrame != nil else { return }
+        guard view !== content || pageBars != nil else { return }
         content = view
-        pageFrame = nil
+        pageBars = nil
         setContent(view?.widget)
     }
 
     /// Shows `page` in a frame of its own, whose header bar is the window's title bar.
     func show(page: GTKView?) {
-        guard page !== content || pageFrame == nil else { return }
+        guard page !== content || pageBars == nil else { return }
         content = page
-        pageFrame = page.map { GTKPageBars(page: $0) }
-        setContent(pageFrame?.widget)
+        pageBars = page.map { GTKPageBars(page: $0) }
+        setContent(pageBars?.widget)
     }
 
     /// Lays `views` over the page, where it stands, and under the sheets, the first lowest; none takes them away.

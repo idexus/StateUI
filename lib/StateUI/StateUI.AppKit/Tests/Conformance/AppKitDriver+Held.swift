@@ -45,7 +45,7 @@ extension AppKitDriver {
         case .background:
             // A layout's blur or glass is a view of its own; a field and an editor fill their own; every other view
             // is its layer's color.
-            if let surface = (view as? AppKitTravelingLayout)?.decoration.surface { return material(surface)?.memberValue }
+            if let surface = (view as? AppKitTravelingLayout)?.box.surface { return material(surface)?.memberValue }
             let fill: NSColor? = switch view {
             case let field as AppKitTextFieldView: field.fill
             case let editor as AppKitTextEditorView: editor.textView.backgroundColor

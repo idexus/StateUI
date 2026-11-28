@@ -77,9 +77,9 @@ final class GTKButtonViewTests: XCTestCase {
             let root = try XCTUnwrap(tree.root)
 
             try driver.chooseMenuItem(try XCTUnwrap(root.first(id: .named("delete"))))
-            driver.renderer?.settle { !heard.isEmpty }
+            driver.runtime?.settle { !heard.isEmpty }
             try driver.chooseMenuItem(try XCTUnwrap(root.first(id: .named("mail"))))
-            driver.renderer?.settle { heard.count == 2 }
+            driver.runtime?.settle { heard.count == 2 }
 
             XCTAssertEqual(heard, ["delete", "mail"])
         }

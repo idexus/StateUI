@@ -15,11 +15,11 @@ final class AppKitFocusTests: XCTestCase {
     /// Pumps until `done` holds: a focus move is reported once it has settled,
     /// and the binding it writes renders on the next pump.
     @MainActor
-    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
+    private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
+            host.runtime.pump.turn()
         }
     }
 
@@ -27,28 +27,28 @@ final class AppKitFocusTests: XCTestCase {
     /// act, and the window's first responder changed by hand.
     @MainActor
     func testAFieldReportsTheFocusWhateverMovesIt() throws {
-        let renderer = AppKitRuntime.running { Watching() }
-        defer { renderer.finish() }
-        let buttons = renderer.nativeViews(AppKitButtonView.self)
-        let field = try XCTUnwrap(renderer.nativeViews(NSTextField.self).first { $0.isEditable })
+        let host = AppKitRuntime.running { Watching() }
+        defer { host.finish() }
+        let buttons = host.nativeViews(AppKitButtonView.self)
+        let field = try XCTUnwrap(host.nativeViews(NSTextField.self).first { $0.isEditable })
         let window = try XCTUnwrap(field.window)
-        let shown = { renderer.nativeViews(AppKitTextView.self).last?.textForTesting.string }
+        let shown = { host.nativeViews(AppKitTextView.self).last?.textForTesting.string }
         XCTAssertEqual(shown(), "idle")
 
         buttons[0].clickForTesting()
-        settle(renderer) { shown() == "editing" }
+        settle(host) { shown() == "editing" }
         XCTAssertEqual(shown(), "editing", "an act's focus is reported")
 
         buttons[1].clickForTesting()
-        settle(renderer) { shown() == "idle" }
+        settle(host) { shown() == "idle" }
         XCTAssertEqual(shown(), "idle")
 
         window.makeFirstResponder(field)
-        settle(renderer) { shown() == "editing" }
+        settle(host) { shown() == "editing" }
         XCTAssertEqual(shown(), "editing", "so is the window's own")
 
         window.makeFirstResponder(nil)
-        settle(renderer) { shown() == "idle" }
+        settle(host) { shown() == "idle" }
         XCTAssertEqual(shown(), "idle")
     }
 
@@ -56,19 +56,19 @@ final class AppKitFocusTests: XCTestCase {
     /// worked out from where its views stand - on a window's page and on a sheet alike.
     @MainActor
     func testTabMovesTheFocusToTheNextField() throws {
-        for (place, renderer) in [
+        for (place, host) in [
             ("a window's page", AppKitRuntime.running { TwoFields() }),
             ("a sheet", AppKitRuntime.running {
                 Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) { TwoFields() }
             }),
         ] {
-            defer { renderer.finish() }
+            defer { host.finish() }
             let shown = {
-                let window = renderer.windowsForTesting.first
+                let window = host.windowsForTesting.first
                 let content = (window?.modals.last?.window ?? window?.window)?.contentView
                 return content.map { AppKitRuntime.views(NSTextField.self, in: $0) }?.filter(\.isEditable) ?? []
             }
-            settle(renderer) { shown().count == 2 }
+            settle(host) { shown().count == 2 }
             let fields = shown()
                 .sorted { $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY }
             let window = try XCTUnwrap(fields.first?.window, place)

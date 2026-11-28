@@ -85,18 +85,18 @@ final class AppKitInteropTests: XCTestCase {
     /// Pumps until `done` holds - an act's answer resumes its handler, and the
     /// handler's write renders on the next pump.
     @MainActor
-    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
+    private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
+            host.runtime.pump.turn()
         }
     }
 
     /// The last thing the page said.
     @MainActor
-    private func said(_ renderer: AppKitRuntime) -> String? {
-        renderer.nativeViews(AppKitTextView.self).last?.textForTesting.string
+    private func said(_ host: AppKitRuntime) -> String? {
+        host.nativeViews(AppKitTextView.self).last?.textForTesting.string
     }
 
     /// An act the application registered is performed and answers the values
@@ -108,15 +108,15 @@ final class AppKitInteropTests: XCTestCase {
         StateUIActs.add(InteropTestContract.doubled) { number in number * 2 }
 
         StateUIEvents.declares(InteropTestContract.spoke)
-        let renderer = AppKitRuntime.running { Calling() }
-        defer { renderer.finish() }
-        let buttons = renderer.nativeViews(AppKitButtonView.self)
+        let host = AppKitRuntime.running { Calling() }
+        defer { host.finish() }
+        let buttons = host.nativeViews(AppKitButtonView.self)
         XCTAssertEqual(buttons.count, 2)
 
         buttons[0].clickForTesting()
-        settle(renderer) { said(renderer) != "-" }
+        settle(host) { said(host) != "-" }
 
-        XCTAssertEqual(said(renderer), "42", "the performer answered, typed both ways")
+        XCTAssertEqual(said(host), "42", "the performer answered, typed both ways")
     }
 
     /// An act nothing registered is refused by name, so a caller waiting on it
@@ -125,14 +125,14 @@ final class AppKitInteropTests: XCTestCase {
     func testAnActNobodyRegisteredIsRefusedByName() throws {
 
         StateUIEvents.declares(InteropTestContract.spoke)
-        let renderer = AppKitRuntime.running { Calling() }
-        defer { renderer.finish() }
-        let buttons = renderer.nativeViews(AppKitButtonView.self)
+        let host = AppKitRuntime.running { Calling() }
+        defer { host.finish() }
+        let buttons = host.nativeViews(AppKitButtonView.self)
 
         buttons[1].clickForTesting()
-        settle(renderer) { said(renderer) != "-" }
+        settle(host) { said(host) != "-" }
 
-        let answer = try XCTUnwrap(said(renderer))
+        let answer = try XCTUnwrap(said(host))
         XCTAssertTrue(answer.hasPrefix("thrown:"), answer)
         XCTAssertTrue(answer.contains("InteropTest.unregistered"), answer)
     }
@@ -143,14 +143,14 @@ final class AppKitInteropTests: XCTestCase {
     func testAnEventTheApplicationRaisesReachesItsSubscriptions() throws {
 
         StateUIEvents.declares(InteropTestContract.spoke)
-        let renderer = AppKitRuntime.running { Calling() }
-        defer { renderer.finish() }
-        XCTAssertEqual(said(renderer), "-")
+        let host = AppKitRuntime.running { Calling() }
+        defer { host.finish() }
+        XCTAssertEqual(said(host), "-")
 
         StateUIEvents.raise(InteropTestContract.spoke, "hello")
-        settle(renderer) { said(renderer) != "-" }
+        settle(host) { said(host) != "-" }
 
-        XCTAssertEqual(said(renderer), "heard hello")
+        XCTAssertEqual(said(host), "heard hello")
     }
 
     /// A running host tells the core what it realizes: the elements it shows,
@@ -160,8 +160,8 @@ final class AppKitInteropTests: XCTestCase {
     @MainActor
     func testARunningHostSaysWhatItRealizesAndWhatTheApplicationRaises() {
         StateUIEvents.declares(InteropTestContract.spoke)
-        let renderer = AppKitRuntime.running { Calling() }
-        defer { renderer.finish() }
+        let host = AppKitRuntime.running { Calling() }
+        defer { host.finish() }
 
         XCTAssertTrue(HostBoundary.realizes(TextContract.self))
         XCTAssertTrue(HostBoundary.realizes(ButtonContract.self))

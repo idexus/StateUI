@@ -205,18 +205,18 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`), and
     /// the item the program scrolled to stands again from the cells measured.
     func childrenChanged() {
-        for case let holding as AppKitItemHolder in holders.childrenChanged() { resized(holding) }
+        for case let holder as AppKitItemHolder in holders.childrenChanged() { resized(holder) }
         guard holders.scrollTarget != nil, !gliding else { return }
         layoutSubtreeIfNeeded()
         settle()
     }
 
-    /// The cell of `holding` may ask for another size: measured again where it does - its item alone. AppKit tells
+    /// The cell of `holder` may ask for another size: measured again where it does - its item alone. AppKit tells
     /// a cell its size changed as it merely places it, and a whole invalidation makes it ask for every cell again.
     /// Design: docs/design/platforms/appkit/items.md#a-cell
-    private func resized(_ holding: AppKitItemHolder) {
-        guard let identity = holding.identity, let indexPath = source.indexPath(for: identity),
-              let cell = collection.item(at: indexPath), holding.asksAnotherSize(than: cell.view.frame.size)
+    private func resized(_ holder: AppKitItemHolder) {
+        guard let identity = holder.identity, let indexPath = source.indexPath(for: identity),
+              let cell = collection.item(at: indexPath), holder.asksAnotherSize(than: cell.view.frame.size)
         else { return }
         resizing.insert(identity)
         needsLayout = true
@@ -240,7 +240,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
             [weak self] collection, indexPath, identity in
             guard let cell = collection.makeItem(withIdentifier: Self.item, for: indexPath) as? AppKitItemCell
             else { return nil }
-            self?.hold(identity, in: cell.holding, of: cell.view)
+            self?.hold(identity, in: cell.holder, of: cell.view)
             return cell
         }
         source.supplementaryViewProvider = { [weak self] collection, kind, indexPath in
@@ -248,7 +248,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
                 ofKind: kind, withIdentifier: NSUserInterfaceItemIdentifier(kind), for: indexPath) as? AppKitItemSupplement
             else { return nil }
             if let self, let identity = self.supplement(kind, at: indexPath) {
-                self.hold(identity, in: view.holding, of: view)
+                self.hold(identity, in: view.holder, of: view)
             }
             return view
         }
@@ -256,13 +256,13 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     }
 
     /// Holds the entry of `identity` in a cell, as the host layer keeps one cell an entry.
-    private func hold(_ identity: String, in holding: AppKitItemHolder, of view: NSView) {
-        holding.across = layoutShape.isAcross
+    private func hold(_ identity: String, in holder: AppKitItemHolder, of view: NSView) {
+        holder.across = layoutShape.isAcross
         if let cellView = view as? AppKitItemCellView {
-            cellView.holding = holding
-            cellView.resized = { [weak self] in self?.resized(holding) }
+            cellView.holder = holder
+            cellView.resized = { [weak self] in self?.resized(holder) }
         }
-        holders.hold(identity, in: holding)
+        holders.hold(identity, in: holder)
     }
 
     /// The identity of the header or footer of `kind` at `indexPath`.
@@ -295,8 +295,8 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         _ collection: NSCollectionView, willDisplay item: NSCollectionViewItem, forRepresentedObjectAt indexPath: IndexPath
     ) {
         guard let identity = source.itemIdentifier(for: indexPath), let cell = item as? AppKitItemCell else { return }
-        cell.holding.across = layoutShape.isAcross
-        holders.show(identity, in: cell.holding)
+        cell.holder.across = layoutShape.isAcross
+        holders.show(identity, in: cell.holder)
         holders.showing(shownIdentities + [identity])
     }
 
@@ -305,24 +305,24 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         forRepresentedObjectAt indexPath: IndexPath
     ) {
         guard let cell = item as? AppKitItemCell else { return }
-        holders.endShowing(in: cell.holding)
+        holders.endShowing(in: cell.holder)
     }
 
     func collectionView(
         _ collection: NSCollectionView, willDisplaySupplementaryView view: NSView,
         forElementKind kind: NSCollectionView.SupplementaryElementKind, at indexPath: IndexPath
     ) {
-        guard let holding = (view as? AppKitItemSupplement)?.holding, let identity = supplement(kind, at: indexPath)
+        guard let holder = (view as? AppKitItemSupplement)?.holder, let identity = supplement(kind, at: indexPath)
         else { return }
-        holders.show(identity, in: holding)
+        holders.show(identity, in: holder)
     }
 
     func collectionView(
         _ collection: NSCollectionView, didEndDisplayingSupplementaryView view: NSView,
         forElementOfKind kind: NSCollectionView.SupplementaryElementKind, at indexPath: IndexPath
     ) {
-        guard let holding = (view as? AppKitItemSupplement)?.holding else { return }
-        holders.endShowing(in: holding)
+        guard let holder = (view as? AppKitItemSupplement)?.holder else { return }
+        holders.endShowing(in: holder)
     }
 
     func collectionView(_ collection: NSCollectionView, didSelectItemsAt indexPaths: Set<IndexPath>) {

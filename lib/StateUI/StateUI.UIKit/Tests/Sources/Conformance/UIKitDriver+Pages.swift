@@ -13,7 +13,7 @@ import UIKit
 extension UIKitDriver {
     /// A window's title, as its scene holds it, and its background.
     func windowHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
-        guard let window = renderer?.roster.windows.first(where: { $0.0 === element })?.1.window else {
+        guard let window = runtime?.roster.windows.first(where: { $0.0 === element })?.1.window else {
             throw DriverCannot(reading: property, of: element)
         }
         switch property {
@@ -215,7 +215,7 @@ extension UIKitDriver {
 
     /// The window's way back, as the user takes it: the top sheet swiped down, else the stack's back button.
     private func goBack(in window: MountedElement) throws {
-        guard let controller = renderer?.roster.windows.first(where: { $0.0 === window })?.1 else {
+        guard let controller = runtime?.roster.windows.first(where: { $0.0 === window })?.1 else {
             throw DriverCannot("go back in a window the host does not show")
         }
         guard let way = controller.shownWindow.backNavigation else {
@@ -267,7 +267,7 @@ extension UIKitDriver {
 
     /// The menu a button on the bars the window shows opens, by its identifier.
     func barMenu(identified identifier: UIMenu.Identifier) -> UIMenu? {
-        guard let window = renderer?.roster.windows.first?.1.window else { return nil }
+        guard let window = runtime?.roster.windows.first?.1.window else { return nil }
         // The bar's menus, and the submenus under them: a button's behind the overflow is one of those.
         func within(_ menu: UIMenu) -> UIMenu? {
             menu.identifier == identifier ? menu : menu.children.lazy.compactMap { ($0 as? UIMenu).flatMap(within) }.first
@@ -281,7 +281,7 @@ extension UIKitDriver {
 
     /// The bar's button whose action is `action`; nil for one behind an overflow.
     private func barButton(answering action: UIAction) -> UIBarButtonItem? {
-        guard let window = renderer?.roster.windows.first?.1.window else { return nil }
+        guard let window = runtime?.roster.windows.first?.1.window else { return nil }
         func search(_ controller: UIViewController) -> UIBarButtonItem? {
             if let item = Self.barItems(of: controller).first(where: { $0.primaryAction === action }) { return item }
             return controller.children.lazy.compactMap(search).first
@@ -299,7 +299,7 @@ extension UIKitDriver {
     /// Every action on the bars the window shows - its buttons', and its overflow menus' entries - and whether the
     /// user can take it.
     private func barActions() -> [(action: UIAction, enabled: Bool)] {
-        guard let window = renderer?.roster.windows.first?.1.window else { return [] }
+        guard let window = runtime?.roster.windows.first?.1.window else { return [] }
         var found: [(action: UIAction, enabled: Bool)] = []
         func search(_ controller: UIViewController) {
             for item in Self.barItems(of: controller) {

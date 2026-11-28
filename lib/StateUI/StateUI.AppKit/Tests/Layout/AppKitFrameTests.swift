@@ -13,12 +13,12 @@ import XCTest
 final class AppKitFrameTests: XCTestCase {
     /// Turns the host until `done` holds: its jobs, its pump, and a display frame each turn.
     @MainActor
-    private func settle(_ renderer: AppKitRuntime, until done: () -> Bool) {
+    private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
-            renderer.runtime.pump.turn()
-            renderer.displayFrameForTesting()
+            host.runtime.pump.turn()
+            host.displayFrameForTesting()
         }
     }
 
@@ -27,7 +27,7 @@ final class AppKitFrameTests: XCTestCase {
     @MainActor
     func testAViewSaysNothingBeforeItIsLaidOut() {
         let heard = Received<[Double]>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Rectangle()
                     .fill(.steelBlue)
@@ -38,8 +38,8 @@ final class AppKitFrameTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }
-        defer { renderer.finish() }
-        settle(renderer) { !heard.values.isEmpty }
+        defer { host.finish() }
+        settle(host) { !heard.values.isEmpty }
 
         XCTAssertEqual(heard.values.first.map { Array($0.prefix(4)) }, [0, 0, 120, 60])
     }
@@ -50,7 +50,7 @@ final class AppKitFrameTests: XCTestCase {
     func testAViewThatJoinsSaysNothingBeforeItIsLaidOut() {
         let heard = Received<[Double]>()
         let shown = State(wrappedValue: false)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 Text("above").height(20)
                 if shown.wrappedValue {
@@ -64,9 +64,9 @@ final class AppKitFrameTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }
-        defer { renderer.finish() }
+        defer { host.finish() }
         shown.wrappedValue = true
-        settle(renderer) { heard.values.count >= 2 || heard.values.first?[2] == 120 }
+        settle(host) { heard.values.count >= 2 || heard.values.first?[2] == 120 }
 
         XCTAssertEqual(heard.values.first.map { Array($0.prefix(4)) }, [0, 20, 120, 60])
     }
@@ -77,7 +77,7 @@ final class AppKitFrameTests: XCTestCase {
     func testAViewOnASheetSaysWhereItStandsAsTheSheetIsLaidOut() throws {
         let heard = Received<[Double]>()
         let shows = State(wrappedValue: true)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             Text("home").sheet(isPresented: shows.projectedValue) {
                 VStack {
                     Rectangle()
@@ -90,8 +90,8 @@ final class AppKitFrameTests: XCTestCase {
                 .verticalAlignment(.start)
             }
         }
-        defer { renderer.finish() }
-        let sheet = try XCTUnwrap(renderer.windowsForTesting.first?.modals.first?.window?.contentView)
+        defer { host.finish() }
+        let sheet = try XCTUnwrap(host.windowsForTesting.first?.modals.first?.window?.contentView)
 
         sheet.layoutSubtreeIfNeeded()
 
@@ -104,7 +104,7 @@ final class AppKitFrameTests: XCTestCase {
     @MainActor
     func testAViewInAListSaysWhereItStandsOnceTheListMoved() throws {
         let heard = Received<[Double]>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 ItemsView(0..<100) { item in
                     Rectangle()
@@ -118,14 +118,14 @@ final class AppKitFrameTests: XCTestCase {
             .horizontalAlignment(.start)
             .verticalAlignment(.start)
         }
-        defer { renderer.finish() }
-        settle(renderer) { !heard.values.isEmpty }
+        defer { host.finish() }
+        settle(host) { !heard.values.isEmpty }
         let before = try XCTUnwrap(heard.values.last)
-        let scroller = try XCTUnwrap(renderer.nativeViews(AppKitItemsView.self).first?.collection.enclosingScrollView)
+        let scroller = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first?.collection.enclosingScrollView)
 
         scroller.contentView.scroll(to: NSPoint(x: 0, y: 30))
         scroller.reflectScrolledClipView(scroller.contentView)
-        settle(renderer) { heard.values.last?[5] != before[5] }
+        settle(host) { heard.values.last?[5] != before[5] }
 
         let after = try XCTUnwrap(heard.values.last)
         XCTAssertEqual(after[5], before[5] - 30, "30 higher in its window")
@@ -139,7 +139,7 @@ final class AppKitFrameTests: XCTestCase {
     func testAViewInAPaneTheSplitViewResizedSaysWhereItStandsInThatPass() throws {
         let heard = Received<[Double]>()
         let shown = State(wrappedValue: true)
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             SplitView {
                 Text("Menu")
             } detail: {
@@ -149,10 +149,10 @@ final class AppKitFrameTests: XCTestCase {
             }
             .showsSidebar(shown.projectedValue)
         }
-        defer { renderer.finish() }
-        let split = try XCTUnwrap(renderer.nativeViews(AppKitSplitView.self).first)
-        settle(renderer) { split.isEffectivelyPresentedForTesting && !heard.values.isEmpty }
-        renderer.displayFrameForTesting()
+        defer { host.finish() }
+        let split = try XCTUnwrap(host.nativeViews(AppKitSplitView.self).first)
+        settle(host) { split.isEffectivelyPresentedForTesting && !heard.values.isEmpty }
+        host.displayFrameForTesting()
         let before = try XCTUnwrap(heard.values.last?[2])
         let divider = split.splitController.splitViewItems[0].viewController.view.frame.maxX
 
@@ -164,14 +164,14 @@ final class AppKitFrameTests: XCTestCase {
 
     @MainActor
     func testFrameReportUsesParentWindowAndSafeAreaCoordinates() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var patch = HostPatch(id: .named("measured"), type: .text)
         patch.properties = [.text: .string("Measured")]
         patch.events = .replace([.layoutFrameChanged: 50])
-        renderer.applyForTesting(patch)
-        let node = try XCTUnwrap(renderer.rootElementForTesting)
+        host.applyForTesting(patch)
+        let node = try XCTUnwrap(host.rootElementForTesting)
         let measured = try XCTUnwrap(node.view)
 
         let window = NSWindow(
@@ -191,13 +191,13 @@ final class AppKitFrameTests: XCTestCase {
 
     @MainActor
     func testAnAncestorMoveQueuesAFrameReportForAStationaryChild() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var patch = HostPatch(id: .named("measured"), type: .text)
         patch.events = .replace([.layoutFrameChanged: 51])
-        renderer.applyForTesting(patch)
-        let node = try XCTUnwrap(renderer.rootElementForTesting)
+        host.applyForTesting(patch)
+        let node = try XCTUnwrap(host.rootElementForTesting)
         let measured = try XCTUnwrap(node.view)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),
@@ -210,10 +210,10 @@ final class AppKitFrameTests: XCTestCase {
         root.addSubview(parent)
         parent.addSubview(measured)
         measured.frame = NSRect(x: 5, y: 6, width: 40, height: 20)
-        renderer.displayFrameForTesting()
+        host.displayFrameForTesting()
 
         parent.frame.origin.y = 70
-        XCTAssertTrue(renderer.runtime.frames.wantsFrames, "moving an ancestor asks the display's frame for a report")
+        XCTAssertTrue(host.runtime.frames.wantsFrames, "moving an ancestor asks the display's frame for a report")
         let values = try XCTUnwrap(node.frameNumbers())
         XCTAssertEqual(Array(values.prefix(4)), [5, 6, 40, 20])
         XCTAssertEqual(Array(values[4..<6]), [25, 76])

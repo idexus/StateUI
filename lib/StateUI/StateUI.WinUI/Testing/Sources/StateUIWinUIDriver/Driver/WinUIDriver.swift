@@ -85,7 +85,7 @@ final class WinUIDriver: HostDriver {
     ]
 
     /// The host the driver started last.
-    var renderer: WinUIRuntime?
+    var runtime: WinUIRuntime?
 
     /// What the host wrote to its log since the driver started it.
     let written = WinUILogLines()
@@ -99,12 +99,12 @@ final class WinUIDriver: HostDriver {
         Self.emptyStore()
         Self.emptyFiles()
         WinUITestHost.closeFileDialogs()
-        let renderer = WinUIRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
-        renderer.actToolkit.holdsShareForTesting = true
-        renderer.actToolkit.announcedForTesting = []
-        renderer.fileToolkit.holdsLaunchesForTesting = true
-        self.renderer = renderer
-        return renderer.runtime.tree
+        let runtime = WinUIRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
+        runtime.actToolkit.holdsShareForTesting = true
+        runtime.actToolkit.announcedForTesting = []
+        runtime.fileToolkit.holdsLaunchesForTesting = true
+        self.runtime = runtime
+        return runtime.runtime.tree
     }
 
     func forgetWhatIsKept() {
@@ -112,7 +112,7 @@ final class WinUIDriver: HostDriver {
     }
 
     func step() {
-        if let renderer { renderer.step() }
+        if let runtime { runtime.step() }
         else {
             WinUITestHost.pump(0.002)
             _ = HostBoundary.runJobs()
@@ -120,16 +120,16 @@ final class WinUIDriver: HostDriver {
     }
 
     func close() {
-        renderer?.finish()
-        renderer = nil
+        runtime?.finish()
+        runtime = nil
     }
 
     func turn() {
-        renderer?.runtime.pump.turn()
+        runtime?.runtime.pump.turn()
     }
 
     func frame() {
-        renderer?.frame()
+        runtime?.frame()
     }
 
     func perform(_ act: DriverAction, on element: MountedElement) throws {
@@ -274,21 +274,21 @@ final class WinUIDriver: HostDriver {
         case (.openLink(let address), _):
             address.withCString { WinUICallbacks.table.linkOpened($0) }
         case (.switchAway, _) where element.type == .window:
-            for window in renderer?.windows ?? [] {
+            for window in runtime?.windows ?? [] {
                 WinUICallbacks.table.windowStateChanged(window.window.number, false, false)
             }
         case (.switchBack, _) where element.type == .window: try state(of: element, minimized: false, activated: true)
         case (.bringToFront, _) where element.type == .window:
             let front = try window(of: element)
-            for window in renderer?.windows ?? [] where window.window !== front {
+            for window in runtime?.windows ?? [] where window.window !== front {
                 WinUICallbacks.table.windowStateChanged(window.window.number, false, false)
             }
             try state(of: element, minimized: false, activated: true)
         case (.answer(let button, let words), _): try answer(button, typing: words, over: element)
         case (.answerFiles(let names), _): try answerFiles(names)
         case (.answerShare(let shared), _):
-            guard renderer?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
-            renderer?.actToolkit.answerShareForTesting(shared: shared)
+            guard runtime?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
+            runtime?.actToolkit.answerShareForTesting(shared: shared)
         case (.accessibilityPress, let view?):
             // Narrator's press: the Invoke of the view's automation peer.
             _ = stateui_winui_press(view.handle)
@@ -322,7 +322,7 @@ final class WinUIDriver: HostDriver {
     /// The sheet `element` stands in, on its window.
     func sheet(of element: MountedElement) throws -> WinUISheetView {
         guard let presented = element.enclosing(type: .sheet)?.children.first,
-              let sheet = renderer?.controller(of: element)?.sheetForTesting(presenting: presented)
+              let sheet = runtime?.controller(of: element)?.sheetForTesting(presenting: presented)
         else { throw DriverCannot("find the sheet") }
         return sheet
     }
@@ -342,7 +342,7 @@ final class WinUIDriver: HostDriver {
     }
 
     func window(of element: MountedElement) throws -> WinUIWindow {
-        guard let window = renderer?.controller(of: element)?.window else { throw DriverCannot("find the window") }
+        guard let window = runtime?.controller(of: element)?.window else { throw DriverCannot("find the window") }
         return window
     }
 
@@ -457,7 +457,7 @@ final class WinUIDriver: HostDriver {
         let reach = items.standing.reach
         let landing = Point(x: min(max(target.x, 0), reach.x), y: min(max(target.y, 0), reach.y))
         items.scrollForTesting(to: target)
-        renderer?.settle {
+        runtime?.settle {
             let offset = items.standing.offset
             return abs(offset.x - landing.x) < 0.5 && abs(offset.y - landing.y) < 0.5
         }
@@ -555,7 +555,7 @@ final class WinUIDriver: HostDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = DriverAction.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> WinUIView {
-            let found = (renderer?.runtime.tree.root?.first(id: .named(id))?.native as? WinUIElement)?.view
+            let found = (runtime?.runtime.tree.root?.first(id: .named(id))?.native as? WinUIElement)?.view
             guard let found, found.offered.takesWords else { throw DriverCannot(act, on: element) }
             return found
         }

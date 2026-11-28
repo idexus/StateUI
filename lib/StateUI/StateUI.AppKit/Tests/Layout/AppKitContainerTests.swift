@@ -127,7 +127,7 @@ final class AppKitContainerTests: XCTestCase {
     /// frame at NaN.
     @MainActor
     func testAStacksSpacingOfNoNumberStandsItsChildrenOnScreen() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 HStack {
                     Text("Left")
@@ -138,19 +138,19 @@ final class AppKitContainerTests: XCTestCase {
             }
             .spacing(.nan)
         }
-        defer { renderer.finish() }
-        let window = try XCTUnwrap(renderer.windowsForTesting.first?.window)
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         window.layoutIfNeeded()
 
-        let frames = renderer.nativeViews(AppKitTextView.self).map(\.frame)
+        let frames = host.nativeViews(AppKitTextView.self).map(\.frame)
         XCTAssertEqual(frames.count, 3)
         XCTAssertTrue(frames.allSatisfy { $0.minX.isFinite && $0.minY.isFinite }, "\(frames)")
     }
 
     @MainActor
     func testHStackGivesAPaddedTextItsCompleteNativeTextWidth() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
             .text: .string("One"),
@@ -159,12 +159,12 @@ final class AppKitContainerTests: XCTestCase {
         ]
         var stack = HostPatch(id: .named("stack"), type: .hStack)
         stack.children = .arranged([label])
-        renderer.applyForTesting(tree(stack))
+        host.applyForTesting(tree(stack))
 
         let nativeStack = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("stack")) as? AppKitStackView)
+            host.viewForTesting(id: .named("stack")) as? AppKitStackView)
         let nativeLabel = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("label")) as? AppKitTextView)
+            host.viewForTesting(id: .named("label")) as? AppKitTextView)
         nativeStack.frame = NSRect(origin: .zero, size: nativeStack.intrinsicContentSize)
         nativeStack.layoutSubtreeIfNeeded()
 
@@ -175,8 +175,8 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAWidthConstrainedNestedStackKeepsWrappedTextInsideItsFrame() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
@@ -193,12 +193,12 @@ final class AppKitContainerTests: XCTestCase {
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.properties[.orientations] = .enumeration(Orientations.vertical.rawValue)
         scroll.children = .arranged([outerStack])
-        renderer.applyForTesting(scroll)
+        host.applyForTesting(scroll)
 
         let nativeScroll = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
-        let nativeFrame = try XCTUnwrap(renderer.viewForTesting(id: .named("frame")))
-        let nativeLabel = try XCTUnwrap(renderer.viewForTesting(id: .named("label")))
+            host.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
+        let nativeFrame = try XCTUnwrap(host.viewForTesting(id: .named("frame")))
+        let nativeLabel = try XCTUnwrap(host.viewForTesting(id: .named("label")))
         nativeScroll.frame = NSRect(x: 0, y: 0, width: 300, height: 120)
         nativeScroll.layoutSubtreeIfNeeded()
 
@@ -208,8 +208,8 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAHostDrivenChildHeightRefreshesItsAncestorLayoutItem() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         let attachment = HostStateAttachment(state: handMadeState(71), direction: .inOut, door: .animated, laneKind: .number)
 
         var frame = HostPatch(id: .named("frame"), type: .zStack)
@@ -217,11 +217,11 @@ final class AppKitContainerTests: XCTestCase {
         frame.driven = .replace([VisualElementContract.height.token: attachment])
         var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([frame])
-        renderer.applyForTesting(stack)
+        host.applyForTesting(stack)
 
         let nativeStack = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("stack")) as? AppKitStackView)
-        let nativeFrame = try XCTUnwrap(renderer.viewForTesting(id: .named("frame")))
+            host.viewForTesting(id: .named("stack")) as? AppKitStackView)
+        let nativeFrame = try XCTUnwrap(host.viewForTesting(id: .named("frame")))
         nativeStack.frame = NSRect(x: 0, y: 0, width: 300, height: 300)
         nativeStack.layoutSubtreeIfNeeded()
         XCTAssertEqual(nativeFrame.frame.height, 90, accuracy: 0.001)
@@ -233,7 +233,7 @@ final class AppKitContainerTests: XCTestCase {
             law: .none,
             completion: nil,
             stopped: 0)
-        renderer.applyStateForTesting(handMadeState(71), value: HostBoundary.value(of: arrived))
+        host.applyStateForTesting(handMadeState(71), value: HostBoundary.value(of: arrived))
         nativeStack.layoutSubtreeIfNeeded()
 
         XCTAssertEqual(nativeFrame.frame.height, 160, accuracy: 0.001)
@@ -255,8 +255,8 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testANegativeSizeRequestMeansNoExplicitNativeExtent() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
             .text: .string("Measured by AppKit"),
@@ -265,11 +265,11 @@ final class AppKitContainerTests: XCTestCase {
         ]
         var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([label])
-        renderer.applyForTesting(tree(stack))
+        host.applyForTesting(tree(stack))
 
         let nativeStack = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("stack")) as? AppKitStackView)
-        let nativeLabel = try XCTUnwrap(renderer.viewForTesting(id: .named("label")))
+            host.viewForTesting(id: .named("stack")) as? AppKitStackView)
+        let nativeLabel = try XCTUnwrap(host.viewForTesting(id: .named("label")))
         nativeStack.frame = NSRect(x: 0, y: 0, width: 240, height: 80)
         nativeStack.layoutSubtreeIfNeeded()
 
@@ -283,8 +283,8 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAnExplicitExtentIsClampedToItsAuthoredBounds() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
             .text: .string("Bounded"),
@@ -294,11 +294,11 @@ final class AppKitContainerTests: XCTestCase {
         ]
         var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([label])
-        renderer.applyForTesting(tree(stack))
+        host.applyForTesting(tree(stack))
 
         let nativeStack = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("stack")) as? AppKitStackView)
-        let nativeLabel = try XCTUnwrap(renderer.viewForTesting(id: .named("label")))
+            host.viewForTesting(id: .named("stack")) as? AppKitStackView)
+        let nativeLabel = try XCTUnwrap(host.viewForTesting(id: .named("label")))
         nativeStack.frame = NSRect(x: 0, y: 0, width: 300, height: 80)
         nativeStack.layoutSubtreeIfNeeded()
 
@@ -310,8 +310,8 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAFillAlignmentStillRespectsAMaximumExtent() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
             .text: .string("Maximum"),
@@ -319,11 +319,11 @@ final class AppKitContainerTests: XCTestCase {
         ]
         var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([label])
-        renderer.applyForTesting(tree(stack))
+        host.applyForTesting(tree(stack))
 
         let nativeStack = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("stack")) as? AppKitStackView)
-        let nativeLabel = try XCTUnwrap(renderer.viewForTesting(id: .named("label")))
+            host.viewForTesting(id: .named("stack")) as? AppKitStackView)
+        let nativeLabel = try XCTUnwrap(host.viewForTesting(id: .named("label")))
         nativeStack.frame = NSRect(x: 0, y: 0, width: 300, height: 80)
         nativeStack.layoutSubtreeIfNeeded()
 
@@ -343,16 +343,16 @@ final class AppKitContainerTests: XCTestCase {
         ]
 
         for (container, origin) in expected {
-            let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-            defer { renderer.finish() }
+            let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+            defer { host.finish() }
             var box = HostPatch(id: .named("box"), type: .rectangle)
             box.properties = [VisualElementContract.width.token: .number(44), VisualElementContract.height.token: .number(20)]
             var layout = HostPatch(id: .named("layout"), type: container)
             layout.children = .arranged([box])
-            renderer.applyForTesting(tree(layout))
+            host.applyForTesting(tree(layout))
 
-            let nativeLayout = try XCTUnwrap(renderer.viewForTesting(id: .named("layout")))
-            let nativeBox = try XCTUnwrap(renderer.viewForTesting(id: .named("box")))
+            let nativeLayout = try XCTUnwrap(host.viewForTesting(id: .named("layout")))
+            let nativeBox = try XCTUnwrap(host.viewForTesting(id: .named("box")))
             nativeLayout.frame = NSRect(x: 0, y: 0, width: 300, height: 100)
             nativeLayout.layoutSubtreeIfNeeded()
 
@@ -363,8 +363,8 @@ final class AppKitContainerTests: XCTestCase {
 
     @MainActor
     func testAMinimumExtentRaisesTheNativeMeasuredSize() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [
             .text: .string("Minimum"),
@@ -372,11 +372,11 @@ final class AppKitContainerTests: XCTestCase {
         ]
         var stack = HostPatch(id: .named("stack"), type: .vStack)
         stack.children = .arranged([label])
-        renderer.applyForTesting(tree(stack))
+        host.applyForTesting(tree(stack))
 
         let nativeStack = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("stack")) as? AppKitStackView)
-        let nativeLabel = try XCTUnwrap(renderer.viewForTesting(id: .named("label")))
+            host.viewForTesting(id: .named("stack")) as? AppKitStackView)
+        let nativeLabel = try XCTUnwrap(host.viewForTesting(id: .named("label")))
         nativeStack.frame = NSRect(x: 0, y: 0, width: 200, height: 80)
         nativeStack.layoutSubtreeIfNeeded()
 
@@ -397,12 +397,12 @@ final class AppKitContainerTests: XCTestCase {
             box("hidden", [VisualElementContract.height.token: .number(10), .isVisible: .bool(false)]),
             box("last", [VisualElementContract.height.token: .number(10), .isVisible: .bool(true)]),
         ])
-        let renderer = arranged(stack, in: NSSize(width: 100, height: 100))
-        defer { renderer.finish() }
+        let host = arranged(stack, in: NSSize(width: 100, height: 100))
+        defer { host.finish() }
 
-        let nativeStack = try XCTUnwrap(renderer.viewForTesting(id: .named("stack")))
-        XCTAssertEqual(renderer.viewForTesting(id: .named("hidden"))?.isHidden, true)
-        XCTAssertEqual(renderer.viewForTesting(id: .named("last"))?.frame.minY, 10)
+        let nativeStack = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
+        XCTAssertEqual(host.viewForTesting(id: .named("hidden"))?.isHidden, true)
+        XCTAssertEqual(host.viewForTesting(id: .named("last"))?.frame.minY, 10)
         XCTAssertEqual(nativeStack.intrinsicContentSize.height, 20)
     }
 
@@ -433,25 +433,25 @@ final class AppKitContainerTests: XCTestCase {
             ])),
             box("middle", sized(10, [.verticalAlignment: .enumeration(Alignment.center.rawValue)])),
         ])
-        let columnRenderer = arranged(column, in: NSSize(width: 200, height: 200))
-        defer { columnRenderer.finish() }
-        let rowRenderer = arranged(row, in: NSSize(width: 200, height: 100))
-        defer { rowRenderer.finish() }
+        let columnHost = arranged(column, in: NSSize(width: 200, height: 200))
+        defer { columnHost.finish() }
+        let rowHost = arranged(row, in: NSSize(width: 200, height: 100))
+        defer { rowHost.finish() }
 
         XCTAssertEqual(
-            columnRenderer.viewForTesting(id: .named("start"))?.frame,
+            columnHost.viewForTesting(id: .named("start"))?.frame,
             NSRect(x: 15, y: 10, width: 30, height: 10))
         XCTAssertEqual(
-            columnRenderer.viewForTesting(id: .named("end"))?.frame,
+            columnHost.viewForTesting(id: .named("end"))?.frame,
             NSRect(x: 158, y: 27, width: 30, height: 10))
         XCTAssertEqual(
-            columnRenderer.viewForTesting(id: .named("center"))?.frame,
+            columnHost.viewForTesting(id: .named("center"))?.frame,
             NSRect(x: 84, y: 41, width: 30, height: 10))
         XCTAssertEqual(
-            rowRenderer.viewForTesting(id: .named("bottom"))?.frame,
+            rowHost.viewForTesting(id: .named("bottom"))?.frame,
             NSRect(x: 9, y: 86, width: 10, height: 10))
         XCTAssertEqual(
-            rowRenderer.viewForTesting(id: .named("middle"))?.frame,
+            rowHost.viewForTesting(id: .named("middle"))?.frame,
             NSRect(x: 19, y: 45, width: 10, height: 10))
     }
 
@@ -459,8 +459,8 @@ final class AppKitContainerTests: XCTestCase {
     /// described `zIndex` and by a bound one in the frame.
     @MainActor
     func testAZStacksSubviewsFollowTheDrawingOrder() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
         let attachment = HostStateAttachment(state: handMadeState(72), direction: .inOut, door: .animated, laneKind: .number)
         func layers(front: String) -> HostPatch {
             var layers = HostPatch(id: .named("layers"), type: .zStack)
@@ -473,20 +473,20 @@ final class AppKitContainerTests: XCTestCase {
             return layers
         }
         func drawn() throws -> [String] {
-            let views = ["red", "blue", "bound"].map { renderer.viewForTesting(id: .named($0)) }
-            return try XCTUnwrap(renderer.viewForTesting(id: .named("layers"))).subviews.map { subview in
+            let views = ["red", "blue", "bound"].map { host.viewForTesting(id: .named($0)) }
+            return try XCTUnwrap(host.viewForTesting(id: .named("layers"))).subviews.map { subview in
                 ["red", "blue", "bound"][views.firstIndex { $0 === subview } ?? 0]
             }
         }
 
-        renderer.applyForTesting(tree(layers(front: "red")))
+        host.applyForTesting(tree(layers(front: "red")))
         XCTAssertEqual(try drawn(), ["blue", "bound", "red"])
 
-        renderer.applyForTesting(changedTree(layers(front: "blue")))
+        host.applyForTesting(changedTree(layers(front: "blue")))
         XCTAssertEqual(try drawn(), ["red", "bound", "blue"])
 
         let raised = HostChannelLanes(value: [5], destination: [5], velocity: [0], law: .none, completion: nil, stopped: 0)
-        renderer.applyStateForTesting(handMadeState(72), value: HostBoundary.value(of: raised))
+        host.applyStateForTesting(handMadeState(72), value: HostBoundary.value(of: raised))
         XCTAssertEqual(try drawn(), ["red", "blue", "bound"])
     }
 
@@ -502,7 +502,7 @@ final class AppKitContainerTests: XCTestCase {
                 moves += 1
             }
         }
-        func run(_ ranks: [Int]) -> HostPlacements {
+        func placements(_ ranks: [Int]) -> HostPlacements {
             HostPlacements(places: ranks.map { rank in
                 HostPlacement(
                     bounds: Rect(x: 0, y: 0, width: 10, height: 10), translationX: 0, translationY: 0, rotation: 0,
@@ -513,11 +513,11 @@ final class AppKitContainerTests: XCTestCase {
         layers.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
         let children = [Watched(), Watched(), Watched()]
         layers.setItems(children.map { AppKitLayoutChild(view: $0) })
-        layers.placements = run([0, 1, 2])
+        layers.placements = placements([0, 1, 2])
         layers.layout()
         let standing = children.map(\.moves)
 
-        layers.placements = run([2, 1, 0])
+        layers.placements = placements([2, 1, 0])
         layers.layout()
 
         XCTAssertEqual(layers.subviews, [children[2], children[1], children[0]], "drawn in the run's new order")
@@ -527,7 +527,7 @@ final class AppKitContainerTests: XCTestCase {
     /// A blur behind a motion layout's children stays under them through a run turning their order.
     @MainActor
     func testARunKeepsTheBlurBehindItsChildren() {
-        func run(_ ranks: [Int]) -> HostPlacements {
+        func placements(_ ranks: [Int]) -> HostPlacements {
             HostPlacements(places: ranks.map { rank in
                 HostPlacement(
                     bounds: Rect(x: 0, y: 0, width: 10, height: 10), translationX: 0, translationY: 0, rotation: 0,
@@ -538,12 +538,12 @@ final class AppKitContainerTests: XCTestCase {
         layers.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
         let children = [NSView(), NSView()]
         layers.setItems(children.map { AppKitLayoutChild(view: $0) })
-        layers.decoration.apply(
+        layers.box.apply(
             background: Material.blur(.thick).memberValue.resolvingTheme(), stroke: nil, lineWidth: nil,
             shape: nil, clips: false, to: layers)
-        let blur = layers.decoration.surface
+        let blur = layers.box.surface
 
-        layers.placements = run([1, 0])
+        layers.placements = placements([1, 0])
         layers.layout()
 
         XCTAssertNotNil(blur)
@@ -568,17 +568,17 @@ final class AppKitContainerTests: XCTestCase {
             outer.children = .arranged([row])
             return outer
         }
-        let renderer = arranged(outer(.rightToLeft, arranging: true), in: NSSize(width: 200, height: 100))
-        defer { renderer.finish() }
+        let host = arranged(outer(.rightToLeft, arranging: true), in: NSSize(width: 200, height: 100))
+        defer { host.finish() }
 
-        XCTAssertEqual(renderer.viewForTesting(id: .named("first"))?.frame.minX, 164)
-        XCTAssertEqual(renderer.viewForTesting(id: .named("second"))?.frame.minX, 150)
+        XCTAssertEqual(host.viewForTesting(id: .named("first"))?.frame.minX, 164)
+        XCTAssertEqual(host.viewForTesting(id: .named("second"))?.frame.minX, 150)
 
-        renderer.applyForTesting(changedTree(outer(.leftToRight, arranging: false)))
-        renderer.viewForTesting(id: .named("outer"))?.layoutSubtreeIfNeeded()
+        host.applyForTesting(changedTree(outer(.leftToRight, arranging: false)))
+        host.viewForTesting(id: .named("outer"))?.layoutSubtreeIfNeeded()
 
-        XCTAssertEqual(renderer.viewForTesting(id: .named("first"))?.frame.minX, 6)
-        XCTAssertEqual(renderer.viewForTesting(id: .named("second"))?.frame.minX, 40)
+        XCTAssertEqual(host.viewForTesting(id: .named("first"))?.frame.minX, 6)
+        XCTAssertEqual(host.viewForTesting(id: .named("second"))?.frame.minX, 40)
     }
 
     /// A child's minimum raises it where it would be smaller, and its maximum
@@ -603,22 +603,22 @@ final class AppKitContainerTests: XCTestCase {
             ]),
             box("short", [VisualElementContract.width.token: .number(10), VisualElementContract.maximumHeight.token: .number(30)]),
         ])
-        let columnRenderer = arranged(column, in: NSSize(width: 200, height: 200))
-        defer { columnRenderer.finish() }
-        let rowRenderer = arranged(row, in: NSSize(width: 200, height: 100))
-        defer { rowRenderer.finish() }
+        let columnHost = arranged(column, in: NSSize(width: 200, height: 200))
+        defer { columnHost.finish() }
+        let rowHost = arranged(row, in: NSSize(width: 200, height: 100))
+        defer { rowHost.finish() }
 
         XCTAssertEqual(
-            columnRenderer.viewForTesting(id: .named("raised"))?.frame,
+            columnHost.viewForTesting(id: .named("raised"))?.frame,
             NSRect(x: 0, y: 0, width: 50, height: 10))
         XCTAssertEqual(
-            columnRenderer.viewForTesting(id: .named("stopped"))?.frame,
+            columnHost.viewForTesting(id: .named("stopped"))?.frame,
             NSRect(x: 70, y: 10, width: 60, height: 10))
         XCTAssertEqual(
-            rowRenderer.viewForTesting(id: .named("tall"))?.frame,
+            rowHost.viewForTesting(id: .named("tall"))?.frame,
             NSRect(x: 0, y: 0, width: 10, height: 40))
         XCTAssertEqual(
-            rowRenderer.viewForTesting(id: .named("short"))?.frame,
+            rowHost.viewForTesting(id: .named("short"))?.frame,
             NSRect(x: 10, y: 35, width: 10, height: 30))
     }
 
@@ -653,20 +653,20 @@ final class AppKitContainerTests: XCTestCase {
             cell("across", row: 1, column: 0, columnSpan: 2),
             cell("down", row: 0, column: 0, rowSpan: 2),
         ])
-        let renderer = arranged(grid, in: NSSize(width: 200, height: 100))
-        defer { renderer.finish() }
+        let host = arranged(grid, in: NSSize(width: 200, height: 100))
+        defer { host.finish() }
 
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("corner"))?.frame,
+            host.viewForTesting(id: .named("corner"))?.frame,
             NSRect(x: 4, y: 4, width: 50, height: 30))
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("beside"))?.frame,
+            host.viewForTesting(id: .named("beside"))?.frame,
             NSRect(x: 64, y: 4, width: 132, height: 30))
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("across"))?.frame,
+            host.viewForTesting(id: .named("across"))?.frame,
             NSRect(x: 4, y: 39, width: 192, height: 57))
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("down"))?.frame,
+            host.viewForTesting(id: .named("down"))?.frame,
             NSRect(x: 4, y: 4, width: 50, height: 92))
     }
 
@@ -679,14 +679,14 @@ final class AppKitContainerTests: XCTestCase {
             box("fixed", [.area: Area.absolute(Rect(x: 10, y: 20, width: 30, height: 40)).memberValue]),
             box("proportional", [.area: Area.proportional(Rect(x: 0.375, y: 0.5, width: 0.25, height: 0.5)).memberValue]),
         ])
-        let renderer = arranged(layout, in: NSSize(width: 200, height: 100))
-        defer { renderer.finish() }
+        let host = arranged(layout, in: NSSize(width: 200, height: 100))
+        defer { host.finish() }
 
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("fixed"))?.frame,
+            host.viewForTesting(id: .named("fixed"))?.frame,
             NSRect(x: 10, y: 20, width: 30, height: 40))
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("proportional"))?.frame,
+            host.viewForTesting(id: .named("proportional"))?.frame,
             NSRect(x: 75, y: 50, width: 50, height: 50))
     }
 
@@ -700,14 +700,14 @@ final class AppKitContainerTests: XCTestCase {
             box("whole", [:]),
             box("fixed", [.area: Area.absolute(Rect(x: 10, y: 20, width: 30, height: 40)).memberValue]),
         ])
-        let renderer = arranged(layout, in: NSSize(width: 200, height: 100))
-        defer { renderer.finish() }
+        let host = arranged(layout, in: NSSize(width: 200, height: 100))
+        defer { host.finish() }
 
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("whole"))?.frame,
+            host.viewForTesting(id: .named("whole"))?.frame,
             NSRect(x: 10, y: 5, width: 170, height: 80))
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("fixed"))?.frame,
+            host.viewForTesting(id: .named("fixed"))?.frame,
             NSRect(x: 20, y: 25, width: 30, height: 40))
     }
 
@@ -715,7 +715,7 @@ final class AppKitContainerTests: XCTestCase {
     /// across it from its first stop to its last.
     @MainActor
     func testALayoutPaintsItsColorAndGradientBackgrounds() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 ZStack().background(.red)
                 ZStack().background(.linearGradient(
@@ -724,18 +724,18 @@ final class AppKitContainerTests: XCTestCase {
                     to: Point(x: 1, y: 0)))
             }
         }
-        defer { renderer.finish() }
-        let boxes = renderer.nativeViews(AppKitZStackView.self)
+        defer { host.finish() }
+        let boxes = host.nativeViews(AppKitZStackView.self)
         XCTAssertEqual(boxes.count, 2)
         guard boxes.count == 2 else { return }
         for box in boxes { box.frame = NSRect(x: 0, y: 0, width: 40, height: 20) }
 
-        XCTAssertFalse(boxes[0].decoration.draws, "a plain color is drawn by no one")
+        XCTAssertFalse(boxes[0].box.draws, "a plain color is drawn by no one")
         let red = try XCTUnwrap(boxes[0].layer?.backgroundColor.flatMap(NSColor.init(cgColor:)))
         XCTAssertGreaterThan(red.redComponent, 0.9)
         XCTAssertLessThan(red.blueComponent, 0.1)
 
-        XCTAssertTrue(boxes[1].decoration.draws)
+        XCTAssertTrue(boxes[1].box.draws)
         let gradient = try bitmap(of: boxes[1])
         let start = try XCTUnwrap(gradient.colorAt(x: 2, y: 10))
         let end = try XCTUnwrap(gradient.colorAt(x: 37, y: 10))
@@ -747,7 +747,7 @@ final class AppKitContainerTests: XCTestCase {
     /// an ellipse is cut by its outline - and one that does not leaves it whole, its shape drawn all the same.
     @MainActor
     func testALayoutThatClipsCutsWhatItHoldsToItsShape() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 ZStack {
                     Rectangle()
@@ -769,8 +769,8 @@ final class AppKitContainerTests: XCTestCase {
                 }.shape(.roundedRectangle(16)).width(100).height(40)
             }
         }
-        defer { renderer.finish() }
-        let boxes = renderer.nativeViews(AppKitZStackView.self)
+        defer { host.finish() }
+        let boxes = host.nativeViews(AppKitZStackView.self)
         XCTAssertEqual(boxes.count, 4)
         guard boxes.count == 4 else { return }
         boxes.first?.window?.contentView?.layoutSubtreeIfNeeded()
@@ -789,14 +789,14 @@ final class AppKitContainerTests: XCTestCase {
 
         let whole = try XCTUnwrap(boxes[3].layer)
         XCTAssertFalse(whole.masksToBounds, "a layout that does not clip cuts nothing")
-        XCTAssertTrue(boxes[3].decoration.draws, "its rounded shape is drawn all the same")
+        XCTAssertTrue(boxes[3].box.draws, "its rounded shape is drawn all the same")
     }
 
     /// A scroller paints its background and outlines itself in its stroke's color on its shape, cutting what it
     /// shows to that shape - and keeps all of it through AppKit's own repaint of a scroller's layer.
     @MainActor
     func testAScrollerOutlinesItselfAndCutsWhatItShowsToItsShape() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 ScrollView { Text("code") }
                     .orientations(.horizontal)
@@ -807,8 +807,8 @@ final class AppKitContainerTests: XCTestCase {
                     .height(60)
             }
         }
-        defer { renderer.finish() }
-        let scroll = try XCTUnwrap(renderer.nativeViews(AppKitScrollView.self).first)
+        defer { host.finish() }
+        let scroll = try XCTUnwrap(host.nativeViews(AppKitScrollView.self).first)
         scroll.window?.contentView?.layoutSubtreeIfNeeded()
         // AppKit repaints a scroller's layer as it displays it; the box must come through that.
         scroll.needsDisplay = true
@@ -838,14 +838,14 @@ final class AppKitContainerTests: XCTestCase {
             BorderElementContract.lineWidth.token: .number(6),
         ]
         layout.children = .arranged([box("inside", [:])])
-        let renderer = arranged(layout, in: NSSize(width: 100, height: 60))
-        defer { renderer.finish() }
+        let host = arranged(layout, in: NSSize(width: 100, height: 60))
+        defer { host.finish() }
 
         XCTAssertEqual(
-            renderer.viewForTesting(id: .named("inside"))?.frame,
+            host.viewForTesting(id: .named("inside"))?.frame,
             NSRect(x: 4, y: 6, width: 88, height: 44))
 
-        let drawn = try bitmap(of: try XCTUnwrap(renderer.viewForTesting(id: .named("layout"))))
+        let drawn = try bitmap(of: try XCTUnwrap(host.viewForTesting(id: .named("layout"))))
         let outline = try XCTUnwrap(drawn.colorAt(x: 2, y: 30))
         let within = try XCTUnwrap(drawn.colorAt(x: 10, y: 30))
         XCTAssertGreaterThan(outline.redComponent, 0.9, "the stroke's color at the edge")
@@ -863,11 +863,11 @@ final class AppKitContainerTests: XCTestCase {
             .padding: .numbers([5, 3, 11, 7]),
         ]
         scroll.children = .arranged([box("wide", [VisualElementContract.width.token: .number(500), VisualElementContract.height.token: .number(36)])])
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        renderer.applyForTesting(tree(scroll))
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        host.applyForTesting(tree(scroll))
 
-        let nativeScroll = try XCTUnwrap(renderer.viewForTesting(id: .named("scroll")))
+        let nativeScroll = try XCTUnwrap(host.viewForTesting(id: .named("scroll")))
         XCTAssertEqual(nativeScroll.intrinsicContentSize, NSSize(width: 516, height: 46))
     }
 
@@ -882,13 +882,13 @@ final class AppKitContainerTests: XCTestCase {
     /// A renderer showing `layout` arranged in a room of `size`.
     @MainActor
     private func arranged(_ layout: HostPatch, in size: NSSize) -> AppKitRuntime {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        renderer.applyForTesting(tree(layout))
-        if let native = renderer.viewForTesting(id: layout.id) {
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        host.applyForTesting(tree(layout))
+        if let native = host.viewForTesting(id: layout.id) {
             native.frame = NSRect(origin: .zero, size: size)
             native.layoutSubtreeIfNeeded()
         }
-        return renderer
+        return host
     }
 }
 

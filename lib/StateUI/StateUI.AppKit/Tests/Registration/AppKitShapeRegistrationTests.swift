@@ -61,16 +61,16 @@ final class AppKitShapeRegistrationTests: XCTestCase {
     /// paint again takes both away.
     @MainActor
     func testAFigureMadeOfABlurStandsAppKitsEffectUnderItsOutline() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var capsule = HostPatch(id: .named("capsule"), type: .capsule)
         capsule.properties[.fill] = Material.blur(.thin).memberValue
         capsule.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0xFFFFFF)).memberValue
         capsule.properties[VisualElementContract.width.token] = .number(80)
         capsule.properties[VisualElementContract.height.token] = .number(30)
-        renderer.applyForTesting(tree(capsule))
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("capsule")) as? AppKitShapeView)
+        host.applyForTesting(tree(capsule))
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("capsule")) as? AppKitShapeView)
         native.setFrameSize(NSSize(width: 80, height: 30))
 
         let surface = try XCTUnwrap(native.surface as? AppKitMaterialView, "the blur is AppKit's own effect view")
@@ -80,25 +80,25 @@ final class AppKitShapeRegistrationTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(cut.path).boundingBox.isEmpty)
 
         capsule.properties[.fill] = Material.color(Color(hex: 0xFF0000)).memberValue
-        renderer.applyForTesting(tree(capsule))
+        host.applyForTesting(tree(capsule))
         XCTAssertNil(native.surface, "a paint stands no surface")
         XCTAssertTrue(native.subviews.isEmpty, "and no outline over one")
     }
 
     @MainActor
     func testAnEllipseIsMadeAndDrawnFromItsTierAlone() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var ellipse = HostPatch(id: .named("ellipse"), type: .ellipse)
         ellipse.properties[.fill] = Material.color(Color(red: 51, green: 102, blue: 153)).memberValue
         ellipse.properties[ShapeContract.stroke.token] = Brush.solidColor(Color(hex: 0x000000)).memberValue
         ellipse.properties[ShapeContract.lineWidth.token] = .number(3)
         ellipse.properties[.dash] = .numbers([2, 1])
-        renderer.applyForTesting(tree(ellipse))
+        host.applyForTesting(tree(ellipse))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("ellipse")) as? AppKitShapeView)
+            host.viewForTesting(id: .named("ellipse")) as? AppKitShapeView)
 
         XCTAssertNotNil(native.fillForTesting.color, "the fill reaches the ellipse as the material its contract declares")
         XCTAssertEqual(native.dashPatternForTesting, [6, 3], "a dash is in stroke widths")

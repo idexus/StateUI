@@ -17,7 +17,7 @@ extension UIKitDriver {
         guard let native = element.native as? UIKitElement, let view = native.view else {
             throw DriverCannot("touch \(element.type.name), which shows no view")
         }
-        renderer?.layOut()
+        runtime?.layOut()
         body(native.listening, view)
     }
 

@@ -15,34 +15,34 @@ import Glibc
 extension GTKDriver {
     func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
-        let renderer = GTKRuntime.running(clock: clock, keeping: true, application: application)
-        self.renderer = renderer
-        Self.holdFiles(of: renderer)
-        return renderer.runtime.tree
+        let runtime = GTKRuntime.running(clock: clock, keeping: true, application: application)
+        self.runtime = runtime
+        Self.holdFiles(of: runtime)
+        return runtime.runtime.tree
     }
 
     /// The folder the files a test opens and saves stand in, the process's own.
     static let files = String(cString: g_get_tmp_dir()) + "/stateui-conformance-files-\(getpid())"
 
-    /// Empties the files folder, so no case reads a file another saved, and holds `renderer`'s dialogs and launches
+    /// Empties the files folder, so no case reads a file another saved, and holds `runtime`'s dialogs and launches
     /// back.
-    static func holdFiles(of renderer: GTKRuntime) {
+    static func holdFiles(of runtime: GTKRuntime) {
         g_mkdir_with_parents(files, 0o700)
         if let folder = g_dir_open(files, 0, nil) {
             while let name = g_dir_read_name(folder) { unlink(files + "/" + String(cString: name)) }
             g_dir_close(folder)
         }
-        renderer.fileToolkit.holdsForTesting = true
+        runtime.fileToolkit.holdsForTesting = true
     }
 
     /// The file dialog the host holds: one that opens or one that saves.
     func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
-        renderer?.fileToolkit.held.map { $0.dialog.kind == .save ? .save : .open }
+        runtime?.fileToolkit.held.map { $0.dialog.kind == .save ? .save : .open }
     }
 
     /// What the host handed the desktop to launch, in order: an address as written, a file by its name.
     func launched() throws -> [String] {
-        (renderer?.fileToolkit.launchedForTesting ?? []).map { target in
+        (runtime?.fileToolkit.launchedForTesting ?? []).map { target in
             target.contains("://") ? target : String(target.split(separator: "/").last ?? Substring(target))
         }
     }
@@ -64,7 +64,7 @@ extension GTKDriver {
             throw DriverCannot("read where \(element.type.name) stands")
         }
         guard let root = gtk_widget_get_root(view.widget) else { throw NotPlaced(element) }
-        renderer?.layOut()
+        runtime?.layOut()
         var bounds = graphene_rect_t()
         let window = UnsafeMutableRawPointer(root).assumingMemoryBound(to: GtkWidget.self)
         guard gtk_widget_compute_bounds(view.widget, window, &bounds) != 0 else {
@@ -81,7 +81,7 @@ extension GTKDriver {
             throw DriverCannot("read where \(element.type.name) is drawn")
         }
         guard let root = gtk_widget_get_root(view.widget) else { throw NotPlaced(element) }
-        renderer?.layOut()
+        runtime?.layOut()
         var bounds = graphene_rect_t()
         let window = UnsafeMutableRawPointer(root).assumingMemoryBound(to: GtkWidget.self)
         guard gtk_widget_compute_bounds(view.widget, window, &bounds) != 0 else {
@@ -94,7 +94,7 @@ extension GTKDriver {
 
     func question(over element: MountedElement) throws -> ShownQuestion? {
         let window = try? self.window(of: element)
-        guard let dialog = renderer?.visibleDialog(over: window),
+        guard let dialog = runtime?.visibleDialog(over: window),
               GTKTestHost.holds(dialog, adw_alert_dialog_get_type())
         else { return nil }
         let alert = dialog.of(AdwAlertDialog.self)
@@ -143,19 +143,19 @@ extension GTKDriver {
     func windowAct(_ act: DriverAction, on element: MountedElement) throws -> Bool {
         // The driver stands for the desktop: what GTK itself tells of the windows the driver moves is let go of, so
         // a test window's own focus says nothing over it.
-        for controller in renderer?.windows ?? [] { Self.quiet(controller.window) }
+        for controller in runtime?.windows ?? [] { Self.quiet(controller.window) }
         let tell = { (window: MountedElement, minimized: Bool, activated: Bool) in
-            self.renderer?.runtime.windowStateChanged(window, minimized: minimized, activated: activated)
+            self.runtime?.runtime.windowStateChanged(window, minimized: minimized, activated: activated)
         }
         switch act {
         case .answer(let button, let words):
-            try renderer?.answer(button, typing: words, over: try? window(of: element))
+            try runtime?.answer(button, typing: words, over: try? window(of: element))
         case .switchAway:
-            for window in renderer?.windows.compactMap(\.element) ?? [] { tell(window, false, false) }
+            for window in runtime?.windows.compactMap(\.element) ?? [] { tell(window, false, false) }
         case .switchBack, .restore: tell(element, false, true)
         case .minimize: tell(element, true, false)
         case .bringToFront:
-            for window in renderer?.windows.compactMap(\.element) ?? [] where window !== element { tell(window, false, false) }
+            for window in runtime?.windows.compactMap(\.element) ?? [] where window !== element { tell(window, false, false) }
             tell(element, false, true)
         default: return false
         }

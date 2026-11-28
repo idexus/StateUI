@@ -124,7 +124,7 @@ extension AppKitDriver {
             }
             window.makeFirstResponder(focusable)
         case (.answer(let button, let words), _):
-            guard renderer?.actToolkit.showing?.pressForTesting(button, typing: words) == true else {
+            guard runtime?.actToolkit.showing?.pressForTesting(button, typing: words) == true else {
                 throw DriverCannot("press \(button): no question shows it")
             }
         case (.dragAndDrop(let target, let across), _):
@@ -132,10 +132,10 @@ extension AppKitDriver {
         case (.dropFiles(let names), let view?):
             try dropFiles(names, on: view, element)
         case (.answerShare(let shared), _):
-            guard let sheet = renderer?.actToolkit.sharing else { throw DriverCannot("answer a share sheet: none shows") }
+            guard let sheet = runtime?.actToolkit.sharing else { throw DriverCannot("answer a share sheet: none shows") }
             sheet.answerForTesting(shared: shared)
         case (.answerFiles(let names), _):
-            guard let dialog = renderer?.fileToolkit.showing else { throw DriverCannot("answer a file dialog: none shows") }
+            guard let dialog = runtime?.fileToolkit.showing else { throw DriverCannot("answer a file dialog: none shows") }
             dialog.chooseForTesting(names.map { Self.files.appendingPathComponent($0) })
         case (.goBack, _) where element.type == .navigationStack: try controller(of: element).toolbarForTesting
             .performForTesting(AppKitWindowToolbar.back)
@@ -148,7 +148,7 @@ extension AppKitDriver {
                 controller.toolbarForTesting.performForTesting(AppKitWindowToolbar.back)
             }
         case (.openLink(let address), _):
-            renderer?.openLinks([address])
+            runtime?.openLinks([address])
         case (.switchAway, _) where element.type == .window:
             // Another application in front takes the keyboard and the main window from every window, all AppKit tells.
             for window in windows { leaveTheFront(window) }
@@ -293,7 +293,7 @@ extension AppKitDriver {
     /// The controller of the window `element` stands in.
     func controller(of element: MountedElement) throws -> AppKitWindowController {
         guard let window = element.type == .window ? element : element.enclosing(type: .window),
-              let controller = renderer?.windowsForTesting.first(where: { $0.element === window })
+              let controller = runtime?.windowsForTesting.first(where: { $0.element === window })
         else { throw DriverCannot("find the window") }
         return controller
     }
@@ -308,12 +308,12 @@ extension AppKitDriver {
 
     /// The native windows the host shows, in the tree's order.
     var windows: [NSWindow] {
-        renderer?.windowsForTesting.compactMap(\.window) ?? []
+        runtime?.windowsForTesting.compactMap(\.window) ?? []
     }
 
     /// The native window `element` stands in.
     func window(of element: MountedElement) throws -> NSWindow {
-        guard let window = renderer?.windowsForTesting.first(where: { $0.element === element })?.window else {
+        guard let window = runtime?.windowsForTesting.first(where: { $0.element === element })?.window else {
             throw DriverCannot("find the window")
         }
         return window
@@ -379,7 +379,7 @@ extension AppKitDriver {
               let drops = (root as? AppKitWindowContentView)?.drops
         else { throw DriverCannot(act, on: element) }
         func middle(_ id: String) throws -> NSPoint {
-            guard let view = (renderer?.runtime.tree.root?.first(id: .named(id))?.native as? AppKitElement)?.view else {
+            guard let view = (runtime?.runtime.tree.root?.first(id: .named(id))?.native as? AppKitElement)?.view else {
                 throw DriverCannot(act, on: element)
             }
             return view.convert(NSPoint(x: view.bounds.midX, y: view.bounds.midY), to: nil)

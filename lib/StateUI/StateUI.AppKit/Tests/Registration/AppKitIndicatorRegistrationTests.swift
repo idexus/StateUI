@@ -29,19 +29,19 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
     /// told, and shows none once the value is no longer described.
     @MainActor
     func testAProgressBarShowsItsProgressAndNoneOnceCleared() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var bar = HostPatch(id: .named("bar"), type: .progressBar)
         bar.properties[.progress] = .number(0.4)
-        renderer.applyForTesting(tree(bar))
+        host.applyForTesting(tree(bar))
 
-        let native = try XCTUnwrap(renderer.viewForTesting(id: .named("bar")) as? AppKitProgressBarView)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("bar")) as? AppKitProgressBarView)
         XCTAssertEqual(native.doubleValue, 0.4, accuracy: 1e-9)
 
         var cleared = HostPatch(id: .named("bar"), type: .progressBar)
         cleared.clearedProperties = [.progress]
-        renderer.applyForTesting(changedTree(cleared))
+        host.applyForTesting(changedTree(cleared))
 
         XCTAssertEqual(native.doubleValue, 0)
     }
@@ -50,20 +50,20 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
     /// while it is told it runs.
     @MainActor
     func testASpinnerSpinsWhileItRuns() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
         var running = HostPatch(id: .named("activity"), type: .spinner)
         running.properties[SpinnerContract.isAnimating.token] = .bool(true)
-        renderer.applyForTesting(tree(running))
+        host.applyForTesting(tree(running))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("activity")) as? AppKitSpinnerView)
+            host.viewForTesting(id: .named("activity")) as? AppKitSpinnerView)
         XCTAssertTrue(native.isSpinning)
 
         var stopped = HostPatch(id: .named("activity"), type: .spinner)
         stopped.properties[SpinnerContract.isAnimating.token] = .bool(false)
-        renderer.applyForTesting(changedTree(stopped))
+        host.applyForTesting(changedTree(stopped))
 
         XCTAssertFalse(native.isSpinning)
     }
@@ -74,24 +74,24 @@ final class AppKitIndicatorRegistrationTests: XCTestCase {
     /// started only for the work.
     @MainActor
     func testAnIndicatorMadeStillStartsWhenTheTreeSaysItRuns() throws {
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
 
-        renderer.applyForTesting(tree(HostPatch(id: .named("activity"), type: .spinner)))
+        host.applyForTesting(tree(HostPatch(id: .named("activity"), type: .spinner)))
 
         let native = try XCTUnwrap(
-            renderer.viewForTesting(id: .named("activity")) as? AppKitSpinnerView)
+            host.viewForTesting(id: .named("activity")) as? AppKitSpinnerView)
         XCTAssertFalse(native.isSpinning, "nothing described, nothing spinning")
 
         var checking = HostPatch(id: .named("activity"), type: .spinner)
         checking.properties[SpinnerContract.isAnimating.token] = .bool(true)
-        renderer.applyForTesting(changedTree(checking))
+        host.applyForTesting(changedTree(checking))
 
         XCTAssertTrue(native.isSpinning)
 
         var done = HostPatch(id: .named("activity"), type: .spinner)
         done.properties[SpinnerContract.isAnimating.token] = .bool(false)
-        renderer.applyForTesting(changedTree(done))
+        host.applyForTesting(changedTree(done))
 
         XCTAssertFalse(native.isSpinning)
     }

@@ -39,9 +39,9 @@ final class WebRuntime {
         views: { WebDOMView.liveCount })
 
     /// The Web's part of the acts and of the files, and what performs them and answers them by the host layer's rules.
-    private(set) lazy var actToolkit = WebActToolkit(renderer: self)
+    private(set) lazy var actToolkit = WebActToolkit(runtime: self)
     private(set) lazy var acts = HostActPerformer(
-        toolkit: actToolkit, files: WebFileToolkit(renderer: self), network: WebNetworkToolkit(), answers: runtime.core,
+        toolkit: actToolkit, files: WebFileToolkit(runtime: self), network: WebNetworkToolkit(), answers: runtime.core,
         tree: { [unowned self] in runtime.tree })
 
     /// The windows the tree holds, each with its controller, in the tree's order. The browser shows the first.

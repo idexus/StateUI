@@ -44,14 +44,14 @@ extension UIKitRuntime {
     ) -> UIKitRuntime {
         Renderer.shared.setApplication(application())
         UIKitRuntime.resourceDirectory = Bundle.main.resourceURL?.appendingPathComponent("Images", isDirectory: true)
-        let renderer = UIKitRuntime(
+        let host = UIKitRuntime(
             clock: clock.map { clock in { clock.now } }, preferences: preferences, reducesMotion: { reducesMotion })
-        renderer.ownsScenes = false
-        renderer.readKeptFromPreferences()
+        host.ownsScenes = false
+        host.readKeptFromPreferences()
         TestScene.scene?.session.userInfo = nil  // no window an earlier test kept
-        renderer.connect(TestScene.scene!)
-        renderer.layOut()
-        return renderer
+        host.connect(TestScene.scene!)
+        host.layOut()
+        return host
     }
 
     /// Lays out every window as the display's next pass would.

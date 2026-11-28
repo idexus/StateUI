@@ -11,7 +11,7 @@ import AppKit
 /// Design: docs/design/platforms/appkit/runtime.md#files
 @MainActor
 final class AppKitFileToolkit: FileToolkit {
-    private unowned let renderer: AppKitRuntime
+    private unowned let runtime: AppKitRuntime
 
     /// The dialog showing now, where one is.
     private(set) var showing: AppKitFileDialog?
@@ -22,20 +22,20 @@ final class AppKitFileToolkit: FileToolkit {
     /// What the host held of a test's launches, in order: an address as written, a file by its path.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: AppKitRuntime) {
-        self.renderer = renderer
+    init(runtime: AppKitRuntime) {
+        self.runtime = runtime
     }
 
     func show(
         _ dialog: HostFileDialog, over window: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let window = renderer.window(asked: window), let element = renderer.element(of: window) else {
+        guard let window = runtime.window(asked: window), let element = runtime.element(of: window) else {
             return nil
         }
         let asked = AppKitFileDialog(dialog, in: window)
         showing = asked
-        asked.ask(presenting: renderer.presentsWindows) { [weak self] chosen in
+        asked.ask(presenting: runtime.presentsWindows) { [weak self] chosen in
             self?.showing = nil
             answered(chosen)
         }

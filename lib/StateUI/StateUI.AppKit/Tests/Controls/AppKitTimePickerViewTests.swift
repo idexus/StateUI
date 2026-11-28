@@ -36,12 +36,12 @@ final class AppKitTimePickerViewTests: XCTestCase {
     @MainActor
     func testATimeTheUserPicksReachesTheTimeHandler() throws {
         let times = Received<ClockTime>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             TimePicker(ClockTime(hour: 7, minute: 30))
                 .onTimeChanged { times.values.append($0) }
         }
-        defer { renderer.finish() }
-        let picker = try XCTUnwrap(renderer.nativeViews(AppKitTimePickerView.self).first)
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.nativeViews(AppKitTimePickerView.self).first)
 
         picker.chooseForTesting(ClockTime(hour: 21, minute: 5))
 

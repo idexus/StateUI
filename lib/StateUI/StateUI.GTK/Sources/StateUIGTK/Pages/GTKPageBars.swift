@@ -210,7 +210,7 @@ final class GTKPageBars {
     private var bottomHolder: GTKWidget?
 
     /// The page's bar at its foot, beneath its bottom view; nil until the page shows one.
-    private(set) var footBar: GTKBottomToolbar?
+    private(set) var bottomToolbar: GTKBottomToolbar?
 
     /// The holder of the bottom view, made with the bar at the foot beneath it: the toolbar view stands its bottom
     /// bars in the order they came.
@@ -223,17 +223,17 @@ final class GTKPageBars {
         let foot = GTKBottomToolbar()
         gtk_widget_set_visible(foot.widget, 0)
         adw_toolbar_view_add_bottom_bar(widget.opaque, foot.widget)
-        footBar = foot
+        bottomToolbar = foot
         return made
     }
 
     /// Shows `actions` on the bar at the page's foot, beneath its bottom view; none hides it.
     /// Design: docs/design/platforms/gtk/pages.md#the-bar-at-the-foot
     private func showFoot(_ actions: GTKBottomToolbarActions) {
-        guard !actions.isEmpty || footBar != nil else { return }
+        guard !actions.isEmpty || bottomToolbar != nil else { return }
         _ = holder()
-        footBar?.show(actions)
-        if let footBar { gtk_widget_set_visible(footBar.widget, actions.isEmpty ? 0 : 1) }
+        bottomToolbar?.show(actions)
+        if let bottomToolbar { gtk_widget_set_visible(bottomToolbar.widget, actions.isEmpty ? 0 : 1) }
     }
 
     /// The page's bottom view beneath its content, as GNOME's applications stand theirs: beside the content, which

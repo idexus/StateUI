@@ -44,13 +44,13 @@ extension WebRuntime {
         shared?.finish()
         if !keeping { forgetWhatIsKept() }
         Renderer.shared.setApplication(application())
-        let renderer = WebRuntime(
+        let host = WebRuntime(
             application: HostApplicationInfo(name: "Conformance", packageName: "", version: "", build: ""),
             clock: clock.map { clock in { clock.now } },
             reducesMotion: { reducesMotion })
-        renderer.run()
-        renderer.step()
-        return renderer
+        host.run()
+        host.step()
+        return host
     }
 
     /// Forgets what the page's store keeps, as an application's first launch finds it.

@@ -84,9 +84,9 @@ final class AppKitTextEditorViewTests: XCTestCase {
     /// An editor's font family reaches its native text view.
     @MainActor
     func testATextEditorsFontFamilyComesThroughTheHost() throws {
-        let renderer = AppKitRuntime.running { TextEditor("Ada").fontFamily("Menlo") }
-        defer { renderer.finish() }
-        let editor = try XCTUnwrap(renderer.nativeViews(AppKitTextEditorView.self).first)
+        let host = AppKitRuntime.running { TextEditor("Ada").fontFamily("Menlo") }
+        defer { host.finish() }
+        let editor = try XCTUnwrap(host.nativeViews(AppKitTextEditorView.self).first)
 
         XCTAssertEqual(editor.textView.font?.familyName, "Menlo")
     }
@@ -96,7 +96,7 @@ final class AppKitTextEditorViewTests: XCTestCase {
     /// nothing keeps all three on.
     @MainActor
     func testATextEditorsEditingSettingsComeThroughTheHost() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             VStack {
                 TextEditor("Plain")
                 TextEditor("Set")
@@ -105,8 +105,8 @@ final class AppKitTextEditorViewTests: XCTestCase {
                     .isTextPredictionEnabled(false)
             }
         }
-        defer { renderer.finish() }
-        let texts = renderer.nativeViews(AppKitTextEditorView.self).map { $0.textView }
+        defer { host.finish() }
+        let texts = host.nativeViews(AppKitTextEditorView.self).map { $0.textView }
 
         XCTAssertEqual(texts.map { $0.isEditable }, [true, false])
         XCTAssertEqual(texts.map { $0.isContinuousSpellCheckingEnabled }, [true, false])
@@ -118,11 +118,11 @@ final class AppKitTextEditorViewTests: XCTestCase {
     @MainActor
     func testTypingInATextEditorReachesItsTextHandler() throws {
         let texts = Received<String>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             TextEditor("").onTextChanged { texts.values.append($0) }
         }
-        defer { renderer.finish() }
-        let editor = try XCTUnwrap(renderer.nativeViews(AppKitTextEditorView.self).first)
+        defer { host.finish() }
+        let editor = try XCTUnwrap(host.nativeViews(AppKitTextEditorView.self).first)
 
         editor.typeForTesting("a")
         editor.typeForTesting("ab")

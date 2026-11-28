@@ -47,8 +47,8 @@ open class UIKitApplicationDelegate: UIResponder, UIApplicationDelegate {
     override open func buildMenu(with builder: any UIMenuBuilder) {
         super.buildMenu(with: builder)
         guard builder.system == .main else { return }
-        let renderer = UIKitRuntime.shared
-        for (entry, menu) in zip(renderer.pageMenus, renderer.menuBar) {
+        let host = UIKitRuntime.shared
+        for (entry, menu) in zip(host.pageMenus, host.menuBar) {
             guard let standard = entry.standard else {
                 builder.insertSibling(menu, beforeMenu: .window)
                 continue

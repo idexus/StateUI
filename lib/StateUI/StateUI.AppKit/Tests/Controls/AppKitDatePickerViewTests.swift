@@ -65,12 +65,12 @@ final class AppKitDatePickerViewTests: XCTestCase {
     @MainActor
     func testADayTheUserPicksReachesTheDateHandler() throws {
         let days = Received<CalendarDate>()
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             DatePicker(CalendarDate(year: 2026, month: 8, day: 2))
                 .onDateChanged { days.values.append($0) }
         }
-        defer { renderer.finish() }
-        let picker = try XCTUnwrap(renderer.nativeViews(AppKitDatePickerView.self).first)
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.nativeViews(AppKitDatePickerView.self).first)
 
         picker.chooseForTesting(CalendarDate(year: 2026, month: 9, day: 15))
 
@@ -80,13 +80,13 @@ final class AppKitDatePickerViewTests: XCTestCase {
     /// A date picker's earliest and latest day bound its native field, and the day it shows is held between them.
     @MainActor
     func testADatePickersRangeBoundsItsNativeField() throws {
-        let renderer = AppKitRuntime.running {
+        let host = AppKitRuntime.running {
             DatePicker(CalendarDate(year: 2027, month: 1, day: 1))
                 .minimum(CalendarDate(year: 2020, month: 1, day: 1))
                 .maximum(CalendarDate(year: 2026, month: 12, day: 31))
         }
-        defer { renderer.finish() }
-        let picker = try XCTUnwrap(renderer.nativeViews(AppKitDatePickerView.self).first)
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.nativeViews(AppKitDatePickerView.self).first)
 
         XCTAssertEqual(picker.earliestForTesting, CalendarDate(year: 2020, month: 1, day: 1))
         XCTAssertEqual(picker.latestForTesting, CalendarDate(year: 2026, month: 12, day: 31))

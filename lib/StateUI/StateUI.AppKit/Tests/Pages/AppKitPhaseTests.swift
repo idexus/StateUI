@@ -17,12 +17,12 @@ final class AppKitPhaseTests: XCTestCase {
     func testAPushedPageSeesItsArrivalAndItsNavigation() {
         let stack = PhaseStack()
         Renderer.shared.setApplication(PhaseApp(stack: stack))
-        let renderer = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { renderer.finish() }
-        renderer.startForTesting()
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        host.startForTesting()
 
         stack.path = [1]
-        renderer.runtime.pump.turn()
+        host.runtime.pump.turn()
 
         XCTAssertEqual(stack.seen, ["appearing", "navigatedTo"])
     }

@@ -137,22 +137,22 @@ extension AndroidDriver {
             // to the host's shortcuts; its going up after.
             guard let pressed = AndroidShortcuts.pressed(shortcut) else { throw DriverCannot(act, on: element) }
             let character = shortcut.key.character?.unicodeScalars.first.map { Int32($0.value) } ?? 0
-            if renderer?.taken(down: true, code: pressed.code, character: character, meta: pressed.meta) == true {
-                _ = renderer?.taken(down: false, code: pressed.code, character: character, meta: pressed.meta)
+            if runtime?.taken(down: true, code: pressed.code, character: character, meta: pressed.meta) == true {
+                _ = runtime?.taken(down: false, code: pressed.code, character: character, meta: pressed.meta)
                 return
             }
             guard !TestWindow.dispatch(code: pressed.code, meta: pressed.meta) else { return }
-            _ = renderer?.pressed(code: pressed.code, character: character, meta: pressed.meta)
+            _ = runtime?.pressed(code: pressed.code, character: character, meta: pressed.meta)
         case (.goBack, _) where element.type == .window || element.type == .navigationStack:
             // The system's back, as the activity hands it on; what it reached, the case reads.
-            _ = renderer?.goBack()
-        case (.openLink(let address), _): renderer?.runtime.openLink(address)
-        case (.switchAway, _) where element.type == .window: renderer?.setPhase(.inactive)
-        case (.switchBack, _) where element.type == .window: renderer?.setPhase(.active)
+            _ = runtime?.goBack()
+        case (.openLink(let address), _): runtime?.runtime.openLink(address)
+        case (.switchAway, _) where element.type == .window: runtime?.setPhase(.inactive)
+        case (.switchBack, _) where element.type == .window: runtime?.setPhase(.active)
         case (.minimize, _) where element.type == .window:
-            renderer?.setPhase(.inactive)
-            renderer?.setPhase(.background)
-        case (.restore, _) where element.type == .window: renderer?.setPhase(.active)
+            runtime?.setPhase(.inactive)
+            runtime?.setPhase(.background)
+        case (.restore, _) where element.type == .window: runtime?.setPhase(.active)
         case (.close, let popover as AndroidPopoverView):
             // As a touch beside it: Android's popup window dismissed, which tells its listener.
             guard let window = popover.window else { throw DriverCannot(act, on: element) }
@@ -161,12 +161,12 @@ extension AndroidDriver {
             // The close button on the bar over the page, as a touch presses it.
             guard Self.pressNavigation(over: element) else { throw DriverCannot(act, on: element) }
         case (.close, _) where element.type == .window:
-            renderer?.setPhase(.inactive)
-            renderer?.setPhase(.background)
-            renderer?.destroying()
+            runtime?.setPhase(.inactive)
+            runtime?.setPhase(.background)
+            runtime?.destroying()
         case (.answerShare(let shared), _):
-            guard renderer?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
-            renderer?.actToolkit.answerShareForTesting(shared: shared)
+            guard runtime?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
+            runtime?.actToolkit.answerShareForTesting(shared: shared)
         case (.performAccessibilityAction(let name), let view?):
             // The action TalkBack offers on the view's node, performed as TalkBack performs it.
             _ = TestAccessibility.perform(name, on: view)
@@ -287,7 +287,7 @@ extension AndroidDriver {
     func dragAndDrop(_ element: MountedElement, onto target: String, across: String?) throws {
         let act = DriverAction.dragAndDrop(onto: target, across: across)
         func taking(_ id: String) throws -> AndroidView {
-            let found = (renderer?.runtime.tree.root?.first(id: .named(id))?.native as? AndroidElement)?.view
+            let found = (runtime?.runtime.tree.root?.first(id: .named(id))?.native as? AndroidElement)?.view
             guard let found, found.offered.takesWords else { throw DriverCannot(act, on: element) }
             return found
         }

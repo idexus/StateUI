@@ -38,7 +38,7 @@ final class AndroidItemsViewTests: XCTestCase {
                 .verticalAlignment(.start)
             }
             defer { driver.close() }
-            let host = try XCTUnwrap(driver.renderer)
+            let host = try XCTUnwrap(driver.runtime)
             Self.settleInTheWindow(host)
             let list = try XCTUnwrap(host.views(AndroidItemsView.self).first)
             let above = try XCTUnwrap(host.views(AndroidShapeView.self).first)
@@ -67,7 +67,7 @@ final class AndroidItemsViewTests: XCTestCase {
                 }
             }
             defer { driver.close() }
-            let host = try XCTUnwrap(driver.renderer)
+            let host = try XCTUnwrap(driver.runtime)
             Self.settleInTheWindow(host)
             let list = try XCTUnwrap(host.views(AndroidItemsView.self).first)
             list.scrollForTesting(to: Point(x: 0, y: 10_000))

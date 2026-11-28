@@ -75,7 +75,7 @@ extension AppKitRegistrations {
                     imageScaling: scaling,
                     font: Self.font(values),
                     textColor: textColor,
-                    tracking: values[LetterSpacingElementContract.letterSpacing] ?? 0,
+                    letterSpacing: values[LetterSpacingElementContract.letterSpacing] ?? 0,
                     backgroundColor: background,
                     strokeColor: strokeColor,
                     lineWidth: lineWidth,

@@ -47,15 +47,15 @@ extension GTKDriver {
         case let scroll as GTKScrollView: return scrollHolds(property, scroll)
         case let tabs as GTKTabView where property == .selectedTab: return Self.shownTab(of: tabs).map(\.memberValue)
         case _ where property == .showsNavigationBar && element.type == .page:
-            return (try? frame(of: element)).map { (adw_toolbar_view_get_reveal_top_bars($0.widget.opaque) != 0).memberValue }
+            return (try? bars(of: element)).map { (adw_toolbar_view_get_reveal_top_bars($0.widget.opaque) != 0).memberValue }
         case _ where property == .showsTitle && element.type == .page:
-            return (try? frame(of: element)).map { (gtk_widget_get_visible($0.titleWidget) != 0).memberValue }
+            return (try? bars(of: element)).map { (gtk_widget_get_visible($0.titleWidget) != 0).memberValue }
         case _ where property == .showsCloseButton && element.type == .page:
-            return (try? frame(of: element)).map {
+            return (try? bars(of: element)).map {
                 (adw_header_bar_get_show_end_title_buttons($0.header.opaque) != 0).memberValue
             }
         case _ where property == .showsBackButton && element.type == .page:
-            return (try? frame(of: element)).map { (adw_header_bar_get_show_back_button($0.header.opaque) != 0).memberValue }
+            return (try? bars(of: element)).map { (adw_header_bar_get_show_back_button($0.header.opaque) != 0).memberValue }
         case let layout as GTKLayoutView: return layoutHolds(property, layout)
         default: return nil
         }
@@ -349,7 +349,7 @@ extension GTKDriver {
     /// Whether a layout cuts what stands past its edges, and whether a press beside its children goes through it -
     /// GTK's own overflow and its own reading of what the layout's box contains.
     private func layoutHolds(_ property: PropertyKey, _ layout: GTKLayoutView) -> MemberValue?? {
-        renderer?.layOut()
+        runtime?.layOut()
         switch property {
         case .clipsContent: return (gtk_widget_get_overflow(layout.widget) == GTK_OVERFLOW_HIDDEN).memberValue
         case .letsInputThrough:

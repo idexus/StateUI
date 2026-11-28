@@ -31,10 +31,10 @@ final class GTKRuntime {
         views: { GTKView.liveCount })
 
     /// GTK's part of the acts: the clock, the dialogs, the screen reader, the focus, the kept values.
-    private(set) lazy var actToolkit = GTKActToolkit(renderer: self)
+    private(set) lazy var actToolkit = GTKActToolkit(runtime: self)
 
     /// GTK's part of the files the user opens and saves, and of what the desktop launches.
-    private(set) lazy var fileToolkit = GTKFileToolkit(renderer: self)
+    private(set) lazy var fileToolkit = GTKFileToolkit(runtime: self)
 
     /// What performs the acts the application calls, and answers them, by the host layer's rules.
     private(set) lazy var acts = HostActPerformer(
@@ -142,11 +142,11 @@ final class GTKRuntime {
     static func start(application: UnsafeMutablePointer<GtkApplication>) -> GTKRuntime {
         shared?.runtime.tree.root?.leave()
 
-        let renderer = GTKRuntime(application: application)
-        shared = renderer
-        renderer.start(turns: GTKDoorbell.install)
+        let host = GTKRuntime(application: application)
+        shared = host
+        host.start(turns: GTKDoorbell.install)
         GTKMainQueue.watch()
-        return renderer
+        return host
     }
 
     /// Starts the runtime in the host layer's order, told what the host stands on and what it kept: the scenes kept

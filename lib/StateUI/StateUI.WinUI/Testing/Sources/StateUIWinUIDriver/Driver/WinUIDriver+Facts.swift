@@ -12,9 +12,9 @@ import CStateUIWinUI
 extension WinUIDriver {
     func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
-        let renderer = WinUIRuntime.running(clock: clock, application: application)
-        self.renderer = renderer
-        return renderer.runtime.tree
+        let runtime = WinUIRuntime.running(clock: clock, application: application)
+        self.runtime = runtime
+        return runtime.runtime.tree
     }
 
     func menu(of element: MountedElement) throws -> String {
@@ -55,7 +55,7 @@ extension WinUIDriver {
         guard let native = element.native as? WinUIElement, let view = native.view else {
             throw DriverCannot("read what reaches \(element.type.name)")
         }
-        renderer?.layOut()
+        runtime?.layOut()
         // The point is of the element's laid-out rectangle, no transform in it.
         let corner = native.windowCorner ?? view.origin
         return stateui_winui_reaches(view.handle, corner.x + point.x, corner.y + point.y)
@@ -90,22 +90,22 @@ extension WinUIDriver {
     /// in none - the application.
     func contents(asked element: MountedElement) -> [WinUIView] {
         if let own = try? window(of: element) { return own.content.map { [$0] } ?? [] }
-        return renderer?.windows.compactMap { $0.window.content } ?? []
+        return runtime?.windows.compactMap { $0.window.content } ?? []
     }
 
     /// The theme the user's window shows in now.
     func theme() throws -> Theme {
-        guard let window = renderer?.userWindow else { throw DriverCannot("read the theme: no window shows") }
+        guard let window = runtime?.userWindow else { throw DriverCannot("read the theme: no window shows") }
         return Theme(rawValue: stateui_winui_window_actual_theme(window.handle)) ?? .light
     }
 
     func announced() throws -> [String] {
-        renderer?.actToolkit.announcedForTesting ?? []
+        runtime?.actToolkit.announcedForTesting ?? []
     }
 
     /// What the share sheet the host holds offers: its words, then its address on a line of its own.
     func shared(over element: MountedElement) throws -> String? {
-        renderer?.actToolkit.sharing?.shared.together
+        runtime?.actToolkit.sharing?.shared.together
     }
 
     func fileDialog(over element: MountedElement) throws -> ShownFileDialog? {
@@ -118,7 +118,7 @@ extension WinUIDriver {
 
     func launched() throws -> [String] {
         // An address as written; a file - a path, no scheme - by its name.
-        (renderer?.fileToolkit.launchedForTesting ?? []).map { target in
+        (runtime?.fileToolkit.launchedForTesting ?? []).map { target in
             target.contains("://") ? target : String(target.split { $0 == "\\" || $0 == "/" }.last ?? Substring(target))
         }
     }
@@ -127,7 +127,7 @@ extension WinUIDriver {
         guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the color of \(element.type.name)") }
         // A shape or a picture renders only what it draws, from the first thing drawn; a layout renders whole from
         // its corner, so a point of any other view is read in the layout placing it, where StateUI placed the view.
-        renderer?.layOut()
+        runtime?.layOut()
         let placing = view is WinUILayoutView ? nil : view.placingLayout
         let room = placing ?? view
         let place = placing.map { _ in (point.x + view.placedFrame.x, point.y + view.placedFrame.y) } ?? (point.x, point.y)
@@ -173,7 +173,7 @@ extension WinUIDriver {
         if top.type == .contextMenu || top.type == .buttonMenu, let owner = (top.parent?.native as? WinUIElement)?.view {
             return (owner, index)
         }
-        guard let bar = renderer?.window?.menuBar else { return nil }
+        guard let bar = runtime?.window?.menuBar else { return nil }
         return (bar, index)
     }
 

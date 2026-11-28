@@ -12,7 +12,7 @@ import UIKit
 /// Design: docs/design/platforms/uikit/runtime.md#files
 @MainActor
 final class UIKitFileToolkit: FileToolkit {
-    private unowned let renderer: UIKitRuntime
+    private unowned let runtime: UIKitRuntime
 
     /// The dialog showing now, where one is.
     private(set) var showing: UIKitFileDialog?
@@ -23,15 +23,15 @@ final class UIKitFileToolkit: FileToolkit {
     /// What the host held of a test's launches, in order: an address as written, a file by its path.
     private(set) var launchedForTesting: [String] = []
 
-    init(renderer: UIKitRuntime) {
-        self.renderer = renderer
+    init(runtime: UIKitRuntime) {
+        self.runtime = runtime
     }
 
     func show(
         _ dialog: HostFileDialog, over window: MountedElement?,
         answered: @escaping (Result<[ChosenFile], ActFailure>) -> Void
     ) -> MountedElement? {
-        guard let root = renderer.root(asked: window), let window = root.view.window.flatMap(renderer.element(of:))
+        guard let root = runtime.root(asked: window), let window = root.view.window.flatMap(runtime.element(of:))
         else { return nil }
         let asked = UIKitFileDialog(dialog)
         showing = asked
@@ -67,7 +67,7 @@ final class UIKitFileToolkit: FileToolkit {
         if holds { launchedForTesting.append(file.address) }
         Task { @MainActor [weak self] in
             if holds { return answered(true) }
-            guard QLPreviewController.canPreview(url as NSURL), let root = self?.renderer.userRoot else {
+            guard QLPreviewController.canPreview(url as NSURL), let root = self?.runtime.userRoot else {
                 return answered(false)
             }
             root.pass(UIKitFilePreview(url, in: root))

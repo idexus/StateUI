@@ -224,21 +224,21 @@ extension AndroidRuntime {
         clock: DriverClock? = nil, reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View
     ) -> AndroidRuntime {
         Renderer.shared.setApplication(OneWindowApplication(page: page))
-        let renderer = bare(clock: clock, reducesMotion: reducesMotion)
+        let host = bare(clock: clock, reducesMotion: reducesMotion)
         AndroidKeptValues.writeScenes("", context: TestContext.context.reference)  // no scenes an earlier test kept
-        renderer.start()
-        return renderer
+        host.start()
+        return host
     }
 
     /// A host with no application yet, whose tree takes what a test applies, at two pixels a point.
     static func bare(clock: DriverClock? = nil, reducesMotion: Bool = false) -> AndroidRuntime {
         // Whatever an earlier test left asked is dismissed, as an activity finishing dismisses it.
         endActs()
-        let renderer = AndroidRuntime(
+        let host = AndroidRuntime(
             context: TestContext.context, root: TestJava.root(), density: 2,
             clock: clock.map { clock in { clock.now } }, reducesMotion: { reducesMotion })
-        AndroidRuntime.shared = renderer
-        return renderer
+        AndroidRuntime.shared = host
+        return host
     }
 
     /// Ends the host: what it asked is dismissed, the keyboard and the focus let go, no presenter answers for it,

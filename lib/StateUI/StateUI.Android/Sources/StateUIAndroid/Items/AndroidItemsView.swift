@@ -115,7 +115,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     /// The identities with their kinds, columns and room, and the changes as runs.
     private func writeEntries(_ changes: ItemsChanges, placement: AndroidItemsPlacement, animated: Bool) {
-        if placement.shape != self.placement?.shape || placement.columns != self.placement?.columns {
+        if placement.layoutKind != self.placement?.layoutKind || placement.columns != self.placement?.columns {
             writePlacement(placement)
         }
         Java.frame {
@@ -131,7 +131,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     private func writePlacement(_ placement: AndroidItemsPlacement) {
         Java.frame {
             Java.call(
-                reference, JavaAPI.setItemsPlacement, .int(placement.shape), .int(Int32(placement.columns)),
+                reference, JavaAPI.setItemsPlacement, .int(placement.layoutKind), .int(Int32(placement.columns)),
                 .object(Java.ints(placement.spans)), .object(Java.ints(placement.insets)))
         }
     }

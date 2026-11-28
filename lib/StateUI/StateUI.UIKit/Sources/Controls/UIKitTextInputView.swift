@@ -28,7 +28,7 @@ protocol UIKitTextInputView: UIView, UITextInput {
 
     /// Whether the view takes input at all, whether the user can change the words, and what the keyboard is told of
     /// them.
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitInputTraits)
+    func setBehavior(enabled: Bool, readOnly: Bool, inputTraits: UIKitInputTraits)
 
     /// The words' look: the view's own where it says nothing.
     func setLook(_ look: TextLook)
@@ -74,10 +74,10 @@ extension UIKitTextInputView where Self: UITextField {
             string: placeholder, attributes: color.map { [.foregroundColor: $0] } ?? [:])
     }
 
-    func setBehavior(enabled: Bool, readOnly: Bool, keyboard: UIKitInputTraits) {
+    func setBehavior(enabled: Bool, readOnly: Bool, inputTraits: UIKitInputTraits) {
         isEnabled = enabled
         typing.isReadOnly = readOnly
-        keyboard.apply(to: self)
+        inputTraits.apply(to: self)
     }
 
     func setAlignment(_ alignment: TextAlignment) {
