@@ -4581,7 +4581,7 @@ enum Listings {
         }
 
 
-        // Sources/Styles/GalleryColors.swift
+        // Sources/Styles/GallerySurface.swift
         /// A part of the gallery a color paints - each has a color of the gallery's
         /// own, made to sit with the platform's look.
         enum GallerySurface {
@@ -6690,17 +6690,17 @@ enum Listings {
 
                 Text("Layer one · a get")
 
-                Described(counter: $counter, leaves: leaves)
+                ReaderBlock(counter: $counter, leaves: leaves)
 
                 Text("Layer two · a channel")
 
-                Channelled(counter: $counter, leaves: leaves)
+                ChannelBlock(counter: $counter, leaves: leaves)
             }
         }
 
         /// The block wired to layer one: the number is read inside the closure, so a
         /// press describes every leaf again.
-        private struct Described: View {
+        private struct ReaderBlock: View {
             /// Borrowed, and READ inside this view's own closure - which is what
             /// makes that closure the reader and this whole block the price.
             @Binding var counter: Int
@@ -6743,7 +6743,7 @@ enum Listings {
 
         /// The same block wired to layer two: the number rides a channel, so +1
         /// builds nothing here and its clock stands still.
-        private struct Channelled: View {
+        private struct ChannelBlock: View {
             @Binding var counter: Int
 
             let leaves: Int
@@ -7930,7 +7930,7 @@ enum Listings {
         "LongList": #"""
         // Sources/Samples/Collections/ItemsViewSample.swift
         @State private var numbers = Array(0..<1_000)
-        @State private var chosen: Int?
+        @State private var selectedRowID: Int?
 
         var body: some View {
             Grid {
@@ -7965,7 +7965,7 @@ enum Listings {
                 .footer {
                     Text("That is all of them.")
                 }
-                .selection($chosen)
+                .selection($selectedRowID)
                 .gridRow(1)
 
                 // Built again only for the choice: scrolling builds rows, never
@@ -7973,7 +7973,7 @@ enum Listings {
                 DebugInfoLabel()
                     .gridRow(2)
 
-                Text(chosen.map { "Row \($0) is chosen." } ?? "Tap a row.")
+                Text(selectedRowID.map { "Row \($0) is chosen." } ?? "Tap a row.")
                     .gridRow(2)
             }
             .rows(.automatic, .fill, .automatic)
@@ -10185,7 +10185,7 @@ enum Listings {
         """#,
         "PickList": #"""
         // Sources/Samples/Collections/ChoosingItemsSample.swift
-        @State private var chosen: Set<Int> = []
+        @State private var selectedRowIDs: Set<Int> = []
         @Aim(ItemsView<Int>.self) private var list
 
         var body: some View {
@@ -10198,8 +10198,8 @@ enum Listings {
                         .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
 
                     Button("Clear")
-                        .isEnabled(!chosen.isEmpty)
-                        .onClicked { chosen = [] }
+                        .isEnabled(!selectedRowIDs.isEmpty)
+                        .onClicked { selectedRowIDs = [] }
                 }
                 .horizontalAlignment(.center)
                 .gridRow(0)
@@ -10208,14 +10208,14 @@ enum Listings {
                 ItemsView(0..<1_000) { number in
                     Text("Row \(number)")
                 }
-                .selection($chosen)
+                .selection($selectedRowIDs)
                 .aim(list)
                 .gridRow(1)
 
                 DebugInfoLabel()
                     .gridRow(2)
 
-                Text("\(chosen.count) chosen")
+                Text("\(selectedRowIDs.count) chosen")
                     .gridRow(2)
             }
             .rows(.automatic, .fill, .automatic)
@@ -11231,7 +11231,7 @@ enum Listings {
         /// builds this again.
         private struct KeptChores: View {
             @State private var chores = [Chore(id: 1, title: "Dishes"), Chore(id: 2, title: "Laundry", done: true)]
-            @State private var chosen: Int? = 1
+            @State private var selectedChoreID: Int? = 1
             @State private var refreshing = false
 
             var body: some View {
@@ -11245,7 +11245,7 @@ enum Listings {
                     ItemsView(chores, id: \.id) { chore in
                         Text(chore.done ? "\(chore.title) ✓" : chore.title)
                     }
-                    .selection($chosen)
+                    .selection($selectedChoreID)
                     .isRefreshing($refreshing)
                     .onRefreshRequested(policy: .ignoreWhileRunning) {
                         defer { refreshing = false }
@@ -11254,7 +11254,7 @@ enum Listings {
                     .gridRow(1)
 
                     VStack {
-                        if let chore = chores.first(where: { $0.id == chosen }) {
+                        if let chore = chores.first(where: { $0.id == selectedChoreID }) {
                             TextField(chore.title)
                                 .onTextChanged { title in edit(chore.id) { $0.title = title } }
 
@@ -13868,7 +13868,7 @@ enum Listings {
 
         /// Whether Save's menu opens on a long press of the button rather than from an
         /// arrow of its own.
-        @State private var saveHeld = false
+        @State private var saveMenuOnLongPress = false
 
         /// Whether Sort shows the arrow saying its click opens a menu.
         @State private var sortArrow = true
@@ -13907,7 +13907,7 @@ enum Listings {
 
                     SectionTitle("A button's menu")
 
-                    switchRow($saveHeld, "Save's menu on a long press", id: "toolbar.saveHeld")
+                    switchRow($saveMenuOnLongPress, "Save's menu on a long press", id: "toolbar.saveHeld")
                     switchRow($sortArrow, "Sort's arrow", id: "toolbar.sortArrow")
 
                     SectionTitle("At the page's foot")
@@ -13925,7 +13925,7 @@ enum Listings {
                         ToolbarButton("Save")
                             .id("save")
                             .onClicked { saved += 1 }
-                            .menu(saveHeld ? .longPress : .split) {
+                            .menu(saveMenuOnLongPress ? .longPress : .split) {
                                 MenuItem("Save a copy")
                                     .id("saveCopy")
                                     .onClicked {

@@ -33,7 +33,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
     /// Whether Save's menu opens on a long press of the button rather than from an
     /// arrow of its own.
-    @State private var saveHeld = false
+    @State private var saveMenuOnLongPress = false
 
     /// Whether Sort shows the arrow saying its click opens a menu.
     @State private var sortArrow = true
@@ -85,7 +85,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                 SectionTitle("A button's menu")
 
-                switchRow($saveHeld, "Save's menu on a long press", id: "toolbar.saveHeld")
+                switchRow($saveMenuOnLongPress, "Save's menu on a long press", id: "toolbar.saveHeld")
                 switchRow($sortArrow, "Sort's arrow", id: "toolbar.sortArrow")
 
                 SectionTitle("At the page's foot")
@@ -104,7 +104,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     ToolbarButton("Save")
                         .id("save")
                         .onClicked { saved += 1 }
-                        .menu(saveHeld ? .longPress : .split) {
+                        .menu(saveMenuOnLongPress ? .longPress : .split) {
                             MenuItem("Save a copy")
                                 .id("saveCopy")
                                 .onClicked {

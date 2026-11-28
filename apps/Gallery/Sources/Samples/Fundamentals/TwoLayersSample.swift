@@ -130,13 +130,13 @@ private struct LayerCost: ExampleContent {
                 .fontSize(11)
                 .textColor(Palette.subtle)
 
-            Described(counter: $counter, leaves: leaves)
+            ReaderBlock(counter: $counter, leaves: leaves)
 
             Text("Layer two · a channel")
                 .fontSize(11)
                 .textColor(Palette.subtle)
 
-            Channelled(counter: $counter, leaves: leaves)
+            ChannelBlock(counter: $counter, leaves: leaves)
         }
         .spacing(8)
     }
@@ -169,7 +169,7 @@ private struct LayerCost: ExampleContent {
 // listing: LayerCost
 /// The block wired to layer one: the number is read inside the closure, so a
 /// press describes every leaf again.
-private struct Described: View {
+private struct ReaderBlock: View {
     /// Borrowed, and READ inside this view's own closure - which is what
     /// makes that closure the reader and this whole block the price.
     @Binding var counter: Int
@@ -221,7 +221,7 @@ private struct Described: View {
 // listing: LayerCost
 /// The same block wired to layer two: the number rides a channel, so +1
 /// builds nothing here and its clock stands still.
-private struct Channelled: View {
+private struct ChannelBlock: View {
     @Binding var counter: Int
 
     let leaves: Int

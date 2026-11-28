@@ -3,7 +3,7 @@ import StateUI
 /// Rows chosen by the handful, and the list scrolled to a row from code.
 private struct PickList: ExampleContent {
     // listing: PickList
-    @State private var chosen: Set<Int> = []
+    @State private var selectedRowIDs: Set<Int> = []
     @Aim(ItemsView<Int>.self) private var list
 
     var body: some View {
@@ -16,8 +16,8 @@ private struct PickList: ExampleContent {
                     .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
 
                 Button("Clear")
-                    .isEnabled(!chosen.isEmpty)
-                    .onClicked { chosen = [] }
+                    .isEnabled(!selectedRowIDs.isEmpty)
+                    .onClicked { selectedRowIDs = [] }
             }
             .spacing(10)
             .horizontalAlignment(.center)
@@ -29,14 +29,14 @@ private struct PickList: ExampleContent {
                     .fontSize(14)
                     .padding(horizontal: 14, vertical: 10)
             }
-            .selection($chosen)
+            .selection($selectedRowIDs)
             .aim(list)
             .gridRow(1)
 
             DebugInfoLabel()
                 .gridRow(2)
 
-            Text("\(chosen.count) chosen")
+            Text("\(selectedRowIDs.count) chosen")
                 .fontSize(13)
                 .textColor(Palette.accent)
                 .gridRow(2)

@@ -13,7 +13,7 @@ private struct Chore {
 /// builds this again.
 private struct KeptChores: View {
     @State private var chores = [Chore(id: 1, title: "Dishes"), Chore(id: 2, title: "Laundry", done: true)]
-    @State private var chosen: Int? = 1
+    @State private var selectedChoreID: Int? = 1
     @State private var refreshing = false
 
     var body: some View {
@@ -29,7 +29,7 @@ private struct KeptChores: View {
                 Text(chore.done ? "\(chore.title) ✓" : chore.title)
                     .padding(horizontal: 14, vertical: 10)
             }
-            .selection($chosen)
+            .selection($selectedChoreID)
             .isRefreshing($refreshing)
             .onRefreshRequested(policy: .ignoreWhileRunning) {
                 defer { refreshing = false }
@@ -38,7 +38,7 @@ private struct KeptChores: View {
             .gridRow(1)
 
             VStack {
-                if let chore = chores.first(where: { $0.id == chosen }) {
+                if let chore = chores.first(where: { $0.id == selectedChoreID }) {
                     TextField(chore.title)
                         .accessibilityLabel("Chore")
                         .onTextChanged { title in edit(chore.id) { $0.title = title } }

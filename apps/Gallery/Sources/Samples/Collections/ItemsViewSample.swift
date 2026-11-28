@@ -4,7 +4,7 @@ import StateUI
 private struct LongList: ExampleContent {
     // listing: LongList
     @State private var numbers = Array(0..<1_000)
-    @State private var chosen: Int?
+    @State private var selectedRowID: Int?
 
     var body: some View {
         Grid {
@@ -52,7 +52,7 @@ private struct LongList: ExampleContent {
                     .textColor(Palette.subtle)
                     .padding(horizontal: 14, vertical: 8)
             }
-            .selection($chosen)
+            .selection($selectedRowID)
             .gridRow(1)
 
             // Built again only for the choice: scrolling builds rows, never
@@ -60,7 +60,7 @@ private struct LongList: ExampleContent {
             DebugInfoLabel()
                 .gridRow(2)
 
-            Text(chosen.map { "Row \($0) is chosen." } ?? "Tap a row.")
+            Text(selectedRowID.map { "Row \($0) is chosen." } ?? "Tap a row.")
                 .fontSize(13)
                 .textColor(Palette.accent)
                 .gridRow(2)
