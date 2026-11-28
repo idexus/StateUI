@@ -24,7 +24,7 @@ final class StateLanesTests: XCTestCase {
     /// A state one control wears as it stands and another walks - a color picker's color and a swatch's fill - arrives
     /// at each as its value: the walked state's lanes lay a channel, and the one wearing it as it stands reads where
     /// that channel stands.
-    func testAStateWalkedBesideReachesTheControlWearingItAsItStands() throws {
+    func testAStateAnimatedBesideReachesTheControlWearingItAsItStands() throws {
         TintApplication.register()
         let runtime = HostRuntime.still()
         runtime.connectWindow()

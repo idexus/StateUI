@@ -440,7 +440,7 @@ final class CarriedStateTests: XCTestCase {
     /// And what it costs: a frame of a walk moves the value's lane alone and
     /// renders nobody, a drag moves the destination and renders whoever
     /// printed the state - the slider itself never being a reader of it.
-    func testASlidersReportRendersItsReadersAndAWalkRendersNobody() {
+    func testASlidersReportRendersItsReadersAndAnAnimationRendersNobody() {
         let volume = State(wrappedValue: 0.0)
         let builds = Builds()
         let renders = Renders()

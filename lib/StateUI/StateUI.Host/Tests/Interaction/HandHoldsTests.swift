@@ -417,7 +417,7 @@ final class HandHoldsTests: XCTestCase {
 
     /// AN ENGINE WALKS AFTER A STATE OF ITS OWN THE HAND MOVES, as the handbook says to let the user move a state an
     /// engine animates: the hand moves the target, the engine's state is written from it and walked there.
-    func testAnEngineWalksAfterAStateTheHandMoves() throws {
+    func testAnEngineAnimatesAfterAStateTheHandMoves() throws {
         let orbit = State(wrappedValue: Orbit())
         let target = State(wrappedValue: 0.0)
         let y = State(wrappedValue: 0.0)

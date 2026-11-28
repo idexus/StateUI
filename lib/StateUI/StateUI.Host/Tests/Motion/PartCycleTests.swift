@@ -68,7 +68,7 @@ extension PartCycleTests {
     /// A movement of a model's property, walked by the real channel, when the state comes to hold another model
     /// half way: the waiter hears `.detached` at once, the slider stands where the new model does, and what the
     /// channel says of the old run afterwards answers nobody a second time.
-    func testAnotherModelEndsARunTheChannelWalksAsDetachedOnce() throws {
+    func testAnotherModelEndsARunTheChannelAnimatesAsDetachedOnce() throws {
         let model = Model()
         shared = model
         defer { shared = nil }

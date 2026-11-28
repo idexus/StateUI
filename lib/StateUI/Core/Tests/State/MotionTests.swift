@@ -715,7 +715,7 @@ final class MotionTests: XCTestCase {
     /// first describes the panel and carries none, the second changes one
     /// number and carries the walk to it - that number, its one transition
     /// at the application's motion, and nothing else.
-    func testAValueThatTravelsCarriesItsWalkAndNothingElse() {
+    func testAValueThatTravelsCarriesItsAnimationAndNothingElse() {
         let differ = Differ()
 
         let first = differ.reconcile(nil, with: panel(1))

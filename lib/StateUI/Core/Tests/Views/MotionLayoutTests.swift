@@ -200,7 +200,7 @@ final class MotionLayoutTests: XCTestCase {
 
     /// WITHOUT A HAND THE PHASE TRAVELS AS THE HOST WALKS IT: a write is where the run goes, and the arithmetic is
     /// handed each frame where the host says the phase stands - never the destination at once.
-    func testWithoutAHandThePhaseTravelsAsTheHostWalksIt() async throws {
+    func testWithoutAHandThePhaseTravelsAsTheHostAnimatesIt() async throws {
         let handed = Handed()
         let phase = State(wrappedValue: 0.0)
         let renders = Renders()

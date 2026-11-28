@@ -370,7 +370,7 @@ final class DrivenPatchTests: XCTestCase {
     /// one failure this library refuses to ship. Read off the source: every
     /// `animated(.x, by:)` - or `twin(SomeContract.x, by:)` over a value the
     /// host walks - under a `public func x(_ state: Binding<T>)`.
-    func testEveryWalkedModifierNamesACarriedPropertyOfTheSameName() throws {
+    func testEveryAnimatedModifierNamesACarriedPropertyOfTheSameName() throws {
         let sources = try SourceTree.allSources()
 
         var walked: [(name: String, type: String)] = []
@@ -399,7 +399,7 @@ final class DrivenPatchTests: XCTestCase {
                             || property.split(separator: ".").first?.hasSuffix("Contract") == true,
                           let signature {
                     walked.append(signature)
-                } else if written.contains("twin("), let signature, Self.walkedTypes.contains(signature.type) {
+                } else if written.contains("twin("), let signature, Self.animatedTypes.contains(signature.type) {
                     walked.append(signature)
                 }
             }
@@ -413,7 +413,7 @@ final class DrivenPatchTests: XCTestCase {
         // two lanes the host carries by the scroller's own key rather than by
         // a property's type, the platform declaring no settable property for
         // it.
-        let carried = Self.walkedTypes
+        let carried = Self.animatedTypes
 
         // THE ONE WALKED MODIFIER WITH NO DESCRIBED TWIN. A scroller's offset
         // is a property the platform keeps read-only - a scroller reports
@@ -432,7 +432,7 @@ final class DrivenPatchTests: XCTestCase {
     }
 
     /// What the host has a blend for, and the whole of it - a number, a color, a thickness, and a point.
-    private static let walkedTypes: Set<String> = ["Double", "Color", "Insets", "Point"]
+    private static let animatedTypes: Set<String> = ["Double", "Color", "Insets", "Point"]
 
     /// A VALUE MODIFIER'S TWIN IS DECIDED BY ITS CONTRACT. Every twin goes through `twin(_:by:)` or
     /// `twin(_:carrying:)`, which walk the value where its member travels and set it as it stands where it does

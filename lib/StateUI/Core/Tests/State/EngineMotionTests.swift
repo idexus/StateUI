@@ -545,7 +545,7 @@ final class EngineMotionTests: XCTestCase {
 
     /// AN ANIMATOR THAT COMES WHILE THE HOST WALKS THE STATE GOES ON FROM THERE: its first frame reads where the
     /// host shows the value and how fast it goes.
-    func testAnAnimatorComingMidWalkStartsWhereTheHostShowsIt() throws {
+    func testAnAnimatorComingMidAnimationStartsWhereTheHostShowsIt() throws {
         let ball = State(wrappedValue: 0.0)
         var first: (value: Double, velocity: Double)?
         let renders = Renders()

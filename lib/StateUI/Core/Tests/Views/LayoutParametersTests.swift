@@ -59,7 +59,7 @@ final class LayoutParametersTests: XCTestCase {
     }
 
     /// THE ARITHMETIC IS HANDED EVERY AXIS where the host walks it this frame.
-    func testTheArithmeticIsHandedEveryAxisAsTheHostWalksIt() throws {
+    func testTheArithmeticIsHandedEveryAxisAsTheHostAnimatesIt() throws {
         let handed = Handed()
         let orbit = State(wrappedValue: Orbit())
         let renders = Renders()

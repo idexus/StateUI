@@ -87,7 +87,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
 
     /// THE ANIMATOR LEAVING, THROUGH THE DISPLAY CYCLE: its movement ends `.detached` once, the state and the thumb
     /// stand at the destination, and the next write is the host's to walk.
-    func testTheAnimatorLeavingDetachesItsMovementAndTheHostWalksTheNext() throws {
+    func testTheAnimatorLeavingDetachesItsMovementAndTheHostAnimatesTheNext() throws {
         let (runtime, model, thumb) = try mounted(animated: true)
         model.endless = true
         let run = try XCTUnwrap(model.$drift.motionChannel).move(to: 0.8)

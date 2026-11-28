@@ -101,7 +101,7 @@ final class MotionLawArithmeticTests: XCTestCase {
         XCTAssertFalse(first.rested)
     }
 
-    func testASpringRestsWhenStillAndNeverOutlivesItsLongestWalk() {
+    func testASpringRestsWhenStillAndNeverOutlivesItsLongestAnimation() {
         let settled = MotionLawArithmetic.sample(
             .spring(response: .milliseconds(260), damping: 0.8),
             elapsed: 3_000, from: [0], destination: [1], velocity: [0])
