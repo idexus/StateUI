@@ -21,7 +21,7 @@ extension Doctor {
             Check(component: "pkg-config", neededBy: "GTK", hosts: [.gtk], advice: "Install pkg-config.") {
                 Self.present(path.find("pkg-config")?.path)
             },
-            module("gtk4", "GTK", "4.14", "libgtk-4-dev"),
+            module("gtk4", "GTK", "4.20", "libgtk-4-dev"),
             module("libadwaita-1", "libadwaita", "1.5", "libadwaita-1-dev"),
             Check(
                 component: "WebKitGTK 6.0, with its headers",

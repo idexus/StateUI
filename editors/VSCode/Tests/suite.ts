@@ -1227,7 +1227,7 @@ export async function run(): Promise<void> {
             // takes starts (Linux, Windows).
             const findings = await vscode.commands.executeCommand<Finding[] | undefined>("stateui.checkToolchain") ?? [];
             report(findings).forEach((line) => say(`     ${line}`));
-            const own: Record<string, string> = { linux: "GTK 4.14 or newer, with its headers", darwin: "Xcode 27 or newer",
+            const own: Record<string, string> = { linux: "GTK 4.20 or newer, with its headers", darwin: "Xcode 27 or newer",
                 win32: "Visual Studio 2026 with the C++ tools for this machine" };
             const missing = findings.filter((each) => each.found === undefined).map((each) => each.component);
             check(`Check Toolchain asks the stateui tool for Swift, this platform's own, lldb-dap and Git, adds the LLDB DAP `

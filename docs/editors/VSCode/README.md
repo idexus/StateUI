@@ -461,7 +461,7 @@ launch file at all:
   follow the page in VS Code's debugger. The Web host's own tests run in Node
   and in Chrome or Chromium.
 - For a project group's releases: Git, which lists and clones them.
-- For GTK: Linux; Swift 6.4 from swift.org; GTK 4.14 and libadwaita 1.5 or newer with their
+- For GTK: Linux; Swift 6.4 from swift.org; GTK 4.20 and libadwaita 1.5 or newer with their
   headers (`libgtk-4-dev`, `libadwaita-1-dev` on Ubuntu); WebKitGTK 6.0 with
   its headers for the web view's backend and the host's tests
   (`libwebkitgtk-6.0-dev` on Ubuntu, `webkitgtk-6.0` on Arch); gdk-pixbuf's SVG
