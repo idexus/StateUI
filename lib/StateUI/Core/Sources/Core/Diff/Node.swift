@@ -3,7 +3,7 @@
 
 // The tree an author writes: a `Node` is one element as written this render and
 // is thrown away after it. Its key and handler ids belong to the element it
-// describes (Tree.swift).
+// describes (ElementID.swift).
 // Design: docs/design/core/identity-and-diffing.md#keys
 
 /// A value in StateUI's tree and at the host boundary. `.themed` stays in the
@@ -349,7 +349,7 @@ public struct Node {
     /// The values `.onChanged` watches, in written order (Changes.swift).
     var watches: [ChangeWatch] = []
 
-    /// What `.onCreated` runs, in written order (Lifetime.swift).
+    /// What `.onCreated` runs, in written order (ModifiableElement+Lifetime.swift).
     var created: [EventHandler] = []
 
     /// What `.onDestroying` runs, in written order.
@@ -367,7 +367,7 @@ public struct Node {
     var programs: [InternedName: Any] = [:]
 
     /// Set on a placeholder for a composed view whose body is not built yet
-    /// (Stateful.swift).
+    /// (Node+Composed.swift).
     var composed: Composed?
 
     /// What the view says of the page it stands on, apart from its own values (PageValues.swift).

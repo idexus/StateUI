@@ -56,7 +56,7 @@ final class ContextMenuTests: XCTestCase {
     ///
     /// A View has no node of its own, so everything written on it lands
     /// on the built content - props, handlers, watches, and now the slot. Before
-    /// `Stateful.expand` carried children, this modifier compiled, rendered
+    /// `Node.Composed.expand` carried children, this modifier compiled, rendered
     /// nothing and said nothing.
     func testAMenuOnAComposedViewReachesWhatItIsMadeOf() throws {
         let node = Card()

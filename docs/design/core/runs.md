@@ -60,7 +60,7 @@ to read. A `Gate` kept in a state or a model, always given as `gate:`, is
 shared by every handler and task written with it, from one control or several
 - a save and a delete of one document - and its `isBusy`, a state, says
 whether a run is under way or waits through it. Every awaiting modifier has
-both overloads; inside the library a handler keeps `Gating`, `.own` or
+both overloads; inside the library a handler keeps `HandlerGate`, `.own` or
 `.shared`, and its case says where a run goes - no cast decides it at run
 time. The policies are a struct's static members over an internal kind, so
 `.runConcurrently` names one thing given alone or to `Gate(_:)`. An element

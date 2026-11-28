@@ -159,7 +159,7 @@ They are held apart from the view's own values (`PageValues`, `pageSays`): the
 page's background never meets the view's `.background`, and the page has no
 padding of its own - the view's `.padding` is the space inside it. Written on a
 composed view, they stand over what its `body` says, as any modifier written on
-a view stands over its body (`Stateful.expand(over:)`).
+a view stands over its body (`Node.Composed.expand(over:)`).
 
 The differ describes a page's view before the page itself and the page takes
 what the view said: its values, its channels and its handlers. The page takes

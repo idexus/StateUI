@@ -62,7 +62,7 @@ final class CompleteContractTests: XCTestCase {
     /// construction, and a scan reading line by line walks past it.
     func testEveryNodeIsBuiltThroughItsContract() throws {
         let allowed: [(path: String, construction: String)] = [
-            ("Stateful.swift", "Node(type: .composed)"),
+            ("Node+Composed.swift", "Node(type: .composed)"),
             ("WrittenOnView.swift", "Node(type: .composed)"),
             ("Style.swift", "Node(type: Target.nodeType)"),
         ]

@@ -856,7 +856,7 @@ enum SourceTree {
             "Application.swift", "Node+Page.swift", "Node+Window.swift", "ViewBuilder.swift",
             "Style.swift", "Styling+Properties.swift", "StyleBuilder.swift", "StyleSheet.swift",
             "StyleTarget.swift", "ControlState.swift",
-            "VisualElement+ControlStates.swift",
+            "StyleTarget+ControlStates.swift",
             "NavigationStack.swift", "TabView.swift", "SplitView.swift",
         ]
 

@@ -69,7 +69,7 @@ words' color, the tint a checkbox, a picker or a slider shows, what its
 accessibility object tells assistive technology, the color its layer paints
 behind it, a menu entry's NSMenuItem and a toolbar item's NSToolbarItem -
 never from what the host last wrote. A run of a text's words is the label's
-attributes over the letters the host layer's runs place it at (`RunPlace`). A
+attributes over the letters the host layer's runs place it at (`TextRunPlace`). A
 view's transform is the drawing's where the view's layer holds that drawing
 now, and unread, with why, where AppKit holds another. A color is read from
 the view displayed into a context of sRGB, which StateUI's colors are: a

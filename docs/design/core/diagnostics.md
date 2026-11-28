@@ -88,7 +88,7 @@ output where no host has started. An application that wants them
 elsewhere - its own log, a crash reporter - routes them (`Complaints.route`),
 and each comes to it on the thread that complained, outside every handler's
 run: a route posting what it heard to a state is not refused with a run that a
-refusal complained of. Every one said is kept in order (`Said`), and an open
+refusal complained of. Every one said is kept in order (`SaidOnce`), and an open
 inspector is told of each and lists them. What was said is held to a thousand
 different things, so complaints naming ever new values cannot grow without
 end: past it, that is said once, and nothing after it. So a complaint is a

@@ -5,24 +5,6 @@
 // picture, and what moved published - once per frame, in that order.
 // Design: docs/design/core/cycle.md#the-board
 
-/// What one cycle did, which is what the trace and the tests read.
-struct CycleCounts: Equatable {
-    /// How many states were latched in.
-    var latched = 0
-
-    /// How many engines ran.
-    var ran = 0
-
-    /// How many were skipped because nothing they follow moved.
-    var skipped = 0
-
-    /// The states whose lanes moved, in ascending order.
-    var written: [Int32] = []
-
-    /// Whether any engine says it has more to do.
-    var awake = false
-}
-
 /// The display cycle's images, engines and cycle.
 /// Design: docs/design/core/cycle.md#the-board
 @MainActor

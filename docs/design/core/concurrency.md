@@ -179,7 +179,7 @@ thread does touch stands inside a `Mutex` of its own, as the value it holds:
 the executor's queue, its turn flag and the host's way to post a turn; a
 state's posts waiting in its mailroom for the UI thread (state.md#posting); the
 application's events raised and waiting (`RaisedEvents`); and the complaints
-said (`Said`). A run's superseded flag and the count of superseded runs are
+said (`SaidOnce`). A run's superseded flag and the count of superseded runs are
 atomics, which a write reads from any task under the run; in a debug build
 the stamps of what a run read stand in a `Mutex` beside them.
 

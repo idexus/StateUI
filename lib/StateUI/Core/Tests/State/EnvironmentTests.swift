@@ -6,7 +6,7 @@
 //
 // The mechanism is in Environment.swift (the wrapper and the slots),
 // Differ.swift and Differ+Element.swift (the scope, kept through both walks,
-// and the memo's environment snapshot) and Stateful.swift (the slots collected
+// and the memo's environment snapshot) and Node+Composed.swift (the slots collected
 // beside the state boxes, and the structural `built` path). The promises pinned
 // here, each proven to fail without its half of the mechanism:
 //

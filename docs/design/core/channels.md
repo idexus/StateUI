@@ -466,7 +466,7 @@ The two answers are `Reply`s to booked waiters, as a movement's end is
 (`HostBoundary.answer(_:applied:)`, `answer(_:settled:)`); a host that went
 answers neither, and both end `.notPresented`. A waiting task that is
 cancelled hears its own cancellation; the change, and what it watches, go
-on (`Awaited`, which a `MotionRun` waits by too).
+on (`AwaitedEnd`, which a `MotionRun` waits by too).
 
 The record is no field of a patch, as
 [the id a view returns as](identity-and-diffing.md#an-identity-that-comes-back)
@@ -610,7 +610,7 @@ A reading is taken at a rate its author chooses:
 most ten times a second, and the body reads that state under the ordinary
 rules. The window belongs to the reading, not the property: one view's opacity
 read twice at two rates is two readings, taken in the order asked
-(`Sampling`).
+(`ReadingBooking`).
 
 ```text
   a value told changes  due(at: frame):  now        -> take it, the window starts here

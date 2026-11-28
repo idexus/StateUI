@@ -324,7 +324,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   `.samples(_:into:_:)` by a view's key at the pace its `Cadence` gives. A conversion is a
   node of the graph of destinations the board settles (`Conversion`,
   `ConversionGraph`, internal), and a write into its result carries a
-  **`WriteOrigin`** (*Host*); a reading (`Sampling`, internal) is no engine,
+  **`WriteOrigin`** (*Host*); a reading (`ReadingBooking`, internal) is no engine,
   but held by the element that asked for it.
   *Application.*
   ([Conversions](../design/core/channels.md#conversions),
@@ -390,12 +390,12 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   adopted state, carried views, handler ids, driven states, transitions and
   layout motion. *Internal.*
   ([Identity and diffing](../design/core/identity-and-diffing.md))
-- **`StateBox`**, **`Input`** and **`stateParts`** (`Stateful.swift`) are what
+- **`StateBox`**, **`Input`** and **`stateParts`** (`StateBox.swift`, `Input.swift`, `StateWalk.swift`) are what
   the differ reads of a composed view: its state boxes, its environment slots
   and the inputs it compares to carry the view. *Internal.*
   ([Carrying a view](../design/core/identity-and-diffing.md#carrying-a-view))
 - **`.onChanged`**, **`.onCreated`** and **`.onDestroying`** (`Changes.swift`,
-  `Lifetime.swift`) are about the tree, not the platform: they run after the
+  `ModifiableElement+Lifetime.swift`) are about the tree, not the platform: they run after the
   walk, and what they write is in the same message. *Application.*
   ([Created and destroying](../design/core/identity-and-diffing.md#created-and-destroying);
   [element lifetime](../interface/composition-and-identity.md#element-lifetime))
@@ -439,7 +439,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 - **`GatePolicy`** and **`Gate`** are what a handler that awaits passes
   through - what an event that comes while a run is under way does: a
   handler's own policy, or a gate kept in a state and shared by every handler
-  and task written with it; **`Gating`** is which of the two a handler keeps,
+  and task written with it; **`HandlerGate`** is which of the two a handler keeps,
   and **`Task(gate:)`** starts work from code through a shared gate.
   *Application.*
   ([A gate](../design/core/runs.md#a-gate),

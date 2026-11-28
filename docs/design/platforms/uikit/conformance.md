@@ -54,7 +54,7 @@ and a control's enabled state, a button's and a label's padding, its
 transform as its layer holds it, what VoiceOver meets, a control's font and
 colors, a menu entry's and a bar item's action - never from what the host
 last wrote. A run of a text's words is the label's attributes over the
-letters the host layer's runs place it at (`RunPlace`). A text view takes
+letters the host layer's runs place it at (`TextRunPlace`). A text view takes
 input while the user can edit or select it,
 and is read only while they can select it and not edit it. A color at a point is read from the screen: the view drawn as the
 screen shows it into a bitmap in sRGB - a page's on its controller's view,
