@@ -31,7 +31,7 @@ CommonBoardSample.swift 96078f0fcea353b2
 ComplaintsSample.swift 12dd4def1812d374
 ConcurrentAnimationSample.swift 4a73440a30329b64
 ConcurrentStateSample.swift ea26ba1bc9d59073
-ConnectivitySample.swift b032daec8c0b386f
+ConnectivitySample.swift d5469d9ba6d3b6ab
 ContextMenuSample.swift 3e5f2705df54f438
 ControlStateSample.swift 910a9f617c84dca6
 ConverterSample.swift 94cf10b8d1527579
@@ -49,7 +49,7 @@ EngineSample.swift 785c3bb904fdaa52
 EnvironmentSample.swift cb3fd389ce8ef814
 FilesSample.swift 2a39c84d37c9d924
 FoundationProbeSample.swift fcf69f5bc9919555
-GalleryViewSample.swift 2032f54ed70c5756
+GalleryViewSample.swift 43397df19456ea2b
 GateSample.swift ff8b54aaadb027ca
 GeometryReaderSample.swift 80b93ca65fe013e2
 GridSample.swift 9c95bd0181e0d392

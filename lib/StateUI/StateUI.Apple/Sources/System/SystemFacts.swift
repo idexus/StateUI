@@ -69,7 +69,7 @@ public enum SystemFacts {
         ]
         return HostConnectivityInfo(
             networkAccess: access,
-            connectionProfiles: kinds.filter { kind in path.availableInterfaces.contains { $0.type == kind.0 } }
+            transports: kinds.filter { kind in path.availableInterfaces.contains { $0.type == kind.0 } }
                 .map(\.1))
     }
 

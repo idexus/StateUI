@@ -38,7 +38,7 @@ final class AndroidMenusTests: XCTestCase {
             XCTAssertTrue(Java.callBool(label.reference, JavaAPI.isLongClickable))
 
             let menu = TestMenus.empty()
-            label.menuOpening(menu.reference)
+            label.opensMenu(menu.reference)
             XCTAssertEqual(TestMenus.describe(menu), "Duplicate, Move [To the top (off)] | Remove (red), Erase (off)")
 
             for words in ["Duplicate", "To the top", "Remove", "Erase"] { TestMenus.choose(menu, words) }
@@ -62,7 +62,7 @@ final class AndroidMenusTests: XCTestCase {
             XCTAssertTrue(host.views(AndroidTextView.self).first === label, "the same view")
             XCTAssertFalse(Java.callBool(label.reference, JavaAPI.isLongClickable))
             let menu = TestMenus.empty()
-            label.menuOpening(menu.reference)
+            label.opensMenu(menu.reference)
             XCTAssertEqual(TestMenus.describe(menu), "")
         }
     }

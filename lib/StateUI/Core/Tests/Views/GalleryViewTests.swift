@@ -292,7 +292,7 @@ final class GalleryViewTests: XCTestCase {
     /// there are.
     func testARowPutsTheCardsSideBySide() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).arrangement(.row).node }).patch
+        let showing = laid(renders, { self.gallery(3).galleryLayout(.row).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 200.64, y: 76, width: 176, height: 248))
@@ -302,7 +302,7 @@ final class GalleryViewTests: XCTestCase {
     /// well as to the side.
     func testAFanLeansTheCardsOutAndSinksThem() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).arrangement(.fan).node }).patch
+        let showing = laid(renders, { self.gallery(3).galleryLayout(.fan).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 158.4, y: 92.12, width: 176, height: 248))
@@ -313,7 +313,7 @@ final class GalleryViewTests: XCTestCase {
     /// smaller and turned a little.
     func testADeckStandsTheCardsOneBehindAnother() {
         let renders = Renders()
-        let showing = laid(renders, { self.gallery(3).arrangement(.deck).node }).patch
+        let showing = laid(renders, { self.gallery(3).galleryLayout(.deck).node }).patch
 
         assertCard(showing, 0, Rect(x: 88, y: 76, width: 176, height: 248))
         assertCard(showing, 1, Rect(x: 102, y: 79, width: 176, height: 248))
@@ -826,8 +826,8 @@ final class GalleryViewTests: XCTestCase {
 
         _ = laid(renders, { self.gallery(3).node })
 
-        let lined = placements(renders.render(self.gallery(3).arrangement(.row).node))
-        let fanned = placements(renders.render(self.gallery(3).arrangement(.fan).node))
+        let lined = placements(renders.render(self.gallery(3).galleryLayout(.row).node))
+        let fanned = placements(renders.render(self.gallery(3).galleryLayout(.fan).node))
 
         // THE CARD BEHIND, never the one in front: the front card stands in
         // the middle of the room whatever shape the run is in, and it is where

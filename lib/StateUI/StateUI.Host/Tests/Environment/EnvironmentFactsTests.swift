@@ -47,7 +47,7 @@ final class EnvironmentFactsTests: XCTestCase {
     func testTheNetworkIsItsAccessAndABitAConnection() {
         let network = HostConnectivityInfo(access: NetworkAccess.internet.rawValue, connections: 4 | 8)
         XCTAssertEqual(network.networkAccess, .internet)
-        XCTAssertEqual(network.connectionProfiles, [.ethernet, .wifi])
+        XCTAssertEqual(network.transports, [.ethernet, .wifi])
         XCTAssertEqual(HostConnectivityInfo(access: 99, connections: 0).networkAccess, .unknown)
     }
 
@@ -120,9 +120,9 @@ final class EnvironmentFactsTests: XCTestCase {
     @MainActor
     func testAReportThatRepeatsItselfTakesNoTurn() {
         let runtime = HostRuntime.still()
-        let wifi = HostConnectivityInfo(networkAccess: .internet, connectionProfiles: [.wifi])
-        let cellular = HostConnectivityInfo(networkAccess: .internet, connectionProfiles: [.cellular])
-        defer { runtime.core.setConnectivityInfo(HostConnectivityInfo(networkAccess: .unknown, connectionProfiles: [])) }
+        let wifi = HostConnectivityInfo(networkAccess: .internet, transports: [.wifi])
+        let cellular = HostConnectivityInfo(networkAccess: .internet, transports: [.cellular])
+        defer { runtime.core.setConnectivityInfo(HostConnectivityInfo(networkAccess: .unknown, transports: [])) }
         runtime.environmentChanged { runtime.core.setConnectivityInfo(wifi) }
 
         XCTAssertFalse(runtime.environmentChanged { runtime.core.setConnectivityInfo(wifi) }, "the same again")

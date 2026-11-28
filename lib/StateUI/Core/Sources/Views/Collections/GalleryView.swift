@@ -12,7 +12,7 @@
 ///     GalleryView(albums, id: \.title) { album in
 ///         AlbumFace(album)
 ///     }
-///     .arrangement(.wheel)
+///     .galleryLayout(.wheel)
 ///     .position($shown)
 ///     .onItemActivated { title in open(title) }
 ///
@@ -60,7 +60,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
     private var activated: [GatedValueHandler<ID>] = []
 
     /// Which shape the cards stand in.
-    private var look = GalleryLayout.wheel
+    private var layout = GalleryLayout.wheel
 
     /// How wide a card is, in device units.
     private var cardWidth = 176.0
@@ -130,13 +130,13 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
     /// Which shape the cards stand in - a wheel unless said.
     ///
-    ///     GalleryView(albums) { … }.arrangement(.fan)
+    ///     GalleryView(albums) { … }.galleryLayout(.fan)
     ///
-    /// - Parameter arrangement: the arrangement.
+    /// - Parameter layout: the shape.
     /// - Returns: the gallery, in that shape.
-    public func arrangement(_ arrangement: GalleryLayout) -> Self {
+    public func galleryLayout(_ layout: GalleryLayout) -> Self {
         var copy = self
-        copy.look = arrangement
+        copy.layout = layout
         return copy
     }
 
@@ -375,7 +375,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         let positionRuns = positionRuns
         let path = source.path
         let make = source.card
-        let shape = look
+        let galleryLayout = self.layout
         let (width, height) = (cardWidth, cardHeight)
         let body = cardBody
 
@@ -399,7 +399,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
             if let body { card.layoutBody(body) } else { card }
         } placements: { context, parameters, segmentStart in
             (0..<count).map {
-                place(Double($0) - parameters, setOut: Double($0) == segmentStart, count, context.bounds, shape)
+                place(Double($0) - parameters, setOut: Double($0) == segmentStart, count, context.bounds, galleryLayout)
             }
         }
         // The cards stand in reading order, as a stack's views do.
@@ -421,7 +421,7 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
 
         // The hand carries the card in front, however big the room draws it; a deck is swiped a card at a time.
         if swipes {
-            let gesture: InteractionGesture = shape == .deck
+            let gesture: InteractionGesture = galleryLayout == .deck
                 ? .swipe(.horizontal, unit: .frontItem) : .translation(.horizontal, unit: .frontItem)
             layout = layout.interaction(
                 .value(turns.projectedValue, gesture: gesture)
@@ -521,9 +521,9 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         setOut: Bool,
         _ count: Int,
         _ room: Rect,
-        _ shape: GalleryLayout
+        _ layout: GalleryLayout
     ) -> Placement {
-        var placement = placed(step, setOut: setOut, count, room, shape)
+        var placement = placed(step, setOut: setOut, count, room, layout)
 
         placement.shade = mask == nil
             ? Placement.unshaded
@@ -538,11 +538,11 @@ public struct GalleryView<Items: RandomAccessCollection, ID: Hashable>: View {
         setOut: Bool,
         _ count: Int,
         _ room: Rect,
-        _ shape: GalleryLayout
+        _ layout: GalleryLayout
     ) -> Placement {
         let fit = fit(in: room)
 
-        switch shape {
+        switch layout {
         case .fan:
             return fan(step, room, fit)
 

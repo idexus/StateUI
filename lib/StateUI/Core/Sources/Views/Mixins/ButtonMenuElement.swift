@@ -46,8 +46,8 @@ extension ButtonMenuElement where Self: Element, Modified == Self {
             $0.children.removeAll { $0.type == .buttonMenu }
             $0.children.append(Node(contract: ButtonMenuContract.self, children: entries().nodes))
             // Its kind with it: a menu saying none takes no kind an earlier one said.
-            $0.props[ButtonMenuElementContract.menuKind.token] = nil
+            $0.props[ButtonMenuElementContract.menuOpening.token] = nil
         }
-        return opening == .automatic ? menu : menu.setValue(ButtonMenuElementContract.menuKind, opening)
+        return opening == .automatic ? menu : menu.setValue(ButtonMenuElementContract.menuOpening, opening)
     }
 }

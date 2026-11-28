@@ -36,7 +36,8 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(Button("Save").onClicked {}.menu { MenuItem("Save as") }.node.buttonMenuOpening, .arrow)
         XCTAssertEqual(Button("Share").menu(.split) { MenuItem("Mail") }.node.buttonMenuOpening, .arrow)
         XCTAssertEqual(Button("Save").onClicked {}.menu(.longPress) { MenuItem("Save as") }.node.buttonMenuOpening, .longPress)
-        XCTAssertNil(Button("Share").menu { MenuItem("Mail") }.node.props[.menuKind], "the kind written only as asked")
+        XCTAssertNil(Button("Share").menu { MenuItem("Mail") }.node.props[.menuOpening],
+                     "the opening written only as asked")
     }
 
     /// A button made one kind and described another is made again - the toolkit makes each of its own control - and

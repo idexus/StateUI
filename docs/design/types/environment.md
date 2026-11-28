@@ -14,7 +14,7 @@ every view the way an object an ancestor provides is, and read by its name.
                                    isVirtual
                      display       width, height, density, orientation, rotation, refreshRate
                      battery       chargeLevel, state, powerSource, energySaver
-                     connectivity  networkAccess, connectionProfiles
+                     connectivity  networkAccess, transports
                      accessibility reducesMotion, prefersHigherContrast, isScreenReaderOn, textScale
   \.locale        UserLocale      language (a tag: its region too), languages, timeZone, uses24HourClock,
                                   firstDayOfWeek, isMetric, writingDirection

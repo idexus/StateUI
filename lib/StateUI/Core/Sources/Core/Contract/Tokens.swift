@@ -194,7 +194,7 @@ extension NodeType {
     static let inputPurpose = TextInputContract.inputPurpose.token
     static let lineAlignment = HStackContract.lineAlignment.token
     static let lineBreak = LineBreakElementContract.lineBreak.token
-    static let menuKind = ButtonMenuElementContract.menuKind.token
+    static let menuOpening = ButtonMenuElementContract.menuOpening.token
     static let showsMenuArrow = ButtonMenuElementContract.showsMenuArrow.token
     static let lineHeight = LineHeightElementContract.lineHeight.token
     static let location = MapMarkerContract.location.token

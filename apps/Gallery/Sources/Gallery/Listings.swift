@@ -2959,7 +2959,7 @@ enum Listings {
             // entry per adapter, so repeats are collapsed for display and the
             // value stays untouched. Sorted, because a Set's own order changes
             // run to run.
-            let profiles = Set(device.connectivity.connectionProfiles.map { "\($0)" })
+            let transports = Set(device.connectivity.transports.map { "\($0)" })
                 .sorted()
                 .joined(separator: ", ")
 
@@ -2972,7 +2972,7 @@ enum Listings {
                     .fontWeight(.bold)
 
                 Text("access · \(device.connectivity.networkAccess)")
-                Text("via · \(profiles.isEmpty ? "nothing reported" : profiles)")
+                Text("via · \(transports.isEmpty ? "nothing reported" : transports)")
 
                 Button("Save to the cloud")
                     .isEnabled(device.connectivity.networkAccess == .internet)
@@ -5075,7 +5075,7 @@ enum Listings {
         enum Shape: CaseIterable, Hashable {
             case wheel, fan, row, deck
 
-            var arrangement: GalleryLayout {
+            var layout: GalleryLayout {
                 switch self {
                 case .wheel: .wheel
                 case .fan: .fan
@@ -5113,7 +5113,7 @@ enum Listings {
                     // THE WHOLE CONTROL: the run made below - one card per item, each
                     // named by its name - and one word for the shape they stand in.
                     gallery
-                        .arrangement(shape.arrangement)
+                        .galleryLayout(shape.layout)
                         .position($shown)
                         .onItemActivated { name in opened = "opened \(name)" }
                         // Another card in the middle, swiped or assigned.

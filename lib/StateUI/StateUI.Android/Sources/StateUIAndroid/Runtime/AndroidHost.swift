@@ -173,11 +173,11 @@ enum AndroidCallbacks {
         let environmentChanged: @convention(c) (Environment, jclass?) -> Void = { _, _ in
             MainActor.assumeIsolated { AndroidRuntime.shared?.environmentChanged() }
         }
-        let menuOpening: @convention(c) (Environment, jclass?, jlong, jobject?) -> Void = { _, _, number, menu in
+        let opensMenu: @convention(c) (Environment, jclass?, jlong, jobject?) -> Void = { _, _, number, menu in
             nonisolated(unsafe) let menu = menu
             MainActor.assumeIsolated {
                 guard let menu else { return }
-                AndroidView.find(number)?.menuOpening(menu)
+                AndroidView.find(number)?.opensMenu(menu)
             }
         }
         let tabSelected: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, number, tab in
@@ -434,7 +434,7 @@ enum AndroidCallbacks {
             ("destroying", "()V", unsafeBitCast(destroying, to: UnsafeMutableRawPointer.self)),
             ("linkOpened", "(Ljava/lang/String;)V", unsafeBitCast(linkOpened, to: UnsafeMutableRawPointer.self)),
             ("environmentChanged", "()V", unsafeBitCast(environmentChanged, to: UnsafeMutableRawPointer.self)),
-            ("menuOpening", "(JLandroid/view/Menu;)V", unsafeBitCast(menuOpening, to: UnsafeMutableRawPointer.self)),
+            ("opensMenu", "(JLandroid/view/Menu;)V", unsafeBitCast(opensMenu, to: UnsafeMutableRawPointer.self)),
             ("tabSelected", "(JI)V", unsafeBitCast(tabSelected, to: UnsafeMutableRawPointer.self)),
             ("toggled", "(JZ)V", unsafeBitCast(toggled, to: UnsafeMutableRawPointer.self)),
             ("moved", "(JI)V", unsafeBitCast(moved, to: UnsafeMutableRawPointer.self)),

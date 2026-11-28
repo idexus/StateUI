@@ -744,7 +744,7 @@ struct AlbumsPage: View {
             GalleryView(albums, id: \.title) { album in
                 Text(album.title)
             }
-            .arrangement(.fan)
+            .galleryLayout(.fan)
             .position($shown)
             .onItemActivated { title in opened = title }
             .gridRow(0)
@@ -759,8 +759,8 @@ struct AlbumsPage: View {
 
 The initializer builds a card's face, one card per item, identified by `id:`
 or by the item itself where it is `Hashable`. Where a card stands and which
-way it faces is the arrangement's, a `GalleryLayout` - `.wheel`, the one it stands in unless
-said otherwise, `.fan`, `.row` or
+way it faces is its `GalleryLayout`, set by `.galleryLayout(_:)` - `.wheel`, the
+one it stands in unless said otherwise, `.fan`, `.row` or
 `.deck`, a pile swiped a card at a time, the card in front going out the way
 the hand goes and under the next - and changing it animates every card to the
 new shape. `.position($shown)` is

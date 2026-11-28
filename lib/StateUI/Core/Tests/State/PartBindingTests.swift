@@ -173,6 +173,12 @@ private struct Span: Sendable {
     var note = ""
 }
 
+/// A record whose fields share their names with a binding's own members.
+private struct Feed: Sendable {
+    var post = ""
+    var convert = 0
+}
+
 /// An object with a property nothing says the changes of.
 private final class Plain {
     var name = "plain"
@@ -369,6 +375,20 @@ final class PartBindingTests: XCTestCase {
             XCTAssertTrue(stepped === draft.projectedValue.address.city.storage, "a second binding of the owner's")
             XCTAssertFalse(stepped === binding.address.zip.storage)
         }
+    }
+
+    /// A BINDING'S OWN MEMBERS COME FIRST: a field named `post` or `convert` is reached by its key path, and
+    /// `$feed.post` is the binding's own `post(_:)`.
+    func testAFieldNamedAsABindingsMemberIsReachedByItsKeyPath() {
+        let feed = State(Feed())
+        let binding = feed.projectedValue
+        let posts: (Feed) -> Void = binding.post
+
+        binding[dynamicMember: \.post].wrappedValue = "news"
+        binding[dynamicMember: \.convert].wrappedValue = 3
+        XCTAssertEqual(feed.wrappedValue.post, "news")
+        XCTAssertEqual(feed.wrappedValue.convert, 3)
+        _ = posts
     }
 
     // MARK: - Adoption

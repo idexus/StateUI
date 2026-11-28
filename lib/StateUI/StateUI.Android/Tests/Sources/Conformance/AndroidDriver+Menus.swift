@@ -24,7 +24,7 @@ extension AndroidDriver {
               element.children.contains(where: { $0.type == .contextMenu })
         else { throw DriverCannot("read the menu of \(element.type.name)") }
         let menu = TestMenus.empty()
-        view.menuOpening(menu.reference)
+        view.opensMenu(menu.reference)
         return Self.said(menu, menusOnly: false)
     }
 
@@ -145,7 +145,7 @@ extension AndroidDriver {
             if slot.type == .buttonMenu {
                 (view as? AndroidButtonView)?.writeMenu?(menu.reference)
             } else {
-                view.menuOpening(menu.reference)
+                view.opensMenu(menu.reference)
             }
             guard let place = (element.native as? AndroidElement)?.menuPlace else {
                 throw DriverCannot("find \(element.type.name) in its menu")

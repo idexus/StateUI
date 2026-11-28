@@ -10,7 +10,7 @@ final class APIAccessTests: XCTestCase {
         ("ApplicationInfo()", ["name", "packageName", "version", "build", "theme", "accentColor"]),
         ("ApplicationSession()", ["phase"]),
         ("Battery()", ["chargeLevel", "state", "powerSource", "energySaver"]),
-        ("Connectivity()", ["networkAccess", "connectionProfiles"]),
+        ("Connectivity()", ["networkAccess", "transports"]),
         ("DeviceDisplay()", ["width", "height", "density", "orientation", "rotation", "refreshRate"]),
         ("DeviceInfo()", ["formFactor", "platform", "model", "manufacturer", "name", "platformVersion", "isVirtual"]),
         ("Gate(.ignoreWhileRunning)", ["isBusy"]),

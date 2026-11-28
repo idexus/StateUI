@@ -267,11 +267,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **Labels and members name what they hold.** `ItemsView`'s aim scrolls by `scroll(to:alignment:)`, where it was
   `anchor:`; a scroller's ways are `.orientations(_:)`, where they were `.axes(_:)`; a button's icon stands at
   `.iconSide(_:)`, where it was `.iconPosition(_:)`; how a bar's buttons stand is a `BarButtonStyle`, where it was a
-  `ToolbarStyle`; and a battery's energy saver is `battery.energySaver`, where it was `energySaverStatus`. The
-  contracts' members follow (`ScrollViewContract.orientations`, `ButtonContract.iconSide`), and with them the
-  dictionary's pages and every host's marks. For a host, a drag's ways are `HostDrag.orientations`, a text's role
-  `TextLook.role` (`standing(roleSize:roleWeight:)`), a scroll target's `ItemsScrollTarget.alignment` and a menu's
-  opening `ResolvedButtonMenuOpening(holdsMenu:clicks:opening:)`.
+  `ToolbarStyle`; a battery's energy saver is `battery.energySaver`, where it was `energySaverStatus`; how a button's
+  menu opens is its member `ButtonMenuElementContract.menuOpening`, where it was `menuKind`; a gallery's shape is set
+  by `.galleryLayout(_:)`, beside `ItemsView`'s `.itemsLayout(_:)`, where it was `.arrangement(_:)`; and the
+  transports a device's network uses are `connectivity.transports`, made by `Connectivity(networkAccess:transports:)`,
+  where they were `connectionProfiles`. The contracts' members follow (`ScrollViewContract.orientations`,
+  `ButtonContract.iconSide`), and with them the dictionary's pages and every host's marks. For a host,
+  `HostConnectivityInfo(networkAccess:transports:)` reports them, a drag's ways are `HostDrag.orientations`, a
+  text's role `TextLook.role` (`standing(roleSize:roleWeight:)`), a scroll target's `ItemsScrollTarget.alignment`
+  and a menu's opening `ResolvedButtonMenuOpening(holdsMenu:clicks:opening:)`.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and

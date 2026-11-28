@@ -403,7 +403,7 @@ class AndroidView {
     }
 
     /// The user asks for the view's context menu, to be written into `menu`.
-    func menuOpening(_ menu: jobject) {
+    func opensMenu(_ menu: jobject) {
         Self.menuOpened = self
         onMenuOpening?(menu)
     }

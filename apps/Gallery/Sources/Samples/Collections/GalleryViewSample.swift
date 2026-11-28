@@ -4,7 +4,7 @@ import StateUI
 struct GalleryViewSample: SampleContent, ExampleContent {
     static let id = "galleryView"
     static let title = "GalleryView"
-    static let summary = "A run of cards the user swipes through - a wheel, a fan, a row or a deck, chosen with .arrangement."
+    static let summary = "A run of cards the user swipes through - a wheel, a fan, a row or a deck, set by .galleryLayout."
 
     // listing: GalleryViewSample
     /// Every card the gallery can hold - the gallery's groups, each its name
@@ -34,7 +34,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     enum Shape: CaseIterable, Hashable {
         case wheel, fan, row, deck
 
-        var arrangement: GalleryLayout {
+        var layout: GalleryLayout {
             switch self {
             case .wheel: .wheel
             case .fan: .fan
@@ -84,7 +84,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
                 // THE WHOLE CONTROL: the run made below - one card per item, each
                 // named by its name - and one word for the shape they stand in.
                 gallery
-                    .arrangement(shape.arrangement)
+                    .galleryLayout(shape.layout)
                     .position($shown)
                     .onItemActivated { name in opened = "opened \(name)" }
                     // Another card in the middle, swiped or assigned.
@@ -247,7 +247,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("`GalleryView` is a run of cards the user swipes through, with "
-                + "`.arrangement` choosing the shape they stand in - `.wheel` a "
+                + "`.galleryLayout` choosing the shape they stand in - `.wheel` a "
                 + "wheel, `.fan` a hand of cards, `.row` a strip, `.deck` a pile swiped a "
                 + "card at a time. The cards TRAVEL between the shapes; a card added or "
                 + "inserted fades in where the shape puts it, and a card removed leaves at "

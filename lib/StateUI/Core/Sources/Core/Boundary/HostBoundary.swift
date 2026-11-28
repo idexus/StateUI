@@ -83,7 +83,7 @@
     public static func setConnectivityInfo(_ info: HostConnectivityInfo) {
         let connectivity = StandardEnvironment.device.connectivity
         update(connectivity, \.networkAccess, info.networkAccess)
-        update(connectivity, \.connectionProfiles, info.connectionProfiles)
+        update(connectivity, \.transports, info.transports)
     }
 
     /// What a window's chrome says of its own controls - back, the sidebar, close, more - in the system's language.

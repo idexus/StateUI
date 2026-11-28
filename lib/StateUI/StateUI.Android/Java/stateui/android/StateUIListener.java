@@ -171,7 +171,7 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
 
     @Override
     public void onCreateContextMenu(ContextMenu menu, View asked, ContextMenu.ContextMenuInfo information) {
-        StateUIHost.menuOpening(view, menu);
+        StateUIHost.opensMenu(view, menu);
     }
 
     @Override

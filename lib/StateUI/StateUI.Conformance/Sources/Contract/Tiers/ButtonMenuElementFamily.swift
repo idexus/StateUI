@@ -20,7 +20,7 @@
     @MainActor
     static func held(_ element: String, at place: MenuButtons.BarPlace = .top) -> ConformanceCase {
         ConformanceCase("\(element)\(place.named).aButtonsClickIsItsOwnItsLongPressMenuApart", proves: [
-            VerdictSubject(ButtonMenuElementContract.menuKind, on: element),
+            VerdictSubject(ButtonMenuElementContract.menuOpening, on: element),
         ], needs: [clicking(element), VerdictSubject(ClickElementContract.clicked, on: "MenuItem")]) { s in
             let heard = Received<String>()
             s.start {

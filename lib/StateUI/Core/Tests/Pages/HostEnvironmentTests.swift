@@ -93,7 +93,7 @@ final class HostEnvironmentTests: XCTestCase {
         StandardEnvironment.device.battery.powerSource = .unknown
         StandardEnvironment.device.battery.energySaver = .unknown
         StandardEnvironment.device.connectivity.networkAccess = .unknown
-        StandardEnvironment.device.connectivity.connectionProfiles = []
+        StandardEnvironment.device.connectivity.transports = []
         StandardEnvironment.device.info.formFactor = .unknown
         StandardEnvironment.device.info.platform = ""
         StandardEnvironment.device.info.model = ""
@@ -166,7 +166,7 @@ final class HostEnvironmentTests: XCTestCase {
         let renders = Renders()
         renders.render(stack([BatteryLabel().node], id: "root"))
         let battery = HostBatteryInfo(chargeLevel: 0.5, state: .charging, powerSource: .usb, energySaver: .off)
-        let network = HostConnectivityInfo(networkAccess: .internet, connectionProfiles: [.wifi])
+        let network = HostConnectivityInfo(networkAccess: .internet, transports: [.wifi])
         let locale = HostUserLocale(
             language: "ar-EG", timeZone: "Africa/Cairo", uses24HourClock: false,
             firstDayOfWeek: .saturday, isMetric: true, writingDirection: .rightToLeft)
@@ -305,9 +305,9 @@ final class HostEnvironmentTests: XCTestCase {
             reducesMotion: false, prefersHigherContrast: false, isScreenReaderOn: false, textScale: 1))
 
         HostBoundary.setConnectivityInfo(HostConnectivityInfo(
-            networkAccess: .constrainedInternet, connectionProfiles: [.wifi, .ethernet]))
+            networkAccess: .constrainedInternet, transports: [.wifi, .ethernet]))
         XCTAssertEqual(StandardEnvironment.device.connectivity.networkAccess, .constrainedInternet)
-        XCTAssertEqual(StandardEnvironment.device.connectivity.connectionProfiles, [.wifi, .ethernet])
+        XCTAssertEqual(StandardEnvironment.device.connectivity.transports, [.wifi, .ethernet])
 
         HostBoundary.setDisplayInfo(HostDisplayInfo(
             width: 2_400, height: 1_080, density: 2,

@@ -1,5 +1,5 @@
 # revision 2.1
-Button.menuKind: ✅
+Button.menuOpening: ✅
 Button.showsMenuArrow: ✅
-ToolbarButton.menuKind: ✅
+ToolbarButton.menuOpening: ✅
 ToolbarButton.showsMenuArrow: ✅

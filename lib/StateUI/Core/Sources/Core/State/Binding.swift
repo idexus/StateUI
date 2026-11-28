@@ -187,6 +187,10 @@ public struct Binding<Value> {
     /// the record back, once; the owner's other properties stand. A build
     /// that reads it is rebuilt when this property changes and not when
     /// another does. A model takes the subscript below.
+    ///
+    /// A binding's own members come first: a property named `post`,
+    /// `convert`, `motionChannel` or `wrappedValue` is reached by its key
+    /// path, `$feed[dynamicMember: \.post]`.
     public subscript<Subject>(
         dynamicMember keyPath: WritableKeyPath<Value, Subject> & Sendable
     ) -> Binding<Subject> {

@@ -21,7 +21,7 @@ struct ConnectivitySample: SampleContent, ExampleContent {
         // entry per adapter, so repeats are collapsed for display and the
         // value stays untouched. Sorted, because a Set's own order changes
         // run to run.
-        let profiles = Set(device.connectivity.connectionProfiles.map { "\($0)" })
+        let transports = Set(device.connectivity.transports.map { "\($0)" })
             .sorted()
             .joined(separator: ", ")
 
@@ -37,7 +37,7 @@ struct ConnectivitySample: SampleContent, ExampleContent {
 
             Text("access · \(device.connectivity.networkAccess)")
                 .fontSize(15)
-            Text("via · \(profiles.isEmpty ? "nothing reported" : profiles)")
+            Text("via · \(transports.isEmpty ? "nothing reported" : transports)")
                 .fontSize(15)
 
             Button("Save to the cloud")
@@ -61,7 +61,7 @@ struct ConnectivitySample: SampleContent, ExampleContent {
             Text("A desktop wired to Ethernet may never CHANGE, but the "
                 + "values here are still the host's answer. A host that "
                 + "cannot observe reachability reports `.unknown` and no "
-                + "profiles.")
+                + "transports.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

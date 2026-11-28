@@ -43,7 +43,7 @@ final class GalleryViewHandTests: XCTestCase {
     /// A DECK IS SWIPED A CARD AT A TIME, however far the hand goes.
     func testADeckIsSwipedACardAtATime() {
         let shown = State(0)
-        bench.laid({ self.gallery(5).arrangement(.deck).position(shown.projectedValue).node }, room: room)
+        bench.laid({ self.gallery(5).galleryLayout(.deck).position(shown.projectedValue).node }, room: room)
 
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: -20 * reach, y: 0))

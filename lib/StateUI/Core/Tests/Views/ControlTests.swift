@@ -657,7 +657,8 @@ final class ControlTests: XCTestCase {
     /// A menu written again stands in for the last, all of it: a button's kind of menu, and a view's context menu.
     func testAMenuWrittenAgainStandsInForTheLast() {
         let button = Button("Share").menu(.longPress) { MenuItem("Mail") }.menu { MenuItem("Message") }.node
-        XCTAssertNil(button.props[ButtonMenuElementContract.menuKind.token], "the second menu says no kind, so none stands")
+        XCTAssertNil(button.props[ButtonMenuElementContract.menuOpening.token],
+                     "the second menu says no opening, so none stands")
 
         let text = Text("Row").contextMenu { MenuItem("Copy") }.contextMenu { MenuItem("Paste") }.node
         XCTAssertEqual(text.children.filter { $0.type == ContextMenuContract.nodeType }.count, 1)
@@ -901,7 +902,7 @@ final class ControlTests: XCTestCase {
             "Views/Text/Text.swift|background:Color", "Views/Text/Text.swift|background:Material",
             "Views/Controls/Map.swift|label:String", "Views/Controls/Map.swift|subtitle:String",
             "Views/Controls/Map.swift|kind:MapMarkerKind",
-            "Views/Collections/GalleryView.swift|arrangement:GalleryLayout",
+            "Views/Collections/GalleryView.swift|galleryLayout:GalleryLayout",
             "Views/Collections/GalleryView.swift|fade:Double", "Views/Collections/GalleryView.swift|isSwipeEnabled:Bool",
             "Views/Collections/GalleryView.swift|itemBody:LayoutBody",
             "Views/Collections/GalleryView.swift|release:InteractionRelease", "Views/Collections/ItemsView.swift|itemsLayout:ItemsLayout",

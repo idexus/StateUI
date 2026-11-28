@@ -443,6 +443,10 @@ conversion, an engine.
   its collection no longer has is dropped and said once, and a read answers
   the element as it stood last. A list that reorders while a row is edited
   writes by the row's identity, from the control's event.
+- **A binding's own members come first.** A field named as one of them -
+  `post`, `convert`, `motionChannel`, `wrappedValue` - is reached by its key
+  path: `$feed[dynamicMember: \.post]`. `$feed.post` is the binding's own
+  `post(_:)`.
 
 A field is posted to from another thread as a state is - `$levels[1].post(0.5)`
 - and a post to the record and a post to its field land in the order posted.

@@ -60,7 +60,7 @@ final class StateUIHost {
     static native boolean keyTaken(boolean down, int code, int character, int meta);
 
     /** The user asks for a view's context menu - a long press, a secondary click - for Swift to write into `menu`. */
-    static native void menuOpening(long view, Menu menu);
+    static native void opensMenu(long view, Menu menu);
 
     /** A switch was turned on or off. */
     static native void toggled(long view, boolean on);

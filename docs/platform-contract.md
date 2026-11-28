@@ -309,7 +309,7 @@ claimed for any host.
 
 - `device.accessibility`: `reducesMotion`, `prefersHigherContrast`, `isScreenReaderOn`, `textScale`
 - `device.battery`: `chargeLevel`, `state`, `powerSource`, `energySaver`
-- `device.connectivity`: `networkAccess`, `connectionProfiles`
+- `device.connectivity`: `networkAccess`, `transports`
 - `device.display`: `width`, `height`, `density`, `orientation`, `rotation`, `refreshRate`
 - `device.info`: `formFactor`, `platform`, `model`, `manufacturer`, `name`, `platformVersion`, `isVirtual`
 - `locale`: `language`, `region`, `name`, `timeZone`, `uses24HourClock`, `firstDayOfWeek`, `isMetric`, `writingDirection`
@@ -616,7 +616,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [RefreshElement](controls/tiers/RefreshElement.md) | `isRefreshEnabled`, `isRefreshing`, `onRefreshRequested` (`refreshRequested`) | 3 |
 | [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barScrollEdge`, `barButtonStyle`, `barItemSpacing` | 5 |
 | [ActionElement](controls/tiers/ActionElement.md) | `role` | 1 |
-| [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuKind`, `showsMenuArrow` | 2 |
+| [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuOpening`, `showsMenuArrow` | 2 |
 | [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `showsText` | 1 |
 | [PageElement](controls/tiers/PageElement.md) | `title` | 1 |
 | [OpenedLinkElement](controls/tiers/OpenedLinkElement.md) | `onLinkOpened` (`linkOpened`) | 1 |
@@ -713,7 +713,7 @@ realizes the element and each of its members.
 `letsInputThrough`, `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`,
 `lineHeight`, `lineJoin`, `lineWidth`, `location`, `longPressDuration`,
 `margin`, `maximum`, `maximumHeight`, `maximumLength`, `maximumLines`,
-`maximumWidth`, `menuKind`, `minimum`, `minimumHeight`, `minimumWidth`,
+`maximumWidth`, `menuOpening`, `minimum`, `minimumHeight`, `minimumWidth`,
 `mirrorsRightToLeft`, `miterLimit`, `onIcon`, `opacity`, `options`, `order`,
 `orientations`, `padding`, `pane`, `panTouchCount`, `parameters`, `pivotX`,
 `pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,

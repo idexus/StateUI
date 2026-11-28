@@ -1660,7 +1660,7 @@ swift.init Color.init(parsing:): init?(parsing text: String)
 swift.init Color.init(red:green:blue:opacity:): init(red: Int, green: Int, blue: Int, opacity: Double = 1)
 swift.init ColorPicker.init(_:): @MainActor init(_ color: Color)
 swift.init ColorPicker.init(_:): @MainActor init(_ state: Binding<Color>)
-swift.init Connectivity.init(networkAccess:connectionProfiles:): @MainActor init(networkAccess: NetworkAccess = .unknown, connectionProfiles: [NetworkTransport] = [])
+swift.init Connectivity.init(networkAccess:transports:): @MainActor init(networkAccess: NetworkAccess = .unknown, transports: [NetworkTransport] = [])
 swift.init DatePicker.init(_:): @MainActor init(_ date: CalendarDate)
 swift.init DatePicker.init(_:): @MainActor init(_ state: Binding<CalendarDate>)
 swift.init DebugInspector.init(): @MainActor init()
@@ -4342,7 +4342,6 @@ swift.method GalleryView.accessibilityRole(_:): @MainActor func accessibilityRol
 swift.method GalleryView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
 swift.method GalleryView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method GalleryView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
-swift.method GalleryView.arrangement(_:): @MainActor func arrangement(_ arrangement: GalleryLayout) -> GalleryView<Items, ID>
 swift.method GalleryView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method GalleryView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
 swift.method GalleryView.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
@@ -4362,6 +4361,7 @@ swift.method GalleryView.engine(sampling:_:priority:_:): @MainActor func engine<
 swift.method GalleryView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method GalleryView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
 swift.method GalleryView.fade(_:): @MainActor func fade(_ amount: Double) -> GalleryView<Items, ID>
+swift.method GalleryView.galleryLayout(_:): @MainActor func galleryLayout(_ layout: GalleryLayout) -> GalleryView<Items, ID>
 swift.method GalleryView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method GalleryView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method GalleryView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -12865,8 +12865,8 @@ swift.property ClockTime.minute: var minute: Int
 swift.property ClockTime.second: var second: Int
 swift.property ClockTime.text: var text: String { get }
 swift.property ColorPicker.body: @MainActor var body: Never { get }
-swift.property Connectivity.connectionProfiles: @MainActor var connectionProfiles: [NetworkTransport] { get }
 swift.property Connectivity.networkAccess: @MainActor var networkAccess: NetworkAccess { get }
+swift.property Connectivity.transports: @MainActor var transports: [NetworkTransport] { get }
 swift.property ControlState.name: var name: String { get }
 swift.property DatePicker.body: @MainActor var body: Never { get }
 swift.property DebugInspector.body: @MainActor var body: some View { get }
@@ -13523,7 +13523,7 @@ swift.type.property ButtonContract.iconSpacing: static let iconSpacing: ElementP
 swift.type.property ButtonContract.name: static var name: String { get }
 swift.type.property ButtonContract.role: static let role: ElementProperty<ButtonContract, ButtonRole>
 swift.type.property ButtonMenuContract.name: static var name: String { get }
-swift.type.property ButtonMenuElementContract.menuKind: static let menuKind: ElementProperty<ButtonMenuElementContract, ButtonMenuOpening>
+swift.type.property ButtonMenuElementContract.menuOpening: static let menuOpening: ElementProperty<ButtonMenuElementContract, ButtonMenuOpening>
 swift.type.property ButtonMenuElementContract.name: static let name: String
 swift.type.property ButtonMenuElementContract.showsMenuArrow: static let showsMenuArrow: ElementProperty<ButtonMenuElementContract, Bool>
 swift.type.property CanvasContract.drawing: static let drawing: ElementProperty<CanvasContract, [DrawCommand]>

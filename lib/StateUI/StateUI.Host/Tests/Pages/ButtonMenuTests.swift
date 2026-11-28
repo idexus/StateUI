@@ -15,7 +15,7 @@ final class ButtonMenuTests: XCTestCase {
         var button = HostPatch(id: .named("button"), type: type)
         button.properties[.text] = .string("Save")
         if clicks { button.events = .replace([.clicked: 1]) }
-        if let opening { button.properties[.menuKind] = opening.memberValue }
+        if let opening { button.properties[.menuOpening] = opening.memberValue }
         if let arrow { button.properties[.showsMenuArrow] = .bool(arrow) }
         if menu {
             var slot = HostPatch(id: .named("menu"), type: .buttonMenu)
