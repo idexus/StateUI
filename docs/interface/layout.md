@@ -231,7 +231,7 @@ ZStack {
 ```
 
 `Surface(.gray).height(1)` is a rule; a surface stating no length along a stack
-stands none long there, while the blue space takes the rest. What a surface is
+stands none long there, while the blue spacer takes the rest. What a surface is
 made of is its background, so a later `.background` replaces it. `Surface()` is
 clear and still takes the user's touch, a region for a gesture. A figure - its
 line dashed or joined, its corners rounded one by one - is a shape: a

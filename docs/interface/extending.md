@@ -224,7 +224,7 @@ struct Dashboard: View {
                 .samples(\.level, into: $shown, .every(.milliseconds(100)))
             Text($shown.convert { "\(Int(($0 * 100).rounded()))%" })
 
-            Button("Surface").onClicked {
+            Button("Fill").onClicked {
                 try $level.motionChannel?.move(to: 1, .eased(.milliseconds(600)))
             }
         }
@@ -239,7 +239,7 @@ that type alone. Name a key where the property is a request of how the
 control looks or stands, or a value a state bound to it moves.
 
 A movement is sent to the state the property is handed, through the
-binding's channel - `Surface` above - and never to the control
+binding's channel - `Fill` above - and never to the control
 ([a property a command moves](../concepts/motion-and-channels.md#a-property-a-command-moves)).
 The next section says how a control takes that state.
 

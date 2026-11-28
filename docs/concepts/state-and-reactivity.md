@@ -568,7 +568,7 @@ struct SceneSidebar: View {
             Button("Previous").onClicked {
                 selectedSection = max(0, selectedSection - 1)
             }
-            Text("ItemsSection \(selectedSection)")
+            Text("Section \(selectedSection)")
             Button("Next").onClicked { selectedSection += 1 }
         }
     }

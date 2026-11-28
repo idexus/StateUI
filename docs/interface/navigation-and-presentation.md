@@ -172,12 +172,12 @@ A sidebar row reads it to close a sidebar lying over the page once the user
 has chosen, and to leave one beside the page open:
 
 ```swift
-enum ItemsSection { case inbox, archive }
+enum Section { case inbox, archive }
 
 struct MenuPage: View {
     @Binding var showsSidebar: Bool
     @Binding var overlays: Bool
-    @State private var section = ItemsSection.inbox
+    @State private var section = Section.inbox
 
     var body: some View {
         Button("Archive").onClicked {
@@ -584,7 +584,7 @@ VStack { … }
     }
 ```
 
-A bar's item and a menu's entry are each a `ItemElement`: its words, its
+A bar's item and a menu's entry are each an `ItemElement`: its words, its
 `.icon`, `.isEnabled` and `.keyboardShortcut` are said the same way on both.
 
 The items are built with the body declaring them, so an item follows the state
