@@ -335,8 +335,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and `isHeld` are `longPressed()` and `wasLongPressed`, as the platform's long press is never called a hold;
   `HostQuestion.cancelling` is `cancelCaption`; a driver's `held()` - the requests taken and stopped - is
   `heldRequests()`, `Session`'s too; `FrameImpact.arrangement` is `arrangesParent`; `ItemsTap.chosen` is `selected`
-  and `ItemHolders.userChose(_:)` `userSelected(_:)`; `StateChannels.presentedValue` is `standingValue`. The names
-  alone change.
+  and `ItemHolders.userChose(_:)` `userSelected(_:)`; `StateChannels.presentedValue` is `standingValue`. The side of
+  their room words stand at is `TextAlignment.side(in:)` and `CanvasArithmetic.wordsSide(_:)`, where they were
+  `edge(in:)` and `wordsEdge(_:)`, and the frames of described motions are taken by `DescribedMotions.takeFrames()`,
+  where it was `takeOutputs()`. The names alone change.
 - **For a host: one rule says it once.** Whether a page's bar shows its edge is `ToolbarEdge`'s
   `covers(contentRunsUnder:scroller:)` and `continues(scroller:)` at either edge, where `TopBarEdge` and
   `BottomViewPlace` said it twice; `BottomViewPlace` keeps the bar's place. A stack runs along an `Orientation`, the

@@ -227,7 +227,8 @@ final class MotionDeclarationsTests: XCTestCase {
         gone = nil
 
         let said = SaidOnce.shared.everySaid.count
-        declarations.declare([standing.projectedValue.law(quick)], by: ObjectIdentifier(declarations), at: "the view that stands")
+        declarations.declare(
+            [standing.projectedValue.law(quick)], by: ObjectIdentifier(declarations), at: "the view that stands")
         declarations.settle()
 
         XCTAssertEqual(declarations.declared(for: reused.state, part: nil), .one(quick))

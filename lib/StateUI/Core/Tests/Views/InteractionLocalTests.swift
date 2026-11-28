@@ -129,7 +129,8 @@ final class InteractionLocalTests: XCTestCase {
         let plain = Renders().render(
             Rectangle().interaction(.press(values: .scale) { _ in .identity }).id("pressed").node)
 
-        XCTAssertEqual(interaction(elastic)?.press?.spring, HostLayoutBody(milliseconds: 220, damping: 0.8, follows: true))
+        XCTAssertEqual(
+            interaction(elastic)?.press?.spring, HostLayoutBody(milliseconds: 220, damping: 0.8, follows: true))
         XCTAssertNil(interaction(plain)?.press?.spring)
     }
 
