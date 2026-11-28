@@ -67,8 +67,8 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
 
     // MARK: Events
 
-    /// The user has chosen another value, after the selection's write: the
-    /// handler reads it there. A choice the application makes raises nothing.
+    /// The user has selected another value, after the selection's write: the
+    /// handler reads it there. A selection the application makes raises nothing.
     public func onSelectionChanged(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         onEvent(PickerContract.selectedIndexChanged) { (_: Int) in try handler() }
     }

@@ -3,9 +3,9 @@
 
 @_spi(Host) import StateUI
 
-/// The band behind an item the user chose, where a host draws it from the accent: the accent's hue at a fifth of its
-/// strength.
-/// Design: docs/design/host/items.md#the-chosen-band
+/// The highlight behind an item the user selected, where a host draws it from the accent: the accent's hue at a
+/// fifth of its strength.
+/// Design: docs/design/host/items.md#the-selection-highlight
 @_spi(Host) public enum SelectionHighlight {
     /// The opacity the band is drawn at.
     public static let opacity = 0.2

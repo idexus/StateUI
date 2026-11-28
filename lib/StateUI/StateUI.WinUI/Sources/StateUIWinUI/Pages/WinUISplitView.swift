@@ -90,7 +90,7 @@ final class WinUISplitView: WinUILayoutView {
     /// The pane's whole width: the theme's, as WinUI opens it, read before anything changes it.
     private var paneWidth = 0.0
 
-    /// Slides the sidebar on `sidebarSlide`, the split mounted as `mount`: in, its pane opens at none wide; each frame
+    /// Slides the sidebar on `sidebarSlides`, the split mounted as `mount`: in, its pane opens at none wide; each frame
     /// it stands as wide as the slide has come, the detail beside it taking every width between; out, it closes.
     func slide(on sidebarSlides: SidebarSlides, mount: UInt64) {
         guard slide == nil else { return }

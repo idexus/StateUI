@@ -4,8 +4,8 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A picker as the browser shows it - a `<select>`, segments or radio buttons: told the user's choice by its place.
-/// Design: docs/design/views/controls.md#a-pickers-presentation
+/// A picker as the browser shows it - a `<select>`, segments or radio buttons: told the user's selection by its place.
+/// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 protocol WebChoosing: WebWordsView {
     var onSelectionChanged: (Int) -> Void { get set }

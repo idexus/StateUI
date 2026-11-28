@@ -57,7 +57,7 @@ that declares it (`.toolbar { }`, `.overlays { }`, `.sheet { }`); a tier's
 example writes its members on one of the elements wearing it.
 
 The examples are written once, in the dictionary's own source,
-`ControlDictionaryExamples.swift` beside `ControlDictionary.swift` in the
+`ControlDictionary+Examples.swift` beside `ControlDictionary.swift` in the
 core's tests: one entry per contract, keyed by the contract type, so an
 example of a contract that is gone does not compile.
 `ControlDictionaryTests` refuses a contract with no example or with two, and

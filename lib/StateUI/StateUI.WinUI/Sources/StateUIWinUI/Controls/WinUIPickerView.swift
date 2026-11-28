@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIWinUI
 
-/// A Picker: WinUI's `ComboBox`, its choices, the one chosen and its list, which the user opens and closes - or, as
+/// A Picker: WinUI's `ComboBox`, its options, the one selected and its list, which the user opens and closes - or, as
 /// its kind says, a `SelectorBar` of segments or `RadioButtons`, the relay telling each apart.
 /// Design: docs/design/platforms/winui/controls.md#a-picker
 @MainActor
@@ -17,13 +17,13 @@ final class WinUIPickerView: WinUIView {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
     /// Whose the list's opening and closing are.
     private var showing = PickerOpening()
 
-    /// The choice shown last, as the program wrote it or the user made it: WinUI's `RadioButtons` applies the
+    /// The option selected last, as the program wrote it or the user made it: WinUI's `RadioButtons` applies the
     /// program's a turn after the write, once its buttons stand, and tells it as a change - the program's own.
     /// Design: docs/design/platforms/winui/controls.md#a-pickers-segments-and-radio-buttons
     private var standing: Int?
@@ -32,8 +32,8 @@ final class WinUIPickerView: WinUIView {
         super.init { number in stateui_winui_picker_make(number, kind.rawValue) }
     }
 
-    /// The choices, the one chosen - written only where `writeSelection` or the choices changed, so the user's choice
-    /// is never argued with - and what the picker says while none is.
+    /// The options, the one selected - written only where `writeSelection` or the options changed, so the user's
+    /// selection is never argued with - and what the picker says while none is.
     func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let options = write.options {
@@ -45,7 +45,7 @@ final class WinUIPickerView: WinUIView {
         stateui_winui_picker_set(handle, Int32(clamping: write.selectedIndex ?? -1), write.writesSelection, title)
     }
 
-    /// Where the choices stand across the picker.
+    /// Where the options stand across the picker.
     func setAlignment(_ alignment: TextAlignment) {
         stateui_winui_picker_set_alignment(handle, alignment.rawValue)
     }
@@ -58,7 +58,7 @@ final class WinUIPickerView: WinUIView {
     /// Whether the list shows.
     var isOpen: Bool { stateui_winui_picker_is_open(handle) }
 
-    /// The choice WinUI shows; -1 for none.
+    /// The option WinUI shows selected; -1 for none.
     var selectedIndex: Int { Int(stateui_winui_picker_selected(handle)) }
 
     override func chose(_ index: Int) {

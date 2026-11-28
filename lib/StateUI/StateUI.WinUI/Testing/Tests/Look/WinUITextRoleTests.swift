@@ -8,7 +8,7 @@
 import XCTest
 
 final class WinUITextRoleTests: XCTestCase {
-    /// Each style stands at its step of WinUI's type ramp - the largest at TitleLarge, the largest title WinUI's own
+    /// Each role stands at its step of WinUI's type ramp - the largest at TitleLarge, the largest title WinUI's own
     /// pages head with, in proportion to the other platforms' largest.
     func testEachRoleStandsAtItsStepOfTheRamp() {
         onUIThread {

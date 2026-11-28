@@ -6,7 +6,7 @@
 /// Where a canvas's words stand in their box, the same on every host.
 /// Design: docs/design/types/drawing.md#text-in-a-box
 extension CanvasArithmetic {
-    /// The edge of its box words aligned so stand at: a canvas draws in its own coordinates, so a box's start is its
+    /// The side of its box words aligned so stand at: a canvas draws in its own coordinates, so a box's start is its
     /// left and its end its right, whichever way the page reads.
     public static func wordsSide(_ alignment: TextAlignment) -> TextSide {
         alignment.side(in: .leftToRight)

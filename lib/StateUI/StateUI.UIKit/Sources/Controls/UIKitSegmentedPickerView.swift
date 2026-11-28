@@ -6,15 +6,15 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A picker offering its values as segments: UIKit's segmented control, which tells only the user's choice.
-/// Design: docs/design/views/controls.md#a-pickers-presentation
+/// A picker offering its values as segments: UIKit's segmented control, which tells only the user's selection.
+/// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
     private(set) var title: String?

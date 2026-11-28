@@ -10,7 +10,7 @@ import XCTest
 @MainActor
 final class PressTests: XCTestCase {
     /// Down, two moves ten milliseconds apart and a lift: the pan begins with the first move, says how far it came
-    /// and ends at the hand's speed - twenty points every hundredth of a second.
+    /// and ends at the hand's velocity - twenty points every hundredth of a second.
     func testAPressDraggedIsAPanAtTheVelocityTheClockGives() async throws {
         let clock = TestClock()
         let window = try await TestWindow(clock: clock) { PanPage() }

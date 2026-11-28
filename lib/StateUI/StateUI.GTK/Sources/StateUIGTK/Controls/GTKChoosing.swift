@@ -6,25 +6,25 @@ import CStateUIGTK
 
 /// A picker as GTK shows it - a drop-down, a row of linked toggle buttons or a column of radio buttons - written
 /// and heard alike.
-/// Design: docs/design/views/controls.md#a-pickers-presentation
+/// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 protocol GTKChoosing: GTKView {
-    /// What the picker does when the user chooses, handed the chosen choice's place.
+    /// What the picker does when the user selects an option, handed its place.
     var onSelectionChanged: ((Int) -> Void)? { get set }
 
-    /// The chosen choice's place; nil while none is.
+    /// The selected option's place; nil while none is.
     var selectedIndex: Int? { get }
 
-    /// The choices offered, as GTK holds them.
+    /// The options offered, as GTK holds them.
     var options: [String] { get }
 
-    /// The choices, then the one chosen - written only where the tree changed it or the choices changed.
+    /// The options, then the selected one - written only where the tree changed it or the options changed.
     func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool)
 
     /// The style sheet's class the words take their look from.
     func setWordsClass(_ name: String?)
 
-    /// Chooses the choice at `place` as the user does.
+    /// Selects the option at `place` as the user does.
     func choose(_ place: Int)
 }
 

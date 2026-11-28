@@ -121,7 +121,7 @@ long press. The control dictionary says it member by member.
 ### Pan, pinch and rotation
 
 A continuous gesture reports where it stands since it began: `PanUpdate` its
-phase and total displacement, `PinchUpdate.scale` how far the fingers have
+phase and how far it has gone (`total`), `PinchUpdate.scale` how far the fingers have
 spread, and `RotationUpdate.angle` how far they have turned, in degrees
 clockwise. A handler keeps what it held when the gesture began and applies
 the gesture to that:
@@ -248,9 +248,9 @@ is on it, and where its layout puts it again once the hand is gone.
 
 A press is watched, not taken - a tap, a scroll and a drag go on as they
 would. `.press(values:_:)` hands its effect a `PressUpdate` on every frame
-the press moved - where it stands in the view (`location`), where about the
+the press moved - where it stands in the view (`at`), where about the
 view's middle from -1 to 1 (`normalizedLocation`), how far it has gone
-(`displacement`) and how fast (`velocity`) - and draws the view by the
+(`total`) and how fast (`velocity`) - and draws the view by the
 `PresentationOffset` the effect answers: moved, turned and scaled about its
 middle. Of the answer only the numbers `values` names are kept, a
 `PresentationValues` - `.translation`, `.rotation`, `.scale`, or `.all`. The

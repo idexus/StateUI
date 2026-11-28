@@ -205,8 +205,8 @@ extension ItemsView {
         return copy
     }
 
-    /// Hears the user change what is chosen, after the selection's write: the
-    /// handler reads it there. A list with no selection chooses nothing, so
+    /// Hears the user change what is selected, after the selection's write: the
+    /// handler reads it there. A list with no selection selects nothing, so
     /// reports nothing.
     public func onSelectionChanged(_ handler: @escaping @MainActor () throws -> Void) -> Self {
         var copy = self

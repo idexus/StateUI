@@ -111,7 +111,7 @@ final class FieldLaneCycleTests: XCTestCase {
         XCTAssertEqual(thumb.number(value), 3.5)
     }
 
-    /// THE THUMB'S SPEED IS ITS LANE'S: it goes while its field travels, and stands while another does.
+    /// THE THUMB'S VELOCITY IS ITS LANE'S: it goes while its field travels, and stands while another does.
     func testTheThumbsVelocityIsItsLanes() throws {
         let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
         bench.laid(page(orbit))

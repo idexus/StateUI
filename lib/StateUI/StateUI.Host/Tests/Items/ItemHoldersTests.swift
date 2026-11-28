@@ -584,7 +584,8 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(reader.said, 1)
     }
 
-    /// The band behind a chosen item is the accent's hue at a fifth of its strength, packed as a toolkit takes it.
+    /// The highlight behind a selected item is the accent's hue at a fifth of its strength, packed as a toolkit
+    /// takes it.
     func testASelectedItemsHighlightIsTheAccentAtAFifth() {
         XCTAssertEqual(SelectionHighlight.opacity, 0.2)
         XCTAssertEqual(SelectionHighlight.argb(over: 0xFF0A_84FF), 0x330A_84FF)

@@ -6,24 +6,25 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A Picker: UIKit's own pop-up button - its menu the choices, the chosen one ticked and its caption on the button,
-/// the picker's title there while none is chosen. The user's choice is reported; the program's is only shown.
+/// A Picker: UIKit's own pop-up button - its menu the options, the selected one ticked and its caption on the
+/// button, the picker's title there while none is selected. The user's selection is reported; the program's is
+/// only shown.
 @MainActor
 final class UIKitPickerView: UIButton {
-    /// What the picker does when the user chose, handed the choice's place.
+    /// What the picker does when the user selected an option, handed its place.
     var onSelectionChanged: ((Int) -> Void)?
 
     /// What the picker does when its menu opens, and when it closes.
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
-    /// The choice shown, as the tree wrote it or the user made it; nil for none.
+    /// The selected option, as the tree wrote it or the user made it; nil for none.
     private(set) var selectedIndex: Int?
 
-    /// What the button says while nothing is chosen.
+    /// What the button says while nothing is selected.
     private(set) var title: String?
 
     var options: [String] { written.options }
@@ -43,7 +44,7 @@ final class UIKitPickerView: UIButton {
         fatalError("UIKitPickerView is made in code")
     }
 
-    /// The choices, the tree's choice - written only where the tree changed it or the choices - and the title.
+    /// The options, the tree's selection - written only where the tree changed it or the options - and the title.
     func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if write.writesSelection { self.selectedIndex = write.selectedIndex }
@@ -52,7 +53,7 @@ final class UIKitPickerView: UIButton {
         showCaption()
     }
 
-    /// The user chose the choice at `place` in the menu.
+    /// The user selected the option at `place` in the menu.
     func userChose(_ place: Int) {
         guard written.options.indices.contains(place) else { return }
         selectedIndex = place

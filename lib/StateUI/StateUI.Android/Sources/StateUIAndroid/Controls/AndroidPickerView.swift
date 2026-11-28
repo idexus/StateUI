@@ -44,11 +44,11 @@ final class AndroidPickerView: AndroidView {
         }
     }
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
-    /// The options, the chosen index - written only where `writeSelection` or the options changed, so the user's
-    /// choice is never argued with - and the title shown while nothing is chosen.
+    /// The options, the selected index - written only where `writeSelection` or the options changed, so the
+    /// user's selection is never argued with - and the title shown while nothing is selected.
     func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         Java.frame {

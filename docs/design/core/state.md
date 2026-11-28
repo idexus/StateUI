@@ -300,7 +300,7 @@ Everything that would carry the field carries the owner's lane instead:
   lane as a number, which is what every lane of such a state is.
 - **A command through the field's channel**, `$table.zoom.motionChannel`, is
   the owner's movement with that number alone sent on
-  (`AxisOwner.move(lane:to:under:entry:)`), under the law declared for the
+  (`AxisOwner.move(lane:to:under:)`), under the law declared for the
   field, and a stop stops that number alone. Sent where it is going already,
   that number alone begins again: the other axes' destinations are not said
   again, so a hand holding one keeps it. An engine's movement is one
@@ -651,7 +651,7 @@ around the read of that one part alone.
 ```
 
 A hearing is armed only when something takes the part's source, and one
-hearing serves a part and the objects its road passes (`Passage`, every
+hearing serves a part and the objects its road passes (`PassedObjects`, every
 object from the state to the model - `$deck.track.title` passes the deck and
 its track): Observation hands back nothing to cancel with, so a hearing armed
 stays armed in its objects until one speaks, and a source that comes back to

@@ -530,7 +530,7 @@ host.
 - **`DescribedMotions`** is a property's transition a patch describes, keyed by
   element and property; a new one starts where the running one stands, at its
   speed. ([Described motion](../design/host/motion.md#described-motion))
-- **`MountedElement.enter(_:as:)`** and **`LayoutEntry`** are an element's
+- **`MountedElement.enter(_:as:presentsOpacity:)`** and **`LayoutEntry`** are an element's
   coming: a child given its first place enters from its transition's effect
   under its own motion, or - declaring none - fades in under the law of the
   layout it joins. ([A view that enters](../design/host/motion.md#a-view-that-enters))

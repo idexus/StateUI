@@ -189,7 +189,7 @@ extension UIKitSplitViewController {
     /// Design: docs/design/platforms/uikit/pages.md#a-split-view
     static let sidebarMotion = MotionLaw.spring(response: .milliseconds(340))
 
-    /// Follows UIKit's slide of the sidebar on `sidebarSlide`, the split mounted as `mount`: as UIKit gives the detail
+    /// Follows UIKit's slide of the sidebar on `sidebarSlides`, the split mounted as `mount`: as UIKit gives the detail
     /// at once the safe area of where the sidebar is going, the detail's shown pages stand as far from their leading
     /// edge as the sidebar has come, frame by frame in UIKit's motion, so they narrow and widen with it.
     /// Design: docs/design/platforms/uikit/pages.md#a-split-view

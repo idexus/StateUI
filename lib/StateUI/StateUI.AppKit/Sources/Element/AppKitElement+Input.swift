@@ -112,7 +112,7 @@ extension AppKitElement {
     }
 
     /// Installs the recognizers for what the element asks to hear (`MountedElement.hearing`) and for a drag of it
-    /// between views (`MountedElement.dragAndDrop`), and takes away those it no longer does.
+    /// between views (`MountedElement.dragAndDropOffer`), and takes away those it no longer does.
     /// Design: docs/design/platforms/appkit/input.md#what-the-user-does
     func configureGestures() {
         guard let view else { return }

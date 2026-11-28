@@ -63,7 +63,7 @@ public enum MotionRefusal: Equatable, Sendable {
     /// nothing is written.
     case incompatibleAnimator
 
-    /// The state is derived with no way back; nothing is written.
+    /// The state is a conversion with no way back; nothing is written.
     case readOnlyConversion
 
     /// What views declare for the state disagrees - two laws given with

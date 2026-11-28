@@ -8,14 +8,14 @@ import AppKit
 
 /// A picker offering its values as radio buttons: a column of AppKit's radio buttons sharing one action, which
 /// AppKit keeps to one turned on.
-/// Design: docs/design/views/controls.md#a-pickers-presentation
+/// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
     convenience init() {

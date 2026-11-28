@@ -6,7 +6,7 @@
 import CStateUIGTK
 
 /// A page as GNOME's applications stand one: an `AdwToolbarView` whose top bar is the page's own `AdwHeaderBar` -
-/// and a tabbed view's tabs in a bar beneath it - over the page's view. In a navigation view the frame slides with its page, header bar and all.
+/// and a tabbed view's tabs in a bar beneath it - over the page's view. In a navigation view the bars slide with their page, header bar and all.
 /// Design: docs/design/platforms/gtk/pages.md#a-page-and-its-header-bar
 @MainActor
 final class GTKPageBars {

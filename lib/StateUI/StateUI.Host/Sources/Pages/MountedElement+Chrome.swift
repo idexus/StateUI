@@ -58,8 +58,8 @@ extension MountedElement {
         declarations(.toolbarGroup).map { ChromeActions.Declared($0.element, depth: $0.depth, declarersPane: pane) }
     }
 
-    /// The split view whose bar this page stands under, and its part: the nearest around it up to its window or
-    /// sheet, the sidebar's part for a page of its sidebar; nil where none stands around it.
+    /// The split view whose bar this page stands under, and its pane: the nearest around it up to its window or
+    /// sheet, the sidebar's pane for a page of its sidebar; nil where none stands around it.
     public var splitBarPane: (split: MountedElement, pane: SplitPane)? {
         var (child, each) = (self, parent)
         while let element = each, element.type != .window, element.type != .sheet {

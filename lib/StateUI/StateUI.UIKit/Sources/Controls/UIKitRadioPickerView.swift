@@ -7,15 +7,15 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 /// A picker offering its values as radio buttons. UIKit has none: a column of its buttons, each marked by a filled
-/// circle while chosen and an empty one while not, the one chosen read as selected.
-/// Design: docs/design/views/controls.md#a-pickers-presentation
+/// circle while selected and an empty one while not, the selected one announced as selected.
+/// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
     private(set) var selectedIndex: Int?
@@ -92,7 +92,7 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
         mark()
     }
 
-    /// Dresses each button: its caption in the picker's look, a filled circle for the one chosen and an empty one
+    /// Dresses each button: its caption in the picker's look, a filled circle for the one selected and an empty one
     /// for the rest.
     private func mark() {
         for (place, button) in buttons.enumerated() {

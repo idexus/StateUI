@@ -38,7 +38,7 @@ final class ChannelValueVelocityTests: XCTestCase {
         }
     }
 
-    /// A COLOR'S SPEED IS FOUR SIGNED NUMBERS: a channel rising at two a second and one falling at two are read
+    /// A COLOR'S VELOCITY IS FOUR SIGNED NUMBERS: a channel rising at two a second and one falling at two are read
     /// back as they were given, and the host is handed them - no color holds either.
     func testAColorsVelocityKeepsNumbersNoColorHolds() throws {
         let tint = State(wrappedValue: Color(red: 128, green: 128, blue: 128))
@@ -48,7 +48,7 @@ final class ChannelValueVelocityTests: XCTestCase {
         XCTAssertEqual(handed, [2, -2, 0.5, 0], "and the host is handed it, lane by lane")
     }
 
-    /// A RECTANGLE'S SPEED IS A RECTANGLE, AND INSETS' ARE INSETS, with a width shrinking and an edge going in.
+    /// A RECTANGLE'S VELOCITY IS A RECTANGLE, AND INSETS' ARE INSETS, with a width shrinking and an edge going in.
     func testARectanglesAndInsetsVelocityKeepANegativeSize() throws {
         let room = State(wrappedValue: Rect(x: 0, y: 0, width: 200, height: 100))
         let shrinking = Rect(x: 3, y: -4, width: -30, height: -0.5)
@@ -63,7 +63,7 @@ final class ChannelValueVelocityTests: XCTestCase {
         XCTAssertEqual(insets.handed, [-5, 0, -7.5, 2])
     }
 
-    /// A NUMBER'S SPEED IS A NUMBER AND A POINT'S A POINT.
+    /// A NUMBER'S VELOCITY IS A NUMBER AND A POINT'S A POINT.
     func testANumbersAndAPointsVelocitiesAreTheirOwnType() throws {
         let level = State(wrappedValue: 0.0)
         let number = try walked(level, to: 1, at: -12.5)
@@ -77,7 +77,7 @@ final class ChannelValueVelocityTests: XCTestCase {
         XCTAssertEqual(point.handed, [-900, 40])
     }
 
-    /// A TYPE OF THE APPLICATION'S SAYS ITS SPEED AS NUMBERS unless it names another type: one a lane, in its
+    /// A TYPE OF THE APPLICATION'S SAYS ITS VELOCITY AS NUMBERS unless it names another type: one a lane, in its
     /// lanes' order.
     func testATypeOfTheApplicationsSaysItsVelocityAsNumbers() throws {
         let warmth = State(wrappedValue: Warmth(kelvin: 3000, tint: 0))
@@ -87,7 +87,7 @@ final class ChannelValueVelocityTests: XCTestCase {
         XCTAssertEqual(handed, [-400, 0.25])
     }
 
-    /// A SPEED OF ANOTHER COUNT THAN THE VALUE'S LANES, OR OF A NUMBER THAT IS NONE, IS REFUSED AND SAID: the
+    /// A VELOCITY OF ANOTHER COUNT THAN THE VALUE'S LANES, OR OF A NUMBER THAT IS NONE, IS REFUSED AND SAID: the
     /// frame writes nothing.
     func testAVelocityOfTheWrongCountOrNotFiniteIsRefusedAndSaid() throws {
         let short = State(wrappedValue: Color(red: 128, green: 128, blue: 128))
@@ -120,7 +120,7 @@ final class ChannelValueVelocityTests: XCTestCase {
         _ = renders
     }
 
-    /// WHERE A THROW REACHES IS WORKED OUT OF THE SPEED AS THE HOST SAID IT: a color's channel falling faster than
+    /// WHERE A THROW REACHES IS WORKED OUT OF THE VELOCITY AS THE HOST SAID IT: a color's channel falling faster than
     /// a color can say still falls.
     func testAReachUsesTheVelocityTheHostSaid() throws {
         let tint = State(wrappedValue: Color(red: 204, green: 128, blue: 128))

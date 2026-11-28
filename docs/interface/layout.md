@@ -1179,7 +1179,8 @@ that scrolls sideways; a hand that begins any other way moves the run as
 before ([The hand taking a view](interaction-and-actions.md#the-hand-on-a-view-itself)).
 The held view follows the hand over the others, and
 `.onItemDragged` is told, as an `ItemDragUpdate`, whether the hand takes it, moves it or lets it go,
-the identity of its item (`drag.id`), where the hand is in the room, how long
+the identity of its item (`drag.id`), where the hand is in the layout's bounds
+(`drag.at`, `drag.bounds`), how long
 it has stood still, how fast the hand goes (`drag.velocity`), and the
 identity of the item whose view it is over (`drag.over`) - each
 time the hand moves it, and again each long press it stands. Lift the

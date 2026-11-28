@@ -835,7 +835,7 @@ extension MotionLayout {
 extension MotionLayout: WalkedView {
     /// The parts the walk reads, as a mirror would list them, with no mirror made: a mirror of a generic type works
     /// its fields' types out at every reading, and every render of a layout walks its engine
-    /// (`MotionLayoutTests.testTheEngineNamesEveryPartAMirrorWould` holds the list to the fields).
+    /// (`MotionLayoutTests.testTheLayoutNamesEveryPartAMirrorWould` holds the list to the fields).
     var walkedParts: [(label: String, value: Any)] {
         [
             ("_item", _item),

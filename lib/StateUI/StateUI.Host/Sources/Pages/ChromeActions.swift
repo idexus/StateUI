@@ -71,7 +71,7 @@
         /// in its page's tree it stands.
         let depth: Int
 
-        /// The part it stands in: its own, else its declarer's.
+        /// The pane it stands in: its own, else its declarer's.
         let pane: SplitPane
 
         let order: Int

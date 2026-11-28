@@ -166,7 +166,7 @@ A hand taken away is no letting go
 
 A number let go comes onto the next snap - the one nearest, or the next a
 slow throw reaches, none between - no slower than its state's motion moves
-a unit (`InteractionAxis.going`). Let go still, thrown back, or by a hand
+a unit (`InteractionAxis.continuation(_:to:under:)`). Let go still, thrown back, or by a hand
 whose throw would reach that snap later than the motion at a unit a length,
 it approaches under the release's motion - `.nearest`'s own, else the
 state's - over as much of the motion's length as the way left is of a unit,
@@ -442,7 +442,7 @@ is the host's to show.
 ## A view thrown away
 
 A drag that says a dismissal lets its view go in one of two ways. At the
-lift the host layer asks its rule (`MountedElement.dismissed(by:gone:speed:)`):
+lift the host layer asks its rule (`MountedElement.dismissed(by:gone:velocity:)`):
 of the ways the rule names, the one the view went furthest - how far it
 stands from where the hand took it, plus what the rule's law carries a throw
 at the hand's speed - and whether that passes the threshold. Both are read

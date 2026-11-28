@@ -25,7 +25,7 @@ public enum PickerContract: ElementContract {
     public static let kind = ElementProperty<Self, PickerKind>(
         "kind", layer: .native, remakes: true)
 
-    /// Which item is chosen, counted from zero; -1 for none.
+    /// Which item is selected, counted from zero; -1 for none.
     public static let selectedIndex = ElementProperty<Self, Int>(
         "selectedIndex", layer: .native, travels: false, cleared: false)
 

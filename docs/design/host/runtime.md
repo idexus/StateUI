@@ -212,7 +212,7 @@ nothing new and takes the reading; the clock is let go again in its step 5.
 ## What a view shows, read
 
 The core's render names every property of a view the application reads as
-the host shows it (`HostRender.reads`); the tree keeps them, with what it last
+the host shows it (`HostRender.shownReadings`); the tree keeps them, with what it last
 told of each (`ShownReads`). Once a frame is presented, and once a render is
 applied, each is asked what its view shows, and the core is told what is not
 what it was told last (`CoreLink.shown`) - before it is told the frame is
@@ -817,7 +817,7 @@ does its next beginning: the next gesture is told whole, or with no beginning
 where the platform tells none, as a trackpad's pinch may come ([a pinch from
 its start](../types/gestures.md#a-pinch-from-its-start)).
 
-## A gesture's speed
+## A gesture's velocity
 
 How fast a gesture goes is read by one rule on every host
 (`GestureVelocity`): what it moved over the last tenth of a second
@@ -825,17 +825,17 @@ How fast a gesture goes is read by one rule on every host
 now, a display frame at least (`HandReading.frame`), so moves a busy thread
 glued into one step read no faster than a frame allows, and a gesture that
 stood still for a tenth reads nought. The hand over a layout lifts at that
-speed where its platform tells none; a pan, a pinch and two fingers turning
+velocity where its platform tells none; a pan, a pinch and two fingers turning
 report it on every step, their moves read off the frame clock as the host
 layer hears them - a pan's from its totals, a pinch's from its spread, a
-rotation's from its steps ([the reports](../types/gestures.md#a-gestures-speed)).
+rotation's from its steps ([the reports](../types/gestures.md#a-gestures-velocity)).
 
 ## A long press
 
 A long press is told by the platform's own - a recognizer, a long click, a
 holding event, a timer the Web's relay keeps - after the time the view says
 (`longPressDuration`), or the platform's own where it says none. Its rule is
-the host layer's, once (`DragRecognition.held`): a long press comes before
+the host layer's, once (`DragRecognition.wasLongPressed`): a long press comes before
 the drag's threshold, so a press that became a drag is none, and a press held
 that long drags nothing after, however far it moves, and its release is no
 tap. A host whose toolkit tells taps and drags of its own keeps the long

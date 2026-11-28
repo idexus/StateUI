@@ -4,14 +4,14 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A Picker: a `GtkDropDown` over a list of its choices' words, the chosen one shown on its button.
+/// A Picker: a `GtkDropDown` over a list of its options' words, the selected one shown on its button.
 /// Design: docs/design/platforms/gtk/controls.md#a-picker
 @MainActor
 final class GTKPickerView: GTKView {
-    /// What the picker does when the user chooses, handed the chosen choice's place.
+    /// What the picker does when the user selects an option, handed its place.
     var onSelectionChanged: ((Int) -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
     private var wordsClass: String?
@@ -26,14 +26,14 @@ final class GTKPickerView: GTKView {
         }
     }
 
-    /// The chosen choice's place; nil while none is.
+    /// The selected option's place; nil while none is.
     var selectedIndex: Int? {
         let place = gtk_drop_down_get_selected(widget.opaque)
         return place == GTK_INVALID_LIST_POSITION ? nil : Int(place)
     }
 
-    /// The choices, then the one chosen - written only where the tree changed it or the choices changed, so the
-    /// user's choice is never argued with; less than 0 chooses none.
+    /// The options, then the selected one - written only where the tree changed it or the options changed, so
+    /// the user's selection is never argued with; less than 0 selects none.
     func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let options = write.options {

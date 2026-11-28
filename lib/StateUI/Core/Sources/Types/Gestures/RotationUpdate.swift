@@ -27,7 +27,7 @@ public struct RotationUpdate: Equatable, Sendable {
     /// How fast they turn, in degrees a second, clockwise - at an end, as fast
     /// as they lifted; nought as they begin.
     ///
-    /// Design: docs/design/types/gestures.md#a-gestures-speed
+    /// Design: docs/design/types/gestures.md#a-gestures-velocity
     public var velocity: Double
 
     /// One report, from the three values a rotation carries: phase, angle and speed.

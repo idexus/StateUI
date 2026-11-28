@@ -6,15 +6,15 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A picker offering its values as segments: AppKit's segmented control, one segment chosen at a time.
-/// Design: docs/design/views/controls.md#a-pickers-presentation
+/// A picker offering its values as segments: AppKit's segmented control, one segment selected at a time.
+/// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 final class AppKitSegmentedPickerView: NSSegmentedControl, AppKitChoosing {
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
     convenience init() {

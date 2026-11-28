@@ -357,7 +357,7 @@
     }
 
     /// The host shows `value` for a property the application reads on the view at `place`
-    /// (`HostRender.reads`): said as the value it shows changes, and once as the reading begins.
+    /// (`HostRender.shownReadings`): said as the value it shows changes, and once as the reading begins.
     ///
     /// - Parameters:
     ///   - value: what the view shows of the property now.

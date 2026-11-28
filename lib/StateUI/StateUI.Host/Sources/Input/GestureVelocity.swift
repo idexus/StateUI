@@ -4,9 +4,9 @@
 @_spi(Host) import StateUI
 
 /// How fast a gesture goes, read off what it moved over the last `HandReading.reading` milliseconds, over a display
-/// frame at least: the speed a hand lifts at where the platform tells none, and every continuous gesture's speed as
-/// it reports - a pan's, a pinch's, a rotation's - the same on every host.
-/// Design: docs/design/host/runtime.md#a-gestures-speed
+/// frame at least: the velocity a hand lifts at where the platform tells none, and every continuous gesture's
+/// velocity as it reports - a pan's, a pinch's, a rotation's - the same on every host.
+/// Design: docs/design/host/runtime.md#a-gestures-velocity
 @_spi(Host) public struct GestureVelocity: Sendable {
     /// The moves of the last `HandReading.reading` milliseconds, with when each was made.
     private var moves: [(time: Double, moved: Point)] = []

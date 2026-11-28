@@ -24,7 +24,7 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     private var openingScheduled = false
     /// Who opened or closed the list: only the user's are heard.
     private var opening = PickerOpening()
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
     override init(frame frameRect: NSRect) {

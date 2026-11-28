@@ -506,8 +506,8 @@ final class SharedPresentationsTests: XCTestCase {
         XCTAssertEqual([velocity.x, velocity.y, velocity.width], [going.x, going.y, going.width], "as fast as it went")
     }
 
-    /// A SPEED IS CARRIED THROUGH WHAT DRAWS IT: a thumbnail growing at 2 a second in a list drawn at half its size is
-    /// drawn growing at 40 points a second, about its middle.
+    /// A VELOCITY IS CARRIED THROUGH WHAT DRAWS IT: a thumbnail growing at 2 a second in a list drawn at half its
+    /// size is drawn growing at 40 points a second, about its middle.
     func testAVelocityIsCarriedThroughWhatDrawsIt() throws {
         let bench = Bench()
         var list = Bench.holder("list", [Bench.keyed("thumbnail", 5)])

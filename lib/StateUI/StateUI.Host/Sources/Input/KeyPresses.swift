@@ -3,9 +3,9 @@
 
 @_spi(Host) import StateUI
 
-/// A key pressed in a window reaching the view taking it (`View.onKeyPressed`), decided alike on every host: the
-/// view holding the keyboard and those holding it, nearest first; with nothing holding the keyboard, the content of
-/// the page in front and those holding it.
+/// A key pressed in a window reaching the view taking it (`KeyboardElement.onKeyPressed`), decided alike on every
+/// host: the view holding the keyboard and those holding it, nearest first; with nothing holding the keyboard, the
+/// content of the page in front and those holding it.
 /// Design: docs/design/types/keyboard.md#a-views-keys
 @_spi(Host) @MainActor public enum KeyPresses {
     /// The element a pressed `key` reaches, walking out from `focused` - else the content of `front`, the page in
@@ -66,7 +66,7 @@
 }
 
 @_spi(Host) extension MountedElement {
-    /// Whether the element takes `key` as it is pressed (`ViewContract.keysTaken`).
+    /// Whether the element takes `key` as it is pressed (`KeyboardElementContract.keysTaken`).
     public func takes(_ key: Key) -> Bool {
         value(.keysTaken).flatMap([Key].init(memberValue:))?.contains(key) == true
     }

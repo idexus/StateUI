@@ -354,8 +354,8 @@ stands, telling nothing more, whatever host showed it.
 
 ## Words on the way
 
-A child that lays out words - a label, a button (`NodeType.wordsTypes`,
-`LayoutValues.laysOutWords`) - travels its size as any child does, but never
+A child that lays out words - a label, a button (`NodeType.laidOutWords`,
+`LayoutValues.words`) - travels its size as any child does, but never
 stands narrower than its words need where it is bound: their natural size,
 measured with no width offered as its place sets out, or the destination's
 size where they wrap there (`TravelingLayouts.room`). A button a wider cell takes
@@ -390,7 +390,7 @@ the widths the layout passes through.
 
 A layout tells every child it gives a first place how the child comes
 (`TravelingLayouts.place`, a `LayoutEntry`), and the element decides what that
-means for it, once for every host (`MountedElement.enter(_:as:)`):
+means for it, once for every host (`MountedElement.enter(_:as:presentsOpacity:)`):
 
 ```text
                     joining a layout already standing    appearing with its layout
@@ -496,7 +496,7 @@ and no host adds to them:
                             (`Presence`): the rectangle it is DRAWN in - its own transform in it,
                             the one its layout's program places it with, and every one above it
                             up to the scope - in its window, how fast that rectangle moves and
-                            grows (`drawnSpeed`), and the corner it is drawn with
+                            grows (`drawnVelocity`), and the corner it is drawn with
   a patch makes a view      wearing a key: noted
   its first place           one view dropped and one made under the key, in that patch, one window
                             and one page, the made one the only view of the scope wearing it

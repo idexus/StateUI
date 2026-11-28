@@ -78,11 +78,11 @@ while the state holds nil, or a value the list does not hold, and the
 placeholder shows. A value needs only to be `Equatable`; it shows by its
 description unless the picker is given a caption.
 
-## A picker's presentation
+## A picker's kind
 
 `.kind(.menu/.segmented/.radio)` says how a picker offers its values:
 the platform's pop-up or drop-down field, a row of segments, or a radio button
-for each. Each is another control, so another presentation makes the picker
+for each. Each is another control, so another kind makes the picker
 anew (`remakes`), and a host makes the one the picker is made with
 (`PickerOptions.kind(made:)`). A list opens only from a menu: on
 segments and radio buttons `isOpen` asks for nothing, and `onOpened` and

@@ -113,7 +113,7 @@
 }
 
 @_spi(Host) extension NativeElement {
-    /// No tab chosen apart from the tree.
+    /// No tab selected apart from the tree.
     public var selectedTabIndex: Int? { nil }
 
     /// The sidebar as the tree says.

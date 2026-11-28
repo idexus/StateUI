@@ -195,7 +195,7 @@ lands its exit ends: what kept it forgets it, the element is released, and
 what kept it arranges its views without it - the arrangement that takes its
 view out, so a host has nothing more to be told.
 
-An exit ends once, as one of (`DismissalFlight.ExitResult`):
+An exit ends once, as one of (`ExitResult`):
 
 ```text
   finished      it came where its effect leads
@@ -212,7 +212,7 @@ is released with it.
 
 The trap is a layout a program places. Its program is let go with the
 rest of what ties it to the runtime, yet a host stands its children by the
-layout's run (`MountedElement.placement`) each time it presents the layout,
+layout's run (`MountedElement.placements`) each time it presents the layout,
 the frames of the exit's own numbers included: with no run it would stand
 them as a stack does, every child across the whole room. So a kept layout
 keeps the places its program last showed, and its children stand and are

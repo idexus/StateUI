@@ -39,7 +39,7 @@ public struct PanUpdate: Equatable, Sendable {
     /// How fast the press moves, across and down, in device units a second - at an end, as fast as it lifted;
     /// nought as the pan begins.
     ///
-    /// Design: docs/design/types/gestures.md#a-gestures-speed
+    /// Design: docs/design/types/gestures.md#a-gestures-velocity
     public var velocity: Point
 
     /// Where the press is now, in the view's own points from its top left - where a drawing puts its next stroke.

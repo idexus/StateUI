@@ -125,10 +125,10 @@ public final class Renderer {
     /// Design: docs/design/core/cycle.md#the-board
     let board = CycleBoard()
 
-    /// The numbers the identities of shared transitions cross as.
+    /// The numbers transition identities and scopes cross as.
     let transitionNumbers = TransitionNumbers()
 
-    /// The laws views declare for how a state's destinations travel (MotionDeclarations.swift).
+    /// What views declare for how a state's destinations travel - laws and animators (MotionDeclarations.swift).
     let motionDeclarations = MotionDeclarations()
 
     /// Every state issued a number, held weakly: a storage belongs to its view.

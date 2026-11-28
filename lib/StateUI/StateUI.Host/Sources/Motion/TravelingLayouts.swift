@@ -94,7 +94,7 @@ extension PlacedView {
         inFront[mount] = count > 1 ? count - 1 : nil
     }
 
-    /// The application's motion, which a layout that says nothing of its own animates under.
+    /// The application's law, which a layout that says nothing of its own animates under.
     public var applicationLaw: MotionLaw = .none
 
     /// Called when an animation starts, so the frame clock is held while it runs.

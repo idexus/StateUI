@@ -593,7 +593,7 @@ reads the element's frame, or a frame beside it, changes none
 Where children go is the host's own arithmetic - a placement comes from a
 measurement - so it has no property for a transition to ride beside. A layout
 that places children, and an element that answered `.motionLaw(_:)` for itself,
-say how their children animate in `HostPatch.motion`.
+say how their children animate in `HostPatch.layoutMotion`.
 
 `.inherited` is what a layout is until told otherwise, on both sides, so a
 layout that animates the way the application does says nothing on any message.

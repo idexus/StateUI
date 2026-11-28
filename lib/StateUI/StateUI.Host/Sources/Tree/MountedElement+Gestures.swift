@@ -229,7 +229,7 @@ extension MountedElement {
 
     /// Two fingers' turn at `phase`, told as the angle since they began and how fast it changes - a step with no
     /// beginning heard beginning one first, as a pinch's does.
-    /// Design: docs/design/types/gestures.md#a-gestures-speed
+    /// Design: docs/design/types/gestures.md#a-gestures-velocity
     private func rotated(_ phase: GesturePhase, degrees: Double, in runtime: HostRuntime) {
         if Self.ends(phase), rotationFromStart == nil { return }
         if phase != .began, rotationFromStart == nil { rotated(.began, degrees: 0, in: runtime) }
@@ -474,7 +474,7 @@ extension MountedElement {
         // A drag takes the press: no tap.
         if phase == .began { pressed(.cancelled, over: false, in: runtime) }
         // Every report tells how far the pan came since it began and how fast it goes - its end as fast as it lifted.
-        // Design: docs/design/types/gestures.md#a-gestures-speed
+        // Design: docs/design/types/gestures.md#a-gestures-velocity
         let now = runtime.clock.now()
         if phase == .began { (panFromStart, panVelocity) = (Point(x: 0, y: 0), GestureVelocity()) }
         panUnderWay = !Self.ends(phase)

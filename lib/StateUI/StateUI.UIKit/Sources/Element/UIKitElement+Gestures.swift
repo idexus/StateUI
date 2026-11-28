@@ -30,7 +30,7 @@ extension UIKitElement {
         self.listening = hearing.isEmpty ? nil : listening
     }
 
-    /// The drag between views the view offers and takes (`MountedElement.dragAndDrop`).
+    /// The drag between views the view offers and takes (`MountedElement.dragAndDropOffer`).
     private func configureDragAndDrop(on view: UIView) {
         let offered = element.dragAndDropOffer
         guard offered != (dragAndDrop?.offered ?? .none) else { return }

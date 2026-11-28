@@ -117,8 +117,8 @@ extension Registry {
         everyElementRaises(ViewContract.pointerReleased)
     }
 
-    /// The keys a view takes (`View.onKeyPressed`) reaching it as the host layer routes them (`KeyPresses`), the host
-    /// offering each key of its windows before the view holding the keyboard does.
+    /// The keys a view takes (`KeyboardElement.onKeyPressed`) reaching it as the host layer routes them
+    /// (`KeyPresses`), the host offering each key of its windows before the view holding the keyboard does.
     public func everyElementTakesItsKeys() {
         everyElementRealizes(KeyboardElementContract.keysTaken)
         everyElementRaises(KeyboardElementContract.keyPressed)

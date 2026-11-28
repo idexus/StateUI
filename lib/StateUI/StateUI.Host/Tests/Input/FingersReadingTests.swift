@@ -23,7 +23,7 @@ final class FingersReadingTests: XCTestCase {
         XCTAssertFalse(reading.isOpen)
     }
 
-    /// AS THEY LIFT, THE FINGERS' SPEED is read from their last tenth of a second: the scale's logarithm across, the
+    /// AS THEY LIFT, THE FINGERS' VELOCITY is read from their last tenth of a second: the scale's logarithm across, the
     /// degrees down, per second - nought where they stood still before lifting.
     func testTheVelocityAtTheLiftIsReadFromTheLastTenthOfASecond() {
         var reading = FingersReading()

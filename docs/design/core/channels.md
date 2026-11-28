@@ -302,7 +302,7 @@ state's, and a tree no walk let go keeps its declarations. A law settled is
 laid on nothing at once: a write crosses under the law settled as it crosses
 (`CarriedImage.settleLaw`, as the host reads it) - one written before a render
 that changed its law travels under the new one - and a command sent in the
-turn the law changes keeps its own, its crossing closed with it (`Board.seal`). What moves
+turn the law changes keeps its own, its crossing closed with it (`CycleBoard.seal(_:)`). What moves
 with no law handed to it - a hand let go still, a wheel's notch, a hand taken
 away - asks the core for the law of the number it moves
 (`HostBoundary.restingLaw`, through the host's `CoreLink`): the one views
