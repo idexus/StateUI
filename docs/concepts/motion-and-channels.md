@@ -560,9 +560,13 @@ whose own width changed: a child gliding after the user's hand is late on
 every frame. A layout's first arrangement arrives. A size a child states for
 itself arrives while its place still travels. A label or a button travels no
 narrower than its words need, and a button whose new words need more room
-than its box keeps showing its former words until the box holds the new ones. Where a frame under the layout is
-read - an `onFrameChanged` handler, a driven frame - every child arrives,
-because each step of an animation would report a room nobody chose. A child that
+than its box keeps showing its former words until the box holds the new ones.
+Reading a frame changes no motion: children travel under their layout's law,
+read or not. `.onFrameChanged` and `\.layoutFrame` report the layout's
+rectangle - where a traveling view is going, once - and a reading at
+`stage: .presentation` follows the steps of the way. A size or a place worked
+out from a measurement says `.motionLaw(.none)` itself, on the view for its
+size or on the layout for where it puts its children. A child that
 joins a layout already standing fades in under the same law, unless a state
 owns its opacity or the child says how it enters
 ([a view that comes and goes](#a-view-that-comes-and-goes)).

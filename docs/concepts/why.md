@@ -256,11 +256,14 @@ The type stays known to the compiler and to the core: a view without a `body`
 does not compile, and the core tells a navigation stack, a split view or a tab
 view from other views by its type.
 
-**Deliberately rejected:** `any View` and type-erased wrappers in the public
-API, which would turn those compile errors into failures at run time - an
-array of `any View` placed as views among them, and a menu's entries handed
-over as a list of `any`. The one list of `any` that stands is a contract's
-`members`: metadata of members of different types, never a view.
+**Deliberately rejected:** `any View` and type-erased wrappers as the public
+API's parameters, which would turn those compile errors into failures at run
+time - an array of `any View` placed as views among them, and a menu's
+entries handed over as a list of `any`. Where a program chooses a view at run
+time - one of several pages kept in an array - it erases the type itself,
+explicitly, with `AnyView`; the library takes `some View` everywhere else. The
+one list of `any` that stands is a contract's `members`: metadata of members
+of different types, never a view.
 
 ## A mistake is refused by its type, or said once
 

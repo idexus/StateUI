@@ -135,9 +135,12 @@ A host attachment declares its direction:
 | input | native report to state | measured `frame` |
 | input/output | both directions on one channel | `Slider($value)` |
 
-One state has one carried shape. An animated channel cannot simultaneously be a
-plain text/feed channel. Declare a second state when the two roles are
-different.
+One state may be shown both ways: a view that travels on its channel and a view
+that sets it as it stands - `Rectangle().width($limit)` beside
+`Slider(0.5).maximum($limit)` - each through its own image of the one state.
+A state the host feeds - what an element's host measures - is the exception: it
+has no channel, so handing it to a view that animates it, or reading its
+channel, is refused and said. Declare a second state for what is animated.
 
 This path is for continuous or platform-owned values:
 

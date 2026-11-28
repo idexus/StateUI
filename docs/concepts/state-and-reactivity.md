@@ -305,7 +305,9 @@ whole record - `draft = Draft()` - reaches every control lent a field of it.
 
 **A class whose fields are states.** Each field is a `@State` of its own, so a
 control is handed it whole - `contact.$name` - and the host carries it: typing
-writes that field alone, and no body is built for it.
+writes that field alone, and the field updates in place. A body that read the
+field - here the greeting's `contact.name` - is its reader, so it is built
+again and the greeting follows; a body that only hands the field on is not.
 
 ```swift
 final class Contact {
@@ -409,7 +411,7 @@ its row by identity, not by place.
 | | A value and its fields | A class of states | A list's row and its event |
 | --- | --- | --- | --- |
 | The record | a value: `Codable` and `Equatable` come with it | a class: shared, never copied | a value, found by its identity |
-| One keystroke | writes the record once; a body is built only where it read the record or that field | writes that field's state, builds nothing | writes the whole list, builds its readers |
+| One keystroke | writes the record once; a body is built only where it read the record or that field | writes that field's state; a body is built only where it read that field | writes the whole list, builds its readers |
 | The control's value | carried by the host | carried by the host | described by the body |
 | A channel, an animation, an engine on a field | yes | yes | no |
 | Suits | a form over one record | a model shared and edited live | a list that reorders while a row is edited |
@@ -818,12 +820,15 @@ delivers what stands.
 
 Write a custom engine for frame arithmetic that needs memory or sequencing and
 cannot be expressed as a conversion. An engine is attached to an element
-and runs inside the host's display cycle. It comes three ways:
+and runs inside the host's display cycle. It comes four ways:
 `.engine(following:)` runs on the display cycle after what it follows changed
 - once, however many changes came - and once after each render that describes
 its view; `.engine(tracking:)` keeps tracking, answering on each cycle whether
-it has more to do - a stopwatch; `.engine(animating:)` is the animator of a
-state, a spring of your own:
+it has more to do - a stopwatch; `.engine(sampling:)` is handed each named
+state's sample of the frame and runs again when one changes - its value, the
+destination the host takes it to, or its speed - never for time passing or
+for its own writes; `.engine(animating:)` is the animator of a state, a spring
+of your own:
 
 ```swift
 struct SpringDot: View {
