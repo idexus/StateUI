@@ -1107,11 +1107,11 @@ final class AppKitPageTests: XCTestCase {
         }
         defer { host.finish() }
         let controller = try XCTUnwrap(host.windowsForTesting.first)
-        func footBar(_ view: NSView) -> AppKitBottomToolbar? {
+        func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
             if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
-            return view.subviews.lazy.compactMap(footBar).first
+            return view.subviews.lazy.compactMap(bottomToolbar).first
         }
-        let foot = try XCTUnwrap(controller.window?.contentView.flatMap(footBar))
+        let foot = try XCTUnwrap(controller.window?.contentView.flatMap(bottomToolbar))
         func control(_ title: String) -> NSView? {
             func search(_ view: NSView) -> NSView? {
                 if let button = view as? NSComboButton, button.toolTip == title { return button }
@@ -1145,11 +1145,11 @@ final class AppKitPageTests: XCTestCase {
         }
         defer { host.finish() }
         let controller = try XCTUnwrap(host.windowsForTesting.first)
-        func footBar(_ view: NSView) -> AppKitBottomToolbar? {
+        func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
             if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
-            return view.subviews.lazy.compactMap(footBar).first
+            return view.subviews.lazy.compactMap(bottomToolbar).first
         }
-        let foot = try XCTUnwrap(controller.window?.contentView.flatMap(footBar))
+        let foot = try XCTUnwrap(controller.window?.contentView.flatMap(bottomToolbar))
         func search(_ view: NSView) -> NSControl? {
             if let control = view as? NSControl, control.toolTip == "Copy" { return control }
             return view.subviews.lazy.compactMap(search).first
@@ -1195,11 +1195,11 @@ final class AppKitPageTests: XCTestCase {
         let more = try XCTUnwrap(
             controller.toolbarForTesting.itemForTesting(AppKitWindowToolbar.overflow) as? NSMenuToolbarItem)
         XCTAssertEqual(said(more.menu.items), ["Rename", "Move", "-", "Delete"])
-        func footBar(_ view: NSView) -> AppKitBottomToolbar? {
+        func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
             if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
-            return view.subviews.lazy.compactMap(footBar).first
+            return view.subviews.lazy.compactMap(bottomToolbar).first
         }
-        let foot = try XCTUnwrap(controller.window?.contentView.flatMap(footBar))
+        let foot = try XCTUnwrap(controller.window?.contentView.flatMap(bottomToolbar))
         XCTAssertEqual(said(foot.overflowMenuForTesting.items), ["Share", "-", "Print"])
     }
 

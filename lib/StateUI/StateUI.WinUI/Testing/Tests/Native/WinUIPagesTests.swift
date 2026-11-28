@@ -620,7 +620,7 @@ final class WinUIPagesTests: XCTestCase {
             XCTAssertEqual(Self.words(bar, "bar"), "||0,1 2")
             let page = try XCTUnwrap(host.runtime.tree.root?.first(type: .page))
             let foot = try XCTUnwrap(((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar)
-            XCTAssertEqual(Self.words(foot, "footBar"), "||0 1")
+            XCTAssertEqual(Self.words(foot, "bottomToolbar"), "||0 1")
         }
     }
 

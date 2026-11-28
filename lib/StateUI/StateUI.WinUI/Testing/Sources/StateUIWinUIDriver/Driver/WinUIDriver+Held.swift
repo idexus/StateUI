@@ -280,7 +280,7 @@ extension WinUIDriver {
         case "letterSpacing":
             // Thousandths of an em on WinUI: back in DIPs, to the tenth WinUI keeps.
             let size = Double(try read(view, "fontSize")) ?? 14
-            let spacing = (Double(try read(view, "tracking")) ?? 0) * size / 1000
+            let spacing = (Double(try read(view, "letterSpacing")) ?? 0) * size / 1000
             return ((spacing * 10).rounded() / 10).memberValue
         case "lineHeight":
             // DIPs on WinUI: back to a multiple of the font's own line, as the host writes it.
@@ -410,7 +410,7 @@ extension WinUIDriver {
         case ("isAnimating", let spinner as WinUISpinnerView): return spinner.isAnimating.memberValue
         case ("tint", _): return try Self.color(read(view, "tint")).map { $0.memberValue }
         case ("selectedIndex", let picker as WinUIPickerView): return picker.selectedIndex < 0 ? nil : picker.selectedIndex.memberValue
-        case ("options", let picker as WinUIPickerView): return picker.choices.memberValue
+        case ("options", let picker as WinUIPickerView): return picker.options.memberValue
         case ("placeholder", let picker as WinUIPickerView): return .string(try read(picker, "placeholder"))
         case ("isOpen", let picker as WinUIPickerView): return picker.isOpen.memberValue
         case ("isOpen", let picker as WinUIDatePickerView): return picker.isOpen.memberValue
@@ -621,7 +621,7 @@ extension WinUIDriver {
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         var root = page
         while let parent = root.parent { root = parent }
-        guard edge == .top else { return try footBar(of: page, in: root) }
+        guard edge == .top else { return try bottomToolbar(of: page, in: root) }
         let titleBar = try window(of: page).titleBar
         // A sidebar's page reads the sidebar's part, on the head of its split view's pane.
         let pane = page.splitBarPane.flatMap { bar in
@@ -646,11 +646,11 @@ extension WinUIDriver {
     }
 
     /// The bar at `page`'s foot under `root`, read as the title bar's is; nothing while it shows none.
-    private func footBar(of page: MountedElement, in root: MountedElement) throws -> String {
+    private func bottomToolbar(of page: MountedElement, in root: MountedElement) throws -> String {
         guard let foot = ((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar else {
             return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
-        let read = Self.saidActions(try self.read(foot, "footBar"))
+        let read = Self.saidActions(try self.read(foot, "bottomToolbar"))
         let word = { (said: SaidAction) -> String? in
             guard foot.drawn.indices.contains(said.place), let mount = foot.drawn[said.place].mount,
                   let item = Self.element(mounted: mount, in: root)

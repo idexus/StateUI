@@ -110,7 +110,7 @@ namespace {
             return flag(alignment == xaml::FontNumeralAlignment::Tabular);
         }
         if (what == "fontFamily") return narrow((text ? text.FontFamily() : control.FontFamily()).Source());
-        if (what == "tracking") return number(text ? text.CharacterSpacing() : control.CharacterSpacing());
+        if (what == "letterSpacing") return number(text ? text.CharacterSpacing() : control.CharacterSpacing());
         if (what == "textScales") {
             return flag(text ? text.IsTextScaleFactorEnabled() : control.IsTextScaleFactorEnabled());
         }
@@ -566,7 +566,7 @@ namespace {
             return sheetHead(sheet, what);
         }
         // A page's bar at its foot, read as a title bar's "bar".
-        if (auto foot = object.try_as<controls::Grid>(); foot && what == "footBar") {
+        if (auto foot = object.try_as<controls::Grid>(); foot && what == "bottomToolbar") {
             return actions(footActionEdges(foot), [](auto const &button) {
                 return std::to_string(winrt::unbox_value<int32_t>(button.Tag()));
             }, " ", ",");

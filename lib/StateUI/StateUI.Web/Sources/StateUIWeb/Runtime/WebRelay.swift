@@ -188,14 +188,15 @@ enum WebRelay {
         stateui_web_listen_menu(element, HandReading.longPress, WebPress.finger, listener)
     }
 
-    /// Calls `listener` as the user holds the element down `hold` milliseconds, no farther than a drag's distance.
-    static func listenForLongPress(_ element: Int32, _ hold: Double, _ listener: Int32) {
-        stateui_web_listen_long_press(element, hold, WebPress.finger, WebPress.pointer, listener)
+    /// Calls `listener` as the user long-presses the element - `time` milliseconds, no farther than a drag's
+    /// distance.
+    static func listenForLongPress(_ element: Int32, _ time: Double, _ listener: Int32) {
+        stateui_web_listen_long_press(element, time, WebPress.finger, WebPress.pointer, listener)
     }
 
-    /// Makes the element's hold wait `hold` milliseconds.
-    static func waitForLongPress(_ element: Int32, _ hold: Double) {
-        stateui_web_long_press_time(element, hold)
+    /// Makes the element's long press wait `time` milliseconds.
+    static func waitForLongPress(_ element: Int32, _ time: Double) {
+        stateui_web_long_press_time(element, time)
     }
 
     /// The number at `index` of the event being heard - what a listener of its kind is told.
@@ -574,7 +575,7 @@ enum WebRelay {
 
     /// The local day and time of day.
     static var localDateTime: LocalDateTime {
-        let read = numbers(7) { stateui_web_local_time($0) }.map { Int($0) }
+        let read = numbers(7) { stateui_web_local_date_time($0) }.map { Int($0) }
         return LocalDateTime(
             year: read[0], month: read[1], day: read[2], hour: read[3], minute: read[4], second: read[5],
             millisecond: read[6])

@@ -334,7 +334,7 @@ STATEUI_WEB(offer_drag) void stateui_web_offer_drag(
 STATEUI_WEB(drag_words) int32_t stateui_web_drag_words(void);
 
 /// The local day and time of day into `into`: year, month, day, hour, minute, second, millisecond.
-STATEUI_WEB(local_time) void stateui_web_local_time(double *into);
+STATEUI_WEB(local_date_time) void stateui_web_local_date_time(double *into);
 
 /// How far the zone named - the local one for none - is from UTC at noon on the day - now for a year of 0 - in
 /// minutes; NaN for a zone the browser does not know.

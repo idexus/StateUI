@@ -76,7 +76,7 @@ final class AppKitTabsView: NSView {
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("AppKitTabRow is created in code")
+        fatalError("AppKitTabsView is created in code")
     }
 
     /// Shows exactly these tabs. The segments are written when they draw
