@@ -50,7 +50,7 @@ A tap on a cell, but for one on a control inside it, is the list's
 (`ItemsTap`): it opens the item, or chooses it as the list chooses. A list
 that chooses is a listbox, each item an option, the chosen ones selected
 and tinted in the accent color
-([the chosen band](../../host/items.md#the-selection-highlight)).
+([the selection highlight](../../host/items.md#the-selection-highlight)).
 
 ## Scrolling to an item
 

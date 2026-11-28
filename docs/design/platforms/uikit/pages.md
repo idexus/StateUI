@@ -89,7 +89,7 @@ width, which UIKit draws as separate shared backgrounds; a flexible space
 stands between the leading groups and the rest, and the overflow is a More
 button at the end. The flexible space and the More button carry the same
 `identifier` on every page, so UIKit carries them across a move as the same
-items. A view's bar (`.bottomView`) stands above the toolbar, as the safe
+items. A bottom view (`.bottomView`) stands above the toolbar, as the safe
 area UIKit gives the page already ends at it.
 
 Words on a bar (`ToolbarLabel`) are a bar button holding a label - its

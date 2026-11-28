@@ -4,8 +4,8 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// The bar at a page's foot (`.toolbar(.bottom)`), under its view bar: its leading groups at its start, the rest at its
-/// end - the window's bar's groups and buttons - as many as fit, the rest and those placed there behind its More
+/// The bar at a page's foot (`.toolbar(.bottom)`), under its bottom view: its leading groups at its start, the rest at
+/// its end - the window's bar's groups and buttons - as many as fit, the rest and those placed there behind its More
 /// (`BarFit`).
 /// Design: docs/design/platforms/web/pages.md#the-bar-at-the-foot
 @MainActor

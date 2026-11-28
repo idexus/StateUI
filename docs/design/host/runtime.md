@@ -1353,9 +1353,9 @@ units (`InputWordsArithmetic.utf16Selection`) or Unicode scalars
 so a character of several units - an emoji, a letter and its mark - is never
 split; each end is kept within the words before any arithmetic, as a number
 a program hands may be any, and a start past the words selects nothing at
-their end. A picker is given its choices where they changed, and
-its choice only where the tree changed it or the choices (`PickerOptions`):
-the user's own choice is never argued with.
+their end. A picker is given its options where they changed, and
+its selection only where the tree changed it or the options (`PickerOptions`):
+the user's own selection is never argued with.
 
 ## What typing is given
 

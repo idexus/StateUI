@@ -805,18 +805,17 @@ show - keeps them within one budget of pixels, forty million
 
 ## An icon
 
-A picture is a file, an icon or bytes (`HostPicture`), read alike on every
-host from the member's value. An icon is one of a closed set (`PlatformIcon`), each
+A picture is a file, an icon or bytes (`HostPicture`), read alike on every host
+from the member's value. An icon is one of a closed set (`PlatformIcon`), each
 drawn as its platform draws its own: an SF Symbol on AppKit and UIKit
 (`PlatformIcon.sfSymbol`, in the module both share, StateUI.Apple), Material
-Symbols on Android - its own
-applications' icons, which the host brings, as Android ships none - a glyph
-of Segoe Fluent Icons on WinUI, the theme's symbolic icon on GTK, and on the
-Web a drawing of StateUI's own. An icon takes the color of what it stands in:
-standing alone, the platform's primary words color, as a label beside it;
-in a button, its words' - the platform's, its role's, the tree's own; in a
-bar, the bar's. Where nothing gives it room, it stands at the platform's
-own icon size. Bytes are a picture encoded whole - a
+Symbols on Android - its own applications' icons, which the host brings, as
+Android ships none - a glyph of Segoe Fluent Icons on WinUI, the theme's
+symbolic icon on GTK, and on the Web a drawing of StateUI's own. An icon takes
+the color of what it stands in: standing alone, the platform's primary words
+color, as a label beside it; in a button, its words' - the platform's, its
+role's, the tree's own; in a bar, the bar's. Where nothing gives it room, it
+stands at the platform's own icon size. Bytes are a picture encoded whole - a
 PNG, a JPEG - read where they are given, at one pixel a point.
 
 ## A shape's own geometry

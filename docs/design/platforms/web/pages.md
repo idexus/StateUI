@@ -118,7 +118,7 @@ widths of its first and last columns move, with the sidebar.
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand in a
-`toolbar` of their own under the page's view bar (`.bottomView`), both in the
+`toolbar` of their own under the page's bottom view (`.bottomView`), both in the
 one holder over the page's foot: the page stands clear of their height
 together, and they stand on the page while nothing passes under them and on
 the bar's blur while rows do. Its groups and buttons are the window bar's -

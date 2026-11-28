@@ -263,7 +263,7 @@ taking is no letting go. Who takes it decides how a number it held goes on:
 ```
 
 The platform's taking still has the view's program to resolve a rest by
-(`HandHolds.letGo`, the speed nought whatever the hand had). A
+(`HandHolds.letGo`, the velocity nought whatever the hand had). A
 write of the program and an engine send on the numbers they take
 themselves. A program described again and an element leaving have no
 program to resolve a rest by any more, so the number goes where its channel

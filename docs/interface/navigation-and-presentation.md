@@ -723,7 +723,7 @@ VStack { … }
 phone's bottom toolbar, a desktop's thin status bar - by the same rules:
 groups, positions, order and the overflow. Words nobody chooses are a
 `ToolbarLabel`, on either bar, its picture before them; behind the overflow
-it is an entry nobody can choose. A page's view bar (`.bottomView`) stands
+it is an entry nobody can choose. A page's bottom view (`.bottomView`) stands
 above it, both in the safe area. On iOS the bar is its navigation
 controller's toolbar, so a page shows it inside a `NavigationStack`, as it
 shows its top bar.
