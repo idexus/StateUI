@@ -480,13 +480,13 @@ final class AppKitSessionTests: XCTestCase {
         XCTAssertTrue(host.frameClockWindowForTesting === first.window)
 
         for (controller, main) in [(first, false), (second, true)] {
-            host.runtime.windowStateChanged(try XCTUnwrap(controller.element), minimized: false, activated: main)
+            host.runtime.windowStateChanged(try XCTUnwrap(controller.element), inBackground: false, activated: main)
         }
         host.runtime.settlePhases()
         XCTAssertTrue(host.frameClockWindowForTesting === second.window, "the first hidden by its scene")
 
-        host.runtime.windowStateChanged(try XCTUnwrap(first.element), minimized: false, activated: true)
-        host.runtime.windowStateChanged(try XCTUnwrap(second.element), minimized: true, activated: false)
+        host.runtime.windowStateChanged(try XCTUnwrap(first.element), inBackground: false, activated: true)
+        host.runtime.windowStateChanged(try XCTUnwrap(second.element), inBackground: true, activated: false)
         host.runtime.settlePhases()
         XCTAssertTrue(host.frameClockWindowForTesting === first.window, "the second minimized")
     }

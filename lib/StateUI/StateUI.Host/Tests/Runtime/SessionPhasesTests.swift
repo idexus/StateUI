@@ -16,29 +16,29 @@ final class SessionPhasesTests: XCTestCase {
         let (runtime, lifecycle) = Self.application([("1", [Self.window("window 1")])])
         let window = try Self.window("window 1", in: "1", of: runtime)
 
-        lifecycle.report(window, minimized: false, activated: true)
+        lifecycle.report(window, inBackground: false, activated: true)
         var changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertEqual(changes.phase, .active)
         XCTAssertEqual(Self.names(changes.heard), ["1 activated", "1/window 1 activated"])
         XCTAssertTrue(lifecycle.settle(windows: runtime.tree.root!.windows).heard.isEmpty, "told again, nothing")
 
-        lifecycle.report(window, minimized: false, activated: false)
+        lifecycle.report(window, inBackground: false, activated: false)
         changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertEqual(changes.phase, .inactive)
         XCTAssertEqual(Self.names(changes.heard), ["1 deactivated", "1/window 1 deactivated"])
 
-        lifecycle.report(window, minimized: true, activated: true)
+        lifecycle.report(window, inBackground: true, activated: true)
         changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertEqual(changes.phase, .background, "minimized, whatever its activation")
         XCTAssertEqual(Self.names(changes.heard), ["1 stopped", "1/window 1 stopped"])
 
-        lifecycle.report(window, minimized: false, activated: false)
+        lifecycle.report(window, inBackground: false, activated: false)
         changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertEqual(changes.phase, .inactive)
         XCTAssertEqual(Self.names(changes.heard), ["1 deactivated", "1/window 1 deactivated"],
             "shown again: behind another")
 
-        lifecycle.report(window, minimized: false, activated: true)
+        lifecycle.report(window, inBackground: false, activated: true)
         XCTAssertEqual(Self.names(lifecycle.settle(windows: runtime.tree.root!.windows).heard),
                        ["1 activated", "1/window 1 activated"])
     }
@@ -49,11 +49,11 @@ final class SessionPhasesTests: XCTestCase {
         let (runtime, lifecycle) = Self.application([("1", [Self.window("window 1"), Self.window("tool 2", kind: "tool")])])
         let window = try Self.window("window 1", in: "1", of: runtime)
         let tool = try Self.window("tool 2", in: "1", of: runtime)
-        lifecycle.report(window, minimized: false, activated: true)
+        lifecycle.report(window, inBackground: false, activated: true)
         _ = lifecycle.settle(windows: runtime.tree.root!.windows)
 
-        lifecycle.report(window, minimized: false, activated: false)
-        lifecycle.report(tool, minimized: false, activated: true)
+        lifecycle.report(window, inBackground: false, activated: false)
+        lifecycle.report(tool, inBackground: false, activated: true)
         let changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertNil(changes.phase, "still in use")
         XCTAssertEqual(Self.names(changes.heard), ["1/window 1 deactivated", "1/tool 2 activated"])
@@ -69,14 +69,14 @@ final class SessionPhasesTests: XCTestCase {
             try Self.window("window 1", in: "1", of: runtime), try Self.window("window 1", in: "2", of: runtime),
             try Self.window("window 1", in: "3", of: runtime))
 
-        lifecycle.report(first, minimized: false, activated: true)
-        lifecycle.report(second, minimized: false, activated: true)
-        lifecycle.report(first, minimized: false, activated: false)
-        lifecycle.report(third, minimized: false, activated: true)
+        lifecycle.report(first, inBackground: false, activated: true)
+        lifecycle.report(second, inBackground: false, activated: true)
+        lifecycle.report(first, inBackground: false, activated: false)
+        lifecycle.report(third, inBackground: false, activated: true)
 
         XCTAssertTrue(lifecycle.activatedLast(among: [first, second]) === second)
         XCTAssertTrue(lifecycle.activatedLast(among: [first, second, third]) === third)
-        lifecycle.report(first, minimized: false, activated: true)
+        lifecycle.report(first, inBackground: false, activated: true)
         XCTAssertTrue(lifecycle.activatedLast(among: [first, second]) === first)
         XCTAssertNil(lifecycle.activatedLast(among: []))
     }
@@ -92,20 +92,20 @@ final class SessionPhasesTests: XCTestCase {
         let windows = [first, second]
         XCTAssertTrue(lifecycle.framesWindow(among: windows) === first, "none told: the first")
 
-        lifecycle.report(second, minimized: false, activated: true)
+        lifecycle.report(second, inBackground: false, activated: true)
         _ = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertTrue(lifecycle.framesWindow(among: windows) === second, "the one the user is in")
         XCTAssertTrue(lifecycle.isHiddenByScene(first))
 
-        lifecycle.report(second, minimized: true, activated: false)
+        lifecycle.report(second, inBackground: true, activated: false)
         _ = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertTrue(lifecycle.framesWindow(among: windows) === first, "every window off the screen: the first")
 
-        lifecycle.report(first, minimized: false, activated: true)
+        lifecycle.report(first, inBackground: false, activated: true)
         _ = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertTrue(lifecycle.framesWindow(among: windows) === first, "back on the screen, the user in it")
-        lifecycle.report(first, minimized: true, activated: false)
-        lifecycle.report(second, minimized: false, activated: false)
+        lifecycle.report(first, inBackground: true, activated: false)
+        lifecycle.report(second, inBackground: false, activated: false)
         _ = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertTrue(lifecycle.framesWindow(among: windows) === second, "the first minimized: the next on the screen")
     }
@@ -118,13 +118,13 @@ final class SessionPhasesTests: XCTestCase {
         let second = try Self.window("window 1", in: "2", of: runtime)
         let scene1 = try XCTUnwrap(first.enclosing(type: .scene))
 
-        lifecycle.report(first, minimized: false, activated: true)
+        lifecycle.report(first, inBackground: false, activated: true)
         _ = lifecycle.settle(windows: runtime.tree.root!.windows)
-        lifecycle.report(first, minimized: false, activated: false)
+        lifecycle.report(first, inBackground: false, activated: false)
         XCTAssertEqual(lifecycle.settle(windows: runtime.tree.root!.windows).phase, .inactive)
         XCTAssertTrue(lifecycle.front === scene1, "the application behind another moves no scene")
 
-        lifecycle.report(second, minimized: false, activated: true)
+        lifecycle.report(second, inBackground: false, activated: true)
         let changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertTrue(lifecycle.front === second.enclosing(type: .scene))
         XCTAssertTrue(changes.standing, "the scene in front moved")
@@ -143,19 +143,19 @@ final class SessionPhasesTests: XCTestCase {
         let second = try Self.window("window 1", in: "2", of: runtime)
         XCTAssertFalse(lifecycle.isHiddenByScene(tool), "no scene in front yet")
 
-        lifecycle.report(first, minimized: false, activated: true)
+        lifecycle.report(first, inBackground: false, activated: true)
         _ = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertFalse(lifecycle.isHiddenByScene(tool))
 
-        lifecycle.report(first, minimized: false, activated: false)
-        lifecycle.report(second, minimized: false, activated: true)
+        lifecycle.report(first, inBackground: false, activated: false)
+        lifecycle.report(second, inBackground: false, activated: true)
         var changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertTrue(lifecycle.isHiddenByScene(tool))
         XCTAssertFalse(lifecycle.isHiddenByScene(second), "a window that does not hide")
         XCTAssertTrue(Self.names(changes.heard).contains("1/tool 2 stopped"))
 
-        lifecycle.report(second, minimized: false, activated: false)
-        lifecycle.report(first, minimized: false, activated: true)
+        lifecycle.report(second, inBackground: false, activated: false)
+        lifecycle.report(first, inBackground: false, activated: true)
         changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertFalse(lifecycle.isHiddenByScene(tool))
         XCTAssertEqual(Self.names(changes.heard).filter { $0.hasPrefix("1/tool 2") }, ["1/tool 2 deactivated"])
@@ -172,9 +172,9 @@ final class SessionPhasesTests: XCTestCase {
         XCTAssertTrue(lifecycle.floats(tool))
         XCTAssertFalse(lifecycle.floats(window), "a window that does not say so")
 
-        lifecycle.report(window, minimized: false, activated: true)
+        lifecycle.report(window, inBackground: false, activated: true)
         _ = lifecycle.settle(windows: runtime.tree.root!.windows)
-        lifecycle.report(window, minimized: false, activated: false)
+        lifecycle.report(window, inBackground: false, activated: false)
         let changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertFalse(lifecycle.floats(tool))
         XCTAssertTrue(changes.standing, "the floating windows sink")
@@ -188,16 +188,16 @@ final class SessionPhasesTests: XCTestCase {
         let window = try Self.window("window 1", in: "1", of: runtime)
         let tool = try Self.window("tool 2", in: "1", of: runtime)
 
-        lifecycle.report(window, minimized: true, activated: false)
+        lifecycle.report(window, inBackground: true, activated: false)
         var changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertEqual(changes.phase, .inactive, "a window of it still stands on the screen")
         XCTAssertEqual(Self.names(changes.heard), ["1 deactivated", "1/window 1 stopped", "1/tool 2 deactivated"])
 
-        lifecycle.report(tool, minimized: true, activated: false)
+        lifecycle.report(tool, inBackground: true, activated: false)
         changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertEqual(Self.names(changes.heard), ["1 stopped", "1/tool 2 stopped"])
 
-        lifecycle.report(tool, minimized: false, activated: true)
+        lifecycle.report(tool, inBackground: false, activated: true)
         changes = lifecycle.settle(windows: runtime.tree.root!.windows)
         XCTAssertEqual(Self.names(changes.heard), ["1 activated", "1/tool 2 activated"])
 
@@ -229,12 +229,12 @@ final class SessionPhasesTests: XCTestCase {
         let window = try XCTUnwrap(OpenScenes.shared.list.first).windowSession(StructuralKey.window(kind: nil, serial: 1))
         let element = try XCTUnwrap(runtime.tree.root?.windows.first)
 
-        runtime.windowStateChanged(element, minimized: true, activated: false)
+        runtime.windowStateChanged(element, inBackground: true, activated: false)
         runtime.settlePhases()
         XCTAssertEqual(StandardEnvironment.application.phase, .background)
         XCTAssertEqual(window.phase, .background)
 
-        runtime.windowStateChanged(element, minimized: false, activated: true)
+        runtime.windowStateChanged(element, inBackground: false, activated: true)
         runtime.settlePhases()
         XCTAssertEqual(StandardEnvironment.application.phase, .active)
         XCTAssertEqual(window.phase, .active)
@@ -252,15 +252,15 @@ final class SessionPhasesTests: XCTestCase {
         defer { HostBoundary.setApplicationPhase(.active) }
         let element = try XCTUnwrap(runtime.tree.root?.windows.first)
 
-        runtime.windowStateChanged(element, minimized: false, activated: true)
+        runtime.windowStateChanged(element, inBackground: false, activated: true)
         runtime.settlePhases()
         XCTAssertEqual(toolkit.read, 0, "the first activation reads what the host reported as it started")
 
-        runtime.windowStateChanged(element, minimized: true, activated: false)
+        runtime.windowStateChanged(element, inBackground: true, activated: false)
         runtime.settlePhases()
         XCTAssertEqual(toolkit.read, 0, "out of sight")
 
-        runtime.windowStateChanged(element, minimized: false, activated: true)
+        runtime.windowStateChanged(element, inBackground: false, activated: true)
         runtime.settlePhases()
         XCTAssertEqual(toolkit.read, 1, "back at the front")
 
@@ -278,12 +278,12 @@ final class SessionPhasesTests: XCTestCase {
         defer { HostBoundary.setApplicationPhase(.active) }
         let window = try XCTUnwrap(OpenScenes.shared.list.first).windowSession(StructuralKey.window(kind: nil, serial: 1))
         let element = try XCTUnwrap(runtime.tree.root?.windows.first)
-        runtime.windowStateChanged(element, minimized: false, activated: true)
+        runtime.windowStateChanged(element, inBackground: false, activated: true)
         runtime.settlePhases()
         XCTAssertEqual(window.phase, .active, "in front before the transaction")
 
         runtime.pump.performUserTransaction {
-            runtime.windowStateChanged(element, minimized: true, activated: false)
+            runtime.windowStateChanged(element, inBackground: true, activated: false)
             runtime.settlePhases()
             XCTAssertNotEqual(window.phase, .background, "heard in the middle of the transaction")
         }

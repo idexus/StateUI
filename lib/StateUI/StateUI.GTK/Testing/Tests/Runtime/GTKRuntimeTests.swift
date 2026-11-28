@@ -36,14 +36,14 @@ final class GTKRuntimeTests: XCTestCase {
 
             // As GTK tells it, settled at once: no event of the desktop's between the telling and the reading.
             for (window, active) in [(first, true), (second, false), (first, false), (second, true)] {
-                host.runtime.windowStateChanged(try XCTUnwrap(window.element), minimized: false, activated: active)
+                host.runtime.windowStateChanged(try XCTUnwrap(window.element), inBackground: false, activated: active)
                 host.runtime.settlePhases()
             }
             XCTAssertTrue(first.window.isHidden, "the first scene's window hidden by its scene")
             XCTAssertTrue(host.frameClock.widget == second.window.widget, "the frames of the window in front")
 
-            host.runtime.windowStateChanged(try XCTUnwrap(first.element), minimized: false, activated: true)
-            host.runtime.windowStateChanged(try XCTUnwrap(second.element), minimized: true, activated: false)
+            host.runtime.windowStateChanged(try XCTUnwrap(first.element), inBackground: false, activated: true)
+            host.runtime.windowStateChanged(try XCTUnwrap(second.element), inBackground: true, activated: false)
             host.runtime.settlePhases()
             XCTAssertTrue(host.frameClock.widget == first.window.widget, "the second minimized: the first's")
 
@@ -216,7 +216,7 @@ extension GTKRuntimeTests {
             host.settle { false }
             host.windowStateChanged(number: controller.window.number)
 
-            host.runtime.windowStateChanged(element, minimized: false, activated: false)
+            host.runtime.windowStateChanged(element, inBackground: false, activated: false)
             host.settle { phase() == "\(SessionPhase.inactive)" }
             host.windowStateChanged(number: controller.window.number)
             host.settle { false }

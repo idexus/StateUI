@@ -92,7 +92,7 @@ extension MountedElement {
 
         // A layout program places its views as its run wrote them: laid out right to left and mirrored, across
         // is the other way there.
-        let turn = programPlacing?.layout.runDirection == .rightToLeft ? -1.0 : 1.0
+        let turn = programPlacing?.layout.placementDirection == .rightToLeft ? -1.0 : 1.0
         func along(_ move: Point) -> Point {
             Point(
                 x: drag.orientations.contains(.horizontal) ? move.x * turn : 0,
@@ -179,7 +179,7 @@ extension MountedElement {
         // Where the view stood as the hand took it, which the hand's own place in the view is measured from -
         // from its other edge where the run is mirrored, as the arithmetic reads the room.
         if report.phase == .began { dragOrigin = layout.programPlace(at: place)?.bounds ?? .zero }
-        let across = layout.runDirection == .rightToLeft ? dragOrigin.width - at.x : at.x
+        let across = layout.placementDirection == .rightToLeft ? dragOrigin.width - at.x : at.x
         layout.send(.itemDragUpdated, [
             .enumeration(report.phase.rawValue),
             .numbers([dragOrigin.x + across, dragOrigin.y + at.y]),

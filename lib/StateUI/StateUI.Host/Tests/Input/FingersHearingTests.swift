@@ -90,7 +90,7 @@ final class FingersHearingTests: XCTestCase {
         let (runtime, clock) = running(TurnedApplication(mirrors: mirrors))
         let dial = try XCTUnwrap(runtime.tree.root?.first(type: .motionLayout))
         XCTAssertTrue(dial.hearing.contains(.rotations))
-        XCTAssertEqual(dial.runDirection, mirrors ? .rightToLeft : .leftToRight)
+        XCTAssertEqual(dial.placementDirection, mirrors ? .rightToLeft : .leftToRight)
 
         dial.hear(.rotation(.began, degrees: 0), in: runtime)
         dial.hear(.rotation(.changed, degrees: 45), in: runtime)

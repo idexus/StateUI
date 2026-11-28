@@ -242,7 +242,7 @@ final class AndroidRuntime {
             runtime.core.setApplicationPhase(phase)
             return runtime.pump.turn()
         }
-        runtime.windowStateChanged(window, minimized: phase == .background, activated: phase == .active)
+        runtime.windowStateChanged(window, inBackground: phase == .background, activated: phase == .active)
     }
 
     /// The activity is finishing - Back, or the application finished it: the user closed its window, which hears it

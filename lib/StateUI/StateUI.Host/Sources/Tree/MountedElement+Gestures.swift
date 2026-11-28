@@ -347,7 +347,7 @@ extension MountedElement {
         // Laid out right to left, the run's turn is drawn the other way round, and so is the fingers'.
         let fingers = pinchOutbox
         pinchOutbox = []
-        let turn = runDirection == .rightToLeft ? -1.0 : 1
+        let turn = placementDirection == .rightToLeft ? -1.0 : 1
         for report in fingers {
             runtime.holds.fingers(
                 report.phase, scale: report.scale, degrees: report.degrees * turn,
@@ -393,13 +393,13 @@ extension MountedElement {
     /// left, the other way along.
     /// Design: docs/design/host/layout.md#right-to-left
     func alongRun(_ move: Point) -> [Double] {
-        [runDirection == .rightToLeft ? -move.x : move.x, move.y]
+        [placementDirection == .rightToLeft ? -move.x : move.x, move.y]
     }
 
     /// A point over the layout as the run's arithmetic reads it: right to left, turned about the middle of the room
     /// it last said it has.
     func inRun(_ point: Point) -> [Double] {
-        guard runDirection == .rightToLeft else { return [point.x, point.y] }
+        guard placementDirection == .rightToLeft else { return [point.x, point.y] }
         let width = laidOutRoom?.width ?? 0
         return [width - point.x, point.y]
     }

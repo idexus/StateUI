@@ -37,7 +37,7 @@ final class CountedView: NativeElement, ViewFrameReporter {
             holders?.childrenChanged()
         }
         viewFrameReadersChanged()
-        if !changed.isDisjoint(with: element.ownPlacementRun) { place() }
+        if !changed.isDisjoint(with: element.ownPlacementProperties) { place() }
     }
 
     func viewFrameReadersChanged() {
@@ -46,7 +46,7 @@ final class CountedView: NativeElement, ViewFrameReporter {
 
     func presentFrame(_ changed: Set<PropertyKey>) {
         bench.calls.presented += 1
-        if !changed.isDisjoint(with: element.ownPlacementRun) { place() }
+        if !changed.isDisjoint(with: element.ownPlacementProperties) { place() }
     }
 
     func orderChildren() {}

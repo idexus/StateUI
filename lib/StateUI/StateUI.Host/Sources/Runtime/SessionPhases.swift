@@ -30,7 +30,7 @@
 
     private struct Report {
         weak var window: MountedElement?
-        let minimized: Bool
+        let inBackground: Bool
         let activated: Bool
     }
 
@@ -59,15 +59,15 @@
     /// Nothing told yet.
     public init() {}
 
-    /// The toolkit told what `window` does now: whether it stands off the screen - minimized - and whether it is
-    /// activated.
-    public func report(_ window: MountedElement, minimized: Bool, activated: Bool) {
+    /// The toolkit told what `window` does now: whether it stands in the background - minimized, hidden, out of
+    /// sight - and whether it is activated.
+    public func report(_ window: MountedElement, inBackground: Bool, activated: Bool) {
         reports.removeAll { $0.window == nil || $0.window === window }
-        reports.append(Report(window: window, minimized: minimized, activated: activated))
+        reports.append(Report(window: window, inBackground: inBackground, activated: activated))
         if activated {
             front = window.enclosing(type: .scene)
             activations.removeAll { $0.window == nil || $0.window === window }
-            activations.append(Report(window: window, minimized: minimized, activated: true))
+            activations.append(Report(window: window, inBackground: inBackground, activated: true))
         }
     }
 
@@ -156,7 +156,7 @@
 
     /// Whether `window` stands off the screen: the application hidden, the window minimized or hidden by its scene.
     private func isStopped(_ window: MountedElement) -> Bool {
-        isHidden || reports.first { $0.window === window }?.minimized == true || isHiddenByScene(window)
+        isHidden || reports.first { $0.window === window }?.inBackground == true || isHiddenByScene(window)
     }
 
     /// Whether `window` is the one the user is in.

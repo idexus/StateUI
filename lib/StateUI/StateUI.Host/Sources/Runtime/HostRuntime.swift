@@ -187,8 +187,8 @@
     /// The toolkit told what `window` does now. It settles a turn later, with whatever else the toolkit tells in
     /// this one: a window deactivated as another is activated is one move.
     /// Design: docs/design/host/runtime.md#the-applications-phase
-    public func windowStateChanged(_ window: MountedElement, minimized: Bool, activated: Bool) {
-        sessionPhases.report(window, minimized: minimized, activated: activated)
+    public func windowStateChanged(_ window: MountedElement, inBackground: Bool, activated: Bool) {
+        sessionPhases.report(window, inBackground: inBackground, activated: activated)
         settleLater()
     }
 
@@ -313,7 +313,7 @@
     public static func toldOnClosing(_ window: MountedElement) -> [(handler: Int32, payload: [MemberValue])] {
         let told: [(handler: Int32?, payload: [MemberValue])] = [
             (window.handler(.destroying), []),
-            (window.enclosing(type: .scene)?.handler(.windowClosed), [window.id.hostValue]),
+            (window.enclosing(type: .scene)?.handler(.windowClosed), [window.id.memberValue]),
         ]
         return told.compactMap { each in each.handler.map { (handler: $0, payload: each.payload) } }
     }

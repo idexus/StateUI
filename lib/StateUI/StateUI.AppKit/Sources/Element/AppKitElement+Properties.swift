@@ -98,7 +98,7 @@ extension AppKitElement {
     func applyProperties(changed: Set<PropertyKey>) {
         guard let view else { return }
 
-        if !changed.subtracting(element.ownPlacementRun).isSubset(of: MountedElement.unmeasuredProperties) {
+        if !changed.subtracting(element.ownPlacementProperties).isSubset(of: MountedElement.unmeasuredProperties) {
             view.invalidateMeasurements()
         }
 

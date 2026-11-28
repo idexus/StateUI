@@ -145,7 +145,7 @@ extension GTKDriver {
         // a test window's own focus says nothing over it.
         for controller in runtime?.windows ?? [] { Self.quiet(controller.window) }
         let tell = { (window: MountedElement, minimized: Bool, activated: Bool) in
-            self.runtime?.runtime.windowStateChanged(window, minimized: minimized, activated: activated)
+            self.runtime?.runtime.windowStateChanged(window, inBackground: minimized, activated: activated)
         }
         switch act {
         case .answer(let button, let words):

@@ -225,7 +225,8 @@ final class GTKRuntime {
               let element = controller.element
         else { return }
         guard controller.window.statesChanged() else { return }
-        runtime.windowStateChanged(element, minimized: controller.window.isMinimized, activated: controller.window.isActive)
+        runtime.windowStateChanged(
+            element, inBackground: controller.window.isMinimized, activated: controller.window.isActive)
         followFrames()
     }
 

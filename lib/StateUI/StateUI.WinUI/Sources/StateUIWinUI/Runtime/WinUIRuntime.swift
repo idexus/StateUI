@@ -141,7 +141,7 @@ final class WinUIRuntime {
         guard let controller = windows.first(where: { $0.window.number == number }), !controller.window.isClosed,
               let element = controller.element
         else { return }
-        runtime.windowStateChanged(element, minimized: minimized, activated: activated)
+        runtime.windowStateChanged(element, inBackground: minimized, activated: activated)
     }
 
     /// The window numbered `number` closed: one the tree closed tells nothing; one the user closed is heard by it

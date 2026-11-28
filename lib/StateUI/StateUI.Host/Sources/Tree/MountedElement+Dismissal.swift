@@ -28,7 +28,7 @@ extension MountedElement {
     func dismiss(_ way: ScreenDirection, from offset: Point, velocity: Point, told: Point, in runtime: HostRuntime) {
         guard let rule = interaction?.drag?.dismissal else { return }
 
-        let mirrored = programPlacing?.layout.runDirection == .rightToLeft
+        let mirrored = programPlacing?.layout.placementDirection == .rightToLeft
         let flown: ScreenDirection = mirrored && way == .left ? .right : mirrored && way == .right ? .left : way
         // Where the view stands with no hand on it: a layout's view is shown where the hand left it, that far
         // from the place it is measured from.

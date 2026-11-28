@@ -801,7 +801,7 @@
     func directionTurned(arrangingItself: Bool) {
         native.directionChanged()
         // A motion layout's run stands in its direction: presented again, it turns with it.
-        if !ownPlacementRun.isEmpty { native.presentFrame(ownPlacementRun) }
+        if !ownPlacementProperties.isEmpty { native.presentFrame(ownPlacementProperties) }
         if arrangingItself, !children.isEmpty { native.arrangeChildren() }
         for child in children where child.inheritsDirection {
             child.directionTurned(arrangingItself: true)
@@ -1097,7 +1097,7 @@
     /// Design: docs/design/host/tree.md#a-frame-arranges-what-moved
     private func presentFrame(_ changed: Set<PropertyKey>) -> FrameImpact {
         native.presentFrame(changed)
-        let moved = changed.subtracting(ownPlacementRun).subtracting([.parameters])
+        let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])
         return FrameImpact(
             arrangesChildren: !moved.subtracting(Self.drawnOverProperties).isEmpty,
             arrangesParent: !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),

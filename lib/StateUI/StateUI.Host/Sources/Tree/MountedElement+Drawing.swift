@@ -61,24 +61,24 @@ extension MountedElement {
         return run.drawing(of: index)
     }
 
-    /// The property a layout's own placing run is presented under, where the element runs a layout program: the
-    /// run moves the children without changing what the layout measures.
-    public var ownPlacementRun: Set<PropertyKey> {
+    /// The properties a layout's own placing is presented under, where the element runs a layout program: its
+    /// placements move the children without changing what the layout measures.
+    public var ownPlacementProperties: Set<PropertyKey> {
         layoutProgram != nil ? [.area] : []
     }
 
-    /// The places the layout program gives the element's children, one each, standing in the run's direction - kept
-    /// as it leaves, the places it last showed; nil where the element runs none.
+    /// The places the layout program gives the element's children, one each, standing in its placement direction -
+    /// kept as it leaves, the places it last showed; nil where the element runs none.
     /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
     public var placements: HostPlacements? {
         guard layoutProgram != nil || (staysDrawn && !programPlaces.isEmpty) else { return nil }
-        return HostPlacements(places: programPlaces, direction: runDirection)
+        return HostPlacements(places: programPlaces, direction: placementDirection)
     }
 
-    /// The direction a motion layout's run and the hand over it stand in: right to left only where the layout mirrors
-    /// (`MotionLayoutContract.mirrorsRightToLeft`) and lays out right to left - as written otherwise.
+    /// The direction a motion layout's placements and the hand over them stand in: right to left only where the
+    /// layout mirrors (`MotionLayoutContract.mirrorsRightToLeft`) and lays out right to left - as written otherwise.
     /// Design: docs/design/host/layout.md#right-to-left
-    public var runDirection: LayoutDirection {
+    public var placementDirection: LayoutDirection {
         value(.mirrorsRightToLeft)?.bool == true ? layoutDirection : .leftToRight
     }
 }

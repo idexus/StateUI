@@ -495,14 +495,14 @@ final class MountedTreeTests: XCTestCase {
         stack.children = .arranged([layout("mirrored", mirrors: true), layout("written", mirrors: false)])
         tree.apply(stack, complete: true)
         let (mirrored, written) = (tree.root!.children[0], tree.root!.children[1])
-        XCTAssertEqual([mirrored.runDirection, written.runDirection], [.leftToRight, .leftToRight])
+        XCTAssertEqual([mirrored.placementDirection, written.placementDirection], [.leftToRight, .leftToRight])
         log.presented.removeAll()
 
         locale.writingDirection = .rightToLeft
         tree.followTheLanguagesDirection()
 
         XCTAssertEqual(log.presented["mirrored"], [.area], "its run presented again")
-        XCTAssertEqual([mirrored.runDirection, written.runDirection], [.rightToLeft, .leftToRight])
+        XCTAssertEqual([mirrored.placementDirection, written.placementDirection], [.rightToLeft, .leftToRight])
     }
 
     /// A PATCH SAYING ONLY A NEW INTERACTION REACHES THE NATIVE CONTROL: the hand's program is the native half's to

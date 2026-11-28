@@ -32,7 +32,7 @@
     @MainActor public func element(in root: MountedElement?) -> MountedElement? {
         guard let scene = SceneValues.scenes(of: root).first(where: { SceneValues.key(of: $0) == self.scene })
         else { return nil }
-        return scene.windows.first { $0.id.hostValue.string == key }
+        return scene.windows.first { $0.id.memberValue.string == key }
     }
 
     /// `call`'s arguments after the window it names - all of them for an act no window asks.

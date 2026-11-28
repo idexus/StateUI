@@ -155,7 +155,7 @@ final class UIKitRuntime {
     /// `window`'s lifecycle moved: the host layer settles what that means for it, its scene and the application.
     func window(_ window: MountedElement, movedTo phase: SessionPhase) {
         roster.windows.first { $0.0 === window }?.1.toldPhase = phase
-        runtime.windowStateChanged(window, minimized: phase == .background, activated: phase == .active)
+        runtime.windowStateChanged(window, inBackground: phase == .background, activated: phase == .active)
     }
 
     /// A window that came to stand in a scene already in front, or already behind, hears where it stands: its scene

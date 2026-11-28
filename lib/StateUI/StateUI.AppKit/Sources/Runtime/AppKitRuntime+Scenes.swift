@@ -122,7 +122,7 @@ extension AppKitRuntime {
     func windowStateChanged(_ controller: AppKitWindowController) {
         guard !controller.closingFromTree, let element = controller.element else { return }
         // Main, not key: a sheet, an alert or a file panel over the window takes the key, never the user's window.
-        runtime.windowStateChanged(element, minimized: controller.isMinimized, activated: controller.isMain)
+        runtime.windowStateChanged(element, inBackground: controller.isMinimized, activated: controller.isMain)
         followFrames()
     }
 

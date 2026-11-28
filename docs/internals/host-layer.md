@@ -116,7 +116,7 @@ every host:
 | a split view's sidebar showed or hid | `HostRuntime.sidebarShown` |
 | the user went back | `HostRuntime.goBack` with the window's `backNavigation` |
 | the theme, locale, power or network changed | `HostRuntime.environmentChanged` |
-| a window was activated, deactivated or minimized | `HostRuntime.windowStateChanged` |
+| a window was activated, deactivated, or went into the background - minimized, hidden, out of sight | `HostRuntime.windowStateChanged` |
 | the whole application was hidden or shown | `HostRuntime.applicationHidden` |
 | the user closed a window | `HostRuntime.userClosed` |
 | the application ends | `HostRuntime.ending` |
@@ -266,7 +266,7 @@ toolkit's calls:
   its number and finds nothing once it has gone. Both draw from the process's
   one count, **`HostNumbers`**, so no number is given twice.
   ([Held by number](../design/host/tree.md#held-by-number))
-- **`ElementID.hostValue`** is a key as an event carries it: an author's name
+- **`ElementID.memberValue`** is a key as an event carries it: an author's name
   as its text, a counted key as its number.
 
 ## Windows

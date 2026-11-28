@@ -195,7 +195,7 @@ final class WebRuntime {
     /// Design: docs/design/platforms/web/runtime.md#the-window
     func pageChanged(_ state: (shown: Bool, focused: Bool)) {
         guard let window = roster.windows.first?.element else { return }
-        runtime.windowStateChanged(window, minimized: !state.shown, activated: state.shown && state.focused)
+        runtime.windowStateChanged(window, inBackground: !state.shown, activated: state.shown && state.focused)
     }
 
     /// How far a phone's keyboard stands over the page's foot now, in CSS pixels.
