@@ -2,4 +2,4 @@
 Button: ✅
 Button.iconSide: cannot read iconSide of Button - Android's driver has no path for it yet
 Button.iconSpacing: cannot read iconSpacing of Button - Android's driver has no path for it yet
-Button.role: ☑️ Android draws no look for the way out or a destructive action, only the main action's colored button.
+Button.role: ☑️ Android draws the main action's colored button and a destructive action's words in the theme's error color; the way out has no look of its own.

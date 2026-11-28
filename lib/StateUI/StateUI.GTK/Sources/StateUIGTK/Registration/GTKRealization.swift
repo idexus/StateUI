@@ -173,8 +173,8 @@ enum GTKRealization {
         .complete(PageContract.navigatingFrom),
         .notPlanned(PopupElementContract.closed, on: PickerContract.self, reason: "GTK's drop-down tells no one its list opened or closed."),
         .notPlanned(TextAlignmentElementContract.horizontalTextAlignment, on: PickerContract.self,
-            reason: "GTK's drop-down draws its choice with the factory "
-            + "that draws its list: the choice alone takes no alignment without redrawing GNOME's list."),
+            reason: "GTK's drop-down draws its selected option with the factory "
+            + "that draws its list: the selected option alone takes no alignment without redrawing GNOME's list."),
         .notPlanned(PopupElementContract.isOpen, on: PickerContract.self, reason: "GTK's drop-down tells no one its list opened or closed."),
         .notPlanned(PopupElementContract.opened, on: PickerContract.self, reason: "GTK's drop-down tells no one its list opened or closed."),
         .notPlanned(TintElementContract.tint, on: PickerContract.self,

@@ -4,7 +4,7 @@ Window.created: ✅
 Window.destroying: ✓ close on Window: the notice the browser gives as it leaves the page, told by the driver: a page closes no tab
 Window.floatsOnTop: – A page keeps no browser window above the others: the system stacks them.
 Window.height: – A page sizes no browser window: the user does, and the page fills it.
-Window.hidesWhenInactive: – The browser shows a page whenever its tab shows, whichever application the user is in.
+Window.hidesWhenInactive: – The browser shows a page whenever its tab shows, whichever other scene of the application is in front.
 Window.isMaximizable: – A page asks nothing of how the browser's window is resized.
 Window.isMinimizable: – A page asks nothing of how the browser's window is put away.
 Window.maximumHeight: – A page bounds no browser window: the user sizes it.

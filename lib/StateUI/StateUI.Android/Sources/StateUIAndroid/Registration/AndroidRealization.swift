@@ -49,7 +49,8 @@ enum AndroidRealization {
         .notPlanned(ButtonMenuElementContract.showsMenuArrow, on: ToolbarButtonContract.self,
             reason: "An Android bar's action shows no arrow: its menu opens from its touch."),
         .partial(ButtonContract.role,
-            missing: "Android draws no look for the way out or a destructive action, only the main action's colored button."),
+            missing: "Android draws the main action's colored button and a destructive action's words in the theme's "
+                + "error color; the way out has no look of its own."),
         .complete(ToggleElementContract.isOn, on: MenuToggleContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: MenuItemContract.self),
         .complete(ShortcutElementContract.keyboardShortcut, on: MenuToggleContract.self),
@@ -193,7 +194,8 @@ enum AndroidRealization {
         .notPlanned(WindowContract.floatsOnTop,
             reason: "Android stacks windows itself: an activity keeps none above the others."),
         .notPlanned(WindowContract.hidesWhenInactive,
-            reason: "Android shows an activity itself: it hides none while another application is in front."),
+            reason: "Android shows an activity itself: it hides none while another scene of the application is in "
+                + "front."),
         .notPlanned(WindowContract.isMaximizable,
             reason: "Any Android window may fill the screen: an activity keeps none from it."),
         .notPlanned(WindowContract.isMinimizable,

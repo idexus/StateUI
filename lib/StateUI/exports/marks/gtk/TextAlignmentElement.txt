@@ -1,5 +1,5 @@
 # revision 2.1
-Picker.horizontalTextAlignment: – GTK's drop-down draws its choice with the factory that draws its list: the choice alone takes no alignment without redrawing GNOME's list.
+Picker.horizontalTextAlignment: – GTK's drop-down draws its selected option with the factory that draws its list: the selected option alone takes no alignment without redrawing GNOME's list.
 SearchField.horizontalTextAlignment: ✅
 Text.horizontalTextAlignment: ✅
 TextEditor.horizontalTextAlignment: ✅

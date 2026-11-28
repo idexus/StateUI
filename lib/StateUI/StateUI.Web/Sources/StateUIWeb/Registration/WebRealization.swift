@@ -154,7 +154,8 @@ enum WebRealization {
         .notPlanned(WindowContract.height,
             reason: "A page sizes no browser window: the user does, and the page fills it."),
         .notPlanned(WindowContract.hidesWhenInactive,
-            reason: "The browser shows a page whenever its tab shows, whichever application the user is in."),
+            reason: "The browser shows a page whenever its tab shows, whichever other scene of the application is "
+                + "in front."),
         .notPlanned(WindowContract.isMaximizable,
             reason: "A page asks nothing of how the browser's window is resized."),
         .notPlanned(WindowContract.isMinimizable,
