@@ -236,7 +236,7 @@ final class AndroidButtonViewTests: XCTestCase {
             host.layOut()
             let save = try XCTUnwrap(host.views(AndroidButtonView.self).first)
 
-            XCTAssertTrue(Java.callBool(save.reference, Self.performLongClick), "held, it opens its menu")
+            XCTAssertTrue(Java.callBool(save.reference, Self.performLongClick), "long-pressed, it opens its menu")
             drags.wrappedValue = false
             host.runtime.pump.turn()
             XCTAssertTrue(Java.callBool(save.reference, Self.performLongClick), "and so where it cannot be dragged")

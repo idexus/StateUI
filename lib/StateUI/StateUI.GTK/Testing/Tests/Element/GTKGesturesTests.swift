@@ -33,7 +33,7 @@ private struct TapsPage: View {
     }
 }
 
-/// A row held - waiting a minute - or tapped, and what it heard; a row held after a moment.
+/// A row long-pressed - waiting a minute - or tapped, and what it heard; a row long-pressed after a moment.
 private struct LongPressPage: View {
     @State private var said = ""
 
@@ -44,7 +44,7 @@ private struct LongPressPage: View {
                 .width(200)
                 .height(40)
                 .onTapped { said += "tapped; " }
-                .onLongPressed(minimum: .seconds(60)) { said += "held; " }
+                .onLongPressed(minimum: .seconds(60)) { said += "longPressed; " }
             HStack { Text("short") }
                 .width(200)
                 .height(40)
@@ -177,17 +177,17 @@ final class GTKGesturesTests: XCTestCase {
             XCTAssertEqual(rows.dropFirst().first?.listening?.longPressTime, gtks / 2, "half GTK's time, the least it waits")
 
             let press = try XCTUnwrap(listening.controllers[.taps]?.last)
-            let hold = try XCTUnwrap(listening.controllers[.longPresses]?.first)
+            let longPress = try XCTUnwrap(listening.controllers[.longPresses]?.first)
             GTKTestHost.emit(press, "drag-begin", [20, 20])
-            GTKTestHost.emit(hold, "pressed", [20, 20])
+            GTKTestHost.emit(longPress, "pressed", [20, 20])
             GTKTestHost.emit(press, "drag-end", [0, 0])
-            host.settle { host.texts.first == "said held; " }
-            XCTAssertEqual(host.texts.first, "said held; ", "held, and its release no tap")
+            host.settle { host.texts.first == "said longPressed; " }
+            XCTAssertEqual(host.texts.first, "said longPressed; ", "long-pressed, and its release no tap")
 
             GTKTestHost.emit(press, "drag-begin", [20, 20])
             GTKTestHost.emit(press, "drag-end", [0, 0])
-            host.settle { host.texts.first == "said held; tapped; " }
-            XCTAssertEqual(host.texts.first, "said held; tapped; ")
+            host.settle { host.texts.first == "said longPressed; tapped; " }
+            XCTAssertEqual(host.texts.first, "said longPressed; tapped; ")
         }
     }
 

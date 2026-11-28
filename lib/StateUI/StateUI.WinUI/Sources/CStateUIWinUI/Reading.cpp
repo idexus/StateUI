@@ -368,14 +368,14 @@ namespace {
     }
 
     /// How the menu of the action's control `element` opens: by a split button's arrow ("split"), a drop-down
-    /// button's click showing its chevron ("arrow"), a button's click ("click") or held ("held"); empty for none.
+    /// button's click showing its chevron ("arrow"), a button's click ("click") or a long press ("longPress"); empty for none.
     std::string menuOpens(IInspectable const &element) {
         if (element.try_as<controls::SplitButton>()) return "split";
         if (element.try_as<controls::DropDownButton>()) return "arrow";
         auto button = element.try_as<controls::Button>();
         if (!button) return "";
         if (button.Flyout()) return "click";
-        return button.ContextFlyout() ? "held" : "";
+        return button.ContextFlyout() ? "longPress" : "";
     }
 
     /// The actions at the leading edge, "|", those at the trailing edge, "|", those behind "more" - each by `said`,

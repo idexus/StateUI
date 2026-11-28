@@ -693,13 +693,13 @@ extern "C" void stateui_winui_split_set_actions(
 }
 
 extern "C" void stateui_winui_split_set_action_menu(
-    StateUIObjectRef handle, int32_t place, bool held, int32_t first, int32_t const *kinds, char const *const *titles,
+    StateUIObjectRef handle, int32_t place, bool longPress, int32_t first, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto head = paneHead(borrow<controls::SplitView>(handle));
-        setActionMenu(headEdges(head), winrt::unbox_value<int64_t>(head.Tag()), place, held, first, kinds,
+        setActionMenu(headEdges(head), winrt::unbox_value<int64_t>(head.Tag()), place, longPress, first, kinds,
                       titles, enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
         report("giving a split view's sidebar action its menu");
@@ -751,13 +751,13 @@ extern "C" void stateui_winui_bottom_toolbar_set_actions(
 }
 
 extern "C" void stateui_winui_bottom_toolbar_set_action_menu(
-    StateUIObjectRef handle, int32_t place, bool held, int32_t first, int32_t const *kinds, char const *const *titles,
+    StateUIObjectRef handle, int32_t place, bool longPress, int32_t first, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto foot = borrow<controls::Grid>(handle);
-        setActionMenu(headEdges(foot), winrt::unbox_value<int64_t>(foot.Tag()), place, held, first, kinds, titles,
+        setActionMenu(headEdges(foot), winrt::unbox_value<int64_t>(foot.Tag()), place, longPress, first, kinds, titles,
                       enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
         report("giving an action of a page's bar at its foot its menu");

@@ -57,7 +57,7 @@ final class WinUIButtonMenuTests: XCTestCase {
                 WinUIStrings.read { stateui_winui_read(titleBar.handle, "action \(place) menuOpens", $0, $1) }
             }
 
-            XCTAssertEqual(opens, ["split", "arrow", "click", "held"])
+            XCTAssertEqual(opens, ["split", "arrow", "click", "longPress"])
         }
     }
 

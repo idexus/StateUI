@@ -36,7 +36,7 @@ final class GTKButtonViewTests: XCTestCase {
 
             shown.wrappedValue = false
             host.settle { host.views(GTKButtonView.self).isEmpty && GTKContextMenu.shownCount < menus }
-            XCTAssertEqual(GTKContextMenu.shownCount, menus - 1, "the held menu outlived its button")
+            XCTAssertEqual(GTKContextMenu.shownCount, menus - 1, "the long press's menu outlived its button")
         }
         XCTAssertEqual(Self.criticals, 0, "GTK said a critical as the button left")
     }
@@ -59,7 +59,7 @@ final class GTKButtonViewTests: XCTestCase {
 
             shown.wrappedValue = false
             host.settle { GTKContextMenu.shownCount < menus }
-            XCTAssertEqual(GTKContextMenu.shownCount, menus - 1, "the held menu outlived the bar's button")
+            XCTAssertEqual(GTKContextMenu.shownCount, menus - 1, "the long press's menu outlived the bar's button")
         }
     }
 

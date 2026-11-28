@@ -220,13 +220,13 @@ extern "C" void stateui_winui_button_set_menu(
 }
 
 extern "C" void stateui_winui_title_bar_set_action_menu(
-    StateUIObjectRef handle, int32_t place, bool held, int32_t first, int32_t const *kinds, char const *const *titles,
+    StateUIObjectRef handle, int32_t place, bool longPress, int32_t first, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto bar = borrow<controls::TitleBar>(handle);
-        setActionMenu(actionEdges(bar), winrt::unbox_value<int64_t>(bar.Tag()), place, held, first, kinds, titles,
+        setActionMenu(actionEdges(bar), winrt::unbox_value<int64_t>(bar.Tag()), place, longPress, first, kinds, titles,
                       enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
         report("giving a bar's action its menu");
@@ -234,7 +234,7 @@ extern "C" void stateui_winui_title_bar_set_action_menu(
 }
 
 void stateui::setActionMenu(
-    ActionEdges const &edges, int64_t view, int32_t place, bool held, int32_t first, int32_t const *kinds,
+    ActionEdges const &edges, int64_t view, int32_t place, bool longPress, int32_t first, int32_t const *kinds,
     char const *const *titles, bool const *enabled, char const *const *identifiers, char const *const *icons,
     bool const *destructive, int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
@@ -246,10 +246,10 @@ void stateui::setActionMenu(
         writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                      destructive[index], keys[index], modifiers[index], givesWay[index]);
     }
-    // A split button's arrow opens it; held, it is the button's context menu - press and hold, or the mouse's other
+    // A split button's arrow opens it; on a long press, it is the button's context menu - press and hold, or the mouse's other
     // button - as a long-press button's; else the button's click opens it.
     if (auto split = button.try_as<controls::SplitButton>()) split.Flyout(flyout);
-    else if (held) button.ContextFlyout(flyout);
+    else if (longPress) button.ContextFlyout(flyout);
     else button.as<controls::Button>().Flyout(flyout);
 }
 

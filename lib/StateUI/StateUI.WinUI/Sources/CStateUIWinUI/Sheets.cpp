@@ -187,13 +187,13 @@ extern "C" void stateui_winui_sheet_set_actions(
 }
 
 extern "C" void stateui_winui_sheet_set_action_menu(
-    StateUIObjectRef handle, int32_t place, bool held, int32_t first, int32_t const *kinds, char const *const *titles,
+    StateUIObjectRef handle, int32_t place, bool longPress, int32_t first, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,
     int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count
 ) {
     try {
         auto sheet = borrow<controls::Grid>(handle);
-        setActionMenu(sheetActionEdges(sheet), winrt::unbox_value<int64_t>(headOf(sheet).Tag()), place, held, first,
+        setActionMenu(sheetActionEdges(sheet), winrt::unbox_value<int64_t>(headOf(sheet).Tag()), place, longPress, first,
                       kinds, titles, enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
         report("giving a sheet's action its menu");

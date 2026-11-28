@@ -842,7 +842,7 @@ void stateui_winui_sheet_set_actions(StateUIObjectRef sheet, char const *const *
                                      int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                      int32_t const *states, int32_t const *openings,
                                          int32_t const *capsules, int32_t count);
-void stateui_winui_sheet_set_action_menu(StateUIObjectRef sheet, int32_t place, bool held, int32_t first,
+void stateui_winui_sheet_set_action_menu(StateUIObjectRef sheet, int32_t place, bool longPress, int32_t first,
                                          int32_t const *kinds, char const *const *titles, bool const *enabled,
                                          char const *const *identifiers, char const *const *icons,
                                          bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -1287,9 +1287,9 @@ void stateui_winui_title_bar_set_actions(StateUIObjectRef bar, char const *const
                                          int32_t const *capsules, int32_t count);
 
 /// The menu of the title bar's action at `place`, written as a context menu is (`stateui_winui_set_context_menu`), its
-/// items' choices told from `first` on: the flyout its click opens, or - `held` - its context menu, press and hold or
+/// items' choices told from `first` on: the flyout its click opens, or - `longPress` - its context menu, press and hold or
 /// the mouse's other button opening it.
-void stateui_winui_title_bar_set_action_menu(StateUIObjectRef bar, int32_t place, bool held, int32_t first,
+void stateui_winui_title_bar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, int32_t first,
                                              int32_t const *kinds, char const *const *titles, bool const *enabled,
                                              char const *const *identifiers, char const *const *icons,
                                              bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -1336,7 +1336,7 @@ void stateui_winui_split_set_actions(StateUIObjectRef split, char const *const *
                                      int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                      int32_t const *states, int32_t const *openings,
                                          int32_t const *capsules, int32_t count);
-void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, bool held, int32_t first,
+void stateui_winui_split_set_action_menu(StateUIObjectRef split, int32_t place, bool longPress, int32_t first,
                                          int32_t const *kinds, char const *const *titles, bool const *enabled,
                                          char const *const *identifiers, char const *const *icons,
                                          bool const *destructive, int32_t const *keys, int32_t const *modifiers,
@@ -1352,7 +1352,7 @@ void stateui_winui_bottom_toolbar_set_actions(StateUIObjectRef bar, char const *
                                         int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                         int32_t const *states, int32_t const *openings, int32_t const *capsules,
                                         int32_t count);
-void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t place, bool held, int32_t first,
+void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, int32_t first,
                                             int32_t const *kinds, char const *const *titles, bool const *enabled,
                                             char const *const *identifiers, char const *const *icons,
                                             bool const *destructive, int32_t const *keys, int32_t const *modifiers,

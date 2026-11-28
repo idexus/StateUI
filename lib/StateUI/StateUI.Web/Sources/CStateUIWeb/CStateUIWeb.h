@@ -82,18 +82,18 @@ STATEUI_WEB(listen) void stateui_web_listen(int32_t element, const char *event, 
 /// Calls listener `listener` whenever the relay hears `kind` - a `WebListenerKind` - on the element.
 STATEUI_WEB(hear) void stateui_web_hear(int32_t element, int32_t kind, int32_t listener);
 
-/// Calls listener `listener` whenever the user asks for the element's menu: a right click, or a finger held `hold`
+/// Calls listener `listener` whenever the user asks for the element's menu: a right click, or a finger held down `time`
 /// milliseconds no farther than `reach` points from where it pressed.
-STATEUI_WEB(listen_menu) void stateui_web_listen_menu(int32_t element, double hold, double reach, int32_t listener);
+STATEUI_WEB(listen_menu) void stateui_web_listen_menu(int32_t element, double time, double reach, int32_t listener);
 
 /// Calls listener `listener` whenever the user holds the element down - a finger, a pen or the mouse's main button -
-/// `hold` milliseconds no farther than `fingerReach` points from where a finger pressed, `reach` for the others; the
+/// `time` milliseconds no farther than `fingerReach` points from where a finger pressed, `reach` for the others; the
 /// long press's click is taken.
 STATEUI_WEB(listen_long_press) void stateui_web_listen_long_press(
-    int32_t element, double hold, double fingerReach, double reach, int32_t listener);
+    int32_t element, double time, double fingerReach, double reach, int32_t listener);
 
-/// Makes the element's hold wait `hold` milliseconds.
-STATEUI_WEB(long_press_time) void stateui_web_long_press_time(int32_t element, double hold);
+/// Makes the element's long press wait `time` milliseconds.
+STATEUI_WEB(long_press_time) void stateui_web_long_press_time(int32_t element, double time);
 
 /// What the event a listener is hearing carries: 0 how many clicks it counts, 1 and 2 where the pointer is from the
 /// listening element's top left corner; 3 the pointer's number, 4 and 5 where it is on the page, 6 its kind - 0 a

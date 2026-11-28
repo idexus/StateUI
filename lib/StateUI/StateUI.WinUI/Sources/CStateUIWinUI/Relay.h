@@ -349,7 +349,7 @@ namespace stateui {
 
     /// Gives the action at `place` on `edges` its menu, as `stateui_winui_title_bar_set_action_menu` says.
     void setActionMenu(
-        ActionEdges const &edges, int64_t view, int32_t place, bool held, int32_t first, int32_t const *kinds,
+        ActionEdges const &edges, int64_t view, int32_t place, bool longPress, int32_t first, int32_t const *kinds,
         char const *const *titles, bool const *enabled, char const *const *identifiers, char const *const *icons,
         bool const *destructive, int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count);
 

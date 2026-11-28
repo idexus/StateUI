@@ -316,7 +316,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         switch opening {
         // The menu opens as the button is pressed, and stays pressed while it is open.
         case .click: pressed(showMenu)
-        case .longPress: held()
+        case .longPress: longPressed()
         // AppKit tracks the press inside this call, until the button is let go.
         case .none, .arrow: super.mouseDown(with: event)
         }
@@ -334,7 +334,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
 
     /// A long-press button: let go before the long press's delay, its click; held past it, its menu opens
     /// (`AppKitMenuPress`).
-    private func held() {
+    private func longPressed() {
         pressed {
             switch AppKitMenuPress.follow(on: self) {
             case .click: onClicked?()

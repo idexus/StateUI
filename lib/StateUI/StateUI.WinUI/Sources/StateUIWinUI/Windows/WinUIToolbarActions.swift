@@ -82,13 +82,13 @@ struct WinUIToolbarActions {
         }
     }
 
-    /// The menus the actions' buttons open, each with its action's place, whether it is held, and its items told from
-    /// where the items of those before it end: on the bar, its menu - a split button's arrow's, a click's, or held;
-    /// behind "more", what it offers there, its click opening it.
+    /// The menus the actions' buttons open, each with its action's place, whether a long press opens it, and its
+    /// items told from where the items of those before it end: on the bar, its menu - a split button's arrow's, a
+    /// click's, or a long press's; behind "more", what it offers there, its click opening it.
     /// Design: docs/design/platforms/winui/pages.md#the-windows-chrome
     private static func menus(
         of actions: [WinUIToolbarAction], places: [Int32]
-    ) -> [(place: Int32, held: Bool, first: Int32, menu: WinUIMenu)] {
+    ) -> [(place: Int32, longPress: Bool, first: Int32, menu: WinUIMenu)] {
         var first: Int32 = 0
         return zip(actions.indices, actions).compactMap { place, action in
             guard let opened = action.menu else { return nil }
@@ -107,8 +107,8 @@ struct WinUIToolbarActions {
         case .pane: stateui_winui_split_set_action_menu
         case .foot: stateui_winui_bottom_toolbar_set_action_menu
         }
-        for (place, held, first, menu) in Self.menus(of: actions, places: places) {
-            menu.relayed { set(handle, place, held, first, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9) }
+        for (place, longPress, first, menu) in Self.menus(of: actions, places: places) {
+            menu.relayed { set(handle, place, longPress, first, $0, $1, $2, $3, $4, $5, $6, $7, $8, $9) }
         }
     }
 }

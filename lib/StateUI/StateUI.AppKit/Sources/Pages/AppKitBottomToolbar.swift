@@ -109,7 +109,7 @@ final class AppKitBottomToolbar: NSView {
             button.toolTip = action.title
             return button
         }
-        let held = action.menu.map { menu in
+        let longPress = action.menu.map { menu in
             let button = AppKitBarLongPressButton()
             button.offered.autoenablesItems = false
             AppKitMenus.items(menu.entries).forEach { item in
@@ -118,7 +118,7 @@ final class AppKitBottomToolbar: NSView {
             }
             return button
         }
-        let button = held ?? NSButton()
+        let button = longPress ?? NSButton()
         (button.title, button.target, button.action) = (action.image == nil ? action.title : "", self, #selector(choose(_:)))
         button.image = action.image
         button.imagePosition = action.image == nil ? .noImage : .imageOnly

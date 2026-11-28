@@ -18,13 +18,13 @@ final class GTKButtonView: GTKView {
     /// The gesture a press and its end come through, wherever it ends.
     let press: OpaquePointer
 
-    /// How the button opens its menu, which makes its control: GTK's button - holding a menu opened as it is held -
+    /// How the button opens its menu, which makes its control: GTK's button - holding a menu opened on a long press -
     /// its menu button, or libadwaita's split button.
     let opening: ResolvedButtonMenuOpening
 
     /// A button, or one that stays pressed in while what it turns on is on - or, holding a menu, GTK's menu button
     /// opening it, libadwaita's split button, its click its own and its menu behind the arrow, or GTK's button
-    /// opening it as it is held.
+    /// opening it on a long press.
     /// Design: docs/design/views/controls.md#a-buttons-menu
     init(toggles: Bool = false, menu opening: ResolvedButtonMenuOpening = .none) {
         press = gtk_gesture_drag_new()!
@@ -174,7 +174,11 @@ final class GTKButtonView: GTKView {
         case .click: gtk_menu_button_set_menu_model(widget.opaque, g_menu_model(menu.model))
         case .arrow: adw_split_button_set_menu_model(widget.opaque, g_menu_model(menu.model))
         case .longPress:
-            if let held { held.show(menu) } else { held = GTKContextMenu(menu, on: widget, heldByMouse: true) }
+            if let longPressMenu {
+                longPressMenu.show(menu)
+            } else {
+                longPressMenu = GTKContextMenu(menu, on: widget, longPressedByMouse: true)
+            }
         case .none: break
         }
         gtk_widget_insert_action_group(widget, menu.group, OpaquePointer(menu.actions))
@@ -182,14 +186,14 @@ final class GTKButtonView: GTKView {
 
     /// The menu a long-press button opens, where it is long-pressed or clicked with the secondary button; one let go is
     /// taken off.
-    private var held: GTKContextMenu? {
-        didSet { if held !== oldValue { oldValue?.remove() } }
+    private var longPressMenu: GTKContextMenu? {
+        didSet { if longPressMenu !== oldValue { oldValue?.remove() } }
     }
 
-    /// Takes the held menu off before the widget goes, as the view takes its context menu off: a bar's button
+    /// Takes the long press's menu off before the widget goes, as the view takes its context menu off: a bar's button
     /// leaves with no element's farewell.
     isolated deinit {
-        held?.remove()
+        longPressMenu?.remove()
     }
 
     /// Whether a menu button shows the arrow saying its click opens the menu.
@@ -391,9 +395,9 @@ final class GTKButtonView: GTKView {
     }
 
     override func detach() {
-        // The held menu first, as the view's context menu is: the view lets go of every popover it still holds, the
-        // held menu's among them, and a popover let go of twice is a widget gone.
-        held = nil
+        // The long press's menu first, as the view's context menu is: the view lets go of every popover it still
+        // holds, the long press's menu among them, and a popover let go of twice is a widget gone.
+        longPressMenu = nil
         super.detach()
         (onClicked, onPressed, onReleased) = (nil, nil, nil)
     }

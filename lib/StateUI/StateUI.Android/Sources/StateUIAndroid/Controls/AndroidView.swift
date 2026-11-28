@@ -342,11 +342,12 @@ class AndroidView {
     /// took it - else Android goes on to its context menu.
     /// Design: docs/design/platforms/android/controls.md#a-long-press
     func longClicked() -> Bool {
-        let held = listening.hearing.contains(.longPresses) && press.longPressed() && onHeard?(.longPress) == true
-        return startDrag() || held
+        let tookLongPress =
+            listening.hearing.contains(.longPresses) && press.longPressed() && onHeard?(.longPress) == true
+        return startDrag() || tookLongPress
     }
 
-    /// Whether a long press is the view's to decide: it is held, it can be dragged, or - a button's menu - holds its
+    /// Whether a long press is the view's to decide: it hears one, it can be dragged, or - a button's menu - holds its
     /// own.
     var takesLongPress: Bool {
         listening.hearing.contains(.longPresses) || offered.words != nil

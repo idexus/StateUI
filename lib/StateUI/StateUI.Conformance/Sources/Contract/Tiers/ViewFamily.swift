@@ -1061,7 +1061,7 @@
 
             try s.perform(.longPress, on: view)
             s.settle { heard.values.contains("longPressed") }
-            s.expect(heard.values, ["longPressed"], "held, and its release no tap")
+            s.expect(heard.values, ["longPressed"], "long-pressed, and its release no tap")
             try s.perform(.tap(count: 1), on: view)
             s.turn()
             s.expect(heard.values.filter { $0 == "longPressed" }, ["longPressed"], "a tap is no long press")
