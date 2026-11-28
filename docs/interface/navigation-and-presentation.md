@@ -723,7 +723,7 @@ VStack { … }
 phone's bottom toolbar, a desktop's thin status bar - by the same rules:
 groups, positions, order and the overflow. Words nobody chooses are a
 `ToolbarLabel`, on either bar, its picture before them; behind the overflow
-it is an entry nobody can choose. A page's view bar (`.bottomBar`) stands
+it is an entry nobody can choose. A page's view bar (`.bottomView`) stands
 above it, both in the safe area. On iOS the bar is its navigation
 controller's toolbar, so a page shows it inside a `NavigationStack`, as it
 shows its top bar.
@@ -859,7 +859,7 @@ press on it are the states their style follows, as a button's are.
 
 ## A bar at the foot
 
-`.bottomBar { }` stands a view at the foot of the page, declared where the
+`.bottomView { }` stands a view at the foot of the page, declared where the
 state it follows lives - a message's field and its Send button, a line of
 what the page holds:
 
@@ -888,7 +888,7 @@ struct Conversation: View {
         }
         .ignoresSafeArea(.all)
         .pageTitle("Conversation")
-        .bottomBar {
+        .bottomView {
             HStack {
                 TextEditor($draft)
                     .growsWithText(true)
@@ -927,7 +927,7 @@ struct Composer: View {
 let messages = Text("Messages")
 
 ScrollView { messages }
-    .bottomBar(scrollEdge: .hard) {
+    .bottomView(scrollEdge: .hard) {
         Composer(draft: $draft)
     }
 ```
@@ -935,7 +935,7 @@ ScrollView { messages }
 Where the platform's bars stand over the page the
 bar does too, the rows softening as they pass under it; where they stand
 beside the page, the page ends above it. Declared on a stack or a window's
-page, a bottom bar stands on every page shown there that declares none of its
+page, a bottom view stands on every page shown there that declares none of its
 own; the innermost declaration wins.
 
 The bar at the top shows its edge the same way. A stack, tabs or a split view

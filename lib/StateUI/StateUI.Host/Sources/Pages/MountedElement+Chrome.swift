@@ -76,12 +76,12 @@ extension MountedElement {
         declared(.titleView).last?.element.children.lazy.compactMap(\.presentingElement).first
     }
 
-    /// What stands at this page's foot: the bottom bar declared innermost on its path; nil where none, and for a page
+    /// What stands at this page's foot: the bottom view declared innermost on its path; nil where none, and for a page
     /// its stack or tabs do not show - a bar declared around the pages stands on the one shown, the one view in one
     /// place.
-    public var chromeBottomBar: MountedElement? {
+    public var chromeBottomView: MountedElement? {
         guard isShownByItsArrangements else { return nil }
-        return declared(.bottomBar).last?.element.children.lazy.compactMap(\.presentingElement).first
+        return declared(.bottomView).last?.element.children.lazy.compactMap(\.presentingElement).first
     }
 
     /// Whether every arrangement around this page shows it (`shows`): the top of each stack, the chosen tab, a split
@@ -95,9 +95,9 @@ extension MountedElement {
         return true
     }
 
-    /// How what scrolls under this page's bottom bar shows at its edge, as the bar declared innermost says.
-    public var chromeBottomBarEdge: ScrollEdgeTreatment {
-        declared(.bottomBar).last?.element.value(.scrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:))
+    /// How what scrolls under this page's bottom view shows at its edge, as the bar declared innermost says.
+    public var chromeBottomViewEdge: ScrollEdgeTreatment {
+        declared(.bottomView).last?.element.value(.scrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:))
             ?? .automatic
     }
 

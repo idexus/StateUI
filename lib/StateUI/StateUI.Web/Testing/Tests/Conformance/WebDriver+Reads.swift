@@ -111,7 +111,7 @@ extension WebDriver {
             let offset = try numbers("[e.scrollLeft, e.scrollTop]", on: e)
             return offset.count == 2 ? Point(x: offset[0], y: offset[1]).memberValue : nil
         case (.scrollEdge, _):
-            let edge = try WebBrowser.evaluate("e.closest('.stateui-bottom-bar')?.dataset.edge ?? ''", on: e)
+            let edge = try WebBrowser.evaluate("e.closest('.stateui-bottom-view')?.dataset.edge ?? ''", on: e)
             return (edge == "none" ? ScrollEdgeTreatment.none : edge == "hard" ? .hard : .automatic).memberValue
         default: break
         }

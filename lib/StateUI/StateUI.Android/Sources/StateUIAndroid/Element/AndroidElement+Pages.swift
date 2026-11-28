@@ -290,16 +290,16 @@ extension AndroidElement {
         (view as? AndroidPageView)?.showTopEdge(element.barScrollEdge)
     }
 
-    /// Shows a page's bottom bar - the one declared innermost on its path - at its foot, above its bar at its foot
+    /// Shows a page's bottom view - the one declared innermost on its path - at its foot, above its bar at its foot
     /// (`.toolbar(.bottom)`): Android's toolbar holding its actions as a stack's bar does.
     /// Design: docs/design/platforms/android/pages.md#the-bar-at-the-foot
-    func showBottomBar() {
+    func showBottomView() {
         guard let page = view as? AndroidPageView else { return }
         var content = AndroidBarView.Content()
         content.title = nil
         let items = Self.fill(&content, with: element.chromeBottomActions, menus: [])
-        let toolbar = page.showBottomBar(
-            element.chromeBottomBar, edge: element.chromeBottomBarEdge, toolbar: items.isEmpty ? nil : content)
+        let toolbar = page.showBottomView(
+            element.chromeBottomView, edge: element.chromeBottomViewEdge, toolbar: items.isEmpty ? nil : content)
         if let toolbar { Self.offer(items, on: toolbar) }
     }
 

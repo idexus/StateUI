@@ -62,7 +62,7 @@ final class WebConformanceTests: XCTestCase {
     func testSheet() { conform(SheetFamily.self) }
     func testNavigationStack() { conform(NavigationStackFamily.self) }
     func testOverlay() { conform(OverlayFamily.self) }
-    func testBottomBar() { conform(BottomBarFamily.self) }
+    func testBottomView() { conform(BottomViewFamily.self) }
     func testPage() { conform(PageFamily.self) }
     func testMapMarker() { conform(MapMarkerFamily.self) }
     func testScene() { conform(SceneFamily.self) }

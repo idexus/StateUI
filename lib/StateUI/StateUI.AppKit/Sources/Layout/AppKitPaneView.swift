@@ -34,8 +34,8 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
         didSet { needsLayout = true }
     }
 
-    /// The column's visible page's bottom bar, over the pane's foot.
-    private let bottomBar = AppKitBottomBarView()
+    /// The column's visible page's bottom view, over the pane's foot.
+    private let bottomView = AppKitBottomView()
 
     /// The band under the toolbar showing its edge while the column's rows pass under it.
     private let topEdge = AppKitTopEdgeView()
@@ -46,48 +46,48 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
         set { topEdge.macOSDrawsItsEdge = newValue }
     }
 
-    /// Shows the column's visible page's bottom bar and its bar at its foot, or takes them away where it declares
+    /// Shows the column's visible page's bottom view and its bar at its foot, or takes them away where it declares
     /// neither.
-    func showBottomBar() {
-        bottomBar.show(column?.visiblePage)
-        if !bottomBar.showsAnything {
-            bottomBar.removeFromSuperview()
-        } else if bottomBar.superview !== self {
-            addSubview(bottomBar, positioned: .above, relativeTo: nil)
+    func showBottomView() {
+        bottomView.show(column?.visiblePage)
+        if !bottomView.showsAnything {
+            bottomView.removeFromSuperview()
+        } else if bottomView.superview !== self {
+            addSubview(bottomView, positioned: .above, relativeTo: nil)
         }
         needsLayout = true
     }
 
     override func setItem(_ item: AppKitLayoutChild?) {
         super.setItem(item)
-        if bottomBar.showsAnything, bottomBar.superview !== self { addSubview(bottomBar, positioned: .above, relativeTo: nil) }
+        if bottomView.showsAnything, bottomView.superview !== self { addSubview(bottomView, positioned: .above, relativeTo: nil) }
     }
 
-    /// Where the bottom bar stands at the pane's foot; nil where it shows none.
-    private var bottomBarPlace: BottomBarPlace? {
-        bottomBar.superview === self ? bottomBar.place(safe: safeAreaRect.placed, whole: bounds.placed) : nil
+    /// Where the bottom view stands at the pane's foot; nil where it shows none.
+    private var bottomViewPlace: BottomViewPlace? {
+        bottomView.superview === self ? bottomView.place(safe: safeAreaRect.placed, whole: bounds.placed) : nil
     }
 
-    /// The room the column's content stands in against the pane's safe area, its bottom bar standing over its foot.
+    /// The room the column's content stands in against the pane's safe area, its bottom view standing over its foot.
     override var childRoom: Rect {
         let page = column?.visiblePage
         return SafeAreaArithmetic.room(
-            safe: bottomBarPlace?.safe ?? safeAreaRect.placed, whole: bounds.placed,
+            safe: bottomViewPlace?.safe ?? safeAreaRect.placed, whole: bounds.placed,
             edges: page?.contentIgnoresSafeArea ?? [], direction: page?.layoutDirection ?? .leftToRight)
     }
 
     override func layout() {
         super.layout()
-        let place = bottomBarPlace
+        let place = bottomViewPlace
         let scroller = column?.visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
         scroller?.keepClear(SafeAreaArithmetic.clearance(room: childRoom, safe: place?.safe ?? safeAreaRect.placed))
-        bottomBar.stand(at: place, over: column?.visiblePage, scroller: scroller)
+        bottomView.stand(at: place, over: column?.visiblePage, scroller: scroller)
         if topEdge.superview !== self { addSubview(topEdge, positioned: .above, relativeTo: item?.view) }
         topEdge.stand(
             in: Rect(x: 0, y: 0, width: bounds.width, height: max(0, safeAreaRect.minY)), over: column?.visiblePage,
             scroller: scroller)
         scroller?.standingChanged = { [weak self] in
-            self?.bottomBar.follow()
+            self?.bottomView.follow()
             self?.topEdge.follow()
         }
         if barBrush.paints { needsDisplay = true }

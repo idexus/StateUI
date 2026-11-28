@@ -22,8 +22,8 @@ final class WebElement: NativeElement {
     /// Whether the view's size changing is followed, for a frame the tree reads.
     var observesSize = false
 
-    /// A page's bottom bar over its foot, made once one is declared.
-    var bottomBar: WebBottomBar?
+    /// A page's bottom view over its foot, made once one is declared.
+    var bottomView: WebBottomView?
 
     /// Whether the view listens for the user's asking for its context menu.
     var listensForMenu = false
@@ -121,8 +121,8 @@ final class WebElement: NativeElement {
     func deactivate() {
         menuShown?.takeDown()
         host?.placements.beforeChange(along: layoutsUp)
-        bottomBar?.release()
-        bottomBar = nil
+        bottomView?.release()
+        bottomView = nil
         // A view drawn on as it leaves stays on the page, which its holder stands it out of, until its release.
         // Design: docs/design/platforms/web/layout.md#a-view-kept-as-it-leaves
         if !element.staysDrawn { view?.release() }

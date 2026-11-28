@@ -57,7 +57,7 @@ letter a line - and keeps that height in its estimate of the list's extent,
 which then moves under a scroll the program asks for.
 
 The list a page scrolls by tells where it stands as its view or its extent
-changes, so a bottom bar beside the page shows its line while items go on
+changes, so a bottom view beside the page shows its line while items go on
 past it ([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)). Where
 it stood at its end as its room changes - the bar growing beside it - its
 view moves on to its end, unanimated (`ScrollArithmetic.keptAtEnd`): its reach

@@ -111,16 +111,16 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-window:has(> .stateui-bar:not([hidden])) > :is(.stateui-room, .stateui-overlays) {
   --stateui-over-top: calc(var(--stateui-bar-height) + env(safe-area-inset-top, 0px));
 }
-/* What a page stands its content clear of is nothing more to what stands in it - but its bottom bar, over the foot of
+/* What a page stands its content clear of is nothing more to what stands in it - but its bottom view, over the foot of
    the page's whole room, which stands on what stands under the room. */
-[data-pads~="top"] > :not(.stateui-bottom-bar) { --stateui-over-top: 0px; }
-[data-pads~="left"] > :not(.stateui-bottom-bar) { --stateui-over-left: 0px; }
-[data-pads~="bottom"] > :not(.stateui-bottom-bar) { --stateui-over-bottom: 0px; }
-[data-pads~="right"] > :not(.stateui-bottom-bar) { --stateui-over-right: 0px; }
-/* A page's bottom bar over the foot of its room, as the window's bar is over its top: the page stands clear of it, its
+[data-pads~="top"] > :not(.stateui-bottom-view) { --stateui-over-top: 0px; }
+[data-pads~="left"] > :not(.stateui-bottom-view) { --stateui-over-left: 0px; }
+[data-pads~="bottom"] > :not(.stateui-bottom-view) { --stateui-over-bottom: 0px; }
+[data-pads~="right"] > :not(.stateui-bottom-view) { --stateui-over-right: 0px; }
+/* A page's bottom view over the foot of its room, as the window's bar is over its top: the page stands clear of it, its
    rows scrolling under it where the page says so. It stands on the page while nothing passes under it, and on a blur
    while the rows do, a line along it where the edge is hard (data-under, data-edge, layout.md#a-bar-at-the-foot). */
-.stateui-bottom-bar {
+.stateui-bottom-view {
   position: absolute;
   left: 0;
   right: 0;
@@ -129,20 +129,20 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   display: grid;
   padding: 0 var(--stateui-over-right) var(--stateui-over-bottom) var(--stateui-over-left);
 }
-.stateui-bottom-bar[hidden] { display: none; }
-.stateui-bottom-bar[data-under]::before {
+.stateui-bottom-view[hidden] { display: none; }
+.stateui-bottom-view[data-under]::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* The page's own hue over the blur in BottomBarPlace.tint's share. */
+  /* The page's own hue over the blur in BottomViewPlace.tint's share. */
   background: color-mix(in srgb, var(--stateui-page, var(--stateui-surface)) 50%, transparent);
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
 }
 /* A hard edge draws a line along the top. */
-.stateui-bottom-bar[data-under][data-edge="hard"]::before { border-top: 0.5px solid var(--stateui-separator); }
+.stateui-bottom-view[data-under][data-edge="hard"]::before { border-top: 0.5px solid var(--stateui-separator); }
 /* A page's bar at its foot (.toolbar(.bottom)), under its view: its groups at either edge, in the window's bar's
    buttons. */
 .stateui-bottom-toolbar {
@@ -185,7 +185,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   -webkit-backdrop-filter: var(--stateui-bar-filter, saturate(180%) blur(18px));
 }
 /* A clear bar stands on what is under it while nothing of the page is, and on a blur in the page's hue while the
-   page's rows pass under it - the bottom bar's automatic edge (data-under, layout.md#a-bar-at-the-top); a hard edge
+   page's rows pass under it - the bottom view's automatic edge (data-under, layout.md#a-bar-at-the-top); a hard edge
    adds a line along its foot, and none shows the rows as they are (data-edge). */
 .stateui-bar[data-clear][data-under]:not([data-edge="none"])::before {
   content: "";

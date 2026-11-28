@@ -62,7 +62,7 @@ struct MenuPage: View {
         .pageIcon(Self.mark)
         // The line about what this is stands at the menu's foot, and the rows
         // scroll under it.
-        .bottomBar {
+        .bottomView {
             ZStack {
                 footer
                 WindowPhaseLog(log: log)

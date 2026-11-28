@@ -30,7 +30,7 @@ enum AppKitRealization {
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = [
-        .complete(BottomBarContract.scrollEdge),
+        .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .notPlanned(RefreshElementContract.isRefreshEnabled, reason: Self.noPull),
         .notPlanned(RefreshElementContract.isRefreshing, reason: Self.noPull),

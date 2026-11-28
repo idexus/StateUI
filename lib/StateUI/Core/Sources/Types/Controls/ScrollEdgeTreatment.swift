@@ -4,7 +4,8 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// How what scrolls under a bar shows at the bar's edge - what `.bottomBar(scrollEdge:)` and `.barScrollEdge(_:)` take.
+/// How what scrolls under a bar or a bottom view shows at its edge - what `.barScrollEdge(_:)` and
+/// `.bottomView(scrollEdge:)` take.
 public enum ScrollEdgeTreatment: Int32, Sendable {
     /// As the platform draws it.
     case automatic = 0

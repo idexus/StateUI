@@ -85,7 +85,7 @@ extension NSView {
     ///
     /// The climb goes over the native views a container keeps inside itself -
     /// a scroller's clip view, a tab view - and stops below a room, or at the
-    /// window's content; a room lays itself again for its bottom bar, the one
+    /// window's content; a room lays itself again for its bottom view, the one
     /// child it measures. A change that cannot alter a size never calls this,
     /// so nothing beside it moves.
     func invalidateMeasurements() {
@@ -97,7 +97,7 @@ extension NSView {
 
             guard view !== view.window?.contentView, let above = view.superview else { break }
             if above is AppKitRoom {
-                if view is AppKitBottomBarView { above.needsLayout = true }
+                if view is AppKitBottomView { above.needsLayout = true }
                 break
             }
 

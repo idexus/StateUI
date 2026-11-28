@@ -72,8 +72,8 @@ swift.conformance BarItemElement: StateUI.PropertyContainer
 swift.conformance Blur.Thickness: StateUI.HostRepresentable
 swift.conformance BorderElement: StateUI.PropertyContainer
 swift.conformance BorderElementContract: StateUI.Contract
-swift.conformance BottomBarContract: StateUI.Contract
-swift.conformance BottomBarContract: StateUI.ElementContract
+swift.conformance BottomViewContract: StateUI.Contract
+swift.conformance BottomViewContract: StateUI.ElementContract
 swift.conformance BoxShape: StateUI.HostRepresentable
 swift.conformance Brush: StateUI.HostRepresentable
 swift.conformance Button: StateUI.AutomationElement
@@ -2917,11 +2917,11 @@ swift.type.property BarElementContract.members: static let members: [any Contrac
 swift.type.property BarElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property BorderElementContract.members: static let members: [any ContractMember]
 swift.type.property BorderElementContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property BottomBarContract.layer: static let layer: ElementLayer
-swift.type.property BottomBarContract.layer: static var layer: ElementLayer { get }
-swift.type.property BottomBarContract.members: static let members: [any ContractMember]
-swift.type.property BottomBarContract.nodeType: static let nodeType: NodeType
-swift.type.property BottomBarContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property BottomViewContract.layer: static let layer: ElementLayer
+swift.type.property BottomViewContract.layer: static var layer: ElementLayer { get }
+swift.type.property BottomViewContract.members: static let members: [any ContractMember]
+swift.type.property BottomViewContract.nodeType: static let nodeType: NodeType
+swift.type.property BottomViewContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Button.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ButtonContract.layer: static let layer: ElementLayer
 swift.type.property ButtonContract.layer: static var layer: ElementLayer { get }

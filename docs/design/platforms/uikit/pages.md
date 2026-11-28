@@ -89,7 +89,7 @@ width, which UIKit draws as separate shared backgrounds; a flexible space
 stands between the leading groups and the rest, and the overflow is a More
 button at the end. The flexible space and the More button carry the same
 `identifier` on every page, so UIKit carries them across a move as the same
-items. A view's bar (`.bottomBar`) stands above the toolbar, as the safe
+items. A view's bar (`.bottomView`) stands above the toolbar, as the safe
 area UIKit gives the page already ends at it.
 
 Words on a bar (`ToolbarLabel`) are a bar button holding a label - its
@@ -253,7 +253,7 @@ reaches the page under it; every sheet UIKit presents stands over them. What
 a sheet's own page declares stands in a layer of the sheet's
 (`UIKitOverlayView`): a view over the presented controller's view within its
 safe area, brought to the front each time it is laid - over the page and its
-bottom bar, which stands just over the page - and under a sheet presented
+bottom view, which stands just over the page - and under a sheet presented
 over it. A page pushed in a sheet's stack changes what the sheet lays, so the
 layer is laid again over it. A touch on the layer beside what it holds goes
 on to the sheet, and a sheet gone takes its layer with it.

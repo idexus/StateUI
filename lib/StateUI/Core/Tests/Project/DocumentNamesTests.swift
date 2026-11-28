@@ -9,7 +9,7 @@ import XCTest
 final class DocumentNamesTests: XCTestCase {
     /// Every Markdown document under `docs/` is named in lowercase words joined by `-` - `motion-and-channels.md` -
     /// and a folder's own page `README.md`. A page of the control dictionary, under `docs/controls/`, is named as
-    /// its contract's type is, with no `-`: `BottomBar.md`, `tiers/TextualElement.md`.
+    /// its contract's type is, with no `-`: `BottomView.md`, `tiers/TextualElement.md`.
     func testEveryDocumentIsNamedInLowercaseWordsJoinedByHyphens() throws {
         let docs = SourceTree.repository.appendingPathComponent("docs")
         let documents = try SourceTree.files(under: docs, entering: SourceTree.entersSources)

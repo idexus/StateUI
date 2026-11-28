@@ -319,7 +319,7 @@ final class ControlTests: XCTestCase {
                 .lineWidth(1)
                 .shape(.roundedRectangle(12))
                 .clipsContent(true)
-                .bottomBar(scrollEdge: .hard) { Text("At the foot") }),
+                .bottomView(scrollEdge: .hard) { Text("At the foot") }),
 
             ControlCase("ScrollView", source: "ScrollView.swift",
                 ScrollView {

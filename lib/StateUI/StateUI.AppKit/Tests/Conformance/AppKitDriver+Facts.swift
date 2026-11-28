@@ -47,7 +47,7 @@ extension AppKitDriver {
 
     /// The bar at `edge` of `page`: at its top the window's toolbar - the actions before the first flexible space and
     /// after the last, each run between two spaces a group, then the overflow's actions - at its foot the strip of
-    /// its room's bottom bar.
+    /// its room's bottom view.
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         var root = page
         while let parent = root.parent { root = parent }
@@ -91,10 +91,10 @@ extension AppKitDriver {
             overflow: overflow.compactMap { word($0.identifier, $0.isEnabled) })
     }
 
-    /// The strip at the foot of `page`, standing in its room's bottom bar in any window the host shows; nil for none.
+    /// The strip at the foot of `page`, standing in its room's bottom view in any window the host shows; nil for none.
     func bottomToolbar(of page: MountedElement) -> AppKitBottomToolbar? {
         func search(_ view: NSView) -> AppKitBottomToolbar? {
-            if let bar = view as? AppKitBottomBarView, bar.page === page, bar.showsAnything { return bar.toolbar }
+            if let bar = view as? AppKitBottomView, bar.page === page, bar.showsAnything { return bar.toolbar }
             return view.subviews.lazy.compactMap(search).first
         }
         return NSApp.windows.lazy.compactMap { $0.contentView.flatMap(search) }.first

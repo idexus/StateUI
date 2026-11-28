@@ -138,7 +138,7 @@ Swift protocols behind them refine each other.
   BarElement           NavigationStack, SplitView, TabView
   PresentedElement     Popover, Sheet
   SessionElement       Scene, Window
-  no tier              Anchor, Application, BottomBar, ButtonMenu,
+  no tier              Anchor, Application, BottomView, ButtonMenu,
                        ContextMenu, MapMarker, MenuBar, MenuSeparator, Overlay,
                        TextSpans, TitleView
 ```

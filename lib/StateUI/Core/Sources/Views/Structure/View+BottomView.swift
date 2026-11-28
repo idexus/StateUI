@@ -7,7 +7,7 @@ extension View {
     ///
     ///     Grid { ScrollView { messages } }
     ///         .ignoresSafeArea(.all)
-    ///         .bottomBar {
+    ///         .bottomView {
     ///             HStack {
     ///                 TextEditor($draft).growsWithText(true)
     ///                 Button("Send").onClicked { send() }
@@ -17,7 +17,7 @@ extension View {
     /// It stands as tall as it lays out, above the keyboard while one shows,
     /// and the page's content stands clear of it; a scroller let under
     /// scrolls under it, its last row stopping clear, and one at its end stays
-    /// there as the bar grows. Declared around the page - on its stack or its
+    /// there as the view grows. Declared around the page - on its stack or its
     /// window's page - it stands on every page shown there that declares
     /// none of its own; the innermost declaration wins. While rows pass under
     /// it, `scrollEdge` says how they show there: as the platform draws it,
@@ -25,16 +25,16 @@ extension View {
     /// `.barScrollEdge(_:)` says of its own.
     ///
     /// - Parameters:
-    ///   - scrollEdge: how what scrolls under the bar shows at its edge.
+    ///   - scrollEdge: how what scrolls under the view shows at its edge.
     ///   - content: one view - an `if`/`else` is one; put several controls in
     ///     a layout.
-    public func bottomBar<Content: View>(
+    public func bottomView<Content: View>(
         scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content
     ) -> Modified {
         var layer = ZStack().node
         layer.children = [content().node]
-        var bar = Node(contract: BottomBarContract.self, children: [layer])
-        bar.write(BottomBarContract.scrollEdge, scrollEdge)
+        var bar = Node(contract: BottomViewContract.self, children: [layer])
+        bar.write(BottomViewContract.scrollEdge, scrollEdge)
         return modified {
             // After the element's own children; the host finds it by type. The view stands in a layer of its own,
             // which places it as its values say: no layout arranges what a slot holds.

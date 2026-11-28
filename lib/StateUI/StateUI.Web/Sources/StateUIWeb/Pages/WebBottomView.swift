@@ -4,12 +4,12 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A page's bottom bar over the page's foot: a holder standing on what stands under the room - a phone's home
+/// A page's bottom view over the page's foot: a holder standing on what stands under the room - a phone's home
 /// indicator - its view as tall as it lays out above the page's bar at its foot (`.toolbar(.bottom)`), their height
 /// told to the page as it changes, so the page stands clear of them (`standInTheSafeArea`).
 /// Design: docs/design/host/layout.md#a-bar-at-the-foot
 @MainActor
-final class WebBottomBar {
+final class WebBottomView {
     /// What stands over the page's foot: the view's holder above the bar at the foot.
     private let foot = WebDOMView(tag: "div")
 
@@ -31,7 +31,7 @@ final class WebBottomBar {
     /// A holder over `page`'s foot, telling `changed` as the bar's height changes.
     init(in page: WebDOMView, changed: @escaping @MainActor () -> Void) {
         self.changed = changed
-        foot.attribute("class", "stateui-bottom-bar")
+        foot.attribute("class", "stateui-bottom-view")
         page.style("position", "relative")
         WebRelay.insert(foot.node, into: page.node, at: Int(Int32.max))
         WebRelay.insert(holder.node, into: foot.node, at: 0)
@@ -43,7 +43,7 @@ final class WebBottomBar {
     /// The bar's element, whose values stand its view.
     private weak var bar: WebElement?
 
-    /// Shows `bar` - the page's bottom bar - and `actions` on the bar at the foot in place of what they showed; nil
+    /// Shows `bar` - the page's bottom view - and `actions` on the bar at the foot in place of what they showed; nil
     /// for no bar.
     func show(_ bar: WebElement?, toolbar actions: ChromeActions) {
         toolbar.show(actions)

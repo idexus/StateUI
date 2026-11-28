@@ -145,7 +145,7 @@ A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on a row
 of WinUI's command bars beneath the page - its leading groups on one at its
 start, the rest and "more" on one at its end, as a split view's pane's head
 holds them - drawn as the title bar's buttons are, each group on its capsule.
-It stands under the page's view bar (`.bottomBar`), beside the content as
+It stands under the page's view bar (`.bottomView`), beside the content as
 Windows' bars stand, the line along their top shown while rows go on past
 them. Words on a bar (`ToolbarLabel`), on either bar, stand as a control
 holding its picture and words in the theme's secondary color of words
@@ -179,7 +179,7 @@ headed before.
 
 ## A page's view
 
-A page is a panel of its own: its content under its heading, its bottom bar
+A page is a panel of its own: its content under its heading, its bottom view
 beneath the content above the bar at its foot, and the line along each bar's
 edge, which shows while rows go on past the bar. Each line is hidden from
 the page's first moment and shows only once the window tells the page which

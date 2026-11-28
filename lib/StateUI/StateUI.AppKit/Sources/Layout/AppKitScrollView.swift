@@ -337,7 +337,7 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     }
 
     /// What runs as where the scroller stands, or how far it reaches, changes - whoever moved it, or its content laid
-    /// out: a bottom bar over the scroller follows what stands under it.
+    /// out: a bottom view over the scroller follows what stands under it.
     var standingChanged: (() -> Void)?
 
     /// Where the scroller stands and the farthest it stands, counted from its first content kept clear.

@@ -6,26 +6,26 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A page's bottom bar over the page's foot: its view as tall as it lays out across the safe area, on the keyboard
-/// while one shows (`BottomBarPlace`); what scrolls under it shows at its edge as UIKit draws the edge it asks for.
+/// A page's bottom view over the page's foot: its view as tall as it lays out across the safe area, on the keyboard
+/// while one shows (`BottomViewPlace`); what scrolls under it shows at its edge as UIKit draws the edge it asks for.
 /// Design: docs/design/host/layout.md#a-bar-at-the-foot
 @MainActor
-final class UIKitBottomBarView: UIKitLayoutView {
-    /// Shows `bar` - the visible page's bottom bar - in place of what it showed; nil for none.
+final class UIKitBottomView: UIKitLayoutView {
+    /// Shows `bar` - the visible page's bottom view - in place of what it showed; nil for none.
     func show(_ bar: MountedElement?) {
         setItems(bar?.uiKit.layoutItem.map { [$0] } ?? [])
     }
 
     /// Where the bar stands at the foot of `safe` in `whole`, measured again - what it shows may have changed its
     /// size; nil where it shows nothing.
-    func place(safe: Rect, whole: Rect) -> BottomBarPlace? {
+    func place(safe: Rect, whole: Rect) -> BottomViewPlace? {
         forgetMeasurements()
         guard let item = items.first, item.isShown else { return nil }
-        return BottomBarPlace(height: measuredSize(width: safe.width).height, safe: safe, whole: whole)
+        return BottomViewPlace(height: measuredSize(width: safe.width).height, safe: safe, whole: whole)
     }
 
     /// Stands the bar at `place` and has `scroller` show `edge` under it; nowhere for no place.
-    func stand(at place: BottomBarPlace?, edge: ScrollEdgeTreatment, scroller: UIScrollView?) {
+    func stand(at place: BottomViewPlace?, edge: ScrollEdgeTreatment, scroller: UIScrollView?) {
         guard let bar = place?.bar else { return frame = .zero }
         frame = CGRect(x: bar.x, y: bar.y, width: bar.width, height: bar.height)
         let interaction = interactions.compactMap { $0 as? UIScrollEdgeElementContainerInteraction }.first ?? {

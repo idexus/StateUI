@@ -170,7 +170,7 @@ an item standing in two menus.
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand in a
 strip of AppKit's accessory bar controls, 28 points tall, at the foot of the
 page's room - a window, a sheet, a split view's pane - under the page's view
-bar (`.bottomBar`) and on the same ground: both stand over the page in its
+bar (`.bottomView`) and on the same ground: both stand over the page in its
 safe area, on the page while nothing passes under them and on the bar's
 edge while rows do. The strip's leading groups stand at its start and the
 rest at its end, each group's controls close together and the groups apart;

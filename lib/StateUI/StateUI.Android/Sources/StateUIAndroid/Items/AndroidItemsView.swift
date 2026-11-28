@@ -82,7 +82,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     }
 
     /// Places the list at `place`: a grid's columns follow its width, told before the recycler lays its cells out in
-    /// it; at its end, it stays at its end as its room changes - a bottom bar growing beside it.
+    /// it; at its end, it stays at its end as its room changes - a bottom view growing beside it.
     override func layout(_ place: Rect) {
         if case .grid = layout, place.width != width {
             width = place.width
@@ -177,7 +177,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
         holders.endShowing(in: cell)
     }
 
-    /// The items in view, told once a scroll or a layout is over: a bottom bar over the list follows them.
+    /// The items in view, told once a scroll or a layout is over: a bottom view over the list follows them.
     func showing(_ identities: [String]) {
         guard !released else { return }
         holders.showing(identities)

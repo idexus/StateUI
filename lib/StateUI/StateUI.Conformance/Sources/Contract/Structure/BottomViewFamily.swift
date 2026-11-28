@@ -4,23 +4,23 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `BottomBarContract` on a host: the view a page declares at its foot stands there as tall as it lays out, the page's
+/// `BottomViewContract` on a host: the view a page declares at its foot stands there as tall as it lays out, the page's
 /// content clear above it and growing smaller as it grows; a scroller let under it at its end stays at its end, one
 /// elsewhere where it is - a list's as a ScrollView's, its last item brought to rest clear above it, a list that
 /// becomes the page's scroller too; the edge it shows over what scrolls under it is the one its view says.
-@_spi(Host) public enum BottomBarFamily: ConformanceFamily {
-    public static let name = "BottomBar"
+@_spi(Host) public enum BottomViewFamily: ConformanceFamily {
+    public static let name = "BottomView"
 
     public static var cases: [ConformanceCase] {
         [
-            ConformanceCase("aPagesContentStandsClearAboveItsBottomBar", proves: [VerdictSubject(BottomBarContract.self)]) { s in
+            ConformanceCase("aPagesContentStandsClearAboveItsBottomView", proves: [VerdictSubject(BottomViewContract.self)]) { s in
                 let tall = State(wrappedValue: 40.0)
                 s.start {
                     Rectangle()
                         .fill(.red)
                         .id("content")
                         .pageTitle("Foot")
-                        .bottomBar {
+                        .bottomView {
                             Rectangle()
                                 .fill(.blue)
                                 .height(tall.wrappedValue)
@@ -44,7 +44,7 @@
                          "smaller by what the bar grew: \(content.height) to \(grown.height)")
             },
             ConformanceCase("aScrollerAtItsEndStaysThereAsTheBarGrows", proves: [
-                VerdictSubject(BottomBarContract.self),
+                VerdictSubject(BottomViewContract.self),
             ], needs: [VerdictSubject(ScrollViewContract.scrollOffset)]) { s in
                 let tall = State(wrappedValue: 40.0)
                 let offset = State(wrappedValue: Point(x: 0, y: 0))
@@ -60,7 +60,7 @@
                     }
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
-                    .bottomBar {
+                    .bottomView {
                         Rectangle()
                             .fill(.blue)
                             .height(tall.wrappedValue)
@@ -84,7 +84,7 @@
                 s.expect(abs(try standing() - (end + 60)) < 1, true, "at its end still: \(end) to \(try standing())")
             },
             ConformanceCase("aListAtItsEndStaysThereAsTheBarGrows", proves: [
-                VerdictSubject(BottomBarContract.self),
+                VerdictSubject(BottomViewContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let tall = State(wrappedValue: 40.0)
                 let aim = Aim(ItemsView<Int>.self)
@@ -96,7 +96,7 @@
                     }
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
-                    .bottomBar {
+                    .bottomView {
                         Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, anchor: .end) }
                             .height(tall.wrappedValue)
                             .id("go")
@@ -114,8 +114,8 @@
                 s.expect(try resting(), true,
                          "the last item on the grown bar: \(String(describing: foot())), \(try s.place(of: s.element("go")))")
             },
-            ConformanceCase("aListUnderItsBottomBarBringsItsLastItemClearAboveIt", proves: [
-                VerdictSubject(BottomBarContract.self),
+            ConformanceCase("aListUnderItsBottomViewBringsItsLastItemClearAboveIt", proves: [
+                VerdictSubject(BottomViewContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let aim = Aim(ItemsView<Int>.self)
                 s.start(reducesMotion: true) {
@@ -126,7 +126,7 @@
                     }
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
-                    .bottomBar {
+                    .bottomView {
                         Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, anchor: .end) }
                             .id("go")
                     }
@@ -141,7 +141,7 @@
                 s.expect(foot().map { abs($0 - bar.y) < 1 }, true, "the last item at rest on the bar: \(String(describing: foot())), \(bar)")
             },
             ConformanceCase("aListThatBecomesThePagesScrollerBringsItsLastItemClearAboveIt", proves: [
-                VerdictSubject(BottomBarContract.self),
+                VerdictSubject(BottomViewContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let aim = Aim(ItemsView<Int>.self)
                 let noted = State(wrappedValue: true)
@@ -156,7 +156,7 @@
                     .rows(.automatic(count: 1), .proportional(1))
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
-                    .bottomBar {
+                    .bottomView {
                         Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, anchor: .end) }
                             .id("go")
                     }
@@ -172,7 +172,7 @@
                 s.settle { foot().map { abs($0 - bar.y) < 1 } ?? false }
                 s.expect(foot().map { abs($0 - bar.y) < 1 }, true, "the last item at rest on the bar: \(String(describing: foot())), \(bar)")
             },
-            ConformanceCase("aStacksBottomBarStandsOnThePageItShows", proves: [VerdictSubject(BottomBarContract.self)]) { s in
+            ConformanceCase("aStacksBottomViewStandsOnThePageItShows", proves: [VerdictSubject(BottomViewContract.self)]) { s in
                 let path = State(wrappedValue: [Int]())
                 s.start {
                     NavigationStack(path.projectedValue) {
@@ -180,7 +180,7 @@
                     } destination: { _ in
                         Rectangle().fill(.green).id("pushed").pageTitle("Pushed")
                     }
-                    .bottomBar {
+                    .bottomView {
                         Rectangle()
                             .fill(.blue)
                             .height(40)
@@ -198,7 +198,7 @@
                 try s.settle { try !s.isShown("pushed") && standsTall(s.place(of: s.element("bar")), 40) }
                 s.expect(try s.place(of: s.element("bar")).height, 40, within: 1, "under the root again")
             },
-            ConformanceCase("aBottomBarsScrollEdgeHoldsWhatItsViewSays", proves: [VerdictSubject(BottomBarContract.scrollEdge)]) { s in
+            ConformanceCase("aBottomViewsScrollEdgeHoldsWhatItsViewSays", proves: [VerdictSubject(BottomViewContract.scrollEdge)]) { s in
                 let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
                 s.start {
                     Grid {
@@ -210,7 +210,7 @@
                     }
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
-                    .bottomBar(scrollEdge: edge.wrappedValue) {
+                    .bottomView(scrollEdge: edge.wrappedValue) {
                         Rectangle()
                             .fill(.blue)
                             .height(40)
@@ -218,12 +218,12 @@
                     }
                 }
                 let bar = try s.element("bar")
-                try s.settle { try s.held(BottomBarContract.scrollEdge, on: bar) == .hard }
-                s.expect(try s.held(BottomBarContract.scrollEdge, on: bar), .hard, "the edge the view gave")
+                try s.settle { try s.held(BottomViewContract.scrollEdge, on: bar) == .hard }
+                s.expect(try s.held(BottomViewContract.scrollEdge, on: bar), .hard, "the edge the view gave")
 
                 edge.wrappedValue = .none
-                try s.settle { try s.held(BottomBarContract.scrollEdge, on: bar) == ScrollEdgeTreatment.none }
-                s.expect(try s.held(BottomBarContract.scrollEdge, on: bar), ScrollEdgeTreatment.none,
+                try s.settle { try s.held(BottomViewContract.scrollEdge, on: bar) == ScrollEdgeTreatment.none }
+                s.expect(try s.held(BottomViewContract.scrollEdge, on: bar), ScrollEdgeTreatment.none,
                     "the edge it changed to")
             },
         ]

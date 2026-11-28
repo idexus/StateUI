@@ -1,9 +1,9 @@
 import StateUI
 
-/// A conversation whose field and Send button stand at the foot of its page: the bar grows with the field's lines and
-/// stands on the keyboard, and at the conversation's end the last message stays in sight as it grows.
-struct BottomBarSample: SampleContent, ExampleContent {
-    // listing: BottomBarSample
+/// A conversation whose field and Send button stand at the foot of its page: the bottom view grows with the field's
+/// lines and stands on the keyboard, and at the conversation's end the last message stays in sight as it grows.
+struct BottomViewSample: SampleContent, ExampleContent {
+    // listing: BottomViewSample
     @State private var presented = false
     @State private var path: [Int] = []
     @State private var messages = Self.talk
@@ -21,7 +21,7 @@ struct BottomBarSample: SampleContent, ExampleContent {
         let mine: Bool
     }
 
-    /// A conversation long enough to scroll under the bar.
+    /// A conversation long enough to scroll under the bottom view.
     static let talk: [Message] = [
         ("Are we still on for Saturday?", false), ("Yes! Ten o'clock at the station?", true),
         ("Perfect. Should I bring anything?", false), ("Just good shoes - the trail is muddy after the rain.", true),
@@ -37,14 +37,14 @@ struct BottomBarSample: SampleContent, ExampleContent {
 
     // listing: end
 
-    static let id = "bottomBar"
-    static let title = "Bottom bar"
+    static let id = "bottomView"
+    static let title = "Bottom view"
     static let summary = "A view at the foot of a page: the page stands clear of it, its rows scrolling under it."
 
-    // listing: BottomBarSample
+    // listing: BottomViewSample
     var body: some View {
         VStack {
-            // How the rows show at the bars' edges as they pass under them.
+            // How the rows show at the edges of the bar and the bottom view as they pass under them.
             Picker(Self.edges, selection: $edge) { "\($0)".titled }
                 .accessibilityLabel("Edge")
                 .kind(.segmented)
@@ -74,9 +74,9 @@ struct BottomBarSample: SampleContent, ExampleContent {
             }
             .ignoresSafeArea(.all)
             .galleryPage("Conversation")
-            // The field grows with its lines, and the bar with it; the rows
-            // pass under the bar, and under the field's glass.
-            .bottomBar(scrollEdge: edge) {
+            // The field grows with its lines, and the bottom view with it; the
+            // rows pass under it, and under the field's glass.
+            .bottomView(scrollEdge: edge) {
                 Grid {
                     ZStack {
                         TextEditor($draft)
@@ -109,7 +109,7 @@ struct BottomBarSample: SampleContent, ExampleContent {
         } destination: { _ in
             Text("")
         }
-        // The bar at the top shows the same edge as the bar at the foot.
+        // The bar at the top shows the same edge as the bottom view.
         .barScrollEdge(edge)
     }
 
@@ -130,9 +130,9 @@ struct BottomBarSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Choose how the rows show at the bars' edges, open the conversation and scroll; at its end write a few "
-            + "lines: the bar grows with them, and the last message stays in sight. Send adds yours on the right "
-            + "and takes the conversation to its end.")
+        Text("Choose how the rows show at the edges, open the conversation and scroll; at its end write a few "
+            + "lines: the bottom view grows with them, and the last message stays in sight. Send adds yours on the "
+            + "right and takes the conversation to its end.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

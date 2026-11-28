@@ -3,11 +3,11 @@
 
 @_spi(Host) import StateUI
 
-/// Where a page's bottom bar stands and what it leaves the page, the same on every host: as tall as it lays out, its
+/// Where a page's bottom view stands and what it leaves the page, the same on every host: as tall as it lays out, its
 /// foot on the safe area's - on the keyboard while one shows, else above a phone's home indicator - and its ground out
 /// to the room's sides and down to its foot.
 /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-@_spi(Host) public struct BottomBarPlace: Equatable, Sendable {
+@_spi(Host) public struct BottomViewPlace: Equatable, Sendable {
     /// Where the bar's view stands: across the safe area, as tall as it lays out, its foot on the safe area's.
     public let bar: Rect
 

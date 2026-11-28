@@ -296,7 +296,7 @@ extension WebDriver {
 
     /// The bar at `page`'s foot: its groups at either edge, then those behind its More; nothing while it shows none.
     private func toolbar(of page: MountedElement) throws -> String {
-        guard let toolbar = (page.native as? WebElement)?.bottomBar?.toolbar,
+        guard let toolbar = (page.native as? WebElement)?.bottomView?.toolbar,
               try WebBrowser.truth("!e.hidden && !e.closest('[hidden]')", on: toolbar.node)
         else { return BarTranscript.said(leading: [], trailing: [], overflow: []) }
         let buttons = Array(toolbar.buttons.values)
@@ -371,7 +371,7 @@ extension WebDriver {
     /// The bars at the feet of the pages under `element`.
     func footToolbars(in element: MountedElement?) -> [WebBottomToolbar] {
         guard let element else { return [] }
-        let own = element.type == .page ? [(element.native as? WebElement)?.bottomBar?.toolbar].compactMap { $0 } : []
+        let own = element.type == .page ? [(element.native as? WebElement)?.bottomView?.toolbar].compactMap { $0 } : []
         return own + element.children.flatMap { footToolbars(in: $0) }
     }
 }

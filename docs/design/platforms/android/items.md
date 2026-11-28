@@ -91,7 +91,7 @@ to glide from: it stands the item as one far off is, motion or not.
 The list a page scrolls by keeps the bars over it clear as a ScrollView does
 ([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)): the clearance
 is the recycler's own padding, its items drawn through it, so its offsets and
-its reach count from its first item clear. A bottom bar stands beside it, and
+its reach count from its first item clear. A bottom view stands beside it, and
 the recycler lays out again from its first item as its room changes: where it
 stood at its end, it scrolls on to its end (`ScrollArithmetic.keptAtEnd`), its
 reach grown by what its room lost - an item come meanwhile is left to the

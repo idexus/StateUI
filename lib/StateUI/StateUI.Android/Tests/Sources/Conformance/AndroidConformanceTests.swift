@@ -62,7 +62,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testSheet", testSheet),
             ("testNavigationStack", testNavigationStack),
             ("testOverlay", testOverlay),
-            ("testBottomBar", testBottomBar),
+            ("testBottomView", testBottomView),
             ("testPage", testPage),
             ("testMapMarker", testMapMarker),
             ("testScene", testScene),
@@ -178,7 +178,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testSheet() throws { try conform(SheetFamily.self) }
     func testNavigationStack() throws { try conform(NavigationStackFamily.self) }
     func testOverlay() throws { try conform(OverlayFamily.self) }
-    func testBottomBar() throws { try conform(BottomBarFamily.self) }
+    func testBottomView() throws { try conform(BottomViewFamily.self) }
     func testPage() throws { try conform(PageFamily.self) }
     func testMapMarker() throws { try conform(MapMarkerFamily.self) }
     func testScene() throws { try conform(SceneFamily.self) }

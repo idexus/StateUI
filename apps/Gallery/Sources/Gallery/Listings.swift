@@ -1466,8 +1466,8 @@ enum Listings {
             }
         }
         """#,
-        "BottomBarSample": #"""
-        // Sources/Samples/Navigation/BottomBarSample.swift
+        "BottomViewSample": #"""
+        // Sources/Samples/Navigation/BottomViewSample.swift
         @State private var presented = false
         @State private var path: [Int] = []
         @State private var messages = Self.talk
@@ -1485,7 +1485,7 @@ enum Listings {
             let mine: Bool
         }
 
-        /// A conversation long enough to scroll under the bar.
+        /// A conversation long enough to scroll under the bottom view.
         static let talk: [Message] = [
             ("Are we still on for Saturday?", false), ("Yes! Ten o'clock at the station?", true),
             ("Perfect. Should I bring anything?", false), ("Just good shoes - the trail is muddy after the rain.", true),
@@ -1502,7 +1502,7 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // How the rows show at the bars' edges as they pass under them.
+                // How the rows show at the edges of the bar and the bottom view as they pass under them.
                 Picker(Self.edges, selection: $edge) { "\($0)".titled }
                     .kind(.segmented)
 
@@ -1529,9 +1529,9 @@ enum Listings {
                 }
                 .ignoresSafeArea(.all)
                 .galleryPage("Conversation")
-                // The field grows with its lines, and the bar with it; the rows
-                // pass under the bar, and under the field's glass.
-                .bottomBar(scrollEdge: edge) {
+                // The field grows with its lines, and the bottom view with it; the
+                // rows pass under it, and under the field's glass.
+                .bottomView(scrollEdge: edge) {
                     Grid {
                         ZStack {
                             TextEditor($draft)
@@ -1558,7 +1558,7 @@ enum Listings {
             } destination: { _ in
                 Text("")
             }
-            // The bar at the top shows the same edge as the bar at the foot.
+            // The bar at the top shows the same edge as the bottom view.
             .barScrollEdge(edge)
         }
 
@@ -8576,7 +8576,7 @@ enum Listings {
                 .pageIcon(Self.mark)
                 // The line about what this is stands at the menu's foot, and the rows
                 // scroll under it.
-                .bottomBar {
+                .bottomView {
                     ZStack {
                         footer
                         WindowPhaseLog(log: log)

@@ -255,6 +255,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   it was a `Fill`: `Surface(.blur(.regular))`, styled by `Style<Surface>`, its contract `SurfaceContract` and its node
   type `"Surface"`. A shape's `fill` stays what paints its inside. The dictionary's page and every host's marks
   follow.
+- **A page's bottom view says what it is.** The view a page stands at its foot is declared by
+  `.bottomView(scrollEdge:_:)`, where it was `.bottomBar(scrollEdge:_:)`, beside the title view - its contract
+  `BottomViewContract` and its node type `"BottomView"`; the bar a page's `.toolbar(.bottom)` items stand on is the one
+  bottom bar. For a host, the place it stands in is `BottomViewPlace` and a page's is `chromeBottomView`, where they
+  were `BottomBarPlace` and `chromeBottomBar`. The dictionary's page and every host's marks follow.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
@@ -318,7 +323,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   alone change.
 - **For a host: one rule says it once.** Whether a page's bar shows its edge is `ToolbarEdge`'s
   `covers(contentRunsUnder:scroller:)` and `continues(scroller:)` at either edge, where `TopBarEdge` and
-  `BottomBarPlace` said it twice; `BottomBarPlace` keeps the bar's place. A stack runs along an `Orientation`, the
+  `BottomViewPlace` said it twice; `BottomViewPlace` keeps the bar's place. A stack runs along an `Orientation`, the
   library's own, where `StackArithmetic.Axis` copied it: a host's stack view is made with `orientation:`. The look a
   bar's items wear is `HostRecord.barItemLook` and `HostRecord.barItemLook(notPlanned:)`, where `BarItemLook` held
   them. What only Apple's platforms draw stands in StateUI.Apple: `PlatformIcon.sfSymbol` there, and a marker's look

@@ -117,7 +117,7 @@ final class GTKScrollView: GTKLayoutView {
 
     /// The scroller's view changed: the user's move, joined to the moves before it until the display's next frame;
     /// the program's own move is its write's echo.
-    /// What runs as the scroller moves, whoever moved it: a bottom bar beside the page follows the rows going on.
+    /// What runs as the scroller moves, whoever moved it: a bottom view beside the page follows the rows going on.
     var standingChanged: (() -> Void)?
 
     /// Where the scroller stands and the farthest it stands.

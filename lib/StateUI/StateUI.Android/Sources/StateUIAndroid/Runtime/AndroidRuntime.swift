@@ -354,9 +354,9 @@ final class AndroidRuntime {
         modals.standAtTheirSizes()
         standUnderTheWindowsInsets()
         showStatusWords()
-        // The pages losing their bottom bar let go of it before the one shown takes it: one view stands in one place.
-        for page in window.pages.sorted(by: { $0.chromeBottomBar == nil && $1.chromeBottomBar != nil }) {
-            (page.native as? AndroidElement)?.showBottomBar()
+        // The pages losing their bottom view let go of it before the one shown takes it: one view stands in one place.
+        for page in window.pages.sorted(by: { $0.chromeBottomView == nil && $1.chromeBottomView != nil }) {
+            (page.native as? AndroidElement)?.showBottomView()
             (page.native as? AndroidElement)?.showTopEdge()
         }
 

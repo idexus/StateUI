@@ -62,7 +62,7 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
         guard let window else { return }
 
         content.visiblePage = element.visiblePage
-        content.showBottomBar(of: element.visiblePage)
+        content.showBottomView(of: element.visiblePage)
         content.set(page: node.presentablePageView, overlays: stateUIOwner?.overlays(ofSheet: element) ?? [])
         let chrome = WindowChrome(window: element, arrangement: element)
         window.title = chrome.title ?? node.core.applicationName

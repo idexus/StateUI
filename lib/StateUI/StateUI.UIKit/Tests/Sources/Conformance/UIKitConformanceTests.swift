@@ -61,7 +61,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testSheet() { conform(SheetFamily.self) }
     @MainActor func testNavigationStack() { conform(NavigationStackFamily.self) }
     @MainActor func testOverlay() { conform(OverlayFamily.self) }
-    @MainActor func testBottomBar() { conform(BottomBarFamily.self) }
+    @MainActor func testBottomView() { conform(BottomViewFamily.self) }
     @MainActor func testPage() { conform(PageFamily.self) }
     @MainActor func testMapMarker() { conform(MapMarkerFamily.self) }
     @MainActor func testScene() { conform(SceneFamily.self) }

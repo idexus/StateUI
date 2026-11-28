@@ -203,7 +203,7 @@ final class AppKitWindowController: NSWindowController {
 
         let arrangement = shownWindow.arrangement
         content.visiblePage = arrangement?.visiblePage
-        content.showBottomBar(of: arrangement?.type == .splitView ? nil : arrangement?.visiblePage)
+        content.showBottomView(of: arrangement?.type == .splitView ? nil : arrangement?.visiblePage)
         (arrangement?.appKit.view as? AppKitSplitView)?.columnsChanged()
         content.set(
             page: arrangement?.appKit.presentableViews.first,

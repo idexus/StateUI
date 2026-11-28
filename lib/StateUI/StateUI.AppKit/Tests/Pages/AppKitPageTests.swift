@@ -1108,7 +1108,7 @@ final class AppKitPageTests: XCTestCase {
         defer { renderer.finish() }
         let controller = try XCTUnwrap(renderer.windowsForTesting.first)
         func footBar(_ view: NSView) -> AppKitBottomToolbar? {
-            if let bar = view as? AppKitBottomBarView, bar.showsAnything { return bar.toolbar }
+            if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
             return view.subviews.lazy.compactMap(footBar).first
         }
         let foot = try XCTUnwrap(controller.window?.contentView.flatMap(footBar))
@@ -1146,7 +1146,7 @@ final class AppKitPageTests: XCTestCase {
         defer { renderer.finish() }
         let controller = try XCTUnwrap(renderer.windowsForTesting.first)
         func footBar(_ view: NSView) -> AppKitBottomToolbar? {
-            if let bar = view as? AppKitBottomBarView, bar.showsAnything { return bar.toolbar }
+            if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
             return view.subviews.lazy.compactMap(footBar).first
         }
         let foot = try XCTUnwrap(controller.window?.contentView.flatMap(footBar))
@@ -1196,7 +1196,7 @@ final class AppKitPageTests: XCTestCase {
             controller.toolbarForTesting.itemForTesting(AppKitWindowToolbar.overflow) as? NSMenuToolbarItem)
         XCTAssertEqual(said(more.menu.items), ["Rename", "Move", "-", "Delete"])
         func footBar(_ view: NSView) -> AppKitBottomToolbar? {
-            if let bar = view as? AppKitBottomBarView, bar.showsAnything { return bar.toolbar }
+            if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
             return view.subviews.lazy.compactMap(footBar).first
         }
         let foot = try XCTUnwrap(controller.window?.contentView.flatMap(footBar))

@@ -43,7 +43,7 @@ enum GTKRealization {
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = [
-        .partial(BottomBarContract.scrollEdge, missing: "No edge: GNOME's flat bottom bar shows its shadow while the "
+        .partial(BottomViewContract.scrollEdge, missing: "No edge: GNOME's flat bottom view shows its shadow while the "
             + "content scrolls, whatever the edge says."),
         // MARK: Tiers - a member every wearer realizes alike
         .partial(LanguageElementContract.language, on: TextContract.self, missing: Self.wordsAlone),

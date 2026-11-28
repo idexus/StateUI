@@ -57,7 +57,7 @@
         SheetFamily.self,
         NavigationStackFamily.self,
         OverlayFamily.self,
-        BottomBarFamily.self,
+        BottomViewFamily.self,
         PageFamily.self,
         MapMarkerFamily.self,
         SceneFamily.self,

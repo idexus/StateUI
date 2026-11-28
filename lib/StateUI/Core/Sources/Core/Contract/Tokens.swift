@@ -57,7 +57,7 @@ extension NodeType {
     static let surface = SurfaceContract.nodeType
     static let navigationStack = NavigationStackContract.nodeType
     static let titleView = TitleViewContract.nodeType
-    static let bottomBar = BottomBarContract.nodeType
+    static let bottomView = BottomViewContract.nodeType
     static let overlay = OverlayContract.nodeType
     static let popover = PopoverContract.nodeType
     static let sheet = SheetContract.nodeType
@@ -113,7 +113,7 @@ extension NodeType {
     static let pivotY = VisualElementContract.pivotY.token
     static let contentMode = ContentModeElementContract.contentMode.token
     static let growsWithText = TextEditorContract.growsWithText.token
-    static let scrollEdge = BottomBarContract.scrollEdge.token
+    static let scrollEdge = BottomViewContract.scrollEdge.token
     static let background = BackgroundElementContract.background.token
     static let barBackground = BarElementContract.barBackground.token
     static let barButtonStyle = BarElementContract.barButtonStyle.token

@@ -19,7 +19,7 @@
 
     /// The entries that have no view of their own: structure, and the parts of another's view.
     public static let viewlessTypes: Set<NodeType> = [
-        .application, .scene, .window, .anchor, .sheet, .titleView, .bottomBar, .toolbarGroup, .toolbarButton,
+        .application, .scene, .window, .anchor, .sheet, .titleView, .bottomView, .toolbarGroup, .toolbarButton,
         .toolbarToggle, .toolbarLabel, .menuBar, .contextMenu, .menu, .menuItem, .menuToggle, .menuSeparator, .buttonMenu, .textSpans,
         .textSpan,
     ]
@@ -34,7 +34,7 @@
 
     /// What is declared on an element to furnish the chrome or the window rather than stand in its room.
     public static let slotTypes: Set<NodeType> = [
-        .toolbarGroup, .titleView, .bottomBar, .menuBar, .contextMenu, .buttonMenu, .overlay, .popover, .sheet,
+        .toolbarGroup, .titleView, .bottomView, .menuBar, .contextMenu, .buttonMenu, .overlay, .popover, .sheet,
     ]
 
     /// The elements that lay words out in their room, and how - a label's bare, a button's in its box: one whose place

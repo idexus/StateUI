@@ -52,9 +52,9 @@ extension GTKElement {
         chrome.title = element.barTitle(applicationName: host?.runtime.core.applicationName ?? "")
         chrome.showsTitle = value(.showsTitle)?.bool != false
         chrome.titleView = element.chromeTitleView?.gtk.view
-        chrome.bottomBar = element.chromeBottomBar?.gtk.view
-        chrome.bottomBarEdge = element.chromeBottomBarEdge
-        chrome.bottomBarScroller = element.pageScroller?.gtk.view as? GTKPageScroller
+        chrome.bottomView = element.chromeBottomView?.gtk.view
+        chrome.bottomViewEdge = element.chromeBottomViewEdge
+        chrome.bottomViewScroller = element.pageScroller?.gtk.view as? GTKPageScroller
         chrome.barScrollEdge = element.barScrollEdge
         chrome.showsBar = value(.showsNavigationBar)?.bool != false
         chrome.offersBack = value(.showsBackButton)?.bool != false

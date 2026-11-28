@@ -693,16 +693,16 @@ background stands behind everything over it either way.
 
 ## A bar at the foot
 
-A page's bottom bar (`.bottomBar`) is a view the page stands at its foot, in a
+A page's bottom view (`.bottomView`) is a view the page stands at its foot, in a
 layer of its own the core wraps it in - no layout arranges what a slot holds,
 so the layer places it as its values say. It stands across the safe area as
 tall as it lays out at that width, measured again on every layout, its foot on
-the safe area's foot (`BottomBarPlace`): above a phone's home indicator, its
+the safe area's foot (`BottomViewPlace`): above a phone's home indicator, its
 ground running down to the room's edge, and on the keyboard while one shows.
 What stands over a room's foot is the keyboard while it is the higher, else
 the system's bar - never both (`SafeAreaArithmetic.bottom`). The innermost
 declaration on a page's path wins, as a title view's does, and a bar declared
-on a stack or tabs stands on the one page they show (`chromeBottomBar`): one
+on a stack or tabs stands on the one page they show (`chromeBottomView`): one
 view stands in one place, so a host hands it from the page losing it to the
 page taking it in that order.
 
@@ -721,9 +721,9 @@ where they run under the room's foot (`ToolbarEdge.covers`), beyond its top
 where it stands beside the page (`continues`), its scroller short of its end.
 `.automatic` is the platform's: UIKit's own scroll edge effect under the bar
 (`UIScrollEdgeElementContainerInteraction`, soft on iOS 26, hard on iOS 27),
-GNOME's flat bottom bar, which shows its shadow while the content scrolls; on
+GNOME's flat bottom view, which shows its shadow while the content scrolls; on
 AppKit and the Web, which draw none, a blur in the page's hue under the bar
-(`BottomBarPlace.blur`, `tint`), and where the bar stands beside the page -
+(`BottomViewPlace.blur`, `tint`), and where the bar stands beside the page -
 Android, WinUI - the hard one. `.hard` cuts the rows off at the bar: UIKit's
 hard edge, the same blur with a line along its top on AppKit and the Web, the
 theme's line along the bar where it stands beside the page, GNOME's bar with
@@ -745,7 +745,7 @@ more as it is reached must not follow what it loaded.
 
 ## A bar at the top
 
-A page's top bar - the window's, a sheet's - shows its edge as the bottom bar
+A page's top bar - the window's, a sheet's - shows its edge as the bottom view
 does: it stands on what is under it while nothing of the page is, and shows
 its edge while the page's rows pass under it (`ToolbarEdge.covers`): where its
 content runs under the room's top, its scroller's rows once they scroll past
@@ -754,7 +754,7 @@ anything else it holds always. Beside a sidebar each part of the bar follows
 its own page. The arrangement says which edge (`barScrollEdge`), as a bottom
 bar says its own: `.automatic`, the platform's own where its bars draw one -
 UIKit's top edge effect, macOS's over a sidebar, GNOME's flat header bar -
-else the bottom bar's blur in the page's hue (`BottomBarPlace.blur`, `tint`),
+else the bottom view's blur in the page's hue (`BottomViewPlace.blur`, `tint`),
 which hides while nothing passes under the bar - on the Web, and on AppKit
 under the toolbar over a detail, a page or a sheet, where macOS draws none for
 StateUI's content - and the hard one where the bar stands beside the page

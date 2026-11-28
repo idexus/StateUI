@@ -140,8 +140,8 @@ final class AppKitSplitView: AppKitPanelView {
 
     /// A column's page changed - pushed, popped, its edges said anew: each pane lays its column again.
     func columnsChanged() {
-        sidebarSurface.showBottomBar()
-        detailSurface.showBottomBar()
+        sidebarSurface.showBottomView()
+        detailSurface.showBottomView()
     }
 
     func setItems(_ items: [AppKitLayoutChild]) {

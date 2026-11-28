@@ -28,7 +28,7 @@ enum AndroidRealization {
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = [
-        .complete(BottomBarContract.scrollEdge),
+        .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .notPlanned(LanguageElementContract.language,
             reason: "Android gives a view no language of its own: TalkBack reads it in the system's."),

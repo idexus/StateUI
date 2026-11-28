@@ -59,7 +59,7 @@ final class UIKitScrollClearance {
 }
 
 /// A view a page scrolls by - a ScrollView's, an ItemsView's: kept clear of the bars over it, its scroll view showing
-/// the edge a bottom bar asks for.
+/// the edge a bottom view asks for.
 /// Design: docs/design/host/layout.md#a-bar-at-the-foot
 @MainActor
 protocol UIKitPageScroller: AnyObject {

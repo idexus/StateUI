@@ -85,7 +85,7 @@ timeout, sixty times at most, and stands it on every frame it is laid out on
 while the host layer holds it; entries coming to the cells start the frames
 again. A scroll of the user's - a wheel's, a touchpad's - lets it go.
 
-The list a page scrolls by tells where it stands, so a bottom bar beside
+The list a page scrolls by tells where it stands, so a bottom view beside
 the page shows its hard edge while items go on past it ([a bar at the
 foot](../../host/layout.md#a-bar-at-the-foot)). Where it stood at its end as
 its room changes - the bar growing beside it - it stays at its end

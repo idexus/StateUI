@@ -83,7 +83,7 @@ extension AppKitWindowController {
             })
         synchronizeTabRow(window, windowTabs(arrangement))
         // The bars at the pages' feet follow their actions as the top bar does.
-        content.showBottomBar(of: arrangement?.type == .splitView ? nil : arrangement?.visiblePage)
+        content.showBottomView(of: arrangement?.type == .splitView ? nil : arrangement?.visiblePage)
         split?.columnsChanged()
     }
 

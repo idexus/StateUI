@@ -48,17 +48,17 @@ final class RenderedChromeTests: XCTestCase {
         XCTAssertTrue(touches(Self.content(.changed([Self.holder(.arranged([words, Self.group()]))]))), "let go")
     }
 
-    /// A BOTTOM BAR MADE OR LET GO TOUCHES THE CHROME, AND WHAT IT HOLDS CHANGED DOES NOT: its room lays what it holds
+    /// A BOTTOM VIEW MADE OR LET GO TOUCHES THE CHROME, AND WHAT IT HOLDS CHANGED DOES NOT: its room lays what it holds
     /// as a page's own view, a word typed into it showing no bar again.
-    func testABottomBarMadeOrLetGoTouchesTheChromeAndWhatItHoldsDoesNot() {
+    func testABottomViewMadeOrLetGoTouchesTheChromeAndWhatItHoldsDoesNot() {
         let words = HostPatch(id: .named("x"), type: .text)
         var draft = HostPatch(id: .named("draft"), type: .text)
-        var bar = HostPatch(id: .named("bar"), type: .bottomBar)
+        var bar = HostPatch(id: .named("bar"), type: .bottomView)
         bar.children = .arranged([draft])
         XCTAssertTrue(touches(Self.content(.changed([Self.holder(.arranged([words, Self.group(), bar]))]))), "made")
 
         draft.properties[.text] = .string("Hello")
-        var typed = HostPatch(id: .named("bar"), type: .bottomBar)
+        var typed = HostPatch(id: .named("bar"), type: .bottomView)
         typed.children = .changed([draft])
         XCTAssertFalse(touches(Self.content(.changed([Self.holder(.changed([typed]))]))), "what it holds")
 

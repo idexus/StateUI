@@ -98,12 +98,12 @@ struct GTKPageChrome {
     /// A tabbed view's switcher, which stands in a bar of its own beneath the header bar; nil for none.
     var tabs: GTKView?
 
-    /// The page's bottom bar, beneath its content; nil for none.
-    var bottomBar: GTKView?
+    /// The page's bottom view, beneath its content; nil for none.
+    var bottomView: GTKView?
 
-    /// The edge the bottom bar shows while rows go on past it, and the page's scroller whose rows it follows.
-    var bottomBarEdge = ScrollEdgeTreatment.automatic
-    var bottomBarScroller: GTKPageScroller?
+    /// The edge the bottom view shows while rows go on past it, and the page's scroller whose rows it follows.
+    var bottomViewEdge = ScrollEdgeTreatment.automatic
+    var bottomViewScroller: GTKPageScroller?
 
     /// The edge the header bar shows while the page's rows go on past its foot.
     var barScrollEdge = ScrollEdgeTreatment.automatic

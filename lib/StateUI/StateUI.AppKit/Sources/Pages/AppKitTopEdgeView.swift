@@ -12,7 +12,7 @@ import AppKit
 /// Design: docs/design/host/layout.md#a-bar-at-the-top
 @MainActor
 final class AppKitTopEdgeView: NSView {
-    private let ground = AppKitMaterialView(BottomBarPlace.blur, behindWindow: false)
+    private let ground = AppKitMaterialView(BottomViewPlace.blur, behindWindow: false)
     private let line: NSBox = {
         let line = NSBox()
         line.boxType = .separator
@@ -40,9 +40,9 @@ final class AppKitTopEdgeView: NSView {
         if ground.superview !== self { addSubview(ground) }
         if line.superview !== self { addSubview(line) }
         edge = page?.barScrollEdge ?? .automatic
-        let color = page?.bottomBarTint.flatMap(paintedColor) ?? window?.backgroundColor
+        let color = page?.bottomViewTint.flatMap(paintedColor) ?? window?.backgroundColor
         ground.wash.wantsLayer = true
-        ground.wash.layer?.backgroundColor = color.map { $0.withAlphaComponent($0.alphaComponent * BottomBarPlace.tint) }?
+        ground.wash.layer?.backgroundColor = color.map { $0.withAlphaComponent($0.alphaComponent * BottomViewPlace.tint) }?
             .cgColor
         ground.wash.isHidden = color == nil
         frame = NSRect(placed: band)

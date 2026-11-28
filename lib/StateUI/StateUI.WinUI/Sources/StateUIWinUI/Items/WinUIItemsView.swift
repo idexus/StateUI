@@ -125,7 +125,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         return super.measure(width: width, height: height)
     }
 
-    /// Stands WinUI's list in the room; at its end, it stays at its end as its room changes - a bottom bar growing
+    /// Stands WinUI's list in the room; at its end, it stays at its end as its room changes - a bottom view growing
     /// beside it - its reach grown by what the room lost, an item come meanwhile left to the scroll the program asks
     /// for (`ScrollArithmetic.keptAtEnd`).
     /// Design: docs/design/platforms/winui/items.md#its-room
@@ -194,7 +194,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         holders.userActivated(identity)
     }
 
-    /// The entries in view, told as the view or its extent changes: a bottom bar beside the page follows them.
+    /// The entries in view, told as the view or its extent changes: a bottom view beside the page follows them.
     func showing(_ places: ClosedRange<Int>) {
         guard !released else { return }
         standingChanged?()

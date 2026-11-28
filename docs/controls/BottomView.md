@@ -1,6 +1,6 @@
 <!-- Rendered by ControlDictionaryTests from the contracts and the verdicts each host's runs of its tests wrote under lib/StateUI/exports/marks: STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests writes it again. -->
 
-# BottomBar
+# BottomView
 
 The view a page stands at its foot, its safe area ending above it.
 
@@ -8,7 +8,7 @@ The view a page stands at its foot, its safe area ending above it.
 @State var draft = ""
 
 Text("Messages")
-    .bottomBar {
+    .bottomView {
         TextEditor($draft).growsWithText(true)
     }
 ```
@@ -43,9 +43,9 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>1 ✅</td><td><code>&lt;div&gt;</code> over the page's foot</td></tr></tbody>
 </table>
 
-Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Slots/BottomBarContract.swift`.
+Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Slots/BottomViewContract.swift`.
 
-## BottomBar's own members
+## BottomView's own members
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

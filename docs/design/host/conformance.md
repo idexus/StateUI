@@ -339,7 +339,7 @@ host going on: the specimen in the tree, nothing new in the host's log - the
 lines it wrote since its page started (`HostDriver.logged`), each page's
 counted from its own start - and the words after it standing in the window
 at the end. An element an author
-writes only through a modifier of its own - a page's icon, a bottom bar's
+writes only through a modifier of its own - a page's icon, a bottom view's
 edge, a marker's kind - stands on a page of its own, which writes the
 members it knows; for any other it stands no specimen, and the walk says
 so. A host whose UI thread may run a message only so long walks it in parts

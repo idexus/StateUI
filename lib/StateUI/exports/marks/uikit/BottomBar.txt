@@ -1,3 +1,0 @@
-# revision 7.1
-BottomBar: ✅
-BottomBar.scrollEdge: ✅

@@ -5,18 +5,18 @@
 @_spi(Host) import StateUIHost
 
 /// A page: its content in the room the safe area gives it - clear of what stands over the page, or under it where
-/// the content says so - its scroller keeping clear what it reaches under (`SafeAreaArithmetic`); its bottom bar at
-/// its foot above its bar at its foot, beside the content as Android's bars stand (`BottomBarPlace`).
+/// the content says so - its scroller keeping clear what it reaches under (`SafeAreaArithmetic`); its bottom view at
+/// its foot above its bar at its foot, beside the content as Android's bars stand (`BottomViewPlace`).
 /// Design: docs/design/platforms/android/pages.md#the-safe-area
 @MainActor
 final class AndroidPageView: AndroidSingleChildView {
     private weak var page: MountedElement?
 
-    /// The page's bottom bar, whose values the page reads again each time it lays out: it stands in a slot, which no
+    /// The page's bottom view, whose values the page reads again each time it lays out: it stands in a slot, which no
     /// layout arranges.
     private weak var bar: MountedElement?
 
-    /// The bottom bar's view, held after the content's.
+    /// The bottom view's view, held after the content's.
     private var barView: AndroidView?
 
     /// The line along the bar's top while rows go on past it - its hard edge, which Android draws for none.
@@ -40,9 +40,9 @@ final class AndroidPageView: AndroidSingleChildView {
         super.init()
     }
 
-    /// Shows `bar` - the page's bottom bar - at its foot, with `edge` while rows go on past it, above the bar at its
+    /// Shows `bar` - the page's bottom view - at its foot, with `edge` while rows go on past it, above the bar at its
     /// foot showing `actions`; nil for none. The bar at the foot, where one shows.
-    func showBottomBar(_ bar: MountedElement?, edge: ScrollEdgeTreatment,
+    func showBottomView(_ bar: MountedElement?, edge: ScrollEdgeTreatment,
         toolbar actions: AndroidBarView.Content?) -> AndroidBarView? {
         self.bar = bar
         self.edge = edge
@@ -86,7 +86,7 @@ final class AndroidPageView: AndroidSingleChildView {
         let viewHeight = barItem.map { SingleChildArithmetic.size(of: $0, width: safe.width).height } ?? 0
         let toolbarHeight = toolbar?.height(width: bounds.width) ?? 0
         let place = barItem != nil || toolbar != nil
-            ? BottomBarPlace(height: viewHeight + toolbarHeight, safe: safe, whole: bounds) : nil
+            ? BottomViewPlace(height: viewHeight + toolbarHeight, safe: safe, whole: bounds) : nil
         // The bar stands beside the content, as the bar at the top does: the content's room ends above it.
         let (whole, clear) = place.map { ($0.above, $0.safe) } ?? (bounds, safe)
         let room = SafeAreaArithmetic.room(

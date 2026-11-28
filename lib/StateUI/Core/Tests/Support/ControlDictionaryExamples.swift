@@ -526,11 +526,11 @@ extension ControlDictionary {
                 .format(.short)
             """#),
 
-        (BottomBarContract.self, #"""
+        (BottomViewContract.self, #"""
             @State var draft = ""
 
             Text("Messages")
-                .bottomBar {
+                .bottomView {
                     TextEditor($draft).growsWithText(true)
                 }
             """#),

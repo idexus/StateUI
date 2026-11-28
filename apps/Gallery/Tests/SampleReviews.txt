@@ -14,7 +14,7 @@ AppearanceSample.swift 42379aa8afbdd729
 ApplicationSessionSample.swift a2e58874bc9de16b
 BatterySample.swift 128720d18b4dffd2
 BindingReaderSample.swift 8e0ef555f9f0619c
-BottomBarSample.swift fb67242baf168a85
+BottomViewSample.swift c97d03ed51bb42c2
 BoundPropertiesSample.swift f6a0014885216f6e
 BrushSample.swift 05bfa1025c390d89
 BuilderSample.swift 0275d3a2df5a10da
@@ -127,7 +127,7 @@ ShortcutSample.swift 4a136baa75f88f0e
 SizingSample.swift 57d44e7bb9407782
 SliderSample.swift 33cd84bb7da6ef2e
 SpinnerSample.swift aa8dfb307e3ef91f
-SplitViewSample.swift 79b928e4c816e07b
+SplitViewSample.swift 87aed314415e0e75
 StackLayoutSample.swift 8d389d10c75a042c
 StateClassSample.swift 1aafda814ae33894
 StateSample.swift 5f1b0502aeb5737a

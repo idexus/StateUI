@@ -278,7 +278,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     }
 
     /// Stands the scrolled window over the whole room; a grid's columns follow the width. As the room changes - a
-    /// bottom bar growing beside it - a list at its end stays at its end, its reach grown by what the room lost
+    /// bottom view growing beside it - a list at its end stays at its end, its reach grown by what the room lost
     /// (`ScrollArithmetic.keptAtEnd`), and the item the program scrolled to stands again (`ItemHolders.roomChanged`).
     /// Design: docs/design/platforms/gtk/items.md#scrolling-to-an-item
     override func arrange(in bounds: Rect) {
@@ -323,7 +323,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         return (Point(x: across.0, y: down.0), Point(x: across.1, y: down.1))
     }
 
-    /// The scrolled window moved: the entries in view are told, and a bottom bar beside the page follows.
+    /// The scrolled window moved: the entries in view are told, and a bottom view beside the page follows.
     private func scrolled() {
         tellShowing()
         standingChanged?()

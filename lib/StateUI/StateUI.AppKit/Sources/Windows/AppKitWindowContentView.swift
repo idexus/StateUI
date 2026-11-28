@@ -20,7 +20,7 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
     private weak var page: NSView?
     private var pageSpansTitleBar = false
     private let overlaySurface = AppKitOverlayView()
-    private let bottomBar = AppKitBottomBarView()
+    private let bottomView = AppKitBottomView()
 
     /// The band under the toolbar showing its edge while the page's rows pass under it.
     private let topEdge = AppKitTopEdgeView()
@@ -131,7 +131,7 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
             }
         }
 
-        if bottomBar.superview === self, let page { addSubview(bottomBar, positioned: .above, relativeTo: page) }
+        if bottomView.superview === self, let page { addSubview(bottomView, positioned: .above, relativeTo: page) }
         overlaySurface.setItems(overlays)
         if overlays.isEmpty {
             overlaySurface.removeFromSuperview()
@@ -172,23 +172,23 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
 }
 
 extension AppKitWindowContentView {
-    /// Shows `page`'s bottom bar and its bar at its foot over the page's foot; nothing for no page.
-    func showBottomBar(of page: MountedElement?) {
-        bottomBar.show(page)
-        if !bottomBar.showsAnything {
-            bottomBar.removeFromSuperview()
-        } else if bottomBar.superview !== self {
-            addSubview(bottomBar, positioned: .below, relativeTo: overlaySurface.superview === self ? overlaySurface : nil)
+    /// Shows `page`'s bottom view and its bar at its foot over the page's foot; nothing for no page.
+    func showBottomView(of page: MountedElement?) {
+        bottomView.show(page)
+        if !bottomView.showsAnything {
+            bottomView.removeFromSuperview()
+        } else if bottomView.superview !== self {
+            addSubview(bottomView, positioned: .below, relativeTo: overlaySurface.superview === self ? overlaySurface : nil)
         }
         needsLayout = true
     }
 
-    /// Lays the page in the room its content stands in - clear of the toolbar and the bottom bar, or under them where
+    /// Lays the page in the room its content stands in - clear of the toolbar and the bottom view, or under them where
     /// it says so - and has its scroller keep clear what it reaches under (`SafeAreaArithmetic`).
     /// Design: docs/design/host/layout.md#the-safe-area
     private func layPage() {
         let whole = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
-        let place = bottomBar.superview === self ? bottomBar.place(safe: safeAreaRect.placed, whole: whole) : nil
+        let place = bottomView.superview === self ? bottomView.place(safe: safeAreaRect.placed, whole: whole) : nil
         let safe = place?.safe ?? safeAreaRect.placed
         let room = SafeAreaArithmetic.room(
             safe: safe, whole: whole,
@@ -196,11 +196,11 @@ extension AppKitWindowContentView {
         page?.frame = NSRect(x: room.x, y: room.y, width: room.width, height: room.height)
         let scroller = visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
         scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: safe))
-        bottomBar.stand(at: place, over: visiblePage, scroller: scroller)
+        bottomView.stand(at: place, over: visiblePage, scroller: scroller)
         if topEdge.superview !== self, let page { addSubview(topEdge, positioned: .above, relativeTo: page) }
         topEdge.stand(in: Rect(x: 0, y: 0, width: whole.width, height: max(0, safe.y)), over: visiblePage, scroller: scroller)
         scroller?.standingChanged = { [weak self] in
-            self?.bottomBar.follow()
+            self?.bottomView.follow()
             self?.topEdge.follow()
         }
     }

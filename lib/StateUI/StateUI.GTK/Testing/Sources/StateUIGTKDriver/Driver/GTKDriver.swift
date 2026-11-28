@@ -302,7 +302,7 @@ final class GTKDriver: HostDriver {
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if property == .scrollEdge,
            let page = (element.enclosing(type: .page)?.native as? GTKElement)?.view as? GTKSingleChildView {
-            return page.bottomBarEdge?.memberValue
+            return page.bottomViewEdge?.memberValue
         }
         if property == .barScrollEdge {
             return ((element.visiblePage?.native as? GTKElement)?.view as? GTKSingleChildView)?.barScrollEdge?.memberValue
