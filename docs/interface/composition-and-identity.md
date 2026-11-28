@@ -414,7 +414,7 @@ STATEUI_TALLY=1 stateui run --project apps/Gallery --host android --device emula
 
 When an application hands the library something it cannot use - a gallery's
 fade of 1.4, a write from a run that a later event, or its element leaving,
-superseded, a kept key the application did not list - the library carries on
+superseded - the library carries on
 with what it can use and says so once per process - in the host's log, where
 the host keeps one, else on the standard output. An application routes those
 complaints to its own log or crash reporter, each on the thread that

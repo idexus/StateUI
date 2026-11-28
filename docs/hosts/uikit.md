@@ -96,8 +96,8 @@ application, which defines the `UIKIT` compilation condition for every module
 of the application, and on `lib/StateUI.Head`, which brings the `StateUIUIKit`
 host to the head. Swift written for this host alone stands under `#if UIKIT`.
 
-A new application - **StateUI: New Application**, `stateui new`, or
-`stateui new` - has a UIKit head, as HelloWorld does.
+A new application - **StateUI: New Application** in the editor, or
+`stateui new Notes` - has a UIKit head, as HelloWorld does.
 
 ## Scenes and windows
 

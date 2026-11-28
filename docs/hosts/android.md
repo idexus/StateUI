@@ -89,8 +89,8 @@ written for this host alone stands under `#if ANDROID`. The `stateui` tool
 builds that package for the Android build; the library itself is built as
 every host builds it.
 
-A new application - **StateUI: New Application**, `stateui new`, or
-`stateui new` - has an Android head, as HelloWorld does, and runs and
+A new application - **StateUI: New Application** in the editor, or
+`stateui new Notes` - has an Android head, as HelloWorld does, and runs and
 is debugged as soon as it is made.
 
 ## Controls, acts, and events registered in Swift

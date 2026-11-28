@@ -270,8 +270,8 @@ of different types, never a view.
 Where a type can tell a mistake, the compiler refuses it: an awaiting handler
 with no gate, a write to a fact the host owns, a style key of another control.
 Where only running can tell, the library carries on with what it can use and
-says so once, naming what and where - a repeated identity, a key a state keeps
-and a list leaves out, a whole number past 2^53, and in a debug build a write
+says so once, naming what and where - a repeated identity, a whole number past
+2^53, and in a debug build a write
 built on a value another wrote while the handler waited. An application routes
 what the library says to its own log
 ([Complaints](../interface/composition-and-identity.md#complaints)).

@@ -267,7 +267,7 @@ These surfaces lack an honest native counterpart on at least one target:
 - `TabView`: Android Views has no framework tab bar; Web has no tab element.
 - `SplitView`: Android Views has no framework drawer or split pane, so its host lays out its own; Web has no native pane.
 - `Sheet`: Android Views has no modal page presentation, so its host slides a sheet over the activity; WinUI 3 shows one `ContentDialog` at a time, so its host stacks sheets of a dialog's look over the window.
-- The application's name and mark in the bar (`barTitle`, `barIcon`): UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the mark before the application's name in its bar, and the browser's tab shows the site's icon.
+- The application's name and mark in the bar - its name from its manifest (`ApplicationInfo.name`) and its mark from `Resources/AppIcon`, beside each page's own `.pageTitle`: UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the mark before the application's name in its bar, and the browser's tab shows the site's icon.
 - Menus: Android Views has no menu bar, so a menu bar's menus join the bar's overflow; Web has no native menu element.
 - `Grid`: AppKit, UIKit, and GTK 4 have no container with star and auto tracks.
 - `CheckBox`: UIKit has no check box.
@@ -293,8 +293,8 @@ as such, so none is claimed for any host.
 - silent application writes
 - host-driven channel interpolation with eased, spring and glide motion
 - host-driven channel retargeting with standing velocity
-- sparse property transitions through `HostPatch.transitions`
-- layout motion through `HostPatch.motion` and `MotionLanes`
+- sparse property animations through `HostPatch.describedMotions`
+- layout motion through `HostPatch.layoutMotion` and `MotionLanes`
 - a movement's one result: arrival, supersession, a stop, detachment
 - a channel's stop where it stands, and a put under `.none`
 - StateUI display-cycle engines
@@ -312,8 +312,8 @@ claimed for any host.
 - `device.connectivity`: `networkAccess`, `transports`
 - `device.display`: `width`, `height`, `density`, `orientation`, `rotation`, `refreshRate`
 - `device.info`: `formFactor`, `platform`, `model`, `manufacturer`, `name`, `platformVersion`, `isVirtual`
-- `locale`: `language`, `region`, `name`, `timeZone`, `uses24HourClock`, `firstDayOfWeek`, `isMetric`, `writingDirection`
-- `application.info`: `name`, `packageName`, `version`, `build`, `theme`, `accentColor`
+- `locale`: `language`, `languages`, `timeZone`, `uses24HourClock`, `firstDayOfWeek`, `isMetric`, `writingDirection`
+- `application.info`: `name`, `packageName`, `version`, `build`, `libraryVersion`, `theme`, `accentColor`
 - `application`: `phase`
 
 The public provider and its fallback values exist whatever a host supplies.
@@ -384,7 +384,7 @@ of its own; no case gives them a verdict of their own, so no page marks them:
 - identity: `id`
 - aimed control methods: `aim`
 - core reactions: `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine`
-- motion selection: `motion`, `MotionValues`
+- motion selection: `motionLaw`, `MotionValues`
 - focus feed: `isFocused`
 
 <!-- shared:begin -->

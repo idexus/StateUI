@@ -473,7 +473,9 @@ with a stored copy. A failing assertion names what changed and why it
 matters; a deliberate change updates the assertion that states it.
 
 The documentation examples are another executable check. Every exact
-`swift` fence in `README.md` and `docs/` is type-checked by Gallery tests.
+`swift` fence in `README.md` and the handbook under `docs/` - the design notes
+of `docs/design/` aside, which hold no application code - is type-checked by
+the Gallery's `DocumentationExamplesTests`.
 Mark a deliberately partial declaration or manifest as `swift quote`; keep
 copyable application examples as plain `swift` so API drift fails visibly.
 
@@ -494,8 +496,9 @@ The core's suite also guards the project itself, in
 - `ReleaseTests` - every place that names the release names the one
   `editors/VSCode/package.json` states ([Distribution
   boundary](#distribution-boundary));
-- `LicenseTests` - every source under `lib/` and `editors/` starts with the two
-  SPDX lines;
+- `LicenseTests` - every source under `lib/`, `editors/` and `tools/` - Swift,
+  Java, Gradle, TypeScript, JavaScript, C and C++, `Package.swift` aside -
+  starts with the two SPDX lines;
 - `DocumentationTests` - every public declaration of the library has its
   `///`;
 - `FoundationSurfaceTests` - `StateUIFoundation` offers the platform's C
@@ -503,8 +506,9 @@ The core's suite also guards the project itself, in
 - `HeldByNumberTests` - every number a host hands out is the process's one
   count's, and what a host holds by number stands in the shared tables;
 - `DesignNotesTests` - every `Design:` reference in a source names a note and
-  a heading that exist, and in each directory it holds, comments stay under a
-  quarter of each file's lines;
+  a heading that exist, and in each directory it holds, comments stay under
+  30% of each file's lines - or within eight lines, where 30% is fewer - a
+  public declaration's `///` and the license header not counted;
 - `NativeProjectTests` - each host package and head keeps its shape, and
   shared Swift names a host only under its condition;
 - `RelayVocabularyTests` - every closed vocabulary a relay numbers by hand in

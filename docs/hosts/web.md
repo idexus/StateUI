@@ -92,8 +92,8 @@ application, StateUI and the host link into it: built for WebAssembly, a
 package takes StateUI's static product, `StateUIStatic`. Swift written for
 this host alone stands under `#if WEB`.
 
-A new application - **StateUI: New Application**, `stateui new`, or
-`stateui new` - has a Web head, as HelloWorld does.
+A new application - **StateUI: New Application** in the editor, or
+`stateui new Notes` - has a Web head, as HelloWorld does.
 
 ## The page
 

@@ -489,7 +489,8 @@ its sheets.
 
 A view shown as a page says what its page is by modifier - `.pageTitle("Notes")`
 ([What a view says of its page](application-and-sessions.md#what-a-view-says-of-its-page)).
-An arrangement is a page already, and takes its title and icon the same way:
+An arrangement is a page already, and takes its title and icon the same way -
+but for a split view, whose panes' pages name themselves:
 
 ```swift
 enum SettingsRoute: Hashable { case account, privacy }
@@ -560,8 +561,9 @@ there that declares none of its own; the innermost declaration wins.
 ## Toolbars
 
 A page's actions are declared where the state they follow lives, with
-`.toolbar { }` on the page's view. Each `ToolbarItem` - a `ToolbarButton` or a
-`ToolbarToggle` - stands alone or in a `ToolbarGroup`; a `ToolbarBuilder`
+`.toolbar { }` on the page's view. Each `ToolbarItem` - a `ToolbarButton`, a
+`ToolbarToggle` or a `ToolbarLabel`, words standing where an action would -
+stands alone or in a `ToolbarGroup`; a `ToolbarBuilder`
 collects the bar's `ToolbarContent`, and a `ToolbarGroupBuilder` a group's
 `ToolbarGroupContent`, items only, so a group holds no group:
 
@@ -1037,8 +1039,8 @@ entries StateUI keeps - Undo, Redo, Cut, Copy, Paste, Delete and Select All,
 in the system's language, acting on the field the user typed into though the
 menu took the focus - with the page's entries after them. Android keeps no menu bar: a page's menus stand behind its stack's
 bar's overflow, each a submenu after the actions. An iPhone shows no menu
-bar. `Menu` holds only `MenuItem`, `Menu` and `MenuSeparator`, and a menu bar
-only `Menu`: anything else does not compile.
+bar. `Menu` holds only `MenuItem`, `MenuToggle`, `Menu` and `MenuSeparator`, and
+a menu bar only `Menu`: anything else does not compile.
 
 A menu bar stands only while something declares a menu. On WinUI a window
 shows its menu bar, and on GTK its page's header bar its main menu, while that

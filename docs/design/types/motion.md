@@ -136,7 +136,8 @@ animation is, it says how far through the change it should be. `.linear` is
 the straight line, and every other curve is worth having only because it is
 not. `In` curves start slowly, `Out` curves end slowly and `InOut` curves do
 both, which is why `.cubicOut` suits something arriving on screen and
-`.cubicIn` something leaving. The curves and the two laws are
+`.cubicIn` something leaving. The curves and the three laws - eased, spring
+and glide - are
 [closed vocabularies](vocabularies.md#the-numbers-belong-to-stateui).
 
 ## Groups of values

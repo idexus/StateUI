@@ -35,9 +35,10 @@ lib/StateUI/StateUI.Host/Sources/
   Acts/          answering acts, questions for the user, the application's acts
   Network/       a request sent through the platform's own networking
   Items/         what a platform's collection holds of an ItemsView, and tells back
-  Web/           the web view's rules: its history, a script's answer, a document's address
+  WebView/       the web view's rules: its history, a script's answer, a document's address
   Maps/          how a map frames a region, and reads back the one it shows
   Environment/   the machine a host stands on, in the core's terms
+  Driver/        a host as the conformance suite drives it, which each host's tests implement
 ```
 
 The design notes give each part's reasons: [the runtime](../design/host/runtime.md),
@@ -121,9 +122,10 @@ every host:
 | the user closed a window | `HostRuntime.userClosed` |
 | the application ends | `HostRuntime.ending` |
 
-The element's roads call `HostRuntime.report`, `take` and `takeGestureValue` -
-a value through a bound state, a channel the user took, a gesture's state - so
-a host reaches them through the roads above.
+The element's roads call `HostRuntime.report` and `take` - a value through a
+bound state, a channel the user took - and a hand on a value goes through
+`HandHolds`, which holds the state's lane on its channel; a host reaches them
+through the roads above.
 [A user's change](../design/host/runtime.md#a-users-change) draws the path.
 
 ### What a host never does

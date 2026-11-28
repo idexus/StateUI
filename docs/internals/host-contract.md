@@ -23,6 +23,9 @@ struct HostRender {
     let generation: Int32
     let complete: Bool
     let root: HostPatch
+    let returnsAs: [ElementID: ElementID]
+    let changes: [HostPresentationChange]
+    let shownReadings: [HostShownReading]?
 }
 
 struct HostPatch {
@@ -51,7 +54,8 @@ enum HostChildrenUpdate {
 }
 
 enum HostDrivenUpdate {
-    case replace([PropertyKey: HostStateAttachment])
+    case replace([PropertyKey: HostStateAttachment], covered: [PropertyKey] = [])
+    case cover([PropertyKey])
 }
 
 enum HostConsumedUpdate {
@@ -76,11 +80,11 @@ struct HostStateAttachment {
 }
 
 struct HostDescribedMotion {
-    let motion: MotionLaw
+    let law: MotionLaw
 }
 
 struct HostLayoutMotion {
-    let motion: MotionLaw
+    let law: MotionLaw
     let lanes: MotionLanes
 }
 ```
@@ -92,6 +96,10 @@ Absence is meaningful:
   lets every followed state go;
 - `.clear` ends the element's layout program;
 - `.arranged([])` removes every child;
+- `HostDrivenUpdate.cover` keeps every attachment and says which properties a
+  state the control is in covers now, and none of the others: while covered,
+  the host shows the value in `properties` in place of the state's, and the
+  state's channel goes on;
 - `replace` rebuilds the native element from a complete patch for that
   identity.
 
@@ -128,7 +136,7 @@ A host applies one generation as one transaction:
 6. apply the changed layout motion;
 7. reconcile children according to `changed` or `arranged`;
 8. tell the native half the element's changes with its children in place:
-   each property - its animation beginning there, along its `transitions` -
+   each property - its animation beginning there, along its `describedMotions` -
    the stacking, the enablement and the direction;
 9. detach every external subscription, recognizer, menu, timer, and native
    object belonging to an element that left;
@@ -185,7 +193,7 @@ feed, or another declared host shape.
 On a native display frame the host:
 
 1. commits the user's reports since the last frame as one batch;
-2. advances active property transitions, layout motion, and state channels;
+2. advances active property animations, layout motion, and state channels;
 3. runs the core's cycle: pending program writes latched, StateUI engines run
    in deterministic priority order, and the complete value and changed-lane
    mask published for every changed state;

@@ -111,9 +111,11 @@ from the full matrix in its own coordinate system, so `skew` is preserved
 there. This is distinct from `transform`, which moves the already drawn view
 about its center.
 
-Transforms are visual, not layout. They do not produce frame reports; changing
-an animated layout property such as `width` does because it changes the
-settled rectangle. Host support for transform member groups remains explicit
+Transforms are visual, not layout. They move no layout frame: a reading of
+where the layout puts the view - `.onFrameChanged`, `\.layoutFrame` - stays
+where it was, while one at `stage: .presentation`, where the view is drawn,
+follows a translation. Changing a layout property such as `width` reports at
+both stages, because it changes the settled rectangle. Host support for transform member groups remains explicit
 in the [platform matrix](../platform-contract.md#shared-view-members).
 
 ## Stacks
@@ -1510,9 +1512,10 @@ struct Rearranged: View {
 }
 ```
 
-Every view keeps its identity from layout to layout, and where the run rests
-- an end or a snap, which are always keyframes - it shows the arithmetic's
-own answer, never a blend. Each keyframe's answer is asked once and kept
+Every view keeps its identity from layout to layout, and at an end of the
+range or a keyframe it shows the arithmetic's own answer, never a blend. A snap
+is the interaction's, declared apart: a layout that should rest on the
+arithmetic's own answer names its snaps among its keyframes too. Each keyframe's answer is asked once and kept
 until the room, the description or a state named in `.following(_:)`
 changes, so a layout costly to work out is worked out a few times rather
 than every frame. Several axes with keyframes blend together, each between

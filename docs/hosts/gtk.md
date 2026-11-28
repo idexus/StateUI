@@ -92,8 +92,8 @@ application, which defines the `GTK` compilation condition for every module of
 the application, and on `lib/StateUI.Head`, which brings the `StateUIGTK`
 host to the head. Swift written for this host alone stands under `#if GTK`.
 
-A new application - **StateUI: New Application**, `stateui new`, or
-`stateui new` - has a GTK head,
+A new application - **StateUI: New Application** in the editor, or
+`stateui new Notes` - has a GTK head,
 as HelloWorld does.
 
 ## Controls, acts, and events registered in Swift

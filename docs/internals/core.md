@@ -167,8 +167,8 @@ turns the nodes into the patch.
   `ZStack`, `ScrollView`), `Shapes/` (`Rectangle`, `Path`, `Canvas` and
   their kin) and `Collections/` (`ItemsView` and its `ItemsSection`s) -
   are each a node written through its contract, most with a `…Properties`
-  protocol of its own; `VStack`, `HStack`, `ZStack`, `Ellipse`, `TextSpan`,
-  `ItemsView` and `MapMarker` have none. *Application.*
+  protocol of its own; `VStack`, `ZStack`, `Ellipse`, `TextSpan`, `ItemsView`
+  and `MapMarker` have none - `HStack` has `HStackProperties`, its wrapping. *Application.*
   ([Controls](../design/views/controls.md);
   [controls and input](../interface/controls-and-input.md), [layout](../interface/layout.md))
 - **The composed layouts** - `GeometryReader` and `MotionLayout` (`Layouts/`),
@@ -330,8 +330,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   ([Conversions](../design/core/channels.md#conversions),
   [the graph of destinations](../design/core/channels.md#the-graph-of-destinations),
   [readings](../design/core/channels.md#readings))
-- **`MotionLawArithmetic`** and **`MotionLawInstant`** evaluate the two timing laws
-  from the time since an animation began; the host layer's animator alone
+- **`MotionLawArithmetic`** and **`MotionLawInstant`** evaluate the three timing
+  laws - eased, spring and glide - from the time since an animation began; the host layer's animator alone
   samples one. *Host.* `ChannelLanes` and `LawLanes`, how a channel and its
   law lie on the image, are internal.
   ([Motion laws](../design/core/channels.md#motion-laws),
@@ -439,9 +439,9 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
 - **`GatePolicy`** and **`Gate`** are what a handler that awaits passes
   through - what an event that comes while a run is under way does: a
   handler's own policy, or a gate kept in a state and shared by every handler
-  and task written with it; **`HandlerGate`** is which of the two a handler keeps,
-  and **`Task(gate:)`** starts work from code through a shared gate.
-  *Application.*
+  and task written with it; **`Task(gate:)`** starts work from code through a
+  shared gate. *Application.* **`HandlerGate`**, which of the two a handler
+  keeps, is internal.
   ([A gate](../design/core/runs.md#a-gate),
   [work started from code](../design/core/runs.md#work-started-from-code))
 - **`GateRuns`**, **`RunOwner`**, **`ElementRuns`** and **`EventHandlers`**
@@ -492,18 +492,21 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   ([Member facts](../design/core/contracts.md#member-facts))
 - **`NodeType`**, **`PropertyKey`**, **`EventKey`** and **`ActKey`** are tokens, each a key
   (`InternedName`): a name and its number, equal and hashed by the number and
-  ordered by the name; `KeyNumbers` stops a second name of one number. The
-  types are public, since a contract spells its node type as one; the
-  library's entries (`Tokens.swift`), made from its members, are the host's.
+  ordered by the name; `KeyNumbers` stops a second name of one number.
+  `NodeType` is public, since a contract spells its node type as one; the
+  three keys are the host's SPI, as are the library's entries (`Tokens.swift`),
+  made from its members.
   ([Tokens](../design/core/contracts.md#tokens),
   [a key is a number](../design/core/contracts.md#a-key-is-a-number))
 
 ### Realization
 
-- **`Registry`**, **`Registration`**, **`ElementValues`** and **`ControlReports`**
-  are a host's realization of each element contract, member by member: how
-  its view is made, which members the view takes, which events it raises -
-  generic over the platform's view type. *Host.*
+- **`Registry`**, **`Registration`** and **`ElementValues`** are a host's
+  realization of each element contract, member by member: how its view is
+  made, which members the view takes, which events it raises - generic over
+  the platform's view type. *Host.* **`ControlReports`**, what a registered
+  control reports through, is the extension API an application's own control
+  writes with.
   ([Realizations](../design/core/contracts.md#realizations))
 - **`HostRealization`** and **`HostDeclaration`** are what a host realizes,
   handed over before the first render, and what it declares, read off its
@@ -580,7 +583,7 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   `HostEventUpdate`, `HostDescribedMotion` and `HostLayoutMotion` inside and each
   value a `MemberValue`. ([Sparse patches](host-contract.md#sparse-patches),
   [generations and recovery](host-contract.md#generations-and-recovery))
-- **The display cycle.** `cycle(_:now:reducesMotion:)` advances one clock and
+- **The display cycle.** `cycle(now:reducesMotion:settling:)` advances the clock and
   answers a `HostCycleResult` of `HostStateChange`s in ascending state numbers;
   `cyclesPending` says whether anything waits for one.
   ([State cycles](host-contract.md#state-cycles))
@@ -588,8 +591,9 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
   `HostStateAttachment` carries out; `report(_:through:origin:)` and
   `report(_:updating:through:at:origin:)` bring a value or a channel's sample
   back, saying who wrote; `complete(_:as:)` answers an awaited movement with
-  its `HostMotionResult`; `gestureValue(state:)`
-  and `moveGestureValue(_:state:)` follow a pan. The codecs `channelLanes(from:)`
+  its `HostMotionResult`. A hand on a value is the host layer's: `HandHolds`
+  holds the state's lane on its channel while the hand moves it, and reports
+  through the same channel path. The codecs `channelLanes(from:)`
   and `value(of:)` turn an image into a `HostChannelLanes` and back, so no host
   knows a lane.
   ([What the host reports](../design/core/cycle.md#what-the-host-reports))

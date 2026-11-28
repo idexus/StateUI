@@ -273,8 +273,10 @@ public func rating(_ state: Binding<Double>) -> Modified {
 
 Handing the binding over reads nothing, so the view writing it is not the
 state's reader ([state and reactivity](../concepts/state-and-reactivity.md)).
-A change the user makes comes back as the control's event, which
-`.onRatingChanged` lands on the state.
+A change the user makes comes back through the host half's
+`reports.report(RatingBarContract.rating, value, as: RatingBarContract.ratingChanged)`:
+the value lands on the bound state first, and then the event is raised with
+it, so `.onRatingChanged` hears the change whether or not a state holds it.
 
 ### An act aimed at it
 

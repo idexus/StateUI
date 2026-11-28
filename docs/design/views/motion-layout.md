@@ -466,9 +466,9 @@ nothing, and is said.
 
 ## Keyframes
 
-An axis given `keyframes` has its arithmetic asked only there - at them, the
-range's ends and every snap - and the poses between are blended view by
-view, by identity. So quite different layouts - a ring at 0, a grid at 1, a
+An axis given `keyframes` has its arithmetic asked only there - at them and
+the range's ends - and the poses between are blended view by view, by
+identity. So quite different layouts - a ring at 0, a grid at 1, a
 stack at 2 - are one `placements` answering a pose at each keyframe, and the
 hand moves through them:
 

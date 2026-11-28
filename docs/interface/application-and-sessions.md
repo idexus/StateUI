@@ -55,7 +55,7 @@ scene ([Scenes](#scenes)).
 | `theme` | the theme the application holds: nil follows the user, `.light` and `.dark` hold it ([The application's theme](#the-applications-theme)) |
 | `scenes` | the scenes standing, in opening order |
 | `styles` | the application's `StyleSheet` |
-| `motion` | default motion law |
+| `motionLaw` | the application's motion law: how a change animates where nothing else says ([Motion and channels](../concepts/motion-and-channels.md)) |
 | `openWindow()` | opens one more window of the `WindowGroup` with no name, as *File ▸ New Window* does |
 | `openWindow(_:)`, `openWindow(_:value:)` | opens a window of a kind, in the scene declaring it |
 | `closeWindow(_:)`, `closeWindow(_:value:)` | closes every window of a kind, or the one for a value |
@@ -643,7 +643,11 @@ on a page. Anywhere else - inside a `VStack`, inside a page's content - an
 arrangement is left out and said once. It fills where it stands, so
 it keeps only what its contract declares, and takes its own `.pageTitle` and
 `.pageIcon`, for where it is an item of something else, such as a tab, and
-`.pageBackground`, the ground of each of its pages that says none.
+`.pageBackground`, the ground of each of its pages that says none. A split
+view is the exception: nothing presents it as an item, so its title and icon
+are its panes' pages' own, and a `.pageTitle` or `.pageIcon` written on it
+says nothing, which StateUI says once
+([a split view](navigation-and-presentation.md)).
 
 What has a body of its own - the page's actions, the view in its title's place
 and its menus - is declared in the view as well, with `.toolbar { }`,

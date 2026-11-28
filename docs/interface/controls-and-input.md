@@ -475,10 +475,10 @@ VStack {
 spinner is invisible on most platforms, so `Spinner($loading)` shows it only
 while the work runs. `progress` is a fraction from 0 to 1, not a
 percentage or a count: work counted in steps divides by their total itself, and
-the host clamps a value outside that range. The initializer's argument is the
-same property as the modifier: `ProgressBar(0.4)` sets what
-`ProgressBar(0.4)` sets, `ProgressBar($done)` carries a state the host animates
-to each new value, and `Spinner($loading)` one it sets as it stands. Both
+the host clamps a value outside that range. It is the bar's purpose value, so
+its initializer alone takes it, in two forms: `ProgressBar(0.4)` sets it, and
+`ProgressBar($done)` carries a state the host animates to each new value;
+`Spinner($loading)` carries one it sets as it stands. Both
 take `.tint`. Nothing about either is the user's to change, so neither reports
 anything back.
 
@@ -718,15 +718,15 @@ backend, a package of its own in `lib/Backends`, so an application that
 shows no web page links no engine. An application showing one depends on it
 from that head and registers it before the host runs. A package reached by its
 path is known by its folder's name, `WebView.<Host>`, so the dependency gives it
-the name the head's product refers to, as the Gallery's manifest does:
+the name the head's product refers to, as the Gallery's GTK and WinUI heads do:
 
 ```text
-Package.swift
-  dependencies:  .package(name: "StateUIWebView<Host>", path: "<StateUI>/lib/Backends/WebView.<Host>")   for GTK or WinUI
+Platforms/<Host>/Package.swift                                                            for GTK or WinUI
+  dependencies:  .package(name: "StateUIWebView<Host>", path: "<StateUI>/lib/Backends/WebView.<Host>")
   the head:      .product(name: "StateUIWebView<Host>", package: "StateUIWebView<Host>")
 
 Platforms/<Host>/main.swift
-  WebView<Host>.register()                before the host runs
+  <Host>WebViewBackend.register()         before the host runs - GTKWebViewBackend, WinUIWebViewBackend
 ```
 
 ## Maps

@@ -285,14 +285,15 @@ GTKHost.run()
 
 `GalleryControls`, `GalleryActs` and `GalleryEventSources` are the Gallery's
 own, in `Platforms/GTK/Host/` beside the head. A head that registers a
-backend also depends on its package, which the application's manifest adds on
-that host's build alone - `apps/Gallery/Package.swift` on a GTK or WinUI
-build:
+backend also depends on its package, in the head's own manifest -
+`apps/Gallery/Platforms/GTK/Package.swift`, and the WinUI head's
+`GalleryWinUI` beside it with `WinUIWebViewBackend.register()` - its path
+relative to the head:
 
 ```text
-Package.swift, on a GTK build
-  dependencies:  .package(name: "StateUIWebViewGTK", path: "../../lib/Backends/WebView.GTK")
-  the GTK head:  .product(name: "StateUIWebViewGTK", package: "StateUIWebViewGTK")
+Platforms/GTK/Package.swift
+  dependencies:  .package(name: "StateUIWebViewGTK", path: "../../../../lib/Backends/WebView.GTK")
+  the head:      .product(name: "StateUIWebViewGTK", package: "StateUIWebViewGTK")
 ```
 
 An application showing no web page names no backend and links no engine.
@@ -364,9 +365,11 @@ two or more parts joined by dots, each a letter, then letters and digits.
 The version is one to three numbers joined by dots, the build a whole number
 that grows with every release.
 
-The application target depends only on the `StateUI` product, its tests on
-`StateUITesting` too. The executable target depends on the application
-target, `StateUI` and `StateUIHead` (`lib/StateUI.Head`), which brings it the
+The application target depends only on StateUI - the dynamic `StateUI`
+product on a native host, the static `StateUIStatic` on the Web, where
+WebAssembly links no library at run time - its tests on `StateUITesting`
+too. The executable target depends on the application target, the same
+StateUI product and `StateUIHead` (`lib/StateUI.Head`), which brings it the
 host the build is for - `StateUIAppKit` on an AppKit build - and on a
 backend's product where it registers one. Every target enables
 `NonisolatedNonsendingByDefault`; [Concurrency](interface/concurrency.md)
@@ -420,7 +423,9 @@ Image("stateui_tile.png")
     .horizontalAlignment(.center)
 ```
 
-The AppKit head reads `Resources/` beside its own sources, and the Android
+The AppKit head reads its pictures from `Images` among the application
+bundle's resources, and, where the program runs unbundled, from
+`Resources/Images` beside the program. The Android
 head's build draws `Resources/Images` into the application's assets and its
 icon from `Resources/AppIcon`. StateUI's core does not read a filesystem or
 choose a platform image class.

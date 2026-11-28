@@ -526,8 +526,11 @@ struct SettingsPage: View {
 ```
 
 The declared value is the default when the store has no entry. Nothing lists
-the keys in advance: a key is typed by the value it keeps, and the store is
-read by its name and that type's kind.
+the keys in advance: a key is claimed by the first state that uses it, typed
+by the value it keeps, and the store is read by its name and that type's
+kind. A second state of the same key shares the first's value; two keys
+giving one name to different types stop the application as the second is
+claimed, since one name in the store holds one value.
 
 `Bool`, `Int`, `Double`, and `String` conform to `PersistentValue`. An enum
 whose raw value conforms gains the same representation. Larger records belong

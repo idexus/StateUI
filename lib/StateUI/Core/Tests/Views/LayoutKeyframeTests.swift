@@ -121,15 +121,18 @@ final class LayoutKeyframeTests: XCTestCase {
         XCTAssertEqual(bench.shown(renders.renderFromScratch(built())), Placements(Self.poses(1)).places)
     }
 
-    /// THE SNAPS AND THE ENDS ARE KEYFRAMES: a rest is never a blend.
-    func testTheSnapsAndTheEndsAreKeyframes() throws {
+    /// THE ENDS AND THE KEYFRAMES ARE ASKED, NOT THE SNAPS: a snap is the interaction's, declared apart, and a
+    /// rest at one the axis does not name among its keyframes is a blend.
+    func testTheEndsAndTheKeyframesAreAskedNotTheSnaps() throws {
         let (phase, asked, renders) = (State(wrappedValue: 0.0), Asked(), Renders())
         let built = tree(phase, asked) {
-            $0.axis(range: 0...2, keyframes: [1.5]).interaction(.value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true).range(0...2).snaps([1.5]).release(.projected(.eased(.milliseconds(400)))))
+            $0.axis(range: 0...2, keyframes: [1.5]).interaction(
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true)
+                    .range(0...2).snaps([0.5]).release(.projected(.eased(.milliseconds(400)))))
         }
         let worn = try worn(bench.laid(renders, built).patch)
 
-        stand(worn, at: 1)
+        stand(worn, at: 0.5)
         stand(worn, at: 1.75)
         XCTAssertEqual(Set(asked.phases), [0, 1.5, 2])
     }
