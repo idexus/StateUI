@@ -123,7 +123,7 @@ public final class WindowSession {
     ///   whose scene has ended included, whoever still holds it - and
     ///   `WindowError.notOpen` for one already closed.
     public func close() async throws {
-        guard let scene, OpenScenes.shared.record(id: scene.id) === scene else {
+        guard let scene, OpenScenes.shared.openScene(id: scene.id) === scene else {
             throw WindowError.noScene
         }
 
@@ -143,7 +143,7 @@ public final class WindowSession {
                 guard key.isEmpty else { throw WindowError.noScene }
                 return (Name(""), Name(""))
             }
-            guard OpenScenes.shared.record(id: scene.id) === scene else { throw WindowError.noScene }
+            guard OpenScenes.shared.openScene(id: scene.id) === scene else { throw WindowError.noScene }
             guard scene.windows.contains(where: { $0.key == key }) else { throw WindowError.notOpen }
             return (Name(scene.id), Name(key))
         }

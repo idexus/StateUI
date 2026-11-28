@@ -12,7 +12,7 @@ and this table maps the two.
 | application, scene, window, page | same | the structure an application declares: `Application -> Scene -> windows -> a view`, each view standing on a page |
 | element | node | one entry of the described tree: a control, a layout, a part of the structure |
 | element contract | node schema | a node type's declaration: its tiers and each member with its value's type |
-| tier | trait | a set of members several elements share, such as `VisualElement` |
+| tier | trait | a set of contract members: a `Tier` several elements share, such as `VisualElement`; an `ApplicationTier` the application's acts and events with no control behind them |
 | member | property, event or method | a property, an event or an act an element declares |
 | wear (a tier) | adopt, conform to | an element contract taking a tier's members |
 | layer (`ElementLayer`) | implementation source | who realizes a node type or a member: the platform, an adaptation, StateUI, the structure or a provider |

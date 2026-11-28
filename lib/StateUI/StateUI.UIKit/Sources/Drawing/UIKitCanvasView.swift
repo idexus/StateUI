@@ -104,7 +104,7 @@ final class UIKitCanvasView: UIView, UIKitSteppable {
     ) {
         let box = Self.rect(room)
         let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = NSTextAlignment(CanvasArithmetic.wordsEdge(across))
+        paragraph.alignment = NSTextAlignment(CanvasArithmetic.wordsSide(across))
         let attributes: [NSAttributedString.Key: Any] = [
             .font: UIFont.systemFont(ofSize: settings.fontSize ?? UIFont.body.pointSize),
             .foregroundColor: Self.color(settings.text, settings) ?? .black,

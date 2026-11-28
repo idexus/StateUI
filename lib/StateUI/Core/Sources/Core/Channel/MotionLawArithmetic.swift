@@ -71,10 +71,10 @@ import StateUIFoundation
 
         // The arithmetic runs in milliseconds: a speed is told per second and answered so.
         let velocity = velocity.map { $0 / 1_000 }
-        let sample: MotionLawInstant
+        let instant: MotionLawInstant
         switch law.kind {
         case .eased(let milliseconds, let curve):
-            sample = eased(
+            instant = eased(
                 length: Double(milliseconds),
                 curve: curve,
                 elapsed: elapsed,
@@ -82,7 +82,7 @@ import StateUIFoundation
                 destination: destination,
                 velocity: velocity)
         case .spring(let milliseconds, let damping):
-            sample = spring(
+            instant = spring(
                 response: Double(max(milliseconds, 1)),
                 damping: max(damping, 0.01),
                 elapsed: elapsed,
@@ -90,17 +90,17 @@ import StateUIFoundation
                 destination: destination,
                 velocity: velocity)
         case .glide(let milliseconds):
-            sample = glide(
+            instant = glide(
                 longest: Double(milliseconds), elapsed: elapsed, from: from, destination: destination,
                 velocity: velocity)
         case .inherited, .none, .custom:
-            sample = landed(destination)
+            instant = landed(destination)
         }
         // A sample that came out no number - arithmetic past what a double holds, the speed back per second
         // included - lands, for every reader alike.
-        let perSecond = sample.velocity.map { $0 * 1_000 }
-        guard (sample.value + perSecond).allSatisfy(\.isFinite) else { return landed(destination) }
-        return MotionLawInstant(value: sample.value, velocity: perSecond, rested: sample.rested)
+        let perSecond = instant.velocity.map { $0 * 1_000 }
+        guard (instant.value + perSecond).allSatisfy(\.isFinite) else { return landed(destination) }
+        return MotionLawInstant(value: instant.value, velocity: perSecond, rested: instant.rested)
     }
 
     /// An animation at its destination, standing still.

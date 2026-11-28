@@ -109,7 +109,7 @@ final class GTKCanvasView: GTKPanelView {
             layout, GeometryArithmetic.pixels(room.width, density: Double(PANGO_SCALE), rounding: .towardZero) ?? .max)
         // The edge stands as it is: Pango would swap left and right for a line reading the other way.
         pango_layout_set_auto_dir(layout, 0)
-        let alignment = switch CanvasArithmetic.wordsEdge(horizontal) {
+        let alignment = switch CanvasArithmetic.wordsSide(horizontal) {
         case .left: PANGO_ALIGN_LEFT
         case .center: PANGO_ALIGN_CENTER
         case .right: PANGO_ALIGN_RIGHT

@@ -34,7 +34,7 @@ extension ViewProperties {
     ///
     /// - Parameter id: what the two views drawn as one share; any `Hashable`.
     public func transitionID(_ id: some Hashable) -> Modified {
-        setValue(ViewContract.transitionID, Renderer.shared.sharedIdentities.number(for: AnyHashable(id)))
+        setValue(ViewContract.transitionID, Renderer.shared.transitionNumbers.number(for: AnyHashable(id)))
     }
 
     /// Where the view's transition id meets another: only views naming the same scope, and the same id, are drawn
@@ -45,6 +45,6 @@ extension ViewProperties {
     ///
     /// - Parameter scope: where the view's transition id meets another; any `Hashable`.
     public func transitionScope(_ scope: some Hashable) -> Modified {
-        setValue(ViewContract.transitionScope, Renderer.shared.sharedIdentities.number(for: AnyHashable(scope)))
+        setValue(ViewContract.transitionScope, Renderer.shared.transitionNumbers.number(for: AnyHashable(scope)))
     }
 }

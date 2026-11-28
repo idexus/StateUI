@@ -147,7 +147,7 @@ final class FieldLaneCycleTests: XCTestCase {
             }
             channels.follow(animator.advance(to: 100))
 
-            let said = try XCTUnwrap(channels.takeOutputs().last)
+            let said = try XCTUnwrap(channels.takeFrames().last)
             XCTAssertNil(said.attachment.lane, "the channel took a lane's attachment for its own: \(order.map(\.lane))")
             XCTAssertEqual(said.standing.value.count, 2)
         }

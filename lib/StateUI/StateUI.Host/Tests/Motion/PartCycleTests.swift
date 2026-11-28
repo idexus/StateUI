@@ -29,7 +29,7 @@ final class PartCycleTests: XCTestCase {
         XCTAssertEqual(thumb.state, bar.driven[.opacity]?.state, "the slider and the bar wear one state")
         XCTAssertEqual(runtime.stateChannels.count, 1, "one field, one channel")
         // The law declared for the field, which its channel travels under.
-        let laws = Renderer.shared.motionLaws
+        let laws = Renderer.shared.motionDeclarations
         laws.declare([model.$draft.progress.law(.eased(.milliseconds(200), curve: .linear))], by: ObjectIdentifier(model), at: "a test")
         laws.settle()
 

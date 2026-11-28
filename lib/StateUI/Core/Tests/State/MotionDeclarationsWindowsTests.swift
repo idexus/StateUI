@@ -90,14 +90,14 @@ final class MotionDeclarationsWindowsTests: XCTestCase {
         XCTAssertNil(run.resultSoFar, "a second window agreeing cut the movement")
         XCTAssertEqual(width.storage.channelLanes?.destination, 260)
         XCTAssertNotEqual(width.storage.channelLanes?.value, 260, "landed where it was bound")
-        XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(Bars.law))
+        XCTAssertEqual(Renderer.shared.motionDeclarations.declared(for: key, part: nil), .one(Bars.law))
 
         try await application.closeWindow(.second)
         renderChanges()
         XCTAssertEqual(OpenScenes.shared.list.first?.windows.count, 1)
         XCTAssertNil(run.resultSoFar, "the window closing cut the movement")
         XCTAssertNotEqual(width.storage.channelLanes?.value, 260)
-        XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(Bars.law))
+        XCTAssertEqual(Renderer.shared.motionDeclarations.declared(for: key, part: nil), .one(Bars.law))
         XCTAssertFalse(hasComplained("law.second"), "two windows agreeing were said to differ")
 
         width.wrappedValue = 180

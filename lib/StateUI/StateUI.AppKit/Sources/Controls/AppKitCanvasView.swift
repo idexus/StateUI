@@ -124,7 +124,7 @@ final class AppKitCanvasView: AppKitPanelView {
         text: String, in rectangle: NSRect, horizontal: TextAlignment, vertical: TextAlignment, settings: CanvasSettings
     ) {
         let paragraph = NSMutableParagraphStyle()
-        paragraph.alignment = NSTextAlignment(CanvasArithmetic.wordsEdge(horizontal))
+        paragraph.alignment = NSTextAlignment(CanvasArithmetic.wordsSide(horizontal))
         let attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: settings.fontSize ?? NSFont.systemFontSize),
             .foregroundColor: Self.color(settings.text, settings) ?? .black,

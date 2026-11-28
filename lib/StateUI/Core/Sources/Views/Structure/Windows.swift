@@ -12,9 +12,9 @@ public struct Windows: Scene {
 }
 
 extension Windows {
-    /// The declaration of `type`'s windows - nil for the group launch and *File ▸ New Window* make a window of.
-    func declaration(of type: InternedName?) -> DeclaredWindows? {
-        declared.first { $0.type == type }
+    /// The declaration of the windows of `kind` - nil for the group launch and *File ▸ New Window* make a window of.
+    func declaration(of kind: InternedName?) -> DeclaredWindows? {
+        declared.first { $0.kind == kind }
     }
 
     /// What a window of this scene opens as where none is named: the group with no name, else the first declaration

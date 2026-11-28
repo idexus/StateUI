@@ -63,10 +63,10 @@ final class WalkHandlerTests: XCTestCase {
     func testARetiredOwnerCannotStartQueuedWork() {
         let owner = RunOwner()
         var ran = false
-        let fired = FoundHandler(run: { ran = true }, owner: owner)
+        let found = FoundHandler(run: { ran = true }, owner: owner)
         owner.orphan()
 
-        Renderer.shared.run(fired)
+        Renderer.shared.run(found)
 
         XCTAssertFalse(ran, "queued work must not revive a removed handler")
     }

@@ -90,7 +90,7 @@ final class MotionDeclarationsTests: XCTestCase {
         XCTAssertNil(run.resultSoFar)
         XCTAssertFalse(try laid(fade).landed, "the movement was cut short")
         let key = ObjectIdentifier(fade.projectedValue.storage)
-        XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(slow))
+        XCTAssertEqual(Renderer.shared.motionDeclarations.declared(for: key, part: nil), .one(slow))
     }
 
     /// TWO PLACES SWITCHING TOGETHER PASS THROUGH NO DISAGREEMENT: the laws are weighed once the walk is done.
@@ -103,7 +103,7 @@ final class MotionDeclarationsTests: XCTestCase {
 
         XCTAssertFalse(try laid(fade).landed, "a disagreement on the way landed it")
         let key = ObjectIdentifier(fade.projectedValue.storage)
-        XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(quick))
+        XCTAssertEqual(Renderer.shared.motionDeclarations.declared(for: key, part: nil), .one(quick))
     }
 
     /// DIFFERENT MOTIONS ARE A DISAGREEMENT: said with both places, the movement under way put where it was bound,
@@ -208,29 +208,29 @@ final class MotionDeclarationsTests: XCTestCase {
     func testAStateNothingDeclaresForIsForgotten() {
         let fade = State(wrappedValue: 1.0)
         renders.render(page(fade, laws: [("law", slow)]))
-        XCTAssertEqual(Renderer.shared.motionLaws.knownStates, 1)
+        XCTAssertEqual(Renderer.shared.motionDeclarations.knownStates, 1)
 
         renders.render(page(fade, laws: []))
-        XCTAssertEqual(Renderer.shared.motionLaws.knownStates, 0, "kept for a state nothing declares for")
+        XCTAssertEqual(Renderer.shared.motionDeclarations.knownStates, 0, "kept for a state nothing declares for")
     }
 
     /// A DECLARATION WHOSE STATE IS GONE WEIGHS NOTHING: an element no walk let go - a tree set aside - declares
     /// for a state that no longer is, and the identity it was keyed by may come to be another state's.
     func testADeclarationWhoseStateIsGoneWeighsNothing() {
-        let laws = MotionDeclarations()
+        let declarations = MotionDeclarations()
         let standing = State(wrappedValue: 1.0)
         var gone: State<Double>? = State(wrappedValue: 0.0)
         let reused = MotionDeclarations.Key(state: ObjectIdentifier(standing.projectedValue.storage), part: nil)
         var stale = gone!.projectedValue.law(slow)
         stale = MotionDeclarations.Declaration(key: reused, mover: stale.mover, owner: stale.owner)
-        laws.declare([stale], by: ObjectIdentifier(SaidOnce.shared), at: "a tree set aside")
+        declarations.declare([stale], by: ObjectIdentifier(SaidOnce.shared), at: "a tree set aside")
         gone = nil
 
         let said = SaidOnce.shared.everySaid.count
-        laws.declare([standing.projectedValue.law(quick)], by: ObjectIdentifier(laws), at: "the view that stands")
-        laws.settle()
+        declarations.declare([standing.projectedValue.law(quick)], by: ObjectIdentifier(declarations), at: "the view that stands")
+        declarations.settle()
 
-        XCTAssertEqual(laws.declared(for: reused.state, part: nil), .one(quick))
+        XCTAssertEqual(declarations.declared(for: reused.state, part: nil), .one(quick))
         XCTAssertEqual(SaidOnce.shared.everySaid.dropFirst(said).filter { $0.contains("different motions") }, [],
                        "a state that is gone disagreed")
         _ = gone

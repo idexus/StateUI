@@ -310,14 +310,14 @@ extension FramePresenter {
         sidebarSlides.follow(steps)
         collectStateChannels()
 
-        for output in describedMotions.takeOutputs() {
+        for output in describedMotions.takeFrames() {
             pending.properties[output.key.mount, default: []].insert(output.key.property)
         }
     }
 
     /// Takes the channels' values into the batch, and their reports to the core at once.
     private func collectStateChannels() {
-        for output in stateChannels.takeOutputs() {
+        for output in stateChannels.takeFrames() {
             pending.states[output.state] = HostBoundary.value(of: output.standing)
 
             // Every report of one frame names its time: the samples the core keeps are of one frame.

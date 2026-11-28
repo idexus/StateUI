@@ -173,23 +173,23 @@ final class GateRuns {
 /// Design: docs/design/core/runs.md#a-gate
 @MainActor
 final class RunOwner {
-    private var slots: [GateRuns] = []
+    private var startedIn: [GateRuns] = []
 
     private(set) var isCurrent = true
 
     /// The runs of a handler whose gate is a policy alone, each handler its own.
     private(set) lazy var ownRuns = GateRuns()
 
-    /// A run of this owner started in `slot`.
-    func started(in slot: GateRuns) {
-        if !slots.contains(where: { $0 === slot }) { slots.append(slot) }
+    /// A run of this owner started in `gateRuns`.
+    func started(in gateRuns: GateRuns) {
+        if !startedIn.contains(where: { $0 === gateRuns }) { startedIn.append(gateRuns) }
     }
 
-    /// Every run this owner started is superseded, in the order its slots were first used.
+    /// Every run this owner started is superseded, gate by gate in the order it first started one there.
     func orphan() {
         guard isCurrent else { return }
         isCurrent = false
-        for slot in slots { slot.orphan(self) }
-        slots.removeAll()
+        for gateRuns in startedIn { gateRuns.orphan(self) }
+        startedIn.removeAll()
     }
 }

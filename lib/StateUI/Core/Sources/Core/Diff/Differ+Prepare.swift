@@ -147,11 +147,11 @@ extension Differ {
         for token in [PropertyKey.transitionID, .transitionScope] {
             let (said, was) = (node.props[token]?.int, rendered?.props[token]?.int)
             guard said != was else { continue }
-            if let was { Renderer.shared.sharedIdentities.unwear(was) }
-            if let said { Renderer.shared.sharedIdentities.wear(said) }
+            if let was { Renderer.shared.transitionNumbers.unwear(was) }
+            if let said { Renderer.shared.transitionNumbers.wear(said) }
         }
         if let scope = node.props[.transitionScope]?.int, node.props[.transitionID] == nil {
-            complain(Renderer.shared.sharedIdentities.scopeAlone(scope))
+            complain(Renderer.shared.transitionNumbers.scopeAlone(scope))
         }
 
         // Properties described last render and not now are named for the host to clear.
@@ -205,7 +205,7 @@ extension Differ {
 
             return MotionDeclarations.Declaration(key: animator.key, mover: .animator(engine), owner: animator.owner)
         }
-        Renderer.shared.motionLaws.declare(
+        Renderer.shared.motionDeclarations.declare(
             node.motionDeclarations + animators, by: ObjectIdentifier(kept), at: "the \(node.type) `\(id)`")
 
         // Worn before the ones it wore are let go, so a conversion it keeps never leaves the graph between.
@@ -217,7 +217,7 @@ extension Differ {
         // The channels its engines and readings follow with no property: each a consumer of its state's channel,
         // carried walked from here on, one entry a state.
         // Design: docs/design/core/channels.md#a-channels-life
-        var followedStates: [Int32: (state: CarriedImage, entry: HostStateAttachment)] = [:]
+        var consumedByState: [Int32: (state: CarriedImage, entry: HostStateAttachment)] = [:]
         // What the hand moves on the element, as it stands there: a state it moves is consumed too, unless the
         // element wears it already.
         // Design: docs/design/views/interaction.md#what-the-host-is-handed
@@ -249,14 +249,14 @@ extension Differ {
             if state.laneKind == nil { state.laneKind = consumer.laneKind }
             state.inherited = law
             let number = Renderer.shared.number(for: state)
-            followedStates[number] = (state, HostStateAttachment(state: number, direction: .inOut, door: .animated, laneKind: consumer.laneKind))
+            consumedByState[number] = (state, HostStateAttachment(state: number, direction: .inOut, door: .animated, laneKind: consumer.laneKind))
         }
-        let followed = followedStates.keys.sorted().map { followedStates[$0]!.entry }
+        let followed = consumedByState.keys.sorted().map { consumedByState[$0]!.entry }
         let followedBefore = Set(previous?.consumed.map(\.state) ?? [])
-        for number in followedStates.keys.sorted() where !followedBefore.contains(number) {
-            tie(followedStates[number]!.state)
+        for number in consumedByState.keys.sorted() where !followedBefore.contains(number) {
+            tie(consumedByState[number]!.state)
         }
-        for old in previous?.consumed ?? [] where followedStates[old.state] == nil {
+        for old in previous?.consumed ?? [] where consumedByState[old.state] == nil {
             untie(old.state, from: id)
         }
         work.consumed = followed

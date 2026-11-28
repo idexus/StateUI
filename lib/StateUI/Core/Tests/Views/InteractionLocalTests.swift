@@ -15,12 +15,12 @@ final class InteractionLocalTests: XCTestCase {
         Renderer.shared.clearStates()
     }
 
-    /// The program the host was handed for the element `type` of `patch`.
-    private func program(_ patch: HostPatch, _ type: NodeType = .rectangle) -> HostInteraction? {
-        guard case .replace(let program)? = (patch.type == type ? patch : patch.first(type))?.interaction else {
+    /// The interaction the host was handed for the element `type` of `patch`.
+    private func interaction(_ patch: HostPatch, _ type: NodeType = .rectangle) -> HostInteraction? {
+        guard case .replace(let interaction)? = (patch.type == type ? patch : patch.first(type))?.interaction else {
             return nil
         }
-        return program
+        return interaction
     }
 
     // MARK: - What the host is handed
@@ -33,7 +33,7 @@ final class InteractionLocalTests: XCTestCase {
                 .id("pressed")
                 .node)
 
-        let handed = try XCTUnwrap(program(patch))
+        let handed = try XCTUnwrap(interaction(patch))
         XCTAssertEqual(handed.values, [])
         XCTAssertEqual(handed.press?.values, .scale)
         let press = PressUpdate(
@@ -48,9 +48,9 @@ final class InteractionLocalTests: XCTestCase {
         let patch = Renders().render(
             Rectangle().interaction(.drag(.vertical, begins: .directional)).id("dragged").node)
 
-        XCTAssertEqual(program(patch)?.drag, HostDrag(orientations: .vertical, begins: .directional))
+        XCTAssertEqual(interaction(patch)?.drag, HostDrag(orientations: .vertical, begins: .directional))
         XCTAssertEqual(
-            program(Renders().render(Rectangle().interaction(.drag(.all)).id("dragged").node))?.drag,
+            interaction(Renders().render(Rectangle().interaction(.drag(.all)).id("dragged").node))?.drag,
             HostDrag(orientations: .all, begins: .immediately), "any way, at once, unless said")
     }
 
@@ -68,7 +68,7 @@ final class InteractionLocalTests: XCTestCase {
                 .id("card")
                 .node)
 
-        let handed = try XCTUnwrap(program(patch))
+        let handed = try XCTUnwrap(interaction(patch))
         XCTAssertEqual(handed.values.count, 1)
         XCTAssertEqual(handed.press?.values, [.translation, .scale])
         XCTAssertEqual(handed.drag, HostDrag(orientations: .vertical, begins: .longPress))
@@ -87,7 +87,7 @@ final class InteractionLocalTests: XCTestCase {
             .id("layout")
             .node)
 
-        let handed = try XCTUnwrap(program(patch, .motionLayout))
+        let handed = try XCTUnwrap(interaction(patch, .motionLayout))
         XCTAssertEqual(handed.values.count, 1)
         XCTAssertNotNil(handed.press)
         XCTAssertEqual(handed.drag, HostDrag(orientations: .vertical, begins: .immediately))
@@ -101,7 +101,7 @@ final class InteractionLocalTests: XCTestCase {
     func testAnElasticPressGrowsPullsAndStretchesTheWayItPulls() throws {
         let patch = Renders().render(
             Rectangle().interaction(.elasticPress(maximumOffset: 8, scale: 1.02, maximumScale: 1.1)).id("pressed").node)
-        let effect = try XCTUnwrap(program(patch)?.press?.effect)
+        let effect = try XCTUnwrap(interaction(patch)?.press?.effect)
         let bounds = Rect(x: 0, y: 0, width: 100, height: 40)
         func offset(at point: Point) -> PresentationOffset {
             effect.offset(PressUpdate(phase: .changed, location: point, displacement: .zero, velocity: .zero,
@@ -129,8 +129,8 @@ final class InteractionLocalTests: XCTestCase {
         let plain = Renders().render(
             Rectangle().interaction(.press(values: .scale) { _ in .identity }).id("pressed").node)
 
-        XCTAssertEqual(program(elastic)?.press?.spring, HostLayoutBody(milliseconds: 220, damping: 0.8, follows: true))
-        XCTAssertNil(program(plain)?.press?.spring)
+        XCTAssertEqual(interaction(elastic)?.press?.spring, HostLayoutBody(milliseconds: 220, damping: 0.8, follows: true))
+        XCTAssertNil(interaction(plain)?.press?.spring)
     }
 
     /// AN ELASTIC PRESS PULLS QUICKLY AT FIRST AND LESS AND LESS TOWARD THE EDGE, as a band stretched does: halfway
@@ -139,7 +139,7 @@ final class InteractionLocalTests: XCTestCase {
     func testAnElasticPressPullsLessAndLessTowardTheEdge() throws {
         let patch = Renders().render(
             Rectangle().interaction(.elasticPress(maximumOffset: 10, scale: 1, maximumScale: 1.2)).id("pressed").node)
-        let effect = try XCTUnwrap(program(patch)?.press?.effect)
+        let effect = try XCTUnwrap(interaction(patch)?.press?.effect)
         let bounds = Rect(x: 0, y: 0, width: 200, height: 40)
         func pull(at x: Double) -> PresentationOffset {
             effect.offset(PressUpdate(
@@ -172,7 +172,7 @@ final class InteractionLocalTests: XCTestCase {
     func testADirectionalDragOfBothAxesIsRefused() throws {
         let patch = Renders().render(Rectangle().interaction(.drag(.all, begins: .directional)).id("dragged").node)
 
-        XCTAssertNil(program(patch))
+        XCTAssertNil(interaction(patch))
         XCTAssertTrue(hasComplained("An interaction's directional drag was given both orientations"))
     }
 
@@ -183,7 +183,7 @@ final class InteractionLocalTests: XCTestCase {
             for none in [Orientations(), Orientations(rawValue: 4)] {
                 let patch = Renders().render(Rectangle().interaction(.drag(none, begins: begins)).id("dragged").node)
 
-                XCTAssertNil(program(patch), "\(begins), \(none.rawValue)")
+                XCTAssertNil(interaction(patch), "\(begins), \(none.rawValue)")
                 XCTAssertTrue(hasComplained("An interaction's drag was given no orientation"), "\(begins)")
             }
         }
@@ -195,7 +195,7 @@ final class InteractionLocalTests: XCTestCase {
         let patch = Renders().render(
             Rectangle().interaction(.drag(Orientations(rawValue: 5), begins: .directional)).id("dragged").node)
 
-        XCTAssertEqual(program(patch)?.drag, HostDrag(orientations: .horizontal, begins: .directional))
+        XCTAssertEqual(interaction(patch)?.drag, HostDrag(orientations: .horizontal, begins: .directional))
     }
 
     /// TWO PRESSES, OR TWO DRAGS, SAID AT ONCE ARE REFUSED TOGETHER: neither is the one the author meant.
@@ -206,7 +206,7 @@ final class InteractionLocalTests: XCTestCase {
                 .id("twice")
                 .node)
 
-        XCTAssertNil(program(patch), "nothing of it stands")
+        XCTAssertNil(interaction(patch), "nothing of it stands")
         XCTAssertTrue(hasComplained("An interaction says a press twice"))
         XCTAssertTrue(hasComplained("An interaction says a drag twice"))
     }
@@ -223,11 +223,11 @@ final class InteractionLocalTests: XCTestCase {
                 .id("pressed")
                 .node
         }
-        let first = try XCTUnwrap(program(renders.render(tree(0.9)))?.press?.effect)
+        let first = try XCTUnwrap(interaction(renders.render(tree(0.9)))?.press?.effect)
 
         let again = renders.render(tree(0.8))
 
-        XCTAssertNil(again.first(.rectangle)?.interaction ?? again.interaction, "the same program: nothing is told")
+        XCTAssertNil(again.first(.rectangle)?.interaction ?? again.interaction, "the same interaction: nothing is told")
         let press = PressUpdate(
             phase: .began, location: .zero, displacement: .zero, velocity: .zero, bounds: Rect(x: 0, y: 0, width: 10, height: 10))
         XCTAssertEqual(first.offset(press).scaleX, 0.8, "the object the host holds answers by the newest effect")

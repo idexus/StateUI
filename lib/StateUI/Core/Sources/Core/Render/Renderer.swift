@@ -126,10 +126,10 @@ public final class Renderer {
     let board = CycleBoard()
 
     /// The numbers the identities of shared transitions cross as.
-    let sharedIdentities = TransitionNumbers()
+    let transitionNumbers = TransitionNumbers()
 
     /// The laws views declare for how a state's destinations travel (MotionDeclarations.swift).
-    let motionLaws = MotionDeclarations()
+    let motionDeclarations = MotionDeclarations()
 
     /// Every state issued a number, held weakly: a storage belongs to its view.
     var states: [Int32: () -> CarriedImage?] = [:]
@@ -169,7 +169,7 @@ public final class Renderer {
             making = nil
             OpenScenes.shared.reset()
             clearInvalidation()
-            for handler in differ.takeFired() { run(handler, teardown: ending) }
+            for handler in differ.takeFoundHandlers() { run(handler, teardown: ending) }
         }
         return ending
     }
@@ -416,7 +416,7 @@ public final class Renderer {
         var patch = result.patch
 
         for _ in 0..<Renderer.settleLimit {
-            let handlers = differ.takeFired()
+            let handlers = differ.takeFoundHandlers()
 
             if handlers.isEmpty {
                 break
@@ -469,7 +469,7 @@ public final class Renderer {
 
         let message = HostRender(
             generation: generation, complete: describeAll, root: patch, returnsAs: differ.departures.returned,
-            changes: takeChanges(), shownReadings: takeReads(whole: describeAll))
+            changes: takeChanges(), shownReadings: takeReadings(whole: describeAll))
 
         // A render the inspector's own state alone caused is not kept, whichever road
         // it took.
@@ -484,7 +484,7 @@ public final class Renderer {
         // Handlers found with no pass left are queued, not started: started now, their
         // writes would land after the host's look for work.
         // Design: docs/design/core/render.md#handlers-in-the-message
-        for handler in differ.takeFired() {
+        for handler in differ.takeFoundHandlers() {
             queue(handler)
         }
 

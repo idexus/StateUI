@@ -135,8 +135,8 @@ final class Differ {
 
         let walked = element(id: id, rendered: previous, node: tree)
         settleChannels()
-        Renderer.shared.motionLaws.settle()
-        Renderer.shared.sharedIdentities.prune()
+        Renderer.shared.motionDeclarations.settle()
+        Renderer.shared.transitionNumbers.prune()
         return walked
     }
 
@@ -157,8 +157,8 @@ final class Differ {
 
         let walked = revisit(rendered)
         settleChannels()
-        Renderer.shared.motionLaws.settle()
-        Renderer.shared.sharedIdentities.prune()
+        Renderer.shared.motionDeclarations.settle()
+        Renderer.shared.transitionNumbers.prune()
         return walked
     }
 
@@ -237,7 +237,7 @@ final class Differ {
         // And the scene it is in, whose record the kept state below is claimed from.
         let outer = scene
         if rendered.type == .scene, scene == nil, case .named(let name) = rendered.id {
-            scene = OpenScenes.shared.record(key: name)
+            scene = OpenScenes.shared.openScene(key: name)
         }
         defer { scene = outer }
 
@@ -289,7 +289,7 @@ final class Differ {
 
     /// The handlers the last walk found - what left first, then the rest - taken so
     /// each runs once.
-    func takeFired() -> [FoundHandler] {
+    func takeFoundHandlers() -> [FoundHandler] {
         let taken = leaving.map { FoundHandler(run: $0, owner: nil) } + found
         leaving.removeAll(keepingCapacity: true)
         found.removeAll(keepingCapacity: true)
@@ -318,7 +318,7 @@ final class Differ {
             handlers.removeValue(forKey: id)?.orphan()
         }
         node.runs.orphan()
-        Renderer.shared.motionLaws.retract(ObjectIdentifier(node.runs))
+        Renderer.shared.motionDeclarations.retract(ObjectIdentifier(node.runs))
 
         // Its engines: nothing is left to ask for their frames.
         for id in node.engines {
@@ -338,7 +338,7 @@ final class Differ {
 
         departures.forget(node.id)
         for worn in [node.props[.transitionID]?.int, node.props[.transitionScope]?.int].compactMap({ $0 }) {
-            Renderer.shared.sharedIdentities.unwear(worn)
+            Renderer.shared.transitionNumbers.unwear(worn)
         }
 
         for child in node.children {

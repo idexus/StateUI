@@ -119,6 +119,6 @@ final class SaidOnce: Sendable {
     /// none took over from another.
     /// Design: docs/design/views/transitions.md#a-shared-presentation
     @MainActor public static func sayRepeatedTransitionID(_ id: Int, scope: Int?) {
-        complain(Renderer.shared.sharedIdentities.repeated(id: id, scope: scope))
+        complain(Renderer.shared.transitionNumbers.repeated(id: id, scope: scope))
     }
 }

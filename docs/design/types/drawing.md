@@ -104,7 +104,7 @@ way the page reads. Text written before the drawing sets a size stands at the
 size a Text has with nothing said - the platform's own body text - and its
 lines stand as that host's Text's do.
 
-The host layer decides it once (`CanvasArithmetic.wordsEdge`, `wordsTop`,
+The host layer decides it once (`CanvasArithmetic.wordsSide`, `wordsTop`,
 `wordsAnchor`): the edge a box's alignment stands at, the top of words
 measured so tall, and the point a toolkit writing from a point anchors them
 at. A host measuring its words in Swift places them by it; a relay that

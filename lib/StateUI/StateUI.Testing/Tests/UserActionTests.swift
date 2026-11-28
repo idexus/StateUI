@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class UserActionTests: XCTestCase {
     /// Each act the window offers, once.
-    private static let acts: [UserAction] = [
+    private static let actions: [UserAction] = [
         .activate, .tap(count: 2), .toggle, .type("Ada"), .submit, .focus, .slide(to: 0.5), .step(up: true),
         .choose("Week"), .pickDate(CalendarDate(year: 2026, month: 11, day: 9)), .pickTime(ClockTime(hour: 10, minute: 30)),
         .pickColor(.blue), .performAccessibilityAction("Archive"), .adjust(.increment),
@@ -39,10 +39,10 @@ final class UserActionTests: XCTestCase {
         let window = try await TestWindow(motionLaw: .none) { EveryActPage() }
         let shown = try window.element("acts.shown")
 
-        for act in Self.acts {
+        for action in Self.actions {
             let before = try shown.value(TextElementContract.text)
-            try await window.element(Self.view(for: act)).perform(act)
-            XCTAssertNotEqual(try shown.value(TextElementContract.text), before, "\(act) changed nothing")
+            try await window.element(Self.view(for: action)).perform(action)
+            XCTAssertNotEqual(try shown.value(TextElementContract.text), before, "\(action) changed nothing")
         }
     }
 

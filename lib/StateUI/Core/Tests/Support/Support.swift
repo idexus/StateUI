@@ -234,7 +234,7 @@ final class Renders {
     /// differ's view alone: the renderer also walks what these write into the
     /// same message, which a test of that renders through `Renderer.renderHost`.
     private func runFired() {
-        for handler in differ.takeFired() {
+        for handler in differ.takeFoundHandlers() {
             Renderer.shared.run(handler)
         }
     }
@@ -315,7 +315,7 @@ extension Differ {
         var patch = walked.patch
 
         for _ in 0..<Renderer.settleLimit {
-            let handlers = takeFired()
+            let handlers = takeFoundHandlers()
 
             guard !handlers.isEmpty else { break }
 
@@ -334,7 +334,7 @@ extension Differ {
             patch = patch.merging(again.patch)
         }
 
-        for handler in takeFired() {
+        for handler in takeFoundHandlers() {
             Renderer.shared.run(handler)
         }
 
@@ -1010,18 +1010,18 @@ func withTheme(_ theme: Theme, _ body: () -> Void) {
 ///     channel's are said a part at a time.
 @MainActor
 func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
-    guard let binding = hostBinding(of: number) else {
+    guard let attachment = hostAttachment(of: number) else {
         return XCTFail("state \(number) rides no host channel")
     }
 
-    guard binding.door == .animated else {
+    guard attachment.door == .animated else {
         XCTAssertTrue(
-            HostBoundary.report(.lanes(lanes), through: binding),
+            HostBoundary.report(.lanes(lanes), through: attachment),
             "the host's report of state \(number) was refused")
         return
     }
 
-    guard let standing = HostBoundary.value(for: binding).flatMap(HostBoundary.channelLanes(from:)) else {
+    guard let standing = HostBoundary.value(for: attachment).flatMap(HostBoundary.channelLanes(from:)) else {
         return XCTFail("state \(number) holds no channel lanes")
     }
 
@@ -1054,7 +1054,7 @@ func moved(_ number: Int32, to lanes: [Double], mask: UInt64 = ~0) {
         law: standing.law, completion: standing.completion, stopped: standing.stopped)
 
     XCTAssertTrue(
-        HostBoundary.report(reported, updating: update, through: binding),
+        HostBoundary.report(reported, updating: update, through: attachment),
         "the host's report of state \(number) was refused")
     // The host shows the frame it reported: the readings of it are taken then.
     HostBoundary.frameApplied(at: Renderer.shared.board.frameTime)
@@ -1080,19 +1080,19 @@ func slid(_ number: Int32, to point: Point) {
 ///   - text: what was typed.
 @MainActor
 func typed(_ number: Int32, _ text: String) {
-    guard let binding = hostBinding(of: number) else {
+    guard let attachment = hostAttachment(of: number) else {
         return XCTFail("state \(number) rides no host channel")
     }
 
     XCTAssertTrue(
-        HostBoundary.report(.string(text), through: binding),
+        HostBoundary.report(.string(text), through: attachment),
         "the host's report of state \(number) was refused")
 }
 
 /// The channel a host would be handed a state on, both ways, or nil where no
 /// host rides it.
 @MainActor
-private func hostBinding(of number: Int32) -> HostStateAttachment? {
+private func hostAttachment(of number: Int32) -> HostStateAttachment? {
     guard let storage = Renderer.shared.storage(of: number), let kind = storage.door else { return nil }
 
     return HostStateAttachment(state: number, direction: .inOut, door: kind, laneKind: storage.laneKind)
@@ -1121,7 +1121,7 @@ func dragged(_ number: Int32, to value: Double) {
 ///   channel, or does not make one.
 @MainActor
 func standing<Value: CarriedValue>(_ number: Int32, as kind: Value.Type) -> Value? {
-    hostBinding(of: number)
+    hostAttachment(of: number)
         .flatMap(HostBoundary.value(for:))
         .flatMap(Value.init(carried:))
 }

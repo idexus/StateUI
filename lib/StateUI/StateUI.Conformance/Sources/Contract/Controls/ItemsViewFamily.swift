@@ -236,8 +236,8 @@
     }
 
     @MainActor
-    private static func identity(_ position: Int, in session: CaseHarness) throws -> String {
-        let list = try session.element("list")
+    private static func identity(_ position: Int, in harness: CaseHarness) throws -> String {
+        let list = try harness.element("list")
         guard let entries = list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(memberValue:)) else {
             throw StateUIError.noItem("\(position)")
         }
@@ -247,8 +247,8 @@
     }
 
     @MainActor
-    private static func item(_ position: Int, in session: CaseHarness) throws -> MountedElement {
-        try session.item(identity(position, in: session), of: session.element("list"))
+    private static func item(_ position: Int, in harness: CaseHarness) throws -> MountedElement {
+        try harness.item(identity(position, in: harness), of: harness.element("list"))
     }
 
     /// A thousand numbered items, each words with room around them.

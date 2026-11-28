@@ -38,8 +38,8 @@
 /// Design: docs/design/host/motion.md#described-motion
 @_spi(Host) @MainActor public final class DescribedMotions {
     private let animator: Animator
-    private var transitions: [DescribedMotionKey: DescribedMotion] = [:]
-    private var outputs: [DescribedMotionFrame] = []
+    private var motions: [DescribedMotionKey: DescribedMotion] = [:]
+    private var frames: [DescribedMotionFrame] = []
 
     /// Told as a motion is born, and as each ends: what watches the movements a change started.
     var born: ((DescribedMotionKey) -> Void)?
@@ -51,14 +51,14 @@
     }
 
     /// Whether any transition is under way.
-    public var isActive: Bool { !transitions.isEmpty }
+    public var isActive: Bool { !motions.isEmpty }
 
     /// How many transitions are under way, and their values not yet taken.
-    var entries: Int { transitions.count + outputs.count }
+    var entries: Int { motions.count + frames.count }
 
     /// The value a transition under way draws for `key`.
     public func presentedValue(for key: DescribedMotionKey) -> MemberValue? {
-        transitions[key]?.presented
+        motions[key]?.presented
     }
 
     /// Starts, retargets or cuts short a property's animation; a nil `motion` snaps.
@@ -78,7 +78,7 @@
         var carriedLanes: [Double] = []
         var carriedVelocity = velocity
 
-        if let running = transitions.removeValue(forKey: key) {
+        if let running = motions.removeValue(forKey: key) {
             if let animation = animator.animation(for: .described(key)) {
                 _ = running.follow(animation.position(at: now))
             }
@@ -112,7 +112,7 @@
             began: now)
 
         guard !animation.arrives else { return false }
-        transitions[key] = DescribedMotion(plan: plan, velocity: animation.velocity, landed: landed)
+        motions[key] = DescribedMotion(plan: plan, velocity: animation.velocity, landed: landed)
         animator.start(animation, for: .described(key))
         born?(key)
         return true
@@ -120,7 +120,7 @@
 
     /// Where the animation of `key` stands at `now` and how fast its lanes go; nil where none runs.
     public func standing(of key: DescribedMotionKey, now: Double) -> (value: MemberValue, velocity: [Double])? {
-        guard let running = transitions[key] else { return nil }
+        guard let running = motions[key] else { return nil }
         if let animation = animator.animation(for: .described(key)) { _ = running.follow(animation.position(at: now)) }
         return (running.presented, running.velocity)
     }
@@ -129,14 +129,14 @@
     public func follow(_ steps: [AnimationStep]) {
         for step in steps {
             guard case .described(let key) = step.target,
-                  let transition = transitions[key]
+                  let transition = motions[key]
             else { continue }
 
             let presented = transition.follow((step.value, step.velocity, step.rested))
-            outputs.append(DescribedMotionFrame(key: key, value: presented.value))
+            frames.append(DescribedMotionFrame(key: key, value: presented.value))
 
             if presented.rested {
-                transitions[key] = nil
+                motions[key] = nil
                 animator.halt(.described(key))
                 transition.landed?()
                 ended?(key, .rested)
@@ -146,9 +146,9 @@
 
     /// Drops every animation of an element that leaves.
     public func remove(mount: UInt64) {
-        let leaving = transitions.keys.filter { $0.mount == mount }.sorted()
-        transitions = transitions.filter { $0.key.mount != mount }
-        outputs.removeAll { $0.key.mount == mount }
+        let leaving = motions.keys.filter { $0.mount == mount }.sorted()
+        motions = motions.filter { $0.key.mount != mount }
+        frames.removeAll { $0.key.mount == mount }
         animator.retain { target in
             guard case .described(let key) = target else { return true }
             return key.mount != mount
@@ -157,9 +157,9 @@
     }
 
     /// Takes the values drawn since the previous take.
-    public func takeOutputs() -> [DescribedMotionFrame] {
-        defer { outputs.removeAll(keepingCapacity: true) }
-        return outputs
+    public func takeFrames() -> [DescribedMotionFrame] {
+        defer { frames.removeAll(keepingCapacity: true) }
+        return frames
     }
 }
 

@@ -42,8 +42,8 @@ final class PlacingRunTests: XCTestCase {
 
     /// A placed child has no size below nothing, and its opacity stands between 0 and 1.
     func testAPlaceHasNoSizeBelowNothing() {
-        let run = HostPlacements(places: [placed(z: 0, width: -3)], direction: .leftToRight)
-        XCTAssertEqual(run.place(of: 0, in: Rect(x: 0, y: 0, width: 100, height: 50)), Rect(x: 1, y: 2, width: 0, height: 0))
+        let placements = HostPlacements(places: [placed(z: 0, width: -3)], direction: .leftToRight)
+        XCTAssertEqual(placements.place(of: 0, in: Rect(x: 0, y: 0, width: 100, height: 50)), Rect(x: 1, y: 2, width: 0, height: 0))
         XCTAssertEqual([placed(z: 0, opacity: 1.5), placed(z: 0, opacity: -1)].map(\.drawnOpacity), [1, 0])
     }
 
@@ -68,8 +68,8 @@ final class PlacingRunTests: XCTestCase {
 
     /// A placement is drawn about its rectangle's center, turned as the run says.
     func testAPlacementIsDrawnAboutItsRectanglesCenter() throws {
-        let run = Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30))])
-        let drawing = HostPlacements(places: HostBoundary.placements(of: run), direction: .leftToRight)
+        let placements = Placements([Placement(Rect(x: 0, y: 0, width: 100, height: 60), transform: .rotate(30))])
+        let drawing = HostPlacements(places: HostBoundary.placements(of: placements), direction: .leftToRight)
             .drawing(of: 0)
 
         XCTAssertEqual(drawing.rotation, 30, accuracy: 1e-9)

@@ -20,53 +20,53 @@ public struct TestElement {
     let finding: Finding
 
     /// Acts on the view as its user does - `.activate` clicks a button, `.type("Ada")` types into a field - then
-    /// waits for what the act began: the handlers it raised, their work and the frames they asked for. It fails
-    /// where the act cannot be made, and where a run the act began is still under way after ten seconds.
+    /// waits for what the action began: the handlers it raised, their work and the frames they asked for. It fails
+    /// where the action cannot be made, and where a run the action began is still under way after ten seconds.
     ///
     ///     try await button.perform(.activate)
     ///
     /// - Throws: `TestFailure` too in a window a `TestClock` winds: it waits by running frames, and there the test
-    ///   moves the time - `send(_:)` the act, then advance the clock.
-    public func perform(_ act: UserAction) async throws {
+    ///   moves the time - `send(_:)` the action, then advance the clock.
+    public func perform(_ action: UserAction) async throws {
         guard window.clock == nil else {
-            throw TestFailure(description: "\(self) cannot perform \(act) and wait for its work: the window's clock "
+            throw TestFailure(description: "\(self) cannot perform \(action) and wait for its work: the window's clock "
                 + "is wound by hand. Use send(_:), then flush() or advance the clock.")
         }
         let begun = HostBoundary.runsBegun
-        try does(act)
+        try does(action)
         try await window.settle(since: begun)
     }
 
-    /// Does `act` to the view as its user does, and waits for nothing: the handlers it raises run at the next
+    /// Does `action` to the view as its user does, and waits for nothing: the handlers it raises run at the next
     /// `flush()` or as the clock advances.
     ///
     ///     try button.send(.activate)
     ///     try await clock.advance(by: .milliseconds(100))
     ///
-    /// - Throws: `TestFailure` where the act cannot be made.
-    public func send(_ act: UserAction) throws {
-        try does(act)
+    /// - Throws: `TestFailure` where the action cannot be made.
+    public func send(_ action: UserAction) throws {
+        try does(action)
     }
 
     /// The same, the driver's steps alone running the work it began - on a host's own loop.
-    @_spi(Host) public func performNow(_ act: UserAction) throws {
+    @_spi(Host) public func performNow(_ action: UserAction) throws {
         let begun = HostBoundary.runsBegun
-        try does(act)
+        try does(action)
         try window.settleNow(since: begun)
     }
 
-    /// Does `act` to the view standing now, through the window's driver.
-    private func does(_ act: UserAction) throws {
+    /// Does `action` to the view standing now, through the window's driver.
+    private func does(_ action: UserAction) throws {
         let element = try mounted()
         do {
-            try window.driver.perform(act.driven(on: element, pressedAt: window.pressedAt), on: element)
-            switch act {
+            try window.driver.perform(action.driven(on: element, pressedAt: window.pressedAt), on: element)
+            switch action {
             case .pressDown(let point), .drag(let point): window.pressedAt = point
             case .lift, .cancelPress: window.pressedAt = nil
             default: break
             }
         } catch let cannot as DriverCannot {
-            throw TestFailure(description: "\(self) cannot \(act): \(cannot.because ?? cannot.ability)")
+            throw TestFailure(description: "\(self) cannot \(action): \(cannot.because ?? cannot.ability)")
         }
     }
 

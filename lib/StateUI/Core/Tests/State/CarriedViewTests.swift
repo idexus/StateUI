@@ -360,7 +360,7 @@ final class CarriedViewTests: XCTestCase {
 
         renders.render(tree(quick))
         let key = ObjectIdentifier(phase.projectedValue.storage)
-        XCTAssertEqual(Renderer.shared.motionLaws.declared(for: key, part: nil), .one(quick))
+        XCTAssertEqual(Renderer.shared.motionDeclarations.declared(for: key, part: nil), .one(quick))
     }
 
     func testALawForAnotherStateAtAGoneOnesIdentityIsAnotherWriting() {

@@ -8,8 +8,8 @@
 extension CanvasArithmetic {
     /// The edge of its box words aligned so stand at: a canvas draws in its own coordinates, so a box's start is its
     /// left and its end its right, whichever way the page reads.
-    public static func wordsEdge(_ alignment: TextAlignment) -> TextSide {
-        alignment.edge(in: .leftToRight)
+    public static func wordsSide(_ alignment: TextAlignment) -> TextSide {
+        alignment.side(in: .leftToRight)
     }
 
     /// The top of words `height` tall in `box`, aligned down it so: its top, its middle, its bottom.

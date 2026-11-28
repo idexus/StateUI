@@ -51,10 +51,10 @@ final class OpenScene {
 
     // MARK: - Its windows
 
-    /// Opens a window of `type` - nil for the group with no name - for `value`, written `text`.
-    func open(_ type: InternedName?, value: AnyHashable?, text: String?) {
+    /// Opens a window of `kind` - nil for the group with no name - for `value`, written `text`.
+    func open(_ kind: InternedName?, value: AnyHashable?, text: String?) {
         serial += 1
-        windows.append(OpenWindow(kind: type, serial: serial, value: value, text: text))
+        windows.append(OpenWindow(kind: kind, serial: serial, value: value, text: text))
     }
 
     /// Whether it holds the window `declaration` opens for `value` - a `Window` once, a group's window per value
@@ -62,13 +62,13 @@ final class OpenScene {
     func holds(_ declaration: DeclaredWindows, value: AnyHashable?) -> Bool {
         guard declaration.single || value != nil else { return false }
 
-        return windows.contains { $0.kind == declaration.type && $0.value == value }
+        return windows.contains { $0.kind == declaration.kind && $0.value == value }
     }
 
-    /// Closes the window of `type` for `value` - every window of a group of no value - the scene ending with its
+    /// Closes the window of `kind` for `value` - every window of a group of no value - the scene ending with its
     /// last.
-    func close(_ type: InternedName, value: AnyHashable?) throws {
-        let closing = windows.filter { $0.kind == type && $0.value == value }.map(\.key)
+    func close(_ kind: InternedName, value: AnyHashable?) throws {
+        let closing = windows.filter { $0.kind == kind && $0.value == value }.map(\.key)
         guard !closing.isEmpty else { throw WindowError.notOpen }
 
         for key in closing { remove(key, ending: true) }

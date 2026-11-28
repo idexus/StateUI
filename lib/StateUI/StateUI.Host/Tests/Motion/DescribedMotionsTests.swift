@@ -37,7 +37,7 @@ final class DescribedMotionsTests: XCTestCase {
         XCTAssertEqual(described.presentedValue(for: key), source)
 
         described.follow(animator.advance(to: 100))
-        XCTAssertEqual(described.takeOutputs().last?.value, .values([
+        XCTAssertEqual(described.takeFrames().last?.value, .values([
             .enumeration(2),
             .numbers([0, 0.5, 1, 0.5]),
             .number(0.1), .color(red: 128, green: 0, blue: 0, alpha: 255),
@@ -90,7 +90,7 @@ final class DescribedMotionsTests: XCTestCase {
             reducesMotion: false)
 
         described.follow(animator.advance(to: 100))
-        XCTAssertEqual(described.takeOutputs().last?.value,
+        XCTAssertEqual(described.takeFrames().last?.value,
                        .color(red: 128, green: 128, blue: 128, alpha: 255))
 
         let brush = DescribedMotionKey(mount: 2, property: .background)
@@ -118,7 +118,7 @@ final class DescribedMotionsTests: XCTestCase {
             key: key, standing: .number(0), target: .number(1), law: .eased(.milliseconds(200), curve: .linear),
             landed: { firstEnded += 1 }, now: 0, reducesMotion: false)
         described.follow(animator.advance(to: 100))
-        _ = described.takeOutputs()
+        _ = described.takeFrames()
 
         described.receive(
             key: key, standing: .number(1), target: .number(0), law: .eased(.milliseconds(200), curve: .linear),
@@ -131,7 +131,7 @@ final class DescribedMotionsTests: XCTestCase {
         XCTAssertEqual(secondEnded, 0)
 
         described.follow(animator.advance(to: 300))
-        XCTAssertEqual(described.takeOutputs().last?.value, .number(0), "and lands exactly where it was sent")
+        XCTAssertEqual(described.takeFrames().last?.value, .number(0), "and lands exactly where it was sent")
         XCTAssertFalse(described.isActive)
         described.follow(animator.advance(to: 400))
         XCTAssertEqual([firstEnded, secondEnded], [1, 1], "each ends once")
@@ -157,16 +157,16 @@ final class DescribedMotionsTests: XCTestCase {
 
         described.remove(mount: 1)
 
-        XCTAssertEqual(described.takeOutputs().map(\.key), [staying], "the frame drawn before it left is not drawn")
+        XCTAssertEqual(described.takeFrames().map(\.key), [staying], "the frame drawn before it left is not drawn")
         XCTAssertNil(described.presentedValue(for: fading))
         XCTAssertNil(described.presentedValue(for: turning))
         XCTAssertNil(animator.animation(for: .described(fading)))
         XCTAssertNotNil(animator.animation(for: .state(1, run: 0)), "what is not the element's goes on")
 
         described.follow(animator.advance(to: 100))
-        XCTAssertEqual(described.takeOutputs().map(\.key), [staying])
+        XCTAssertEqual(described.takeFrames().map(\.key), [staying])
         described.follow(animator.advance(to: 200))
-        XCTAssertEqual(described.takeOutputs().map(\.key), [staying])
+        XCTAssertEqual(described.takeFrames().map(\.key), [staying])
         XCTAssertFalse(described.isActive)
     }
 }

@@ -43,7 +43,7 @@ final class PartSource<Value>: AnyPartSource {
     /// The objects the part was last read past: another last one is another model, and another on the way there
     /// is heard from then on.
     /// Design: docs/design/core/state.md#an-observable-model
-    private var passage = PassedObjects()
+    private var passedObjects = PassedObjects()
 
     /// Who says that the part changed, as the road this source was made for hears it.
     var speaker: PartSpeaker { road.speaker }
@@ -67,7 +67,7 @@ final class PartSource<Value>: AnyPartSource {
         _ = made.value
         made.authorName = "\(name)\(road.identity)"
         storage = made
-        passage = PassedObjects(road.passed(in: owner))
+        passedObjects = PassedObjects(road.passed(in: owner))
         // Held by what uses it, the storage keeps its source; with nobody to hold it, the source keeps both.
         if DerivationScope.hold(made) { made.ofSource = self } else { held = made }
 
@@ -121,10 +121,10 @@ final class PartSource<Value>: AnyPartSource {
     @discardableResult
     func catchUp(_ owner: any AnyStateStorage, landing: Bool, asked: Bool = false) -> Bool {
         let passed = road.passed(in: owner)
-        let another = passed.last !== passage.model
-        let rerouted = another || !passage.passes(passed)
+        let another = passed.last !== passedObjects.model
+        let rerouted = another || !passedObjects.passes(passed)
 
-        passage = PassedObjects(passed)
+        passedObjects = PassedObjects(passed)
         // What was moving or held was the model before's: whoever waits on it hears `.detached`, and the host
         // lets go of it.
         if another { storage?.renewImages() }

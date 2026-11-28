@@ -7,7 +7,7 @@
 extension Renderer {
     /// Every property read of what its view shows, in the tree's order - where the set changed in the walk just
     /// made, or `whole` asks for it; nil where the host knows it already.
-    func takeReads(whole: Bool) -> [HostShownReading]? {
+    func takeReadings(whole: Bool) -> [HostShownReading]? {
         defer { differ.readsChanged = false }
         guard whole || differ.readsChanged, let rendered else { return nil }
 

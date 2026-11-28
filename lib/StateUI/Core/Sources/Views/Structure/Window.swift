@@ -29,7 +29,7 @@ public struct Window: Scene {
     ///   - content: the view the window shows.
     public init<Content: View>(_ kind: WindowKind<Void>, @ViewBuilder content: @escaping () -> Content) {
         declared = DeclaredWindows(
-            type: kind.key, valueType: nil,
+            kind: kind.key, valueType: nil,
             page: { _, _ in Node.page(content()) }, single: true)
     }
 

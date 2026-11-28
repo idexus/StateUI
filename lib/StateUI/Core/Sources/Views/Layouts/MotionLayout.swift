@@ -615,7 +615,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         }
         let worked = self.worked
         for complaint in worked.complaints { complain(complaint) }
-        let definition = LayoutProgram(host: run.program())
+        let program = LayoutProgram(host: run.program())
         // The values that stand, with the press and the drag written on the layout itself, as on any view.
         var moving = declared.map { _ in Interaction(standing: worked.moving) }
         moving?.press = declared?.press
@@ -630,7 +630,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
             element.destroying.append { run.states.dismissals.orphan() }
             element.destroying.append { run.states.settles.orphan() }
             element.destroying.append { run.states.drags.orphan() }
-            element.setProgram(MotionLayoutContract.layout, definition: definition)
+            element.setProgram(MotionLayoutContract.layout, definition: program)
             // The hand is heard on the element itself, over every view, which still answers a tap: what it moves is
             // the host's to hold, by the program every view has for it.
             element.setProgram(ViewContract.interaction, definition: moving)

@@ -40,7 +40,7 @@ final class DisplayCycleTests: XCTestCase {
             law: .eased(.milliseconds(400)),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         cycle.frame(now: 100)
 

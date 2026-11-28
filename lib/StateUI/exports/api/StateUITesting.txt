@@ -38,9 +38,9 @@ swift.init TestClock.init(): @MainActor init()
 swift.init TestWindow.init(motionLaw:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
 swift.init TestWindow.init(motionLaw:clock:_:): @MainActor convenience init(motionLaw law: MotionLaw = .standard, clock: TestClock, @ViewBuilder _ page: @escaping @MainActor @Sendable () -> some View) async throws
 swift.method TestClock.advance(by:step:): @MainActor func advance(by duration: Duration, step: Duration = .milliseconds(10)) async throws
-swift.method TestElement.perform(_:): @MainActor func perform(_ act: UserAction) async throws
+swift.method TestElement.perform(_:): @MainActor func perform(_ action: UserAction) async throws
 swift.method TestElement.presentation(): @MainActor func presentation() throws -> TestPresentation
-swift.method TestElement.send(_:): @MainActor func send(_ act: UserAction) throws
+swift.method TestElement.send(_:): @MainActor func send(_ action: UserAction) throws
 swift.method TestElement.value(_:): @MainActor func value<Owner, Value>(_ member: ElementProperty<Owner, Value>) throws -> Value? where Owner : WornContract, Value : HostRepresentable
 swift.method TestWindow.close(): @MainActor func close() async throws
 swift.method TestWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement

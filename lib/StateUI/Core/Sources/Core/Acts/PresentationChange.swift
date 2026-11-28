@@ -14,14 +14,14 @@
 /// is no part of it, and it ends whether or not anybody waits.
 @MainActor
 public final class PresentationChange {
-    private let application = AwaitedEnd<PresentationDelivery>()
+    private let delivery = AwaitedEnd<PresentationDelivery>()
     private let result = AwaitedEnd<PresentationResult>()
 
     init() {}
 
     /// What the host answered so far, each nil until it has.
     var answered: (applied: PresentationDelivery?, settled: PresentationResult?) {
-        (application.ended, result.ended)
+        (delivery.ended, result.ended)
     }
 
     /// Waits until a host took the change's writes, and answers whether anything shows the aimed view.
@@ -30,7 +30,7 @@ public final class PresentationChange {
     /// - Throws: `CancellationError` where the waiting task is cancelled; the change goes on.
     @discardableResult
     public func applied() async throws -> PresentationDelivery {
-        try await application.value()
+        try await delivery.value()
     }
 
     /// Waits until every movement the change's writes started under the aimed view has ended, and answers how.
@@ -45,10 +45,10 @@ public final class PresentationChange {
     /// The host's word that the writes were applied; a host that went shows nothing.
     func land(applied reply: Reply) {
         guard case .finished(let values) = reply, values.first?.number == 1 else {
-            application.end(.notPresented)
+            delivery.end(.notPresented)
             return
         }
-        application.end(.applied)
+        delivery.end(.applied)
     }
 
     /// The host's word of how the movements ended; a host that went shows nothing.

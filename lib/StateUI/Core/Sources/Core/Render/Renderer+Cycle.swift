@@ -211,7 +211,7 @@ extension Renderer {
     /// as it names its states by number, and what its leaving booked is dropped.
     func clearStates() {
         releaseTree()
-        _ = differ.takeFired()
+        _ = differ.takeFoundHandlers()
 
         let issued = Array(states.values)
         states.removeAll()
@@ -222,6 +222,6 @@ extension Renderer {
 
         nextNumber = 1
         board.clear()
-        motionLaws.clear()
+        motionDeclarations.clear()
     }
 }

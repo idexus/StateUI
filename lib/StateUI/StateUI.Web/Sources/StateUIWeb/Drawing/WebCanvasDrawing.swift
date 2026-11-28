@@ -58,12 +58,12 @@ struct WebCanvasDrawing {
         case .text(let text, let room, let across, let down):
             guard let color = Self.color(settings.text, settings) else { return }
             words.append(text)
-            // The size of body text until the drawing sets one; the edge and its point as the host layer places them.
+            // The size of body text until the drawing sets one; the side and its point as the host layer places them.
             let size = settings.fontSize ?? TextRole.body.webSize
-            let edge = CanvasArithmetic.wordsEdge(across)
+            let side = CanvasArithmetic.wordsSide(across)
             numbers += [Self.code(.text), Double(words.count - 1), room.x, room.y, room.width, room.height]
                 + [size, size * WebCSS.lineHeight] + color
-                + [Double(edge.rawValue), CanvasArithmetic.wordsAnchor(edge, in: room), Double(down.rawValue)]
+                + [Double(side.rawValue), CanvasArithmetic.wordsAnchor(side, in: room), Double(down.rawValue)]
         case .translate(let x, let y): numbers += [Self.code(.translate), x, y]
         case .rotate(let degrees): numbers += [Self.code(.rotate), degrees * .pi / 180]
         case .scale(let x, let y): numbers += [Self.code(.scale), x, y]

@@ -35,8 +35,8 @@ struct InspectorStrip: View {
             HStack {
                 Look.icon(Look.expanding, "Expand") { model.expand(scene) }
                 Look.icon(Look.closing, "Close") {
-                    if let record = OpenScenes.shared.record(id: scene) {
-                        Inspector.hide(in: record)
+                    if let openScene = OpenScenes.shared.openScene(id: scene) {
+                        Inspector.hide(in: openScene)
                     }
                 }
             }

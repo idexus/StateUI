@@ -29,10 +29,10 @@ final class StateChannelsTests: XCTestCase {
             for: attachment, from: carried, now: 0, reducesMotion: false)
         _ = channels.standingValue(
             for: attachment, from: carried, now: 0, reducesMotion: false)
-        XCTAssertEqual(channels.takeOutputs().count, 1, "the second wearer reuses the channel")
+        XCTAssertEqual(channels.takeFrames().count, 1, "the second wearer reuses the channel")
 
         channels.follow(animator.advance(to: 100))
-        let frame = try XCTUnwrap(channels.takeOutputs().last)
+        let frame = try XCTUnwrap(channels.takeFrames().last)
 
         XCTAssertEqual(frame.state, 7)
         XCTAssertEqual(frame.standing.value[0], 0.875, accuracy: 0.000_001)
@@ -57,7 +57,7 @@ final class StateChannelsTests: XCTestCase {
             from: HostBoundary.value(of: first),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         let second = HostChannelLanes(
             value: [0],
@@ -74,12 +74,12 @@ final class StateChannelsTests: XCTestCase {
             now: 100,
             reducesMotion: false)
 
-        let aimed = try XCTUnwrap(channels.takeOutputs().last)
+        let aimed = try XCTUnwrap(channels.takeFrames().last)
         XCTAssertEqual(aimed.standing.value[0], 0.875, accuracy: 0.000_001)
         XCTAssertEqual(aimed.standing.velocity[0], 3.75, accuracy: 0.01)
 
         channels.follow(animator.advance(to: 101))
-        let next = try XCTUnwrap(channels.takeOutputs().last)
+        let next = try XCTUnwrap(channels.takeFrames().last)
         XCTAssertGreaterThan(next.standing.value[0], aimed.standing.value[0])
     }
 
@@ -101,10 +101,10 @@ final class StateChannelsTests: XCTestCase {
             from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         channels.follow(animator.advance(to: 100))
-        let landed = try XCTUnwrap(channels.takeOutputs().last)
+        let landed = try XCTUnwrap(channels.takeFrames().last)
 
         XCTAssertEqual(landed.standing.value, [1])
         XCTAssertEqual(landed.standing.velocity, [0])
@@ -114,7 +114,7 @@ final class StateChannelsTests: XCTestCase {
             [StateChannelCompletion(id: -23, result: .animated)])
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertTrue(channels.takeOutputs().isEmpty)
+        XCTAssertTrue(channels.takeFrames().isEmpty)
         XCTAssertTrue(channels.takeCompletions().isEmpty)
     }
 
@@ -136,10 +136,10 @@ final class StateChannelsTests: XCTestCase {
             from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         channels.follow(animator.advance(to: 50, reducesMotion: true), reducedMotion: true)
-        let landed = try XCTUnwrap(channels.takeOutputs().last)
+        let landed = try XCTUnwrap(channels.takeFrames().last)
 
         XCTAssertEqual(landed.standing.value, [1])
         XCTAssertEqual(landed.standing.destination, [1])
@@ -169,10 +169,10 @@ final class StateChannelsTests: XCTestCase {
             from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         XCTAssertTrue(channels.take([0.4], through: attachment))
-        let taken = try XCTUnwrap(channels.takeOutputs().last)
+        let taken = try XCTUnwrap(channels.takeFrames().last)
 
         XCTAssertEqual(taken.standing.value, [0.4])
         XCTAssertEqual(taken.standing.destination, [0.4])
@@ -202,11 +202,11 @@ final class StateChannelsTests: XCTestCase {
             from: HostBoundary.value(of: standing),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         XCTAssertFalse(channels.take([0.4], through: attachment))
         XCTAssertTrue(channels.isActive)
-        XCTAssertTrue(channels.takeOutputs().isEmpty)
+        XCTAssertTrue(channels.takeFrames().isEmpty)
     }
 
     @MainActor
@@ -227,7 +227,7 @@ final class StateChannelsTests: XCTestCase {
             from: HostBoundary.value(of: moving),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         let snapped = HostChannelLanes(
             value: [0.25],
@@ -244,7 +244,7 @@ final class StateChannelsTests: XCTestCase {
             now: 50,
             reducesMotion: false)
 
-        let applied = try XCTUnwrap(channels.takeOutputs().last)
+        let applied = try XCTUnwrap(channels.takeFrames().last)
         XCTAssertEqual(applied.standing.value, [0.25])
         XCTAssertEqual(applied.standing.destination, [0.25])
         XCTAssertEqual(applied.standing.velocity, [0])
@@ -255,7 +255,7 @@ final class StateChannelsTests: XCTestCase {
             [StateChannelCompletion(id: -41, result: .superseded)])
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertTrue(channels.takeOutputs().isEmpty)
+        XCTAssertTrue(channels.takeFrames().isEmpty)
         XCTAssertTrue(channels.takeCompletions().isEmpty)
     }
 
@@ -277,7 +277,7 @@ final class StateChannelsTests: XCTestCase {
             from: HostBoundary.value(of: first),
             now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         let second = HostChannelLanes(
             value: [0],
@@ -344,7 +344,7 @@ final class StateChannelsTests: XCTestCase {
         runtime.tree.apply(Self.labels(["a"]), complete: true)
         Self.open(Self.worn, in: runtime, from: 0, to: 1, completion: -8)
         runtime.stateChannels.follow(runtime.animator.advance(to: 100))
-        _ = runtime.stateChannels.takeOutputs()
+        _ = runtime.stateChannels.takeFrames()
 
         runtime.tree.apply(Self.labels(["b"]), complete: false)
 
@@ -412,7 +412,7 @@ final class StateChannelsTests: XCTestCase {
             value: [0], destination: [1], velocity: [0], law: .eased(.milliseconds(200), curve: .linear),
             completion: -9, stopped: 0)
         _ = channels.standingValue(for: attachment, from: HostBoundary.value(of: moving), now: 0, reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         let stopped = HostChannelLanes(
             value: [0], destination: [1], velocity: [0], law: moving.law, completion: -9, stopped: 1)
@@ -421,7 +421,7 @@ final class StateChannelsTests: XCTestCase {
             now: 100, reducesMotion: false)
 
         XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .stopped)])
-        let stood = try XCTUnwrap(channels.takeOutputs().last)
+        let stood = try XCTUnwrap(channels.takeFrames().last)
         XCTAssertEqual(stood.standing.value[0], 0.5, accuracy: 0.000_001)
         XCTAssertEqual(stood.standing.destination, stood.standing.value, "it goes nowhere from there")
         XCTAssertFalse(channels.isActive)

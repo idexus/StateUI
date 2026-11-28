@@ -89,7 +89,7 @@ final class ShownReading: AnyShownReading {
     var deliver: @MainActor (MemberValue) -> Void
 
     /// The window of its cadence, kept across the renders its own deliveries ask for.
-    private(set) lazy var sampling = ReadingBooking(window: window) { [weak self] in self?.take() }
+    private(set) lazy var booking = ReadingBooking(window: window) { [weak self] in self?.take() }
 
     private let window: Int
 
@@ -171,10 +171,10 @@ final class ShownReading: AnyShownReading {
     func sampleTaken(at now: Double) {
         guard !ended, shown != delivered else { return }
 
-        switch sampling.due(at: now) {
+        switch booking.due(at: now) {
         case .now: take()
         case .waiting: break
-        case .waitUntil: Renderer.shared.board.book(sampling)
+        case .waitUntil: Renderer.shared.board.book(booking)
         }
     }
 

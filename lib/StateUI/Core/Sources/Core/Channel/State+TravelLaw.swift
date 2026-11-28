@@ -62,7 +62,7 @@ extension State.Storage where Value: ChannelValue {
     /// What the laws views declare for the number on `lane` come to: a field's source asks for its own part and
     /// its whole state, a state of several numbers for that axis.
     private func declared(for lane: Int) -> MotionDeclarations.Settled {
-        let laws = Renderer.shared.motionLaws
+        let laws = Renderer.shared.motionDeclarations
         if let tie = partOf, let owner = tie.owner {
             return laws.declared(for: ObjectIdentifier(owner), part: tie.road.identity)
         }

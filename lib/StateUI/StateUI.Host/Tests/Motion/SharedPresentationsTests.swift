@@ -791,7 +791,7 @@ final class SharedPresentationsTests: XCTestCase {
         let heard = Heard()
         Complaints.route(to: { heard.words.append($0) })
         defer { Complaints.route(to: nil) }
-        func key(_ name: String) -> Int { Renderer.shared.sharedIdentities.number(for: AnyHashable(name)) }
+        func key(_ name: String) -> Int { Renderer.shared.transitionNumbers.number(for: AnyHashable(name)) }
         func said(_ name: String) -> Bool { heard.words.contains { $0.contains("\"\(name)\" stands on more than one") } }
 
         let single = Bench(), one = key("alone on its page")

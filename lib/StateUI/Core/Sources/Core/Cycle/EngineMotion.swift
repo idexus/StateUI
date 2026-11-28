@@ -393,10 +393,10 @@ extension ModifiableElement {
         }
 
         let storage = state.storage
-        let consumer = ConsumedChannel(of: state)
+        let consumed = ConsumedChannel(of: state)
         return modified {
             $0.engines.append(EngineDeclaration(
-                follows: [storage], consumes: [consumer], animates: animator, priority: priority, run: { _ in .wait }))
+                follows: [storage], consumes: [consumed], animates: animator, priority: priority, run: { _ in .wait }))
         }
     }
 }

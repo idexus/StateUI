@@ -260,7 +260,7 @@
     }
 
     /// Takes values emitted since the previous take.
-    public func takeOutputs() -> [StateChannelOutput] {
+    public func takeFrames() -> [StateChannelOutput] {
         defer { outputs.removeAll(keepingCapacity: true) }
         return outputs
     }

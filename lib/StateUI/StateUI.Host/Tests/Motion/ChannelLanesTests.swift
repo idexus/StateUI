@@ -18,7 +18,7 @@ final class ChannelLanesTests: XCTestCase {
 
         aim(channels, destination: [2, 1], changed: Self.destination(0), at: 100)
         channels.follow(animator.advance(to: 200))
-        let frame = try XCTUnwrap(channels.takeOutputs().last)
+        let frame = try XCTUnwrap(channels.takeFrames().last)
 
         XCTAssertEqual(frame.standing.value[1], 1, "the other lane landed when it was due")
         XCTAssertGreaterThan(frame.standing.value[0], 0.5, "the lane sent on is on its new way")
@@ -46,7 +46,7 @@ final class ChannelLanesTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -52, result: .superseded)])
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last).standing.value[1], 1, "the lane it kept, landed")
+        XCTAssertEqual(try XCTUnwrap(channels.takeFrames().last).standing.value[1], 1, "the lane it kept, landed")
         XCTAssertEqual(channels.takeCompletions(), [], "and nobody answered twice")
     }
 
@@ -62,7 +62,7 @@ final class ChannelLanesTests: XCTestCase {
             now: 100, reducesMotion: false)
 
         channels.follow(animator.advance(to: 150))
-        let frame = try XCTUnwrap(channels.takeOutputs().last)
+        let frame = try XCTUnwrap(channels.takeFrames().last)
         XCTAssertEqual(frame.standing.value[0], 0.3, "where it was written")
         XCTAssertEqual(frame.standing.value[1], 0.75, accuracy: 0.000_001, "the other on its way, on time")
     }
@@ -100,7 +100,7 @@ final class ChannelLanesTests: XCTestCase {
         channels.attach(attachment.state)
         _ = channels.standingValue(for: attachment, from: HostBoundary.value(of: standing), now: 0,
             reducesMotion: false)
-        _ = channels.takeOutputs()
+        _ = channels.takeFrames()
 
         return (animator, channels)
     }

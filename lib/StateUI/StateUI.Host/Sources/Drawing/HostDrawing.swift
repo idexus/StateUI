@@ -63,7 +63,7 @@
         case .fillPath(let curves): path(Kind.fillPath, curves)
         case .text(let text, let rect, let horizontal, let vertical):
             ints += [
-                Kind.text.rawValue, CanvasArithmetic.wordsEdge(horizontal).rawValue, vertical.rawValue,
+                Kind.text.rawValue, CanvasArithmetic.wordsSide(horizontal).rawValue, vertical.rawValue,
                 Int32(strings.count),
             ]
             numbers += Self.numbers(rect)

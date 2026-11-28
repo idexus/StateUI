@@ -24,7 +24,7 @@ public struct WindowGroup: Scene {
     /// - Parameter content: the view a window shows.
     public init<Content: View>(@ViewBuilder content: @escaping () -> Content) {
         declared = DeclaredWindows(
-            type: nil, valueType: nil,
+            kind: nil, valueType: nil,
             page: { _, _ in Node.page(content()) })
     }
 
@@ -39,7 +39,7 @@ public struct WindowGroup: Scene {
     ///   - content: the view a window shows.
     public init<Content: View>(_ kind: WindowKind<Void>, @ViewBuilder content: @escaping () -> Content) {
         declared = DeclaredWindows(
-            type: kind.key, valueType: nil,
+            kind: kind.key, valueType: nil,
             page: { _, _ in Node.page(content()) })
     }
 
@@ -62,7 +62,7 @@ public struct WindowGroup: Scene {
         @ViewBuilder content: @escaping (Binding<Value>) -> Content
     ) {
         declared = DeclaredWindows(
-            type: kind.key, valueType: Value.self,
+            kind: kind.key, valueType: Value.self,
             page: { opened, record in
                 guard let opened, let record else { preconditionFailure("A window for a value is built in its scene.") }
 

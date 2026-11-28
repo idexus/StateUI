@@ -318,7 +318,7 @@ final class PageTests: XCTestCase {
         let page = Renders().render(Node.page(Following(name: name.projectedValue, builds: builds)))
 
         XCTAssertEqual(Self.channels(of: page), ["Page.backButtonTitle", "PageElement.title"], "the page carries their channels")
-        XCTAssertEqual(Self.kinds(of: page), [.text, .text], "each as words, which a host writes as they change")
+        XCTAssertEqual(Self.doors(of: page), [.text, .text], "each as words, which a host writes as they change")
         XCTAssertNil(page.props["PageElement.title"], "and no value of it")
         XCTAssertEqual(Self.channels(of: page.children[0]), [], "the view's own carries none of it")
 
@@ -672,8 +672,8 @@ final class PageTests: XCTestCase {
         return ties.keys.map(\.name).sorted()
     }
 
-    /// The kind of each channel a patch carries, in the order of their names.
-    private static func kinds(of patch: HostPatch) -> [AttachmentDoor] {
+    /// The door of each channel a patch carries, in the order of their names.
+    private static func doors(of patch: HostPatch) -> [AttachmentDoor] {
         guard case .replace(let ties, _)? = patch.driven else { return [] }
         return ties.sorted { $0.key.name < $1.key.name }.map(\.value.door)
     }

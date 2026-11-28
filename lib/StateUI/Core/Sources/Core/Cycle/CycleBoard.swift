@@ -364,7 +364,7 @@ final class CycleBoard {
     /// Design: docs/design/core/cycle.md#a-frame-settles
     @discardableResult
     func cycle(now instant: Double, reducesMotion: Bool, settling: Bool = false) -> CycleCounts {
-        var report = CycleCounts()
+        var counts = CycleCounts()
         // One clock: the cycle's instant is the latest frame's this side heard of, a report's or its own.
         frame(at: max(last, instant))
         let now = frameTime
@@ -382,7 +382,7 @@ final class CycleBoard {
             image.dirty |= image.pendingMask
             image.pending = nil
             image.pendingMask = 0
-            report.latched += 1
+            counts.latched += 1
         }
 
         // The destinations written since, carried to what is derived from them, before anything reads them.
@@ -408,7 +408,7 @@ final class CycleBoard {
                 continue
             }
             guard let place = place(of: id), settling ? engines[place].asked : engines[place].due else {
-                report.skipped += 1
+                counts.skipped += 1
                 continue
             }
             // One going on of its own ran on this frame and has the next coming: it reads there what stirred it,
@@ -416,7 +416,7 @@ final class CycleBoard {
             if settling, engines[place].awake, engines[place].ranOnFrame == count {
                 engines[place].noticed()
                 engines[place].armed = false
-                report.skipped += 1
+                counts.skipped += 1
                 continue
             }
 
@@ -440,7 +440,7 @@ final class CycleBoard {
                 }
             }
 
-            if waits { report.skipped += 1 } else { report.ran += 1 }
+            if waits { counts.skipped += 1 } else { counts.ran += 1 }
         }
 
         // And what the engines wrote, before it is published.
@@ -452,16 +452,16 @@ final class CycleBoard {
             image.published = image.working
 
             if image.dirty != 0, let number = image.number {
-                report.written.append(number)
+                counts.written.append(number)
             }
         }
 
         cycling = false
-        report.awake = stirring
-        report.written.sort()
+        counts.awake = stirring
+        counts.written.sort()
         last = now
 
-        return report
+        return counts
     }
 
     /// The engine running now, by its number; nil between runs.

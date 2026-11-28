@@ -97,11 +97,11 @@ struct InspectorView: View {
     /// inspector.
     @ViewBuilder
     private func head(_ model: InspectorModel) -> some View {
-        let record = OpenScenes.shared.record(id: scene)
-        let windowed = record.map(Inspector.windowed) ?? false
+        let openScene = OpenScenes.shared.openScene(id: scene)
+        let windowed = openScene.map(Inspector.windowed) ?? false
         let close: () -> Void = {
-            if let record {
-                Inspector.hide(in: record)
+            if let openScene {
+                Inspector.hide(in: openScene)
             }
         }
 
@@ -121,23 +121,23 @@ struct InspectorView: View {
 
                 if place == .window {
                     Look.action("Dock in the window") {
-                        if let record {
-                            Inspector.show(in: record, Inspector.offersSide ? .side : .bottom)
+                        if let openScene {
+                            Inspector.show(in: openScene, Inspector.offersSide ? .side : .bottom)
                         }
                     }
                 } else {
                     if Inspector.offersSide {
                         Look.action(place == .side ? "Dock at the bottom" : "Dock at the side") {
-                            if let record {
-                                Inspector.show(in: record, place == .side ? .bottom : .side)
+                            if let openScene {
+                                Inspector.show(in: openScene, place == .side ? .bottom : .side)
                             }
                         }
                     }
 
                     if windowed {
                         Look.action("Open in a window") {
-                            if let record {
-                                Inspector.show(in: record, .window)
+                            if let openScene {
+                                Inspector.show(in: openScene, .window)
                             }
                         }
                     }

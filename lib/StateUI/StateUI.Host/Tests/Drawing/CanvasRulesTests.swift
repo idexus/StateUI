@@ -125,9 +125,9 @@ final class CanvasRulesTests: XCTestCase {
     /// the page reads - and down it at its top, its middle or its bottom; a toolkit writing them from a point anchors
     /// them at the edge they stand at.
     func testACanvassWordsStandInTheirBoxByTheCanvassOwnCoordinates() {
-        XCTAssertEqual(CanvasArithmetic.wordsEdge(.start), .left)
-        XCTAssertEqual(CanvasArithmetic.wordsEdge(.center), .center)
-        XCTAssertEqual(CanvasArithmetic.wordsEdge(.end), .right)
+        XCTAssertEqual(CanvasArithmetic.wordsSide(.start), .left)
+        XCTAssertEqual(CanvasArithmetic.wordsSide(.center), .center)
+        XCTAssertEqual(CanvasArithmetic.wordsSide(.end), .right)
 
         let box = Rect(x: 10, y: 20, width: 100, height: 60)
         XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .start), 20)

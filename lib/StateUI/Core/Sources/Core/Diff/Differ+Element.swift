@@ -22,7 +22,7 @@ extension Differ {
         pagePlacer: NodeType?? = nil,
         from start: Int = 0
     ) -> (node: RenderedNode, patch: HostPatch) {
-        let pass = ElementWork(
+        let work = ElementWork(
             id: id, rendered: rendered, node: node, forced: forced,
             atPageRoot: describesPageRoot, pagePlacer: pagePlacer ?? describesPagePlacer,
             outerScene: scene, start: start)
@@ -33,31 +33,31 @@ extension Differ {
         // left once it and its subtree are done.
         defer {
             standing.removeLast()
-            scene = pass.outerScene
-            bodies.removeLast(pass.entered)
-            scope.removeLast(pass.pushed)
-            if pass.holdsEnablement { enablements.removeLast() }
-            if pass.inspected { Inspection.leave() }
+            scene = work.outerScene
+            bodies.removeLast(work.entered)
+            scope.removeLast(work.pushed)
+            if work.holdsEnablement { enablements.removeLast() }
+            if work.inspected { Inspection.leave() }
         }
 
-        if let carried = expand(pass) { return carried }
-        if pass.node.type == .page { describePage(pass) }
-        prepare(pass)
-        enterEnablement(pass)
+        if let carried = expand(work) { return carried }
+        if work.node.type == .page { describePage(work) }
+        prepare(work)
+        enterEnablement(work)
 
         let children: [RenderedNode]
-        if let described = pass.described {
+        if let described = work.described {
             children = described.children
-            pass.patch.children = described.patch.children
+            work.patch.children = described.patch.children
         } else {
             // An anchor at a page's root is no view of the page: the view it holds is.
             // Design: docs/design/core/identity-and-diffing.md#a-views-anchor
-            describesPageRoot = pass.atPageRoot && pass.node.type == .anchor
+            describesPageRoot = work.atPageRoot && work.node.type == .anchor
             children = reconcileChildren(
-                of: pass.previous, node: pass.node, into: &pass.patch, pagePlacer: pass.pagePlacer)
+                of: work.previous, node: work.node, into: &work.patch, pagePlacer: work.pagePlacer)
             describesPageRoot = false
         }
-        return finish(pass, children: children)
+        return finish(work, children: children)
     }
 
     /// What the element says of its enablement, put on the walk for everything it holds - in a frame of its own,
@@ -252,7 +252,7 @@ extension Differ {
 
         // A scene written as a node rather than a scene type - a test's own tree.
         if node.type == .scene, scene == nil, case .named(let name) = id {
-            scene = OpenScenes.shared.record(key: name)
+            scene = OpenScenes.shared.openScene(key: name)
         }
 
         // The container's own content runs here, inside this element's read scope and

@@ -38,10 +38,10 @@ final class RefusedReportTests: XCTestCase {
         channels.attach(attachment.state)
         let initial = try XCTUnwrap(Renderer.shared.hostValue(for: attachment))
         _ = channels.standingValue(for: attachment, from: initial, now: 0, reducesMotion: false)
-        _ = (channels.takeOutputs(), channels.takeCompletions())
+        _ = (channels.takeFrames(), channels.takeCompletions())
         // A tenth of the way, the host reports where the value stands.
         channels.follow(animator.advance(to: 100))
-        for output in channels.takeOutputs() {
+        for output in channels.takeFrames() {
             if let report = output.reported { _ = Renderer.shared.hostReported(output.standing, updating: report, through: attachment, at: 100, origin: output.origin) }
         }
         board.cycle(now: 100, reducesMotion: false)
@@ -58,7 +58,7 @@ final class RefusedReportTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions().count, 0, "no run cut short")
 
         channels.follow(animator.advance(to: 1_000))
-        XCTAssertEqual(try XCTUnwrap(channels.takeOutputs().last?.standing.value.first), 1, accuracy: 1e-9, "at its own deadline")
+        XCTAssertEqual(try XCTUnwrap(channels.takeFrames().last?.standing.value.first), 1, accuracy: 1e-9, "at its own deadline")
         XCTAssertEqual(channels.takeCompletions().map(\.result), [.animated], "its waiter answered as it arrived")
         withExtendedLifetime((openScene, mounted, differ, back, arrival)) {}
     }
