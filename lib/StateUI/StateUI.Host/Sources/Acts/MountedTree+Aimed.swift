@@ -3,39 +3,6 @@
 
 @_spi(Host) import StateUI
 
-/// How a host answers the acts the application calls, the same on every host: a reply with its values, or a failure
-/// with the reason - so a caller never waits on an act nobody performs.
-/// Design: docs/design/host/runtime.md#acts
-extension CoreLink {
-    /// Answers `call` with `values`, where a caller waits on it.
-    public func reply(_ call: HostActCall, _ values: [MemberValue]) {
-        if let completion = call.completion { reply(completion, with: values) }
-    }
-
-    /// Fails `call` with `reason`: a caller waiting on it throws the reason, and one nobody waits on is told to `log`.
-    public func fail(_ call: HostActCall, _ reason: String, log: (String) -> Void) {
-        if let completion = call.completion {
-            fail(completion, reason: reason)
-        } else {
-            log(reason)
-        }
-    }
-}
-
-/// Why an act could not be performed, which fails it.
-@_spi(Host) public struct ActFailure: Error, Equatable, CustomStringConvertible {
-    /// The reason the caller hears.
-    public let reason: String
-
-    /// A failure for `reason`.
-    public init(_ reason: String) {
-        self.reason = reason
-    }
-
-    /// The reason.
-    public var description: String { reason }
-}
-
 extension MountedTree {
     /// The element an act is aimed at, which its first argument names: where it stands, the keys from the root
     /// down - what an aim sends - or an element's own id or number alone, the first such from the root.
