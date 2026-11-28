@@ -4,7 +4,7 @@
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// How fast a walked value goes, as its type says it: signed amounts a second, which no value of the type need
+/// How fast an animated value goes, as its type says it: signed amounts a second, which no value of the type need
 /// hold - a channel of a color falling at two a second, a rectangle's width shrinking.
 /// Design: docs/design/core/channels.md#a-speed
 @MainActor

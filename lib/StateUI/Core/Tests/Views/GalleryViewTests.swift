@@ -536,7 +536,7 @@ final class GalleryViewTests: XCTestCase {
         _ = renders.render(tree())
         _ = await settle()
 
-        // The host walks the phase from card 1 towards card 3: a frame of the way.
+        // The host animates the phase from card 1 towards card 3: a frame of the way.
         let phase = try XCTUnwrap(find(.motionLayout, in: showing.whole)?.driven?[.parameters]?.state)
         moved(phase, to: 1.4)
         turned += 16

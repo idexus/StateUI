@@ -186,7 +186,7 @@ one only an element wears on the element side, `FocusElement` or
 ### A property read by its key
 
 A property that is read as the host shows it - on its way, where its
-description travels or a state walks it - is named by a key of
+description travels or a state's channel animates it - is named by a key of
 `SampleKeys` for the control's type. That is all `samples` asks for:
 
 ```swift
@@ -243,11 +243,11 @@ binding's channel - `Surface` above - and never to the control
 ([a property a command moves](../concepts/motion-and-channels.md#a-property-a-command-moves)).
 The next section says how a control takes that state.
 
-### A state the host walks
+### A state the host animates
 
 A property bound to a state is handed to the host with the state.
 `setValue(_:on:as:)` says how it crosses, a `StatePassage`: `.animated`,
-walked by the host on the state's channel and what the user moves reported
+animated by the host on the state's channel and what the user moves reported
 back; `.oneWay`, written to the host as it stands; `.twoWay`, written so, and
 what the control reports landing back on the state; `.feed`, written by the
 host alone and read by the application. A state takes only the ways its value

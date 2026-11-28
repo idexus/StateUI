@@ -22,7 +22,7 @@ enum FrameArithmetic {
     /// What runs now; nil outside any.
     private(set) static var running: Worker?
 
-    /// The engine whose run it is, by its number: what a write of a host-walked state is that engine's by.
+    /// The engine whose run it is, by its number: what a write of a host-animated state is that engine's by.
     private(set) static var engine: Int?
 
     /// Runs `body` as no arithmetic's: a handler begun while a frame is worked out - an event a view raises as

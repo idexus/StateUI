@@ -41,7 +41,7 @@ final class LayoutParametersTests: XCTestCase {
         XCTAssertNil(Orbit(carried: .lanes([1])), "a lane short is no phase")
     }
 
-    /// THE ELEMENT WEARS EVERY AXIS: one state, one channel, so a write of one axis is where the host walks it.
+    /// THE ELEMENT WEARS EVERY AXIS: one state, one channel, so a write of one axis is where the host animates it.
     func testTheElementWearsEveryAxis() throws {
         let orbit = State(wrappedValue: Orbit())
         let renders = Renders()
@@ -58,7 +58,7 @@ final class LayoutParametersTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(standing(worn, as: ChannelLanes<Orbit>.self)).destination, Orbit(turn: 0, zoom: 2))
     }
 
-    /// THE ARITHMETIC IS HANDED EVERY AXIS where the host walks it this frame.
+    /// THE ARITHMETIC IS HANDED EVERY AXIS where the host animates it this frame.
     func testTheArithmeticIsHandedEveryAxisAsTheHostAnimatesIt() throws {
         let handed = Handed()
         let orbit = State(wrappedValue: Orbit())

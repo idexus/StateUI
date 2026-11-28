@@ -120,7 +120,7 @@ spelling: a brush of one color is that color, a pair of colors is the
 color pair.
 
 It crosses as the color itself for a color and as its brush for a
-gradient, so a color's channel - `.background($color)`, which the host walks
+gradient, so a color's channel - `.background($color)`, which the host animates
 - writes a material as it is: the channel stays the color's, and a test
 holds the two encodings equal. A blur and glass cross as their kind (4 and 5,
 after the brush's three), what the kind takes, and last what stands in for

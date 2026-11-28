@@ -5,7 +5,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// One state shown by a view that sets it as it stands - a slider's maximum - and by a view the host walks - a
+/// One state shown by a view that sets it as it stands - a slider's maximum - and by a view the host animates - a
 /// bar's width - through the real display cycle: the first is handed the destination at once, the second travels,
 /// in whichever order they mount, and the channel is the second's alone.
 @MainActor
@@ -142,7 +142,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         XCTAssertEqual(try bar(runtime).number(width), 300)
     }
 
-    /// A WRITE WITH THE DISCRETE RECEIVER ALONE LANDS: nothing walks it, so the bar that joins later starts there,
+    /// A WRITE WITH THE DISCRETE RECEIVER ALONE LANDS: nothing animates it, so the bar that joins later starts there,
     /// still.
     func testAWriteWithTheDiscreteReceiverAloneLands() throws {
         let (runtime, model) = mounted(bounded: true, barred: false)

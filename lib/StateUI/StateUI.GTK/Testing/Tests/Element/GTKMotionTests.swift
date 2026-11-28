@@ -77,7 +77,7 @@ final class GTKMotionTests: XCTestCase {
         }
     }
 
-    /// A state walked to a control's background, room or words' size writes the host's style sheet no
+    /// A state animated on a control's background, room or words' size writes the host's style sheet no
     /// rule a frame: a class on its way would be a rule a frame, the sheet parsed whole each time.
     func testAMovementToAControlsBoxAddsNoRuleAFrame() throws {
         try onUIThread {
@@ -108,7 +108,7 @@ final class GTKMotionTests: XCTestCase {
         }
     }
 
-    /// A state walked to a bar's color writes the host's style sheet no rule a frame.
+    /// A state animated on a bar's color writes the host's style sheet no rule a frame.
     func testAMovementToABarsColorAddsNoRuleAFrame() throws {
         try onUIThread {
             let clock = DriverClock()

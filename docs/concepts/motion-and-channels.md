@@ -206,7 +206,7 @@ them from it, and they travel as a described change does
 ([described property motion](#described-property-motion)). A control of an
 application's own takes a binding for a property that is commanded, as the
 library's controls do
-([Extending StateUI](../interface/extending.md#a-state-the-host-walks)).
+([Extending StateUI](../interface/extending.md#a-state-the-host-animates)).
 
 ## A state and its channel
 
@@ -258,7 +258,7 @@ holds a newer one.
 
 A move is a write of the destination, under a motion of its choosing: the
 state reads the new value at once and every body that read it is built again,
-as after an assignment, while the host walks the value there. It returns at
+as after an assignment, while the host animates the value there. It returns at
 once, answering a `MotionRun`, whose `result()` awaits how the movement ends:
 
 ```swift
@@ -561,7 +561,7 @@ itself arrives while its place still travels. A label or a button travels no
 narrower than its words need, and a button whose new words need more room
 than its box keeps showing its former words until the box holds the new ones. Where a frame under the layout is
 read - an `onFrameChanged` handler, a driven frame - every child arrives,
-because each step of a walk would report a room nobody chose. A child that
+because each step of an animation would report a room nobody chose. A child that
 joins a layout already standing fades in under the same law, unless a state
 owns its opacity or the child says how it enters
 ([a view that comes and goes](#a-view-that-comes-and-goes)).
@@ -879,7 +879,7 @@ struct Caption: View {
 ```
 
 The shade is the number the engine worked out, as it is, so its own law is
-`.none`: nothing walks to it a second time.
+`.none`: nothing animates it a second time.
 
 Name several states and each sample is an argument, in the order named and
 all of one frame - `.engine(sampling: $x, $y) { _, x, y in … }` - so a

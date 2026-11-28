@@ -549,7 +549,7 @@ way, and the movements handed to it.
   coming               the animator goes on from where the host shows the
                        value, as fast as it goes there; its law crossing, the
                        host asks the core (`HostBoundary.engineAnimates`) and
-                       ends `.superseded` what it walked, even while the
+                       ends `.superseded` what it animated, even while the
                        animator only waits, and takes every number a hand
                        holds: no hand moves a state an engine animates
                        ([host/interaction.md](../host/interaction.md#a-state-an-engine-animates));

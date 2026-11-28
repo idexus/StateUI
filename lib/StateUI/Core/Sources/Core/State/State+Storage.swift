@@ -135,7 +135,7 @@ extension State {
             didSet { image.map(tieToItsModel) }
         }
 
-        /// The value's own image beside the walked one, for what sets the state as it stands; nil with one image.
+        /// The value's own image beside the channel one, for what sets the state as it stands; nil with one image.
         /// Design: docs/design/core/state.md#two-images-side-by-side
         private(set) var standingImage: CarriedImage? {
             didSet { standingImage.map(tieToItsModel) }
@@ -149,7 +149,8 @@ extension State {
             image.catchUp = { [weak self] in self?.catchUpWithItsModel() }
         }
 
-        /// What answers the value's own image of a walked state, standing one beside the walked image where none does.
+        /// What answers the value's own image of an animated state, standing one beside the channel image where none
+        /// does.
         var standBeside: (() -> CarriedImage)?
 
         /// The value is another model's from here on, on every image the host carries it on.
@@ -163,7 +164,7 @@ extension State {
         @usableFromInline var hostRead: (() -> Value)?
         @usableFromInline var hostWrite: ((Value) -> Void)?
 
-        /// How a walked state's value is put somewhere at once, standing still; nil where a
+        /// How an animated state's value is put somewhere at once, standing still; nil where a
         /// write already is that.
         private var hostSnap: ((Value) -> Void)?
 
@@ -185,7 +186,7 @@ extension State {
             (value as? any ThemedValue)?.wearsTheTheme == true
         }
 
-        /// Whether the image is the walked one rather than the value's own lanes.
+        /// Whether the image is the channel one rather than the value's own lanes.
         /// Design: docs/design/core/state.md#two-images-side-by-side
         private(set) var imageIsChannel = false
 
@@ -205,7 +206,7 @@ extension State {
         var carried: Bool { image != nil }
 
         /// Puts the lanes named - every lane where nil - where they are bound, standing still: installed with the
-        /// walked image.
+        /// channel image.
         var hostLand: ((_ lanes: [Int]?) -> Void)?
 
         func lawsDisagree(on part: PartIdentity?) {
@@ -457,7 +458,7 @@ extension State {
 }
 
 extension State.Storage where Value: ChannelValue {
-    /// The walked image the host carries this state on - a slider's thumb, a
+    /// The channel image the host carries this state on - a slider's thumb, a
     /// driven property, a scroller's offset, and what a sampling engine reads. A read
     /// answers the destination; a write moves the destination and the host animates
     /// the value there; a landing puts both. A value image that stands stays the value's,
@@ -588,7 +589,7 @@ extension State.Storage where Value: ChannelValue {
                     self?.taken(now.destination, landing: true)
                 }
             }
-            // The value's own image stands beside the walked one: handed every destination, and what a control
+            // The value's own image stands beside the channel one: handed every destination, and what a control
             // reports through it lands the state, ending what moved.
             // Design: docs/design/core/state.md#two-images-side-by-side
             let stand: (CarriedImage) -> Void = { [weak self] beside in
@@ -631,7 +632,7 @@ extension State.Storage where Value: ChannelValue {
         return made
     }
 
-    /// The walked image, made now if nothing has yet - or nothing, quietly, where the state is a feed. What
+    /// The channel image, made now if nothing has yet - or nothing, quietly, where the state is a feed. What
     /// a binding's `walked` reads through.
     func quietChannelImage() -> CarriedImage? {
         if imageIsChannel { return image }
@@ -708,7 +709,7 @@ extension State.Storage where Value: ChannelValue {
         init(_ destination: Value) { self.destination = destination }
 
         /// What is handed every destination as this side comes to know it: the value's own image beside the
-        /// walked one.
+        /// channel one.
         var followed: ((Value) -> Void)?
 
         /// Whether a destination is the one already known, lane for lane.
@@ -784,11 +785,11 @@ extension State.Storage where Value: CarriedValue {
     }
 
     /// The image the host carries this state on as its own lanes, made once from the
-    /// value as it stands - or nothing, said out loud, where the image is the walked one.
+    /// value as it stands - or nothing, said out loud, where the image is the channel one.
     /// Design: docs/design/core/state.md#carried-state
     func carry() -> CarriedImage? {
         let made: CarriedImage? = {
-            // A walked state's own image stands beside its walked one.
+            // An animated state's own image stands beside its channel one.
             if let image { return imageIsChannel ? standBeside?() : image }
 
             let initial = settled()

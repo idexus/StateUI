@@ -630,7 +630,7 @@ extension StateTests {
 
     /// A MOVE IS A WRITE OF THE DESTINATION. A body that printed the state is
     /// built again at once and reads where the value is going, as after an
-    /// assignment - and the movement the host walks is the one the move sent,
+    /// assignment - and the movement the host animates is the one the move sent,
     /// on its own law, not a second one on the value's.
     func testAMoveIsAWriteOfTheDestination() throws {
         let fade = State(1.0)

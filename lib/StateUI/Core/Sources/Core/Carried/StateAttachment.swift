@@ -4,7 +4,7 @@
 /// Which way a state crosses at an attachment. This library's own.
 ///
 /// Every registration carries one. A caption's text is `.out`, a feed `.in`;
-/// a walked property, a field's text and a value a control reports are
+/// an animated property, a field's text and a value a control reports are
 /// `.inOut`.
 @_spi(Host) public enum AttachmentDirection: Int32, Sendable {
     /// The host writes it; nothing this side writes reaches the control.

@@ -116,7 +116,7 @@ final class DrivenPatchTests: XCTestCase {
         XCTAssertEqual(covered(card), ["opacity"], "and covers the tie it sets")
     }
 
-    /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: a walked value
+    /// THE FIVE SHAPES A BINDING TAKES ON A PROPERTY, as a host is handed them: an animated value
     /// from a plain number (`fontSize($size)`), a plain flag the host sets
     /// (`isVisible($shown)`), words (`placeholder($hint)`), a plain choice the
     /// host sets and reports (`isOn($on)`), and a
@@ -233,7 +233,7 @@ final class DrivenPatchTests: XCTestCase {
     }
 
     /// Text, which has no lanes and no channel: it is written when it changes
-    /// and never walked to.
+    /// and never animated.
     func testDrivenTextRegistersTheTextChannel() throws {
         let caption = State(wrappedValue: "60%")
 
@@ -362,14 +362,14 @@ final class DrivenPatchTests: XCTestCase {
 
     // MARK: - The guards
 
-    /// EVERY PROPERTY THE HOST WALKS IS ONE THE TREE CAN DESCRIBE, over a value
+    /// EVERY PROPERTY THE HOST ANIMATES IS ONE THE TREE CAN DESCRIBE, over a value
     /// the host has a blend for.
     ///
-    /// A walked twin for a property nothing declares, or over a value nothing
+    /// An animated twin for a property nothing declares, or over a value nothing
     /// interpolates, would compile and then do nothing at all - which is the
     /// one failure this library refuses to ship. Read off the source: every
     /// `animated(.x, by:)` - or `twin(SomeContract.x, by:)` over a value the
-    /// host walks - under a `public func x(_ state: Binding<T>)`.
+    /// host animates - under a `public func x(_ state: Binding<T>)`.
     func testEveryAnimatedModifierNamesACarriedPropertyOfTheSameName() throws {
         let sources = try SourceTree.allSources()
 
@@ -438,7 +438,7 @@ final class DrivenPatchTests: XCTestCase {
     /// `twin(_:carrying:)`, which walk the value where its member travels and set it as it stands where it does
     /// not; an `animated(` or a `plain(` written straight would be a second owner of that choice, which is how a
     /// grid's spacing came to jump where a stack's glides. A control's own value, carried both ways (`direction:`), and
-    /// the values the host walks by a key of their own stand apart.
+    /// the values the host animates by a key of their own stand apart.
     func testEveryTwinIsDecidedByItsContract() throws {
         let ownValues = [
             "animated(.scrollOffset,", "animated(RangeElementContract.value.token,", "animated(RangeElementContract.value.token,",
@@ -465,8 +465,8 @@ final class DrivenPatchTests: XCTestCase {
 
     /// ONE SPELLING PER ROAD, and `move(to:_:)` is the CHANNEL's.
     ///
-    /// A value the HOST walks is SENT - `try $fade.motionChannel?.move(to: …)`, awaited,
-    /// because there is something walking it to answer when it arrives. A
+    /// A value the HOST animates is SENT - `try $fade.motionChannel?.move(to: …)`, awaited,
+    /// because there is something animating it to answer when it arrives. A
     /// value the TREE holds is moved by ASSIGNMENT: the differ writes a
     /// transition beside it and the host carries the control there, with
     /// nobody waiting.

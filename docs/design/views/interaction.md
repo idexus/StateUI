@@ -108,7 +108,7 @@ anywhere.
 `.interaction(_:)` writes the declaration onto the view's element as a
 program ([a program](../core/contracts.md#a-program)); the differ takes of it
 the values that stand ([what is refused](#what-is-refused)) and hands them to
-the host. The state a value moves is carried walked from there on, and
+the host. The state a value moves is carried on its channel from there on, and
 the view is a consumer of its channel while it stands
 ([a channel's life](../core/channels.md#a-channels-life)) - unless the view
 already wears the state as a property, which is its consumer - so a hand

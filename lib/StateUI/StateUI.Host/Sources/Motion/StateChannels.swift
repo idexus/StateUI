@@ -140,7 +140,8 @@
 
         // A program's write of a lane a hand holds takes it from the hand first, unless the hand waits for it; a
         // value that is another model's now, or an engine of the application's taking the state over as its law
-        // crosses, takes every lane, from a hand that waits too - and what the host walks of it ends where it stands.
+        // crosses, takes every lane, from a hand that waits too - and what the host animates of it ends where it
+        // stands.
         // Design: docs/design/core/channels.md#an-engine-that-animates
         let engineTakes = channel.namesTheLaw(change.changed) && engineAnimates(change.state)
         let taken = change.renewed || engineTakes ? channel.heldLanes : channel.interrupted(by: change.changed)

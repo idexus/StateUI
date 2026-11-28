@@ -193,7 +193,7 @@ extension CommandsInOneTurnCycleTests {
     }
 }
 
-/// The parameters of the layout under test: two numbers the host walks.
+/// The parameters of the layout under test: two numbers the host animates.
 private struct Table: LayoutParameters {
     var x = 0.0
     var y = 0.0

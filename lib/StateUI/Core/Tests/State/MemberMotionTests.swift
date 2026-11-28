@@ -11,7 +11,7 @@ final class MemberMotionTests: XCTestCase {
     private let law = MotionLaw.eased(.milliseconds(300), curve: .linear)
 
     /// UNDER ONE LAW A SLIDER'S DESCRIBED VALUE TRAVELS AND ITS MAXIMUM ARRIVES: both are numbers with a half-way,
-    /// and the thumb alone is walked there.
+    /// and the thumb alone is animated there.
     func testADescribedValueTravelsAndItsMaximumArrives() {
         let (value, maximum) = (RangeElementContract.value.token, RangeElementContract.maximum.token)
         let renders = Renders()

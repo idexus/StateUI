@@ -15,7 +15,7 @@ and parse it whole each time: every widget's background, room and accent
 but a layout's (`GTKTravelingProperties.classPainted`), a button's box, the
 words of a field, a picker and a date, the bars' colors; and a window's
 place and size, which the desktop keeps. Those arrive at once - a state
-walked to one of them as well: its registration reads it where
+animated on one of them as well: its registration reads it where
 the movement lands (`Registry.apply(_:to:presenting:atRest:)`,
 `GTKTravelingProperties.paintsOnlyAtRest`), and the bars their resting colors
 (`restingBarColors`). Only those: a member the surface does not move as a

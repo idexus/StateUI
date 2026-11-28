@@ -22,7 +22,7 @@ private final class Cart {
     @State var items: [String] = []
     @State var note = ""
 
-    /// A value the host walks - a model's state has a channel as a view's has.
+    /// A value the host animates - a model's state has a channel as a view's has.
     @State var fade = 1.0
 
     /// Never written after init, so there is nothing to report.
@@ -232,7 +232,7 @@ final class ModelStateTests: XCTestCase {
         XCTAssertEqual(holder.builds, 1)
     }
 
-    /// A walked state in a model is walked by the host as one in a view is: a
+    /// An animated state in a model is animated by the host as one in a view is: a
     /// driven modifier takes `cart.$fade`, the channel is `cart.$fade.motionChannel`,
     /// and the value moving renders nobody.
     func testAStateInAModelIsCarriedOnItsChannel() {

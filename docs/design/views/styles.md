@@ -119,7 +119,7 @@ it: every other receiver follows the channel, an engine sampling `$s` reads
 it, a movement under way is neither cut nor detached, and `stop()` takes the
 channel's value into the model. The core names the covered properties with
 the ties (`HostDrivenUpdate`: `.replace` with the ties, `.cover` where they
-stand) - the setters laid over properties a binding carries walked,
+stand) - the setters laid over properties a binding carries on its channel,
 Normal's where no other state with values holds: what is laid and what is covered come
 from one list (`ControlStateRules.laid`), so a setter never shows without
 covering its tie. The update is boxed: a patch is copied on every level of a tree
@@ -128,7 +128,7 @@ being mounted, and a field of its own would cost each level its bytes
 described (`MountedElement.plainValue`), the one road every host reads a value
 by, so neither a description nor a channel's frame overwrites it; where a host
 paints a value at rest, the binding's destination (`destination`) gives way to
-the setter too. Only a tie the host walks covers (`.property`); a value the
+the setter too. Only a tie the host animates covers (`.property`); a value the
 host sets as it stands - a choice, a flag - is the state's own and shows the
 binding. Entering the state the control shows the setter at once, whatever
 its motion law; as the state leaves, the control joins the channel's sample

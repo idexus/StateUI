@@ -201,7 +201,7 @@ by its key ([a frame read by key](../host/runtime.md#a-frame-read-by-key)).
 A value the hand moves is no feed: `.interaction(_:)` hands the host a
 program naming the state's channel and its lane
 ([interaction](interaction.md#what-the-host-is-handed)), and the hand holds
-the lane there - the state is carried walked, the program's writes and
+the lane there - the state is carried on its channel, the program's writes and
 the hand's hold on one value.
 
 ## Sampling an animating value

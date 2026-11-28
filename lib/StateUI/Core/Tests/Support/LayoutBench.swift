@@ -19,7 +19,7 @@ final class LayoutBench {
     /// reports leaves it off.
     var walks = false
 
-    /// One cycle of the display's board - with less motion asked for, where `reducesMotion` - the host walking the
+    /// One cycle of the display's board - with less motion asked for, where `reducesMotion` - the host animating the
     /// laid layout's phase first, where the bench `walks`.
     func cycle(reducesMotion: Bool = false) {
         let before = turned
@@ -80,12 +80,12 @@ final class LayoutBench {
         program?.layOut(width, height)
     }
 
-    /// The movement of the phase the host walks, as it set out, and when: what `walk` samples its law from; and what
+    /// The movement of the phase the host animates, as it set out, and when: what `walk` samples its law from; and what
     /// the walk last reported, so a write since is told from it.
     private var walk: (from: HostChannelLanes, began: Double)?
     private var reported: (value: [Double], velocity: [Double])?
 
-    /// The phase `worn` as a host's animator walks it this frame: its movement, where it set out anew - another
+    /// The phase `worn` as a host's animator moves it this frame: its movement, where it set out anew - another
     /// destination or law than the walk under way, a value or a speed written since - lanes from there under its
     /// law, set out at `setOut`; where its law puts it reported back, and the walk over once it rests.
     private func walk(_ worn: Int32, setOut: Double) {

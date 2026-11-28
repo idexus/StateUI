@@ -15,7 +15,7 @@ enum GTKTravelingProperties {
     }
 
     /// Whether GTK paints `property` of an element of `type` only at rest - a class a value, or what the desktop
-    /// keeps - which a state walked to it shows where the movement lands; any other member follows it.
+    /// keeps - which a state animated on it shows where the movement lands; any other member follows it.
     static func paintsOnlyAtRest(_ property: PropertyKey, on type: NodeType) -> Bool {
         (classPainted.contains(property) && !drawsItsOwnBox.contains(type)) || atRest[type]?.contains(property) == true
     }

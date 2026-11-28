@@ -21,9 +21,9 @@ final class StateLanesTests: XCTestCase {
         XCTAssertEqual(lamp.value(LampContract.signal.token), .enumeration(Signal.go.rawValue))
     }
 
-    /// A state one control wears as it stands and another walks - a color picker's color and a swatch's fill - arrives
-    /// at each as its value: the walked state's lanes lay a channel, and the one wearing it as it stands reads where
-    /// that channel stands.
+    /// A state one control wears as it stands and another animates - a color picker's color and a swatch's fill -
+    /// arrives at each as its value: the animated state's lanes lay a channel, and the one wearing it as it stands
+    /// reads where that channel stands.
     func testAStateAnimatedBesideReachesTheControlWearingItAsItStands() throws {
         TintApplication.register()
         let runtime = HostRuntime.still()

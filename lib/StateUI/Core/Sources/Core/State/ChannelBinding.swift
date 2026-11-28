@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A binding of a walked value, of no named constraint: how a view generic over more than walked values reaches
+/// A binding of an animated value, of no named constraint: how a view generic over more than animated values reaches
 /// its state's channel where the value is one.
 /// Design: docs/design/views/motion-layout.md#the-parameters
 @MainActor
@@ -14,7 +14,7 @@ protocol ChannelBinding<Value> {
     /// Where the value is going: the state's own, read without recording.
     var going: Value { get }
 
-    /// Ties `property` of `element` to the state, as a value the host walks.
+    /// Ties `property` of `element` to the state, as a value the host animates.
     func tie<Element: PropertyContainer>(
         _ property: PropertyKey, of element: Element, direction: AttachmentDirection, door: AttachmentDoor
     ) -> Element.Modified

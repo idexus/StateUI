@@ -153,7 +153,7 @@ private final class HeldSource<Value> {
 }
 
 extension LentPart where Value == Double {
-    /// The owner's number this part is, where the owner is a state of several numbers the host walks: its lane
+    /// The owner's number this part is, where the owner is a state of several numbers the host animates: its lane
     /// where it is one of the owner's axes, and no lane where the axes do not name it. Nil for a part of any other
     /// state, of a conversion's result, or reached past an element.
     /// Design: docs/design/core/state.md#a-field-that-is-an-axis

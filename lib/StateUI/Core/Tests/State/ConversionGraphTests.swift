@@ -63,7 +63,7 @@ final class ConversionGraphTests: XCTestCase {
         _ = renders
     }
 
-    /// A SOURCE'S FRAMES RUN NO CONVERSION: the host walking the source says where it stands every frame, and the
+    /// A SOURCE'S FRAMES RUN NO CONVERSION: the host animating the source says where it stands every frame, and the
     /// arithmetic is not asked once - it was worked out from where the source is going.
     func testASourcesFramesRunNoConversion() throws {
         let source = State(wrappedValue: 0.0)

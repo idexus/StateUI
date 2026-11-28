@@ -5,7 +5,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// A control on a field that is an axis of a state the host walks, through the real display cycle: the control
+/// A control on a field that is an axis of a state the host animates, through the real display cycle: the control
 /// wears that axis of its owner's channel - one channel for the layout on the whole state, the hand on the field
 /// and the thumb showing it.
 @MainActor

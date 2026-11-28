@@ -150,7 +150,7 @@ final class DisplayCycleTests: XCTestCase {
     }
 
     /// A STATE AN ELEMENT WEARS HAS ITS CHANNEL from the moment it is worn, whatever its view reads: the host layer
-    /// walks it and tells the core every frame - a motion layout's phase, which no view draws, included.
+    /// animates it and tells the core every frame - a motion layout's phase, which no view draws, included.
     @MainActor
     func testAWornStateOpensItsChannelThoughNoViewReadsIt() throws {
         WornApplication.register()

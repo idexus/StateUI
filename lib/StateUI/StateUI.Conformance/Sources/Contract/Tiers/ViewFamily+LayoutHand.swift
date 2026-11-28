@@ -42,7 +42,7 @@ extension ViewFamily {
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase, sampled: sampled)
 
                 try s.perform(.sweep(by: Point(x: -10, y: 0), velocity: Point(x: -2_250, y: 0)), on: layout)
-                // Each frame read as the host walks it: on its way to the target named already, going on.
+                // Each frame read as the host animates it: on its way to the target named already, going on.
                 var (fastest, onItsWay) = (0.0, false)
                 while clock.now < 1_600 {
                     clock.now += 16

@@ -315,7 +315,7 @@ final class HandHoldsTests: XCTestCase {
     }
 
     /// AN ANIMATOR COMING TAKES THE NUMBER FROM THE HAND: under either policy the hand holds it no more, its moves
-    /// and its lift move nothing of it, and nothing the host walks is left - the engine's alone.
+    /// and its lift move nothing of it, and nothing the host animates is left - the engine's alone.
     func testAnAnimatorComingTakesTheNumberFromTheHand() throws {
         for policy in [InteractionProgramWrites.interrupt, .deferLatest] {
             let orbit = State(wrappedValue: Orbit())
@@ -415,8 +415,8 @@ final class HandHoldsTests: XCTestCase {
         XCTAssertEqual(lift.wrappedValue, 60, accuracy: 0.000_1)
     }
 
-    /// AN ENGINE WALKS AFTER A STATE OF ITS OWN THE HAND MOVES, as the handbook says to let the user move a state an
-    /// engine animates: the hand moves the target, the engine's state is written from it and walked there.
+    /// AN ENGINE ANIMATES AFTER A STATE OF ITS OWN THE HAND MOVES, as the handbook says to let the user move a state an
+    /// engine animates: the hand moves the target, the engine's state is written from it and animated there.
     func testAnEngineAnimatesAfterAStateTheHandMoves() throws {
         let orbit = State(wrappedValue: Orbit())
         let target = State(wrappedValue: 0.0)
@@ -459,7 +459,7 @@ final class HandHoldsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(runtime.stateChannels.standing(walked)).value[0], 60, accuracy: 0.5, "there")
     }
 
-    /// AN ANIMATOR COMING ENDS WHAT THE HOST WALKS AND TAKES WHAT THE HAND HOLDS: the tilt's run is superseded, and
+    /// AN ANIMATOR COMING ENDS WHAT THE HOST ANIMATES AND TAKES WHAT THE HAND HOLDS: the tilt's run is superseded, and
     /// the turn under the hand is the engine's.
     func testAnAnimatorComingEndsTheRunAndTakesWhatTheHandHolds() throws {
         let orbit = State(wrappedValue: Orbit())

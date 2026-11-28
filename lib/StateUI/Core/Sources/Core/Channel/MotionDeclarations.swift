@@ -13,7 +13,7 @@ final class MotionDeclarations {
         let part: PartIdentity?
     }
 
-    /// What a view declares to move a state: a law the host walks it under, or an engine of the application's, by
+    /// What a view declares to move a state: a law the host animates it under, or an engine of the application's, by
     /// the number it is armed under - two engines are never one.
     enum Mover: Equatable {
         case law(MotionLaw)

@@ -379,7 +379,7 @@ motion set out, and the room its toolkit laid it out in.
 It asks in two places of the display's frame. After the cycle, for every
 slot the cycle stirred: the room, a new build, a state the arithmetic
 follows, the parameters written. And after the frame's channels were
-walked, for every layout whose parameters' state one of them moved
+animated, for every layout whose parameters' state one of them moved
 (`MountedTree.layouts(movedBy:)`): that frame of the way is no cycle of
 the core, and the children stand where the sample the frame shows puts
 them, not a frame behind. A program that places by no numbers, a layout

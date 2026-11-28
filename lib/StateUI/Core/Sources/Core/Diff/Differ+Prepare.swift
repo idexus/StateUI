@@ -215,7 +215,7 @@ extension Differ {
         work.conversions = converting
 
         // The channels its engines and readings follow with no property: each a consumer of its state's channel,
-        // carried walked from here on, one entry a state.
+        // carried on its channel from here on, one entry a state.
         // Design: docs/design/core/channels.md#a-channels-life
         var consumedByState: [Int32: (state: CarriedImage, entry: HostStateAttachment)] = [:]
         // What the hand moves on the element, as it stands there: a state it moves is consumed too, unless the

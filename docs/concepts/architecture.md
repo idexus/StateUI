@@ -350,7 +350,7 @@ render that describes its view; one declared with `.engine(tracking:)` answers
 wakes it on a write of the destination; `.engine(sampling: $x)` wakes it on a
 frame of where the host shows the value.
 
-An engine mounted with `.engine(animating:)` takes the walk of a state over
+An engine mounted with `.engine(animating:)` takes the animation of a state over
 from the host, while its view stands:
 
 ```swift

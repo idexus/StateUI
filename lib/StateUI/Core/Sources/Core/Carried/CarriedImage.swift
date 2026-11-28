@@ -33,18 +33,18 @@ final class CarriedImage: AuthorNamed {
     var waiters: [Int] = []
 
     /// How many times the value was written, equal bytes included - what an engine following the state compares.
-    /// On a walked image a write is one of its destination: a frame of where it stands moves the sample instead.
+    /// On a channel image a write is one of its destination: a frame of where it stands moves the sample instead.
     /// Design: docs/design/core/cycle.md#what-wakes-an-engine
     var stamp: Int = 0
 
     /// How many host reports laid anything on it.
     var reports: Int = 0
 
-    /// How many times the value's bytes changed - a walked image's destination lanes - which a conversion compares.
+    /// How many times the value's bytes changed - a channel image's destination lanes - which a conversion compares.
     /// Design: docs/design/core/channels.md#conversions
     var targetRevision: Int = 0
 
-    /// The lanes whose change is a change of the state's value: a walked image's destination, else every lane.
+    /// The lanes whose change is a change of the state's value: a channel image's destination, else every lane.
     var targetMask: UInt64 { channelWidth == nil ? ~0 : destinationMask }
 
     /// The number the host quotes it back by, once anything has asked.
@@ -62,7 +62,7 @@ final class CarriedImage: AuthorNamed {
     /// How many times what the channel shows began anew: a first consumer after none, another model, a place lost.
     private(set) var generation = 0
 
-    /// How wide the value of a walked image is, in lanes; nil for an image that is the value itself.
+    /// How wide the value of a channel image is, in lanes; nil for an image that is the value itself.
     var channelWidth: Int?
 
     /// The host's last report of where the value stands, whole and of one frame; nil with no channel.
@@ -121,7 +121,7 @@ final class CarriedImage: AuthorNamed {
         }
     }
 
-    /// The lanes of a walked image's destination; nought for an image that is the value itself.
+    /// The lanes of a channel image's destination; nought for an image that is the value itself.
     var destinationMask: UInt64 {
         guard let channelWidth else { return 0 }
 

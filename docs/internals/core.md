@@ -309,7 +309,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   where the host shows the value on one frame - its place, the destination it
   is taken to, its speed and the frame's time - as `engine(sampling:)` is
   handed it, with `reach(_:)`. Inside the core the channel's lanes are
-  `ChannelLanes` on the state's walked image, which nothing public reaches.
+  `ChannelLanes` on the state's channel image, which nothing public reaches.
   *Application.* ([The channel lanes](../design/core/channels.md#the-channel-lanes),
   [the sample](../design/core/channels.md#the-sample);
   [a state and its channel](../concepts/motion-and-channels.md#a-state-and-its-channel))

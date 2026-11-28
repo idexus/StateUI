@@ -14,7 +14,7 @@ final class EngineMotionTests: XCTestCase {
         Renderer.shared.clearStates()
     }
 
-    /// AN ENGINE WALKS ITS STATE TO WHERE IT IS SENT: frame by frame it says where the value stands, the host is
+    /// AN ENGINE ANIMATES ITS STATE TO WHERE IT IS SENT: frame by frame it says where the value stands, the host is
     /// handed each frame at once, and the movement is answered `.reached(.animated)` as the engine finishes - by
     /// the host, once it has the frame.
     func testAnEngineAnimatesItsStateAndTheMovementEndsWhenItFinishes() throws {
@@ -395,7 +395,7 @@ final class EngineMotionTests: XCTestCase {
     }
 
     /// A DISAGREEMENT ARISING ENDS THE ENGINE'S MOVEMENT SUPERSEDED: a second animator coming beside the one
-    /// that walks the state takes the movement from it, and the state stands at its destination.
+    /// that animates the state takes the movement from it, and the state stands at its destination.
     func testADisagreementArisingEndsTheEnginesMovementSuperseded() throws {
         let ball = State(wrappedValue: 0.0)
         let renders = Renders()
@@ -543,7 +543,7 @@ final class EngineMotionTests: XCTestCase {
         XCTAssertEqual(ball.wrappedValue, 80, "the author's destination stands")
     }
 
-    /// AN ANIMATOR THAT COMES WHILE THE HOST WALKS THE STATE GOES ON FROM THERE: its first frame reads where the
+    /// AN ANIMATOR THAT COMES WHILE THE HOST ANIMATES THE STATE GOES ON FROM THERE: its first frame reads where the
     /// host shows the value and how fast it goes.
     func testAnAnimatorComingMidAnimationStartsWhereTheHostShowsIt() throws {
         let ball = State(wrappedValue: 0.0)

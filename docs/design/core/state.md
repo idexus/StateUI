@@ -249,14 +249,14 @@ written back nowhere - and said once.
 
 ## A field that is an axis
 
-A state of several numbers the host walks - a `LayoutParameters` - is one
+A state of several numbers the host animates - a `LayoutParameters` - is one
 channel of a lane an axis. A field of it that is one of those axes,
 `$table.zoom`, is that lane, not a state of its own: what moves the field
 moves the layout on the whole, frame for frame, and a write of another field
 takes its own lane and leaves this one where it is.
 
 ```text
-  $table                 the owner's storage, walked lane by lane
+  $table                 the owner's storage, animated lane by lane
   $table.zoom            LentPart: the road \.zoom from the owner
       Binding<Double>.axis
           the road is properties alone from the state itself  (PartIdentity.properties)
@@ -268,7 +268,7 @@ takes its own lane and leaves this one where it is.
 The road is compared as one key path, so an axis a field deep
 (`\.arm.length`) is found whether it is written step by step or in one. What
 is no axis keeps its own source and its own channel: a field the axes do not
-name, a field of a record the host walks no lanes of, a position, a field of
+name, a field of a record the host animates no lanes of, a position, a field of
 a conversion's result.
 
 A layout may be placed by one such field - `MotionLayout(…, parameters:
@@ -383,8 +383,8 @@ moves sixty times a second costs a render only where a body prints it.
 
 An image has one shape: the value's own lanes (a feed, a text, a plain value)
 or a channel's (`ChannelLanes`: a driven property, a slider, a scroller). A
-state the host walks and also sets as it stands - a width a bar travels to
-and a slider's maximum - has both, each with its number: the walked image,
+state the host animates and also sets as it stands - a width a bar travels to
+and a slider's maximum - has both, each with its number: the channel image,
 which a presentation receiver is tied to, and the value's own beside it
 (`standingImage`), which a discrete receiver is tied to.
 
@@ -397,13 +397,13 @@ lands the state: where it is, where it is going, standing still.
 
 Either order of mounting gives the same pair. A value image that stood first
 stays the value's, numbered or not, and the channel has an image of its own;
-a value image asked for after the walked one is made then. Nothing is reshaped.
+a value image asked for after the channel one is made then. Nothing is reshaped.
 Each image counts its own consumers, so a channel stands while a presentation
 receiver does - the slider's maximum alone opens none - and a write with
 nothing to walk it lands. A model exchanged renews both.
 
 A feed is the exception. The host writes it - what an element's own host
-measures - so it stands beside no walked image, and a state handed to both is
+measures - so it stands beside no channel image, and a state handed to both is
 refused with a complaint: declare a second state for what is walked.
 
 The trap is one image read as two shapes: a discrete receiver handed a
@@ -448,7 +448,7 @@ switch reporting where it already stood, an animation landing on the
 destination this side sent - asks for nothing. The storage keeps the bytes or
 the destination it last knew and compares against them.
 
-On a walked image the host's writes are told apart by lane. A moved
+On a channel image the host's writes are told apart by lane. A moved
 destination is the state's own value moving (a drag, a press): every reader is
 asked. A frame of an animation moves only the value and velocity lanes: no
 body is asked - an engine sampling the state runs and a reading is told
@@ -465,11 +465,11 @@ or its element leaves. With none, a write puts the value at the destination as
 well, standing still, so a view described later shows it from its first frame,
 and a move answers `.notStarted(.noConsumer)`. A state an engine animates
 lands the same way while no engine is registered for it. A move sent while
-the state was shown, whose last consumer leaves before a host walks it, ends
+the state was shown, whose last consumer leaves before a host animates it, ends
 as the walk that took the consumer away ends - the value at its destination,
 standing still, its waiter told `.detached`: the host's channel went with the
 consumer and would answer nobody. A consumer leaving one place for another in
-the same walk keeps the move walking (channels.md, a channel's life).
+the same walk keeps the move going (channels.md, a channel's life).
 
 ## Themed colors on a carried state
 

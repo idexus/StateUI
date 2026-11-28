@@ -65,7 +65,7 @@ final class PartCycleTests: XCTestCase {
 }
 
 extension PartCycleTests {
-    /// A movement of a model's property, walked by the real channel, when the state comes to hold another model
+    /// A movement of a model's property, animated by the real channel, when the state comes to hold another model
     /// half way: the waiter hears `.detached` at once, the slider stands where the new model does, and what the
     /// channel says of the old run afterwards answers nobody a second time.
     func testAnotherModelEndsARunTheChannelAnimatesAsDetachedOnce() throws {

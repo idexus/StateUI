@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One number of a state the host walks: the state's own where it is one number, and a field that is an axis of
+/// One number of a state the host animates: the state's own where it is one number, and a field that is an axis of
 /// a state of several its owner's lane - one channel for the layout on the whole and what moves the field.
 /// Design: docs/design/core/state.md#a-field-that-is-an-axis
 @MainActor
@@ -9,11 +9,11 @@ struct StateAxis {
     /// The state the number is of: the owner's storage.
     let state: ObjectIdentifier
 
-    /// The walked image the host carries that state on, made as its consumer mounts.
+    /// The channel image the host carries that state on, made as its consumer mounts.
     let consumed: ConsumedChannel
 
     /// The number, from the state's value, and its place among the state's lanes; no place where it is a field
-    /// of a state of several numbers whose axes do not name it - nothing the host walks.
+    /// of a state of several numbers whose axes do not name it - nothing the host animates.
     let keyPath: AnyKeyPath
     let lane: Int?
 
@@ -21,7 +21,7 @@ struct StateAxis {
     let owner: any AxisOwner
 }
 
-/// A storage whose value is several numbers the host walks a lane each.
+/// A storage whose value is several numbers the host animates a lane each.
 @MainActor
 protocol AxisOwner: AnyObject {
     /// The place of the number `keyPath` reaches among the value's axes; nil where it is none of them.

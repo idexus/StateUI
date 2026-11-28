@@ -242,7 +242,7 @@ An engine's own write to a state it follows is no reason either: where
 everything it follows stands is noted after the run (`EngineEntry.ran`), so
 what it changed itself is what it has already seen. The same holds for a
 state it samples, whose sample is the host's word and comes after the run.
-The image keeps, for the frame, which axes of a host-walked state each engine
+The image keeps, for the frame, which axes of a host-animated state each engine
 wrote (`CarriedImage.writers`, by the engine whose run it is,
 `FrameArithmetic.engine`). A sample the host says anew is that engine's own
 making, for each thing the engine follows, where every axis that thing asks
@@ -284,7 +284,7 @@ closure (`rearm`).
 
 ```text
   stamp      every write of the state counts, this side's and the host's, equal
-             bytes included; on a walked image a write of the destination -
+             bytes included; on a channel image a write of the destination -
              a frame of value and speed moves the sample's revision instead
   seen       each followed state's stamp as the engine last ran
   stirred    any followed stamp differs from what was seen -> run

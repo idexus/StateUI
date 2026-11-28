@@ -922,7 +922,7 @@ extension MotionLayout {
 }
 
 extension PropertyContainer {
-    /// Ties a layout's parameters to the state they stand in, as a value the host walks; a layout placed by no
+    /// Ties a layout's parameters to the state they stand in, as a value the host animates; a layout placed by no
     /// parameters wears nothing, so no channel is made and nothing registered.
     /// Design: docs/design/views/motion-layout.md#the-parameters
     func parameters<Parameters>(_ binding: Binding<Parameters>?) -> Modified {

@@ -329,7 +329,7 @@ final class ControlTests: XCTestCase {
                 .verticalScrollIndicator(.never)
                 .horizontalScrollIndicator(.visible)
                 // The offset is ONE POINT - both axes on one state - written
-                // by the host on its own frames and walked by it on a write.
+                // by the host on its own frames and animated by it on a write.
                 .scrollOffset(offset.projectedValue)
                 .onScrollStopped {}
                 // The pull: offered, its spinner on a state the pull writes into.

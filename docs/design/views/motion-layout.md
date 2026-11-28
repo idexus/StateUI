@@ -11,7 +11,7 @@ owners every other moving value has
 ([architecture](../architecture.md#a-moving-value-has-three-owners)).
 
 ```text
-  MotionLayout - the element, a host's ZStack, wearing the parameters   ◀── the host walks it,
+  MotionLayout - the element, a host's ZStack, wearing the parameters   ◀── the host animates it,
    │             and saying what the hand moves of them (interaction)        and holds it under the hand
    ├── holder ── the author's view [ + the shade, second ]   ◀─┐
    └── …                                                       ├─ one run of placements,
@@ -28,7 +28,7 @@ a run comes. It is the element an author's modifiers reach - a background, a
 border, a clip - so the node its contract describes is the one the author
 writes on, and its row in the matrix is proven by its own family. It wears
 the parameters both ways (`MotionLayoutContract.parameters`), so the host layer's
-channel walks it under the layout's motion and says every frame where it
+channel animates it under the layout's motion and says every frame where it
 stands; no host draws it, and every host records it realized alike.
 
 It takes the room its layout gives it, whatever its views need
@@ -67,7 +67,7 @@ The arithmetic runs where the host asks it, in the host's own frames, never
 in a render ([the program](../core/layout-program.md#what-runs-it-again)):
 after a cycle that says its room, its build or a state named in
 `following(_:)` moved or its parameters were written, at each frame the
-parameters' sample moved - walked by the host, or under the hand - and
+parameters' sample moved - animated by the host, or under the hand - and
 once in the turn of every render that describes the layout, before the
 views it puts in are drawn (host/runtime.md, one turn). It is handed a
 context (`LayoutPlacementContext`) - the room at the layout's own origin, as
@@ -77,7 +77,7 @@ two askings. An answer of another length is
 said once and made to fit, a missing view standing at the top left.
 
 A run lands as written (placement.md, a run lands as written): what travels
-are the parameters it is worked out from. A host walking places from one to the next
+are the parameters it is worked out from. A host animating places from one to the next
 draws a straight line - a chord across a ring, nothing at all for a whole
 turn - where the arithmetic run on parameters keeps every view on its path.
 
@@ -312,7 +312,7 @@ for the parameters alone).
 
 The parameters are where the run rests or is going, two-way: the program writes them,
 the hand names the snap it is bound for. It is the one thing that travels: a write is its
-destination, which the host walks under the law declared for the parameters
+destination, which the host animates under the law declared for the parameters
 (`.motionLaw(_:for:)`, else the application's) and reports frame
 by frame, so the run `$parameters.motionChannel?.move(to:)` answers is awaited until it arrives and
 the arithmetic is handed each frame where the parameters stand - never the
@@ -391,7 +391,7 @@ which the initializer fixes.
   LayoutAxes         what a layout is placed by: `axes`, `init()` - the struct's constraint
   LayoutParameters   axes a state carries: `LayoutAxes` and `ChannelValue`; an application's type
   NoLayoutParameters       no axis, and no `ChannelValue`: no state carries one, so a binding of it has
-                     no walked image and no channel by its type
+                     no channel image and no channel by its type
 ```
 
 With no parameters lent the layout holds no binding, and everything that
@@ -417,8 +417,8 @@ program and the interaction as written on the layout or on a view wrapping
 it (`Interaction.frontComplaint`). Any other value is said and handed to no
 hand: the layout cannot say how far that view goes for it.
 
-Inside, the roads a walked value has are reached through `ChannelBinding`,
-which `Binding` is where its value is walked: the layout's own code is
+Inside, the roads an animated value has are reached through `ChannelBinding`,
+which `Binding` is where its value is animated: the layout's own code is
 generic over `LayoutAxes`, and asks its binding for where the channel shows
 the parameters, where they are going, and the tie to its element.
 

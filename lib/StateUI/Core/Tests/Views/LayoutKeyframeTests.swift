@@ -54,7 +54,7 @@ final class LayoutKeyframeTests: XCTestCase {
         }
     }
 
-    /// The phase the host walks, set at `value`, and a frame after it.
+    /// The phase the host animates, set at `value`, and a frame after it.
     private func stand(_ worn: Int32, at value: Double) {
         moved(worn, to: value)
         bench.cycle()

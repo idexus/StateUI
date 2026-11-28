@@ -89,7 +89,7 @@ extension PropertyContainer {
         laneKind: LaneKind?
     ) -> Modified {
         // The image, never the value: nothing is read at build. A feed is the host's to write, and stands
-        // beside no walked image.
+        // beside no channel image.
         guard !(door == .feed && state.storage.imageIsChannel), let image = state.image else {
             complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
             return modified { _ in }
@@ -112,7 +112,7 @@ extension PropertyContainer {
     }
 
     /// The same for a value the host can animate, by its token: `.property`
-    /// carries it walked, any other kind as itself.
+    /// carries it on its channel, any other kind as itself.
     func setValue<Value: ChannelValue>(
         _ property: PropertyKey,
         on state: Binding<Value>,
@@ -227,7 +227,7 @@ extension PropertyContainer {
         setValue(property, on: state, direction: direction)
     }
 
-    /// A value modifier's binding twin over a member of the type its contract declares: the host walks the value
+    /// A value modifier's binding twin over a member of the type its contract declares: the host animates the value
     /// where the member travels, and sets it as it stands where it does not - the contract decides, so a twin never
     /// disagrees with the value it twins.
     /// Design: docs/design/views/bindings.md#binding-twins
@@ -238,7 +238,7 @@ extension PropertyContainer {
         property.travels ? animated(property.token, by: state) : plain(property.token, by: state)
     }
 
-    /// A twin over a value no host walks: set as it stands.
+    /// A twin over a value no host animates: set as it stands.
     func twin<Owner: WornContract, Value: LaneValue & HostRepresentable>(
         _ property: ElementProperty<Owner, Value>,
         by state: Binding<Value>
@@ -255,7 +255,7 @@ extension PropertyContainer {
         property.travels ? animated(property.token, by: state) : plain(property.token, by: state)
     }
 
-    /// A twin carrying another type than its member's that no host walks: set as it stands.
+    /// A twin carrying another type than its member's that no host animates: set as it stands.
     func twin<Owner: WornContract, Member, Value: LaneValue>(
         _ property: ElementProperty<Owner, Member>,
         carrying state: Binding<Value>

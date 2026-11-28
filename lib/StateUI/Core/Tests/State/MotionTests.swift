@@ -511,7 +511,7 @@ final class MotionTests: XCTestCase {
     /// A drag is the HOST's write onto the channel's value and destination
     /// together, so nothing is left to travel and the state reads the thumb
     /// where the finger put it. An author's own write to the same state moves
-    /// the destination alone, and the host walks the thumb there under the
+    /// the destination alone, and the host animates the thumb there under the
     /// element's law - which is the one difference between a report and an
     /// assignment, and it is a fact of the lanes rather than of a mark.
     func testADraggedSliderWritesItsReportBackWithoutTraveling() {
@@ -542,7 +542,7 @@ final class MotionTests: XCTestCase {
                        "and not as a value put there at once")
     }
 
-    /// A `Stepper` is the other control the host walks for a plain `Double`,
+    /// A `Stepper` is the other control the host animates for a plain `Double`,
     /// and it answers the same way - so the guard covers both of them rather
     /// than the one that happened to be written first.
     func testASteppedValueIsWrittenBackWithoutTraveling() {
@@ -713,7 +713,7 @@ final class MotionTests: XCTestCase {
     ///
     /// Two renders, because a motion is what a CONTINUING element does: the
     /// first describes the panel and carries none, the second changes one
-    /// number and carries the walk to it - that number, its one transition
+    /// number and carries the animation to it - that number, its one transition
     /// at the application's motion, and nothing else.
     func testAValueThatTravelsCarriesItsAnimationAndNothingElse() {
         let differ = Differ()

@@ -110,7 +110,7 @@ extension Binding where Value: ChannelValue {
             numbers[$0] != numbers[width + $0] || numbers[width * 2 + $0] != 0
         }
         let name = storage.authorName ?? "a state"
-        // An engine's movement is the engine's to stop, and one movement: the host walks nothing of it, and a
+        // An engine's movement is the engine's to stop, and one movement: the host animates nothing of it, and a
         // number of it that moves stops it whole. A number at rest stops nothing; the whole state at rest writes
         // nothing - a movement the engine left open there hears `.stopped` and the engine idles.
         guard !storage.engineAnimates else {

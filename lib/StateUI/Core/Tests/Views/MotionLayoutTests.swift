@@ -176,8 +176,8 @@ final class MotionLayoutTests: XCTestCase {
 
     // MARK: - The phase
 
-    /// THE LAYOUT'S ELEMENT WEARS ITS PHASE, both ways, so the host walks it under the layout's motion and says where
-    /// it stands every frame: what makes a move of the phase travel, and an awaited one arrive.
+    /// THE LAYOUT'S ELEMENT WEARS ITS PHASE, both ways, so the host animates it under the layout's motion and says
+    /// where it stands every frame: what makes a move of the phase travel, and an awaited one arrive.
     func testTheLayoutsElementWearsItsPhase() async throws {
         let phase = State(wrappedValue: 0.0)
         let renders = Renders()
@@ -198,7 +198,7 @@ final class MotionLayoutTests: XCTestCase {
                        "the phase written is where the host walks it")
     }
 
-    /// WITHOUT A HAND THE PHASE TRAVELS AS THE HOST WALKS IT: a write is where the run goes, and the arithmetic is
+    /// WITHOUT A HAND THE PHASE TRAVELS AS THE HOST ANIMATES IT: a write is where the run goes, and the arithmetic is
     /// handed each frame where the host says the phase stands - never the destination at once.
     func testWithoutAHandThePhaseTravelsAsTheHostAnimatesIt() async throws {
         let handed = Handed()

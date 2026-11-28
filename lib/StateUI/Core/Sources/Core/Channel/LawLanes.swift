@@ -15,7 +15,7 @@ enum LawLanes {
     static let custom: Double = 4
 
     /// Where a law's three lanes start for a value going through this door: five
-    /// lanes from the end of a walked image, nowhere for a placement run, text, a feed or
+    /// lanes from the end of a channel image, nowhere for a placement run, text, a feed or
     /// a plain value.
     static func within(_ door: AttachmentDoor, lanes: Int) -> Int? {
         switch door {

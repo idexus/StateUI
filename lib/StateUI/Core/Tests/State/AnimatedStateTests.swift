@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// How a walked state travels on its channel.
+// How an animated state travels on its channel.
 //
 // A state is DISCRETE - reading it answers the destination, writing it sends the value there - and its channel is
 // how the host shows it between two destinations: the sample of a frame, the law the value travels under, and the
@@ -79,8 +79,8 @@ final class AnimatedStateTests: XCTestCase {
     }
 
     /// A STATE NOTHING SHOWS IS WHERE IT IS WRITTEN; SHOWN, A WRITE MOVES THE DESTINATION ALONE. With no element
-    /// showing the state nothing walks it, so a write is the whole of it - and once an element shows it, a write
-    /// moves the destination and the host walks the value there.
+    /// showing the state nothing animates it, so a write is the whole of it - and once an element shows it, a write
+    /// moves the destination and the host animates the value there.
     func testAStateNothingShowsIsWhereItIsWritten() throws {
         let fade = State(wrappedValue: 1.0)
         let renders = Renders()
@@ -257,7 +257,7 @@ final class AnimatedStateTests: XCTestCase {
     }
 
     /// A STATE THE HOST FEEDS - what an element's host measures - has no channel and no sample: the host writes it,
-    /// and nothing walks it.
+    /// and nothing animates it.
     func testAFedStateHasNoChannel() {
         let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
 

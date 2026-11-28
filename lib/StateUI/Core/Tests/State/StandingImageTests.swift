@@ -5,9 +5,10 @@ import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// A state the host walks and also sets as it stands has two images side by side - its walked one and its value's
+/// A state the host animates and also sets as it stands has two images side by side - its channel one and its
+/// value's
 /// own: the value's is handed every destination by whatever road it comes, a report through it lands the state, a
-/// model exchanged renews both, and a feed stands beside no walked image.
+/// model exchanged renews both, and a feed stands beside no channel image.
 @MainActor
 final class StandingImageTests: XCTestCase {
     private let maximum = RangeElementContract.maximum.token
@@ -40,8 +41,8 @@ final class StandingImageTests: XCTestCase {
         try XCTUnwrap(find(id, in: patch)?.driven?.attachments[property]?.state, "\(id) is tied to no state")
     }
 
-    /// THE VALUE'S IMAGE STANDS BESIDE THE WALKED ONE IN EITHER ORDER, each with its own shape: one that stood
-    /// first stays the value's, numbered or not, and one asked for after the walked one is made then, once.
+    /// THE VALUE'S IMAGE STANDS BESIDE THE CHANNEL ONE IN EITHER ORDER, each with its own shape: one that stood
+    /// first stays the value's, numbered or not, and one asked for after the channel one is made then, once.
     func testTheValuesImageStandsBesideTheChannelImageInEitherOrder() throws {
         let first = State(wrappedValue: 0.2)
         let plain = try XCTUnwrap(first.projectedValue.image)
@@ -161,7 +162,7 @@ final class StandingImageTests: XCTestCase {
         XCTAssertEqual(second.sets, 0, "a report of the model before set the model that stands")
     }
 
-    /// A FEED STANDS BESIDE NO WALKED IMAGE, whichever came first: the host writes a feed, and nothing walks it.
+    /// A FEED STANDS BESIDE NO CHANNEL IMAGE, whichever came first: the host writes a feed, and nothing animates it.
     func testAFeedStandsBesideNoChannelImage() throws {
         let measured = CaliperContract.measured.token
         let fed = State(wrappedValue: Rect.zero)

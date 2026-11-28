@@ -362,7 +362,7 @@ extension ModifiableElement {
     ///         }
     ///
     /// While its view stands the engine is what moves the state: a
-    /// destination written is its to walk to, and the host shows each
+    /// destination written is its to animate to, and the host shows each
     /// frame it says. It runs when the destination is written, and again
     /// each frame it answers `.again`; `.wait` waits for the next
     /// destination, it does not say the value arrived - `finish()` does.

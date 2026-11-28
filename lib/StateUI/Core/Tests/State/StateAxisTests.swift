@@ -50,7 +50,7 @@ final class StateAxisTests: XCTestCase {
         XCTAssertEqual(axis.lane, 0)
     }
 
-    /// WHAT IS NO FIELD OF A STATE OF SEVERAL NUMBERS KEEPS ITS OWN STATE: a field of a record the host walks no
+    /// WHAT IS NO FIELD OF A STATE OF SEVERAL NUMBERS KEEPS ITS OWN STATE: a field of a record the host animates no
     /// lanes of, a position, and a field of a conversion's result.
     func testWhatIsNoFieldOfAStateOfSeveralNumbersKeepsItsOwnState() {
         let draft = State(wrappedValue: Draft())
@@ -69,7 +69,7 @@ final class StateAxisTests: XCTestCase {
         }
     }
 
-    /// A FIELD THE OWNER'S AXES DO NOT NAME IS THE OWNER'S STILL, ON NO LANE: nothing the host walks, which what
+    /// A FIELD THE OWNER'S AXES DO NOT NAME IS THE OWNER'S STILL, ON NO LANE: nothing the host animates, which what
     /// moves a number refuses.
     func testAFieldTheAxesDoNotNameIsOnNoLane() {
         let orbit = State(wrappedValue: Orbit())
@@ -187,7 +187,7 @@ extension StateAxisTests {
     }
 }
 
-/// A phase of two axes, and a number worked out of one, which the host walks no lane of.
+/// A phase of two axes, and a number worked out of one, which the host animates no lane of.
 private struct Orbit: LayoutParameters {
     var turn = 0.0
     var zoom = 1.0
@@ -212,7 +212,7 @@ private struct Rig: LayoutParameters {
     static var axes: [WritableKeyPath<Rig, Double>] { [\.arm.turn, \.arm.length] }
 }
 
-/// A record the host walks no lanes of.
+/// A record the host animates no lanes of.
 private struct Draft {
     var title = ""
     var progress = 0.2

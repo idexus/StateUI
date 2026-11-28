@@ -388,7 +388,7 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(value.wrappedValue, 2)
     }
 
-    /// A twin over a member that travels is walked, whatever the member: a grid's spacings and a label's
+    /// A twin over a member that travels is animated, whatever the member: a grid's spacings and a label's
     /// line height glide from a state as their described values do.
     func testATwinOverATravelingMemberIsCarriedOnItsChannel() {
         let rows = State(wrappedValue: 8.0)
@@ -403,8 +403,8 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(text.driven?[.lineHeight]?.door, .animated)
     }
 
-    /// `Slider($volume)` over a plain `Double` is HANDED OVER: the host walks
-    /// the value walked, the slider reads nothing at build, an
+    /// `Slider($volume)` over a plain `Double` is HANDED OVER: the host animates
+    /// the value, the slider reads nothing at build, an
     /// assignment moves the destination alone, and a drag is the host's write
     /// onto value and destination together.
     func testASliderOverADoubleIsCarriedOnItsChannel() {
@@ -437,7 +437,7 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertEqual(volume.wrappedValue, 0.5, "a drag arrives")
     }
 
-    /// And what it costs: a frame of a walk moves the value's lane alone and
+    /// And what it costs: a frame of an animation moves the value's lane alone and
     /// renders nobody, a drag moves the destination and renders whoever
     /// printed the state - the slider itself never being a reader of it.
     func testASlidersReportRendersItsReadersAndAnAnimationRendersNobody() {
@@ -451,7 +451,7 @@ final class CarriedStateTests: XCTestCase {
         ], id: "root"))
         Renderer.shared.clearInvalidation()
 
-        // A frame of a walk: the value's lane alone.
+        // A frame of an animation: the value's lane alone.
         moved(volume.number, to: [0.3, 1, 0, 0, 0, 0, 0, 0], mask: 0b1)
 
         XCTAssertFalse(Renderer.shared.needsRender, "where it is going did not change")
@@ -806,8 +806,8 @@ final class CarriedStateTests: XCTestCase {
             HostStateAttachment(state: fade.number, direction: .inOut, door: .animated, laneKind: .number))
     }
 
-    /// A scroller handed its offset registers it WALKED both ways - one
-    /// point, walked by the host on a write and written by it on a report -
+    /// A scroller handed its offset registers it ANIMATED both ways - one
+    /// point, animated by the host on a write and written by it on a report -
     /// and no handler at all: there is nothing to run on this side.
     func testAScrollerNamesTheStateItReportsInto() {
         let offset = State(wrappedValue: Point.zero)
@@ -968,8 +968,8 @@ final class CarriedStateTests: XCTestCase {
     func testAValueNobodyDrivesHoldsInherited() throws {
         let loose = State(wrappedValue: 1.0)
 
-        // The walked image, which is what a number is issued against here:
-        // a state nothing has walked has none until something asks.
+        // The channel image, which is what a number is issued against here:
+        // a state nothing has animated has none until something asks.
         _ = loose.projectedValue.storage.channelImage()
 
         XCTAssertNotNil(Renderer.shared.storage(of: loose.number), "a state rides the number")

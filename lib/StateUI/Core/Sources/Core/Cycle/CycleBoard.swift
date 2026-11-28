@@ -147,7 +147,7 @@ final class CycleBoard {
     /// Writes a value into the image during a cycle - an engine's write - or into the
     /// pending slot between cycles. `forcing` marks lanes a write means even where the
     /// bytes did not move; `stamping` says the write is one of the state's value - the
-    /// destination, on a walked image - which moves the stamp, equal bytes included.
+    /// destination, on a channel image - which moves the stamp, equal bytes included.
     /// Design: docs/design/core/cycle.md#where-a-write-lands
     func write(_ bytes: [UInt8], to image: CarriedImage, forcing forced: UInt64 = 0, stamping: Bool = true) {
         if stamping { image.stamp &+= 1 }

@@ -30,13 +30,13 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         runtime.pump.turn()
     }
 
-    /// The waiter of the host's newest run of the model's state, while one walks it.
+    /// The waiter of the host's newest run of the model's state, while one animates it.
     private func hostRun(of model: Model, in runtime: HostRuntime) throws -> Int? {
         let image = try XCTUnwrap(model.$drift.storage.image)
         return runtime.stateChannels.standing(Renderer.shared.number(for: image))?.completion
     }
 
-    /// NO ANIMATOR MOUNTED, AND THE HOST MOVES THE STATE: a movement of it is written once and walked by the host
+    /// NO ANIMATOR MOUNTED, AND THE HOST MOVES THE STATE: a movement of it is written once and animated by the host
     /// to the thumb's new place - nothing about the state says an engine.
     func testWithNoAnimatorTheHostMovesTheState() throws {
         let (runtime, model, thumb) = try mounted(animated: false)
@@ -86,7 +86,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
     }
 
     /// THE ANIMATOR LEAVING, THROUGH THE DISPLAY CYCLE: its movement ends `.detached` once, the state and the thumb
-    /// stand at the destination, and the next write is the host's to walk.
+    /// stand at the destination, and the next write is the host's to animate.
     func testTheAnimatorLeavingDetachesItsMovementAndTheHostAnimatesTheNext() throws {
         let (runtime, model, thumb) = try mounted(animated: true)
         model.endless = true
@@ -111,7 +111,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         XCTAssertEqual(thumb.number(.value), 0.3)
     }
 
-    /// AN ANIMATOR COMING WHILE THE HOST WALKS THE STATE: the host's movement ends once, `.superseded` - the engine
+    /// AN ANIMATOR COMING WHILE THE HOST ANIMATES THE STATE: the host's movement ends once, `.superseded` - the engine
     /// took the state over - and the engine goes on from where the thumb stood.
     func testAnAnimatorComingDuringTheHostsMovementEndsItOnce() throws {
         let (runtime, model, thumb) = try mounted(animated: false)
@@ -133,8 +133,8 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         XCTAssertNil(try hostRun(of: model, in: runtime), "no run of the host is left to answer it again")
     }
 
-    /// AN ANIMATOR THAT WAITS, COMING WHILE THE HOST WALKS THE STATE, TAKES IT OVER ALL THE SAME: the host's
-    /// movement ends `.superseded` and the thumb stands where it stood - the host walks no more of it.
+    /// AN ANIMATOR THAT WAITS, COMING WHILE THE HOST ANIMATES THE STATE, TAKES IT OVER ALL THE SAME: the host's
+    /// movement ends `.superseded` and the thumb stands where it stood - the host animates no more of it.
     func testAWaitingAnimatorComingDuringTheHostsMovementStopsTheHost() throws {
         let (runtime, model, thumb) = try mounted(animated: false)
         let run = try XCTUnwrap(model.$drift.motionChannel).move(to: 0.8, .eased(.milliseconds(1000)))
