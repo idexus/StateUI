@@ -389,7 +389,7 @@ private struct ScrolledPage: View {
                     [0.0, neighbor].map { Placement(Rect(x: $0, y: 0, width: 40, height: 40)) }
                 }
                 .layoutBodies(.none)
-                .onItemDragged { drag in
+                .onItemDragUpdated { drag in
                     if drag.phase == .changed { model.draggedTo = drag.at.x }
                 }
             }

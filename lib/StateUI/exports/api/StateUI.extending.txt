@@ -1774,7 +1774,7 @@ swift.method ColorPicker.setValue(_:whenDescribed:): @MainActor func setValue<Ow
 swift.method ControlChild.hash(into:): func hash(into hasher: inout Hasher)
 swift.method ControlChild.value(_:): @MainActor func value<Owner, Value>(_ property: ElementProperty<Owner, Value>) -> Value? where Owner : WornContract, Value : HostRepresentable
 swift.method ControlReports.raise(_:_:): @MainActor func raise<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ value: repeat each Value) where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method ControlReports.report(_:_:as:): @MainActor func report<Owner, Raised, Value>(_ property: ElementProperty<Owner, Value>, _ value: Value, as event: ElementEvent<Raised, Value>) where Owner : WornContract, Raised : Contract, Value : HostRepresentable
+swift.method ControlReports.report(_:_:as:): @MainActor func report<Owner, Raised, Value>(_ property: ElementProperty<Owner, Value>, _ value: Value, as event: ElementEvent<Raised, Value>) where Owner : WornContract, Raised : WornContract, Value : HostRepresentable
 swift.method ControlValues.changed(_:): func changed<Owner, Value>(_ member: ElementProperty<Owner, Value>) -> Bool where Owner : WornContract, Value : HostRepresentable
 swift.method DatePicker.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method DatePicker.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable

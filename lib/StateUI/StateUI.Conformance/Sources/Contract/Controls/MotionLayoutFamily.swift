@@ -649,7 +649,7 @@ private func itemLayout(
             .interaction(
                 .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...2).snaps(.every(1))
                     .release(.projected(.eased(.milliseconds(400)))))
-            .onItemDragged { told.values.append("\($0.id) at \(Int($0.at.x)),\(Int($0.at.y))") }
+            .onItemDragUpdated { told.values.append("\($0.id) at \(Int($0.at.x)),\(Int($0.at.y))") }
             if dismissing {
                 layout.onItemDismissed { told.values.append("\($0) dismissed") }
                     .width(100).height(40)

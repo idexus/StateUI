@@ -135,7 +135,7 @@ final class InteractionArbitrationTests: XCTestCase {
             }
             .interaction(
                 .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(120))).range(0...1))
-            .onItemDragged { drag in told.said.append("\(drag.phase)") }
+            .onItemDragUpdated { drag in told.said.append("\(drag.phase)") }
             .layoutBodies(LayoutBody.none)
             .node
         }
@@ -168,7 +168,7 @@ final class InteractionArbitrationTests: XCTestCase {
             }
             .interaction(
                 .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(120))).range(0...1))
-            .onItemDragged { _ in }
+            .onItemDragUpdated { _ in }
             .layoutBodies(LayoutBody.none)
             .node
         }

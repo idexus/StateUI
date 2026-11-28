@@ -261,7 +261,7 @@ private struct RightToLeftPage: View {
             .value($turn, gesture: .translation(.horizontal, unit: .points(100))).reversed(true).range(0...4).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
         .mirrorsRightToLeft(mirrors)
-        .onItemDragged { drag in dragged.append((drag.id, drag.at)) }
+        .onItemDragUpdated { drag in dragged.append((drag.id, drag.at)) }
         .layoutDirection(.rightToLeft)
         .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $turn)
     }

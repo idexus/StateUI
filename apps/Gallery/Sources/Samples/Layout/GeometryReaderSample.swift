@@ -235,7 +235,7 @@ struct FrameStages: ExampleContent {
             // card moves, it says where the movement has got it to.
             Button("Ask once").onClicked(policy: .ignoreWhileRunning) {
                 let sample = try await card.presentationSample()
-                asked = "asked · \(Self.words(sample.frame)) at \(Int((sample.scaleX * 100).rounded()))%"
+                asked = "asked · \(Self.words(sample.presentationFrame)) at \(Int((sample.scaleX * 100).rounded()))%"
             }
             .accessibilityIdentifier("stages.ask")
 

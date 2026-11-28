@@ -2529,7 +2529,7 @@ enum Listings {
                     .snaps(.every(1))
                     .release(.projected(.spring(response: .milliseconds(420), damping: 0.82))))
             // HELD STILL, A CARD IS THE HAND'S: the card under it gives it its place.
-            .onItemDragged { drag in
+            .onItemDragUpdated { drag in
                 switch drag.phase {
                 case .ended, .cancelled:
                     said = "Moved \(drag.id)"
@@ -4402,7 +4402,7 @@ enum Listings {
                 // card moves, it says where the movement has got it to.
                 Button("Ask once").onClicked(policy: .ignoreWhileRunning) {
                     let sample = try await card.presentationSample()
-                    asked = "asked · \(Self.words(sample.frame)) at \(Int((sample.scaleX * 100).rounded()))%"
+                    asked = "asked · \(Self.words(sample.presentationFrame)) at \(Int((sample.scaleX * 100).rounded()))%"
                 }
 
                 Text(asked)
@@ -5817,7 +5817,7 @@ enum Listings {
                     // says so itself, below: each move gives it the slot under
                     // the hand, and the others travel to make room; held still at
                     // an edge, the boards turn under it.
-                    .onItemDragged { drag in
+                    .onItemDragUpdated { drag in
                         guard drag.phase == .changed else { return }
                         // The icon under the hand gives the held one its place.
                         if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }

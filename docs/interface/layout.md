@@ -537,7 +537,7 @@ struct Card: View {
             Button("Lift").onClicked { lifted.toggle() }
             Button("Where is it?").onClicked(policy: .ignoreWhileRunning) {
                 let sample = try await card.presentationSample()
-                said = "drawn \(Int(sample.frame.width)) wide, at \(sample.scaleX) times its size"
+                said = "drawn \(Int(sample.presentationFrame.width)) wide, at \(sample.scaleX) times its size"
             }
             Text(said)
         }
@@ -546,7 +546,7 @@ struct Card: View {
 ```
 
 `presentationSample()` answers a `PresentationSample`: `layoutFrame` and
-`frame`, the two rectangles above in what holds the view, and
+`presentationFrame`, the two rectangles above in what holds the view, and
 `translation`, `scaleX`, `scaleY`, `rotation` and `opacity` as the view is
 drawn at that moment - pressed while the card grows, it says the size the
 movement has reached. It is one reading: what must follow a view as it
@@ -1178,7 +1178,7 @@ press whose first move goes up or down - a card pulled up out of a deck
 that scrolls sideways; a hand that begins any other way moves the run as
 before ([The hand taking a view](interaction-and-actions.md#the-hand-on-a-view-itself)).
 The held view follows the hand over the others, and
-`.onItemDragged` is told, as an `ItemDragUpdate`, whether the hand takes it, moves it or lets it go,
+`.onItemDragUpdated` is told, as an `ItemDragUpdate`, whether the hand takes it, moves it or lets it go,
 the identity of its item (`drag.id`), where the hand is in the layout's bounds
 (`drag.at`, `drag.bounds`), how long
 it has stood still, how fast the hand goes (`drag.velocity`), and the
@@ -1202,7 +1202,7 @@ struct Board: View {
                 Placement(Rect(x: Double(index) * context.bounds.width / 4, y: 0, width: context.bounds.width / 4, height: context.bounds.height))
             }
         }
-        .onItemDragged { drag in
+        .onItemDragUpdated { drag in
             // Over another name, the held one takes its place, the others make room.
             guard let over = drag.over, let from = names.firstIndex(of: drag.id),
                   let to = names.firstIndex(of: over) else { return }

@@ -55,7 +55,7 @@ private struct HomeBoard: View {
         .interaction(
             .value($board, gesture: .swipe(.horizontal, unit: .containerLength)).reversed(true).range(0...2).snaps(.every(1))
                 .release(.projected(.eased(.milliseconds(400)))))
-        .onItemDragged { drag in
+        .onItemDragUpdated { drag in
             guard drag.phase == .changed else { return }
             move(drag.id, to: Self.slot(at: drag.at, in: drag.bounds, board: board))
         }

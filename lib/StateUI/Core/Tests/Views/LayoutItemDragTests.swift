@@ -38,7 +38,7 @@ final class LayoutItemDragTests: XCTestCase {
                 order == nil ? places[name] ?? Placement(.zero) : Placement(Rect(x: Double(index) * 60, y: 120, width: 50, height: 50))
             }
         }
-        .onItemDragged { told.drags.append($0) }
+        .onItemDragUpdated { told.drags.append($0) }
         .layoutBodies(.onChange(response: .milliseconds(160)))
         if awaiting {
             // A dismissal that awaits, past any test's end: another while it runs is ignored.
@@ -81,8 +81,8 @@ final class LayoutItemDragTests: XCTestCase {
             MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
-            .onItemDragged { told.drags.append($0) }
-            .onItemDragged { told.drags.append($0) }
+            .onItemDragUpdated { told.drags.append($0) }
+            .onItemDragUpdated { told.drags.append($0) }
             .onItemDismissed { told.dismissed.append("first \($0)") }
             .onItemDismissed { told.dismissed.append("second \($0)") }
             .onItemDismissed(policy: .runConcurrently) { told.dismissed.append("third \($0)") }
@@ -110,8 +110,8 @@ final class LayoutItemDragTests: XCTestCase {
             MotionLayout(["A", "B"], parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
-            .onItemDragged { told.drags.append($0) }
-            .onItemDragged(policy: .ignoreWhileRunning) { drag in
+            .onItemDragUpdated { told.drags.append($0) }
+            .onItemDragUpdated(policy: .ignoreWhileRunning) { drag in
                 awaited.append(drag.phase)
                 try await Task.sleep(for: .seconds(60))
             }
@@ -246,7 +246,7 @@ final class LayoutItemDragTests: XCTestCase {
             return MotionLayout(names, parameters: State(wrappedValue: 0.0).projectedValue) { Text($0) } placements: { _, _ in
                 names.indices.map { Placement(Rect(x: Double($0) * 60, y: 0, width: 50, height: 50)) }
             }
-            .onItemDragged { drag in
+            .onItemDragUpdated { drag in
                 told.drags.append(drag)
                 guard let over = drag.over, let from = order.wrappedValue.firstIndex(of: drag.id),
                       let to = order.wrappedValue.firstIndex(of: over) else { return }

@@ -101,7 +101,7 @@ final class UIKitHandTests: XCTestCase {
             .interaction(
                 .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...2).snaps(.every(1)))
-            .onItemDragged { told.items.append($0.id) }
+            .onItemDragUpdated { told.items.append($0.id) }
             .width(300)
             .height(100)
         }
@@ -137,7 +137,7 @@ final class UIKitHandTests: XCTestCase {
             .interaction(
                 .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem))
                     .reversed(true).range(0...2).snaps(.every(1)))
-            .onItemDragged { told.items.append($0.id) }
+            .onItemDragUpdated { told.items.append($0.id) }
             .width(300)
             .height(100)
         }

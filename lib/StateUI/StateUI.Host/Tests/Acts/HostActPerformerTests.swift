@@ -387,7 +387,9 @@ final class HostActPerformerTests: XCTestCase {
 
         let sample = try XCTUnwrap(answers.replies[1]?.first.flatMap(PresentationSample.init(memberValue:)))
         XCTAssertEqual(sample.layoutFrame, Rect(x: 20, y: 30, width: 100, height: 40), "where its layout puts it")
-        XCTAssertEqual(sample.frame, Rect(x: -20, y: 10, width: 200, height: 80), "twice as large about its middle, ten across")
+        XCTAssertEqual(
+            sample.presentationFrame, Rect(x: -20, y: 10, width: 200, height: 80),
+            "twice as large about its middle, ten across")
         XCTAssertEqual(sample.translation, Point(x: 10, y: 0))
         XCTAssertEqual([sample.scaleX, sample.scaleY, sample.rotation, sample.opacity], [2, 2, 0, 0.5])
         XCTAssertEqual(answers.failures[2], "named(\"unplaced\") stands nowhere on a page yet")

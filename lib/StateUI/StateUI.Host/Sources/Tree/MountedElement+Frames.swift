@@ -177,7 +177,7 @@ extension MountedElement {
         let transform = drawingTransform
         return PresentationSample(
             layoutFrame: Rect(x: placed[0], y: placed[1], width: placed[2], height: placed[3]),
-            frame: Rect(x: drawn[0], y: drawn[1], width: drawn[2], height: drawn[3]),
+            presentationFrame: Rect(x: drawn[0], y: drawn[1], width: drawn[2], height: drawn[3]),
             translation: Point(x: transform.translationX, y: transform.translationY), scaleX: transform.scaleX,
             scaleY: transform.scaleY, rotation: transform.rotation, opacity: number(.opacity) ?? 1)
     }

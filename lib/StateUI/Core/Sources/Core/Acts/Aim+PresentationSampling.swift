@@ -13,7 +13,7 @@ extension Aim where Target: ViewProperties {
     ///     Rectangle().translationX($offset).aim(panel)
     ///     Button("Where is it?").onClicked(policy: .ignoreWhileRunning) {
     ///         let sample = try await panel.presentationSample()
-    ///         log("drawn at \(sample.frame.x), \(sample.translation.x) from its place")
+    ///         log("drawn at \(sample.presentationFrame.x), \(sample.translation.x) from its place")
     ///     }
     ///
     /// It is a reading of one moment, and starts nothing: what must follow a view as it moves reads its frame

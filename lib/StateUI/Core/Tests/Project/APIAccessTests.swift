@@ -66,6 +66,29 @@ final class APIAccessTests: XCTestCase {
         }
     }
 
+    /// A control reports its change as an event of a contract it can wear: an application tier's event, which no
+    /// element wears, does not compile there - where it did, every call was refused at run time.
+    func testAControlReportsOnlyAnEventOfAContractItCanWear() throws {
+        try clients { check in
+            let tier = """
+                enum NotesContract: ApplicationTier {
+                    static let name = "Notes"
+                    static let saved = ElementEvent<Self, Bool>("saved")
+                    static let members: [any ContractMember] = [saved]
+                }
+                """
+            let worn = "func worn(_ reports: ControlReports<SwitchContract>) {\n"
+                + "reports.report(ToggleElementContract.isOn, true, as: ToggleElementContract.toggled)\n}"
+            XCTAssertNil(try check(tier + "\n@MainActor " + worn), "a worn contract's event is reported")
+
+            let stray = "func stray(_ reports: ControlReports<SwitchContract>) {\n"
+                + "reports.report(ToggleElementContract.isOn, true, as: NotesContract.saved)\n}"
+            let refused = try check(tier + "\n@MainActor " + stray)
+            XCTAssertNotNil(refused, "an application tier's event is reported by a control")
+            XCTAssertTrue(refused?.contains("WornContract") == true, refused ?? "no diagnostic")
+        }
+    }
+
     private static func onActor(_ source: String) -> String {
         "@MainActor func client() {\n\(source)\n}"
     }

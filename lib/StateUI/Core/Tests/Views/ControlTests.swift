@@ -372,7 +372,7 @@ final class ControlTests: XCTestCase {
                 .layoutBodies(.onChange())
                 .mirrorsRightToLeft(true)
                 .onItemActivated { _ in }
-                .onItemDragged { _ in }
+                .onItemDragUpdated { _ in }
                 .onItemDismissed { _ in }
                 .motionLaw(.spring(response: .milliseconds(240)), for: turn.projectedValue)
                 .node.built),

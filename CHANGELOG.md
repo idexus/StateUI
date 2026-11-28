@@ -284,6 +284,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   members follow, and with them the dictionary's pages and every host's marks. For a host, a heard drop is
   `HeardInput.textDropped(_:)`, where it was `dropped(_:)`, and a press is made by
   `PressUpdate(phase:at:total:velocity:bounds:)`.
+- **A control reports an event of a contract it wears.** `ControlReports.report(_:_:as:)` takes its event from a
+  `WornContract` - the element's own contract or a tier it wears - as `raise(_:_:)` does. An event of an
+  application tier, which every call refused at run time, no longer compiles: the host raises those, and an
+  application hears them through `HostEvents.on`.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
@@ -406,10 +410,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the one spelling each has.
 - **A view the hand takes by itself says so itself.** `MotionLayout.itemDrag(begins:)` and `ItemDragStart` are gone:
   the view says `.interaction(.drag(_:begins:))`. `.itemDrag(begins: .longPress)` is
-  `.interaction(.drag(.all, begins: .longPress))` on each view, and `.itemDrag(begins: .perpendicular)` on a
-  layout that scrolls sideways is `.interaction(.drag(.vertical, begins: .directional))`; `.onItemDragged` and
-  `.onItemDismissed` are told as before. Said inside the view's own body, the drag leaves the layout building no
-  view again as its order changes.
+  `.interaction(.drag(.all, begins: .longPress))` on each view, and `.itemDrag(begins: .perpendicular)` on a layout
+  that scrolls sideways is `.interaction(.drag(.vertical, begins: .directional))`; `.onItemDismissed` is told as
+  before, and `.onItemDragged` is `.onItemDragUpdated`, named as its event `itemDragUpdated` and as `.onPanUpdated`
+  is. Said inside the view's own body, the drag leaves the layout building no view again as its order changes.
 - **A view says its own dismissal.** `MotionLayout.onItemDismissed(directions:threshold:_:)` is
   `.onItemDismissed(_:)`, with its `policy:` and `gate:` forms: which throw dismisses a view is the view's to say -
   `.interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))` in its own body.
@@ -599,12 +603,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   change beside its patch (`HostRender.changes`) and the host layer answers it.
 
 - **A view's aim says how it stands now.** `Aim.presentationSample()`, on the aim of any view, answers a
-  `PresentationSample`: `layoutFrame`, where its layout puts it; `frame`, the rectangle around what is drawn of
-  it; and `translation`, `scaleX`, `scaleY`, `rotation` and `opacity` as it is drawn at that moment -
-  mid-movement, where the movement has got it to. One reading, following nothing; a view not yet laid out or no
-  longer shown throws. For a host: `NativeElement.frameNumbers()` hands the numbers a frame report says, on
-  demand, and the host layer answers the act (`ViewContract.presentationSample`).
-
+  `PresentationSample`: `layoutFrame`, where its layout puts it; `presentationFrame`, the rectangle around what is
+  drawn of it; and `translation`, `scaleX`, `scaleY`, `rotation` and `opacity` as it is drawn at that moment -
+  mid-movement, where the movement has got it to. One reading, following nothing; a view not yet laid out or no longer
+  shown throws. For a host: `NativeElement.frameNumbers()` hands the numbers a frame report says, on demand, and the
+  host layer answers the act (`ViewContract.presentationSample`).
 - **A view says how it comes and goes.** `.transition(_:)`, on any view, names the effect the view comes from as
   the tree gains it and the one it goes to as the tree drops it: a `TransitionEffect` - `.opacity`,
   `.translation(x:y:)`, `.scale(_:)`, `.outside(_:)` out of sight, combined in the order written - in a

@@ -536,25 +536,27 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     ///     MotionLayout(icons, id: \.name, parameters: $board) { icon in
     ///         IconView(icon).interaction(.drag(.all, begins: .longPress))
     ///     } placements: { context, board in … }
-    ///     .onItemDragged { drag in move(drag.id, to: slot(at: drag.at, in: drag.bounds)) }
+    ///     .onItemDragUpdated { drag in move(drag.id, to: slot(at: drag.at, in: drag.bounds)) }
     ///
     /// - Parameter handler: what to run, given the drag.
     /// - Returns: the layout, telling the drag.
-    public func onItemDragged(_ handler: @escaping @MainActor (ItemDragUpdate<ID>) throws -> Void) -> Self {
+    public func onItemDragUpdated(_ handler: @escaping @MainActor (ItemDragUpdate<ID>) throws -> Void) -> Self {
         var copy = self
         copy.dragged.append(GatedValueHandler(step: handler))
         return copy
     }
 
     /// The same, with a handler that awaits: its `policy` says what a move of the hand does while a run is under way.
-    public func onItemDragged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Self {
+    public func onItemDragUpdated(
+        policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>
+    ) -> Self {
         var copy = self
         copy.dragged.append(GatedValueHandler(run: handler, gate: .own(policy)))
         return copy
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
-    public func onItemDragged(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Self {
+    public func onItemDragUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Self {
         var copy = self
         copy.dragged.append(GatedValueHandler(run: handler, gate: .shared(gate)))
         return copy

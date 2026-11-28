@@ -180,7 +180,7 @@ final class LocalDragTests: XCTestCase {
             } placements: { _, _ in
                 (0..<3).map { Placement(Rect(x: Double($0) * 120, y: 40, width: 100, height: 40)) }
             }
-            .onItemDragged { told.drags.append($0) }
+            .onItemDragUpdated { told.drags.append($0) }
             .node
         }
         let view = try XCTUnwrap(bench.layout?.children[1].children.first)

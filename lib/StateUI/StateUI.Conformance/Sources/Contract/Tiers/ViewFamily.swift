@@ -756,7 +756,7 @@
             let sample = read.values.last
             let rounded = { (rect: Rect) in [rect.x, rect.y, rect.width, rect.height].map { $0.rounded() } }
             s.expect(sample.map { rounded($0.layoutFrame) }, [80, 40, 120, 40], "where its layout puts it")
-            s.expect(sample.map { rounded($0.frame) }, [60, 30, 180, 60], "the rectangle around what is drawn of it")
+            s.expect(sample.map { rounded($0.presentationFrame) }, [60, 30, 180, 60], "the rectangle around what is drawn of it")
             s.expect(
                 sample.map { [$0.translation.x, $0.translation.y, $0.scaleX, $0.scaleY, $0.rotation, $0.opacity] },
                 [10, 0, 1.5, 1.5, 0, 1], "and how it is drawn")

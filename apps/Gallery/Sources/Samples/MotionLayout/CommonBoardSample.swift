@@ -165,7 +165,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 .snaps(.every(1))
                 .release(.projected(.spring(response: .milliseconds(420), damping: 0.82))))
         // HELD STILL, A CARD IS THE HAND'S: the card under it gives it its place.
-        .onItemDragged { drag in
+        .onItemDragUpdated { drag in
             switch drag.phase {
             case .ended, .cancelled:
                 said = "Moved \(drag.id)"

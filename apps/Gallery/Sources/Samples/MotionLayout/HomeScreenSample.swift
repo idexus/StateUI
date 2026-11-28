@@ -138,7 +138,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 // says so itself, below: each move gives it the slot under
                 // the hand, and the others travel to make room; held still at
                 // an edge, the boards turn under it.
-                .onItemDragged { drag in
+                .onItemDragUpdated { drag in
                     guard drag.phase == .changed else { return }
                     // The icon under the hand gives the held one its place.
                     if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }

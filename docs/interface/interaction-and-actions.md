@@ -349,7 +349,7 @@ struct Reminders: View {
 
 A press, a drag and values stand together in one
 `Interaction.simultaneous(_:)`. In [a motion layout](layout.md#a-motion-layout)
-a view taken by its drag is what `.onItemDragged` tells of, and one thrown
+a view taken by its drag is what `.onItemDragUpdated` tells of, and one thrown
 away what `.onItemDismissed` does.
 
 ### A gesture taken away

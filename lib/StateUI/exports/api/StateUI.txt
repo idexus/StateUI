@@ -6744,9 +6744,9 @@ swift.method MotionLayout.onItemActivated(policy:_:): @MainActor func onItemActi
 swift.method MotionLayout.onItemDismissed(_:): @MainActor func onItemDismissed(_ handler: @escaping @MainActor @Sendable (ID) throws -> Void) -> MotionLayout<Items, ID, Parameters>
 swift.method MotionLayout.onItemDismissed(gate:_:): @MainActor func onItemDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> MotionLayout<Items, ID, Parameters>
 swift.method MotionLayout.onItemDismissed(policy:_:): @MainActor func onItemDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onItemDragged(_:): @MainActor func onItemDragged(_ handler: @escaping @MainActor @Sendable (ItemDragUpdate<ID>) throws -> Void) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onItemDragged(gate:_:): @MainActor func onItemDragged(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> MotionLayout<Items, ID, Parameters>
-swift.method MotionLayout.onItemDragged(policy:_:): @MainActor func onItemDragged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> MotionLayout<Items, ID, Parameters>
+swift.method MotionLayout.onItemDragUpdated(_:): @MainActor func onItemDragUpdated(_ handler: @escaping @MainActor @Sendable (ItemDragUpdate<ID>) throws -> Void) -> MotionLayout<Items, ID, Parameters>
+swift.method MotionLayout.onItemDragUpdated(gate:_:): @MainActor func onItemDragUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> MotionLayout<Items, ID, Parameters>
+swift.method MotionLayout.onItemDragUpdated(policy:_:): @MainActor func onItemDragUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> MotionLayout<Items, ID, Parameters>
 swift.method MotionLayout.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method MotionLayout.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method MotionLayout.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
@@ -13019,9 +13019,9 @@ swift.property PresentationOffset.rotation: var rotation: Double
 swift.property PresentationOffset.scaleX: var scaleX: Double
 swift.property PresentationOffset.scaleY: var scaleY: Double
 swift.property PresentationOffset.translation: var translation: Point
-swift.property PresentationSample.frame: let frame: Rect
 swift.property PresentationSample.layoutFrame: let layoutFrame: Rect
 swift.property PresentationSample.opacity: let opacity: Double
+swift.property PresentationSample.presentationFrame: let presentationFrame: Rect
 swift.property PresentationSample.rotation: let rotation: Double
 swift.property PresentationSample.scaleX: let scaleX: Double
 swift.property PresentationSample.scaleY: let scaleY: Double

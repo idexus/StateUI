@@ -82,7 +82,7 @@ public struct ControlReports<Realized: ElementContract> {
     ///   - property: the value's member, written with its contract.
     ///   - value: what the user made it.
     ///   - event: the member the element raises for that change.
-    public func report<Owner: WornContract, Raised: Contract, Value: HostRepresentable>(
+    public func report<Owner: WornContract, Raised: WornContract, Value: HostRepresentable>(
         _ property: ElementProperty<Owner, Value>,
         _ value: Value,
         as event: ElementEvent<Raised, Value>
