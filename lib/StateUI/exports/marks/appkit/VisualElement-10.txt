@@ -9,8 +9,6 @@ CheckBox.translationX: ✓ read translationX of CheckBox: the host's own transfo
 ColorPicker.pivotY: ✓ read pivotY of ColorPicker: the host's own transform, checked against the layer it composed itself
 DatePicker.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Ellipse.zIndex: ✅
-Fill.opacity: ✅
-Fill.rotationY: ✓ read rotationY of Fill: the host's own transform, checked against the layer it composed itself
 Grid.accessibilityPresence: ✅
 HStack.accessibilityLabel: ✅
 Image.height: ✅
@@ -43,6 +41,8 @@ Slider.translationX: ✓ read translationX of Slider: the host's own transform, 
 Space.pivotY: ✓ read pivotY of Space: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Stepper.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+Surface.opacity: ✅
+Surface.rotationY: ✓ read rotationY of Surface: the host's own transform, checked against the layer it composed itself
 Switch.zIndex: ✅
 Text.accessibilityRole: ✅
 TextEditor.opacity: ✅

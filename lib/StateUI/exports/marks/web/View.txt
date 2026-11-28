@@ -293,48 +293,6 @@ Ellipse.transition: ✅
 Ellipse.transitionID: ✅
 Ellipse.transitionScope: ✅
 Ellipse.verticalAlignment: ✅
-Fill.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.area: ✅
-Fill.dismissed: ✅
-Fill.dragEnded: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dragStarting: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dragText: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.droppedFileTypes: ✓ dropFiles on Fill: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Fill.filesDropped: ✓ dropFiles on Fill: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Fill.gridColumn: ✅
-Fill.gridColumnSpan: ✅
-Fill.gridRow: ✅
-Fill.gridRowSpan: ✅
-Fill.heldChanged: ✅
-Fill.horizontalAlignment: ✅
-Fill.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
-Fill.isDraggable: ✓ dragAndDrop on Fill: the DOM's drag events dispatched by the driver, no drag the browser began
-Fill.layoutBody: ✅
-Fill.layoutFrameChanged: ✅
-Fill.longPressDuration: ✓ read longPressDuration of Fill: the relay's own wait: a page hears no long press of the browser's
-Fill.longPressed: ✅
-Fill.margin: ✅
-Fill.panTouchCount: ✅
-Fill.panUpdated: ✅
-Fill.pinchUpdated: ✅
-Fill.pointerMoved: ✅
-Fill.pointerPressed: ✅
-Fill.pointerReleased: ✅
-Fill.presentationFrameChanged: ✅
-Fill.presentationSample: ✅
-Fill.rotationUpdated: ✅
-Fill.swipeDirections: ✅
-Fill.swipeThreshold: ✅
-Fill.swiped: ✅
-Fill.tapCount: ✅
-Fill.tapped: ✅
-Fill.transition: ✅
-Fill.transitionID: ✅
-Fill.transitionScope: ✅
-Fill.verticalAlignment: ✅
 Grid.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Grid.area: ✅
 Grid.dismissed: ✅
@@ -1217,6 +1175,48 @@ Stepper.transition: ✅
 Stepper.transitionID: ✅
 Stepper.transitionScope: ✅
 Stepper.verticalAlignment: ✅
+Surface.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.area: ✅
+Surface.dismissed: ✅
+Surface.dragEnded: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dragStarting: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dragText: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.droppedFileTypes: ✓ dropFiles on Surface: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Surface.filesDropped: ✓ dropFiles on Surface: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Surface.gridColumn: ✅
+Surface.gridColumnSpan: ✅
+Surface.gridRow: ✅
+Surface.gridRowSpan: ✅
+Surface.heldChanged: ✅
+Surface.horizontalAlignment: ✅
+Surface.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Surface.isDraggable: ✓ dragAndDrop on Surface: the DOM's drag events dispatched by the driver, no drag the browser began
+Surface.layoutBody: ✅
+Surface.layoutFrameChanged: ✅
+Surface.longPressDuration: ✓ read longPressDuration of Surface: the relay's own wait: a page hears no long press of the browser's
+Surface.longPressed: ✅
+Surface.margin: ✅
+Surface.panTouchCount: ✅
+Surface.panUpdated: ✅
+Surface.pinchUpdated: ✅
+Surface.pointerMoved: ✅
+Surface.pointerPressed: ✅
+Surface.pointerReleased: ✅
+Surface.presentationFrameChanged: ✅
+Surface.presentationSample: ✅
+Surface.rotationUpdated: ✅
+Surface.swipeDirections: ✅
+Surface.swipeThreshold: ✅
+Surface.swiped: ✅
+Surface.tapCount: ✅
+Surface.tapped: ✅
+Surface.transition: ✅
+Surface.transitionID: ✅
+Surface.transitionScope: ✅
+Surface.verticalAlignment: ✅
 Switch.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Switch.area: ✅
 Switch.dismissed: ✅

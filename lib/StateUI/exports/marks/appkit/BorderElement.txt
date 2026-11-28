@@ -2,9 +2,6 @@
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
-Fill.lineWidth: ✅
-Fill.shape: ✅
-Fill.stroke: ✅
 Grid.lineWidth: ✅
 Grid.shape: ✅
 Grid.stroke: ✅
@@ -23,6 +20,9 @@ SearchField.stroke: – AppKit's search field draws its own rounded field, which
 Space.lineWidth: ✅
 Space.shape: ✅
 Space.stroke: ✅
+Surface.lineWidth: ✅
+Surface.shape: ✅
+Surface.stroke: ✅
 TextEditor.lineWidth: ✅
 TextEditor.shape: ✅
 TextEditor.stroke: ✅

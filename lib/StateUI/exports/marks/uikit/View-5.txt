@@ -27,10 +27,6 @@ Ellipse.area: ✅
 Ellipse.heldChanged: ✓ pressDown on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Ellipse.layoutBody: ✅
 Ellipse.layoutFrameChanged: ✅
-Fill.area: ✅
-Fill.heldChanged: ✓ pressDown on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.layoutBody: ✅
-Fill.layoutFrameChanged: ✅
 Grid.area: ✅
 Grid.heldChanged: ✓ pressDown on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.layoutBody: ✅
@@ -118,6 +114,10 @@ Stepper.area: ✅
 Stepper.heldChanged: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.layoutBody: ✅
 Stepper.layoutFrameChanged: ✅
+Surface.area: ✅
+Surface.heldChanged: ✓ pressDown on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.layoutBody: ✅
+Surface.layoutFrameChanged: ✅
 Switch.area: ✅
 Switch.heldChanged: ✓ pressDown on Switch: the view's listening handed the recognizer's states, no touch sent
 Switch.layoutBody: ✅

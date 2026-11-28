@@ -48,13 +48,6 @@ Ellipse.panUpdated: ✓ pan on Ellipse: handed to the host's recognizer or handl
 Ellipse.pointerMoved: ✓ hover on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.pointerPressed: ✓ hover on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.pointerReleased: ✓ hover on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
-Fill.layoutFrameChanged: ✅
-Fill.margin: ✅
-Fill.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-Fill.panUpdated: ✓ pan on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.pointerMoved: ✓ hover on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.pointerPressed: ✓ hover on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.pointerReleased: ✓ hover on Fill: handed to the host's recognizer or handler, no NSEvent sent
 Grid.layoutFrameChanged: ✅
 Grid.margin: ✅
 Grid.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
@@ -204,6 +197,13 @@ Stepper.panUpdated: ✓ pan on Stepper: handed to the host's recognizer or handl
 Stepper.pointerMoved: ✓ hover on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.pointerPressed: ✓ hover on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.pointerReleased: ✓ hover on Stepper: handed to the host's recognizer or handler, no NSEvent sent
+Surface.layoutFrameChanged: ✅
+Surface.margin: ✅
+Surface.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Surface.panUpdated: ✓ pan on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.pointerMoved: ✓ hover on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.pointerPressed: ✓ hover on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.pointerReleased: ✓ hover on Surface: handed to the host's recognizer or handler, no NSEvent sent
 Switch.layoutFrameChanged: ✅
 Switch.margin: ✅
 Switch.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.

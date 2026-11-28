@@ -12,8 +12,6 @@ DatePicker.accessibilityAdjusted: – UI Automation steps a range by its numbers
 Ellipse.height: ✅
 Ellipse.layoutDirection: ✓ read layoutDirection of Ellipse: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Ellipse.width: ✅
-Fill.presentationFrame: ✅
-Fill.rotationY: ✓ read rotationY of Fill: the host's own tip, checked against the projection it laid on the element
 Grid.accessibilityRole: ✅
 Grid.translationY: ✅
 HStack.tooltip: ✅
@@ -59,6 +57,8 @@ Spinner.minimumHeight: ✅
 Spinner.minimumWidth: ✅
 Spinner.pivotX: ✅
 Stepper.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Surface.presentationFrame: ✅
+Surface.rotationY: ✓ read rotationY of Surface: the host's own tip, checked against the projection it laid on the element
 Switch.height: ✅
 Switch.layoutDirection: ✅
 Switch.width: ✅

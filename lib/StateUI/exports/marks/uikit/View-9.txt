@@ -34,11 +34,6 @@ Ellipse.swipeThreshold: ✓ pan on Ellipse: the view's listening handed the reco
 Ellipse.swiped: ✓ pan on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Ellipse.tapped: ✓ pressDown on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Ellipse.transition: ✅
-Fill.swipeDirections: ✓ pan on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.swipeThreshold: ✓ pan on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.swiped: ✓ pan on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.tapped: ✓ pressDown on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.transition: ✅
 Grid.swipeDirections: ✓ pan on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.swipeThreshold: ✓ pan on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.swiped: ✓ pan on Grid: the view's listening handed the recognizer's states, no touch sent
@@ -148,6 +143,11 @@ Stepper.swipeThreshold: ✓ pan on Stepper: the view's listening handed the reco
 Stepper.swiped: ✓ pan on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.tapped: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.transition: ✅
+Surface.swipeDirections: ✓ pan on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.swipeThreshold: ✓ pan on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.swiped: ✓ pan on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.tapped: ✓ pressDown on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.transition: ✅
 Switch.swipeDirections: ✓ pan on Switch: the view's listening handed the recognizer's states, no touch sent
 Switch.swipeThreshold: ✓ pan on Switch: the view's listening handed the recognizer's states, no touch sent
 Switch.swiped: ✓ pan on Switch: the view's listening handed the recognizer's states, no touch sent

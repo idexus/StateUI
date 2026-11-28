@@ -6,7 +6,6 @@ CheckBox.language: ✅
 ColorPicker.language: ✅
 DatePicker.language: ✅
 Ellipse.language: ✅
-Fill.language: ✅
 Grid.language: ✅
 HStack.language: ✅
 Image.language: ✅
@@ -28,6 +27,7 @@ Slider.language: ✅
 Space.language: ✅
 Spinner.language: ✅
 Stepper.language: ✅
+Surface.language: ✅
 Switch.language: ✅
 Text.language: ✅
 TextEditor.language: ✅

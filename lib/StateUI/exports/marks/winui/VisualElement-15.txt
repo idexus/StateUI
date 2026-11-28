@@ -14,8 +14,6 @@ ColorPicker.pivotX: ✅
 DatePicker.scale: ✅
 DatePicker.zIndex: ✅
 Ellipse.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-Fill.accessibilityPresence: ✅
-Fill.isVisible: ✅
 Grid.ignoresInput: ✅
 Grid.rotation: ✅
 HStack.accessibilityHeading: ✅
@@ -60,6 +58,8 @@ Spinner.accessibilityActionPerformed: – UI Automation offers no action of an a
 Spinner.accessibilityActions: – UI Automation offers no action of an application's own words.
 Stepper.scale: ✅
 Stepper.zIndex: ✅
+Surface.accessibilityPresence: ✅
+Surface.isVisible: ✅
 Switch.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Text.ignoresInput: ✅
 Text.rotation: ✅

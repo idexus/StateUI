@@ -34,11 +34,6 @@ Ellipse.swipeThreshold: ✓ pan on Ellipse: handed to the host's recognizer or h
 Ellipse.swiped: ✓ pan on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.tapped: ✓ pressDown on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.transition: ✅
-Fill.swipeDirections: ✓ pan on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.swipeThreshold: ✓ pan on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.swiped: ✓ pan on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.tapped: ✓ pressDown on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.transition: ✅
 Grid.swipeDirections: ✓ pan on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.swipeThreshold: ✓ pan on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.swiped: ✓ pan on Grid: handed to the host's recognizer or handler, no NSEvent sent
@@ -148,6 +143,11 @@ Stepper.swipeThreshold: ✓ pan on Stepper: handed to the host's recognizer or h
 Stepper.swiped: ✓ pan on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.tapped: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.transition: ✅
+Surface.swipeDirections: ✓ pan on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.swipeThreshold: ✓ pan on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.swiped: ✓ pan on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.tapped: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.transition: ✅
 Switch.swipeDirections: ✓ pan on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.swipeThreshold: ✓ pan on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.swiped: ✓ pan on Switch: handed to the host's recognizer or handler, no NSEvent sent

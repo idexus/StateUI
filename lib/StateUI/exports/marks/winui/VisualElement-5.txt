@@ -15,8 +15,6 @@ Ellipse.maximumWidth: ✅
 Ellipse.minimumHeight: ✅
 Ellipse.minimumWidth: ✅
 Ellipse.pivotX: ✅
-Fill.scale: ✅
-Fill.zIndex: ✅
 Grid.accessibilityValue: ✅
 Grid.layoutDirection: ✅
 HStack.accessibilityHeading: ✅
@@ -64,6 +62,8 @@ Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.pivotY: ✅
 Stepper.tooltip: ✅
+Surface.scale: ✅
+Surface.zIndex: ✅
 Switch.maximumHeight: ✅
 Switch.maximumWidth: ✅
 Switch.minimumHeight: ✅

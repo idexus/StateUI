@@ -13,11 +13,6 @@ ColorPicker.rotationX: ✓ read rotationX of ColorPicker: the host's own tip, ch
 DatePicker.accessibilityHint: ✅
 DatePicker.translationX: ✅
 Ellipse.tooltip: ✅
-Fill.maximumHeight: ✅
-Fill.maximumWidth: ✅
-Fill.minimumHeight: ✅
-Fill.minimumWidth: ✅
-Fill.pivotX: ✅
 Grid.scale: ✅
 Grid.zIndex: ✅
 HStack.accessibilityRole: ✅
@@ -63,6 +58,11 @@ Space.rotationX: ✓ read rotationX of Space: the host's own tip, checked agains
 Spinner.accessibilityHeading: ✅
 Stepper.accessibilityHint: ✅
 Stepper.translationX: ✅
+Surface.maximumHeight: ✅
+Surface.maximumWidth: ✅
+Surface.minimumHeight: ✅
+Surface.minimumWidth: ✅
+Surface.pivotX: ✅
 Switch.tooltip: ✅
 Text.scale: ✅
 Text.zIndex: ✅

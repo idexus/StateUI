@@ -6,7 +6,6 @@ CheckBox.style: ✅
 ColorPicker.style: ✅
 DatePicker.style: ✅
 Ellipse.style: ✅
-Fill.style: ✅
 Grid.style: ✅
 HStack.style: ✅
 Image.style: ✅
@@ -28,6 +27,7 @@ Slider.style: ✅
 Space.style: ✅
 Spinner.style: ✅
 Stepper.style: ✅
+Surface.style: ✅
 Switch.style: ✅
 Text.style: ✅
 TextEditor.style: ✅

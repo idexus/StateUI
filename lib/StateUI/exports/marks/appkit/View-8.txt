@@ -27,10 +27,6 @@ Ellipse.interaction: ✓ pressDown on Ellipse: handed to the host's recognizer o
 Ellipse.tapCount: ✓ tap on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.tapped: ✓ tap on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.transition: ✅
-Fill.interaction: ✓ pressDown on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.tapCount: ✓ tap on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.tapped: ✓ tap on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.transition: ✅
 Grid.interaction: ✓ pressDown on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.tapCount: ✓ tap on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.tapped: ✓ tap on Grid: handed to the host's recognizer or handler, no NSEvent sent
@@ -117,6 +113,10 @@ Stepper.interaction: ✓ pressDown on Stepper: handed to the host's recognizer o
 Stepper.tapCount: ✓ tap on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.tapped: ✓ tap on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.transition: ✅
+Surface.interaction: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.tapCount: ✓ tap on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.tapped: ✓ tap on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.transition: ✅
 Switch.interaction: ✓ pressDown on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.tapCount: ✓ tap on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.tapped: ✓ tap on Switch: handed to the host's recognizer or handler, no NSEvent sent

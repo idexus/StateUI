@@ -30,9 +30,6 @@ Ellipse.droppedFileTypes: ✓ dropFiles on Ellipse: the relay's drop report told
 Ellipse.filesDropped: ✓ dropFiles on Ellipse: the relay's drop report told the driver's files, no drag WinUI began
 Ellipse.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Ellipse.presentationFrameChanged: ✅
-Fill.area: ✅
-Fill.dismissed: ✓ pressDown on Fill: the relay's report of the press handed to the host, no pointer sent
-Fill.layoutFrameChanged: ✅
 Grid.swipeDirections: ✓ pan on Grid: the relay's report of the press dragged handed to the host, no pointer sent
 Grid.swipeThreshold: ✓ pan on Grid: the relay's report of the press dragged handed to the host, no pointer sent
 Grid.swiped: ✓ pan on Grid: the relay's report of the press dragged handed to the host, no pointer sent
@@ -123,6 +120,9 @@ Stepper.swiped: ✓ pan on Stepper: the relay's report of the press dragged hand
 Stepper.tapCount: ✓ tap on Stepper: the relay's report of the tap handed to the host, no pointer sent
 Stepper.tapped: ✓ tap on Stepper: the relay's report of the tap handed to the host, no pointer sent
 Stepper.transitionID: ✅
+Surface.area: ✅
+Surface.dismissed: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
+Surface.layoutFrameChanged: ✅
 Switch.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Switch.pointerMoved: ✓ hover on Switch: the relay's report of the pointer handed to the host, no pointer sent
 Switch.pointerPressed: ✓ hover on Switch: the relay's report of the pointer handed to the host, no pointer sent

@@ -6,7 +6,6 @@ CheckBox.language: – AppKit gives a view no language of its own: VoiceOver rea
 ColorPicker.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 DatePicker.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Ellipse.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
-Fill.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Grid.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 HStack.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Image.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
@@ -28,6 +27,7 @@ Slider.language: – AppKit gives a view no language of its own: VoiceOver reads
 Space.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Spinner.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Stepper.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
+Surface.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Switch.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Text.language: ☑️ A text's words carry it for VoiceOver; AppKit gives no other view a language of its own.
 TextEditor.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.

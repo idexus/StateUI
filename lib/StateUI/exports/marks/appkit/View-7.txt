@@ -27,10 +27,6 @@ Ellipse.gridColumnSpan: ✅
 Ellipse.gridRowSpan: ✅
 Ellipse.layoutFrameChanged: ✅
 Ellipse.tapped: ✓ pressDown on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
-Fill.gridColumnSpan: ✅
-Fill.gridRowSpan: ✅
-Fill.layoutFrameChanged: ✅
-Fill.tapped: ✓ pressDown on Fill: handed to the host's recognizer or handler, no NSEvent sent
 Grid.gridColumnSpan: ✅
 Grid.gridRowSpan: ✅
 Grid.layoutFrameChanged: ✅
@@ -117,6 +113,10 @@ Stepper.gridColumnSpan: ✅
 Stepper.gridRowSpan: ✅
 Stepper.layoutFrameChanged: ✅
 Stepper.tapped: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
+Surface.gridColumnSpan: ✅
+Surface.gridRowSpan: ✅
+Surface.layoutFrameChanged: ✅
+Surface.tapped: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
 Switch.gridColumnSpan: ✅
 Switch.gridRowSpan: ✅
 Switch.layoutFrameChanged: ✅

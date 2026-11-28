@@ -46,15 +46,15 @@ struct MaterialsSample: SampleContent, ExampleContent {
             ZStack {
                 // Stripes of color behind the panels: what each lets through shows on them.
                 Grid {
-                    Fill(.tomato)
+                    Surface(.tomato)
                         .gridColumn(0)
-                    Fill(.gold)
+                    Surface(.gold)
                         .gridColumn(1)
-                    Fill(.steelBlue)
+                    Surface(.steelBlue)
                         .gridColumn(2)
-                    Fill(.white)
+                    Surface(.white)
                         .gridColumn(3)
-                    Fill(Palette.accent)
+                    Surface(Palette.accent)
                         .gridColumn(4)
                 }
                 .columns(.fill, .fill, .fill, .fill, .fill)

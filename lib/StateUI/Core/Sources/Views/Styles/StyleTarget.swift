@@ -99,9 +99,9 @@ extension Space: StyleTarget {
     /// Space's node type.
     public static var nodeType: NodeType { SpaceContract.nodeType }
 }
-extension Fill: StyleTarget {
+extension Surface: StyleTarget {
     /// Fill's node type.
-    public static var nodeType: NodeType { FillContract.nodeType }
+    public static var nodeType: NodeType { SurfaceContract.nodeType }
 }
 extension Grid: StyleTarget {
     /// Grid's node type.

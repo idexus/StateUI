@@ -9,7 +9,6 @@ ColorPicker.accessibilityPresence: ✅
 DatePicker.accessibilityRole: ✅
 Ellipse.ignoresInput: ✅
 Ellipse.translationX: ✓ read translationX of Ellipse: the host's own transform, checked against the layer it composed itself
-Fill.pivotY: ✓ read pivotY of Fill: the host's own transform, checked against the layer it composed itself
 Grid.accessibilityAdjusted: ✅
 HStack.layoutDirection: ✅
 HStack.presentationFrame: ✅
@@ -45,6 +44,7 @@ Space.accessibilityPresence: ✅
 Spinner.layoutFrame: ✅
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityRole: ✅
+Surface.pivotY: ✓ read pivotY of Surface: the host's own transform, checked against the layer it composed itself
 Switch.ignoresInput: ✅
 Switch.translationX: ✓ read translationX of Switch: the host's own transform, checked against the layer it composed itself
 Text.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.

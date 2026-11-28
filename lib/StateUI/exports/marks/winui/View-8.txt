@@ -27,12 +27,6 @@ DatePicker.presentationFrameChanged: ✅
 Ellipse.area: ✅
 Ellipse.dismissed: ✓ pressDown on Ellipse: the relay's report of the press handed to the host, no pointer sent
 Ellipse.layoutFrameChanged: ✅
-Fill.swipeDirections: ✓ pan on Fill: the relay's report of the press dragged handed to the host, no pointer sent
-Fill.swipeThreshold: ✓ pan on Fill: the relay's report of the press dragged handed to the host, no pointer sent
-Fill.swiped: ✓ pan on Fill: the relay's report of the press dragged handed to the host, no pointer sent
-Fill.tapCount: ✓ tap on Fill: the relay's report of the tap handed to the host, no pointer sent
-Fill.tapped: ✓ tap on Fill: the relay's report of the tap handed to the host, no pointer sent
-Fill.transitionID: ✅
 Grid.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Grid.pointerMoved: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
 Grid.pointerPressed: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
@@ -126,6 +120,12 @@ Stepper.longPressDuration: – WinUI's long press comes after the system's own t
 Stepper.pointerMoved: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent
 Stepper.pointerPressed: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent
 Stepper.pointerReleased: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent
+Surface.swipeDirections: ✓ pan on Surface: the relay's report of the press dragged handed to the host, no pointer sent
+Surface.swipeThreshold: ✓ pan on Surface: the relay's report of the press dragged handed to the host, no pointer sent
+Surface.swiped: ✓ pan on Surface: the relay's report of the press dragged handed to the host, no pointer sent
+Surface.tapCount: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent
+Surface.tapped: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent
+Surface.transitionID: ✅
 Switch.droppedFileTypes: ✓ dropFiles on Switch: the relay's drop report told the driver's files, no drag WinUI began
 Switch.filesDropped: ✓ dropFiles on Switch: the relay's drop report told the driver's files, no drag WinUI began
 Switch.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.

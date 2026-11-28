@@ -48,7 +48,6 @@ EngineAnimationSample.swift 0bddd2d74f2ff2c2
 EngineSample.swift 785c3bb904fdaa52
 EnvironmentSample.swift cb3fd389ce8ef814
 FilesSample.swift 2a39c84d37c9d924
-FillSample.swift 0139e896092e6483
 FoundationProbeSample.swift fcf69f5bc9919555
 GalleryViewSample.swift 2032f54ed70c5756
 GateSample.swift ff8b54aaadb027ca
@@ -85,7 +84,7 @@ LocalizationSample.swift f37e1db407c7fda9
 LongPressSample.swift 1736a6ebe132c0ce
 MainQueueSample.swift 142b7947497fae78
 MapSample.swift d32bc023839accaa
-MaterialsSample.swift 9bec51fd1229db7f
+MaterialsSample.swift e25efe5147b5cd03
 MenuBarSample.swift d88594b78fedd72a
 ModalSample.swift 65881265b86e4fc7
 MotionLawSample.swift f22680af32fd64e5
@@ -120,7 +119,7 @@ ScrollViewSample.swift 2047608c727ae793
 SearchFieldSample.swift 32903a70f555dea0
 SearchSample.swift fd737448d5b2cc94
 SelectableTextSample.swift 3b5cee010707d4ee
-SemanticsSample.swift cdaf65f079aebf0b
+SemanticsSample.swift 79158eb3f445f5bd
 ShapesSample.swift 0a0daae241a54fd5
 ShareSample.swift 61060e30815dd8e7
 SheetsSample.swift 982b656861dea4a0
@@ -134,6 +133,7 @@ StateClassSample.swift 1aafda814ae33894
 StateSample.swift 5f1b0502aeb5737a
 StepperSample.swift a1eb96147d1526c6
 StyleSample.swift 878007d72c10428b
+SurfaceSample.swift 5ff0258e924479bb
 SwipeSample.swift a47e2a0994f2b8f9
 SwitchSample.swift 95568f9a92fa5c38
 TabsSample.swift e353bda51337867b
@@ -160,4 +160,4 @@ WindowBarSample.swift 4801be95143b04c7
 WindowOverlaySample.swift 43067c08f70ca2c3
 WindowPhaseSample.swift f5aeb0c8a83c4455
 WindowSample.swift cd78b829d1bfac17
-ZStackSample.swift 43ff24c2af88034b
+ZStackSample.swift 741a1fb1f4594579

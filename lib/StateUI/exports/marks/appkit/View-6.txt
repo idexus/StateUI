@@ -34,11 +34,6 @@ Ellipse.gridColumn: ✅
 Ellipse.gridRow: ✅
 Ellipse.layoutFrameChanged: ✅
 Ellipse.transition: ✅
-Fill.dismissed: ✓ pressDown on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.gridColumn: ✅
-Fill.gridRow: ✅
-Fill.layoutFrameChanged: ✅
-Fill.transition: ✅
 Grid.dismissed: ✓ pressDown on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.gridColumn: ✅
 Grid.gridRow: ✅
@@ -146,6 +141,11 @@ Stepper.gridColumn: ✅
 Stepper.gridRow: ✅
 Stepper.layoutFrameChanged: ✅
 Stepper.transition: ✅
+Surface.dismissed: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.gridColumn: ✅
+Surface.gridRow: ✅
+Surface.layoutFrameChanged: ✅
+Surface.transition: ✅
 Switch.dismissed: ✓ pressDown on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.gridColumn: ✅
 Switch.gridRow: ✅

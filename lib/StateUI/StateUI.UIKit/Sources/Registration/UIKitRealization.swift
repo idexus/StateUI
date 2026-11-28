@@ -105,7 +105,7 @@ enum UIKitRealization {
             reason: "UIKit's time picker keeps no background color: one written reads back as none."),
         .partial(BackgroundElementContract.background, on: VStackContract.self, missing: Self.ovalGlass),
         .partial(BackgroundElementContract.background, on: ZStackContract.self, missing: Self.ovalGlass),
-        .partial(BackgroundElementContract.background, on: FillContract.self, missing: Self.ovalGlass),
+        .partial(BackgroundElementContract.background, on: SurfaceContract.self, missing: Self.ovalGlass),
         .partial(BackgroundElementContract.background, on: SpaceContract.self, missing: Self.ovalGlass),
         .partial(BackgroundElementContract.background, on: MotionLayoutContract.self, missing: Self.ovalGlass),
         .complete(MotionLayoutContract.itemDismissed),

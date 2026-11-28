@@ -11,7 +11,6 @@ ColorPicker.layoutFrame: ✅
 ColorPicker.translationY: ✓ read translationY of ColorPicker: the host's own transform, checked against the layer it composed itself
 DatePicker.rotation: ✓ read rotation of DatePicker: the host's own transform, checked against the layer it composed itself
 Ellipse.tooltip: ✅
-Fill.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Grid.height: ✅
 Grid.scale: ✓ read scale of Grid: the host's own transform, checked against the layer it composed itself
 Grid.width: ✅
@@ -47,6 +46,7 @@ Space.layoutFrame: ✅
 Space.translationY: ✓ read translationY of Space: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Stepper.rotation: ✓ read rotation of Stepper: the host's own transform, checked against the layer it composed itself
+Surface.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Switch.tooltip: ✅
 Text.layoutDirection: ✅
 TextEditor.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.

@@ -26,11 +26,11 @@ private struct Areas: ExampleContent {
             // differ asks, so the only closure this switch rebuilds is that one.
             ZStack {
                 // No area: the whole room, filled.
-                Fill(Palette.outline)
+                Surface(Palette.outline)
 
                 // The panel fills the area it names: the right half of the
                 // room, or 120 by 60 at 16, 16 whatever the room's size.
-                Fill(Color(hex: 0x1E88E5))
+                Surface(Color(hex: 0x1E88E5))
                     .area(proportional ? .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)) : .absolute(Rect(x: 16, y: 16, width: 120, height: 60)))
 
                 // Its natural size, where its alignments put it.

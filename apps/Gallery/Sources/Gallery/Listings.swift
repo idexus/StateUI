@@ -1255,11 +1255,11 @@ enum Listings {
                 // differ asks, so the only closure this switch rebuilds is that one.
                 ZStack {
                     // No area: the whole room, filled.
-                    Fill(Palette.outline)
+                    Surface(Palette.outline)
 
                     // The panel fills the area it names: the right half of the
                     // room, or 120 by 60 at 16, 16 whatever the room's size.
-                    Fill(Color(hex: 0x1E88E5))
+                    Surface(Color(hex: 0x1E88E5))
                         .area(proportional ? .proportional(Rect(x: 0.5, y: 0, width: 0.5, height: 1)) : .absolute(Rect(x: 16, y: 16, width: 120, height: 60)))
 
                     // Its natural size, where its alignments put it.
@@ -4178,99 +4178,6 @@ enum Listings {
                 }
 
                 Text(answer)
-            }
-        }
-        """#,
-        "FillSample": #"""
-        // Sources/Samples/Layout/FillSample.swift
-        /// Whether the room between the words is a space rather than a fill.
-        @State private var spaced = false
-
-        /// How many taps the clear fill heard.
-        @State private var taps = 0
-
-        var body: some View {
-            VStack {
-                SectionTitle("Offered or left")
-
-                // Along a stack a fill is as long as it says: the one between the words says nothing, so it gets no
-                // room and is gone; the one at the foot says 24 and stands 24 tall. A space pushes, taking the rest.
-                VStack {
-                    Text("Top")
-                    if spaced {
-                        Space()
-                            .background(Palette.accent)
-                            .shape(.roundedRectangle(10))
-                    } else {
-                        Fill(Palette.accent)
-                            .shape(.roundedRectangle(10))
-                    }
-                    Text("Bottom")
-                    Fill(Palette.brand)
-                        .height(24)
-                        .shape(.roundedRectangle(6))
-                }
-                .spacing(8)
-                .height(160)
-
-                Switch("A space, not a fill", isOn: $spaced)
-
-                SectionTitle("Across")
-
-                // As wide as it says, as tall as its row offers.
-                HStack {
-                    Fill(Palette.accent)
-                        .width(4)
-                    Text("Take the room you are given.")
-                        .fontAttributes(.italic)
-                        .padding(horizontal: 0, vertical: 8)
-                }
-                .spacing(10)
-
-                SectionTitle("Made of")
-
-                // Each over a stripe of color, so what it lets through shows.
-                Grid {
-                    tile("Color", Fill(Palette.accent), over: .tomato).gridColumn(0)
-                    tile("Gradient", Fill(Palette.identity), over: .gold).gridColumn(1)
-                    tile("Blur", Fill(.blur(.regular)), over: .steelBlue).gridColumn(2)
-                    tile("Glass", Fill(.glass(.regular)), over: .white).gridColumn(3)
-                }
-                .columns(.fill, .fill, .fill, .fill)
-                .height(110)
-                .shape(.roundedRectangle(14))
-                .clipsContent(true)
-
-                SectionTitle("For the hand")
-
-                // Clear, only outlined, it still hears a tap anywhere on it.
-                ZStack {
-                    Text(taps == 0 ? "Tap anywhere here" : taps == 1 ? "Tapped once" : "Tapped \(taps) times")
-                        .horizontalAlignment(.center)
-                        .verticalAlignment(.center)
-                    Fill()
-                        .shape(.roundedRectangle(14))
-                        .stroke(Palette.outline)
-                        .lineWidth(1)
-                        .onTapped { taps += 1 }
-                }
-                .height(80)
-            }
-            .spacing(12)
-        }
-
-        /// A rounded fill with its name in its middle, standing alike on every side in a stripe of `stripe`.
-        private func tile(_ name: String, _ fill: Fill, over stripe: Color) -> ZStack {
-            ZStack {
-                Fill(stripe)
-                fill
-                    .shape(.roundedRectangle(10))
-                    .margin(12)
-                Text(name)
-                    .fontSize(12)
-                    .fontWeight(.bold)
-                    .horizontalAlignment(.center)
-                    .verticalAlignment(.center)
             }
         }
         """#,
@@ -8473,15 +8380,15 @@ enum Listings {
                 ZStack {
                     // Stripes of color behind the panels: what each lets through shows on them.
                     Grid {
-                        Fill(.tomato)
+                        Surface(.tomato)
                             .gridColumn(0)
-                        Fill(.gold)
+                        Surface(.gold)
                             .gridColumn(1)
-                        Fill(.steelBlue)
+                        Surface(.steelBlue)
                             .gridColumn(2)
-                        Fill(.white)
+                        Surface(.white)
                             .gridColumn(3)
-                        Fill(Palette.accent)
+                        Surface(Palette.accent)
                             .gridColumn(4)
                     }
                     .columns(.fill, .fill, .fill, .fill, .fill)
@@ -11911,7 +11818,7 @@ enum Listings {
                 .horizontalAlignment(.center)
 
                 // A rule is decoration: a stop that would waste the user's time.
-                Fill(Palette.outline)
+                Surface(Palette.outline)
                     .height(1)
                     .accessibilityPresence(.hidden)
             }
@@ -13058,6 +12965,99 @@ enum Listings {
                 }
             }
             .horizontalAlignment(.start)
+        }
+        """#,
+        "SurfaceSample": #"""
+        // Sources/Samples/Layout/SurfaceSample.swift
+        /// Whether the room between the words is a space rather than a surface.
+        @State private var spaced = false
+
+        /// How many taps the clear surface heard.
+        @State private var taps = 0
+
+        var body: some View {
+            VStack {
+                SectionTitle("Offered or left")
+
+                // Along a stack a surface is as long as it says: the one between the words says nothing, so it gets no
+                // room and is gone; the one at the foot says 24 and stands 24 tall. A space pushes, taking the rest.
+                VStack {
+                    Text("Top")
+                    if spaced {
+                        Space()
+                            .background(Palette.accent)
+                            .shape(.roundedRectangle(10))
+                    } else {
+                        Surface(Palette.accent)
+                            .shape(.roundedRectangle(10))
+                    }
+                    Text("Bottom")
+                    Surface(Palette.brand)
+                        .height(24)
+                        .shape(.roundedRectangle(6))
+                }
+                .spacing(8)
+                .height(160)
+
+                Switch("A space, not a surface", isOn: $spaced)
+
+                SectionTitle("Across")
+
+                // As wide as it says, as tall as its row offers.
+                HStack {
+                    Surface(Palette.accent)
+                        .width(4)
+                    Text("Take the room you are given.")
+                        .fontAttributes(.italic)
+                        .padding(horizontal: 0, vertical: 8)
+                }
+                .spacing(10)
+
+                SectionTitle("Made of")
+
+                // Each over a stripe of color, so what it lets through shows.
+                Grid {
+                    tile("Color", Surface(Palette.accent), over: .tomato).gridColumn(0)
+                    tile("Gradient", Surface(Palette.identity), over: .gold).gridColumn(1)
+                    tile("Blur", Surface(.blur(.regular)), over: .steelBlue).gridColumn(2)
+                    tile("Glass", Surface(.glass(.regular)), over: .white).gridColumn(3)
+                }
+                .columns(.fill, .fill, .fill, .fill)
+                .height(110)
+                .shape(.roundedRectangle(14))
+                .clipsContent(true)
+
+                SectionTitle("For the hand")
+
+                // Clear, only outlined, it still hears a tap anywhere on it.
+                ZStack {
+                    Text(taps == 0 ? "Tap anywhere here" : taps == 1 ? "Tapped once" : "Tapped \(taps) times")
+                        .horizontalAlignment(.center)
+                        .verticalAlignment(.center)
+                    Surface()
+                        .shape(.roundedRectangle(14))
+                        .stroke(Palette.outline)
+                        .lineWidth(1)
+                        .onTapped { taps += 1 }
+                }
+                .height(80)
+            }
+            .spacing(12)
+        }
+
+        /// A rounded surface with its name in its middle, standing alike on every side in a stripe of `stripe`.
+        private func tile(_ name: String, _ surface: Surface, over stripe: Color) -> ZStack {
+            ZStack {
+                Surface(stripe)
+                surface
+                    .shape(.roundedRectangle(10))
+                    .margin(12)
+                Text(name)
+                    .fontSize(12)
+                    .fontWeight(.bold)
+                    .horizontalAlignment(.center)
+                    .verticalAlignment(.center)
+            }
         }
         """#,
         "SwipeSample": #"""

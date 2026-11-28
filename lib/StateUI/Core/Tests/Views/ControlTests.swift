@@ -268,9 +268,9 @@ final class ControlTests: XCTestCase {
                     .background(.blur(.thin))
                     .shape(.capsule)),
 
-            // A fill: the room it is offered made of its material, here a blur, in its box's shape and outlined.
-            ControlCase("Fill", source: "Fill.swift",
-                Fill(.blur(.regular))
+            // A surface: the room it is offered made of its material, here a blur, in its box's shape and outlined.
+            ControlCase("Surface", source: "Surface.swift",
+                Surface(.blur(.regular))
                     .shape(.capsule)
                     .stroke(.white)
                     .lineWidth(1)),

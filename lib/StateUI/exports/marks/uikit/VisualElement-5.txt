@@ -12,7 +12,6 @@ Ellipse.maximumWidth: ✅
 Ellipse.minimumHeight: ✅
 Ellipse.minimumWidth: ✅
 Ellipse.scaleX: ✓ read scaleX of Ellipse: the host's own transform, checked against the layer it composed itself
-Fill.layoutDirection: ✅
 Grid.accessibilityValue: ✅
 HStack.ignoresInput: ✅
 HStack.translationX: ✓ read translationX of HStack: the host's own transform, checked against the layer it composed itself
@@ -44,6 +43,7 @@ Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.scaleY: ✓ read scaleY of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityLabel: ✅
+Surface.layoutDirection: ✅
 Switch.maximumHeight: ✅
 Switch.maximumWidth: ✅
 Switch.minimumHeight: ✅

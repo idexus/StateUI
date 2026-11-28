@@ -21,7 +21,8 @@ final class AndroidRegistrationTests: XCTestCase {
             XCTAssertEqual(
                 realization.elements,
                 [
-                    "Spinner", "Button", "Canvas", "Capsule", "CheckBox", "DatePicker", "Separator", "Ellipse", "Fill",
+                    "Spinner", "Button", "Canvas", "Capsule", "CheckBox", "DatePicker", "Separator", "Ellipse",
+                    "Surface",
                     "Grid", "HStack", "Image", "ItemsView", "Link", "MotionLayout", "Text", "Line", "Path", "Polygon",
                     "Polyline",
                     "Rectangle",

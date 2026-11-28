@@ -9,7 +9,6 @@ DatePicker.accessibilityHeading: ☑️ UIKit marks a heading, not its level: ev
 Ellipse.height: ✅
 Ellipse.scale: ✓ read scale of Ellipse: the host's own transform, checked against the layer it composed itself
 Ellipse.width: ✅
-Fill.accessibilityPresence: ✅
 Grid.accessibilityRole: ✅
 HStack.maximumHeight: ✅
 HStack.maximumWidth: ✅
@@ -44,6 +43,7 @@ Spinner.minimumHeight: ✅
 Spinner.minimumWidth: ✅
 Spinner.scaleX: ✓ read scaleX of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+Surface.accessibilityPresence: ✅
 Switch.height: ✅
 Switch.scale: ✓ read scale of Switch: the host's own transform, checked against the layer it composed itself
 Switch.width: ✅

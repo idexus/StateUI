@@ -13,7 +13,6 @@ DatePicker.layoutFrame: ✅
 DatePicker.rotationX: ✓ read rotationX of DatePicker: the host's own tip, checked against the projection it laid on the element
 Ellipse.accessibilityHint: ✅
 Ellipse.translationX: ✅
-Fill.tooltip: ✅
 Grid.maximumHeight: ✅
 Grid.maximumWidth: ✅
 Grid.minimumHeight: ✅
@@ -60,6 +59,7 @@ Spinner.accessibilityRole: – A WinUI control is its own kind to assistive tech
 Spinner.translationY: ✅
 Stepper.layoutFrame: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own tip, checked against the projection it laid on the element
+Surface.tooltip: ✅
 Switch.accessibilityHint: ✅
 Switch.translationX: ✅
 Text.maximumHeight: ✅

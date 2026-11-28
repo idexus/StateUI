@@ -230,39 +230,6 @@ Ellipse.translationX: ✓ read translationX of Ellipse: the host's own transform
 Ellipse.translationY: ✓ read translationY of Ellipse: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Ellipse.width: ✅
 Ellipse.zIndex: ✅
-Fill.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-Fill.accessibilityActions: – ARIA offers no action of an application's own words.
-Fill.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-Fill.accessibilityHeading: ✅
-Fill.accessibilityHint: ✅
-Fill.accessibilityLabel: ✅
-Fill.accessibilityPresence: ✅
-Fill.accessibilityRole: ✅
-Fill.accessibilityValue: ✅
-Fill.height: ✅
-Fill.ignoresInput: ✅
-Fill.isVisible: ✅
-Fill.layoutDirection: ✅
-Fill.layoutFrame: ✅
-Fill.maximumHeight: ✅
-Fill.maximumWidth: ✅
-Fill.minimumHeight: ✅
-Fill.minimumWidth: ✅
-Fill.opacity: ✅
-Fill.pivotX: ✓ read pivotX of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.pivotY: ✓ read pivotY of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.presentationFrame: ✅
-Fill.rotation: ✓ read rotation of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.rotationX: ✓ read rotationX of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.rotationY: ✓ read rotationY of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.scale: ✓ read scale of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.scaleX: ✓ read scaleX of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.scaleY: ✓ read scaleY of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.tooltip: ✅
-Fill.translationX: ✓ read translationX of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.translationY: ✓ read translationY of Fill: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Fill.width: ✅
-Fill.zIndex: ✅
 Grid.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Grid.accessibilityActions: – ARIA offers no action of an application's own words.
 Grid.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -956,6 +923,39 @@ Stepper.translationX: ✓ read translationX of Stepper: the host's own transform
 Stepper.translationY: ✓ read translationY of Stepper: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Stepper.width: ✅
 Stepper.zIndex: ✅
+Surface.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Surface.accessibilityActions: – ARIA offers no action of an application's own words.
+Surface.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Surface.accessibilityHeading: ✅
+Surface.accessibilityHint: ✅
+Surface.accessibilityLabel: ✅
+Surface.accessibilityPresence: ✅
+Surface.accessibilityRole: ✅
+Surface.accessibilityValue: ✅
+Surface.height: ✅
+Surface.ignoresInput: ✅
+Surface.isVisible: ✅
+Surface.layoutDirection: ✅
+Surface.layoutFrame: ✅
+Surface.maximumHeight: ✅
+Surface.maximumWidth: ✅
+Surface.minimumHeight: ✅
+Surface.minimumWidth: ✅
+Surface.opacity: ✅
+Surface.pivotX: ✓ read pivotX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.pivotY: ✓ read pivotY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.presentationFrame: ✅
+Surface.rotation: ✓ read rotation of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.rotationX: ✓ read rotationX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.rotationY: ✓ read rotationY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.scale: ✓ read scale of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.scaleX: ✓ read scaleX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.scaleY: ✓ read scaleY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.tooltip: ✅
+Surface.translationX: ✓ read translationX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.translationY: ✓ read translationY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Surface.width: ✅
+Surface.zIndex: ✅
 Switch.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Switch.accessibilityActions: – ARIA offers no action of an application's own words.
 Switch.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

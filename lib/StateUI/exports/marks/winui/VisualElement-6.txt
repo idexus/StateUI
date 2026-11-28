@@ -13,8 +13,6 @@ DatePicker.accessibilityHeading: ✅
 Ellipse.maximumHeight: ✅
 Ellipse.maximumWidth: ✅
 Ellipse.pivotY: ✅
-Fill.accessibilityHeading: ✅
-Fill.scaleX: ✅
 Grid.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Grid.accessibilityActions: – UI Automation offers no action of an application's own words.
 HStack.accessibilityPresence: ✅
@@ -58,6 +56,8 @@ Space.translationY: ✅
 Spinner.ignoresInput: not realized
 Spinner.rotation: ✅
 Stepper.accessibilityHeading: ✅
+Surface.accessibilityHeading: ✅
+Surface.scaleX: ✅
 Switch.maximumHeight: ✅
 Switch.maximumWidth: ✅
 Switch.pivotY: ✅

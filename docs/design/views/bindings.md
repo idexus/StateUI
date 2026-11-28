@@ -171,7 +171,7 @@ A control's purpose value - a switch's state, a slider's value, a field's text,
 a picker's choice - is given in its initializer alone, as a value or as a
 state: `Switch($wifi)`, `TextField($name)`, `Slider(0.5)`,
 `Picker(sizes, selection: $size)`. No modifier writes it a second way, and no
-control is made without it but `Text()` of runs, `Fill()` and `Map()`, which
+control is made without it but `Text()` of runs, `Surface()` and `Map()`, which
 have a meaning of their own; `CheckBox($a).isOn($b)` does not compile. The
 initializer of a state builds on an internal modifier, so there is one body.
 A control's caption is its initializer's too - a button's, a switch's, a check

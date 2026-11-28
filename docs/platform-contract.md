@@ -103,7 +103,6 @@ of its members each meets, and why a cell is empty.
 | [ContextMenu](controls/ContextMenu.md) | structure | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [DatePicker](controls/DatePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Ellipse](controls/Ellipse.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Fill](controls/Fill.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Grid](controls/Grid.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [HStack](controls/HStack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Image](controls/Image.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -138,6 +137,7 @@ of its members each meets, and why a cell is empty.
 | [Spinner](controls/Spinner.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitView](controls/SplitView.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stepper](controls/Stepper.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Surface](controls/Surface.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Switch](controls/Switch.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TabView](controls/TabView.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Text](controls/Text.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -226,7 +226,7 @@ contract.
 | `ToolbarGroup` / `ToolbarButton` | `NSToolbarItem`; `NSMenuToolbarItem` overflow; at the page's foot a strip of native controls | `UIBarButtonItemGroup` / `UIBarButtonItem`; at the page's foot the navigation controller's `UIToolbar` | `Toolbar` `MenuItem`; at the page's foot a `Toolbar` of its own | a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`, a group's on a capsule; `AppBarButton` behind More; at the page's foot a `CommandBar` of its own | `GtkButton` in an `AdwHeaderBar`; at the page's foot in a `GtkActionBar`, `AdwToolbarView`'s bottom bar | `<button>` in an ARIA `toolbar`; at the page's foot a `toolbar` of its own |
 | `ToolbarToggle` | an `NSToolbarItem` showing its on picture, prominent while on with none; a checked `NSMenuItem` in the overflow | a `UIBarButtonItem` with `changesSelectionAsPrimaryAction`, `isSelected` while on | a checkable `Toolbar` `MenuItem`, its state on the bar by its on picture | a `ToggleButton` in a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`; `AppBarToggleButton` behind More | `GtkToggleButton` in an `AdwHeaderBar` | `<button aria-pressed>` in an ARIA `toolbar` |
 | `ToolbarLabel` | an `NSTextField` label as an `NSToolbarItem`'s view; a disabled `NSMenuItem` in the overflow | a `UIBarButtonItem` holding a label, off its shared background; a disabled `UIAction` in the overflow | a `TextView` as a `Toolbar` `MenuItem`'s action view | a `TextBlock` in a `CommandBar`'s `AppBarElementContainer` | a `GtkLabel` in an `AdwHeaderBar` or a `GtkActionBar` | `<span>` in an ARIA `toolbar` |
-| `ZStack` / `MotionLayout` / `Fill` / `Space` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid, one shared cell |
+| `ZStack` / `MotionLayout` / `Surface` / `Space` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid, one shared cell |
 | `VStack` / `HStack` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | flexbox |
 | `Grid` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid |
 | `ScrollView` | `NSScrollView` | `UIScrollView` | `ScrollView` / `HorizontalScrollView` | `ScrollViewer` | `GtkScrolledWindow` | `overflow: auto` |
@@ -483,7 +483,6 @@ Every control, and every part an application, its windows and its pages are made
 | [ColorPicker](controls/ColorPicker.md) | 90 | 48 ✅ · 3 ☑️ · 37 ✓ · 2 – | 43 ✅ · 3 ☑️ · 39 ✓ · 5 – | 90 – | 53 ✅ · 3 ☑️ · 28 ✓ · 6 – | 55 ✅ · 4 ☑️ · 24 ✓ · 7 – | 63 ✅ · 2 ☑️ · 21 ✓ · 4 – |
 | [DatePicker](controls/DatePicker.md) | 102 | 53 ✅ · 3 ☑️ · 38 ✓ · 8 – | 44 ✅ · 2 ☑️ · 39 ✓ · 13 – | 75 ✅ · 6 ☑️ · 15 ✓ · 4 – | 63 ✅ · 5 ☑️ · 28 ✓ · 6 – | 64 ✅ · 7 ☑️ · 24 ✓ · 7 – | 71 ✅ · 2 ☑️ · 21 ✓ · 7 – |
 | [Ellipse](controls/Ellipse.md) | 90 | 49 ✅ · 3 ☑️ · 37 ✓ · 1 – | 48 ✅ · 4 ☑️ · 37 ✓ · 1 – | 71 ✅ · 6 ☑️ · 10 ✓ · 2 – | 50 ✅ · 3 ☑️ · 30 ✓ · 7 – | 56 ✅ · 5 ☑️ · 22 ✓ · 7 – | 63 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [Fill](controls/Fill.md) | 85 | 45 ✅ · 2 ☑️ · 37 ✓ · 1 – | 44 ✅ · 3 ☑️ · 37 ✓ · 1 – | 68 ✅ · 5 ☑️ · 10 ✓ · 2 – | 48 ✅ · 3 ☑️ · 30 ✓ · 4 – | 53 ✅ · 3 ☑️ · 22 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Grid](controls/Grid.md) | 96 | 55 ✅ · 2 ☑️ · 37 ✓ · 1 – | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 77 ✅ · 5 ☑️ · 12 ✓ · 2 – | 59 ✅ · 3 ☑️ · 28 ✓ · 5 – | 61 ✅ · 3 ☑️ · 24 ✓ · 8 – | 70 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [HStack](controls/HStack.md) | 96 | 56 ✅ · 2 ☑️ · 36 ✓ · 1 – | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 77 ✅ · 5 ☑️ · 12 ✓ · 2 – | 60 ✅ · 3 ☑️ · 27 ✓ · 5 – | 61 ✅ · 3 ☑️ · 24 ✓ · 8 – | 70 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Image](controls/Image.md) | 85 | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 65 ✅ · 5 ☑️ · 10 ✓ · 2 – | 45 ✅ · 2 ☑️ · 30 ✓ · 7 – | 51 ✅ · 4 ☑️ · 22 ✓ · 7 – | 58 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -505,6 +504,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Space](controls/Space.md) | 85 | 45 ✅ · 2 ☑️ · 37 ✓ · 1 – | 44 ✅ · 3 ☑️ · 37 ✓ · 1 – | 68 ✅ · 5 ☑️ · 10 ✓ · 2 – | 48 ✅ · 3 ☑️ · 30 ✓ · 4 – | 53 ✅ · 3 ☑️ · 22 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Spinner](controls/Spinner.md) | 84 | 40 ✅ · 3 ☑️ · 38 ✓ · 3 – | 42 ✅ · 3 ☑️ · 37 ✓ · 2 – | 66 ✅ · 5 ☑️ · 10 ✓ · 2 – | 44 ✅ · 3 ☑️ · 29 ✓ · 7 – | 51 ✅ · 4 ☑️ · 22 ✓ · 7 – | 58 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stepper](controls/Stepper.md) | 92 | 50 ✅ · 3 ☑️ · 37 ✓ · 2 – | 45 ✅ · 3 ☑️ · 39 ✓ · 5 – | 68 ✅ · 5 ☑️ · 12 ✓ · 6 – | 54 ✅ · 4 ☑️ · 28 ✓ · 6 – | 57 ✅ · 4 ☑️ · 24 ✓ · 7 – | 66 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [Surface](controls/Surface.md) | 85 | 45 ✅ · 2 ☑️ · 37 ✓ · 1 – | 44 ✅ · 3 ☑️ · 37 ✓ · 1 – | 68 ✅ · 5 ☑️ · 10 ✓ · 2 – | 48 ✅ · 3 ☑️ · 30 ✓ · 4 – | 53 ✅ · 3 ☑️ · 22 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Switch](controls/Switch.md) | 93 | 50 ✅ · 3 ☑️ · 37 ✓ · 3 – | 46 ✅ · 3 ☑️ · 39 ✓ · 5 – | 69 ✅ · 6 ☑️ · 12 ✓ · 4 – | 56 ✅ · 3 ☑️ · 28 ✓ · 6 – | 57 ✅ · 3 ☑️ · 25 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Text](controls/Text.md) | 100 | 57 ✅ · 4 ☑️ · 37 ✓ · 1 – | 59 ✅ · 2 ☑️ · 37 ✓ · 1 – | 81 ✅ · 6 ☑️ · 10 ✓ · 1 – | 62 ✅ · 3 ☑️ · 29 ✓ · 6 – | 66 ✅ · 5 ☑️ · 23 ✓ · 6 – | 74 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TextEditor](controls/TextEditor.md) | 111 | 67 ✅ · 4 ☑️ · 37 ✓ · 3 – | 67 ✅ · 3 ☑️ · 39 ✓ · 2 – | 89 ✅ · 6 ☑️ · 12 ✓ · 2 – | 73 ✅ · 4 ☑️ · 28 ✓ · 6 – | 70 ✅ · 6 ☑️ · 28 ✓ · 7 – | 85 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -679,15 +679,14 @@ realizes the element and each of its members.
 
 `Anchor`, `Application`, `BottomBar`, `Button`, `ButtonMenu`, `Canvas`,
 `Capsule`, `CheckBox`, `ColorPicker`, `ContextMenu`, `DatePicker`, `Ellipse`,
-`Fill`, `Grid`, `HStack`, `Image`, `ItemsView`, `Line`, `Link`, `Map`,
-`MapMarker`, `Menu`, `MenuBar`, `MenuItem`, `MenuSeparator`, `MenuToggle`,
-`MotionLayout`, `NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`,
-`Polygon`, `Polyline`, `Popover`, `ProgressBar`, `Rectangle`, `Scene`,
-`ScrollView`, `SearchField`, `Separator`, `Sheet`, `Slider`, `Space`, `Spinner`,
-`SplitView`, `Stepper`, `Switch`, `TabView`, `Text`, `TextEditor`, `TextField`,
-`TextSpan`, `TextSpans`, `TimePicker`, `TitleView`, `ToolbarButton`,
-`ToolbarGroup`, `ToolbarLabel`, `ToolbarToggle`, `VStack`, `WebView`, `Window`,
-`ZStack`.
+`Grid`, `HStack`, `Image`, `ItemsView`, `Line`, `Link`, `Map`, `MapMarker`,
+`Menu`, `MenuBar`, `MenuItem`, `MenuSeparator`, `MenuToggle`, `MotionLayout`,
+`NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`, `Polygon`, `Polyline`,
+`Popover`, `ProgressBar`, `Rectangle`, `Scene`, `ScrollView`, `SearchField`,
+`Separator`, `Sheet`, `Slider`, `Space`, `Spinner`, `SplitView`, `Stepper`,
+`Surface`, `Switch`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`,
+`TextSpans`, `TimePicker`, `TitleView`, `ToolbarButton`, `ToolbarGroup`,
+`ToolbarLabel`, `ToolbarToggle`, `VStack`, `WebView`, `Window`, `ZStack`.
 
 ### Properties
 

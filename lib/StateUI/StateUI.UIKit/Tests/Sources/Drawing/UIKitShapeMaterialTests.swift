@@ -63,7 +63,7 @@ final class UIKitShapeMaterialTests: XCTestCase {
         let host = UIKitRuntime.running {
             VStack {
                 ZStack {
-                    Fill(Color(red: 255, green: 0, blue: 0))
+                    Surface(Color(red: 255, green: 0, blue: 0))
                     figure()
                 }
                 .width(120)

@@ -14,9 +14,6 @@ ColorPicker.rotation: ✅
 DatePicker.accessibilityLabel: ✅
 DatePicker.scaleY: ✅
 Ellipse.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Fill.height: ✅
-Fill.layoutDirection: ✓ read layoutDirection of Fill: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Fill.width: ✅
 Grid.presentationFrame: ✅
 Grid.rotationY: ✓ read rotationY of Grid: the host's own tip, checked against the projection it laid on the element
 HStack.accessibilityHint: ✅
@@ -58,6 +55,9 @@ Space.rotation: ✅
 Spinner.tooltip: ✅
 Stepper.accessibilityLabel: ✅
 Stepper.scaleY: ✅
+Surface.height: ✅
+Surface.layoutDirection: ✓ read layoutDirection of Surface: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+Surface.width: ✅
 Switch.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Text.presentationFrame: ✅
 Text.rotationY: ✓ read rotationY of Text: the host's own tip, checked against the projection it laid on the element

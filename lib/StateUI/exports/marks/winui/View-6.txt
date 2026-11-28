@@ -28,11 +28,6 @@ DatePicker.panUpdated: ✓ pan on DatePicker: the relay's report of the press dr
 Ellipse.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Ellipse.layoutBody: ✅
 Ellipse.presentationSample: ✅
-Fill.gridColumn: ✅
-Fill.gridRow: ✅
-Fill.layoutFrameChanged: ✅
-Fill.tapped: ✓ pressDown on Fill: the relay's report of the press handed to the host, no pointer sent
-Fill.transition: ✅
 Grid.pinchUpdated: ✓ pinch on Grid: the relay's report of the manipulation handed to the host, no touch sent
 Grid.tapped: ✓ pressDown on Grid: the relay's report of the press handed to the host, no pointer sent
 Grid.transitionScope: ✅
@@ -124,6 +119,11 @@ Spinner.transition: ✅
 Stepper.pinchUpdated: ✓ pinch on Stepper: the relay's report of the manipulation handed to the host, no touch sent
 Stepper.tapped: ✓ pressDown on Stepper: the relay's report of the press handed to the host, no pointer sent
 Stepper.transitionScope: ✅
+Surface.gridColumn: ✅
+Surface.gridRow: ✅
+Surface.layoutFrameChanged: ✅
+Surface.tapped: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
+Surface.transition: ✅
 Switch.dragEnded: ✓ dragAndDrop on Switch: the relay's drag reports told by the driver, no drag WinUI began
 Switch.dragStarting: ✓ dragAndDrop on Switch: the relay's drag reports told by the driver, no drag WinUI began
 Switch.dragText: ✓ dragAndDrop on Switch: the relay's drag reports told by the driver, no drag WinUI began

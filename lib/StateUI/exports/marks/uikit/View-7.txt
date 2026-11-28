@@ -27,10 +27,6 @@ Ellipse.gridColumnSpan: ✅
 Ellipse.gridRowSpan: ✅
 Ellipse.layoutFrameChanged: ✅
 Ellipse.tapped: ✓ pressDown on Ellipse: the view's listening handed the recognizer's states, no touch sent
-Fill.gridColumnSpan: ✅
-Fill.gridRowSpan: ✅
-Fill.layoutFrameChanged: ✅
-Fill.tapped: ✓ pressDown on Fill: the view's listening handed the recognizer's states, no touch sent
 Grid.gridColumnSpan: ✅
 Grid.gridRowSpan: ✅
 Grid.layoutFrameChanged: ✅
@@ -117,6 +113,10 @@ Stepper.gridColumnSpan: ✅
 Stepper.gridRowSpan: ✅
 Stepper.layoutFrameChanged: ✅
 Stepper.tapped: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
+Surface.gridColumnSpan: ✅
+Surface.gridRowSpan: ✅
+Surface.layoutFrameChanged: ✅
+Surface.tapped: ✓ pressDown on Surface: the view's listening handed the recognizer's states, no touch sent
 Switch.gridColumnSpan: ✅
 Switch.gridRowSpan: ✅
 Switch.layoutFrameChanged: ✅

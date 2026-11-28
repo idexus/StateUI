@@ -8,7 +8,6 @@ ColorPicker.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - 
 DatePicker.zIndex: ✅
 Ellipse.opacity: ✅
 Ellipse.rotationY: ✓ read rotationY of Ellipse: the host's own transform, checked against the layer it composed itself
-Fill.accessibilityPresence: ✅
 Grid.accessibilityHint: ✅
 HStack.maximumHeight: ✅
 HStack.maximumWidth: ✅
@@ -44,6 +43,7 @@ Spinner.height: ✅
 Spinner.scale: ✓ read scale of Spinner: the host's own transform, checked against the layer it composed itself
 Spinner.width: ✅
 Stepper.zIndex: ✅
+Surface.accessibilityPresence: ✅
 Switch.opacity: ✅
 Switch.rotationY: ✓ read rotationY of Switch: the host's own transform, checked against the layer it composed itself
 Text.ignoresInput: ✅

@@ -14,7 +14,7 @@
 /// children leaves it none; `.minimumWidth` or `.minimumHeight` keeps it a gap at least that long, and a length it
 /// states along the stack stops it growing. Being room, it may be drawn: `Space().background(.blur(.thin))` is the
 /// rest of a stack made of a blur, in its box's `.shape`, outlined by `.stroke`. Room that takes only what it is
-/// offered is a `Fill`.
+/// offered is a `Surface`.
 ///
 /// Design: docs/design/host/layout.md#a-space
 public struct Space: ElementView, BorderElement {

@@ -10,8 +10,6 @@ ColorPicker.pivotX: ✓ read pivotX of ColorPicker: the host's own transform, ch
 DatePicker.accessibilityActionPerformed: ✅
 DatePicker.accessibilityActions: ✅
 Ellipse.presentationFrame: ✅
-Fill.isVisible: ✅
-Fill.rotationX: ✓ read rotationX of Fill: the host's own transform, checked against the layer it composed itself
 Grid.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 HStack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Image.opacity: ✅
@@ -43,6 +41,8 @@ Space.pivotX: ✓ read pivotX of Space: the host's own transform, checked agains
 Spinner.zIndex: ✅
 Stepper.accessibilityActionPerformed: ✅
 Stepper.accessibilityActions: ✅
+Surface.isVisible: ✅
+Surface.rotationX: ✓ read rotationX of Surface: the host's own transform, checked against the layer it composed itself
 Switch.presentationFrame: ✅
 Text.accessibilityHint: ✅
 TextEditor.isVisible: ✅

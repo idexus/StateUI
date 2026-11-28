@@ -15,7 +15,6 @@ DatePicker.minimumWidth: ✅
 DatePicker.pivotX: ✅
 Ellipse.scale: ✅
 Ellipse.zIndex: ✅
-Fill.accessibilityValue: ✅
 Grid.accessibilityPresence: ✅
 Grid.isVisible: ✅
 HStack.maximumHeight: ✅
@@ -62,6 +61,7 @@ Stepper.maximumWidth: ✅
 Stepper.minimumHeight: ✅
 Stepper.minimumWidth: ✅
 Stepper.pivotX: ✅
+Surface.accessibilityValue: ✅
 Switch.scale: ✅
 Switch.zIndex: ✅
 Text.accessibilityPresence: ✅

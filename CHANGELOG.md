@@ -251,6 +251,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `MenuItemElement`. For a host, the act showing the application in a theme is `ApplicationContract.useTheme`, where
   it was `useColorScheme`, and a toolbar group's pane is `ToolbarGroupContract.pane`, where it was `part`. The
   contracts' names follow, and with them the dictionary's pages and every host's marks.
+- **A surface says what it is.** The view that takes the room it is offered, made of a material, is a `Surface`, where
+  it was a `Fill`: `Surface(.blur(.regular))`, styled by `Style<Surface>`, its contract `SurfaceContract` and its node
+  type `"Surface"`. A shape's `fill` stays what paints its inside. The dictionary's page and every host's marks
+  follow.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and

@@ -9,8 +9,6 @@ DatePicker.maximumHeight: ✅
 DatePicker.maximumWidth: ✅
 DatePicker.scaleY: ✓ read scaleY of DatePicker: the host's own transform, checked against the layer it composed itself
 Ellipse.pivotX: ✓ read pivotX of Ellipse: the host's own transform, checked against the layer it composed itself
-Fill.accessibilityActionPerformed: ✅
-Fill.accessibilityActions: ✅
 Grid.layoutDirection: ✅
 Grid.presentationFrame: ✅
 HStack.rotation: ✓ read rotation of HStack: the host's own transform, checked against the layer it composed itself
@@ -43,6 +41,8 @@ Spinner.pivotY: ✓ read pivotY of Spinner: the host's own transform, checked ag
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.scaleY: ✓ read scaleY of Stepper: the host's own transform, checked against the layer it composed itself
+Surface.accessibilityActionPerformed: ✅
+Surface.accessibilityActions: ✅
 Switch.pivotX: ✓ read pivotX of Switch: the host's own transform, checked against the layer it composed itself
 Text.opacity: ✅
 Text.rotationY: ✓ read rotationY of Text: the host's own transform, checked against the layer it composed itself

@@ -59,11 +59,6 @@ Ellipse
   lineCap
   lineWidth
   stroke
-Fill
-  background
-  lineWidth
-  shape
-  stroke
 Grid
   background
   clipsContent
@@ -274,6 +269,11 @@ Stepper
   step
   value
   valueChanged()
+Surface
+  background
+  lineWidth
+  shape
+  stroke
 Switch
   isOn
   text

@@ -13,8 +13,6 @@ DatePicker.accessibilityActionPerformed: – UI Automation offers no action of a
 DatePicker.accessibilityActions: – UI Automation offers no action of an application's own words.
 Ellipse.accessibilityPresence: ✅
 Ellipse.opacity: ✅
-Fill.layoutFrame: ✅
-Fill.rotationX: ✓ read rotationX of Fill: the host's own tip, checked against the projection it laid on the element
 Grid.accessibilityHint: ✅
 Grid.translationX: ✅
 HStack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
@@ -57,6 +55,8 @@ Spinner.layoutDirection: ✓ read layoutDirection of Spinner: the direction the 
 Spinner.width: ✅
 Stepper.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Stepper.accessibilityActions: – UI Automation offers no action of an application's own words.
+Surface.layoutFrame: ✅
+Surface.rotationX: ✓ read rotationX of Surface: the host's own tip, checked against the projection it laid on the element
 Switch.accessibilityPresence: ✅
 Switch.opacity: ✅
 Text.accessibilityHint: ✅

@@ -11,7 +11,6 @@ ColorPicker.accessibilityValue: ✅
 DatePicker.layoutFrame: ✅
 DatePicker.translationY: ✓ read translationY of DatePicker: the host's own transform, checked against the layer it composed itself
 Ellipse.rotation: ✓ read rotation of Ellipse: the host's own transform, checked against the layer it composed itself
-Fill.tooltip: ✅
 Grid.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 HStack.opacity: ✅
 HStack.rotationY: ✓ read rotationY of HStack: the host's own transform, checked against the layer it composed itself
@@ -44,6 +43,7 @@ Spinner.isVisible: ✅
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.layoutFrame: ✅
 Stepper.translationY: ✓ read translationY of Stepper: the host's own transform, checked against the layer it composed itself
+Surface.tooltip: ✅
 Switch.rotation: ✓ read rotation of Switch: the host's own transform, checked against the layer it composed itself
 Text.maximumHeight: ✅
 Text.maximumWidth: ✅

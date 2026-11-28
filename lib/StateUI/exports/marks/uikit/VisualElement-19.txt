@@ -10,7 +10,6 @@ ColorPicker.presentationFrame: ✅
 DatePicker.isVisible: ✅
 DatePicker.rotationX: ✓ read rotationX of DatePicker: the host's own transform, checked against the layer it composed itself
 Ellipse.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-Fill.accessibilityLabel: ✅
 Grid.maximumHeight: ✅
 Grid.maximumWidth: ✅
 Grid.minimumHeight: ✅
@@ -46,6 +45,7 @@ Space.presentationFrame: ✅
 Spinner.accessibilityPresence: ✅
 Stepper.isVisible: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own transform, checked against the layer it composed itself
+Surface.accessibilityLabel: ✅
 Switch.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Text.pivotX: ✓ read pivotX of Text: the host's own transform, checked against the layer it composed itself
 TextEditor.accessibilityLabel: ✅

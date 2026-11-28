@@ -63,7 +63,7 @@
         SpinnerContract.self, AnchorContract.self, ApplicationContract.self, BottomBarContract.self,
         ButtonContract.self, ButtonMenuContract.self, CanvasContract.self, CapsuleContract.self, CheckBoxContract.self,
         ColorPickerContract.self, ContextMenuContract.self, DatePickerContract.self,
-        EllipseContract.self, FillContract.self, GridContract.self, HStackContract.self, ImageContract.self,
+        EllipseContract.self, SurfaceContract.self, GridContract.self, HStackContract.self, ImageContract.self,
         ItemsViewContract.self,
         TextContract.self,
         MotionLayoutContract.self, LineContract.self, LinkContract.self, MapContract.self, MenuBarContract.self,

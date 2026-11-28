@@ -27,12 +27,6 @@ DatePicker.transition: ✅
 Ellipse.pinchUpdated: ✓ pinch on Ellipse: the relay's report of the manipulation handed to the host, no touch sent
 Ellipse.tapped: ✓ pressDown on Ellipse: the relay's report of the press handed to the host, no pointer sent
 Ellipse.transitionScope: ✅
-Fill.dragEnded: ✓ dragAndDrop on Fill: the relay's drag reports told by the driver, no drag WinUI began
-Fill.dragStarting: ✓ dragAndDrop on Fill: the relay's drag reports told by the driver, no drag WinUI began
-Fill.dragText: ✓ dragAndDrop on Fill: the relay's drag reports told by the driver, no drag WinUI began
-Fill.isDraggable: ✓ dragAndDrop on Fill: the relay's drag reports told by the driver, no drag WinUI began
-Fill.panTouchCount: ✓ pan on Fill: the relay's report of the press dragged handed to the host, no pointer sent
-Fill.panUpdated: ✓ pan on Fill: the relay's report of the press dragged handed to the host, no pointer sent
 Grid.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Grid.layoutBody: ✅
 Grid.presentationSample: ✅
@@ -127,6 +121,12 @@ Spinner.panUpdated: ✓ pan on Spinner: the relay's report of the press dragged 
 Stepper.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Stepper.layoutBody: ✅
 Stepper.presentationSample: ✅
+Surface.dragEnded: ✓ dragAndDrop on Surface: the relay's drag reports told by the driver, no drag WinUI began
+Surface.dragStarting: ✓ dragAndDrop on Surface: the relay's drag reports told by the driver, no drag WinUI began
+Surface.dragText: ✓ dragAndDrop on Surface: the relay's drag reports told by the driver, no drag WinUI began
+Surface.isDraggable: ✓ dragAndDrop on Surface: the relay's drag reports told by the driver, no drag WinUI began
+Surface.panTouchCount: ✓ pan on Surface: the relay's report of the press dragged handed to the host, no pointer sent
+Surface.panUpdated: ✓ pan on Surface: the relay's report of the press dragged handed to the host, no pointer sent
 Switch.gridColumn: ✅
 Switch.gridRow: ✅
 Switch.layoutFrameChanged: ✅

@@ -71,7 +71,7 @@ Swift protocols behind them refine each other.
 ```text
   VisualElement        every TextAlignmentElement, every View
   View                 Button, Canvas, CheckBox, ColorPicker, DatePicker,
-                       Fill, Image, ItemsView, Link, Map, Picker,
+                       Surface, Image, ItemsView, Link, Map, Picker,
                        ProgressBar, ScrollView, Separator, Slider, Space,
                        Spinner, Stepper, Switch, Text, TimePicker, WebView,
                        every Layout, every Shape, every TextInput
@@ -102,7 +102,7 @@ Swift protocols behind them refine each other.
   PlaceholderElement   Picker, every TextInput
   PaddingElement       Button, ScrollView, Text, ToolbarButton,
                        ToolbarGroup, ToolbarToggle, every Layout
-  BorderElement        Button, Fill, ScrollView, SearchField, Space,
+  BorderElement        Button, Surface, ScrollView, SearchField, Space,
                        TextEditor, TextField, ToolbarButton, ToolbarGroup,
                        ToolbarToggle, every Layout
   BackgroundElement    TextSpan, ToolbarButton, ToolbarGroup, ToolbarToggle,

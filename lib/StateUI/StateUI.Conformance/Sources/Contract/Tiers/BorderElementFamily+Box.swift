@@ -8,9 +8,9 @@
 /// and the shape the outline follows. A button's own face may stand inside an outline, a layout's nothing.
 /// Design: docs/design/host/conformance.md#a-drawing-read-by-its-colors
 extension BorderElementFamily {
-    /// The layouts, a space and a fill, whose box StateUI draws, and a button.
+    /// The layouts, a space and a surface, whose box StateUI draws, and a button.
     static let drawnBoxes: Set<String> = [
-        "Button", "Fill", "Grid", "HStack", "MotionLayout", "ScrollView", "Space", "VStack", "ZStack",
+        "Button", "Surface", "Grid", "HStack", "MotionLayout", "ScrollView", "Space", "VStack", "ZStack",
     ]
 
     /// Whether `color`, inside `element`'s outline, is none of the outline: nothing at all in a layout, anything but

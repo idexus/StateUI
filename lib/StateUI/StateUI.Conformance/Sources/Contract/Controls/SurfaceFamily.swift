@@ -4,59 +4,59 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `FillContract` on a host: a fill is made of its material, showing another as the tree writes it, takes the room a
-/// ZStack offers it, and along a stack takes no room of its own - that case made for both stacks.
-@_spi(Host) public enum FillFamily: ConformanceFamily {
-    public static let name = "Fill"
+/// `SurfaceContract` on a host: a surface is made of its material, showing another as the tree writes it, takes the
+/// room a ZStack offers it, and along a stack takes no room of its own - that case made for both stacks.
+@_spi(Host) public enum SurfaceFamily: ConformanceFamily {
+    public static let name = "Surface"
 
     public static var cases: [ConformanceCase] {
         [
-            MemberCases.standsAlone("Fill"), madeOfItsMaterial, takesTheRoomOffered,
+            MemberCases.standsAlone("Surface"), madeOfItsMaterial, takesTheRoomOffered,
             takesNoRoomAlong("HStack"), takesNoRoomAlong("VStack"),
         ]
     }
 
-    /// A fill is made of the color the tree gives it, corner to corner, and then of the one the tree writes.
+    /// A surface is made of the color the tree gives it, corner to corner, and then of the one the tree writes.
     @MainActor
     static var madeOfItsMaterial: ConformanceCase {
         ConformanceCase("aFillIsMadeOfItsMaterial", proves: [
-            VerdictSubject(FillContract.self),
-        ], needs: [VerdictSubject(BackgroundElementContract.background, on: "Fill"), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            VerdictSubject(SurfaceContract.self),
+        ], needs: [VerdictSubject(BackgroundElementContract.background, on: "Surface"), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let warm = State(wrappedValue: true)
             s.start {
                 VStack {
-                    Fill(warm.wrappedValue ? Color.red : Color.blue)
+                    Surface(warm.wrappedValue ? Color.red : Color.blue)
                         .width(100)
                         .height(40)
-                        .id("fill")
+                        .id("surface")
                     Button("Cool").onClicked { warm.wrappedValue = false }.id("change")
                 }
                 .horizontalAlignment(.start)
             }
-            let fill = try s.element("fill")
+            let surface = try s.element("surface")
 
-            try s.settle { try s.shows(.red, on: fill, at: Point(x: 50, y: 20)) }
-            s.expect(try s.color(of: fill, at: Point(x: 50, y: 20)), shows: .red, "its middle, its material")
+            try s.settle { try s.shows(.red, on: surface, at: Point(x: 50, y: 20)) }
+            s.expect(try s.color(of: surface, at: Point(x: 50, y: 20)), shows: .red, "its middle, its material")
             s.expect(
-                try s.color(of: fill, at: Point(x: 2, y: 2)), shows: .red, "its corner: a fill given no shape is a rectangle")
+                try s.color(of: surface, at: Point(x: 2, y: 2)), shows: .red, "its corner: a surface given no shape is a rectangle")
 
             try s.perform(.activate, on: s.element("change"))
-            try s.settle { try s.shows(.blue, on: fill, at: Point(x: 50, y: 20)) }
-            s.expect(try s.color(of: fill, at: Point(x: 50, y: 20)), shows: .blue, "the material the tree wrote")
+            try s.settle { try s.shows(.blue, on: surface, at: Point(x: 50, y: 20)) }
+            s.expect(try s.color(of: surface, at: Point(x: 50, y: 20)), shows: .blue, "the material the tree wrote")
         }
     }
 
-    /// In a ZStack 120 by 80 a fill stating no size stands in the whole room.
+    /// In a ZStack 120 by 80 a surface stating no size stands in the whole room.
     @MainActor
     static var takesTheRoomOffered: ConformanceCase {
         ConformanceCase("aFillTakesTheRoomAZStackOffers", proves: [
-            VerdictSubject(FillContract.self),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Fill")]) { s in
+            VerdictSubject(SurfaceContract.self),
+        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Surface")]) { s in
             let frames = Received<[Double]>()
             s.start {
                 VStack {
                     ZStack {
-                        Fill(.blue)
+                        Surface(.blue)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                     }
                     .width(120)
@@ -70,19 +70,19 @@
         }
     }
 
-    /// In a stack 200 long, a fill stating no length and a box of 20, 8 apart: the fill takes no room along the stack,
-    /// so the box stands at 8.
+    /// In a stack 200 long, a surface stating no length and a box of 20, 8 apart: the surface takes no room along the
+    /// stack, so the box stands at 8.
     @MainActor
     static func takesNoRoomAlong(_ stack: String) -> ConformanceCase {
         ConformanceCase("\(stack).aFillTakesNoRoomAlongItsStack", proves: [
-            VerdictSubject(FillContract.self),
+            VerdictSubject(SurfaceContract.self),
         ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
             let last = Received<[Double]>()
             s.start {
                 VStack {
                     Stacked.stack(stack, spacing: 8) {
                         [
-                            Fill(.blue),
+                            Surface(.blue),
                             Rectangle()
                                 .fill(.red)
                                 .width(20)
@@ -98,7 +98,7 @@
             }
             let along = stack == "HStack" ? 0 : 1
             s.settle { last.values.last.map(ViewFrameReport.place)?[along] == 8 }
-            s.expect(last.values.last.map(ViewFrameReport.place)?[along], 8, "right after the fill and the spacing")
+            s.expect(last.values.last.map(ViewFrameReport.place)?[along], 8, "right after the surface and the spacing")
         }
     }
 }

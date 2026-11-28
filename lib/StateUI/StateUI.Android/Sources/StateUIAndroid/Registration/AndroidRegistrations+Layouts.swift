@@ -54,9 +54,9 @@ extension AndroidRegistrations {
             layout.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
         }
 
-        // A fill is a box of its own that holds nothing, drawn as a layout's box.
-        // Design: docs/design/host/layout.md#a-fill
-        registry.add(FillContract.self, create: { _ in AndroidZStackView() }) { fill in
+        // A surface is a box of its own that holds nothing, drawn as a layout's box.
+        // Design: docs/design/host/layout.md#a-surface
+        registry.add(SurfaceContract.self, create: { _ in AndroidZStackView() }) { fill in
             fill.applies(outlineMembers) { view, values in applyBox(view, values) }
             fill.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
         }
@@ -104,7 +104,7 @@ extension AndroidRegistrations {
         }
     }
 
-    /// What a space or a fill takes of its box: its outline and its shape - it holds nothing to cut.
+    /// What a space or a surface takes of its box: its outline and its shape - it holds nothing to cut.
     private static let outlineMembers = PropertyList(
         BorderElementContract.stroke, BorderElementContract.lineWidth, BorderElementContract.shape)
 

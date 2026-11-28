@@ -14,8 +14,6 @@ ColorPicker.zIndex: ✅
 DatePicker.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Ellipse.accessibilityPresence: ✅
 Ellipse.isVisible: ✅
-Fill.ignoresInput: ✅
-Fill.rotation: ✅
 Grid.accessibilityLabel: ✅
 Grid.scaleY: ✅
 HStack.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
@@ -59,6 +57,8 @@ Space.zIndex: ✅
 Spinner.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Spinner.opacity: ✅
 Stepper.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Surface.ignoresInput: ✅
+Surface.rotation: ✅
 Switch.accessibilityPresence: ✅
 Switch.isVisible: ✅
 Text.accessibilityLabel: ✅

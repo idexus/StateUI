@@ -6,7 +6,6 @@ CheckBox.accessibilityIdentifier: ✅
 ColorPicker.accessibilityIdentifier: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 DatePicker.accessibilityIdentifier: ✅
 Ellipse.accessibilityIdentifier: ✅
-Fill.accessibilityIdentifier: ✅
 Grid.accessibilityIdentifier: ✅
 HStack.accessibilityIdentifier: ✅
 Image.accessibilityIdentifier: ✅
@@ -32,6 +31,7 @@ Space.accessibilityIdentifier: ✅
 Spinner.accessibilityIdentifier: ✅
 SplitView.accessibilityIdentifier: ✅
 Stepper.accessibilityIdentifier: ✅
+Surface.accessibilityIdentifier: ✅
 Switch.accessibilityIdentifier: ✅
 TabView.accessibilityIdentifier: ✅
 Text.accessibilityIdentifier: ✅

@@ -77,7 +77,7 @@ final class WebShapeRoomTests: XCTestCase {
     func testAFigureMadeOfABlurIsCutToItsFigure() throws {
         let host = WebRuntime.running {
             ZStack {
-                Fill(.steelBlue)
+                Surface(.steelBlue)
                 Ellipse()
                     .fill(.blur(.thin))
                     .width(80)

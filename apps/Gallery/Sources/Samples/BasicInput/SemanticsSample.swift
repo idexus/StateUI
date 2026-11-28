@@ -204,7 +204,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
 
             // A rule is decoration: a stop that would waste the user's time.
-            Fill(Palette.outline)
+            Surface(Palette.outline)
                 .height(1)
                 .accessibilityPresence(.hidden)
         }

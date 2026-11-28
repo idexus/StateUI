@@ -12,7 +12,6 @@ ColorPicker.layoutDirection: ✅
 DatePicker.accessibilityValue: – AppKit's date picker says its own date to assistive technology, over any value given.
 Ellipse.layoutFrame: ✅
 Ellipse.translationY: ✓ read translationY of Ellipse: the host's own transform, checked against the layer it composed itself
-Fill.rotation: ✓ read rotation of Fill: the host's own transform, checked against the layer it composed itself
 Grid.tooltip: ✅
 HStack.zIndex: ✅
 Image.isVisible: ✅
@@ -47,6 +46,7 @@ Slider.scaleX: ✓ read scaleX of Slider: the host's own transform, checked agai
 Space.layoutDirection: ✅
 Spinner.presentationFrame: ✅
 Stepper.accessibilityValue: ✅
+Surface.rotation: ✓ read rotation of Surface: the host's own transform, checked against the layer it composed itself
 Switch.layoutFrame: ✅
 Switch.translationY: ✓ read translationY of Switch: the host's own transform, checked against the layer it composed itself
 Text.accessibilityLabel: ✅

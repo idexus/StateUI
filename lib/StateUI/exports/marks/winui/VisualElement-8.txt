@@ -13,8 +13,6 @@ DatePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves 
 DatePicker.opacity: ✅
 Ellipse.layoutFrame: ✅
 Ellipse.rotationX: ✓ read rotationX of Ellipse: the host's own tip, checked against the projection it laid on the element
-Fill.accessibilityHint: ✅
-Fill.translationX: ✅
 Grid.tooltip: ✅
 HStack.height: ✅
 HStack.layoutDirection: ✓ read layoutDirection of HStack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
@@ -60,6 +58,8 @@ Spinner.presentationFrame: ✅
 Spinner.rotationY: ✓ read rotationY of Spinner: the host's own tip, checked against the projection it laid on the element
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Stepper.opacity: ✅
+Surface.accessibilityHint: ✅
+Surface.translationX: ✅
 Switch.layoutFrame: ✅
 Switch.rotationX: ✓ read rotationX of Switch: the host's own tip, checked against the projection it laid on the element
 Text.tooltip: ✅

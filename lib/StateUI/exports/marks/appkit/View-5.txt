@@ -27,10 +27,6 @@ Ellipse.area: ✅
 Ellipse.heldChanged: ✓ pressDown on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.layoutBody: ✅
 Ellipse.layoutFrameChanged: ✅
-Fill.area: ✅
-Fill.heldChanged: ✓ pressDown on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.layoutBody: ✅
-Fill.layoutFrameChanged: ✅
 Grid.area: ✅
 Grid.heldChanged: ✓ pressDown on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.layoutBody: ✅
@@ -118,6 +114,10 @@ Stepper.area: ✅
 Stepper.heldChanged: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.layoutBody: ✅
 Stepper.layoutFrameChanged: ✅
+Surface.area: ✅
+Surface.heldChanged: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.layoutBody: ✅
+Surface.layoutFrameChanged: ✅
 Switch.area: ✅
 Switch.heldChanged: ✓ pressDown on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.layoutBody: ✅

@@ -20,9 +20,6 @@ DatePicker.transitionScope: ✅
 Ellipse.longPressDuration: ✅
 Ellipse.rotationUpdated: ✓ rotate on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Ellipse.transitionScope: ✅
-Fill.longPressDuration: ✅
-Fill.rotationUpdated: ✓ rotate on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.transitionScope: ✅
 Grid.longPressDuration: ✅
 Grid.rotationUpdated: ✓ rotate on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.transitionScope: ✅
@@ -88,6 +85,9 @@ Spinner.transitionScope: ✅
 Stepper.longPressDuration: ✅
 Stepper.rotationUpdated: ✓ rotate on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.transitionScope: ✅
+Surface.longPressDuration: ✅
+Surface.rotationUpdated: ✓ rotate on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.transitionScope: ✅
 Switch.longPressDuration: ✅
 Switch.rotationUpdated: ✓ rotate on Switch: the view's listening handed the recognizer's states, no touch sent
 Switch.transitionScope: ✅

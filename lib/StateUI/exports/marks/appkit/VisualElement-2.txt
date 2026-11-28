@@ -10,7 +10,6 @@ ColorPicker.accessibilityActions: ✅
 DatePicker.presentationFrame: ✅
 Ellipse.isVisible: ✅
 Ellipse.rotationX: ✓ read rotationX of Ellipse: the host's own transform, checked against the layer it composed itself
-Fill.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Grid.accessibilityLabel: ✅
 HStack.height: ✅
 HStack.scale: ✓ read scale of HStack: the host's own transform, checked against the layer it composed itself
@@ -42,6 +41,7 @@ Space.accessibilityActions: ✅
 Spinner.opacity: ✅
 Spinner.rotationY: ✓ read rotationY of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.presentationFrame: ✅
+Surface.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Switch.isVisible: ✅
 Switch.rotationX: ✓ read rotationX of Switch: the host's own transform, checked against the layer it composed itself
 Text.maximumHeight: ✅

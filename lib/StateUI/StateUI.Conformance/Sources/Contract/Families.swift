@@ -11,7 +11,7 @@
         ButtonFamily.self,
         CanvasFamily.self,
         CapsuleFamily.self,
-        FillFamily.self,
+        SurfaceFamily.self,
         MotionLayoutFamily.self,
         CheckBoxFamily.self,
         ColorPickerFamily.self,

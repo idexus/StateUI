@@ -20,9 +20,6 @@ DatePicker.transitionScope: ✅
 Ellipse.longPressDuration: ✅
 Ellipse.rotationUpdated: ✓ rotate on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.transitionScope: ✅
-Fill.longPressDuration: ✅
-Fill.rotationUpdated: ✓ rotate on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.transitionScope: ✅
 Grid.longPressDuration: ✅
 Grid.rotationUpdated: ✓ rotate on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.transitionScope: ✅
@@ -88,6 +85,9 @@ Spinner.transitionScope: ✅
 Stepper.longPressDuration: ✅
 Stepper.rotationUpdated: ✓ rotate on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.transitionScope: ✅
+Surface.longPressDuration: ✅
+Surface.rotationUpdated: ✓ rotate on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.transitionScope: ✅
 Switch.longPressDuration: ✅
 Switch.rotationUpdated: ✓ rotate on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.transitionScope: ✅

@@ -6,7 +6,6 @@ CheckBox.background: ☑️ An element's acrylic is not drawn yet: a blur or gla
 ColorPicker.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 DatePicker.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Ellipse.background: – A WinUI shape is its figure alone: it paints no ground around it.
-Fill.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Grid.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 HStack.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Image.background: – WinUI's picture paints the picture alone, no ground around it.
@@ -31,6 +30,7 @@ Space.background: ☑️ An element's acrylic is not drawn yet: a blur or glass 
 Spinner.background: – WinUI's progress ring paints its Background as its track, no ground under its frame.
 SplitView.background: ✅
 Stepper.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
+Surface.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Switch.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 TabView.background: ✅
 Text.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.

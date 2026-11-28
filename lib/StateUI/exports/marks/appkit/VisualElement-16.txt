@@ -10,7 +10,6 @@ ColorPicker.scaleY: ✓ read scaleY of ColorPicker: the host's own transform, ch
 DatePicker.pivotX: ✓ read pivotX of DatePicker: the host's own transform, checked against the layer it composed itself
 Ellipse.accessibilityActionPerformed: ✅
 Ellipse.accessibilityActions: ✅
-Fill.presentationFrame: ✅
 Grid.isVisible: ✅
 Grid.rotationX: ✓ read rotationX of Grid: the host's own transform, checked against the layer it composed itself
 HStack.tooltip: ✅
@@ -45,6 +44,7 @@ Space.maximumWidth: ✅
 Space.scaleY: ✓ read scaleY of Space: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Stepper.pivotX: ✓ read pivotX of Stepper: the host's own transform, checked against the layer it composed itself
+Surface.presentationFrame: ✅
 Switch.accessibilityActionPerformed: ✅
 Switch.accessibilityActions: ✅
 Text.accessibilityPresence: ✅

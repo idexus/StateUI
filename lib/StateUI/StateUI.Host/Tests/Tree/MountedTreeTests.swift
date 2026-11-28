@@ -716,14 +716,14 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(Self.names(tree.root?.children), ["a", "b", "c", "d"], "a stack keeps the order written")
     }
 
-    /// A space grows along its stack into the room the others leave; a fill takes only what it is offered, as a
+    /// A space grows along its stack into the room the others leave; a surface takes only what it is offered, as a
     /// layout holding nothing does.
     @MainActor
     func testASpaceGrowsAlongItsStackAndAFillDoesNot() {
         let (tree, _) = Self.tree()
         var column = HostPatch(id: .named("column"), type: .vStack)
         column.children = .arranged([
-            HostPatch(id: .named("fill"), type: .fill),
+            HostPatch(id: .named("surface"), type: .surface),
             HostPatch(id: .named("space"), type: .space),
             HostPatch(id: .named("layers"), type: .zStack),
         ])

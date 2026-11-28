@@ -136,7 +136,7 @@ enum GTKRealization {
             + "recolor the track, not lie under it."),
         .complete(BackgroundElementContract.background, on: VStackContract.self),
         .complete(BackgroundElementContract.background, on: ZStackContract.self),
-        .complete(BackgroundElementContract.background, on: FillContract.self),
+        .complete(BackgroundElementContract.background, on: SurfaceContract.self),
         .complete(BackgroundElementContract.background, on: SpaceContract.self),
         .complete(BackgroundElementContract.background, on: MotionLayoutContract.self),
         .complete(MotionLayoutContract.itemDismissed),

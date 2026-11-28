@@ -221,11 +221,11 @@ layer's, so the room a space takes is the same on every host. The Web hands
 its stacks to the browser, so there the same rule is written as CSS: a space
 is a flex item growing from nothing (`flex: 1 1 0`), which the browser shares
 alike. Each host stands a space in the view its `ZStack` stands in, so what it
-is made of, its outline and its shape are drawn as a fill's are.
+is made of, its outline and its shape are drawn as a surface's are.
 
-## A fill
+## A surface
 
-A fill is a region that holds nothing and takes the room it is offered: in a
+A surface is a region that holds nothing and takes the room it is offered: in a
 ZStack, a grid's cell or a page the whole room, and across a stack its
 breadth, as every child whose alignment fills. Along a stack it measures as no
 room of its own and grows no more than any other child does, so it is as long

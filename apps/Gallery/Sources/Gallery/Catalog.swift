@@ -248,7 +248,7 @@ final class Catalog {
             card: "cat_layout.png",
             samples: [
                 Sample(StackLayoutSample()),
-                Sample(FillSample()),
+                Sample(SurfaceSample()),
                 Sample(GridSample()),
                 Sample(ZStackSample()),
                 Sample(ScrollViewSample()),

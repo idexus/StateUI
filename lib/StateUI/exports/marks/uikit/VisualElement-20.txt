@@ -8,7 +8,6 @@ ColorPicker.zIndex: ✅
 DatePicker.opacity: ✅
 DatePicker.rotationY: ✓ read rotationY of DatePicker: the host's own transform, checked against the layer it composed itself
 Ellipse.accessibilityPresence: ✅
-Fill.accessibilityHint: ✅
 Grid.maximumHeight: ✅
 Grid.maximumWidth: ✅
 Grid.scaleY: ✓ read scaleY of Grid: the host's own transform, checked against the layer it composed itself
@@ -41,6 +40,7 @@ Space.zIndex: ✅
 Spinner.accessibilityPresence: ✅
 Stepper.opacity: ✅
 Stepper.rotationY: ✓ read rotationY of Stepper: the host's own transform, checked against the layer it composed itself
+Surface.accessibilityHint: ✅
 Switch.accessibilityPresence: ✅
 Text.pivotY: ✓ read pivotY of Text: the host's own transform, checked against the layer it composed itself
 TextEditor.accessibilityHint: ✅

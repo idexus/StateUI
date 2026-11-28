@@ -9,7 +9,6 @@ ColorPicker.accessibilityRole: ✅
 DatePicker.ignoresInput: ✅
 DatePicker.translationX: ✓ read translationX of DatePicker: the host's own transform, checked against the layer it composed itself
 Ellipse.pivotY: ✓ read pivotY of Ellipse: the host's own transform, checked against the layer it composed itself
-Fill.accessibilityAdjusted: ✅
 Grid.zIndex: ✅
 HStack.isVisible: ✅
 HStack.rotationX: ✓ read rotationX of HStack: the host's own transform, checked against the layer it composed itself
@@ -43,6 +42,7 @@ Space.accessibilityRole: ✅
 Spinner.rotation: ✓ read rotation of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.ignoresInput: ✅
 Stepper.translationX: ✓ read translationX of Stepper: the host's own transform, checked against the layer it composed itself
+Surface.accessibilityAdjusted: ✅
 Switch.pivotY: ✓ read pivotY of Switch: the host's own transform, checked against the layer it composed itself
 Text.height: ✅
 Text.scale: ✓ read scale of Text: the host's own transform, checked against the layer it composed itself

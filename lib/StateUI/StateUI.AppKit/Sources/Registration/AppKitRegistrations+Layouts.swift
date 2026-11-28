@@ -27,10 +27,10 @@ extension AppKitRegistrations {
             stack.applies(LayoutMembers.rowMembers) { view, values in view.lines = StackArithmetic.Lines(values) }
         }
 
-        // A fill is a box of its own that holds nothing: its material, outline and shape the box's decoration draws,
+        // A surface is a box of its own that holds nothing: its material, outline and shape the box's decoration draws,
         // as a layout's.
-        // Design: docs/design/host/layout.md#a-fill
-        registry.add(FillContract.self, create: { _ in AppKitZStackView() })
+        // Design: docs/design/host/layout.md#a-surface
+        registry.add(SurfaceContract.self, create: { _ in AppKitZStackView() })
 
         // A space is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
         // the toolkit's line.

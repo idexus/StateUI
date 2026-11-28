@@ -71,10 +71,6 @@ Ellipse
   lineCap
   lineWidth
   stroke
-Fill
-  lineWidth
-  shape
-  stroke
 Grid
   clipsContent
   columnSpacing
@@ -251,6 +247,10 @@ Stepper
   step
   value
   valueChanged()
+Surface
+  lineWidth
+  shape
+  stroke
 Switch
   isOn
   text

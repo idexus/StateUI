@@ -13,8 +13,6 @@ DatePicker.pointerEntered: ✓ hover on DatePicker: the view's listening handed 
 DatePicker.pointerExited: ✓ hover on DatePicker: the view's listening handed the recognizer's states, no touch sent
 Ellipse.pointerEntered: ✓ hover on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Ellipse.pointerExited: ✓ hover on Ellipse: the view's listening handed the recognizer's states, no touch sent
-Fill.pointerEntered: ✓ hover on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.pointerExited: ✓ hover on Fill: the view's listening handed the recognizer's states, no touch sent
 Grid.pointerEntered: ✓ hover on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.pointerExited: ✓ hover on Grid: the view's listening handed the recognizer's states, no touch sent
 HStack.pointerEntered: ✓ hover on HStack: the view's listening handed the recognizer's states, no touch sent
@@ -57,6 +55,8 @@ Spinner.pointerEntered: ✓ hover on Spinner: the view's listening handed the re
 Spinner.pointerExited: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 Stepper.pointerEntered: ✓ hover on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.pointerExited: ✓ hover on Stepper: the view's listening handed the recognizer's states, no touch sent
+Surface.pointerEntered: ✓ hover on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.pointerExited: ✓ hover on Surface: the view's listening handed the recognizer's states, no touch sent
 Switch.pointerEntered: ✓ hover on Switch: the view's listening handed the recognizer's states, no touch sent
 Switch.pointerExited: ✓ hover on Switch: the view's listening handed the recognizer's states, no touch sent
 Text.pointerEntered: ✓ hover on Text: the view's listening handed the recognizer's states, no touch sent

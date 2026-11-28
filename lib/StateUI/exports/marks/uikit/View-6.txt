@@ -34,11 +34,6 @@ Ellipse.gridColumn: ✅
 Ellipse.gridRow: ✅
 Ellipse.layoutFrameChanged: ✅
 Ellipse.transition: ✅
-Fill.dismissed: ✓ pressDown on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.gridColumn: ✅
-Fill.gridRow: ✅
-Fill.layoutFrameChanged: ✅
-Fill.transition: ✅
 Grid.dismissed: ✓ pressDown on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.gridColumn: ✅
 Grid.gridRow: ✅
@@ -146,6 +141,11 @@ Stepper.gridColumn: ✅
 Stepper.gridRow: ✅
 Stepper.layoutFrameChanged: ✅
 Stepper.transition: ✅
+Surface.dismissed: ✓ pressDown on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.gridColumn: ✅
+Surface.gridRow: ✅
+Surface.layoutFrameChanged: ✅
+Surface.transition: ✅
 Switch.dismissed: ✓ pressDown on Switch: the view's listening handed the recognizer's states, no touch sent
 Switch.gridColumn: ✅
 Switch.gridRow: ✅

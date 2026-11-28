@@ -13,8 +13,6 @@ DatePicker.pointerEntered: ✓ hover on DatePicker: the relay's report of the po
 DatePicker.pointerExited: ✓ hover on DatePicker: the relay's report of the pointer handed to the host, no pointer sent
 Ellipse.pointerEntered: ✓ hover on Ellipse: the relay's report of the pointer handed to the host, no pointer sent
 Ellipse.pointerExited: ✓ hover on Ellipse: the relay's report of the pointer handed to the host, no pointer sent
-Fill.pointerEntered: ✓ hover on Fill: the relay's report of the pointer handed to the host, no pointer sent
-Fill.pointerExited: ✓ hover on Fill: the relay's report of the pointer handed to the host, no pointer sent
 Grid.pointerEntered: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
 Grid.pointerExited: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
 HStack.pointerEntered: ✓ hover on HStack: the relay's report of the pointer handed to the host, no pointer sent
@@ -57,6 +55,8 @@ Spinner.pointerEntered: ✓ hover on Spinner: the relay's report of the pointer 
 Spinner.pointerExited: ✓ hover on Spinner: the relay's report of the pointer handed to the host, no pointer sent
 Stepper.pointerEntered: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent
 Stepper.pointerExited: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent
+Surface.pointerEntered: ✓ hover on Surface: the relay's report of the pointer handed to the host, no pointer sent
+Surface.pointerExited: ✓ hover on Surface: the relay's report of the pointer handed to the host, no pointer sent
 Switch.pointerEntered: ✓ hover on Switch: the relay's report of the pointer handed to the host, no pointer sent
 Switch.pointerExited: ✓ hover on Switch: the relay's report of the pointer handed to the host, no pointer sent
 Text.pointerEntered: ✓ hover on Text: the relay's report of the pointer handed to the host, no pointer sent

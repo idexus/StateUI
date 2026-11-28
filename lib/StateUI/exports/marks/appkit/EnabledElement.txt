@@ -6,7 +6,6 @@ CheckBox.isEnabled: ✅
 ColorPicker.isEnabled: ✅
 DatePicker.isEnabled: ✅
 Ellipse.isEnabled: ✅
-Fill.isEnabled: ✅
 Grid.isEnabled: ✅
 HStack.isEnabled: ✅
 Image.isEnabled: ✅
@@ -31,6 +30,7 @@ Slider.isEnabled: ✅
 Space.isEnabled: ✅
 Spinner.isEnabled: ✅
 Stepper.isEnabled: ✅
+Surface.isEnabled: ✅
 Switch.isEnabled: ✅
 Text.isEnabled: ✅
 TextEditor.isEnabled: ✅

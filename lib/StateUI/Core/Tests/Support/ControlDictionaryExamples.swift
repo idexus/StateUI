@@ -419,9 +419,9 @@ extension ControlDictionary {
             }
             """#),
 
-        (FillContract.self, #"""
+        (SurfaceContract.self, #"""
             ZStack {
-                Fill(.blur(.regular))
+                Surface(.blur(.regular))
                     .shape(.roundedRectangle(16))
 
                 Text("Over the blur")

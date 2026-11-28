@@ -49,9 +49,9 @@ extension GTKRegistrations {
             layout.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
-        // A fill is a box of its own that holds nothing, drawn as a layout's box.
-        // Design: docs/design/host/layout.md#a-fill
-        registry.add(FillContract.self, create: { _ in GTKZStackView() }) { fill in
+        // A surface is a box of its own that holds nothing, drawn as a layout's box.
+        // Design: docs/design/host/layout.md#a-surface
+        registry.add(SurfaceContract.self, create: { _ in GTKZStackView() }) { fill in
             fill.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
 

@@ -6,7 +6,6 @@ CheckBox.background: ☑️ A brush fills the view with its first color alone; a
 ColorPicker.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 DatePicker.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 Ellipse.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
-Fill.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 Grid.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 HStack.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 Image.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
@@ -31,6 +30,7 @@ Space.background: ☑️ A page has no glass: glass is drawn as the blur as clea
 Spinner.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 SplitView.background: ✅
 Stepper.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
+Surface.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 Switch.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 TabView.background: ✅
 Text.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.

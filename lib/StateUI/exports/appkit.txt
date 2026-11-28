@@ -64,7 +64,6 @@ Ellipse
   lineCap
   lineWidth
   stroke
-Fill
 Grid
   columnSpacing
   columns
@@ -242,6 +241,7 @@ Stepper
   step
   value
   valueChanged()
+Surface
 Switch
   isOn
   text

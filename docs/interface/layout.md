@@ -203,7 +203,7 @@ leaves it none; a space given a length along the axis - `.width(12)` in an
 `.maximumWidth` bound one that grows. A line between a menu's entries is a
 `MenuSeparator`.
 
-A `Fill` takes the room it is offered: in a `ZStack`, a grid's cell or a page
+A `Surface` takes the room it is offered: in a `ZStack`, a grid's cell or a page
 the whole room, across a stack its breadth - and along a stack only the length
 it states. It is made of what its initializer gives it - a color, a gradient,
 a blur or glass (*Materials*, in *Styles and drawing*) - in its box's shape,
@@ -212,7 +212,7 @@ outlined where it says so. A space is room too, and is drawn alike:
 ```swift
 VStack {
     Text("Inbox")
-    Fill(.gray)
+    Surface(.gray)
         .height(1)
     Space()
         .background(.cornflowerBlue)
@@ -222,7 +222,7 @@ VStack {
 
 ZStack {
     Text("Behind the glass")
-    Fill(.glass(.clear))
+    Surface(.glass(.clear))
         .shape(.capsule)
         .stroke(.white)
     Text("Over it")
@@ -230,9 +230,9 @@ ZStack {
 .height(120)
 ```
 
-`Fill(.gray).height(1)` is a rule; a fill stating no length along a stack
-stands none long there, while the blue space takes the rest. What a fill is
-made of is its background, so a later `.background` replaces it. `Fill()` is
+`Surface(.gray).height(1)` is a rule; a surface stating no length along a stack
+stands none long there, while the blue space takes the rest. What a surface is
+made of is its background, so a later `.background` replaces it. `Surface()` is
 clear and still takes the user's touch, a region for a gesture. A figure - its
 line dashed or joined, its corners rounded one by one - is a shape: a
 `Rectangle`, a `Capsule`, a `Path`.

@@ -17,7 +17,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testButton", testButton),
             ("testCanvas", testCanvas),
             ("testCapsule", testCapsule),
-            ("testFill", testFill),
+            ("testSurface", testSurface),
             ("testMotionLayout", testMotionLayout),
             ("testCheckBox", testCheckBox),
             ("testColorPicker", testColorPicker),
@@ -133,7 +133,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testButton() throws { try conform(ButtonFamily.self) }
     func testCanvas() throws { try conform(CanvasFamily.self) }
     func testCapsule() throws { try conform(CapsuleFamily.self) }
-    func testFill() throws { try conform(FillFamily.self) }
+    func testSurface() throws { try conform(SurfaceFamily.self) }
     func testMotionLayout() throws { try conform(MotionLayoutFamily.self) }
     func testCheckBox() throws { try conform(CheckBoxFamily.self) }
     func testColorPicker() throws { try conform(ColorPickerFamily.self) }

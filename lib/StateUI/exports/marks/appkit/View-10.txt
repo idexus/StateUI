@@ -20,9 +20,6 @@ DatePicker.transitionID: ✅
 Ellipse.longPressed: ✓ longPress on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.pinchUpdated: ✓ pinch on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.transitionID: ✅
-Fill.longPressed: ✓ longPress on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.pinchUpdated: ✓ pinch on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.transitionID: ✅
 Grid.longPressed: ✓ longPress on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.pinchUpdated: ✓ pinch on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.transitionID: ✅
@@ -87,6 +84,9 @@ Spinner.transitionID: ✅
 Stepper.longPressed: ✓ longPress on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.pinchUpdated: ✓ pinch on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.transitionID: ✅
+Surface.longPressed: ✓ longPress on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.pinchUpdated: ✓ pinch on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.transitionID: ✅
 Switch.longPressed: ✓ longPress on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.pinchUpdated: ✓ pinch on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Switch.transitionID: ✅

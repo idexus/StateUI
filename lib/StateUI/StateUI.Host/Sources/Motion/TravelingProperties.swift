@@ -35,7 +35,7 @@
         case .zStack:
             return property == .padding || layoutBoxProperties.contains(property)
 
-        case .motionLayout, .fill, .space:
+        case .motionLayout, .surface, .space:
             return layoutBoxProperties.contains(property)
 
         case .scrollView:
@@ -95,7 +95,7 @@
         .grid, .hStack, .image, .itemsView, .text, .line,
         .path, .picker, .polygon, .polyline, .progressBar,
         .rectangle, .scrollView, .searchField, .slider,
-        .stepper, .switch, .timePicker, .vStack, .zStack, .motionLayout, .fill, .space,
+        .stepper, .switch, .timePicker, .vStack, .zStack, .motionLayout, .surface, .space,
     ]
 
     private static let shapeTypes: Set<NodeType> = [
@@ -115,7 +115,7 @@
 
     private static let stackProperties: Set<PropertyKey> = [.padding, StackContract.spacing.token]
 
-    /// What a layout, a space or a fill draws of its own box.
+    /// What a layout, a space or a surface draws of its own box.
     private static let layoutBoxProperties: Set<PropertyKey> = [
         .background, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape,
     ]

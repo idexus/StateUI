@@ -40,7 +40,7 @@
         case "Polyline": return dressing.dress(Bare(contract: PolylineContract.self))
         case "ProgressBar": return dressing.dress(Bare(contract: ProgressBarContract.self))
         case "Rectangle": return dressing.dress(Rectangle())
-        case "Fill": return dressing.dress(Fill())
+        case "Surface": return dressing.dress(Surface())
         case "ScrollView": return dressing.dress(ScrollView())
         case "SearchField": return dressing.dress(Bare(contract: SearchFieldContract.self))
         case "Slider": return dressing.dress(Bare(contract: SliderContract.self))

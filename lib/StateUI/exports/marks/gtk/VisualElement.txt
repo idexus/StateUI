@@ -230,39 +230,6 @@ Ellipse.translationX: ✓ read translationX of Ellipse: the host's own transform
 Ellipse.translationY: ✓ read translationY of Ellipse: the host's own transform: GTK reads back no part of one
 Ellipse.width: ✅
 Ellipse.zIndex: ✅
-Fill.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
-Fill.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
-Fill.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Fill.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
-Fill.accessibilityHint: ✅
-Fill.accessibilityLabel: ✅
-Fill.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
-Fill.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
-Fill.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
-Fill.height: ✅
-Fill.ignoresInput: ✅
-Fill.isVisible: ✅
-Fill.layoutDirection: ✅
-Fill.layoutFrame: ✅
-Fill.maximumHeight: ✅
-Fill.maximumWidth: ✅
-Fill.minimumHeight: ✅
-Fill.minimumWidth: ✅
-Fill.opacity: ✅
-Fill.pivotX: ✓ read pivotX of Fill: the host's own transform: GTK reads back no part of one
-Fill.pivotY: ✓ read pivotY of Fill: the host's own transform: GTK reads back no part of one
-Fill.presentationFrame: ✅
-Fill.rotation: ✓ read rotation of Fill: the host's own transform: GTK reads back no part of one
-Fill.rotationX: ✓ read rotationX of Fill: the host's own transform: GTK reads back no part of one
-Fill.rotationY: ✓ read rotationY of Fill: the host's own transform: GTK reads back no part of one
-Fill.scale: ✓ read scale of Fill: the host's own transform: GTK reads back no part of one
-Fill.scaleX: ✓ read scaleX of Fill: the host's own transform: GTK reads back no part of one
-Fill.scaleY: ✓ read scaleY of Fill: the host's own transform: GTK reads back no part of one
-Fill.tooltip: ✅
-Fill.translationX: ✓ read translationX of Fill: the host's own transform: GTK reads back no part of one
-Fill.translationY: ✓ read translationY of Fill: the host's own transform: GTK reads back no part of one
-Fill.width: ✅
-Fill.zIndex: ✅
 Grid.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Grid.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Grid.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -956,6 +923,39 @@ Stepper.translationX: ✓ read translationX of Stepper: the host's own transform
 Stepper.translationY: ✓ read translationY of Stepper: the host's own transform: GTK reads back no part of one
 Stepper.width: ✅
 Stepper.zIndex: ✅
+Surface.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
+Surface.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
+Surface.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
+Surface.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Surface.accessibilityHint: ✅
+Surface.accessibilityLabel: ✅
+Surface.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
+Surface.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
+Surface.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
+Surface.height: ✅
+Surface.ignoresInput: ✅
+Surface.isVisible: ✅
+Surface.layoutDirection: ✅
+Surface.layoutFrame: ✅
+Surface.maximumHeight: ✅
+Surface.maximumWidth: ✅
+Surface.minimumHeight: ✅
+Surface.minimumWidth: ✅
+Surface.opacity: ✅
+Surface.pivotX: ✓ read pivotX of Surface: the host's own transform: GTK reads back no part of one
+Surface.pivotY: ✓ read pivotY of Surface: the host's own transform: GTK reads back no part of one
+Surface.presentationFrame: ✅
+Surface.rotation: ✓ read rotation of Surface: the host's own transform: GTK reads back no part of one
+Surface.rotationX: ✓ read rotationX of Surface: the host's own transform: GTK reads back no part of one
+Surface.rotationY: ✓ read rotationY of Surface: the host's own transform: GTK reads back no part of one
+Surface.scale: ✓ read scale of Surface: the host's own transform: GTK reads back no part of one
+Surface.scaleX: ✓ read scaleX of Surface: the host's own transform: GTK reads back no part of one
+Surface.scaleY: ✓ read scaleY of Surface: the host's own transform: GTK reads back no part of one
+Surface.tooltip: ✅
+Surface.translationX: ✓ read translationX of Surface: the host's own transform: GTK reads back no part of one
+Surface.translationY: ✓ read translationY of Surface: the host's own transform: GTK reads back no part of one
+Surface.width: ✅
+Surface.zIndex: ✅
 Switch.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Switch.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Switch.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

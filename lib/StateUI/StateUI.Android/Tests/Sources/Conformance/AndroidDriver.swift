@@ -42,7 +42,7 @@ final class AndroidDriver: HostDriver {
             }
         }
         for member in ["stroke", "lineWidth", "shape"] {
-            for region in ["Fill", "Space"] {
+            for region in ["Surface", "Space"] {
                 none["read \(member) of \(region)"] =
                     "StateUI draws a box in a drawable of its own, which holds none of its \(member); its drawing proves it"
             }

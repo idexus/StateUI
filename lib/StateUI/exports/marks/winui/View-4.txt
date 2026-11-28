@@ -32,11 +32,6 @@ Ellipse.dropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by 
 Ellipse.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Ellipse.layoutFrameChanged: ✅
 Ellipse.margin: ✅
-Fill.heldChanged: ✓ pressDown on Fill: the relay's report of the press handed to the host, no pointer sent
-Fill.horizontalAlignment: ✅
-Fill.layoutFrameChanged: ✅
-Fill.transition: ✅
-Fill.verticalAlignment: ✅
 Grid.gridColumnSpan: ✅
 Grid.gridRowSpan: ✅
 Grid.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
@@ -140,6 +135,11 @@ Stepper.gridRowSpan: ✅
 Stepper.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Stepper.layoutFrameChanged: ✅
 Stepper.transition: ✅
+Surface.heldChanged: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
+Surface.horizontalAlignment: ✅
+Surface.layoutFrameChanged: ✅
+Surface.transition: ✅
+Surface.verticalAlignment: ✅
 Switch.longPressed: ☑️ WinUI tells a long press of a finger or a pen: a mouse button held is no long press.
 Switch.rotationUpdated: ✓ rotate on Switch: the relay's report of the manipulation handed to the host, no touch sent
 Text.gridColumnSpan: ✅

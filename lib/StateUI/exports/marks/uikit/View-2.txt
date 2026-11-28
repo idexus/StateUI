@@ -41,12 +41,6 @@ Ellipse.dragText: ✓ dragAndDrop on Ellipse: the drag and drop interactions' ha
 Ellipse.interaction: ✓ sweep on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the drag and drop interactions' handlers called, no drag session
 Ellipse.presentationFrameChanged: ✅
-Fill.dragEnded: ✓ dragAndDrop on Fill: the drag and drop interactions' handlers called, no drag session
-Fill.dragStarting: ✓ dragAndDrop on Fill: the drag and drop interactions' handlers called, no drag session
-Fill.dragText: ✓ dragAndDrop on Fill: the drag and drop interactions' handlers called, no drag session
-Fill.interaction: ✓ sweep on Fill: the view's listening handed the recognizer's states, no touch sent
-Fill.isDraggable: ✓ dragAndDrop on Fill: the drag and drop interactions' handlers called, no drag session
-Fill.presentationFrameChanged: ✅
 Grid.dragEnded: ✓ dragAndDrop on Grid: the drag and drop interactions' handlers called, no drag session
 Grid.dragStarting: ✓ dragAndDrop on Grid: the drag and drop interactions' handlers called, no drag session
 Grid.dragText: ✓ dragAndDrop on Grid: the drag and drop interactions' handlers called, no drag session
@@ -176,6 +170,12 @@ Stepper.dragText: ✓ dragAndDrop on Stepper: the drag and drop interactions' ha
 Stepper.interaction: ✓ sweep on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.isDraggable: ✓ dragAndDrop on Stepper: the drag and drop interactions' handlers called, no drag session
 Stepper.presentationFrameChanged: ✅
+Surface.dragEnded: ✓ dragAndDrop on Surface: the drag and drop interactions' handlers called, no drag session
+Surface.dragStarting: ✓ dragAndDrop on Surface: the drag and drop interactions' handlers called, no drag session
+Surface.dragText: ✓ dragAndDrop on Surface: the drag and drop interactions' handlers called, no drag session
+Surface.interaction: ✓ sweep on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.isDraggable: ✓ dragAndDrop on Surface: the drag and drop interactions' handlers called, no drag session
+Surface.presentationFrameChanged: ✅
 Switch.dragEnded: ✓ dragAndDrop on Switch: the drag and drop interactions' handlers called, no drag session
 Switch.dragStarting: ✓ dragAndDrop on Switch: the drag and drop interactions' handlers called, no drag session
 Switch.dragText: ✓ dragAndDrop on Switch: the drag and drop interactions' handlers called, no drag session

@@ -44,7 +44,7 @@ enum Styled {
             dimmed(SearchField.self)
             dimmed(Slider.self)
             dimmed(Space.self)
-            dimmed(Fill.self)
+            dimmed(Surface.self)
             dimmed(Stepper.self)
             dimmed(Switch.self)
             dimmed(TextEditor.self)

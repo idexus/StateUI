@@ -41,12 +41,6 @@ Ellipse.horizontalAlignment: ✅
 Ellipse.interaction: ✓ pressDown on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.layoutFrameChanged: ✅
 Ellipse.verticalAlignment: ✅
-Fill.droppedFileTypes: ✓ dropFiles on Fill: the window's drop routing told the driver's files, no dragging session
-Fill.filesDropped: ✓ dropFiles on Fill: the window's drop routing told the driver's files, no dragging session
-Fill.horizontalAlignment: ✅
-Fill.interaction: ✓ pressDown on Fill: handed to the host's recognizer or handler, no NSEvent sent
-Fill.layoutFrameChanged: ✅
-Fill.verticalAlignment: ✅
 Grid.droppedFileTypes: ✓ dropFiles on Grid: the window's drop routing told the driver's files, no dragging session
 Grid.filesDropped: ✓ dropFiles on Grid: the window's drop routing told the driver's files, no dragging session
 Grid.horizontalAlignment: ✅
@@ -174,6 +168,12 @@ Stepper.horizontalAlignment: ✅
 Stepper.interaction: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.layoutFrameChanged: ✅
 Stepper.verticalAlignment: ✅
+Surface.droppedFileTypes: ✓ dropFiles on Surface: the window's drop routing told the driver's files, no dragging session
+Surface.filesDropped: ✓ dropFiles on Surface: the window's drop routing told the driver's files, no dragging session
+Surface.horizontalAlignment: ✅
+Surface.interaction: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.layoutFrameChanged: ✅
+Surface.verticalAlignment: ✅
 Switch.droppedFileTypes: ✓ dropFiles on Switch: the window's drop routing told the driver's files, no dragging session
 Switch.filesDropped: ✓ dropFiles on Switch: the window's drop routing told the driver's files, no dragging session
 Switch.horizontalAlignment: ✅

@@ -6,7 +6,6 @@ CheckBox.isEnabled: ✅
 ColorPicker.isEnabled: ✅
 DatePicker.isEnabled: ✅
 Ellipse.isEnabled: ✓ tap on Ellipse: the relay's report of the tap handed to the host, no pointer sent
-Fill.isEnabled: ✓ tap on Fill: the relay's report of the tap handed to the host, no pointer sent
 Grid.isEnabled: ✅
 HStack.isEnabled: ✅
 Image.isEnabled: ✓ tap on Image: the relay's report of the tap handed to the host, no pointer sent
@@ -31,6 +30,7 @@ Slider.isEnabled: ✅
 Space.isEnabled: ✓ tap on Space: the relay's report of the tap handed to the host, no pointer sent
 Spinner.isEnabled: ✅
 Stepper.isEnabled: ✅
+Surface.isEnabled: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent
 Switch.isEnabled: ✅
 Text.isEnabled: ✓ tap on Text: the relay's report of the tap handed to the host, no pointer sent
 TextEditor.isEnabled: ✅

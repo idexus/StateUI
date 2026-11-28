@@ -293,48 +293,6 @@ Ellipse.transition: ✅
 Ellipse.transitionID: ✅
 Ellipse.transitionScope: ✅
 Ellipse.verticalAlignment: ✅
-Fill.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Fill.area: ✅
-Fill.dismissed: ✅
-Fill.dragEnded: ✓ dragAndDrop on Fill: the views' drag listeners' reports told by the driver, no drag started
-Fill.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Fill.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Fill.dragStarting: ✓ dragAndDrop on Fill: the views' drag listeners' reports told by the driver, no drag started
-Fill.dragText: ✓ dragAndDrop on Fill: the views' drag listeners' reports told by the driver, no drag started
-Fill.dropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Fill.droppedFileTypes: ✓ dropFiles on Fill: the view's drag listener's report told the driver's documents, no drag started
-Fill.filesDropped: ✓ dropFiles on Fill: the view's drag listener's report told the driver's documents, no drag started
-Fill.gridColumn: ✅
-Fill.gridColumnSpan: ✅
-Fill.gridRow: ✅
-Fill.gridRowSpan: ✅
-Fill.heldChanged: ✅
-Fill.horizontalAlignment: ✅
-Fill.interaction: ✅
-Fill.isDraggable: ✓ dragAndDrop on Fill: the views' drag listeners' reports told by the driver, no drag started
-Fill.layoutBody: ✅
-Fill.layoutFrameChanged: ✅
-Fill.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
-Fill.longPressed: ✅
-Fill.margin: ✅
-Fill.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-Fill.panUpdated: ✅
-Fill.pinchUpdated: ✅
-Fill.pointerMoved: ✅
-Fill.pointerPressed: ✅
-Fill.pointerReleased: ✅
-Fill.presentationFrameChanged: ✅
-Fill.presentationSample: ✅
-Fill.rotationUpdated: ✅
-Fill.swipeDirections: ✅
-Fill.swipeThreshold: ✅
-Fill.swiped: ✅
-Fill.tapCount: ✅
-Fill.tapped: ✅
-Fill.transition: ✅
-Fill.transitionID: ✅
-Fill.transitionScope: ✅
-Fill.verticalAlignment: ✅
 Grid.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Grid.area: ✅
 Grid.dismissed: ✅
@@ -1217,6 +1175,48 @@ Stepper.transition: ✅
 Stepper.transitionID: ✅
 Stepper.transitionScope: ✅
 Stepper.verticalAlignment: ✅
+Surface.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Surface.area: ✅
+Surface.dismissed: ✅
+Surface.dragEnded: ✓ dragAndDrop on Surface: the views' drag listeners' reports told by the driver, no drag started
+Surface.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Surface.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Surface.dragStarting: ✓ dragAndDrop on Surface: the views' drag listeners' reports told by the driver, no drag started
+Surface.dragText: ✓ dragAndDrop on Surface: the views' drag listeners' reports told by the driver, no drag started
+Surface.dropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Surface.droppedFileTypes: ✓ dropFiles on Surface: the view's drag listener's report told the driver's documents, no drag started
+Surface.filesDropped: ✓ dropFiles on Surface: the view's drag listener's report told the driver's documents, no drag started
+Surface.gridColumn: ✅
+Surface.gridColumnSpan: ✅
+Surface.gridRow: ✅
+Surface.gridRowSpan: ✅
+Surface.heldChanged: ✅
+Surface.horizontalAlignment: ✅
+Surface.interaction: ✅
+Surface.isDraggable: ✓ dragAndDrop on Surface: the views' drag listeners' reports told by the driver, no drag started
+Surface.layoutBody: ✅
+Surface.layoutFrameChanged: ✅
+Surface.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
+Surface.longPressed: ✅
+Surface.margin: ✅
+Surface.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Surface.panUpdated: ✅
+Surface.pinchUpdated: ✅
+Surface.pointerMoved: ✅
+Surface.pointerPressed: ✅
+Surface.pointerReleased: ✅
+Surface.presentationFrameChanged: ✅
+Surface.presentationSample: ✅
+Surface.rotationUpdated: ✅
+Surface.swipeDirections: ✅
+Surface.swipeThreshold: ✅
+Surface.swiped: ✅
+Surface.tapCount: ✅
+Surface.tapped: ✅
+Surface.transition: ✅
+Surface.transitionID: ✅
+Surface.transitionScope: ✅
+Surface.verticalAlignment: ✅
 Switch.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Switch.area: ✅
 Switch.dismissed: ✅

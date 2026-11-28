@@ -13,7 +13,6 @@ DatePicker.presentationFrame: ✅
 DatePicker.rotationY: ✓ read rotationY of DatePicker: the host's own tip, checked against the projection it laid on the element
 Ellipse.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Ellipse.translationY: ✅
-Fill.accessibilityHeading: ✅
 Grid.maximumHeight: ✅
 Grid.maximumWidth: ✅
 Grid.pivotY: ✅
@@ -54,6 +53,7 @@ Space.width: ✅
 Spinner.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Stepper.presentationFrame: ✅
 Stepper.rotationY: ✓ read rotationY of Stepper: the host's own tip, checked against the projection it laid on the element
+Surface.accessibilityHeading: ✅
 Switch.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Switch.translationY: ✅
 Text.maximumHeight: ✅

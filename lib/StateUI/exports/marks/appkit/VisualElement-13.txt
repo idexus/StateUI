@@ -8,9 +8,6 @@ ColorPicker.opacity: ✅
 ColorPicker.rotationY: ✓ read rotationY of ColorPicker: the host's own transform, checked against the layer it composed itself
 DatePicker.accessibilityPresence: ✅
 Ellipse.accessibilityHint: ✅
-Fill.maximumHeight: ✅
-Fill.maximumWidth: ✅
-Fill.scaleY: ✓ read scaleY of Fill: the host's own transform, checked against the layer it composed itself
 Grid.pivotX: ✓ read pivotX of Grid: the host's own transform, checked against the layer it composed itself
 HStack.accessibilityValue: ✅
 Image.ignoresInput: ✅
@@ -41,6 +38,9 @@ Space.opacity: ✅
 Space.rotationY: ✓ read rotationY of Space: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityRole: ✅
 Stepper.accessibilityPresence: ✅
+Surface.maximumHeight: ✅
+Surface.maximumWidth: ✅
+Surface.scaleY: ✓ read scaleY of Surface: the host's own transform, checked against the layer it composed itself
 Switch.accessibilityHint: ✅
 Text.accessibilityAdjusted: ✅
 TextEditor.maximumHeight: ✅

@@ -12,8 +12,6 @@ DatePicker.layoutDirection: ✅
 DatePicker.width: ✅
 Ellipse.presentationFrame: ✅
 Ellipse.rotationY: ✓ read rotationY of Ellipse: the host's own tip, checked against the projection it laid on the element
-Fill.accessibilityRole: ✅
-Fill.translationY: ✅
 Grid.accessibilityHeading: ✅
 HStack.maximumHeight: ✅
 HStack.maximumWidth: ✅
@@ -57,6 +55,8 @@ Spinner.zIndex: ✅
 Stepper.height: ✅
 Stepper.layoutDirection: ✅
 Stepper.width: ✅
+Surface.accessibilityRole: ✅
+Surface.translationY: ✅
 Switch.presentationFrame: ✅
 Switch.rotationY: ✓ read rotationY of Switch: the host's own tip, checked against the projection it laid on the element
 Text.accessibilityHeading: ✅

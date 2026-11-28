@@ -230,39 +230,6 @@ Ellipse.translationX: ✅
 Ellipse.translationY: ✅
 Ellipse.width: ✅
 Ellipse.zIndex: ✅
-Fill.accessibilityActionPerformed: ✅
-Fill.accessibilityActions: ✅
-Fill.accessibilityAdjusted: ✅
-Fill.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
-Fill.accessibilityHint: ✅
-Fill.accessibilityLabel: ✅
-Fill.accessibilityPresence: ✅
-Fill.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
-Fill.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
-Fill.height: ✅
-Fill.ignoresInput: ✅
-Fill.isVisible: ✅
-Fill.layoutDirection: ✅
-Fill.layoutFrame: ✅
-Fill.maximumHeight: ✅
-Fill.maximumWidth: ✅
-Fill.minimumHeight: ✅
-Fill.minimumWidth: ✅
-Fill.opacity: ✅
-Fill.pivotX: ✅
-Fill.pivotY: ✅
-Fill.presentationFrame: ✅
-Fill.rotation: ✅
-Fill.rotationX: ✅
-Fill.rotationY: ✅
-Fill.scale: ✅
-Fill.scaleX: ✅
-Fill.scaleY: ✅
-Fill.tooltip: ✅
-Fill.translationX: ✅
-Fill.translationY: ✅
-Fill.width: ✅
-Fill.zIndex: ✅
 Grid.accessibilityActionPerformed: ✅
 Grid.accessibilityActions: ✅
 Grid.accessibilityAdjusted: ✅
@@ -956,6 +923,39 @@ Stepper.translationX: ✅
 Stepper.translationY: ✅
 Stepper.width: ✅
 Stepper.zIndex: ✅
+Surface.accessibilityActionPerformed: ✅
+Surface.accessibilityActions: ✅
+Surface.accessibilityAdjusted: ✅
+Surface.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
+Surface.accessibilityHint: ✅
+Surface.accessibilityLabel: ✅
+Surface.accessibilityPresence: ✅
+Surface.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
+Surface.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
+Surface.height: ✅
+Surface.ignoresInput: ✅
+Surface.isVisible: ✅
+Surface.layoutDirection: ✅
+Surface.layoutFrame: ✅
+Surface.maximumHeight: ✅
+Surface.maximumWidth: ✅
+Surface.minimumHeight: ✅
+Surface.minimumWidth: ✅
+Surface.opacity: ✅
+Surface.pivotX: ✅
+Surface.pivotY: ✅
+Surface.presentationFrame: ✅
+Surface.rotation: ✅
+Surface.rotationX: ✅
+Surface.rotationY: ✅
+Surface.scale: ✅
+Surface.scaleX: ✅
+Surface.scaleY: ✅
+Surface.tooltip: ✅
+Surface.translationX: ✅
+Surface.translationY: ✅
+Surface.width: ✅
+Surface.zIndex: ✅
 Switch.accessibilityActionPerformed: ✅
 Switch.accessibilityActions: ✅
 Switch.accessibilityAdjusted: ✅
