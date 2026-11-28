@@ -537,7 +537,7 @@ final class MotionTests: XCTestCase {
 
         XCTAssertNotNil(sent, "an assignment crosses")
         XCTAssertNotEqual(sent.map { $0.mask & ChannelLanes<Double>.mask(of: .destination) }, 0,
-                          "as a destination, for the host to walk the thumb to")
+                          "as a destination, for the host to animate the thumb to")
         XCTAssertEqual(sent.map { $0.mask & ChannelLanes<Double>.mask(of: .value) }, 0,
                        "and not as a value put there at once")
     }

@@ -21,7 +21,7 @@ final class ChannelValueVelocityTests: XCTestCase {
     ) throws -> (read: [Value.Velocity], handed: [Double]) {
         var read: [Value.Velocity] = []
         let renders = Renders()
-        renders.render(Text("walked").engine(animating: state.projectedValue) { _, motion in
+        renders.render(Text("animated").engine(animating: state.projectedValue) { _, motion in
             read.append(motion.velocity)
             motion.update(value: motion.value, velocity: speed)
             return .again
@@ -106,7 +106,7 @@ final class ChannelValueVelocityTests: XCTestCase {
     func testAValueThatIsNoNumberIsRefusedAndSaid() throws {
         let level = State(wrappedValue: 0.5)
         let renders = Renders()
-        renders.render(Text("walked").engine(animating: level.projectedValue) { _, motion in
+        renders.render(Text("animated").engine(animating: level.projectedValue) { _, motion in
             motion.update(value: .nan, velocity: 0)
             return .wait
         }.node)

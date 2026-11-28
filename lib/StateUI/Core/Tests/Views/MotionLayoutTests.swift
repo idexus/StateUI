@@ -195,7 +195,7 @@ final class MotionLayoutTests: XCTestCase {
         phase.wrappedValue = 2
         bench.cycle()
         XCTAssertEqual(try XCTUnwrap(standing(worn.state, as: ChannelLanes<Double>.self)).destination, 2,
-                       "the phase written is where the host walks it")
+                       "the phase written is where the host animates it")
     }
 
     /// WITHOUT A HAND THE PHASE TRAVELS AS THE HOST ANIMATES IT: a write is where the run goes, and the arithmetic is
@@ -219,7 +219,7 @@ final class MotionLayoutTests: XCTestCase {
         _ = renders.revisit(changed: Renderer.shared.pendingChanges)
         _ = await settle()
         bench.cycle()
-        XCTAssertEqual(handed.phases.last, 0, "the write is where it goes; the host has walked nothing yet")
+        XCTAssertEqual(handed.phases.last, 0, "the write is where it goes; the host has animated nothing yet")
 
         moved(worn, to: 1)
         bench.cycle()

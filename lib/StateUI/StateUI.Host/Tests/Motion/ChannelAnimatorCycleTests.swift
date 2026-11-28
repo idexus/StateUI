@@ -93,7 +93,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         let run = try XCTUnwrap(model.$drift.motionChannel).move(to: 0.8)
         runtime.pump.turn()
         for _ in 0..<3 { frame(runtime) }
-        XCTAssertNil(run.resultSoFar, "the engine walks on")
+        XCTAssertNil(run.resultSoFar, "the engine animates on")
         XCTAssertLessThan(thumb.number(.value) ?? 0.8, 0.8, "and the thumb shows its frames")
 
         model.animated = false
@@ -106,7 +106,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         model.drift = 0.3
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertNotEqual(thumb.number(.value), 0.3, "the host walks the next destination")
+        XCTAssertNotEqual(thumb.number(.value), 0.3, "the host animates the next destination")
         for _ in 0..<40 { frame(runtime) }
         XCTAssertEqual(thumb.number(.value), 0.3)
     }
@@ -148,10 +148,10 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         frame(runtime)
         XCTAssertEqual(run.resultSoFar, .superseded, "the engine took the state over")
         for _ in 0..<10 { frame(runtime) }
-        XCTAssertEqual(try XCTUnwrap(thumb.number(.value)), stood, accuracy: 0.02, "the host walks no more of it")
+        XCTAssertEqual(try XCTUnwrap(thumb.number(.value)), stood, accuracy: 0.02, "the host animates no more of it")
         let standing = try XCTUnwrap(thumb.number(.value))
         XCTAssertEqual(try XCTUnwrap(thumb.destination(.value)?.number), standing, accuracy: 0.000_1,
-                       "nor heads anywhere it walked")
+                       "nor heads anywhere it animated")
         XCTAssertNil(try hostRun(of: model, in: runtime), "no run of the host is left to answer it again")
     }
 }

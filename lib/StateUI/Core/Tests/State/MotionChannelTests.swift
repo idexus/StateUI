@@ -46,7 +46,7 @@ final class MotionChannelTests: XCTestCase {
         ], id: "root"))
 
         XCTAssertTrue(limit.storage.carried, "the host carries it")
-        XCTAssertNil(limit.projectedValue.motionChannel, "but no channel walks it")
+        XCTAssertNil(limit.projectedValue.motionChannel, "but no channel animates it")
         XCTAssertNil(doubled.motionChannel, "nor the converted one")
         XCTAssertEqual(limit.wrappedValue, 0.2, "and nothing was written")
     }

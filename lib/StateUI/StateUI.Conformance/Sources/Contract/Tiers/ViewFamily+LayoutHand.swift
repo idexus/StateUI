@@ -52,7 +52,7 @@ extension ViewFamily {
                     fastest = max(fastest, sample.velocity)
                     if phase.wrappedValue == 3, sample.value > 0.1, sample.value < 3 { onItsWay = true }
                 }
-                s.expect(fastest > 0, true, "going on, as the host walks the phase")
+                s.expect(fastest > 0, true, "going on, as the host animates the phase")
                 s.expect(onItsWay, true, "on its way to the target it named")
                 s.expect(sampled.values.last?.value, 3, "on its target")
                 s.expect(sampled.values.last?.velocity, 0, "at rest")

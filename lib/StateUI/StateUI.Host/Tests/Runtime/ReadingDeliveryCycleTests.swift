@@ -118,7 +118,7 @@ final class ReadingDeliveryCycleTests: XCTestCase {
 
         XCTAssertEqual(taken.last, 100, "the last reading is where the engine brought it: \(taken)")
         XCTAssertGreaterThan(taken.count, 2, "the readings of the frames on the way")
-        XCTAssertEqual(taken, taken.sorted(), "in the order the engine walked")
+        XCTAssertEqual(taken, taken.sorted(), "in the order the engine animated")
     }
 
     /// A READING HELD BACK BY ITS CADENCE ASKS FOR NO FRAME MEANWHILE: the first reading was the view at rest as it

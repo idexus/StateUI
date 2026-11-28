@@ -113,7 +113,7 @@ extension MotionLayout {
         /// hand holds them.
         /// Design: docs/design/views/motion-layout.md#the-parameters
         func live() -> Parameters {
-            (parameters as? any ChannelBinding<Parameters>)?.walked ?? Parameters()
+            (parameters as? any ChannelBinding<Parameters>)?.shown ?? Parameters()
         }
 
         // MARK: - On the cycle

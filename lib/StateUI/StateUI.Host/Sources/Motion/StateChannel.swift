@@ -207,12 +207,12 @@ final class StateChannel {
             emit(self, nil, waiting.map { StateChannelCompletion(id: $0, result: .superseded) }, .program)
         }
 
-        let walked = Set(runs.values.flatMap(\.lanes)).sorted()
-        guard !walked.isEmpty else { return }
+        let animated = Set(runs.values.flatMap(\.lanes)).sorted()
+        guard !animated.isEmpty else { return }
 
         sample(now: now, emit: emit)
-        halt(walked, as: .superseded, emit: emit)
-        for lane in walked {
+        halt(animated, as: .superseded, emit: emit)
+        for lane in animated {
             destination[lane] = value[lane]
             velocity[lane] = 0
         }

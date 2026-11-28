@@ -347,7 +347,7 @@ final class HandHoldsTests: XCTestCase {
             bench.hand(.ended)
             bench.cycle()
             XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], shown, "the hand moves it no more (\(policy))")
-            XCTAssertFalse(runtime.stateChannels.isActive, "nothing walked by the host (\(policy))")
+            XCTAssertFalse(runtime.stateChannels.isActive, "nothing animated by the host (\(policy))")
         }
     }
 
@@ -444,19 +444,19 @@ final class HandHoldsTests: XCTestCase {
             .node
         }
         let (layout, runtime) = (try XCTUnwrap(bench.layout), try XCTUnwrap(bench.runtime))
-        let walked = try XCTUnwrap(layout.driven[.translationX]?.state)
+        let animated = try XCTUnwrap(layout.driven[.translationX]?.state)
 
         bench.hand(.began)
         bench.hand(.changed, moved: Point(x: 0, y: 60))
         bench.frames(3)
         XCTAssertEqual(target.wrappedValue, 60, accuracy: 0.000_1, "the hand's")
         XCTAssertEqual(y.wrappedValue, 60, accuracy: 0.000_1, "the engine's state sent after it")
-        let early = try XCTUnwrap(runtime.stateChannels.standing(walked)).value[0]
-        XCTAssertTrue(early != 0 && abs(early - 60) > 0.5, "walked by the engine, not put there: \(early)")
+        let early = try XCTUnwrap(runtime.stateChannels.standing(animated)).value[0]
+        XCTAssertTrue(early != 0 && abs(early - 60) > 0.5, "animated by the engine, not put there: \(early)")
 
         bench.hand(.ended)
         bench.frames(120)
-        XCTAssertEqual(try XCTUnwrap(runtime.stateChannels.standing(walked)).value[0], 60, accuracy: 0.5, "there")
+        XCTAssertEqual(try XCTUnwrap(runtime.stateChannels.standing(animated)).value[0], 60, accuracy: 0.5, "there")
     }
 
     /// AN ANIMATOR COMING ENDS WHAT THE HOST ANIMATES AND TAKES WHAT THE HAND HOLDS: the tilt's run is superseded, and

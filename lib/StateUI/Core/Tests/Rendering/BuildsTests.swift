@@ -41,7 +41,7 @@ private struct Animated: View {
     var body: some View {
         said.last = debugInfo()
         _ = $fade.channelSample
-        return Text("walked").opacity($fade)
+        return Text("animated").opacity($fade)
     }
 }
 

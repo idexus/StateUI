@@ -150,7 +150,7 @@ final class ChannelLifetimeTests: XCTestCase {
         report(fade, value: 0.5, destination: 0, velocity: -1, at: 500)
         renders.render(stack([stack([], id: "a"), stack([worn()], id: "b")], id: "root"))
 
-        XCTAssertNil(run.resultSoFar, "shown again in the same walk, it is still walked")
+        XCTAssertNil(run.resultSoFar, "shown again in the same walk, it is still animated")
         XCTAssertEqual(image.generation, generation, "the same channel")
         XCTAssertEqual(fade.projectedValue.channelSample?.value, 0.5, "and its sample stands")
     }

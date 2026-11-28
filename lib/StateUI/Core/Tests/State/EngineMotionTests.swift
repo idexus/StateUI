@@ -475,7 +475,7 @@ final class EngineMotionTests: XCTestCase {
         place.wrappedValue.x = 50
         let field = try XCTUnwrap(place.projectedValue.x.storage.channelLanes, "the field shown has channel lanes")
         XCTAssertEqual(field.destination, 50)
-        XCTAssertNotEqual(field.value, 50, "the host walks the field's next destination: no disagreement was left")
+        XCTAssertNotEqual(field.value, 50, "the host animates the field's next destination: no disagreement was left")
     }
 
     /// THE ANIMATOR GONE, ITS MOVEMENT ENDS DETACHED AND THE STATE IS THE HOST'S AGAIN: whoever still shows the
@@ -507,7 +507,7 @@ final class EngineMotionTests: XCTestCase {
         ball.wrappedValue = 10
         cycle(at: 48)
         crossed = try XCTUnwrap(Renderer.shared.board.whole(ball.number))
-        XCTAssertEqual(ImageBytes.lane(0, of: crossed), 80, "the next destination is the host's to walk to")
+        XCTAssertEqual(ImageBytes.lane(0, of: crossed), 80, "the next destination is the host's to animate to")
         XCTAssertEqual(ImageBytes.lane(1, of: crossed), 10)
     }
 

@@ -85,7 +85,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         runtime.pump.turn()
         frame(runtime)
         XCTAssertEqual(run.resultSoFar, .detached)
-        XCTAssertNil(model.$limit.motionChannel, "the maximum mounted still, and nothing to walk")
+        XCTAssertNil(model.$limit.motionChannel, "the maximum mounted still, and nothing to animate")
         try refused(kept, model, at: 300, "with the bar gone")
 
         model.barred = true

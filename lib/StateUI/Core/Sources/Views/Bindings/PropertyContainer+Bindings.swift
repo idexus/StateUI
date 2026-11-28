@@ -91,7 +91,7 @@ extension PropertyContainer {
         // The image, never the value: nothing is read at build. A feed is the host's to write, and stands
         // beside no channel image.
         guard !(door == .feed && state.storage.imageIsChannel), let image = state.image else {
-            complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
+            complain("`\(property.name)` was fed into a state the host animates. Feed a state of its own.")
             return modified { _ in }
         }
         if image.door == nil { image.door = door }
@@ -123,7 +123,7 @@ extension PropertyContainer {
 
         guard door == .animated else {
             guard !(door == .feed && state.storage.imageIsChannel), let image = state.image else {
-                complain("`\(property.name)` was fed into a state the host walks. Feed a state of its own.")
+                complain("`\(property.name)` was fed into a state the host animates. Feed a state of its own.")
                 return modified { _ in }
             }
             if image.door == nil { image.door = door }
@@ -136,7 +136,7 @@ extension PropertyContainer {
         }
 
         guard let image = state.storage.channelImage() else {
-            complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
+            complain("`\(property.name)` was handed a state the host feeds, which it cannot animate. Hand it a "
                 + "state of its own.")
             return modified { _ in }
         }
@@ -203,7 +203,7 @@ extension PropertyContainer {
         if let worn = onItsOwnersLane(property, state, direction: .inOut) { return worn }
 
         guard let image = state.storage.channelImage() else {
-            complain("`\(property.name)` was handed a state the host feeds, which it cannot walk. Hand it a "
+            complain("`\(property.name)` was handed a state the host feeds, which it cannot animate. Hand it a "
                 + "state declared for it.")
             return modified { _ in }
         }

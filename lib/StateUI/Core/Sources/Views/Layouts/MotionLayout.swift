@@ -926,9 +926,9 @@ extension PropertyContainer {
     /// parameters wears nothing, so no channel is made and nothing registered.
     /// Design: docs/design/views/motion-layout.md#the-parameters
     func parameters<Parameters>(_ binding: Binding<Parameters>?) -> Modified {
-        guard let walked = binding as? any ChannelBinding<Parameters> else { return modified { _ in } }
+        guard let channel = binding as? any ChannelBinding<Parameters> else { return modified { _ in } }
 
-        return walked.tie(MotionLayoutContract.parameters.token, of: self, direction: .inOut, door: .animated)
+        return channel.tie(MotionLayoutContract.parameters.token, of: self, direction: .inOut, door: .animated)
     }
 }
 

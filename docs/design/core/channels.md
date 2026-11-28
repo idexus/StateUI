@@ -597,7 +597,7 @@ half-made frame.
 
 A motion layout's run reads two things of the channel its parameters travel
 on (`ChannelBinding.swift`, which nothing outside the library reaches): where
-the host's channel shows them (`walked`) - the lanes' own value, under the
+the host's channel shows them (`shown`) - the lanes' own value, under the
 hand where a hand holds them - and where they are going (`going`), the
 state's own. It writes neither: the hand's hold and its letting go are the
 host's, said as the channel's reports

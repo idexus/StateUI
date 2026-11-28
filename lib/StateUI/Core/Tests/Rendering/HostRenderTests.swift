@@ -310,7 +310,7 @@ final class HostRenderTests: XCTestCase {
             law: standing.law, completion: standing.completion, stopped: standing.stopped)
 
         XCTAssertTrue(HostBoundary.report(frame, updating: .frame, through: binding))
-        XCTAssertEqual(fade.projectedValue.walked, 0.2, "the value the program snapped to")
+        XCTAssertEqual(fade.projectedValue.shown, 0.2, "the value the program snapped to")
         XCTAssertEqual(fade.wrappedValue, 0.2)
     }
 

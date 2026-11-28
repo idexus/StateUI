@@ -9,7 +9,7 @@ protocol ChannelBinding<Value> {
     associatedtype Value
 
     /// Where the host's channel shows the value - under the hand, where a hand holds it.
-    var walked: Value { get }
+    var shown: Value { get }
 
     /// Where the value is going: the state's own, read without recording.
     var going: Value { get }
@@ -22,7 +22,7 @@ protocol ChannelBinding<Value> {
 
 // Design: docs/design/core/channels.md#what-a-run-reads
 extension Binding: ChannelBinding where Value: ChannelValue {
-    var walked: Value {
+    var shown: Value {
         let storage = storage
         guard storage.quietChannelImage() != nil, let lanes = storage.channelLanes else { return storage.value }
 

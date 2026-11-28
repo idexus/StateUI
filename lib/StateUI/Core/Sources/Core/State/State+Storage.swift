@@ -625,15 +625,15 @@ extension State.Storage where Value: ChannelValue {
 
         if made == nil {
             complain("`\(authorName ?? "a state")` is a feed - the host writes it, what an element's host measures - "
-                + "and was handed to something that walks it, or its channel was read. Declare a second state for "
-                + "what is walked.")
+                + "and was handed to something that animates it, or its channel was read. Declare a second state for "
+                + "what is animated.")
         }
 
         return made
     }
 
     /// The channel image, made now if nothing has yet - or nothing, quietly, where the state is a feed. What
-    /// a binding's `walked` reads through.
+    /// a binding's `shown` reads through.
     func quietChannelImage() -> CarriedImage? {
         if imageIsChannel { return image }
         if let image, image.door == .feed { return nil }

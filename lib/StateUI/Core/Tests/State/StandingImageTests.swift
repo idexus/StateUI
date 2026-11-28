@@ -20,7 +20,7 @@ final class StandingImageTests: XCTestCase {
 
     /// What the value's own image of `state` holds, as the host is next handed it.
     private func standing(_ state: Binding<Double>) throws -> Double {
-        let image = try XCTUnwrap(state.storage.standingImage, "no image stands beside the walked one")
+        let image = try XCTUnwrap(state.storage.standingImage, "no image stands beside the channel one")
         guard case .lanes(let lanes) = Renderer.shared.board.read(image, lanes: LaneCount.own) else {
             XCTFail("the value's image holds no lanes")
             return .nan
@@ -47,18 +47,18 @@ final class StandingImageTests: XCTestCase {
         let plain = try XCTUnwrap(first.projectedValue.image)
         _ = first.number
 
-        let image = try XCTUnwrap(first.projectedValue.storage.channelImage(), "walked beside the value's image")
+        let image = try XCTUnwrap(first.projectedValue.storage.channelImage(), "animated beside the value's image")
         XCTAssertFalse(plain === image, "one image wore two shapes")
         XCTAssertTrue(first.projectedValue.image === plain, "the value's image is the one that stood")
         XCTAssertEqual(plain.published.count, 8, "the value's image was reshaped")
         XCTAssertEqual(image.channelWidth, 1)
 
         let second = State(wrappedValue: 0.2)
-        let walked = try XCTUnwrap(second.projectedValue.storage.channelImage())
+        let channelImage = try XCTUnwrap(second.projectedValue.storage.channelImage())
         XCTAssertNil(second.projectedValue.storage.standingImage, "one image until something sets it as it stands")
 
         let beside = try XCTUnwrap(second.projectedValue.image)
-        XCTAssertFalse(beside === walked)
+        XCTAssertFalse(beside === channelImage)
         XCTAssertTrue(second.projectedValue.image === beside, "asked again, the same one")
         XCTAssertEqual(try standing(second.projectedValue), 0.2)
     }
@@ -99,7 +99,7 @@ final class StandingImageTests: XCTestCase {
         _ = renders.render(VStack { Slider(0.5).maximum(binding).id("limit") }.node)
         level.wrappedValue = 0.9
         XCTAssertEqual(try standing(binding), 0.9, "a write that lands")
-        XCTAssertEqual(binding.storage.channelLanes?.value, 0.9, "nothing walks it: it stands where it was sent")
+        XCTAssertEqual(binding.storage.channelLanes?.value, 0.9, "nothing animates it: it stands where it was sent")
     }
 
     /// A REPORT THROUGH THE VALUE'S IMAGE LANDS THE STATE - where it is, where it is going, standing still - and
@@ -167,21 +167,23 @@ final class StandingImageTests: XCTestCase {
         let fed = State(wrappedValue: Rect.zero)
         _ = Renders().render(VStack { Caliper().measured(into: fed.projectedValue).id("fed") }.node)
 
-        XCTAssertNil(fed.projectedValue.storage.channelImage(), "a feed was walked")
+        XCTAssertNil(fed.projectedValue.storage.channelImage(), "a feed was animated")
         XCTAssertNil(fed.projectedValue.storage.standingImage)
 
-        let walked = State(wrappedValue: Rect.zero)
-        _ = walked.projectedValue.storage.channelImage()
-        let patch = Renders().render(VStack { Caliper().measured(into: walked.projectedValue).id("fed") }.node)
+        let animated = State(wrappedValue: Rect.zero)
+        _ = animated.projectedValue.storage.channelImage()
+        let patch = Renders().render(VStack { Caliper().measured(into: animated.projectedValue).id("fed") }.node)
 
-        XCTAssertNil(find("fed", in: patch)?.driven?.attachments[measured], "a walked state was fed")
-        XCTAssertNil(walked.projectedValue.storage.standingImage, "the refused feed stood an image beside the walked one")
+        XCTAssertNil(find("fed", in: patch)?.driven?.attachments[measured], "an animated state was fed")
+        XCTAssertNil(
+            animated.projectedValue.storage.standingImage, "the refused feed stood an image beside the channel one")
 
         // And by the token's road, which knows the value only as one the host can carry.
-        let tokened = fedByToken(walked.projectedValue, through: measured)
+        let tokened = fedByToken(animated.projectedValue, through: measured)
         let byToken = Renders().render(VStack { tokened.id("token") }.node)
-        XCTAssertNil(find("token", in: byToken)?.driven?.attachments[measured], "a walked state was fed by its token")
-        XCTAssertNil(walked.projectedValue.storage.standingImage)
+        XCTAssertNil(
+            find("token", in: byToken)?.driven?.attachments[measured], "an animated state was fed by its token")
+        XCTAssertNil(animated.projectedValue.storage.standingImage)
     }
 
     /// A rectangle fed `state` through `property`, by the road that knows the value only as one a host carries.

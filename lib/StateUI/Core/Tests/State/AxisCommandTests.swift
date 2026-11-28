@@ -61,7 +61,7 @@ final class AxisCommandTests: XCTestCase {
         let held = Holding()
         let turn = DerivationScope.collect(into: &held.sources) { orbit.projectedValue.turn.storage }
         let renders = Renders()
-        renders.render(Text("walked").engine(animating: orbit.projectedValue) { _, motion in
+        renders.render(Text("animated").engine(animating: orbit.projectedValue) { _, motion in
             motion.update(value: Orbit(turn: 4, zoom: 1), velocity: [1, 0])
             return .again
         }.node)

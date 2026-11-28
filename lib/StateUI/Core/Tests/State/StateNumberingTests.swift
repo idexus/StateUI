@@ -28,7 +28,7 @@ final class StateNumberingTests: XCTestCase {
         XCTAssertNil(Renderer.shared.rendered, "the tree outlived its numbering")
 
         let fade = State(wrappedValue: 1.0)
-        Renders().render(Text("walked").opacity(fade.projectedValue).node)
+        Renders().render(Text("animated").opacity(fade.projectedValue).node)
         XCTAssertEqual(fade.number, taken, "the number the page's state had, issued anew")
 
         _ = Renderer.shared.renderHost(baseline: 0)

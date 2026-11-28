@@ -330,7 +330,7 @@ final class DrivenPatchTests: XCTestCase {
         XCTAssertNotNil(layout.program, "the run and its room go through the layout's program")
         XCTAssertNil(ties[.area])
         XCTAssertNil(ties[.layoutFrame])
-        XCTAssertEqual(ties[.parameters]?.door, .animated, "the phase worn, so the host walks it")
+        XCTAssertEqual(ties[.parameters]?.door, .animated, "the phase worn, so the host animates it")
         XCTAssertEqual(ties[.parameters]?.direction, .inOut)
         XCTAssertEqual(layout.children.map(\.type), [.grid, .grid], "each face wrapped")
         XCTAssertEqual(layout.children.prefix(2).map(\.children.count), [2, 2], "the face, then its shade")
@@ -373,7 +373,7 @@ final class DrivenPatchTests: XCTestCase {
     func testEveryAnimatedModifierNamesACarriedPropertyOfTheSameName() throws {
         let sources = try SourceTree.allSources()
 
-        var walked: [(name: String, type: String)] = []
+        var animated: [(name: String, type: String)] = []
         var values: Set<String> = []
 
         for source in sources {
@@ -398,15 +398,15 @@ final class DrivenPatchTests: XCTestCase {
                           property.hasPrefix(".")
                             || property.split(separator: ".").first?.hasSuffix("Contract") == true,
                           let signature {
-                    walked.append(signature)
+                    animated.append(signature)
                 } else if written.contains("twin("), let signature, Self.animatedTypes.contains(signature.type) {
-                    walked.append(signature)
+                    animated.append(signature)
                 }
             }
         }
 
         XCTAssertGreaterThan(
-            walked.count, 20, "the scan found too few walked modifiers to be reading the right thing")
+            animated.count, 20, "the scan found too few animated modifiers to be reading the right thing")
 
         // What the host has a blend for, and the whole of it - a number, a
         // color, a thickness, and a POINT, which is the scroller's offset:
@@ -421,13 +421,13 @@ final class DrivenPatchTests: XCTestCase {
         // the tree to describe and the state is its only spelling, both ways.
         let stateOnly: Set<String> = ["scrollOffset"]
 
-        for modifier in walked {
+        for modifier in animated {
             XCTAssertTrue(
                 carried.contains(modifier.type),
-                "`\(modifier.name)` is walked from \(modifier.type), which nothing carries")
+                "`\(modifier.name)` is animated from \(modifier.type), which nothing carries")
             XCTAssertTrue(
                 values.contains(modifier.name) || stateOnly.contains(modifier.name),
-                "`\(modifier.name)` is walked but no modifier of that name takes a value")
+                "`\(modifier.name)` is animated but no modifier of that name takes a value")
         }
     }
 

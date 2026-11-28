@@ -12,7 +12,7 @@ final class LayoutSettleTests: XCTestCase {
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
-        bench.walks = true
+        bench.animates = true
     }
 
     private let bench = LayoutBench()

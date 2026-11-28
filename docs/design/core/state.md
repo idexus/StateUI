@@ -404,7 +404,7 @@ nothing to walk it lands. A model exchanged renews both.
 
 A feed is the exception. The host writes it - what an element's own host
 measures - so it stands beside no channel image, and a state handed to both is
-refused with a complaint: declare a second state for what is walked.
+refused with a complaint: declare a second state for what is animated.
 
 The trap is one image read as two shapes: a discrete receiver handed a
 channel's lanes shows where the value has got to, not where it is going

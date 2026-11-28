@@ -87,7 +87,7 @@ final class AnimatedStateTests: XCTestCase {
 
         fade.wrappedValue = 0.2
         XCTAssertEqual(fade.wrappedValue, 0.2)
-        XCTAssertNil(fade.projectedValue.channelSample, "nobody walks it")
+        XCTAssertNil(fade.projectedValue.channelSample, "nobody animates it")
 
         renders.render(Rectangle().opacity(fade.projectedValue).node)
         fade.wrappedValue = 0.9
@@ -95,7 +95,7 @@ final class AnimatedStateTests: XCTestCase {
 
         let (_, handed) = try XCTUnwrap(HostAnimatorReport.standing(fade.number))
         XCTAssertEqual(handed.destination, [0.9], "the destination moved")
-        XCTAssertEqual(handed.value, [0.2], "and the value waits for the host to walk it")
+        XCTAssertEqual(handed.value, [0.2], "and the value waits for the host to animate it")
         _ = renders
     }
 
@@ -253,7 +253,8 @@ final class AnimatedStateTests: XCTestCase {
         }
 
         XCTAssertEqual(offset.wrappedValue, 120, "the author's destination stands")
-        XCTAssertEqual(try XCTUnwrap(offset.channelSample).value, 120, accuracy: 0.5, "the engine walked the value there")
+        XCTAssertEqual(
+            try XCTUnwrap(offset.channelSample).value, 120, accuracy: 0.5, "the engine animated the value there")
     }
 
     /// A STATE THE HOST FEEDS - what an element's host measures - has no channel and no sample: the host writes it,

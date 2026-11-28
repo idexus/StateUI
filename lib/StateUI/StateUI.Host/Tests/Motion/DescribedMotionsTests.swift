@@ -195,7 +195,7 @@ extension DescribedMotionsTests {
         XCTAssertFalse(starts(.number(1), .number(1 + 1e-12), Self.linear), "it stands there already")
         XCTAssertFalse(described.isActive)
 
-        XCTAssertTrue(starts(.number(0), .number(1), Self.linear), "a walk is worked out")
+        XCTAssertTrue(starts(.number(0), .number(1), Self.linear), "an animation is worked out")
         XCTAssertTrue(described.isActive)
     }
 }

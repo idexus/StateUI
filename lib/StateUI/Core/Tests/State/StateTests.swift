@@ -638,7 +638,7 @@ extension StateTests {
         let renders = Renders()
 
         renders.render(stack([
-            Text("walked").opacity(fade.projectedValue).node,
+            Text("animated").opacity(fade.projectedValue).node,
             Shown { readers.count += 1; _ = fade.wrappedValue }.node,
         ], id: "root"))
         _ = Renderer.shared.renderHost(baseline: 0)
@@ -650,7 +650,7 @@ extension StateTests {
         XCTAssertEqual(readers.count, 2, "the body that printed the state was not built again for the move")
         XCTAssertEqual(fade.wrappedValue, 0.2, "and it reads where the value is going")
         XCTAssertEqual(fade.storage.channelLanes?.law, .eased(.milliseconds(400), curve: .linear), "on the move's own law")
-        XCTAssertEqual(fade.projectedValue.walked, 1, "the value waits for the host to walk it")
+        XCTAssertEqual(fade.projectedValue.shown, 1, "the value waits for the host to animate it")
     }
 
     /// A WRITE MADE ON THIS SIDE ASKS AT ONCE, whatever anybody is sampling:

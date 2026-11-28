@@ -87,7 +87,7 @@ extension PartCycleTests {
             runtime.pump.turn()
         }
         let half = try XCTUnwrap(slider.number(.value))
-        XCTAssertTrue(half > 0.2 && half < 0.8, "the channel walks the old model's run: \(half)")
+        XCTAssertTrue(half > 0.2 && half < 0.8, "the channel animates the old model's run: \(half)")
         XCTAssertNil(run.resultSoFar)
 
         model.player = Player(progress: 0.5)

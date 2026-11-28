@@ -430,7 +430,7 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertNotEqual(sent.map { $0.mask & ChannelLanes<Double>.mask(of: .destination) }, 0,
                           "the destination crossed")
         XCTAssertEqual(sent.map { $0.mask & ChannelLanes<Double>.mask(of: .value) }, 0,
-                       "and the value did not: the host walks it there")
+                       "and the value did not: the host animates it there")
 
         dragged(volume.number, to: 0.5)
 

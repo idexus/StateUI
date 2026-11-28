@@ -15,16 +15,16 @@ final class LayoutBench {
     /// The number of the phase the layout last laid out wears on the host's channel.
     private var worn: Int32?
 
-    /// Whether each cycle walks that phase as a host's animator does (`walk`); a test saying itself what the host
-    /// reports leaves it off.
-    var walks = false
+    /// Whether each cycle animates that phase as a host's animator does (`animate`); a test saying itself what the
+    /// host reports leaves it off.
+    var animates = false
 
     /// One cycle of the display's board - with less motion asked for, where `reducesMotion` - the host animating the
-    /// laid layout's phase first, where the bench `walks`.
+    /// laid layout's phase first, where the bench `animates`.
     func cycle(reducesMotion: Bool = false) {
         let before = turned
         turned += 16
-        if walks, let worn { walk(worn, setOut: before) }
+        if animates, let worn { animate(worn, setOut: before) }
         _ = Renderer.shared.board.cycle(now: turned, reducesMotion: reducesMotion)
         ask()
     }
@@ -80,25 +80,26 @@ final class LayoutBench {
         program?.layOut(width, height)
     }
 
-    /// The movement of the phase the host animates, as it set out, and when: what `walk` samples its law from; and what
-    /// the walk last reported, so a write since is told from it.
-    private var walk: (from: HostChannelLanes, began: Double)?
+    /// The movement of the phase the host animates, as it set out, and when: what `animate` samples its law from; and
+    /// what the animation last reported, so a write since is told from it.
+    private var animation: (from: HostChannelLanes, began: Double)?
     private var reported: (value: [Double], velocity: [Double])?
 
     /// The phase `worn` as a host's animator moves it this frame: its movement, where it set out anew - another
-    /// destination or law than the walk under way, a value or a speed written since - lanes from there under its
-    /// law, set out at `setOut`; where its law puts it reported back, and the walk over once it rests.
-    private func walk(_ worn: Int32, setOut: Double) {
+    /// destination or law than the animation under way, a value or a velocity written since - lanes from there
+    /// under its law, set out at `setOut`; where its law puts it reported back, and the animation over once it
+    /// rests.
+    private func animate(_ worn: Int32, setOut: Double) {
         // What the board wrote since, read as a host reads it: a report speaks of the lanes it last read.
         guard let (binding, standing) = HostAnimatorReport.standing(worn) else { return }
 
-        let anew = walk.map { $0.from.destination != standing.destination || $0.from.law != standing.law } ?? true
+        let anew = animation.map { $0.from.destination != standing.destination || $0.from.law != standing.law } ?? true
         let written = reported.map { $0.value != standing.value || $0.velocity != standing.velocity } ?? true
         if anew || written {
             let still = standing.value == standing.destination && standing.velocity.allSatisfy { $0 == 0 }
-            walk = still ? nil : (standing, setOut)
+            animation = still ? nil : (standing, setOut)
         }
-        guard let (from, began) = walk else {
+        guard let (from, began) = animation else {
             // A channel says where it stands as it opens: its first sample.
             if reported == nil {
                 XCTAssertTrue(HostBoundary.report(standing, updating: .frame, through: binding, at: turned), "refused")
@@ -113,9 +114,10 @@ final class LayoutBench {
             value: sample.value, destination: from.destination, velocity: sample.velocity, law: from.law,
             completion: standing.completion, stopped: standing.stopped)
         XCTAssertTrue(
-            HostBoundary.report(lanes, updating: [.value, .velocity], through: binding, at: turned), "the walk refused")
+            HostBoundary.report(lanes, updating: [.value, .velocity], through: binding, at: turned),
+            "the animation refused")
         reported = (sample.value, sample.velocity)
-        if sample.rested { walk = nil }
+        if sample.rested { animation = nil }
     }
 
     /// One frame as the host runs it: the board's cycle, and what it wrote read out, so a report after it lands.
