@@ -301,7 +301,7 @@ final class CycleTests: XCTestCase {
 
     /// Every value that can ride a number goes onto the image and comes back the
     /// same - which is the whole of what a `CarriedValue` promises.
-    func testEveryStateValueRoundTrips() {
+    func testCarriedValuesRoundTrip() {
         func trip<Value: CarriedValue>(_ value: Value, _ file: StaticString = #filePath, _ line: UInt = #line) {
             let bytes = ImageBytes.bytes(of: value.carried)
             let back = Value(carried: ImageBytes.carried(of: bytes, lanes: Value.lanes))

@@ -88,7 +88,7 @@ final class TextRulesTests: XCTestCase {
     }
 
     /// A style and a weight are read from the tree, changed or not, and a run takes its label's where it says none.
-    func testAStyleAndAWeightAreTheTreesOrTheLabels() throws {
+    func testARoleAndAWeightAreTheTreesOrTheLabels() throws {
         let held: [PropertyKey: MemberValue] = [.textRole: TextRole.title.memberValue, .fontWeight: FontWeight.semibold.memberValue]
         let look = try XCTUnwrap(TextMembers.look(ElementValues<TextContract>(changed: [.textRole]) { held[$0] }))
         XCTAssertEqual(look.role, .title)
@@ -129,7 +129,7 @@ final class TextRulesTests: XCTestCase {
 
     /// The size and the weight the tree gives stand over the style's; where it gives none, the style's stand, and
     /// with no style, the host's own.
-    func testTheTreesSizeAndWeightStandOverTheStyles() {
+    func testTheTreesSizeAndWeightStandOverTheRoles() {
         var look = TextLook()
         look.role = .title
         XCTAssertTrue(look.standing(roleSize: 28, roleWeight: .semibold) == (28, .semibold), "the style's")

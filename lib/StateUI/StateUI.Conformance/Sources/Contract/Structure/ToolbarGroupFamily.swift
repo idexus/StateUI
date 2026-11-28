@@ -230,7 +230,7 @@
                 try s.settle { try part() == "folder add" }
                 s.expect(try part(), "folder add", "the sidebar's own nearer the title, its part's at the edge")
             },
-            ConformanceCase("anItemWhosePartChangesMovesToTheOther", proves: [
+            ConformanceCase("anItemWhosePaneChangesMovesToTheOther", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let inDetail = State(wrappedValue: false)

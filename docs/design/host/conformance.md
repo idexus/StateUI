@@ -188,7 +188,7 @@ no native value a driver could read, so its cases read the colors it shows:
 a dashed outline has gaps along a run of points where a solid one has none,
 dashes shifted by their phase stand where the gaps stood, squared ends cover
 more of a run of short dashes than flat ones, and a mitred corner reaches a
-point just inside its outer side that a bevel leaves bare. A mitre past its
+point just inside its outer side that a bevel leaves bare. A miter past its
 limit is cut off however its platform cuts it - across the corner, or at the
 reach the limit allows, as WinUI's XAML does - so its case reads a point
 past that reach, on an outline sixteen wide: by more than a pixel at any

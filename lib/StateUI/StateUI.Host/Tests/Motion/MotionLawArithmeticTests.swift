@@ -21,7 +21,7 @@ final class MotionLawArithmeticTests: XCTestCase {
         XCTAssertEqual(landed, MotionLawInstant(value: [1], velocity: [0], rested: true))
     }
 
-    func testAnAnimationThatBeganMovingStartsAtItsSpeedAndLandsStill() {
+    func testAnAnimationThatBeganMovingStartsAtItsVelocityAndLandsStill() {
         let motion = MotionLaw.eased(.milliseconds(300))
         let start = MotionLawArithmetic.sample(
             motion, elapsed: 0, from: [20], destination: [80], velocity: [300])
@@ -58,7 +58,7 @@ final class MotionLawArithmeticTests: XCTestCase {
 
     /// A GLIDE SETS OUT AT ITS SPEED AND SLOWS ONTO ITS DESTINATION: on `cubicOut`, as long as that speed takes there -
     /// three times the way over the speed - its curve untouched.
-    func testAGlideSetsOutAtItsSpeedAndSlowsOntoItsDestination() {
+    func testAGlideSetsOutAtItsVelocityAndSlowsOntoItsDestination() {
         let sample = { (elapsed: Double) in
             MotionLawArithmetic.sample(
                 .glide(longest: .milliseconds(600)), elapsed: elapsed, from: [0], destination: [100], velocity: [1_000])

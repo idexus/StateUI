@@ -5,23 +5,18 @@ import Foundation
 import XCTest
 
 /// An application registers with this host through three registries,
-/// `StateUIControls.add`, `StateUIActs.add` and `StateUIEvents.raise` - and
-/// through nothing beside them.
-///
-/// Every spelling those names replaced is written here the way an application
-/// would have written it, and must NOT compile against this host's public
-/// module; the registry's spelling, beside it, must. The pair is what makes the
-/// refusal mean something: the two listings differ in that one spelling, so a
-/// failure is the spelling's and never a typo's.
+/// `StateUIControls.add`, `StateUIActs.add` and `StateUIEvents.raise`: each
+/// road is written here the way an application writes it, and must compile
+/// against this host's public module. That nothing beside them stands open is
+/// the facade's recorded API (`StateUIAppKit.txt`).
 ///
 /// Compiled as an application's AppKit head compiles - `import StateUI` and
 /// `import StateUIAppKit` - against the modules this package's build wrote.
 @MainActor
 final class AppKitRegistrationRoadsTests: XCTestCase {
-    /// A spelling taken away, and the registry's spelling for the same thing.
+    /// A road an application registers by, and the registry's spelling of it.
     private struct Road {
         let name: String
-        let removed: String
         let registry: String
     }
 
@@ -50,31 +45,26 @@ final class AppKitRegistrationRoadsTests: XCTestCase {
         }
         """
 
-    /// Each spelling the registries replaced, beside the registry's own.
+    /// Each road through the registries.
     private static let roads = [
         Road(
             name: "a control added through the host's own name",
-            removed: "StateUIAppKit.realizes(LampContract.self, create: { _ -> LampView in LampView() })",
             registry: "StateUIControls.add(LampContract.self, create: { _ -> LampView in LampView() })"),
         Road(
             name: "an act of the application's",
-            removed: "StateUIAppKit.performs(NotesContract.log) { _ in }",
             registry: "StateUIActs.add(NotesContract.log) { _ in }"),
         Road(
             name: "an act aimed at a control",
-            removed: "StateUIAppKit.performs(LampContract.flash, on: LampView.self) { _ in }",
             registry: "StateUIActs.add(LampContract.flash, on: LampView.self) { _ in }"),
         Road(
             name: "an event of the application's",
-            removed: "StateUIAppKit.raise(NotesContract.changed, true)",
             registry: "StateUIEvents.raise(NotesContract.changed, true)"),
         Road(
             name: "the handle a control's members are registered on",
-            removed: "let _: ((AppKitRealizing<LampContract, LampView>) -> Void)? = nil",
             registry: "let _: ((AppKitRegistration<LampContract, LampView>) -> Void)? = nil"),
     ]
 
-    func testEveryRemovedSpellingIsClosedAndItsRegistryOpen() throws {
+    func testEveryRegistryRoadCompiles() throws {
         // Beside the test bundle: in the folder it stands in, where Swift Build
         // puts every product, or in a Modules folder there.
         let bundle = Bundle(for: Self.self).bundleURL
@@ -91,10 +81,7 @@ final class AppKitRegistrationRoadsTests: XCTestCase {
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: scratch) }
 
-        let listings = Self.roads.flatMap { road in
-            [(road: road.name, compiles: false, source: road.removed),
-             (road: road.name, compiles: true, source: road.registry)]
-        }
+        let listings = Self.roads.map { road in (road: road.name, source: road.registry) }
         let files = try listings.enumerated().map { index, listing in
             let file = scratch.appendingPathComponent("road_\(index).swift")
             try Data(Self.file(around: listing.source).utf8).write(to: file)
@@ -108,13 +95,7 @@ final class AppKitRegistrationRoadsTests: XCTestCase {
 
         for (index, listing) in listings.enumerated() {
             let output = outputs.value(index)
-
-            if listing.compiles {
-                XCTAssertNil(output, "\(listing.road): the registry's spelling does not compile:\n\(output ?? "")")
-            } else {
-                XCTAssertNotNil(output, "\(listing.road) compiles again - an application registers "
-                    + "through StateUIControls, StateUIActs and StateUIEvents alone")
-            }
+            XCTAssertNil(output, "\(listing.road): the registry's spelling does not compile:\n\(output ?? "")")
         }
     }
 

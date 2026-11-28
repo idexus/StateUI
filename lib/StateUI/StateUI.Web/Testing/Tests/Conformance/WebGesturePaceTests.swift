@@ -16,7 +16,7 @@ final class WebGesturePaceTests: XCTestCase {
 
     /// STEPS A TENTH OF A SECOND APART LIFT AT THE SPEED THEY WENT: two fingers turning and a press dragged, each
     /// step reaching the page 150 ms after the last, as a busy machine takes them.
-    func testAGestureTakenSlowlyLiftsAtTheSpeedItWent() {
+    func testAGestureTakenSlowlyLiftsAtTheVelocityItWent() {
         WebDriver.pace = 150
         defer { WebDriver.pace = 0 }
         XCTAssertEqual(SlowGestures.cases.map(\.name), SlowGestures.names)

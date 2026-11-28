@@ -66,7 +66,7 @@ final class InteractionDismissalTests: XCTestCase {
     }
 
     /// `onDismissed` IS TOLD THE WAY THE VIEW LEFT AND THE HAND'S SPEED.
-    func testOnDismissedIsToldTheWayAndTheSpeed() throws {
+    func testOnDismissedIsToldTheWayAndTheVelocity() throws {
         let renders = Renders()
         var told: [Dismissal] = []
         let patch = renders.render(Rectangle().onDismissed { told.append($0) }.node)

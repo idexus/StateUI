@@ -135,7 +135,7 @@ final class MotionLayoutTests: XCTestCase {
     }
 
     /// A LAYOUT PLACES AS WRITTEN UNLESS IT MIRRORS RIGHT TO LEFT: the element says so only where the author asks.
-    func testAAxisValuesAsWrittenUnlessItMirrorsRightToLeft() throws {
+    func testALayoutPlacesAsWrittenUnlessItMirrorsRightToLeft() throws {
         func layout(_ mirrors: Bool?) throws -> HostPatch {
             var layout = MotionLayout([1], parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
                 [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]

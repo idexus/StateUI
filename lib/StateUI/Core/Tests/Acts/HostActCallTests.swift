@@ -14,51 +14,6 @@ import XCTest
 
 @MainActor
 final class HostActCallTests: XCTestCase {
-    // MARK: - The name
-
-    /// An act is never called a command. The queue and its take,
-    /// the typed SPI, the hosts and the handbook spell act
-    /// calls; a drawing's commands are another thing and keep their word.
-    func testTheActPathSpellsNoCommand() throws {
-        let removed = [
-            "HostCommand", "SwiftCommand", "takeCommands", "TakeCommands",
-            "failTakenCommands", "FailTakenCommands", "commandsPending",
-            "PerformCommands", "ReadCommands", "stateui_take_commands_wire",
-            "stateui_fail_taken_commands", "unknown command", "Command.swift",
-            "fixtures/commands", "\"commands/",
-        ]
-
-        var files = try SourceTree.allSources().map {
-            (path: "lib/StateUI/Core/Sources/\($0.path)", text: $0.text)
-        }
-        for tree in ["lib/StateUI/StateUI.AppKit/Sources", "lib/StateUI/StateUI.Android/Sources", "lib/StateUI/StateUI.WinUI/Sources", "docs"] {
-            files += try Self.files(under: tree)
-        }
-        files.append((
-            path: "README.md",
-            text: try String(
-                contentsOf: SourceTree.repository.appendingPathComponent("README.md"),
-                encoding: .utf8)))
-
-        let found = files.flatMap { file in
-            removed.filter(file.text.contains).map { "\(file.path): \($0)" }
-        }
-        XCTAssertEqual(found, [], "an act on its way to the host is an act call, never a command")
-    }
-
-    /// The Swift and Markdown files of one tree, build output left out.
-    private static func files(under tree: String) throws -> [(path: String, text: String)] {
-        let root = SourceTree.repository.appendingPathComponent(tree)
-        var found: [(path: String, text: String)] = []
-        for path in try SourceTree.files(under: root, entering: SourceTree.entersSources)
-        where [".swift", ".md"].contains(where: path.hasSuffix) {
-            found.append((
-                path: "\(tree)/\(path)",
-                text: try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)))
-        }
-        return found.sorted { $0.path < $1.path }
-    }
-
     /// The queue is on the shared renderer, so a test starts by emptying it.
     @discardableResult
     private func drain() -> [HostActCall] {

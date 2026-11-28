@@ -43,17 +43,17 @@ final class MotionRunTests: XCTestCase {
         XCTAssertEqual(run.resultSoFar, .superseded)
     }
 
-    /// EVERY WORD OF A HOST'S IS ONE RESULT, both ways: each outcome a host can say crosses as its own result.
-    func testEveryOutcomeOfAHostsCrossesAsItsOwnResult() {
-        for outcome in HostMotionResult.every {
+    /// EVERY WORD OF A HOST'S IS ONE RESULT, both ways: each result a host can say crosses as its own.
+    func testEveryHostResultCrossesAsItsOwnResult() {
+        for result in HostMotionResult.every {
             let run = MotionRun()
-            XCTAssertTrue(HostBoundary.complete(Renderer.shared.book { run.land($0) }, as: outcome))
-            XCTAssertEqual(run.resultSoFar, outcome.result, "\(outcome)")
+            XCTAssertTrue(HostBoundary.complete(Renderer.shared.book { run.land($0) }, as: result))
+            XCTAssertEqual(run.resultSoFar, result.result, "\(result)")
         }
 
         XCTAssertEqual(
             HostMotionResult.every.map(MotionRun.code(of:)), HostMotionResult.every.indices.map(Double.init),
-            "an outcome crosses as its place among them all")
+            "a result crosses as its place among them all")
     }
 
     /// A WORD NO RESULT ANSWERS TO IS NEVER A SUCCESS: an answer with a number nothing codes, or with none, ends the
@@ -144,7 +144,7 @@ final class MotionRunTests: XCTestCase {
     }
 
     /// A MOVE WAITED ON THROUGH THE HOST: shown, a move waits; the host's word of how its run ended is the result.
-    func testAMoveHearsTheHostsOutcome() async throws {
+    func testAMoveHearsTheHostsResult() async throws {
         let fade = State(wrappedValue: 1.0)
         let renders = Renders()
         renders.render(Rectangle().opacity(fade.projectedValue).node)

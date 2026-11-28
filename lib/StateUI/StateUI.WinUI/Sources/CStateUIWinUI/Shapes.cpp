@@ -161,8 +161,8 @@ extern "C" void stateui_winui_shape_paint(
         path.StrokeEndLineCap(ends);
         path.StrokeDashCap(ends);
         path.StrokeLineJoin(join == 1 ? media::PenLineJoin::Bevel : join == 2 ? media::PenLineJoin::Round : media::PenLineJoin::Miter);
-        // WinUI measures a mitre from its corner's point against half the outline's width, which is StateUI's
-        // ratio; past it WinUI cuts the mitre short at the limit rather than bevelling it.
+        // WinUI measures a miter from its corner's point against half the outline's width, which is StateUI's
+        // ratio; past it WinUI cuts the miter short at the limit rather than beveling it.
         path.StrokeMiterLimit(miter);
     } catch (...) {
         report("painting a shape");

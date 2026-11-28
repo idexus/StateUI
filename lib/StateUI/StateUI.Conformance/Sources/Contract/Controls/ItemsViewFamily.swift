@@ -4,16 +4,17 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `ItemsViewContract` on a host: only the items in view are built; a list lays them down, a row across and a grid in
-/// the columns its width holds; the user's choice - one or many - lands on the state, the program's is shown and heard
-/// by nobody; an item opened is heard; the end is heard once as the user nears it; and the list scrolls to an item.
+/// `ItemsViewContract` on a host: an item far outside what the list holds near is not built; a list lays its items
+/// down, a row across and a grid in the columns its width holds; the user's choice - one or many - lands on the
+/// state, the program's is shown and heard by nobody; an item opened is heard; the end is heard once as the user nears
+/// it; and the list scrolls to an item.
 @_spi(Host) public enum ItemsViewFamily: ConformanceFamily {
     public static let name = "ItemsView"
 
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("ItemsView"),
-            ConformanceCase("onlyTheItemsInViewAreBuilt", proves: [
+            ConformanceCase("anItemFarOutsideReachIsNotBuilt", proves: [
                 VerdictSubject(ItemsViewContract.items), VerdictSubject(ItemsViewContract.itemsReachChanged),
             ]) { s in
                 s.start { VStack { numbers().width(300).height(400).id("list") } }

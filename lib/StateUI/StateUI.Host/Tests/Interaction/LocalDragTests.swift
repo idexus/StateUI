@@ -213,7 +213,7 @@ final class LocalDragTests: XCTestCase {
 
     /// LET GO, A BODY SETS OUT FROM UNDER THE HAND AT THE HAND'S SPEED AND COMES BACK: going on the way the hand
     /// went before its spring turns it, then onto its place.
-    func testLetGoABodySetsOutAtTheHandsSpeedAndComesBack() throws {
+    func testLetGoABodySetsOutAtTheHandsVelocityAndComesBack() throws {
         let turn = State(wrappedValue: 0.0)
         bench.laid(row(turn, bodies: .onChange(response: .milliseconds(400), damping: 1)))
         let layout = try XCTUnwrap(bench.layout)

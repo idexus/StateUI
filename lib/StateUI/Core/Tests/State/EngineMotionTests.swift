@@ -219,8 +219,8 @@ final class EngineMotionTests: XCTestCase {
         _ = renders
     }
 
-    /// A PUT ITS LAST RECEIVER LEAVES BEFORE ANY FRAME IS DETACHED: nothing showed it there.
-    func testAPutWhoseLastReceiverLeavesBeforeAFrameIsDetached() throws {
+    /// A PUT ITS LAST CONSUMER LEAVES BEFORE ANY FRAME IS DETACHED: nothing showed it there.
+    func testAPutWhoseLastConsumerLeavesBeforeAFrameIsDetached() throws {
         let handle = Handle()
         let renders = Renders()
         renders.render(stack([Dot(handle: handle).node], id: "root"))

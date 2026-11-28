@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `CorneredShapeContract` on a host: a shape's corners are joined as the tree says, a mitre cut across past its
+/// `CorneredShapeContract` on a host: a shape's corners are joined as the tree says, a miter cut across past its
 /// limit, read off what the host draws; each case made for every shape wearing the tier.
 /// Design: docs/design/host/conformance.md#a-drawing-read-by-its-colors
 @_spi(Host) public enum CorneredShapeFamily: ConformanceFamily {
@@ -51,7 +51,7 @@
     /// reach the limit allows, however a platform cuts it - across the corner, or at that reach.
     @MainActor
     static func limited(_ element: String) -> ConformanceCase {
-        ConformanceCase("\(element).limitsItsMitresAsTheTreeSays", proves: [
+        ConformanceCase("\(element).limitsItsMitersAsTheTreeSays", proves: [
             VerdictSubject(CorneredShapeContract.miterLimit, on: element),
         ], needs: [VerdictSubject(CorneredShapeContract.lineJoin, on: element), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let limited = State(wrappedValue: false)
@@ -64,7 +64,7 @@
             let tip = Self.pastTheLimit(element)
             let shape = try s.specimen(element)
             try s.settle { try s.shows(.red, on: shape, at: tip) }
-            s.expect(try s.color(of: shape, at: tip), shows: .red, "a right angle's mitre within ten")
+            s.expect(try s.color(of: shape, at: tip), shows: .red, "a right angle's miter within ten")
 
             try s.perform(.activate, on: s.element("change"))
             try s.settle { try s.color(of: shape, at: tip) == nil }
@@ -72,12 +72,12 @@
         }
     }
 
-    /// A point just inside the outer side of a corner, eight wide, that a mitre covers and a bevel leaves bare.
+    /// A point just inside the outer side of a corner, eight wide, that a miter covers and a bevel leaves bare.
     static func cornerTip(_ element: String) -> Point {
         element == "Rectangle" ? Point(x: 0, y: 0) : Point(x: 35, y: 5)
     }
 
-    /// A point inside the outer side of a corner, sixteen wide, that a mitre covers and a limit of one leaves bare: past
+    /// A point inside the outer side of a corner, sixteen wide, that a miter covers and a limit of one leaves bare: past
     /// the reach the limit allows by more than a pixel at any scale.
     /// Design: docs/design/host/conformance.md#a-drawing-read-by-its-colors
     static func pastTheLimit(_ element: String) -> Point {

@@ -409,7 +409,7 @@ final class MotionDeclarationsTests: XCTestCase {
 
     /// A LAW DECLARED WHERE NOTHING SHOWS THE STATE OPENS NOTHING: no state is carried for it, no field's source
     /// made, no model heard.
-    func testALawDeclaredWithNoReceiverOpensNothing() {
+    func testALawDeclaredWithNoConsumerOpensNothing() {
         let fade = State(wrappedValue: 1.0)
         let player = State(Player())
         let armed = ObjectHearing.armed

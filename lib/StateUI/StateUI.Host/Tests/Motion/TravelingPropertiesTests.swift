@@ -29,7 +29,7 @@ final class TravelingPropertiesTests: XCTestCase {
 
     /// A spacer's or a surface's box travels as a layout's does - what it is made of, its outline, its shape, its size
     /// - and it holds no padding to move.
-    func testASpacesAndAFillsBoxTravelAsALayoutsDoes() {
+    func testASpacersAndASurfacesBoxTravelAsALayoutsDoes() {
         for type: NodeType in [.spacer, .surface] {
             for property: PropertyKey in [
                 .background, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape, .opacity,

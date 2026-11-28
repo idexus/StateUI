@@ -56,7 +56,7 @@ final class AppKitMapViewTests: XCTestCase {
 
     /// The button on a pin's callout opening its details says what it does to assistive technology, in the system's
     /// language.
-    func testAPinsDetailsButtonIsNamedInTheSystemsLanguage() throws {
+    func testAMarkersDetailsButtonIsNamedInTheSystemsLanguage() throws {
         let locale = StandardEnvironment.locale
         let before = HostUserLocale(
             language: locale.language, timeZone: locale.timeZone,

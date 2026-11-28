@@ -626,7 +626,7 @@ final class StyleTests: XCTestCase {
 
     /// A style for a picker's presentation stands over the one every picker wears, worn by every picker of that
     /// presentation - a picker saying none is a menu - and by no other.
-    func testAStyleForAPresentationStandsOverTheOneEveryPickerWears() {
+    func testAStyleForAKindStandsOverTheOneEveryPickerWears() {
         let sheet = StyleSheet {
             Style<Picker>(kind: .segmented).tint(.red)
             Style<Picker>(kind: .menu).textColor(.blue)

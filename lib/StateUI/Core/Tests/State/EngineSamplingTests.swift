@@ -107,7 +107,7 @@ final class EngineSamplingTests: XCTestCase {
 
     /// TIME ALONE WAKES IT NOT, A SPEED ALONE DOES: a whole state's engine is not run by the same sample said
     /// again later, and is run where nothing but the speed changed.
-    func testTimeAloneWakesItNotAndASpeedAloneDoes() {
+    func testTimeAloneWakesItNotAndAVelocityAloneDoes() {
         let level = State(wrappedValue: 0.0)
         var speeds: [Double] = []
         let renders = Renders()

@@ -745,8 +745,8 @@ enum SourceTree {
     }
 
     /// Every active test source, so a guard can ask whether some test names a
-    /// thing across the core, Gallery, AppKit, UIKit, Android, WinUI and GTK host suites
-    /// and the conformance suite they share.
+    /// thing across the core, Gallery, AppKit, UIKit, Android, WinUI, GTK and Web
+    /// host suites and the conformance suite they share.
     static func testSources() throws -> [(path: String, text: String)] {
         var found: [(path: String, text: String)] = []
 
@@ -761,6 +761,7 @@ enum SourceTree {
             ("StateUIWinUIDriver", repository.appendingPathComponent("lib/StateUI/StateUI.WinUI/Testing/Sources/StateUIWinUIDriver")),
             ("StateUIGTKTests", repository.appendingPathComponent("lib/StateUI/StateUI.GTK/Testing/Tests")),
             ("StateUIGTKDriver", repository.appendingPathComponent("lib/StateUI/StateUI.GTK/Testing/Sources/StateUIGTKDriver")),
+            ("StateUIWebTests", repository.appendingPathComponent("lib/StateUI/StateUI.Web/Testing/Tests")),
             ("StateUIHostTests", repository.appendingPathComponent("lib/StateUI/StateUI.Host/Tests")),
             ("StateUIHostBenchmarks", repository.appendingPathComponent("lib/StateUI/StateUI.Host/Benchmarks")),
             ("StateUIConformance", repository.appendingPathComponent("lib/StateUI/StateUI.Conformance/Sources")),

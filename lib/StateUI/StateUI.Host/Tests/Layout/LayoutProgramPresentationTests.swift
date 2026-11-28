@@ -178,7 +178,7 @@ final class LayoutProgramPresentationTests: XCTestCase {
 
     /// A CHILD THE HAND LET GO SETS OUT AT THE HAND'S SPEED, from where the hand held it; held, it stood exactly
     /// there, whatever its body.
-    func testAChildLetGoSetsOutAtTheHandsSpeed() {
+    func testAChildLetGoSetsOutAtTheHandsVelocity() {
         var shown = LayoutProgramPresentation()
         _ = shown.take(answer([HostLayoutChild(key: 1, target: place(0), body: spring)]), at: 0, reducesMotion: false)
         var hand = HandOffsetSprings()

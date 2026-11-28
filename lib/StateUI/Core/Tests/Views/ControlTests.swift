@@ -1326,7 +1326,7 @@ final class ControlTests: XCTestCase {
     /// gesture follows, now on the typed value events too. Nothing is parsed
     /// anywhere: the value arrives under its tag and the typed accessor
     /// answers nil for every other arm.
-    func testAPayloadOfTheWrongKindLeavesTheChoiceAlone() {
+    func testAPayloadOfTheWrongKindLeavesTheSelectionAlone() {
         let size = State("M")
 
         let renders = Renders()

@@ -629,7 +629,7 @@ final class PagesTests: XCTestCase {
 
     /// A page's own actions stand nearest the title, its stack's for every page it shows further out, and a split
     /// view's in their part - by default the detail's - at the edge.
-    func testEachPageShowsItsOwnItsStacksAndItsSplitViewsPart() throws {
+    func testEachPageShowsItsOwnItsStacksAndItsSplitViewsPane() throws {
         let runtime = runtime(pageWindow(
             outer: [toolbarGroup("page", [toolbarAction("more")])],
             sidebar: [toolbarGroup("menu.group", [toolbarAction("folder")])],
@@ -646,7 +646,7 @@ final class PagesTests: XCTestCase {
     }
 
     /// A page's group naming the other part stands there, beside that part's own.
-    func testAPagesGroupNamingTheOtherPartStandsThere() throws {
+    func testAPagesGroupNamingTheOtherPaneStandsThere() throws {
         let runtime = runtime(pageWindow(
             outer: [toolbarGroup("pinned", [toolbarAction("pin")], pane: .sidebar)],
             sidebar: [toolbarGroup("menu.group", [toolbarAction("folder")])])) { _ in }
@@ -677,7 +677,7 @@ final class PagesTests: XCTestCase {
     }
 
     /// An action whose part changes stands in the other part, the same element.
-    func testAnActionWhosePartChangesStandsInTheOther() throws {
+    func testAnActionWhosePaneChangesStandsInTheOther() throws {
         let window = { (pane: SplitPane) in
             self.pageWindow(split: [self.toolbarGroup("pin.group", [self.toolbarAction("pin")], pane: pane)])
         }
@@ -694,7 +694,7 @@ final class PagesTests: XCTestCase {
 
     /// A window's one chrome shows both parts of its split view's bar: the sidebar's from the sidebar's page while the
     /// sidebar shows, the detail's from the visible page - and, the sidebar hidden, the sidebar's part in the detail's.
-    func testAWindowsChromeShowsBothPartsOfItsSplitViewsBar() throws {
+    func testAWindowsChromeShowsBothPanesOfItsSplitViewsBar() throws {
         let window = { (shown: Bool) in
             self.pageWindow(
                 outer: [self.toolbarGroup("page", [self.toolbarAction("more")])],

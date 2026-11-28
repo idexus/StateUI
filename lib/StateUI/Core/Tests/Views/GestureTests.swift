@@ -205,7 +205,7 @@ final class GestureTests: XCTestCase {
     }
 
     /// A view waits one time for a long press: two are said, the last standing; one saying no time keeps the one said.
-    func testHoldsOfTwoTimesOnOneViewAreSaid() {
+    func testLongPressesOfTwoDurationsOnOneViewAreReported() {
         let kept = Renders().render(Rectangle().onLongPressed(minimum: .seconds(1)) {}.onLongPressed {}.node)
         XCTAssertEqual(
             kept.properties["longPressDuration"], .number(1000), "a long press saying no time erases nothing")

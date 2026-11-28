@@ -598,7 +598,7 @@ final class SharedPresentationsTests: XCTestCase {
     /// THE TWO GO ON AT THE SPEED THE LEAVING ONE WAS DRAWN AT: a list on its way across as it is dropped stands
     /// where it is drawn, its thumbnail sets out onto its partner's place at that speed, and the detail made takes
     /// it over too.
-    func testTheViewLeavingGoesOnAtTheSpeedItHad() throws {
+    func testTheViewLeavingGoesOnAtTheVelocityItHad() throws {
         let bench = Bench(keeps: true)
         bench.runtime.travelingLayouts.applicationLaw = .spring(response: .milliseconds(300), damping: 1)
         let list = try standingList(bench)

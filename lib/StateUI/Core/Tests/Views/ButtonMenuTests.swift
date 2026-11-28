@@ -29,7 +29,7 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(node.children.first?.children.count, 2)
     }
 
-    func testAButtonOpensItsMenuAsItsMenuItsClickAndItsKindSay() {
+    func testAButtonOpensItsMenuAsItsMenuItsClickAndItsOpeningSay() {
         XCTAssertEqual(Button("Go").node.buttonMenuOpening, .none)
         XCTAssertEqual(Button("Go").onClicked {}.node.buttonMenuOpening, .none)
         XCTAssertEqual(Button("Share").menu { MenuItem("Mail") }.node.buttonMenuOpening, .click)
