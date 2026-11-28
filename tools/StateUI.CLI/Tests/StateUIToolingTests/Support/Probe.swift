@@ -42,7 +42,7 @@ enum Probe {
     }
 
     /// Runs `request` and gives its outcome with every line it wrote, in the order each stream wrote them.
-    static func run(_ request: ProcessRequest) async throws -> (outcome: ProcessOutcome, lines: Lines) {
+    static func run(_ request: ProcessRequest) async throws -> (outcome: ProcessResult, lines: Lines) {
         let lines = Lines()
         let outcome = try await ProcessRunner().run(request) { lines.add($0) }
         return (outcome, lines)

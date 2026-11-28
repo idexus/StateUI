@@ -87,7 +87,7 @@ public struct ProjectReader: Sendable {
             tools.swift, arguments: ["package", "describe", "--type", "json"],
             environment: ProcessEnvironment.inherited,
             workingDirectory: package.path, timeout: .seconds(300))
-        let outcome: ProcessOutcome
+        let outcome: ProcessResult
         do {
             outcome = try await runner.run(request, output: output.add)
         } catch ProcessFailure.notFound(let reason) {

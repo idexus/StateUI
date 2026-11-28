@@ -16,7 +16,7 @@ import * as path from "path";
 import * as vscode from "vscode";
 import { Application, applicationsOf, folderHolding, hasHead, readApplications } from "../Sources/applications";
 import { Configuration, configurations, debugConfiguration, runPlace, StateUIDebugConfigurationProvider } from "../Sources/debug";
-import { chosenApplication, chosenHost, offeredHosts } from "../Sources/choices";
+import { selectedApplication, selectedHost, offeredHosts } from "../Sources/choices";
 import { androidDeviceOf, deviceAmong } from "../Sources/devices";
 import { browserOf } from "../Sources/browsers";
 import { simulatorForSuites, uiKitDeviceOf } from "../Sources/uiKitDevices";
@@ -475,12 +475,12 @@ export async function run(): Promise<void> {
             const alone = { name: "Alone", directory: "/a/Alone", hosts: [] as Host[] };
             const starts = new Map([["/w", "Two"]]);
             check("the application a window works on: the one it remembers where its workspace starts it or none - else the workspace's start - else the first listed",
-                chosenApplication([one, two], starts, "One") === two
-                && chosenApplication([one, two], new Map(), "One") === one
-                && chosenApplication([one, two, alone], starts, "Alone") === alone
-                && chosenApplication([one, two], new Map()) === one
-                && chosenApplication([alone], new Map()) === alone
-                && chosenApplication([], new Map()) === undefined);
+                selectedApplication([one, two], starts, "One") === two
+                && selectedApplication([one, two], new Map(), "One") === one
+                && selectedApplication([one, two, alone], starts, "Alone") === alone
+                && selectedApplication([one, two], new Map()) === one
+                && selectedApplication([alone], new Map()) === alone
+                && selectedApplication([], new Map()) === undefined);
             const panel = { name: "Panel", directory: "/d/apps/Panel", hosts: ["web"] as Host[], workspace: "/d" };
             const reader = { name: "Reader", directory: "/d/apps/Reader", hosts: ["android"] as Host[], workspace: "/d" };
             const mac = availableHosts(macPlaces);
@@ -491,10 +491,10 @@ export async function run(): Promise<void> {
                 && ids(offeredHosts(mac, undefined)) === ""
                 && ids(offeredHosts(availableHosts(linuxPlaces), reader)) === "");
             check("a window works as a host it offers: the application's saved, else the window's own, else the first",
-                chosenHost(offeredHosts(mac, panel), "appkit", "appkit") === "web"
-                && chosenHost(offeredHosts(mac, reader), "android", "web") === "android"
-                && chosenHost(offeredHosts(mac, panel), undefined, "web") === "web"
-                && chosenHost(offeredHosts(mac, undefined), undefined, "appkit") === undefined);
+                selectedHost(offeredHosts(mac, panel), "appkit", "appkit") === "web"
+                && selectedHost(offeredHosts(mac, reader), "android", "web") === "android"
+                && selectedHost(offeredHosts(mac, panel), undefined, "web") === "web"
+                && selectedHost(offeredHosts(mac, undefined), undefined, "appkit") === undefined);
         }
 
         const helloWorld = api.applications().find((each) => each.name === "HelloWorld")!;

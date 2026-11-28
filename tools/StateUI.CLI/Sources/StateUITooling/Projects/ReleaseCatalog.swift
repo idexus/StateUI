@@ -48,7 +48,7 @@ public struct ReleaseCatalog: Sendable {
 
     private func git(_ arguments: [String], doing what: String) async throws -> String {
         let output = Gathered()
-        let outcome: ProcessOutcome
+        let outcome: ProcessResult
         do {
             outcome = try await runner.run(ProcessRequest(tools.git, arguments: arguments, timeout: .seconds(600)), output: output.add)
         } catch ProcessFailure.notFound {

@@ -22,7 +22,7 @@ export interface DeviceStore {
  * its workspace starts it or none; else a workspace's application to start (`startups`, by the workspace's folder);
  * else the first listed; none where there is none.
  */
-export function chosenApplication(
+export function selectedApplication(
     applications: readonly Application[], startups: ReadonlyMap<string, string>, remembered?: string,
 ): Application | undefined {
     const started = (each: Application): boolean => each.workspace !== undefined && startups.get(each.workspace) === each.name;
@@ -40,7 +40,7 @@ export function offeredHosts(available: readonly HostDescription[], chosen: Appl
  * The host a window works as among `offered`: the one the chosen application's settings name (`saved`), else the
  * window's own (`kept`), else the first; none where none is offered.
  */
-export function chosenHost(offered: readonly HostDescription[], saved: Host | undefined, kept: Host | undefined): Host | undefined {
+export function selectedHost(offered: readonly HostDescription[], saved: Host | undefined, kept: Host | undefined): Host | undefined {
     const offers = (each: Host | undefined): each is Host => offered.some((one) => one.id === each);
     return offers(saved) ? saved : offers(kept) ? kept : offered[0]?.id;
 }

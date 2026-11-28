@@ -24,7 +24,7 @@ public struct ProcessRunner: Sendable {
     public func run(
         _ request: ProcessRequest,
         output: @escaping @Sendable (ProcessOutput) -> Void = { _ in }
-    ) async throws -> ProcessOutcome {
+    ) async throws -> ProcessResult {
         #if os(Windows)
         // Design: docs/design/tooling/processes.md#an-argument-array-never-a-shell-line
         if request.arguments.contains(where: \.isEmpty) { throw ProcessFailure.emptyArgument }
@@ -34,8 +34,8 @@ public struct ProcessRunner: Sendable {
             if let timeout = request.timeout {
                 group.addTask { try await Task.sleep(for: timeout); return .expired }
             }
-            var termination: ProcessOutcome.Termination?
-            var stop: ProcessOutcome.Stop?
+            var termination: ProcessResult.Termination?
+            var stop: ProcessResult.Stop?
             while let result = await group.nextResult() {
                 switch result {
                 case .success(.ended(let ended)):
@@ -49,19 +49,19 @@ public struct ProcessRunner: Sendable {
                 }
             }
             guard let termination else { throw CancellationError() }
-            return ProcessOutcome(termination: termination, stop: stop ?? (Task.isCancelled ? .cancellation : nil))
+            return ProcessResult(termination: termination, stop: stop ?? (Task.isCancelled ? .cancellation : nil))
         }
     }
 
     private enum Race: Sendable {
-        case ended(ProcessOutcome.Termination)
+        case ended(ProcessResult.Termination)
         case expired
     }
 
     private func execute(
         _ request: ProcessRequest,
         output: @escaping @Sendable (ProcessOutput) -> Void
-    ) async throws -> ProcessOutcome.Termination {
+    ) async throws -> ProcessResult.Termination {
         let configuration = Configuration(
             executable: request.executable.subprocess,
             arguments: Arguments(request.arguments),
@@ -140,7 +140,7 @@ public struct ProcessRunner: Sendable {
         if let last = lines.finish() { output(ProcessOutput(stream: stream, text: last)) }
     }
 
-    private static func termination(_ status: TerminationStatus) -> ProcessOutcome.Termination {
+    private static func termination(_ status: TerminationStatus) -> ProcessResult.Termination {
         switch status {
         case .exited(let code): .exited(Int(code))
         #if !os(Windows)

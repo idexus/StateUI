@@ -42,7 +42,7 @@ final class NewCommandTests: XCTestCase {
         #endif
     }
 
-    private func run(_ arguments: [String], in directory: URL) async throws -> (ProcessOutcome, [String]) {
+    private func run(_ arguments: [String], in directory: URL) async throws -> (ProcessResult, [String]) {
         let output = Gathered()
         let request = ProcessRequest(.path(Stateui.path), arguments: arguments, workingDirectory: directory.path, timeout: .seconds(300))
         return (try await ProcessRunner().run(request, output: output.add), output.lines(of: .standardOutput))

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// How a program ended, and whether this tool stopped it.
-public struct ProcessOutcome: Sendable, Equatable {
+public struct ProcessResult: Sendable, Equatable {
     /// How a program ended.
     public enum Termination: Sendable, Equatable {
         /// The program exited with a status.

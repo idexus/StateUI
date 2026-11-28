@@ -9,13 +9,13 @@ import XCTest
 final class ToolStepTests: XCTestCase {
     /// A step that failed is told by how it ended: its status, the signal, the limit it ran past, or its cancellation.
     func testAFailedStepSaysHowItEnded() {
-        XCTAssertEqual(ToolStep.ending(ProcessOutcome(termination: .exited(3)), limit: .seconds(5)), "it exited with status 3")
-        XCTAssertEqual(ToolStep.ending(ProcessOutcome(termination: .signaled(9)), limit: .seconds(5)), "signal 9 ended it")
+        XCTAssertEqual(ToolStep.ending(ProcessResult(termination: .exited(3)), limit: .seconds(5)), "it exited with status 3")
+        XCTAssertEqual(ToolStep.ending(ProcessResult(termination: .signaled(9)), limit: .seconds(5)), "signal 9 ended it")
         XCTAssertEqual(
-            ToolStep.ending(ProcessOutcome(termination: .signaled(9), stop: .timeout), limit: .seconds(300)),
+            ToolStep.ending(ProcessResult(termination: .signaled(9), stop: .timeout), limit: .seconds(300)),
             "it ran past \(Duration.seconds(300))")
         XCTAssertEqual(
-            ToolStep.ending(ProcessOutcome(termination: .signaled(15), stop: .cancellation), limit: .seconds(5)),
+            ToolStep.ending(ProcessResult(termination: .signaled(15), stop: .cancellation), limit: .seconds(5)),
             "it was cancelled")
     }
 

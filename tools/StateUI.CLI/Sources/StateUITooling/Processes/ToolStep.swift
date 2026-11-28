@@ -32,7 +32,7 @@ enum ToolStep {
     }
 
     /// How a step that failed ended, in words: a step saying nothing is still told apart.
-    static func ending(_ outcome: ProcessOutcome, limit: Duration) -> String {
+    static func ending(_ outcome: ProcessResult, limit: Duration) -> String {
         switch (outcome.stop, outcome.termination) {
         case (.timeout?, _): "it ran past \(limit)"
         case (.cancellation?, _): "it was cancelled"
