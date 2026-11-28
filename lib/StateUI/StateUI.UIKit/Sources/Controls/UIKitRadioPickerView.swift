@@ -58,7 +58,7 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
             for button in buttons { button.removeFromSuperview() }
             for place in shown.indices {
                 let button = UIButton(configuration: .plain(), primaryAction: UIAction { [weak self] _ in
-                    self?.userChose(place)
+                    self?.userSelected(place)
                 })
                 button.isEnabled = isEnabled
                 addArrangedSubview(button)
@@ -70,7 +70,7 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
         mark()
     }
 
-    func userChose(_ place: Int) {
+    func userSelected(_ place: Int) {
         guard written.options.indices.contains(place) else { return }
         selectedIndex = place
         mark()

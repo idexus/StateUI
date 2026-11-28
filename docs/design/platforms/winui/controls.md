@@ -196,14 +196,14 @@ is every control's.
 
 ## A picker
 
-A Picker is WinUI's `ComboBox`: its choices, the one chosen, its title as the
+A Picker is WinUI's `ComboBox`: its choices, the one selected, its title as the
 placeholder it shows while none is, its words' font and color, and its
 choices standing across it - the one shown and each in the list alike, the
-list's through a style for its items. The chosen one is written only where the
-tree changed it or the choices changed, so the user's choice is never argued
-with. `isOpen` opens and closes the list; the user's opening and closing are
+list's through a style for its items. The selected one is written only where
+the tree changed it or the choices changed, so the user's selection is never
+argued with. `isOpen` opens and closes the list; the user's opening and closing are
 reported and the program's are not, so the user closing a list the program
-opened is reported. The chosen choice's mark in the list is the picker's tint.
+opened is reported. The selected choice's mark in the list is the picker's tint.
 
 ## A day and a time
 
@@ -549,10 +549,10 @@ button's caption and on a run.
 A picker offered as segments is WinUI's `SelectorBar`, an item for each
 value; one offered as radio buttons is its `RadioButtons`. The relay makes
 the one the picker's presentation asks for (`stateui_winui_picker_make`'s
-kind) and tells its choice through the same callback as a `ComboBox`'s; the
-program's choice is written as every program write is, so it is never told
+kind) and tells its selection through the same callback as a `ComboBox`'s; the
+program's selection is written as every program write is, so it is never told
 back - and `RadioButtons` applies it a turn after the write, once its buttons
-stand, and tells it as a change, so a change to the choice standing is no
+stand, and tells it as a change, so a change to the selection standing is no
 user's. Only a `ComboBox` has a list to open, a placeholder and choices across
 it.
 

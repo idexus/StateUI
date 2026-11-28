@@ -415,10 +415,10 @@ turns it, and assistive technology calls the control by them. A control's
 caption, a button's too, is said there and nowhere else. A check box's words stand after its box; a
 switch's stand at its start and the switch at its end, mirrored right to left.
 
-A picker chooses a value, not a place in its list: the state holds one of
+A picker selects a value, not a place in its list: the state holds one of
 the values - an application's own enum, a model - and each shows by its
 caption, its description unless the picker is given one. The list can change
-its order and the choice stays the value it was; a state that may hold
+its order and the selection stays the value it was; a state that may hold
 nothing is optional, and the placeholder shows while it is nil. A picker
 offers its values as the platform's menu unless it says otherwise -
 `.segmented`, a row of segments for a few short values, or `.radio`, a radio

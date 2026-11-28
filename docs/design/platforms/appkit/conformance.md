@@ -9,7 +9,7 @@ A user's act goes through the path AppKit's own input takes into the host: a
 button's and a check box's `performClick`, a switch's
 accessibility press, a slider's value and then its action, a stepper's value
 one increment on within its range and then its action - what a click on
-either arrow does - a picker's item chosen, and a field's or an editor's
+either arrow does - a picker's item selected, and a field's or an editor's
 words typed through the editor AppKit gives the view holding the keyboard, so
 what the field reports is what a user's typing reports. Return in a field is
 the field editor's newline, which ends its editing as the keyboard's Return
@@ -93,7 +93,7 @@ not read.
 A window the driver never orders in takes no synthetic event, so the driver
 hands some acts to the host's own entry: the gestures and the pointer to the
 host's recognizers, a button's press to its handlers, a
-picker's menu, choice, date and time to the host's own change, a scroll to the
+picker's menu, selection, date and time to the host's own change, a scroll to the
 host's movement, an ItemsView's selection and opening to its collection's
 delegate, a question's answer and a file dialog's, a drag between views and
 files dropped to its source and the window's drop routing, the toolbar's and a

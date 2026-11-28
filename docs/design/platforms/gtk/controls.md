@@ -263,14 +263,14 @@ ways ([a picture](../../host/layout.md#a-picture)) - never enlarged.
 ## A picker
 
 A Picker is a `GtkDropDown` over a `GtkStringList` of its choices' words, the
-chosen one shown on its button. The chosen one is written only where the tree
-changed it or the choices changed, so the user's choice is never argued with,
-and the user's choice is reported onto the state it is carried in. GTK gives a
+selected one shown on its button. The selected one is written only where the
+tree changed it or the choices changed, so the user's selection is never argued
+with, and the user's selection is reported onto the state it is carried in. GTK gives a
 drop-down no placeholder and tells no one its list opened or closed, so the
 placeholder and the list's opening and closing are not planned. The words of
-the chosen one - on the drop-down's `button` node - take the tree's font and
+the selected one - on the drop-down's `button` node - take the tree's font and
 color; the list keeps the theme's. A GNOME drop-down wears no accent: a
-check in its words' color marks the choice, so a picker takes no tint.
+check in its words' color marks the selected one, so a picker takes no tint.
 
 ## A day and a time
 
@@ -396,7 +396,7 @@ A picker offered as segments is a row of GTK's toggle buttons in a box of the
 `linked` class, which libadwaita draws as one strip; one offered as radio
 buttons is a column of its check buttons, which a group draws as radio
 buttons (`GTKChoiceGroupView`). Each set is one group, so GTK keeps one
-active; a button turned on tells the choice, and the program's writes are
+active; a button turned on tells the selection, and the program's writes are
 dropped as every program write is. The words' class stands on the box, and
 GTK's CSS hands the font and color on to the buttons.
 

@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 extension AndroidRegistrations {
-    /// A Picker: its options, the choice and the title shown without one, its list opened and closed, and
+    /// A Picker: its options, the selection and the title shown without one, its list opened and closed, and
     /// the words' look.
     static func pickers(_ registry: Registry<AndroidView>) {
         // Each presentation is another control: the picker is made as the one it is made with.

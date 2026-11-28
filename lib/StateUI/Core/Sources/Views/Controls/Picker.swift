@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One choice out of a list of values.
+/// One value selected out of a list of values.
 ///
 ///     enum Span: CaseIterable, Hashable { case day, week, month }
 ///     @State private var span = Span.week
@@ -9,23 +9,24 @@
 ///     Picker(Span.allCases, selection: $span) { "\($0)" }
 ///         .placeholder("Span")
 ///
-/// The choice is one of the values, not a place in the list: the list may
-/// change its order and the choice stays. A choice is always a state, which
-/// the picker reads as it is described. Each value shows by its caption -
+/// The selection is one of the values, not a place in the list: the list
+/// may change its order and the selection stays. A selection is always a
+/// state, which the picker reads as it is described. Each value shows by its caption -
 /// its description unless the picker is given one. The picker takes
-/// `.textColor` but has no `.text`: the field shows the chosen value's caption,
-/// or the placeholder while nothing is chosen.
+/// `.textColor` but has no `.text`: the field shows the selected value's
+/// caption, or the placeholder while nothing is selected.
 public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentElement, TintElement,
     FocusElement, PopupElement, PlaceholderElement {
     /// The node this control describes.
     public var node: Node
 
     /// A picker offering `items`, each by its `caption`, with the one
-    /// `selection` holds chosen; the user's choice is written into it.
+    /// `selection` holds selected; the value the user selects is written into
+    /// it.
     ///
     /// - Parameters:
     ///   - items: the values to choose from, in the order they are offered.
-    ///   - selection: the state holding the chosen value, shown and written back into.
+    ///   - selection: the state holding the selected value, shown and written back into.
     ///   - caption: the words each value shows by; its description unless given.
     public init<Item: Equatable>(
         _ items: [Item], selection: Binding<Item>, caption: (Item) -> String = { "\($0)" }
@@ -34,13 +35,13 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
         self.init(items, read: { selection.wrappedValue }, write: write, caption: caption)
     }
 
-    /// A picker offering `items`, each by its `caption`, with nothing chosen
-    /// while `selection` holds nil - the placeholder shows then - and the user's
-    /// choice written into it.
+    /// A picker offering `items`, each by its `caption`, with nothing selected
+    /// while `selection` holds nil - the placeholder shows then - and the value
+    /// the user selects written into it.
     ///
     /// - Parameters:
     ///   - items: the values to choose from, in the order they are offered.
-    ///   - selection: the state holding the chosen value, or nil, shown and written back into.
+    ///   - selection: the state holding the selected value, or nil, shown and written back into.
     ///   - caption: the words each value shows by; its description unless given.
     public init<Item: Equatable>(
         _ items: [Item], selection: Binding<Item?>, caption: (Item) -> String = { "\($0)" }
@@ -49,8 +50,8 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
         self.init(items, read: { selection.wrappedValue }, write: write, caption: caption)
     }
 
-    /// The choice crosses as the chosen value's place in the list, worked out
-    /// again at each build, and a choice reported comes back as its value.
+    /// The selection crosses as the selected value's place in the list, worked
+    /// out again at each build, and a selection reported comes back as its value.
     /// Design: docs/design/views/bindings.md#two-way-controls
     private init<Item: Equatable>(
         _ items: [Item], read: @escaping @MainActor () -> Item?, write: @escaping @MainActor (Item?) -> Void,

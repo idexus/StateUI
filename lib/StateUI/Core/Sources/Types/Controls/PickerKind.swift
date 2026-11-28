@@ -10,15 +10,15 @@
 ///     Picker(Span.allCases, selection: $span) { "\($0)" }
 ///         .kind(.segmented)
 public enum PickerKind: Int32, Sendable, CaseIterable {
-    /// A field showing the chosen value, opening the list of all - the
+    /// A field showing the selected value, opening the list of all - the
     /// platform's own pop-up or drop-down.
     case menu = 0
 
-    /// A row of segments, one for each value, the chosen one marked - for a
+    /// A row of segments, one for each value, the selected one marked - for a
     /// few short values.
     case segmented = 1
 
-    /// A radio button for each value, the chosen one on - every value in
+    /// A radio button for each value, the selected one on - every value in
     /// sight.
     case radio = 2
 }

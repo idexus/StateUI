@@ -92,7 +92,7 @@ final class ElementReadsTests: XCTestCase {
         }
     }
 
-    func testAPickerReadsItsChoice() {
+    func testAPickerReadsItsSelection() {
         let size = State(wrappedValue: "M")
         assertTheElementReads("Picker", type: "Picker", prop: "selectedIndex", becomes: .number(2),
                               root: { Handing(builds: $0) {
@@ -116,18 +116,18 @@ final class ElementReadsTests: XCTestCase {
     }
 
     func testAListReadsItsSelection() throws {
-        let chosen = State<Int?>(wrappedValue: 1)
+        let selected = State<Int?>(wrappedValue: 1)
         let builds = Builds()
         let renders = Renders()
         let first = renders.render(Node.page(Handing(builds: builds) {
-            AnyView(ItemsView(0..<3) { Text("\($0)") }.selection(chosen.projectedValue))
+            AnyView(ItemsView(0..<3) { Text("\($0)") }.selection(selected.projectedValue))
         }))
         let list = try XCTUnwrap(first.subtree.first { $0.type == .itemsView })
         let entries = try XCTUnwrap(list.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
         let target = try XCTUnwrap(entries.sections.first?.items.dropFirst(2).first)
         XCTAssertEqual(builds.count, 1)
 
-        chosen.wrappedValue = 2
+        selected.wrappedValue = 2
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(builds.count, 1, "handing the selection over makes no parent reader")
         XCTAssertEqual(patch.subtree.first { $0.type == .itemsView }?.properties[.selectedItems], .strings([target]))

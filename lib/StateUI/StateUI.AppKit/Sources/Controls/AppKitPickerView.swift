@@ -107,7 +107,7 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
             styleItems(font: font, color: textColor, alignment: alignment)
 
             if write.writesSelection {
-                if let chosen = write.selectedIndex { button.selectItem(at: chosen) } else { button.select(nil) }
+                if let selected = write.selectedIndex { button.selectItem(at: selected) } else { button.select(nil) }
             }
 
             placeholder.stringValue = title ?? ""

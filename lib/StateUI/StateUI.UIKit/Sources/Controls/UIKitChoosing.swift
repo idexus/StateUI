@@ -11,7 +11,7 @@ import UIKit
 /// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 protocol UIKitChoosing: UIView {
-    /// What the picker does as the user chooses, handed the place, and opens or closes its list, where it has one.
+    /// What the picker does as the user selects, handed the place, and opens or closes its list, where it has one.
     var onSelectionChanged: ((Int) -> Void)? { get set }
     var onOpened: (() -> Void)? { get set }
     var onClosed: (() -> Void)? { get set }
@@ -26,7 +26,7 @@ protocol UIKitChoosing: UIView {
     func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?)
 
     /// The user selected the option at `place`.
-    func userChose(_ place: Int)
+    func userSelected(_ place: Int)
 
     /// The words' look - the control's own where it says nothing - and where they stand across it.
     func setLook(_ look: TextLook, alignment: TextAlignment)

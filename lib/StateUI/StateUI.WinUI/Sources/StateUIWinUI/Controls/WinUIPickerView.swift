@@ -12,7 +12,7 @@ import CStateUIWinUI
 final class WinUIPickerView: WinUIView {
     override var takesDirection: Bool { true }
 
-    /// What the picker does as the user chooses, opens its list and closes it.
+    /// What the picker does as the user selects, opens its list and closes it.
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?

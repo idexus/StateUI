@@ -468,7 +468,7 @@ Handing a state to a member never makes the body a reader. A member whose
 value the library translates for its host - a picker's place in its list, a
 tab, a list's selected items, a stack's pages, a sheet - reads the state as its
 element is described, and a write describes that element alone again: the
-body that wrote `Picker(sizes, selection: $size)` is not built for a choice. A
+body that wrote `Picker(sizes, selection: $size)` is not built for a selection. A
 registered control of the application's own does the same through its member,
 `setValue(TrafficLightContract.signal, whenDescribed: { state.wrappedValue })`.
 

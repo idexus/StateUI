@@ -303,10 +303,10 @@ holding one shows the host's unsupported view in its place.
 A picker is Android's dropdown spinner. A spinner always shows one of its
 rows, and StateUI's choice may be none, so the first row is the title: the
 closed field shows it, in the theme's hint color, while nothing is selected,
-and the open list leaves it out; a choice is the row after its index. Android
+and the open list leaves it out; a selection is the row after its index. Android
 tells a spinner's selection as it next measures or lays the spinner out -
 the row it started on, then the program's - when the program's write is long
-over, so the picker itself knows the row the program's choice stands on, and
+over, so the picker itself knows the row the program's selection stands on, and
 a report of that row, or of the title's, is no change. The picker is given
 its options where they changed and the selection only where the tree changed it
 or them (`PickerOptions`): a new title leaves the user's selection standing.

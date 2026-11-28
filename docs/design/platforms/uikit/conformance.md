@@ -84,7 +84,7 @@ tells the keyboard gone.
 UIKit lets a test send no touch and moves no scene, so the driver hands some
 acts to the host's own entry: the gestures and the pointer to the view's
 listening as the recognizers' states, a drag between views and files dropped
-to the interactions' handlers, a picker's choice, a question's answer and a
+to the interactions' handlers, a picker's selection, a question's answer and a
 file dialog's to the host, a scene's phases to the runtime, a web view's end
 of content to its delegate, an ItemsView's selection and opening to its
 collection's delegate, and a marker's callout to the map's delegate. A few

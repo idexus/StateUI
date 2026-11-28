@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 extension WebRegistrations {
-    /// A Picker: its choices, the one chosen, their words' look, and the choice the user makes.
+    /// A Picker: its choices, the one selected, their words' look, and the selection the user makes.
     static func pickers(_ registry: Registry<WebDOMView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports -> WebDOMView in

@@ -54,7 +54,7 @@ final class UIKitPickerView: UIButton {
     }
 
     /// The user selected the option at `place` in the menu.
-    func userChose(_ place: Int) {
+    func userSelected(_ place: Int) {
         guard written.options.indices.contains(place) else { return }
         selectedIndex = place
         showMenu()
@@ -79,7 +79,9 @@ final class UIKitPickerView: UIButton {
 
     private func showMenu() {
         menu = UIMenu(children: written.options.enumerated().map { place, caption in
-            UIAction(title: caption, state: place == selectedIndex ? .on : .off) { [weak self] _ in self?.userChose(place) }
+            UIAction(title: caption, state: place == selectedIndex ? .on : .off) { [weak self] _ in
+                self?.userSelected(place)
+            }
         })
     }
 

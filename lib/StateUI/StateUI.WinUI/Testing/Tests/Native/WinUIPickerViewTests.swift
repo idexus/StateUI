@@ -9,9 +9,9 @@ import CStateUIWinUI
 import XCTest
 
 final class WinUIPickerViewTests: XCTestCase {
-    /// A segment row that left the tree is nobody's to choose in: assistive technology still holding one of its
-    /// segments chooses through it, the choice reaches no state, and the window goes on.
-    func testASegmentHeldAfterItsRowLeftChoosesNothing() throws {
+    /// A segment row that left the tree is nobody's to select in: assistive technology still holding one of its
+    /// segments selects through it, the selection reaches no state, and the window goes on.
+    func testASegmentHeldAfterItsRowLeftSelectsNothing() throws {
         try onUIThread {
             let shown = State(wrappedValue: true)
             let mode = State(wrappedValue: "Stays")

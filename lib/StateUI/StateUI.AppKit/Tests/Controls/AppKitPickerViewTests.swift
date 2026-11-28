@@ -59,7 +59,7 @@ final class AppKitPickerViewTests: XCTestCase {
     }
 
     @MainActor
-    func testProgramWritesAreSilentAndUserChoiceReportsOnce() {
+    func testProgramWritesAreSilentAndUserSelectionReportsOnce() {
         let picker = AppKitPickerView()
         var selections: [Int] = []
         picker.onSelectionChanged = { selections.append($0) }
@@ -148,9 +148,9 @@ final class AppKitPickerViewTests: XCTestCase {
         XCTAssertEqual(host.nativeViews(AppKitRadioPickerView.self).map(\.itemTitles), [["A", "B", "C"]])
     }
 
-    /// The item a user chooses lands on the state as the value at its place, in every presentation.
+    /// The item a user selects lands on the state as the value at its place, in every presentation.
     @MainActor
-    func testTheUsersChoiceLandsAsItsValue() throws {
+    func testTheUsersSelectionLandsAsItsValue() throws {
         let size = State<String?>(wrappedValue: nil)
         let host = AppKitRuntime.running {
             VStack {

@@ -20,7 +20,7 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
     private var captions: [WebDOMView] = []
     private var written = PickerOptions()
 
-    /// Whether the user may choose: every value offered takes it, those offered later too.
+    /// Whether the user may select: every value offered takes it, those offered later too.
     private var enabled = true
 
     init(segmented: Bool) {
@@ -42,7 +42,7 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
         if write.writesSelection { mark(write.selectedIndex) }
     }
 
-    /// Stands an element for each of `shown`, in order, each choosing its value as the user clicks it.
+    /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it.
     private func offer(_ shown: [String]) {
         releaseChoices()
         for (place, words) in shown.enumerated() {
@@ -52,7 +52,7 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
                 segment.attribute("role", "radio")
                 segment.attribute("class", "stateui-segment")
                 WebRelay.setText(segment.node, words)
-                segment.listen("click") { [weak self] in self?.choose(place) }
+                segment.listen("click") { [weak self] in self?.userSelected(place) }
                 options.append(segment)
             } else {
                 let label = WebDOMView(tag: "label")
@@ -63,7 +63,7 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
                 WebRelay.setText(caption.node, words)
                 WebRelay.insert(input.node, into: label.node, at: 0)
                 WebRelay.insert(caption.node, into: label.node, at: 1)
-                input.listen("change") { [weak self] in self?.choose(place) }
+                input.listen("change") { [weak self] in self?.userSelected(place) }
                 options.append(label)
                 inputs.append(input)
                 captions.append(caption)
@@ -73,8 +73,8 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
         showEnabled()
     }
 
-    /// The user chose the value at `place`.
-    private func choose(_ place: Int) {
+    /// The user selected the value at `place`.
+    private func userSelected(_ place: Int) {
         mark(place)
         onSelectionChanged(place)
     }

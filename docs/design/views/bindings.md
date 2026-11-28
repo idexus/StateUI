@@ -147,7 +147,7 @@ carry their state on a channel, so `$volume.motionChannel?.move(to:)` moves
 the thumb.
 
 A value the library works out itself takes the described road inside it, fed
-by the library alone: a picker's choice crosses as its place in the list,
+by the library alone: a picker's selection crosses as its place in the list,
 worked out again at each build, and a sheet is described - the view presenting
 it builds its page as it changes - as is a popover shown for an item. Nothing
 an application hands over takes that road but a value.
@@ -168,7 +168,7 @@ was written; the user's next choice lands the value shown.
 ## The purpose value is the initializer's
 
 A control's purpose value - a switch's state, a slider's value, a field's text,
-a picker's choice - is given in its initializer alone, as a value or as a
+a picker's selection - is given in its initializer alone, as a value or as a
 state: `Switch($wifi)`, `TextField($name)`, `Slider(0.5)`,
 `Picker(sizes, selection: $size)`. No modifier writes it a second way, and no
 control is made without it but `Text()` of runs, `Surface()` and `Map()`, which
@@ -185,7 +185,7 @@ control is a modifier.
 
 A control's report lands on a carried state before its event handlers run,
 wherever the binding is written in the chain, so a handler reads the value
-already in the state. A picker's choice, translated to a place in its list, is
+already in the state. A picker's selection, translated to a place in its list, is
 written back by a handler of its own, and handlers run in writing order: one
 written after the picker's state sees it updated, one written before still sees
 the old value. The payload carries the new value either way.

@@ -45,7 +45,7 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
         self.title = title
     }
 
-    func userChose(_ place: Int) {
+    func userSelected(_ place: Int) {
         guard written.options.indices.contains(place) else { return }
         selectedSegmentIndex = place
         onSelectionChanged?(place)

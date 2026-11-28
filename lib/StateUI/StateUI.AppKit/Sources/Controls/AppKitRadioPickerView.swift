@@ -44,7 +44,8 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
             if let choices = write.options {
                 for button in buttons { removeView(button) }
                 for caption in choices {
-                    addArrangedSubview(NSButton(radioButtonWithTitle: caption, target: self, action: #selector(chosen)))
+                    addArrangedSubview(
+                        NSButton(radioButtonWithTitle: caption, target: self, action: #selector(userSelected)))
                 }
             }
             if write.writesSelection {
@@ -65,7 +66,7 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
         }
     }
 
-    @objc private func chosen(_ sender: NSButton) {
+    @objc private func userSelected(_ sender: NSButton) {
         guard let place = buttons.firstIndex(of: sender) else { return }
         onSelectionChanged?(place)
     }
@@ -73,7 +74,7 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
     func chooseForTesting(index: Int) {
         guard buttons.indices.contains(index) else { return }
         for (place, button) in buttons.enumerated() { button.state = place == index ? .on : .off }
-        chosen(buttons[index])
+        userSelected(buttons[index])
     }
 }
 #endif

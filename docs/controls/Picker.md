@@ -2,7 +2,7 @@
 
 # Picker
 
-One choice out of a list.
+One value selected out of a list.
 
 ```swift
 @State var size: String? = "Medium"
@@ -311,7 +311,7 @@ A control's one accent color.
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>tint</code></td><td>property</td><td><code>Color</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center"></td></tr>
-<tr><td colspan="9">GTK 4: A GNOME drop-down wears no accent: a check in its words' color marks the choice.<br>Web: not realized</td></tr></tbody>
+<tr><td colspan="9">GTK 4: A GNOME drop-down wears no accent: a check in its words' color marks the selected one.<br>Web: not realized</td></tr></tbody>
 </table>
 
 ## From [LanguageElement](tiers/LanguageElement.md)

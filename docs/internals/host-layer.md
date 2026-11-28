@@ -500,7 +500,7 @@ host.
   a caret or a selection in the UTF-16 units a toolkit counts
   (`utf16Selection`). ([Typed words](../design/host/runtime.md#typed-words))
 - **`PickerOptions`** writes a picker's choices where they changed, and its
-  choice only where the tree changed it or the choices.
+  selection only where the tree changed it or the choices.
   ([Typed words](../design/host/runtime.md#typed-words))
 - **`ColorChoiceArithmetic`** is the color a picker shows - black where the tree gives
   none - and reports: the toolkit's fractions at their nearest channels, opaque

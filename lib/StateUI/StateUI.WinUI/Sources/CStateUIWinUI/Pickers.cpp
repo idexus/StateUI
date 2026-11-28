@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A picker: WinUI's ComboBox, its choices, the one chosen - told through
+// A picker: WinUI's ComboBox, its choices, the one selected - told through
 // `chosen` - its placeholder while none is, and its list opening and closing,
 // told through `presented`.
 // Design: docs/design/platforms/winui/controls.md#a-picker
@@ -24,8 +24,8 @@ namespace {
         return object;
     }
 
-    /// The place of a segment row's chosen item; -1 for none.
-    int32_t chosenSegment(controls::SelectorBar const &bar) {
+    /// The place of a segment row's selected item; -1 for none.
+    int32_t selectedSegment(controls::SelectorBar const &bar) {
         uint32_t index = 0;
         return bar.SelectedItem() && bar.Items().IndexOf(bar.SelectedItem(), index) ? static_cast<int32_t>(index) : -1;
     }
@@ -38,7 +38,7 @@ extern "C" StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind
             controls::SelectorBar bar;
             bar.SelectionChanged(guarded("handling SelectionChanged",
                 [view](controls::SelectorBar const &sender, controls::SelectorBarSelectionChangedEventArgs const &) {
-                callbacks.chosen(view, chosenSegment(sender));
+                callbacks.chosen(view, selectedSegment(sender));
             }));
             return detach(bar);
         }
@@ -84,7 +84,7 @@ extern "C" void stateui_winui_picker_set_options(StateUIObjectRef handle, char c
         items.Clear();
         for (int32_t index = 0; index < count; ++index) items.Append(winrt::box_value(text(options[index])));
     } catch (...) {
-        report("giving a picker its choices");
+        report("giving a picker its options");
     }
 }
 
@@ -115,13 +115,13 @@ extern "C" void stateui_winui_picker_set(StateUIObjectRef handle, int32_t select
         auto count = static_cast<int32_t>(box.Items().Size());
         if (writeSelected) box.SelectedIndex(selected >= 0 && selected < count ? selected : -1);
     } catch (...) {
-        report("choosing in a picker");
+        report("selecting in a picker");
     }
 }
 
 extern "C" void stateui_winui_picker_set_alignment(StateUIObjectRef handle, int32_t alignment) {
     try {
-        // The choice shown and every choice in the list stand alike across the picker; segments and radio buttons
+        // The option shown and every option in the list stand alike across the picker; segments and radio buttons
         // stand as WinUI stands them.
         auto box = choicesOf(handle).try_as<controls::ComboBox>();
         if (!box) return;
@@ -136,7 +136,7 @@ extern "C" void stateui_winui_picker_set_alignment(StateUIObjectRef handle, int3
         items.Setters().Append(xaml::Setter(controls::Control::HorizontalContentAlignmentProperty(), winrt::box_value(across)));
         box.ItemContainerStyle(items);
     } catch (...) {
-        report("setting a picker's choices across it");
+        report("setting a picker's options across it");
     }
 }
 
@@ -161,16 +161,16 @@ extern "C" bool stateui_winui_picker_is_open(StateUIObjectRef handle) {
 extern "C" int32_t stateui_winui_picker_selected(StateUIObjectRef handle) {
     try {
         auto object = choicesOf(handle);
-        if (auto bar = object.try_as<controls::SelectorBar>()) return chosenSegment(bar);
+        if (auto bar = object.try_as<controls::SelectorBar>()) return selectedSegment(bar);
         if (auto radios = object.try_as<controls::RadioButtons>()) return radios.SelectedIndex();
         return object.as<controls::ComboBox>().SelectedIndex();
     } catch (...) {
-        report("reading a picker's choice");
+        report("reading a picker's selection");
         return -1;
     }
 }
 
-extern "C" int32_t stateui_winui_picker_choices(StateUIObjectRef handle, char *utf8, int32_t capacity) {
+extern "C" int32_t stateui_winui_picker_options(StateUIObjectRef handle, char *utf8, int32_t capacity) {
     try {
         std::wstring joined;
         auto object = choicesOf(handle);
@@ -193,7 +193,7 @@ extern "C" int32_t stateui_winui_picker_choices(StateUIObjectRef handle, char *u
         }
         return static_cast<int32_t>(words.size());
     } catch (...) {
-        report("reading a picker's choices");
+        report("reading a picker's options");
         return 0;
     }
 }

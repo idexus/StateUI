@@ -49,7 +49,7 @@
 
                 try s.perform(.activate, on: s.element("small"))
                 try s.settle { try s.held(PickerContract.selectedIndex, on: picker) == 0 }
-                s.expect(try s.held(PickerContract.selectedIndex, on: picker), 0, "the program's choice shown")
+                s.expect(try s.held(PickerContract.selectedIndex, on: picker), 0, "the program's selection shown")
                 s.expect(written.values, ["L"], "and come back from nobody")
             },
             ConformanceCase("choicesTheTreeChangesAreOffered", proves: [
@@ -112,9 +112,9 @@
         }
     }
 
-    /// A picker of `kind` offers its values and shows the one chosen, and the one the program chooses.
+    /// A picker of `kind` offers its values and shows the one selected, and the one the program selects.
     @MainActor static func offersItsValues(as kind: PickerKind) -> ConformanceCase {
-        ConformanceCase("\(kind)OffersItsValuesAndShowsTheOneChosen", proves: [
+        ConformanceCase("\(kind)OffersItsValuesAndShowsTheOneSelected", proves: [
             VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.options),
             VerdictSubject(PickerContract.selectedIndex),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
@@ -131,7 +131,7 @@
 
             try s.perform(.activate, on: s.element("small"))
             try s.settle { try s.held(PickerContract.selectedIndex, on: picker) == 0 }
-            s.expect(try s.held(PickerContract.selectedIndex, on: picker), 0, "the program's choice shown")
+            s.expect(try s.held(PickerContract.selectedIndex, on: picker), 0, "the program's selection shown")
         }
     }
 

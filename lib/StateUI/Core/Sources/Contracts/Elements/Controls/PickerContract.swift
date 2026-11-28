@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One choice out of a list.
+/// One value selected out of a list.
 public enum PickerContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Picker"
@@ -29,7 +29,7 @@ public enum PickerContract: ElementContract {
     public static let selectedIndex = ElementProperty<Self, Int>(
         "selectedIndex", layer: .native, travels: false, cleared: false)
 
-    /// The user changed the choice, to the index it carries.
+    /// The user changed the selection, to the index it carries.
     public static let selectedIndexChanged = ElementEvent<Self, Int>("selectedIndexChanged", layer: .native)
 
     /// The element's own members.

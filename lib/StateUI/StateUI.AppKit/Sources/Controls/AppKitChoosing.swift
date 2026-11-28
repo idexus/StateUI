@@ -11,7 +11,7 @@ import AppKit
 /// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 protocol AppKitChoosing: NSView {
-    /// What the picker does as the user chooses, handed the place, and opens or closes its list, where it has one.
+    /// What the picker does as the user selects, handed the place, and opens or closes its list, where it has one.
     var onSelectionChanged: ((Int) -> Void)? { get set }
     var onOpened: (() -> Void)? { get set }
     var onClosed: (() -> Void)? { get set }

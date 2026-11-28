@@ -5,8 +5,8 @@
 @_spi(Host) import StateUIHost
 
 extension WinUIRegistrations {
-    /// A Picker: its choices and the one chosen, what it says while none is, its words' look, and its list, which the
-    /// user opens, closes and chooses from.
+    /// A Picker: its choices and the one selected, what it says while none is, its words' look, and its list, which
+    /// the user opens, closes and selects from.
     static func pickers(_ registry: Registry<WinUIView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports in

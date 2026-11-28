@@ -63,16 +63,16 @@ is no `today` to hand, since the host's clock answers a time of day with no
 date beside it, so a page whose limit is the current day holds that day in
 state.
 
-## A picker chooses a value
+## A picker selects a value
 
-A picker chooses one of its values, not a place in its list: `Picker(items,
+A picker selects one of its values, not a place in its list: `Picker(items,
 selection: $value) { caption }` crosses as the values' captions (`options`) and
-the chosen value's place among them (`selectedIndex`), worked out again at
-each build, so the list can change its order and the choice stays the value
-it was. A choice the user makes comes back as its place and lands on the
+the selected value's place among them (`selectedIndex`), worked out again at
+each build, so the list can change its order and the selection stays the value
+it was. A selection the user makes comes back as its place and lands on the
 state as the value standing there; a place outside the list changes nothing.
 The state is read as the picker is described (`Node.readsWhenDescribed`), so
-a choice describes the picker again and not the body that wrote it - the host
+a selection describes the picker again and not the body that wrote it - the host
 cannot carry an application's own value. Nothing is selected
 while the state holds nil, or a value the list does not hold, and the
 placeholder shows. A value needs only to be `Equatable`; it shows by its

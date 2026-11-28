@@ -104,7 +104,7 @@ final class UIKitValueControlsTests: XCTestCase {
         let rows = radio.arrangedSubviews.map(\.frame)
         XCTAssertTrue(zip(rows, rows.dropFirst()).allSatisfy { $0.maxY <= $1.minY + 0.5 }, "one under another: \(rows)")
 
-        radio.userChose(1)
+        radio.userSelected(1)
         XCTAssertEqual(size.wrappedValue, "Medium")
         host.settle { radio.selectedIndex == 1 }
         let marked = radio.arrangedSubviews.compactMap { ($0 as? UIButton)?.accessibilityTraits.contains(.selected) }

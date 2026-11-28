@@ -321,7 +321,7 @@ final class UIKitDriver: HostDriver {
             scroll.scrollViewWillBeginDragging(scroll.scroller)
             scroll.scroller.contentOffset = scroll.native(of: target)
             scroll.scrollViewDidEndDragging(scroll.scroller, willDecelerate: false)
-        case (.choose(let place), let picker as any UIKitChoosing): picker.userChose(place)
+        case (.choose(let place), let picker as any UIKitChoosing): picker.userSelected(place)
         case (.endContent, let web as WebKitView):
             // As WebKit tells it when the page's process dies.
             web.navigationDelegate?.webViewWebContentProcessDidTerminate?(web)

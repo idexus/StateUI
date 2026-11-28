@@ -194,9 +194,9 @@ with. The value standing on the page is where an animation of it starts.
 A Picker is the browser's `<select>`: its title first, an `<option>` hidden
 and turned off - the field shows it while nothing is selected, the open list
 leaves it out - then an `<option>` for each choice. The choices and the
-choice are written only where the tree changed them (`PickerOptions`), so the
-user's own choice is never argued with; no choice stands as the title
-selected. The choice the user makes is heard on `change`. The browser opens
+selection are written only where the tree changed them (`PickerOptions`), so
+the user's own selection is never argued with; no selection stands as the
+title selected. The selection the user makes is heard on `change`. The browser opens
 a picker's list - and a day's calendar, a time's clock - at the user's press,
 closes it at the user's hand and says nothing of either, so a picker's
 opening is not the program's. The open list keeps the pointer from the
@@ -331,7 +331,7 @@ stands `user-select: none` unless the tree makes its words selectable, and
 
 A browser has no segmented control, so a picker offered as segments is the
 Web's own: a `radiogroup` of buttons, each a `radio` in ARIA, standing in one
-rounded frame with the one chosen in the accent (`.stateui-segment`). One
+rounded frame with the one selected in the accent (`.stateui-segment`). One
 offered as radio buttons is a column of the browser's radio buttons in their
 labels (`.stateui-radio`). Both are `WebChoiceGroupView`, which checks the
 tree's choice without an event and tells the user's.

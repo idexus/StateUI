@@ -10,54 +10,54 @@ import XCTest
 final class AndroidPickerViewTests: XCTestCase {
     static var allTests: [(String, (AndroidPickerViewTests) -> () throws -> Void)] {
         [
-            ("testTheFieldShowsTheChoiceOrTheTitleWithoutOne", testTheFieldShowsTheChoiceOrTheTitleWithoutOne),
-            ("testAUsersChoiceIsReportedAndTheProgramsIsNot", testAUsersChoiceIsReportedAndTheProgramsIsNot),
+            ("testTheFieldShowsTheSelectionOrTheTitleWithoutOne", testTheFieldShowsTheSelectionOrTheTitleWithoutOne),
+            ("testAUsersSelectionIsReportedAndTheProgramsIsNot", testAUsersSelectionIsReportedAndTheProgramsIsNot),
             ("testARadioGroupOffersTheValuesAndTellsTheUsersCheck", testARadioGroupOffersTheValuesAndTellsTheUsersCheck),
             ("testAChoicesLookComesGoesAndReachesNewOptions", testAChoicesLookComesGoesAndReachesNewOptions),
         ]
     }
 
-    /// The first row is the title: none chosen shows it, a choice shows the row after its index.
-    func testTheFieldShowsTheChoiceOrTheTitleWithoutOne() throws {
+    /// The first row is the title: none selected shows it, a selection shows the row after its index.
+    func testTheFieldShowsTheSelectionOrTheTitleWithoutOne() throws {
         try onMainActor {
-            let chosen = State<String?>(wrappedValue: nil)
+            let selected = State<String?>(wrappedValue: nil)
             let host = AndroidRuntime.running {
-                Picker(["S", "M", "L"], selection: chosen.projectedValue).placeholder("Size")
+                Picker(["S", "M", "L"], selection: selected.projectedValue).placeholder("Size")
             }
             host.layOut()
             let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
             XCTAssertEqual(Self.shown(by: picker), "Size")
 
-            chosen.wrappedValue = "L"
+            selected.wrappedValue = "L"
             host.runtime.pump.turn()
             host.layOut()
             XCTAssertEqual(Self.shown(by: picker), "L")
         }
     }
 
-    /// Android's echo of the program's choice - sent as it measures, or after its next layout - is kept back;
-    /// the user's choice lands on the state as its value.
-    func testAUsersChoiceIsReportedAndTheProgramsIsNot() throws {
+    /// Android's echo of the program's selection - sent as it measures, or after its next layout - is kept back;
+    /// the user's selection lands on the state as its value.
+    func testAUsersSelectionIsReportedAndTheProgramsIsNot() throws {
         try onMainActor {
-            let chosen = State(wrappedValue: "S")
+            let selected = State(wrappedValue: "S")
             let heard = Received<String>()
             let sizes = ["S", "M", "L"]
             let host = AndroidRuntime.running {
-                Picker(sizes, selection: chosen.projectedValue)
-                    .onSelectionChanged { heard.values.append(chosen.wrappedValue) }
+                Picker(sizes, selection: selected.projectedValue)
+                    .onSelectionChanged { heard.values.append(selected.wrappedValue) }
             }
             host.layOut()
             let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
-            XCTAssertEqual(heard.values, [], "Android's echo of the program's choice of S, as it measured")
+            XCTAssertEqual(heard.values, [], "Android's echo of the program's selection of S, as it measured")
 
             // What an application's first layout sends: the row a spinner starts on, then the program's again.
             Self.select(row: 0, on: picker)
             Self.select(row: 1, on: picker)
-            XCTAssertEqual(heard.values, [], "a report of the row the program's choice stands on is its echo")
+            XCTAssertEqual(heard.values, [], "a report of the row the program's selection stands on is its echo")
 
             Self.select(row: 3, on: picker)
             XCTAssertEqual(heard.values, ["L"])
-            XCTAssertEqual(chosen.wrappedValue, "L")
+            XCTAssertEqual(selected.wrappedValue, "L")
         }
     }
 
@@ -65,9 +65,9 @@ final class AndroidPickerViewTests: XCTestCase {
     /// user's told as the value.
     func testARadioGroupOffersTheValuesAndTellsTheUsersCheck() throws {
         try onMainActor {
-            let chosen = State(wrappedValue: "M")
+            let selected = State(wrappedValue: "M")
             let host = AndroidRuntime.running {
-                Picker(["S", "M", "L"], selection: chosen.projectedValue).kind(.radio)
+                Picker(["S", "M", "L"], selection: selected.projectedValue).kind(.radio)
             }
             host.layOut()
             let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
@@ -75,7 +75,7 @@ final class AndroidPickerViewTests: XCTestCase {
             XCTAssertEqual(Java.callStaticInt(AndroidDriver.testPicker, AndroidDriver.checkedRadio, .object(picker.reference)), 1)
 
             Java.callStatic(AndroidDriver.testPicker, AndroidDriver.chooseRadio, .object(picker.reference), .int(2))
-            XCTAssertEqual(chosen.wrappedValue, "L")
+            XCTAssertEqual(selected.wrappedValue, "L")
         }
     }
 

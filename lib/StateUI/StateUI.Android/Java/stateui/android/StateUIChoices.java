@@ -13,7 +13,7 @@ import android.widget.RadioGroup;
 
 /**
  * A Picker offered as radio buttons: Android's RadioGroup, a column of them - or, offered as segments, which
- * Android has no control for, the same group in a row. A check is told as a choice; the program's own, which Swift
+ * Android has no control for, the same group in a row. A check is told as a selection; the program's own, which Swift
  * writes, Swift drops.
  */
 final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioGroup.OnCheckedChangeListener {
@@ -52,7 +52,7 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
                 RadioButton button = new RadioButton(getContext());
                 ids[index] = View.generateViewId();
                 button.setId(ids[index]);
-                // StateUI holds the choice: Android restores none of its own.
+                // StateUI holds the selection: Android restores none of its own.
                 button.setSaveEnabled(false);
                 button.setText(options[index]);
                 button.setEnabled(isEnabled());

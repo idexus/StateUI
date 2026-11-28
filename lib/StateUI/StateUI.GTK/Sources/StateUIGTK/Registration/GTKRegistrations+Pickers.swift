@@ -5,7 +5,8 @@
 @_spi(Host) import StateUIHost
 
 extension GTKRegistrations {
-    /// A Picker: its choices and the one chosen, which the user chooses too, and the look of the chosen one's words.
+    /// A Picker: its choices and the one selected, which the user selects too, and the look of the selected one's
+    /// words.
     static func pickers(_ registry: Registry<GTKView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports -> GTKView in

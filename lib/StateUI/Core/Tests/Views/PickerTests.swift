@@ -4,15 +4,15 @@
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// A picker chooses a value, not a place: the list crosses as the values' captions, the choice as the chosen value's
-/// place in it worked out at each build, and a choice the user makes comes back as its value.
+/// A picker selects a value, not a place: the list crosses as the values' captions, the selection as the selected
+/// value's place in it worked out at each build, and a selection the user makes comes back as its value.
 @MainActor
 final class PickerTests: XCTestCase {
     private enum Span: CaseIterable, Hashable {
         case day, week, month
     }
 
-    func testTheChoiceCrossesAsTheChosenValuesPlace() {
+    func testTheSelectionCrossesAsTheSelectedValuesPlace() {
         let span = State(Span.week)
         let node = Picker(Span.allCases, selection: span.projectedValue) { "\($0)".capitalized }.node.built
 
@@ -27,8 +27,8 @@ final class PickerTests: XCTestCase {
         XCTAssertEqual(node.properties["options"], .strings(["3", "6", "12"]))
     }
 
-    /// The list may change its order: the choice stays the value it was.
-    func testTheChoiceFollowsItsValueWhereTheListMovesIt() {
+    /// The list may change its order: the selection stays the value it was.
+    func testTheSelectionFollowsItsValueWhereTheListMovesIt() {
         let span = State(Span.week)
         let renders = Renders()
         renders.render(Picker(Span.allCases, selection: span.projectedValue).id("p").node)
@@ -40,8 +40,8 @@ final class PickerTests: XCTestCase {
         XCTAssertEqual(reversed.properties["selectedIndex"], .number(0), "week, now first")
     }
 
-    /// Nothing is chosen while the state holds nil, or a value the list does not hold.
-    func testNothingIsChosenForNoValueOrOneOutsideTheList() {
+    /// Nothing is selected while the state holds nil, or a value the list does not hold.
+    func testNothingIsSelectedForNoValueOrOneOutsideTheList() {
         let none = State<Span?>(nil)
         XCTAssertEqual(
             Picker(Span.allCases, selection: none.projectedValue).node.built.properties["selectedIndex"], .number(-1))
@@ -52,22 +52,22 @@ final class PickerTests: XCTestCase {
                        .number(-1))
     }
 
-    /// The user's choice comes back as the value at its place; a place outside the list changes nothing.
-    func testAChoiceComesBackAsItsValue() {
+    /// The user's selection comes back as the value at its place; a place outside the list changes nothing.
+    func testASelectionComesBackAsItsValue() {
         let span = State<Span?>(nil)
         let renders = Renders()
         let patch = renders.render(Picker(Span.allCases, selection: span.projectedValue).node)
 
-        let chosen = patch.events?["selectedIndexChanged"] ?? -1
-        renders.fire(chosen, with: [.number(2)])
+        let changed = patch.events?["selectedIndexChanged"] ?? -1
+        renders.fire(changed, with: [.number(2)])
         XCTAssertEqual(span.wrappedValue, .month)
 
-        renders.fire(chosen, with: [.number(7)])
+        renders.fire(changed, with: [.number(7)])
         XCTAssertEqual(span.wrappedValue, .month, "no value there")
     }
 
-    /// A picker of a state reports the choice too, after writing its value.
-    func testAPickerOfAStateReportsTheChoiceAfterWritingIt() {
+    /// A picker of a state reports the selection too, after writing its value.
+    func testAPickerOfAStateReportsTheSelectionAfterWritingIt() {
         let span = State(Span.day)
         var seen: [Span] = []
         let renders = Renders()

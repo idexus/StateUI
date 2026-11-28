@@ -20,7 +20,7 @@ final class AppKitSegmentedPickerView: NSSegmentedControl, AppKitChoosing {
     convenience init() {
         self.init(labels: [], trackingMode: .selectOne, target: nil, action: nil)
         target = self
-        action = #selector(chosen)
+        action = #selector(userSelected)
     }
 
     var itemTitles: [String] { (0..<segmentCount).map { label(forSegment: $0) ?? "" } }
@@ -42,13 +42,13 @@ final class AppKitSegmentedPickerView: NSSegmentedControl, AppKitChoosing {
         }
     }
 
-    @objc private func chosen() {
+    @objc private func userSelected() {
         onSelectionChanged?(selectedSegment)
     }
 
     func chooseForTesting(index: Int) {
         selectedSegment = index
-        chosen()
+        userSelected()
     }
 }
 #endif

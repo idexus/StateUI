@@ -14,7 +14,7 @@ final class AndroidPickerView: AndroidView {
     /// The view's click is its own - its list's opening - which a press on it leaves be.
     override var ownsClick: Bool { true }
 
-    /// What the picker does when the user chooses an option, by its index.
+    /// What the picker does when the user selects an option, by its index.
     var onSelectionChanged: ((Int) -> Void)?
 
     /// What the picker does when the user opens its list.

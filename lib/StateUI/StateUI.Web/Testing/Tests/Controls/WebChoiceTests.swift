@@ -6,7 +6,7 @@
 @testable import StateUIWeb
 import XCTest
 
-/// What the user chooses in the browser's own choice controls reaches the tree, and what follows it runs with no
+/// What the user selects in the browser's own choice controls reaches the tree, and what follows it runs with no
 /// other event to carry it. The browser raises the events, so the suite runs it in a browser (the stateui tool's `WebSuite.inBrowser`).
 @MainActor
 final class WebChoiceTests: XCTestCase {
@@ -15,7 +15,7 @@ final class WebChoiceTests: XCTestCase {
     }
 
     /// A page built as a reader's summary - a Grid of a list and its count, filters over it - shows what an
-    /// awaiting handler following the chosen filter loaded, with no other event after the choice.
+    /// awaiting handler following the selected filter loaded, with no other event after the selection.
     func testAChoiceLoadsWhatAPageShowsWithNoOtherEvent() throws {
         let host = WebRuntime.running {
             SplitView {
@@ -42,7 +42,7 @@ final class WebChoiceTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(count, on: 0), "Parcels: 3")
     }
 
-    /// A picker the tree disables, offered as segments or radio buttons, takes no choice on any value - values it
+    /// A picker the tree disables, offered as segments or radio buttons, takes no selection on any value - values it
     /// offers once disabled too.
     func testADisabledPickersValuesStayDisabledAsTheyChange() throws {
         WebRuntime.shared?.finish()
@@ -62,7 +62,7 @@ final class WebChoiceTests: XCTestCase {
         host.settle { (try? WebBrowser.number("document.querySelectorAll('.stateui-segment').length", on: 0)) == 4 }
 
         XCTAssertEqual(try WebBrowser.number("document.querySelectorAll('.stateui-radio input').length", on: 0), 4)
-        XCTAssertEqual(try WebBrowser.number(enabled, on: 0), 0, "a value the user can choose")
+        XCTAssertEqual(try WebBrowser.number(enabled, on: 0), 0, "a value the user can select")
         host.finish()
     }
 }
