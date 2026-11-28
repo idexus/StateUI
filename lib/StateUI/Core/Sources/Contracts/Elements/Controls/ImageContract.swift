@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A picture from the application's resources.
+/// A picture: a file of the application's by name, an icon of the platform's own, or an encoded picture's bytes.
 public enum ImageContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Image"

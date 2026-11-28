@@ -2,7 +2,7 @@
 
 # VisualElement
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input and holds the keyboard focus, the control states it enters, and what a screen reader says about it.
+What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it. The keyboard's focus is a control's that wears `FocusElementContract`.
 
 ```swift
 @State var busy = false

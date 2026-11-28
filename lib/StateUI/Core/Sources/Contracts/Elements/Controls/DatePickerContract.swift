@@ -9,7 +9,8 @@ public enum DatePickerContract: ElementContract {
     /// Every base host presents it with its native control.
     public static let layer: ElementLayer = .native
 
-    /// A date picker is a view whose text has a color, a spacing and a font.
+    /// A date picker is a view whose text has a color and a font, which takes focus and opens its choices in a
+    /// list of their own.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, TextColorElementContract.self, FontElementContract.self, FocusElementContract.self,
         PopupElementContract.self,

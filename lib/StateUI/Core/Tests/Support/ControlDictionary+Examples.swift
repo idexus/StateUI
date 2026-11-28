@@ -827,7 +827,8 @@ extension ControlDictionary {
 
             DatePicker($due)
                 .isOpen($choosing)
-                .onClosed { print("chosen") }
+                .onDateChanged { day in print("due \(day)") }
+                .onClosed { print("closed") }
             """#),
 
         (PresentedElementContract.self, #"""
@@ -1069,7 +1070,7 @@ extension ControlDictionary {
     static let registrations: [(contract: any ElementContract.Type, words: String)] = [
         (MapContract.self,
          "A host with no map of its own shows the one the application registers with it - its control, the provider "
-            + "and the key it needs - and draws the pins as the map's children, as the Gallery's "
+            + "and the key it needs - and draws the markers as the map's children, as the Gallery's "
             + "[Android](../hosts/android.md#children-a-control-draws) and "
             + "[Web](../hosts/web.md#children-a-control-draws) heads register Google's."),
     ]

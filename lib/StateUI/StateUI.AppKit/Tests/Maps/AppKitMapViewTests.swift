@@ -14,7 +14,7 @@ import XCTest
 @MainActor
 final class AppKitMapViewTests: XCTestCase {
     /// MapKit's map is the delegate of its own recognizers, so the host's map answers none of their questions: one
-    /// it answered it would answer for all of them, and a click on a marker no longer selected its pin.
+    /// it answered it would answer for all of them, and a click on a marker no longer selected it.
     /// Design: docs/design/host/maps.md#a-tap-on-the-map
     @MainActor
     func testTheMapLeavesMapKitsRecognizersToMapKit() {
@@ -54,7 +54,7 @@ final class AppKitMapViewTests: XCTestCase {
         XCTAssertEqual(map.centerCoordinate.latitude, 52.23, accuracy: 0.01, "a region it can show shows")
     }
 
-    /// The button on a pin's callout opening its details says what it does to assistive technology, in the system's
+    /// The button on a marker's callout opening its details says what it does to assistive technology, in the system's
     /// language.
     func testAMarkersDetailsButtonIsNamedInTheSystemsLanguage() throws {
         let locale = StandardEnvironment.locale

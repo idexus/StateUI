@@ -14,8 +14,9 @@ public enum MotionLayoutContract: ElementContract {
     /// It is a layout; where each child stands is the run of placements an engine writes.
     public static let tiers: [any Tier.Type] = [LayoutContract.self]
 
-    /// Where the parameters rest or are going, one number an axis: the element wears the layout's parameters, so the
-    /// host animates them under the layout's motion and says where they stand every frame.
+    /// Where the parameters rest or are going, one number an axis: the element wears the state of the layout's
+    /// parameters, so the host moves them on that state's channel, under the law declared for its binding, and says
+    /// where they stand every frame.
     public static let parameters = ElementProperty<Self, [Double]>("parameters", layer: .stateUI)
 
     /// The hand holding one view by itself: its phase, where it is in the element, how fast it was going as it lets

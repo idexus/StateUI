@@ -26,7 +26,7 @@ StateUI knows are meaningless out of the patch.
                            maximumLength, maximumLines, zIndex; an items view's items,
                            layout, selection mode, selected items and end distance
   a range or a region      a slider's and a stepper's minimum and maximum, a stepper's step,
-                           a map's region, a pin's location
+                           a map's region, a marker's location
   a placement              area: the layout's own
                            motion carries a child from one place to the next
   a state's number         scrollOffset

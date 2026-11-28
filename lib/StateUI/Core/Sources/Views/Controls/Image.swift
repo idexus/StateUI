@@ -11,7 +11,7 @@ extension ImageProperties {
     }
 }
 
-/// A picture from the application's resources.
+/// A picture: a file of the application's by name, an icon of the platform's own, or an encoded picture's bytes.
 ///
 ///     Image("tab_list.png")
 ///         .contentMode(.fit)

@@ -12,7 +12,7 @@ Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122)
     .onLocationTapped { place in tapped = "\(place.latitude), \(place.longitude)" }
 ```
 
-A host with no map of its own shows the one the application registers with it - its control, the provider and the key it needs - and draws the pins as the map's children, as the Gallery's [Android](../hosts/android.md#children-a-control-draws) and [Web](../hosts/web.md#children-a-control-draws) heads register Google's.
+A host with no map of its own shows the one the application registers with it - its control, the provider and the key it needs - and draws the markers as the map's children, as the Gallery's [Android](../hosts/android.md#children-a-control-draws) and [Web](../hosts/web.md#children-a-control-draws) heads register Google's.
 
 Layer: `provider`. An optional provider supplies it: a package, or the application that registers it with its hosts.
 
@@ -84,7 +84,7 @@ What an element the platform's automation meets has - a drawn element, a menu's 
 
 ## From [VisualElement](tiers/VisualElement.md)
 
-What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input and holds the keyboard focus, the control states it enters, and what a screen reader says about it.
+What every drawn element has: its size and its bounds, how it is shown and turned, whether it answers input, the control states it enters, and what a screen reader says about it.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

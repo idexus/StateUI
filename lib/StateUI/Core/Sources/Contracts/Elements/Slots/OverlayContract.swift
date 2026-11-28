@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A view shown above a window's page, over everything else it holds.
+/// A view a window lays over its page, under its sheets; a sheet lays its own over itself.
 public enum OverlayContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Overlay"

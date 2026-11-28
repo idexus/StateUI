@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Stacks its children left to right, each as wide as it asks to be.
+/// Stacks its children in reading order - right to left where the writing runs that way - each as wide as it asks
+/// to be.
 ///
 ///     HStack {
 ///         Image("nav_home.png")

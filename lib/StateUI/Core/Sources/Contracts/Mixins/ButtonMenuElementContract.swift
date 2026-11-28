@@ -7,7 +7,7 @@ public enum ButtonMenuElementContract: Tier {
     /// The tier's name.
     public static let name = "ButtonMenuElement"
 
-    /// How the menu opens - by the click, an arrow, or held (`.menu`); a button is made anew when it changes.
+    /// How the menu opens - by the click, an arrow, or a long press (`.menu`); a button is made anew when it changes.
     public static let menuOpening = ElementProperty<Self, ButtonMenuOpening>(
         "menuOpening", layer: .adaptive, remakes: true)
 

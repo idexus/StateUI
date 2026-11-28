@@ -21,7 +21,7 @@ import StateUI
     case submit
     /// A choice picked from a list, or a tab, by its place.
     case choose(Int)
-    /// A picker's list, a date's calendar or a time's clock opened; a map's pin's details.
+    /// A picker's list, a date's calendar or a time's clock opened; a map marker's details.
     case open
     /// A picker's list, a date's calendar or a time's clock closed; a window closed; a popover dismissed; a sheet
     /// closed by the close button on the bar over its page.

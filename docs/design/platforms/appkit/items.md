@@ -63,10 +63,10 @@ empty groups.
 AppKit's own scroll to an item goes by the sizes it estimated, and lands
 short once the cells on the way are measured. Where the user asks for less
 motion, `scrollTo` brings the item near first, lets the layout measure what
-it shows, and then stands the clip view where the anchor says from the item's
+it shows, and then stands the clip view where the alignment says from the item's
 frame as the layout holds it ([scrolling to an
 item](../../host/items.md#scrolling-to-an-item)); otherwise the clip view
-glides to where the anchor says from the frames the layout holds now, and
+glides to where the alignment says from the frames the layout holds now, and
 settles once more as it stops. The cells take their entries a turn later and
 measure then, so while the host layer holds the item, every pass that brings
 entries stands it again; a live scroll of the user's lets it go, and a glide a

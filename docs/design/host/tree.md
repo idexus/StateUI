@@ -69,7 +69,7 @@ children: a page lays out only its content, and a slot has no view to lay out.
 ## Children a view draws
 
 A registered view may draw the children of one contract itself - a map's
-pins. Its registration names their contract and what of each it realizes
+markers. Its registration names their contract and what of each it realizes
 (`Registration.children`), so the realization holds that element and those
 members. Such a child is mounted like any other, with its patches and its
 handlers, and has no view of its own (`isDrawnByParent`). Whenever a patch

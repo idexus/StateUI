@@ -27,9 +27,9 @@ layout program answers puts it
 a run comes. It is the element an author's modifiers reach - a background, a
 border, a clip - so the node its contract describes is the one the author
 writes on, and its row in the matrix is proven by its own family. It wears
-the parameters both ways (`MotionLayoutContract.parameters`), so the host layer's
-channel animates it under the layout's motion and says every frame where it
-stands; no host draws it, and every host records it realized alike.
+the parameters both ways (`MotionLayoutContract.parameters`), so the host layer
+moves them on their state's channel, under the law declared for its binding,
+and says every frame where they stand; no host draws it, and every host records it realized alike.
 
 It takes the room its layout gives it, whatever its views need
 (host/layout.md, a motion layout), unless it says a size

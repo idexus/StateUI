@@ -2,7 +2,7 @@
 
 # Overlay
 
-A view shown above a window's page, over everything else it holds.
+A view a window lays over its page, under its sheets; a sheet lays its own over itself.
 
 ```swift
 @State var offline = true

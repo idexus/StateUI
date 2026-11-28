@@ -10,7 +10,8 @@ What a control whose choices open in a list of their own holds and reports: a pi
 
 DatePicker($due)
     .isOpen($choosing)
-    .onClosed { print("chosen") }
+    .onDateChanged { day in print("due \(day)") }
+    .onClosed { print("closed") }
 ```
 
 Worn by: [DatePicker](../DatePicker.md) · [Picker](../Picker.md) · [TimePicker](../TimePicker.md)

@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What every drawn element has: its size and its bounds, how it is shown and
-/// turned, whether it answers input and holds the keyboard focus, the control
-/// states it enters, and what a screen reader says about it.
+/// turned, whether it answers input, the control states it enters, and what a
+/// screen reader says about it. The keyboard's focus is a control's that wears
+/// `FocusElementContract`.
 public enum VisualElementContract: Tier {
     /// The tier's name.
     public static let name = "VisualElement"

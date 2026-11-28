@@ -13,7 +13,8 @@
 ///         Ellipse()
 ///             .fill(planet.color)
 ///     } placements: { context, parameters in
-///         planets.indices.map { index in
+///         let room = context.bounds
+///         return planets.indices.map { index in
 ///             let angle = (Double(index) - parameters) / Double(planets.count) * 2 * .pi
 ///             let radius = min(room.width, room.height) / 2 - 40
 ///
