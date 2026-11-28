@@ -351,6 +351,87 @@ final class WebLeaveTests: XCTestCase {
         XCTAssertFalse(try reads(second), "a document's address outlived its web view")
     }
 
+    /// A listener forgotten is taken out of a web view's own document and off the frame's loads, the web view
+    /// standing; one hung after it hears the document.
+    func testAForgottenListenerLeavesAWebViewsDocument() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { WebView(html: "<p>One</p>") }
+        host.step()
+        let view = try XCTUnwrap(host.views(WebIFrameView.self).first)
+        let frame = view.named.node
+        let loaded = { (try? WebBrowser.truth("e.contentDocument?.body?.textContent === 'One'", on: frame)) == true }
+        for _ in 0..<100 {
+            guard !loaded() else { break }
+            host.step()
+            WebBrowser.pause()
+        }
+        XCTAssertTrue(loaded(), "the web view shows its document")
+        // What the frame and its document hear, counted as it is hung and taken off.
+        try WebBrowser.run("""
+            const counted = (target, name) => {
+              const [add, remove] = [target.addEventListener, target.removeEventListener];
+              globalThis[name] = 0;
+              target.addEventListener = function (...a) { globalThis[name] += 1; return add.apply(this, a); };
+              target.removeEventListener = function (...a) { globalThis[name] -= 1; return remove.apply(this, a); };
+            };
+            counted(e, '__frameHung');
+            counted(e.contentDocument, '__documentHung');
+            """, on: frame)
+        var heard = 0
+        let first = WebRelay.listener { heard += 1 }
+        WebRelay.listen(view.node, "pointerdown", first)
+        XCTAssertEqual(try WebBrowser.number("__frameHung", on: 0), 1, "the frame's loads")
+        XCTAssertEqual(try WebBrowser.number("__documentHung", on: 0), 1, "its document")
+
+        WebRelay.forget(first)
+
+        XCTAssertEqual(try WebBrowser.number("__frameHung", on: 0), 0, "a frame's load outlived its listener")
+        XCTAssertEqual(try WebBrowser.number("__documentHung", on: 0), 0, "a document's handler outlived its listener")
+        let second = WebRelay.listener { heard += 1 }
+        WebRelay.listen(view.node, "pointerdown", second)
+        try WebBrowser.run(
+            "e.contentDocument.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))", on: frame)
+        XCTAssertEqual(heard, 1, "a listener hung again hears the document")
+        WebRelay.forget(second)
+        host.finish()
+    }
+
+    /// A long press, and a finger held for a menu, still waiting as its listener is forgotten waits no more.
+    func testAWaitingLongPressGoesWithItsListener() throws {
+        let view = WebDOMView(tag: "div")
+        defer { view.release() }
+        // Each wait the page sets, standing until it runs or is cleared.
+        try WebBrowser.run("""
+            const [set, clear] = [setTimeout, clearTimeout];
+            globalThis.__waiting = new Set();
+            globalThis.__restoreTimers = () => { globalThis.setTimeout = set; globalThis.clearTimeout = clear; };
+            globalThis.setTimeout = (run, time, ...rest) => {
+              const id = set(() => { __waiting.delete(id); run(); }, time, ...rest);
+              __waiting.add(id);
+              return id;
+            };
+            globalThis.clearTimeout = (id) => { __waiting.delete(id); clear(id); };
+            """)
+        defer { try? WebBrowser.run("__restoreTimers()") }
+        let longPress = WebRelay.listener {}
+        WebRelay.listenForLongPress(view.node, 60_000, longPress)
+        let menu = WebRelay.listener {}
+        WebRelay.listenForMenu(view.node, menu)
+        try WebBrowser.run("""
+            __waiting.clear();
+            e.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', pointerId: 1 }));
+            globalThis.__pressed = [...__waiting];
+            """, on: view.node)
+        XCTAssertEqual(try WebBrowser.number("__pressed.length", on: 0), 2, "the long press and the menu wait")
+
+        WebRelay.forget(longPress)
+        WebRelay.forget(menu)
+
+        XCTAssertEqual(
+            try WebBrowser.number("__pressed.filter((id) => __waiting.has(id)).length", on: 0), 0,
+            "a wait outlived its listener")
+    }
+
     /// A host that leaves takes off the page - its window, its document, its body, the appearance it follows -
     /// every handler it hung there: another host after it hears each key once.
     func testAHostThatLeavesTakesItsHandlersOffThePage() throws {
