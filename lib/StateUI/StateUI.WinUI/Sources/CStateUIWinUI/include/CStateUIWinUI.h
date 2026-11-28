@@ -935,8 +935,12 @@ void stateui_winui_picker_set_open(StateUIObjectRef picker, bool open);
 bool stateui_winui_picker_is_open(StateUIObjectRef picker);
 int32_t stateui_winui_picker_selected(StateUIObjectRef picker);
 
-/// The options the picker holds, in UTF-8, each on a line of its own, as far as `capacity` goes; the length they need.
-int32_t stateui_winui_picker_options(StateUIObjectRef picker, char *utf8, int32_t capacity);
+/// What a test reads: how many options the picker holds.
+int32_t stateui_winui_picker_option_count(StateUIObjectRef picker);
+
+/// The option at `index`, written as UTF-8 as far as `capacity` goes - whole, an empty one or one with a line feed
+/// alike; the length it needs.
+int32_t stateui_winui_picker_option_at(StateUIObjectRef picker, int32_t index, char *utf8, int32_t capacity);
 
 /// Opens or closes the list as UI Automation does, and chooses as the user does, outside the program's write - what
 /// a test does.

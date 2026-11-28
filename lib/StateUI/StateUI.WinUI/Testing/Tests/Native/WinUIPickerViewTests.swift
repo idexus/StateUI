@@ -38,4 +38,19 @@ final class WinUIPickerViewTests: XCTestCase {
             XCTAssertEqual(mode.wrappedValue, "Stays")
         }
     }
+
+    /// The options read back as the picker holds them, each whole: an empty caption first, and one with a line feed
+    /// in it, in every kind.
+    func testThePickersOptionsReadBackWhole() throws {
+        try onUIThread {
+            let options = ["", "a\nb", "c"]
+            for kind in [PickerKind.menu, .segmented, .radio] {
+                let chosen = State(wrappedValue: "c")
+                let host = WinUIRuntime.running { Picker(options, selection: chosen.projectedValue).kind(kind) }
+                let picker = try XCTUnwrap(host.views(WinUIPickerView.self).first)
+                host.settle { picker.options.count == options.count }
+                XCTAssertEqual(picker.options, options, "\(kind)")
+            }
+        }
+    }
 }

@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include <winrt/Windows.UI.Xaml.Interop.h>
 
@@ -170,22 +171,36 @@ extern "C" int32_t stateui_winui_picker_selected(StateUIObjectRef handle) {
     }
 }
 
-extern "C" int32_t stateui_winui_picker_options(StateUIObjectRef handle, char *utf8, int32_t capacity) {
-    try {
-        std::wstring joined;
+namespace {
+    /// The words of each option the picker holds, in its order.
+    std::vector<winrt::hstring> optionsOf(StateUIObjectRef handle) {
+        std::vector<winrt::hstring> options;
         auto object = choicesOf(handle);
-        auto join = [&](winrt::hstring const &words) {
-            if (!joined.empty()) joined += L'\n';
-            joined += words;
-        };
         if (auto bar = object.try_as<controls::SelectorBar>()) {
-            for (auto const &item : bar.Items()) join(item.Text());
+            for (auto const &item : bar.Items()) options.push_back(item.Text());
         } else {
             auto items = object.try_as<controls::RadioButtons>() ? object.as<controls::RadioButtons>().Items()
                                                                  : object.as<controls::ComboBox>().Items();
-            for (auto const &item : items) join(winrt::unbox_value_or<winrt::hstring>(item, L""));
+            for (auto const &item : items) options.push_back(winrt::unbox_value_or<winrt::hstring>(item, L""));
         }
-        auto words = winrt::to_string(joined);
+        return options;
+    }
+}
+
+extern "C" int32_t stateui_winui_picker_option_count(StateUIObjectRef handle) {
+    try {
+        return static_cast<int32_t>(optionsOf(handle).size());
+    } catch (...) {
+        report("counting a picker's options");
+        return 0;
+    }
+}
+
+extern "C" int32_t stateui_winui_picker_option_at(StateUIObjectRef handle, int32_t index, char *utf8, int32_t capacity) {
+    try {
+        auto options = optionsOf(handle);
+        if (index < 0 || static_cast<size_t>(index) >= options.size()) return 0;
+        auto words = winrt::to_string(options[static_cast<size_t>(index)]);
         if (utf8 && capacity > 0) {
             auto count = std::min<size_t>(words.size(), static_cast<size_t>(capacity - 1));
             std::memcpy(utf8, words.data(), count);
@@ -193,7 +208,7 @@ extern "C" int32_t stateui_winui_picker_options(StateUIObjectRef handle, char *u
         }
         return static_cast<int32_t>(words.size());
     } catch (...) {
-        report("reading a picker's options");
+        report("reading a picker's option");
         return 0;
     }
 }

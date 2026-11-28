@@ -295,13 +295,11 @@ extension WinUIButtonView {
 }
 
 extension WinUIPickerView {
-    /// The options the picker holds, as WinUI has them.
+    /// The options the picker holds, as WinUI has them, each whole.
     var options: [String] {
-        let length = Int(stateui_winui_picker_options(handle, nil, 0))
-        var bytes = [CChar](repeating: 0, count: length + 1)
-        _ = stateui_winui_picker_options(handle, &bytes, Int32(bytes.count))
-        let joined = String(decoding: bytes.prefix(length).map { UInt8(bitPattern: $0) }, as: UTF8.self)
-        return joined.isEmpty ? [] : joined.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        (0..<stateui_winui_picker_option_count(handle)).map { index in
+            WinUIStrings.read { stateui_winui_picker_option_at(handle, index, $0, $1) }
+        }
     }
 }
 
