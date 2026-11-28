@@ -21,7 +21,7 @@
     /// Each state's one motion channel, shared by every control bound to it.
     public let stateChannels: StateChannels
 
-    /// The animations the tree describes: a property's transition.
+    /// The animations the tree describes: each a property's animation.
     public let describedMotions: DescribedMotions
 
     /// A layout's children traveling to their new places.
@@ -36,7 +36,8 @@
     /// The wheels open over layouts, which its frames let go.
     public let framedHands = FramedHands()
 
-    /// One display frame's order: the user's reports, the animations, the core's cycle, a walk, a render.
+    /// One display frame's order: the user's reports, the animations and the core's cycle, a render, one walk
+    /// presenting the batch, and a render of whatever presenting asked for.
     public let displayCycle: DisplayCycle
 
     /// The mounted tree: one element per described node, each with its native half.

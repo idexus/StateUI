@@ -513,8 +513,6 @@
             .compactMap(\.placed)
     }
 
-    /// `element` presents `states` now rather than `before`, the states its bound properties take a frame's values
-    /// from.
     /// The layouts at `root` or under it whose program `state` runs, by mount, in order.
     func layouts(runBy state: Int32, under root: UInt64) -> [UInt64] {
         layouts.values.sorted().filter { mount in

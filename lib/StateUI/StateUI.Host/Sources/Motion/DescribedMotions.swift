@@ -11,7 +11,7 @@
     /// The property.
     public let property: PropertyKey
 
-    /// The transition of `property` on the mounted element `mount`.
+    /// The animation of `property` on the mounted element `mount`.
     public init(mount: UInt64, property: PropertyKey) {
         self.mount = mount
         self.property = property
@@ -50,13 +50,13 @@
         self.animator = animator
     }
 
-    /// Whether any transition is under way.
+    /// Whether any property's animation is under way.
     public var isActive: Bool { !motions.isEmpty }
 
-    /// How many transitions are under way, and their values not yet taken.
+    /// How many property animations are under way, and their values not yet taken.
     var entries: Int { motions.count + frames.count }
 
-    /// The value a transition under way draws for `key`.
+    /// The value an animation under way draws for `key`.
     public func presentedValue(for key: DescribedMotionKey) -> MemberValue? {
         motions[key]?.presented
     }
@@ -129,16 +129,16 @@
     public func follow(_ steps: [AnimationStep]) {
         for step in steps {
             guard case .described(let key) = step.target,
-                  let transition = motions[key]
+                  let animation = motions[key]
             else { continue }
 
-            let presented = transition.follow((step.value, step.velocity, step.rested))
+            let presented = animation.follow((step.value, step.velocity, step.rested))
             frames.append(DescribedMotionFrame(key: key, value: presented.value))
 
             if presented.rested {
                 motions[key] = nil
                 animator.halt(.described(key))
-                transition.landed?()
+                animation.landed?()
                 ended?(key, .rested)
             }
         }
@@ -170,7 +170,7 @@ private final class DescribedMotion {
     fileprivate var lanes: [Double]
     fileprivate var velocity: [Double]
 
-    /// What follows the transition's end.
+    /// What follows the animation's end.
     let landed: (() -> Void)?
 
     init(plan: MotionValuePlan, velocity: [Double], landed: (() -> Void)?) {
@@ -310,13 +310,13 @@ private struct MotionValuePlan {
 
         case .color:
             guard index + 4 <= lanes.count else { return nil }
-            let transitions = lanes[index..<(index + 4)].map(ColorComponent.nearest)
+            let components = lanes[index..<(index + 4)].map(ColorComponent.nearest)
             index += 4
             return .color(
-                red: transitions[0],
-                green: transitions[1],
-                blue: transitions[2],
-                alpha: transitions[3])
+                red: components[0],
+                green: components[1],
+                blue: components[2],
+                alpha: components[3])
 
         case .values(let target):
             var values: [MemberValue] = []

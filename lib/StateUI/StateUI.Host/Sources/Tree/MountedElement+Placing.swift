@@ -4,8 +4,8 @@
 @_spi(Host) import StateUI
 
 extension MountedElement {
-    /// The numbers the layout's parameters stand at this frame: where their channel shows them, else - a state
-    /// that moves under no law has none to walk - where they are written. Nil for a layout no numbers move.
+    /// The numbers the layout's parameters stand at this frame: where their channel shows them, else - no
+    /// channel standing for the state yet - where they are written. Nil for a layout no numbers move.
     var programSamples: [Double]? {
         guard let worn = driven[.parameters] else { return nil }
         guard let lanes = tree?.stateChannels.standing(worn.state)?.value else {

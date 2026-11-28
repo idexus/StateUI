@@ -158,7 +158,7 @@
     /// The hand at `phase` - a press dragged or a trackpad's fingers - moving what is under it by `moved` at `time`,
     /// lifting at `velocity` where the platform tells one, a press going down at `point`: a view whose values go `way`
     /// takes a gesture whose first move goes that way; one taken by itself as `drag` says takes it as its drag
-    /// begins - by its first move, or a press standing still `hold` (`.longPress`, by the frames); the rest is left
+    /// begins - by its first move, or a press standing still `longPress` (`.longPress`, by the frames); the rest is left
     /// to whatever stands behind the view. A long press and a held view's standing are measured on the frames' clock,
     /// `now`; the hand's pace on the platform's, `time`. Whether it took this step, and what it says.
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
@@ -332,9 +332,9 @@
         return lift
     }
 
-    /// A frame at `time`: a wheel standing still for `pause` is let go, with no throw; a press standing still `hold`
-    /// holds the view under it, where the layout's views are taken so; a held view is told again each `hold` it
-    /// stands still.
+    /// A frame at `time`: a wheel standing still for `pause` is let go, with no throw; a press standing still
+    /// `longPress` holds the view under it, where the layout's views are taken so; a held view is told again each
+    /// `longPress` it stands still.
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
     public mutating func paced(at time: Double) -> [Report] {
         if let press, claimed == nil, viewDrag?.begins == .longPress, time - press.time >= Self.longPress {

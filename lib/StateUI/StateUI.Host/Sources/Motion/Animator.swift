@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 
-/// What an animation moves: a state's channel, a described property, or a layout's place.
+/// What an animation moves: a state's channel, a described property, a layout's place, or a sidebar's slide.
 @_spi(Host) public enum AnimationTarget: Hashable, Comparable {
     /// One run of the channel of the state with this number: lanes one write sent on together.
     case state(Int32, run: Int)
