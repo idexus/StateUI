@@ -234,7 +234,7 @@ enum GTKStyleSheet {
         return name
     }
 
-    /// The class of a list or a grid: what stands under it shows behind its rows, and an item chosen is shaded in
+    /// The class of a list or a grid: what stands under it shows behind its rows, and an item selected is shaded in
     /// the color of its words, as GNOME's sidebars shade theirs - no hue of the theme's own over the page. A row and
     /// a grid's child keep no padding of the theme's: an item stands where StateUI's spacing puts it.
     static var collection: String {

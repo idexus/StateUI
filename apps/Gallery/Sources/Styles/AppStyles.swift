@@ -163,7 +163,7 @@ enum AppStyles {
                 #endif
 
             // A picker's presentation chooses a style as a button's role
-            // does: the chosen segment in the gallery's violet.
+            // does: the selected segment in the gallery's violet.
             Style<Picker>(kind: .segmented)
                 .tint(Palette.accent)
             // listing: end
@@ -195,7 +195,7 @@ enum AppStyles {
             // A menu row is a view like any other, so it takes a style like any
             // other. What it does NOT take is a control state saying which row
             // you are on: the application holds the section, so the row that is
-            // chosen writes its fill ON TOP of this style - see
+            // current writes its fill ON TOP of this style - see
             // Gallery/Views/MenuRow.swift, and the rule that a control's own
             // value wins over its style, per property.
 

@@ -842,7 +842,7 @@ enum Listings {
             #endif
 
         // A picker's presentation chooses a style as a button's role
-        // does: the chosen segment in the gallery's violet.
+        // does: the selected segment in the gallery's violet.
         Style<Picker>(kind: .segmented)
             .tint(Palette.accent)
         """#,
