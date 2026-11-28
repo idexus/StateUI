@@ -19,7 +19,7 @@
     /// A surface is made of the color the tree gives it, corner to corner, and then of the one the tree writes.
     @MainActor
     static var madeOfItsMaterial: ConformanceCase {
-        ConformanceCase("aFillIsMadeOfItsMaterial", proves: [
+        ConformanceCase("aSurfaceIsMadeOfItsMaterial", proves: [
             VerdictSubject(SurfaceContract.self),
         ], needs: [VerdictSubject(BackgroundElementContract.background, on: "Surface"), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let warm = State(wrappedValue: true)
@@ -49,7 +49,7 @@
     /// In a ZStack 120 by 80 a surface stating no size stands in the whole room.
     @MainActor
     static var takesTheRoomOffered: ConformanceCase {
-        ConformanceCase("aFillTakesTheRoomAZStackOffers", proves: [
+        ConformanceCase("aSurfaceTakesTheRoomAZStackOffers", proves: [
             VerdictSubject(SurfaceContract.self),
         ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Surface")]) { s in
             let frames = Received<[Double]>()
@@ -74,7 +74,7 @@
     /// stack, so the box stands at 8.
     @MainActor
     static func takesNoRoomAlong(_ stack: String) -> ConformanceCase {
-        ConformanceCase("\(stack).aFillTakesNoRoomAlongItsStack", proves: [
+        ConformanceCase("\(stack).aSurfaceTakesNoRoomAlongItsStack", proves: [
             VerdictSubject(SurfaceContract.self),
         ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
             let last = Received<[Double]>()

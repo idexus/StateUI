@@ -16,7 +16,7 @@
     /// In a stack 200 long, two boxes of 20 and a space between them: the second box stands at 180.
     @MainActor
     static func takesTheRoomLeft(_ stack: String) -> ConformanceCase {
-        ConformanceCase("\(stack).aSpaceTakesTheRoomItsStackLeaves", proves: [
+        ConformanceCase("\(stack).aSpacerTakesTheRoomItsStackLeaves", proves: [
             VerdictSubject(SpacerContract.self),
         ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
             let last = Received<[Double]>()

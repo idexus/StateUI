@@ -719,7 +719,7 @@ final class MountedTreeTests: XCTestCase {
     /// A spacer grows along its stack into the room the others leave; a surface takes only what it is offered, as a
     /// layout holding nothing does.
     @MainActor
-    func testASpaceGrowsAlongItsStackAndAFillDoesNot() {
+    func testASpacerGrowsAlongItsStackAndASurfaceDoesNot() {
         let (tree, _) = Self.tree()
         var column = HostPatch(id: .named("column"), type: .vStack)
         column.children = .arranged([
