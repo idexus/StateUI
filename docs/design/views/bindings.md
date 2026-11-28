@@ -172,7 +172,11 @@ a picker's selection - is given in its initializer alone, as a value or as a
 state: `Switch($wifi)`, `TextField($name)`, `Slider(0.5)`,
 `Picker(sizes, selection: $size)`. No modifier writes it a second way, and no
 control is made without it but `Text()` of runs, `Surface()` and `Map()`, which
-have a meaning of their own; `CheckBox($a).isOn($b)` does not compile. The
+have a meaning of their own; `CheckBox($a).isOn($b)` does not compile. One
+control's purpose value is a member every view has: a surface is made of its
+background, so `Surface(.gray)` and `Surface().background(.gray)` write one
+member, and a later `.background` replaces what the surface was made of
+(`SurfaceTests`). The
 initializer of a state builds on an internal modifier, so there is one body.
 A control's caption is its initializer's too - a button's, a switch's, a check
 box's, a link's, a bar's or a menu's item's - from a value or a state

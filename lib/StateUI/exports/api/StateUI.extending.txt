@@ -206,8 +206,6 @@ swift.conformance ControlChild: Swift.Equatable
 swift.conformance ControlChild: Swift.Hashable
 swift.conformance ControlReports: Swift.Sendable
 swift.conformance CornerRadius: StateUI.HostRepresentable
-swift.conformance CornerRadius: Swift.Equatable
-swift.conformance CornerRadius: Swift.Sendable
 swift.conformance CorneredShape: StateUI.AutomationElement
 swift.conformance CorneredShape: StateUI.ContentModeElement
 swift.conformance CorneredShape: StateUI.CorneredShapeProperties
@@ -1432,7 +1430,6 @@ swift.conformance ZStack: StateUI.VisualElementProperties
 swift.conformance ZStackContract: StateUI.Contract
 swift.conformance ZStackContract: StateUI.ElementContract
 swift.enum CarriedForm: enum CarriedForm
-swift.enum CornerRadius: enum CornerRadius
 swift.enum ElementLayer: enum ElementLayer
 swift.enum HostEvents: @MainActor enum HostEvents
 swift.enum LaneKind: enum LaneKind
@@ -1442,8 +1439,6 @@ swift.enum SelectionMode: enum SelectionMode
 swift.enum WebViewSource: enum WebViewSource
 swift.enum.case CarriedForm.lanes(_:): case lanes([Double])
 swift.enum.case CarriedForm.string(_:): case string(String)
-swift.enum.case CornerRadius.corners(topLeft:topRight:bottomLeft:bottomRight:): case corners(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double)
-swift.enum.case CornerRadius.uniform(_:): case uniform(Double)
 swift.enum.case ElementLayer.adaptive: case adaptive
 swift.enum.case ElementLayer.native: case native
 swift.enum.case ElementLayer.provider: case provider
@@ -1478,7 +1473,7 @@ swift.enum.case WebViewSource.address(_:): case address(String)
 swift.enum.case WebViewSource.html(_:baseAddress:): case html(String, baseAddress: String?)
 swift.func.op ControlChild.==(_:_:): static func == (lhs: ControlChild<Child>, rhs: ControlChild<Child>) -> Bool
 swift.func.op NodeType.<(_:_:): static func < (lhs: NodeType, rhs: NodeType) -> Bool
-swift.init @SwiftArray.init(memberValue:): init?(memberValue: MemberValue)
+swift.init @SwiftArray.init(memberValue:): init?(memberValue: MemberValue) in extension where Element : HostRepresentable
 swift.init @SwiftBool.init(carried:): init?(carried: CarriedForm)
 swift.init @SwiftBool.init(memberValue:): init?(memberValue: MemberValue)
 swift.init @SwiftBool.init(persistentValue:): init?(persistentValue: MemberValue)
@@ -1488,40 +1483,40 @@ swift.init @SwiftDouble.init(persistentValue:): init?(persistentValue: MemberVal
 swift.init @SwiftInt.init(carried:): init?(carried: CarriedForm)
 swift.init @SwiftInt.init(memberValue:): init?(memberValue: MemberValue)
 swift.init @SwiftInt.init(persistentValue:): init?(persistentValue: MemberValue)
-swift.init @SwiftOptional.init(memberValue:): init?(memberValue: MemberValue)
+swift.init @SwiftOptional.init(memberValue:): init?(memberValue: MemberValue) in extension where Wrapped : HostRepresentable
 swift.init @SwiftString.init(carried:): init?(carried: CarriedForm)
 swift.init @SwiftString.init(memberValue:): init?(memberValue: MemberValue)
 swift.init @SwiftString.init(persistentValue:): init?(persistentValue: MemberValue)
 swift.init @SwiftUInt8.init(memberValue:): init?(memberValue: MemberValue)
-swift.init AccessibilityAdjustment.init(memberValue:): init?(memberValue: MemberValue)
+swift.init AccessibilityAdjustment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init AccessibilityAdjustment.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityHeadingLevel.init(carried:): init?(carried: CarriedForm)
-swift.init AccessibilityHeadingLevel.init(memberValue:): init?(memberValue: MemberValue)
+swift.init AccessibilityHeadingLevel.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init AccessibilityHeadingLevel.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityPresence.init(carried:): init?(carried: CarriedForm)
-swift.init AccessibilityPresence.init(memberValue:): init?(memberValue: MemberValue)
+swift.init AccessibilityPresence.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init AccessibilityPresence.init(rawValue:): init?(rawValue: Int32)
 swift.init AccessibilityRole.init(carried:): init?(carried: CarriedForm)
-swift.init AccessibilityRole.init(memberValue:): init?(memberValue: MemberValue)
+swift.init AccessibilityRole.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init AccessibilityRole.init(rawValue:): init?(rawValue: Int32)
-swift.init ActionRole.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ActionRole.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ActionRole.init(rawValue:): init?(rawValue: Int32)
 swift.init Alignment.init(carried:): init?(carried: CarriedForm)
-swift.init Alignment.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Alignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init Alignment.init(rawValue:): init?(rawValue: Int32)
 swift.init Area.init(memberValue:): init?(memberValue: MemberValue)
 swift.init BarButtonStyle.init(carried:): init?(carried: CarriedForm)
-swift.init BarButtonStyle.init(memberValue:): init?(memberValue: MemberValue)
+swift.init BarButtonStyle.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init BarButtonStyle.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryPowerSource.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryState.init(rawValue:): init?(rawValue: Int32)
-swift.init Blur.Thickness.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Blur.Thickness.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init Blur.Thickness.init(rawValue:): init?(rawValue: Int32)
 swift.init BoxShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Brush.init(memberValue:): init?(memberValue: MemberValue)
-swift.init ButtonMenuOpening.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ButtonMenuOpening.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ButtonMenuOpening.init(rawValue:): init?(rawValue: Int32)
-swift.init ButtonRole.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ButtonRole.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ButtonRole.init(rawValue:): init?(rawValue: Int32)
 swift.init CalendarDate.init(carried:): init?(carried: CarriedForm)
 swift.init CalendarDate.init(memberValue:): init?(memberValue: MemberValue)
@@ -1532,16 +1527,16 @@ swift.init ClockTime.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Color.init(carried:): init?(carried: CarriedForm)
 swift.init Color.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ContentMode.init(carried:): init?(carried: CarriedForm)
-swift.init ContentMode.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ContentMode.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ContentMode.init(rawValue:): init?(rawValue: Int32)
 swift.init CornerRadius.init(memberValue:): init?(memberValue: MemberValue)
 swift.init DateFormat.init(carried:): init?(carried: CarriedForm)
-swift.init DateFormat.init(memberValue:): init?(memberValue: MemberValue)
+swift.init DateFormat.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init DateFormat.init(rawValue:): init?(rawValue: Int32)
 swift.init DisplayOrientation.init(rawValue:): init?(rawValue: Int32)
 swift.init DisplayRotation.init(rawValue:): init?(rawValue: Int32)
 swift.init DotShape.init(carried:): init?(carried: CarriedForm)
-swift.init DotShape.init(memberValue:): init?(memberValue: MemberValue)
+swift.init DotShape.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init DotShape.init(rawValue:): init?(rawValue: Int32)
 swift.init DrawCommand.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Easing.init(rawValue:): init?(rawValue: Int32)
@@ -1551,27 +1546,28 @@ swift.init ElementProperty.init(_:layer:travels:cleared:moves:remakes:unsaid:): 
 swift.init EnergySaver.init(rawValue:): init?(rawValue: Int32)
 swift.init FileType.init(memberValue:): init?(memberValue: MemberValue)
 swift.init FillRule.init(carried:): init?(carried: CarriedForm)
-swift.init FillRule.init(memberValue:): init?(memberValue: MemberValue)
+swift.init FillRule.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init FillRule.init(rawValue:): init?(rawValue: Int32)
 swift.init FontAttributes.init(carried:): init?(carried: CarriedForm)
-swift.init FontAttributes.init(memberValue:): init?(memberValue: MemberValue)
+swift.init FontAttributes.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init FontAttributes.init(rawValue:): init(rawValue: Int32)
 swift.init FontWeight.init(carried:): init?(carried: CarriedForm)
-swift.init FontWeight.init(memberValue:): init?(memberValue: MemberValue)
+swift.init FontWeight.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init FontWeight.init(rawValue:): init?(rawValue: Int32)
 swift.init FormFactor.init(rawValue:): init?(rawValue: Int32)
-swift.init GesturePhase.init(memberValue:): init?(memberValue: MemberValue)
+swift.init GesturePhase.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init GesturePhase.init(rawValue:): init?(rawValue: Int32)
-swift.init Glass.Clarity.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Glass.Clarity.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init Glass.Clarity.init(rawValue:): init?(rawValue: Int32)
 swift.init GridLength.init(memberValue:): init?(memberValue: MemberValue)
 swift.init HostRepresentable.init(memberValue:): init?(memberValue: MemberValue)
+swift.init HostRepresentable.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init IconSide.init(carried:): init?(carried: CarriedForm)
-swift.init IconSide.init(memberValue:): init?(memberValue: MemberValue)
+swift.init IconSide.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init IconSide.init(rawValue:): init?(rawValue: Int32)
 swift.init ImageSource.init(memberValue:): init?(memberValue: MemberValue)
 swift.init InputPurpose.init(carried:): init?(carried: CarriedForm)
-swift.init InputPurpose.init(memberValue:): init?(memberValue: MemberValue)
+swift.init InputPurpose.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init InputPurpose.init(rawValue:): init?(rawValue: Int32)
 swift.init Insets.init(carried:): init?(carried: CarriedForm)
 swift.init Insets.init(memberValue:): init?(memberValue: MemberValue)
@@ -1580,30 +1576,30 @@ swift.init ItemsEntries.init(header:footer:sections:): init(header: String? = ni
 swift.init ItemsEntries.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ItemsLayout.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Key.init(memberValue:): init?(memberValue: MemberValue)
-swift.init KeyModifiers.init(memberValue:): init?(memberValue: MemberValue)
+swift.init KeyModifiers.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init KeyModifiers.init(rawValue:): init(rawValue: Int32)
 swift.init KeyboardShortcut.init(_:modifiers:): init(_ key: Key, modifiers: KeyModifiers = .primary)
 swift.init KeyboardShortcut.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LanguageTag.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LayoutBody.init(memberValue:): init?(memberValue: MemberValue)
 swift.init LayoutDirection.init(carried:): init?(carried: CarriedForm)
-swift.init LayoutDirection.init(memberValue:): init?(memberValue: MemberValue)
+swift.init LayoutDirection.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init LayoutDirection.init(rawValue:): init?(rawValue: Int32)
 swift.init LayoutParameters.init(carried:): init?(carried: CarriedForm)
 swift.init LineBreak.init(carried:): init?(carried: CarriedForm)
-swift.init LineBreak.init(memberValue:): init?(memberValue: MemberValue)
+swift.init LineBreak.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init LineBreak.init(rawValue:): init?(rawValue: Int32)
 swift.init LineCap.init(carried:): init?(carried: CarriedForm)
-swift.init LineCap.init(memberValue:): init?(memberValue: MemberValue)
+swift.init LineCap.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init LineCap.init(rawValue:): init?(rawValue: Int32)
 swift.init LineJoin.init(carried:): init?(carried: CarriedForm)
-swift.init LineJoin.init(memberValue:): init?(memberValue: MemberValue)
+swift.init LineJoin.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init LineJoin.init(rawValue:): init?(rawValue: Int32)
 swift.init MapKind.init(carried:): init?(carried: CarriedForm)
-swift.init MapKind.init(memberValue:): init?(memberValue: MemberValue)
+swift.init MapKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init MapKind.init(rawValue:): init?(rawValue: Int32)
 swift.init MapLocation.init(memberValue:): init?(memberValue: MemberValue)
-swift.init MapMarkerKind.init(memberValue:): init?(memberValue: MemberValue)
+swift.init MapMarkerKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init MapMarkerKind.init(rawValue:): init?(rawValue: Int32)
 swift.init MapRegion.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Material.init(carried:): init?(carried: CarriedForm)
@@ -1618,16 +1614,17 @@ swift.init NetworkTransport.init(rawValue:): init?(rawValue: Int32)
 swift.init Node.init(contract:id:children:): @MainActor init<Declaration>(contract: Declaration.Type, id: String? = nil, children: [Node] = []) where Declaration : ElementContract
 swift.init NodeType.init(_:): init(_ name: String)
 swift.init NodeType.init(stringLiteral:): init(stringLiteral value: String)
-swift.init Orientation.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Orientation.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init Orientation.init(rawValue:): init?(rawValue: Int32)
 swift.init Orientations.init(carried:): init?(carried: CarriedForm)
-swift.init Orientations.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Orientations.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init Orientations.init(rawValue:): init(rawValue: Int32)
 swift.init PersistentKind.init(rawValue:): init?(rawValue: Int32)
 swift.init PersistentValue.init(persistentValue:): init?(persistentValue: MemberValue)
-swift.init PickerKind.init(memberValue:): init?(memberValue: MemberValue)
+swift.init PersistentValue.init(persistentValue:): init?(persistentValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue : PersistentValue
+swift.init PickerKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init PickerKind.init(rawValue:): init?(rawValue: Int32)
-swift.init PlatformIcon.init(memberValue:): init?(memberValue: MemberValue)
+swift.init PlatformIcon.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init PlatformIcon.init(rawValue:): init?(rawValue: Int32)
 swift.init Point.init(carried:): init?(carried: CarriedForm)
 swift.init Point.init(memberValue:): init?(memberValue: MemberValue)
@@ -1636,61 +1633,63 @@ swift.init PresentationValues.init(rawValue:): init(rawValue: UInt8)
 swift.init Rect.init(carried:): init?(carried: CarriedForm)
 swift.init Rect.init(memberValue:): init?(memberValue: MemberValue)
 swift.init SafeAreaEdges.init(carried:): init?(carried: CarriedForm)
-swift.init SafeAreaEdges.init(memberValue:): init?(memberValue: MemberValue)
+swift.init SafeAreaEdges.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SafeAreaEdges.init(rawValue:): init(rawValue: Int32)
-swift.init ScreenDirection.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ScreenDirection.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ScreenDirection.init(rawValue:): init?(rawValue: Int32)
-swift.init ScreenDirections.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ScreenDirections.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ScreenDirections.init(rawValue:): init(rawValue: Int32)
-swift.init ScrollAlignment.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ScrollAlignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ScrollAlignment.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollEdgeTreatment.init(carried:): init?(carried: CarriedForm)
-swift.init ScrollEdgeTreatment.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ScrollEdgeTreatment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ScrollEdgeTreatment.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollIndicatorVisibility.init(carried:): init?(carried: CarriedForm)
-swift.init ScrollIndicatorVisibility.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ScrollIndicatorVisibility.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ScrollIndicatorVisibility.init(rawValue:): init?(rawValue: Int32)
-swift.init SelectionMode.init(memberValue:): init?(memberValue: MemberValue)
+swift.init SelectionMode.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
-swift.init SplitPane.init(memberValue:): init?(memberValue: MemberValue)
+swift.init SplitPane.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SplitPane.init(rawValue:): init?(rawValue: Int32)
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(carried:): init?(carried: CarriedForm)
-swift.init SubmitLabel.init(memberValue:): init?(memberValue: MemberValue)
+swift.init SubmitLabel.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SubmitLabel.init(rawValue:): init?(rawValue: Int32)
 swift.init TextAlignment.init(carried:): init?(carried: CarriedForm)
-swift.init TextAlignment.init(memberValue:): init?(memberValue: MemberValue)
+swift.init TextAlignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TextAlignment.init(rawValue:): init?(rawValue: Int32)
 swift.init TextCase.init(carried:): init?(carried: CarriedForm)
-swift.init TextCase.init(memberValue:): init?(memberValue: MemberValue)
+swift.init TextCase.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TextCase.init(rawValue:): init?(rawValue: Int32)
 swift.init TextDecorations.init(carried:): init?(carried: CarriedForm)
-swift.init TextDecorations.init(memberValue:): init?(memberValue: MemberValue)
+swift.init TextDecorations.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TextDecorations.init(rawValue:): init(rawValue: Int32)
 swift.init TextRole.init(carried:): init?(carried: CarriedForm)
-swift.init TextRole.init(memberValue:): init?(memberValue: MemberValue)
+swift.init TextRole.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TextRole.init(rawValue:): init?(rawValue: Int32)
-swift.init Theme.init(memberValue:): init?(memberValue: MemberValue)
+swift.init Theme.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init Theme.init(rawValue:): init?(rawValue: Int32)
 swift.init TimeFormat.init(carried:): init?(carried: CarriedForm)
-swift.init TimeFormat.init(memberValue:): init?(memberValue: MemberValue)
+swift.init TimeFormat.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TimeFormat.init(rawValue:): init?(rawValue: Int32)
-swift.init ToolbarEdge.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ToolbarEdge.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ToolbarEdge.init(rawValue:): init?(rawValue: Int32)
-swift.init ToolbarPosition.init(memberValue:): init?(memberValue: MemberValue)
+swift.init ToolbarPosition.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ToolbarPosition.init(rawValue:): init?(rawValue: Int32)
 swift.init Transition.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ViewTransform.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WebNavigationKind.init(memberValue:): init?(memberValue: MemberValue)
+swift.init WebNavigationKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init WebNavigationKind.init(rawValue:): init?(rawValue: Int32)
 swift.init WebNavigationResult.init(memberValue:): init?(memberValue: MemberValue)
+swift.init WebNavigationResult.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init WebNavigationResult.init(rawValue:): init?(rawValue: Int32)
 swift.init WebViewSource.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Weekday.init(rawValue:): init?(rawValue: Int32)
-swift.init WritingDirection.init(memberValue:): init?(memberValue: MemberValue)
+swift.init WritingDirection.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init WritingDirection.init(rawValue:): init?(rawValue: Int32)
-swift.method @SwiftArray.value(_:): func value(_ index: Int = 0) -> MemberValue?
+swift.method @SwiftArray.value(_:): func value(_ index: Int = 0) -> MemberValue? in extension where Element == MemberValue
 swift.method @SwiftNever.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Never
 swift.method @SwiftNever.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method @SwiftNever.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -1787,7 +1786,7 @@ swift.method DatePicker.setValue(_:on:as:): @MainActor func setValue<Owner, Valu
 swift.method DatePicker.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method DatePicker.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method DatePicker.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method DebugInspector.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self>
+swift.method DebugInspector.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
 swift.method DebugInspector.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method DebugInspector.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method DebugInspector.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -1797,7 +1796,7 @@ swift.method DebugInspector.onHostEvent(_:policy:_:): @MainActor func onHostEven
 swift.method DebugInspector.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
 swift.method DebugInspector.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method DebugInspector.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method DebugInspectorButton.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self>
+swift.method DebugInspectorButton.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
 swift.method DebugInspectorButton.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method DebugInspectorButton.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method DebugInspectorButton.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -1807,8 +1806,8 @@ swift.method DebugInspectorButton.onHostEvent(_:policy:_:): @MainActor func onHo
 swift.method DebugInspectorButton.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
 swift.method DebugInspectorButton.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method DebugInspectorButton.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method Either.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Either<First, Second>>
-swift.method Either.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self>
+swift.method Either.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Either<First, Second>> in extension where First : View, Second : View
+swift.method Either.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
 swift.method Either.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Either.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Either.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -1842,7 +1841,7 @@ swift.method GalleryView.onHostEvent(_:policy:_:): @MainActor func onHostEvent<O
 swift.method GalleryView.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
 swift.method GalleryView.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method GalleryView.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method GeometryReader.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self>
+swift.method GeometryReader.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
 swift.method GeometryReader.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method GeometryReader.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method GeometryReader.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -1863,7 +1862,7 @@ swift.method Grid.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ p
 swift.method Grid.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Grid.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Grid.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method Group.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self>
+swift.method Group.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
 swift.method Group.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Group.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Group.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -1939,8 +1938,8 @@ swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ pr
 swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Map.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method MenuItem.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
-swift.method MenuToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method MenuItem.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
+swift.method MenuToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method ModifiableElement.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method ModifiableElement.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method ModifiableElement.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2052,7 +2051,7 @@ swift.method ProgressBar.setValue(_:on:as:): @MainActor func setValue<Owner, Val
 swift.method ProgressBar.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method ProgressBar.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method ProgressBar.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method PropertyContainer.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method PropertyContainer.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method PropertyContainer.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self.Modified
 swift.method PropertyContainer.setValue(_:_:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, _ value: Value) -> Self.Modified where Owner : WornContract, Value : HostRepresentable
 swift.method Rectangle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
@@ -2154,7 +2153,7 @@ swift.method Stepper.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(
 swift.method Stepper.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Stepper.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Stepper.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method Styling.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method Styling.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method Surface.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Surface.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Surface.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2221,7 +2220,7 @@ swift.method TextField.setValue(_:on:as:): @MainActor func setValue<Owner, Value
 swift.method TextField.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method TextField.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method TextField.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method TextSpan.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method TextSpan.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method TextSpan.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method TextSpan.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method TextSpan.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2242,10 +2241,10 @@ swift.method TimePicker.setValue(_:on:as:): @MainActor func setValue<Owner, Valu
 swift.method TimePicker.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method TimePicker.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method TimePicker.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method ToolbarButton.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method ToolbarButton.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method ToolbarGroup.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ToolbarGroup
-swift.method ToolbarLabel.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
-swift.method ToolbarToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method ToolbarLabel.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
+swift.method ToolbarToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method VStack.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method VStack.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method VStack.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2257,7 +2256,7 @@ swift.method VStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_
 swift.method VStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method VStack.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method VStack.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method View.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self>
+swift.method View.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
 swift.method WebView.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method WebView.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method WebView.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2280,7 +2279,7 @@ swift.method ZStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_
 swift.method ZStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method ZStack.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method ZStack.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.property @SwiftArray.memberValue: var memberValue: MemberValue { get }
+swift.property @SwiftArray.memberValue: var memberValue: MemberValue { get } in extension where Element : HostRepresentable
 swift.property @SwiftBool.carried: var carried: CarriedForm { get }
 swift.property @SwiftBool.memberValue: var memberValue: MemberValue { get }
 swift.property @SwiftBool.persistentValue: var persistentValue: MemberValue { get }
@@ -2292,34 +2291,34 @@ swift.property @SwiftInt.memberValue: var memberValue: MemberValue { get }
 swift.property @SwiftInt.persistentValue: var persistentValue: MemberValue { get }
 swift.property @SwiftNever.node: @MainActor var node: Node { get set }
 swift.property @SwiftNever.nodes: @MainActor var nodes: [Node] { get }
-swift.property @SwiftOptional.memberValue: var memberValue: MemberValue { get }
-swift.property @SwiftOptional.nodes: @MainActor var nodes: [Node] { get }
+swift.property @SwiftOptional.memberValue: var memberValue: MemberValue { get } in extension where Wrapped : HostRepresentable
+swift.property @SwiftOptional.nodes: @MainActor var nodes: [Node] { get } in extension where Wrapped : Views
 swift.property @SwiftString.carried: var carried: CarriedForm { get }
 swift.property @SwiftString.memberValue: var memberValue: MemberValue { get }
 swift.property @SwiftString.persistentValue: var persistentValue: MemberValue { get }
 swift.property @SwiftUInt8.memberValue: var memberValue: MemberValue { get }
-swift.property AccessibilityAdjustment.memberValue: var memberValue: MemberValue { get }
+swift.property AccessibilityAdjustment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property AccessibilityHeadingLevel.carried: var carried: CarriedForm { get }
-swift.property AccessibilityHeadingLevel.memberValue: var memberValue: MemberValue { get }
+swift.property AccessibilityHeadingLevel.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property AccessibilityPresence.carried: var carried: CarriedForm { get }
-swift.property AccessibilityPresence.memberValue: var memberValue: MemberValue { get }
+swift.property AccessibilityPresence.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property AccessibilityRole.carried: var carried: CarriedForm { get }
-swift.property AccessibilityRole.memberValue: var memberValue: MemberValue { get }
-swift.property ActionRole.memberValue: var memberValue: MemberValue { get }
+swift.property AccessibilityRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property ActionRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Alignment.carried: var carried: CarriedForm { get }
-swift.property Alignment.memberValue: var memberValue: MemberValue { get }
+swift.property Alignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property AnyView.node: @MainActor var node: Node
 swift.property AnyView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Area.memberValue: var memberValue: MemberValue { get }
 swift.property BarButtonStyle.carried: var carried: CarriedForm { get }
-swift.property BarButtonStyle.memberValue: var memberValue: MemberValue { get }
-swift.property Blur.Thickness.memberValue: var memberValue: MemberValue { get }
+swift.property BarButtonStyle.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property Blur.Thickness.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property BoxShape.memberValue: var memberValue: MemberValue { get }
 swift.property Brush.memberValue: var memberValue: MemberValue { get }
 swift.property Button.node: @MainActor var node: Node
 swift.property Button.nodes: @MainActor var nodes: [Node] { get }
-swift.property ButtonMenuOpening.memberValue: var memberValue: MemberValue { get }
-swift.property ButtonRole.memberValue: var memberValue: MemberValue { get }
+swift.property ButtonMenuOpening.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property ButtonRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property CalendarDate.carried: var carried: CarriedForm { get }
 swift.property CalendarDate.memberValue: var memberValue: MemberValue { get }
 swift.property Canvas.node: @MainActor var node: Node
@@ -2337,23 +2336,25 @@ swift.property Color.memberValue: var memberValue: MemberValue { get }
 swift.property ColorPicker.node: @MainActor var node: Node
 swift.property ColorPicker.nodes: @MainActor var nodes: [Node] { get }
 swift.property ContentMode.carried: var carried: CarriedForm { get }
-swift.property ContentMode.memberValue: var memberValue: MemberValue { get }
+swift.property ContentMode.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ContractMember.name: var name: String { get }
 swift.property ControlChild.reports: @MainActor var reports: ControlReports<Child> { get }
 swift.property CornerRadius.memberValue: var memberValue: MemberValue { get }
 swift.property DateFormat.carried: var carried: CarriedForm { get }
-swift.property DateFormat.memberValue: var memberValue: MemberValue { get }
+swift.property DateFormat.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property DatePicker.node: @MainActor var node: Node
 swift.property DatePicker.nodes: @MainActor var nodes: [Node] { get }
-swift.property DebugInspector.node: @MainActor var node: Node { get set }
+swift.property DebugInspector.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property DebugInspector.nodes: @MainActor var nodes: [Node] { get }
-swift.property DebugInspectorButton.node: @MainActor var node: Node { get set }
+swift.property DebugInspectorButton.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property DebugInspectorButton.nodes: @MainActor var nodes: [Node] { get }
 swift.property DotShape.carried: var carried: CarriedForm { get }
-swift.property DotShape.memberValue: var memberValue: MemberValue { get }
+swift.property DotShape.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property DrawCommand.memberValue: var memberValue: MemberValue { get }
-swift.property Either.node: @MainActor var node: Node { get set }
+swift.property Either.node: @MainActor var node: Node { get set } in extension where First : Element, Second : Element
+swift.property Either.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property Either.nodes: @MainActor var nodes: [Node] { get }
+swift.property Either.nodes: @MainActor var nodes: [Node] { get } in extension where First : Views, Second : Views
 swift.property Element.node: @MainActor var node: Node { get }
 swift.property ElementAct.name: let name: String
 swift.property ElementEvent.name: let name: String
@@ -2363,34 +2364,35 @@ swift.property Ellipse.node: @MainActor var node: Node
 swift.property Ellipse.nodes: @MainActor var nodes: [Node] { get }
 swift.property FileType.memberValue: var memberValue: MemberValue { get }
 swift.property FillRule.carried: var carried: CarriedForm { get }
-swift.property FillRule.memberValue: var memberValue: MemberValue { get }
+swift.property FillRule.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property FontAttributes.carried: var carried: CarriedForm { get }
-swift.property FontAttributes.memberValue: var memberValue: MemberValue { get }
+swift.property FontAttributes.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property FontAttributes.rawValue: let rawValue: Int32
 swift.property FontWeight.carried: var carried: CarriedForm { get }
-swift.property FontWeight.memberValue: var memberValue: MemberValue { get }
+swift.property FontWeight.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ForEach.nodes: @MainActor let nodes: [Node]
 swift.property GalleryView.node: @MainActor var node: Node { get set }
 swift.property GalleryView.nodes: @MainActor var nodes: [Node] { get }
-swift.property GeometryReader.node: @MainActor var node: Node { get set }
+swift.property GeometryReader.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property GeometryReader.nodes: @MainActor var nodes: [Node] { get }
-swift.property GesturePhase.memberValue: var memberValue: MemberValue { get }
-swift.property Glass.Clarity.memberValue: var memberValue: MemberValue { get }
+swift.property GesturePhase.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property Glass.Clarity.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Grid.node: @MainActor var node: Node
 swift.property Grid.nodes: @MainActor var nodes: [Node] { get }
 swift.property GridLength.memberValue: var memberValue: MemberValue { get }
-swift.property Group.node: @MainActor var node: Node { get set }
+swift.property Group.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property Group.nodes: @MainActor var nodes: [Node] { get }
 swift.property HStack.node: @MainActor var node: Node
 swift.property HStack.nodes: @MainActor var nodes: [Node] { get }
 swift.property HostRepresentable.memberValue: var memberValue: MemberValue { get }
+swift.property HostRepresentable.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property IconSide.carried: var carried: CarriedForm { get }
-swift.property IconSide.memberValue: var memberValue: MemberValue { get }
+swift.property IconSide.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Image.node: @MainActor var node: Node
 swift.property Image.nodes: @MainActor var nodes: [Node] { get }
 swift.property ImageSource.memberValue: var memberValue: MemberValue { get }
 swift.property InputPurpose.carried: var carried: CarriedForm { get }
-swift.property InputPurpose.memberValue: var memberValue: MemberValue { get }
+swift.property InputPurpose.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Insets.carried: var carried: CarriedForm { get }
 swift.property Insets.memberValue: var memberValue: MemberValue { get }
 swift.property ItemsEntries.Section.footer: let footer: String?
@@ -2407,7 +2409,7 @@ swift.property ItemsLayout.memberValue: var memberValue: MemberValue { get }
 swift.property ItemsView.node: @MainActor var node: Node { get set }
 swift.property ItemsView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Key.memberValue: var memberValue: MemberValue { get }
-swift.property KeyModifiers.memberValue: var memberValue: MemberValue { get }
+swift.property KeyModifiers.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property KeyModifiers.rawValue: let rawValue: Int32
 swift.property KeyboardShortcut.description: var description: String { get }
 swift.property KeyboardShortcut.key: let key: Key
@@ -2416,25 +2418,25 @@ swift.property KeyboardShortcut.modifiers: let modifiers: KeyModifiers
 swift.property LanguageTag.memberValue: var memberValue: MemberValue { get }
 swift.property LayoutBody.memberValue: var memberValue: MemberValue { get }
 swift.property LayoutDirection.carried: var carried: CarriedForm { get }
-swift.property LayoutDirection.memberValue: var memberValue: MemberValue { get }
+swift.property LayoutDirection.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property LayoutParameters.carried: var carried: CarriedForm { get }
 swift.property Line.node: @MainActor var node: Node
 swift.property Line.nodes: @MainActor var nodes: [Node] { get }
 swift.property LineBreak.carried: var carried: CarriedForm { get }
-swift.property LineBreak.memberValue: var memberValue: MemberValue { get }
+swift.property LineBreak.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property LineCap.carried: var carried: CarriedForm { get }
-swift.property LineCap.memberValue: var memberValue: MemberValue { get }
+swift.property LineCap.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property LineJoin.carried: var carried: CarriedForm { get }
-swift.property LineJoin.memberValue: var memberValue: MemberValue { get }
+swift.property LineJoin.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Link.node: @MainActor var node: Node
 swift.property Link.nodes: @MainActor var nodes: [Node] { get }
 swift.property Map.node: @MainActor var node: Node
 swift.property Map.nodes: @MainActor var nodes: [Node] { get }
 swift.property MapKind.carried: var carried: CarriedForm { get }
-swift.property MapKind.memberValue: var memberValue: MemberValue { get }
+swift.property MapKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property MapLocation.memberValue: var memberValue: MemberValue { get }
 swift.property MapMarker.node: @MainActor var node: Node
-swift.property MapMarkerKind.memberValue: var memberValue: MemberValue { get }
+swift.property MapMarkerKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property MapRegion.memberValue: var memberValue: MemberValue { get }
 swift.property Material.carried: var carried: CarriedForm { get }
 swift.property Material.memberValue: var memberValue: MemberValue { get }
@@ -2470,17 +2472,18 @@ swift.property Node.node: @MainActor var node: Node { get }
 swift.property Node.type: @MainActor var type: NodeType { get }
 swift.property NodeType.description: var description: String { get }
 swift.property NodeType.name: var name: String { get }
-swift.property Orientation.memberValue: var memberValue: MemberValue { get }
+swift.property Orientation.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Orientations.carried: var carried: CarriedForm { get }
-swift.property Orientations.memberValue: var memberValue: MemberValue { get }
+swift.property Orientations.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Orientations.rawValue: let rawValue: Int32
 swift.property Path.node: @MainActor var node: Node
 swift.property Path.nodes: @MainActor var nodes: [Node] { get }
 swift.property PersistentValue.persistentValue: var persistentValue: MemberValue { get }
+swift.property PersistentValue.persistentValue: var persistentValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue : PersistentValue
 swift.property Picker.node: @MainActor var node: Node
 swift.property Picker.nodes: @MainActor var nodes: [Node] { get }
-swift.property PickerKind.memberValue: var memberValue: MemberValue { get }
-swift.property PlatformIcon.memberValue: var memberValue: MemberValue { get }
+swift.property PickerKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property PlatformIcon.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Point.carried: var carried: CarriedForm { get }
 swift.property Point.memberValue: var memberValue: MemberValue { get }
 swift.property Polygon.node: @MainActor var node: Node
@@ -2499,21 +2502,21 @@ swift.property Rect.memberValue: var memberValue: MemberValue { get }
 swift.property Rectangle.node: @MainActor var node: Node
 swift.property Rectangle.nodes: @MainActor var nodes: [Node] { get }
 swift.property SafeAreaEdges.carried: var carried: CarriedForm { get }
-swift.property SafeAreaEdges.memberValue: var memberValue: MemberValue { get }
+swift.property SafeAreaEdges.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property SafeAreaEdges.rawValue: let rawValue: Int32
-swift.property ScreenDirection.memberValue: var memberValue: MemberValue { get }
-swift.property ScreenDirections.memberValue: var memberValue: MemberValue { get }
+swift.property ScreenDirection.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property ScreenDirections.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ScreenDirections.rawValue: let rawValue: Int32
-swift.property ScrollAlignment.memberValue: var memberValue: MemberValue { get }
+swift.property ScrollAlignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ScrollEdgeTreatment.carried: var carried: CarriedForm { get }
-swift.property ScrollEdgeTreatment.memberValue: var memberValue: MemberValue { get }
+swift.property ScrollEdgeTreatment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ScrollIndicatorVisibility.carried: var carried: CarriedForm { get }
-swift.property ScrollIndicatorVisibility.memberValue: var memberValue: MemberValue { get }
+swift.property ScrollIndicatorVisibility.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ScrollView.node: @MainActor var node: Node
 swift.property ScrollView.nodes: @MainActor var nodes: [Node] { get }
 swift.property SearchField.node: @MainActor var node: Node
 swift.property SearchField.nodes: @MainActor var nodes: [Node] { get }
-swift.property SelectionMode.memberValue: var memberValue: MemberValue { get }
+swift.property SelectionMode.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Separator.node: @MainActor var node: Node
 swift.property Separator.nodes: @MainActor var nodes: [Node] { get }
 swift.property Slider.node: @MainActor var node: Node
@@ -2522,7 +2525,7 @@ swift.property Spacer.node: @MainActor var node: Node
 swift.property Spacer.nodes: @MainActor var nodes: [Node] { get }
 swift.property Spinner.node: @MainActor var node: Node
 swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
-swift.property SplitPane.memberValue: var memberValue: MemberValue { get }
+swift.property SplitPane.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property SplitView.node: @MainActor var node: Node
 swift.property SplitView.nodes: @MainActor var nodes: [Node] { get }
 swift.property StateChoice.carried: var carried: CarriedForm { get }
@@ -2531,7 +2534,7 @@ swift.property Stepper.node: @MainActor var node: Node
 swift.property Stepper.nodes: @MainActor var nodes: [Node] { get }
 swift.property Styling.node: @MainActor var node: Node
 swift.property SubmitLabel.carried: var carried: CarriedForm { get }
-swift.property SubmitLabel.memberValue: var memberValue: MemberValue { get }
+swift.property SubmitLabel.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Surface.node: @MainActor var node: Node
 swift.property Surface.nodes: @MainActor var nodes: [Node] { get }
 swift.property Switch.node: @MainActor var node: Node
@@ -2541,43 +2544,43 @@ swift.property TabView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Text.node: @MainActor var node: Node
 swift.property Text.nodes: @MainActor var nodes: [Node] { get }
 swift.property TextAlignment.carried: var carried: CarriedForm { get }
-swift.property TextAlignment.memberValue: var memberValue: MemberValue { get }
+swift.property TextAlignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TextCase.carried: var carried: CarriedForm { get }
-swift.property TextCase.memberValue: var memberValue: MemberValue { get }
+swift.property TextCase.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TextDecorations.carried: var carried: CarriedForm { get }
-swift.property TextDecorations.memberValue: var memberValue: MemberValue { get }
+swift.property TextDecorations.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TextDecorations.rawValue: let rawValue: Int32
 swift.property TextEditor.node: @MainActor var node: Node
 swift.property TextEditor.nodes: @MainActor var nodes: [Node] { get }
 swift.property TextField.node: @MainActor var node: Node
 swift.property TextField.nodes: @MainActor var nodes: [Node] { get }
 swift.property TextRole.carried: var carried: CarriedForm { get }
-swift.property TextRole.memberValue: var memberValue: MemberValue { get }
+swift.property TextRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TextSpan.node: @MainActor var node: Node
-swift.property Theme.memberValue: var memberValue: MemberValue { get }
+swift.property Theme.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TimeFormat.carried: var carried: CarriedForm { get }
-swift.property TimeFormat.memberValue: var memberValue: MemberValue { get }
+swift.property TimeFormat.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TimePicker.node: @MainActor var node: Node
 swift.property TimePicker.nodes: @MainActor var nodes: [Node] { get }
 swift.property ToolbarButton.node: @MainActor var node: Node
-swift.property ToolbarEdge.memberValue: var memberValue: MemberValue { get }
+swift.property ToolbarEdge.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ToolbarGroup.node: @MainActor var node: Node
 swift.property ToolbarLabel.node: @MainActor var node: Node
-swift.property ToolbarPosition.memberValue: var memberValue: MemberValue { get }
+swift.property ToolbarPosition.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ToolbarToggle.node: @MainActor var node: Node
 swift.property Transition.memberValue: var memberValue: MemberValue { get }
 swift.property VStack.node: @MainActor var node: Node
 swift.property VStack.nodes: @MainActor var nodes: [Node] { get }
-swift.property View.node: @MainActor var node: Node { get set }
+swift.property View.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property View.nodes: @MainActor var nodes: [Node] { get }
 swift.property ViewTransform.memberValue: var memberValue: MemberValue { get }
 swift.property Views.nodes: @MainActor var nodes: [Node] { get }
-swift.property WebNavigationKind.memberValue: var memberValue: MemberValue { get }
-swift.property WebNavigationResult.memberValue: var memberValue: MemberValue { get }
+swift.property WebNavigationKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property WebNavigationResult.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property WebView.node: @MainActor var node: Node
 swift.property WebView.nodes: @MainActor var nodes: [Node] { get }
 swift.property WebViewSource.memberValue: var memberValue: MemberValue { get }
-swift.property WritingDirection.memberValue: var memberValue: MemberValue { get }
+swift.property WritingDirection.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ZStack.node: @MainActor var node: Node
 swift.property ZStack.nodes: @MainActor var nodes: [Node] { get }
 swift.protocol ActionElement: @MainActor protocol ActionElement : AutomationElement, ClickElement
@@ -2717,17 +2720,17 @@ swift.type.method ButtonRole.memberValue(of:): static func memberValue(of list: 
 swift.type.method CalendarDate.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method CalendarDate.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ChannelValue.velocity(lanes:): static func velocity(lanes: [Double]) -> Self.Velocity
-swift.type.method ChannelValue.velocity(lanes:): static func velocity(lanes: [Double]) -> [Double]
+swift.type.method ChannelValue.velocity(lanes:): static func velocity(lanes: [Double]) -> [Double] in extension where Self.Velocity == [Double]
 swift.type.method ChannelValue.velocityLanes(_:): static func velocityLanes(_ velocity: Self.Velocity) -> [Double]
-swift.type.method ChannelValue.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double]
+swift.type.method ChannelValue.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double] in extension where Self.Velocity == [Double]
 swift.type.method ChosenFile.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ChosenFile.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ClockTime.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ClockTime.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Color.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Color.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method Color.velocity(lanes:): static func velocity(lanes: [Double]) -> [Double]
-swift.type.method Color.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double]
+swift.type.method Color.velocity(lanes:): static func velocity(lanes: [Double]) -> [Double] in extension where Self.Velocity == [Double]
+swift.type.method Color.velocityLanes(_:): static func velocityLanes(_ velocity: [Double]) -> [Double] in extension where Self.Velocity == [Double]
 swift.type.method ContentMode.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ContentMode.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method CornerRadius.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3208,6 +3211,7 @@ swift.type.property PathContract.nodeType: static let nodeType: NodeType
 swift.type.property PathContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property PathContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property PersistentValue.persistentKind: static var persistentKind: PersistentKind { get }
+swift.type.property PersistentValue.persistentKind: static var persistentKind: PersistentKind { get } in extension where Self : RawRepresentable, Self.RawValue : PersistentValue
 swift.type.property Picker.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property PickerContract.layer: static let layer: ElementLayer
 swift.type.property PickerContract.layer: static var layer: ElementLayer { get }
@@ -3351,8 +3355,8 @@ swift.type.property StackContract.tiers: static var tiers: [any Tier.Type] { get
 swift.type.property StateChoice.laneKind: static var laneKind: LaneKind { get }
 swift.type.property StateChoice.lanes: static var lanes: Int { get }
 swift.type.property StateChoice.moving: static var moving: MotionValues { get }
-swift.type.property StatePassage.animated: static var animated: StatePassage<Value> { get }
-swift.type.property StatePassage.feed: static var feed: StatePassage<Value> { get }
+swift.type.property StatePassage.animated: static var animated: StatePassage<Value> { get } in extension where Value : ChannelValue
+swift.type.property StatePassage.feed: static var feed: StatePassage<Value> { get } in extension where Value : LaneValue
 swift.type.property StatePassage.oneWay: static var oneWay: StatePassage<Value> { get }
 swift.type.property StatePassage.twoWay: static var twoWay: StatePassage<Value> { get }
 swift.type.property Stepper.nodeType: @MainActor static var nodeType: NodeType { get }

@@ -40,7 +40,7 @@ final class APISurfaceTests: XCTestCase {
         "NodeType",
         "CarriedForm", "CarriedValue", "ChannelValue", "MemberValue", "StateChoice", "StatePassage",
         // Values only a contract's member, a host or a kept value's store takes.
-        "CornerRadius", "KeyboardShortcut", "LayoutProgram", "PersistentKind", "SelectionMode",
+        "KeyboardShortcut", "LayoutProgram", "PersistentKind", "SelectionMode",
         "WebViewSource",
     ]
 
@@ -196,8 +196,9 @@ final class APISurfaceTests: XCTestCase {
 
     /// A control takes its purpose value in its initializer alone: what its one-parameter initializer names -
     /// `Spinner(_ isAnimating:)`, `Canvas(drawing:)` - no method of the control or of its own properties names
-    /// again. Captions and a picker's kind still take a second road; they leave `pending` as they go. A method of
-    /// the same name taking a value of another type - a style's setter for another control - is another road.
+    /// again, by the record's spellings. A method of the same name taking a value of another type - a style's setter
+    /// for another control - is another road. A surface is made of its background, so `Surface(x)` and
+    /// `.background(x)` write one member by design - the one exception, held by `SurfaceTests`.
     func testAPurposeValueHasOneRoad() throws {
         let lines = try String(contentsOf: Self.record, encoding: .utf8).split(separator: "\n").map(String.init)
         let purposes = lines.compactMap { line -> (name: String, type: String)? in
@@ -390,13 +391,19 @@ final class APISurfaceTests: XCTestCase {
         XCTAssertFalse(noProjection.contains { $0.hasPrefix("swift.property Example.$") })
         XCTAssertNotEqual(original, noProjection, "removing a projection must change the record")
 
+        XCTAssertTrue(original.contains("swift.method Boxed.total(): func total() -> Int in extension where Content == Int"),
+                      "a member of a constrained extension records whom it stands on")
+        let unconstrained = try Self.fixtureSurface(constrained: false)
+        XCTAssertTrue(unconstrained.contains("swift.method Boxed.total(): func total() -> Int"))
+        XCTAssertNotEqual(original, unconstrained, "widening a member's receivers must change the record")
+
         let unisolated = try Self.fixtureSurface(isolated: false)
         XCTAssertTrue(unisolated.contains("swift.property Example.$value: var $value: Int { get }"))
         XCTAssertNotEqual(original, unisolated, "removing isolation must change the record")
     }
 
     private static func fixtureSurface(
-        restricted: Bool = true, projected: Bool = true, isolated: Bool = true
+        restricted: Bool = true, projected: Bool = true, isolated: Bool = true, constrained: Bool = true
     ) throws -> [String] {
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("stateui-api-fixture-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
@@ -418,6 +425,8 @@ final class APISurfaceTests: XCTestCase {
             public protocol Counted {}
             extension Counted { public var count: Int { 1 } }
             public struct Conforming: Counted { public init() {} }
+            public struct Boxed<Content> { public init() {} }
+            extension Boxed\(constrained ? " where Content == Int" : "") { public func total() -> Int { 0 } }
             """
         try source.write(to: file, atomically: true, encoding: .utf8)
         var arguments = ["-emit-module", "-parse-as-library", "-swift-version", "6", "-warnings-as-errors", "-module-name", "APIExample",
@@ -464,8 +473,10 @@ final class APISurfaceTests: XCTestCase {
         let json = try JSONSerialization.jsonObject(with: Data(contentsOf: digest))
         let properties = try APIProperties(json as? [String: Any] ?? [:], module: module)
 
-        // Where each symbol stands, by its identifier - a type another module declares by what its members say.
+        // Where each symbol stands, by its identifier - a type another module declares by what its members say - and
+        // what a type requires of its own parameters, which every extension of it repeats.
         var paths: [String: String] = [:]
+        var ownRequirements: [String: Set<String>] = [:]
         for (extended, json) in read {
             let symbols = json["symbols"] as? [[String: Any]] ?? []
             var byIdentifier: [String: [String]] = [:]
@@ -473,6 +484,11 @@ final class APISurfaceTests: XCTestCase {
                 let components = symbol["pathComponents"] as? [String] ?? []
                 byIdentifier[Self.identifier(of: symbol)] = components
                 paths[Self.identifier(of: symbol)] = extended + components.joined(separator: ".")
+                let generics = (symbol["swiftGenerics"] as? [String: Any])?["constraints"] as? [[String: Any]] ?? []
+                if !generics.isEmpty {
+                    ownRequirements[extended + components.joined(separator: "."), default: []]
+                        .formUnion(Self.constraints(generics))
+                }
             }
             for relationship in json["relationships"] as? [[String: Any]] ?? [] where relationship["kind"] as? String == "memberOf" {
                 guard let target = relationship["target"] as? String, paths[target] == nil,
@@ -504,7 +520,18 @@ final class APISurfaceTests: XCTestCase {
                 if declaration.contains("@propertyWrapper "), let name = path.split(separator: ".").last {
                     wrappers.insert(String(name))
                 }
-                lines.insert("\(kind) \(extended)\(path): \(declaration)")
+                // Whom a member stands on: the constraints of the extension declaring it, which its own words do not
+                // carry - what its type requires of itself left out, as every member has it, and so is a protocol's
+                // own `Self`.
+                let components = symbol["pathComponents"] as? [String] ?? []
+                let owner = components.dropLast().last ?? ""
+                let ownersOwn = ownRequirements[extended + components.dropLast().joined(separator: ".")] ?? []
+                let enclosing = Self.constraints(
+                    ((symbol["swiftExtension"] as? [String: Any])?["constraints"] as? [[String: Any]] ?? []).filter {
+                        !($0["lhs"] as? String == "Self" && $0["rhs"] as? String == owner)
+                    }).filter { !ownersOwn.contains($0) }
+                lines.insert("\(kind) \(extended)\(path): \(declaration)"
+                    + (enclosing.isEmpty ? "" : " in extension where " + enclosing.joined(separator: ", ")))
             }
             for relationship in json["relationships"] as? [[String: Any]] ?? [] where relationship["kind"] as? String == "conformsTo" {
                 guard let source = paths[relationship["source"] as? String ?? ""] else { continue }
@@ -513,17 +540,21 @@ final class APISurfaceTests: XCTestCase {
                 // What every type is unless it says otherwise, and what another module's type was before StateUI.
                 if ["Swift.Copyable", "Swift.Escapable", "Swift.SendableMetatype"].contains(target) { continue }
                 if !extended.isEmpty, !target.hasPrefix(module + ".") { continue }
-                let constraints = (relationship["swiftConstraints"] as? [[String: Any]] ?? []).filter { constraint in
-                    !["Copyable", "Escapable"].contains(constraint["rhs"] as? String ?? "")
-                }.map { constraint in
-                    "\(constraint["lhs"] as? String ?? "?") \(constraint["kind"] as? String == "sameType" ? "==" : ":") \(constraint["rhs"] as? String ?? "?")"
-                }
+                let constraints = Self.constraints(relationship["swiftConstraints"] as? [[String: Any]] ?? [])
                 lines.insert("swift.conformance \(source): \(target)"
-                    + (constraints.isEmpty ? "" : " where " + constraints.sorted().joined(separator: ", ")))
+                    + (constraints.isEmpty ? "" : " where " + constraints.joined(separator: ", ")))
             }
         }
         lines.formUnion(try properties.projectedLines(declarations: declarations, wrappers: wrappers))
         return lines.sorted()
+    }
+
+    /// Constraints as a record says them, sorted: `A == B`, `A : B`, what every type is left out.
+    private static func constraints(_ given: [[String: Any]]) -> [String] {
+        given.filter { !["Copyable", "Escapable"].contains($0["rhs"] as? String ?? "") }.map { constraint in
+            "\(constraint["lhs"] as? String ?? "?") \(constraint["kind"] as? String == "sameType" ? "==" : ":") "
+                + "\(constraint["rhs"] as? String ?? "?")"
+        }.sorted()
     }
 
     /// A symbol's identifier in the graph.

@@ -247,9 +247,11 @@ conformance to it, while its members, the modifiers, are the application's.
 and every line goes to exactly one file. A type of the application's file is
 one an application meets: one it writes itself - a protocol it adopts, an
 object it makes, a view, a scene, an error it catches, a namespace it calls, a
-contract - or one another of its declarations names. A value only a contract's
-member, a host or the store takes - a corner radius, a keyboard shortcut, a
-web view's source - is the extending file's. Both are frozen alike at 1.0: an
+contract - or one another of its declarations names, as a sample key names the
+corner radius it reads. A value only a contract's member, a host or the store
+takes - a keyboard shortcut, a web view's source - is the extending file's. A
+member's line says the constraints of the extension declaring it, beyond what
+its type requires of itself: who it stands on is part of the surface. Both are frozen alike at 1.0: an
 application's own control is an extension of the protocol every library
 control wears, so the plumbing stays on the views and the second file names
 it. The handbook's [Extending StateUI](../interface/extending.md) teaches it.
