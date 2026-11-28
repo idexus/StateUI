@@ -126,18 +126,25 @@ namespace {
     }
 
     void display(Facts &facts, StateUIObjectRef handle) {
+        // The screen the window stands on - its size, scale, refresh and turn - else, with no window, the main one's.
         double width = GetSystemMetrics(SM_CXSCREEN), height = GetSystemMetrics(SM_CYSCREEN);
+        double density = GetDpiForSystem() / 96.0;
+        std::optional<std::wstring> device;
         if (handle) {
+            auto id = borrow<xaml::Window>(handle).AppWindow().Id();
             auto area = winrt::Microsoft::UI::Windowing::DisplayArea::GetFromWindowId(
-                borrow<xaml::Window>(handle).AppWindow().Id(), winrt::Microsoft::UI::Windowing::DisplayAreaFallback::Primary);
+                id, winrt::Microsoft::UI::Windowing::DisplayAreaFallback::Primary);
             width = area.OuterBounds().Width;
             height = area.OuterBounds().Height;
+            auto window = reinterpret_cast<HWND>(id.Value);
+            if (auto dpi = GetDpiForWindow(window)) density = dpi / 96.0;
+            MONITORINFOEXW monitor{};
+            monitor.cbSize = sizeof monitor;
+            if (GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &monitor)) device = monitor.szDevice;
         }
-        // The system's scale: the main screen's, which a window on another screen may not share.
-        double density = GetDpiForSystem() / 96.0;
         DEVMODEW mode{};
         mode.dmSize = sizeof mode;
-        EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &mode);
+        EnumDisplaySettingsW(device ? device->c_str() : nullptr, ENUM_CURRENT_SETTINGS, &mode);
         // Its turn from its natural orientation, in quarters the way the picture turns - clockwise, as DMDO_90 says.
         facts << width << height << density << static_cast<double>(mode.dmDisplayFrequency)
               << static_cast<double>(mode.dmDisplayOrientation);
