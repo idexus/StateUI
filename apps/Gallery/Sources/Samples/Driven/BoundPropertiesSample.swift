@@ -129,8 +129,9 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Every property here is handed a plain `@State` as `$x`, and the host "
-                + "carries it: a number and a color are ANIMATED there under the "
-                + "element's law, a flag is SET as it stands, words are WRITTEN, and a "
+                + "carries it: a number and a color are ANIMATED there under the law "
+                + "declared for the binding, else the application's, a flag is SET as it "
+                + "stands, words are WRITTEN, and a "
                 + "slider's value or a toggle is set from the state and landed on it when the "
                 + "user moves it. A MEMBER - an alignment, a keyboard, a line break - "
                 + "crosses as its number and the host resolves it. "

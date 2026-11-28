@@ -141,8 +141,9 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("A frame costs nothing until something asks for it: a view with no "
-                + "`.onFrameChanged` is not even subscribed. A report comes when the frame "
+            Text("A frame costs nothing until something asks for it: an `.onFrameChanged` "
+                + "handler, or a reading of `\\.layoutFrame` or `\\.presentationFrame` - a "
+                + "view with none of them is not even subscribed. A report comes when the frame "
                 + "settles somewhere new, so dragging the slider re-lays the panel out and "
                 + "the button reports every step of its way.")
                 .fontSize(12)

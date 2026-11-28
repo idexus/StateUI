@@ -1,6 +1,6 @@
 import StateUI
 
-/// A thousand rows, of which only the ones on screen are built.
+/// A thousand rows, of which only those on screen and near it are built.
 private struct LongList: ExampleContent {
     // listing: LongList
     @State private var numbers = Array(0..<1_000)
@@ -22,7 +22,7 @@ private struct LongList: ExampleContent {
             .gridRow(0)
 
             // One view per item, the item its identity - built as the
-            // platform's own list shows it, never before.
+            // platform's own list comes near it, never all at once.
             ItemsView(numbers) { number in
                 HStack {
                     Text("\(number)")
@@ -241,7 +241,7 @@ private struct GroupedList: ExampleContent {
 struct ItemsViewSample: SampleContent {
     static let id = "itemsView"
     static let title = "ItemsView"
-    static let summary = "Only the items on screen are built - down, across, in columns or in groups."
+    static let summary = "Only the items on screen and near it are built - down, across, in columns or in groups."
 
     // Every example IS a scroller, so the page does not put one inside another, and each takes the window's height.
     static let scrolls = false

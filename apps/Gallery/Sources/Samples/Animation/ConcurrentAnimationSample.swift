@@ -127,10 +127,10 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("The four bars are FOUR states, one each, because a driven state is "
-                + "one image the host reads - a binding into an array of numbers has no "
-                + "image of its own, so there would be nothing to read a bar's place off. "
-                + "The list of bindings is what keeps the loop short.")
+            Text("The four bars are four states here, one each - a choice of this "
+                + "example: one array of four numbers would do as well, `$hops[2]` "
+                + "driving a bar as a state of its own does. The list of bindings is what "
+                + "keeps the loop short.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

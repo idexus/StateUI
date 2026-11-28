@@ -6,7 +6,7 @@ import XCTest
 
 /// What declaring a piece of state costs.
 ///
-/// A view is a value rebuilt on every render, so the expression beside every
+/// A view is a value made anew each time the body writing it runs, so the expression beside every
 /// `@State` declaration is written where a render passes through it. These
 /// hold the rule that makes that safe: the expression is run when the value is
 /// first WANTED, which for a box that adopts its predecessor's storage - every

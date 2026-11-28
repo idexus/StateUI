@@ -41,7 +41,7 @@ private struct Borrower {
     }
 }
 
-/// A view that OWNS its state - rebuilt on every render, like any view, which
+/// A view that OWNS its state - made anew each time its parent's body runs, like any view, which
 /// is exactly what the differ has to see through.
 private struct Counter: View {
     @State var count = 0

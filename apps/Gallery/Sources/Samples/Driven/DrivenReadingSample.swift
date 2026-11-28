@@ -17,7 +17,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
 
     static let id = "driven-reading"
     static let title = "Reading a driven state"
-    static let summary = "One state holds where the value is going and where it has got to."
+    static let summary = "Press Grow: the state holds where the bar is going, its sample where the bar is drawn."
 
     // listing: DrivenReadingSample
     var body: some View {

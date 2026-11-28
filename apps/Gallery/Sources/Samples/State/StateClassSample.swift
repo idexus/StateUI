@@ -123,11 +123,11 @@ struct StateClassSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("Swift's own @Observable is a different attribute reporting to a "
-                + "different listener, and this library does not listen to it: a model "
-                + "marked with it can be held in @State, and its writes redraw nothing. "
-                + "The compiler says so on the line that holds it. What this library "
-                + "hears is @State - in a view or in a class alike.")
+            Text("Swift's own @Observable is heard through a binding: a model marked "
+                + "with it, held in @State, lends a property as `$player.title`, and a "
+                + "control shown it follows the model's own writes. A property read in a "
+                + "body is not heard - its writes redraw nothing. What this library hears "
+                + "in a body is @State - in a view or in a class alike.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

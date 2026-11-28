@@ -137,7 +137,7 @@ struct ConverterSample: SampleContent, ExampleContent {
             row("7 · as many as you like") {
                 // AS MANY AS YOU LIKE: `.multi` names the states and `convert`
                 // is the arithmetic over them, in the order they were named -
-                // two to ten of them, of any types the host carries. Nothing
+                // two or more, of any types the host carries. Nothing
                 // is read here, so typing above rewrites this caption without
                 // building it.
                 Text(.multi($named, $width, $height)
@@ -190,7 +190,7 @@ struct ConverterSample: SampleContent, ExampleContent {
             Text("Two steppers on one Celsius state, one of them converted to Fahrenheit "
                 + "and back; two sliders worked into one caption with "
                 + "`.multi($width, $height)`, which takes as many states as you like - two "
-                + "to ten, of any types, the closure taking them in the order they were "
+                + "or more, of any types, the closure taking them in the order they were "
                 + "named, as `.multi($named, $width, $height)` does. Every count here stays at one, the "
                 + "field's included: `TextField($named)` hands the state to the host as a "
                 + "caption does, so what is typed lands on `named` with no render - type "

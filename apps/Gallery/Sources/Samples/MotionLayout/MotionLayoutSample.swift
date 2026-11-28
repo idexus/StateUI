@@ -68,10 +68,10 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
     enum Throwing: CaseIterable, Hashable {
         case easeOut, glide, spring, bounce, short
 
-        var motion: MotionLaw {
+        var law: MotionLaw {
             switch self {
             case .easeOut: .eased(.milliseconds(400))
-            case .glide: .eased(.milliseconds(300), curve: .sineOut)
+            case .glide: .glide(longest: .milliseconds(600))
             case .spring: .spring(response: .milliseconds(400), damping: 0.8)
             case .bounce: .eased(.milliseconds(600), curve: .backOut)
             case .short: .eased(.milliseconds(200))
@@ -261,7 +261,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                 .range(0...Double(Self.cards.count))
                 .periodic(true)
                 .snaps(.every(1))
-                .release(.projected(throwing.motion))
+                .release(.projected(throwing.law))
                 // A CARD THE PROGRAM TURNS TO WHILE THE HAND HOLDS THE RING:
                 // waiting, the ring stays under the hand and goes there once
                 // let go; otherwise the write takes the ring from the hand.
@@ -457,7 +457,8 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                 + "`.interaction(.value($turn, gesture: .translation(…)).range(…).periodic(true)"
                 + ".snaps(.every(1)))` gives it to the hand, resting on a card and coming round. The picker changes "
                 + "how a throw goes on - `.release(.projected(_:))` takes any motion: eased, its length says how far a "
-                + "throw carries and its curve how it slows; a spring settles as springs do. `Turns by itself` has "
+                + "throw carries and its curve how it slows; a glide sets out at the hand's speed and slows to "
+                + "rest; a spring settles as springs do. `Turns by itself` has "
                 + "the program turn the ring a card every two seconds: hold the ring as a card is due. With `Waits "
                 + "for the hand` - `.programWrites(.deferLatest)` - it stays under the hand and goes there once let "
                 + "go; without, the write takes it from the hand.")

@@ -15,7 +15,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
 
     static let id = "control-states"
     static let title = "Control states"
-    static let summary = "What a control looks like while it is held down, disabled or chosen."
+    static let summary = "What a control looks like while the pointer is over it, while it is pressed, or disabled."
 
     // listing: ControlStateSample keep
     var body: some View {

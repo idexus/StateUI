@@ -38,8 +38,7 @@ struct MaterialsSample: SampleContent, ExampleContent {
     ]
 
     var body: some View {
-        let chosen = thickness
-        let blur = tinted ? chosen.tint(Palette.accent.opacity(0.25)) : chosen
+        let blur = tinted ? thickness.tint(Palette.accent.opacity(0.25)) : thickness
         let glass = (clear ? Glass.clear : .regular).isInteractive(interactive)
 
         return VStack {

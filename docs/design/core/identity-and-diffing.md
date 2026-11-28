@@ -235,8 +235,8 @@ repeat is said once.
 
 ## State survives a rebuild
 
-A composed view is a value rebuilt on every render, so a `@State` on it comes
-back as a fresh box holding the initial value. The view is not built when the
+A composed view is a value made anew each time the body that writes it is
+built, so a `@State` on it comes back as a fresh box holding the initial value. The view is not built when the
 tree is written: it goes into the tree as a placeholder (`Node.Composed`)
 carrying the view's type, its state boxes and a closure that builds the real
 subtree. The differ, on reaching the placeholder, knows the element's key and

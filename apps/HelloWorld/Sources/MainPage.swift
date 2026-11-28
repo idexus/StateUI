@@ -2,8 +2,10 @@ import StateUI
 
 /// The opening page: a text entry and counter shared by every host.
 ///
-/// A page is a value rebuilt on every render, and the `@State` on it survives
-/// that - which is the whole of what makes the counter below work.
+/// Its body reads `name` and `count`, so a keystroke or a click builds it
+/// again - the greeting and the button's words follow - while the `@State`
+/// on it survives the rebuild. A view whose inputs and states stand as they
+/// were is carried into the next render unchanged.
 struct MainPage: View {
     @State private var count = 0
     @State private var name = ""

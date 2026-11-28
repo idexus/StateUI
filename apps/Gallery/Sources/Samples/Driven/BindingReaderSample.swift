@@ -40,16 +40,18 @@ struct BindingReaderSample: SampleContent, ExampleContent {
                 + "it - and what each meter costs is decided inside it. The first "
                 + "meter READS `level` to set its bar, so every report the thumb makes "
                 + "rebuilds that meter and its count climbs; the second is handed the "
-                + "same `$level` and CONVERTS it - `$level.convert { … }`, words the "
-                + "host works out on its own frames - and its count stays at one.")
+                + "same `$level` and CONVERTS it - `$level.convert { … }`, words worked "
+                + "out from where `level` is going, with no body built - and its count "
+                + "stays at one.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
             Text("`@Binding` is the same spelling at every depth: in a child, `level` "
                 + "is the value and `$level` is the binding again, so `Slider($level)`, "
                 + "`following: $level` and `level = 1` are written as the owner writes "
-                + "them. Full and Empty are assignments, and the thumb travels under the "
-                + "slider's own `.motionLaw`.")
+                + "them. Full and Empty are assignments, and every view showing `level` "
+                + "travels to it together, under the law the knob declares for the "
+                + "binding: `.motionLaw(_:for: $level)`.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
@@ -74,7 +76,7 @@ private struct Knob: View {
             Slider($level)
                 .accessibilityIdentifier("bindingReader.level")
                 .accessibilityLabel("Level")
-                .motionLaw(.eased(.milliseconds(600)))
+                .motionLaw(.eased(.milliseconds(600)), for: $level)
 
             HStack {
                 Button("Full")

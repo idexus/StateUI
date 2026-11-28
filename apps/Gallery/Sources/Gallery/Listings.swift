@@ -1417,7 +1417,7 @@ enum Listings {
             var body: some View {
                 VStack {
                     Slider($level)
-                        .motionLaw(.eased(.milliseconds(600)))
+                        .motionLaw(.eased(.milliseconds(600)), for: $level)
 
                     HStack {
                         Button("Full")
@@ -3231,7 +3231,7 @@ enum Listings {
                 row("7 · as many as you like") {
                     // AS MANY AS YOU LIKE: `.multi` names the states and `convert`
                     // is the arithmetic over them, in the order they were named -
-                    // two to ten of them, of any types the host carries. Nothing
+                    // two or more, of any types the host carries. Nothing
                     // is read here, so typing above rewrites this caption without
                     // building it.
                     Text(.multi($named, $width, $height)
@@ -7947,7 +7947,7 @@ enum Listings {
                 .gridRow(0)
 
                 // One view per item, the item its identity - built as the
-                // platform's own list shows it, never before.
+                // platform's own list comes near it, never all at once.
                 ItemsView(numbers) { number in
                     HStack {
                         Text("\(number)")
@@ -8237,7 +8237,7 @@ enum Listings {
         """#,
         "MapSample": #"""
         // Sources/Samples/Media/MapSample.swift
-        @State private var said = "tap the map, a pin, or its details"
+        @State private var said = "tap the map, a marker, or its details"
 
         @Aim(Map.self) private var map
         @State private var kind = MapKind.standard
@@ -8326,7 +8326,7 @@ enum Listings {
                                 // What the marker stands for, which is what decides
                                 // the icon the platform draws for it.
                                 .kind(place.type)
-                                .onSelected { said = "pin: \(place.name)" }
+                                .onSelected { said = "marker: \(place.name)" }
                                 .onDetailsClicked { said = "details: \(place.name)" }
                         }
                     }
@@ -8372,8 +8372,7 @@ enum Listings {
         ]
 
         var body: some View {
-            let chosen = thickness
-            let blur = tinted ? chosen.tint(Palette.accent.opacity(0.25)) : chosen
+            let blur = tinted ? thickness.tint(Palette.accent.opacity(0.25)) : thickness
             let glass = (clear ? Glass.clear : .regular).isInteractive(interactive)
 
             return VStack {
@@ -8892,10 +8891,10 @@ enum Listings {
         enum Throwing: CaseIterable, Hashable {
             case easeOut, glide, spring, bounce, short
 
-            var motion: MotionLaw {
+            var law: MotionLaw {
                 switch self {
                 case .easeOut: .eased(.milliseconds(400))
-                case .glide: .eased(.milliseconds(300), curve: .sineOut)
+                case .glide: .glide(longest: .milliseconds(600))
                 case .spring: .spring(response: .milliseconds(400), damping: 0.8)
                 case .bounce: .eased(.milliseconds(600), curve: .backOut)
                 case .short: .eased(.milliseconds(200))
@@ -9064,7 +9063,7 @@ enum Listings {
                     .range(0...Double(Self.cards.count))
                     .periodic(true)
                     .snaps(.every(1))
-                    .release(.projected(throwing.motion))
+                    .release(.projected(throwing.law))
                     // A CARD THE PROGRAM TURNS TO WHILE THE HAND HOLDS THE RING:
                     // waiting, the ring stays under the hand and goes there once
                     // let go; otherwise the write takes the ring from the hand.

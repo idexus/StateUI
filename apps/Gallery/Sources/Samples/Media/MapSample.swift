@@ -3,7 +3,7 @@ import StateUI
 /// The platform's own map, with markers, a region to move to, and what it draws.
 struct MapSample: SampleContent, ExampleContent {
     // listing: MapSample
-    @State private var said = "tap the map, a pin, or its details"
+    @State private var said = "tap the map, a marker, or its details"
 
     @Aim(Map.self) private var map
     @State private var kind = MapKind.standard
@@ -30,7 +30,7 @@ struct MapSample: SampleContent, ExampleContent {
 
     static let id = "map"
     static let title = "Map"
-    static let summary = "The platform's own map, with pins on it - and the region an act away."
+    static let summary = "The platform's own map, with markers on it - and the region an act away."
 
     /// Held still: a map PANS, and the page's scroller would claim the drag -
     /// the rule every gesture sample follows.
@@ -104,7 +104,7 @@ struct MapSample: SampleContent, ExampleContent {
                             // What the marker stands for, which is what decides
                             // the icon the platform draws for it.
                             .kind(place.type)
-                            .onSelected { said = "pin: \(place.name)" }
+                            .onSelected { said = "marker: \(place.name)" }
                             .onDetailsClicked { said = "details: \(place.name)" }
                     }
                 }
@@ -126,7 +126,7 @@ struct MapSample: SampleContent, ExampleContent {
         VStack {
             Text("`Map` is drawn by the platform's own map where there is one - "
                 + "`MKMapView` on Apple. Elsewhere, the Web included, the application "
-                + "registers its own map with the host, the pins as its children - this "
+                + "registers its own map with the host, the markers as its children - this "
                 + "gallery registers Google's on Android and on the Web; where none is "
                 + "registered, the host shows the map's name in its place.")
                 .fontSize(12)
