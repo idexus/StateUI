@@ -20,9 +20,9 @@ final class WorkspaceMakerTests: XCTestCase {
         let listing = "a\trefs/tags/0.4.0\nb\trefs/tags/0.9.1\nc\trefs/tags/v1\nd\trefs/tags/0.10.0\ne\trefs/tags/1.0.0-beta\n"
         XCTAssertEqual(ReleaseCatalog.releases(in: listing, from: "0.5.0"), ["0.10.0", "0.9.1"])
 
-        let origin = try await GitFixture.repository(tagged: ["0.4.0", "0.5.0", "0.9.1", "0.10.0", "v2"])
+        let origin = try await GitFixture.repository(tagged: ["0.8.5", "0.8.6", "0.9.1", "0.10.0", "v2"])
         let releases = try await ReleaseCatalog().releases(of: origin.url, from: Release.oldestUsable)
-        XCTAssertEqual(releases, ["0.10.0", "0.9.1", "0.5.0"])
+        XCTAssertEqual(releases, ["0.10.0", "0.9.1", "0.8.6"])
     }
 
     /// A workspace building with a checkout names it by the path from the workspace, lists its first application,
