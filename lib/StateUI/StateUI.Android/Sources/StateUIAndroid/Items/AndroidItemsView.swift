@@ -7,7 +7,7 @@ import CStateUIAndroid
 
 /// An ItemsView: AndroidX's recycler over the list's identities, in the relay's `StateUIItemsView`, a cell holding
 /// each entry's subtree as the recycler binds it (`ItemHolders`). The recycler scrolls, reuses its cells and tells
-/// TalkBack; StateUI builds what a cell holds and decides what a tap chooses and opens (`ItemsTap`).
+/// TalkBack; StateUI builds what a cell holds and decides what a tap selects and opens (`ItemsTap`).
 /// Design: docs/design/platforms/android/items.md
 @MainActor
 final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScroller {
@@ -15,7 +15,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     private var layout = ItemsLayout.list()
     private var placement: AndroidItemsPlacement?
-    private var choice: Choice?
+    private var selection: Selection?
 
     /// Every cell the recycler asked for: its pool keeps each one, so each is the list's for as long as it stands.
     private var made: [AndroidItemCell] = []
@@ -40,9 +40,9 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// The swipe to refresh, which its parent holds and places.
     override var outermost: jobject { pull.layout.reference }
 
-    /// What the cells show chosen, how many the user may choose, and whether a tap does anything.
-    private struct Choice: Equatable {
-        var chosen: [String]
+    /// What the cells show selected, how many the user may select, and whether a tap does anything.
+    private struct Selection: Equatable {
+        var selected: [String]
         var mode: SelectionMode
         var tappable: Bool
     }
@@ -57,7 +57,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     // MARK: - What the tree says
 
-    /// The entries, the layout, how many may be chosen and which are.
+    /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
         let old = holders.identities.count
         let changes = holders.takeEntries()
@@ -70,14 +70,16 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
         }
         self.placement = placement
 
-        let choice = Choice(
-            chosen: holders.selected, mode: mode,
+        let selection = Selection(
+            selected: holders.selected, mode: mode,
             tappable: mode != .none || holders.element?.handler(.itemActivated) != nil)
-        guard choice != self.choice else { return }
-        self.choice = choice
+        guard selection != self.selection else { return }
+        self.selection = selection
         Java.frame {
-            let chosen = Java.strings(choice.chosen)
-            Java.call(reference, JavaAPI.setItemsChoice, .object(chosen), .int(choice.mode.rawValue), .bool(choice.tappable))
+            let selected = Java.strings(selection.selected)
+            Java.call(
+                reference, JavaAPI.setItemsSelection, .object(selected), .int(selection.mode.rawValue),
+                .bool(selection.tappable))
         }
     }
 
@@ -246,12 +248,12 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     // MARK: - For the tests
 
-    /// The items the cells show chosen, in the order they show.
+    /// The items the cells show selected, in the order they show.
     var selectedForTesting: [String] {
-        Java.frame { Java.texts(Java.callObject(reference, JavaAPI.itemsChosen)) }
+        Java.frame { Java.texts(Java.callObject(reference, JavaAPI.itemsSelected)) }
     }
 
-    /// How many items the cells let the user choose.
+    /// How many items the cells let the user select.
     var modeForTesting: SelectionMode {
         SelectionMode(rawValue: Java.callInt(reference, JavaAPI.itemsMode)) ?? .none
     }

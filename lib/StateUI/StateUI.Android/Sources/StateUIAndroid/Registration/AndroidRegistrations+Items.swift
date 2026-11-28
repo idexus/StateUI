@@ -6,7 +6,7 @@
 
 extension AndroidRegistrations {
     /// An ItemsView: AndroidX's recycler, which the host makes itself - its cells ask the tree for what they hold
-    /// (`ItemHolders`). Its entries, layout and choice; the user's choosing, opening and reaching the end; and the
+    /// (`ItemHolders`). Its entries, layout and selection; the user's selecting, opening and reaching the end; and the
     /// cells it holds.
     static func items(_ registry: Registry<AndroidView>) {
         registry.add(ItemsViewContract.self, madeByHost: AndroidItemsView.self) { list in

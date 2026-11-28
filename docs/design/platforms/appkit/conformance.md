@@ -94,7 +94,7 @@ A window the driver never orders in takes no synthetic event, so the driver
 hands some acts to the host's own entry: the gestures and the pointer to the
 host's recognizers, a button's press to its handlers, a
 picker's menu, choice, date and time to the host's own change, a scroll to the
-host's movement, an ItemsView's choice and opening to its collection's
+host's movement, an ItemsView's selection and opening to its collection's
 delegate, a question's answer and a file dialog's, a drag between views and
 files dropped to its source and the window's drop routing, the toolbar's and a
 sheet's way back, a toolbar item to the toolbar's entry, a web page's end to

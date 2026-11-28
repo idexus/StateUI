@@ -9,7 +9,7 @@
 /// Design: docs/design/platforms/android/items.md#a-cell
 @MainActor
 final class AndroidItemCell: AndroidSingleChildView, ItemHolder {
-    /// The view's click is its own - its list's choice - which a press on it leaves be.
+    /// The view's click is its own - its list's selection - which a press on it leaves be.
     override var ownsClick: Bool { true }
 
     /// The identity held, where the cell holds one.

@@ -3,8 +3,9 @@
 
 @_spi(Host) import StateUI
 
-/// What a tap on an item does where the toolkit's collection decides nothing of it: it chooses the item where the
-/// list chooses - adding it to a choice of many or taking it away - and opens it, unless it changes a choice of many.
+/// What a tap on an item does where the toolkit's collection decides nothing of it: it selects the item where the
+/// list selects - adding it to a selection of many or taking it away - and opens it, unless it changes a selection
+/// of many.
 /// Design: docs/design/host/items.md#a-tap
 @_spi(Host) public struct ItemsTap: Equatable, Sendable {
     /// The items selected after the tap; nil where the selection stays as it was.
@@ -24,7 +25,7 @@
         opens = Self.opens(in: mode)
     }
 
-    /// Whether a tap opens an item in a list choosing as `mode` says: not where it changes a choice of many.
+    /// Whether a tap opens an item in a list selecting as `mode` says: not where it changes a selection of many.
     public static func opens(in mode: SelectionMode) -> Bool {
         mode != .multiple
     }

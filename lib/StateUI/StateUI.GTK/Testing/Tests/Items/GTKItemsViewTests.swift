@@ -76,9 +76,9 @@ extension GTKItemsViewTests {
         }
     }
 
-    /// The item chosen is shaded in the color of the words around it, a list's row and a grid's tile alike: no hue
+    /// The item selected is shaded in the color of the words around it, a list's row and a grid's tile alike: no hue
     /// of its own beside the page it stands on.
-    func testTheChosenItemIsShadedInItsWordsColor() throws {
+    func testTheSelectedItemIsShadedInItsWordsColor() throws {
         try onUIThread {
             let (row, tile) = (State<Int?>(wrappedValue: 1), State<Int?>(wrappedValue: 1))
             let host = GTKRuntime.running {

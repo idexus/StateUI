@@ -101,7 +101,7 @@ Controls with an editable purpose value that crosses to the host as it is
 accept either a value or a binding: `TextField`, `TextEditor`, `SearchField`,
 `Switch`, `CheckBox`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
 `ColorPicker`. A choice the library translates for the host - a picker's
-place in its list, a list's chosen items, a tab - takes the state alone
+place in its list, a list's selected items, a tab - takes the state alone
 ([Editing a record: three ways](../concepts/state-and-reactivity.md#editing-a-record-three-ways)).
 Every property is one modifier named for it, which takes the value itself
 or, where the host can carry the value, a state, `$x`
@@ -800,7 +800,7 @@ struct Contact: Hashable {
 }
 
 struct ContactsPage: View {
-    @State private var chosen: String?
+    @State private var selected: String?
     @Aim(ItemsView<String>.self) private var list
 
     let contacts: [Contact]
@@ -814,8 +814,8 @@ struct ContactsPage: View {
                 }
                 .padding(horizontal: 14, vertical: 10)
             }
-            .selection($chosen)
-            .onItemActivated { name in chosen = name }
+            .selection($selected)
+            .onItemActivated { name in selected = name }
             .aim(list)
             .gridRow(0)
 
@@ -835,10 +835,10 @@ stands once in a list, and two values that describe alike are still two
 items. The list keeps the host token assigned to each value while it stays. Each item is a view of its own: a state it reads
 builds that item alone, and a state it declares lives while the item stays
 near what the platform holds. The binding given to `.selection` says how many the
-user may choose - an optional for one, a `Set` for many - and the user's
-choice lands on it, while a value the application writes is shown and
-reported to nobody. `.onSelectionChanged` hears the user's choice after the
-write, and its handler reads the choice from the state. `.onItemActivated` hears an item opened: a tap on a
+user may select - an optional for one, a `Set` for many - and the user's
+selection lands on it, while a value the application writes is shown and
+reported to nobody. `.onSelectionChanged` hears the user's selection after the
+write, and its handler reads it from the state. `.onItemActivated` hears an item opened: a tap on a
 phone, a double-click or Return on a desktop. An aim at the list,
 `Aim<ItemsView<ID>>`, scrolls it to an item by an identity of the list's
 own type.

@@ -105,7 +105,7 @@ final class WinUIItemsViewTests: XCTestCase {
         }
     }
 
-    /// A list that comes back into the window - its tab chosen again - hears its scroller once: its handlers hang on
+    /// A list that comes back into the window - its tab selected again - hears its scroller once: its handlers hang on
     /// a scroller once, however often WinUI loads the list.
     func testAListHearsItsScrollerOnceHoweverOftenItComesBack() throws {
         try onUIThread {
@@ -135,32 +135,32 @@ final class WinUIItemsViewTests: XCTestCase {
         }
     }
 
-    /// A native choice keeps each authored string whole: an empty identity and a line feed are values too.
+    /// A native selection keeps each authored string whole: an empty identity and a line feed are values too.
     func testNativeSelectionKeepsEachAuthoredStringIdentityWhole() throws {
         try onUIThread {
-            let chosen = State<Set<String>>(wrappedValue: [])
+            let selected = State<Set<String>>(wrappedValue: [])
             var heard: [Set<String>] = []
             let driver = WinUIDriver()
             defer { driver.close() }
             _ = driver.start(clock: nil, reducesMotion: true) {
-                ItemsView(Self.choiceIdentities) { identity in
+                ItemsView(Self.authoredIdentities) { identity in
                     Text(identity.isEmpty ? "empty item" : identity)
                 }
-                .selection(chosen.projectedValue)
-                .onSelectionChanged { heard.append(chosen.wrappedValue) }
+                .selection(selected.projectedValue)
+                .onSelectionChanged { heard.append(selected.wrappedValue) }
                 .height(360)
             }
             let host = try XCTUnwrap(driver.runtime)
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
-            XCTAssertEqual(list.holders.identities, Self.choiceIdentities,
+            XCTAssertEqual(list.holders.identities, Self.authoredIdentities,
                 "distinct authored strings reached the host whole")
 
-            let choices: [[String]] = [["ordinary"], ["a\nb"], [""], ["a\nb", ""], []]
-            for wanted in choices {
-                chosen.wrappedValue = Set(wanted)
+            let selections: [[String]] = [["ordinary"], ["a\nb"], [""], ["a\nb", ""], []]
+            for wanted in selections {
+                selected.wrappedValue = Set(wanted)
                 host.settle { list.selectedForTesting == wanted }
-                XCTAssertEqual(list.selectedForTesting, wanted, "native choice for \(wanted.debugDescription)")
-                XCTAssertEqual(chosen.wrappedValue, Set(wanted), "a program's write is not a user report")
+                XCTAssertEqual(list.selectedForTesting, wanted, "native selection for \(wanted.debugDescription)")
+                XCTAssertEqual(selected.wrappedValue, Set(wanted), "a program's write is not a user report")
             }
             XCTAssertEqual(heard, [], "program selection raises no user event")
         }
@@ -169,39 +169,43 @@ final class WinUIItemsViewTests: XCTestCase {
     /// WinUI's SelectionChanged reaches the same state and event without splitting or dropping an identity.
     func testNativeSelectionReportsEachAuthoredStringIdentityWhole() throws {
         try onUIThread {
-            let chosen = State<Set<String>>(wrappedValue: [])
+            let selected = State<Set<String>>(wrappedValue: [])
             var heard: [Set<String>] = []
             let driver = WinUIDriver()
             defer { driver.close() }
             _ = driver.start(clock: nil, reducesMotion: true) {
-                ItemsView(Self.choiceIdentities) { identity in
+                ItemsView(Self.authoredIdentities) { identity in
                     Text(identity.isEmpty ? "empty item" : identity)
                 }
-                .selection(chosen.projectedValue)
-                .onSelectionChanged { heard.append(chosen.wrappedValue) }
+                .selection(selected.projectedValue)
+                .onSelectionChanged { heard.append(selected.wrappedValue) }
                 .height(360)
             }
             let host = try XCTUnwrap(driver.runtime)
             let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
-            XCTAssertEqual(list.holders.identities, Self.choiceIdentities)
+            XCTAssertEqual(list.holders.identities, Self.authoredIdentities)
 
             for place in 0..<3 {
-                chosen.wrappedValue = []
+                selected.wrappedValue = []
                 host.settle { list.selectedForTesting.isEmpty }
                 heard = []
-                let wanted: Set<String> = [Self.choiceIdentities[place]]
+                let wanted: Set<String> = [Self.authoredIdentities[place]]
 
                 list.chooseForTesting(place)
-                host.settle { chosen.wrappedValue == wanted && !heard.isEmpty }
+                host.settle { selected.wrappedValue == wanted && !heard.isEmpty }
 
-                XCTAssertEqual(chosen.wrappedValue, wanted, "native event for \(Self.choiceIdentities[place].debugDescription)")
-                XCTAssertEqual(heard, [wanted], "the event is heard once, the state holding exactly the chosen item")
-                XCTAssertEqual(list.selectedForTesting, [Self.choiceIdentities[place]], "the same item stays chosen natively")
+                XCTAssertEqual(
+                    selected.wrappedValue, wanted,
+                    "native event for \(Self.authoredIdentities[place].debugDescription)")
+                XCTAssertEqual(
+                    heard, [wanted], "the event is heard once, the state holding exactly the selected item")
+                XCTAssertEqual(
+                    list.selectedForTesting, [Self.authoredIdentities[place]], "the same item stays selected natively")
             }
         }
     }
 
-    private static let choiceIdentities = ["ordinary", "a\nb", "", "a", "b"]
+    private static let authoredIdentities = ["ordinary", "a\nb", "", "a", "b"]
 
     /// What Narrator calls the row at `position`; nil where no cell holds it.
     @MainActor

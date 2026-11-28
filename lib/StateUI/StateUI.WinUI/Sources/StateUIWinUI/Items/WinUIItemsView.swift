@@ -19,7 +19,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     override var answering: WinUIView { list }
 
     private var shape = ItemsLayout.list()
-    private var choice: Choice?
+    private var selection: Selection?
 
     /// Every cell the list asked for: the relay keeps each container for the list's life, so each cell is the list's.
     private var made: [WinUIItemCell] = []
@@ -30,8 +30,8 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     /// Whether the motion of a scroll the tree asks for is left out.
     private let reducesMotion: () -> Bool
 
-    private struct Choice: Equatable {
-        var chosen: [String]
+    private struct Selection: Equatable {
+        var selected: [String]
         var mode: SelectionMode
         var invokable: Bool
     }
@@ -47,7 +47,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     // MARK: - What the tree says
 
-    /// The entries, the layout, how many may be chosen and which are.
+    /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
         if let changes = holders.takeEntries() { writeEntries(changes) }
         if layout != shape {
@@ -60,16 +60,17 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
             stateui_winui_items_set_layout(list.handle, kind, spacing, minimum)
             invalidateMeasurements()
         }
-        write(Choice(chosen: holders.selected, mode: mode, invokable: holders.element?.handler(.itemActivated) != nil))
+        write(Selection(
+            selected: holders.selected, mode: mode, invokable: holders.element?.handler(.itemActivated) != nil))
     }
 
-    /// Shows `choice` where it differs from what WinUI was last given, or always when `again`.
-    private func write(_ choice: Choice, again: Bool = false) {
-        guard again || choice != self.choice else { return }
-        self.choice = choice
-        WinUIStrings.withCStrings(choice.chosen) { chosen in
-            stateui_winui_items_set_choice(
-                list.handle, choice.mode.rawValue, chosen, Int32(choice.chosen.count), choice.invokable)
+    /// Shows `selection` where it differs from what WinUI was last given, or always when `again`.
+    private func write(_ selection: Selection, again: Bool = false) {
+        guard again || selection != self.selection else { return }
+        self.selection = selection
+        WinUIStrings.withCStrings(selection.selected) { selected in
+            stateui_winui_items_set_selection(
+                list.handle, selection.mode.rawValue, selected, Int32(selection.selected.count), selection.invokable)
         }
     }
 
@@ -177,13 +178,15 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         holders.endShowing(in: cell)
     }
 
-    /// What the user chose. WinUI's container cannot refuse a header's or a footer's choosing, so a choice holding one
-    /// is not the user's: WinUI shows the tree's choice again.
-    func chose(_ identities: [String]) {
+    /// What the user selected. WinUI's container cannot refuse a header's or a footer's selecting, so a selection
+    /// holding one is not the user's: WinUI shows the tree's selection again.
+    func selected(_ identities: [String]) {
         guard !released else { return }
         guard identities.allSatisfy(holders.isItem) else {
-            guard let choice else { return }
-            write(Choice(chosen: holders.selected, mode: choice.mode, invokable: choice.invokable), again: true)
+            guard let selection else { return }
+            write(
+                Selection(selected: holders.selected, mode: selection.mode, invokable: selection.invokable),
+                again: true)
             return
         }
         holders.userSelected(identities)
@@ -223,21 +226,22 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     // MARK: - For the tests
 
-    /// The items WinUI holds chosen, in the order they show.
+    /// The items WinUI holds selected, in the order they show.
     var selectedForTesting: [String] {
-        let count = stateui_winui_items_chosen_count(list.handle)
-        let chosen = Set((0..<count).map { index in
-            WinUIStrings.read { stateui_winui_items_chosen_at(list.handle, index, $0, $1) }
+        let count = stateui_winui_items_selected_count(list.handle)
+        let selected = Set((0..<count).map { index in
+            WinUIStrings.read { stateui_winui_items_selected_at(list.handle, index, $0, $1) }
         })
-        return holders.identities.filter(chosen.contains)
+        return holders.identities.filter(selected.contains)
     }
 
-    /// How many items WinUI lets the user choose.
+    /// How many items WinUI lets the user select.
     var modeForTesting: SelectionMode {
         SelectionMode(rawValue: stateui_winui_items_mode(list.handle)) ?? .none
     }
 
-    /// The item at `place` among all the items chosen, or let go where it was chosen and many may be - as a click does.
+    /// The item at `place` among all the items selected, or let go where it was selected and many may be - as a click
+    /// does.
     func chooseForTesting(_ place: Int) {
         let items = holders.entries.sections.flatMap(\.items)
         guard items.indices.contains(place), let index = holders.identities.firstIndex(of: items[place]) else { return }

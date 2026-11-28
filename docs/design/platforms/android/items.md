@@ -15,13 +15,13 @@ cell it kept aside again without binding it. The relay keeps the identities
 as the Swift view last gave them and hands the bound one over with each
 call.
 
-The recycler holds no choice of its own and hears a tap and nothing more,
+The recycler holds no selection of its own and hears a tap and nothing more,
 so a tap on an item's cell goes to the host layer's rule
-([a tap](../../host/items.md#a-tap)). A chosen item is drawn on a band of
+([a tap](../../host/items.md#a-tap)). A selected item is drawn on a band of
 the theme's accent ([the selection highlight](../../host/items.md#the-selection-highlight)),
 the cell activated; TalkBack hears it selected, or
-checked where many may be chosen. An item takes a touch - the theme's
-ripple - only where a tap does something: where items may be chosen, or
+checked where many may be selected. An item takes a touch - the theme's
+ripple - only where a tap does something: where items may be selected, or
 something hears one opened.
 
 ## The layout
@@ -64,7 +64,7 @@ same.
 
 The recycler refuses a change to its items while it lays out or scrolls,
 and a cell bound there makes the tree render at once - where the entries,
-the layout or the choice may change. So the relay applies what the Swift
+the layout or the selection may change. So the relay applies what the Swift
 view says at once when it can, and otherwise once the recycler is done, in
 the order said. The entries and their room change together, and the
 changes are told as runs (`ItemsChanges.removedRuns`, `insertedRuns`),

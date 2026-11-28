@@ -6,7 +6,7 @@
 
 extension WebRegistrations {
     /// An ItemsView, which the host makes itself - its cells ask the tree for what they hold (`ItemHolders`). Its
-    /// entries, layout and choice; the user's choosing, opening and reaching the end; and the cells it holds.
+    /// entries, layout and selection; the user's selecting, opening and reaching the end; and the cells it holds.
     static func items(_ registry: Registry<WebDOMView>) {
         registry.add(ItemsViewContract.self, madeByHost: WebItemsView.self) { list in
             list.applies(

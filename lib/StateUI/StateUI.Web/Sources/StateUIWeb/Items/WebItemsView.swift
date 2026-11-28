@@ -45,7 +45,7 @@ final class WebItemsView: WebDOMView {
 
     // MARK: - What the tree says
 
-    /// The entries, the layout, how many may be chosen and which are.
+    /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
         if layout != shape { lay(layout) }
         let turned = mode != self.mode
@@ -55,9 +55,9 @@ final class WebItemsView: WebDOMView {
         if entriesChanged || turned { writeRoles() }
         attribute("role", mode == .none ? "list" : "listbox")
         attribute("aria-multiselectable", mode == .multiple ? "true" : nil)
-        let chosen = Set(holders.selected)
+        let selected = Set(holders.selected)
         for cell in order where holders.isItem(cell.entry) {
-            cell.attribute("aria-selected", mode == .none ? nil : chosen.contains(cell.entry) ? "true" : "false")
+            cell.attribute("aria-selected", mode == .none ? nil : selected.contains(cell.entry) ? "true" : "false")
         }
     }
 
@@ -91,7 +91,7 @@ final class WebItemsView: WebDOMView {
         }
     }
 
-    /// Each cell's role: an item, an option where the user chooses, or nothing for a header's or a footer's.
+    /// Each cell's role: an item, an option where the user selects, or nothing for a header's or a footer's.
     private func writeRoles() {
         for cell in order {
             cell.attribute("role",

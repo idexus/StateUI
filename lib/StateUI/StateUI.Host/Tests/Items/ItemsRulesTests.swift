@@ -47,8 +47,8 @@ final class ItemsRulesTests: XCTestCase {
         XCTAssertEqual(changes.insertedRuns, [1..<3, 4..<5], "first first")
     }
 
-    /// A tap chooses the item as the list's mode says, and opens it unless it changes a choice of many.
-    func testATapChoosesAndOpensAsTheModeSays() {
+    /// A tap selects the item as the list's mode says, and opens it unless it changes a selection of many.
+    func testATapSelectsAndOpensAsTheModeSays() {
         let taps = [
             ItemsTap(on: "b", mode: .none, selected: []), ItemsTap(on: "b", mode: .single, selected: ["a"]),
             ItemsTap(on: "b", mode: .multiple, selected: ["a"]),

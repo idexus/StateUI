@@ -212,13 +212,13 @@ enum WinUICallbacks {
             itemLetGo: { view, cell in
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.letGo(cell) }
             },
-            itemsChose: { view, count, identities in
-                let chosen = (0..<Int(count)).compactMap { index -> String? in
+            itemsSelected: { view, count, identities in
+                let selected = (0..<Int(count)).compactMap { index -> String? in
                     guard let identity = identities?[index] else { return nil }
                     return String(cString: identity)
                 }
                 MainActor.assumeIsolated {
-                    WinUIItemsListView.owner(of: view)?.chose(chosen)
+                    WinUIItemsListView.owner(of: view)?.selected(selected)
                 }
             },
             itemInvoked: { view, utf8 in

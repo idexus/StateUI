@@ -2,7 +2,7 @@
 
 # ItemsView
 
-The platform's own collection of items: StateUI says which items there are, in order, and builds the one the platform asks for; the platform scrolls them, holds each in a cell it reuses, lets the user choose and open one, and tells assistive technology about them.
+The platform's own collection of items: StateUI says which items there are, in order, and builds the one the platform asks for; the platform scrolls them, holds each in a cell it reuses, lets the user select and open one, and tells assistive technology about them.
 
 ```swift
 @State var selected: String? = nil
@@ -55,7 +55,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Collections/ItemsViewCo
 <tbody><tr></tr><tr><td rowspan="2"><code>selectionMode</code></td><td>property</td><td><code>SelectionMode</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: choose on ItemsView: the collection's delegate told, no click<br>UIKit: only through the host's own: choose on ItemsView: the collection's delegate told, no touch</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>selectedItems</code></td><td>property</td><td><code>[String]</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td></tr>
-<tr><td colspan="9">AppKit: only through the host's own: choose on ItemsView: the collection's delegate told, no click<br>UIKit: only through the host's own: choose on ItemsView: the collection's delegate told, no touch<br>Web: only through the host's own: read selectedItems of ItemsView: the identities the host chose: the page marks a cell chosen, not which item it shows</td></tr></tbody>
+<tr><td colspan="9">AppKit: only through the host's own: choose on ItemsView: the collection's delegate told, no click<br>UIKit: only through the host's own: choose on ItemsView: the collection's delegate told, no touch<br>Web: only through the host's own: read selectedItems of ItemsView: the identities the host holds selected: the page marks a cell selected, not which item it shows</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>selectedItemsChanged</code></td><td>event</td><td><code>[String]</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: choose on ItemsView: the collection's delegate told, no click<br>UIKit: only through the host's own: choose on ItemsView: the collection's delegate told, no touch</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>itemActivated</code></td><td>event</td><td><code>String</code></td><td>adaptive</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>

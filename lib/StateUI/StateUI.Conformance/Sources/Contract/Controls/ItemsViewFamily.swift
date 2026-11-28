@@ -94,12 +94,12 @@
                 VerdictSubject(ItemsViewContract.selectionMode), VerdictSubject(ItemsViewContract.selectedItems),
                 VerdictSubject(ItemsViewContract.selectedItemsChanged),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let chosen = State<Int?>(wrappedValue: nil)
+                let selected = State<Int?>(wrappedValue: nil)
                 let heard = Received<[String]>()
                 s.start(reducesMotion: true) {
                     VStack {
-                        Button("Five").onClicked { chosen.wrappedValue = 5 }.id("five")
-                        numbers().selection(chosen.projectedValue)
+                        Button("Five").onClicked { selected.wrappedValue = 5 }.id("five")
+                        numbers().selection(selected.projectedValue)
                             .onEvent(ItemsViewContract.selectedItemsChanged) { heard.values.append($0) }
                             .width(300).height(400).id("list")
                     }
@@ -109,30 +109,32 @@
                 s.expect(try s.held(ItemsViewContract.selectionMode, on: list), .single)
 
                 try s.perform(.choose(3), on: list)
-                s.settle { chosen.wrappedValue == 3 }
-                s.expect(chosen.wrappedValue, 3, "the user's choice")
+                s.settle { selected.wrappedValue == 3 }
+                s.expect(selected.wrappedValue, 3, "the user's choice")
                 s.expect(try s.held(ItemsViewContract.selectedItems, on: list), [try identity(3, in: s)])
 
                 try s.perform(.activate, on: s.element("five"))
                 try s.settle { try s.held(ItemsViewContract.selectedItems, on: list) == [try identity(5, in: s)] }
-                s.expect(try s.held(ItemsViewContract.selectedItems, on: list), [try identity(5, in: s)], "the program's choice shown")
+                s.expect(
+                    try s.held(ItemsViewContract.selectedItems, on: list), [try identity(5, in: s)],
+                    "the program's selection shown")
                 s.expect(heard.values, [[try identity(3, in: s)]], "and heard by nobody")
             },
             ConformanceCase("manyChoicesLandOnTheState", proves: [
                 VerdictSubject(ItemsViewContract.selectionMode), VerdictSubject(ItemsViewContract.selectedItems),
                 VerdictSubject(ItemsViewContract.selectedItemsChanged),
             ]) { s in
-                let chosen = State<Set<Int>>(wrappedValue: [])
-                s.start { VStack { numbers().selection(chosen.projectedValue).width(300).height(400).id("list") } }
+                let selected = State<Set<Int>>(wrappedValue: [])
+                s.start { VStack { numbers().selection(selected.projectedValue).width(300).height(400).id("list") } }
                 let list = try s.element("list")
                 s.settle { (try? item(3, in: s)) != nil }
                 s.expect(try s.held(ItemsViewContract.selectionMode, on: list), .multiple)
 
                 try s.perform(.choose(1), on: list)
-                s.settle { chosen.wrappedValue == [1] }
+                s.settle { selected.wrappedValue == [1] }
                 try s.perform(.choose(3), on: list)
-                s.settle { chosen.wrappedValue == [1, 3] }
-                s.expect(chosen.wrappedValue, [1, 3])
+                s.settle { selected.wrappedValue == [1, 3] }
+                s.expect(selected.wrappedValue, [1, 3])
                 s.expect(try s.held(ItemsViewContract.selectedItems, on: list), [try identity(1, in: s), try identity(3, in: s)], "in the order they show")
             },
             ConformanceCase("anItemOpenedIsHeard", proves: [VerdictSubject(ItemsViewContract.itemActivated)]) { s in

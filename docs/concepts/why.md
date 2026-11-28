@@ -176,7 +176,7 @@ struct Mixer: View {
 - **A translated value is a state, read by its element.** A value that
   crosses to the host as it is - text, on or off, a number, a day, a color -
   takes a value or a state. A value the library translates to the host's
-  shape - a picker's place, a list's chosen items, a tab, a stack's pages, a
+  shape - a picker's place, a list's selected items, a tab, a stack's pages, a
   sheet - takes the state alone, and the element reads it as it is described:
   handing a state over never makes the body its reader.
 

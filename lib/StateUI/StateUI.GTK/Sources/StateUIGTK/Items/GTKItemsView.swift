@@ -16,7 +16,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     private let scroller = GTKWidgetView { gtk_scrolled_window_new() }
 
-    /// The list view or the grid view, and the choice over the identities it shows.
+    /// The list view or the grid view, and the selection over the identities it shows.
     private(set) var list: GTKWidget?
     private(set) var selection: OpaquePointer?
 
@@ -101,7 +101,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     // MARK: - What the tree says
 
-    /// The entries, the layout, how many may be chosen and which are.
+    /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
         let changes = holders.takeEntries()
         if Self.kind(of: layout) != Self.kind(of: shape) || layout.isAcross != shape.isAcross {
@@ -114,7 +114,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         place()
         if mode != self.mode {
             self.mode = mode
-            choose(mode)
+            makeSelection(mode)
         }
         select(holders.selected)
     }
@@ -127,13 +127,13 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// The list view for the layout, in the scrolled window: a grid view for a grid, a list view down or across.
     private func makeList() {
-        let chosen = choiceModel(mode)
+        let newSelection = selectionModel(mode)
         let factory = OpaquePointer(g_object_ref(UnsafeMutableRawPointer(self.factory)))
         let made: GTKWidget
         if case .grid = shape {
-            made = gtk_grid_view_new(chosen, factory)
+            made = gtk_grid_view_new(newSelection, factory)
         } else {
-            made = gtk_list_view_new(chosen, factory)
+            made = gtk_list_view_new(newSelection, factory)
             gtk_orientable_set_orientation(
                 made.opaque, shape.isAcross ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL)
         }
@@ -150,15 +150,15 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         connectSignal(UnsafeMutableRawPointer(made), "activate", number: number) { (_: UnsafeMutableRawPointer?, place: UInt32, data: gpointer?) in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.activated(Int(place)) }
         }
-        selection = chosen
-        listenToChoice()
+        selection = newSelection
+        listenToSelection()
         gtk_scrolled_window_set_child(scroller.widget.opaque, made)
         list = made
         itemsSpans = nil
     }
 
-    /// A choice over the identities as `mode` says: none, one the user may take back, or many.
-    private func choiceModel(_ mode: SelectionMode) -> OpaquePointer {
+    /// A selection over the identities as `mode` says: none, one the user may take back, or many.
+    private func selectionModel(_ mode: SelectionMode) -> OpaquePointer {
         let identities = OpaquePointer(g_object_ref(UnsafeMutableRawPointer(model)))
         switch mode {
         case .none:
@@ -173,24 +173,24 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         }
     }
 
-    /// Another choice over the same identities, as `mode` says.
-    private func choose(_ mode: SelectionMode) {
+    /// Another selection over the same identities, as `mode` says.
+    private func makeSelection(_ mode: SelectionMode) {
         guard let list else { return }
-        let chosen = choiceModel(mode)
+        let newSelection = selectionModel(mode)
         if case .grid = shape {
-            gtk_grid_view_set_model(list.opaque, chosen)
+            gtk_grid_view_set_model(list.opaque, newSelection)
         } else {
-            gtk_list_view_set_model(list.opaque, chosen)
+            gtk_list_view_set_model(list.opaque, newSelection)
         }
-        g_object_unref(UnsafeMutableRawPointer(chosen))
-        selection = chosen
-        listenToChoice()
+        g_object_unref(UnsafeMutableRawPointer(newSelection))
+        selection = newSelection
+        listenToSelection()
     }
 
-    private func listenToChoice() {
+    private func listenToSelection() {
         guard let selection else { return }
         connectSignal(UnsafeMutableRawPointer(selection), "selection-changed", number: number) { (_: UnsafeMutableRawPointer?, _: UInt32, _: UInt32, data: gpointer?) in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.choiceChanged() }
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.selectionChanged() }
         }
     }
 
@@ -223,11 +223,11 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         }
     }
 
-    /// Selects what the tree says is chosen, as the program: nothing is told back. A single choice is its model's
-    /// own: GTK's single selection takes no set of items to stand chosen.
-    private func select(_ chosen: [String]) {
+    /// Selects what the tree says is selected, as the program: nothing is told back. A single selection is its
+    /// model's own: GTK's single selection takes no set of items to stand selected.
+    private func select(_ identities: [String]) {
         guard let selection, mode != .none else { return }
-        let wanted = Set(chosen)
+        let wanted = Set(identities)
         let count = g_list_model_get_n_items(model)
         if mode == .single {
             let place = (0..<count).first { wanted.contains(identity(at: $0)) } ?? guint.max
@@ -342,7 +342,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         gtk_list_item_set_child(OpaquePointer(row), cell.widget)
     }
 
-    /// The row shows the entry at its place: its cell holds it, a header or a footer neither chosen nor activated.
+    /// The row shows the entry at its place: its cell holds it, a header or a footer neither selected nor activated.
     private func bind(_ row: UnsafeMutableRawPointer?) {
         guard let row, !released, let cell = made[OpaquePointer(row)] else { return }
         let place = Int(gtk_list_item_get_position(OpaquePointer(row)))
@@ -375,13 +375,13 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         holders.userActivated(identity(at: guint(place)))
     }
 
-    /// Tells the tree every item chosen now.
-    private func choiceChanged() {
+    /// Tells the tree every item selected now.
+    private func selectionChanged() {
         guard !released, let selection else { return }
-        let chosen = gtk_selection_model_get_selection(selection)
-        defer { gtk_bitset_unref(chosen) }
-        let count = gtk_bitset_get_size(chosen)
-        holders.userSelected((0..<count).map { identity(at: gtk_bitset_get_nth(chosen, guint($0))) })
+        let selected = gtk_selection_model_get_selection(selection)
+        defer { gtk_bitset_unref(selected) }
+        let count = gtk_bitset_get_size(selected)
+        holders.userSelected((0..<count).map { identity(at: gtk_bitset_get_nth(selected, guint($0))) })
     }
 
     /// The entries in view, told once GTK has laid the list out: it binds rows far beside the view, and maps some

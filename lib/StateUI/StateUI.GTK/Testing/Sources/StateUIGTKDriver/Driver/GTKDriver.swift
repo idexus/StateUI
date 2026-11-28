@@ -379,8 +379,8 @@ final class GTKDriver: HostDriver {
             return split.sidebarWidgetForTesting.flatMap(Self.fill).map { Material.color($0).memberValue }
         case (.selectedIndex, let picker as any GTKChoosing): return picker.selectedIndex.map(\.memberValue)
         case (.options, let picker as any GTKChoosing): return picker.options.memberValue
-        case (.selectionMode, let items as GTKItemsView): return items.choiceMode.map { $0.memberValue }
-        case (.selectedItems, let items as GTKItemsView): return items.chosenIdentities.memberValue
+        case (.selectionMode, let items as GTKItemsView): return items.selectionMode.map { $0.memberValue }
+        case (.selectedItems, let items as GTKItemsView): return items.selectedIdentities.memberValue
         // Shown in its window: GTK maps a widget only while it and everything around it show there.
         case (.isVisible, let view?): return (gtk_widget_get_mapped(view.widget) != 0).memberValue
         case (.opacity, let view?): return gtk_widget_get_opacity(view.widget).memberValue
@@ -463,9 +463,9 @@ final class GTKDriver: HostDriver {
     }
 
     /// Chooses the item at `place` as the user's click does, through the list's own `list.select-item`: alone where
-    /// one may be chosen, beside those chosen - as a Ctrl click - where many may.
+    /// one may be selected, beside those selected - as a Ctrl click - where many may.
     private func choose(_ place: Int, in items: GTKItemsView, on element: MountedElement) throws {
-        guard let list = items.list, let mode = items.choiceMode, mode != .none else {
+        guard let list = items.list, let mode = items.selectionMode, mode != .none else {
             throw DriverCannot(.choose(place), on: element)
         }
         var parts = [g_variant_new_uint32(guint32(place)), g_variant_new_boolean(mode == .multiple ? 1 : 0),
@@ -501,8 +501,8 @@ final class GTKDriver: HostDriver {
 }
 
 extension GTKItemsView {
-    /// How many items GTK's choice model lets the user choose, by its kind; nil before there is a list.
-    var choiceMode: SelectionMode? {
+    /// How many items GTK's selection model lets the user select, by its kind; nil before there is a list.
+    var selectionMode: SelectionMode? {
         guard let selection else { return nil }
         let held = UnsafeMutablePointer<GTypeInstance>(selection)
         if g_type_check_instance_is_a(held, gtk_single_selection_get_type()) != 0 { return .single }
@@ -510,8 +510,8 @@ extension GTKItemsView {
         return SelectionMode.none
     }
 
-    /// The identities GTK's choice model holds chosen, in the order the list shows them.
-    var chosenIdentities: [String] {
+    /// The identities GTK's selection model holds selected, in the order the list shows them.
+    var selectedIdentities: [String] {
         guard let selection else { return [] }
         let count = g_list_model_get_n_items(selection)
         return (0..<count).filter { gtk_selection_model_is_selected(selection, $0) != 0 }.map { identity(at: $0) }

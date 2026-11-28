@@ -8,9 +8,9 @@ import AppKit
 @testable import StateUIAppKit
 import XCTest
 
-/// Two chores in a grid's row, chosen and refreshed by a pull, as the record-editing sample lists them.
+/// Two chores in a grid's row, selected and refreshed by a pull, as the record-editing sample lists them.
 private struct ChoresPage: View {
-    @State private var chosen: Int? = 1
+    @State private var selected: Int? = 1
     @State private var refreshing = false
 
     var body: some View {
@@ -19,7 +19,7 @@ private struct ChoresPage: View {
             ItemsView(["Dishes", "Laundry ✓"].indices) { index in
                 Text(["Dishes", "Laundry ✓"][index]).padding(horizontal: 14, vertical: 10)
             }
-            .selection($chosen)
+            .selection($selected)
             .isRefreshing($refreshing)
             .onRefreshRequested { refreshing = false }
             .gridRow(1)
@@ -29,23 +29,23 @@ private struct ChoresPage: View {
     }
 }
 
-/// Three items, the first chosen.
+/// Three items, the first selected.
 private struct ChoosingPage: View {
-    @State private var chosen: Int? = 0
+    @State private var selected: Int? = 0
 
     var body: some View {
         ItemsView(0..<3) { Text("Item \($0)").padding(12) }
-            .selection($chosen)
+            .selection($selected)
             .width(300).height(400)
     }
 }
 
 @MainActor
 final class AppKitItemsViewTests: XCTestCase {
-    /// A chosen item lays the platform's accent over the page at a fifth of its strength, as every host's list shows
-    /// the user's choice; an item at rest lays nothing.
+    /// A selected item lays the platform's accent over the page at a fifth of its strength, as every host's list shows
+    /// the user's selection; an item at rest lays nothing.
     @MainActor
-    func testAChosenItemShowsTheAccentOverThePage() throws {
+    func testASelectedItemShowsTheAccentOverThePage() throws {
         let host = autoreleasepool { AppKitRuntime.running { ChoosingPage() } }
         defer { host.finish() }
         let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
@@ -61,7 +61,7 @@ final class AppKitItemsViewTests: XCTestCase {
             .sorted { $0.frame.minY < $1.frame.minY }
         XCTAssertEqual(holders.count, 3)
         XCTAssertEqual(holders.first?.fill, NSColor.controlAccentColor.withAlphaComponent(0.2),
-            "the choice in the accent")
+            "the selection in the accent")
         XCTAssertEqual(holders.dropFirst().map(\.fill), [nil, nil], "an item at rest lays a color")
     }
     /// Every row's words stand in the list's accessibility tree, below the list - what VoiceOver reads of a row, and

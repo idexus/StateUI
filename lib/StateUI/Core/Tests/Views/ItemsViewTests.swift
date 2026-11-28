@@ -161,48 +161,48 @@ final class ItemsViewTests: XCTestCase {
         XCTAssertEqual(again.child(ids[3])?.properties[.text], .string("3!"))
     }
 
-    /// One chosen at a time: the binding crosses as identities, and the user's
-    /// choice comes back as the item's own id.
-    func testOneChoiceCrossesAsItsIdentityAndComesBackAsItsId() throws {
-        let chosen = State<Int?>(wrappedValue: 5)
+    /// One selected at a time: the binding crosses as identities, and the user's
+    /// selection comes back as the item's own id.
+    func testOneSelectedItemCrossesAsItsIdentityAndComesBackAsItsId() throws {
+        let selected = State<Int?>(wrappedValue: 5)
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(0..<10) { Text("\($0)") }
-            .selection(chosen.projectedValue).node))
+            .selection(selected.projectedValue).node))
         let ids = try itemIdentities(in: list)
 
         XCTAssertEqual(list.properties[.selectionMode], SelectionMode.single.memberValue)
         XCTAssertEqual(list.properties[.selectedItems], .strings([ids[5]]))
 
         renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([ids[7]])])
-        XCTAssertEqual(chosen.wrappedValue, 7)
+        XCTAssertEqual(selected.wrappedValue, 7)
 
         renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([])])
-        XCTAssertNil(chosen.wrappedValue, "letting the item go clears the choice")
+        XCTAssertNil(selected.wrappedValue, "letting the item go clears the selection")
     }
 
-    /// As many chosen as the user likes, in the order they show.
-    func testManyChoicesCrossInTheOrderTheyShow() throws {
-        let chosen = State<Set<Int>>(wrappedValue: [8, 2])
+    /// As many selected as the user likes, in the order they show.
+    func testManySelectedItemsCrossInTheOrderTheyShow() throws {
+        let selected = State<Set<Int>>(wrappedValue: [8, 2])
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(0..<10) { Text("\($0)") }
-            .selection(chosen.projectedValue).node))
+            .selection(selected.projectedValue).node))
         let ids = try itemIdentities(in: list)
 
         XCTAssertEqual(list.properties[.selectionMode], SelectionMode.multiple.memberValue)
         XCTAssertEqual(list.properties[.selectedItems], .strings([ids[2], ids[8]]))
 
         renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([ids[1], ids[2], ids[8]])])
-        XCTAssertEqual(chosen.wrappedValue, [1, 2, 8])
+        XCTAssertEqual(selected.wrappedValue, [1, 2, 8])
     }
 
-    /// A list given its selection as a state reports the choice too, after writing it.
-    func testAChoiceGivenAsAStateIsReportedAfterItIsWritten() throws {
-        let chosen = State<Int?>(wrappedValue: nil)
+    /// A list given its selection as a state reports it too, after writing it.
+    func testASelectionGivenAsAStateIsReportedAfterItIsWritten() throws {
+        let selected = State<Int?>(wrappedValue: nil)
         let seen = Received<Int?>()
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(0..<10) { Text("\($0)") }
-            .selection(chosen.projectedValue)
-            .onSelectionChanged { seen.values.append(chosen.wrappedValue) }.node))
+            .selection(selected.projectedValue)
+            .onSelectionChanged { seen.values.append(selected.wrappedValue) }.node))
         let ids = try itemIdentities(in: list)
 
         renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([ids[3]])])
@@ -230,12 +230,12 @@ final class ItemsViewTests: XCTestCase {
     /// Every handler of an event runs, in the order written; the end is heard within the farthest distance written.
     func testEveryHandlerOfAnEventRunsInWritingOrder() throws {
         let heard = Received<String>()
-        let chosen = State<Int?>(wrappedValue: nil)
+        let selected = State<Int?>(wrappedValue: nil)
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(0..<10) { Text("\($0)") }
-            .selection(chosen.projectedValue)
-            .onSelectionChanged { heard.values.append("chose \(chosen.wrappedValue ?? -1) first") }
-            .onSelectionChanged { heard.values.append("chose \(chosen.wrappedValue ?? -1) second") }
+            .selection(selected.projectedValue)
+            .onSelectionChanged { heard.values.append("selected \(selected.wrappedValue ?? -1) first") }
+            .onSelectionChanged { heard.values.append("selected \(selected.wrappedValue ?? -1) second") }
             .onItemActivated { heard.values.append("opened \($0) first") }
             .onItemActivated { heard.values.append("opened \($0) second") }
             .onEndReached(within: 5) { heard.values.append("end first") }
@@ -248,7 +248,7 @@ final class ItemsViewTests: XCTestCase {
         renders.fire(try XCTUnwrap(list.events?[.endReached]))
 
         XCTAssertEqual(heard.values, [
-            "chose 3 first", "chose 3 second", "opened 6 first", "opened 6 second", "end first", "end second",
+            "selected 3 first", "selected 3 second", "opened 6 first", "opened 6 second", "end first", "end second",
         ])
     }
 
@@ -287,19 +287,19 @@ final class ItemsViewTests: XCTestCase {
         XCTAssertEqual(after.sections.map(\.items), [["Apple"], ["Pear", "Plum"]])
     }
 
-    /// The same item in two sections is the same item twice, said; one chosen names one row, the first.
-    func testTheSameItemInTwoSectionsIsChosenOnce() throws {
-        let chosen = State<String?>(wrappedValue: "Quince")
+    /// The same item in two sections is the same item twice, said; one selected names one row, the first.
+    func testTheSameItemInTwoSectionsIsSelectedOnce() throws {
+        let selected = State<String?>(wrappedValue: "Quince")
         let renders = Renders()
         let list = try list(in: renders.render(ItemsView(sections: [
             ItemsSection(["Quince"]) { Text($0) }.id("Fruit"),
             ItemsSection(["Quince"]) { Text($0) }.id("Jam"),
-        ]).selection(chosen.projectedValue).node))
+        ]).selection(selected.projectedValue).node))
 
         let entries = try XCTUnwrap(list.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
         XCTAssertEqual(entries.sections.map(\.items), [["Quince"], ["Quince\u{1D}1"]])
         XCTAssertTrue(hasComplained("the same item twice, \"Quince\""))
-        XCTAssertEqual(list.properties[.selectedItems], .strings(["Quince"]), "one row for one item chosen")
+        XCTAssertEqual(list.properties[.selectedItems], .strings(["Quince"]), "one row for one item selected")
     }
 
     /// A section is known by its id's value: two ids that describe alike keep their names across a reorder, as two

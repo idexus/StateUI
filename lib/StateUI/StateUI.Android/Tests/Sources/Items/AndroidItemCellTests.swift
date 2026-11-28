@@ -9,12 +9,12 @@ import XCTest
 final class AndroidItemCellTests: XCTestCase {
     static var allTests: [(String, (AndroidItemCellTests) -> () throws -> Void)] {
         [
-            ("testAChosenItemIsDrawnOnTheAccentAtAFifth", testAChosenItemIsDrawnOnTheAccentAtAFifth),
+            ("testASelectedItemIsDrawnOnTheAccentAtAFifth", testASelectedItemIsDrawnOnTheAccentAtAFifth),
         ]
     }
 
-    /// A chosen item stands on a band of the theme's accent at a fifth of its strength; one not chosen on nothing.
-    func testAChosenItemIsDrawnOnTheAccentAtAFifth() {
+    /// A selected item stands on a band of the theme's accent at a fifth of its strength; one not selected on nothing.
+    func testASelectedItemIsDrawnOnTheAccentAtAFifth() {
         onMainActor {
             _ = AndroidRuntime.running { Text("Cells") }
             let cell = AndroidItemCell(item: true)

@@ -20,10 +20,10 @@ final class AppKitCollectionView: NSCollectionView {
     }
 
     override func keyDown(with event: NSEvent) {
-        guard event.keyCode == 36 || event.keyCode == 76, let chosen = selectionIndexPaths.min() else {
+        guard event.keyCode == 36 || event.keyCode == 76, let selected = selectionIndexPaths.min() else {
             return super.keyDown(with: event)
         }
-        onActivated?(chosen)
+        onActivated?(selected)
     }
 }
 
@@ -150,7 +150,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     // MARK: - What the tree says
 
-    /// The entries, the layout, how many may be chosen and which are.
+    /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
         let changes = holders.takeEntries()
         if layout != layoutShape {
@@ -195,9 +195,9 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         }
     }
 
-    /// Selects what the tree says is chosen, as the program: nothing is told back.
-    private func select(_ chosen: [String]) {
-        let wanted = Set(chosen.compactMap { source.indexPath(for: $0) })
+    /// Selects what the tree says is selected, as the program: nothing is told back.
+    private func select(_ identities: [String]) {
+        let wanted = Set(identities.compactMap { source.indexPath(for: $0) })
         guard wanted != collection.selectionIndexPaths else { return }
         ProgramWrite.perform { collection.selectionIndexPaths = wanted }
     }
@@ -333,7 +333,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         userSelected()
     }
 
-    /// Tells the tree every item chosen now.
+    /// Tells the tree every item selected now.
     private func userSelected() {
         holders.userSelected(collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) })
     }
@@ -424,16 +424,17 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     /// The items AppKit holds selected, in the order they show.
     var selectedForTesting: [String] {
-        let chosen = Set(collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) })
-        return holders.identities.filter(chosen.contains)
+        let selected = Set(collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) })
+        return holders.identities.filter(selected.contains)
     }
 
-    /// How many items AppKit lets the user choose.
+    /// How many items AppKit lets the user select.
     var modeForTesting: SelectionMode {
         collection.isSelectable ? (collection.allowsMultipleSelection ? .multiple : .single) : .none
     }
 
-    /// The item at `place` among all the items chosen, or let go where it was chosen and many may be - as a click does.
+    /// The item at `place` among all the items selected, or let go where it was selected and many may be -
+    /// as a click does.
     func chooseForTesting(_ place: Int) {
         let items = holders.entries.sections.flatMap(\.items)
         guard collection.isSelectable, items.indices.contains(place),

@@ -429,8 +429,8 @@ typedef struct {
     /// An ItemsView put the cell of the panel `cell` names aside.
     void (*itemLetGo)(int64_t view, int64_t cell);
 
-    /// The user changed an ItemsView's choice: every identity chosen now, each string borrowed until return.
-    void (*itemsChose)(int64_t view, int32_t count, char const *const *identities);
+    /// The user changed an ItemsView's selection: every identity selected now, each string borrowed until return.
+    void (*itemsSelected)(int64_t view, int32_t count, char const *const *identities);
 
     /// The user invoked an ItemsView's item.
     void (*itemInvoked)(int64_t view, char const *identity);
@@ -1196,7 +1196,7 @@ bool stateui_winui_refresh_refreshing(StateUIObjectRef refresh);
 void stateui_winui_refresh_request(StateUIObjectRef refresh);
 
 /// An ItemsView: WinUI's ItemsView over the identities the host gives it; the cell of each entry is the host's
-/// (`itemCell`, `itemHeld`, `itemLetGo`), and what stands in view, the user's choice and an item invoked are told.
+/// (`itemCell`, `itemHeld`, `itemLetGo`), and what stands in view, the user's selection and an item invoked are told.
 StateUIObjectRef stateui_winui_items_make(int64_t view);
 
 /// How many sets of handlers hang on the list's scroller, which tell what stands in view - what a test counts.
@@ -1212,10 +1212,10 @@ void stateui_winui_items_set_entries(StateUIObjectRef items, char const *const *
 /// How the entries stand - in columns at least `minimumItemWidth` DIPs wide for a grid - `spacing` DIPs apart.
 void stateui_winui_items_set_layout(StateUIObjectRef items, StateUIItemsLayoutKind layoutKind, double spacing, double minimumItemWidth);
 
-/// How many items the user may choose - none (0), one (1), many (2) - the identities chosen, and whether an item is
-/// invoked.
-void stateui_winui_items_set_choice(StateUIObjectRef items, int32_t mode, char const *const *chosen, int32_t count,
-                                    bool invokable);
+/// How many items the user may select - none (0), one (1), many (2) - the identities selected, and whether an item
+/// is invoked.
+void stateui_winui_items_set_selection(StateUIObjectRef items, int32_t mode, char const *const *selected, int32_t count,
+                                       bool invokable);
 
 /// Brings the entry at `index` into view: at the start (0), the center (1), the end (2), or the nearest edge (3).
 void stateui_winui_items_scroll_to(StateUIObjectRef items, int32_t index, int32_t alignment, bool animated);
@@ -1223,17 +1223,17 @@ void stateui_winui_items_scroll_to(StateUIObjectRef items, int32_t index, int32_
 /// The ItemsView left: nothing waits, and every cell is let go.
 void stateui_winui_items_release(StateUIObjectRef items);
 
-/// What a test reads: how many identities the list holds chosen, including an empty identity.
-int32_t stateui_winui_items_chosen_count(StateUIObjectRef items);
+/// What a test reads: how many identities the list holds selected, including an empty identity.
+int32_t stateui_winui_items_selected_count(StateUIObjectRef items);
 
-/// The chosen identity at `index`, written as UTF-8; the length it needs.
-int32_t stateui_winui_items_chosen_at(StateUIObjectRef items, int32_t index, char *utf8, int32_t capacity);
+/// The selected identity at `index`, written as UTF-8; the length it needs.
+int32_t stateui_winui_items_selected_at(StateUIObjectRef items, int32_t index, char *utf8, int32_t capacity);
 
-/// What a test reads: how many items the user may choose, as `set_choice` numbers it.
+/// What a test reads: how many items the user may select, as `set_selection` numbers it.
 int32_t stateui_winui_items_mode(StateUIObjectRef items);
 
-/// What a test does as the user's click on the entry at `index`: where many may be chosen it takes the item or lets it
-/// go, else it takes it alone; the choice is told as the user's.
+/// What a test does as the user's click on the entry at `index`: where many may be selected it takes the item or lets
+/// it go, else it takes it alone; the selection is told as the user's.
 void stateui_winui_items_choose_as_user(StateUIObjectRef items, int32_t index);
 
 /// What a test does as the user opens the item a cell holds: its container's Invoke, as Narrator's; false where there

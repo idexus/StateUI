@@ -17,10 +17,10 @@ while a turn is under way - the toolkit calling back from inside a patch -
 the entry arrives with that turn instead, and the host puts it in its
 cell as it appears.
 
-What the user chooses is told in the order the items show, and a choice the
-tree already holds is not told again; what the program selects, inside
+What the user selects is told in the order the items show, and a selection
+the tree already holds is not told again; what the program selects, inside
 `ProgramWrite`, is not the user's. An item opened is told by its identity; a
-header or a footer is never chosen or opened.
+header or a footer is never selected or opened.
 
 ## One cell an entry
 
@@ -153,12 +153,12 @@ entry takes the next cell.
 
 ## A tap
 
-A collection that holds no choice of its own - a recycler - hears a tap and
-nothing more. `ItemsTap` decides it: a list choosing none opens the item; a
-list choosing one chooses it and opens it; a list choosing many adds the
-item to the choice or takes it away, and opens nothing. A collection that
-holds its choice itself tells what it holds (`userChose`) and what it opens
-(`userActivated`).
+A collection that holds no selection of its own - a recycler - hears a tap
+and nothing more. `ItemsTap` decides it: a list selecting none opens the
+item; a list selecting one selects it and opens it; a list selecting many
+adds the item to the selection or takes it away, and opens nothing. A
+collection that holds its selection itself tells what it holds
+(`userSelected`) and what it opens (`userActivated`).
 
 ## The selection highlight
 

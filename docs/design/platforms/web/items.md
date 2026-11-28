@@ -5,7 +5,7 @@ the browser: a column down, a row across, or a grid of as many columns as fit
 items at least the narrowest width - CSS's `auto-fill` over `minmax`, the
 host layer's rule (`ItemsGridArithmetic`) in the browser's own terms - with a header
 and a footer across the whole grid. What a cell holds, which entries the
-tree builds and what the user chose are the host layer's (`ItemHolders`,
+tree builds and what the user selected are the host layer's (`ItemHolders`,
 `ItemsTap`); the browser scrolls, and says which cells are near the view. The
 list is a room: it asks for none (`contain: size`), and stands where its
 layout puts it.
@@ -47,9 +47,9 @@ the size kept for it: a thousand rows stood in 863 points.
 ## A tap
 
 A tap on a cell, but for one on a control inside it, is the list's
-(`ItemsTap`): it opens the item, or chooses it as the list chooses. A list
-that chooses is a listbox, each item an option, the chosen ones selected
-and tinted in the accent color
+(`ItemsTap`): it opens the item, or selects it as the list selects. A list
+that selects is a listbox, each item an option, the selected ones marked
+`aria-selected` and tinted in the accent color
 ([the selection highlight](../../host/items.md#the-selection-highlight)).
 
 ## Scrolling to an item

@@ -7,13 +7,13 @@ import UIKit
 @testable import StateUIUIKit
 import XCTest
 
-/// Three items, the first chosen.
+/// Three items, the first selected.
 private struct ChoosingPage: View {
-    @State private var chosen: Int? = 0
+    @State private var selected: Int? = 0
 
     var body: some View {
         ItemsView(0..<3) { Text("Item \($0)").padding(12) }
-            .selection($chosen)
+            .selection($selected)
             .width(300).height(400)
     }
 }
@@ -37,8 +37,8 @@ private struct MailPage: View {
     }
 }
 
-/// A list choosing many above one choosing one.
-private struct ChoicesPage: View {
+/// A list selecting many above one selecting one.
+private struct ManyAndOnePage: View {
     @State private var many: Set<String> = []
     @State private var one: String?
 
@@ -64,11 +64,11 @@ private struct OpeningAtTheEnd: View {
 
 @MainActor
 final class UIKitItemsViewTests: XCTestCase {
-    /// A tap extends a choice of many - UIKit performs no primary action there, which would choose the item alone -
-    /// and opens an item of a list choosing one, as every host's tap does (`ItemsTap`).
+    /// A tap extends a selection of many - UIKit performs no primary action there, which would select the item alone -
+    /// and opens an item of a list selecting one, as every host's tap does (`ItemsTap`).
     @MainActor
-    func testATapExtendsAChoiceOfManyAndOpensAnItemElsewhere() throws {
-        let host = UIKitRuntime.running { ChoicesPage() }
+    func testATapExtendsASelectionOfManyAndOpensAnItemElsewhere() throws {
+        let host = UIKitRuntime.running { ManyAndOnePage() }
         defer { host.finish() }
         let lists = host.views(UIKitItemsView.self)
         let first = IndexPath(item: 0, section: 0)
@@ -76,7 +76,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let opens = lists.map { $0.collection.delegate?.collectionView?($0.collection, canPerformPrimaryActionForItemAt: first) }
 
         XCTAssertEqual(lists.map(\.modeForTesting), [.multiple, .single])
-        XCTAssertEqual(opens, [false, true], "a tap opens only where it changes no choice of many")
+        XCTAssertEqual(opens, [false, true], "a tap opens only where it changes no selection of many")
     }
 
     /// A list item's context menu stands as its swipe actions too - its items in order, a destructive one UIKit's
@@ -97,8 +97,8 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(host.views(UIKitTextView.self).first?.text, "deleted", "the action ran its handler")
     }
 
-    /// A cell at rest shows the page through it, as every host's list does; a chosen one shows the user's choice in
-    /// the platform's accent, UIKit's tint, laid over the page.
+    /// A cell at rest shows the page through it, as every host's list does; a selected one shows the user's
+    /// selection in the platform's accent, UIKit's tint, laid over the page.
     @MainActor
     func testACellAtRestHasNoBackgroundOfItsOwn() throws {
         let host = UIKitRuntime.running { ChoosingPage() }
@@ -114,10 +114,10 @@ final class UIKitItemsViewTests: XCTestCase {
                 .resolvedColor(with: cell.traitCollection).getRed(nil, green: nil, blue: nil, alpha: &alpha)
             return alpha
         }
-        XCTAssertGreaterThan(alpha(holders[0]), 0, "the chosen item shows the choice")
+        XCTAssertGreaterThan(alpha(holders[0]), 0, "the selected item shows the selection")
         XCTAssertEqual(
             holders[0].backgroundConfiguration?.backgroundColor, holders[0].tintColor.withAlphaComponent(0.2),
-            "the choice in the accent")
+            "the selection in the accent")
         XCTAssertEqual(alpha(holders[1]), 0, "an item at rest draws a background")
         XCTAssertEqual(alpha(holders[2]), 0, "an item at rest draws a background")
     }

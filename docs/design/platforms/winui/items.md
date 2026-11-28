@@ -5,7 +5,7 @@ source an observable vector of the list's identities and its item template
 an element factory of the relay's: each entry's cell is a panel of the
 host's, stood in an `ItemContainer`, holding the entry's subtree it asks the
 tree for through the host layer's `ItemHolders` ([items](../../host/items.md)).
-WinUI scrolls, reuses its containers, chooses, invokes and tells Narrator.
+WinUI scrolls, reuses its containers, selects, invokes and tells Narrator.
 The list is a room: it asks for none, and stands where its layout puts it
 ([its room](#its-room)).
 
@@ -14,9 +14,9 @@ and `endShowing` ([one cell an entry](../../host/items.md#one-cell-an-entry)).
 WinUI asks for a cell again for an entry it shows again, so nothing stands
 for `show`. The relay keeps every container it made for the list's life -
 each is put aside and taken again by its kind - so the host keeps each cell
-for as long as the list stands. WinUI's container cannot refuse to be chosen,
-so a header or a footer can be: such a choice is not the user's, and the
-list shows the tree's choice again; opening one is heard by nobody.
+for as long as the list stands. WinUI's container cannot refuse to be
+selected, so a header or a footer can be: such a selection is not the user's,
+and the list shows the tree's selection again; opening one is heard by nobody.
 
 A list is a vertical `StackLayout`, a row a horizontal one, `spacing` apart,
 and a grid a `UniformGridLayout` of items at least the narrowest width,
@@ -24,7 +24,7 @@ and a grid a `UniformGridLayout` of items at least the narrowest width,
 no sections: a header or a footer stands among the items, in a grid in a cell
 of its own, and a uniform grid gives every item the first one's height.
 
-The choice is WinUI's own - none, one or many - told back in the list's
+The selection is WinUI's own - none, one or many - told back in the list's
 order; what the host selects is told nobody. An item is invoked by a click,
 or by Enter or Space on it, where something hears one opened. What stands in
 view is told as the scroller's view changes and as its extent does: entries
@@ -32,14 +32,14 @@ changed stand in view only once laid out, and the view may not move at all -
 a list cut short under a view standing past its new end is brought back by
 WinUI a moment later, and no view change says it. The list hands out its
 `ScrollView` once loaded, and WinUI loads the list again each time it comes
-back into the window - its tab chosen again - so the handlers hang on each
+back into the window - its tab selected again - so the handlers hang on each
 scroller once, or every return would add a pair and tell the same view again
 for each.
 
-The relay carries the choice as a count and an array of strings: an empty
+The relay carries the selection as a count and an array of strings: an empty
 identity still occupies one entry, and a line feed is part of its identity.
 Native strings own the callback's pointers until it returns; Swift copies
-the strings in that callback. Reading the native choice uses its count and
+the strings in that callback. Reading the native selection uses its count and
 one identity at each index, through the same boundary without separators.
 
 ## Its room
@@ -85,6 +85,6 @@ whenever its cell is arranged saying something else.
 ## Changes wait for the list
 
 WinUI asks for cells while it measures, and a cell asked for makes the tree
-render at once - where the entries, the layout or the choice may change. The
+render at once - where the entries, the layout or the selection may change. The
 relay applies what the host says at once when it can, and otherwise once the
 list is done asking, in the order said, from the UI thread's queue.

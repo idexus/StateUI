@@ -5,7 +5,7 @@ window - a `GtkListView` down or across, a `GtkGridView` in columns - over a
 `GtkStringList` of the list's identities, its rows made by a signal factory.
 Each row's child is a panel of the host's, holding the entry's subtree it
 asks the tree for through the host layer's `ItemHolders`
-([items](../../host/items.md)). GTK scrolls, reuses its rows, chooses,
+([items](../../host/items.md)). GTK scrolls, reuses its rows, selects,
 activates and tells the screen reader. The list is a room: it asks for
 none, and stands the scrolled window over the place it is given.
 
@@ -20,8 +20,8 @@ view: once GTK has laid the list out, the entries of the cells standing
 within the list's own bounds - the list is its own viewport - are what the
 host layer hears as shown.
 
-The choice is a selection model over the string list - none, one the user
-may take back, or many - told back in the list's order; what the host
+A selection model over the string list holds the selection - none, one the
+user may take back, or many - told back in the list's order; what the host
 selects is told nobody. An item is activated by a double click or by Enter,
 as in GNOME's applications.
 
@@ -37,9 +37,9 @@ list is given.
 A collection paints nothing of its own behind its rows, as on every host:
 what it stands on shows through, so a list matches the page or the card
 around it. GTK's theme paints a list view in its own view color and an item
-chosen in the desktop's accent, which matches no page of an application's
+selected in the desktop's accent, which matches no page of an application's
 own; so the list and the grid wear a class of the host's style sheet that
-takes the view color away and shades an item chosen in the color of its
+takes the view color away and shades an item selected in the color of its
 words, as GNOME's sidebars shade theirs - over any page alike. The same class
 takes away the padding the theme gives a row and a grid's child, so an item
 stands where StateUI's spacing puts it and is as wide as the list.

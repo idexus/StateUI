@@ -27,7 +27,7 @@
 }
 
 /// What a platform's collection holds of one ItemsView, and what it tells the tree - alike on every host: the
-/// entries in order, the ones held in cells and built for them, the user's choice and opening in the list's order,
+/// entries in order, the ones held in cells and built for them, the user's selection and opening in the list's order,
 /// and the end reached.
 /// Design: docs/design/host/items.md
 @_spi(Host) @MainActor public final class ItemHolders {
@@ -163,7 +163,7 @@
         element?.value(.itemsLayout).flatMap(ItemsLayout.init(memberValue:)) ?? .list()
     }
 
-    /// How many items the user can choose.
+    /// How many items the user can select.
     public var selectionMode: SelectionMode {
         element?.value(.selectionMode).flatMap(SelectionMode.init(memberValue:)) ?? .none
     }

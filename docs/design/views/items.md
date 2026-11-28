@@ -2,7 +2,7 @@
 
 `ItemsView` shows items with the platform's own collection. StateUI says which
 items there are and builds the one the platform asks for; the platform
-scrolls them, holds each in a cell it reuses, lets the user choose and open
+scrolls them, holds each in a cell it reuses, lets the user select and open
 one, and tells assistive technology about them. Nothing of StateUI's own
 virtualization stands inside the platform's.
 

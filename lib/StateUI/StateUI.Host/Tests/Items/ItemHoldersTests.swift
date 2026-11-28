@@ -7,7 +7,7 @@ import XCTest
 
 /// What the page's list heard, in order.
 private enum Heard {
-    nonisolated(unsafe) static var chosen: [Int?] = []
+    nonisolated(unsafe) static var selected: [Int?] = []
     nonisolated(unsafe) static var ends = 0
     nonisolated(unsafe) static var opened: [Int] = []
 }
@@ -16,16 +16,16 @@ private struct ListApplication: Application {
     var body: some Scene { WindowGroup { ListPage() } }
 }
 
-/// A hundred numbered items, one chosen at a time, more asked for near the end.
+/// A hundred numbered items, one selected at a time, more asked for near the end.
 private struct ListPage: View {
-    @State private var chosen: Int?
+    @State private var selected: Int?
 
     var body: some View {
         ItemsView(0..<100) { Text("\($0)") }
-            .selection($chosen)
+            .selection($selected)
             .onItemActivated { Heard.opened.append($0) }
             .onEndReached(within: 5) { Heard.ends += 1 }
-            .onChanged(chosen) { Heard.chosen.append(chosen) }
+            .onChanged(selected) { Heard.selected.append(selected) }
     }
 }
 
@@ -120,7 +120,7 @@ final class ItemHoldersTests: XCTestCase {
     private var holders: ItemHolders!
 
     override func setUp() async throws {
-        Heard.chosen = []
+        Heard.selected = []
         Heard.ends = 0
         Heard.opened = []
         ListApplication.register()
@@ -495,13 +495,13 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertTrue(holders.childrenChanged().isEmpty, "nothing more to change")
     }
 
-    /// The user's choice reaches the page as the item's id; what the program selects is not told.
-    func testTheUsersChoiceReachesThePage() {
+    /// The user's selection reaches the page as the item's id; what the program selects is not told.
+    func testTheUsersSelectionReachesThePage() {
         holders.userSelected([token(7, in: holders)])
-        XCTAssertEqual(Heard.chosen, [7])
+        XCTAssertEqual(Heard.selected, [7])
 
         ProgramWrite.perform { holders.userSelected([token(8, in: holders)]) }
-        XCTAssertEqual(Heard.chosen, [7], "what the program selects is not the user's")
+        XCTAssertEqual(Heard.selected, [7], "what the program selects is not the user's")
     }
 
     /// An item opened is handed over as its id; a header or none is not.
@@ -511,11 +511,11 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(Heard.opened, [12])
     }
 
-    /// A tap on an item of a list choosing one chooses it and opens it; a tap on a header or on nothing does nothing.
-    func testATapChoosesTheItemAndOpensIt() {
+    /// A tap on an item of a list selecting one selects it and opens it; a tap on a header or on nothing does nothing.
+    func testATapSelectsTheItemAndOpensIt() {
         holders.userTapped(token(4, in: holders))
         holders.userTapped("no such item")
-        XCTAssertEqual(Heard.chosen, [4])
+        XCTAssertEqual(Heard.selected, [4])
         XCTAssertEqual(Heard.opened, [4])
     }
 

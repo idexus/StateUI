@@ -417,7 +417,7 @@ its row by identity, not by place.
 A value that crosses to the host as it is - text, on or off, a number, a day,
 a time, a color - takes either form: `TextField($name)` or
 `TextField(name).onTextChanged { … }`. A choice the library translates for the
-host - a picker's place in its list, a list's chosen items, a tab - takes the
+host - a picker's place in its list, a list's selected items, a tab - takes the
 state alone, `Picker(sizes, selection: $size)`: a choice kept in a value is a
 field made a state of its own.
 
@@ -466,7 +466,7 @@ For a model held in state, the two spellings have different owners:
 
 Handing a state to a member never makes the body a reader. A member whose
 value the library translates for its host - a picker's place in its list, a
-tab, a list's chosen items, a stack's pages, a sheet - reads the state as its
+tab, a list's selected items, a stack's pages, a sheet - reads the state as its
 element is described, and a write describes that element alone again: the
 body that wrote `Picker(sizes, selection: $size)` is not built for a choice. A
 registered control of the application's own does the same through its member,

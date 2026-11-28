@@ -58,8 +58,8 @@ namespace {
         /// How the entries stand.
         StateUIItemsLayoutKind layoutKind = StateUIItemsLayoutKindList;
 
-        /// Whether the program is choosing, which the user's choice is not told of.
-        bool choosing = false;
+        /// Whether the program is selecting, which is not told as the user's selection.
+        bool selecting = false;
 
         /// The scroller the list's handlers hang on - once, however often WinUI loads the list - and how many sets
         /// hang on it.
@@ -235,15 +235,15 @@ extern "C" StateUIObjectRef stateui_winui_items_make(int64_t view) {
         list.SelectionMode(controls::ItemsViewSelectionMode::None);
         list.SelectionChanged(guarded("handling SelectionChanged",
             [view](controls::ItemsView const &sender, controls::ItemsViewSelectionChangedEventArgs const &) {
-            if (cellsOf(sender)->choosing) return;
-            std::vector<std::string> chosen;
+            if (cellsOf(sender)->selecting) return;
+            std::vector<std::string> selected;
             for (auto const &item : sender.SelectedItems()) {
-                chosen.push_back(winrt::to_string(identity(item)));
+                selected.push_back(winrt::to_string(identity(item)));
             }
             std::vector<char const *> identities;
-            identities.reserve(chosen.size());
-            for (auto const &name : chosen) identities.push_back(name.c_str());
-            callbacks.itemsChose(view, static_cast<int32_t>(identities.size()), identities.data());
+            identities.reserve(selected.size());
+            for (auto const &name : selected) identities.push_back(name.c_str());
+            callbacks.itemsSelected(view, static_cast<int32_t>(identities.size()), identities.data());
         }));
         list.ItemInvoked(guarded("handling ItemInvoked",
             [view](controls::ItemsView const &, controls::ItemsViewItemInvokedEventArgs const &args) {
@@ -352,19 +352,19 @@ extern "C" void stateui_winui_items_set_layout(
     }
 }
 
-extern "C" void stateui_winui_items_set_choice(
-    StateUIObjectRef handle, int32_t mode, char const *const *chosen, int32_t count, bool invokable
+extern "C" void stateui_winui_items_set_selection(
+    StateUIObjectRef handle, int32_t mode, char const *const *selected, int32_t count, bool invokable
 ) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         std::unordered_set<std::wstring> wanted;
-        for (int32_t index = 0; index < count; ++index) wanted.insert(std::wstring(text(chosen[index])));
+        for (int32_t index = 0; index < count; ++index) wanted.insert(std::wstring(text(selected[index])));
         winrt::weak_ref<controls::ItemsView> weak = list;
         cells->change([cells, weak, mode, wanted, invokable] {
             auto list = weak.get();
             if (!list) return;
-            cells->choosing = true;
+            cells->selecting = true;
             list.SelectionMode(
                 mode == 2 ? controls::ItemsViewSelectionMode::Multiple
                     : mode == 1 ? controls::ItemsViewSelectionMode::Single : controls::ItemsViewSelectionMode::None);
@@ -376,10 +376,10 @@ extern "C" void stateui_winui_items_set_choice(
                     if (want) list.Select(index); else list.Deselect(index);
                 }
             }
-            cells->choosing = false;
+            cells->selecting = false;
         });
     } catch (...) {
-        report("setting an ItemsView's choice");
+        report("setting an ItemsView's selection");
     }
 }
 
@@ -421,20 +421,20 @@ extern "C" void stateui_winui_items_release(StateUIObjectRef handle) {
     }
 }
 
-extern "C" int32_t stateui_winui_items_chosen_count(StateUIObjectRef handle) {
+extern "C" int32_t stateui_winui_items_selected_count(StateUIObjectRef handle) {
     try {
         return static_cast<int32_t>(borrow<controls::ItemsView>(handle).SelectedItems().Size());
     } catch (...) {
-        report("counting an ItemsView's choice");
+        report("counting an ItemsView's selection");
         return 0;
     }
 }
 
-extern "C" int32_t stateui_winui_items_chosen_at(StateUIObjectRef handle, int32_t index, char *utf8, int32_t capacity) {
+extern "C" int32_t stateui_winui_items_selected_at(StateUIObjectRef handle, int32_t index, char *utf8, int32_t capacity) {
     try {
-        auto chosen = borrow<controls::ItemsView>(handle).SelectedItems();
-        if (index < 0 || static_cast<uint32_t>(index) >= chosen.Size()) return 0;
-        auto words = winrt::to_string(identity(chosen.GetAt(static_cast<uint32_t>(index))));
+        auto selected = borrow<controls::ItemsView>(handle).SelectedItems();
+        if (index < 0 || static_cast<uint32_t>(index) >= selected.Size()) return 0;
+        auto words = winrt::to_string(identity(selected.GetAt(static_cast<uint32_t>(index))));
         if (utf8 && capacity > 0) {
             auto count = std::min<size_t>(words.size(), static_cast<size_t>(capacity - 1));
             std::memcpy(utf8, words.data(), count);
@@ -442,7 +442,7 @@ extern "C" int32_t stateui_winui_items_chosen_at(StateUIObjectRef handle, int32_
         }
         return static_cast<int32_t>(words.size());
     } catch (...) {
-        report("reading an ItemsView's choice");
+        report("reading an ItemsView's selection");
         return 0;
     }
 }

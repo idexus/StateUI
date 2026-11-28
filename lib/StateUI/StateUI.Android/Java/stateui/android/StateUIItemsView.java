@@ -21,7 +21,7 @@ import java.util.HashSet;
 /**
  * An ItemsView: AndroidX's recycler over the list's identities. It asks the Swift view for each cell it makes, tells
  * it which entry a cell shows, when a cell comes on screen and when one is let go of, and which items are in view.
- * What the Swift view says - the entries and their changes, how they stand, the choice, a scroll - it applies once
+ * What the Swift view says - the entries and their changes, how they stand, the selection, a scroll - it applies once
  * the recycler is neither laying out nor scrolling, in the order said.
  */
 final class StateUIItemsView extends RecyclerView {
@@ -33,7 +33,7 @@ final class StateUIItemsView extends RecyclerView {
     // Swift: AndroidItemsLayoutKind
     static final int LIST = 0, ROW = 1, GRID = 2;
 
-    /** How many items the user may choose, as StateUI numbers it. */
+    /** How many items the user may select, as StateUI numbers it. */
     // Swift: SelectionMode
     static final int NONE = 0, SINGLE = 1, MULTIPLE = 2;
 
@@ -54,7 +54,7 @@ final class StateUIItemsView extends RecyclerView {
     private int[] insets = new int[0];
 
     private int layoutKind = LIST;
-    private final HashSet<String> chosen = new HashSet<>();
+    private final HashSet<String> selected = new HashSet<>();
     private int mode;
     private boolean tappable;
 
@@ -159,11 +159,11 @@ final class StateUIItemsView extends RecyclerView {
         });
     }
 
-    /** The items chosen, how many the user may choose, and whether a tap on an item does anything. */
-    void setChoice(String[] chosen, int mode, boolean tappable) {
+    /** The items selected, how many the user may select, and whether a tap on an item does anything. */
+    void setSelection(String[] selected, int mode, boolean tappable) {
         change(() -> {
-            this.chosen.clear();
-            this.chosen.addAll(Arrays.asList(chosen));
+            this.selected.clear();
+            this.selected.addAll(Arrays.asList(selected));
             this.mode = mode;
             this.tappable = tappable;
             for (int index = 0; index < getChildCount(); index++) {
@@ -269,8 +269,8 @@ final class StateUIItemsView extends RecyclerView {
                 : Math.max(0, computeVerticalScrollRange() - computeVerticalScrollExtent());
     }
 
-    /** The items the cells on screen show chosen, in the order they show. */
-    String[] chosen() {
+    /** The items the cells on screen show selected, in the order they show. */
+    String[] selected() {
         HashSet<String> shown = new HashSet<>();
         for (int index = 0; index < getChildCount(); index++) {
             View child = getChildAt(index);
@@ -280,7 +280,7 @@ final class StateUIItemsView extends RecyclerView {
         return Arrays.stream(identities).filter(shown::contains).toArray(String[]::new);
     }
 
-    /** How many items the user may choose, as the cells tell assistive technology. */
+    /** How many items the user may select, as the cells tell assistive technology. */
     int mode() {
         return mode;
     }
@@ -302,7 +302,7 @@ final class StateUIItemsView extends RecyclerView {
         extraLayoutSpace[1] = Math.max(extraLayoutSpace[1], room);
     }
 
-    /** A line of items, Android's own, telling assistive technology how many the user may choose. */
+    /** A line of items, Android's own, telling assistive technology how many the user may select. */
     private final class Line extends LinearLayoutManager {
         Line(Context context, int orientation) {
             super(context, orientation, false);
@@ -320,7 +320,7 @@ final class StateUIItemsView extends RecyclerView {
         }
     }
 
-    /** A grid of items, Android's own, telling assistive technology how many the user may choose. */
+    /** A grid of items, Android's own, telling assistive technology how many the user may select. */
     private final class Lattice extends GridLayoutManager {
         Lattice(Context context, int columns) {
             super(context, columns);
@@ -419,11 +419,11 @@ final class StateUIItemsView extends RecyclerView {
         StateUIHost.itemsShowing(view, Arrays.copyOfRange(identities, first, last + 1));
     }
 
-    /** Shows a cell's entry chosen or not, and whether a tap on it does anything. */
+    /** Shows a cell's entry selected or not, and whether a tap on it does anything. */
     private void show(Cell cell) {
         if (!(cell.itemView instanceof StateUIItemCell) || cell.getItemViewType() != ITEM) return;
-        ((StateUIItemCell) cell.itemView).setChosen(
-                cell.identity != null && chosen.contains(cell.identity), mode == MULTIPLE);
+        ((StateUIItemCell) cell.itemView).showSelected(
+                cell.identity != null && selected.contains(cell.identity), mode == MULTIPLE);
         cell.itemView.setClickable(tappable);
     }
 

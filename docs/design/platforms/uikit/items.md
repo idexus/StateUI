@@ -6,19 +6,19 @@ name - a section added before the others is a new one, its header its own - and 
 layout. The host
 makes the view itself, since each cell asks the tree for what it holds
 through the host layer's `ItemHolders` ([items](../../host/items.md)).
-UIKit scrolls, reuses its cells, shows the user's choice and touch - each
+UIKit scrolls, reuses its cells, shows the user's selection and touch - each
 cell wears UIKit's list cell background
 (`UIBackgroundConfiguration.listCell`) - and tells VoiceOver about the items.
 
 What the list holds for a cell is an entry's subtree: the cell provider
 realizes the identity, and the subtree - mounted before the call returns,
 or with the turn under way - stands in the cell. A cell that ends showing
-lets its entry go. The user's choice is the collection's selection -
-none, one or many as the tree says - told back in the list's order; what
-the tree selects is selected inside `ProgramWrite` and told nobody. An item
-opened is the collection's primary action, which a tap performs - but not in
-a choice of many (`ItemsTap.opens`): where UIKit performs a primary action, a
-tap chooses the item alone instead of adding it to the choice.
+lets its entry go. The user's selection is the collection's own - none,
+one or many as the tree says - told back in the list's order; what the tree
+selects is selected inside `ProgramWrite` and told nobody. An item opened is
+the collection's primary action, which a tap performs - but not in a
+selection of many (`ItemsTap.opens`): where UIKit performs a primary action,
+a tap selects the item alone instead of adding it to the selection.
 `scrollTo` stands the item where its alignment says ([scrolling to an
 item](#scrolling-to-an-item)). The end reached is watched as the collection
 scrolls and lays out.
@@ -64,10 +64,10 @@ The list itself asks for its width and no height: its room is what its
 layout gives it - a height, or a row of a grid that fills.
 
 A cell at rest is clear, and the page shows through the list as it does on
-every host. The user's choice and a touch lay the platform's accent - the
+every host. The user's selection and a touch lay the platform's accent - the
 cell's tint - over the page at a fifth of its strength; the focus keeps the
 list cell's look. The list cell's own colors are the system background at
-rest and a gray when chosen, which a page of another color shows as
+rest and a gray when selected, which a page of another color shows as
 blocks.
 
 ## A cell asked for

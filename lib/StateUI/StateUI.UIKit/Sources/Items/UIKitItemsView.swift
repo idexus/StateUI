@@ -100,7 +100,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     // MARK: - What the tree says
 
-    /// The entries, the layout, how many may be chosen and which are.
+    /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
         // UIKit takes no snapshot while it asks for a view: a change rendered meanwhile stands once it has the view.
         // Design: docs/design/platforms/uikit/items.md#a-cell-asked-for
@@ -142,9 +142,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         source.apply(snapshot, animatingDifferences: !changes.isEmpty && !reducesMotion())
     }
 
-    /// Selects what the tree says is chosen, as the program: nothing is told back.
-    private func select(_ chosen: [String]) {
-        let wanted = Set(chosen.compactMap { source.indexPath(for: $0) })
+    /// Selects what the tree says is selected, as the program: nothing is told back.
+    private func select(_ identities: [String]) {
+        let wanted = Set(identities.compactMap { source.indexPath(for: $0) })
         let now = Set(collection.indexPathsForSelectedItems ?? [])
         guard wanted != now else { return }
         ProgramWrite.perform {
@@ -206,7 +206,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     private var asking = false
 
     /// What a change rendered while the collection asked for a view brings, done once it has the view: the layout
-    /// and choice to apply, and whether the item scrolled to stands again.
+    /// and selection to apply, and whether the item scrolled to stands again.
     private var waiting: (applying: (layout: ItemsLayout, mode: SelectionMode)?, settles: Bool)?
 
     private func wait(applying: (layout: ItemsLayout, mode: SelectionMode)? = nil, settles: Bool = false) {
@@ -291,7 +291,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         userSelected()
     }
 
-    /// A tap extends a choice of many: UIKit chooses the item alone where it performs a primary action.
+    /// A tap extends a selection of many: UIKit selects the item alone where it performs a primary action.
     func collectionView(_ collection: UICollectionView, canPerformPrimaryActionForItemAt indexPath: IndexPath) -> Bool {
         ItemsTap.opens(in: mode)
     }
@@ -305,7 +305,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         holders.showing(shownIdentities)
     }
 
-    /// Tells the tree every item chosen now.
+    /// Tells the tree every item selected now.
     private func userSelected() {
         let identities = (collection.indexPathsForSelectedItems ?? []).compactMap { source.itemIdentifier(for: $0) }
         holders.userSelected(identities)
@@ -419,16 +419,17 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     /// The items UIKit holds selected, in the order they show.
     var selectedForTesting: [String] {
-        let chosen = Set((collection.indexPathsForSelectedItems ?? []).compactMap { source.itemIdentifier(for: $0) })
-        return holders.identities.filter(chosen.contains)
+        let selected = Set((collection.indexPathsForSelectedItems ?? []).compactMap { source.itemIdentifier(for: $0) })
+        return holders.identities.filter(selected.contains)
     }
 
-    /// How many items UIKit lets the user choose.
+    /// How many items UIKit lets the user select.
     var modeForTesting: SelectionMode {
         collection.allowsSelection ? (collection.allowsMultipleSelection ? .multiple : .single) : .none
     }
 
-    /// The item at `place` among all the items chosen, or let go where it was chosen and many may be - as a tap does.
+    /// The item at `place` among all the items selected, or let go where it was selected and many may be -
+    /// as a tap does.
     func chooseForTesting(_ place: Int) {
         let items = holders.entries.sections.flatMap(\.items)
         guard collection.allowsSelection, items.indices.contains(place),

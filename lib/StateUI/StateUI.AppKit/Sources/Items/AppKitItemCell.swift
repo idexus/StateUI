@@ -75,15 +75,15 @@ final class AppKitItemCellView: NSView {
     var resized: (() -> Void)?
     weak var holder: AppKitItemHolder?
 
-    /// Whether the cell's item is chosen.
-    var chosen = false {
-        didSet { if chosen != oldValue { needsDisplay = true } }
+    /// Whether the cell's item is selected.
+    var selected = false {
+        didSet { if selected != oldValue { needsDisplay = true } }
     }
 
     /// What the cell lays over the page: the platform's accent as the highlight of a selected item
     /// (`SelectionHighlight`) where its item is selected; nothing at rest.
     var fill: NSColor? {
-        chosen ? NSColor.controlAccentColor.withAlphaComponent(SelectionHighlight.opacity) : nil
+        selected ? NSColor.controlAccentColor.withAlphaComponent(SelectionHighlight.opacity) : nil
     }
 
     override var isFlipped: Bool { true }
@@ -113,7 +113,7 @@ final class AppKitItemCell: NSCollectionViewItem {
     }
 
     override var isSelected: Bool {
-        didSet { (view as? AppKitItemCellView)?.chosen = isSelected }
+        didSet { (view as? AppKitItemCellView)?.selected = isSelected }
     }
 
     override func preferredLayoutAttributesFitting(

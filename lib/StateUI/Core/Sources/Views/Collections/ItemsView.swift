@@ -4,18 +4,18 @@
 /// Items shown by the platform's own collection - as many as you like, since
 /// only the ones near what the platform holds are built.
 ///
-///     @State private var chosen: String?
+///     @State private var selected: String?
 ///
 ///     ItemsView(files, id: \.path) { file in
 ///         Text(file.name).padding(horizontal: 14, vertical: 10)
 ///     }
-///     .selection($chosen)
+///     .selection($selected)
 ///     .onItemActivated { path in open(path) }
 ///
 /// Each item is built as the platform's collection comes near it, as a view of
 /// its own: a state it reads builds that item alone, and a state it declares
 /// lives while the item stays near what the platform holds. The platform scrolls, reuses its cells, lets
-/// the user choose and open items, and tells assistive technology about them.
+/// the user select and open items, and tells assistive technology about them.
 ///
 /// An item is known by its identity's value, independently of its description;
 /// each value stands once in a list. The host receives a token the list keeps for that value.
@@ -33,7 +33,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
     private var headerView: (any View)?
     private var footerView: (any View)?
     private var empty: (any View)?
-    private var choice: Choice?
+    private var selectionBinding: SelectionBinding?
     private var selected: [GatedHandler] = []
     private var activated: [GatedValueHandler<ID>] = []
     private var endReached: (within: Int, handlers: [GatedHandler])?
@@ -99,10 +99,12 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
             held.wrappedValue = said
         }
 
-        if let choice {
-            element.node.write(ItemsViewContract.selectionMode, choice.mode)
+        if let selectionBinding {
+            element.node.write(ItemsViewContract.selectionMode, selectionBinding.mode)
             // Read as the list is described: the list is the reader, never the body that wrote it.
-            element.node.readsWhenDescribed { $0.write(ItemsViewContract.selectedItems, source.identities(of: choice.chosen())) }
+            element.node.readsWhenDescribed {
+                $0.write(ItemsViewContract.selectedItems, source.identities(of: selectionBinding.selected()))
+            }
             element.node.addHandler(ItemsViewContract.selectedItemsChanged.token) {
                 guard let identities = MemberValues.carried(
                     EventBuffer.current, by: ItemsViewContract.selectedItemsChanged.name, as: [String].self)
@@ -112,7 +114,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
                 for id in identities.compactMap({ source.id(for: $0) }) where !ids.contains(id) {
                     ids.append(id)
                 }
-                choice.write(ids)
+                selectionBinding.write(ids)
             }
 
             for selected in selected {
@@ -167,10 +169,10 @@ extension ItemsView {
 
 extension ItemsView {
     /// A selection binding, whatever its type: how many it allows, what it
-    /// holds now, and how the user's choice is written back.
-    struct Choice {
+    /// holds now, and how the user's selection is written back.
+    struct SelectionBinding {
         let mode: SelectionMode
-        let chosen: @MainActor () -> [ID]
+        let selected: @MainActor () -> [ID]
         let write: ([ID]) -> Void
     }
 
@@ -184,23 +186,23 @@ extension ItemsView {
         return copy
     }
 
-    /// One item chosen at a time, borrowed two-way: the user's choice is
-    /// written here, nil where they let it go, and assigning it chooses.
+    /// One item selected at a time, borrowed two-way: the user's selection is
+    /// written here, nil where they let it go, and assigning it selects.
     public func selection(_ state: Binding<ID?>) -> Self {
         var copy = self
-        copy.choice = Choice(
+        copy.selectionBinding = SelectionBinding(
             mode: .single,
-            chosen: { state.wrappedValue.map { [$0] } ?? [] },
+            selected: { state.wrappedValue.map { [$0] } ?? [] },
             write: { ids in if ids.first != state.wrappedValue { state.wrappedValue = ids.first } })
         return copy
     }
 
-    /// As many items chosen as the user likes, borrowed two-way.
+    /// As many items selected as the user likes, borrowed two-way.
     public func selection(_ state: Binding<Set<ID>>) -> Self {
         var copy = self
-        copy.choice = Choice(
+        copy.selectionBinding = SelectionBinding(
             mode: .multiple,
-            chosen: { Array(state.wrappedValue) },
+            selected: { Array(state.wrappedValue) },
             write: { ids in if Set(ids) != state.wrappedValue { state.wrappedValue = Set(ids) } })
         return copy
     }
@@ -215,7 +217,7 @@ extension ItemsView {
     }
 
     /// The same, with a handler that awaits: its `policy` says what another
-    /// choice does while a run is under way.
+    /// selection does while a run is under way.
     public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
         var copy = self
         copy.selected.append(GatedHandler(run: handler, gate: .own(policy)))

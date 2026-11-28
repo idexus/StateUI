@@ -12,12 +12,12 @@ inside it changes what its own layout measures.
 The item provider, `willDisplay` and `didEndDisplaying` - of an item and of a
 header or a footer - are the host layer's three moments, `hold`, `show` and
 `endShowing` ([one cell an entry](../../host/items.md#one-cell-an-entry)).
-The user's choice is the collection's selection - none, one or many as the
+The user's selection is the collection's own - none, one or many as the
 tree says - told back in the list's order; what the tree selects is set
 inside `ProgramWrite` and told nobody. An item is opened by a double-click
-or by Return on the chosen item, as on a Mac. A chosen item is drawn on a
+or by Return on the selected item, as on a Mac. A selected item is drawn on a
 rounded band of the platform's accent at a fifth of its strength, over the
-page, as every host's list shows the user's choice; an item at rest draws
+page, as every host's list shows the user's selection; an item at rest draws
 nothing, and the page shows through. The selected content color is the
 accent at full strength, which stands as a block against a page of another
 color.
