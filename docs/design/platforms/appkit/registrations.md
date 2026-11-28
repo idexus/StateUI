@@ -12,9 +12,10 @@ shares. An element no registration answers is still made by `AppKitElement`.
 Some members are realized around every view rather than inside a
 registration: the room a view is given, how it is drawn and turned, what a
 screen reader says about it, and the gestures it answers. They are said with
-the contracts' own members, so the compiler refuses a member of a tier an
-element cannot wear - the whole advantage of declaring shared machinery this
-way rather than as a list of names. Each reaches exactly the elements wearing
+the contracts' own members, so the compiler refuses a member of the wrong
+type, and a member of a tier the element does not wear is refused as it is
+registered, and said once - the advantage of declaring shared machinery this
+way rather than as a list of names, which would pass both quietly. Each reaches exactly the elements wearing
 the contract that declares it, so `Layout`'s members go to the layouts alone.
 
 What every host realizes by the host layer's rules is declared by the layer's
@@ -23,7 +24,8 @@ the room, the drawing over it, what assistive technology meets, the user's
 input, a drag between views and files dropped on a view; the host adds one
 call per member of its own. Each member is
 declared with the type it carries, so the compiler still refuses a wrong
-tier where a list of names would pass quietly.
+type, and the registration a tier the element does not wear, where a list of
+names would pass both quietly.
 
 ## A background
 
@@ -54,8 +56,9 @@ A declaration says what the host does, not what a tier offers:
 
 - `panTouchCount` is recorded partial: the host layer hears a one-finger pan
   only, which only a record with its note can say.
-- `ignoresSafeArea` is absent: the window lays its page by it, and no
-  conformance case proves that effect yet, so nothing records it.
+- `ignoresSafeArea` is recorded complete on every layout: the window lays its
+  page by it, and the layout family's case that a layout runs under what stands
+  over its page where it ignores the safe area proves it on each.
 - `background` is taken by the registrations of the controls that have it. A
   background is a partial realization on this host, which only a record with
   its note can say.

@@ -108,8 +108,9 @@ by the host layer's rule (`ShapeArithmetic.placement`).
 ## A placed child
 
 A ZStack whose places a state drives stands each child where the run says, and
-draws it as the run says - moved, turned, tipped in depth and scaled, and as
-opaque as the run makes it - over the child's own transform and opacity. The
+draws it as the run says - moved, turned in its plane and scaled, and as
+opaque as the run makes it - over the child's own transform and opacity, a
+tilt in depth among them. The
 run's order is the drawing order: the panel holds its children back to front
 in that order, which is the order GTK draws them in and the reverse of the
 order a click tries them in, so the one drawn in front takes the click. A

@@ -349,8 +349,10 @@ shows the page's title itself.
 What the user sees is the top sheet, else the window's arrangement: when that
 changes, the page that stops showing hears it and then the one that starts,
 as a move. Escape takes the top sheet away, and so does the window's way back
-while a sheet shows, once the sheet's own stack has no page to go back to;
-the stack is told how many sheets remain.
+while a sheet shows, once the sheet's own stack has no page to go back to:
+each sheet that goes has its state told it closed, `isPresented` false - the
+user's dismissal. A stack is told how many pages remain only as its own pages
+go back.
 
 ## A popover
 

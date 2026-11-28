@@ -11,8 +11,9 @@ browser places a child where the host layer's arithmetic would.
 A stack is a flexbox along its axis, its spacing the flexbox's gap along that
 axis and its padding the element's own. A page, and the window's room, is a grid of one
 cell that its one child stands in. A child of a stack takes its natural size
-along the stack and never shrinks: a stack offers its children no less than
-they need, as the host layer's stack does.
+along the stack and does not shrink: a stack offers its children no less than
+they need, as the host layer's stack does - but for a label in a row, which
+gives up its words' width where the row is short of room (below).
 
 ## A row that wraps
 

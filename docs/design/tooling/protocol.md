@@ -11,7 +11,7 @@ them.
 A frame is a header, a blank line and a JSON body:
 
 ```text
-Content-Length: 41\r\n
+Content-Length: 39\r\n
 \r\n
 {"jsonrpc":"2.0","id":"1","method":"x"}
 ```

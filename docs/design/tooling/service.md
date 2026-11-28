@@ -72,7 +72,9 @@ and `stateui devices`, the working directory else; `server/info` and
 Every connection is proved afresh: the client asks `service/challenge` for a
 nonce, and `initialize` carries a credential - its id and the HMAC-SHA256 of
 the nonce under its token, compared in a time its likeness does not tell -
-which the service admits once; the token itself never crosses the network.
+which the service admits once. The token crosses the network once, in the
+answer to the pairing, and never after: every connection since proves it
+holds the token without sending it.
 A connection with none, or a wrong one, is refused (`-32004`) before anything
 runs. `serve --stdio` admits its client as before: the program that started
 it is its user. Encryption is a later step, measured system by system: the

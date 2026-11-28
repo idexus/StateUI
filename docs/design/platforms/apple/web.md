@@ -31,6 +31,7 @@ rule. A value JSON cannot say - not a number, a date - answers nothing:
 Foundation raises on it rather than throwing, so its validity is asked
 first, and a script never stops the application.
 
-macOS's WebKit also declares a legacy `WebNavigationKind` and `WebHistoryWays`, so
-the shared code names StateUI's and the host layer's in full
-(`StateUI.WebNavigationKind`, `StateUIHost.WebHistoryWays`).
+The shared code names StateUI's and the host layer's types in full
+(`StateUI.WebNavigationKind`, `StateUIHost.WebHistoryWays`), so a reader of a
+WebKit view tells them at once from WebKit's own navigation and history
+types.

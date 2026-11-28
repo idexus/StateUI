@@ -33,8 +33,11 @@ of it go once the slide is over.
 
 ## The chrome
 
-The chrome is composed by one function from what the window shows, after
-every render, and written on the header bar of each page shown:
+The chrome is composed by one function from what the window shows, after a
+render whose patches changed what the chrome is made of - or a window's
+standing changed - and written on the header bar of each page shown; a render
+that touched no chrome only tells the display's facts, once the first window
+is realized:
 
 - the page's title, at the middle of its bar - libadwaita's window title
   holds it - or its title view in its place, where an application puts its search. A header

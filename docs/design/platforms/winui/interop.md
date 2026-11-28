@@ -16,8 +16,10 @@ that wraps the control and holds a reference of its own to the element
 placed, sized, shown and listened to like any the host makes, its own measure
 is what the host measures, and the control is held for as long as its
 element lives. The registration's appliers are handed the application's own
-class, so a property of the wrong type, or an event of a contract the element
-does not wear, does not compile. A registered control holds no views of
+class, so a property or an event's values of the wrong type do not compile;
+an event of a contract the element does not wear compiles - its owner need
+only be a contract an element can wear - and is refused as it is registered,
+and said once (`Registration.declares`). A registered control holds no views of
 children: this host arranges children only in the layouts it makes itself,
 and a control drawing children of its own - a map's markers - is handed them
 as values (`children(_:properties:events:apply:)`), each with no view.
