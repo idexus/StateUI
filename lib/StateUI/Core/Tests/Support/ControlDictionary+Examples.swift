@@ -156,13 +156,13 @@ extension ControlDictionary {
             """#),
 
         (ItemsViewContract.self, #"""
-            @State var chosen: String? = nil
+            @State var selected: String? = nil
 
             ItemsView(["Apple", "Banana", "Cherry"]) { fruit in
                 Text(fruit).padding(horizontal: 14, vertical: 10)
             }
-            .selection($chosen)
-            .onItemActivated { fruit in chosen = fruit }
+            .selection($selected)
+            .onItemActivated { fruit in selected = fruit }
             """#),
 
         (TextContract.self, #"""
@@ -334,14 +334,14 @@ extension ControlDictionary {
             """#),
 
         (MapMarkerContract.self, #"""
-            @State var chosen = ""
+            @State var selected = ""
 
             Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
                 .markers {
                     MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                         .title("Royal Castle")
                         .subtitle("Plac Zamkowy 4")
-                        .onSelected { chosen = "castle" }
+                        .onSelected { selected = "castle" }
                 }
             """#),
 
