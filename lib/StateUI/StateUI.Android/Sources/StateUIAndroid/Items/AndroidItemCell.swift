@@ -24,8 +24,8 @@ final class AndroidItemCell: AndroidSingleChildView, ItemHolder {
     /// Whether the cell is as tall as the list, and asks for its width - in a row.
     var across = false
 
-    /// A cell of an item, shown chosen on the theme's accent as the band of a chosen item (`SelectionHighlight`), or of
-    /// a header or a footer.
+    /// A cell of an item, shown selected on the theme's accent as the highlight of a selected item
+    /// (`SelectionHighlight`), or of a header or a footer.
     init(item: Bool) {
         super.init(making: { number in
             let context = AndroidRuntime.context

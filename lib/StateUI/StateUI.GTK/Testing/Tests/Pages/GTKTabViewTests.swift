@@ -12,8 +12,8 @@ import XCTest
 @MainActor
 final class GTKTabViewTests: XCTestCase {
     /// A tabbed view shown by the window stands in a frame whose switcher stands in a bar of its own beneath the
-    /// header bar, which carries the chosen tab's title; the user's choice reaches the selection, the pages hear it,
-    /// and the header bar carries the chosen tab's actions.
+    /// header bar, which carries the selected tab's title; the user's choice reaches the selection, the pages hear it,
+    /// and the header bar carries the selected tab's actions.
     func testTheSwitcherChoosesATabBeneathTheHeaderBar() throws {
         try onUIThread {
             let tab = State(wrappedValue: "one")

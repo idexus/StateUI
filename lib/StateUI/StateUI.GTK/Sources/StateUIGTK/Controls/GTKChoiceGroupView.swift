@@ -17,7 +17,7 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
     /// A button for each value, in order.
     private var buttons: [GTKWidget] = []
 
-    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
     private var wordsClass: String?
@@ -65,7 +65,7 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
         }
     }
 
-    /// A button turned on or off: the one now on is the choice.
+    /// A button turned on or off: the one now on is the selection.
     private func toggled() {
         guard let selectedIndex else { return }
         onSelectionChanged?(selectedIndex)

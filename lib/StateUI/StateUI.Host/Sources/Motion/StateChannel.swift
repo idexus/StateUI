@@ -317,7 +317,7 @@ final class StateChannel {
     }
 
     /// Sends `lanes`, out of every run, on from where they stand to their destinations as one run under `law`,
-    /// each setting out at its speed in `velocities`, and says so as `origin`'s.
+    /// each setting out at its velocity in `velocities`, and says so as `origin`'s.
     func send(
         _ lanes: [Int],
         at velocities: [Double],

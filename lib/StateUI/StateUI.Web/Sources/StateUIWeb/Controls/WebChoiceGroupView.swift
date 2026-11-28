@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// A picker offering its values as segments or as radio buttons: a `radiogroup` - a row of buttons marked as radios,
-/// the one chosen checked, or a column of the browser's radio buttons in their labels.
+/// the one selected checked, or a column of the browser's radio buttons in their labels.
 /// Design: docs/design/platforms/web/controls.md#a-pickers-segments-and-radio-buttons
 @MainActor
 final class WebChoiceGroupView: WebDOMView, WebChoosing {

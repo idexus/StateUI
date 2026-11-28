@@ -71,7 +71,7 @@ extension AndroidElement {
         }
         let colors = element.barColors
         row.background = colors.background
-        // Words on a written color: white on a dark one, the text's own on a light one (`BandTextColor`); the chosen
+        // Words on a written color: white on a dark one, the text's own on a light one (`BandTextColor`); the selected
         // tab's in the color written for them.
         if let background = row.background, BandTextColor.light(on: background) == true {
             row.chosenColor = .color(red: 255, green: 255, blue: 255, alpha: 255)

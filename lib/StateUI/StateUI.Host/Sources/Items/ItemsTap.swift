@@ -13,7 +13,7 @@
     /// Whether the tap opens the item.
     public let opens: Bool
 
-    /// A tap on the item of `identity` in a list choosing as `mode` says, `selected` selected before it.
+    /// A tap on the item of `identity` in a list selecting as `mode` says, `selected` selected before it.
     public init(on identity: String, mode: SelectionMode, selected: [String]) {
         switch mode {
         case .none: self.selected = nil

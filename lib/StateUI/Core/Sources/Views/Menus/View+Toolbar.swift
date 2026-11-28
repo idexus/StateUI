@@ -28,7 +28,7 @@ extension View {
     ///
     /// Given `.bottom`, the items stand on a bar at the page's foot instead -
     /// a desktop's thin status bar, a phone's bottom toolbar - by the same
-    /// rules; a bottom view's view stands above them.
+    /// rules; a bottom view stands above them.
     ///
     /// - Parameters:
     ///   - edge: the edge of the page whose bar the items stand on.

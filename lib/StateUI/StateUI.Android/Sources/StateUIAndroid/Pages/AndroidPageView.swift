@@ -16,7 +16,7 @@ final class AndroidPageView: AndroidSingleChildView {
     /// layout arranges.
     private weak var bar: MountedElement?
 
-    /// The bottom view's view, held after the content's.
+    /// The bottom view, held after the content's.
     private var barView: AndroidView?
 
     /// The line along the bar's top while rows go on past it - its hard edge, which Android draws for none.

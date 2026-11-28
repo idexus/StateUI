@@ -7,7 +7,7 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 extension TextRole {
-    /// UIKit's step of its type ramp for the style.
+    /// UIKit's step of its type ramp for the role.
     var uiKit: UIFont.TextStyle {
         switch self {
         case .display: .largeTitle

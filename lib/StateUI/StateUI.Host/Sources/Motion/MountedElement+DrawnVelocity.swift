@@ -42,7 +42,7 @@ extension MountedElement {
         return velocity
     }
 
-    /// `rect`, moving at `velocity`, as `transform` draws it within `frame` - and its speed then, the numbers of
+    /// `rect`, moving at `velocity`, as `transform` draws it within `frame` - and its velocity then, the numbers of
     /// `running` moving the transform as fast as they run.
     private static func carried(
         _ rect: Rect, _ velocity: RectVelocity, by transform: HostDrawingTransform, within frame: Rect,

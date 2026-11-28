@@ -6,9 +6,8 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 /// A state the host animates and also sets as it stands has two images side by side - its channel one and its
-/// value's
-/// own: the value's is handed every destination by whatever road it comes, a report through it lands the state, a
-/// model exchanged renews both, and a feed stands beside no channel image.
+/// value's own: the value's is handed every destination by whatever road it comes, a report through it lands the
+/// state, a model exchanged renews both, and a feed stands beside no channel image.
 @MainActor
 final class StandingImageTests: XCTestCase {
     private let maximum = RangeElementContract.maximum.token

@@ -6,7 +6,7 @@
 import CStateUIAndroid
 
 /// A Picker: the host's `StateUIPicker`, Android's dropdown spinner, whose closed field shows the title
-/// while nothing is chosen - or, as its kind says, the host's `StateUIChoices`, a radio group in a column,
+/// while nothing is selected - or, as its kind says, the host's `StateUIChoices`, a radio group in a column,
 /// or in a row for segments.
 /// Design: docs/design/platforms/android/controls.md#a-picker
 @MainActor

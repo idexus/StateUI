@@ -6,7 +6,7 @@
 import CStateUIWinUI
 
 /// An ItemsView: a StateUI layout holding WinUI's own ItemsView over the list's identities, a cell holding each
-/// entry's subtree as the list asks for it (`ItemHolders`). WinUI scrolls, reuses its containers, chooses, invokes and
+/// entry's subtree as the list asks for it (`ItemHolders`). WinUI scrolls, reuses its containers, selects, invokes and
 /// tells Narrator; StateUI builds what a cell holds. The list is a room: it asks for none, and stands where it is put.
 /// Design: docs/design/platforms/winui/items.md
 @MainActor

@@ -14,7 +14,7 @@ final class WebCanvasDrawingTests: XCTestCase {
         WebCanvasDrawing(instructions)
     }
 
-    /// A rectangle filled in the settings's color at the settings' opacity: its path, then the fill.
+    /// A rectangle filled in the settings' color at the settings' opacity: its path, then the fill.
     func testAFillTakesThePensColorAtItsOpacity() {
         let drawn = stroke([
             .fillColor(.color(red: 255, green: 0, blue: 0, alpha: 255)), .opacity(0.5),
