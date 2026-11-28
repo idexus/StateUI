@@ -49,7 +49,7 @@ lands in the view, `undrawn` and `drawnPoint(fromWindow:)` answer nil, and
 the view is not under the pointer. A layout passes over it as it finds what
 is hit, a press begun on it ends as cancelled, a drag, a pinch, a rotation,
 two fingers and the hand - dragged or held still - are taken away, a click of
-a run of taps and a press held tell nothing, the pointer is told to have left
+a run of taps and a long press tell nothing, the pointer is told to have left
 and nothing more, and a native button's own tracking counts its press
 outside. AppKit's own recognizer goes on with a gesture taken away, and
 nothing more of it is told, though the view is drawn whole again before it
@@ -178,8 +178,7 @@ by the event's `clickCount`.
 
 A long press is AppKit's press recognizer, waiting the view's time or AppKit's own.
 Recognized, it keeps the press from the view's click and drag recognizers, as
-AppKit lets one recognizer of a view have a press: a click held long is no
-click.
+AppKit lets one recognizer of a view have a press: a long press is no click.
 
 ## The hand over a layout
 

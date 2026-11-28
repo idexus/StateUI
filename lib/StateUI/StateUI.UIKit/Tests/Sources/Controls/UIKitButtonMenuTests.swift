@@ -75,8 +75,8 @@ final class UIKitButtonMenuTests: XCTestCase {
         XCTAssertEqual(arrow.accessibilityLabel, "Więcej")
     }
 
-    /// A held button keeps its tap and offers its menu as UIKit opens a button's held, with no arrow; a button whose
-    /// tap opens its menu may leave its arrow out.
+    /// A long-press button keeps its tap and offers its menu as UIKit opens a button's on a long press, with no
+    /// arrow; a button whose tap opens its menu may leave its arrow out.
     func testALongPressButtonAndAButtonWithoutItsArrow() throws {
         let host = UIKitRuntime.running {
             VStack {

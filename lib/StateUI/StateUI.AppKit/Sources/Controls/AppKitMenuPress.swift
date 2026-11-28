@@ -4,16 +4,16 @@
 #if os(macOS)
 import AppKit
 
-/// A press on a button whose menu opens held: let go before the long press's delay, a click where it is let go over the
+/// A press on a long-press button: let go before the long press's delay, a click where it is let go over the
 /// button; held past it, the menu's, the press going on into it. AppKit's own event tracking reads the press, with no
 /// timer - for a button among views and one on the bar at a page's foot alike.
 /// Design: docs/design/platforms/appkit/views.md#a-buttons-menu
 @MainActor
 enum AppKitMenuPress {
-    /// How long a held press waits before it opens the menu, in seconds.
+    /// How long a press waits before it opens the menu, in seconds.
     static let delay = 0.5
 
-    /// How a press ends: a click, let go away from the button, or held into the menu.
+    /// How a press ends: a click, let go away from the button, or long-pressed into the menu.
     enum End {
         case click, away, longPressed
     }

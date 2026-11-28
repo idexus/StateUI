@@ -35,7 +35,7 @@ extension GTKDriver {
                 GTKTestHost.emit(press, "drag-end", [0, 0])
                 GTKTestHost.emit(click, "released", [Double(run), x, y])
             }
-        // A press held: the click's press, the long press GTK recognizes, and the click's release.
+        // A long press: the click's press, the long press GTK recognizes, and the click's release.
         case .longPress:
             guard let hold = controllers(.longPresses).first else { return false }
             let (x, y) = Self.middle(of: view)

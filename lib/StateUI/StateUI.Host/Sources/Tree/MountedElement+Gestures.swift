@@ -7,7 +7,7 @@
 /// on every host.
 /// Design: docs/design/host/runtime.md#what-the-user-does-with-a-finger
 extension MountedElement {
-    /// What the element's handlers, channels and interaction program ask to hear: taps, a press held, the pointer,
+    /// What the element's handlers, channels and interaction program ask to hear: taps, a long press, the pointer,
     /// a press dragged, a pinch, the hand over what it moves and the two fingers that spread or turn it. A pan asks for a press dragged by
     /// one pointer; one asking for more is not recognized.
     public var hearing: Hearing {
@@ -36,7 +36,7 @@ extension MountedElement {
     }
 
     /// The user's input the view heard, as the element's events: a tap each time a run reaches the count asked for - at
-    /// once for a press assistive technology made; a press held; the pointer where it is; a press dragged, a swipe
+    /// once for a press assistive technology made; a long press; the pointer where it is; a press dragged, a swipe
     /// as it ends far enough; a pinch's step; the hand over a layout; a drag between views
     /// by `DragOver`. Whether the element took it: a hand over a layout across its axis it leaves to whatever holds
     /// it.
@@ -112,7 +112,7 @@ extension MountedElement {
             let count = max(1, whole(.tapCount) ?? 1)
             if run == 0 || run % count == 0 { send(.tapped, [], in: runtime) }
         case .longPress:
-            // A held press is the long press's: no tap.
+            // A long press is no tap.
             pressed(.cancelled, over: false, in: runtime)
             send(.longPressed, [], in: runtime)
         case .pointer(let event, let point, let byFinger):

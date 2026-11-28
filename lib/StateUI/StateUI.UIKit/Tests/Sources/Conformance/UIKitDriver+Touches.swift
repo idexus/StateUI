@@ -35,7 +35,7 @@ extension UIKitDriver {
         }
     }
 
-    /// A press held on the view's middle: UIKit's press recognizer begun.
+    /// A long press on the view's middle: UIKit's press recognizer begun.
     static func longPress(_ listening: UIKitListening?, on view: UIView) {
         guard let listening, listening.hearing.contains(.longPresses) else { return }
         let press = DrivenPress(on: view)

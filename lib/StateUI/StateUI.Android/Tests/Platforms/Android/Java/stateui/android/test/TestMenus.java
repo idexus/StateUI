@@ -36,7 +36,7 @@ public final class TestMenus {
     /** Whether the context menu the driver opened stands open: until Android closes it. */
     private static boolean contextMenuOpen;
 
-    /** Opens `view`'s context menu as a press held asks Android for it; whether it showed. */
+    /** Opens `view`'s context menu as a long press asks Android for it; whether it showed. */
     public static boolean showContextMenu(View view) {
         contextMenuOpen = view.showContextMenu();
         return contextMenuOpen;

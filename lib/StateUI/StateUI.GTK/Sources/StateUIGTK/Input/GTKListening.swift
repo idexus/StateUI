@@ -250,7 +250,7 @@ final class GTKListening {
         _ = tell(.press(phase, at: at, size: size, byFinger: pressByFinger))
     }
 
-    // MARK: - A press held
+    // MARK: - A long press
 
     private func makeLongPress() -> OpaquePointer {
         let hold = gtk_gesture_long_press_new()!

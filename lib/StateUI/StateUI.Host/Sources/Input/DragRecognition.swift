@@ -5,7 +5,8 @@
 
 /// A press on its way to a drag, the same on every host whose toolkit tells a press and its moves and no drag of its
 /// own: a drag once it has moved more than the platform's distance from where it went down, then each move the
-/// drag's, measured from there, until the press lets go or the platform takes it away - unless it is held first.
+/// drag's, measured from there, until the press lets go or the platform takes it away - unless it is a long press
+/// first.
 /// Design: docs/design/host/runtime.md#a-press-dragged
 /// Design: docs/design/host/runtime.md#a-long-press
 @_spi(Host) public struct DragRecognition: Sendable {

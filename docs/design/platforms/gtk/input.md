@@ -67,7 +67,7 @@ its press, and GTK denies it to every view around the one tapped.
 A long press is `GtkGestureLongPress`'s press, claimed as a tap's is. GTK waits its
 long-press time scaled by a factor it takes only between a half and two, so a
 view's time is held to that range - a longer or shorter one stands at its end.
-The press held is no tap as it lets go, and the host layer's rule keeps it
+The long press is no tap as it lets go, and the host layer's rule keeps it
 from becoming a drag.
 
 ## A view the press passes through

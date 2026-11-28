@@ -180,7 +180,8 @@ final class GTKButtonView: GTKView {
         gtk_widget_insert_action_group(widget, menu.group, OpaquePointer(menu.actions))
     }
 
-    /// The menu a held button opens, where it is held or clicked with the secondary button; one let go is taken off.
+    /// The menu a long-press button opens, where it is long-pressed or clicked with the secondary button; one let go is
+    /// taken off.
     private var held: GTKContextMenu? {
         didSet { if held !== oldValue { oldValue?.remove() } }
     }

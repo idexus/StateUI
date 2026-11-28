@@ -247,7 +247,7 @@ void stateui::setActionMenu(
                      destructive[index], keys[index], modifiers[index], givesWay[index]);
     }
     // A split button's arrow opens it; held, it is the button's context menu - press and hold, or the mouse's other
-    // button - as a held button's; else the button's click opens it.
+    // button - as a long-press button's; else the button's click opens it.
     if (auto split = button.try_as<controls::SplitButton>()) split.Flyout(flyout);
     else if (held) button.ContextFlyout(flyout);
     else button.as<controls::Button>().Flyout(flyout);

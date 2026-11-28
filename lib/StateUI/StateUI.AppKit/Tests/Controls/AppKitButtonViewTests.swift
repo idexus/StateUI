@@ -492,7 +492,7 @@ final class AppKitButtonViewTests: XCTestCase {
         }
     }
 
-    /// A held button's click is its own and it shows no arrow; assistive technology asking for its menu opens it.
+    /// A long-press button's click is its own and it shows no arrow; assistive technology asking for its menu opens it.
     @MainActor
     func testAButtonsClickIsItsOwnItsLongPressMenuAsked() throws {
         let heard = Received<String>()

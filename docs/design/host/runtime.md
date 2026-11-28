@@ -836,8 +836,8 @@ A long press is told by the platform's own - a recognizer, a long click, a
 holding event, a timer the Web's relay keeps - after the time the view says
 (`longPressDuration`), or the platform's own where it says none. Its rule is
 the host layer's, once (`DragRecognition.wasLongPressed`): a long press comes before
-the drag's threshold, so a press that became a drag is none, and a press held
-that long drags nothing after, however far it moves, and its release is no
+the drag's threshold, so a press that became a drag is none, and a long press
+drags nothing after, however far it moves, and its release is no
 tap. A host whose toolkit tells taps and drags of its own keeps the long
 press apart from them by the toolkit's means: a recognizer that is not heard
 with the view's tap and pan, a click the relay takes.

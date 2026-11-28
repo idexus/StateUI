@@ -6,7 +6,7 @@
 
 /// `ViewContract` on a host: where a view stands in its parent - its margin, its alignment, its area in a layered
 /// stack, its cell in a grid - as the frame it reports says, StateUI's arithmetic alike on every host; and what it
-/// hears of the user's hand - taps counted, a press shown in its pressed look, a screen reader's press, a press held,
+/// hears of the user's hand - taps counted, a press shown in its pressed look, a screen reader's press, a long press,
 /// a pan carrying its states and ending as a swipe, a pinch, the pointer coming, moving, pressing and going, a drag
 /// and a drop; each case made for every element wearing the tier. And
 /// where a view stands in its window as a scroller's or a list's scroll moves it, and from the safe area at its page's
@@ -1040,7 +1040,7 @@
         }
     }
 
-    /// A press held is heard as held, and its release is no tap; a tap is no long press.
+    /// A long press is heard as one, and its release is no tap; a tap is no long press.
     @MainActor
     static func longPressed(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aLongPressIsHeardAndNoTap", proves: [

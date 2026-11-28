@@ -165,7 +165,7 @@ final class GTKGesturesTests: XCTestCase {
     }
 
     /// GTK waits from half to twice its long-press time and refuses any other factor: a view's time beyond
-    /// either stands at that end. A press held is no tap as it lets go; the next press taps again.
+    /// either stands at that end. A long press is no tap as it lets go; the next press taps again.
     func testALongPressWaitsWithinGTKsRangeAndIsNoTap() throws {
         try onUIThread {
             let host = GTKRuntime.running { LongPressPage() }

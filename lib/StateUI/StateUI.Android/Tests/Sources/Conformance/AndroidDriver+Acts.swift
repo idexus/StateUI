@@ -33,7 +33,7 @@ extension AndroidDriver {
         case (.endContent, let web as AndroidWebView): try Self.endContent(of: web)
         case (.activate, _) where [.menuItem, .menuToggle, .toolbarButton, .toolbarToggle].contains(element.type): try choose(element)
         case (.openMenu, let view?):
-            // The view's own `showContextMenu`, as a press held asks for it.
+            // The view's own `showContextMenu`, as a long press asks for it.
             let said = try menu(of: element)
             guard Java.callStaticBool(Self.testMenus, Self.showContextMenu, .object(view.reference)) else {
                 throw DriverCannot(act, on: element)

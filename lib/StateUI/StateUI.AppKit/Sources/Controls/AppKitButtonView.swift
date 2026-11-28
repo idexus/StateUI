@@ -332,7 +332,8 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         highlight(false)
     }
 
-    /// A held button: let go before the long press's delay, its click; held past it, its menu opens (`AppKitMenuPress`).
+    /// A long-press button: let go before the long press's delay, its click; held past it, its menu opens
+    /// (`AppKitMenuPress`).
     private func held() {
         pressed {
             switch AppKitMenuPress.follow(on: self) {

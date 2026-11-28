@@ -4,13 +4,13 @@
 #if os(macOS)
 import AppKit
 
-/// A button on the bar at a page's foot whose menu opens held: an accessory bar control as its neighbors, no arrow,
+/// A long-press button on the bar at a page's foot: an accessory bar control as its neighbors, no arrow,
 /// its click its own action and its menu opened by a press held past the long press's delay (`AppKitMenuPress`) or by
 /// assistive technology asking for it.
 /// Design: docs/design/platforms/appkit/runtime.md#the-bar-at-the-foot
 @MainActor
 final class AppKitBarLongPressButton: NSButton {
-    /// The menu a held press opens.
+    /// The menu a long press opens.
     let offered = NSMenu()
 
     override func mouseDown(with event: NSEvent) {

@@ -16,7 +16,7 @@
         } + [held(ToolbarButtonContract.nodeType.name, at: .foot)]
     }
 
-    /// A held button's click is its own action, and its menu stands apart.
+    /// A long-press button's click is its own action, and its menu stands apart.
     @MainActor
     static func held(_ element: String, at place: MenuButtons.BarPlace = .top) -> ConformanceCase {
         ConformanceCase("\(element)\(place.named).aButtonsClickIsItsOwnItsLongPressMenuApart", proves: [

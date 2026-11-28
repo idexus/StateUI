@@ -62,7 +62,7 @@ frame.
 ## The gestures
 
 - **A held icon moved across a home screen.** A motion layout of 48 icons,
-  twenty a board; a press held 600 ms takes an icon, and twelve moves take it
+  twenty a board; a long press of 600 ms takes an icon, and twelve moves take it
   a cell on each time, 100 ms of frames apart. A new order builds the board
   again and no icon.
 - **A thousand rows scrolled to their end.** An ItemsView of a thousand rows

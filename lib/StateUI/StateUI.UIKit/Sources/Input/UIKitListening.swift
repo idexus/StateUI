@@ -40,7 +40,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
 
     private var recognizers: [Hearing: [UIGestureRecognizer]] = [:]
 
-    /// The press held, while the view listens for one, and UIKit's own time, which a view saying none waits.
+    /// The long press, while the view listens for one, and UIKit's own time, which a view saying none waits.
     private var hold: UILongPressGestureRecognizer?
     private static let platformLongPress = UILongPressGestureRecognizer().minimumPressDuration
 
@@ -146,7 +146,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         tell(.press(phase, at: Point(x: Double(point.x), y: Double(point.y)), size: size, byFinger: byFinger))
     }
 
-    // MARK: - A press held
+    // MARK: - A long press
 
     /// Waits `milliseconds` for a long press, or UIKit's own time for nil.
     /// Design: docs/design/platforms/uikit/input.md#a-long-press
@@ -341,7 +341,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     }
 
     /// Every recognizer hears with the others but a stack's swipe back from within its page, which a drag comes
-    /// before, and a press held, which keeps the view's tap and drag from the press.
+    /// before, and a long press, which keeps the view's tap and drag from the press.
     /// Design: docs/design/platforms/uikit/input.md#a-press-dragged
     /// Design: docs/design/platforms/uikit/input.md#a-long-press
     func gestureRecognizer(
@@ -355,7 +355,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         }
         // The hand over a layout is the layout's alone: a scroller holding it does not move with it.
         if recognizer === handPan || recognizer === handWheel, other is UIPanGestureRecognizer { return false }
-        // A press held is the long press's: no tap of the view, and no drag of it.
+        // A long press is no tap of the view, and no drag of it.
         if let hold, recognizer === hold || other === hold, heldApart(recognizer === hold ? other : recognizer) {
             return false
         }
@@ -373,7 +373,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
         return recognizer is UIPanGestureRecognizer && isSwipeBack(other)
     }
 
-    /// Whether `other` is the view's own tap or drag, which a press held keeps from it.
+    /// Whether `other` is the view's own tap or drag, which a long press keeps from it.
     private func heldApart(_ other: UIGestureRecognizer) -> Bool {
         [Hearing.taps, .drags].contains { kind in recognizers[kind]?.contains { $0 === other } == true }
     }
