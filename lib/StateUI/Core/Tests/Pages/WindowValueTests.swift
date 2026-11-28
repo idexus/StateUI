@@ -165,8 +165,8 @@ final class WindowValueTests: XCTestCase {
         XCTAssertEqual(result, .notStarted(.invalidDestination))
     }
 
-    /// A landing - `snap(to:)` - is a value coming in like any other: at 2 it is refused, at 3 it retargets the
-    /// window, the state and the window's record never parting.
+    /// A value landing on the state - `land(_:)` - comes in like any other: at 2 it is refused, at 3 it retargets
+    /// the window, the state and the window's record never parting.
     func testALandingIsRefusedOrRetargetsTheWindowAsAWriteDoes() async throws {
         let (first, _) = try await gauges()
         first.land(2)

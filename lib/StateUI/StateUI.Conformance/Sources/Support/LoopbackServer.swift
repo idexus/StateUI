@@ -11,7 +11,7 @@ import WinSDK
 /// connection: it answers a request with the status 201 - 404 for `/missing` - `X-Method` naming the request's
 /// method, `X-Asked` and `X-Cookie` saying what the request's own `X-Asked` and `Cookie` said, and the request's body
 /// (`HostDriver.served()`); `/session` sets a cookie; a request for `/held` it holds - five seconds, or until its
-/// client closes the connection, which it counts (`HostDriver.held()`).
+/// client closes the connection, which it counts (`HostDriver.heldRequests()`).
 final class LoopbackServer: Sendable {
     /// The server, started at its first use; nil where the platform opens no socket.
     static let shared: LoopbackServer? = LoopbackServer()

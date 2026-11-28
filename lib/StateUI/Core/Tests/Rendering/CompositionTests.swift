@@ -281,10 +281,10 @@ final class CompositionTests: XCTestCase {
 
     /// The source with every multi-line string literal taken out.
     ///
-    /// A sample's `static let code` holds SWIFT - whole `struct … : View`
-    /// declarations, several of them - and a scanner that reads those is reading
-    /// an example rather than the program. Measured: five of the gallery's
-    /// samples declare a view inside their snippet.
+    /// The Gallery's `Listings.swift` holds every listing cut from the samples'
+    /// `// listing:` regions as a multi-line literal - whole `struct … : View`
+    /// declarations among them - and a scanner that reads those reads each
+    /// view a second time, as an example rather than the program.
     private func sourceWithoutLiterals(_ source: String) -> String {
         var kept: [String] = []
         var inside = false

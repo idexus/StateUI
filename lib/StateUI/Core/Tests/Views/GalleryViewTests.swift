@@ -1,13 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The library's own gallery: where a card goes in each of the three shapes,
-// how long the run the user swipes is, and what the one number the scroller
-// sends it does.
+// The library's own gallery: where a card goes in each of its four layouts,
+// how long the run the user swipes is, and what the hand on it does to the
+// position.
 //
-// A GalleryView is a MotionLayout with the arithmetic of three shapes
-// written, so there is nothing in a host to check it against and everything
-// worth pinning is here.
+// A GalleryView is a MotionLayout whose placements are the four layouts'
+// arithmetic, and whose interaction moves the position under the hand - so
+// there is nothing in a host to check it against and everything worth pinning
+// is here.
 
 import XCTest
 
@@ -49,8 +50,7 @@ final class GalleryViewTests: XCTestCase {
         return nil
     }
 
-    /// Every frame handler in a tree - a gallery has two readers, one for the
-    /// cards and one for the scroller over them.
+    /// Every frame handler in a tree, each told the room as the host tells it.
     private func frames(in patch: HostPatch) -> [Int] {
         var found: [Int] = []
 
@@ -68,7 +68,7 @@ final class GalleryViewTests: XCTestCase {
     /// test that states a room reads the cards that room put there.
     private var room = Rect(x: 0, y: 0, width: 352, height: 400)
 
-    /// Where the clock the engines run on stands, so two turns in one test are
+    /// Where the cycle's clock stands, so two turns in one test are
     /// two different instants - a cycle asked for the moment it already
     /// answered is a cycle with nothing to do.
     private var turned = 0.0
@@ -152,10 +152,10 @@ final class GalleryViewTests: XCTestCase {
         find(.motionLayout, in: patch) ?? patch
     }
 
-    /// The run the gallery's engine wrote, driven the way the host drives it:
-    /// the room fed onto its number, one cycle turned, and the placements read
-    /// back off the other. NOT ONE OF THEM IS DESCRIBED, so this is where the
-    /// numbers a card is drawn at live.
+    /// The placements the gallery's layout program answers, asked the way the
+    /// host asks: the room laid out between two turns of the cycle, and the run
+    /// read back. NOT ONE OF THEM IS DESCRIBED, so this is where the numbers a
+    /// card is drawn at live.
     private func placements(
         _ patch: HostPatch,
         file: StaticString = #filePath,
@@ -168,7 +168,7 @@ final class GalleryViewTests: XCTestCase {
         program = run
 
         // THE FIRST CYCLE OF ALL LATCHES rather than runs, so the room is fed
-        // after it: a write swallowed by the latch is a write no engine ever
+        // after it: a write swallowed by the latch is a write the program never
         // sees. Two turns and the arithmetic has answered.
         let board = Renderer.shared.board
 
@@ -195,7 +195,7 @@ final class GalleryViewTests: XCTestCase {
     }
 
     /// How big one card is DRAWN, against the size it was told - the room's
-    /// own answer and the shape's, multiplied together.
+    /// own answer and the layout's, multiplied together.
     ///
     /// Read off the HEIGHT: a card turned away wears the turn as its `scaleX`,
     /// so that side carries two things at once and this one carries the size
@@ -216,12 +216,12 @@ final class GalleryViewTests: XCTestCase {
         return run[index].transform.height
     }
 
-    // MARK: - The three shapes
+    // MARK: - The four layouts
 
     /// A CHANGE OF POSITION DOES NOT DESCRIBE THE CARDS.
     ///
-    /// Where each card GOES is the engine's, worked out from the offset on the
-    /// host's own frames, so nothing about a card's picture follows the run
+    /// Where each card GOES is the layout program's, worked out from the
+    /// position on the host's own frames, so nothing about a card's picture follows the run
     /// being turned. The gallery does read the position - a watcher compares
     /// the value it was described with - but it reads it in a view of its OWN,
     /// beside the deck rather than above it, which is the whole of why a card
@@ -668,11 +668,10 @@ final class GalleryViewTests: XCTestCase {
         XCTAssertNil(tappable(in: showing))
     }
 
-    /// THE CARD IN FRONT ANSWERS THE PRESS. What the user touches is the
-    /// scroller, which lies over every card and takes every touch, so the card
-    /// cannot say it was pressed by itself - the gallery says it for it, on the
-    /// face inside the placement rather than on the placement, which the host
-    /// rewrites on its own frames.
+    /// THE CARD IN FRONT ANSWERS THE PRESS. The hand on the layout takes a
+    /// drag, and the card in front hears the tap - on the face inside its
+    /// holder rather than on the holder, whose placement the host rewrites on
+    /// its own frames.
     @MainActor
     func testTheCardInFrontIsPressedWhileTheTapIsAnswered() async throws {
         let renders = Renders()
@@ -783,7 +782,7 @@ final class GalleryViewTests: XCTestCase {
         let run = placements(showing)
 
         guard run.count == 3 else {
-            return XCTFail("the engine placed \(run.count) children of three, one a card")
+            return XCTFail("the program placed \(run.count) children of three, one a card")
         }
 
         XCTAssertEqual(run[0].bounds.x, 88, accuracy: 0.001)
@@ -817,11 +816,11 @@ final class GalleryViewTests: XCTestCase {
         XCTAssertTrue((shaded.card(2)?.shade ?? -1) > 0, "and a card behind it wears some")
     }
 
-    /// A CHANGE OF SHAPE REACHES THE CARDS - end to end, through the number: the
-    /// shape is read in the gallery's body, so another shape is a change of the
-    /// description, and the engine the render arms again puts the cards where
-    /// the new shape says.
-    func testAChangeOfShapeReachesTheCards() {
+    /// A CHANGE OF LAYOUT REACHES THE CARDS - end to end, through the number:
+    /// the layout is read in the gallery's body, so another layout is a change
+    /// of the description, and the program the render hands the host again
+    /// puts the cards where the new layout says.
+    func testAChangeOfLayoutReachesTheCards() {
         let renders = Renders()
 
         _ = laid(renders, { self.gallery(3).node })
@@ -830,13 +829,13 @@ final class GalleryViewTests: XCTestCase {
         let fanned = placements(renders.render(self.gallery(3).galleryLayout(.fan).node))
 
         // THE CARD BEHIND, never the one in front: the front card stands in
-        // the middle of the room whatever shape the run is in, and it is where
-        // its NEIGHBORS go that the three shapes disagree about.
+        // the middle of the room whatever layout the run is in, and it is where
+        // its NEIGHBORS go that the layouts disagree about.
         guard let row = lined.card(2)?.bounds, let fan = fanned.card(2)?.bounds else {
             return XCTFail("the gallery placed no cards")
         }
 
-        XCTAssertNotEqual(row, fan, "the cards stand where the shape they were last told puts them")
+        XCTAssertNotEqual(row, fan, "the cards stand where the layout they were last told puts them")
     }
 }
 

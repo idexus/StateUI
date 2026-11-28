@@ -277,7 +277,7 @@
         return try driven { try driver.served() }
     }
 
-    /// The requests for `/held` the driver's server took, and those stopped (`HostDriver.held()`).
+    /// The requests for `/held` the driver's server took, and those stopped (`HostDriver.heldRequests()`).
     public func heldRequests() throws -> (taken: Int, stopped: Int) {
         note("count the requests held")
         return try driven { try driver.heldRequests() }

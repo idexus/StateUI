@@ -7,8 +7,9 @@ import UIKit
 @testable import StateUIUIKit
 import XCTest
 
-/// A button holding a menu says so: UIKit's own indicator where a tap opens the menu, an arrow of its own where the
-/// tap is the button's - UIKit draws no split button.
+/// A button holding a menu says so with an arrow of the host's: pointing down after its words where a tap opens the
+/// menu - not UIKit's up-and-down indicator, which says a choice - and of its own where the tap is the button's, since
+/// UIKit draws no split button.
 @MainActor
 final class UIKitButtonMenuTests: XCTestCase {
     /// A button whose tap opens its menu wears an arrow pointing down after its words - a mark, the whole button
