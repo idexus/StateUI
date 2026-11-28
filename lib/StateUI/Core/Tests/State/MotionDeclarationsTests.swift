@@ -124,8 +124,8 @@ final class MotionDeclarationsTests: XCTestCase {
         fade.wrappedValue = 0.4
         XCTAssertTrue(try laid(fade).landed, "a write lands at once")
 
-        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9).resultSoFar, .notStarted(.conflictingMotion))
-        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9, quick).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9).resultSoFar, .notStarted(.conflictingDeclarations))
+        XCTAssertEqual(try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9, quick).resultSoFar, .notStarted(.conflictingDeclarations))
         XCTAssertEqual(fade.wrappedValue, 0.4, "refused before anything is written")
 
         let put = try XCTUnwrap(fade.projectedValue.motionChannel).move(to: 0.9, .none)
@@ -183,7 +183,7 @@ final class MotionDeclarationsTests: XCTestCase {
 
         var sent = orbit.wrappedValue
         sent.zoom = 3
-        XCTAssertEqual(try XCTUnwrap(orbit.projectedValue.motionChannel).move(to: sent).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(orbit.projectedValue.motionChannel).move(to: sent).resultSoFar, .notStarted(.conflictingDeclarations))
     }
 
     /// AN AXIS SENT WHERE IT IS GOING ALREADY IS WEIGHED ALONE: it begins again under its own law, never under the

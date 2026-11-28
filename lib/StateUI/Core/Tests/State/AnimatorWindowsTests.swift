@@ -91,7 +91,7 @@ final class AnimatorWindowsTests: XCTestCase {
         XCTAssertEqual(OpenScenes.shared.list.first?.windows.count, 2)
         XCTAssertGreaterThanOrEqual(built, 2, "the second window's page was built")
         let ranBefore = ran
-        XCTAssertEqual(try XCTUnwrap(offset.motionChannel).move(to: 50).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(offset.motionChannel).move(to: 50).resultSoFar, .notStarted(.conflictingDeclarations))
         _ = HostBoundary.cycle(now: 32, reducesMotion: false)
         XCTAssertEqual(ran, ranBefore, "an animator ran while two windows mounted one")
 

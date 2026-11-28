@@ -57,7 +57,7 @@ private struct HomeBoard: View {
                 .release(.projected(.eased(.milliseconds(400)))))
         .onItemDragged { drag in
             guard drag.phase == .changed else { return }
-            move(drag.id, to: Self.slot(at: drag.at, in: drag.room, board: board))
+            move(drag.id, to: Self.slot(at: drag.at, in: drag.bounds, board: board))
         }
         .motionLaw(.spring(response: .milliseconds(380), damping: 0.86), for: $board)
     }

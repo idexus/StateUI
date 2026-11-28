@@ -37,7 +37,7 @@ final class InteractionLocalTests: XCTestCase {
         XCTAssertEqual(handed.values, [])
         XCTAssertEqual(handed.press?.values, .scale)
         let press = PressUpdate(
-            phase: .began, location: Point(x: 10, y: 10), displacement: .zero, velocity: .zero,
+            phase: .began, at: Point(x: 10, y: 10), total: .zero, velocity: .zero,
             bounds: Rect(x: 0, y: 0, width: 20, height: 20))
         XCTAssertEqual(handed.press?.effect.offset(press), PresentationOffset(scaleX: 0.9, scaleY: 0.9))
         XCTAssertNil(handed.drag)
@@ -104,7 +104,7 @@ final class InteractionLocalTests: XCTestCase {
         let effect = try XCTUnwrap(interaction(patch)?.press?.effect)
         let bounds = Rect(x: 0, y: 0, width: 100, height: 40)
         func offset(at point: Point) -> PresentationOffset {
-            effect.offset(PressUpdate(phase: .changed, location: point, displacement: .zero, velocity: .zero,
+            effect.offset(PressUpdate(phase: .changed, at: point, total: .zero, velocity: .zero,
                 bounds: bounds))
         }
 
@@ -144,7 +144,7 @@ final class InteractionLocalTests: XCTestCase {
         let bounds = Rect(x: 0, y: 0, width: 200, height: 40)
         func pull(at x: Double) -> PresentationOffset {
             effect.offset(PressUpdate(
-                phase: .changed, location: Point(x: x, y: 20), displacement: .zero, velocity: .zero, bounds: bounds))
+                phase: .changed, at: Point(x: x, y: 20), total: .zero, velocity: .zero, bounds: bounds))
         }
         let steps = stride(from: 100.0, through: 200, by: 25).map { pull(at: $0).translation.x }
 
@@ -230,7 +230,7 @@ final class InteractionLocalTests: XCTestCase {
 
         XCTAssertNil(again.first(.rectangle)?.interaction ?? again.interaction, "the same interaction: nothing is told")
         let press = PressUpdate(
-            phase: .began, location: .zero, displacement: .zero, velocity: .zero, bounds: Rect(x: 0, y: 0, width: 10, height: 10))
+            phase: .began, at: .zero, total: .zero, velocity: .zero, bounds: Rect(x: 0, y: 0, width: 10, height: 10))
         XCTAssertEqual(first.offset(press).scaleX, 0.8, "the object the host holds answers by the newest effect")
     }
 }

@@ -128,7 +128,7 @@ final class MotionChannelTests: XCTestCase {
 
         let run = try channel.move(to: 100)
 
-        XCTAssertEqual(run.resultSoFar, .notStarted(.readOnlyDerived))
+        XCTAssertEqual(run.resultSoFar, .notStarted(.readOnlyConversion))
         XCTAssertEqual(model.level, 0.4)
     }
 

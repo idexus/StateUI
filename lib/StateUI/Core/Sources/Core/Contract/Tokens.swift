@@ -286,7 +286,7 @@ extension NodeType {
     static let itemActivated = ItemsViewContract.itemActivated.token
     static let selected = MapMarkerContract.selected.token
     static let detailsClicked = MapMarkerContract.detailsClicked.token
-    static let realizedChanged = ItemsViewContract.realizedChanged.token
+    static let itemsReachChanged = ItemsViewContract.itemsReachChanged.token
     static let selectedItemsChanged = ItemsViewContract.selectedItemsChanged.token
     static let submitted = SubmitElementContract.submitted.token
     static let created = WindowContract.created.token
@@ -299,7 +299,7 @@ extension NodeType {
     static let heldChanged = ViewContract.heldChanged.token
     static let dragExited = ViewContract.dragExited.token
     static let dragStarting = ViewContract.dragStarting.token
-    static let dropped = ViewContract.dropped.token
+    static let textDropped = ViewContract.textDropped.token
     static let filesDropped = ViewContract.filesDropped.token
     static let dragEnded = ViewContract.dragEnded.token
     static let layoutFrameChanged = ViewContract.layoutFrameChanged.token

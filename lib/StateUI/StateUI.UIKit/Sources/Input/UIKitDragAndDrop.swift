@@ -111,7 +111,7 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
         }
         _ = session.loadObjects(ofClass: NSString.self) { [weak self] loaded in
             let words = loaded.first.map { String(describing: $0) } ?? ""
-            MainActor.assumeIsolated { self?.heard(.dropped(words)) }
+            MainActor.assumeIsolated { self?.heard(.textDropped(words)) }
         }
     }
 

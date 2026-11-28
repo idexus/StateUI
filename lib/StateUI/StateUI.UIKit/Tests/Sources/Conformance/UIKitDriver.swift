@@ -201,7 +201,7 @@ final class UIKitDriver: HostDriver {
         }
         let landing = try interactions(target)
         landing.hearForTesting(.dragOver)
-        landing.hearForTesting(.dropped(words))
+        landing.hearForTesting(.textDropped(words))
         source.hearForTesting(.dragEnded)
     }
 

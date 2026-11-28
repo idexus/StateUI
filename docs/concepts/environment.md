@@ -166,7 +166,7 @@ The closed vocabulary used by these fields is:
 | `DisplayRotation` | `unknown`, `none`, `quarter`, `half`, `threeQuarters` |
 | `Weekday` | `sunday` through `saturday` |
 | `WritingDirection` | `leftToRight`, `rightToLeft` |
-| `FormFactor` | `unknown`, `phone`, `tablet`, `desktop`, `tv`, `watch` |
+| `FormFactor` | `unknown`, `phone`, `tablet`, `desktop`, `television`, `watch` |
 | `Theme` | `light`, `dark` |
 | `SessionPhase` | `active`, `inactive`, `background` |
 

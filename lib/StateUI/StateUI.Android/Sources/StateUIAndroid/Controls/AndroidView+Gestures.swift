@@ -146,7 +146,7 @@ extension AndroidView {
         case .ended: .dragEnded
         case .over: .dragOver
         case .left: .dragLeft
-        case .dropped: .dropped(words ?? "")
+        case .dropped: .textDropped(words ?? "")
         case nil: nil
         }
         if let input { onDragHeard?(input) }

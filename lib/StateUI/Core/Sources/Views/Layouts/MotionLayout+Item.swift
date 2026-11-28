@@ -74,7 +74,7 @@ extension MotionLayout.Run {
             slots.first { $0.identity == under.0 }?.item[keyPath: path]
         }
         let drag = ItemDragUpdate(
-            phase: gesture, id: slot.item[keyPath: path], at: hand.at, room: Rect(x: 0, y: 0, width: room.width, height: room.height),
+            phase: gesture, id: slot.item[keyPath: path], at: hand.at, bounds: Rect(x: 0, y: 0, width: room.width, height: room.height),
             still: .milliseconds(still), velocity: velocity, over: over)
         states.drags.starting(dragged.map { $0.given(drag) })()
     }

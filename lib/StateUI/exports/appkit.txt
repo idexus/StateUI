@@ -88,7 +88,7 @@ ItemsView
   selectionMode
   endReached()
   itemActivated()
-  realizedChanged()
+  itemsReachChanged()
   selectedItemsChanged()
 Line
   contentMode
@@ -382,7 +382,6 @@ WebView
   dragEntered()
   dragExited()
   dragStarting()
-  dropped()
   filesDropped()
   heldChanged()
   isFocusedChanged()
@@ -400,6 +399,7 @@ WebView
   rotationUpdated()
   swiped()
   tapped()
+  textDropped()
 (acts)
   alert()
   announce()

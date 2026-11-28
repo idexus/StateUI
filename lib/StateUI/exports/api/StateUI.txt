@@ -1406,7 +1406,7 @@ swift.enum.case FontWeight.semibold: case semibold
 swift.enum.case FormFactor.desktop: case desktop
 swift.enum.case FormFactor.phone: case phone
 swift.enum.case FormFactor.tablet: case tablet
-swift.enum.case FormFactor.tv: case tv
+swift.enum.case FormFactor.television: case television
 swift.enum.case FormFactor.unknown: case unknown
 swift.enum.case FormFactor.watch: case watch
 swift.enum.case GalleryLayout.deck: case deck
@@ -1475,11 +1475,11 @@ swift.enum.case MotionArrival.immediate(_:): case immediate(MotionImmediateReaso
 swift.enum.case MotionImmediateReason.alreadyAtDestination: case alreadyAtDestination
 swift.enum.case MotionImmediateReason.motionDisabled: case motionDisabled
 swift.enum.case MotionImmediateReason.reducedMotion: case reducedMotion
-swift.enum.case MotionRefusal.conflictingMotion: case conflictingMotion
+swift.enum.case MotionRefusal.conflictingDeclarations: case conflictingDeclarations
 swift.enum.case MotionRefusal.incompatibleAnimator: case incompatibleAnimator
 swift.enum.case MotionRefusal.invalidDestination: case invalidDestination
 swift.enum.case MotionRefusal.noConsumer: case noConsumer
-swift.enum.case MotionRefusal.readOnlyDerived: case readOnlyDerived
+swift.enum.case MotionRefusal.readOnlyConversion: case readOnlyConversion
 swift.enum.case MotionResult.detached: case detached
 swift.enum.case MotionResult.notStarted(_:): case notStarted(MotionRefusal)
 swift.enum.case MotionResult.reached(_:): case reached(MotionArrival)
@@ -12942,10 +12942,10 @@ swift.property Insets.end: var end: Double
 swift.property Insets.start: var start: Double
 swift.property Insets.top: var top: Double
 swift.property ItemDragUpdate.at: let at: Point
+swift.property ItemDragUpdate.bounds: let bounds: Rect
 swift.property ItemDragUpdate.id: let id: ID
 swift.property ItemDragUpdate.over: let over: ID?
 swift.property ItemDragUpdate.phase: let phase: GesturePhase
-swift.property ItemDragUpdate.room: let room: Rect
 swift.property ItemDragUpdate.still: let still: Duration
 swift.property ItemDragUpdate.velocity: let velocity: Point
 swift.property ItemsView.body: @MainActor var body: some View { get }
@@ -13026,11 +13026,11 @@ swift.property PresentationSample.rotation: let rotation: Double
 swift.property PresentationSample.scaleX: let scaleX: Double
 swift.property PresentationSample.scaleY: let scaleY: Double
 swift.property PresentationSample.translation: let translation: Point
+swift.property PressUpdate.at: let at: Point
 swift.property PressUpdate.bounds: let bounds: Rect
-swift.property PressUpdate.displacement: let displacement: Point
-swift.property PressUpdate.location: let location: Point
 swift.property PressUpdate.normalizedLocation: let normalizedLocation: Point
 swift.property PressUpdate.phase: let phase: GesturePhase
+swift.property PressUpdate.total: let total: Point
 swift.property PressUpdate.velocity: let velocity: Point
 swift.property ProgressBar.body: @MainActor var body: Never { get }
 swift.property Rect.height: var height: Double
@@ -13652,8 +13652,8 @@ swift.type.property ItemsViewContract.endReachedWithin: static let endReachedWit
 swift.type.property ItemsViewContract.itemActivated: static let itemActivated: ElementEvent<ItemsViewContract, String>
 swift.type.property ItemsViewContract.items: static let items: ElementProperty<ItemsViewContract, ItemsEntries>
 swift.type.property ItemsViewContract.itemsLayout: static let itemsLayout: ElementProperty<ItemsViewContract, ItemsLayout>
+swift.type.property ItemsViewContract.itemsReachChanged: static let itemsReachChanged: ElementEvent<ItemsViewContract, [String]>
 swift.type.property ItemsViewContract.name: static var name: String { get }
-swift.type.property ItemsViewContract.realizedChanged: static let realizedChanged: ElementEvent<ItemsViewContract, [String]>
 swift.type.property ItemsViewContract.scrollTo: static let scrollTo: ElementAct<ItemsViewContract, (String, ScrollAlignment), Void>
 swift.type.property ItemsViewContract.selectedItems: static let selectedItems: ElementProperty<ItemsViewContract, [String]>
 swift.type.property ItemsViewContract.selectedItemsChanged: static let selectedItemsChanged: ElementEvent<ItemsViewContract, [String]>
@@ -13963,7 +13963,6 @@ swift.type.property ViewContract.dragEntered: static let dragEntered: ElementEve
 swift.type.property ViewContract.dragExited: static let dragExited: ElementEvent<ViewContract, Void>
 swift.type.property ViewContract.dragStarting: static let dragStarting: ElementEvent<ViewContract, Void>
 swift.type.property ViewContract.dragText: static let dragText: ElementProperty<ViewContract, String>
-swift.type.property ViewContract.dropped: static let dropped: ElementEvent<ViewContract, String>
 swift.type.property ViewContract.droppedFileTypes: static let droppedFileTypes: ElementProperty<ViewContract, [FileType]>
 swift.type.property ViewContract.filesDropped: static let filesDropped: ElementEvent<ViewContract, [ChosenFile]>
 swift.type.property ViewContract.gridColumn: static let gridColumn: ElementProperty<ViewContract, Int>
@@ -13994,6 +13993,7 @@ swift.type.property ViewContract.swipeThreshold: static let swipeThreshold: Elem
 swift.type.property ViewContract.swiped: static let swiped: ElementEvent<ViewContract, ScreenDirection>
 swift.type.property ViewContract.tapCount: static let tapCount: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.tapped: static let tapped: ElementEvent<ViewContract, Void>
+swift.type.property ViewContract.textDropped: static let textDropped: ElementEvent<ViewContract, String>
 swift.type.property ViewContract.transition: static let transition: ElementProperty<ViewContract, Transition>
 swift.type.property ViewContract.transitionID: static let transitionID: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.transitionScope: static let transitionScope: ElementProperty<ViewContract, Int>

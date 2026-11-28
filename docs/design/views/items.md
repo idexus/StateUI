@@ -53,7 +53,7 @@ converting an authored ID to text cannot reconstruct one.
 ## Built when a cell asks
 
 The element's children are the entries within reach of the host's cells, and
-no others. The host says which in an event, `realizedChanged`, whose identities
+no others. The host says which in an event, `itemsReachChanged`, whose identities
 the ItemsView - a composed view - writes into a `@State` of its own; the
 next render reconciles the children to them. The host layer sends the event
 and renders at once, so the platform's synchronous call for a cell finds the

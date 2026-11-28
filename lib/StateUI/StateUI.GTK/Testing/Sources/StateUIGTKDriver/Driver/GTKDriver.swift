@@ -541,7 +541,7 @@ extension GTKDriver {
         }
         let landing = try taking(target)
         landing.heard?(.dragOver)
-        landing.heard?(.dropped(words))
+        landing.heard?(.textDropped(words))
         source.heard?(.dragEnded)
     }
 }

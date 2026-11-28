@@ -32,7 +32,7 @@ public enum ViewContract: Tier {
     public static let dragText = ElementProperty<Self, String>("dragText", layer: .native, cleared: false)
 
     /// Something was dropped on the view, with the text it carried.
-    public static let dropped = ElementEvent<Self, String>("dropped", layer: .native)
+    public static let textDropped = ElementEvent<Self, String>("textDropped", layer: .native)
 
     /// The kinds of file the view takes when the user drops files on it from the system - any file where it lists
     /// none; it takes no files where it says nothing.
@@ -166,5 +166,5 @@ public enum ViewContract: Tier {
         "verticalAlignment", layer: .native)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, dropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
+    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
 }

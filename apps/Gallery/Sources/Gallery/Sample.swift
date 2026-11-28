@@ -78,7 +78,7 @@ extension SampleContent {
     static var fills: Bool { false }
 
     /// Listed on every kind of device, which is what almost every sample is.
-    static var formFactors: Set<FormFactor> { [.phone, .tablet, .desktop, .tv, .watch] }
+    static var formFactors: Set<FormFactor> { [.phone, .tablet, .desktop, .television, .watch] }
 
     /// Showing nothing a host may leave unreported, which is what almost every sample is.
     @MainActor static func shows(_ device: Device) -> Bool { true }

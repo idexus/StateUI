@@ -27,7 +27,7 @@ public enum FormFactor: Int32, Sendable {
     case desktop = 3
 
     /// A television.
-    case tv = 4
+    case television = 4
 
     /// A watch.
     case watch = 5

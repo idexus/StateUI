@@ -169,7 +169,7 @@ final class ConversionGraphTests: XCTestCase {
         XCTAssertEqual(shown.wrappedValue, 50, "nothing was written")
         XCTAssertEqual(source.wrappedValue, 0.5)
         XCTAssertTrue(SaidOnce.shared.said("derived with no way back"))
-        XCTAssertEqual(try XCTUnwrap(shown.motionChannel).move(to: 70).resultSoFar, .notStarted(.readOnlyDerived))
+        XCTAssertEqual(try XCTUnwrap(shown.motionChannel).move(to: 70).resultSoFar, .notStarted(.readOnlyConversion))
 
         dragged(Renderer.shared.number(for: try XCTUnwrap(shown.storage.image)), to: 70)
         XCTAssertEqual(source.wrappedValue, 0.5, "a report with no way back goes nowhere")

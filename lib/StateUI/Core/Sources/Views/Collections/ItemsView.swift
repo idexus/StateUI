@@ -89,9 +89,9 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
             return source.identities(of: [id])
         }
 
-        element.node.addHandler(ItemsViewContract.realizedChanged.token) {
+        element.node.addHandler(ItemsViewContract.itemsReachChanged.token) {
             guard let identities = MemberValues.carried(
-                EventBuffer.current, by: ItemsViewContract.realizedChanged.name, as: [String].self)
+                EventBuffer.current, by: ItemsViewContract.itemsReachChanged.name, as: [String].self)
             else { return }
             let said = ItemsReach(identities: identities, positions: source.positions(of: identities))
             guard said != held.wrappedValue else { return }

@@ -312,7 +312,7 @@ reached the channel, and per number, so two axes of one state rest under their
 own. Where no law stands the application's motion is the state's, and no law
 is ever written into the state. A law declared beside an animator for the
 same state disagrees with it: the animator idles, a movement is refused
-`.conflictingMotion`, and it is said ([an engine that animates](#an-engine-that-animates)).
+`.conflictingDeclarations`, and it is said ([an engine that animates](#an-engine-that-animates)).
 
 Declarations of one motion agree, however many places make them. Different
 motions for one key are a disagreement:
@@ -321,7 +321,7 @@ motions for one key are a disagreement:
   as it arises    said once, naming every place; what travels of the state is put where it is
                   bound (State.Storage.lawsDisagree -> hostLand), so its movement ends .superseded
   a write         lands at once on the lanes that disagree
-  a move          refused before anything is written, .notStarted(.conflictingMotion) -
+  a move          refused before anything is written, .notStarted(.conflictingDeclarations) -
                   with no motion and with a curve; `.none` alone goes through
   once it ends    the next destination travels under the law that remains
 ```
@@ -404,7 +404,7 @@ Every movement ends once, and `MotionRun.result()` answers how:
                                           nothing
   .notStarted(.invalidDestination)        the state refuses it; nothing written
   .notStarted(.incompatibleAnimator)      an engine's state takes no motion
-  .notStarted(.readOnlyDerived)           a derived state with no way back
+  .notStarted(.readOnlyConversion)           a derived state with no way back
 ```
 
 The host says how a run ended as a `HostMotionResult` through
@@ -536,7 +536,7 @@ weighed with the laws views declare for it (`MotionDeclarations`) once a render'
 whole pass is done: one animator alone animates it; two, or an animator
 beside any `.motionLaw(_:for:)` of the state or of a part of it, disagree as
 two laws do - none animates, writes land at once, a movement is refused
-`.conflictingMotion`, every place is said. A view replaced by another in one
+`.conflictingDeclarations`, every place is said. A view replaced by another in one
 render hands the state over with no disagreement between; the new animator is
 another engine, so the movements handed to the one before end `.detached` and
 the state goes on to the same destination under the new one. The state keeps an
@@ -848,7 +848,7 @@ After the user's report the control stands at what its sources make of it
 (`Conversion.land`): the round trip's value where the way back is no exact
 inverse, the value before where the report was refused or the result is
 read-only. A program's write to a read-only result is refused and said, and
-`move` answers `.notStarted(.readOnlyDerived)`. A `move` of a result with a way
+`move` answers `.notStarted(.readOnlyConversion)`. A `move` of a result with a way
 back is the transaction first, then one movement of the result's own channel
 under the motion given.
 

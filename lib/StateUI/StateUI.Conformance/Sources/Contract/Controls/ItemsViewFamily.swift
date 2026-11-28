@@ -14,7 +14,7 @@
         [
             MemberCases.standsAlone("ItemsView"),
             ConformanceCase("onlyTheItemsInViewAreBuilt", proves: [
-                VerdictSubject(ItemsViewContract.items), VerdictSubject(ItemsViewContract.realizedChanged),
+                VerdictSubject(ItemsViewContract.items), VerdictSubject(ItemsViewContract.itemsReachChanged),
             ]) { s in
                 s.start { VStack { numbers().width(300).height(400).id("list") } }
 

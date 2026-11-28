@@ -25,7 +25,7 @@ extension WebRelay {
         case 1: .dragEnded
         case 2: .dragOver
         case 3: .dragLeft
-        case 4: .dropped(copyRead(length: stateui_web_drag_words()))
+        case 4: .textDropped(copyRead(length: stateui_web_drag_words()))
         case 5: .filesDropped(files(in: copyRead(length: stateui_web_drag_words())).map {
             ChosenFile(address: String($0.number), name: $0.name)
         })

@@ -20,7 +20,7 @@ extension AndroidRegistrations {
             list.declares(ItemsViewContract.selectedItemsChanged)
             list.declares(ItemsViewContract.itemActivated)
             list.declares(ItemsViewContract.endReached)
-            list.declares(ItemsViewContract.realizedChanged)
+            list.declares(ItemsViewContract.itemsReachChanged)
             list.applies(RefreshElementContract.isRefreshEnabled, RefreshElementContract.isRefreshing) { view, values in
                 view.refresh?.apply(values)
             }

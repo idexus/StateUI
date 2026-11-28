@@ -49,7 +49,7 @@ public enum ItemsViewContract: ElementContract {
 
     /// The identities the host now holds in its cells, whose subtrees it
     /// needs built.
-    public static let realizedChanged = ElementEvent<Self, [String]>("realizedChanged", layer: .structure)
+    public static let itemsReachChanged = ElementEvent<Self, [String]>("itemsReachChanged", layer: .structure)
 
     /// Scrolls until the item of an identity stands where the anchor says, as
     /// the platform scrolls.
@@ -58,6 +58,6 @@ public enum ItemsViewContract: ElementContract {
     /// The element's own members.
     public static let members: [any ContractMember] = [
         items, itemsLayout, selectionMode, selectedItems, selectedItemsChanged, itemActivated, endReachedWithin,
-        endReached, realizedChanged, scrollTo,
+        endReached, itemsReachChanged, scrollTo,
     ]
 }

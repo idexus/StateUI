@@ -81,7 +81,7 @@ final class SharedLawCycleTests: XCTestCase {
 
         XCTAssertEqual(slider.number(.value), 260, "put where it was bound")
         XCTAssertEqual(run.resultSoFar, .superseded)
-        XCTAssertEqual(try XCTUnwrap(model.$width.motionChannel).move(to: 140).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(model.$width.motionChannel).move(to: 140).resultSoFar, .notStarted(.conflictingDeclarations))
     }
 }
 

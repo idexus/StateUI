@@ -667,7 +667,7 @@ final class PartBindingTests: XCTestCase {
         let list = try XCTUnwrap(patch.subtree.first { $0.type == .itemsView }, "no list in the patch")
         let rows = try XCTUnwrap(list.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
             .sections.flatMap(\.items)
-        let realized = try XCTUnwrap(list.events?[.realizedChanged], "the list hears no realizedChanged")
+        let realized = try XCTUnwrap(list.events?[.itemsReachChanged], "the list hears no itemsReachChanged")
         XCTAssertEqual(chores.storage.parts.count, 0, "no row is built before a cell holds it")
 
         /// What a host says its cells hold.

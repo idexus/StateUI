@@ -46,7 +46,7 @@ final class DragAndDropOfferTests: XCTestCase {
         for _ in 0..<3 { basket.hear(.dragOver, in: runtime) }
         basket.hear(.dragLeft, in: runtime)
         basket.hear(.dragOver, in: runtime)
-        basket.hear(.dropped("Alpha"), in: runtime)
+        basket.hear(.textDropped("Alpha"), in: runtime)
         basket.hear(.dragLeft, in: runtime)
         source.hear(.dragEnded, in: runtime)
         for _ in 0..<5 { runtime.pump.turn() }

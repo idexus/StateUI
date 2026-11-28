@@ -379,7 +379,7 @@ final class EngineMotionTests: XCTestCase {
 
         XCTAssertEqual(ran.first + ran.second, 0, "an animator ran while two stood")
         XCTAssertTrue(SaidOnce.shared.said("Views disagree on what moves"))
-        XCTAssertEqual(try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 40).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 40).resultSoFar, .notStarted(.conflictingDeclarations))
         XCTAssertEqual(ball.wrappedValue, 0, "a refused movement wrote")
 
         ball.wrappedValue = 25
@@ -440,7 +440,7 @@ final class EngineMotionTests: XCTestCase {
 
         XCTAssertEqual(ran, 0, "the animator ran beside a law")
         XCTAssertTrue(SaidOnce.shared.said("Views disagree on what moves"))
-        XCTAssertEqual(try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 40).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 40).resultSoFar, .notStarted(.conflictingDeclarations))
         _ = renders
     }
 

@@ -31,7 +31,7 @@ extension Binding where Value: ChannelValue {
         let moved = axis.map { [$0] } ?? State<Value>.Storage.lanes(changedFrom: standing, to: target)
         let ruled = storage.travelling(moved)
         if !ruled.landing.isEmpty, law?.kind != MotionLaw.Kind.none {
-            return MotionRun(ended: .notStarted(.conflictingMotion))
+            return MotionRun(ended: .notStarted(.conflictingDeclarations))
         }
 
         // A destination the state refuses is no movement.
@@ -49,7 +49,7 @@ extension Binding where Value: ChannelValue {
             case .landed:
                 break
             case .readOnly:
-                return MotionRun(ended: .notStarted(.readOnlyDerived))
+                return MotionRun(ended: .notStarted(.readOnlyConversion))
             case .refused(let why):
                 complain(why)
                 return MotionRun(ended: .notStarted(.invalidDestination))

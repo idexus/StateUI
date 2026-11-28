@@ -1533,7 +1533,7 @@
                         .width(80)
                         .height(40)
                         .setValue(ViewContract.allowsDrop, true)
-                        .onEvent(ViewContract.dropped) { heard.values.append("drop \($0)") }.id("target")
+                        .onEvent(ViewContract.textDropped) { heard.values.append("drop \($0)") }.id("target")
                 }
                 .horizontalAlignment(.start)
             }
@@ -1548,7 +1548,7 @@
     @MainActor
     static func droppedOn(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aDropOnItIsHeardWithItsWords", proves: [
-            VerdictSubject(ViewContract.allowsDrop, on: element), VerdictSubject(ViewContract.dropped, on: element),
+            VerdictSubject(ViewContract.allowsDrop, on: element), VerdictSubject(ViewContract.textDropped, on: element),
             VerdictSubject(ViewContract.dragEntered, on: element), VerdictSubject(ViewContract.dragExited, on: element),
         ]) { s in
             let heard = Received<String>()
@@ -1564,11 +1564,11 @@
                         Write(ViewContract.allowsDrop, true),
                         HearBare(ViewContract.dragEntered) { heard.values.append("over") },
                         HearBare(ViewContract.dragExited) { heard.values.append("left") },
-                        Hear(ViewContract.dropped) { heard.values.append("drop \($0)") },
+                        Hear(ViewContract.textDropped) { heard.values.append("drop \($0)") },
                     ], id: "crossed")
                     Specimens.view(element, [
                         Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
-                        Write(ViewContract.allowsDrop, true), Hear(ViewContract.dropped) { heard.values.append("drop \($0)") },
+                        Write(ViewContract.allowsDrop, true), Hear(ViewContract.textDropped) { heard.values.append("drop \($0)") },
                     ], id: "target")
                 }
                 .horizontalAlignment(.start)

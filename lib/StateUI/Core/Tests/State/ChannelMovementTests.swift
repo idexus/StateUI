@@ -164,8 +164,8 @@ final class ChannelMovementTests: XCTestCase {
         message()
         let channel = try XCTUnwrap(model.$fade.motionChannel)
 
-        XCTAssertEqual(try channel.move(to: 0.2, eased).resultSoFar, .notStarted(.conflictingMotion))
-        XCTAssertEqual(try channel.move(to: 0.2).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try channel.move(to: 0.2, eased).resultSoFar, .notStarted(.conflictingDeclarations))
+        XCTAssertEqual(try channel.move(to: 0.2).resultSoFar, .notStarted(.conflictingDeclarations))
         XCTAssertEqual(model.fade, 1)
 
         try channel.move(to: 0.2, .none)

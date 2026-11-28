@@ -16,14 +16,14 @@ public struct PressUpdate: Equatable, Sendable {
     public let phase: GesturePhase
 
     /// Where the press stands, in the view's points from its top left corner.
-    public let location: Point
+    public let at: Point
 
     /// Where it stands about the view's middle: -1 at the left and top edges, 1 at the right and bottom, held
     /// there for a press that went past them.
     public let normalizedLocation: Point
 
     /// How far it has gone since it went down, in points.
-    public let displacement: Point
+    public let total: Point
 
     /// How fast it goes, in points a second; nought as it goes down.
     public let velocity: Point
@@ -31,16 +31,16 @@ public struct PressUpdate: Equatable, Sendable {
     /// The view's own rectangle, its corner at the origin.
     public let bounds: Rect
 
-    /// A press at `phase` standing at `location` of a view `bounds` large, gone `displacement` at `velocity`.
-    @_spi(Host) public init(phase: GesturePhase, location: Point, displacement: Point, velocity: Point, bounds: Rect) {
+    /// A press at `phase` standing `at` a point of a view `bounds` large, gone `total` at `velocity`.
+    @_spi(Host) public init(phase: GesturePhase, at: Point, total: Point, velocity: Point, bounds: Rect) {
         self.phase = phase
-        self.location = location
-        self.displacement = displacement
+        self.at = at
+        self.total = total
         self.velocity = velocity
         self.bounds = bounds
         func share(_ at: Double, of length: Double) -> Double {
             length > 0 && at.isFinite ? min(max(at / length * 2 - 1, -1), 1) : 0
         }
-        normalizedLocation = Point(x: share(location.x, of: bounds.width), y: share(location.y, of: bounds.height))
+        normalizedLocation = Point(x: share(at.x, of: bounds.width), y: share(at.y, of: bounds.height))
     }
 }

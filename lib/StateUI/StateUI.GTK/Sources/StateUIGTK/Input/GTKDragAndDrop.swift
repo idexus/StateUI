@@ -133,6 +133,6 @@ final class GTKDragAndDrop {
             return .filesDropped(files)
         }
         guard let words = g_value_get_string(value) else { return nil }
-        return .dropped(String(cString: words))
+        return .textDropped(String(cString: words))
     }
 }

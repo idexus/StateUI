@@ -96,7 +96,7 @@ ItemsView
   selectionMode
   endReached()
   itemActivated()
-  realizedChanged()
+  itemsReachChanged()
   refreshRequested()
   selectedItemsChanged()
 Line
@@ -441,7 +441,6 @@ ZStack
   dragEntered()
   dragExited()
   dragStarting()
-  dropped()
   filesDropped()
   heldChanged()
   isFocusedChanged()
@@ -459,6 +458,7 @@ ZStack
   rotationUpdated()
   swiped()
   tapped()
+  textDropped()
 (acts)
   alert()
   announce()

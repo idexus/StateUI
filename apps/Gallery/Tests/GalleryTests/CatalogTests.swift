@@ -1665,7 +1665,7 @@ final class CatalogTests: XCTestCase {
             "tapped", "swiped", "panUpdated", "pinchUpdated",
             "pointerEntered", "pointerExited", "pointerMoved",
             "pointerPressed", "pointerReleased",
-            "dragStarting", "dragEnded", "dropped", "dragEntered", "dragExited",
+            "dragStarting", "dragEnded", "textDropped", "dragEntered", "dragExited",
         ]
 
         for sample in group.samples {

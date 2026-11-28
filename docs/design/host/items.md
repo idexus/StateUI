@@ -11,7 +11,7 @@ The entries cross as one property, every identity in order. A host takes
 them as they change (`takeEntries`) and shows one cell for each. When the
 collection asks a cell for an entry (`hold`) that the tree has not built,
 the host tells the tree which entries to build - the ItemsView's
-`realizedChanged` - and the turn that follows builds them as children of the
+`itemsReachChanged` - and the turn that follows builds them as children of the
 list before the call returns: the cell shows its subtree at once. Asked
 while a turn is under way - the toolkit calling back from inside a patch -
 the entry arrives with that turn instead, and the host puts it in its

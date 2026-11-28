@@ -293,7 +293,7 @@ extension FieldLaneCycleTests {
         let thumb = try slider()
         let zoom = try XCTUnwrap(orbit.projectedValue.zoom.motionChannel)
 
-        XCTAssertEqual(try zoom.move(to: 4).resultSoFar, .notStarted(.conflictingMotion))
+        XCTAssertEqual(try zoom.move(to: 4).resultSoFar, .notStarted(.conflictingDeclarations))
         XCTAssertEqual(orbit.wrappedValue.zoom, 2, "refused before anything is written")
 
         bench.hand(.began)

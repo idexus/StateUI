@@ -5823,7 +5823,7 @@ enum Listings {
                         if let over = drag.over, let place = icons.firstIndex(where: { $0.name == over }) { move(drag.id, to: place) }
                         // At an edge, standing there or pushed against it fast, the board turns.
                         if drag.still >= .milliseconds(500) || Self.pushes(drag) {
-                            try turn(at: drag.at, in: drag.room, of: boards)
+                            try turn(at: drag.at, in: drag.bounds, of: boards)
                         }
                     }
                 }
@@ -5887,7 +5887,7 @@ enum Listings {
         /// Whether the hand reached the edge it stands at going that way faster
         /// than 600 points a second.
         private static func pushes(_ drag: ItemDragUpdate<String>) -> Bool {
-            drag.at.x > drag.room.width - 24 && drag.velocity.x > 600 || drag.at.x < 24 && drag.velocity.x < -600
+            drag.at.x > drag.bounds.width - 24 && drag.velocity.x > 600 || drag.at.x < 24 && drag.velocity.x < -600
         }
 
         /// The board on the side of the room `point` stands at the edge of, if

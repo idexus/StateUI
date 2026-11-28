@@ -322,7 +322,7 @@
             end = last
         }
         built = Set(within)
-        element.send(.realizedChanged, [.strings(within)], in: runtime)
+        element.send(.itemsReachChanged, [.strings(within)], in: runtime)
     }
 
     /// How many entries before and after each cell the tree builds: as many as the cells hold, eight at least.

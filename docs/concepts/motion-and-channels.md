@@ -374,7 +374,7 @@ for it.
 | The law | What happens |
 | --- | --- |
 | declared in several places with the same motion - two windows of one scene | they agree, and nothing is cut short as a place comes or goes |
-| declared with different motions | said once, naming the places; the state's writes land at once, a movement of it answers `.notStarted(.conflictingMotion)`, and `move(to:_:)` with `.none` still puts it there. As the disagreement arises a movement under way ends `.superseded`, its target put |
+| declared with different motions | said once, naming the places; the state's writes land at once, a movement of it answers `.notStarted(.conflictingDeclarations)`, and `move(to:_:)` with `.none` still puts it there. As the disagreement arises a movement under way ends `.superseded`, its target put |
 | its last place gone | the next destination travels under the application's |
 | for a field, `for: $table.zoom` | that number's alone, beside the law of the whole `$table`; where the two differ the field's writes land at once and the others travel under the whole state's |
 | for a conversion's result, `for: barWidth` | the result's: it travels under it as its sources are written |
@@ -433,10 +433,10 @@ parameters of a `MotionLayout`, sent whole in the layout's own type -
 | Where | `move` answers |
 | --- | --- |
 | the state travels - a number, a point, a color | the state's movement: `.reached` as it arrives, `.superseded` by its next destination, `.stopped` |
-| the state is a conversion's result | the destination goes back to the sources by the conversion's `back:`; with none, `.notStarted(.readOnlyDerived)` |
+| the state is a conversion's result | the destination goes back to the sources by the conversion's `back:`; with none, `.notStarted(.readOnlyConversion)` |
 | the state refuses the destination | `.notStarted(.invalidDestination)` |
 | an engine animates the state | the engine's movement, answered as it finishes; a motion named at the call, `.notStarted(.incompatibleAnimator)`; `.none` puts it there at once |
-| what views declare for the binding disagrees - laws or animators | `.notStarted(.conflictingMotion)`; `.none` puts it there all the same |
+| what views declare for the binding disagrees - laws or animators | `.notStarted(.conflictingDeclarations)`; `.none` puts it there all the same |
 | the handle was kept past its channel | `.notStarted(.noConsumer)` |
 
 A movement that did not start wrote nothing: the state and every view of it

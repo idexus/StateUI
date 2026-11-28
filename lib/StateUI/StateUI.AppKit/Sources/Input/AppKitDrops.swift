@@ -59,7 +59,7 @@ final class AppKitDrops {
         if !carried.files.isEmpty, target.element.dragAndDropOffer.takesFiles {
             target.hear(.filesDropped(carried.files.map(ChosenFile.init)))
         } else if let words = carried.words {
-            target.hear(.dropped(words))
+            target.hear(.textDropped(words))
         } else {
             return false
         }

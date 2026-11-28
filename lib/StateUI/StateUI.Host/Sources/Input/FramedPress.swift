@@ -32,7 +32,7 @@ struct FramedPress: Sendable {
         trail.moved(Point(x: point.x - last.x, y: point.y - last.y), at: time)
         last = point
         waiting = PressUpdate(
-            phase: phase, location: point, displacement: Point(x: point.x - from.x, y: point.y - from.y),
+            phase: phase, at: point, total: Point(x: point.x - from.x, y: point.y - from.y),
             velocity: phase == .began ? .zero : trail.velocity(at: time),
             bounds: Rect(x: 0, y: 0, width: size.width, height: size.height))
         if phase == .ended || phase == .cancelled { self.from = nil }

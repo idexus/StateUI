@@ -5,7 +5,7 @@ ItemsView.endReachedWithin: ✅
 ItemsView.itemActivated: ✅
 ItemsView.items: ✅
 ItemsView.itemsLayout: ✅
-ItemsView.realizedChanged: ✅
+ItemsView.itemsReachChanged: ✅
 ItemsView.scrollTo: ✅
 ItemsView.selectedItems: ✓ read selectedItems of ItemsView: the identities the host chose: the page marks a cell chosen, not which item it shows
 ItemsView.selectedItemsChanged: ✅

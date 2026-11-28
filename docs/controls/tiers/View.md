@@ -29,7 +29,7 @@ How each of them realizes these members is on its own page.
 | `onDragExited` (`dragExited`) | event |  | native |
 | `onDragStarting` (`dragStarting`) | event |  | native |
 | `dragText` | property | `String` | native |
-| `onDropped` (`dropped`) | event | `String` | native |
+| `onDropped` (`textDropped`) | event | `String` | native |
 | `droppedFileTypes` | property | `[FileType]` | native |
 | `onDragEnded` (`dragEnded`) | event |  | native |
 | `onDismissed` (`dismissed`) | event | `(ScreenDirection, Point)` | stateUI |

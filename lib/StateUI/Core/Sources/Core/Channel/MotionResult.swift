@@ -64,11 +64,11 @@ public enum MotionRefusal: Equatable, Sendable {
     case incompatibleAnimator
 
     /// The state is derived with no way back; nothing is written.
-    case readOnlyDerived
+    case readOnlyConversion
 
     /// What views declare for the state disagrees - two laws given with
     /// `.motionLaw(_:for:)`, two animators, or an animator beside a law;
     /// nothing is written. A movement that does not animate, `.none`, goes
     /// through all the same.
-    case conflictingMotion
+    case conflictingDeclarations
 }

@@ -190,9 +190,9 @@ extension MountedElement {
             if dragOver.over() { send(.dragEntered, [], in: runtime) }
         case .dragLeft:
             if dragOver.left() { send(.dragExited, [], in: runtime) }
-        case .dropped(let words):
+        case .textDropped(let words):
             dragOver.dropped()
-            send(.dropped, [.string(words)], in: runtime)
+            send(.textDropped, [.string(words)], in: runtime)
         case .filesDropped(let files):
             dragOver.dropped()
             let taken = dragAndDropOffer.taken(files)

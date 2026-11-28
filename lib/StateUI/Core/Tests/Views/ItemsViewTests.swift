@@ -46,7 +46,7 @@ final class ItemsViewTests: XCTestCase {
 
     /// What a host says it holds in its cells.
     private func hold(_ identities: [String], in renders: Renders, list: HostPatch) throws -> HostPatch {
-        let handler = try XCTUnwrap(list.events?[.realizedChanged], "the list hears no realizedChanged")
+        let handler = try XCTUnwrap(list.events?[.itemsReachChanged], "the list hears no itemsReachChanged")
         renders.fire(handler, with: [.strings(identities)])
         return renders.revisit(changed: Renderer.shared.pendingChanges)
     }
@@ -502,7 +502,7 @@ final class ItemsViewTests: XCTestCase {
         }.node)
 
         for list in tree.subtree.filter({ $0.type == .itemsView }) {
-            renders.fire(try XCTUnwrap(list.events?[.realizedChanged]), with: [.strings(["\u{1E}header"])])
+            renders.fire(try XCTUnwrap(list.events?[.itemsReachChanged]), with: [.strings(["\u{1E}header"])])
         }
         XCTAssertEqual(texts(in: renders.revisit(changed: Renderer.shared.pendingChanges)), ["First", "Second"])
     }

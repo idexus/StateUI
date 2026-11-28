@@ -331,7 +331,7 @@ final class GestureTests: XCTestCase {
         XCTAssertEqual(target?.properties["allowsDrop"], .bool(true),
                        "a view that handles a drop is a view that allows one")
 
-        renders.fire(target?.events?["dropped"] ?? -1, with: [.string("Alpha")])
+        renders.fire(target?.events?["textDropped"] ?? -1, with: [.string("Alpha")])
         XCTAssertEqual(dropped, ["Alpha"])
     }
 }

@@ -502,9 +502,9 @@ extension View {
     public func onDropped(_ handler: @escaping @MainActor (String) throws -> Void) -> Modified {
         modified {
             $0.write(ViewContract.allowsDrop, true)
-            $0.addHandler(ViewContract.dropped.token) {
+            $0.addHandler(ViewContract.textDropped.token) {
                 if let text = MemberValues.carried(
-                    EventBuffer.current, by: ViewContract.dropped.name, as: String.self) {
+                    EventBuffer.current, by: ViewContract.textDropped.name, as: String.self) {
                     try handler(text)
                 }
             }
@@ -516,9 +516,9 @@ extension View {
     public func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Modified {
         modified {
             $0.write(ViewContract.allowsDrop, true)
-            $0.addHandler(ViewContract.dropped.token, gate: .own(policy)) {
+            $0.addHandler(ViewContract.textDropped.token, gate: .own(policy)) {
                 if let text = MemberValues.carried(
-                    EventBuffer.current, by: ViewContract.dropped.name, as: String.self) {
+                    EventBuffer.current, by: ViewContract.textDropped.name, as: String.self) {
                     try await handler(text)
                 }
             }
@@ -529,9 +529,9 @@ extension View {
     public func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Modified {
         modified {
             $0.write(ViewContract.allowsDrop, true)
-            $0.addHandler(ViewContract.dropped.token, gate: .shared(gate)) {
+            $0.addHandler(ViewContract.textDropped.token, gate: .shared(gate)) {
                 if let text = MemberValues.carried(
-                    EventBuffer.current, by: ViewContract.dropped.name, as: String.self) {
+                    EventBuffer.current, by: ViewContract.textDropped.name, as: String.self) {
                     try await handler(text)
                 }
             }

@@ -590,7 +590,7 @@ class WinUIView {
         case .ended: .dragEnded
         case .over: .dragOver
         case .left: .dragLeft
-        case .dropped: .dropped(words)
+        case .dropped: .textDropped(words)
         }
         heardDrag(input)
     }

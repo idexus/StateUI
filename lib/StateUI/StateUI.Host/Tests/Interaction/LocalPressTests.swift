@@ -91,7 +91,7 @@ final class LocalPressTests: XCTestCase {
                     .width(100).height(40)
                     .interaction(.press(values: .translation) { press in
                         asked.presses.append(press)
-                        return PresentationOffset(translation: press.displacement)
+                        return PresentationOffset(translation: press.total)
                     })
             }
             .node
@@ -106,7 +106,7 @@ final class LocalPressTests: XCTestCase {
         }
 
         XCTAssertEqual(asked.presses.map(\.phase), [.began, .changed], "once a frame")
-        XCTAssertEqual(asked.presses.last?.displacement, Point(x: 50, y: 10))
+        XCTAssertEqual(asked.presses.last?.total, Point(x: 50, y: 10))
         XCTAssertEqual(asked.presses.last?.normalizedLocation, Point(x: 1, y: 0.5))
         XCTAssertEqual(view.drawingTransform.translationX, 50)
 
@@ -137,8 +137,8 @@ final class LocalPressTests: XCTestCase {
         // forty from the middle halved, and ten back: 50 + 40 / 2 - 10 / 2.
         press(.changed, at: Point(x: 65, y: 20), on: view)
 
-        XCTAssertEqual(asked.presses.last?.location, Point(x: 90, y: 20))
-        XCTAssertEqual(asked.presses.last?.displacement, .zero)
+        XCTAssertEqual(asked.presses.last?.at, Point(x: 90, y: 20))
+        XCTAssertEqual(asked.presses.last?.total, .zero)
     }
 
     /// A VIEW THAT HEARS TAPS HEARS ITS PRESS BY THEM: it asks for no second listening, which would tell each

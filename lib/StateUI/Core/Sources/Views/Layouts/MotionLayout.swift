@@ -536,7 +536,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
     ///     MotionLayout(icons, id: \.name, parameters: $board) { icon in
     ///         IconView(icon).interaction(.drag(.all, begins: .longPress))
     ///     } placements: { context, board in … }
-    ///     .onItemDragged { drag in move(drag.id, to: slot(at: drag.at, in: drag.room)) }
+    ///     .onItemDragged { drag in move(drag.id, to: slot(at: drag.at, in: drag.bounds)) }
     ///
     /// - Parameter handler: what to run, given the drag.
     /// - Returns: the layout, telling the drag.

@@ -66,7 +66,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   frame by frame as it moves is an engine sampling it and writing a state, as above. The way back runs when the
   result itself is written - by the user through a control, or by the program - and never on a frame of the
   result's animation, so a rounded result no longer rounds its source while it travels. A conversion with no `back:`
-  is read-only: a write to it is refused and said, and a movement of it answers `.notStarted(.readOnlyDerived)`. A
+  is read-only: a write to it is refused and said, and a movement of it answers `.notStarted(.readOnlyConversion)`. A
   program's write to a result is one the conversion gives back unchanged, or it is refused. A conversion's closures
   read only the states they are handed and write none.
 - **A walked state crosses to an application's control as `.animated`.** `StatePassage.journey` is
@@ -104,7 +104,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `motion.velocity` are where it stands, `motion.update(value:velocity:)` shows a frame and `motion.finish()` lands it
   and ends the movements waiting on it. An engine that wrote `journey.value` and `journey.velocity` under
   `.engine(tracking:)` moves there. A state has one animator: two, or one beside a `.motionLaw(_:for:)` of the state,
-  disagree - none animates, writes land at once, a movement is refused `.notStarted(.conflictingMotion)` and both
+  disagree - none animates, writes land at once, a movement is refused `.notStarted(.conflictingDeclarations)` and both
   places are said. `move(to:_:)` with a motion of its own is refused on such a state as
   `.notStarted(.incompatibleAnimator)`, and `move(to:)` hands the destination to the engine. Its view gone, the
   movements handed to it end `.detached` and the state is the host's to move again. `@State(animatedBy: .engine)`,
@@ -276,6 +276,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `HostConnectivityInfo(networkAccess:transports:)` reports them, a drag's ways are `HostDrag.orientations`, a
   text's role `TextLook.role` (`standing(roleSize:roleWeight:)`), a scroll target's `ItemsScrollTarget.alignment`
   and a menu's opening `ResolvedButtonMenuOpening(holdsMenu:clicks:opening:)`.
+- **Events and fields say what they carry.** A text dropped on a view is heard by `ViewContract.textDropped`,
+  where it was `dropped` - `.onDropped` stays, beside `filesDropped`; the items an `ItemsView` holds standing are
+  told by `ItemsViewContract.itemsReachChanged`, where it was `realizedChanged`; a dragged item's bounds and a press's
+  place and travel are `ItemDragUpdate.bounds`, `PressUpdate.at` and `PressUpdate.total`, where they were `room`,
+  `location` and `displacement`; and a television is `FormFactor.television`, where it was `.tv`. The contracts'
+  members follow, and with them the dictionary's pages and every host's marks. For a host, a heard drop is
+  `HeardInput.textDropped(_:)`, where it was `dropped(_:)`, and a press is made by
+  `PressUpdate(phase:at:total:velocity:bounds:)`.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and
@@ -509,7 +517,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `convert(_:motion:)` are gone: declare the law for the binding. A field takes its own,
   `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one binding are
   said once: until they agree its writes land at once and a movement of it answers the new
-  `.notStarted(.conflictingMotion)`, `.none` alone going through.
+  `.notStarted(.conflictingDeclarations)`, `.none` alone going through.
 - **A view's property is read by its key: `samples(_:_:_:)` and `samples(_:into:_:)`.** `Slider($level).samples(\.value)
   { shown in … }` hands the closure what the thumb shows, on its way too, and `.samples(\.width, into: $shown,
   .every(.milliseconds(100)))` reads it into a state at a cadence. The key is a key of `SampleKeys`, so a
@@ -528,7 +536,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   where it last stood, the state holding that value as the call returns; it throws, and the movement goes on, where
   the state refuses that value or is a conversion's result with no way back, and a state at rest is left alone.
   A movement of a conversion's result goes back to
-  its sources by `back:`, whole or not at all; with none it answers `.notStarted(.readOnlyDerived)` before anything
+  its sources by `back:`, whole or not at all; with none it answers `.notStarted(.readOnlyConversion)` before anything
   is written.
 - **A control on a field that is an axis is that axis.** `Slider($table.zoom)` beside a layout on `$table` shows the
   field on every frame of its way, a drag of it moves that axis alone, and a movement or a stop through

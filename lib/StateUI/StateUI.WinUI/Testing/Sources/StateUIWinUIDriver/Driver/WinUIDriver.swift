@@ -570,7 +570,7 @@ final class WinUIDriver: HostDriver {
         }
         let landing = try taking(target)
         landing.heardDrag(.dragOver)
-        landing.heardDrag(.dropped(words))
+        landing.heardDrag(.textDropped(words))
         source.heardDrag(.dragEnded)
     }
 }
