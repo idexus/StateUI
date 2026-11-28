@@ -365,9 +365,9 @@ final class CarriedStateTests: XCTestCase {
     }
 
     /// A HOST WRITE ASKS AT ONCE, like every other write: there is no cadence
-    /// on a state at all. What a view asks for is a READING of where a walked
+    /// on a state at all. What a view asks for is a READING of where an animated
     /// value has got to, into a state of its own - `.samples(_:into:_:)`, in
-    /// Sampling.swift - and the source goes on saying its destination.
+    /// VisualElement+Readings.swift - and the source goes on saying its destination.
     func testAHostWriteAsksAtOnce() {
         let value = State(wrappedValue: 0.0)
         let builds = Builds()

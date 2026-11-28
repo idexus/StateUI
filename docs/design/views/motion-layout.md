@@ -423,7 +423,7 @@ generic over `LayoutAxes`, and asks its binding for where the channel shows
 the parameters, where they are going, and the tie to its element.
 
 The trap is a state made for nothing - `@State private var still = 0.0` lent
-as parameters: a channel on the host, a consumer registered, a lane walked
+as parameters: a channel on the host, a consumer registered, a lane animated
 that no arithmetic reads.
 
 ## An axis

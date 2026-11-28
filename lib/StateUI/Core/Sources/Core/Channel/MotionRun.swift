@@ -68,7 +68,7 @@ public final class MotionRun {
         }
     }
 
-    /// The number an result crosses as: its place among every result a host can say - written out, so an result
+    /// The number a result crosses as: its place among every result a host can say - written out, so a result
     /// added is one the compiler asks for here, and `MotionRunTests` holds it to its place.
     static func code(of result: HostMotionResult) -> Double {
         switch result {

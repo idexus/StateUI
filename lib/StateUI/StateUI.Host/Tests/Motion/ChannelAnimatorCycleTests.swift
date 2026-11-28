@@ -156,8 +156,8 @@ final class ChannelAnimatorCycleTests: XCTestCase {
     }
 }
 
-/// The state the page shows, and whether an animator stands for it - one that finishes at once, or one that walks
-/// on and never finishes.
+/// The state the page shows, and whether an animator stands for it - one that finishes at once, or one that
+/// animates on and never finishes.
 @MainActor
 private final class Model {
     @State var drift = 0.2

@@ -70,7 +70,7 @@ slot in the cycle's answer (`HostCycleResult.stirred`); it never answers
   the host says a room        slot's stamp moves, a turn is asked for
   the cycle                   the entry runs: the slot stirred
   the host, after the cycle   asks the program of each stirred slot, presents what moved
-  a frame of the parameters   no cycle: the host asks at the sample its channel walked
+  a frame of the parameters   no cycle: the host asks at the sample its channel animated
 ```
 
 A layout built again is a program in the patch, and its new entry runs in

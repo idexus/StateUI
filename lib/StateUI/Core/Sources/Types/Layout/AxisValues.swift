@@ -5,9 +5,9 @@
 /// under the user's hand (`Interaction.snaps(_:)`), where a motion layout's arithmetic is asked (`keyframes:`) and
 /// where its segments begin (`segments:`). This library's own.
 ///
-///     .value($x, gesture: hand).range(0...3).snaps([1, 2])        // 0, 1, 2, 3
-///     .value($x, gesture: hand).range(0...3).snaps(.endpoints)    // 0, 3
-///     .value($x, gesture: hand).range(0...3).snaps(.every(1))     // 0, 1, 2, 3
+///     .value($x, gesture: hand).range(0...3).snaps([1, 2])      // 0, 1, 2, 3
+///     .value($x, gesture: hand).range(0...3).snaps(.endpoints)  // 0, 3
+///     .value($x, gesture: hand).range(0...3).snaps(.every(1))   // 0, 1, 2, 3
 ///
 /// A value given no snaps rests wherever its throw ends inside its range.
 /// Design: docs/design/views/motion-layout.md#an-axis
