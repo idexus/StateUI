@@ -18,7 +18,7 @@ WinUI's frame clock, and the pump. Its turn is the one every runtime keeps
 when the core needs one, the handlers the render created, and then the acts -
 on the interface their handler has just changed. A turn asked for inside a
 turn runs when it ends, and an event raised while a patch applies waits for
-the patch. What the renderer adds is WinUI's, as the runtime's
+the patch. What the runtime adds is WinUI's, as its
 `RuntimeToolkit`: the window, its sheets and its chrome shown after a render
 that touched the chrome and after a frame that moved it, and the acts
 performed.
@@ -255,7 +255,7 @@ WinUI's own dialog, over the window that asked when its turn comes - where
 the act names none, the window the user is in, the one activated last, else
 the first - and its call waits under a ticket the
 dialog hands back as the user answers; a ticket is one number across the
-process, so an answer that arrives after its renderer has gone answers
+process, so an answer that arrives after its runtime has gone answers
 nothing of another's. Questions are asked one at a time, in the order the
 application asked them, by the host layer's queue ([questions for the
 user](../../host/runtime.md#questions-for-the-user)): the next shows once the

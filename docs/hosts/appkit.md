@@ -11,7 +11,7 @@ control belongs, so a gap is visible rather than silent.
 
 ```text
 lib/StateUI/StateUI.AppKit/
-  Sources/    StateUIAppKit: the renderer, windows, sessions and the registry
+  Sources/    StateUIAppKit: the runtime, windows, sessions and the registry
   Tests/      the host's suite
 apps/<App>/Platforms/AppKit/
   main.swift                   the application's AppKit head

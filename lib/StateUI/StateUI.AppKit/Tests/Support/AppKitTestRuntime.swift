@@ -9,7 +9,7 @@ import XCTest
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIAppKit
 
-/// The renderer every test here drives.
+/// The runtime every test here drives.
 ///
 /// IT ANSWERS FOR THE MACHINE ITSELF, so no test reads what the machine
 /// happens to be set to. `AppKitRuntime` asks macOS whether it should reduce

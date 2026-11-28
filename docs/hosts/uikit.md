@@ -13,7 +13,7 @@ so a gap is visible rather than silent.
 
 ```text
 lib/StateUI/StateUI.UIKit/
-  Sources/    StateUIUIKit: the renderer, scenes and windows, pages, controls and the registry
+  Sources/    StateUIUIKit: the runtime, scenes and windows, pages, controls and the registry
   Tests/      the host's suite - an application of tests, run on a simulator
 apps/<App>/Platforms/UIKit/
   main.swift        the application's UIKit head

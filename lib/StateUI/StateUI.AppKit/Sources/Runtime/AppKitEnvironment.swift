@@ -62,7 +62,7 @@ final class AppKitEnvironment {
             MainActor.assumeIsolated { self?.changed { $0.reportBattery() } }
         })
 
-        // A C callback carries no capture: the environment rides in the context pointer; the renderer keeps it.
+        // A C callback carries no capture: the environment rides in the context pointer; the runtime keeps it.
         let notify: IOPowerSourceCallbackType = { context in
             guard let context else { return }
             let environment = Unmanaged<AppKitEnvironment>.fromOpaque(context).takeUnretainedValue()

@@ -11,7 +11,7 @@ extension AppKitRegistrations {
     ///
     /// What crosses is the FILE'S NAME, so the view is handed the name and
     /// resolves it through the picture the host gave it - the resources and
-    /// the cache over them are the renderer's, and a registration is made once
+    /// the cache over them are the runtime's, and a registration is made once
     /// for the whole process.
     static func pictures(_ registry: Registry<NSView>) {
         registry.add(ImageContract.self, create: { _ in AppKitImageView() }) { image in

@@ -151,7 +151,7 @@ final class WinUIRuntimeTests: XCTestCase {
         }
     }
 
-    /// The accessibility settings are Windows' own: less motion where its animations are off, as the renderer reads
+    /// The accessibility settings are Windows' own: less motion where its animations are off, as the runtime reads
     /// them for its own motion, and the scale of the system's words, never below 1.
     func testThePageReadsWindowsAccessibilitySettings() {
         onUIThread {

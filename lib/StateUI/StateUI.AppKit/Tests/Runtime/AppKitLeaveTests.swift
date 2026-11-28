@@ -133,7 +133,7 @@ final class AppKitLeaveTests: XCTestCase {
         }
     }
 
-    /// A drag comes over DropPage's target, the target leaves, and `end` ends the drag: the renderer alive, its
+    /// A drag comes over DropPage's target, the target leaves, and `end` ends the drag: the runtime alive, its
     /// view is let go of.
     @MainActor
     private func targetLeavesUnderADrag(

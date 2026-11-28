@@ -114,7 +114,7 @@ extension WinUIElement {
         (view ?? parent?.nearestView)?.invalidateMeasure()
     }
 
-    /// Hands the scroller's reports to this element, and its wish for the display's frames to the renderer.
+    /// Hands the scroller's reports to this element, and its wish for the display's frames to the runtime.
     private func follow(_ scroll: WinUIScrollView) {
         scroll.onOffsetChanged = { [weak self] old, new in self?.scrolled(from: old, to: new) }
         scroll.onScrollStopped = { [weak self] in self?.send(.scrollStopped, []) }

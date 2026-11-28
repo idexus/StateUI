@@ -37,11 +37,11 @@ The process outlives its activity. Android makes an activity again - for a
 new configuration - while the scene stands, and every connection makes
 another independent scene, so a later activity takes over the scene the one
 before showed, with its state: the previous tree leaves, letting go of the
-old activity's views, and a renderer of the new activity's own, whose intake
+old activity's views, and a runtime of the new activity's own, whose intake
 holds no message yet, asks for the whole tree, and the scenes kept pass to
 it. An activity that handles a new density itself - the display's size,
 another screen - takes the same road in its own root: pixels a point are read
-once, at a renderer's start, so a new density makes the window again at it.
+once, at a runtime's start, so a new density makes the window again at it.
 Back finishes the activity: the user closed its window, which hears it is
 going, and its scene that the window closed, and the scene ends with it. The
 launcher's next activity finds none standing: the scenes kept come back, as
@@ -135,7 +135,7 @@ one starts. The network needs `ACCESS_NETWORK_STATE`, which every head's manifes
 asks for; without it the network is reported unknown.
 
 The accessibility settings are read with them: less motion where the
-system's animations are off - the renderer's own reading for its motion -
+system's animations are off - the runtime's own reading for its motion -
 more contrast where Android says the user raised it (Android 14 on; none
 before), TalkBack where touch exploration is on, and the configuration's font
 scale. TalkBack, the animations' scale and the contrast are watched as the

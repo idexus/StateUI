@@ -10,7 +10,7 @@ import StateUIConformance
 import XCTest
 
 /// The smallest complete application around one piece of content: one
-/// scene, one window, one content page. Tests hand it to the renderer so the
+/// scene, one window, one content page. Tests hand it to the runtime so the
 /// content mounts where an application mounts it.
 func tree(_ content: HostPatch) -> HostPatch {
     var page = HostPatch(id: .named("page"), type: .page)

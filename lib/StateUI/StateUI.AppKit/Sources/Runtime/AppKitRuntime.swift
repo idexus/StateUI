@@ -189,12 +189,12 @@ final class AppKitRuntime {
         }
     }
 
-    /// The native image for one resource name, loaded once for this renderer.
+    /// The native image for one resource name, loaded once for this runtime.
     func image(named name: String) -> NSImage? {
         image(.file(name))
     }
 
-    /// The native image for a picture, made once for this renderer: a file of the application's, the SF Symbol for
+    /// The native image for a picture, made once for this runtime: a file of the application's, the SF Symbol for
     /// an icon, or the bytes decoded at a point a pixel. A symbol is a template, drawn in the color of what holds it.
     /// Reapplying an unchanged picture hands a native view the image it already shows, so nothing reads the file
     /// again, no measurement is forgotten and a bar or a tab row finds nothing changed. A drawing keeps no pixels of

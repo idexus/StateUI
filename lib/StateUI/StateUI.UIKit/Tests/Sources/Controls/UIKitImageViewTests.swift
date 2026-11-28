@@ -141,7 +141,7 @@ final class UIKitImageViewTests: XCTestCase {
         XCTAssertTrue(UIKitRuntime.glyph(picture, height: 20) === glyph, "its glyph made again while shown")
     }
 
-    /// The renderer's pictures hear the system say memory runs short.
+    /// The runtime's pictures hear the system say memory runs short.
     @MainActor
     func testTheHostsPicturesHearMemoryRunShort() {
         XCTAssertTrue(UIKitRuntime.pictures.hearsMemoryPressure)

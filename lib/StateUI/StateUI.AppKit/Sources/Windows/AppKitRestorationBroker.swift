@@ -7,7 +7,7 @@ import Foundation
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Hands each window AppKit restores to the renderer that stands - the system restores before the application
+/// Hands each window AppKit restores to the runtime that stands - the system restores before the application
 /// finishes launching, through a class.
 /// Design: docs/design/platforms/appkit/runtime.md#restored-windows
 @MainActor

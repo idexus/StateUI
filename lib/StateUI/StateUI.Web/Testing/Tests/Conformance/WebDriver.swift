@@ -179,7 +179,7 @@ final class WebDriver: HostDriver {
         written.lines
     }
 
-    /// The renderer of the case.
+    /// The runtime of the case.
     func running() throws -> WebRuntime {
         guard let runtime else { throw DriverCannot("reach a host before one starts") }
         return runtime

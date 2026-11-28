@@ -202,7 +202,7 @@ GNOME offers an application no share sheet: a share fails with that reason.
 A question - an alert, a confirmation, a choice of actions, a prompt - is
 libadwaita's `AdwAlertDialog` over the window, kept under a number its
 dialog's answer comes back with until the user answers; a number is one
-across the process, so an answer that arrives after its renderer has gone
+across the process, so an answer that arrives after its runtime has gone
 answers nothing of another's. The host layer shows one question at a time,
 as a desktop's sheets are, so a question asked while one shows waits for it
 to close. A

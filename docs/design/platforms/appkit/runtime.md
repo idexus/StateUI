@@ -85,7 +85,7 @@ Dock with no window open, open one more window of the group with no name.
 The system restores a Mac's windows itself: each window encodes its record's
 text (`KeptWindow`) as its restorable state, and the system hands it back
 to the restoration class before the application finishes launching, which
-gives it to the renderer (`AppKitRestorationBroker`). What happens to it then
+gives it to the runtime (`AppKitRestorationBroker`). What happens to it then
 is the host layer's, the same on every host whose platform restores windows
 ([restored windows](../../host/runtime.md#restored-windows)); AppKit makes
 the window it comes in, and hands the system none for a window refused, which

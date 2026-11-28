@@ -11,7 +11,7 @@ navigation model to reconcile with them.
 
 A window has one chrome: WinUI's `TitleBar`, across the top of a window
 whose content extends under its title bar, over a Mica backdrop, as
-Windows' own applications stand. The renderer composes it again from what
+Windows' own applications stand. The runtime composes it again from what
 the window shows after every render that changed what it is made of ([a
 render that touches the chrome](../../host/pages.md#a-render-that-touches-the-chrome)),
 and after every change the user makes that the application may not render

@@ -167,7 +167,7 @@ final class AppKitImageViewTests: XCTestCase {
         XCTAssertEqual(view.intrinsicContentSize, .zero)
     }
 
-    /// A picture is made once for the renderer, whatever it is: an icon or bytes handed again is the image already
+    /// A picture is made once for the runtime, whatever it is: an icon or bytes handed again is the image already
     /// shown, so a bar, a tab row or a card handed the same picture finds nothing changed.
     @MainActor
     func testEveryPictureIsMadeOnce() throws {
@@ -185,7 +185,7 @@ final class AppKitImageViewTests: XCTestCase {
         XCTAssertFalse(host.image(.icon(.add)) === host.image(.icon(.remove)), "each icon its own")
     }
 
-    /// A picture something still shows is the same picture asked for again, even after the renderer's cache let go
+    /// A picture something still shows is the same picture asked for again, even after the runtime's cache let go
     /// of what it kept, as it does when the system says memory runs short: a view handed it again finds nothing
     /// changed.
     @MainActor
@@ -246,7 +246,7 @@ final class AppKitImageViewTests: XCTestCase {
         XCTAssertEqual(made, ["small", "large", "large"], "the large one kept nothing, the small one stayed")
     }
 
-    /// The renderer's cache hears the system say memory runs short; a cache made alone keeps by its budget alone.
+    /// The runtime's cache hears the system say memory runs short; a cache made alone keeps by its budget alone.
     @MainActor
     func testTheHostsPicturesHearMemoryRunShort() {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)

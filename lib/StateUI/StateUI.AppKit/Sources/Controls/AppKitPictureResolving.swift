@@ -6,7 +6,7 @@ import AppKit
 
 @_spi(Host) import StateUIHost
 
-/// A view that draws pictures, given the renderer's way to resolve one - a file, an icon or bytes.
+/// A view that draws pictures, given the runtime's way to resolve one - a file, an icon or bytes.
 /// Design: docs/design/platforms/appkit/views.md#pictures
 @MainActor
 protocol AppKitPictureResolving: NSView {

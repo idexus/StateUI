@@ -111,7 +111,7 @@ final class AndroidRuntime {
         let previous = shared
         let sceneStands = previous?.runtime.tree.root?.children.contains { $0.type == .scene } == true
         previous?.runtime.tree.root?.leave()
-        // What the renderer before laid in its root leaves with its tree: the same root, at a new density, holds the
+        // What the runtime before laid in its root leaves with its tree: the same root, at a new density, holds the
         // new window alone.
         if let previous { Java.call(previous.root.reference, JavaAPI.removeAllViews) }
 

@@ -15,7 +15,7 @@ import AppKit
 /// event leaves as the raise every `HostEvents.on` already hears.
 ///
 /// The performers live here rather than on the performer itself because an
-/// application registers them before any renderer exists, and the renderer is
+/// application registers them before any runtime exists, and the runtime is
 /// what turns an aimed act's identity back into a view.
 @MainActor
 enum AppKitInterop {

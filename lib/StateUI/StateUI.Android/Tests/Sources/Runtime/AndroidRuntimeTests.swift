@@ -286,7 +286,7 @@ final class AndroidRuntimeTests: XCTestCase {
         }
     }
 
-    /// A renderer started on the root another laid out - the activity's, at a new density - stands there alone: what
+    /// A runtime started on the root another laid out - the activity's, at a new density - stands there alone: what
     /// the one before laid in it leaves with that one's tree, whatever density the device stands at.
     func testAHostStartedOnALaidOutRootStandsThereAlone() {
         onMainActor {
@@ -449,7 +449,7 @@ final class AndroidRuntimeTests: XCTestCase {
     }
 
     /// The accessibility settings reported are the device's: less motion where the system's animations are off, as
-    /// the renderer reads them for its own motion, no screen reader under a test, and the scale of the system's words.
+    /// the runtime reads them for its own motion, no screen reader under a test, and the scale of the system's words.
     func testTheHostReportsTheAccessibilitySettings() {
         onMainActor {
             HostBoundary.setAccessibilityInfo(HostAccessibilityInfo(

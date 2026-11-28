@@ -7,7 +7,7 @@ import Foundation
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Restores a window AppKit kept: its record, read from the text the window wrote, handed to the renderer.
+/// Restores a window AppKit kept: its record, read from the text the window wrote, handed to the runtime.
 @MainActor
 final class AppKitWindowRestorer: NSObject, NSWindowRestoration {
     static let keptWindowKey = "StateUI.RestorationRecord"

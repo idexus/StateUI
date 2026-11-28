@@ -879,7 +879,7 @@ final class AppKitContainerTests: XCTestCase {
         return box
     }
 
-    /// A renderer showing `layout` arranged in a room of `size`.
+    /// A runtime showing `layout` arranged in a room of `size`.
     @MainActor
     private func arranged(_ layout: HostPatch, in size: NSSize) -> AppKitRuntime {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)

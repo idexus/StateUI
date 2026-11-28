@@ -17,9 +17,9 @@ extension AppKitElement {
             made: element.made
         ) {
             // A picture crosses as a file NAME, and the files are the
-            // renderer's: it holds the resource directory and the cache over
+            // runtime's: it holds the resource directory and the cache over
             // it. A registration is made once for the process and has no
-            // renderer to ask, so a view that draws pictures is given the way
+            // runtime to ask, so a view that draws pictures is given the way
             // to resolve one here, where it is made.
             if let drawing = registered as? any AppKitPictureResolving {
                 drawing.picture = { [weak self] picture in self?.host?.image(picture) }

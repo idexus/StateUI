@@ -18,10 +18,10 @@ picture costs the pixels it holds: a bitmap its own, a glyph those of its
 picture, a drawing or a symbol none.
 
 The cache decides alone what it keeps, so the same pictures asked for in the
-same order keep the same ones on every machine. The renderer lets go of
+same order keep the same ones on every machine. The runtime lets go of
 everything it kept when the system says memory runs short
 (`letGoOfKeptWhenMemoryRunsShort`, libdispatch's memory pressure source),
-and at no other time; a cache no renderer made, as a test makes one, keeps
+and at no other time; a cache no runtime made, as a test makes one, keeps
 by its budget alone.
 
 The budget holds the largest page of pictures the Gallery shows - its home
