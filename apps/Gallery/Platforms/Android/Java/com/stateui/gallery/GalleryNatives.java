@@ -31,7 +31,7 @@ final class GalleryNatives {
     /** A map's user tapped it, where the place under the finger is. */
     static native void locationTapped(long control, double latitude, double longitude);
 
-    /** A map's user chose the marker of {@code number}. */
+    /** A map's user selected the marker of {@code number}. */
     static native void markerSelected(long control, long number);
 
     /** A map's user asked for the details of the marker of {@code number}. */

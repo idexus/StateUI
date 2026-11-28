@@ -76,14 +76,14 @@ struct MenuPage: View {
         VStack {
             MenuRow("Home") { nav.open(.home) }
                 .icon(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
-                .chosen(nav.showing(.home))
+                .current(nav.showing(.home))
 
             // One row per group, built from the catalog - so a new group is a
             // line there rather than a change here.
             ForEach(catalog.groups, id: \.route) { group in
                 MenuRow(group.title) { nav.openGroup(group.route) }
                     .icon(group.icon)
-                    .chosen(nav.showingGroup(group.route))
+                    .current(nav.showingGroup(group.route))
             }
 
             // A row the menu lists only when it is told to. The page behind it
@@ -93,7 +93,7 @@ struct MenuPage: View {
             if listsHiddenRow {
                 MenuRow("Not in the list") { nav.open(.hidden) }
                     .icon(ImageSource(light: "nav_hidden.png", dark: "nav_hidden_dark.png"))
-                    .chosen(nav.showing(.hidden))
+                    .current(nav.showing(.hidden))
             }
 
             // A row with no fixed place to go: it pushes a sample chosen at
@@ -102,7 +102,7 @@ struct MenuPage: View {
             MenuRow("Surprise me") { nav.surprise(from: catalog, on: device) }
                 .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
         }
-        // Clear of the pane's edges, so the chosen row's fill stands inside it.
+        // Clear of the pane's edges, so the current row's fill stands inside it.
         .padding(horizontal: 10, vertical: 8)
     }
 

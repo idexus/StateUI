@@ -100,10 +100,10 @@ extension WebDriver {
             guard try WebBrowser.evaluate(painted, on: e) != nil else { return nil }
             return try color(painted, on: e).map { Material.color($0).memberValue }
         case (.selectedTab, is WebTabView):
-            let chosen = try WebBrowser.number(
+            let selected = try WebBrowser.number(
                 "[...e.querySelectorAll(':scope > .stateui-tab-strip > [role=tab]')].findIndex((t) => t.ariaSelected === 'true')",
                 on: e)
-            return .some(chosen.flatMap { $0 < 0 ? nil : Int($0).memberValue })
+            return .some(selected.flatMap { $0 < 0 ? nil : Int($0).memberValue })
         case (.selectionMode, is WebItemsView):
             let mode = try WebBrowser.evaluate("e.getAttribute('role') === 'list' ? 'none' : e.ariaMultiSelectable === 'true' ? 'multiple' : 'single'", on: e)
             return (mode == "none" ? SelectionMode.none : mode == "multiple" ? .multiple : .single).memberValue

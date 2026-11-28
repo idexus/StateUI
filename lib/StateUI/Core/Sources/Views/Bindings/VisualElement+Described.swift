@@ -21,7 +21,7 @@ extension VisualElement {
         }
     }
 
-    /// The same, for a whole number - a choice's place.
+    /// The same, for a whole number - a selection's place.
     func described(
         _ property: PropertyKey, read: @escaping @MainActor () -> Int, write: @escaping @MainActor (Int) -> Void,
         on event: EventKey

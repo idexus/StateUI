@@ -107,14 +107,14 @@ final class ResourceTests: XCTestCase {
     }
 
     /// The menu is a page and its selected section is application state. A
-    /// chosen row writes its fill over the shared style, so the invariant
-    /// worth pinning is that chosen and resting rows render differently.
-    func testTheChosenMenuRowIsDrawnDifferentlyFromTheRest() {
-        func drawn(chosen: Bool) -> Node {
-            MenuRow("Layout", action: {}).icon("nav_layout.png").chosen(chosen).body.node
+    /// current row writes its fill over the shared style, so the invariant
+    /// worth pinning is that current and resting rows render differently.
+    func testTheCurrentMenuRowIsDrawnDifferentlyFromTheRest() {
+        func drawn(current: Bool) -> Node {
+            MenuRow("Layout", action: {}).icon("nav_layout.png").current(current).body.node
         }
 
-        XCTAssertNotEqual(drawn(chosen: true).properties["background"], drawn(chosen: false).properties["background"],
+        XCTAssertNotEqual(drawn(current: true).properties["background"], drawn(current: false).properties["background"],
                           "the row you are on looks like every other row")
     }
 }

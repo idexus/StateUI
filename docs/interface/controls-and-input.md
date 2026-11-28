@@ -442,7 +442,7 @@ VStack {
 
 The application owns the selected value: one choice of several is a picker,
 offered as radio buttons where `.radio` says so, and the one state holding its
-selection. `.onSelectionChanged` hears the user's choice after the state's
+selection. `.onSelectionChanged` hears the user's selection after the state's
 write, and its handler reads the value from the state. Range bounds are semantic constraints and are not
 animated presentation values.
 
@@ -790,7 +790,7 @@ in the Mac application's. Without them the position is never drawn.
 `ItemsView` shows items with the platform's own collection. StateUI says
 which items there are and builds an item as the platform's collection comes
 near it - the items around those the platform holds in its cells;
-the platform scrolls, reuses its cells, shows the user's choice and tells
+the platform scrolls, reuses its cells, shows the user's selection and tells
 assistive technology about the items:
 
 ```swift
@@ -853,7 +853,7 @@ one, or a row of a grid that fills.
 `ItemsView(sections:)` takes `ItemsSection`s, each known by its `.id` and each
 with a `.header` and a `.footer`; `.header` and `.footer` on the list stand
 before and after everything. An item's value stands once in the whole list,
-whatever section holds it: a choice, an activation and `scroll(to:)` name the
+whatever section holds it: a selection, an activation and `scroll(to:)` name the
 item alone, and an item moved to another section is the same item. Where one
 thing shows in two sections - a favorite among all the contacts - give each
 row its own id, the section's and the thing's together.

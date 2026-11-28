@@ -920,7 +920,7 @@ int32_t stateui_winui_menu_shown(char *utf8, int32_t capacity);
 int32_t stateui_winui_menus_items(StateUIObjectRef element, char const *what, char *utf8, int32_t capacity);
 
 /// A picker as its `StateUIPickerKind` says: WinUI's ComboBox, a SelectorBar of segments or RadioButtons - its
-/// choices, the one chosen (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
+/// choices, the one selected (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
 /// placeholder while none is, its choices across it (a `StateUITextAlignment`), and its list opening and closing told through
 /// `presented`.
 StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind);
@@ -1378,7 +1378,7 @@ void stateui_winui_split_set_pane_grounds(StateUIObjectRef split, StateUIGround 
 bool stateui_winui_window_shows_keys(StateUIObjectRef window);
 
 /// A tabbed view's row of tabs: a SelectorBar, each tab with its title and the files its picture may stand in -
-/// each ended by a line feed, empty for none - `selected` chosen.
+/// each ended by a line feed, empty for none - the one at `selected` selected.
 StateUIObjectRef stateui_winui_tabs_make(int64_t view);
 void stateui_winui_tabs_set(StateUIObjectRef tabs, char const *const *titles, char const *const *icons, int32_t count,
                             int32_t selected);

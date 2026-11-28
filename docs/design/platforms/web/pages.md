@@ -376,7 +376,7 @@ one - the window bar's own look where nothing is said - so under the window's
 bar it stands as one with it; its words, as the window bar's, are the color
 the tree writes, else light on a dark band and dark on a light one
 (`BandTextColor`). Each tab is a button with the role of a tab - its page's picture, where
-it has one, beside its name - the chosen one selected; the chosen page shows and the others stand beside it covered, kept
+it has one, beside its name - the selected one marked selected; the selected page shows and the others stand beside it covered, kept
 as they stood, scrolled where the user left them. A covered page is laid out
 unseen - it takes no touch, no keyboard and no assistive technology - so a
 page sized by its own frame knows it before it shows, rather than standing a

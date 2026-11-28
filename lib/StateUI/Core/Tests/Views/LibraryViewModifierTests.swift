@@ -13,13 +13,13 @@ final class LibraryViewModifierTests: XCTestCase {
     /// A LIBRARY VIEW TAKES ITS OWN MODIFIERS AFTER EVERY VIEW'S: one view either way, what every view's modifier
     /// wrote standing on its placeholder.
     func testALibraryViewTakesItsOwnModifiersAfterEveryViews() {
-        let chosen = State<Int?>(wrappedValue: nil)
+        let selected = State<Int?>(wrappedValue: nil)
         let turn = State(wrappedValue: 0.0)
         let shown = State(wrappedValue: 0)
 
         let lists = [
-            ItemsView([1, 2]) { Text("\($0)") }.margin(8).selection(chosen.projectedValue).node,
-            ItemsView([1, 2]) { Text("\($0)") }.selection(chosen.projectedValue).margin(8).node,
+            ItemsView([1, 2]) { Text("\($0)") }.margin(8).selection(selected.projectedValue).node,
+            ItemsView([1, 2]) { Text("\($0)") }.selection(selected.projectedValue).margin(8).node,
         ]
         let galleries = [
             GalleryView([1, 2]) { Text("\($0)") }.margin(8).position(shown.projectedValue).node,

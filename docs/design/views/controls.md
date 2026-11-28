@@ -21,7 +21,7 @@ What gives a control its purpose - a label's text, a picker's options, a
 path's outline, an image's source - goes in the initializer; everything else is
 a modifier (composition.md, what goes in the initializer). A control's purpose
 value, a value or a state, goes in its initializer alone; a picker takes its
-values and the state holding the chosen one together
+values and the state holding the selected one together
 (bindings.md, the purpose value is the initializer's).
 
 ## Closed vocabularies are numbered here

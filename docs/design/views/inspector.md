@@ -13,7 +13,7 @@ scene that may show it in a window of its own,
 
 Each render is listed as it happens: what caused it, which road it took, how
 long describing it took in Swift and applying it took in the host, in
-microseconds, and how many composed views it built and carried. A chosen
+microseconds, and how many composed views it built and carried. A selected
 render shows its tree - every composed view it reached, built with the reason
 it could not be carried, carried whole, or walked past on the way to one below
 it - with each one's time, its own and with what is under it. Its Complaints,

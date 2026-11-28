@@ -6,7 +6,7 @@ struct Row: View {
     let pass: InspectedPass
     let scene: ElementID
     let index: Int?
-    let chosen: Bool
+    let selected: Bool
 
     var body: some View {
         let mine = pass.entries.filter { $0.scene == scene }
@@ -32,6 +32,6 @@ struct Row: View {
         }
         .spacing(1)
         .padding(horizontal: 8, vertical: 4)
-        .background(chosen ? Look.chosen : .transparent)
+        .background(selected ? Look.selected : .transparent)
     }
 }

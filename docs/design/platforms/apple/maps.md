@@ -11,7 +11,7 @@ It shows the region the tree gives it or an act slides it to - the circle its
 shorter side spans (`MapFramingArithmetic`) - the kind of map, traffic where the map has
 roads, the user's own place once the user lets it be known, and its markers as
 MapKit's markers: one kept for each child for as long as the child lives, its
-values taken again as they change, chosen and opened on the marker. What the
+values taken again as they change, selected and opened on the marker. What the
 map shows is read back the same way: the region its shorter side holds, the
 kind drawn, whether traffic shows.
 

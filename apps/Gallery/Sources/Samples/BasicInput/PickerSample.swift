@@ -1,6 +1,6 @@
 import StateUI
 
-/// One value chosen out of a list - offered as a menu, as segments or as radio buttons - opened by the user or by a
+/// One value selected out of a list - offered as a menu, as segments or as radio buttons - opened by the user or by a
 /// button.
 struct PickerSample: SampleContent, ExampleContent {
     // listing: PickerSample
@@ -9,7 +9,7 @@ struct PickerSample: SampleContent, ExampleContent {
         case small, medium, large
     }
 
-    /// The value chosen, nil while none is.
+    /// The value selected, nil while none is.
     @State private var size: SizeChoice? = .medium
     @State private var opened = 0
     @State private var showing = false
@@ -20,12 +20,12 @@ struct PickerSample: SampleContent, ExampleContent {
 
     static let id = "picker"
     static let title = "Picker"
-    static let summary = "One value chosen out of a list, as a menu, as segments or as radio buttons."
+    static let summary = "One value selected out of a list, as a menu, as segments or as radio buttons."
 
     // listing: PickerSample
     var body: some View {
         VStack {
-            // The choice and the count are read here, so a pick builds this
+            // The selection and the count are read here, so a pick builds this
             // closure - and a write of OURS raises no event at all.
             DebugInfoLabel()
 
@@ -46,7 +46,7 @@ struct PickerSample: SampleContent, ExampleContent {
                     .horizontalAlignment(.center)
             }
 
-            // The same choice, offered as segments and as radio buttons.
+            // The same selection, offered as segments and as radio buttons.
             Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.segments")
                 .accessibilityLabel("Size as segments")
@@ -57,7 +57,7 @@ struct PickerSample: SampleContent, ExampleContent {
                 .accessibilityLabel("Size as radio buttons")
                 .kind(.radio)
 
-            Text(size.map { "Chosen: \($0)" } ?? "Nothing chosen")
+            Text(size.map { "Selected: \($0)" } ?? "Nothing selected")
                 .fontSize(17)
                 .horizontalTextAlignment(.center)
 
@@ -71,18 +71,18 @@ struct PickerSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("The choice is one of the values, not a place in the list: "
-                + "nil while nothing is chosen, and the same value however the list is ordered.")
+            Text("The selection is one of the values, not a place in the list: "
+                + "nil while nothing is selected, and the same value however the list is ordered.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("The three pickers share one state: choose in any and the others follow.")
+            Text("The three pickers share one state: select in any and the others follow.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
             Text("`isOpen($showing)` goes both ways: the button opens the list without "
                 + "touching it, and when the platform closes it on its own - a tap outside, "
-                + "a choice made - the state is written back.")
+                + "a selection made - the state is written back.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

@@ -33,7 +33,7 @@ import java.util.Set;
 /**
  * A map of Google's, drawn by the Maps SDK for Android - a view that knows nothing of StateUI. What it shows comes as
  * calls - a region, a map type, traffic, the user's position, the gestures allowed, and the markers, a line each:
- * "number, latitude, longitude, kind, label, subtitle", a tab apart. It tells a tap on the map, a marker chosen and a
+ * "number, latitude, longitude, kind, label, subtitle", a tab apart. It tells a tap on the map, a marker selected and a
  * marker's details asked for, through GalleryNatives. Platforms/Android/Swift/Host/GoogleMapView.swift is its Swift
  * half.
  *

@@ -14,7 +14,7 @@ import XCTest
 @MainActor
 final class AppKitMapViewTests: XCTestCase {
     /// MapKit's map is the delegate of its own recognizers, so the host's map answers none of their questions: one
-    /// it answered it would answer for all of them, and a click on a marker no longer chose its pin.
+    /// it answered it would answer for all of them, and a click on a marker no longer selected its pin.
     /// Design: docs/design/host/maps.md#a-tap-on-the-map
     @MainActor
     func testTheMapLeavesMapKitsRecognizersToMapKit() {

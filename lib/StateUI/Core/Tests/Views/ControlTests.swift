@@ -94,7 +94,7 @@ final class ControlTests: XCTestCase {
         let hasForward = State(false)
         let placed = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
         let drawn = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
-        let chosen = State<String?>(wrappedValue: "two")
+        let selected = State<String?>(wrappedValue: "two")
         let turn = State(wrappedValue: 0.0)
         let dial = State(wrappedValue: ControlDial())
 
@@ -338,13 +338,13 @@ final class ControlTests: XCTestCase {
                 .onRefreshRequested {}),
 
             // The collection as its view writes it: every entry's identity, the
-            // layout, the choice, and what choosing, opening and scrolling to the
-            // end raise. A composed view, so the case is its body built.
+            // layout, the selection, and what selecting, opening and scrolling to
+            // the end raise. A composed view, so the case is its body built.
             ControlCase("ItemsView", source: "ItemsView.swift",
                 ItemsView(["one", "two"]) { Text($0) }
                     .header { Text("Words") }
                     .itemsLayout(.grid(minimumItemWidth: 120, spacing: 8))
-                    .selection(chosen.projectedValue)
+                    .selection(selected.projectedValue)
                     .onItemActivated { _ in }
                     .onEndReached(within: 5) {}
                     .isRefreshEnabled(true)
@@ -364,7 +364,7 @@ final class ControlTests: XCTestCase {
                 .interaction(
                     .value(turn.projectedValue, gesture: .translation(.horizontal, unit: .points(90))).reversed(true).range(0...1).snaps(.every(1))
                         .release(.projected(.eased(.milliseconds(400)))))
-                .following(chosen.projectedValue)
+                .following(selected.projectedValue)
                 .shade {
                     Rectangle()
                         .fill(.black)

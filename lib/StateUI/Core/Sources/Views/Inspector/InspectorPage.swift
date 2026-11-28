@@ -14,7 +14,7 @@ struct InspectorPage: View {
             .pageBackground(Look.ground)
             .onCreated {
                 window.title = "Inspector"
-                window.width = 900           // the renders and the one chosen, side by side
+                window.width = 900           // the renders and the one selected, side by side
                 window.height = 760          // a tree of some depth
                 window.minimumWidth = 560    // below this the two halves no longer read
                 window.minimumHeight = 420   // below this the tree has no room

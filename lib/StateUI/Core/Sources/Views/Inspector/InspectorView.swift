@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// An inspector itself: what it can do, its scene's renders and the one
-/// chosen, or what the library complained of.
+/// selected, or what the library complained of.
 struct InspectorView: View {
     /// The scene it looks at, by its number.
     let scene: String
@@ -10,7 +10,7 @@ struct InspectorView: View {
     /// Where it shows.
     let place: DebugInspector.Place
 
-    /// Whether there is room for the renders and the chosen one side by side.
+    /// Whether there is room for the renders and the selected one side by side.
     let wide: Bool
 
     var body: some View {
@@ -27,7 +27,7 @@ struct InspectorView: View {
         let index = OpenScenes.shared.index(of: scene)
         let all = Array(Inspection.passes.reversed())
         let passes = InspectorView.history(of: element, in: all)
-        let chosen = model.selected.flatMap { number in passes.first { $0.number == number } }
+        let selected = model.selected.flatMap { number in passes.first { $0.number == number } }
 
         // Each part in a cell of its own, which is what a part answered as a
         // plain view is placed by.
@@ -49,14 +49,14 @@ struct InspectorView: View {
                     Grid { list(passes, scene: element, at: index) }
                         .gridColumn(0)
 
-                    Grid { detail(chosen, scene: element, at: index) }
+                    Grid { detail(selected, scene: element, at: index) }
                         .gridColumn(1)
                 }
                 .columns(.proportional(1), .proportional(1.5))
                 .columnSpacing(10)
                 .gridRow(2)
-            } else if let chosen {
-                Grid { detail(chosen, scene: element, at: index) }
+            } else if let selected {
+                Grid { detail(selected, scene: element, at: index) }
                     .gridRow(2)
             } else {
                 Grid { list(passes, scene: element, at: index) }
@@ -196,7 +196,7 @@ struct InspectorView: View {
                         pass: pass,
                         scene: scene,
                         index: index,
-                        chosen: model.selected == pass.number)
+                        selected: model.selected == pass.number)
                     .onTapped { model.selected = pass.number }
                 }
             }
@@ -224,10 +224,10 @@ struct InspectorView: View {
         }
     }
 
-    /// The render chosen: its numbers, then its tree in this scene.
+    /// The render selected: its numbers, then its tree in this scene.
     @ViewBuilder
-    private func detail(_ chosen: InspectedPass?, scene: ElementID, at index: Int?) -> some View {
-        if let pass = chosen {
+    private func detail(_ selected: InspectedPass?, scene: ElementID, at index: Int?) -> some View {
+        if let pass = selected {
             let entries = pass.entries.filter { $0.scene == scene }
             let whole = entries.first { $0.depth == 0 }
 
@@ -277,7 +277,7 @@ struct InspectorView: View {
             .rows(.automatic, .fill)
             .rowSpacing(8)
         } else {
-            Text("Choose a render to see what it built.")
+            Text("Select a render to see what it built.")
                 .fontSize(12)
                 .textColor(Look.subtle)
                 .verticalAlignment(.start)
@@ -292,7 +292,7 @@ struct InspectorView: View {
     }
 }
 
-/// One composed view of the chosen render's tree.
+/// One composed view of the selected render's tree.
 private struct Branch: View {
     let entry: InspectedEntry
 

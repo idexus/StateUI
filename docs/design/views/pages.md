@@ -308,7 +308,7 @@ binding that names no tab says nothing, which is not an error: the platform
 shows something, reports which, and the binding is written to match. That is
 also how removing the selected tab resolves itself, with no rule of its own.
 
-The user's choice arrives as an index into that list and is written only when
+The user's selection arrives as an index into that list and is written only when
 it moved: a binding written with the value it already holds would be a render
 nobody asked for. The host guards the same from its side, and the pair keeps a
 tab switch to exactly one render. A binding of a type the tabs are not names

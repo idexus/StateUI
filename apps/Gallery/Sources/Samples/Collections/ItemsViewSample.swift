@@ -9,7 +9,7 @@ private struct LongList: ExampleContent {
     var body: some View {
         Grid {
             // Every row one place down, or one place up: the list moves each
-            // row it shows, and the choice goes with its row.
+            // row it shows, and the selection goes with its row.
             HStack {
                 Button("Rotate +1")
                     .onClicked { numbers.insert(numbers.removeLast(), at: 0) }
@@ -55,12 +55,12 @@ private struct LongList: ExampleContent {
             .selection($selectedRowID)
             .gridRow(1)
 
-            // Built again only for the choice: scrolling builds rows, never
+            // Built again only for the selection: scrolling builds rows, never
             // the page.
             DebugInfoLabel()
                 .gridRow(2)
 
-            Text(selectedRowID.map { "Row \($0) is chosen." } ?? "Tap a row.")
+            Text(selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
                 .fontSize(13)
                 .textColor(Palette.accent)
                 .gridRow(2)
@@ -71,7 +71,7 @@ private struct LongList: ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Scroll to the end, tap a row to choose it, and rotate the rows one place either way.")
+        Text("Scroll to the end, tap a row to select it, and rotate the rows one place either way.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

@@ -5,9 +5,9 @@ import StateUI
 /// A picture, a caption, and somewhere to go.
 ///
 /// An ordinary view with a tap on it - which is the whole of what a sidebar row
-/// is. The application knows which row is the chosen one because it holds the
-/// answer: `nav.showing(...)`, read while the row is being built, so the look
-/// of a chosen row is one ordinary value written on top of its style.
+/// is. The application knows which row is the current one because it holds
+/// the answer: `nav.showing(...)`, read while the row is being built, so the
+/// look of the current row is one ordinary value written on top of its style.
 ///
 /// Tapped rather than pressed: a button draws its own press, never its
 /// surroundings', and every row of this gallery answers a tap this way.
@@ -27,7 +27,7 @@ struct MenuRow: View {
     private var picture: ImageSource = ""
 
     /// Whether this is the section showing now.
-    private var isChosen = false
+    private var isCurrent = false
 
     /// Which kind of device this is: a touch screen's rows stand taller.
     @Environment(\.device) private var device
@@ -49,10 +49,10 @@ struct MenuRow: View {
     }
 
     /// Says this is the section showing now, which is what makes it read as
-    /// chosen. The row that performs an ACT - "Surprise me" - never is.
-    func chosen(_ value: Bool) -> Self {
+    /// current. The row that performs an ACT - "Surprise me" - never is.
+    func current(_ value: Bool) -> Self {
         var copy = self
-        copy.isChosen = value
+        copy.isCurrent = value
         return copy
     }
 
@@ -61,7 +61,7 @@ struct MenuRow: View {
         // Copies for the handler to capture, never `self`: it keeps the two
         // values it needs, not the whole row.
         let action = self.action
-        let chosen = self.isChosen
+        let current = self.isCurrent
         // A finger takes the taller row a phone's own menus have; a pointer, a
         // desktop sidebar's.
         let touch = device.info.formFactor != .desktop
@@ -80,13 +80,13 @@ struct MenuRow: View {
             Text(title)
                 .style(.menuRowText)
         }
-        // The style says what a row is; the line under it says what the CHOSEN
+        // The style says what a row is; the line under it says what the CURRENT
         // one is. A control's own value wins over its style, per property,
         // which is what lets one style serve both.
         .style(.menuRow)
         .spacing(touch ? 14 : 10)
         .padding(horizontal: touch ? 18 : 10, vertical: touch ? 13 : 8)
-        .background(chosen ? Palette.chosen : .transparent)
+        .background(current ? Palette.currentRow : .transparent)
         // A row of the menu is a stack with a tap on it, which no platform
         // reads as a control: the picture and the caption are two views, and
         // nothing says they act together. Handle.swift has the rule.

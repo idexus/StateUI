@@ -42,7 +42,7 @@ extension MapProperties {
 ///             MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
 ///                 .title("Royal Castle")
 ///                 .subtitle("Plac Zamkowy 4")
-///                 .onSelected { chosen = "castle" }
+///                 .onSelected { selected = "castle" }
 ///         }
 ///
 /// The map pans, so give it room of its own - a grid row, a page that holds

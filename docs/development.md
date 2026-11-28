@@ -525,7 +525,7 @@ records anything while it is off.
 
 The inspector shows the renders inside the running application: each one's
 cause, its road, the time Swift took to describe it and the host to apply it,
-and the composed views it built and carried; a render chosen shows its tree of
+and the composed views it built and carried; a render selected shows its tree of
 composed views, each with its time. `ToolbarButton.debugInspector(window)` - `window`
 the session a view reads with `@Environment(\.window)` - puts its ⓘ in a
 page's bar, and `DebugInspectorButton()` stands anywhere a view goes. The ⓘ

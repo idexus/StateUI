@@ -301,7 +301,7 @@ holding one shows the host's unsupported view in its place.
 ## A picker
 
 A picker is Android's dropdown spinner. A spinner always shows one of its
-rows, and StateUI's choice may be none, so the first row is the title: the
+rows, and StateUI's selection may be none, so the first row is the title: the
 closed field shows it, in the theme's hint color, while nothing is selected,
 and the open list leaves it out; a selection is the row after its index. Android
 tells a spinner's selection as it next measures or lays the spinner out -

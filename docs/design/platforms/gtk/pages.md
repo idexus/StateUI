@@ -307,5 +307,5 @@ sheet closing lets go of its page and its overlays.
 
 A page hears its phases as the host layer tells them ([a page's
 phases](../../host/pages.md#a-pages-phases)); GTK supplies the tab the user
-chose and whether the sidebar shows, which the layer reads to know what an
+selected and whether the sidebar shows, which the layer reads to know what an
 arrangement shows.

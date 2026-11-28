@@ -13,7 +13,7 @@
 ///
 /// Each render is listed as it happens - its cause, its road, the time Swift
 /// took to describe it and the host to apply it, and how many composed views
-/// it built and carried - and a chosen render shows its tree of composed
+/// it built and carried - and a selected render shows its tree of composed
 /// views with each one's time. It also lists what the library complained of:
 /// a value it could not use, a write it refused.
 ///

@@ -6,7 +6,7 @@
 import XCTest
 
 /// Words as every host reads them: an element's words and their look, the lines a break allows, the space between
-/// letters, words typed past their bound, a selection in a toolkit's units, and a picker's choice.
+/// letters, words typed past their bound, a selection in a toolkit's units, and a picker's selection.
 @MainActor
 final class TextRulesTests: XCTestCase {
     /// Words stand beside a picture as the element says - unsaid, a button's do and a bar's item's do not - and

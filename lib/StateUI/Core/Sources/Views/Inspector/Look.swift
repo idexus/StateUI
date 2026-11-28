@@ -10,7 +10,7 @@ enum Look {
     static let subtle = Color(light: Color(hex: 0x6B6878), dark: Color(hex: 0xA29FB0))
     static let built = Color(light: Color(hex: 0xB4400A), dark: Color(hex: 0xFB923C))
     static let carried = Color(light: Color(hex: 0x15803D), dark: Color(hex: 0x4ADE80))
-    static let chosen = Color(light: Color(hex: 0xE7E3F3), dark: Color(hex: 0x2E2A3B))
+    static let selected = Color(light: Color(hex: 0xE7E3F3), dark: Color(hex: 0x2E2A3B))
 
     /// How wide a panel docked at the side stands.
     static let side = 460.0
@@ -72,7 +72,7 @@ enum Look {
     /// Closing it: a cross.
     static let closing = "M2 2 L10 10 M10 2 L2 10"
 
-    /// One line of the chosen render's numbers.
+    /// One line of the selected render's numbers.
     static func line(_ text: String) -> some View {
         Text(text)
             .fontSize(11)

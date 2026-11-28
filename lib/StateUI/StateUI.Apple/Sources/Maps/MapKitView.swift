@@ -153,7 +153,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
         return marker
     }
 
-    /// A marker the user chose: heard on it.
+    /// A marker the user selected: heard on it.
     public func mapView(_ map: MKMapView, didSelect view: MKAnnotationView) {
         (view.annotation as? MapKitMarker)?.child.reports.raise(MapMarkerContract.selected)
     }

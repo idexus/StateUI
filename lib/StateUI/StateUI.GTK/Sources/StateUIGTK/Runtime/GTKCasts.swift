@@ -52,7 +52,7 @@ typealias GTKEditableInsertHandler = @convention(c) (
 /// A signal naming a place in a list: a list view's item activated.
 typealias GTKPositionHandler = @convention(c) (UnsafeMutableRawPointer?, UInt32, gpointer?) -> Void
 
-/// A signal naming a run of places in a list: a selection model's changed choice.
+/// A signal naming a run of places in a list: a selection model's changed selection.
 typealias GTKRangeHandler = @convention(c) (UnsafeMutableRawPointer?, UInt32, UInt32, gpointer?) -> Void
 
 /// A signal naming a size: a surface laid out at its width and height.

@@ -11,7 +11,7 @@ import MapKit
 @_spi(Host) import StateUIConformance
 
 /// A map and its markers as MapKit holds them: the region shown, the kind of map and what the user may do; a marker's
-/// annotation and the marker MapKit drew for it; a tap on the map, a marker chosen, its details opened.
+/// annotation and the marker MapKit drew for it; a tap on the map, a marker selected, its details opened.
 extension UIKitDriver {
     /// What MapKit's map holds of `property`; nil for what is not the map's.
     func mapHolds(_ property: PropertyKey, _ map: UIKitMapView) -> MemberValue? {

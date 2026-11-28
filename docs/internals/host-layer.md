@@ -304,7 +304,7 @@ toolkit's calls:
 
 - **`visiblePage`**, **`shownChildren`**, **`selectedTab`**,
   **`sidebarIsVisible`**, **`visibleBackStack`** and **`tabsStandInWindow`**
-  (on `MountedElement`) walk the page path: a stack's top page, the chosen
+  (on `MountedElement`) walk the page path: a stack's top page, the selected
   tab, a split view's detail and its shown sidebar, and where a tabbed view's
   tabs stand. ([The page path](../design/host/pages.md#the-page-path))
 - **`setPagePresented`**, **`reconcilePresentation`** and

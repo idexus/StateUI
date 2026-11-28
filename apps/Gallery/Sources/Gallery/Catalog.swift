@@ -342,7 +342,7 @@ final class Catalog {
             card: "cat_collections.png",
             samples: [
                 Sample(ItemsViewSample()),
-                Sample(ChoosingItemsSample()),
+                Sample(SelectingItemsSample()),
                 Sample(LoadingItemsSample()),
                 Sample(RefreshSample()),
                 Sample(ItemActionsSample()),

@@ -1088,8 +1088,8 @@ enum Listings {
                 #if WEB
                 // The bars' buttons, which the Web draws itself.
                 SectionTitle("The bars' buttons")
-                Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { chosen in
-                    Self.barButtonStyles.first { $0.style == chosen }?.name ?? ""
+                Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { option in
+                    Self.barButtonStyles.first { $0.style == option }?.name ?? ""
                 }
                 // The application's own look for them: a style for every group and
                 // every button on a bar, its states included (AppStyles.bars).
@@ -7935,7 +7935,7 @@ enum Listings {
         var body: some View {
             Grid {
                 // Every row one place down, or one place up: the list moves each
-                // row it shows, and the choice goes with its row.
+                // row it shows, and the selection goes with its row.
                 HStack {
                     Button("Rotate +1")
                         .onClicked { numbers.insert(numbers.removeLast(), at: 0) }
@@ -7968,12 +7968,12 @@ enum Listings {
                 .selection($selectedRowID)
                 .gridRow(1)
 
-                // Built again only for the choice: scrolling builds rows, never
+                // Built again only for the selection: scrolling builds rows, never
                 // the page.
                 DebugInfoLabel()
                     .gridRow(2)
 
-                Text(selectedRowID.map { "Row \($0) is chosen." } ?? "Tap a row.")
+                Text(selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
                     .gridRow(2)
             }
             .rows(.automatic, .fill, .automatic)
@@ -8590,14 +8590,14 @@ enum Listings {
                 VStack {
                     MenuRow("Home") { nav.open(.home) }
                         .icon(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
-                        .chosen(nav.showing(.home))
+                        .current(nav.showing(.home))
 
                     // One row per group, built from the catalog - so a new group is a
                     // line there rather than a change here.
                     ForEach(catalog.groups, id: \.route) { group in
                         MenuRow(group.title) { nav.openGroup(group.route) }
                             .icon(group.icon)
-                            .chosen(nav.showingGroup(group.route))
+                            .current(nav.showingGroup(group.route))
                     }
 
                     // A row the menu lists only when it is told to. The page behind it
@@ -8607,7 +8607,7 @@ enum Listings {
                     if listsHiddenRow {
                         MenuRow("Not in the list") { nav.open(.hidden) }
                             .icon(ImageSource(light: "nav_hidden.png", dark: "nav_hidden_dark.png"))
-                            .chosen(nav.showing(.hidden))
+                            .current(nav.showing(.hidden))
                     }
 
                     // A row with no fixed place to go: it pushes a sample chosen at
@@ -8616,7 +8616,7 @@ enum Listings {
                     MenuRow("Surprise me") { nav.surprise(from: catalog, on: device) }
                         .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
                 }
-                // Clear of the pane's edges, so the chosen row's fill stands inside it.
+                // Clear of the pane's edges, so the current row's fill stands inside it.
             }
 
             /// What is underneath: the platform and form factor the host answered before the first render, the
@@ -10184,7 +10184,7 @@ enum Listings {
         }
         """#,
         "PickList": #"""
-        // Sources/Samples/Collections/ChoosingItemsSample.swift
+        // Sources/Samples/Collections/SelectingItemsSample.swift
         @State private var selectedRowIDs: Set<Int> = []
         @Aim(ItemsView<Int>.self) private var list
 
@@ -10204,7 +10204,7 @@ enum Listings {
                 .horizontalAlignment(.center)
                 .gridRow(0)
 
-                // A Set binding: as many chosen as the user likes.
+                // A Set binding: as many selected as the user likes.
                 ItemsView(0..<1_000) { number in
                     Text("Row \(number)")
                 }
@@ -10215,7 +10215,7 @@ enum Listings {
                 DebugInfoLabel()
                     .gridRow(2)
 
-                Text("\(selectedRowIDs.count) chosen")
+                Text("\(selectedRowIDs.count) selected")
                     .gridRow(2)
             }
             .rows(.automatic, .fill, .automatic)
@@ -10228,7 +10228,7 @@ enum Listings {
             case small, medium, large
         }
 
-        /// The value chosen, nil while none is.
+        /// The value selected, nil while none is.
         @State private var size: SizeChoice? = .medium
         @State private var opened = 0
         @State private var showing = false
@@ -10238,7 +10238,7 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // The choice and the count are read here, so a pick builds this
+                // The selection and the count are read here, so a pick builds this
                 // closure - and a write of OURS raises no event at all.
                 DebugInfoLabel()
 
@@ -10257,14 +10257,14 @@ enum Listings {
                         .horizontalAlignment(.center)
                 }
 
-                // The same choice, offered as segments and as radio buttons.
+                // The same selection, offered as segments and as radio buttons.
                 Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                     .kind(.segmented)
 
                 Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                     .kind(.radio)
 
-                Text(size.map { "Chosen: \($0)" } ?? "Nothing chosen")
+                Text(size.map { "Selected: \($0)" } ?? "Nothing selected")
 
                 Text("Opened \(opened)x")
             }
@@ -15171,7 +15171,7 @@ extension Listings {
             /** A map's user tapped it, where the place under the finger is. */
             static native void locationTapped(long control, double latitude, double longitude);
 
-            /** A map's user chose the marker of {@code number}. */
+            /** A map's user selected the marker of {@code number}. */
             static native void markerSelected(long control, long number);
 
             /** A map's user asked for the details of the marker of {@code number}. */
@@ -16767,7 +16767,7 @@ extension Listings {
             /** A map's user tapped it, where the place under the finger is. */
             static native void locationTapped(long control, double latitude, double longitude);
 
-            /** A map's user chose the marker of {@code number}. */
+            /** A map's user selected the marker of {@code number}. */
             static native void markerSelected(long control, long number);
 
             /** A map's user asked for the details of the marker of {@code number}. */
@@ -17451,7 +17451,7 @@ extension Listings {
             /** A map's user tapped it, where the place under the finger is. */
             static native void locationTapped(long control, double latitude, double longitude);
 
-            /** A map's user chose the marker of {@code number}. */
+            /** A map's user selected the marker of {@code number}. */
             static native void markerSelected(long control, long number);
 
             /** A map's user asked for the details of the marker of {@code number}. */

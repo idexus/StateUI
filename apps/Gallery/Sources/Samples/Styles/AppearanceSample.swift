@@ -65,8 +65,8 @@ struct AppearanceSample: SampleContent, ExampleContent {
             #if WEB
             // The bars' buttons, which the Web draws itself.
             SectionTitle("The bars' buttons")
-            Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { chosen in
-                Self.barButtonStyles.first { $0.style == chosen }?.name ?? ""
+            Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { option in
+                Self.barButtonStyles.first { $0.style == option }?.name ?? ""
             }
                 .accessibilityIdentifier("appearance.barButtonStyle")
                 .accessibilityLabel("Buttons")

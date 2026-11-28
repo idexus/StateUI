@@ -334,7 +334,7 @@ Web's own: a `radiogroup` of buttons, each a `radio` in ARIA, standing in one
 rounded frame with the one selected in the accent (`.stateui-segment`). One
 offered as radio buttons is a column of the browser's radio buttons in their
 labels (`.stateui-radio`). Both are `WebChoiceGroupView`, which checks the
-tree's choice without an event and tells the user's.
+tree's selection without an event and tells the user's.
 
 ## Icons
 

@@ -239,11 +239,11 @@ enum GTKStyleSheet {
     /// a grid's child keep no padding of the theme's: an item stands where StateUI's spacing puts it.
     static var collection: String {
         let name = "stateui-collection"
-        let chosen = [".\(name) > row:selected", ".\(name) > child:selected"]
+        let selected = [".\(name) > row:selected", ".\(name) > child:selected"]
         write(name, "background: none;",
               states: ".\(name) > row, .\(name) > child { padding: 0; margin: 0; min-height: 0; min-width: 0; }\n"
-                + chosen.joined(separator: ", ") + " { background-color: alpha(currentColor, 0.1); }\n"
-                + chosen.map { $0 + ":hover" }.joined(separator: ", ")
+                + selected.joined(separator: ", ") + " { background-color: alpha(currentColor, 0.1); }\n"
+                + selected.map { $0 + ":hover" }.joined(separator: ", ")
                 + " { background-color: alpha(currentColor, 0.13); }\n")
         return name
     }

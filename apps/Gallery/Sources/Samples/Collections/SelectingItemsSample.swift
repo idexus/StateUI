@@ -1,6 +1,6 @@
 import StateUI
 
-/// Rows chosen by the handful, and the list scrolled to a row from code.
+/// Rows selected by the handful, and the list scrolled to a row from code.
 private struct PickList: ExampleContent {
     // listing: PickList
     @State private var selectedRowIDs: Set<Int> = []
@@ -23,7 +23,7 @@ private struct PickList: ExampleContent {
             .horizontalAlignment(.center)
             .gridRow(0)
 
-            // A Set binding: as many chosen as the user likes.
+            // A Set binding: as many selected as the user likes.
             ItemsView(0..<1_000) { number in
                 Text("Row \(number)")
                     .fontSize(14)
@@ -36,7 +36,7 @@ private struct PickList: ExampleContent {
             DebugInfoLabel()
                 .gridRow(2)
 
-            Text("\(selectedRowIDs.count) chosen")
+            Text("\(selectedRowIDs.count) selected")
                 .fontSize(13)
                 .textColor(Palette.accent)
                 .gridRow(2)
@@ -47,17 +47,17 @@ private struct PickList: ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Choose several rows; Row 500 scrolls there.")
+        Text("Select several rows; Row 500 scrolls there.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }
 }
 
-/// Several rows chosen at once, and the list moved to a row from code.
-struct ChoosingItemsSample: SampleContent {
-    static let id = "choosingItems"
-    static let title = "Choosing items"
-    static let summary = "Rows chosen by the handful, and the list scrolled to a row from code."
+/// Several rows selected at once, and the list moved to a row from code.
+struct SelectingItemsSample: SampleContent {
+    static let id = "selectingItems"
+    static let title = "Selecting items"
+    static let summary = "Rows selected by the handful, and the list scrolled to a row from code."
 
     static let scrolls = false
     static let fills = true

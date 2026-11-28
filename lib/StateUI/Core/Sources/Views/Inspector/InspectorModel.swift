@@ -24,7 +24,7 @@ final class InspectorModel {
     /// that show it read.
     @State var revision = 0
 
-    /// The render chosen, by its number.
+    /// The render selected, by its number.
     @State var selected: Int? = nil
 
     /// Whether the inspectors show what the library complained of, rather than the renders.

@@ -20,7 +20,7 @@ struct InspectorStrip: View {
         return Grid {
             Grid {
                 if let last {
-                    Row(pass: last, scene: element, index: OpenScenes.shared.index(of: scene), chosen: false)
+                    Row(pass: last, scene: element, index: OpenScenes.shared.index(of: scene), selected: false)
                 } else {
                     Text(InspectorView.waiting(all.count))
                         .fontSize(12)

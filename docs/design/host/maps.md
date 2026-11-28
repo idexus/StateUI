@@ -47,5 +47,5 @@ taps on it: the tap waits for a double tap to fail. The host hears the map's tap
 of its own, beside the engine's, and what decides whether a tap is the
 map's is a delegate apart from the map: MapKit's map is the delegate of its
 own recognizers, and a map answering a recognizer's question itself would
-answer it for every one of them, and a tap on a marker would choose no
+answer it for every one of them, and a tap on a marker would select no
 marker.

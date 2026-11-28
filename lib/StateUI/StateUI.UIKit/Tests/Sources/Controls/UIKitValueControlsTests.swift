@@ -108,6 +108,6 @@ final class UIKitValueControlsTests: XCTestCase {
         XCTAssertEqual(size.wrappedValue, "Medium")
         host.settle { radio.selectedIndex == 1 }
         let marked = radio.arrangedSubviews.compactMap { ($0 as? UIButton)?.accessibilityTraits.contains(.selected) }
-        XCTAssertEqual(marked, [false, true, false], "the chosen one read as selected")
+        XCTAssertEqual(marked, [false, true, false], "the one the user selected reads as selected")
     }
 }
