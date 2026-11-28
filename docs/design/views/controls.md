@@ -58,10 +58,10 @@ A date picker and a time picker take `textColor` through `TextColorElement`
 but have no `text` and no letter spacing: the field shows the formatted value,
 which a native picker spaces as it does. The
 host does the formatting, where the calendar and the user's locale are, so
-month names and a 12- or 24-hour clock come out in the user's own terms. There
-is no `today` to hand, since the host's clock answers a time of day with no
-date beside it, so a page whose limit is the current day holds that day in
-state.
+month names and a 12- or 24-hour clock come out in the user's own terms. A
+picker has no `today` of its own: a page whose limit is the current day asks
+the host's clock for it - `try await application.clock.today()`, a
+`CalendarDate` - and holds that day in state.
 
 ## A picker selects a value
 
@@ -111,9 +111,12 @@ method on; what it reports travels the other way, into a binding
 made of: an address as the kind and the address, a document as the kind, the
 document and its base address or nothing - three values whether or not there
 is a base address, so the host reads the same places every time and never tells
-the two apart by shape. WebView2 and WebKitGTK do not tell a step back from one
-forward, so a step through the history the program did not ask for reports
-`.unknown` there: an ordinary answer, not a fault.
+the two apart by shape. WebView2 does not tell a step back from one forward, so
+a step through the history the program did not ask for reports `.unknown`
+there: an ordinary answer, not a fault. WebKitGTK tells only that a step went
+through the history, and its backend reads which way from where it lands -
+back where the address stands on the way back, else forward
+(`WebHistoryWays.step`).
 
 ## Canvas and path
 

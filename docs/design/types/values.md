@@ -33,7 +33,9 @@ when there can be no end of them.
 A value made of numbers in a fixed order crosses as one `.numbers` run.
 
 ```text
-  Insets              left, top, right, bottom
+  Insets              start, top, end, bottom   the left and right where the element
+                                                lays out left to right, swapped right
+                                                to left - the host resolves them
   Rect                x, y, width, height
   CornerRadius        one .number, or top left, top right, bottom left, bottom right
   Point               x, y

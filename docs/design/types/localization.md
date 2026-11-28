@@ -101,8 +101,9 @@ A part is a value, read and never written: `$res.title` does not compile, as an
 
 ## Matching a language
 
-`.system` takes the user's languages in order - the host's ordered list, or
-its one language where it gives none - and the first the catalog speaks:
+A language of nil - the default - takes the user's languages in order - the
+host's ordered list, or its one language where it gives none - and the first
+the catalog speaks:
 
 1. the same tag;
 2. the same language in the same script, the script worked out where unsaid;
@@ -183,7 +184,7 @@ Front, Quit), and what a control a host composes where its platform has none
 says of its own parts to a screen reader (`ControlWords`: a stepper's step
 down and step up on the Web and on Android) - is a part of resources like an
 application's, `LibraryWords`, in the languages StateUI writes, each in its
-language's file. It speaks the system's language, matched as `.system`
-matches: the library cannot know which of an application's localizations a
+language's file. It speaks the system's language, matched as a language of
+nil is: the library cannot know which of an application's localizations a
 dialog belongs to, and the platform's own buttons beside it speak the system's
 language too. An application that speaks another passes its own captions.

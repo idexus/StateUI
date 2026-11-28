@@ -276,7 +276,7 @@ declaring it need not show the state, and declaring it makes no source of a
 field, arms no hearing of a model and opens no channel.
 
 ```text
-  .motionLaw(m, for: binding)     Node.laws: MotionDeclarations.Declaration
+  .motionLaw(m, for: binding)     Node.motionDeclarations: MotionDeclarations.Declaration
       key    what the binding lends: (the owner's storage, the part's PartIdentity or none)
       |
   the differ, describing the element     MotionDeclarations.declare(_:by:at:)  - gone with the element (retract)
@@ -578,10 +578,10 @@ way, and the movements handed to it.
 ```
 
 `move(to:)` on such a state writes the destination and books the movement
-with the seat. A newer destination ends it `.superseded`, a stop `.stopped`,
+with the state's `AnimatingEngine`. A newer destination ends it `.superseded`, a stop `.stopped`,
 the animator or the last consumer leaving `.detached`. A finished movement is
 answered by the host once it has shown the frame: the cycle hands the ids over
-in `HostCycleResult.finished`. A `.none` move is booked with the seat and answered
+in `HostCycleResult.finished`. A `.none` move is booked with the `AnimatingEngine` and answered
 the same way, so a newer destination before that frame - a second put in the
 turn - takes it back from the list and ends it `.superseded`, and the last
 receiver leaving ends it `.detached`, while the answer still waits on the
@@ -718,8 +718,9 @@ as it was, delivers no width and books no wake.
 
 `$volume.convert { $0 * 100 }` is a second state whose destination is worked
 out from the first's destination. It is a state of its own identity: shown by a
-host it has its own channel and travels under its own motion (`motion:`,
-the application's unless said), whatever its sources travel under, and showing
+host it has its own channel and travels under the law declared for its own
+binding - `.motionLaw(_:for:)` on the derived binding, the application's
+unless said - whatever its sources travel under, and showing
 it opens no channel for a source. It never reads where a source stands on a
 frame, a source's speed or a source's motion.
 
@@ -865,8 +866,8 @@ keeping it would keep that state past its view.
 ## A conversion declared again
 
 A conversion is one object across renders, and each render declares it again:
-its sources, its arithmetic, its motion and its way back are the new
-declaration's alone. A body that wrote `back:` before and does not now leaves
+its sources, its arithmetic and its way back are the new declaration's alone;
+its law is declared for its binding, apart. A body that wrote `back:` before and does not now leaves
 no way back, and a report made while there was none goes back to nobody,
 then or later (`Conversion.declareAgain`, `declareBack`).
 

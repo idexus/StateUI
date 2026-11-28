@@ -62,8 +62,10 @@ the law sets out (`MotionLawArithmetic.setsOut`): an eased law on its curve's fi
 slope, never under a tenth; a glide and a spring as `cubicOut` does - a
 spring's length its response. A law that does not animate carries it
 nowhere. `MotionSample.reach(_:)` is that, lane by lane, from where the sample
-says the value stands at the speed it has - nil where nothing consumes the
-state; a motion layout's throw finds the snap it goes on
+says the value stands at the speed it has - the sample's own numbers, kept as
+they were, so it answers the same after its view left; nil only for
+`.inherited`, which names no law a sample knows. A motion layout's throw finds
+the snap it goes on
 to by the same rule, so a value an application throws and a run the hand
 throws reach alike.
 

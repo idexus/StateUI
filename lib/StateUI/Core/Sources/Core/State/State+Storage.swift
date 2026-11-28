@@ -220,7 +220,7 @@ extension State {
             if let lane = (self as? any AxisOwner)?.lane(of: part) { hostLand?([lane]) }
         }
 
-        /// The seat of the engine that animates this state, made as an `engine(animating:)` is first declared
+        /// The animating engine of this state, made as an `engine(animating:)` is first declared
         /// for it.
         /// Design: docs/design/core/channels.md#an-engine-that-animates
         var animatingEngine: AnimatingEngine?

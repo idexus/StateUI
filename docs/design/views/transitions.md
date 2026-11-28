@@ -137,12 +137,14 @@ Each coming view enters by its own transition, a change waiting on it hears
 `.unsupported`, and the library says once which id it was
 (`Complaints.sayRepeatedTransitionID`, [complaints](../core/diagnostics.md#complaints)).
 
-An id and a scope are any `Hashable`, and a host compares none. The modifier
-asks the core for the number the pair crosses as (`TransitionNumbers`, a
-`SharedKey`): the same number while an element wears it - so the view a walk
-drops and the view the same walk makes, of equal ids in equal scopes, cross
-under one number - and forgotten once a walk ends with nobody wearing it, so a
-pair written again later gets another. No number is given twice.
+An id and a scope are any `Hashable`, and a host compares none. Each modifier
+asks the core for the number its value crosses as (`TransitionNumbers`), and
+the two cross apart, each a member of its own - `transitionID` and
+`transitionScope`: the same number while an element wears it - so the view a
+walk drops and the view the same walk makes, of equal ids in equal scopes,
+cross under equal numbers - and forgotten once a walk ends with nobody wearing
+it, so a value written again later gets another. No number is given twice. A
+page matches two views on both numbers, the id and the scope.
 
 ```text
   a view is made or said    the differ notes it wears the number

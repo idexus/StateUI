@@ -11,10 +11,11 @@ page is, its view says.
 
 ```text
   Application ──body──▶ Scene ──body──▶ WindowGroup ──▶ view ──▶ page ──▶ view tree
-                                   └──▶ Window, WindowGroup(for:) ──▶ view
+                                   ├──▶ Window(.kind), WindowGroup(.kind) ──▶ view
+                                   └──▶ WindowGroup(.kind) { $value in } ──▶ view per value
 
   ApplicationSession    SceneSession        WindowSession             said by its view
-  styles, motion,       closes, with        title, frame,             title, background,
+  styles, motion law,   closes, with        title, frame,             title, background,
   kept values, opens    its windows         lifecycle                 bar requests, phases
   windows
 ```

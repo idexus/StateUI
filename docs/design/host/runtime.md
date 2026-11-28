@@ -1463,7 +1463,8 @@ host layer uses the stem; a host prefixes its toolkit to what only it has
 (`AppKitFrameClock`). A native subclass keeps its toolkit's class word
 (`AppKitScrollView`). Some words are reserved: an **engine** is only
 application frame code, a **channel** only a state's, an **animation** one
-animated value, a **cycle** only the display cycle, a **report** only the
-user's change on its way to the core, and an **act** is a call the
-application makes on a control. [The glossary](../glossary.md) maps every
+animated value, a **cycle** only the display cycle, a **report** only a value
+the host hands the core with who wrote it - the user, a measurement, an
+animation's frame - and an **act** a call the application makes on a
+control through its aim or on the application itself. [The glossary](../glossary.md) maps every
 StateUI term to the common one.

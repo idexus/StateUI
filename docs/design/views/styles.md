@@ -290,11 +290,9 @@ every `ToolbarButton` wears, states included. The host asks
 is the two styles laid out as the differ lays out an element's - the same
 order of states, the button's over the group's, the theme picked.
 
-An ItemsView is none. It exists only with its items, and it is generic: a
-style would have to name one kind of list while it styled every list, and
-its own layout is a method of the list rather than a property a style can
-carry. A list's look is its own modifiers', shared across an application as
-any Swift is - an extension or a composed view - and every host records its
-`style` member unrealized, with that reason. Were lists ever styled, the one
-spelling that keeps every control alike is a style naming a contract
-(`Style<ItemsViewContract>`) rather than a view.
+An ItemsView is styled as any control is, though it is generic: every list has
+one node type whatever its identities are, so `Style<ItemsView<String>>` is
+the style of every list - an `ItemsView([1, 2])` wears it too
+(`StyleTests`). Its own layout is a method of the list rather than a property
+a style can carry, so a style sets what every view has - its background, its
+opacity - and the layout stays the list's own.

@@ -33,7 +33,7 @@ public enum MemberValue: Equatable, Sendable {
     case bool(Bool)
 
     /// A fixed-length list of numbers - a structured value such as `Insets`, as
-    /// left, top, right, bottom.
+    /// start, top, end, bottom.
     case numbers([Double])
 
     /// A list of strings. What a Picker is given to choose from.

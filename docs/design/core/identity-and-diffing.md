@@ -648,7 +648,7 @@ An element's engines are registered under numbers it keeps, so a render hands
 the newest closure - this render's captures - and its priority to the engine
 that already has a number, which moves in the board's order where the priority
 changed, ties still by number. A different count is a different set of engines and starts over, as
-with watches. An engine that animates a state claims the state's seat as it is
+with watches. An engine that animates a state claims the state's `AnimatingEngine` as it is
 armed and lets it go as it is forgotten; one a state refuses stands inert
 ([an engine that animates](channels.md#an-engine-that-animates)). The
 conversions whose results the element wears are worn in the conversions'

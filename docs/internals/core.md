@@ -636,10 +636,12 @@ the layer ([core link](../design/host/runtime.md#core-link)). The
 
 Beside the facade, a host reads the other `@_spi(Host)` parts named above:
 the tokens and `Contract.worn`, `MemberValues`, `LibraryContracts`,
-`MotionLawArithmetic` and the realization types. No closure and no object of the
+`MotionLawArithmetic` and the realization types. No object of the
 application's crosses: a handler crosses as its id, a drawing as records, a
 carried state as its number and image, and a themed value as the half in
-force ([values a host is handed](host-contract.md#values-a-host-is-handed)).
+force. The one closure that crosses is a layout's program (`HostLayoutProgram`),
+typed and by reference in one process, which the host asks where the children
+stand ([values a host is handed](host-contract.md#values-a-host-is-handed)).
 
 ## Testing
 

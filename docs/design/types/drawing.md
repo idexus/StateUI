@@ -1,8 +1,9 @@
 # Drawing on a canvas
 
 A `Canvas` draws what its closure writes with `Draw`. Drawing code is a
-closure, and a closure is the one thing the boundary to a host cannot carry,
-so a drawing crosses as what that code calls: one record per canvas
+closure, and the drawing is replayed by a host on its own toolkit's canvas,
+long after and apart from the render that wrote it, so it crosses as what
+that code calls: one record per canvas
 operation, in order, which the host replays against its toolkit's own canvas.
 
 ## A drawing is a list of records

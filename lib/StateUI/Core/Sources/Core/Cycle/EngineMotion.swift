@@ -104,7 +104,7 @@ final class AnimatingEngine {
     /// The engine that animates the state, by the number it is armed under; nil while none does.
     private(set) var engine: Int?
 
-    /// What the state does as its animator changes, typed where the seat is made.
+    /// What the state does as its animator changes, typed where the animating engine is made.
     private let changed: @MainActor (Int?) -> Void
 
     /// The call under way, or nil between calls: a token of another call writes nothing.

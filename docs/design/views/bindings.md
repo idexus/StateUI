@@ -1,8 +1,9 @@
 # Bindings
 
-Every property a view has can be handed a state instead of a value. The value
-modifier takes a value; its binding twin takes the state as `$x`, and the host
-carries it. A property whose value moves is then never a reason to build the
+A property whose value moves can be handed a state instead of a value. The
+value modifier takes a value; its binding twin takes the state as `$x`, and
+the host carries it. A property that sets how a control behaves rather than
+what it shows - a text's `isSelectable` - takes a value alone. A property whose value moves is then never a reason to build the
 view again. This is the second of the core's two reactive paths: a value
 reaches a native control with no rebuild, and the user's change comes back
 into the state.
@@ -179,10 +180,12 @@ member, and a later `.background` replaces what the surface was made of
 (`SurfaceTests`). The
 initializer of a state builds on an internal modifier, so there is one body.
 A control's caption is its initializer's too - a button's, a switch's, a check
-box's, a link's, a bar's or a menu's item's - from a value or a state
-(`Switch("Wi-Fi", isOn: $wifi)`, `Button($caption)`), so a control says its
-words one way, and a factory of one takes them as an argument
-(`ToolbarButton.debugInspector(window, text:)`). Everything else about a
+box's, a link's, a bar's or a menu's item's - so a control says its words one
+way. A button, a switch and a check box take it from a value or a state
+(`Button($caption)`, `Switch($label, isOn: $wifi)`); a link, a bar's item and a
+menu's item from a value, and a link's address from either
+(`Link("Docs", address: $address)`). A factory of one takes the words as an
+argument (`ToolbarButton.debugInspector(window, text:)`). Everything else about a
 control is a modifier.
 
 ## A report lands before its handler

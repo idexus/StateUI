@@ -321,8 +321,8 @@ An event the host raises by name has no element behind it - connectivity
 changing, the battery reporting - so the application declares it in an
 `ApplicationTier`, registers the raise with the host, and subscribes with
 `HostEvents.on`. A raise reaches the subscriptions of its member, told apart
-by its contract and its name together (`EventMember`), so two tiers may name an
-event alike.
+by its contract and its name together - its key, `EventKey`, is the name the
+contract qualifies - so two tiers may name an event alike.
 `HostBoundary.raise` is typed by the member, so a raise of another shape does
 not compile, and the values arrive as the types the member declares. A raise
 is one door in from any thread, as a post is (`RaisedEvents`): its values are

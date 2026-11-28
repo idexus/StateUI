@@ -412,8 +412,11 @@ that imports Foundation.
 ```text
   sleep to a deadline        not for a length: each resume is a few ms late,
                              and sleeping for the interval adds every one up
-  one run token              start() retires the previous loop, so returning to
-                             a page never leaves two loops counting
+  one run token              start() on a running ticker does nothing; stop()
+                             ends the run, and the next start() opens a new
+                             one whose token the old loop no longer holds, so
+                             returning to a page never leaves two loops
+                             counting
   each property a state      `ticks`, `isRunning`, `limit` and the interval
                              are `@State`s of the ticker, so a tick
                              rebuilds the views that read the count and no

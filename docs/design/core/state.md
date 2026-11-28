@@ -576,8 +576,8 @@ A key is typed by its value - `PersistentKey<Appearance>` - so a state of
 another type than its key's does not compile. Two keys giving one name to
 different types stop the application as the second is claimed: one name in the
 store holds one value. The
-label `persistentKey:` is the argument's own type, lowercased, as `motion:` and
-`sceneKey:` are: there is one kind of state, and the brackets say only what else
+label `persistentKey:` is the argument's own type, lowercased, as `sceneKey:`
+is: there is one kind of state, and the brackets say only what else
 is true of one. The unlabeled position already means the initial value.
 
 ## Scene-kept state
