@@ -72,7 +72,7 @@ final class PopoverNodeTests: XCTestCase {
         let none = try popover()
 
         XCTAssertNotEqual(first.children.first?.identity, second.children.first?.identity)
-        XCTAssertEqual(none.props[.isPresented], .bool(false))
+        XCTAssertEqual(none.properties[.isPresented], .bool(false))
         XCTAssertTrue(none.children.isEmpty, "nothing to show")
     }
 

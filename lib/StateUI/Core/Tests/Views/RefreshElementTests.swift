@@ -24,11 +24,11 @@ final class RefreshElementTests: XCTestCase {
 
         let full = heard(["one"])
         XCTAssertEqual(full.type, .itemsView)
-        XCTAssertEqual(full.props[.isRefreshEnabled], .bool(false))
+        XCTAssertEqual(full.properties[.isRefreshEnabled], .bool(false))
         XCTAssertNotNil(full.events[.refreshRequested])
         let empty = heard([])
         XCTAssertEqual(empty.type, .scrollView, "the empty view stands in a scroller")
-        XCTAssertEqual(empty.props[.isRefreshEnabled], .bool(false))
+        XCTAssertEqual(empty.properties[.isRefreshEnabled], .bool(false))
         XCTAssertNotNil(empty.events[.refreshRequested], "which hears the pull")
     }
 }

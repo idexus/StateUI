@@ -283,7 +283,7 @@ public struct Node {
     var branch: PathNumber?
 
     /// The element's properties, by token.
-    var props: [PropertyKey: MemberValue]
+    var properties: [PropertyKey: MemberValue]
 
     /// Nested nodes: those it was made with and the slot children modifiers append;
     /// a container's own content waits in its producer until the differ describes it.
@@ -395,13 +395,13 @@ public struct Node {
     init(
         type: NodeType,
         id: String? = nil,
-        props: [PropertyKey: MemberValue] = [:],
+        properties: [PropertyKey: MemberValue] = [:],
         children: [Node] = [],
         events: [EventKey: @MainActor () throws -> Void] = [:]
     ) {
         self.type = type
         self.identity = id.map { AuthoredIdentity(AnyHashable($0)) }
-        self.props = props
+        self.properties = properties
         self.children = children
         self.events = events.mapValues { [GatedHandler(step: $0)] }
     }

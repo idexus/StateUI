@@ -41,7 +41,7 @@ final class AppKitCanvasViewTests: XCTestCase {
             Draw.saveGraphics()
             Draw.restoreGraphics()
         }
-        let value = try XCTUnwrap(element.node.props[.drawing])
+        let value = try XCTUnwrap(element.node.properties[.drawing])
         let view = AppKitCanvasView()
 
         view.apply(Self.drawing(value))
@@ -58,7 +58,7 @@ final class AppKitCanvasViewTests: XCTestCase {
         }
         let view = AppKitCanvasView()
         view.frame = NSRect(x: 0, y: 0, width: 40, height: 40)
-        view.apply(Self.drawing(try XCTUnwrap(element.node.props[.drawing])))
+        view.apply(Self.drawing(try XCTUnwrap(element.node.properties[.drawing])))
 
         let image = try bitmap(of: view)
 
@@ -77,7 +77,7 @@ final class AppKitCanvasViewTests: XCTestCase {
         }
         let view = AppKitCanvasView()
         view.frame = NSRect(x: 0, y: 0, width: 20, height: 20)
-        view.apply(Self.drawing(try XCTUnwrap(element.node.props[.drawing])))
+        view.apply(Self.drawing(try XCTUnwrap(element.node.properties[.drawing])))
 
         let image = try bitmap(of: view, width: 80)
 
@@ -97,7 +97,7 @@ final class AppKitCanvasViewTests: XCTestCase {
             Draw.fillEllipse(x: 0, y: 0, width: 20, height: 20)
         }
         var canvas = HostPatch(id: .named("canvas"), type: .canvas)
-        canvas.properties[.drawing] = try XCTUnwrap(element.node.props[.drawing])
+        canvas.properties[.drawing] = try XCTUnwrap(element.node.properties[.drawing])
 
         host.applyForTesting(tree(canvas))
         let native = try XCTUnwrap(

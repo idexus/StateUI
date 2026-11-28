@@ -74,7 +74,8 @@ extension VisualElement {
 extension Node {
     /// The node offering `name` among its actions, after those it offers already.
     fileprivate mutating func offersAction(_ name: String) {
-        let offered = props[VisualElementContract.accessibilityActions.token].flatMap([String].init(memberValue:)) ?? []
+        let offered = properties[VisualElementContract.accessibilityActions.token]
+            .flatMap([String].init(memberValue:)) ?? []
         if offered.contains(name) {
             complain("A view offers a screen reader one action of each name: \"\(name)\" was written twice on it, "
                 + "and both run.")

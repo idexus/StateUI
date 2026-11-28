@@ -16,15 +16,15 @@ final class PickerTests: XCTestCase {
         let span = State(Span.week)
         let node = Picker(Span.allCases, selection: span.projectedValue) { "\($0)".capitalized }.node.built
 
-        XCTAssertEqual(node.props["options"], .strings(["Day", "Week", "Month"]))
-        XCTAssertEqual(node.props["selectedIndex"], .number(1))
+        XCTAssertEqual(node.properties["options"], .strings(["Day", "Week", "Month"]))
+        XCTAssertEqual(node.properties["selectedIndex"], .number(1))
     }
 
     /// A value shows by its description unless the picker is given a caption.
     func testAValueShowsByItsDescriptionUnlessCaptioned() {
         let node = Picker([3, 6, 12], selection: State(6).projectedValue).node
 
-        XCTAssertEqual(node.props["options"], .strings(["3", "6", "12"]))
+        XCTAssertEqual(node.properties["options"], .strings(["3", "6", "12"]))
     }
 
     /// The list may change its order: the choice stays the value it was.
@@ -34,20 +34,21 @@ final class PickerTests: XCTestCase {
         renders.render(Picker(Span.allCases, selection: span.projectedValue).id("p").node)
 
         let moved = renders.render(Picker([.month, .day, .week], selection: span.projectedValue).id("p").node)
-        XCTAssertEqual(moved.props["selectedIndex"], .number(2), "week, now last")
+        XCTAssertEqual(moved.properties["selectedIndex"], .number(2), "week, now last")
 
         let reversed = renders.render(Picker([.week, .day], selection: span.projectedValue).id("p").node)
-        XCTAssertEqual(reversed.props["selectedIndex"], .number(0), "week, now first")
+        XCTAssertEqual(reversed.properties["selectedIndex"], .number(0), "week, now first")
     }
 
     /// Nothing is chosen while the state holds nil, or a value the list does not hold.
     func testNothingIsChosenForNoValueOrOneOutsideTheList() {
         let none = State<Span?>(nil)
         XCTAssertEqual(
-            Picker(Span.allCases, selection: none.projectedValue).node.built.props["selectedIndex"], .number(-1))
+            Picker(Span.allCases, selection: none.projectedValue).node.built.properties["selectedIndex"], .number(-1))
 
         let outside = State(Span.month)
-        XCTAssertEqual(Picker([Span.day, .week], selection: outside.projectedValue).node.built.props["selectedIndex"],
+        XCTAssertEqual(
+            Picker([Span.day, .week], selection: outside.projectedValue).node.built.properties["selectedIndex"],
                        .number(-1))
     }
 

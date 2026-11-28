@@ -182,13 +182,13 @@ final class StateTests: XCTestCase {
         // A fresh value, as every render makes one - same identity, same type.
         let second = renders.render(Counter().node, changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(second.props["text"], .string("Count: 1"),
+        XCTAssertEqual(second.properties["text"], .string("Count: 1"),
                        "the rebuilt view kept the tapped count")
 
         renders.fire(first.events?["clicked"] ?? -1)
         let third = renders.render(Counter().node, changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(third.props["text"], .string("Count: 2"),
+        XCTAssertEqual(third.properties["text"], .string("Count: 2"),
                        "and keeps on keeping it")
     }
 
@@ -200,7 +200,7 @@ final class StateTests: XCTestCase {
 
         let second = renders.render(Timer().node)
 
-        XCTAssertEqual(second.props["text"], .string("Tick: 100"),
+        XCTAssertEqual(second.properties["text"], .string("Tick: 100"),
                        "another kind of view starts with its own initial value")
     }
 
@@ -212,7 +212,7 @@ final class StateTests: XCTestCase {
 
         let second = renders.render(stack([Counter().id("b").node]))
 
-        XCTAssertEqual(second.child("b")?.props["text"], .string("Count: 0"),
+        XCTAssertEqual(second.child("b")?.properties["text"], .string("Count: 0"),
                        "an element the author renamed is a new element, state included")
     }
 
@@ -235,7 +235,7 @@ final class StateTests: XCTestCase {
 
         let swapped = renders.render(Choosing(editing: false).node, changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(swapped.props["text"], .string("Count: 0"), "the other branch's counter keeps nothing of the first")
+        XCTAssertEqual(swapped.properties["text"], .string("Count: 0"), "the other branch's counter keeps nothing of the first")
     }
 
     func testAViewInsideAViewKeepsItsOwnState() {
@@ -252,7 +252,7 @@ final class StateTests: XCTestCase {
 
         let second = renders.render(Wrapper().node, changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(second.children.first?.props["text"], .string("Count: 1"))
+        XCTAssertEqual(second.children.first?.properties["text"], .string("Count: 1"))
     }
 
     func testAStoredViewThatArrivesLeavesTheStateBehindItAlone() {
@@ -270,7 +270,7 @@ final class StateTests: XCTestCase {
         let second = renders.render(Shelf(extra: Counter()).node, changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(second.children.count, 2, "the slot's view and the shelf's own button")
-        XCTAssertEqual(second.children[1].props["text"], .string("Shelf: 1"),
+        XCTAssertEqual(second.children[1].properties["text"], .string("Shelf: 1"),
                        "the state declared after the slot is still the shelf's own")
     }
 
@@ -282,7 +282,7 @@ final class StateTests: XCTestCase {
 
         let second = renders.render(Shelf(extra: Counter()).node, changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(second.children[0].props["text"], .string("Count: 0"),
+        XCTAssertEqual(second.children[0].properties["text"], .string("Count: 0"),
                        "a path nobody answered last render is state that starts over")
 
         // And the two are two: moving the newcomer moves nothing else.
@@ -292,7 +292,7 @@ final class StateTests: XCTestCase {
 
         XCTAssertEqual(third.children.count, 1,
                        "the shelf's own count did not move, so nothing is said about it")
-        XCTAssertEqual(third.children[0].props["text"], .string("Count: 1"))
+        XCTAssertEqual(third.children[0].properties["text"], .string("Count: 1"))
     }
 
     /// One BRANCH holding another view type each render - a builder's result
@@ -332,7 +332,7 @@ final class StateTests: XCTestCase {
 
         let second = renders.render(make(ticking: true).node)
 
-        XCTAssertEqual(second.children[0].props["text"], .string("Tick: 100"),
+        XCTAssertEqual(second.children[0].properties["text"], .string("Tick: 100"),
                        "a branch that holds another view type is another path")
     }
 
@@ -345,7 +345,8 @@ final class StateTests: XCTestCase {
         let first = renders.settled(Node.page(TitledPage(titled: true)))
         let clicked = first.children[0].events?["clicked"] ?? -1
 
-        XCTAssertEqual(first.props["PageElement.title"], .string("Named"), "the title the page wrote on its way in")
+        XCTAssertEqual(
+            first.properties["PageElement.title"], .string("Named"), "the title the page wrote on its way in")
 
         renders.fire(clicked)
 
@@ -363,7 +364,7 @@ final class StateTests: XCTestCase {
         let third = renders.settled(
             Node.page(TitledPage(titled: false)), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(third.children[0].props["text"], .string("Count: 2"))
+        XCTAssertEqual(third.children[0].properties["text"], .string("Count: 2"))
     }
 
     /// What a page writes into its session comes from the same boxes its
@@ -387,8 +388,8 @@ final class StateTests: XCTestCase {
         // the typed query; the search bar shows it from the state.
         let second = renders.settled(Node.page(QueryPage()), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(second.props["PageElement.title"], .string("Results: alpha"))
-        XCTAssertEqual(second.children.first { $0.type == "Text" }?.props["text"],
+        XCTAssertEqual(second.properties["PageElement.title"], .string("Results: alpha"))
+        XCTAssertEqual(second.children.first { $0.type == "Text" }?.properties["text"],
                        .string("alpha"))
     }
 
@@ -412,7 +413,7 @@ final class StateTests: XCTestCase {
 
         let second = renders.render(
             Borrowing(counter: counter.projectedValue).node, changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(second.props["text"], .string("Count: 11"))
+        XCTAssertEqual(second.properties["text"], .string("Count: 11"))
     }
 
     func testAWriteThroughABindingReachesTheOwner() {

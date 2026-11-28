@@ -454,7 +454,7 @@ final class ModelStateTests: XCTestCase {
         // it, which the box throws away in favor of the one it is holding.
         let second = renders.render(CartPage().node, changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(second.props["text"], .string("Items: 1"),
+        XCTAssertEqual(second.properties["text"], .string("Items: 1"),
                        "the model the box kept is the one the rebuilt view reads")
     }
 

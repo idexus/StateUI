@@ -96,7 +96,7 @@ extension VisualElementProperties {
         modified { node in
             let five = [VisualElementContract.translationX, VisualElementContract.translationY,
                         VisualElementContract.rotation, VisualElementContract.scaleX, VisualElementContract.scaleY]
-            if let said = five.first(where: { node.props[$0.token] != nil }) {
+            if let said = five.first(where: { node.properties[$0.token] != nil }) {
                 complain("`.transform` writes the view's `\(said.name)` too: written after `.\(said.name)`, the "
                     + "transform stands - use one or the other.")
             }

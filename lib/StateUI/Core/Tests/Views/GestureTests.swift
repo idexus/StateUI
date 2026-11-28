@@ -152,7 +152,7 @@ final class GestureTests: XCTestCase {
             .node)
         let id = patch.events?["swiped"] ?? -1
 
-        XCTAssertEqual(patch.props["swipeDirections"], .enumeration(ScreenDirections([.left, .right]).rawValue))
+        XCTAssertEqual(patch.properties["swipeDirections"], .enumeration(ScreenDirections([.left, .right]).rawValue))
 
         renders.fire(id, with: [.enumeration(ScreenDirection.left.rawValue)])
         renders.fire(id, with: [.enumeration(ScreenDirection.right.rawValue)])
@@ -172,7 +172,7 @@ final class GestureTests: XCTestCase {
             .onDropped(files: [picture]) { files in heard += files.map { "picture " + $0.name } }
             .node)
 
-        XCTAssertEqual(patch.props["droppedFileTypes"], [text, picture].memberValue)
+        XCTAssertEqual(patch.properties["droppedFileTypes"], [text, picture].memberValue)
 
         renders.fire(patch.events?["filesDropped"] ?? -1, with: [
             .values([ChosenFile(address: "a", name: "notes.txt").memberValue, ChosenFile(address: "b", name: "cat.png").memberValue]),
@@ -195,19 +195,20 @@ final class GestureTests: XCTestCase {
         var held = 0
 
         let patch = renders.render(Rectangle().onLongPressed(minimum: .milliseconds(800)) { held += 1 }.node)
-        XCTAssertEqual(patch.props["longPressDuration"], .number(800))
+        XCTAssertEqual(patch.properties["longPressDuration"], .number(800))
         renders.fire(patch.events?["longPressed"] ?? -1, with: [])
         XCTAssertEqual(held, 1)
 
         let unsaid = Renders().render(Rectangle().onLongPressed {}.node)
-        XCTAssertNil(unsaid.props["longPressDuration"], "the platform's own time")
+        XCTAssertNil(unsaid.properties["longPressDuration"], "the platform's own time")
         XCTAssertNotNil(unsaid.events?["longPressed"])
     }
 
     /// A view waits one time for a long press: two are said, the last standing; one saying no time keeps the one said.
     func testHoldsOfTwoTimesOnOneViewAreSaid() {
         let kept = Renders().render(Rectangle().onLongPressed(minimum: .seconds(1)) {}.onLongPressed {}.node)
-        XCTAssertEqual(kept.props["longPressDuration"], .number(1000), "a long press saying no time erases nothing")
+        XCTAssertEqual(
+            kept.properties["longPressDuration"], .number(1000), "a long press saying no time erases nothing")
 
         Renders().render(Rectangle().onLongPressed(minimum: .seconds(1)) {}.onLongPressed(minimum: .seconds(2)) {}.node)
         XCTAssertTrue(hasComplained("waits one time for a long press"))
@@ -216,7 +217,7 @@ final class GestureTests: XCTestCase {
     /// A pan for one touch count beside a pan for another is said; a pan saying no count keeps the one said.
     func testPansOfTwoTouchCountsOnOneViewAreSaid() {
         let kept = Renders().render(Rectangle().onPanUpdated(touchCount: 2) { _ in }.onPanUpdated { _ in }.node)
-        XCTAssertEqual(kept.props["panTouchCount"], .number(2), "a pan saying no count erases nothing")
+        XCTAssertEqual(kept.properties["panTouchCount"], .number(2), "a pan saying no count erases nothing")
 
         Renders().render(Rectangle().onPanUpdated(touchCount: 1) { _ in }.onPanUpdated(touchCount: 2) { _ in }.node)
         XCTAssertTrue(hasComplained("hears pans of one touch count"))
@@ -234,10 +235,10 @@ final class GestureTests: XCTestCase {
 
         // The bits this library numbers them with - up 4, down 8 - as the one
         // number a bit set travels as.
-        XCTAssertEqual(patch.props["swipeDirections"], .enumeration(12))
-        XCTAssertEqual(patch.props["swipeThreshold"], .number(40))
-        XCTAssertEqual(patch.props["panTouchCount"], .number(2))
-        XCTAssertEqual(patch.props["tapCount"], .number(2))
+        XCTAssertEqual(patch.properties["swipeDirections"], .enumeration(12))
+        XCTAssertEqual(patch.properties["swipeThreshold"], .number(40))
+        XCTAssertEqual(patch.properties["panTouchCount"], .number(2))
+        XCTAssertEqual(patch.properties["tapCount"], .number(2))
     }
 
     /// A swipe that listens for nothing recognizes nothing, so the default is
@@ -246,8 +247,8 @@ final class GestureTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(Rectangle().onSwiped { _ in }.node)
 
-        XCTAssertEqual(patch.props["swipeDirections"], .enumeration(15), "every bit there is")
-        XCTAssertNil(patch.props["swipeThreshold"], "a threshold nobody set is not sent")
+        XCTAssertEqual(patch.properties["swipeDirections"], .enumeration(15), "every bit there is")
+        XCTAssertNil(patch.properties["swipeThreshold"], "a threshold nobody set is not sent")
     }
 
     /// A report of another shape than the view's contract declares reaches
@@ -323,11 +324,11 @@ final class GestureTests: XCTestCase {
             .node)
 
         let source = patch.child("source")
-        XCTAssertEqual(source?.props["dragText"], .string("Alpha"))
-        XCTAssertNil(source?.props["isDraggable"], "a view carrying text is draggable unless it says otherwise")
+        XCTAssertEqual(source?.properties["dragText"], .string("Alpha"))
+        XCTAssertNil(source?.properties["isDraggable"], "a view carrying text is draggable unless it says otherwise")
 
         let target = patch.child("target")
-        XCTAssertEqual(target?.props["allowsDrop"], .bool(true),
+        XCTAssertEqual(target?.properties["allowsDrop"], .bool(true),
                        "a view that handles a drop is a view that allows one")
 
         renders.fire(target?.events?["dropped"] ?? -1, with: [.string("Alpha")])

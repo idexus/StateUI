@@ -28,7 +28,7 @@ extension ToolbarItem {
 
     /// The item as a group holds it: its own placement left out, and said once.
     var held: Node {
-        if let placed = self as? any PlacedToolbarItem, !placed.alone.props.isEmpty {
+        if let placed = self as? any PlacedToolbarItem, !placed.alone.properties.isEmpty {
             complain("A toolbar item in a ToolbarGroup stands where its group does: its placement was left out")
         }
         return node

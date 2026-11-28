@@ -40,7 +40,7 @@ extension KeyboardElement {
     private func taking(_ keys: [Key], _ handler: GatedValueHandler<KeyPress>) -> Modified {
         // One `modified`: chaining would return `Modified.Modified`.
         modified {
-            let taken = $0.props[KeyboardElementContract.keysTaken.token].flatMap([Key].init(memberValue:)) ?? []
+            let taken = $0.properties[KeyboardElementContract.keysTaken.token].flatMap([Key].init(memberValue:)) ?? []
             $0.write(KeyboardElementContract.keysTaken, Key.ordered(taken + keys))
             let pressed: ValueEventHandler<Key, KeyModifiers> = { key, modifiers in
                 if keys.contains(key) { try await handler.run(KeyPress(key, modifiers: modifiers)) }

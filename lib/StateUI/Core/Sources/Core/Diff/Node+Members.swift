@@ -37,7 +37,7 @@ extension Node {
         _ value: Value
     ) {
         WornMembers.takes(contract, property)
-        props.write(property, value)
+        properties.write(property, value)
     }
 
     /// Writes one member's value into this node, or leaves the member
@@ -47,7 +47,7 @@ extension Node {
         _ property: ElementProperty<Owner, Value>,
         _ value: Value?
     ) {
-        props.describe(property, value)
+        properties.describe(property, value)
     }
 }
 

@@ -219,7 +219,7 @@ final class GeometryReaderTests: XCTestCase {
         // content from the measured frame.
         let second = renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(second.children.first?.children.first?.children.first?.props["text"],
+        XCTAssertEqual(second.children.first?.children.first?.children.first?.properties["text"],
             .string("300 wide"),
             "the content did not follow the measurement")
 
@@ -261,7 +261,7 @@ final class GeometryReaderTests: XCTestCase {
         let touched = names(in: patch)
         XCTAssertTrue(touched.contains("Text"), "the reader's content was not rebuilt")
         XCTAssertFalse(
-            patch.children.first?.children.contains { $0.props["text"] == .string("sibling") } ?? false,
+            patch.children.first?.children.contains { $0.properties["text"] == .string("sibling") } ?? false,
             "the sibling was rebuilt for a measurement it never read")
 
         Renderer.shared.clearInvalidation()

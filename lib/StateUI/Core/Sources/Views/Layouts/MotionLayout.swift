@@ -750,7 +750,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         }
         let bodies = Bodies { [items, view = source.view] index in
             guard items.indices.contains(index) else { return nil }
-            return view(items[index]).props[ViewContract.layoutBody.token].flatMap(LayoutBody.init(memberValue:))
+            return view(items[index]).properties[ViewContract.layoutBody.token].flatMap(LayoutBody.init(memberValue:))
         }
 
         return Run(

@@ -18,7 +18,7 @@ final class PageValues {
     /// These values with `written` over them - what is written on a composed view over what its body says.
     func merged(under written: PageValues) -> PageValues {
         var node = self.node
-        node.props.merge(written.node.props) { _, wrote in wrote }
+        node.properties.merge(written.node.properties) { _, wrote in wrote }
         node.driven.merge(written.node.driven) { _, wrote in wrote }
 
         for (name, handlers) in written.node.events.sorted(by: { $0.key < $1.key }) {
@@ -32,7 +32,7 @@ final class PageValues {
 extension Node {
     /// Takes what the view a page shows says of the page: its values, channels and handlers.
     mutating func take(_ values: PageValues) {
-        props.merge(values.node.props) { _, said in said }
+        properties.merge(values.node.properties) { _, said in said }
         driven.merge(values.node.driven) { _, said in said }
 
         for (name, handlers) in values.node.events.sorted(by: { $0.key < $1.key }) {
@@ -47,7 +47,7 @@ extension Node {
     mutating func takeAsArrangement(_ values: PageValues) {
         let node = values.node
         guard let taken = Self.arrangementTakes[type] else {
-            let said = node.props.keys.map(\.name) + node.driven.keys.map(\.name) + node.events.keys.map(\.name)
+            let said = node.properties.keys.map(\.name) + node.driven.keys.map(\.name) + node.events.keys.map(\.name)
             complain("""
                 \(Set(said).sorted().joined(separator: ", ")) says something of a page, written on a view no page \
                 shows: it says nothing there. Write it on the view a page shows - a window's, a stack's root or \
@@ -56,14 +56,14 @@ extension Node {
             return
         }
 
-        for (key, value) in node.props where taken.props.contains(key) { props[key] = value }
-        for (key, value) in node.driven where taken.props.contains(key) { driven[key] = value }
+        for (key, value) in node.properties where taken.properties.contains(key) { properties[key] = value }
+        for (key, value) in node.driven where taken.properties.contains(key) { driven[key] = value }
         for (name, handlers) in node.events.sorted(by: { $0.key < $1.key }) where taken.events.contains(name) {
             addHandlers(name, handlers)
         }
 
-        let others = node.props.keys.filter { !taken.props.contains($0) }.map(\.name)
-            + node.driven.keys.filter { !taken.props.contains($0) }.map(\.name)
+        let others = node.properties.keys.filter { !taken.properties.contains($0) }.map(\.name)
+            + node.driven.keys.filter { !taken.properties.contains($0) }.map(\.name)
             + node.events.keys.filter { !taken.events.contains($0) }.map(\.name)
         if !others.isEmpty {
             complain("""
@@ -80,7 +80,8 @@ extension Node {
 
     /// What of a page each arrangement takes - the page tier's keys its contract wears - and those said in words,
     /// made once.
-    private static let arrangementTakes: [NodeType: (props: Set<PropertyKey>, events: Set<EventKey>, said: String)] = {
+    private static let arrangementTakes:
+        [NodeType: (properties: Set<PropertyKey>, events: Set<EventKey>, said: String)] = {
         let arrangements: [any ElementContract.Type] = [
             NavigationStackContract.self, TabViewContract.self, SplitViewContract.self,
         ]
@@ -93,8 +94,8 @@ extension Node {
             let worn = Set(declared(.property, in: contract.worn) + declared(.event, in: contract.worn))
             let said = words.filter { worn.contains($0.0) }.map(\.1)
             let listed = said.dropLast().joined(separator: ", ") + (said.count > 1 ? " and " : "") + (said.last ?? "nothing")
-            let taken = (props: pageProps.filter { worn.contains($0.key) }, events: pageEvents.filter { worn.contains($0.key) })
-            return (contract.nodeType, (taken.props, taken.events, listed))
+            let taken = (properties: pageProps.filter { worn.contains($0.key) }, events: pageEvents.filter { worn.contains($0.key) })
+            return (contract.nodeType, (taken.properties, taken.events, listed))
         })
     }()
 

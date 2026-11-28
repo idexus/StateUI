@@ -59,9 +59,9 @@ final class StyleTests: XCTestCase {
             .erased
 
         XCTAssertEqual(style.target, "Text")
-        XCTAssertEqual(style.props["textColor"], Color(hex: 0x000000).memberValue)
-        XCTAssertEqual(style.props["fontSize"], .number(14))
-        XCTAssertNil(style.props["text"], "nothing set is nothing set")
+        XCTAssertEqual(style.properties["textColor"], Color(hex: 0x000000).memberValue)
+        XCTAssertEqual(style.properties["fontSize"], .number(14))
+        XCTAssertNil(style.properties["text"], "nothing set is nothing set")
     }
 
     /// The two namespaces, as everywhere else: a string identity is one somebody
@@ -81,7 +81,7 @@ final class StyleTests: XCTestCase {
             .controlState(.disabled) { $0.textColor(.gray) }
             .erased
 
-        XCTAssertEqual(style.props["BorderElement.lineWidth"], .number(2))
+        XCTAssertEqual(style.properties["BorderElement.lineWidth"], .number(2))
         XCTAssertEqual(style.states, [
             DeclaredState(key: InternedName("Disabled"), setters: ["textColor": Color(hex: 0x808080).memberValue]),
         ])
@@ -101,9 +101,9 @@ final class StyleTests: XCTestCase {
         }
 
         XCTAssertEqual(sheet.written.count, 4, "what was written is kept, mistakes included")
-        XCTAssertEqual(sheet.style(for: Text("x").node)?.props["fontSize"], .number(20))
+        XCTAssertEqual(sheet.style(for: Text("x").node)?.properties["fontSize"], .number(20))
         XCTAssertEqual(
-            sheet.style(for: Text("x").style(.big).node)?.props["fontSize"], .number(40))
+            sheet.style(for: Text("x").style(.big).node)?.properties["fontSize"], .number(40))
     }
 
     /// A name filed for ANOTHER control falls through to the implicit style,
@@ -118,7 +118,7 @@ final class StyleTests: XCTestCase {
 
         let worn = sheet.style(for: Text("x").style(.ctaOfAText).node)
 
-        XCTAssertEqual(worn?.props["fontSize"], .number(14),
+        XCTAssertEqual(worn?.properties["fontSize"], .number(14),
                        "the implicit Text style answers, not the Button's")
         XCTAssertEqual(worn?.target, .text)
     }
@@ -134,8 +134,8 @@ final class StyleTests: XCTestCase {
 
         let headline = try XCTUnwrap(sheet.style(for: Text("x").style(.headline).node))
 
-        XCTAssertEqual(headline.props["fontSize"], .number(32), "its own wins")
-        XCTAssertEqual(headline.props["textColor"], Color(hex: 0x000000).memberValue, "the rest comes from Body")
+        XCTAssertEqual(headline.properties["fontSize"], .number(32), "its own wins")
+        XCTAssertEqual(headline.properties["textColor"], Color(hex: 0x000000).memberValue, "the rest comes from Body")
     }
 
     /// It may name one written BELOW it - the whole sheet is filed before any of
@@ -147,7 +147,7 @@ final class StyleTests: XCTestCase {
         }
 
         XCTAssertEqual(
-            sheet.style(for: Text("x").style(.headline).node)?.props["textColor"],
+            sheet.style(for: Text("x").style(.headline).node)?.properties["textColor"],
             Color(hex: 0x000000).memberValue)
     }
 
@@ -160,7 +160,7 @@ final class StyleTests: XCTestCase {
             Style<Text>(.two).textColor(.black).basedOn(.one)
         }
 
-        XCTAssertEqual(sheet.style(for: Text("x").style(.one).node)?.props["fontSize"],
+        XCTAssertEqual(sheet.style(for: Text("x").style(.one).node)?.properties["fontSize"],
                        .number(10))
     }
 
@@ -172,9 +172,9 @@ final class StyleTests: XCTestCase {
             Style<Text>(.two).fontSize(30).basedOn(.ctaOfAText)
         }
 
-        XCTAssertEqual(sheet.style(for: Button("Go").style(.cta).node)?.props["fontSize"], .number(20))
-        XCTAssertEqual(sheet.style(for: Text("x").style(.ctaOfAText).node)?.props["fontSize"], .number(12))
-        XCTAssertEqual(sheet.style(for: Text("x").style(.two).node)?.props["fontSize"], .number(30))
+        XCTAssertEqual(sheet.style(for: Button("Go").style(.cta).node)?.properties["fontSize"], .number(20))
+        XCTAssertEqual(sheet.style(for: Text("x").style(.ctaOfAText).node)?.properties["fontSize"], .number(12))
+        XCTAssertEqual(sheet.style(for: Text("x").style(.two).node)?.properties["fontSize"], .number(30))
     }
 
     /// A key naming nothing falls through to the implicit style: an unresolved
@@ -183,7 +183,7 @@ final class StyleTests: XCTestCase {
         let sheet = StyleSheet { Style<Text>().fontSize(14) }
 
         XCTAssertEqual(
-            sheet.style(for: Text("x").style(.nothing).node)?.props["fontSize"], .number(14))
+            sheet.style(for: Text("x").style(.nothing).node)?.properties["fontSize"], .number(14))
     }
 
     // MARK: - Resolving one into a control
@@ -199,8 +199,8 @@ final class StyleTests: XCTestCase {
         let patch = Renders().render(
             Text("Hi").fontSize(20).node, styles: sheet)
 
-        XCTAssertEqual(patch.props["fontSize"], .number(20), "the control's own")
-        XCTAssertEqual(patch.props["textColor"], Color(hex: 0x000000).memberValue, "and the style's rest")
+        XCTAssertEqual(patch.properties["fontSize"], .number(20), "the control's own")
+        XCTAssertEqual(patch.properties["textColor"], Color(hex: 0x000000).memberValue, "and the style's rest")
     }
 
     /// A keyed style REPLACES the implicit one for the type - it is asked for,
@@ -213,8 +213,8 @@ final class StyleTests: XCTestCase {
 
         let patch = Renders().render(Text("Hi").style(.headline).node, styles: sheet)
 
-        XCTAssertEqual(patch.props["fontSize"], .number(32))
-        XCTAssertNil(patch.props["textColor"], "nothing of the implicit one comes with it")
+        XCTAssertEqual(patch.properties["fontSize"], .number(32))
+        XCTAssertNil(patch.properties["textColor"], "nothing of the implicit one comes with it")
     }
 
     /// And the key itself never travels: the host has no dictionary to look one
@@ -223,11 +223,11 @@ final class StyleTests: XCTestCase {
         let sheet = StyleSheet { Style<Text>(.headline).fontSize(32) }
         let renders = Renders()
 
-        XCTAssertNil(renders.render(Text("Hi").style(.headline).node, styles: sheet).props["style"])
+        XCTAssertNil(renders.render(Text("Hi").style(.headline).node, styles: sheet).properties["style"])
 
         // And with no sheet at all, so an application that writes a key and no
         // styles sends a control rather than a name nobody can resolve.
-        XCTAssertNil(Renders().render(Text("Hi").style(.headline).node).props["style"])
+        XCTAssertNil(Renders().render(Text("Hi").style(.headline).node).properties["style"])
     }
 
     /// A control with no style of its own sends what it always sent.
@@ -235,8 +235,8 @@ final class StyleTests: XCTestCase {
         let sheet = StyleSheet { Style<Button>().fontSize(14) }
         let patch = Renders().render(Text("Hi").node, styles: sheet)
 
-        XCTAssertEqual(patch.props["text"], .string("Hi"))
-        XCTAssertNil(patch.props["fontSize"])
+        XCTAssertEqual(patch.properties["text"], .string("Hi"))
+        XCTAssertNil(patch.properties["fontSize"])
     }
 
     /// A sheet that MOVED is one thing a composed view's inputs cannot see:
@@ -251,7 +251,7 @@ final class StyleTests: XCTestCase {
         let tree = Node(type: "VStack", children: [Card().node])
         renders.render(tree, styles: StyleSheet { Style<Text>().fontSize(14) })
         let patch = renders.render(tree, styles: StyleSheet { Style<Text>().fontSize(20) })
-        XCTAssertEqual(patch.children.first?.props["fontSize"], .number(20))
+        XCTAssertEqual(patch.children.first?.properties["fontSize"], .number(20))
     }
 
     /// And a sheet that did not move leaves the carry where it was: a view
@@ -278,18 +278,18 @@ final class StyleTests: XCTestCase {
         let sheet = StyleSheet { Style<Text>().textColor(themed) }
 
         XCTAssertEqual(
-            Style<Text>().textColor(themed).erased.props["textColor"],
+            Style<Text>().textColor(themed).erased.properties["textColor"],
             .themed(light: Color(hex: 0xFFFFFF).memberValue, dark: Color(hex: 0x1F1F1F).memberValue),
             "written, it is both halves")
 
         XCTAssertEqual(
-            Renders().render(Text("Hi").node, styles: sheet).props["textColor"],
+            Renders().render(Text("Hi").node, styles: sheet).properties["textColor"],
             Color(hex: 0xFFFFFF).memberValue,
             "built while the system is light")
 
         withTheme(.dark) {
             XCTAssertEqual(
-                Renders().render(Text("Hi").node, styles: sheet).props["textColor"],
+                Renders().render(Text("Hi").node, styles: sheet).properties["textColor"],
                 Color(hex: 0x1F1F1F).memberValue,
                 "and the other half while it is dark, from the same sheet")
         }
@@ -302,17 +302,17 @@ final class StyleTests: XCTestCase {
         let themed = Color(light: .black, dark: .white)
 
         XCTAssertEqual(
-            Text("Hi").textColor(themed).node.props["textColor"],
+            Text("Hi").textColor(themed).node.properties["textColor"],
             .themed(light: Color.black.memberValue, dark: Color.white.memberValue),
             "written, it is both halves - the differ picks one")
 
         XCTAssertEqual(
-            Renders().render(Text("Hi").textColor(themed).node).props["textColor"],
+            Renders().render(Text("Hi").textColor(themed).node).properties["textColor"],
             Color.black.memberValue)
 
         withTheme(.dark) {
             XCTAssertEqual(
-                Renders().render(Text("Hi").textColor(themed).node).props["textColor"],
+                Renders().render(Text("Hi").textColor(themed).node).properties["textColor"],
                 Color.white.memberValue)
         }
     }
@@ -329,14 +329,14 @@ final class StyleTests: XCTestCase {
         let written = Text("Hi").textColor(Color(light: .black, dark: .white)).node
         let renders = Renders()
         let first = renders.render(stack([written], id: "root"))
-        XCTAssertEqual(first.child(.numbered(1))?.props["textColor"], Color.black.memberValue)
+        XCTAssertEqual(first.child(.numbered(1))?.properties["textColor"], Color.black.memberValue)
 
         Renderer.shared.clearInvalidation()
         app.theme = .dark
         let flipped = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(
-            flipped.child(.numbered(1))?.props["textColor"], Color.white.memberValue,
+            flipped.child(.numbered(1))?.properties["textColor"], Color.white.memberValue,
             "the label is the theme's reader, and was built again for it")
     }
 
@@ -360,7 +360,7 @@ final class StyleTests: XCTestCase {
 
         XCTAssertEqual(runs.count, 1, "the closure that wrote the label read nothing")
         XCTAssertEqual(
-            flipped.child(.numbered(1))?.child(.numbered(2))?.props["textColor"], Color.white.memberValue,
+            flipped.child(.numbered(1))?.child(.numbered(2))?.properties["textColor"], Color.white.memberValue,
             "and the label was built again from what it wrote")
     }
 
@@ -436,7 +436,7 @@ final class StyleTests: XCTestCase {
         }
 
         XCTAssertEqual(
-            Renders().render(Text("Hi").node, styles: sheet).props["textColor"],
+            Renders().render(Text("Hi").node, styles: sheet).properties["textColor"],
             Color.black.memberValue)
     }
 
@@ -458,13 +458,13 @@ final class StyleTests: XCTestCase {
         do {
             let renders = Renders()
             let first = renders.render(stack([Themed().node], id: "root"))
-            XCTAssertEqual(first.child(.numbered(1))?.props["textColor"], Color.black.memberValue)
+            XCTAssertEqual(first.child(.numbered(1))?.properties["textColor"], Color.black.memberValue)
 
             Renderer.shared.clearInvalidation()
             app.theme = .dark
             let flipped = renders.revisit(changed: Renderer.shared.pendingChanges)
 
-            XCTAssertEqual(flipped.child(.numbered(1))?.props["textColor"], Color.white.memberValue,
+            XCTAssertEqual(flipped.child(.numbered(1))?.properties["textColor"], Color.white.memberValue,
                            "a themed color depends on the theme, and the theme found it")
         }
 
@@ -503,15 +503,15 @@ final class StyleTests: XCTestCase {
         func both() -> Node { Image(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png")).node }
 
         XCTAssertEqual(
-            both().props["Image.source"],
+            both().properties["Image.source"],
             .themed(light: .string("nav_home.png"), dark: .string("nav_home_dark.png")))
-        XCTAssertEqual(Renders().render(both()).props["Image.source"], .string("nav_home.png"))
+        XCTAssertEqual(Renders().render(both()).properties["Image.source"], .string("nav_home.png"))
 
         withTheme(.dark) {
-            XCTAssertEqual(Renders().render(both()).props["Image.source"], .string("nav_home_dark.png"))
+            XCTAssertEqual(Renders().render(both()).properties["Image.source"], .string("nav_home_dark.png"))
         }
 
-        XCTAssertEqual(Image("nav_home.png").node.props["Image.source"], .string("nav_home.png"),
+        XCTAssertEqual(Image("nav_home.png").node.properties["Image.source"], .string("nav_home.png"),
                        "and one drawn once is the same name in both")
     }
 
@@ -533,23 +533,23 @@ final class StyleTests: XCTestCase {
             .icon(ImageSource(light: "tab_list.png", dark: "tab_list_dark.png"))
 
         XCTAssertEqual(
-            item.node.props["icon"],
+            item.node.properties["icon"],
             .themed(light: .string("tab_list.png"), dark: .string("tab_list_dark.png")))
 
         withTheme(.dark) {
             XCTAssertEqual(
-                Renders().render(item.node).props["icon"], .string("tab_list_dark.png"))
+                Renders().render(item.node).properties["icon"], .string("tab_list_dark.png"))
         }
 
         let menu = MenuItem("Reset").icon("menu_reset.png")
 
-        XCTAssertEqual(menu.node.props["icon"], .string("menu_reset.png"))
+        XCTAssertEqual(menu.node.properties["icon"], .string("menu_reset.png"))
     }
 
     // MARK: - Asking for one
 
     func testAControlAsksForAKeyedStyleByName() {
-        XCTAssertEqual(Text("Welcome").style(.headline).node.props["style"],
+        XCTAssertEqual(Text("Welcome").style(.headline).node.properties["style"],
                        .name("Headline"))
     }
 
@@ -567,10 +567,10 @@ final class StyleTests: XCTestCase {
         let text = Renders().render(Text("Hi").style(.platform).node, styles: sheet)
         let stack = Renders().render(ZStack {}.style(.platform).node, styles: sheet)
 
-        XCTAssertNil(button.props["fontSize"])
-        XCTAssertNil(button.props["style"], "the key consumed")
-        XCTAssertNil(text.props["fontSize"])
-        XCTAssertNil(stack.props["opacity"])
+        XCTAssertNil(button.properties["fontSize"])
+        XCTAssertNil(button.properties["style"], "the key consumed")
+        XCTAssertNil(text.properties["fontSize"])
+        XCTAssertNil(stack.properties["opacity"])
     }
 
     /// No key wears the implicit style, as a control chooses between them while it is built, and takes back a key
@@ -583,7 +583,7 @@ final class StyleTests: XCTestCase {
         for (plain, size) in [(true, 14.0), (false, 32.0)] {
             let patch = Renders().render(Text("Hi").style(.headline).style(plain ? nil : .headline).node, styles: sheet)
 
-            XCTAssertEqual(patch.props["fontSize"], .number(size), plain ? "the implicit style" : "the key")
+            XCTAssertEqual(patch.properties["fontSize"], .number(size), plain ? "the implicit style" : "the key")
         }
     }
 
@@ -599,13 +599,13 @@ final class StyleTests: XCTestCase {
         let cancel = Renders().render(Button("Cancel").role(.cancel).node, styles: sheet)
         let plain = Renders().render(Button("Save").node, styles: sheet)
 
-        XCTAssertEqual(delete.props["textColor"], Color.red.memberValue, "the role's own")
-        XCTAssertEqual(delete.props["fontSize"], .number(14), "and the implicit style's rest, written after it")
+        XCTAssertEqual(delete.properties["textColor"], Color.red.memberValue, "the role's own")
+        XCTAssertEqual(delete.properties["fontSize"], .number(14), "and the implicit style's rest, written after it")
         XCTAssertEqual(
             styled(Button("Delete").role(.destructive).node, with: sheet).controlStates.map(\.key.name),
             ["Pressed", "Disabled"], "the states of both")
-        XCTAssertEqual(cancel.props["textColor"], Color.black.memberValue, "another role wears the implicit style")
-        XCTAssertEqual(plain.props["textColor"], Color.black.memberValue)
+        XCTAssertEqual(cancel.properties["textColor"], Color.black.memberValue, "another role wears the implicit style")
+        XCTAssertEqual(plain.properties["textColor"], Color.black.memberValue)
     }
 
     /// A style for the ordinary role is worn by a button saying `.normal` and by one saying no role: the two are one.
@@ -619,9 +619,9 @@ final class StyleTests: XCTestCase {
         let unsaid = Renders().render(Button("Open").node, styles: sheet)
         let main = Renders().render(Button("Save").role(.primary).node, styles: sheet)
 
-        XCTAssertEqual(said.props["textColor"], Color.gray.memberValue)
-        XCTAssertEqual(unsaid.props["textColor"], Color.gray.memberValue, "no role is the ordinary one")
-        XCTAssertEqual(main.props["textColor"], Color.black.memberValue, "another role wears the implicit style")
+        XCTAssertEqual(said.properties["textColor"], Color.gray.memberValue)
+        XCTAssertEqual(unsaid.properties["textColor"], Color.gray.memberValue, "no role is the ordinary one")
+        XCTAssertEqual(main.properties["textColor"], Color.black.memberValue, "another role wears the implicit style")
     }
 
     /// A style for a picker's presentation stands over the one every picker wears, worn by every picker of that
@@ -638,10 +638,11 @@ final class StyleTests: XCTestCase {
         let radio = Renders().render(picker().kind(.radio).node, styles: sheet)
         let unsaid = Renders().render(picker().node, styles: sheet)
 
-        XCTAssertEqual(segments.props["tint"], Color.red.memberValue, "the presentation's own")
-        XCTAssertEqual(segments.props["fontSize"], .number(14), "and the implicit style's rest, written after it")
-        XCTAssertEqual(radio.props["tint"], Color.black.memberValue, "another presentation wears the implicit style")
-        XCTAssertEqual(unsaid.props["textColor"], Color.blue.memberValue, "a picker saying none is a menu")
+        XCTAssertEqual(segments.properties["tint"], Color.red.memberValue, "the presentation's own")
+        XCTAssertEqual(segments.properties["fontSize"], .number(14), "and the implicit style's rest, written after it")
+        XCTAssertEqual(
+            radio.properties["tint"], Color.black.memberValue, "another presentation wears the implicit style")
+        XCTAssertEqual(unsaid.properties["textColor"], Color.blue.memberValue, "a picker saying none is a menu")
     }
 
     /// A style asked for by its key replaces the role's too, and the platform's look wears neither.
@@ -655,10 +656,10 @@ final class StyleTests: XCTestCase {
         let keyed = Renders().render(Button("Delete").role(.destructive).style(.cta).node, styles: sheet)
         let platform = Renders().render(Button("Delete").role(.destructive).style(.platform).node, styles: sheet)
 
-        XCTAssertEqual(keyed.props["fontSize"], .number(20))
-        XCTAssertNil(keyed.props["textColor"], "nothing of the role's")
-        XCTAssertNil(platform.props["textColor"])
-        XCTAssertNil(platform.props["fontSize"])
+        XCTAssertEqual(keyed.properties["fontSize"], .number(20))
+        XCTAssertNil(keyed.properties["textColor"], "nothing of the role's")
+        XCTAssertNil(platform.properties["textColor"])
+        XCTAssertNil(platform.properties["fontSize"])
     }
 
     /// A role style changed in a sheet written again reaches the button: the sheet's sameness reads the role.
@@ -753,7 +754,7 @@ final class StyleTests: XCTestCase {
         let patch = Renders().render(ItemsView([1, 2]) { Text("\($0)") }.node, styles: sheet)
 
         XCTAssertEqual(patch.type, ItemsView<Int>.nodeType)
-        XCTAssertEqual(patch.props["opacity"], .number(0.5), "the list wore its kind's style")
+        XCTAssertEqual(patch.properties["opacity"], .number(0.5), "the list wore its kind's style")
     }
 
     /// And the other half of the same rule: a control's OWN property surface
@@ -882,29 +883,29 @@ final class StyleTests: XCTestCase {
 
         // The headline's style, based on the body's - and standing in place of
         // the default label's, whose color it does not take.
-        XCTAssertEqual(stack.at(.numbered(4))?.props, [
+        XCTAssertEqual(stack.at(.numbered(4))?.properties, [
             "text": .string("Welcome"), "fontSize": .number(32),
             "fontWeight": FontWeight.bold.memberValue,
             "horizontalTextAlignment": TextAlignment.center.memberValue,
         ])
-        XCTAssertEqual(stack.at(.numbered(5))?.props, [
+        XCTAssertEqual(stack.at(.numbered(5))?.properties, [
             "text": .string("Body text"), "fontSize": .number(14), "textColor": ink,
         ])
 
         // The button in the state its style declared for a disabled one, that
         // state's values the half of the theme in force; no state crosses.
         let button = try XCTUnwrap(stack.at(.numbered(6)))
-        XCTAssertEqual(button.props["background"], Color(hex: 0xC8C8C8).memberValue)
-        XCTAssertEqual(button.props["textColor"], Color(hex: 0x141414).memberValue)
-        XCTAssertEqual(button.props["isEnabled"], .bool(false))
+        XCTAssertEqual(button.properties["background"], Color(hex: 0xC8C8C8).memberValue)
+        XCTAssertEqual(button.properties["textColor"], Color(hex: 0x141414).memberValue)
+        XCTAssertEqual(button.properties["isEnabled"], .bool(false))
         XCTAssertTrue(button.children.isEmpty)
 
         // A card's style, and the default label's inside it.
-        XCTAssertEqual(stack.at(.numbered(7))?.props["BorderElement.lineWidth"], .number(1))
-        XCTAssertEqual(stack.at(.numbered(7), .numbered(8))?.props["fontSize"], .number(14))
+        XCTAssertEqual(stack.at(.numbered(7))?.properties["BorderElement.lineWidth"], .number(1))
+        XCTAssertEqual(stack.at(.numbered(7), .numbered(8))?.properties["fontSize"], .number(14))
 
         XCTAssertFalse(
-            stack.subtree.contains { $0.props.keys.contains("style") },
+            stack.subtree.contains { $0.properties.keys.contains("style") },
             "no style name reaches the host")
     }
 }

@@ -121,10 +121,10 @@ extension Differ {
 
         // Themed values are picked here, which makes this element the theme's reader.
         // Design: docs/design/core/identity-and-diffing.md#themes
-        if node.props.values.contains(where: \.isThemed) {
-            let props = node.props
-            node.props = ReadScope.collect(into: &work.reads) {
-                props.mapValues { $0.isThemed ? $0.resolvingTheme() : $0 }
+        if node.properties.values.contains(where: \.isThemed) {
+            let properties = node.properties
+            node.properties = ReadScope.collect(into: &work.reads) {
+                properties.mapValues { $0.isThemed ? $0.resolvingTheme() : $0 }
             }
 
             if work.placeholder == nil {
@@ -145,18 +145,18 @@ extension Differ {
         // A transition id's number, and its scope's, are worn while the element says them; a scope with no id
         // makes the view one with nothing, which is said.
         for token in [PropertyKey.transitionID, .transitionScope] {
-            let (said, was) = (node.props[token]?.int, rendered?.props[token]?.int)
+            let (said, was) = (node.properties[token]?.int, rendered?.properties[token]?.int)
             guard said != was else { continue }
             if let was { Renderer.shared.transitionNumbers.unwear(was) }
             if let said { Renderer.shared.transitionNumbers.wear(said) }
         }
-        if let scope = node.props[.transitionScope]?.int, node.props[.transitionID] == nil {
+        if let scope = node.properties[.transitionScope]?.int, node.properties[.transitionID] == nil {
             complain(Renderer.shared.transitionNumbers.scopeAlone(scope))
         }
 
         // Properties described last render and not now are named for the host to clear.
         // Design: docs/design/core/identity-and-diffing.md#properties-no-longer-described
-        let lost = (rendered?.props.keys.filter { node.props[$0] == nil } ?? []).sorted()
+        let lost = (rendered?.properties.keys.filter { node.properties[$0] == nil } ?? []).sorted()
 
         // Except those with no host default, which replace the element - as a view of another kind does, a button
         // another kind of control makes (Node+ButtonMenu.swift), and another value a host makes its control by.
@@ -164,7 +164,7 @@ extension Differ {
         let replace = rendered != nil
             && (rendered!.type != node.type || !Self.sameKinds(rendered!.views, work.views)
                 || lost.contains { !$0.facts.cleared } || rendered!.buttonMenuOpening != node.buttonMenuOpening
-                || LibraryContracts.remaking.contains { rendered!.props[$0] != node.props[$0] })
+                || LibraryContracts.remaking.contains { rendered!.properties[$0] != node.properties[$0] })
 
         // Nothing to build on: the element is new, or cannot become what is described.
         let previous = replace ? nil : rendered
@@ -343,10 +343,10 @@ extension Differ {
 
         // Every property when there is nothing to compare against, or on a resync.
         let changed = previous.map { was in
-            node.props.filter { key, value in was.props[key] != value }
-        } ?? node.props
+            node.properties.filter { key, value in was.properties[key] != value }
+        } ?? node.properties
 
-        patch.properties = describeAll ? node.props : changed
+        patch.properties = describeAll ? node.properties : changed
 
         #if DEBUG
         // A member the host's register says it does not realize on this element is said once - not one the library
@@ -362,7 +362,7 @@ extension Differ {
         // Design: docs/design/core/identity-and-diffing.md#transitions
         if !describeAll, !replace, previous != nil, plan != nil || travels.kind != .none {
             // A value taken away travels by the value it was, back to where its host rests it.
-            let taken = patch.clearedProperties.compactMap { property in rendered?.props[property].map { (property, $0) } }
+            let taken = patch.clearedProperties.compactMap { property in rendered?.properties[property].map { (property, $0) } }
             for (property, value) in patch.properties.map({ ($0.key, $0.value) }) + taken
             where value.moves && property.facts.travels
                 && patch.describedMotions[property] == nil {

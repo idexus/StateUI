@@ -19,10 +19,10 @@ final class DiffTests: XCTestCase {
 
         let patch = renders.render(stack([label("one", id: "a")], id: "root"))
 
-        XCTAssertEqual(patch.props["Stack.spacing"], nil)
+        XCTAssertEqual(patch.properties["Stack.spacing"], nil)
         XCTAssertTrue(patch.arranged, "a first render says how the children stand")
         XCTAssertEqual(patch.children.count, 1)
-        XCTAssertEqual(patch.child("a")?.props["text"], .string("one"))
+        XCTAssertEqual(patch.child("a")?.properties["text"], .string("one"))
     }
 
     func testAnUnchangedTreeSaysNothing() {
@@ -49,7 +49,7 @@ final class DiffTests: XCTestCase {
         ], id: "root"))
 
         XCTAssertEqual(patch.children.count, 1, "only the label that changed")
-        XCTAssertEqual(patch.child("a")?.props, ["text": .string("ONE")])
+        XCTAssertEqual(patch.child("a")?.properties, ["text": .string("ONE")])
         XCTAssertNil(patch.child("b"))
         XCTAssertFalse(patch.arranged, "the arrangement did not change")
     }
@@ -72,8 +72,8 @@ final class DiffTests: XCTestCase {
                 .node)
         let run = try XCTUnwrap(patch.subtree.first { $0.type == .textSpan })
 
-        XCTAssertEqual(run.props[.letterSpacing], .number(0))
-        XCTAssertEqual(run.props[.textDecorations], .enumeration(0))
+        XCTAssertEqual(run.properties[.letterSpacing], .number(0))
+        XCTAssertEqual(run.properties[.textDecorations], .enumeration(0))
     }
 
     func testAChangedRunCarriesThatRunAlone() throws {
@@ -95,13 +95,13 @@ final class DiffTests: XCTestCase {
         // to the run rather than a thing that changed itself.
         let runs = try XCTUnwrap(patch.children.first)
         XCTAssertEqual(runs.type, "TextSpans")
-        XCTAssertTrue(runs.props.isEmpty)
+        XCTAssertTrue(runs.properties.isEmpty)
         XCTAssertFalse(runs.arranged, "the arrangement of the runs did not change")
 
         let changed = try XCTUnwrap(runs.children.first)
         XCTAssertEqual(runs.children.count, 1, "only the run whose color moved")
         XCTAssertEqual(changed.type, "TextSpan")
-        XCTAssertEqual(changed.props, ["textColor": Color(hex: 0xB22222).memberValue],
+        XCTAssertEqual(changed.properties, ["textColor": Color(hex: 0xB22222).memberValue],
                        "the color alone - not the text it still shows")
     }
 
@@ -129,30 +129,30 @@ final class DiffTests: XCTestCase {
 
         XCTAssertTrue(runs.arranged, "a run left, so the whole arrangement is said")
         XCTAssertEqual(runs.children.count, 1, "and the one run left is all it lists")
-        XCTAssertTrue(runs.children[0].props.isEmpty,
+        XCTAssertTrue(runs.children[0].properties.isEmpty,
                       "the run that stayed rides as a stub with nothing to say")
     }
 
     func testALostPropertyIsClearedRatherThanReplacingTheControl() {
         let renders = Renders()
 
-        renders.render(Node(type: "Text", id: "a", props: [
+        renders.render(Node(type: "Text", id: "a", properties: [
             "text": .string("one"),
             "fontSize": .number(20),
         ]))
 
-        let patch = renders.render(Node(type: "Text", id: "a", props: ["text": .string("one")]))
+        let patch = renders.render(Node(type: "Text", id: "a", properties: ["text": .string("one")]))
 
         XCTAssertFalse(patch.replace, "the control stays, with its handlers and everything under it")
         XCTAssertEqual(patch.cleared, ["fontSize"], "and the property that went away is named")
-        XCTAssertTrue(patch.props.isEmpty, "nothing else changed, so nothing else is said")
+        XCTAssertTrue(patch.properties.isEmpty, "nothing else changed, so nothing else is said")
     }
 
     func testAClearingPatchIsWorthSendingOnItsOwn() {
         let renders = Renders()
 
         renders.render(stack([
-            Node(type: "Text", id: "a", props: ["fontSize": .number(20)]),
+            Node(type: "Text", id: "a", properties: ["fontSize": .number(20)]),
         ]))
 
         let patch = renders.render(stack([Node(type: "Text", id: "a")]))
@@ -168,18 +168,18 @@ final class DiffTests: XCTestCase {
     func testAPropertyWithNoDefaultToGoBackToStillReplacesTheControl() {
         let renders = Renders()
 
-        renders.render(Node(type: "Picker", id: "a", props: [
+        renders.render(Node(type: "Picker", id: "a", properties: [
             "placeholder": .string("pick"),
             "options": .values([.string("one"), .string("two")]),
         ]))
 
-        let patch = renders.render(Node(type: "Picker", id: "a", props: ["placeholder": .string("pick")]))
+        let patch = renders.render(Node(type: "Picker", id: "a", properties: ["placeholder": .string("pick")]))
 
         // A list's items are data: there is no default to put back, so the
         // only honest answer is the control again. See `ElementProperty.cleared`.
         XCTAssertTrue(patch.replace, "nothing can clear items away")
         XCTAssertTrue(patch.cleared.isEmpty, "a complete node has nothing to clear")
-        XCTAssertEqual(patch.props, ["placeholder": .string("pick")], "and it comes back complete")
+        XCTAssertEqual(patch.properties, ["placeholder": .string("pick")], "and it comes back complete")
     }
 
     /// A place written for a layout a view does not stand in - a grid's row outside a Grid, an area outside a
@@ -199,8 +199,8 @@ final class DiffTests: XCTestCase {
     func testAChangedTypeReplacesTheControl() {
         let renders = Renders()
 
-        renders.render(Node(type: "Text", id: "a", props: ["text": .string("one")]))
-        let patch = renders.render(Node(type: "Button", id: "a", props: ["text": .string("one")]))
+        renders.render(Node(type: "Text", id: "a", properties: ["text": .string("one")]))
+        let patch = renders.render(Node(type: "Button", id: "a", properties: ["text": .string("one")]))
 
         XCTAssertTrue(patch.replace)
         XCTAssertEqual(patch.type, "Button")
@@ -225,9 +225,9 @@ final class DiffTests: XCTestCase {
         XCTAssertEqual(patch.children.map(\.id),
                        [.named("z"), .named("a"), .named("b")],
                        "the list itself is the order")
-        XCTAssertEqual(patch.child("z")?.props["text"], .string("z"), "the new one arrives complete")
-        XCTAssertTrue(patch.child("a")!.props.isEmpty, "a row that only moved rides as a stub")
-        XCTAssertTrue(patch.child("b")!.props.isEmpty)
+        XCTAssertEqual(patch.child("z")?.properties["text"], .string("z"), "the new one arrives complete")
+        XCTAssertTrue(patch.child("a")!.properties.isEmpty, "a row that only moved rides as a stub")
+        XCTAssertTrue(patch.child("b")!.properties.isEmpty)
     }
 
     func testRemovedChildrenAreNamed() {
@@ -248,7 +248,7 @@ final class DiffTests: XCTestCase {
         XCTAssertEqual(patch.children.map(\.id), [.named("a"), .named("c")],
                        "who left is whoever the complete list no longer names")
         XCTAssertNil(patch.child("b"))
-        XCTAssertTrue(patch.child("a")!.props.isEmpty, "the ones that stayed are stubs")
+        XCTAssertTrue(patch.child("a")!.properties.isEmpty, "the ones that stayed are stubs")
     }
 
     func testUnkeyedChildrenAreMatchedByPosition() {
@@ -262,7 +262,7 @@ final class DiffTests: XCTestCase {
 
         XCTAssertTrue(patch.arranged)
         XCTAssertEqual(patch.children.count, 3, "every row had to be told something")
-        XCTAssertEqual(patch.children[0].props["text"], .string("z"))
+        XCTAssertEqual(patch.children[0].properties["text"], .string("z"))
     }
 
     func testHandlerIdsSurviveRenders() {
@@ -271,7 +271,7 @@ final class DiffTests: XCTestCase {
 
         func tree(_ text: String) -> Node {
             Node(type: "Button", id: "b",
-                 props: ["text": .string(text)],
+                 properties: ["text": .string(text)],
                  events: ["clicked": { taps += 1 }])
         }
 
@@ -294,7 +294,7 @@ final class DiffTests: XCTestCase {
         let renders = Renders()
 
         func tree(_ withHandler: Bool) -> Node {
-            var node = Node(type: "Button", id: "b", props: ["text": .string("go")])
+            var node = Node(type: "Button", id: "b", properties: ["text": .string("go")])
             if withHandler { node.addHandler("clicked") {} }
             return node
         }
@@ -369,7 +369,7 @@ final class DiffTests: XCTestCase {
         XCTAssertFalse(patch.isEmpty)
         XCTAssertTrue(patch.arranged, "a resync says how the children stand")
         XCTAssertEqual(patch.children.count, 1)
-        XCTAssertEqual(patch.child("a")?.props["text"], .string("one"))
+        XCTAssertEqual(patch.child("a")?.properties["text"], .string("one"))
     }
 
     // ---- A resync changes the message, not who anything is -----------------
@@ -467,13 +467,14 @@ extension DiffTests {
         let resync = renders.renderFromScratch(Tally().node)
 
         XCTAssertEqual(
-            resync.props["text"], .string("Count: 1"),
+            resync.properties["text"], .string("Count: 1"),
             "a resync describes the tree as it IS - state included")
 
         renders.fire(resync.events?["clicked"] ?? -1)
 
         XCTAssertEqual(
-            renders.render(Tally().node, changed: Renderer.shared.pendingChanges).props["text"], .string("Count: 2"),
+            renders.render(Tally().node, changed: Renderer.shared.pendingChanges).properties["text"],
+            .string("Count: 2"),
             "and the handler kept writing to the storage the view still reads")
     }
 }
@@ -501,7 +502,7 @@ extension DiffTests {
             secondPatch.arranged,
             "the arrangement did not change - the repeat kept its identity")
         XCTAssertEqual(
-            secondPatch.children.compactMap { $0.props["text"]?.string }, ["ONE"],
+            secondPatch.children.compactMap { $0.properties["text"]?.string }, ["ONE"],
             "only the label that changed is sent, the repeat left alone")
     }
 

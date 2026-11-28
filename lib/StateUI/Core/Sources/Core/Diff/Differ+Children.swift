@@ -101,7 +101,7 @@ extension Differ {
         _ children: [RenderedNode], _ patches: [HostPatch], after matching: ChildMatching, into patch: inout HostPatch
     ) {
         for child in matching.rendered where !matching.claimed.contains(child.id) {
-            if let identity = child.identity, case .numbered = child.id, child.props[.transition] != nil {
+            if let identity = child.identity, case .numbered = child.id, child.properties[.transition] != nil {
                 departures.left(child.id, of: identity, from: patch.id)
             }
             forget(child)

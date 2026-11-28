@@ -132,7 +132,7 @@ extension Styling where Scope == StyleScope.Whole {
         _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>
     ) -> Self {
         var copy = self
-        let values = setters(Styling<Target, StyleScope.InControlState>(key: nil)).node.props
+        let values = setters(Styling<Target, StyleScope.InControlState>(key: nil)).node.properties
         copy.states = written(copy.states, adding: DeclaredState(key: state.key, setters: values))
         return copy
     }
@@ -160,7 +160,7 @@ extension Styling where Scope == StyleScope.Whole {
             key: key,
             basedOn: basedOn,
             variant: variant,
-            props: node.props,
+            properties: node.properties,
             states: states)
     }
 }
@@ -183,7 +183,7 @@ public struct AnyStyle {
     let variant: StyleVariant?
 
     /// What it sets.
-    var props: [PropertyKey: MemberValue]
+    var properties: [PropertyKey: MemberValue]
 
     /// The states it declares, in writing order.
     var states: [DeclaredState]

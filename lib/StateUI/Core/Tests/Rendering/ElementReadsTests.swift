@@ -87,7 +87,7 @@ final class ElementReadsTests: XCTestCase {
         root: (Builds) -> some View, write: () -> Void
     ) {
         assertTheParentStands(name, root: root, write: write) { patch in
-            XCTAssertEqual(patch.subtree.first { $0.type == type }?.props[prop], value,
+            XCTAssertEqual(patch.subtree.first { $0.type == type }?.properties[prop], value,
                            "\(name): the element read the new value")
         }
     }
@@ -123,14 +123,14 @@ final class ElementReadsTests: XCTestCase {
             AnyView(ItemsView(0..<3) { Text("\($0)") }.selection(chosen.projectedValue))
         }))
         let list = try XCTUnwrap(first.subtree.first { $0.type == .itemsView })
-        let entries = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:)))
+        let entries = try XCTUnwrap(list.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
         let target = try XCTUnwrap(entries.sections.first?.items.dropFirst(2).first)
         XCTAssertEqual(builds.count, 1)
 
         chosen.wrappedValue = 2
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(builds.count, 1, "handing the selection over makes no parent reader")
-        XCTAssertEqual(patch.subtree.first { $0.type == .itemsView }?.props[.selectedItems], .strings([target]))
+        XCTAssertEqual(patch.subtree.first { $0.type == .itemsView }?.properties[.selectedItems], .strings([target]))
     }
 
     func testAMenuToggleReadsItsState() {

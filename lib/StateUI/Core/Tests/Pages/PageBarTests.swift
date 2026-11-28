@@ -91,36 +91,36 @@ final class PageBarTests: XCTestCase {
         XCTAssertEqual(label.children.map { $0.type }, ["ToolbarGroup", "ToolbarGroup", "ToolbarGroup", "MenuBar"])
 
         let toolbar = label.children[0]
-        XCTAssertEqual(toolbar.props["position"], .enumeration(2), "ToolbarPosition.overflow")
-        XCTAssertEqual(toolbar.props["hidesWithSidebar"], .bool(true))
-        XCTAssertNil(toolbar.props["pane"], "unsaid: its declarer's")
+        XCTAssertEqual(toolbar.properties["position"], .enumeration(2), "ToolbarPosition.overflow")
+        XCTAssertEqual(toolbar.properties["hidesWithSidebar"], .bool(true))
+        XCTAssertNil(toolbar.properties["pane"], "unsaid: its declarer's")
         XCTAssertEqual(toolbar.children.map { $0.id }, [.named("save"), .named("delete")])
-        XCTAssertEqual(toolbar.children[0].props["text"], .string("Save"))
-        XCTAssertEqual(toolbar.props["isEnabled"], .bool(false), "the group's, its items out of reach with it")
+        XCTAssertEqual(toolbar.children[0].properties["text"], .string("Save"))
+        XCTAssertEqual(toolbar.properties["isEnabled"], .bool(false), "the group's, its items out of reach with it")
         XCTAssertNotNil(toolbar.children[0].events?["clicked"])
 
         let undo = label.children[1]
-        XCTAssertEqual(undo.props["pane"], .enumeration(0), "SplitPane.sidebar")
-        XCTAssertEqual(undo.props["position"], .enumeration(1), "ToolbarPosition.start")
-        XCTAssertEqual(undo.props["ToolbarGroup.order"], .number(1))
-        XCTAssertEqual(undo.props["hidesWithSidebar"], .bool(true))
+        XCTAssertEqual(undo.properties["pane"], .enumeration(0), "SplitPane.sidebar")
+        XCTAssertEqual(undo.properties["position"], .enumeration(1), "ToolbarPosition.start")
+        XCTAssertEqual(undo.properties["ToolbarGroup.order"], .number(1))
+        XCTAssertEqual(undo.properties["hidesWithSidebar"], .bool(true))
         XCTAssertEqual(undo.children.map { $0.id }, [.named("undo")])
-        XCTAssertNil(undo.children[0].props["position"], "the item says nothing of where it stands")
+        XCTAssertNil(undo.children[0].properties["position"], "the item says nothing of where it stands")
 
         let ruler = try XCTUnwrap(label.children[2].children.first)
         XCTAssertEqual(ruler.type, "ToolbarToggle")
-        XCTAssertEqual(ruler.props["isOn"], .bool(true))
-        XCTAssertEqual(ruler.props["onIcon"], .string("ruler_on.png"))
+        XCTAssertEqual(ruler.properties["isOn"], .bool(true))
+        XCTAssertEqual(ruler.properties["onIcon"], .string("ruler_on.png"))
         XCTAssertNotNil(ruler.events?["toggled"])
 
         let menus = try XCTUnwrap(label.children.first { $0.type == "MenuBar" })
-        XCTAssertEqual(menus.props["MenuBar.order"], .number(1))
+        XCTAssertEqual(menus.properties["MenuBar.order"], .number(1))
         let file = menus.children[0]
 
         XCTAssertEqual(file.type, "Menu")
         XCTAssertEqual(file.children.map { $0.type },
                        ["MenuItem", "MenuToggle", "MenuSeparator", "Menu"])
-        XCTAssertEqual(file.children[3].children[0].props["text"], .string("a.txt"))
+        XCTAssertEqual(file.children[3].children[0].properties["text"], .string("a.txt"))
     }
 
     /// The same guarantee `testEveryModifierIsExercised` gives a control, for
@@ -151,7 +151,7 @@ final class PageBarTests: XCTestCase {
 
     /// Every property name a patch carries, however deep it sits.
     private static func keys(in patch: HostPatch) -> Set<String> {
-        patch.children.reduce(into: Set(patch.props.keys.map { $0.memberName })) { names, child in
+        patch.children.reduce(into: Set(patch.properties.keys.map { $0.memberName })) { names, child in
             names.formUnion(keys(in: child))
         }
     }
@@ -183,7 +183,7 @@ final class PageBarTests: XCTestCase {
             .toolbar { ToolbarButton("Edit") }
 
         XCTAssertEqual(page.node.children.map(\.type), ["ToolbarGroup", "ToolbarGroup", "ToolbarGroup"])
-        XCTAssertEqual(page.node.children.map { $0.props["barEdge"] }, [.enumeration(1), .enumeration(1), nil])
+        XCTAssertEqual(page.node.children.map { $0.properties["barEdge"] }, [.enumeration(1), .enumeration(1), nil])
         XCTAssertEqual(page.node.children[1].children.map(\.type), ["ToolbarLabel"])
     }
 
@@ -196,8 +196,8 @@ final class PageBarTests: XCTestCase {
         }
         .placement(at: .end, order: 2)
 
-        XCTAssertEqual(group.node.props.keys.map(\.name).sorted(), ["ToolbarGroup.order", "ToolbarGroup.position"])
-        XCTAssertEqual(group.node.children.map { $0.props.keys.map(\.name).sorted() }, [["TextElement.text"], ["TextElement.text"]])
+        XCTAssertEqual(group.node.properties.keys.map(\.name).sorted(), ["ToolbarGroup.order", "ToolbarGroup.position"])
+        XCTAssertEqual(group.node.children.map { $0.properties.keys.map(\.name).sorted() }, [["TextElement.text"], ["TextElement.text"]])
         XCTAssertTrue(hasComplained("A toolbar item in a ToolbarGroup stands where its group does"))
     }
 
@@ -214,7 +214,7 @@ final class PageBarTests: XCTestCase {
 
         XCTAssertEqual(split.node.children.count, 4)
         XCTAssertEqual(groups.map(\.type), ["ToolbarGroup", "ToolbarGroup"])
-        XCTAssertEqual(groups.map { $0.props["pane"] }, [.enumeration(0), nil], "the detail's unsaid")
+        XCTAssertEqual(groups.map { $0.properties["pane"] }, [.enumeration(0), nil], "the detail's unsaid")
     }
 
     /// A group keeps its element as the view it hangs on gains and loses

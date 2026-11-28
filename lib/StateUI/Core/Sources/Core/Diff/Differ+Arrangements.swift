@@ -28,10 +28,10 @@ extension Differ {
     /// Says once a place `child` was given for a layout it does not stand in - a grid's row or column outside a
     /// Grid, an area outside a ZStack: the layout it stands in places it by its own rule.
     func saysAPlaceForAnotherLayout(_ child: RenderedNode, under parent: NodeType) {
-        guard !child.props.isEmpty else { return }
+        guard !child.properties.isEmpty else { return }
 
         for (layout, members) in Self.placements where parent != layout {
-            for member in members where child.props[member] != nil {
+            for member in members where child.properties[member] != nil {
                 complain(
                     "\(child.type.name)'s \(member.name) places it in a \(layout.name), and it stands in a "
                         + "\(parent.name)")
@@ -54,12 +54,12 @@ extension Node {
         guard let declared = Self.declared[type] else { return }
 
         // What is left out, in name order; nothing is sorted where nothing is.
-        for prop in props.keys.filter({ !declared.props.contains($0) }).sorted() {
+        for prop in properties.keys.filter({ !declared.properties.contains($0) }).sorted() {
             leaveOut(prop.name)
-            props[prop] = nil
+            properties[prop] = nil
         }
 
-        for prop in driven.keys.filter({ !declared.props.contains($0) }).sorted() {
+        for prop in driven.keys.filter({ !declared.properties.contains($0) }).sorted() {
             leaveOut(prop.name)
             driven[prop] = nil
         }
@@ -80,19 +80,19 @@ extension Node {
 
     /// The keys each element of the library's contract declares, its tiers' included - a property as a property
     /// and an event as an event, so neither keeps the other's name.
-    private static let declared: [NodeType: (props: Set<PropertyKey>, events: Set<EventKey>)] = {
-        var declared: [NodeType: (props: Set<PropertyKey>, events: Set<EventKey>)] = [:]
+    private static let declared: [NodeType: (properties: Set<PropertyKey>, events: Set<EventKey>)] = {
+        var declared: [NodeType: (properties: Set<PropertyKey>, events: Set<EventKey>)] = [:]
         for contract in LibraryContracts.elements {
-            var props: Set<PropertyKey> = []
+            var properties: Set<PropertyKey> = []
             var events: Set<EventKey> = []
             for case let member as any DeclaredMember in contract.worn.flatMap({ $0.members }) {
                 switch member.facts.kind {
-                case .property: props.insert(PropertyKey(key: member.memberKey))
+                case .property: properties.insert(PropertyKey(key: member.memberKey))
                 case .event: events.insert(EventKey(key: member.memberKey))
                 case .act, .program: break
                 }
             }
-            declared[contract.nodeType] = (props, events)
+            declared[contract.nodeType] = (properties, events)
         }
         return declared
     }()

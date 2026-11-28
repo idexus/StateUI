@@ -94,7 +94,7 @@ final class ReaderTests: XCTestCase {
         XCTAssertEqual(outer?.children.count, 1, "one child of the VStack changed")
         let row = outer?.children.first
         XCTAssertEqual(row?.type, .hStack)
-        XCTAssertEqual(row?.children.first?.props["text"], .string("x 1"))
+        XCTAssertEqual(row?.children.first?.properties["text"], .string("x 1"))
     }
 
     /// And the reading taken inside the braces names the view whose braces
@@ -126,6 +126,6 @@ final class ReaderTests: XCTestCase {
         let patch = renders.revisit(changed: changed)
 
         XCTAssertEqual(built.count, 2, "the built read `x`")
-        XCTAssertEqual(patch.children.first?.children.first?.props["text"], .string("x 1"))
+        XCTAssertEqual(patch.children.first?.children.first?.properties["text"], .string("x 1"))
     }
 }

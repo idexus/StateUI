@@ -337,7 +337,7 @@ final class Differ {
         node.conversions.forEach(Renderer.shared.board.conversions.unwear)
 
         departures.forget(node.id)
-        for worn in [node.props[.transitionID]?.int, node.props[.transitionScope]?.int].compactMap({ $0 }) {
+        for worn in [node.properties[.transitionID]?.int, node.properties[.transitionScope]?.int].compactMap({ $0 }) {
             Renderer.shared.transitionNumbers.unwear(worn)
         }
 

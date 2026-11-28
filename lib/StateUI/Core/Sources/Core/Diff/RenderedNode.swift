@@ -32,7 +32,7 @@ final class RenderedNode {
     var contentAim: AimBox?
 
     /// Every property the host has been told about, as it was told.
-    var props: [PropertyKey: MemberValue]
+    var properties: [PropertyKey: MemberValue]
 
     /// Event token to the handler id the host quotes back, kept for as long as the element handles that event.
     var events: [EventKey: Int]
@@ -161,7 +161,7 @@ final class RenderedNode {
     init(
         id: ElementID,
         type: NodeType,
-        props: [PropertyKey: MemberValue],
+        properties: [PropertyKey: MemberValue],
         events: [EventKey: Int],
         law: MotionLaw? = nil,
         lanes: MotionLanes = .all,
@@ -194,7 +194,7 @@ final class RenderedNode {
         self.derived = derived
         self.id = id
         self.type = type
-        self.props = props
+        self.properties = properties
         self.events = events
         self.key = key
         self.children = children

@@ -271,7 +271,7 @@ final class GalleryViewTests: XCTestCase {
     func testTheCardsStandInReadingOrder() throws {
         let patch = Renders().render(gallery(3).node)
 
-        XCTAssertEqual(try XCTUnwrap(patch.first(.motionLayout)).props[.mirrorsRightToLeft], .bool(true))
+        XCTAssertEqual(try XCTUnwrap(patch.first(.motionLayout)).properties[.mirrorsRightToLeft], .bool(true))
     }
 
     /// The card the run is ON stands in the middle of the room, at the size it
@@ -431,7 +431,7 @@ final class GalleryViewTests: XCTestCase {
 
         XCTAssertEqual(wrapper.type, .grid)
         XCTAssertEqual(wrapper.children.count, 2)
-        XCTAssertNil(wrapper.children[1].props[.opacity], "the shade's own fade is the number's")
+        XCTAssertNil(wrapper.children[1].properties[.opacity], "the shade's own fade is the number's")
 
         guard let dark = placements(shaded).card(4)?.shade else {
             return XCTFail("the shade said nothing about how dark it is")
@@ -448,10 +448,10 @@ final class GalleryViewTests: XCTestCase {
             -> (opacity: Double, shade: Double) {
             let card = board(settled { build(self.gallery(5)).node }).children[4]
 
-            guard case .number(let opacity)? = card.props[.opacity] else { return (1, 0) }
+            guard case .number(let opacity)? = card.properties[.opacity] else { return (1, 0) }
 
             guard card.children.count > 1,
-                  case .number(let shade)? = card.children[1].props[.opacity]
+                  case .number(let shade)? = card.children[1].properties[.opacity]
             else {
                 return (opacity, 0)
             }
@@ -734,7 +734,7 @@ final class GalleryViewTests: XCTestCase {
         var found: [MemberValue] = []
 
         func walk(_ node: HostPatch) {
-            if node.type == .text, let scale = node.props[.scale] { found.append(scale) }
+            if node.type == .text, let scale = node.properties[.scale] { found.append(scale) }
 
             node.children.forEach(walk)
         }
@@ -763,7 +763,7 @@ final class GalleryViewTests: XCTestCase {
                 .node)
 
         XCTAssertNil(find(.zStack, in: patch))
-        XCTAssertEqual(find(.text, in: patch)?.props[.text], .string("nothing here"))
+        XCTAssertEqual(find(.text, in: patch)?.properties[.text], .string("nothing here"))
     }
 
     // MARK: - What the host is told

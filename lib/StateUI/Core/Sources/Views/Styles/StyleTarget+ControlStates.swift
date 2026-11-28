@@ -21,7 +21,7 @@ extension StyleTarget {
         _ state: ControlState<Self>,
         _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>
     ) -> Modified {
-        let values = setters(Styling<Self, StyleScope.InControlState>(key: nil)).node.props
+        let values = setters(Styling<Self, StyleScope.InControlState>(key: nil)).node.properties
         return declare(DeclaredState(key: state.key, setters: values))
     }
 

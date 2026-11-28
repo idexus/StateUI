@@ -8,8 +8,8 @@ import XCTest
 @MainActor
 final class SelectableTextTests: XCTestCase {
     func testASelectableTextCrossesAsItsValue() {
-        XCTAssertEqual(Text("a").isSelectable(true).node.props["isSelectable"], .bool(true))
-        XCTAssertNil(Text("a").node.props["isSelectable"], "not selectable unless said")
+        XCTAssertEqual(Text("a").isSelectable(true).node.properties["isSelectable"], .bool(true))
+        XCTAssertNil(Text("a").node.properties["isSelectable"], "not selectable unless said")
     }
 
     /// Text made selectable, or selectable no longer, is made again; other values change it in place.

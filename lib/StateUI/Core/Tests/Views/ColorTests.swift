@@ -110,7 +110,7 @@ final class ColorTests: XCTestCase {
             Draw.scale(2)
             Draw.scaleX(3)
             Draw.scaleY(0.5)
-        }.node.props[.drawing]
+        }.node.properties[.drawing]
         let scale = Int32(DrawCommand.Kind.scale.rawValue)
 
         XCTAssertEqual(drawn, .values([
@@ -127,7 +127,7 @@ final class ColorTests: XCTestCase {
     func testADrawingWritesEachColorAsItsFourChannels() {
         func drawn() -> MemberValue? {
             Canvas { Draw.fillColor(Color(light: Color(hex: 0x6495ED), dark: .black)) }
-                .node.props[.drawing]?.resolvingTheme()
+                .node.properties[.drawing]?.resolvingTheme()
         }
 
         // One record: the fillColor command's number, then the color itself.

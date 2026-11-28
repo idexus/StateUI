@@ -188,7 +188,7 @@ final class EnvironmentTests: XCTestCase {
     /// The handlers of the buttons captioned `caption` that `patch` says, in walk order.
     private func clicks(_ caption: String, in patch: HostPatch) -> [Int] {
         patch.subtree
-            .filter { $0.type == .button && $0.props[.text] == .string(caption) }
+            .filter { $0.type == .button && $0.properties[.text] == .string(caption) }
             .compactMap { $0.events?[.clicked] }
     }
 
@@ -206,7 +206,7 @@ final class EnvironmentTests: XCTestCase {
         let patch = renders.render(stack([provider.node], id: "root"))
 
         XCTAssertEqual(
-            patch.child(.numbered(1))?.child(.numbered(2))?.props["text"], .string("guest"))
+            patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("guest"))
     }
 
     func testANearerProviderWinsForItsBranch() {
@@ -235,8 +235,8 @@ final class EnvironmentTests: XCTestCase {
         // VStack it unwraps to, and each NameLabel is its label.
         let row = patch.child(.numbered(1))
 
-        XCTAssertEqual(row?.child(.numbered(2))?.props["text"], .string("outer"))
-        XCTAssertEqual(row?.child(.numbered(3))?.props["text"], .string("inner"))
+        XCTAssertEqual(row?.child(.numbered(2))?.properties["text"], .string("outer"))
+        XCTAssertEqual(row?.child(.numbered(3))?.properties["text"], .string("inner"))
     }
 
     func testAStructuralReadResolvesTheEnvironment() {
@@ -246,7 +246,7 @@ final class EnvironmentTests: XCTestCase {
         // it keeps a scope of its own. See Node.built(within:).
         let tree = stack([provider.node], id: "root").built
 
-        XCTAssertEqual(tree.children[0].children[0].props[.text], .string("guest"))
+        XCTAssertEqual(tree.children[0].children[0].properties[.text], .string("guest"))
     }
 
     // MARK: - Who rebuilds
@@ -267,7 +267,7 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(owner.count, 1, "the provider passes a reference and reads no property")
         XCTAssertEqual(reader.count, 2, "the reader's build read what moved")
         XCTAssertEqual(
-            patch.child(.numbered(1))?.child(.numbered(2))?.props["text"], .string("anna"))
+            patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("anna"))
     }
 
     func testContextTypesAreIndependentDomains() {
@@ -300,7 +300,7 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(names.count, 1, "the session's reader has no business with the theme")
         XCTAssertEqual(accents.count, 2)
         XCTAssertEqual(
-            patch.child(.numbered(1))?.child(.numbered(3))?.props["text"], .string("orange"))
+            patch.child(.numbered(1))?.child(.numbered(3))?.properties["text"], .string("orange"))
     }
 
     func testReplacingTheProvidedObjectReachesTheBranch() {
@@ -320,7 +320,7 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(owner.count, 2, "replacing the object writes the @State box the provider reads")
         XCTAssertEqual(reader.count, 2, "a rebuilt provider rebuilds what it writes")
         XCTAssertEqual(
-            patch.child(.numbered(1))?.child(.numbered(2))?.props["text"], .string("fresh"))
+            patch.child(.numbered(1))?.child(.numbered(2))?.properties["text"], .string("fresh"))
 
         // The reader's reads were re-recorded against the NEW object, so the
         // old one's changes are nobody's business now.
@@ -347,7 +347,7 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertEqual(session.visits, 1, "the handler resolved the provided object")
 
         let patch = renders.revisit(changed: changed)
-        XCTAssertEqual(patch.child(.numbered(1))?.props["text"], .string("visits 1"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("visits 1"))
     }
 
     /// One view value standing in two places, each under its own provider: the first place's handler writes the
@@ -362,7 +362,7 @@ final class EnvironmentTests: XCTestCase {
         let patch = renders.render(
             stack([button.environment(a).node, button.environment(b).node], id: "root"))
 
-        XCTAssertEqual(patch.child(.numbered(1))?.props["text"], .string("a"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("a"))
         XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.numbered(1))?.events?["clicked"])))
         XCTAssertEqual(a.visits, 1, "the first place's handler writes the object provided there")
         XCTAssertEqual(b.visits, 0, "the sibling's object is untouched")
@@ -385,7 +385,7 @@ final class EnvironmentTests: XCTestCase {
         ], id: "root"))
 
         let first = try XCTUnwrap(patch.child(.named("first"))?.child(.named("same")))
-        XCTAssertEqual(first.props["text"], .string("a"))
+        XCTAssertEqual(first.properties["text"], .string("a"))
         XCTAssertTrue(renders.fire(try XCTUnwrap(first.events?["clicked"])))
         XCTAssertEqual(a.visits, 1, "the first place's handler writes the object provided there")
         XCTAssertEqual(b.visits, 0, "the other parent's object is untouched")
@@ -404,8 +404,8 @@ final class EnvironmentTests: XCTestCase {
         let patch = renders.render(
             stack([button.environment(session).node, button.environment(session).node], id: "root"))
 
-        XCTAssertEqual(patch.child(.numbered(1))?.props["text"], .string("same"))
-        XCTAssertEqual(patch.child(.numbered(2))?.props["text"], .string("same"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties["text"], .string("same"))
+        XCTAssertEqual(patch.child(.numbered(2))?.properties["text"], .string("same"))
         XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.numbered(2))?.events?["clicked"])))
         XCTAssertEqual(session.visits, 1)
     }
@@ -586,7 +586,7 @@ final class EnvironmentTests: XCTestCase {
         // the two renders apart.
         XCTAssertEqual(reader.count, 2, "a carried view must not keep a replaced provider")
         XCTAssertEqual(
-            patch.child(.numbered(1))?.child("m")?.props["text"], .string("fresh"))
+            patch.child(.numbered(1))?.child("m")?.properties["text"], .string("fresh"))
     }
 
     func testTheSameProviderLeavesACarriedViewAlone() {

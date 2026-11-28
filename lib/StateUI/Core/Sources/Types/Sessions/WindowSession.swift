@@ -151,22 +151,22 @@ public final class WindowSession {
 
     /// The explicitly authored window properties. An absent value leaves that
     /// capability under native window management.
-    var props: [PropertyKey: MemberValue] {
-        var props: [PropertyKey: MemberValue] = [:]
+    var properties: [PropertyKey: MemberValue] {
+        var properties: [PropertyKey: MemberValue] = [:]
 
-        props.describe(WindowContract.title, title)
-        props.describe(WindowContract.x, x)
-        props.describe(WindowContract.y, y)
-        props.describe(WindowContract.width, width)
-        props.describe(WindowContract.height, height)
-        props.describe(WindowContract.isMaximizable, isMaximizable)
-        props.describe(WindowContract.isMinimizable, isMinimizable)
-        props.describe(BackgroundElementContract.background, background)
-        props.describe(WindowContract.minimumWidth, minimumWidth)
-        props.describe(WindowContract.minimumHeight, minimumHeight)
-        props.describe(WindowContract.maximumWidth, maximumWidth)
-        props.describe(WindowContract.maximumHeight, maximumHeight)
+        properties.describe(WindowContract.title, title)
+        properties.describe(WindowContract.x, x)
+        properties.describe(WindowContract.y, y)
+        properties.describe(WindowContract.width, width)
+        properties.describe(WindowContract.height, height)
+        properties.describe(WindowContract.isMaximizable, isMaximizable)
+        properties.describe(WindowContract.isMinimizable, isMinimizable)
+        properties.describe(BackgroundElementContract.background, background)
+        properties.describe(WindowContract.minimumWidth, minimumWidth)
+        properties.describe(WindowContract.minimumHeight, minimumHeight)
+        properties.describe(WindowContract.maximumWidth, maximumWidth)
+        properties.describe(WindowContract.maximumHeight, maximumHeight)
 
-        return props
+        return properties
     }
 }

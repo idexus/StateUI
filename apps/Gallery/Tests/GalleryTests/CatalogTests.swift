@@ -21,10 +21,6 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @testable import GalleryUI
 
-private extension HostPatch {
-    var props: [PropertyKey: MemberValue] { properties }
-}
-
 private extension HostEventUpdate {
     var handlers: [EventKey: Int32] {
         switch self {
@@ -108,7 +104,7 @@ private func headings(in node: Node) -> [String] {
     func walk(_ node: Node) {
         let node = node.built
 
-        if node.props[.accessibilityHeading] != nil, let text = node.props["text"]?.string {
+        if node.properties[.accessibilityHeading] != nil, let text = node.properties["text"]?.string {
             found.append(text)
         }
 
@@ -125,8 +121,8 @@ private func headingSize(_ text: String, in node: Node) -> Double {
     func find(_ node: Node) -> Double? {
         let node = node.built
 
-        if node.props[.accessibilityHeading] != nil, node.props["text"]?.string == text {
-            return node.props["fontSize"]?.number ?? 0
+        if node.properties[.accessibilityHeading] != nil, node.properties["text"]?.string == text {
+            return node.properties["fontSize"]?.number ?? 0
         }
 
         for child in node.children {
@@ -148,7 +144,7 @@ private func verticalScrollers(in node: Node) -> Int {
         let node = node.built
 
         if node.type == "ScrollView",
-           node.props["orientations"] != .enumeration(Orientations.horizontal.rawValue) {
+           node.properties["orientations"] != .enumeration(Orientations.horizontal.rawValue) {
             count += 1
         }
 
@@ -167,7 +163,7 @@ private func verticalScrollers(in node: Node) -> Int {
 private func shownTexts(in node: Node) -> [String] {
     var said: [String] = []
 
-    func text(_ node: Node) -> String? { node.built.props["text"]?.string }
+    func text(_ node: Node) -> String? { node.built.properties["text"]?.string }
 
     func walk(_ node: Node) {
         let node = node.built
@@ -195,7 +191,7 @@ private func rowTitles(in node: Node) -> [String] {
         let node = node.built
 
         if node.events["tapped"] != nil,
-           let said = node.children.compactMap({ $0.built.props["text"]?.string }).first {
+           let said = node.children.compactMap({ $0.built.properties["text"]?.string }).first {
             titles.append(said)
         }
 
@@ -213,7 +209,7 @@ private func rowHandler(_ title: String, in node: Node) -> [GatedHandler]? {
         let node = node.built
 
         if let tap = node.events["tapped"],
-           node.children.contains(where: { $0.built.props["text"]?.string == title }) {
+           node.children.contains(where: { $0.built.properties["text"]?.string == title }) {
             return tap
         }
 
@@ -303,7 +299,7 @@ private func clicked(_ title: String, in node: Node) -> [GatedHandler]? {
     func walk(_ node: Node) -> [GatedHandler]? {
         let node = node.built
 
-        if node.props["text"]?.string == title, let click = node.events["clicked"] {
+        if node.properties["text"]?.string == title, let click = node.events["clicked"] {
             return click
         }
 
@@ -544,7 +540,7 @@ final class CatalogTests: XCTestCase {
     }
 
     /// A property of a typed host patch.
-    private func prop(_ node: HostPatch, _ key: PropertyKey) -> MemberValue? {
+    private func property(_ node: HostPatch, _ key: PropertyKey) -> MemberValue? {
         node.properties[key]
     }
 
@@ -793,12 +789,12 @@ final class CatalogTests: XCTestCase {
 
         XCTAssertEqual(scrollers.count, 1)
         XCTAssertEqual(
-            scrollers.first?.props["orientations"],
+            scrollers.first?.properties["orientations"],
             .enumeration(Orientations.horizontal.rawValue))
         XCTAssertEqual(
-            scrollers.first?.props["verticalScrollIndicator"],
+            scrollers.first?.properties["verticalScrollIndicator"],
             .enumeration(ScrollIndicatorVisibility.never.rawValue))
-        XCTAssertNil(scrollers.first?.props["horizontalScrollIndicator"])
+        XCTAssertNil(scrollers.first?.properties["horizontalScrollIndicator"])
     }
 
     /// A sample with no summary or no code is half-written, and looks finished.
@@ -1057,10 +1053,10 @@ final class CatalogTests: XCTestCase {
         let split = try XCTUnwrap(window.children.first)
 
         XCTAssertEqual(split.type, "SplitView")
-        XCTAssertEqual(split.props["showsSidebar"], .bool(false))
-        XCTAssertEqual(split.props["barBackground"], Color.transparent.memberValue,
+        XCTAssertEqual(split.properties["showsSidebar"], .bool(false))
+        XCTAssertEqual(split.properties["barBackground"], Color.transparent.memberValue,
                        "both panes' bars clear, what stands behind them showing")
-        XCTAssertEqual(split.props["barForegroundColor"], Palette.text.memberValue)
+        XCTAssertEqual(split.properties["barForegroundColor"], Palette.text.memberValue)
         XCTAssertNotNil(split.events["showsSidebarChanged"],
                         "a native presentation change would not reach the binding")
 
@@ -1080,7 +1076,7 @@ final class CatalogTests: XCTestCase {
         let shownPane = try XCTUnwrap(first.children.first?.children.first)
 
         XCTAssertEqual(shownPane.type, "Page")
-        XCTAssertNotNil(prop(shownPane, PageElementContract.title.token), "the sidebar pane has no native title")
+        XCTAssertNotNil(property(shownPane, PageElementContract.title.token), "the sidebar pane has no native title")
 
         let detail = split.children[1].built
 
@@ -1095,17 +1091,17 @@ final class CatalogTests: XCTestCase {
     func testTheMainWindowCarriesItsNativePropertyPolicy() {
         let shown = firstPatch(mainPage(Place().nav))
 
-        XCTAssertEqual(prop(shown, WindowContract.title.token), .string("StateUI Gallery"))
-        XCTAssertEqual(prop(shown, WindowContract.width.token), .number(1_100))
-        XCTAssertEqual(prop(shown, WindowContract.height.token), .number(800))
-        XCTAssertEqual(prop(shown, WindowContract.minimumWidth.token), .number(700))
-        XCTAssertEqual(prop(shown, WindowContract.minimumHeight.token), .number(500))
-        XCTAssertNil(prop(shown, WindowContract.maximumWidth.token))
-        XCTAssertNil(prop(shown, WindowContract.maximumHeight.token))
-        XCTAssertEqual(prop(shown, .isMaximizable), .bool(true))
-        XCTAssertEqual(prop(shown, .isMinimizable), .bool(true))
-        XCTAssertNil(prop(shown, .x))
-        XCTAssertNil(prop(shown, .y))
+        XCTAssertEqual(property(shown, WindowContract.title.token), .string("StateUI Gallery"))
+        XCTAssertEqual(property(shown, WindowContract.width.token), .number(1_100))
+        XCTAssertEqual(property(shown, WindowContract.height.token), .number(800))
+        XCTAssertEqual(property(shown, WindowContract.minimumWidth.token), .number(700))
+        XCTAssertEqual(property(shown, WindowContract.minimumHeight.token), .number(500))
+        XCTAssertNil(property(shown, WindowContract.maximumWidth.token))
+        XCTAssertNil(property(shown, WindowContract.maximumHeight.token))
+        XCTAssertEqual(property(shown, .isMaximizable), .bool(true))
+        XCTAssertEqual(property(shown, .isMinimizable), .bool(true))
+        XCTAssertNil(property(shown, .x))
+        XCTAssertNil(property(shown, .y))
     }
 
     /// The window's bar, on every device: the menu's page names the gallery -
@@ -1119,8 +1115,8 @@ final class CatalogTests: XCTestCase {
 
         XCTAssertEqual(split.type, .splitView)
         XCTAssertEqual(menu.type, .page)
-        XCTAssertEqual(prop(menu, PageElementContract.title.token), .string("StateUI"))
-        XCTAssertEqual(prop(menu, .icon), .string("stateui_mark.png"))
+        XCTAssertEqual(property(menu, PageElementContract.title.token), .string("StateUI"))
+        XCTAssertEqual(property(menu, .icon), .string("stateui_mark.png"))
         XCTAssertFalse(actions(on: split).contains("Surprise me"), "no action until the sample asks for one")
 
         state.showsSurprise = true
@@ -1170,9 +1166,9 @@ final class CatalogTests: XCTestCase {
         let windows = GalleryScene().declaredWindows.declared
 
         let (fonts, colors, inspector) = (WindowKind.fonts.key, WindowKind.colors.key, WindowKind.debugInspector.key)
-        XCTAssertEqual(windows.map(\.type), [nil, fonts, colors, inspector, WindowKind.swatch.key])
-        XCTAssertEqual(windows.filter(\.single).compactMap(\.type), [fonts, colors, inspector])
-        XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.type), [WindowKind.swatch.key])
+        XCTAssertEqual(windows.map(\.kind), [nil, fonts, colors, inspector, WindowKind.swatch.key])
+        XCTAssertEqual(windows.filter(\.single).compactMap(\.kind), [fonts, colors, inspector])
+        XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.kind), [WindowKind.swatch.key])
         XCTAssertEqual(windows.first?.page(nil, nil).composed?.viewType.name, String(reflecting: GalleryWindow.self))
     }
 
@@ -1186,8 +1182,8 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(scenes.declared[1] is ScratchpadScene)
         XCTAssertTrue(scenes.declared[2] is AboutScene)
         XCTAssertEqual(scenes.launching, 0, "launch opens a gallery window")
-        XCTAssertEqual(scenes.windows[1].declared.map(\.type), [WindowKind.scratchpad.key])
-        XCTAssertEqual(scenes.windows[2].declared.map(\.type), [WindowKind.about.key])
+        XCTAssertEqual(scenes.windows[1].declared.map(\.kind), [WindowKind.scratchpad.key])
+        XCTAssertEqual(scenes.windows[2].declared.map(\.kind), [WindowKind.about.key])
         XCTAssertEqual(scenes.windows[2].declared.map(\.single), [true])
     }
 
@@ -1329,7 +1325,7 @@ final class CatalogTests: XCTestCase {
         let detail = mainPage(place.nav).detail().node.built
 
         XCTAssertEqual(detail.type, "TabView")
-        XCTAssertEqual(detail.props["selectedTab"], .number(0))
+        XCTAssertEqual(detail.properties["selectedTab"], .number(0))
         XCTAssertNotNil(detail.events["selectedTabChanged"],
                         "a tab tapped - or swiped, on Android - would not reach the binding")
         XCTAssertEqual(detail.children.count, DemoTab.opening.count)
@@ -1340,10 +1336,10 @@ final class CatalogTests: XCTestCase {
         let second = try XCTUnwrap(tabbed.children.last)
 
         XCTAssertEqual(stack.type, "NavigationStack")
-        XCTAssertEqual(prop(stack, PageElementContract.title.token), .string("Stack"))
-        XCTAssertNotNil(prop(stack, .icon), "a tab with no picture")
-        XCTAssertEqual(prop(second, PageElementContract.title.token), .string("Second"))
-        XCTAssertNotNil(prop(second, .icon))
+        XCTAssertEqual(property(stack, PageElementContract.title.token), .string("Stack"))
+        XCTAssertNotNil(property(stack, .icon), "a tab with no picture")
+        XCTAssertEqual(property(second, PageElementContract.title.token), .string("Second"))
+        XCTAssertNotNil(property(second, .icon))
     }
 
     /// Reversing the tabs from the MIDDLE of three describes the same
@@ -1359,11 +1355,11 @@ final class CatalogTests: XCTestCase {
         place.tabs.wrappedValue = [.stack, .second, .extra(1)]
         place.tab.wrappedValue = .second
 
-        let before = mainPage(place.nav).detail().node.built.props["selectedTab"]
+        let before = mainPage(place.nav).detail().node.built.properties["selectedTab"]
 
         place.nav.reverseTabs(showing: .second)
 
-        let after = mainPage(place.nav).detail().node.built.props["selectedTab"]
+        let after = mainPage(place.nav).detail().node.built.properties["selectedTab"]
 
         XCTAssertEqual(place.tabs.wrappedValue, [.extra(1), .second, .stack])
         XCTAssertEqual(before, .number(1))
@@ -1381,7 +1377,7 @@ final class CatalogTests: XCTestCase {
         place.nav.closeTab(.second, showing: .second)
 
         XCTAssertEqual(place.tabs.wrappedValue, [.stack])
-        XCTAssertNil(mainPage(place.nav).detail().node.props["selectedTab"],
+        XCTAssertNil(mainPage(place.nav).detail().node.properties["selectedTab"],
                      "a selection naming no tab must describe no index")
     }
 
@@ -1486,7 +1482,7 @@ final class CatalogTests: XCTestCase {
         // What the user does: the arrow under the run, which writes the
         // position through the binding the page lends it.
         let forward = try XCTUnwrap(
-            buttons(in: first).first { $0.props[.text] == .string("›") })
+            buttons(in: first).first { $0.properties[.text] == .string("›") })
         XCTAssertTrue(renders.fire(try XCTUnwrap(forward.events?[.clicked])))
 
         renders.revisit(changed: Renderer.shared.pendingChanges)
@@ -1685,7 +1681,7 @@ final class CatalogTests: XCTestCase {
             /// label, so the visible text is what those runs spell together.
             func shownText(_ node: Node) -> String? {
                 func text(_ node: Node) -> String? {
-                    if case .string(let value)? = node.props["text"] { return value }
+                    if case .string(let value)? = node.properties["text"] { return value }
 
                     return nil
                 }
@@ -1745,7 +1741,7 @@ final class CatalogTests: XCTestCase {
 
         func walk(_ node: Node) {
             if node.events["pinchUpdated"] != nil { pinched.append(node) }
-            if node.props["scale"] != nil { scaled.append(node) }
+            if node.properties["scale"] != nil { scaled.append(node) }
             node.children.forEach(walk)
         }
 
@@ -1756,7 +1752,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(pinched.count, 1)
         XCTAssertEqual(scaled.count, 1)
 
-        XCTAssertNil(pinched.first?.props["scale"],
+        XCTAssertNil(pinched.first?.properties["scale"],
                      "the recognizer is on the view it transforms, which is what stops a pinch")
         XCTAssertNil(scaled.first?.events["pinchUpdated"])
     }
@@ -1806,7 +1802,7 @@ final class CatalogTests: XCTestCase {
         func tree() -> Node { ChangingDeckSample().node }
 
         let first = renders.render(tree())
-        let remove = try XCTUnwrap(buttons(in: first).first { $0.props[.text] == .string("Remove") })
+        let remove = try XCTUnwrap(buttons(in: first).first { $0.properties[.text] == .string("Remove") })
         let phase = try XCTUnwrap(driven(.parameters, in: first))
 
         // From the second of four cards: twice the card at the front leaves
@@ -1870,11 +1866,11 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The state a patch drives a property with, wherever in the tree it landed.
-    private func driven(_ prop: PropertyKey, in patch: HostPatch) -> HostStateAttachment? {
-        if case .replace(let map, _)? = patch.driven, let binding = map[prop] { return binding }
+    private func driven(_ property: PropertyKey, in patch: HostPatch) -> HostStateAttachment? {
+        if case .replace(let map, _)? = patch.driven, let attachment = map[property] { return attachment }
 
         for child in patch.children {
-            if let binding = driven(prop, in: child) { return binding }
+            if let attachment = driven(property, in: child) { return attachment }
         }
 
         return nil
@@ -1892,11 +1888,11 @@ final class CatalogTests: XCTestCase {
     }
 
     /// The first value a patch carries for a property, wherever it landed.
-    private func number(_ prop: PropertyKey, in patch: HostPatch) -> Double? {
-        if case .number(let value)? = patch.props[prop] { return value }
+    private func number(_ property: PropertyKey, in patch: HostPatch) -> Double? {
+        if case .number(let value)? = patch.properties[property] { return value }
 
         for child in patch.children {
-            if let value = number(prop, in: child) { return value }
+            if let value = number(property, in: child) { return value }
         }
 
         return nil

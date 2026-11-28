@@ -70,7 +70,7 @@ final class SplitViewTests: XCTestCase {
 
         XCTAssertEqual(patch.type, "SplitView")
         XCTAssertEqual(patch.children.map { $0.id }, [.named("sidebar"), .named("detail")])
-        XCTAssertEqual(patch.children.map { $0.props["PageElement.title"] },
+        XCTAssertEqual(patch.children.map { $0.properties["PageElement.title"] },
                        [.string("Sections"), .string("today")])
     }
 
@@ -82,7 +82,7 @@ final class SplitViewTests: XCTestCase {
 
         let node = flyout(menu.projectedValue, section.projectedValue).node.built
 
-        XCTAssertEqual(node.props["showsSidebar"], .bool(true))
+        XCTAssertEqual(node.properties["showsSidebar"], .bool(true))
     }
 
     /// Opening it from code is assigning the binding, and what goes out is one
@@ -97,7 +97,7 @@ final class SplitViewTests: XCTestCase {
         menu.wrappedValue = true
         let patch = renders.settled(flyout(menu.projectedValue, section.projectedValue).node)
 
-        XCTAssertEqual(patch.props["showsSidebar"], .bool(true))
+        XCTAssertEqual(patch.properties["showsSidebar"], .bool(true))
         XCTAssertTrue(patch.children.isEmpty)
     }
 
@@ -121,8 +121,8 @@ final class SplitViewTests: XCTestCase {
         // and the pane is no longer showing.
         let next = renders.settled(flyout(menu.projectedValue, section.projectedValue).node)
 
-        XCTAssertEqual(next.props["showsSidebar"], .bool(false))
-        XCTAssertEqual(next.child("detail")?.props["PageElement.title"], .string("archive"))
+        XCTAssertEqual(next.properties["showsSidebar"], .bool(false))
+        XCTAssertEqual(next.child("detail")?.properties["PageElement.title"], .string("archive"))
     }
 
     // MARK: - The contract a host reads
@@ -152,22 +152,23 @@ final class SplitViewTests: XCTestCase {
         // each one's view says.
         let split = Renders().settled(tree)
 
-        XCTAssertEqual(split.props, ["showsSidebar": .bool(true)])
+        XCTAssertEqual(split.properties, ["showsSidebar": .bool(true)])
         XCTAssertEqual(split.eventNames, ["showsSidebarChanged"])
         XCTAssertEqual(split.arrangement, [.named("sidebar"), .named("detail")])
 
         let pane = try XCTUnwrap(split.child("sidebar"))
-        XCTAssertEqual(pane.props["PageElement.title"], .string("Sections"))
-        XCTAssertEqual(pane.subtree.filter { $0.type == .button }.map { $0.props["text"] },
+        XCTAssertEqual(pane.properties["PageElement.title"], .string("Sections"))
+        XCTAssertEqual(pane.subtree.filter { $0.type == .button }.map { $0.properties["text"] },
                        [.string("Today"), .string("Archive")])
 
         let detail = try XCTUnwrap(split.child("detail"))
         XCTAssertEqual(detail.type, .navigationStack)
-        XCTAssertEqual(detail.props["PageElement.title"], .string("Diary"))
+        XCTAssertEqual(detail.properties["PageElement.title"], .string("Diary"))
         XCTAssertEqual(detail.children.first?.id, .named("root"))
         XCTAssertEqual(Set(detail.children.map(\.id)).count, 2)
         XCTAssertNotNil(detail.arrangement)
-        XCTAssertEqual(detail.children.map { $0.props["PageElement.title"] }, [.string("today"), .string("level 1")])
+        XCTAssertEqual(
+            detail.children.map { $0.properties["PageElement.title"] }, [.string("today"), .string("level 1")])
     }
 
     // MARK: - What comes back

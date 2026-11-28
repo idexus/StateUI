@@ -41,7 +41,7 @@ final class PlacedRunTests: XCTestCase {
             XCTAssertEqual(wrapper.type, .grid, "every face is wrapped, shaded or not")
 
             for named in [PropertyKey.area, .opacity, .zIndex, .rotation, .scale] {
-                XCTAssertNil(wrapper.props[named], "\(named.name) is the number's to say")
+                XCTAssertNil(wrapper.properties[named], "\(named.name) is the number's to say")
             }
         }
     }
@@ -66,7 +66,7 @@ final class PlacedRunTests: XCTestCase {
 
         XCTAssertEqual(wrapper.children.count, 2)
         XCTAssertEqual(wrapper.children[1].type, .rectangle)
-        XCTAssertNil(wrapper.children[1].props[.opacity], "the shade's own fade is the number's")
+        XCTAssertNil(wrapper.children[1].properties[.opacity], "the shade's own fade is the number's")
     }
 
     /// The motion layout's element in a message.

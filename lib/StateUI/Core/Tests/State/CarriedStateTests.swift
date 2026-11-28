@@ -413,7 +413,7 @@ final class CarriedStateTests: XCTestCase {
 
         let patch = renders.render(Slider(volume.projectedValue).node)
 
-        XCTAssertNil(patch.props[.value], "nothing is described: the value rides the image")
+        XCTAssertNil(patch.properties[.value], "nothing is described: the value rides the image")
         XCTAssertEqual(patch.driven?[.value]?.direction, .inOut)
         XCTAssertEqual(patch.driven?[.value]?.door, .animated)
 
@@ -771,7 +771,7 @@ final class CarriedStateTests: XCTestCase {
     // MARK: - What a message says about it
 
     /// AN EMPTIED DRIVEN SET LEAVES A CHILD ELEMENT. A driven modifier writes
-    /// nothing into `props`, so a child whose only change is which states it
+    /// nothing into `properties`, so a child whose only change is which states it
     /// ties has no other field to be heard by - and a patch that counted every
     /// field but `driven` as empty dropped it at the parent, leaving the host
     /// tied to a state the tree had stopped naming.
@@ -1005,15 +1005,15 @@ final class CarriedStateTests: XCTestCase {
 
         let patch = renders.render(stack([tally.node, tally.node], id: "root"))
 
-        XCTAssertEqual(patch.child(.numbered(1))?.props[.text], .string("0"))
-        XCTAssertEqual(patch.child(.numbered(2))?.props[.text], .string("0"))
+        XCTAssertEqual(patch.child(.numbered(1))?.properties[.text], .string("0"))
+        XCTAssertEqual(patch.child(.numbered(2))?.properties[.text], .string("0"))
 
         XCTAssertTrue(renders.fire(try XCTUnwrap(patch.child(.numbered(1))?.events?["clicked"])))
         let again = renders.render(
             stack([tally.node, tally.node], id: "root"), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(again.child(.numbered(1))?.props[.text], .string("1"), "the first place shows the write")
-        XCTAssertEqual(again.child(.numbered(2))?.props[.text], .string("1"), "and so does the second: one state")
+        XCTAssertEqual(again.child(.numbered(1))?.properties[.text], .string("1"), "the first place shows the write")
+        XCTAssertEqual(again.child(.numbered(2))?.properties[.text], .string("1"), "and so does the second: one state")
     }
 
     /// A view held in a property and placed once: its holder's walk meets its box first, and the view's own place
@@ -1025,12 +1025,12 @@ final class CarriedStateTests: XCTestCase {
         let button = try XCTUnwrap(patch.child(.numbered(1))?.child(.numbered(2)))
 
         XCTAssertEqual(button.type, .button)
-        XCTAssertEqual(button.props[.text], .string("counted 0"))
+        XCTAssertEqual(button.properties[.text], .string("counted 0"))
 
         XCTAssertTrue(renders.fire(try XCTUnwrap(button.events?["clicked"])))
         let again = renders.render(stack([Holding().node], id: "root"), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(again.child(.numbered(1))?.child(.numbered(2))?.props[.text], .string("counted 1"))
+        XCTAssertEqual(again.child(.numbered(1))?.child(.numbered(2))?.properties[.text], .string("counted 1"))
     }
 
     /// `update(_:)` on a carried state MOVES the value, which is the whole of

@@ -64,7 +64,7 @@ public struct StyleSheet {
         // Design: docs/design/views/styles.md#a-style-for-a-variant
         for index in variants.map(\.at) {
             guard let base = implicit[written[index].target].map({ written[$0] }) else { continue }
-            written[index].props = base.props.merging(written[index].props) { _, mine in mine }
+            written[index].properties = base.properties.merging(written[index].properties) { _, mine in mine }
             written[index].states = merged(base.states, with: written[index].states)
         }
     }
@@ -85,7 +85,7 @@ public struct StyleSheet {
             written[at], from: written, keyed: keyed, chain: chain.union([key]))
 
         var result = style
-        result.props = base.props.merging(style.props) { _, mine in mine }
+        result.properties = base.properties.merging(style.properties) { _, mine in mine }
         result.states = merged(base.states, with: style.states)
 
         return result
@@ -96,7 +96,7 @@ public struct StyleSheet {
     /// it holds - a button's role, a picker's presentation - or else the one
     /// every control of its type gets.
     func style(for node: Node) -> AnyStyle? {
-        let key = node.props[StyledElementContract.style.token]?.name
+        let key = node.properties[StyledElementContract.style.token]?.name
         if key == platformStyle.name { return nil }
         if let key, let at = keyed[Filed(target: node.type, name: key)] {
             return written[at]
@@ -123,7 +123,7 @@ public struct StyleSheet {
             mine.target == theirs.target
                 && mine.key == theirs.key
                 && mine.variant == theirs.variant
-                && mine.props == theirs.props
+                && mine.properties == theirs.properties
                 && mine.states == theirs.states
         }
     }
@@ -136,16 +136,16 @@ func styled(_ node: Node, with sheet: StyleSheet?) -> Node {
     let style = sheet?.style(for: node)
 
     // Asked first: assigning nil to a missing key still copies the storage.
-    guard style != nil || node.props[StyledElementContract.style.token] != nil else { return node }
+    guard style != nil || node.properties[StyledElementContract.style.token] != nil else { return node }
 
     var node = node
-    node.props[StyledElementContract.style.token] = nil
+    node.properties[StyledElementContract.style.token] = nil
 
     guard let style = style else { return node }
 
     // The control's own values win, one property at a time.
-    if !style.props.isEmpty {
-        node.props = style.props.merging(node.props) { _, own in own }
+    if !style.properties.isEmpty {
+        node.properties = style.properties.merging(node.properties) { _, own in own }
     }
 
     if !style.states.isEmpty {

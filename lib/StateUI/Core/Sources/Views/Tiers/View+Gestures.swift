@@ -624,11 +624,12 @@ extension View {
 extension Node {
     /// Listens for `directions` beside the directions it listens for already; a second threshold is said.
     fileprivate mutating func hearsSwipes(_ directions: ScreenDirections, threshold: Double?) {
-        let heard = props[ViewContract.swipeDirections.token].flatMap(ScreenDirections.init(memberValue:)) ?? []
+        let heard = properties[ViewContract.swipeDirections.token].flatMap(ScreenDirections.init(memberValue:)) ?? []
         write(ViewContract.swipeDirections, heard.union(directions))
 
         guard let threshold else { return }
-        if let said = props[ViewContract.swipeThreshold.token].flatMap(Double.init(memberValue:)), said != threshold {
+        if let said = properties[ViewContract.swipeThreshold.token].flatMap(Double.init(memberValue:)),
+           said != threshold {
             complain("A view hears swipes of one threshold: \(said) and \(threshold) were asked on it, and the "
                 + "last stands.")
         }
@@ -637,7 +638,7 @@ extension Node {
 
     /// Hears taps of `count`; a view asked for two counts is said, as it hears one.
     fileprivate mutating func hearsTaps(_ count: Int) {
-        let said = props[ViewContract.tapCount.token].flatMap(Int.init(memberValue:))
+        let said = properties[ViewContract.tapCount.token].flatMap(Int.init(memberValue:))
             ?? (events[ViewContract.tapped.token] != nil ? 1 : nil)
 
         if let said, said != count {
@@ -651,7 +652,7 @@ extension Node {
     fileprivate mutating func hearsLongPresses(_ minimum: Duration?) {
         guard let minimum else { return }
         let milliseconds = Double(MotionLaw.milliseconds(of: minimum))
-        if let said = props[ViewContract.longPressDuration.token].flatMap(Double.init(memberValue:)), said != milliseconds {
+        if let said = properties[ViewContract.longPressDuration.token].flatMap(Double.init(memberValue:)), said != milliseconds {
             complain("A view waits one time for a long press: \(said) and \(milliseconds) milliseconds were asked on it, "
                 + "and the last stands.")
         }
@@ -661,7 +662,7 @@ extension Node {
     /// Hears pans of `touchCount`, a pan saying none keeping the one said; a view asked for two is said.
     fileprivate mutating func hearsPans(_ touchCount: Int?) {
         guard let touchCount else { return }
-        if let said = props[ViewContract.panTouchCount.token].flatMap(Int.init(memberValue:)), said != touchCount {
+        if let said = properties[ViewContract.panTouchCount.token].flatMap(Int.init(memberValue:)), said != touchCount {
             complain("A view hears pans of one touch count: \(said) and \(touchCount) were asked on it, and "
                 + "the last stands. Put the other on a view of its own.")
         }
@@ -670,7 +671,7 @@ extension Node {
 
     /// Takes files of `types` beside those it takes already; no types is any file.
     fileprivate mutating func takesFiles(_ types: [FileType]) {
-        guard let taken = props[ViewContract.droppedFileTypes.token].flatMap([FileType].init(memberValue:)) else {
+        guard let taken = properties[ViewContract.droppedFileTypes.token].flatMap([FileType].init(memberValue:)) else {
             return write(ViewContract.droppedFileTypes, types)
         }
         write(ViewContract.droppedFileTypes, taken.isEmpty || types.isEmpty ? [] : taken + types.filter { !taken.contains($0) })

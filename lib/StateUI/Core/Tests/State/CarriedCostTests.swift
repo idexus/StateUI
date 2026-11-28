@@ -102,7 +102,7 @@ final class CarriedCostTests: XCTestCase {
         let text = patch.children
             .flatMap { $0.children }
             .flatMap { $0.children }
-            .compactMap { $0.props[.text] }
+            .compactMap { $0.properties[.text] }
         XCTAssertEqual(
             text.first, .string("shown 2"),
             "what the rebuilt view says reaches the patch")
@@ -123,7 +123,7 @@ final class CarriedCostTests: XCTestCase {
         let renders = Renders()
         _ = renders.render(Holder(bump: 1).node)
         let patch = renders.render(Holder(bump: 2).node)
-        let text = patch.children.compactMap { $0.props[.text] }
+        let text = patch.children.compactMap { $0.properties[.text] }
         XCTAssertEqual(
             text.first, .string("held 0 bumped 2"),
             "the state kept its value across a redescription")
@@ -187,7 +187,7 @@ final class CarriedCostTests: XCTestCase {
         XCTAssertEqual(reads.count, 2, "the reader read what moved")
         XCTAssertEqual(blanks.count, 1, "the view beside it read nothing and was built with the same inputs")
         XCTAssertEqual(
-            patch.child("row")?.children.first?.props["text"], .string("n7"),
+            patch.child("row")?.children.first?.properties["text"], .string("n7"),
             "and what the reader now says reaches the patch")
     }
 
@@ -195,7 +195,7 @@ final class CarriedCostTests: XCTestCase {
         var found: [MemberValue] = []
 
         func walk(_ patch: HostPatch) {
-            if let text = patch.props[.text] { found.append(text) }
+            if let text = patch.properties[.text] { found.append(text) }
             patch.children.forEach(walk)
         }
 

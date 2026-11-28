@@ -36,7 +36,7 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(Button("Save").onClicked {}.menu { MenuItem("Save as") }.node.buttonMenuOpening, .arrow)
         XCTAssertEqual(Button("Share").menu(.split) { MenuItem("Mail") }.node.buttonMenuOpening, .arrow)
         XCTAssertEqual(Button("Save").onClicked {}.menu(.longPress) { MenuItem("Save as") }.node.buttonMenuOpening, .longPress)
-        XCTAssertNil(Button("Share").menu { MenuItem("Mail") }.node.props[.menuOpening],
+        XCTAssertNil(Button("Share").menu { MenuItem("Mail") }.node.properties[.menuOpening],
                      "the opening written only as asked")
     }
 

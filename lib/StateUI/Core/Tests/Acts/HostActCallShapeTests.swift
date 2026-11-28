@@ -232,7 +232,7 @@ final class HostActCallShapeTests: XCTestCase {
         let list = Aim(ItemsView<Int>.self)
         let renders = Renders()
         let patch = renders.render(ItemsView(0..<1_000) { Text("\($0)") }.aim(list).id("list").node)
-        let entries = try XCTUnwrap(patch.props[.items].flatMap(ItemsEntries.init(memberValue:)))
+        let entries = try XCTUnwrap(patch.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
         drain()
         try await check("scrollTo", [.values([.string("list")]), .string(entries.sections[0].items[500]),
                                      .enumeration(ScrollAlignment.start.rawValue)]) {

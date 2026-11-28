@@ -62,11 +62,11 @@ final class IdentityTokenTests: XCTestCase {
             let first = try XCTUnwrap(renders.render(tree(identified: startsIdentified)).children.first)
             renders.fire(try XCTUnwrap(first.events?[.clicked]))
             let written = renders.revisit(changed: Renderer.shared.pendingChanges)
-            XCTAssertEqual(written.child(first.id)?.props[.text], .string("1"))
+            XCTAssertEqual(written.child(first.id)?.properties[.text], .string("1"))
 
             let changed = try XCTUnwrap(renders.render(tree(identified: !startsIdentified)).children.first)
             XCTAssertNotEqual(changed.id, first.id)
-            XCTAssertEqual(changed.props[.text], .string("0"))
+            XCTAssertEqual(changed.properties[.text], .string("0"))
         }
     }
 

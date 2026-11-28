@@ -18,7 +18,7 @@ extension StyleTarget {
     ///     Text("Welcome").style(.headline)
     ///     Button("Save").style(plain ? .platform : nil)
     public func style(_ key: StyleKey<Self>?) -> Modified {
-        guard let key else { return modified { $0.props[StyledElementContract.style.token] = nil } }
+        guard let key else { return modified { $0.properties[StyledElementContract.style.token] = nil } }
         return setValue(StyledElementContract.style, Name(key.name))
     }
 }

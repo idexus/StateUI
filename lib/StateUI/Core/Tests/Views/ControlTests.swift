@@ -657,7 +657,7 @@ final class ControlTests: XCTestCase {
     /// A menu written again stands in for the last, all of it: a button's kind of menu, and a view's context menu.
     func testAMenuWrittenAgainStandsInForTheLast() {
         let button = Button("Share").menu(.longPress) { MenuItem("Mail") }.menu { MenuItem("Message") }.node
-        XCTAssertNil(button.props[ButtonMenuElementContract.menuOpening.token],
+        XCTAssertNil(button.properties[ButtonMenuElementContract.menuOpening.token],
                      "the second menu says no opening, so none stands")
 
         let text = Text("Row").contextMenu { MenuItem("Copy") }.contextMenu { MenuItem("Paste") }.node
@@ -684,8 +684,9 @@ final class ControlTests: XCTestCase {
         let first = renders.render(Button("Save").role(.primary).id("save").node)
         let then = renders.render(Button("Save").role(.normal).id("save").node)
 
-        XCTAssertEqual(first.props["Button.role"], ButtonRole.primary.memberValue)
-        XCTAssertEqual(then.props["Button.role"], ButtonRole.normal.memberValue, "the same button, its role changed")
+        XCTAssertEqual(first.properties["Button.role"], ButtonRole.primary.memberValue)
+        XCTAssertEqual(
+            then.properties["Button.role"], ButtonRole.normal.memberValue, "the same button, its role changed")
         XCTAssertFalse(then.replace, "no new button")
     }
 
@@ -708,7 +709,7 @@ final class ControlTests: XCTestCase {
                     continue
                 }
 
-                let carried = Set(element.props.keys.map(\.name))
+                let carried = Set(element.properties.keys.map(\.name))
                     .union(element.cleared.map(\.name))
                     .union(element.driven?.attachments.keys.map(\.name) ?? [])
                     .union(element.describedMotions.keys.map(\.name))
@@ -740,7 +741,7 @@ final class ControlTests: XCTestCase {
 
         for control in Self.cases {
             for source in control.sources {
-                covered[source, default: []].formUnion(Self.propNames(in: control.node))
+                covered[source, default: []].formUnion(Self.propertyKeys(in: control.node))
             }
         }
 
@@ -792,7 +793,7 @@ final class ControlTests: XCTestCase {
             read += declared.count
 
             // A test writes `.lineWidth(`, or reads what a message carried,
-            // `props["side"]`; the anchors keep `text` from being answered by
+            // `properties["side"]`; the anchors keep `text` from being answered by
             // `textColor`.
             for key in declared.sorted()
             where !rendered.contains(key) && !tests.contains(".\(key)(") && !tests.contains("[\"\(key)\"]") {
@@ -1021,7 +1022,7 @@ final class ControlTests: XCTestCase {
         // Worth stating rather than implying: this is a real number of
         // properties, and it is covered once.
         XCTAssertGreaterThan(declared.count, 30)
-        XCTAssertEqual(Self.propNames(in: tiers.node).intersection(declared), declared)
+        XCTAssertEqual(Self.propertyKeys(in: tiers.node).intersection(declared), declared)
     }
 
     /// EVERY PROPERTY OF EVERY CONTRACT IS CARRIED, read from the contracts
@@ -1065,18 +1066,18 @@ final class ControlTests: XCTestCase {
     /// Whether a test builds a property or reads it off a patch: the modifier,
     /// the subscript by token or by name, or the key of the values it expects.
     private static func reads(_ name: String, in tests: String) -> Bool {
-        tests.contains(".\(name)(") || tests.contains("props[.\(name)]")
-            || tests.contains("props[\"\(name)\"]") || tests.contains("\"\(name)\": ")
+        tests.contains(".\(name)(") || tests.contains("properties[.\(name)]")
+            || tests.contains("properties[\"\(name)\"]") || tests.contains("\"\(name)\": ")
     }
 
     /// Every property a tree describes, every one it drives and every one it reads by key, the root's
-    /// and its children's. Materialized first, as `propNames` is.
+    /// and its children's. Materialized first, as `propertyKeys` is.
     private static func carriedNames(in node: Node) -> Set<String> {
         var node = node
         node.materialize()
         node.readAsDescribed()
 
-        let own = Set(node.props.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
+        let own = Set(node.properties.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
             .union(node.shownReadings.map { $0.property.memberName })
 
         return node.children.reduce(into: own) { names, child in
@@ -1450,17 +1451,17 @@ final class ControlTests: XCTestCase {
     /// Every property name in a tree, the case's own and its children's.
     /// The node is materialized first: a container keeps its content in a
     /// closure until it is described, and this walk reads raw trees.
-    private static func propNames(in node: Node) -> Set<String> {
+    private static func propertyKeys(in node: Node) -> Set<String> {
         var node = node
         node.materialize()
         node.readAsDescribed()
 
         // A property driven from a state is carried as much as one stated, and so is one read by its key.
-        let carried = Set(node.props.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
+        let carried = Set(node.properties.keys.map { $0.memberName }).union(node.driven.keys.map { $0.memberName })
             .union(node.shownReadings.map { $0.property.memberName })
 
         return node.children.reduce(into: carried) { names, child in
-            names.formUnion(propNames(in: child))
+            names.formUnion(propertyKeys(in: child))
         }
     }
 }

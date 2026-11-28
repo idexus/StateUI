@@ -91,12 +91,12 @@ final class DrivenPatchTests: XCTestCase {
         }
 
         let enabled = try card(enabled: true)
-        XCTAssertEqual(enabled.card.props["opacity"], .number(0.5), "the stated value crosses as a value")
+        XCTAssertEqual(enabled.card.properties["opacity"], .number(0.5), "the stated value crosses as a value")
         XCTAssertEqual(ties(enabled.patch, .numbered(3)), tied(["opacity"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(covered(enabled.card), [], "a stated value covers nothing: the state's value shows")
 
         let disabled = try card(enabled: false)
-        XCTAssertEqual(disabled.card.props["opacity"], .number(0.1), "and the state's in its place")
+        XCTAssertEqual(disabled.card.properties["opacity"], .number(0.1), "and the state's in its place")
         XCTAssertEqual(ties(disabled.patch, .numbered(3)), tied(["opacity"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(covered(disabled.card), ["opacity"], "a control state's setter covers the tie")
     }
@@ -112,7 +112,7 @@ final class DrivenPatchTests: XCTestCase {
                 .node)
         let card = try XCTUnwrap(page.at(.numbered(3)))
 
-        XCTAssertEqual(card.props["opacity"], .number(0.9), "Normal's setter is laid")
+        XCTAssertEqual(card.properties["opacity"], .number(0.9), "Normal's setter is laid")
         XCTAssertEqual(covered(card), ["opacity"], "and covers the tie it sets")
     }
 
@@ -241,7 +241,7 @@ final class DrivenPatchTests: XCTestCase {
 
         XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["text"], to: 1, .out, .text, nil))
         XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertNil(page.at(.numbered(3), .numbered(4))?.props["text"], "and no value beside it")
+        XCTAssertNil(page.at(.numbered(3), .numbered(4))?.properties["text"], "and no value beside it")
     }
 
     /// A field the user types into: the same text door, both ways.
@@ -520,7 +520,7 @@ final class DrivenPatchTests: XCTestCase {
 
         for (node, member, what) in changed + shown {
             XCTAssertNotNil(node.driven[member], "\(what) hands its state to the host")
-            XCTAssertNil(node.props[member], "\(what) describes no copy of it")
+            XCTAssertNil(node.properties[member], "\(what) describes no copy of it")
         }
         for (node, member, what) in changed {
             XCTAssertEqual(node.driven[member]?.direction, .inOut, "\(what): the user's change comes back")
@@ -539,7 +539,7 @@ final class DrivenPatchTests: XCTestCase {
 
         XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["text"], to: 1, .out, .text, nil))
         XCTAssertEqual(ties(page, .numbered(3), .numbered(5)), tied(["text"], to: 1, .out, .text, nil))
-        XCTAssertNil(page.at(.numbered(3), .numbered(4))?.props["text"], "and no value beside it")
+        XCTAssertNil(page.at(.numbered(3), .numbered(4))?.properties["text"], "and no value beside it")
     }
 
     /// A PROPERTY CROSSING AS IT IS TAKES A STATE: a map's settings, a picker's range and form, a bar's look and an
@@ -575,7 +575,7 @@ final class DrivenPatchTests: XCTestCase {
 
         for (node, property, what) in driven {
             XCTAssertNotNil(node.driven[property], "\(what) drives its member")
-            XCTAssertNil(node.props[property], "\(what) is carried, not described")
+            XCTAssertNil(node.properties[property], "\(what) is carried, not described")
         }
     }
 }

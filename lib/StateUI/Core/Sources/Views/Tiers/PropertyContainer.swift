@@ -27,7 +27,7 @@ extension PropertyContainer {
     /// Sets a property by its token - what the typed `setValue` is written
     /// over, and every modifier that writes a value it built itself.
     func setValue(_ property: PropertyKey, _ value: MemberValue) -> Modified {
-        modified { $0.props[property] = value }
+        modified { $0.properties[property] = value }
     }
 
     /// Sets one of this element's properties to a value of the type its

@@ -48,10 +48,10 @@ final class ContractTests: XCTestCase {
             .setValue(LampContract.count, 3)
 
         XCTAssertEqual(lamp.node.type, "Test.Lamp")
-        XCTAssertEqual(lamp.node.props[LampContract.signal.token], .enumeration(2))
-        XCTAssertEqual(lamp.node.props[LampContract.brightness.token], .number(0.5))
-        XCTAssertEqual(lamp.node.props[LampContract.caption.token], .nothing)
-        XCTAssertEqual(lamp.node.props[LampContract.count.token], .number(3))
+        XCTAssertEqual(lamp.node.properties[LampContract.signal.token], .enumeration(2))
+        XCTAssertEqual(lamp.node.properties[LampContract.brightness.token], .number(0.5))
+        XCTAssertEqual(lamp.node.properties[LampContract.caption.token], .nothing)
+        XCTAssertEqual(lamp.node.properties[LampContract.count.token], .number(3))
     }
 
     /// A property is kept only where the contract declares a property of that name: an event of the same name is
@@ -61,7 +61,7 @@ final class ContractTests: XCTestCase {
 
         let patch = Renders().render(button.id("save").node)
 
-        XCTAssertNil(patch.props[EchoContract.clicked.token])
+        XCTAssertNil(patch.properties[EchoContract.clicked.token])
         XCTAssertTrue(hasComplained("Button takes no \(EchoContract.clicked.token) - its contract does not wear it"))
     }
 
@@ -75,9 +75,9 @@ final class ContractTests: XCTestCase {
 
         let patch = Renders().render(text.id("label").node)
 
-        XCTAssertNil(patch.props["Button.role"])
+        XCTAssertNil(patch.properties["Button.role"])
         XCTAssertFalse(patch.eventNames.contains("RangeElement.valueChanged"))
-        XCTAssertEqual(patch.props["fontSize"], .number(20))
+        XCTAssertEqual(patch.properties["fontSize"], .number(20))
         XCTAssertTrue(hasComplained("Text takes no Button.role - its contract does not wear it"))
         XCTAssertTrue(hasComplained("Text takes no RangeElement.valueChanged - its contract does not wear it"))
     }
@@ -115,7 +115,7 @@ final class ContractTests: XCTestCase {
     func testANameCrossesAsAName() {
         let lamp = Lamp().setValue(StyledElementContract.style, "Card")
 
-        XCTAssertEqual(lamp.node.props["style"], .name("Card"))
+        XCTAssertEqual(lamp.node.properties["style"], .name("Card"))
         XCTAssertEqual(Name("Menlo").memberValue, .name("Menlo"))
         XCTAssertEqual(Name(memberValue: .name("Menlo")), "Menlo")
         XCTAssertNil(Name(memberValue: .string("Menlo")), "prose is not a name")

@@ -136,7 +136,7 @@ final class HostEnvironmentTests: XCTestCase {
         let patch = renders.render(stack([BatteryLabel().node], id: "root"))
 
         XCTAssertEqual(
-            patch.child(.numbered(1))?.props["text"], .string("no charge unknown"),
+            patch.child(.numbered(1))?.properties["text"], .string("no charge unknown"),
             "the headless defaults - nothing was provided anywhere")
     }
 
@@ -156,7 +156,7 @@ final class HostEnvironmentTests: XCTestCase {
         let patch = renders.revisit(changed: changed)
 
         XCTAssertEqual(
-            patch.child(.numbered(1))?.props["text"], .string("87% charging"))
+            patch.child(.numbered(1))?.properties["text"], .string("87% charging"))
         XCTAssertEqual(builds.count, 1, "a view that reads no battery is left alone")
     }
 
@@ -193,7 +193,7 @@ final class HostEnvironmentTests: XCTestCase {
         let first = renders.render(stack([Heading().node], id: "root"))
 
         XCTAssertEqual(
-            first.child(.numbered(1))?.props["text"], .string("fits"),
+            first.child(.numbered(1))?.properties["text"], .string("fits"),
             "the headless default is not landscape")
 
         HostBoundary.setDisplayInfo(HostDisplayInfo(
@@ -207,7 +207,7 @@ final class HostEnvironmentTests: XCTestCase {
         let patch = renders.revisit(changed: changed)
 
         XCTAssertEqual(
-            patch.child(.numbered(1))?.props["text"], .string("too wide"),
+            patch.child(.numbered(1))?.properties["text"], .string("too wide"),
             "the heading learned it no longer fits")
     }
 
@@ -222,14 +222,14 @@ final class HostEnvironmentTests: XCTestCase {
             stack([BatteryLabel().environment(fake).node], id: "root"))
 
         XCTAssertEqual(
-            patch.child(.numbered(1))?.props["text"], .string("7% discharging"),
+            patch.child(.numbered(1))?.properties["text"], .string("7% discharging"),
             "an app's own .environment() is nearer than the seed and wins")
     }
 
     func testTheStructuralBuiltResolvesTheStandardProviders() {
         let tree = stack([BatteryLabel().node], id: "root").built
 
-        XCTAssertEqual(tree.children[0].props[.text], .string("no charge unknown"))
+        XCTAssertEqual(tree.children[0].properties[.text], .string("no charge unknown"))
     }
 
     func testAnUnfilledSlotOfAStandardTypeAnswersTheProvider() {

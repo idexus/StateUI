@@ -276,7 +276,7 @@ final class LifetimeTests: XCTestCase {
 
         XCTAssertEqual(window.type, .window)
         XCTAssertEqual(
-            window.props["Window.title"], .string("Titled"),
+            window.properties["Window.title"], .string("Titled"),
             "the title the page wrote as it came in waited for a render of its own")
         XCTAssertFalse(
             Renderer.shared.needsRender,
@@ -308,7 +308,7 @@ final class LifetimeTests: XCTestCase {
     private func labels(in patch: HostPatch) -> [String] {
         var own: [String] = []
 
-        if patch.type == .text, case .string(let text)? = patch.props[.text] {
+        if patch.type == .text, case .string(let text)? = patch.properties[.text] {
             own.append(text)
         }
 

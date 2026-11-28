@@ -48,7 +48,7 @@ final class ResourceTests: XCTestCase {
             let key = style.key ?? style.target.name
             let takesOff = style.key != nil && implicit.contains(style.target.name)
 
-            XCTAssertFalse(style.props.isEmpty && !takesOff, "\(key) sets nothing")
+            XCTAssertFalse(style.properties.isEmpty && !takesOff, "\(key) sets nothing")
 
             for state in style.states {
                 XCTAssertFalse(state.setters.isEmpty, "\(key) in \(state.key.name) sets nothing")
@@ -85,7 +85,7 @@ final class ResourceTests: XCTestCase {
     /// a color standing bare is one written for a single theme.
     func testTheStylesAreWrittenForBothThemes() {
         for style in styles {
-            for (name, value) in style.props {
+            for (name, value) in style.properties {
                 if case .color(_, _, _, let alpha) = value {
                     XCTAssertEqual(alpha, 0, "\(style.key ?? style.target.name).\(name) is written for one theme")
                 }
@@ -114,7 +114,7 @@ final class ResourceTests: XCTestCase {
             MenuRow("Layout", action: {}).icon("nav_layout.png").chosen(chosen).body.node
         }
 
-        XCTAssertNotEqual(drawn(chosen: true).props["background"], drawn(chosen: false).props["background"],
+        XCTAssertNotEqual(drawn(chosen: true).properties["background"], drawn(chosen: false).properties["background"],
                           "the row you are on looks like every other row")
     }
 }

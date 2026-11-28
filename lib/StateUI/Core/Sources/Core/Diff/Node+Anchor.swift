@@ -88,7 +88,7 @@ extension Node {
     mutating func land(_ writing: Node) {
         guard type != .anchor else { return children[0].land(writing) }
 
-        props.merge(writing.props) { _, wrote in wrote }
+        properties.merge(writing.properties) { _, wrote in wrote }
         driven.merge(writing.driven) { _, wrote in wrote }
         motion = MotionPlan.merged(motion, under: writing.motion)
         motionDeclarations += writing.motionDeclarations
@@ -118,7 +118,7 @@ extension Node {
     /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
     func sameWriting(as kept: Node) -> Bool {
         guard !events.keys.contains(where: EventKey.controlStateFacts.contains),
-            props == kept.props,
+            properties == kept.properties,
             driven.count == kept.driven.count,
             motion == kept.motion,
             motionDeclarations.count == kept.motionDeclarations.count,

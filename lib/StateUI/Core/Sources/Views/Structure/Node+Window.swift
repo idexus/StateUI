@@ -16,7 +16,7 @@ extension Node {
             // Its page, then the library's overlay: one order.
             // Design: docs/design/views/pages.md#the-children-of-a-window
             var node = Node(contract: WindowContract.self, children: [page()] + (overlay.map { [$0] } ?? []))
-            node.props = session.props
+            node.properties = session.properties
 
             // One handler per lifecycle report, each moving the session's phase.
             // Design: docs/design/views/pages.md#lifecycle-reports-one-by-one

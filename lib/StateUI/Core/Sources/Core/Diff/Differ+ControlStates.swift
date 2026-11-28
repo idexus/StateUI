@@ -63,7 +63,7 @@ extension Differ {
         let holding = ControlStateRules.holding(declared, facts: facts)
         let state = holding.first ?? ControlStateRules.normal
         let laid = ControlStateRules.laid(node.controlStates, holding: holding)
-        node.props.merge(laid) { _, setter in setter }
+        node.properties.merge(laid) { _, setter in setter }
 
         // A setter laid over a property a binding carries covers it - Normal's too: the host shows the setter, and
         // the binding's channel goes on.
@@ -87,7 +87,7 @@ struct Enablement {
 
     /// What `node` says; nil where it says nothing of its enablement.
     init?(_ node: Node) {
-        stated = node.props[.isEnabled]?.bool
+        stated = node.properties[.isEnabled]?.bool
         bound = node.driven[.isEnabled].flatMap { $0.direction == .in ? nil : $0 }
         if stated == nil, bound == nil { return nil }
     }
@@ -119,7 +119,7 @@ struct Enablement {
            let value = binding.current.flatMap({ Bool(carried: $0()) }) {
             return value
         }
-        return node.props[property]?.bool
+        return node.properties[property]?.bool
     }
 }
 

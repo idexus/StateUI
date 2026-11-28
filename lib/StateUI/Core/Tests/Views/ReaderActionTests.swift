@@ -23,7 +23,7 @@ final class ReaderActionTests: XCTestCase {
                 .node)
         let performed = try XCTUnwrap(patch.events?["accessibilityActionPerformed"])
 
-        XCTAssertEqual(patch.props["accessibilityActions"], ["Archive", "Delete"].memberValue)
+        XCTAssertEqual(patch.properties["accessibilityActions"], ["Archive", "Delete"].memberValue)
         renders.fire(performed, with: [.string("Delete")])
         renders.fire(performed, with: [.string("Share")])
         renders.fire(performed, with: [.string("Archive")])

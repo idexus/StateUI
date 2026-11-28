@@ -665,7 +665,8 @@ final class PartBindingTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(ChoreList(chores: chores.projectedValue, asked: true).node)
         let list = try XCTUnwrap(patch.subtree.first { $0.type == .itemsView }, "no list in the patch")
-        let rows = try XCTUnwrap(list.props[.items].flatMap(ItemsEntries.init(memberValue:))).sections.flatMap(\.items)
+        let rows = try XCTUnwrap(list.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
+            .sections.flatMap(\.items)
         let realized = try XCTUnwrap(list.events?[.realizedChanged], "the list hears no realizedChanged")
         XCTAssertEqual(chores.storage.parts.count, 0, "no row is built before a cell holds it")
 

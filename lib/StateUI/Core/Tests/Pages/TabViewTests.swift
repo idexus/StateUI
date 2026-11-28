@@ -55,7 +55,7 @@ final class TabViewTests: XCTestCase {
         XCTAssertEqual(patch.type, "TabView")
         XCTAssertEqual(Set(patch.children.map(\.id)).count, 3)
         XCTAssertNotNil(patch.arrangement)
-        XCTAssertEqual(patch.children.map { $0.props["PageElement.title"] },
+        XCTAssertEqual(patch.children.map { $0.properties["PageElement.title"] },
                        [.string("home"), .string("browse"), .string("settings")])
     }
 
@@ -65,8 +65,8 @@ final class TabViewTests: XCTestCase {
         let selection = State<Tab>(.home)
         let patch = Renders().settled(tabs(selection.projectedValue).node)
 
-        XCTAssertEqual(patch.children.first?.props["PageElement.title"], .string("home"))
-        XCTAssertEqual(patch.children.first?.props["icon"],
+        XCTAssertEqual(patch.children.first?.properties["PageElement.title"], .string("home"))
+        XCTAssertEqual(patch.children.first?.properties["icon"],
                        ImageSource("home.png").memberValue)
     }
 
@@ -76,7 +76,7 @@ final class TabViewTests: XCTestCase {
         let selection = State<Tab>(.settings)
         let node = tabs(selection.projectedValue).node.built
 
-        XCTAssertEqual(node.props["selectedTab"], .number(2))
+        XCTAssertEqual(node.properties["selectedTab"], .number(2))
     }
 
     /// A selection naming no tab at all says NOTHING, deliberately: the
@@ -87,7 +87,7 @@ final class TabViewTests: XCTestCase {
         let selection = State<Tab>(.settings)
         let node = tabs(selection.projectedValue, [.home, .browse]).node.built
 
-        XCTAssertNil(node.props["selectedTab"])
+        XCTAssertNil(node.properties["selectedTab"])
         XCTAssertEqual(node.children.count, 2)
     }
 
@@ -121,7 +121,7 @@ final class TabViewTests: XCTestCase {
         selection.wrappedValue = .browse
         let patch = renders.settled(tabs(selection.projectedValue).node)
 
-        XCTAssertEqual(patch.props["selectedTab"], .number(1))
+        XCTAssertEqual(patch.properties["selectedTab"], .number(1))
         XCTAssertFalse(patch.arranged, "the tabs themselves did not move")
         XCTAssertTrue(patch.children.isEmpty, "and none of the pages changed")
     }
@@ -147,7 +147,7 @@ final class TabViewTests: XCTestCase {
         let node = tabs(selection.projectedValue, []).node.built
 
         XCTAssertEqual(node.children.count, 0)
-        XCTAssertNil(node.props["selectedTab"])
+        XCTAssertNil(node.properties["selectedTab"])
     }
 
     /// The ordinary shape of a tabbed application: every tab holds a stack of
@@ -173,8 +173,8 @@ final class TabViewTests: XCTestCase {
 
         XCTAssertEqual(stack.type, "NavigationStack")
         XCTAssertEqual(patch.children.count, 1, "one tab holds the whole stack")
-        XCTAssertEqual(stack.props["PageElement.title"], .string("Home"))
-        XCTAssertEqual(stack.props["icon"], ImageSource("house.png").memberValue)
+        XCTAssertEqual(stack.properties["PageElement.title"], .string("Home"))
+        XCTAssertEqual(stack.properties["icon"], ImageSource("house.png").memberValue)
         XCTAssertEqual(stack.children.count, 2, "the root and the one route")
     }
 
@@ -190,8 +190,8 @@ final class TabViewTests: XCTestCase {
             .node
             .built
 
-        XCTAssertEqual(node.props["barBackground"], Color(hex: 0x512BD4).memberValue)
-        XCTAssertNil(node.children.first?.built.props["barBackground"],
+        XCTAssertEqual(node.properties["barBackground"], Color(hex: 0x512BD4).memberValue)
+        XCTAssertNil(node.children.first?.built.properties["barBackground"],
                      "the page under the arrangement does not own its bar")
     }
 
@@ -207,7 +207,7 @@ final class TabViewTests: XCTestCase {
                 .barBackground(.black)
                 .node
                 .built
-                .props
+                .properties
                 .keys
                 .map { $0.memberName })
 
@@ -258,7 +258,7 @@ final class TabViewTests: XCTestCase {
         // and picture each page's view says.
         let tabs = Renders().settled(tree)
 
-        XCTAssertEqual(tabs.props, [
+        XCTAssertEqual(tabs.properties, [
             "barBackground": Color(hex: 0x512BD4).memberValue, "selectedTab": .number(1),
         ])
         XCTAssertEqual(tabs.eventNames, ["selectedTabChanged"])
@@ -267,9 +267,10 @@ final class TabViewTests: XCTestCase {
         XCTAssertEqual(Set(tabs.children.map(\.id)).count, 2)
 
         let home = try XCTUnwrap(tabs.children.first)
-        XCTAssertEqual(home.props, ["icon": .string("house.png"), "PageElement.title": .string("Home")])
-        XCTAssertEqual(home.child("root")?.props, ["icon": .string("home.png"), "PageElement.title": .string("home")])
-        XCTAssertEqual(tabs.children.dropFirst().first?.props, ["icon": .string("settings.png"), "PageElement.title": .string("settings")])
+        XCTAssertEqual(home.properties, ["icon": .string("house.png"), "PageElement.title": .string("Home")])
+        XCTAssertEqual(
+            home.child("root")?.properties, ["icon": .string("home.png"), "PageElement.title": .string("home")])
+        XCTAssertEqual(tabs.children.dropFirst().first?.properties, ["icon": .string("settings.png"), "PageElement.title": .string("settings")])
     }
 
     // MARK: - What comes back
@@ -344,7 +345,7 @@ final class TabViewTests: XCTestCase {
         let node = TabView(Tab.allCases) { TabPage(tab: $0) }.node.built
 
         XCTAssertEqual(node.children.map { $0.id }, ["home", "browse", "settings"])
-        XCTAssertNil(node.props["selectedTab"], "nothing says which tab is showing")
+        XCTAssertNil(node.properties["selectedTab"], "nothing says which tab is showing")
         XCTAssertTrue(node.events.isEmpty, "and nothing is listening for one")
     }
 }

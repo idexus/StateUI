@@ -16,13 +16,13 @@ final class GridTracksTests: XCTestCase {
 
         let rows: [GridLength] = [.fill, .automatic, .automatic] + Array(repeating: .fill, count: 5) + [.fixed(80)]
         let columns: [GridLength] = [.proportional(2), .proportional(2), .fixed(40), .fixed(40), .fixed(40)]
-        XCTAssertEqual(node.props[GridContract.rows.token], rows.memberValue)
-        XCTAssertEqual(node.props[GridContract.columns.token], columns.memberValue)
+        XCTAssertEqual(node.properties[GridContract.rows.token], rows.memberValue)
+        XCTAssertEqual(node.properties[GridContract.columns.token], columns.memberValue)
     }
 
     func testACountBelowOneWritesNone() {
         let node = Grid {}.rows(.fill(count: 0), .automatic, .fixed(10, count: -2)).node
 
-        XCTAssertEqual(node.props[GridContract.rows.token], ([.automatic] as [GridLength]).memberValue)
+        XCTAssertEqual(node.properties[GridContract.rows.token], ([.automatic] as [GridLength]).memberValue)
     }
 }

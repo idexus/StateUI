@@ -67,7 +67,7 @@ final class SharedPresentationIdentityTests: XCTestCase {
     /// scope, another scope another number, and a view naming no scope crosses with none.
     func testATransitionIDAndItsScopeCrossAsTwoNumbersInEitherOrder() throws {
         func numbers(_ text: some View) -> [Int?] {
-            [text.node.props[.transitionID]?.int, text.node.props[.transitionScope]?.int]
+            [text.node.properties[.transitionID]?.int, text.node.properties[.transitionScope]?.int]
         }
         let first = numbers(Text("title").transitionID(Item(number: 4)).transitionScope("card 1"))
         XCTAssertNotNil(first[0], "the id's number")

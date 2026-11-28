@@ -45,9 +45,9 @@ final class BuilderTests: XCTestCase {
             .margin(8)
             .node
 
-        XCTAssertEqual(node.props["text"], .string("x"))
-        XCTAssertEqual(node.props["gridRow"], .number(1))
-        XCTAssertNotNil(node.props["margin"])
+        XCTAssertEqual(node.properties["text"], .string("x"))
+        XCTAssertEqual(node.properties["gridRow"], .number(1))
+        XCTAssertNotNil(node.properties["margin"])
     }
 
     // MARK: - An `if` beside other views
@@ -85,7 +85,7 @@ final class BuilderTests: XCTestCase {
         if let moved = patch(second, forType: "TextField") {
             XCTAssertEqual(moved.id, entry, "the TextField was handed another element's identity")
             XCTAssertFalse(moved.replace, "the TextField was rebuilt by an `if` that is not about it")
-            XCTAssertNil(moved.props["text"], "the TextField's own properties were re-sent for no reason")
+            XCTAssertNil(moved.properties["text"], "the TextField's own properties were re-sent for no reason")
         }
 
         // And back again.
@@ -244,12 +244,12 @@ final class BuilderTests: XCTestCase {
         let third = renders.render(tree(showing: true))
 
         // The header is not part of the conditional and must not be touched.
-        XCTAssertNil(patch(third, forType: "Text").flatMap { $0.props["text"] },
+        XCTAssertNil(patch(third, forType: "Text").flatMap { $0.properties["text"] },
                      "a view beside the conditional was re-sent")
 
         let box = try? XCTUnwrap(patch(third, forType: "Rectangle"))
-        XCTAssertNotNil(box?.props["fill"], "the branch came back without its color")
-        XCTAssertNotNil(box?.props["cornerRadius"], "the branch came back without its shape")
+        XCTAssertNotNil(box?.properties["fill"], "the branch came back without its color")
+        XCTAssertNotNil(box?.properties["cornerRadius"], "the branch came back without its shape")
     }
 
     // MARK: - A loop, and a conditional inside one
@@ -304,7 +304,7 @@ final class BuilderTests: XCTestCase {
 
         for child in second.children {
             XCTAssertTrue(ids.contains(child.id), "a moved row was rebuilt as a new element")
-            XCTAssertTrue(child.props.isEmpty, "a row that only moved re-sent its properties")
+            XCTAssertTrue(child.properties.isEmpty, "a row that only moved re-sent its properties")
         }
     }
 
@@ -350,7 +350,7 @@ final class BuilderTests: XCTestCase {
         // at turn 7's place since the first render.
         let label = second.children.first { $0.type == "Text" }
         XCTAssertEqual(label?.id, first.children[7].id, "the label is not turn 7's element")
-        XCTAssertEqual(label?.props["text"], .string("turn 7"))
+        XCTAssertEqual(label?.properties["text"], .string("turn 7"))
     }
 
     /// A loop that gets longer leaves the rows it already had alone.
@@ -418,7 +418,7 @@ final class BuilderTests: XCTestCase {
         XCTAssertTrue(second.arranged, "the note arrived, so the whole arrangement is said")
 
         let row = try? XCTUnwrap(second.children.first { $0.id == .named("row") })
-        XCTAssertEqual(row?.props["text"], .string("b"))
+        XCTAssertEqual(row?.properties["text"], .string("b"))
         XCTAssertEqual(row?.replace, false)
     }
 
@@ -430,8 +430,8 @@ final class BuilderTests: XCTestCase {
             Node(
                 type: "VStack",
                 children: [
-                    Node(type: "Text", props: ["text": .string(text)]),
-                    Node(type: "TextField", props: ["text": .string("kept")]),
+                    Node(type: "Text", properties: ["text": .string(text)]),
+                    Node(type: "TextField", properties: ["text": .string("kept")]),
                 ])
         }
 
@@ -444,7 +444,7 @@ final class BuilderTests: XCTestCase {
 
         XCTAssertEqual(second.children.count, 1)
         XCTAssertEqual(second.children.first?.id, ids.first)
-        XCTAssertEqual(second.children.first?.props["text"], .string("two"))
+        XCTAssertEqual(second.children.first?.properties["text"], .string("two"))
         XCTAssertFalse(second.arranged)
     }
 

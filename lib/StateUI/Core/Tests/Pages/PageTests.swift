@@ -255,9 +255,9 @@ final class PageTests: XCTestCase {
         let first = renders.render(Node.page(Named(name: "Home")))
         let again = renders.render(Node.page(Named(name: "Home")))
 
-        XCTAssertEqual(first.props["PageElement.title"], .string("Home"))
-        XCTAssertNil(first.children.first?.props["PageElement.title"], "the view's own carries none of it")
-        XCTAssertNil(again.props["PageElement.title"], "the title stands, so nothing is said about it")
+        XCTAssertEqual(first.properties["PageElement.title"], .string("Home"))
+        XCTAssertNil(first.children.first?.properties["PageElement.title"], "the view's own carries none of it")
+        XCTAssertNil(again.properties["PageElement.title"], "the title stands, so nothing is said about it")
         XCTAssertEqual(again.cleared, [], "and nothing is taken off the page")
     }
 
@@ -265,8 +265,8 @@ final class PageTests: XCTestCase {
     func testWhatIsWrittenOnAViewStandsOverItsBody() {
         let page = Renders().render(Node.page(Named(name: "Home").pageTitle("Away").pageIcon("away.png")))
 
-        XCTAssertEqual(page.props["PageElement.title"], .string("Away"))
-        XCTAssertEqual(page.props[.icon], .string("away.png"))
+        XCTAssertEqual(page.properties["PageElement.title"], .string("Away"))
+        XCTAssertEqual(page.properties[.icon], .string("away.png"))
     }
 
     /// Another view standing there is another page: the host makes it anew, nothing the view before said is on
@@ -278,9 +278,9 @@ final class PageTests: XCTestCase {
         let named = renders.render(Node.page(Named(name: "Away")))
 
         XCTAssertTrue(plain.replace, "the host makes the page anew")
-        XCTAssertNil(plain.props["PageElement.title"], "the title was the view before's")
+        XCTAssertNil(plain.properties["PageElement.title"], "the title was the view before's")
         XCTAssertTrue(named.replace)
-        XCTAssertEqual(named.props["PageElement.title"], .string("Away"))
+        XCTAssertEqual(named.properties["PageElement.title"], .string("Away"))
     }
 
     /// The same kind of view under another explicit id is another view, and so another page.
@@ -290,7 +290,7 @@ final class PageTests: XCTestCase {
         let other = renders.render(Node.page(Named(name: "Away").id("two")))
 
         XCTAssertTrue(other.replace)
-        XCTAssertEqual(other.props["PageElement.title"], .string("Away"))
+        XCTAssertEqual(other.properties["PageElement.title"], .string("Away"))
     }
 
     /// A write the view's page values read builds the view once and says them again on the page - on the walk
@@ -301,12 +301,12 @@ final class PageTests: XCTestCase {
         let first = renders.render(Node.page(Renaming(builds: builds)))
         let rename = try XCTUnwrap(first.children.first?.events?[.clicked])
 
-        XCTAssertEqual(first.props["PageElement.title"], .string("Home"))
+        XCTAssertEqual(first.properties["PageElement.title"], .string("Home"))
         XCTAssertTrue(renders.fire(rename))
 
         let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(walked.props["PageElement.title"], .string("Renamed"), "the page said the new title")
+        XCTAssertEqual(walked.properties["PageElement.title"], .string("Renamed"), "the page said the new title")
         XCTAssertEqual(builds.count, 2, "the view built once for the write")
     }
 
@@ -319,7 +319,7 @@ final class PageTests: XCTestCase {
 
         XCTAssertEqual(Self.channels(of: page), ["Page.backButtonTitle", "PageElement.title"], "the page carries their channels")
         XCTAssertEqual(Self.doors(of: page), [.text, .text], "each as words, which a host writes as they change")
-        XCTAssertNil(page.props["PageElement.title"], "and no value of it")
+        XCTAssertNil(page.properties["PageElement.title"], "and no value of it")
         XCTAssertEqual(Self.channels(of: page.children[0]), [], "the view's own carries none of it")
 
         name.wrappedValue = "Away"
@@ -330,8 +330,8 @@ final class PageTests: XCTestCase {
     func testAPageValueSaidDeeperSaysNothing() {
         let page = Renders().render(Node.page(Deep()))
 
-        XCTAssertNil(page.props["PageElement.title"])
-        XCTAssertFalse(page.subtree.contains { $0.props["PageElement.title"] != nil }, "nowhere in the tree")
+        XCTAssertNil(page.properties["PageElement.title"])
+        XCTAssertFalse(page.subtree.contains { $0.properties["PageElement.title"] != nil }, "nowhere in the tree")
     }
 
     /// A view with no element of its own - a control, a stack - is shown the same way, and follows its parent:
@@ -341,8 +341,8 @@ final class PageTests: XCTestCase {
         renders.render(Node.page(Text("one").pageTitle("one")))
         let second = renders.render(Node.page(Text("two").pageTitle("two")))
 
-        XCTAssertEqual(second.children.first?.props[.text], .string("two"))
-        XCTAssertEqual(second.props["PageElement.title"], .string("two"))
+        XCTAssertEqual(second.children.first?.properties[.text], .string("two"))
+        XCTAssertEqual(second.properties["PageElement.title"], .string("two"))
     }
 
     /// What is written ON a view shown as a page as its own stays the view's: a view's `background` is the view's,
@@ -357,8 +357,8 @@ final class PageTests: XCTestCase {
             let page = Renders().render(Node.page(AnyView(view)))
 
             XCTAssertEqual(page.type, .page)
-            XCTAssertEqual(page.props[.background], Color.blue.memberValue, "the page's own")
-            XCTAssertEqual(page.children.first?.props[.background], Color.red.memberValue, "the view's own")
+            XCTAssertEqual(page.properties[.background], Color.blue.memberValue, "the page's own")
+            XCTAssertEqual(page.children.first?.properties[.background], Color.red.memberValue, "the view's own")
         }
     }
 
@@ -367,8 +367,8 @@ final class PageTests: XCTestCase {
     func testAButtonsIconAndItsPagesStandApart() {
         let page = Renders().render(Node.page(Button("plain").icon("own.png").pageIcon("page.png")))
 
-        XCTAssertEqual(page.props[.icon], .string("page.png"), "the page's own")
-        XCTAssertEqual(page.children.first?.props[.icon], .string("own.png"), "the button's own")
+        XCTAssertEqual(page.properties[.icon], .string("page.png"), "the page's own")
+        XCTAssertEqual(page.children.first?.properties[.icon], .string("own.png"), "the button's own")
     }
 
     /// Every arrangement is a page already, and is shown as it is; the pages it arranges stand inside it.
@@ -401,9 +401,9 @@ final class PageTests: XCTestCase {
         let patch = Renders().render(Node.page(stack))
 
         XCTAssertEqual(patch.type, .navigationStack)
-        XCTAssertEqual(patch.props["PageElement.title"], .string("Home"))
-        XCTAssertEqual(patch.props[.icon], .string("house.png"))
-        XCTAssertNil(patch.props[.showsNavigationBar], "a page's alone")
+        XCTAssertEqual(patch.properties["PageElement.title"], .string("Home"))
+        XCTAssertEqual(patch.properties[.icon], .string("house.png"))
+        XCTAssertNil(patch.properties[.showsNavigationBar], "a page's alone")
     }
 
     /// A view whose body is an arrangement stands as that arrangement, told by the view's type - which a modifier
@@ -494,12 +494,13 @@ final class PageTests: XCTestCase {
 
         for split in [try root(Split().pageTitle("Mail").pageIcon("mail.png").pageBackground(.red).onLinkOpened { _ in }),
                       try root(direct.pageTitle("Mail").pageBackground(.red).onLinkOpened { _ in })] {
-            XCTAssertNil(split.props[PageElementContract.title.token], "no title of its own")
-            XCTAssertNil(split.props[IconElementContract.icon.token], "nor an icon")
-            XCTAssertNotNil(split.props[BackgroundElementContract.background.token], "the ground of its pages")
+            XCTAssertNil(split.properties[PageElementContract.title.token], "no title of its own")
+            XCTAssertNil(split.properties[IconElementContract.icon.token], "nor an icon")
+            XCTAssertNotNil(split.properties[BackgroundElementContract.background.token], "the ground of its pages")
             XCTAssertNotNil(split.events?[.linkOpened], "the links its window is given")
             let sidebar = try XCTUnwrap(split.subtree.first { $0.type == .page })
-            XCTAssertEqual(sidebar.props[PageElementContract.title.token], .string("Places"), "its page keeps its own")
+            XCTAssertEqual(
+                sidebar.properties[PageElementContract.title.token], .string("Places"), "its page keeps its own")
         }
         // Each said once: on the view whose body is a split view its title and icon, on the split view its title.
         let said = heard.withLock { $0 }.filter { $0.contains("written on SplitView") }
@@ -510,8 +511,8 @@ final class PageTests: XCTestCase {
         let path = State<[Int]>([])
         let stack = try root(
             NavigationStack(path.projectedValue) { Plain() } destination: { _ in Plain() }.pageTitle("Mail").pageIcon("mail.png"))
-        XCTAssertEqual(stack.props[PageElementContract.title.token], .string("Mail"), "a stack takes its title")
-        XCTAssertNotNil(stack.props[IconElementContract.icon.token], "and its icon")
+        XCTAssertEqual(stack.properties[PageElementContract.title.token], .string("Mail"), "a stack takes its title")
+        XCTAssertNotNil(stack.properties[IconElementContract.icon.token], "and its icon")
     }
 
     /// An arrangement fills where a page stands: what its contract does not declare - a width, a tap - is left
@@ -525,9 +526,9 @@ final class PageTests: XCTestCase {
 
         let patch = Renders().render(Node.page(stack))
 
-        XCTAssertNil(patch.props["VisualElement.width"])
+        XCTAssertNil(patch.properties["VisualElement.width"])
         XCTAssertFalse(patch.eventNames.contains("tapped"))
-        XCTAssertNotNil(patch.props["barBackground"])
+        XCTAssertNotNil(patch.properties["barBackground"])
     }
 
     /// A toolbar reaching a stack through a composed view's body stands on the stack, for every page it shows, and
@@ -559,7 +560,7 @@ final class PageTests: XCTestCase {
     func testEveryPageAndWindowValueIsCarried() throws {
         let page = Self.arrived(EveryPropertyPage())
         let members = (PageContract.members + PageElementContract.members).compactMap(keyName(of:))
-        let carried = Set(page.props.keys.map(\.name)).union(page.eventNames.map(\.name))
+        let carried = Set(page.properties.keys.map(\.name)).union(page.eventNames.map(\.name))
 
         XCTAssertEqual(Set(members).subtracting(carried).sorted(), [], "a member the page never carries")
 
@@ -597,7 +598,7 @@ final class PageTests: XCTestCase {
         let values = (PageContract.members + PageElementContract.members)
             .filter { $0 is any PropertyMember }.compactMap(keyName(of:))
 
-        XCTAssertEqual(Set(values).subtracting(patch.props.keys.map(\.name)).sorted(), [])
+        XCTAssertEqual(Set(values).subtracting(patch.properties.keys.map(\.name)).sorted(), [])
     }
 
     /// The same promise for what HANGS OFF a page - its toolbar items and its menus, which have no control case.
@@ -617,10 +618,10 @@ final class PageTests: XCTestCase {
     func testAPageAndAnArrangementNameThemselvesAlike() {
         let path = State<[Int]>([])
 
-        let page = Self.arrived(EveryPropertyPage()).props["PageElement.title"]
+        let page = Self.arrived(EveryPropertyPage()).properties["PageElement.title"]
         let arrangement = Renders().render(Node.page(
             NavigationStack(path.projectedValue) { Plain() } destination: { _ in Plain() }.pageTitle("Everything")))
-            .props["PageElement.title"]
+            .properties["PageElement.title"]
 
         XCTAssertEqual(page, .string("Everything"))
         XCTAssertEqual(page, arrangement)
@@ -642,26 +643,26 @@ final class PageTests: XCTestCase {
     func testAPageCarriesItsOwnValues() {
         let page = Self.arrived(EveryPropertyPage())
 
-        XCTAssertEqual(page.props["PageElement.title"], .string("Everything"))
-        XCTAssertEqual(page.props["background"], Color(hex: 0xF5F5F5).memberValue)
-        XCTAssertNil(page.props["padding"], "a page keeps no room of its own: its view does")
+        XCTAssertEqual(page.properties["PageElement.title"], .string("Everything"))
+        XCTAssertEqual(page.properties["background"], Color(hex: 0xF5F5F5).memberValue)
+        XCTAssertNil(page.properties["padding"], "a page keeps no room of its own: its view does")
     }
 
     /// What a page asks of the stack it is on travels with the page: a page under no stack has them never read.
     func testAPageCarriesWhatItAsksOfTheStack() {
         let page = Self.arrived(EveryPropertyPage())
 
-        XCTAssertEqual(page.props["showsNavigationBar"], .bool(false))
-        XCTAssertEqual(page.props["showsBackButton"], .bool(false))
-        XCTAssertEqual(page.props["backButtonTitle"], .string("Back"))
-        XCTAssertEqual(page.props["showsCloseButton"], .bool(false))
+        XCTAssertEqual(page.properties["showsNavigationBar"], .bool(false))
+        XCTAssertEqual(page.properties["showsBackButton"], .bool(false))
+        XCTAssertEqual(page.properties["backButtonTitle"], .string("Back"))
+        XCTAssertEqual(page.properties["showsCloseButton"], .bool(false))
     }
 
     /// A page whose view says nothing sends nothing - no value, no event - leaving the native defaults intact.
     func testAPageThatSaysNothingCarriesNothing() {
         let page = Self.arrived(Plain())
 
-        XCTAssertEqual(page.props.count, 0)
+        XCTAssertEqual(page.properties.count, 0)
         XCTAssertNil(page.events)
         XCTAssertEqual(page.children.count, 1, "the content, and no slot it did not ask for")
     }
@@ -685,14 +686,14 @@ final class PageTests: XCTestCase {
 
     /// Every property name in one place, however deep it sits.
     private static func keys(in node: Node) -> Set<String> {
-        node.children.reduce(into: Set(node.props.keys.map { $0.memberName })) { names, child in
+        node.children.reduce(into: Set(node.properties.keys.map { $0.memberName })) { names, child in
             names.formUnion(keys(in: child))
         }
     }
 
     /// The same, in a patch.
     private static func keys(in patch: HostPatch) -> Set<String> {
-        patch.children.reduce(into: Set(patch.props.keys.map { $0.memberName })) { names, child in
+        patch.children.reduce(into: Set(patch.properties.keys.map { $0.memberName })) { names, child in
             names.formUnion(keys(in: child))
         }
     }
@@ -727,7 +728,7 @@ final class PageTests: XCTestCase {
     func testThePageArrivesWhole() throws {
         let page = Self.arrived(EveryPropertyPage())
 
-        XCTAssertEqual(page.props, [
+        XCTAssertEqual(page.properties, [
             "backButtonTitle": .string("Back"), "background": Color(hex: 0xF5F5F5).memberValue,
             "showsBackButton": .bool(false), "showsNavigationBar": .bool(false), "icon": .string("tab.png"),
             "PageElement.title": .string("Everything"), "showsTitle": .bool(false),
@@ -739,12 +740,12 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(content.children.map(\.type), [.titleView, .toolbarGroup, .menuBar])
 
         let group = content.children[1]
-        XCTAssertEqual(group.props, [
+        XCTAssertEqual(group.properties, [
             "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "pane": SplitPane.sidebar.memberValue,
             "position": ToolbarPosition.overflow.memberValue, "standsAlone": .bool(true),
         ])
         let item = try XCTUnwrap(group.children.first)
-        XCTAssertEqual(item.props, [
+        XCTAssertEqual(item.properties, [
             "accessibilityIdentifier": .string("bar.save"), "icon": .string("mark.png"),
             "isEnabled": .bool(false), "ActionElement.role": ActionRole.destructive.memberValue,
             "showsText": .bool(true), "text": .string("Save"),
@@ -754,14 +755,14 @@ final class PageTests: XCTestCase {
         // A menu at any depth: the bar's File holds an entry, a setting's entry, a menu of its own and a line.
         let file = try XCTUnwrap(content.children.last?.children.first)
         XCTAssertEqual(file.children.map(\.type), [.menuItem, .menuToggle, .menu, .menuSeparator])
-        XCTAssertEqual(file.children[2].children.first?.props, ["text": .string("Notes.txt")])
+        XCTAssertEqual(file.children[2].children.first?.properties, ["text": .string("Notes.txt")])
     }
 
     /// The window arrives whole too: every property its session can say, its handlers and the page it holds.
     func testTheWindowArrivesWhole() throws {
         let window = Renders().settled(everyPropertyWindow())
 
-        XCTAssertEqual(window.props, [
+        XCTAssertEqual(window.properties, [
             "background": Material.blur(.thin.tint(Color(hex: 0x512BD4, opacity: 0.15))).memberValue.resolvingTheme(),
             "Window.height": .number(800), "isMaximizable": .bool(false), "isMinimizable": .bool(true),
             "Window.maximumHeight": .number(1200), "Window.maximumWidth": .number(1600),

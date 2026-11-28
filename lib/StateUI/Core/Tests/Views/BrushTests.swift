@@ -51,7 +51,7 @@ final class BrushTests: XCTestCase {
         renders.render(tree(diagonal: false))
         let patch = renders.render(tree(diagonal: true))
 
-        XCTAssertEqual(patch.props["fill"], .values([
+        XCTAssertEqual(patch.properties["fill"], .values([
             .enumeration(2),
             .numbers([0, 0, 1, 1]),
             .number(0), Color.gold.memberValue,

@@ -48,14 +48,14 @@ final class ContextMenuTests: XCTestCase {
 
         XCTAssertEqual(flyout.children.map { $0.type },
                        ["MenuItem", "MenuSeparator", "Menu"])
-        XCTAssertEqual(flyout.children.first?.props["text"], .string("Rename"))
-        XCTAssertEqual(flyout.children.last?.children.first?.props["text"], .string("Up"))
+        XCTAssertEqual(flyout.children.first?.properties["text"], .string("Rename"))
+        XCTAssertEqual(flyout.children.last?.children.first?.properties["text"], .string("Up"))
     }
 
     /// A menu written on a COMPOSED view reaches what the view is made of.
     ///
     /// A View has no node of its own, so everything written on it lands
-    /// on the built content - props, handlers, watches, and now the slot. Before
+    /// on the built content - properties, handlers, watches, and now the slot. Before
     /// `Node.Composed.expand` carried children, this modifier compiled, rendered
     /// nothing and said nothing.
     func testAMenuOnAComposedViewReachesWhatItIsMadeOf() throws {
@@ -97,7 +97,7 @@ final class ContextMenuTests: XCTestCase {
 
         XCTAssertFalse(flyout.arranged, "the arrangement did not change")
         XCTAssertEqual(flyout.children.count, 1, "the entry that did not change was sent too")
-        XCTAssertEqual(flyout.children.first?.props, ["text": .string("Remove")])
+        XCTAssertEqual(flyout.children.first?.properties, ["text": .string("Remove")])
     }
 
     /// An entry that leaves is NAMED - position cannot say which one went.

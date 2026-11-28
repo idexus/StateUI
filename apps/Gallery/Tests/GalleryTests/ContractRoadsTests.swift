@@ -191,7 +191,7 @@ final class ContractRoadsTests: XCTestCase {
             name: "a property written into a node by its token",
             closed: """
                 var node = Node(contract: BeaconContract.self)
-                node.props[PropertyKey("title")] = .string("Harbour")
+                node.properties[PropertyKey("title")] = .string("Harbour")
                 _ = node
                 """,
             open: #"_ = Beacon().setValue(BeaconContract.title, "Harbour")"#),

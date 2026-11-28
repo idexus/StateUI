@@ -47,7 +47,7 @@ final class MotionTests: XCTestCase {
         let patch = renders.render(panel(0.25))
 
         let motion = patch.describedMotions[.opacity]
-        XCTAssertEqual(patch.props[.opacity], .number(0.25), "the target rides as itself")
+        XCTAssertEqual(patch.properties[.opacity], .number(0.25), "the target rides as itself")
         XCTAssertEqual(motion?.law, .standard)
     }
 
@@ -91,7 +91,7 @@ final class MotionTests: XCTestCase {
 
         let patch = renders.render(panel(0.25))
 
-        XCTAssertEqual(patch.props[.opacity], .number(0.25))
+        XCTAssertEqual(patch.properties[.opacity], .number(0.25))
         XCTAssertTrue(patch.describedMotions.isEmpty)
     }
 
@@ -103,7 +103,7 @@ final class MotionTests: XCTestCase {
         renders.render(panel(1))
         let patch = renders.renderFromScratch(panel(0.25))
 
-        XCTAssertEqual(patch.props[.opacity], .number(0.25))
+        XCTAssertEqual(patch.properties[.opacity], .number(0.25))
         XCTAssertTrue(patch.describedMotions.isEmpty)
     }
 
@@ -124,7 +124,7 @@ final class MotionTests: XCTestCase {
         renders.render(ZStack { Text("x") }.opacity(1).motionLaw(.none).id("p").node)
         let patch = renders.render(ZStack { Text("x") }.opacity(0.25).motionLaw(.none).id("p").node)
 
-        XCTAssertEqual(patch.props[.opacity], .number(0.25))
+        XCTAssertEqual(patch.properties[.opacity], .number(0.25))
         XCTAssertTrue(patch.describedMotions.isEmpty)
     }
 
@@ -167,7 +167,7 @@ final class MotionTests: XCTestCase {
         renders.render(Panel(fade: 1).motionLaw(.none).id("p").node)
         let patch = renders.render(Panel(fade: 0.25).motionLaw(.none).id("p").node)
 
-        XCTAssertEqual(patch.props[.opacity], .number(0.25))
+        XCTAssertEqual(patch.properties[.opacity], .number(0.25))
         XCTAssertTrue(patch.describedMotions.isEmpty, "the view was told to stay still")
     }
 
@@ -178,7 +178,7 @@ final class MotionTests: XCTestCase {
         renders.render(Text("one").id("l").node)
         let patch = renders.render(Text("two").id("l").node)
 
-        XCTAssertEqual(patch.props[.text], .string("two"))
+        XCTAssertEqual(patch.properties[.text], .string("two"))
         XCTAssertTrue(patch.describedMotions.isEmpty)
     }
 
@@ -189,7 +189,7 @@ final class MotionTests: XCTestCase {
         renders.render(Text("x").gridRow(0).id("l").node)
         let patch = renders.render(Text("x").gridRow(3).id("l").node)
 
-        XCTAssertEqual(patch.props[.gridRow], .number(3))
+        XCTAssertEqual(patch.properties[.gridRow], .number(3))
         XCTAssertTrue(patch.describedMotions.isEmpty)
 
         // EVERY ONE OF THEM, not just the one above. What this holds is that
@@ -210,14 +210,14 @@ final class MotionTests: XCTestCase {
                 element.worn.contains { $0.members.contains { keyName(of: $0) == property.name } }
             }
             let type = wearer?.nodeType ?? TextContract.nodeType
-            let node = { (value: Double) in Node(type: type, id: "l", props: [property: .number(value)]) }
+            let node = { (value: Double) in Node(type: type, id: "l", properties: [property: .number(value)]) }
 
             alone.render(node(0))
 
             let moved = alone.render(node(3))
 
             XCTAssertEqual(
-                moved.props[property], .number(3),
+                moved.properties[property], .number(3),
                 "\(property.name) did not change at all, so this proves nothing")
             XCTAssertTrue(
                 moved.describedMotions.isEmpty,
@@ -299,7 +299,7 @@ final class MotionTests: XCTestCase {
         let traveling = Renders()
         traveling.render(button(true, still: false))
         let entered = traveling.render(button(false, still: false))
-        XCTAssertEqual(entered.props["background"], Color(hex: 0xCCCCCC).memberValue)
+        XCTAssertEqual(entered.properties["background"], Color(hex: 0xCCCCCC).memberValue)
         XCTAssertNotNil(entered.describedMotions["background"], "it crosses as the application's values do")
 
         let still = Renders()
@@ -351,7 +351,7 @@ final class MotionTests: XCTestCase {
         renders.render(panel(100, Color(hex: 0x000000)))
         let patch = renders.render(panel(300, Color(hex: 0xFFFFFF)))
 
-        XCTAssertEqual(patch.props["VisualElement.width"], .number(300))
+        XCTAssertEqual(patch.properties["VisualElement.width"], .number(300))
         XCTAssertNil(patch.describedMotions["VisualElement.width"], "the size arrives")
         XCTAssertNotNil(patch.describedMotions[.background], "the color still travels")
     }
@@ -476,7 +476,7 @@ final class MotionTests: XCTestCase {
             let first = renders.render(room(100))
             let patch = renders.render(room(300))
 
-            XCTAssertEqual(patch.child("held")?.props["VisualElement.width"], .number(300), name)
+            XCTAssertEqual(patch.child("held")?.properties["VisualElement.width"], .number(300), name)
             XCTAssertEqual(patch.child("held")?.describedMotions["VisualElement.width"]?.law, .standard, name)
             XCTAssertEqual(first.lanes, .all, "\(name): every part of a child's place travels")
         }
@@ -578,21 +578,21 @@ final class MotionTests: XCTestCase {
         }
 
         let one = renders.render(tree(.rotate(90).translate(100, 0)))
-        let props = try XCTUnwrap(one.child("one")?.props)
+        let properties = try XCTUnwrap(one.child("one")?.properties)
 
         // The move came AFTER the turn, so it is a plain hundred to the right.
-        XCTAssertEqual(props[.rotation]?.number ?? 0, 90, accuracy: 0.000001)
-        XCTAssertEqual(props[.translationX]?.number ?? 0, 100, accuracy: 0.000001)
-        XCTAssertEqual(props[.translationY]?.number ?? 1, 0, accuracy: 0.000001)
-        XCTAssertEqual(props[.scaleX]?.number ?? 0, 1, accuracy: 0.000001)
-        XCTAssertEqual(props[.scaleY]?.number ?? 0, 1, accuracy: 0.000001)
+        XCTAssertEqual(properties[.rotation]?.number ?? 0, 90, accuracy: 0.000001)
+        XCTAssertEqual(properties[.translationX]?.number ?? 0, 100, accuracy: 0.000001)
+        XCTAssertEqual(properties[.translationY]?.number ?? 1, 0, accuracy: 0.000001)
+        XCTAssertEqual(properties[.scaleX]?.number ?? 0, 1, accuracy: 0.000001)
+        XCTAssertEqual(properties[.scaleY]?.number ?? 0, 1, accuracy: 0.000001)
 
         // Written first, the same move is swung round by the turn - and grown
         // by a sizing after it, because each part happens to the whole of what
         // came before.
         let other = Renders()
             .render(tree(.translate(100, 0).rotate(90).scale(2)))
-        let swung = try XCTUnwrap(other.child("one")?.props)
+        let swung = try XCTUnwrap(other.child("one")?.properties)
 
         XCTAssertEqual(swung[.rotation]?.number ?? 0, 90, accuracy: 0.000001)
         XCTAssertEqual(swung[.translationX]?.number ?? 1, 0, accuracy: 0.000001)
@@ -621,7 +621,7 @@ final class MotionTests: XCTestCase {
         }
 
         // The moves did not change, so they are not on the message at all.
-        XCTAssertNil(patch.props[.translationX])
+        XCTAssertNil(patch.properties[.translationX])
         XCTAssertNil(patch.describedMotions[.translationX])
     }
 
@@ -637,13 +637,13 @@ final class MotionTests: XCTestCase {
             Text("x").transform(.rotate(45).scaleX(2)).id("one").node,
         ], id: "root"))
 
-        let props = try XCTUnwrap(patch.child("one")?.props)
+        let properties = try XCTUnwrap(patch.child("one")?.properties)
 
         // The across axis of the turned view, doubled: its direction is what
         // the rotation reads back, its length the width.
-        XCTAssertEqual(props[.rotation]?.number ?? 0, 26.5650511770780, accuracy: 0.000001)
-        XCTAssertEqual(props[.scaleX]?.number ?? 0, 1.5811388300842, accuracy: 0.000001)
-        XCTAssertEqual(props[.scaleY]?.number ?? 0, 1.2649110640674, accuracy: 0.000001)
+        XCTAssertEqual(properties[.rotation]?.number ?? 0, 26.5650511770780, accuracy: 0.000001)
+        XCTAssertEqual(properties[.scaleX]?.number ?? 0, 1.5811388300842, accuracy: 0.000001)
+        XCTAssertEqual(properties[.scaleY]?.number ?? 0, 1.2649110640674, accuracy: 0.000001)
     }
 
     /// A TRANSFORM WRITTEN OVER ONE OF ITS FIVE STANDS, and the library says so: `.transform` writes the rotation a
@@ -655,7 +655,7 @@ final class MotionTests: XCTestCase {
             Text("x").rotation(10).transform(.rotate(30)).id("one").node,
         ], id: "root"))
 
-        XCTAssertEqual(try XCTUnwrap(patch.child("one")?.props[.rotation]?.number), 30, accuracy: 0.000001)
+        XCTAssertEqual(try XCTUnwrap(patch.child("one")?.properties[.rotation]?.number), 30, accuracy: 0.000001)
         XCTAssertTrue(hasComplained("`.transform` writes the view's `rotation` too"))
     }
 
@@ -691,10 +691,10 @@ final class MotionTests: XCTestCase {
             Text("x").transform(.turn(60).tilt(60)).id("one").node,
         ], id: "root"))
 
-        let props = patch.child("one")?.props
+        let properties = patch.child("one")?.properties
 
-        XCTAssertEqual(props?[.scaleX]?.number ?? 0, 0.5, accuracy: 0.0005)
-        XCTAssertEqual(props?[.scaleY]?.number ?? 0, 0.5, accuracy: 0.0005)
+        XCTAssertEqual(properties?[.scaleX]?.number ?? 0, 0.5, accuracy: 0.0005)
+        XCTAssertEqual(properties?[.scaleY]?.number ?? 0, 0.5, accuracy: 0.0005)
 
         // Past its own edge a view is showing its back, which is not a picture
         // this can make - so the turn stops there rather than folding through.
@@ -702,7 +702,7 @@ final class MotionTests: XCTestCase {
             Text("x").transform(.turn(200)).id("one").node,
         ], id: "root"))
 
-        XCTAssertEqual(past.child("one")?.props[.scaleX]?.number ?? 1, 0, accuracy: 0.0005)
+        XCTAssertEqual(past.child("one")?.properties[.scaleX]?.number ?? 1, 0, accuracy: 0.0005)
     }
 
     // ---- The patch ----------------------------------------------------------
@@ -719,11 +719,11 @@ final class MotionTests: XCTestCase {
         let differ = Differ()
 
         let first = differ.reconcile(nil, with: panel(1))
-        XCTAssertEqual(first.patch.props["opacity"], .number(1))
+        XCTAssertEqual(first.patch.properties["opacity"], .number(1))
         XCTAssertTrue(first.patch.subtree.allSatisfy(\.describedMotions.isEmpty), "a new element travels nowhere")
 
         let moved = differ.reconcile(first.node, with: panel(0.25)).patch
-        XCTAssertEqual(moved.props, ["opacity": .number(0.25)])
+        XCTAssertEqual(moved.properties, ["opacity": .number(0.25)])
         XCTAssertEqual(moved.describedMotions, ["opacity": HostDescribedMotion(law: .standard)])
         XCTAssertTrue(moved.children.isEmpty, "the label under it says nothing")
     }

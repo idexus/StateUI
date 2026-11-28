@@ -9,7 +9,7 @@ extension Differ {
         let result = RenderedNode(
             id: work.id,
             type: node.type,
-            props: node.props,
+            properties: node.properties,
             events: work.events,
             law: work.patch.layoutMotion?.law ?? work.previous?.law ?? .inherited,
             lanes: work.patch.layoutMotion?.lanes ?? work.previous?.lanes ?? .all,

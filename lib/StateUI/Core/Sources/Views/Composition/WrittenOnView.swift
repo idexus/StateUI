@@ -17,7 +17,7 @@ struct WrittenOnView {
 
     /// What a modifier wrote as `property`; nil where none did.
     func value(_ property: PropertyKey) -> MemberValue? {
-        (written.type == .anchor ? written.children.first : written)?.props[property]
+        (written.type == .anchor ? written.children.first : written)?.properties[property]
     }
 
     /// Writes one modifier's change, as a `ModifiedContent` does.

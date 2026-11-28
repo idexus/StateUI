@@ -301,7 +301,7 @@ final class SceneTests: XCTestCase {
 
     /// The handler of the button with a caption, anywhere under a patch.
     private func button(_ caption: String, in patch: HostPatch) -> Int? {
-        if patch.type == .button, patch.props[.text] == .string(caption) {
+        if patch.type == .button, patch.properties[.text] == .string(caption) {
             return patch.events?[.clicked]
         }
 
@@ -310,7 +310,7 @@ final class SceneTests: XCTestCase {
 
     /// Every label's text under a patch, in walk order.
     private func texts(in patch: HostPatch) -> [String] {
-        let own = patch.type == .text ? [patch.props[.text]?.string].compactMap { $0 } : []
+        let own = patch.type == .text ? [patch.properties[.text]?.string].compactMap { $0 } : []
         return own + patch.children.flatMap { texts(in: $0) }
     }
 
@@ -603,14 +603,15 @@ final class SceneTests: XCTestCase {
         let named = renders.render(tree(), changed: Renderer.shared.pendingChanges)
         let window = try XCTUnwrap(named.children.first?.children.first)
 
-        XCTAssertEqual(window.props[WindowContract.title.token], .string("Named"))
-        XCTAssertEqual(window.props[WindowContract.width.token], .number(640))
+        XCTAssertEqual(window.properties[WindowContract.title.token], .string("Named"))
+        XCTAssertEqual(window.properties[WindowContract.width.token], .number(640))
 
         XCTAssertTrue(renders.fire(try XCTUnwrap(button("rename", in: first))))
 
         let renamed = renders.render(tree(), changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(renamed.children.first?.children.first?.props[WindowContract.title.token], .string("Renamed"))
+        XCTAssertEqual(
+            renamed.children.first?.children.first?.properties[WindowContract.title.token], .string("Renamed"))
     }
 
     /// A window's phase follows the events its platform window raises.
@@ -789,10 +790,10 @@ final class SceneTests: XCTestCase {
         let document = try XCTUnwrap(whole.children[0].children.last)
 
         XCTAssertEqual(document.id, .window(2, kind: "document"))
-        XCTAssertEqual(document.props[.windowKind], .name("document"))
-        XCTAssertEqual(document.props[.windowValue], .string("42"))
-        XCTAssertEqual(document.props[.hidesWhenInactive], .bool(false))
-        XCTAssertEqual(document.props[.floatsOnTop], .bool(false))
+        XCTAssertEqual(document.properties[.windowKind], .name("document"))
+        XCTAssertEqual(document.properties[.windowValue], .string("42"))
+        XCTAssertEqual(document.properties[.hidesWhenInactive], .bool(false))
+        XCTAssertEqual(document.properties[.floatsOnTop], .bool(false))
         XCTAssertEqual(texts(in: document), ["Document 42"])
     }
 
@@ -800,10 +801,10 @@ final class SceneTests: XCTestCase {
     func testAWindowOfTheUnnamedGroupCarriesNoKind() throws {
         let window = try XCTUnwrap(Renders().render(tree()).children[0].children.first)
 
-        XCTAssertNil(window.props[.windowKind])
-        XCTAssertNil(window.props[.windowValue])
-        XCTAssertEqual(window.props[.hidesWhenInactive], .bool(false))
-        XCTAssertEqual(window.props[.floatsOnTop], .bool(false))
+        XCTAssertNil(window.properties[.windowKind])
+        XCTAssertNil(window.properties[.windowValue])
+        XCTAssertEqual(window.properties[.hidesWhenInactive], .bool(false))
+        XCTAssertEqual(window.properties[.floatsOnTop], .bool(false))
     }
 
     /// A window writing its own binding stays THE SAME WINDOW, now about another value - which is also what the
@@ -821,7 +822,7 @@ final class SceneTests: XCTestCase {
         let document = try XCTUnwrap(whole.children[0].children.last)
 
         XCTAssertEqual(document.id, .window(2, kind: "document"))
-        XCTAssertEqual(document.props[.windowValue], .string("7"))
+        XCTAssertEqual(document.properties[.windowValue], .string("7"))
         XCTAssertEqual(texts(in: document), ["Document 7"])
     }
 
@@ -857,7 +858,7 @@ final class SceneTests: XCTestCase {
         XCTAssertNil(first)
         XCTAssertNil(second)
         let opened = renders.renderFromScratch(tree())
-        let document = try XCTUnwrap(opened.subtree.first { $0.props[.windowValue] == .string("42") })
+        let document = try XCTUnwrap(opened.subtree.first { $0.properties[.windowValue] == .string("42") })
         let number = try XCTUnwrap(document.subtree.first { $0.type == .slider }?.driven?[.value]?.state)
         let board = Renderer.shared.board
         board.cycle(now: 0, reducesMotion: false)
@@ -923,8 +924,8 @@ final class SceneTests: XCTestCase {
 
         let whole = renders.renderFromScratch(tree())
 
-        XCTAssertEqual(whole.children[0].children.last?.props[.hidesWhenInactive], .bool(true))
-        XCTAssertEqual(whole.children[0].children.last?.props[.floatsOnTop], .bool(true))
+        XCTAssertEqual(whole.children[0].children.last?.properties[.hidesWhenInactive], .bool(true))
+        XCTAssertEqual(whole.children[0].children.last?.properties[.floatsOnTop], .bool(true))
     }
 
     // MARK: - What the host reports
@@ -1101,14 +1102,14 @@ final class SceneTests: XCTestCase {
         XCTAssertEqual(opened.patch.at(.scene("2"))?.eventNames, sceneEvents)
 
         // Every window named on its own session, its lifetime its own handlers.
-        XCTAssertEqual(opened.patch.at(.scene("1"), studio)?.props, [
+        XCTAssertEqual(opened.patch.at(.scene("1"), studio)?.properties, [
             "Window.title": .string("Studio"), "floatsOnTop": .bool(false), "hidesWhenInactive": .bool(false),
         ])
-        XCTAssertEqual(opened.patch.at(.scene("1"), fonts)?.props, [
+        XCTAssertEqual(opened.patch.at(.scene("1"), fonts)?.properties, [
             "Window.title": .string("Fonts"), "windowKind": .name("fonts"),
             "floatsOnTop": .bool(true), "hidesWhenInactive": .bool(true),
         ])
-        XCTAssertEqual(opened.patch.at(.scene("2"), about)?.props, [
+        XCTAssertEqual(opened.patch.at(.scene("2"), about)?.properties, [
             "Window.title": .string("About"), "windowKind": .name("about"),
             "floatsOnTop": .bool(false), "hidesWhenInactive": .bool(false),
         ])
@@ -1123,7 +1124,7 @@ final class SceneTests: XCTestCase {
             opened.node, with: tree(), changed: Renderer.shared.pendingChanges).patch
         XCTAssertEqual(closed.at(.scene("1"))?.arrangement, [studio])
         XCTAssertFalse(
-            closed.subtree.contains { !$0.props.isEmpty || $0.events != nil },
+            closed.subtree.contains { !$0.properties.isEmpty || $0.events != nil },
             "a window leaving is its scene's arrangement alone")
     }
 }

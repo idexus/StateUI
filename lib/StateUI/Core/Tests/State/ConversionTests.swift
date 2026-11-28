@@ -390,13 +390,13 @@ final class ConversionTests: XCTestCase {
         let renders = Renders()
 
         let first = renders.render(Chained(volume: volume, builds: builds).node)
-        XCTAssertEqual(first.props[.text], .string("20%"))
+        XCTAssertEqual(first.properties[.text], .string("20%"))
 
         volume.wrappedValue = 0.75
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(builds.count, 2, "the body read the first source through the chain")
-        XCTAssertEqual(patch.props[.text], .string("75%"), "and read the chain afresh")
+        XCTAssertEqual(patch.properties[.text], .string("75%"), "and read the chain afresh")
     }
 
     /// A report on the last of a chain comes back through every link to the first source.
@@ -840,13 +840,13 @@ final class ConversionTests: XCTestCase {
 
         let first = renders.render(Percent(volume: volume, builds: builds).node)
 
-        XCTAssertEqual(first.props[.text], .string("20%"))
+        XCTAssertEqual(first.properties[.text], .string("20%"))
         XCTAssertEqual(builds.count, 1)
 
         volume.wrappedValue = 0.75
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(builds.count, 2, "the body read the source through the conversion")
-        XCTAssertEqual(patch.props[.text], .string("75%"), "and read the converted value afresh")
+        XCTAssertEqual(patch.properties[.text], .string("75%"), "and read the converted value afresh")
     }
 }

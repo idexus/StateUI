@@ -31,24 +31,24 @@ final class PatchShapeTests: XCTestCase {
     /// patch clearing some is among the renders. TWO of them, because a
     /// cleared list of one cannot show it is written in name order.
     private func counter(count: Int, sized: Bool) -> Node {
-        var props: [PropertyKey: MemberValue] = ["text": .string("Count: \(count)")]
+        var properties: [PropertyKey: MemberValue] = ["text": .string("Count: \(count)")]
 
         if sized {
-            props["fontSize"] = .number(20)
-            props["letterSpacing"] = .number(1.5)
+            properties["fontSize"] = .number(20)
+            properties["letterSpacing"] = .number(1.5)
         }
 
-        return Node(type: "Text", props: props)
+        return Node(type: "Text", properties: properties)
     }
 
     /// The window of that page, with the tree under it.
     private func window(count: Int, items: [String], sized: Bool = true) -> Node {
-        Node(type: "Window", props: ["Window.title": .string("StateUI")], children: [
-            Node(type: "Page", props: ["PageElement.title": .string("Counter")], children: [
-                Node(type: "VStack", props: ["Stack.spacing": .number(20)], children: [
+        Node(type: "Window", properties: ["Window.title": .string("StateUI")], children: [
+            Node(type: "Page", properties: ["PageElement.title": .string("Counter")], children: [
+                Node(type: "VStack", properties: ["Stack.spacing": .number(20)], children: [
                     counter(count: count, sized: sized),
                     Node(type: "Button",
-                         props: ["text": .string("Increment")],
+                         properties: ["text": .string("Increment")],
                          events: ["clicked": {}]),
                     Node(type: "VStack",
                          children: items.map { label($0, id: $0) }),
@@ -77,7 +77,7 @@ final class PatchShapeTests: XCTestCase {
         // 1. Everything, because the host has nothing: every element with all
         //    it says, every container's arrangement in full.
         let first = render(page(count: 0, items: ["a", "b"]))
-        XCTAssertEqual(first.at(counter)?.props, [
+        XCTAssertEqual(first.at(counter)?.properties, [
             "text": .string("Count: 0"), "fontSize": .number(20), "letterSpacing": .number(1.5),
         ])
         XCTAssertEqual(first.at(button)?.eventNames, ["clicked"])
@@ -89,7 +89,7 @@ final class PatchShapeTests: XCTestCase {
         // 2. One number changed: one label, one property - and nothing else in
         //    the message says anything.
         let changed = render(page(count: 1, items: ["a", "b"]))
-        XCTAssertEqual(changed.at(counter)?.props, ["text": .string("Count: 1")])
+        XCTAssertEqual(changed.at(counter)?.properties, ["text": .string("Count: 1")])
         XCTAssertEqual(Self.speaking(changed), [.numbered(4)])
         XCTAssertFalse(changed.subtree.contains(where: \.arranged), "no arrangement moved")
 
@@ -106,7 +106,7 @@ final class PatchShapeTests: XCTestCase {
         // 5. The host lost track: everything again, said so - and against the
         //    SAME identities, so nothing on screen is replaced.
         let resync = render(page(count: 1, items: ["z", "b"]), complete: true)
-        XCTAssertEqual(resync.at(counter)?.props, [
+        XCTAssertEqual(resync.at(counter)?.properties, [
             "text": .string("Count: 1"), "fontSize": .number(20), "letterSpacing": .number(1.5),
         ])
         XCTAssertEqual(resync.at(list)?.arrangement, [.named("z"), .named("b")])
@@ -123,7 +123,7 @@ final class PatchShapeTests: XCTestCase {
         let cleared = render(page(count: 1, items: ["z", "b"], sized: false))
         let label = try XCTUnwrap(cleared.at(counter))
         XCTAssertEqual(label.cleared, ["fontSize", "letterSpacing"])
-        XCTAssertEqual(label.props, [:])
+        XCTAssertEqual(label.properties, [:])
         XCTAssertFalse(label.replace)
         XCTAssertEqual(Self.speaking(cleared), [.numbered(4)])
     }
@@ -133,10 +133,10 @@ final class PatchShapeTests: XCTestCase {
     func testTheWindowsLifetimeIsTheWindowsEvents() throws {
         let window = Node(
             type: "Window",
-            props: ["Window.title": .string("StateUI")],
+            properties: ["Window.title": .string("StateUI")],
             children: [
-                Node(type: "Page", props: ["PageElement.title": .string("Home")], children: [
-                    Node(type: "Text", props: ["text": .string("one")]),
+                Node(type: "Page", properties: ["PageElement.title": .string("Home")], children: [
+                    Node(type: "Text", properties: ["text": .string("one")]),
                 ]),
             ],
             events: [
@@ -165,7 +165,7 @@ final class PatchShapeTests: XCTestCase {
     /// property, a handler, a replacement - by identity; the rest carry only
     /// the path down.
     private static func speaking(_ patch: HostPatch) -> [ElementID] {
-        patch.subtree.filter { !$0.props.isEmpty || !$0.cleared.isEmpty || $0.events != nil || $0.replace }
+        patch.subtree.filter { !$0.properties.isEmpty || !$0.cleared.isEmpty || $0.events != nil || $0.replace }
             .map(\.id)
     }
 }

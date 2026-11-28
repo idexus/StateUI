@@ -127,7 +127,7 @@ final class AnchorTests: XCTestCase {
         let shown = try XCTUnwrap(built.children.first)
 
         XCTAssertEqual(shown.type, .text)
-        XCTAssertNotNil(shown.props[.opacity])
+        XCTAssertNotNil(shown.properties[.opacity])
     }
 
     /// EVERYTHING WRITTEN ON A VIEW KEEPING NO NODE OF ITS OWN, BUT WHAT OUTLIVES ITS BRANCH, STANDS ON WHAT IT
@@ -153,10 +153,10 @@ final class AnchorTests: XCTestCase {
         let held = try XCTUnwrap(anchor.children.first)
         XCTAssertEqual(anchor.type, .anchor)
         XCTAssertEqual(anchor.watches.count, 1, "what outlives the branch stays on the anchor")
-        XCTAssertTrue(anchor.motionDeclarations.isEmpty && anchor.shownReadings.isEmpty && anchor.props.isEmpty)
+        XCTAssertTrue(anchor.motionDeclarations.isEmpty && anchor.shownReadings.isEmpty && anchor.properties.isEmpty)
         XCTAssertEqual(held.motionDeclarations.count, 2, "a law written before the anchor and after")
         XCTAssertEqual(held.shownReadings.count, 1, "a reading written after the anchor, once")
-        XCTAssertEqual(held.props[.isEnabled], .bool(false), "a value asked as it is described")
+        XCTAssertEqual(held.properties[.isEnabled], .bool(false), "a value asked as it is described")
     }
 
     /// A STATE WRITTEN ON A VIEW READS AS THE SAME CHAIN WRITTEN ON WHAT IT BUILDS, on its root and through its
@@ -183,10 +183,9 @@ final class AnchorTests: XCTestCase {
     /// by `sameWriting(as:)`, or an anchor keeps it, or it is the element's own. A field none names fails here.
     func testEveryFieldOfANodeHasItsRoad() {
         let landed: Set = [
-            "props", "driven", "motion", "motionDeclarations", "events", "programs", "watches", "created", "destroying",
-            "hostEvents", "engines", "shownReadings", "describedReads", "controlStates", "controlStateListeners",
-            "children",
-            "pageValues",
+            "properties", "driven", "motion", "motionDeclarations", "events", "programs", "watches", "created",
+            "destroying", "hostEvents", "engines", "shownReadings", "describedReads", "controlStates",
+            "controlStateListeners", "children", "pageValues",
         ]
         let kept: Set = ["environments"]
         let own: Set = ["type", "contract", "identity", "aim", "key", "branch", "producer", "composed"]
@@ -222,8 +221,8 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(anchor.children.first?.identity, AuthoredIdentity("anchored"))
         XCTAssertNotNil(anchor.identity, "the anchor is matched by the view's identity")
         XCTAssertNotEqual(anchor.identity, AuthoredIdentity("anchored"))
-        XCTAssertNil(anchor.props[.opacity])
-        XCTAssertNotNil(anchor.children.first?.props[.opacity])
+        XCTAssertNil(anchor.properties[.opacity])
+        XCTAssertNotNil(anchor.children.first?.properties[.opacity])
     }
 
     /// An id written on a list stays with the list whether its lifetime is written before it or after: the list is
@@ -299,8 +298,8 @@ final class AnchorTests: XCTestCase {
         let first = renders.settled(Heading(wide: false, shows: shows.projectedValue).node)
         let anchor = try XCTUnwrap(first.subtree.first { $0.type == .anchor })
         XCTAssertEqual(anchor.children.map(\.type), [.vStack, .sheet])
-        XCTAssertNil(anchor.props[.opacity])
-        XCTAssertEqual(anchor.children.first?.props[.opacity], .number(0.5))
+        XCTAssertNil(anchor.properties[.opacity])
+        XCTAssertEqual(anchor.children.first?.properties[.opacity], .number(0.5))
 
         let flipped = renders.settled(Heading(wide: true, shows: shows.projectedValue).node)
         XCTAssertTrue(shows.wrappedValue, "nothing closed it")
@@ -363,8 +362,8 @@ final class AnchorTests: XCTestCase {
         wide.wrappedValue = true
         let widened = renders.revisit(changed: Renderer.shared.pendingChanges)
 
-        XCTAssertEqual(narrow.subtree.first { $0.type == .page }?.props["PageElement.title"], .string("Narrow"))
-        XCTAssertEqual(widened.subtree.first { $0.type == .page }?.props["PageElement.title"], .string("Wide"))
+        XCTAssertEqual(narrow.subtree.first { $0.type == .page }?.properties["PageElement.title"], .string("Narrow"))
+        XCTAssertEqual(widened.subtree.first { $0.type == .page }?.properties["PageElement.title"], .string("Wide"))
     }
 }
 

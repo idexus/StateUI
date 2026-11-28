@@ -144,9 +144,9 @@ final class MotionLayoutTests: XCTestCase {
             return try XCTUnwrap(Renders().render(layout.node).first(.motionLayout))
         }
 
-        XCTAssertNil(try layout(nil).props[.mirrorsRightToLeft], "as written")
-        XCTAssertNil(try layout(false).props[.mirrorsRightToLeft], "as written")
-        XCTAssertEqual(try layout(true).props[.mirrorsRightToLeft], .bool(true))
+        XCTAssertNil(try layout(nil).properties[.mirrorsRightToLeft], "as written")
+        XCTAssertNil(try layout(false).properties[.mirrorsRightToLeft], "as written")
+        XCTAssertEqual(try layout(true).properties[.mirrorsRightToLeft], .bool(true))
     }
 
     /// AN ANSWER OF THE WRONG LENGTH IS SAID AND MADE TO FIT: one placement a view, the rest at the top left.

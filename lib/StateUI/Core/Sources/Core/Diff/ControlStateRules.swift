@@ -60,8 +60,8 @@ enum ControlStateRules {
         return result
     }
 
-    /// `props` with `laid(_:holding:)` over them.
-    static func resolved(_ props: [PropertyKey: MemberValue], states: [DeclaredState], holding: [InternedName]) -> [PropertyKey: MemberValue] {
-        props.merging(laid(states, holding: holding)) { _, setter in setter }
+    /// `properties` with `laid(_:holding:)` over them.
+    static func resolved(_ properties: [PropertyKey: MemberValue], states: [DeclaredState], holding: [InternedName]) -> [PropertyKey: MemberValue] {
+        properties.merging(laid(states, holding: holding)) { _, setter in setter }
     }
 }

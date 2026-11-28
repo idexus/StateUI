@@ -340,7 +340,7 @@ final class CarriedViewTests: XCTestCase {
         renders.render(tree(5))
         let patch = renders.render(tree(6))
         XCTAssertEqual(
-            patch.children.first?.props["opacity"], .number(0.6),
+            patch.children.first?.properties["opacity"], .number(0.6),
             "what is written ON the view is the parent's to change, carried or not")
     }
 
@@ -409,7 +409,7 @@ final class CarriedViewTests: XCTestCase {
 
         renders.render(tree(5))
         let patch = renders.render(tree(6))
-        XCTAssertEqual(patch.children.first?.props["opacity"], .number(0.6))
+        XCTAssertEqual(patch.children.first?.properties["opacity"], .number(0.6))
     }
 
     func testAControlStateWrittenOnACarriedViewIsTheNewestOne() {
@@ -425,7 +425,7 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertEqual(builds.count, 1, "the same state written again: the badge is carried")
 
         let patch = renders.render(tree(6))
-        XCTAssertEqual(patch.children.first?.props["opacity"], .number(0.6))
+        XCTAssertEqual(patch.children.first?.properties["opacity"], .number(0.6))
     }
 
     func testAListenerWrittenOnACarriedViewIsTheNewestOne() throws {
@@ -466,7 +466,7 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertTrue(renders.fire(entered))
         let hovered = renders.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(heard, [2], "the parent's newest handler, once")
-        XCTAssertEqual(hovered.children.first?.props["opacity"], .number(0.5), "and the view hovered")
+        XCTAssertEqual(hovered.children.first?.properties["opacity"], .number(0.5), "and the view hovered")
     }
 
     func testAHandlerWrittenOnAViewWhoseBodyDeclaresTheStateIsTheNewestOne() throws {
@@ -486,7 +486,7 @@ final class CarriedViewTests: XCTestCase {
         XCTAssertTrue(renders.fire(entered))
         let hovered = renders.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(heard, [2], "the parent's newest handler, once")
-        XCTAssertEqual(hovered.children.first?.props["opacity"], .number(0.5), "and the view hovered")
+        XCTAssertEqual(hovered.children.first?.properties["opacity"], .number(0.5), "and the view hovered")
     }
 
     func testAHandlerWrittenOnACarriedViewStandingOnAnAnchorIsTheNewestOne() throws {
@@ -555,14 +555,14 @@ final class CarriedViewTests: XCTestCase {
         renders.render(tree())
         let resync = renders.renderFromScratch(tree())
         XCTAssertEqual(builds.count, 2, "a complete message builds everything")
-        XCTAssertEqual(resync.child("a")?.props["text"], .string("a"))
+        XCTAssertEqual(resync.child("a")?.properties["text"], .string("a"))
     }
 
     private func texts(in patch: HostPatch) -> [MemberValue] {
         var found: [MemberValue] = []
 
         func walk(_ patch: HostPatch) {
-            if let text = patch.props[.text] { found.append(text) }
+            if let text = patch.properties[.text] { found.append(text) }
             patch.children.forEach(walk)
         }
 

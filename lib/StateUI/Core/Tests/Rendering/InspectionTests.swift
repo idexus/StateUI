@@ -200,8 +200,8 @@ final class InspectionTests: XCTestCase {
     /// Every label's and button's text under a patch, and the word a drawn
     /// button says for itself, in walk order.
     private func words(in patch: HostPatch) -> [String] {
-        let text = patch.type == .text || patch.type == .button ? patch.props[.text]?.string : nil
-        let own = [text, patch.props[.accessibilityLabel]?.string].compactMap { $0 }
+        let text = patch.type == .text || patch.type == .button ? patch.properties[.text]?.string : nil
+        let own = [text, patch.properties[.accessibilityLabel]?.string].compactMap { $0 }
 
         return own + patch.children.flatMap { words(in: $0) }
     }

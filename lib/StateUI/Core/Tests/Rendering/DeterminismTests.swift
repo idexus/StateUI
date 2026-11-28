@@ -249,7 +249,7 @@ final class DeterminismTests: XCTestCase {
     /// backwards, and the patches have to match: it is what says the differ
     /// numbers the handlers in name order rather than being lucky.
     func testTheOrderAnAuthorWroteReachesNoHost() {
-        let props: [(PropertyKey, MemberValue)] = [
+        let properties: [(PropertyKey, MemberValue)] = [
             (.text, .string("hello")),
             (.fontSize, .number(20)),
             (.textColor, Color(hex: 0x512BD4).memberValue),
@@ -273,7 +273,7 @@ final class DeterminismTests: XCTestCase {
             var node = Node(type: .button)
 
             for (key, value) in order {
-                node.props[key] = value
+                node.properties[key] = value
             }
 
             for event in handlers {
@@ -284,8 +284,8 @@ final class DeterminismTests: XCTestCase {
         }
 
         XCTAssertEqual(
-            written(props, events),
-            written(props.reversed(), events.reversed()),
+            written(properties, events),
+            written(properties.reversed(), events.reversed()),
             """
             One node, written twice with its properties and handlers inserted \
             in opposite orders, came out as two different patches.

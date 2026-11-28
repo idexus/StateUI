@@ -75,10 +75,10 @@ final class ControlStateTests: XCTestCase {
         }
 
         let enabled = render(Renders(), control(true))
-        XCTAssertNil(enabled?.props["background"])
+        XCTAssertNil(enabled?.properties["background"])
         XCTAssertTrue(enabled?.children.isEmpty ?? false, "no state crosses")
 
-        XCTAssertEqual(render(Renders(), control(false))?.props["background"], gray)
+        XCTAssertEqual(render(Renders(), control(false))?.properties["background"], gray)
     }
 
     /// Leaving a state gives the control its own values back, and a value only the state set is cleared.
@@ -93,11 +93,11 @@ final class ControlStateTests: XCTestCase {
         }
         let renders = Renders()
         let disabled = render(renders, control(false))
-        XCTAssertEqual(disabled?.props["background"], gray)
-        XCTAssertEqual(disabled?.props["opacity"], .number(0.5))
+        XCTAssertEqual(disabled?.properties["background"], gray)
+        XCTAssertEqual(disabled?.properties["opacity"], .number(0.5))
 
         let enabled = render(renders, control(true))
-        XCTAssertEqual(enabled?.props["background"], blue)
+        XCTAssertEqual(enabled?.properties["background"], blue)
         XCTAssertEqual(enabled?.cleared, ["opacity"])
     }
 
@@ -111,9 +111,9 @@ final class ControlStateTests: XCTestCase {
             .id("c")
             .node)
 
-        XCTAssertEqual(patch?.props["opacity"], .number(0.5))
-        XCTAssertEqual(patch?.props["background"], gray, "Disabled before On")
-        XCTAssertEqual(patch?.props["translationX"], .number(4), "and On's own")
+        XCTAssertEqual(patch?.properties["opacity"], .number(0.5))
+        XCTAssertEqual(patch?.properties["background"], gray, "Disabled before On")
+        XCTAssertEqual(patch?.properties["translationX"], .number(4), "and On's own")
     }
 
     /// A state the value follows follows the value the control is bound to: a switch turned on enters On, the
@@ -122,12 +122,12 @@ final class ControlStateTests: XCTestCase {
         let on = State(wrappedValue: false)
         let renders = Renders()
         let first = render(renders, Switch(on.projectedValue).controlState(.on) { $0.background(.green) }.id("c").node)
-        XCTAssertNil(first?.props["background"])
+        XCTAssertNil(first?.properties["background"])
 
         Renderer.shared.clearInvalidation()
         on.wrappedValue = true
         let turned = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
-        XCTAssertEqual(turned?.props["background"], green)
+        XCTAssertEqual(turned?.properties["background"], green)
     }
 
     /// A check box says which way it is as a switch does: Off while it is not on, On once it is.
@@ -138,11 +138,12 @@ final class ControlStateTests: XCTestCase {
             .controlState(.off) { $0.background(.gray) }
             .controlState(.on) { $0.background(.green) }
             .id("c").node)
-        XCTAssertEqual(first?.props["background"], gray)
+        XCTAssertEqual(first?.properties["background"], gray)
 
         Renderer.shared.clearInvalidation()
         on.wrappedValue = true
-        XCTAssertEqual(renders.revisit(changed: Renderer.shared.pendingChanges).child("c")?.props["background"], green)
+        XCTAssertEqual(
+            renders.revisit(changed: Renderer.shared.pendingChanges).child("c")?.properties["background"], green)
     }
 
     /// The user's turn of a bound switch, as the host reports it, enters On the same way.
@@ -155,7 +156,7 @@ final class ControlStateTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(Renderer.shared.hostReported(.lanes([1]), through: binding, origin: .user))
         let turned = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
-        XCTAssertEqual(turned?.props["background"], green)
+        XCTAssertEqual(turned?.properties["background"], green)
     }
 
     // MARK: - What the user does
@@ -167,7 +168,7 @@ final class ControlStateTests: XCTestCase {
         let button = try XCTUnwrap(render(renders, Button("Save").controlState(.pressed) { $0.background(.green) }.id("c").node))
         XCTAssertEqual(button.eventNames, ["pressed", "released"])
 
-        XCTAssertEqual(fire(renders, button, "pressed")?.props["background"], green)
+        XCTAssertEqual(fire(renders, button, "pressed")?.properties["background"], green)
         XCTAssertEqual(fire(renders, button, "released")?.cleared, ["background"])
     }
 
@@ -182,7 +183,7 @@ final class ControlStateTests: XCTestCase {
             .node))
         XCTAssertEqual(row.eventNames, ["pressed", "released", "tapped"])
 
-        XCTAssertEqual(fire(renders, row, "pressed")?.props["background"], green)
+        XCTAssertEqual(fire(renders, row, "pressed")?.properties["background"], green)
         XCTAssertEqual(fire(renders, row, "released")?.cleared, ["background"])
     }
 
@@ -196,13 +197,13 @@ final class ControlStateTests: XCTestCase {
             .controlState(.hovered) { $0.opacity(0.8) }
             .id("c")
             .node))
-        XCTAssertEqual(lamp.props["opacity"], .number(1))
+        XCTAssertEqual(lamp.properties["opacity"], .number(1))
         XCTAssertEqual(lamp.eventNames, ["isFocusedChanged", "pointerEntered", "pointerExited"])
 
-        XCTAssertEqual(fire(renders, lamp, "isFocusedChanged", [.bool(true)])?.props["opacity"], .number(0.9))
-        XCTAssertEqual(fire(renders, lamp, "pointerEntered")?.props["opacity"], .number(0.8), "over the focus")
-        XCTAssertEqual(fire(renders, lamp, "pointerExited")?.props["opacity"], .number(0.9))
-        XCTAssertEqual(fire(renders, lamp, "isFocusedChanged", [.bool(false)])?.props["opacity"], .number(1))
+        XCTAssertEqual(fire(renders, lamp, "isFocusedChanged", [.bool(true)])?.properties["opacity"], .number(0.9))
+        XCTAssertEqual(fire(renders, lamp, "pointerEntered")?.properties["opacity"], .number(0.8), "over the focus")
+        XCTAssertEqual(fire(renders, lamp, "pointerExited")?.properties["opacity"], .number(0.9))
+        XCTAssertEqual(fire(renders, lamp, "isFocusedChanged", [.bool(false)])?.properties["opacity"], .number(1))
 
         let disabled = try XCTUnwrap(render(Renders(), Button("Save")
             .isEnabled(false)
@@ -210,7 +211,7 @@ final class ControlStateTests: XCTestCase {
             .controlState(.disabled) { $0.background(.gray) }
             .id("c")
             .node))
-        XCTAssertEqual(disabled.props["background"], gray, "disabled before pressed")
+        XCTAssertEqual(disabled.properties["background"], gray, "disabled before pressed")
     }
 
     // MARK: - Heard
@@ -247,7 +248,7 @@ final class ControlStateTests: XCTestCase {
             .id("c")
             .node))
         XCTAssertTrue(made.replace, "another kind of control is made again")
-        XCTAssertNil(made.props["opacity"], "it arrives pressed by a hand that pressed another control")
+        XCTAssertNil(made.properties["opacity"], "it arrives pressed by a hand that pressed another control")
     }
 
     /// A button made again for its menu takes nothing of the hand on the one before it: pressed there, it arrives at
@@ -266,7 +267,7 @@ final class ControlStateTests: XCTestCase {
             .id("c")
             .node))
         XCTAssertTrue(made.replace, "a button that opens a menu is made again")
-        XCTAssertNil(made.props["opacity"], "it arrives pressed by a hand that pressed the button before")
+        XCTAssertNil(made.properties["opacity"], "it arrives pressed by a hand that pressed the button before")
     }
 
     /// An element made again - another kind of control under the same identity - arrives in its state, so a
@@ -320,7 +321,7 @@ final class ControlStateTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(renders.fire(button.events?["pressed"] ?? -1))
         let pressed = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
-        XCTAssertEqual(pressed?.props["background"], green)
+        XCTAssertEqual(pressed?.properties["background"], green)
         XCTAssertEqual(heard, ["Pressed"])
     }
     // MARK: - The facts a state follows, as the host shows them
@@ -332,7 +333,7 @@ final class ControlStateTests: XCTestCase {
         let renders = Renders()
         let first = render(renders, Button("Save").isEnabled(enabled.projectedValue)
             .controlState(.disabled) { $0.background(.gray) }.id("c").node)
-        XCTAssertEqual(first?.props["background"], gray, "disabled at its arrival")
+        XCTAssertEqual(first?.properties["background"], gray, "disabled at its arrival")
 
         Renderer.shared.clearInvalidation()
         enabled.wrappedValue = true
@@ -340,7 +341,8 @@ final class ControlStateTests: XCTestCase {
 
         Renderer.shared.clearInvalidation()
         enabled.wrappedValue = false
-        XCTAssertEqual(renders.revisit(changed: Renderer.shared.pendingChanges).child("c")?.props["background"], gray)
+        XCTAssertEqual(
+            renders.revisit(changed: Renderer.shared.pendingChanges).child("c")?.properties["background"], gray)
     }
 
     /// A bound value wins over one stated beside it on the control for the state it decides, as the host shows the
@@ -349,7 +351,7 @@ final class ControlStateTests: XCTestCase {
         let on = State(wrappedValue: true)
         let stated = render(Renders(), Switch(on.projectedValue).isOn(false)
             .controlState(.on) { $0.background(.green) }.id("c").node)
-        XCTAssertEqual(stated?.props["background"], green, "the bound value, not the stated one")
+        XCTAssertEqual(stated?.properties["background"], green, "the bound value, not the stated one")
     }
 
     /// A control in a disabled branch is in Disabled, as the host shows it: at its arrival, and as the branch turns
@@ -358,17 +360,17 @@ final class ControlStateTests: XCTestCase {
         let arrived = Renders().render(VStack {
             Button("Save").controlState(.disabled) { $0.background(.gray) }.id("c")
         }.isEnabled(false).node)
-        XCTAssertEqual(arrived.child("c")?.props["background"], gray, "disabled by the branch at its arrival")
+        XCTAssertEqual(arrived.child("c")?.properties["background"], gray, "disabled by the branch at its arrival")
 
         let enabled = State(wrappedValue: true)
         let renders = Renders()
         let button = { (patch: HostPatch) in patch.subtree.first { $0.type == .button } }
         let first = renders.render(Branch(enabled: enabled).node)
-        XCTAssertNil(button(first)?.props["background"])
+        XCTAssertNil(button(first)?.properties["background"])
 
         Renderer.shared.clearInvalidation()
         enabled.wrappedValue = false
-        XCTAssertEqual(button(renders.revisit(changed: Renderer.shared.pendingChanges))?.props["background"], gray)
+        XCTAssertEqual(button(renders.revisit(changed: Renderer.shared.pendingChanges))?.properties["background"], gray)
 
         Renderer.shared.clearInvalidation()
         enabled.wrappedValue = true
@@ -386,7 +388,7 @@ final class ControlStateTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         enabled.wrappedValue = false
         let patch = renders.revisit(changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(patch.subtree.first { $0.type == .button }?.props["background"], gray)
+        XCTAssertEqual(patch.subtree.first { $0.type == .button }?.properties["background"], gray)
     }
 
     /// A branch bound to another state is described again with it: its controls follow the state bound now - in
@@ -398,7 +400,8 @@ final class ControlStateTests: XCTestCase {
         let (a, off) = (State(wrappedValue: true), State(wrappedValue: false))
         let renders = Renders()
         renders.render(branch(a))
-        XCTAssertEqual(button(renders.render(branch(off)))?.props["background"], gray, "the state bound now says off")
+        XCTAssertEqual(
+            button(renders.render(branch(off)))?.properties["background"], gray, "the state bound now says off")
 
         let (b, c) = (State(wrappedValue: true), State(wrappedValue: true))
         let again = Renders()
@@ -406,7 +409,7 @@ final class ControlStateTests: XCTestCase {
         again.render(branch(c))
         Renderer.shared.clearInvalidation()
         c.wrappedValue = false
-        XCTAssertEqual(button(again.revisit(changed: Renderer.shared.pendingChanges))?.props["background"], gray,
+        XCTAssertEqual(button(again.revisit(changed: Renderer.shared.pendingChanges))?.properties["background"], gray,
                        "a write to the state bound now")
     }
 
@@ -423,12 +426,12 @@ final class ControlStateTests: XCTestCase {
             .id("c").node))
         XCTAssertEqual(card.eventNames, ["heldChanged", "pressed", "released"])
 
-        XCTAssertEqual(fire(renders, card, "pressed")?.props["opacity"], .number(0.9))
+        XCTAssertEqual(fire(renders, card, "pressed")?.properties["opacity"], .number(0.9))
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(renders.fire(card.events?["released"] ?? -1))
         XCTAssertTrue(renders.fire(card.events?["heldChanged"] ?? -1, with: [.bool(true)]))
         let taken = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
-        XCTAssertEqual(taken?.props["scale"], .number(1.18), "held by the hand")
+        XCTAssertEqual(taken?.properties["scale"], .number(1.18), "held by the hand")
         XCTAssertEqual(taken?.cleared, ["opacity"], "no longer pressed")
         XCTAssertEqual(fire(renders, card, "heldChanged", [.bool(false)])?.cleared, ["scale"], "let go")
 
@@ -447,11 +450,11 @@ final class ControlStateTests: XCTestCase {
             .controlState(.disabled) { $0.scale(1) }
             .id("c").node))
 
-        XCTAssertEqual(fire(renders, card, "heldChanged", [.bool(true)])?.props["scale"], .number(1.18))
+        XCTAssertEqual(fire(renders, card, "heldChanged", [.bool(true)])?.properties["scale"], .number(1.18))
         Renderer.shared.clearInvalidation()
         enabled.wrappedValue = false
         let disabled = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
-        XCTAssertEqual(disabled?.props["scale"], .number(1), "Disabled's value wins")
+        XCTAssertEqual(disabled?.properties["scale"], .number(1), "Disabled's value wins")
     }
 
     /// A BUTTON MOUNTED DISABLED ARRIVES IN ITS DISABLED LOOK AND IS HEARD ENTERING NOTHING: the state it arrives
@@ -464,7 +467,7 @@ final class ControlStateTests: XCTestCase {
             .onControlStateChanged { heard.append($0.name) }
             .id("c").node))
 
-        XCTAssertEqual(button.props["opacity"], .number(0.5))
+        XCTAssertEqual(button.properties["opacity"], .number(0.5))
         XCTAssertEqual(heard, [])
     }
 
@@ -480,8 +483,8 @@ final class ControlStateTests: XCTestCase {
             .controlState(.on) { $0.background(.green) }
             .onControlStateChanged { heard.append($0.name) }
             .id("c").node))
-        XCTAssertEqual(toggle.props["opacity"], .number(0.5))
-        XCTAssertEqual(toggle.props["background"], green, "On's value where Disabled sets none")
+        XCTAssertEqual(toggle.properties["opacity"], .number(0.5))
+        XCTAssertEqual(toggle.properties["background"], green, "On's value where Disabled sets none")
 
         Renderer.shared.clearInvalidation()
         isOn.wrappedValue = false
@@ -500,7 +503,7 @@ final class ControlStateTests: XCTestCase {
         func looks(_ control: Node) throws -> [[PropertyKey: MemberValue]] {
             let renders = Renders()
             let first = try XCTUnwrap(render(renders, control))
-            var shown = first.props
+            var shown = first.properties
             var seen = [shown]
             for event in doing {
                 if let id = first.events?[event] {
@@ -508,7 +511,7 @@ final class ControlStateTests: XCTestCase {
                     XCTAssertTrue(renders.fire(id))
                     let next = renders.revisit(changed: Renderer.shared.pendingChanges).child("c")
                     for name in next?.cleared ?? [] { shown[name] = nil }
-                    shown.merge(next?.props ?? [:]) { _, new in new }
+                    shown.merge(next?.properties ?? [:]) { _, new in new }
                 }
                 seen.append(shown)
             }
@@ -539,7 +542,7 @@ final class ControlStateTests: XCTestCase {
             styles: sheet).child("c"))
 
         let hovered = fire(renders, button, .pointerEntered)
-        XCTAssertEqual(hovered?.props["background"], green)
+        XCTAssertEqual(hovered?.properties["background"], green)
         XCTAssertEqual(hovered?.cleared, ["opacity"], "Hovered's look, Normal's gone")
     }
 
@@ -553,9 +556,10 @@ final class ControlStateTests: XCTestCase {
             .onControlStateChanged { heard.append($0.name) }
             .id("c").node))
 
-        XCTAssertEqual(fire(renders, button, "pointerEntered")?.props["opacity"], .number(0.8))
-        XCTAssertEqual(fire(renders, button, "pressed")?.props["opacity"], .number(0.6))
-        XCTAssertEqual(fire(renders, button, "released")?.props["opacity"], .number(0.8), "the pointer's look again")
+        XCTAssertEqual(fire(renders, button, "pointerEntered")?.properties["opacity"], .number(0.8))
+        XCTAssertEqual(fire(renders, button, "pressed")?.properties["opacity"], .number(0.6))
+        XCTAssertEqual(
+            fire(renders, button, "released")?.properties["opacity"], .number(0.8), "the pointer's look again")
         XCTAssertEqual(heard, ["Hovered", "Pressed", "Hovered"])
     }
 
@@ -575,7 +579,7 @@ final class ControlStateTests: XCTestCase {
             Renderer.shared.clearInvalidation()
             XCTAssertTrue(renders.fire(button.events?["pressed"] ?? -1))
             let pressed = renders.revisit(changed: Renderer.shared.pendingChanges)
-            XCTAssertEqual(pressed.subtree.first { $0.props["opacity"] != nil }?.id, button.id, "the press shows")
+            XCTAssertEqual(pressed.subtree.first { $0.properties["opacity"] != nil }?.id, button.id, "the press shows")
             Renderer.shared.clearInvalidation()
             XCTAssertTrue(renders.fire(button.events?["released"] ?? -1))
             _ = renders.revisit(changed: Renderer.shared.pendingChanges)
@@ -596,7 +600,7 @@ final class ControlStateTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         XCTAssertTrue(renders.fire(button.events?["pressed"] ?? -1))
         let pressed = renders.revisit(changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(pressed.first(.button)?.props["opacity"], .number(0.5), "the style's press shows")
+        XCTAssertEqual(pressed.first(.button)?.properties["opacity"], .number(0.5), "the style's press shows")
 
         XCTAssertEqual(Builds.counts, Builds.Counts(badge: 1, content: 0, sibling: 1), "a body was built for a press")
     }
@@ -613,7 +617,7 @@ final class ControlStateTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         label.wrappedValue = "two"
         let written = renders.revisit(changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(written.first(.text)?.props["text"], .string("two"), "the content ran again")
+        XCTAssertEqual(written.first(.text)?.properties["text"], .string("two"), "the content ran again")
         XCTAssertEqual(Builds.counts, Builds.Counts(badge: 1, content: 2, sibling: 1), "a body was built for a write")
     }
 
@@ -629,7 +633,7 @@ final class ControlStateTests: XCTestCase {
         Renderer.shared.clearInvalidation()
         enabled.wrappedValue = false
         let off = renders.revisit(changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(off.first(.button)?.props["opacity"], .number(0.5), "the disabled look shows")
+        XCTAssertEqual(off.first(.button)?.properties["opacity"], .number(0.5), "the disabled look shows")
         enabled.wrappedValue = true
         _ = renders.revisit(changed: Renderer.shared.pendingChanges)
 

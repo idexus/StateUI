@@ -12,7 +12,6 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 extension HostPatch {
-    var props: [PropertyKey: MemberValue] { properties }
     var cleared: [PropertyKey] { clearedProperties }
     var arranged: Bool {
         if case .arranged = children { return true }
@@ -491,15 +490,15 @@ enum SourceTree {
     ///
     /// THREE ways a property is written, and each is read: a modifier chaining
     /// `setValue`; a modifier setting two things at once, which writes
-    /// `props[…]` inside `modified`; and a type that is not a
-    /// `PropertyContainer` - a session, a menu item - writing into `props`
+    /// `properties[…]` inside `modified`; and a type that is not a
+    /// `PropertyContainer` - a session, a menu item - writing into `properties`
     /// directly, so the subscript is read without a leading dot as well. A Prop
     /// token's member spelling IS the property name, so the scan reads the
     /// member.
     ///
     /// A member written with its contract counts in the same places -
     /// `setValue(VisualElementContract.opacity, …)`, `$0.write(ViewContract.tapCount, …)`,
-    /// `$0.describe(…)`, `props[….token]` - resolved against the library's
+    /// `$0.describe(…)`, `properties[….token]` - resolved against the library's
     /// contracts, so the kind a contract declares, not the spelling, says it
     /// is a property.
     static func propertyKeys(in file: String) throws -> Set<String> {
@@ -520,9 +519,9 @@ enum SourceTree {
 
         return Set(source.occurrences(between: "setValue(.", and: ","))
             .union(source.words(before: "set(.", upTo: ","))
-            .union(source.occurrences(between: "props[.", and: "]"))
+            .union(source.occurrences(between: "properties[.", and: "]"))
             .union(members(of: .property, in: source,
-                           after: #"\b(?:setValue|set|write|describe)\(\s*|props\[\s*"#))
+                           after: #"\b(?:setValue|set|write|describe)\(\s*|properties\[\s*"#))
     }
 
     /// Every EVENT a source file subscribes - `addHandler(.scrollStopped)`,
@@ -950,7 +949,7 @@ extension HostPatch {
 
     func child(_ id: String) -> HostPatch? { child(.named(id)) }
 
-    var propNames: [PropertyKey] { props.keys.sorted() }
+    var propertyKeys: [PropertyKey] { properties.keys.sorted() }
 }
 
 extension ElementID: CustomStringConvertible {
@@ -965,13 +964,13 @@ extension ElementID: CustomStringConvertible {
 /// A label, as short as the tests need one.
 @MainActor
 func label(_ text: String, id: String? = nil) -> Node {
-    Node(type: "Text", id: id, props: ["text": .string(text)])
+    Node(type: "Text", id: id, properties: ["text": .string(text)])
 }
 
 /// A button with a click handler, for the tests about handler ids.
 @MainActor
 func button(_ text: String, id: String? = nil, onClicked: @escaping @MainActor () throws -> Void) -> Node {
-    var node = Node(type: "Button", id: id, props: ["text": .string(text)])
+    var node = Node(type: "Button", id: id, properties: ["text": .string(text)])
     node.addHandler("clicked", onClicked)
     return node
 }
