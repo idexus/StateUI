@@ -288,7 +288,7 @@ enum JavaAPI {
     static let choices = Java.findClass("stateui/android/StateUIChoices")
     static let newChoices = Java.method(choices, "<init>", "(Landroid/content/Context;JZ)V")
     static let choosing = Java.findClass("stateui/android/StateUIChoosing")
-    static let setChoices = Java.method(choosing, "setChoices", "([Ljava/lang/String;Ljava/lang/String;IZ)V")
+    static let setOptions = Java.method(choosing, "setOptions", "([Ljava/lang/String;Ljava/lang/String;IZ)V")
     static let setPickerLook = Java.method(
         choosing, "setLook", "(FIILandroid/graphics/Typeface;Ljava/lang/String;I)V")
     static let openList = Java.method(picker, "openList", "()V")

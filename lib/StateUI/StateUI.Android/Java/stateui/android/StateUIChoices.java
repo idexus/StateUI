@@ -44,7 +44,7 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
     }
 
     @Override
-    public void setChoices(String[] options, String title, int chosen, boolean writesChoice) {
+    public void setOptions(String[] options, String title, int selectedIndex, boolean writesSelection) {
         if (options != null) {
             removeAllViews();
             ids = new int[options.length];
@@ -60,8 +60,8 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
                 addView(button);
             }
         }
-        if (!writesChoice) return;
-        if (chosen >= 0 && chosen < ids.length) check(ids[chosen]);
+        if (!writesSelection) return;
+        if (selectedIndex >= 0 && selectedIndex < ids.length) check(ids[selectedIndex]);
         else clearCheck();
     }
 

@@ -54,7 +54,7 @@ final class AndroidPickerView: AndroidView {
         Java.frame {
             let array = write.options.flatMap { Java.strings($0) }
             Java.call(
-                reference, JavaAPI.setChoices, .object(array), .object(Java.string(title)),
+                reference, JavaAPI.setOptions, .object(array), .object(Java.string(title)),
                 .int(Int32(write.selectedIndex ?? -1)), .bool(write.writesSelection))
         }
     }

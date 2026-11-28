@@ -19,7 +19,7 @@ import android.widget.TextView;
 
 /**
  * A Picker: Android's dropdown spinner. Its first row is the title, which the closed field shows while
- * nothing is chosen and the open list leaves out, so a choice is the row after its index.
+ * nothing is selected and the open list leaves out, so a selection is the row after its index.
  */
 final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterView.OnItemSelectedListener {
     private final long view;
@@ -29,10 +29,10 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
     private String title = "";
 
     /**
-     * The row the program's choice stands on. Android reports a selection as it measures or lays the spinner
+     * The row the program's selection stands on. Android reports a selection as it measures or lays the spinner
      * out - the row it starts on first, then the program's - so a report of this row is an echo.
      */
-    private int chosenRow;
+    private int selectedRow;
 
     private boolean open;
 
@@ -51,18 +51,18 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
     }
 
     /**
-     * The options - null where they stay - the title shown while nothing is chosen, and, where `writesChoice`,
-     * the chosen index, -1 for none.
+     * The options - null where they stay - the title shown while nothing is selected, and, where `writesSelection`,
+     * the selected index, -1 for none.
      */
     @Override
-    public void setChoices(String[] options, String title, int chosen, boolean writesChoice) {
+    public void setOptions(String[] options, String title, int selectedIndex, boolean writesSelection) {
         if (options != null) this.options = options;
         this.title = title;
         rows.notifyDataSetChanged();
-        if (!writesChoice) return;
+        if (!writesSelection) return;
 
-        chosenRow = chosen + 1;
-        if (getSelectedItemPosition() != chosenRow) setSelection(chosenRow);
+        selectedRow = selectedIndex + 1;
+        if (getSelectedItemPosition() != selectedRow) setSelection(selectedRow);
     }
 
     /**
@@ -108,8 +108,8 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
 
     @Override
     public void onItemSelected(AdapterView<?> parent, View row, int position, long id) {
-        if (position == chosenRow || position == 0) return;
-        chosenRow = position;
+        if (position == selectedRow || position == 0) return;
+        selectedRow = position;
         StateUIHost.chose(view, position - 1);
     }
 
