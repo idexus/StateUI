@@ -7,10 +7,10 @@
 @testable import StateUIWinUIDriver
 import XCTest
 
-final class WinUITextStyleTests: XCTestCase {
+final class WinUITextRoleTests: XCTestCase {
     /// Each style stands at its step of WinUI's type ramp - the largest at TitleLarge, the largest title WinUI's own
     /// pages head with, in proportion to the other platforms' largest.
-    func testEachStyleStandsAtItsStepOfTheRamp() {
+    func testEachRoleStandsAtItsStepOfTheRamp() {
         onUIThread {
             let roles: [TextRole] = [.display, .title, .subtitle, .headline, .body, .caption]
             let host = WinUIRuntime.running {

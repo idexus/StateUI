@@ -66,7 +66,7 @@
                 try s.settle { try s.held(TabViewContract.selectedTab, on: tabs) == 1 }
                 s.expect(try s.held(TabViewContract.selectedTab, on: tabs), 1)
             },
-            ConformanceCase("aTabViewInATabIsChosenOnItsOwn", proves: [
+            ConformanceCase("aTabViewInATabIsSelectedOnItsOwn", proves: [
                 VerdictSubject(TabViewContract.selectedTab), VerdictSubject(TabViewContract.selectedTabChanged),
             ]) { s in
                 let (outer, inner) = (State(wrappedValue: 0), State(wrappedValue: 0))
@@ -90,7 +90,7 @@
                 s.expect(try s.held(TabViewContract.selectedTab, on: innerTabs), 1)
                 s.expect(try s.held(TabViewContract.selectedTab, on: outerTabs), 0)
             },
-            ConformanceCase("aHeadedTabViewIsChosenOnItsOwn", proves: [
+            ConformanceCase("aHeadedTabViewIsSelectedOnItsOwn", proves: [
                 VerdictSubject(TabViewContract.selectedTab), VerdictSubject(TabViewContract.selectedTabChanged),
             ], needs: [VerdictSubject(SplitViewContract.self)]) { s in
                 let tab = State(wrappedValue: 0)

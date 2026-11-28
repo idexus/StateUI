@@ -25,7 +25,7 @@ final class FingersReadingTests: XCTestCase {
 
     /// AS THEY LIFT, THE FINGERS' SPEED is read from their last tenth of a second: the scale's logarithm across, the
     /// degrees down, per second - nought where they stood still before lifting.
-    func testTheSpeedAtTheLiftIsReadFromTheLastTenthOfASecond() {
+    func testTheVelocityAtTheLiftIsReadFromTheLastTenthOfASecond() {
         var reading = FingersReading()
         _ = reading.pinch(.began, scale: 1, at: 0)
         _ = reading.pinch(.changed, scale: exp(0.1), at: 0)

@@ -3,7 +3,7 @@
 
 // The control dictionary - docs/controls - as the library's contracts and the
 // hosts' test runs say it is. A page per element contract and per tier,
-// rendered whole: the contract's doc, its example (ControlDictionaryExamples.swift),
+// rendered whole: the contract's doc, its example (ControlDictionary+Examples.swift),
 // what it wears, and a row per member with
 // its kind, its value, its layer and a mark for every host. The index and the
 // platform contract are written by hand around the tables rendered here, which

@@ -235,7 +235,7 @@ final class ModelStateTests: XCTestCase {
     /// A walked state in a model is walked by the host as one in a view is: a
     /// driven modifier takes `cart.$fade`, the channel is `cart.$fade.motionChannel`,
     /// and the value moving renders nobody.
-    func testAWalkedStateInAModelIsWalkedByTheHost() {
+    func testAStateInAModelIsCarriedOnItsChannel() {
         let cart = Cart()
         let holder = Tally()
         let renders = Renders()

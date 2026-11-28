@@ -21,7 +21,7 @@ final class HandReadingTests: XCTestCase {
 
     /// WHERE THE PLATFORM TELLS NO SPEED, THE LAST MOVES SAY IT: how far the hand went in its last tenth of a
     /// second, a second's worth.
-    func testWithNoSpeedToldTheLastMovesSayIt() {
+    func testWithNoVelocityToldTheLastMovesSayIt() {
         var hand = HandReading()
 
         _ = hand.began(at: 0)

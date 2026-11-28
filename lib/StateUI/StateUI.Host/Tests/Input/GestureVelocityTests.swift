@@ -11,7 +11,7 @@ import XCTest
 final class GestureVelocityTests: XCTestCase {
     /// A SPEED IS WHAT MOVED IN THE LAST TENTH OF A SECOND: over the time between its first and last move there, a
     /// frame at least; nought once nothing moved in it.
-    func testASpeedIsWhatMovedInTheLastTenthOfASecond() {
+    func testAVelocityIsWhatMovedInTheLastTenthOfASecond() {
         var reading = GestureVelocity()
         reading.moved(Point(x: 10, y: -5), at: 0)
         XCTAssertEqual(reading.velocity(at: 0), Point(x: 625, y: -312.5), "one move, over a frame")
@@ -23,7 +23,7 @@ final class GestureVelocityTests: XCTestCase {
 
     /// A PAN TELLS ITS TOTALS AND ITS SPEED: each report how far it came and how fast it goes, its end the totals it
     /// reached and the speed it lifted at, whatever the platform tells of the end.
-    func testAPanTellsItsTotalsAndItsSpeed() throws {
+    func testAPanTellsItsTotalsAndItsVelocity() throws {
         let (runtime, box, clock) = try running()
         let steps: [(Double, GesturePhase, Double)] = [(0, .began, 0), (16, .changed, 10), (32, .changed, 30),
                                                        (40, .ended, 0)]

@@ -17,7 +17,7 @@ final class EngineMotionTests: XCTestCase {
     /// AN ENGINE WALKS ITS STATE TO WHERE IT IS SENT: frame by frame it says where the value stands, the host is
     /// handed each frame at once, and the movement is answered `.reached(.animated)` as the engine finishes - by
     /// the host, once it has the frame.
-    func testAnEngineWalksItsStateAndTheMovementEndsWhenItFinishes() throws {
+    func testAnEngineAnimatesItsStateAndTheMovementEndsWhenItFinishes() throws {
         let handle = Handle()
         let renders = Renders()
         renders.render(Dot(handle: handle).node)

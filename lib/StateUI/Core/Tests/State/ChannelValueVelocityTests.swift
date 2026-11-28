@@ -8,7 +8,7 @@ import XCTest
 /// hold - a channel of a color falling at two a second, a rectangle's width shrinking.
 /// Design: docs/design/core/channels.md#a-speed
 @MainActor
-final class WalkedVelocityTests: XCTestCase {
+final class ChannelValueVelocityTests: XCTestCase {
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
@@ -40,7 +40,7 @@ final class WalkedVelocityTests: XCTestCase {
 
     /// A COLOR'S SPEED IS FOUR SIGNED NUMBERS: a channel rising at two a second and one falling at two are read
     /// back as they were given, and the host is handed them - no color holds either.
-    func testAColorsSpeedKeepsNumbersNoColorHolds() throws {
+    func testAColorsVelocityKeepsNumbersNoColorHolds() throws {
         let tint = State(wrappedValue: Color(red: 128, green: 128, blue: 128))
         let (read, handed) = try walked(tint, to: .black, at: [2, -2, 0.5, 0])
 
@@ -49,7 +49,7 @@ final class WalkedVelocityTests: XCTestCase {
     }
 
     /// A RECTANGLE'S SPEED IS A RECTANGLE, AND INSETS' ARE INSETS, with a width shrinking and an edge going in.
-    func testARectanglesAndInsetsSpeedKeepANegativeSize() throws {
+    func testARectanglesAndInsetsVelocityKeepANegativeSize() throws {
         let room = State(wrappedValue: Rect(x: 0, y: 0, width: 200, height: 100))
         let shrinking = Rect(x: 3, y: -4, width: -30, height: -0.5)
         let rect = try walked(room, to: Rect(x: 0, y: 0, width: 100, height: 100), at: shrinking)
@@ -64,7 +64,7 @@ final class WalkedVelocityTests: XCTestCase {
     }
 
     /// A NUMBER'S SPEED IS A NUMBER AND A POINT'S A POINT.
-    func testANumbersAndAPointsSpeedAreTheirOwnType() throws {
+    func testANumbersAndAPointsVelocitiesAreTheirOwnType() throws {
         let level = State(wrappedValue: 0.0)
         let number = try walked(level, to: 1, at: -12.5)
         XCTAssertEqual(number.read.last, -12.5)
@@ -79,7 +79,7 @@ final class WalkedVelocityTests: XCTestCase {
 
     /// A TYPE OF THE APPLICATION'S SAYS ITS SPEED AS NUMBERS unless it names another type: one a lane, in its
     /// lanes' order.
-    func testATypeOfTheApplicationsSaysItsSpeedAsNumbers() throws {
+    func testATypeOfTheApplicationsSaysItsVelocityAsNumbers() throws {
         let warmth = State(wrappedValue: Warmth(kelvin: 3000, tint: 0))
         let (read, handed) = try walked(warmth, to: Warmth(kelvin: 6500, tint: 1), at: [-400, 0.25])
 
@@ -89,7 +89,7 @@ final class WalkedVelocityTests: XCTestCase {
 
     /// A SPEED OF ANOTHER COUNT THAN THE VALUE'S LANES, OR OF A NUMBER THAT IS NONE, IS REFUSED AND SAID: the
     /// frame writes nothing.
-    func testASpeedOfTheWrongCountOrNotFiniteIsRefusedAndSaid() throws {
+    func testAVelocityOfTheWrongCountOrNotFiniteIsRefusedAndSaid() throws {
         let short = State(wrappedValue: Color(red: 128, green: 128, blue: 128))
         let two = try walked(short, to: .black, at: [1, 2])
         XCTAssertEqual(two.read.last, [0, 0, 0, 0], "nothing was written")
@@ -122,7 +122,7 @@ final class WalkedVelocityTests: XCTestCase {
 
     /// WHERE A THROW REACHES IS WORKED OUT OF THE SPEED AS THE HOST SAID IT: a color's channel falling faster than
     /// a color can say still falls.
-    func testAReachUsesTheSpeedTheHostSaid() throws {
+    func testAReachUsesTheVelocityTheHostSaid() throws {
         let tint = State(wrappedValue: Color(red: 204, green: 128, blue: 128))
         let renders = Renders()
         renders.render(Rectangle().fill(tint.projectedValue).node)

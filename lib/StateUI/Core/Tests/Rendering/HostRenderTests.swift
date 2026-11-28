@@ -240,7 +240,7 @@ final class HostRenderTests: XCTestCase {
         ])))
     }
 
-    func testANativeHostReportsOnlyTheLaneGroupsItWalked() throws {
+    func testANativeHostReportsOnlyTheLaneGroupsItMoved() throws {
         let fade = State(wrappedValue: 0.0)
         let renders = Renders()
         let patch = renders.render(Text("moving").opacity(fade.projectedValue)

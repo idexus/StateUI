@@ -508,7 +508,7 @@ final class SharedPresentationsTests: XCTestCase {
 
     /// A SPEED IS CARRIED THROUGH WHAT DRAWS IT: a thumbnail growing at 2 a second in a list drawn at half its size is
     /// drawn growing at 40 points a second, about its middle.
-    func testASpeedIsCarriedThroughWhatDrawsIt() throws {
+    func testAVelocityIsCarriedThroughWhatDrawsIt() throws {
         let bench = Bench()
         var list = Bench.holder("list", [Bench.keyed("thumbnail", 5)])
         list.properties = [.scale: .number(0.5)]

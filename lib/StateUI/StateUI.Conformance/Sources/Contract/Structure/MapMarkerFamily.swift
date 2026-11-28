@@ -11,7 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         [
-            ConformanceCase("aPinStandsOnItsMapAsTheTreeSays", proves: [
+            ConformanceCase("aMapMarkerStandsOnItsMapAsTheTreeSays", proves: [
                 VerdictSubject(MapMarkerContract.self), VerdictSubject(MapMarkerContract.title),
                 VerdictSubject(MapMarkerContract.subtitle),
                 VerdictSubject(MapMarkerContract.kind), VerdictSubject(MapMarkerContract.location),
@@ -33,7 +33,7 @@
                 s.expect(try s.held(MapMarkerContract.location, on: pin),
                     MapLocation(latitude: 52.23, longitude: 21.02))
             },
-            ConformanceCase("aClickOnAPinAndOnItsDetailsIsHeard", proves: [
+            ConformanceCase("aClickOnAMapMarkerAndOnItsDetailsIsHeard", proves: [
                 VerdictSubject(MapMarkerContract.selected), VerdictSubject(MapMarkerContract.detailsClicked),
             ]) { s in
                 let heard = Received<String>()

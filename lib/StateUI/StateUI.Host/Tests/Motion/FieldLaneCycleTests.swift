@@ -112,7 +112,7 @@ final class FieldLaneCycleTests: XCTestCase {
     }
 
     /// THE THUMB'S SPEED IS ITS LANE'S: it goes while its field travels, and stands while another does.
-    func testTheThumbsSpeedIsItsLanes() throws {
+    func testTheThumbsVelocityIsItsLanes() throws {
         let orbit = State(wrappedValue: Orbit(turn: 1, zoom: 2))
         bench.laid(page(orbit))
         let thumb = try slider()

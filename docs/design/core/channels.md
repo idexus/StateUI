@@ -65,7 +65,7 @@ said, and the frame writes nothing.
 The trap is the speed read through the value's type: a color made of the
 speed's lanes holds each to a channel's range and its eight bits, and laid in
 the theme in force it is another color again - a channel falling at two stood
-still (`WalkedVelocityTests`). `MotionSample.velocity` is read lane by lane, in
+still (`ChannelValueVelocityTests`). `MotionSample.velocity` is read lane by lane, in
 the value's own `Velocity`.
 
 ## A channel's life

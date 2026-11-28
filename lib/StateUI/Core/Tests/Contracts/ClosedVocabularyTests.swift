@@ -142,7 +142,7 @@ final class ClosedVocabularyTests: XCTestCase {
     /// well one type at a time and is thirty types deep before anyone counts.
     /// A raw value belongs in `.enumeration`; what goes in `.string` is what
     /// an author typed.
-    func testNoPropValueWritesARawValueAsText() throws {
+    func testNoMemberValueWritesARawValueAsText() throws {
         var offenders: [String] = []
 
         for source in try SourceTree.allSources() {

@@ -140,7 +140,7 @@ final class AppKitScrollViewTests: XCTestCase {
     }
 
     @MainActor
-    func testHostUsesThePublicScrollAxesValuesDirectly() throws {
+    func testHostUsesThePublicOrientationsDirectly() throws {
         let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)

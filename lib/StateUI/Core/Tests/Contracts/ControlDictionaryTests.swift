@@ -75,10 +75,10 @@ final class ControlDictionaryTests: XCTestCase {
 
         for contract in LibraryContracts.all {
             let count = examples.filter { $0 == ObjectIdentifier(contract) }.count
-            XCTAssertEqual(count, 1, "\(contract.name) has \(count) examples in ControlDictionaryExamples.swift")
+            XCTAssertEqual(count, 1, "\(contract.name) has \(count) examples in ControlDictionary+Examples.swift")
         }
         for (contract, _) in ControlDictionary.examples where !library.contains(ObjectIdentifier(contract)) {
-            XCTFail("\(contract.name) has an example in ControlDictionaryExamples.swift, and no page")
+            XCTFail("\(contract.name) has an example in ControlDictionary+Examples.swift, and no page")
         }
     }
 

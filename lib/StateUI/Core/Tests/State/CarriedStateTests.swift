@@ -390,7 +390,7 @@ final class CarriedStateTests: XCTestCase {
 
     /// A twin over a member that travels is walked, whatever the member: a grid's spacings and a label's
     /// line height glide from a state as their described values do.
-    func testATwinOverATravelingMemberIsWalked() {
+    func testATwinOverATravelingMemberIsCarriedOnItsChannel() {
         let rows = State(wrappedValue: 8.0)
         let columns = State(wrappedValue: 4.0)
         let line = State(wrappedValue: 20.0)
@@ -407,7 +407,7 @@ final class CarriedStateTests: XCTestCase {
     /// the value walked, the slider reads nothing at build, an
     /// assignment moves the destination alone, and a drag is the host's write
     /// onto value and destination together.
-    func testASliderOverADoubleIsCarriedWalked() {
+    func testASliderOverADoubleIsCarriedOnItsChannel() {
         let volume = State(wrappedValue: 0.25)
         let renders = Renders()
 

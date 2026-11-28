@@ -42,7 +42,7 @@ final class StandingImageTests: XCTestCase {
 
     /// THE VALUE'S IMAGE STANDS BESIDE THE WALKED ONE IN EITHER ORDER, each with its own shape: one that stood
     /// first stays the value's, numbered or not, and one asked for after the walked one is made then, once.
-    func testTheValuesImageStandsBesideTheWalkedOneInEitherOrder() throws {
+    func testTheValuesImageStandsBesideTheChannelImageInEitherOrder() throws {
         let first = State(wrappedValue: 0.2)
         let plain = try XCTUnwrap(first.projectedValue.image)
         _ = first.number
@@ -162,7 +162,7 @@ final class StandingImageTests: XCTestCase {
     }
 
     /// A FEED STANDS BESIDE NO WALKED IMAGE, whichever came first: the host writes a feed, and nothing walks it.
-    func testAFeedStandsBesideNoWalkedImage() throws {
+    func testAFeedStandsBesideNoChannelImage() throws {
         let measured = CaliperContract.measured.token
         let fed = State(wrappedValue: Rect.zero)
         _ = Renders().render(VStack { Caliper().measured(into: fed.projectedValue).id("fed") }.node)
