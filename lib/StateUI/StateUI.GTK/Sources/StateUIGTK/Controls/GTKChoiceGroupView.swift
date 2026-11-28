@@ -9,7 +9,7 @@ import CStateUIGTK
 /// Design: docs/design/platforms/gtk/controls.md#a-pickers-segments-and-radio-buttons
 @MainActor
 final class GTKChoiceGroupView: GTKView, GTKChoosing {
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
 
     /// Whether the values stand as segments rather than as radio buttons.
     private let segmented: Bool
@@ -30,12 +30,12 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
         if segmented { gtk_widget_add_css_class(widget, "linked") }
     }
 
-    var chosen: Int? { buttons.firstIndex(where: isActive) }
+    var selectedIndex: Int? { buttons.firstIndex(where: isActive) }
 
-    var offered: [String] { written.options }
+    var options: [String] { written.options }
 
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool) {
-        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let shown = write.options { offer(shown) }
         guard write.writesSelection else { return }
         for (place, button) in buttons.enumerated() { setActive(button, place == write.selectedIndex) }
@@ -67,8 +67,8 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
 
     /// A button turned on or off: the one now on is the choice.
     private func toggled() {
-        guard let chosen else { return }
-        onChosen?(chosen)
+        guard let selectedIndex else { return }
+        onSelectionChanged?(selectedIndex)
     }
 
     func choose(_ place: Int) {
@@ -97,6 +97,6 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

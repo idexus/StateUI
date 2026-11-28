@@ -12,7 +12,7 @@ final class WinUITimePickerView: WinUIView {
     override var takesDirection: Bool { true }
 
     /// What the picker does as the user picks a time.
-    var onChosen: ((ClockTime) -> Void)?
+    var onSelectionChanged: ((ClockTime) -> Void)?
 
     init() {
         super.init { number in stateui_winui_time_make(number) }
@@ -33,11 +33,11 @@ final class WinUITimePickerView: WinUIView {
     }
 
     override func picked(_ first: Int32, _ second: Int32, _ third: Int32) {
-        onChosen?(ClockTime(hour: Int(first), minute: Int(second)))
+        onSelectionChanged?(ClockTime(hour: Int(first), minute: Int(second)))
     }
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

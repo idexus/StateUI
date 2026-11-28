@@ -11,7 +11,7 @@ extension WinUIRegistrations {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports in
             let picker = WinUIPickerView(kind: PickerOptions.kind(made: reports.made))
-            picker.onChosen = { index in
+            picker.onSelectionChanged = { index in
                 reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
             }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
@@ -20,9 +20,9 @@ extension WinUIRegistrations {
         }, members: { picker in
             picker.applies(PickerContract.options, PickerContract.selectedIndex, PlaceholderElementContract.placeholder) {
                 view, values in
-                view.setChoices(
-                    values[PickerContract.options] ?? [], chosen: values[PickerContract.selectedIndex] ?? -1,
-                    writeChosen: values.changed(PickerContract.selectedIndex), title: values[PlaceholderElementContract.placeholder] ?? "")
+                view.setOptions(
+                    values[PickerContract.options] ?? [], selectedIndex: values[PickerContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(PickerContract.selectedIndex), title: values[PlaceholderElementContract.placeholder] ?? "")
             }
             picker.property(PopupElementContract.isOpen) { view, open in view.setOpen(open ?? false) }
             picker.applies(TextMembers.lookMembers) { view, values in view.setLook(TextMembers.look(of: values)) }

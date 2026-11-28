@@ -11,7 +11,7 @@ import CStateUIGTK
 @MainActor
 final class GTKDatePickerView: GTKPopoverPickerView {
     /// What the picker does as the user picks a day.
-    var onChosen: ((CalendarDate) -> Void)?
+    var onSelectionChanged: ((CalendarDate) -> Void)?
 
     /// The calendar.
     let calendar: GTKWidget
@@ -75,7 +75,7 @@ final class GTKDatePickerView: GTKPopoverPickerView {
         let held = CalendarArithmetic.held(picked, earliest: range.earliest, latest: range.latest) ?? picked
         if held != picked { ProgramWrite.perform { select(held) } }
         write()
-        onChosen?(held)
+        onSelectionChanged?(held)
     }
 
     /// Writes the day on the button.
@@ -89,6 +89,6 @@ final class GTKDatePickerView: GTKPopoverPickerView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

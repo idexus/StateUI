@@ -182,7 +182,7 @@ enum AndroidCallbacks {
         }
         let tabSelected: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, number, tab in
             MainActor.assumeIsolated {
-                (AndroidView.find(number) as? AndroidTabsView)?.onChosen?(Int(tab))
+                (AndroidView.find(number) as? AndroidTabsView)?.onSelectionChanged?(Int(tab))
             }
         }
         let toggled: @convention(c) (Environment, jclass?, jlong, jboolean) -> Void = { _, _, number, on in

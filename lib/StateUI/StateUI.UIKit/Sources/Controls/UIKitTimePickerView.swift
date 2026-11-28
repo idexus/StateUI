@@ -11,14 +11,14 @@ import UIKit
 @MainActor
 final class UIKitTimePickerView: UIDatePicker {
     /// What the picker does as the user picks a time.
-    var onChosen: ((ClockTime) -> Void)?
+    var onSelectionChanged: ((ClockTime) -> Void)?
 
     init() {
         super.init(frame: .zero)
         dressCivil(.time)
         addAction(UIAction { [weak self] _ in
             guard let self else { return }
-            onChosen?(time)
+            onSelectionChanged?(time)
         }, for: .valueChanged)
     }
 

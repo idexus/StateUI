@@ -15,7 +15,7 @@ final class AndroidPickerView: AndroidView {
     override var ownsClick: Bool { true }
 
     /// What the picker does when the user chooses an option, by its index.
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
 
     /// What the picker does when the user opens its list.
     var onOpened: (() -> Void)?
@@ -47,10 +47,10 @@ final class AndroidPickerView: AndroidView {
     /// The choices and the choice as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
-    /// The options, the chosen index - written only where `writeChosen` or the options changed, so the user's
+    /// The options, the chosen index - written only where `writeSelection` or the options changed, so the user's
     /// choice is never argued with - and the title shown while nothing is chosen.
-    func setChoices(_ options: [String], chosen: Int, writeChosen: Bool, title: String) {
-        let write = written.write(options, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         Java.frame {
             let array = write.options.flatMap { Java.strings($0) }
             Java.call(
@@ -102,7 +102,7 @@ final class AndroidPickerView: AndroidView {
     }
 
     override func chose(_ place: Int) {
-        onChosen?(place)
+        onSelectionChanged?(place)
     }
 
     override func closed() {
@@ -112,7 +112,7 @@ final class AndroidPickerView: AndroidView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
         onOpened = nil
         onClosed = nil
     }

@@ -10,7 +10,7 @@
 @MainActor
 final class WebColorPickerView: WebDOMView {
     /// The user chose a color.
-    var onChosen: (Color) -> Void = { _ in }
+    var onSelectionChanged: (Color) -> Void = { _ in }
 
     init() {
         super.init(tag: "input")
@@ -36,6 +36,6 @@ final class WebColorPickerView: WebDOMView {
     /// The color the input holds now, told.
     private func picked() {
         guard let held = Color(parsing: WebRelay.value(of: node))?.memberValue.fractions else { return }
-        onChosen(ColorChoiceArithmetic.reported(held, choosesOpacity: false))
+        onSelectionChanged(ColorChoiceArithmetic.reported(held, choosesOpacity: false))
     }
 }

@@ -11,7 +11,7 @@
 @MainActor
 final class WebDatePickerView: WebDOMView, WebWordsView {
     /// The user chose a day.
-    var onChosen: (CalendarDate) -> Void = { _ in }
+    var onSelectionChanged: (CalendarDate) -> Void = { _ in }
 
     /// The day the picker holds, as last written or chosen.
     private var shown: CalendarDate?
@@ -59,7 +59,7 @@ final class WebDatePickerView: WebDOMView, WebWordsView {
         let held = CalendarArithmetic.held(typed, earliest: range.earliest, latest: range.latest) ?? shown ?? typed
         guard held != shown else { return }
         shown = held
-        onChosen(held)
+        onSelectionChanged(held)
     }
 
     /// The user left the field: it shows the day the picker holds.

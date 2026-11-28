@@ -13,7 +13,7 @@ import Glibc
 @MainActor
 final class GTKTimePickerView: GTKPopoverPickerView {
     /// What the picker does as the user sets a time.
-    var onChosen: ((ClockTime) -> Void)?
+    var onSelectionChanged: ((ClockTime) -> Void)?
 
     /// The hour and the minute.
     let hours: GTKWidget
@@ -77,7 +77,7 @@ final class GTKTimePickerView: GTKPopoverPickerView {
     /// The user set the hour or the minute.
     private func set() {
         write()
-        onChosen?(time)
+        onSelectionChanged?(time)
     }
 
     private func turnTheHalf() {
@@ -120,6 +120,6 @@ final class GTKTimePickerView: GTKPopoverPickerView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

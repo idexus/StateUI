@@ -9,7 +9,7 @@ import CStateUIAndroid
 @MainActor
 final class AndroidTabsView: AndroidView {
     /// What the row does when the user taps a tab.
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
 
     init() {
         super.init { number in
@@ -34,6 +34,6 @@ final class AndroidTabsView: AndroidView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

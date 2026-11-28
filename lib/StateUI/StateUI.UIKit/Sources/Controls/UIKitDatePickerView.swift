@@ -11,7 +11,7 @@ import UIKit
 @MainActor
 final class UIKitDatePickerView: UIDatePicker {
     /// What the picker does as the user picks a day.
-    var onChosen: ((CalendarDate) -> Void)?
+    var onSelectionChanged: ((CalendarDate) -> Void)?
 
     /// The earliest and the latest day the picker holds, in order; nil for none.
     private(set) var range: (earliest: CalendarDate?, latest: CalendarDate?) = (nil, nil)
@@ -21,7 +21,7 @@ final class UIKitDatePickerView: UIDatePicker {
         dressCivil(.date)
         addAction(UIAction { [weak self] _ in
             guard let self else { return }
-            onChosen?(day)
+            onSelectionChanged?(day)
         }, for: .valueChanged)
     }
 

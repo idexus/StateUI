@@ -13,7 +13,7 @@ final class WinUIPickerView: WinUIView {
     override var takesDirection: Bool { true }
 
     /// What the picker does as the user chooses, opens its list and closes it.
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
@@ -32,13 +32,13 @@ final class WinUIPickerView: WinUIView {
         super.init { number in stateui_winui_picker_make(number, kind.rawValue) }
     }
 
-    /// The choices, the one chosen - written only where `writeChosen` or the choices changed, so the user's choice
+    /// The choices, the one chosen - written only where `writeSelection` or the choices changed, so the user's choice
     /// is never argued with - and what the picker says while none is.
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String) {
-        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
-        if let choices = write.options {
-            WinUIStrings.withCStrings(choices) { pointers in
-                stateui_winui_picker_set_options(handle, pointers, Int32(choices.count))
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        if let options = write.options {
+            WinUIStrings.withCStrings(options) { pointers in
+                stateui_winui_picker_set_options(handle, pointers, Int32(options.count))
             }
         }
         if write.writesSelection { standing = write.selectedIndex ?? -1 }
@@ -59,12 +59,12 @@ final class WinUIPickerView: WinUIView {
     var isOpen: Bool { stateui_winui_picker_is_open(handle) }
 
     /// The choice WinUI shows; -1 for none.
-    var chosen: Int { Int(stateui_winui_picker_selected(handle)) }
+    var selectedIndex: Int { Int(stateui_winui_picker_selected(handle)) }
 
     override func chose(_ index: Int) {
         guard index != standing else { return }
         standing = index
-        onChosen?(index)
+        onSelectionChanged?(index)
     }
 
     /// The list opened or closed: the user's, reported; the program's, not.
@@ -75,7 +75,7 @@ final class WinUIPickerView: WinUIView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
         onOpened = nil
         onClosed = nil
         stateui_winui_choices_let_go(handle)

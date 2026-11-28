@@ -12,18 +12,18 @@ import UIKit
 @MainActor
 protocol UIKitChoosing: UIView {
     /// What the picker does as the user chooses, handed the place, and opens or closes its list, where it has one.
-    var onChosen: ((Int) -> Void)? { get set }
+    var onSelectionChanged: ((Int) -> Void)? { get set }
     var onOpened: (() -> Void)? { get set }
     var onClosed: (() -> Void)? { get set }
 
     /// The choices offered, the one shown - nil for none - and what the picker says while none is.
-    var choices: [String] { get }
-    var chosen: Int? { get }
+    var options: [String] { get }
+    var selectedIndex: Int? { get }
     var title: String? { get }
     var isEnabled: Bool { get set }
 
     /// The choices, the tree's choice - written only where the tree changed it or the choices - and the title.
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?)
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?)
 
     /// The user chose the choice at `place`.
     func userChose(_ place: Int)

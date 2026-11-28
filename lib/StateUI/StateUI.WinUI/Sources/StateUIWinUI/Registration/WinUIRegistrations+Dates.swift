@@ -10,7 +10,7 @@ extension WinUIRegistrations {
     static func dates(_ registry: Registry<WinUIView>) {
         registry.add(DatePickerContract.self, create: { reports in
             let picker = WinUIDatePickerView()
-            picker.onChosen = { date in reports.report(DatePickerContract.date, date, as: DatePickerContract.dateChanged) }
+            picker.onSelectionChanged = { date in reports.report(DatePickerContract.date, date, as: DatePickerContract.dateChanged) }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker
@@ -29,7 +29,7 @@ extension WinUIRegistrations {
         })
         registry.add(TimePickerContract.self, create: { reports in
             let picker = WinUITimePickerView()
-            picker.onChosen = { time in reports.report(TimePickerContract.time, time, as: TimePickerContract.timeChanged) }
+            picker.onSelectionChanged = { time in reports.report(TimePickerContract.time, time, as: TimePickerContract.timeChanged) }
             return picker
         }, members: { picker in
             picker.property(TimePickerContract.time) { view, time in view.setTime(time) }

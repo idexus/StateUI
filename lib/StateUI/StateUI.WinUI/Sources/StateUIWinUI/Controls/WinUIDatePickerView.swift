@@ -13,7 +13,7 @@ final class WinUIDatePickerView: WinUIView {
     override var takesDirection: Bool { true }
 
     /// What the picker does as the user picks a day, opens the calendar and closes it.
-    var onChosen: ((CalendarDate) -> Void)?
+    var onSelectionChanged: ((CalendarDate) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
@@ -71,7 +71,7 @@ final class WinUIDatePickerView: WinUIView {
     }
 
     override func picked(_ first: Int32, _ second: Int32, _ third: Int32) {
-        onChosen?(CalendarDate(year: Int(first), month: Int(second), day: Int(third)))
+        onSelectionChanged?(CalendarDate(year: Int(first), month: Int(second), day: Int(third)))
     }
 
     override func presented(_ open: Bool) {
@@ -81,7 +81,7 @@ final class WinUIDatePickerView: WinUIView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
         onOpened = nil
         onClosed = nil
     }

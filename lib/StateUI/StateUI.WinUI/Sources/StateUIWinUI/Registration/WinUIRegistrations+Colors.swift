@@ -9,7 +9,7 @@ extension WinUIRegistrations {
     static func colors(_ registry: Registry<WinUIView>) {
         registry.add(ColorPickerContract.self, create: { reports in
             let picker = WinUIColorPickerView()
-            picker.onChosen = { color in
+            picker.onSelectionChanged = { color in
                 reports.report(ColorPickerContract.color, color, as: ColorPickerContract.colorChanged)
             }
             return picker

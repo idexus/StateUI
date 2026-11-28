@@ -10,7 +10,7 @@
 @MainActor
 final class WebPickerView: WebDOMView, WebWordsView {
     /// The user chose the choice at this place.
-    var onChosen: (Int) -> Void = { _ in }
+    var onSelectionChanged: (Int) -> Void = { _ in }
 
     private let title = WebDOMView(tag: "option")
     private var options: [WebDOMView] = []
@@ -23,7 +23,7 @@ final class WebPickerView: WebDOMView, WebWordsView {
         WebRelay.insert(title.node, into: node, at: 0)
         listen("change") { [weak self] in
             guard let self else { return }
-            onChosen(Int(WebRelay.number(of: node, "selectedIndex")) - 1)
+            onSelectionChanged(Int(WebRelay.number(of: node, "selectedIndex")) - 1)
         }
     }
 
@@ -32,12 +32,12 @@ final class WebPickerView: WebDOMView, WebWordsView {
     override var isControl: Bool { true }
 
     /// The choices and the tree's choice, each written only where the tree changed it, and the title.
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title words: String?) {
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title words: String?) {
         WebRelay.setText(title.node, words ?? "")
-        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
-        if let choices = write.options {
-            for option in options { option.release() }
-            options = choices.enumerated().map { index, words in
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        if let shown = write.options {
+            for option in self.options { option.release() }
+            self.options = shown.enumerated().map { index, words in
                 let option = WebDOMView(tag: "option")
                 WebRelay.setText(option.node, words)
                 WebRelay.insert(option.node, into: node, at: index + 1)

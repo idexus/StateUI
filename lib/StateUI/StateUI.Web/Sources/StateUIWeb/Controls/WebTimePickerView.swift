@@ -10,7 +10,7 @@
 @MainActor
 final class WebTimePickerView: WebDOMView, WebWordsView {
     /// The user chose a time.
-    var onChosen: (ClockTime) -> Void = { _ in }
+    var onSelectionChanged: (ClockTime) -> Void = { _ in }
 
     /// The time the picker holds, as last written or chosen.
     private var shown: ClockTime?
@@ -48,7 +48,7 @@ final class WebTimePickerView: WebDOMView, WebWordsView {
         }
         shown = typed
         steps(typed)
-        onChosen(typed)
+        onSelectionChanged(typed)
     }
 
     /// The field steps by seconds while its time has some, else by minutes.

@@ -10,7 +10,7 @@ extension GTKRegistrations {
     static func dates(_ registry: Registry<GTKView>) {
         registry.add(DatePickerContract.self, create: { reports in
             let picker = GTKDatePickerView()
-            picker.onChosen = { date in reports.report(DatePickerContract.date, date, as: DatePickerContract.dateChanged) }
+            picker.onSelectionChanged = { date in reports.report(DatePickerContract.date, date, as: DatePickerContract.dateChanged) }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker
@@ -32,7 +32,7 @@ extension GTKRegistrations {
         })
         registry.add(TimePickerContract.self, create: { reports in
             let picker = GTKTimePickerView()
-            picker.onChosen = { time in reports.report(TimePickerContract.time, time, as: TimePickerContract.timeChanged) }
+            picker.onSelectionChanged = { time in reports.report(TimePickerContract.time, time, as: TimePickerContract.timeChanged) }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker

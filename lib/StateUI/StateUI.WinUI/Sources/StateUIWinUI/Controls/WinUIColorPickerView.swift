@@ -11,7 +11,7 @@ import CStateUIWinUI
 @MainActor
 final class WinUIColorPickerView: WinUIView {
     /// What the picker does as the user chooses a color.
-    var onChosen: ((Color) -> Void)?
+    var onSelectionChanged: ((Color) -> Void)?
 
     override var takesDirection: Bool { true }
 
@@ -33,11 +33,11 @@ final class WinUIColorPickerView: WinUIView {
 
     override func colorChosen(_ argb: UInt32) {
         guard let held = Color(argb: argb).memberValue.fractions else { return }
-        onChosen?(ColorChoiceArithmetic.reported(held, choosesOpacity: choosesOpacity))
+        onSelectionChanged?(ColorChoiceArithmetic.reported(held, choosesOpacity: choosesOpacity))
     }
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

@@ -9,7 +9,7 @@ import CStateUIGTK
 @MainActor
 final class GTKPickerView: GTKView {
     /// What the picker does when the user chooses, handed the chosen choice's place.
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
 
     /// The choices and the choice as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
@@ -20,24 +20,24 @@ final class GTKPickerView: GTKView {
         super.init { _ in gtk_drop_down_new(nil, nil) }
         notify("selected") { _, _, data in
             MainActor.assumeIsolated {
-                guard let view = GTKView.find(viewNumber(data)) as? GTKPickerView, let chosen = view.chosen else { return }
-                view.onChosen?(chosen)
+                guard let view = GTKView.find(viewNumber(data)) as? GTKPickerView, let selectedIndex = view.selectedIndex else { return }
+                view.onSelectionChanged?(selectedIndex)
             }
         }
     }
 
     /// The chosen choice's place; nil while none is.
-    var chosen: Int? {
+    var selectedIndex: Int? {
         let place = gtk_drop_down_get_selected(widget.opaque)
         return place == GTK_INVALID_LIST_POSITION ? nil : Int(place)
     }
 
     /// The choices, then the one chosen - written only where the tree changed it or the choices changed, so the
     /// user's choice is never argued with; less than 0 chooses none.
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool) {
-        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
-        if let choices = write.options {
-            let list = withCStrings(choices) { gtk_string_list_new($0) }
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        if let options = write.options {
+            let list = withCStrings(options) { gtk_string_list_new($0) }
             gtk_drop_down_set_model(widget.opaque, list)
             g_object_unref(UnsafeMutableRawPointer(list))
         }
@@ -53,6 +53,6 @@ final class GTKPickerView: GTKView {
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

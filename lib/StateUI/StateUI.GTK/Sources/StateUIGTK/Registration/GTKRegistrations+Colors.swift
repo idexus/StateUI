@@ -9,7 +9,7 @@ extension GTKRegistrations {
     static func colors(_ registry: Registry<GTKView>) {
         registry.add(ColorPickerContract.self, create: { reports in
             let picker = GTKColorPickerView()
-            picker.onChosen = { color in
+            picker.onSelectionChanged = { color in
                 reports.report(ColorPickerContract.color, color, as: ColorPickerContract.colorChanged)
             }
             return picker

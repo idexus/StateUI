@@ -11,19 +11,19 @@ import UIKit
 /// Design: docs/design/views/controls.md#a-pickers-presentation
 @MainActor
 final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
     /// The choices and the choice as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
-    private(set) var chosen: Int?
+    private(set) var selectedIndex: Int?
     private(set) var title: String?
     private var look = TextLook()
     private var tint: UIColor?
 
-    var choices: [String] { written.options }
+    var options: [String] { written.options }
 
     var isEnabled = true {
         didSet { for button in buttons { button.isEnabled = isEnabled } }
@@ -52,8 +52,8 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
             height: sizes.map(\.height).reduce(0, +) + spacing * CGFloat(max(0, sizes.count - 1)))
     }
 
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?) {
-        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let shown = write.options {
             for button in buttons { button.removeFromSuperview() }
             for place in shown.indices {
@@ -65,16 +65,16 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
             }
             invalidateIntrinsicContentSize()
         }
-        if write.writesSelection { self.chosen = write.selectedIndex }
+        if write.writesSelection { self.selectedIndex = write.selectedIndex }
         self.title = title
         mark()
     }
 
     func userChose(_ place: Int) {
         guard written.options.indices.contains(place) else { return }
-        chosen = place
+        selectedIndex = place
         mark()
-        onChosen?(place)
+        onSelectionChanged?(place)
     }
 
     func setLook(_ look: TextLook, alignment: TextAlignment) {
@@ -97,7 +97,7 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
     private func mark() {
         for (place, button) in buttons.enumerated() {
             var configuration = button.configuration ?? .plain()
-            let on = place == chosen
+            let on = place == selectedIndex
             configuration.title = written.options[place]
             configuration.image = UIImage(systemName: on ? "largecircle.fill.circle" : "circle")
             configuration.imagePadding = 8

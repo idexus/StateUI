@@ -10,7 +10,7 @@ extension AndroidRegistrations {
     static func dates(_ registry: Registry<AndroidView>) {
         registry.add(DatePickerContract.self, create: { reports in
             let field = AndroidDateFieldView(.date)
-            field.onChosen = { year, month, day in
+            field.onSelectionChanged = { year, month, day in
                 reports.report(
                     DatePickerContract.date, CalendarDate(year: year, month: month, day: day),
                     as: DatePickerContract.dateChanged)
@@ -34,7 +34,7 @@ extension AndroidRegistrations {
 
         registry.add(TimePickerContract.self, create: { reports in
             let field = AndroidDateFieldView(.time)
-            field.onChosen = { hour, minute, _ in
+            field.onSelectionChanged = { hour, minute, _ in
                 reports.report(
                     TimePickerContract.time, ClockTime(hour: hour, minute: minute), as: TimePickerContract.timeChanged)
             }

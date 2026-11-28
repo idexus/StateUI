@@ -95,7 +95,7 @@ final class UIKitValueControlsTests: XCTestCase {
         }
         defer { host.finish() }
 
-        XCTAssertEqual(host.views(UIKitPickerView.self).map(\.choices), [["Small", "Medium", "Large"]])
+        XCTAssertEqual(host.views(UIKitPickerView.self).map(\.options), [["Small", "Medium", "Large"]])
         let segments = try XCTUnwrap(host.views(UIKitSegmentedPickerView.self).first)
         XCTAssertEqual((0..<segments.numberOfSegments).map { segments.titleForSegment(at: $0) }, ["One", "Two"])
         let radio = try XCTUnwrap(host.views(UIKitRadioPickerView.self).first)
@@ -106,7 +106,7 @@ final class UIKitValueControlsTests: XCTestCase {
 
         radio.userChose(1)
         XCTAssertEqual(size.wrappedValue, "Medium")
-        host.settle { radio.chosen == 1 }
+        host.settle { radio.selectedIndex == 1 }
         let marked = radio.arrangedSubviews.compactMap { ($0 as? UIButton)?.accessibilityTraits.contains(.selected) }
         XCTAssertEqual(marked, [false, true, false], "the chosen one read as selected")
     }

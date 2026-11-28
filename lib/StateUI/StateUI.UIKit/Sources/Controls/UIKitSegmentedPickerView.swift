@@ -10,7 +10,7 @@ import UIKit
 /// Design: docs/design/views/controls.md#a-pickers-presentation
 @MainActor
 final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
@@ -19,14 +19,14 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
 
     private(set) var title: String?
 
-    var choices: [String] { written.options }
-    var chosen: Int? { selectedSegmentIndex == UISegmentedControl.noSegment ? nil : selectedSegmentIndex }
+    var options: [String] { written.options }
+    var selectedIndex: Int? { selectedSegmentIndex == UISegmentedControl.noSegment ? nil : selectedSegmentIndex }
 
     init() {
         super.init(frame: .zero)
         addAction(UIAction { [weak self] _ in
-            guard let self, let chosen else { return }
-            onChosen?(chosen)
+            guard let self, let selectedIndex else { return }
+            onSelectionChanged?(selectedIndex)
         }, for: .valueChanged)
     }
 
@@ -35,8 +35,8 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
         fatalError("UIKitSegmentedPickerView is made in code")
     }
 
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?) {
-        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let shown = write.options {
             removeAllSegments()
             for (place, caption) in shown.enumerated() { insertSegment(withTitle: caption, at: place, animated: false) }
@@ -48,7 +48,7 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
     func userChose(_ place: Int) {
         guard written.options.indices.contains(place) else { return }
         selectedSegmentIndex = place
-        onChosen?(place)
+        onSelectionChanged?(place)
     }
 
     func setLook(_ look: TextLook, alignment: TextAlignment) {

@@ -155,7 +155,7 @@ final class WinUIWindow {
             standChrome()
         }
         if let tabs {
-            tabRow.onChosen = tabs.select
+            tabRow.onSelectionChanged = tabs.select
             tabRow.show(tabs.tabs, chosen: tabs.selected)
         }
 

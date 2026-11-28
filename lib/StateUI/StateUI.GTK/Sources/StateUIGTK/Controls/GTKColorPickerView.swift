@@ -11,7 +11,7 @@ import CStateUIGTK
 @MainActor
 final class GTKColorPickerView: GTKView {
     /// What the button does as the user chooses a color.
-    var onChosen: ((Color) -> Void)?
+    var onSelectionChanged: ((Color) -> Void)?
 
     init() {
         super.init { _ in gtk_color_dialog_button_new(gtk_color_dialog_new()) }
@@ -39,12 +39,12 @@ final class GTKColorPickerView: GTKView {
 
     private func chosen() {
         let held = rgba
-        onChosen?(ColorChoiceArithmetic.reported(
+        onSelectionChanged?(ColorChoiceArithmetic.reported(
             (Double(held.red), Double(held.green), Double(held.blue), Double(held.alpha)), choosesOpacity: choosesOpacity))
     }
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
     }
 }

@@ -8,8 +8,8 @@
 /// Design: docs/design/views/controls.md#a-pickers-presentation
 @MainActor
 protocol WebChoosing: WebWordsView {
-    var onChosen: (Int) -> Void { get set }
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title words: String?)
+    var onSelectionChanged: (Int) -> Void { get set }
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title words: String?)
 }
 
 extension WebPickerView: WebChoosing {}

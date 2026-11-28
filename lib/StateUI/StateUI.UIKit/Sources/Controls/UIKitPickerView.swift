@@ -11,7 +11,7 @@ import UIKit
 @MainActor
 final class UIKitPickerView: UIButton {
     /// What the picker does when the user chose, handed the choice's place.
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
 
     /// What the picker does when its menu opens, and when it closes.
     var onOpened: (() -> Void)?
@@ -21,12 +21,12 @@ final class UIKitPickerView: UIButton {
     private var written = PickerOptions()
 
     /// The choice shown, as the tree wrote it or the user made it; nil for none.
-    private(set) var chosen: Int?
+    private(set) var selectedIndex: Int?
 
     /// What the button says while nothing is chosen.
     private(set) var title: String?
 
-    var choices: [String] { written.options }
+    var options: [String] { written.options }
 
     init() {
         super.init(frame: .zero)
@@ -44,9 +44,9 @@ final class UIKitPickerView: UIButton {
     }
 
     /// The choices, the tree's choice - written only where the tree changed it or the choices - and the title.
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?) {
-        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
-        if write.writesSelection { self.chosen = write.selectedIndex }
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?) {
+        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        if write.writesSelection { self.selectedIndex = write.selectedIndex }
         self.title = title
         if write.options != nil || write.writesSelection { showMenu() }
         showCaption()
@@ -55,10 +55,10 @@ final class UIKitPickerView: UIButton {
     /// The user chose the choice at `place` in the menu.
     func userChose(_ place: Int) {
         guard written.options.indices.contains(place) else { return }
-        chosen = place
+        selectedIndex = place
         showMenu()
         showCaption()
-        onChosen?(place)
+        onSelectionChanged?(place)
     }
 
     /// The words' look - the button's own where it says nothing - and where they stand across it.
@@ -78,12 +78,12 @@ final class UIKitPickerView: UIButton {
 
     private func showMenu() {
         menu = UIMenu(children: written.options.enumerated().map { place, caption in
-            UIAction(title: caption, state: place == chosen ? .on : .off) { [weak self] _ in self?.userChose(place) }
+            UIAction(title: caption, state: place == selectedIndex ? .on : .off) { [weak self] _ in self?.userChose(place) }
         })
     }
 
     private func showCaption() {
-        configuration?.title = chosen.map { written.options[$0] } ?? title ?? ""
+        configuration?.title = selectedIndex.map { written.options[$0] } ?? title ?? ""
     }
 
     override func contextMenuInteraction(

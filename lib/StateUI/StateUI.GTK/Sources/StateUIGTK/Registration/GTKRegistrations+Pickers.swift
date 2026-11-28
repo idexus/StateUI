@@ -14,15 +14,15 @@ extension GTKRegistrations {
             case .segmented: GTKChoiceGroupView(segmented: true)
             case .radio: GTKChoiceGroupView(segmented: false)
             }
-            picker.onChosen = { index in
+            picker.onSelectionChanged = { index in
                 reports.report(PickerContract.selectedIndex, index, as: PickerContract.selectedIndexChanged)
             }
             return picker
         }, members: { (picker: Registration<PickerContract, GTKView>) in
             picker.applies(PickerContract.options, PickerContract.selectedIndex) { view, values in
-                (view as! any GTKChoosing).setChoices(
-                    values[PickerContract.options] ?? [], chosen: values[PickerContract.selectedIndex] ?? -1,
-                    writeChosen: values.changed(PickerContract.selectedIndex))
+                (view as! any GTKChoosing).setOptions(
+                    values[PickerContract.options] ?? [], selectedIndex: values[PickerContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(PickerContract.selectedIndex))
             }
             picker.applies(TextMembers.lookMembers) { view, values in
                 // A drop-down's words are its button's; a group's buttons take the box's, which GTK's CSS hands on.

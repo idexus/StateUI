@@ -9,7 +9,7 @@ import CStateUIWinUI
 @MainActor
 final class WinUITabsView: WinUIView {
     /// What the row does when the user chooses a tab.
-    var onChosen: ((Int) -> Void)?
+    var onSelectionChanged: ((Int) -> Void)?
 
     /// The tabs shown, and the one chosen among them.
     private(set) var tabs: [WinUITab] = []
@@ -37,12 +37,12 @@ final class WinUITabsView: WinUIView {
     override func chose(_ index: Int) {
         guard !ProgramWrite.isWriting else { return }
         chosen = index
-        onChosen?(index)
+        onSelectionChanged?(index)
     }
 
     override func detach() {
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
         stateui_winui_choices_let_go(handle)
     }
 }

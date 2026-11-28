@@ -114,7 +114,7 @@ final class AndroidPickerViewTests: XCTestCase {
                 XCTAssertEqual(looks(), platform, "\(kind): the platform's again")
 
                 picker.setLook(big, alignment: .start)
-                picker.setChoices(["S", "M", "L"], chosen: 0, writeChosen: true, title: "")
+                picker.setOptions(["S", "M", "L"], selectedIndex: 0, writeSelection: true, title: "")
                 XCTAssertEqual(looks(), [given[0], given[0], given[0]], "\(kind): new options take the look")
             }
         }

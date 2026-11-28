@@ -13,7 +13,7 @@ final class WebDatePickerViewTests: XCTestCase {
 
     private func picker(telling told: @escaping (CalendarDate) -> Void) -> WebDatePickerView {
         let picker = WebDatePickerView()
-        picker.onChosen = told
+        picker.onSelectionChanged = told
         picker.setRange(earliest: CalendarDate(year: 2020, month: 1, day: 1), latest: last)
         picker.setDate(due)
         return picker

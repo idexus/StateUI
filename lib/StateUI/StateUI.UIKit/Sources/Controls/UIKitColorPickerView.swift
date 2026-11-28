@@ -12,7 +12,7 @@ import UIKit
 @MainActor
 final class UIKitColorPickerView: UIColorWell, UIKitAccessibilityAuthoring {
     /// What the well does as the user chooses a color.
-    var onChosen: ((Color) -> Void)?
+    var onSelectionChanged: ((Color) -> Void)?
 
     /// What the tree says of it for VoiceOver, answered before UIKit's own.
     var authored = UIKitAuthoredAccessibility()
@@ -53,7 +53,7 @@ final class UIKitColorPickerView: UIColorWell, UIKitAccessibilityAuthoring {
             guard let self, let chosen = selectedColor else { return }
             var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
             chosen.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-            onChosen?(ColorChoiceArithmetic.reported(
+            onSelectionChanged?(ColorChoiceArithmetic.reported(
                 (Double(red), Double(green), Double(blue), Double(alpha)), choosesOpacity: supportsAlpha))
         }, for: .valueChanged)
     }

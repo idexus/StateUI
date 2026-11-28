@@ -11,7 +11,7 @@ final class WebTimePickerViewTests: XCTestCase {
     func testATimeWithSecondsStepsBySeconds() {
         var told: [ClockTime] = []
         let picker = WebTimePickerView()
-        picker.onChosen = { told.append($0) }
+        picker.onSelectionChanged = { told.append($0) }
         defer { picker.release() }
 
         picker.setTime(ClockTime(hour: 7, minute: 30))

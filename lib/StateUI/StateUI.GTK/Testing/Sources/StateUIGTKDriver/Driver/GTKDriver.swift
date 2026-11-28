@@ -377,8 +377,8 @@ final class GTKDriver: HostDriver {
                     .map { Material.color(Self.color($0)).memberValue }
             }
             return split.sidebarWidgetForTesting.flatMap(Self.fill).map { Material.color($0).memberValue }
-        case (.selectedIndex, let picker as any GTKChoosing): return picker.chosen.map(\.memberValue)
-        case (.options, let picker as any GTKChoosing): return picker.offered.memberValue
+        case (.selectedIndex, let picker as any GTKChoosing): return picker.selectedIndex.map(\.memberValue)
+        case (.options, let picker as any GTKChoosing): return picker.options.memberValue
         case (.selectionMode, let items as GTKItemsView): return items.choiceMode.map { $0.memberValue }
         case (.selectedItems, let items as GTKItemsView): return items.chosenIdentities.memberValue
         // Shown in its window: GTK maps a widget only while it and everything around it show there.

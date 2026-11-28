@@ -570,8 +570,8 @@ final class UIKitDriver: HostDriver {
             return alignments.first { $0.0 == picker.contentHorizontalAlignment }?.1.memberValue
         case (.tint, let picker as UIKitPickerView):
             return picker.configuration?.indicatorColorTransformer.map { Self.color($0(.label)).memberValue }
-        case (.selectedIndex, let picker as any UIKitChoosing): return (picker.chosen ?? -1).memberValue
-        case (.options, let picker as any UIKitChoosing): return picker.choices.memberValue
+        case (.selectedIndex, let picker as any UIKitChoosing): return (picker.selectedIndex ?? -1).memberValue
+        case (.options, let picker as any UIKitChoosing): return picker.options.memberValue
         case (.placeholder, let picker as UIKitPickerView): return picker.title.memberValue
         case (.date, let picker as UIKitDatePickerView): return picker.day.memberValue
         case (.time, let picker as UIKitTimePickerView): return picker.time.memberValue

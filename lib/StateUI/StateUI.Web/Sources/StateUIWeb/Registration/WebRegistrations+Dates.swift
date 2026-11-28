@@ -10,7 +10,7 @@ extension WebRegistrations {
     static func dates(_ registry: Registry<WebDOMView>) {
         registry.add(DatePickerContract.self, create: { reports in
             let picker = WebDatePickerView()
-            picker.onChosen = { date in reports.report(DatePickerContract.date, date, as: DatePickerContract.dateChanged) }
+            picker.onSelectionChanged = { date in reports.report(DatePickerContract.date, date, as: DatePickerContract.dateChanged) }
             return picker
         }, members: { picker in
             picker.applies(DatePickerContract.minimum, DatePickerContract.maximum, DatePickerContract.date) {
@@ -26,7 +26,7 @@ extension WebRegistrations {
         })
         registry.add(TimePickerContract.self, create: { reports in
             let picker = WebTimePickerView()
-            picker.onChosen = { time in reports.report(TimePickerContract.time, time, as: TimePickerContract.timeChanged) }
+            picker.onSelectionChanged = { time in reports.report(TimePickerContract.time, time, as: TimePickerContract.timeChanged) }
             return picker
         }, members: { picker in
             picker.property(TimePickerContract.time) { view, time in view.setTime(time) }

@@ -17,7 +17,7 @@ extension UIKitRegistrations {
             case .segmented: UIKitSegmentedPickerView()
             case .radio: UIKitRadioPickerView()
             }
-            picker.onChosen = { place in
+            picker.onSelectionChanged = { place in
                 reports.report(PickerContract.selectedIndex, place, as: PickerContract.selectedIndexChanged)
             }
             picker.onOpened = { reports.raise(PopupElementContract.opened) }
@@ -26,9 +26,9 @@ extension UIKitRegistrations {
         }, members: { (picker: Registration<PickerContract, UIView>) in
             picker.applies(
                 PickerContract.options, PickerContract.selectedIndex, PlaceholderElementContract.placeholder) { view, values in
-                (view as! any UIKitChoosing).setChoices(
-                    values[PickerContract.options] ?? [], chosen: values[PickerContract.selectedIndex] ?? -1,
-                    writeChosen: values.changed(PickerContract.selectedIndex), title: values[PlaceholderElementContract.placeholder])
+                (view as! any UIKitChoosing).setOptions(
+                    values[PickerContract.options] ?? [], selectedIndex: values[PickerContract.selectedIndex] ?? -1,
+                    writeSelection: values.changed(PickerContract.selectedIndex), title: values[PlaceholderElementContract.placeholder])
             }
             picker.applies(
                 TextMembers.lookMembers, TextAlignmentElementContract.horizontalTextAlignment) { view, values in
@@ -49,7 +49,7 @@ extension UIKitRegistrations {
 
         registry.add(DatePickerContract.self, create: { reports in
             let picker = UIKitDatePickerView()
-            picker.onChosen = { day in reports.report(DatePickerContract.date, day, as: DatePickerContract.dateChanged) }
+            picker.onSelectionChanged = { day in reports.report(DatePickerContract.date, day, as: DatePickerContract.dateChanged) }
             return picker
         }, members: { picker in
             picker.applies(
@@ -64,7 +64,7 @@ extension UIKitRegistrations {
 
         registry.add(TimePickerContract.self, create: { reports in
             let picker = UIKitTimePickerView()
-            picker.onChosen = { time in reports.report(TimePickerContract.time, time, as: TimePickerContract.timeChanged) }
+            picker.onSelectionChanged = { time in reports.report(TimePickerContract.time, time, as: TimePickerContract.timeChanged) }
             return picker
         }, members: { picker in
             picker.property(TimePickerContract.time) { view, time in view.setTime(time) }
@@ -74,7 +74,7 @@ extension UIKitRegistrations {
 
         registry.add(ColorPickerContract.self, create: { reports in
             let picker = UIKitColorPickerView()
-            picker.onChosen = { color in
+            picker.onSelectionChanged = { color in
                 reports.report(ColorPickerContract.color, color, as: ColorPickerContract.colorChanged)
             }
             return picker

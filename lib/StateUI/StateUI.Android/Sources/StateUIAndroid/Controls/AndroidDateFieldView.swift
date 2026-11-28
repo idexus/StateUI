@@ -24,7 +24,7 @@ final class AndroidDateFieldView: AndroidTextualView {
     let kind: Kind
 
     /// What the field does when the user chooses: a year, month and day, or an hour, a minute and 0.
-    var onChosen: ((Int, Int, Int) -> Void)?
+    var onSelectionChanged: ((Int, Int, Int) -> Void)?
 
     /// What the field does when the user opens its calendar or clock, and when it closes.
     var onOpened: (() -> Void)?
@@ -122,7 +122,7 @@ final class AndroidDateFieldView: AndroidTextualView {
     /// The user's choice, as the Java side hands it.
     func chose(_ first: Int, _ second: Int, _ third: Int) {
         if kind == .date { shown = CalendarDate(year: first, month: second, day: third) }
-        onChosen?(first, second, third)
+        onSelectionChanged?(first, second, third)
     }
 
     override func opened() {
@@ -138,7 +138,7 @@ final class AndroidDateFieldView: AndroidTextualView {
     override func detach() {
         setOpen(false)
         super.detach()
-        onChosen = nil
+        onSelectionChanged = nil
         onOpened = nil
         onClosed = nil
     }

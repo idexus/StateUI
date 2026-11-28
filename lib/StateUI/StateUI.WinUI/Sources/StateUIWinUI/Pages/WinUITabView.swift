@@ -37,7 +37,7 @@ final class WinUITabView: WinUILayoutView {
 
     override init() {
         super.init()
-        row.onChosen = { [weak self] index in self?.selectByUser(index) }
+        row.onSelectionChanged = { [weak self] index in self?.selectByUser(index) }
     }
 
     override func heldViews() -> [WinUIView] {

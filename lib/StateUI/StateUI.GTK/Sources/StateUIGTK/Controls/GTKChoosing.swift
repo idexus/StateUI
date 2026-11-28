@@ -10,16 +10,16 @@ import CStateUIGTK
 @MainActor
 protocol GTKChoosing: GTKView {
     /// What the picker does when the user chooses, handed the chosen choice's place.
-    var onChosen: ((Int) -> Void)? { get set }
+    var onSelectionChanged: ((Int) -> Void)? { get set }
 
     /// The chosen choice's place; nil while none is.
-    var chosen: Int? { get }
+    var selectedIndex: Int? { get }
 
     /// The choices offered, as GTK holds them.
-    var offered: [String] { get }
+    var options: [String] { get }
 
     /// The choices, then the one chosen - written only where the tree changed it or the choices changed.
-    func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool)
+    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool)
 
     /// The style sheet's class the words take their look from.
     func setWordsClass(_ name: String?)
@@ -29,7 +29,7 @@ protocol GTKChoosing: GTKView {
 }
 
 extension GTKPickerView: GTKChoosing {
-    var offered: [String] {
+    var options: [String] {
         guard let model = gtk_drop_down_get_model(widget.opaque) else { return [] }
         return (0..<g_list_model_get_n_items(model)).map { String(cString: gtk_string_list_get_string(model, $0)) }
     }
