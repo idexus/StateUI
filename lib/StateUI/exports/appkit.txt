@@ -229,7 +229,7 @@ Slider
   pressed()
   released()
   valueChanged()
-Space
+Spacer
 Spinner
   isAnimating
 SplitView

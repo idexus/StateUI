@@ -106,7 +106,7 @@ enum UIKitRealization {
         .partial(BackgroundElementContract.background, on: VStackContract.self, missing: Self.ovalGlass),
         .partial(BackgroundElementContract.background, on: ZStackContract.self, missing: Self.ovalGlass),
         .partial(BackgroundElementContract.background, on: SurfaceContract.self, missing: Self.ovalGlass),
-        .partial(BackgroundElementContract.background, on: SpaceContract.self, missing: Self.ovalGlass),
+        .partial(BackgroundElementContract.background, on: SpacerContract.self, missing: Self.ovalGlass),
         .partial(BackgroundElementContract.background, on: MotionLayoutContract.self, missing: Self.ovalGlass),
         .complete(MotionLayoutContract.itemDismissed),
         .complete(MotionLayoutContract.itemDragUpdated),

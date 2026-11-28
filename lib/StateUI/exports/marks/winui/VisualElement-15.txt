@@ -49,11 +49,11 @@ SearchField.translationX: ✅
 Separator.accessibilityHint: ✅
 Separator.translationX: ✅
 Slider.tooltip: ✅
-Space.maximumHeight: ✅
-Space.maximumWidth: ✅
-Space.minimumHeight: ✅
-Space.minimumWidth: ✅
-Space.pivotX: ✅
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.pivotX: ✅
 Spinner.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Spinner.accessibilityActions: – UI Automation offers no action of an application's own words.
 Stepper.scale: ✅

@@ -41,7 +41,7 @@ Separator.opacity: ✅
 Separator.rotationY: ✓ read rotationY of Separator: the host's own transform, checked against the layer it composed itself
 Slider.layoutFrame: ✅
 Slider.translationY: ✓ read translationY of Slider: the host's own transform, checked against the layer it composed itself
-Space.rotation: ✓ read rotation of Space: the host's own transform, checked against the layer it composed itself
+Spacer.rotation: ✓ read rotation of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityLabel: ✅
 Stepper.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Surface.height: ✅

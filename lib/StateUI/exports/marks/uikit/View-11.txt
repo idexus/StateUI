@@ -76,9 +76,9 @@ Separator.transitionScope: ✅
 Slider.longPressDuration: ✅
 Slider.rotationUpdated: ✓ rotate on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.transitionScope: ✅
-Space.longPressDuration: ✅
-Space.rotationUpdated: ✓ rotate on Space: the view's listening handed the recognizer's states, no touch sent
-Space.transitionScope: ✅
+Spacer.longPressDuration: ✅
+Spacer.rotationUpdated: ✓ rotate on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.transitionScope: ✅
 Spinner.longPressDuration: ✅
 Spinner.rotationUpdated: ✓ rotate on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transitionScope: ✅

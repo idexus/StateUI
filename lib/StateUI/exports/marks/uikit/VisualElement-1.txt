@@ -38,7 +38,7 @@ SearchField.minimumWidth: ✅
 SearchField.scaleX: ✓ read scaleX of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Slider.layoutDirection: ✅
-Space.accessibilityValue: ✅
+Spacer.accessibilityValue: ✅
 Spinner.isVisible: ✅
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.layoutFrame: ✅

@@ -126,11 +126,11 @@ Slider.gridColumn: ✅
 Slider.gridRow: ✅
 Slider.layoutFrameChanged: ✅
 Slider.transition: ✅
-Space.dismissed: ✓ pressDown on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.gridColumn: ✅
-Space.gridRow: ✅
-Space.layoutFrameChanged: ✅
-Space.transition: ✅
+Spacer.dismissed: ✓ pressDown on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.gridColumn: ✅
+Spacer.gridRow: ✅
+Spacer.layoutFrameChanged: ✅
+Spacer.transition: ✅
 Spinner.dismissed: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.gridColumn: ✅
 Spinner.gridRow: ✅

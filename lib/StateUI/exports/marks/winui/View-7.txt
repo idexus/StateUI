@@ -121,11 +121,11 @@ Slider.horizontalAlignment: ✅
 Slider.layoutFrameChanged: ✅
 Slider.transition: ✅
 Slider.verticalAlignment: ✅
-Space.gridColumnSpan: ✅
-Space.gridRowSpan: ✅
-Space.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Space.layoutFrameChanged: ✅
-Space.transition: ✅
+Spacer.gridColumnSpan: ✅
+Spacer.gridRowSpan: ✅
+Spacer.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Spacer.layoutFrameChanged: ✅
+Spacer.transition: ✅
 Spinner.gridColumnSpan: ✅
 Spinner.gridRowSpan: ✅
 Spinner.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.

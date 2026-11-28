@@ -34,7 +34,7 @@
         ItemsViewFamily.self,
         SearchFieldFamily.self,
         SliderFamily.self,
-        SpaceFamily.self,
+        SpacerFamily.self,
         StepperFamily.self,
         SwitchFamily.self,
         TextEditorFamily.self,

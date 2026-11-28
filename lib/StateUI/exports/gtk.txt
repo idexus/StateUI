@@ -234,7 +234,7 @@ Slider
   tint
   value
   valueChanged()
-Space
+Spacer
   lineWidth
   shape
   stroke

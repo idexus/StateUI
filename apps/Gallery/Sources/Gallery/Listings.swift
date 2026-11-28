@@ -6050,7 +6050,7 @@ enum Listings {
                     if open {
                         // WHILE ITS APP IS OPEN, THE SQUARE IS THE APP'S: its
                         // place here stands empty.
-                        Space()
+                        Spacer()
                             .width(60)
                             .height(60)
                             .horizontalAlignment(.center)
@@ -10354,7 +10354,7 @@ enum Listings {
             HStack {
                 Text(words)
 
-                Space()
+                Spacer()
 
                 Text(honored ? "honored" : "not here")
             }
@@ -12028,13 +12028,13 @@ enum Listings {
                 // Over stripes, so what each figure lets through shows.
                 ZStack {
                     HStack {
-                        Space()
+                        Spacer()
                             .background(.tomato)
-                        Space()
+                        Spacer()
                             .background(.gold)
-                        Space()
+                        Spacer()
                             .background(.steelBlue)
-                        Space()
+                        Spacer()
                             .background(Palette.accent)
                     }
 
@@ -12629,16 +12629,16 @@ enum Listings {
 
                 Switch("On one baseline", isOn: $onBaseline)
 
-                SectionTitle("Space")
+                SectionTitle("Spacer")
 
-                // A space takes the room the other children leave.
+                // A spacer takes the room the other children leave.
                 HStack {
                     StackCell(text: "Draft")
-                    if spaced { Space() }
+                    if spaced { Spacer() }
                     StackCell(text: "Send")
                 }
 
-                Switch("Space", isOn: $spaced)
+                Switch("Spacer", isOn: $spaced)
 
                 SectionTitle("Short of room")
 
@@ -12969,7 +12969,7 @@ enum Listings {
         """#,
         "SurfaceSample": #"""
         // Sources/Samples/Layout/SurfaceSample.swift
-        /// Whether the room between the words is a space rather than a surface.
+        /// Whether the room between the words is a spacer rather than a surface.
         @State private var spaced = false
 
         /// How many taps the clear surface heard.
@@ -12980,11 +12980,11 @@ enum Listings {
                 SectionTitle("Offered or left")
 
                 // Along a stack a surface is as long as it says: the one between the words says nothing, so it gets no
-                // room and is gone; the one at the foot says 24 and stands 24 tall. A space pushes, taking the rest.
+                // room and is gone; the one at the foot says 24 and stands 24 tall. A spacer pushes, taking the rest.
                 VStack {
                     Text("Top")
                     if spaced {
-                        Space()
+                        Spacer()
                             .background(Palette.accent)
                             .shape(.roundedRectangle(10))
                     } else {
@@ -12999,7 +12999,7 @@ enum Listings {
                 .spacing(8)
                 .height(160)
 
-                Switch("A space, not a surface", isOn: $spaced)
+                Switch("A spacer, not a surface", isOn: $spaced)
 
                 SectionTitle("Across")
 

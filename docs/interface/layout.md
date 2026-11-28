@@ -166,7 +166,7 @@ struct Tags: View {
 }
 ```
 
-Each line is a row of its own: a space takes what its line leaves, and
+Each line is a row of its own: a spacer takes what its line leaves, and
 children aligned `.firstBaseline` rest on their line's baseline. Only a row
 wraps; a column grows as tall as its children need.
 
@@ -175,9 +175,9 @@ container's children. A state read inside that closure belongs to the
 container's description scope, which can keep invalidation narrower than a
 read in an outer composed view.
 
-### Space, Fill and Separator
+### Spacer, Surface and Separator
 
-A `Space` pushes: it takes the room its stack's other children leave along
+A `Spacer` pushes: it takes the room its stack's other children leave along
 the stack's axis, shared alike when there are several. A `Separator` is the
 platform's own separator line, drawn across its stack:
 
@@ -185,7 +185,7 @@ platform's own separator line, drawn across its stack:
 VStack {
     HStack {
         Text("Draft")
-        Space()
+        Spacer()
         Button("Send")
     }
 
@@ -197,8 +197,8 @@ VStack {
 .padding(16)
 ```
 
-A space asks for no room of its own, so a stack only as long as its children
-leaves it none; a space given a length along the axis - `.width(12)` in an
+A spacer asks for no room of its own, so a stack only as long as its children
+leaves it none; a spacer given a length along the axis - `.width(12)` in an
 `HStack` - is a gap of exactly that length, and `.minimumWidth` or
 `.maximumWidth` bound one that grows. A line between a menu's entries is a
 `MenuSeparator`.
@@ -207,14 +207,14 @@ A `Surface` takes the room it is offered: in a `ZStack`, a grid's cell or a page
 the whole room, across a stack its breadth - and along a stack only the length
 it states. It is made of what its initializer gives it - a color, a gradient,
 a blur or glass (*Materials*, in *Styles and drawing*) - in its box's shape,
-outlined where it says so. A space is room too, and is drawn alike:
+outlined where it says so. A spacer is room too, and is drawn alike:
 
 ```swift
 VStack {
     Text("Inbox")
     Surface(.gray)
         .height(1)
-    Space()
+    Spacer()
         .background(.cornflowerBlue)
     Text("Archive")
 }
@@ -785,7 +785,7 @@ swipe to the right moving the run on.
 
 `MotionLayout` places its views by arithmetic of the application's own,
 worked out from the room and parameters - a state of the application's, lent
-with `parameters:`. The arithmetic is handed a `LayoutContext` - the room as
+with `parameters:`. The arithmetic is handed a `LayoutPlacementContext` - the room as
 `context.bounds`, from the layout's own top left, and the views as
 `context.subviews` - and answers one `Placement`
 per view, in the items' order - its bounds from the layout's top left, and a

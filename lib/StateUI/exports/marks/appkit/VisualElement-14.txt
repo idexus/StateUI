@@ -35,9 +35,9 @@ Separator.maximumHeight: ✅
 Separator.maximumWidth: ✅
 Separator.scaleY: ✓ read scaleY of Separator: the host's own transform, checked against the layer it composed itself
 Slider.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-Space.height: ✅
-Space.scale: ✓ read scale of Space: the host's own transform, checked against the layer it composed itself
-Space.width: ✅
+Spacer.height: ✅
+Spacer.scale: ✓ read scale of Spacer: the host's own transform, checked against the layer it composed itself
+Spacer.width: ✅
 Spinner.accessibilityValue: ✅
 Stepper.accessibilityPresence: ✅
 Surface.ignoresInput: ✅

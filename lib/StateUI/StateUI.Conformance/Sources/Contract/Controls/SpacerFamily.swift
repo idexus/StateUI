@@ -4,20 +4,20 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `SpaceContract` on a host: a space takes the room its stack's other children leave, so the child after it
+/// `SpacerContract` on a host: a spacer takes the room its stack's other children leave, so the child after it
 /// stands at the stack's far end - each case made for both stacks.
-@_spi(Host) public enum SpaceFamily: ConformanceFamily {
-    public static let name = "Space"
+@_spi(Host) public enum SpacerFamily: ConformanceFamily {
+    public static let name = "Spacer"
 
     public static var cases: [ConformanceCase] {
-        [MemberCases.standsAlone("Space"), takesTheRoomLeft("HStack"), takesTheRoomLeft("VStack")]
+        [MemberCases.standsAlone("Spacer"), takesTheRoomLeft("HStack"), takesTheRoomLeft("VStack")]
     }
 
     /// In a stack 200 long, two boxes of 20 and a space between them: the second box stands at 180.
     @MainActor
     static func takesTheRoomLeft(_ stack: String) -> ConformanceCase {
         ConformanceCase("\(stack).aSpaceTakesTheRoomItsStackLeaves", proves: [
-            VerdictSubject(SpaceContract.self),
+            VerdictSubject(SpacerContract.self),
         ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
             let last = Received<[Double]>()
             s.start {
@@ -28,7 +28,7 @@
                                 .fill(.red)
                                 .width(20)
                                 .height(20),
-                            Space(),
+                            Spacer(),
                             Rectangle()
                                 .fill(.blue)
                                 .width(20)

@@ -52,8 +52,8 @@ Separator.maximumWidth: ✅
 Separator.pivotY: ✅
 Slider.accessibilityHeading: ✅
 Slider.scaleX: ✅
-Space.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-Space.accessibilityActions: – UI Automation offers no action of an application's own words.
+Spacer.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+Spacer.accessibilityActions: – UI Automation offers no action of an application's own words.
 Spinner.presentationFrame: ✅
 Spinner.rotationY: ✓ read rotationY of Spinner: the host's own tip, checked against the projection it laid on the element
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.

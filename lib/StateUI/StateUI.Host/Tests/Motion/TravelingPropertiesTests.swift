@@ -27,10 +27,10 @@ final class TravelingPropertiesTests: XCTestCase {
         XCTAssertFalse(TravelingProperties.presents(PropertyKey("custom"), on: .text))
     }
 
-    /// A space's or a surface's box travels as a layout's does - what it is made of, its outline, its shape, its size -
-    /// and it holds no padding to move.
+    /// A spacer's or a surface's box travels as a layout's does - what it is made of, its outline, its shape, its size
+    /// - and it holds no padding to move.
     func testASpacesAndAFillsBoxTravelAsALayoutsDoes() {
-        for type: NodeType in [.space, .surface] {
+        for type: NodeType in [.spacer, .surface] {
             for property: PropertyKey in [
                 .background, BorderElementContract.stroke.token, BorderElementContract.lineWidth.token, .shape, .opacity,
                 VisualElementContract.width.token, .rotation,

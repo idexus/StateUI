@@ -49,8 +49,8 @@ Separator.pointerEntered: ✓ hover on Separator: the view's listening handed th
 Separator.pointerExited: ✓ hover on Separator: the view's listening handed the recognizer's states, no touch sent
 Slider.pointerEntered: ✓ hover on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.pointerExited: ✓ hover on Slider: the view's listening handed the recognizer's states, no touch sent
-Space.pointerEntered: ✓ hover on Space: the view's listening handed the recognizer's states, no touch sent
-Space.pointerExited: ✓ hover on Space: the view's listening handed the recognizer's states, no touch sent
+Spacer.pointerEntered: ✓ hover on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.pointerExited: ✓ hover on Spacer: the view's listening handed the recognizer's states, no touch sent
 Spinner.pointerEntered: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.pointerExited: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 Stepper.pointerEntered: ✓ hover on Stepper: the view's listening handed the recognizer's states, no touch sent

@@ -824,39 +824,39 @@ Slider.translationX: ✓ read translationX of Slider: the host's own transform: 
 Slider.translationY: ✓ read translationY of Slider: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Slider.width: ✅
 Slider.zIndex: ✅
-Space.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-Space.accessibilityActions: – ARIA offers no action of an application's own words.
-Space.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-Space.accessibilityHeading: ✅
-Space.accessibilityHint: ✅
-Space.accessibilityLabel: ✅
-Space.accessibilityPresence: ✅
-Space.accessibilityRole: ✅
-Space.accessibilityValue: ✅
-Space.height: ✅
-Space.ignoresInput: ✅
-Space.isVisible: ✅
-Space.layoutDirection: ✅
-Space.layoutFrame: ✅
-Space.maximumHeight: ✅
-Space.maximumWidth: ✅
-Space.minimumHeight: ✅
-Space.minimumWidth: ✅
-Space.opacity: ✅
-Space.pivotX: ✓ read pivotX of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.pivotY: ✓ read pivotY of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.presentationFrame: ✅
-Space.rotation: ✓ read rotation of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.rotationX: ✓ read rotationX of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.rotationY: ✓ read rotationY of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.scale: ✓ read scale of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.scaleX: ✓ read scaleX of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.scaleY: ✓ read scaleY of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.tooltip: ✅
-Space.translationX: ✓ read translationX of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.translationY: ✓ read translationY of Space: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Space.width: ✅
-Space.zIndex: ✅
+Spacer.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Spacer.accessibilityActions: – ARIA offers no action of an application's own words.
+Spacer.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Spacer.accessibilityHeading: ✅
+Spacer.accessibilityHint: ✅
+Spacer.accessibilityLabel: ✅
+Spacer.accessibilityPresence: ✅
+Spacer.accessibilityRole: ✅
+Spacer.accessibilityValue: ✅
+Spacer.height: ✅
+Spacer.ignoresInput: ✅
+Spacer.isVisible: ✅
+Spacer.layoutDirection: ✅
+Spacer.layoutFrame: ✅
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.opacity: ✅
+Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.presentationFrame: ✅
+Spacer.rotation: ✓ read rotation of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.rotationX: ✓ read rotationX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.scale: ✓ read scale of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.scaleX: ✓ read scaleX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.scaleY: ✓ read scaleY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.tooltip: ✅
+Spacer.translationX: ✓ read translationX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.translationY: ✓ read translationY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Spacer.width: ✅
+Spacer.zIndex: ✅
 Spinner.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Spinner.accessibilityActions: – ARIA offers no action of an application's own words.
 Spinner.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

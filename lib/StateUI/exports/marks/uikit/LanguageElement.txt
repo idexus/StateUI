@@ -24,7 +24,7 @@ ScrollView.language: ✅
 SearchField.language: ✅
 Separator.language: ✅
 Slider.language: ✅
-Space.language: ✅
+Spacer.language: ✅
 Spinner.language: ✅
 Stepper.language: ✅
 Surface.language: ✅

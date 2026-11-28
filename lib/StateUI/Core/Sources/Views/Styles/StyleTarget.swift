@@ -95,12 +95,12 @@ extension Separator: StyleTarget {
     /// Separator's node type.
     public static var nodeType: NodeType { SeparatorContract.nodeType }
 }
-extension Space: StyleTarget {
-    /// Space's node type.
-    public static var nodeType: NodeType { SpaceContract.nodeType }
+extension Spacer: StyleTarget {
+    /// Spacer's node type.
+    public static var nodeType: NodeType { SpacerContract.nodeType }
 }
 extension Surface: StyleTarget {
-    /// Fill's node type.
+    /// Surface's node type.
     public static var nodeType: NodeType { SurfaceContract.nodeType }
 }
 extension Grid: StyleTarget {

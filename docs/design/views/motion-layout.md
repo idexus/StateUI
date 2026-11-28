@@ -70,7 +70,7 @@ after a cycle that says its room, its build or a state named in
 parameters' sample moved - walked by the host, or under the hand - and
 once in the turn of every render that describes the layout, before the
 views it puts in are drawn (host/runtime.md, one turn). It is handed a
-context (`LayoutContext`) - the room at the layout's own origin, as
+context (`LayoutPlacementContext`) - the room at the layout's own origin, as
 `bounds`, and the views - and the parameters as they stand this frame, and
 answers one placement a view. It writes nothing, and keeps nothing between
 two askings. An answer of another length is

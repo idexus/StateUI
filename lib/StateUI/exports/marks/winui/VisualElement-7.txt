@@ -53,7 +53,7 @@ Separator.minimumWidth: ✅
 Separator.pivotX: ✅
 Slider.scale: ✅
 Slider.zIndex: ✅
-Space.accessibilityValue: ✅
+Spacer.accessibilityValue: ✅
 Spinner.layoutFrame: ✅
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own tip, checked against the projection it laid on the element
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.

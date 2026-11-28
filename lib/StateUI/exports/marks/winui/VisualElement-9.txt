@@ -49,7 +49,7 @@ Separator.ignoresInput: ✅
 Separator.rotation: ✅
 Slider.accessibilityLabel: ✅
 Slider.scaleY: ✅
-Space.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Spacer.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Spinner.scale: ✅
 Spinner.zIndex: ✅
 Stepper.height: ✅

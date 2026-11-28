@@ -75,9 +75,9 @@ Separator.transitionID: ✅
 Slider.longPressed: ✓ longPress on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.pinchUpdated: ✓ pinch on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.transitionID: ✅
-Space.longPressed: ✓ longPress on Space: the view's listening handed the recognizer's states, no touch sent
-Space.pinchUpdated: ✓ pinch on Space: the view's listening handed the recognizer's states, no touch sent
-Space.transitionID: ✅
+Spacer.longPressed: ✓ longPress on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.pinchUpdated: ✓ pinch on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.transitionID: ✅
 Spinner.longPressed: ✓ longPress on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.pinchUpdated: ✓ pinch on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transitionID: ✅

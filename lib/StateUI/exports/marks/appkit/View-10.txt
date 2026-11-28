@@ -75,9 +75,9 @@ Separator.transitionID: ✅
 Slider.longPressed: ✓ longPress on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.pinchUpdated: ✓ pinch on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.transitionID: ✅
-Space.longPressed: ✓ longPress on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.pinchUpdated: ✓ pinch on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.transitionID: ✅
+Spacer.longPressed: ✓ longPress on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.pinchUpdated: ✓ pinch on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.transitionID: ✅
 Spinner.longPressed: ✓ longPress on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.pinchUpdated: ✓ pinch on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.transitionID: ✅

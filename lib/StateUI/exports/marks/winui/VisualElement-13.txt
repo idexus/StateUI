@@ -53,8 +53,8 @@ Separator.accessibilityHeading: ✅
 Separator.scaleX: ✅
 Slider.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Slider.accessibilityActions: – UI Automation offers no action of an application's own words.
-Space.accessibilityPresence: ✅
-Space.opacity: ✅
+Spacer.accessibilityPresence: ✅
+Spacer.opacity: ✅
 Spinner.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Spinner.translationY: ✅
 Stepper.layoutFrame: ✅

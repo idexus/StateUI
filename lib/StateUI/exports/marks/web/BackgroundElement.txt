@@ -26,7 +26,7 @@ ScrollView.background: ☑️ A brush fills the view with its first color alone;
 SearchField.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 Separator.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 Slider.background: – The browser draws its slider over the whole box and paints no background under it.
-Space.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
+Spacer.background: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 Spinner.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.
 SplitView.background: ✅
 Stepper.background: ☑️ A brush fills the view with its first color alone; a blur and glass are drawn by a layout, and elsewhere a blur's color stands in.

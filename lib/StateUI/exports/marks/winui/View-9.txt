@@ -107,9 +107,9 @@ Slider.gridRow: ✅
 Slider.layoutFrameChanged: ✅
 Slider.tapped: ✓ pressDown on Slider: the relay's report of the press handed to the host, no pointer sent
 Slider.transition: ✅
-Space.pinchUpdated: ✓ pinch on Space: the relay's report of the manipulation handed to the host, no touch sent
-Space.tapped: ✓ pressDown on Space: the relay's report of the press handed to the host, no pointer sent
-Space.transitionScope: ✅
+Spacer.pinchUpdated: ✓ pinch on Spacer: the relay's report of the manipulation handed to the host, no touch sent
+Spacer.tapped: ✓ pressDown on Spacer: the relay's report of the press handed to the host, no pointer sent
+Spacer.transitionScope: ✅
 Spinner.pinchUpdated: ✓ pinch on Spinner: the relay's report of the manipulation handed to the host, no touch sent
 Spinner.tapped: ✓ pressDown on Spinner: the relay's report of the press handed to the host, no pointer sent
 Spinner.transitionScope: ✅

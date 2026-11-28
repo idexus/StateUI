@@ -411,10 +411,10 @@ extension ControlDictionary {
                 }
             """#),
 
-        (SpaceContract.self, #"""
+        (SpacerContract.self, #"""
             HStack {
                 Text("Draft")
-                Space()
+                Spacer()
                 Button("Send")
             }
             """#),

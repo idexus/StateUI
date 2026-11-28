@@ -49,8 +49,8 @@ Separator.accessibilityPresence: ✅
 Separator.isVisible: ✅
 Slider.ignoresInput: ✅
 Slider.rotation: ✅
-Space.accessibilityLabel: ✅
-Space.scaleY: ✅
+Spacer.accessibilityLabel: ✅
+Spacer.scaleY: ✅
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.minimumHeight: ✅

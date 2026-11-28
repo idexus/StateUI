@@ -21,10 +21,10 @@ extension WebRegistrations {
             stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
         }
 
-        // A space is a box of its own its stack's flexbox grows, drawn as a layout's box; a separator in a stack is the
-        // document's own rule.
-        // Design: docs/design/host/layout.md#a-space
-        registry.add(SpaceContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { space in
+        // A spacer is a box of its own its stack's flexbox grows, drawn as a layout's box; a separator in a stack is
+        // the document's own rule.
+        // Design: docs/design/host/layout.md#a-spacer
+        registry.add(SpacerContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { space in
             space.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
         registry.add(SeparatorContract.self, create: { _ in

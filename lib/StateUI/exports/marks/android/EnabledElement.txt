@@ -27,7 +27,7 @@ ScrollView.isEnabled: ✅
 SearchField.isEnabled: ✅
 Separator.isEnabled: ✅
 Slider.isEnabled: ✅
-Space.isEnabled: ✅
+Spacer.isEnabled: ✅
 Spinner.isEnabled: ✅
 Stepper.isEnabled: ✅
 Surface.isEnabled: ✅

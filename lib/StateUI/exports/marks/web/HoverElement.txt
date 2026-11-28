@@ -49,8 +49,8 @@ Separator.pointerEntered: ✅
 Separator.pointerExited: ✅
 Slider.pointerEntered: ✅
 Slider.pointerExited: ✅
-Space.pointerEntered: ✅
-Space.pointerExited: ✅
+Spacer.pointerEntered: ✅
+Spacer.pointerExited: ✅
 Spinner.pointerEntered: ✅
 Spinner.pointerExited: ✅
 Stepper.pointerEntered: ✅

@@ -101,10 +101,10 @@ Slider.gridColumnSpan: ✅
 Slider.gridRowSpan: ✅
 Slider.layoutFrameChanged: ✅
 Slider.tapped: ✓ pressDown on Slider: the view's listening handed the recognizer's states, no touch sent
-Space.gridColumnSpan: ✅
-Space.gridRowSpan: ✅
-Space.layoutFrameChanged: ✅
-Space.tapped: ✓ pressDown on Space: the view's listening handed the recognizer's states, no touch sent
+Spacer.gridColumnSpan: ✅
+Spacer.gridRowSpan: ✅
+Spacer.layoutFrameChanged: ✅
+Spacer.tapped: ✓ pressDown on Spacer: the view's listening handed the recognizer's states, no touch sent
 Spinner.gridColumnSpan: ✅
 Spinner.gridRowSpan: ✅
 Spinner.layoutFrameChanged: ✅

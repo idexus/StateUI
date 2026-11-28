@@ -23,10 +23,10 @@ extension AndroidRegistrations {
             stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
         }
 
-        // A space is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
+        // A spacer is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
         // the theme's line.
-        // Design: docs/design/host/layout.md#a-space
-        registry.add(SpaceContract.self, create: { _ in AndroidZStackView() }) { space in
+        // Design: docs/design/host/layout.md#a-spacer
+        registry.add(SpacerContract.self, create: { _ in AndroidZStackView() }) { space in
             space.applies(outlineMembers) { view, values in applyBox(view, values) }
             space.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
         }
@@ -104,7 +104,7 @@ extension AndroidRegistrations {
         }
     }
 
-    /// What a space or a surface takes of its box: its outline and its shape - it holds nothing to cut.
+    /// What a spacer or a surface takes of its box: its outline and its shape - it holds nothing to cut.
     private static let outlineMembers = PropertyList(
         BorderElementContract.stroke, BorderElementContract.lineWidth, BorderElementContract.shape)
 

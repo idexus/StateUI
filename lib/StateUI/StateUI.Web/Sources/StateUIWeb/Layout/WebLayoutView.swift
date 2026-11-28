@@ -310,7 +310,7 @@ class WebLayoutView: WebDOMView {
         view.style("min-height", least(values.minimumHeight, yieldsDown, area?.height))
         switch arrangement {
         case .stack(let orientation):
-            // A space takes an equal share of the room its siblings leave.
+            // A spacer takes an equal share of the room its siblings leave.
             view.style("flex", values.grows(along: orientation) ? "1 1 0" : wordsInARow ? "0 1 auto" : "none")
             view.style("justify-self", nil)
             view.style("align-self", orientation == .vertical ? across : down)

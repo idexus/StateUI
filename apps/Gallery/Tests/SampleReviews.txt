@@ -56,7 +56,7 @@ GridSample.swift 9c95bd0181e0d392
 HTTPRequestSample.swift bf26141a6d52f7d9
 HandMovesStateSample.swift aacfa84c4c6fb94e
 HandOnViewSample.swift 2095bcfc94c3fc4c
-HomeScreenSample.swift 84e424c664be473b
+HomeScreenSample.swift 2ac77774cde314d3
 HostTimeSample.swift 45f0551e77c396a8
 IconButtonSample.swift 31c0d28721900330
 IconSample.swift 0b563d552016bab0
@@ -99,7 +99,7 @@ PanSample.swift 5ba09e7891c3caae
 PersistentStateSample.swift 327202dd5b406257
 PickerSample.swift e8d41b77eb9e1669
 PinchSample.swift e56e5f964acfbeee
-PlatformSupportSample.swift 6403f0592307424a
+PlatformSupportSample.swift b7a672f51f468042
 PointerSample.swift 3306b3b76379bc70
 PollSample.swift 76ecb0076e0aa5e7
 PopoverSample.swift 3771c51f127730d8
@@ -120,7 +120,7 @@ SearchFieldSample.swift 32903a70f555dea0
 SearchSample.swift fd737448d5b2cc94
 SelectableTextSample.swift 3b5cee010707d4ee
 SemanticsSample.swift 79158eb3f445f5bd
-ShapesSample.swift 0a0daae241a54fd5
+ShapesSample.swift 535e99b6ddb5aa5b
 ShareSample.swift 61060e30815dd8e7
 SheetsSample.swift 982b656861dea4a0
 ShortcutSample.swift 4a136baa75f88f0e
@@ -128,12 +128,12 @@ SizingSample.swift 57d44e7bb9407782
 SliderSample.swift 33cd84bb7da6ef2e
 SpinnerSample.swift aa8dfb307e3ef91f
 SplitViewSample.swift 87aed314415e0e75
-StackLayoutSample.swift 8d389d10c75a042c
+StackLayoutSample.swift 859b64da3b84d16e
 StateClassSample.swift 1aafda814ae33894
 StateSample.swift 5f1b0502aeb5737a
 StepperSample.swift a1eb96147d1526c6
 StyleSample.swift 878007d72c10428b
-SurfaceSample.swift 5ff0258e924479bb
+SurfaceSample.swift b49b7a5cce432d25
 SwipeSample.swift a47e2a0994f2b8f9
 SwitchSample.swift 95568f9a92fa5c38
 TabsSample.swift e353bda51337867b

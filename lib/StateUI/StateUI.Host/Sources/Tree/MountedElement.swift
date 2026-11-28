@@ -1192,7 +1192,7 @@
         values.rowSpan = max(whole(.gridRowSpan) ?? 1, 1)
         values.columnSpan = max(whole(.gridColumnSpan) ?? 1, 1)
         values.area = value(.area).flatMap(Area.init(memberValue:))
-        values.grows = type == .space
+        values.grows = type == .spacer
         values.words = NodeType.laidOutWords[type] ?? .none
         // Its own body wins; else what its layout says for every child. A motion layout's view is a body of that
         // layout, whose program places its holder: in the holder it stands as the holder does.

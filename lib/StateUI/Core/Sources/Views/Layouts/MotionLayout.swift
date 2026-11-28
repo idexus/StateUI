@@ -220,7 +220,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         id: KeyPath<Items.Element, ID>,
         parameters: Binding<Parameters>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
-        placements: @escaping @MainActor (LayoutContext<ID>, Parameters) -> [Placement]
+        placements: @escaping @MainActor (LayoutPlacementContext<ID>, Parameters) -> [Placement]
     ) where Parameters: LayoutParameters {
         self.parameters = parameters
         source = Source(
@@ -242,7 +242,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         _ items: Items,
         parameters: Binding<Parameters>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
-        placements: @escaping @MainActor (LayoutContext<ID>, Parameters) -> [Placement]
+        placements: @escaping @MainActor (LayoutPlacementContext<ID>, Parameters) -> [Placement]
     ) where Items.Element: Hashable, ID == Items.Element, Parameters: LayoutParameters {
         self.init(items, id: \.self, parameters: parameters, content: content, placements: placements)
     }
@@ -271,7 +271,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         id: KeyPath<Items.Element, ID>,
         parameters: Binding<Parameters>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
-        placements: @escaping @MainActor (LayoutContext<ID>, Parameters, Parameters) -> [Placement]
+        placements: @escaping @MainActor (LayoutPlacementContext<ID>, Parameters, Parameters) -> [Placement]
     ) where Parameters: LayoutParameters {
         self.parameters = parameters
         source = Source(items: items, path: id, view: { content($0).node }, holder: { LayoutItemView(content: content($0)).node }, arithmetic: placements, readsFrom: true)
@@ -282,7 +282,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         _ items: Items,
         parameters: Binding<Parameters>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
-        placements: @escaping @MainActor (LayoutContext<ID>, Parameters, Parameters) -> [Placement]
+        placements: @escaping @MainActor (LayoutPlacementContext<ID>, Parameters, Parameters) -> [Placement]
     ) where Items.Element: Hashable, ID == Items.Element, Parameters: LayoutParameters {
         self.init(items, id: \.self, parameters: parameters, content: content, placements: placements)
     }
@@ -706,7 +706,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
         let holder: (Items.Element) -> Node
 
         /// Where every view goes, given the room and the views, the parameters and where its motion set out.
-        let arithmetic: @MainActor (LayoutContext<ID>, Parameters, Parameters) -> [Placement]
+        let arithmetic: @MainActor (LayoutPlacementContext<ID>, Parameters, Parameters) -> [Placement]
 
         /// Whether the arithmetic is handed where the motion set out, and the poses it answered at keyframes, kept
         /// while this description stands.
@@ -720,7 +720,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
             path: KeyPath<Items.Element, ID>,
             view: @escaping (Items.Element) -> Node,
             holder: @escaping (Items.Element) -> Node,
-            arithmetic: @escaping @MainActor (LayoutContext<ID>, Parameters, Parameters) -> [Placement],
+            arithmetic: @escaping @MainActor (LayoutPlacementContext<ID>, Parameters, Parameters) -> [Placement],
             readsFrom: Bool
         ) {
             self.items = items
@@ -762,7 +762,7 @@ public struct MotionLayout<Items: RandomAccessCollection, ID: Hashable, Paramete
             holder: source.holder,
             arithmetic: { [arithmetic = source.arithmetic, subviews] room, parameters, from in
                 FrameArithmetic.run(as: .layout) {
-                    arithmetic(LayoutContext(bounds: room, subviews: subviews), parameters, from)
+                    arithmetic(LayoutPlacementContext(bounds: room, subviews: subviews), parameters, from)
                 }
             },
             curve: curve ?? LayoutCurve.linear,
@@ -879,7 +879,7 @@ extension MotionLayout {
         _ items: Items,
         id: KeyPath<Items.Element, ID>,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
-        placements: @escaping @MainActor (LayoutContext<ID>) -> [Placement]
+        placements: @escaping @MainActor (LayoutPlacementContext<ID>) -> [Placement]
     ) where Parameters == NoLayoutParameters {
         parameters = nil
         source = Source(
@@ -899,7 +899,7 @@ extension MotionLayout {
     public init<Content: View>(
         _ items: Items,
         @ViewBuilder content: @escaping (Items.Element) -> Content,
-        placements: @escaping @MainActor (LayoutContext<ID>) -> [Placement]
+        placements: @escaping @MainActor (LayoutPlacementContext<ID>) -> [Placement]
     ) where Items.Element: Hashable, ID == Items.Element, Parameters == NoLayoutParameters {
         self.init(items, id: \.self, content: content, placements: placements)
     }

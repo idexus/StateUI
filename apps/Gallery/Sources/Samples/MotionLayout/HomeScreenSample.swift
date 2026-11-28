@@ -382,7 +382,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
                 if open {
                     // WHILE ITS APP IS OPEN, THE SQUARE IS THE APP'S: its
                     // place here stands empty.
-                    Space()
+                    Spacer()
                         .width(60)
                         .height(60)
                         .horizontalAlignment(.center)

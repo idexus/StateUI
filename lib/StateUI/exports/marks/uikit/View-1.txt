@@ -176,13 +176,13 @@ Slider.panUpdated: ✓ pan on Slider: the view's listening handed the recognizer
 Slider.pointerMoved: ✓ hover on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.pointerPressed: ✓ hover on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.pointerReleased: ✓ hover on Slider: the view's listening handed the recognizer's states, no touch sent
-Space.layoutFrameChanged: ✅
-Space.margin: ✅
-Space.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-Space.panUpdated: ✓ pan on Space: the view's listening handed the recognizer's states, no touch sent
-Space.pointerMoved: ✓ hover on Space: the view's listening handed the recognizer's states, no touch sent
-Space.pointerPressed: ✓ hover on Space: the view's listening handed the recognizer's states, no touch sent
-Space.pointerReleased: ✓ hover on Space: the view's listening handed the recognizer's states, no touch sent
+Spacer.layoutFrameChanged: ✅
+Spacer.margin: ✅
+Spacer.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Spacer.panUpdated: ✓ pan on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.pointerMoved: ✓ hover on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.pointerPressed: ✓ hover on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.pointerReleased: ✓ hover on Spacer: the view's listening handed the recognizer's states, no touch sent
 Spinner.layoutFrameChanged: ✅
 Spinner.margin: ✅
 Spinner.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.

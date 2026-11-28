@@ -246,7 +246,7 @@ Slider
   pressed()
   released()
   valueChanged()
-Space
+Spacer
   ignoresInput
   lineWidth
   shape

@@ -76,9 +76,9 @@ Separator.transitionScope: ✅
 Slider.longPressDuration: ✅
 Slider.rotationUpdated: ✓ rotate on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.transitionScope: ✅
-Space.longPressDuration: ✅
-Space.rotationUpdated: ✓ rotate on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.transitionScope: ✅
+Spacer.longPressDuration: ✅
+Spacer.rotationUpdated: ✓ rotate on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.transitionScope: ✅
 Spinner.longPressDuration: ✅
 Spinner.rotationUpdated: ✓ rotate on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.transitionScope: ✅

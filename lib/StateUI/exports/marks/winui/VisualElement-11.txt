@@ -52,7 +52,7 @@ Separator.presentationFrame: ✅
 Separator.rotationY: ✓ read rotationY of Separator: the host's own tip, checked against the projection it laid on the element
 Slider.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Slider.translationY: ✅
-Space.accessibilityHeading: ✅
+Spacer.accessibilityHeading: ✅
 Spinner.accessibilityLabel: ✅
 Spinner.scaleY: ✅
 Stepper.maximumHeight: ✅

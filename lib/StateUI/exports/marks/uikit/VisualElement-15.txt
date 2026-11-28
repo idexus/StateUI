@@ -35,11 +35,11 @@ SearchField.accessibilityHeading: does not apply - read a heading's level - UIKi
 Separator.ignoresInput: ✅
 Separator.translationX: ✓ read translationX of Separator: the host's own transform, checked against the layer it composed itself
 Slider.accessibilityLabel: ✅
-Space.maximumHeight: ✅
-Space.maximumWidth: ✅
-Space.minimumHeight: ✅
-Space.minimumWidth: ✅
-Space.scaleX: ✓ read scaleX of Space: the host's own transform, checked against the layer it composed itself
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.scaleX: ✓ read scaleX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityActionPerformed: ✅
 Spinner.accessibilityActions: ✅
 Stepper.layoutDirection: ✅

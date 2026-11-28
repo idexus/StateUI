@@ -261,9 +261,9 @@ final class ControlTests: XCTestCase {
                     .progress(0.4)
                     .tint(.cornflowerBlue)),
 
-            // A space: room that pushes, at least 8 long, here drawn as a blur in a capsule.
-            ControlCase("Space", source: "Space.swift",
-                Space()
+            // A spacer: room that pushes, at least 8 long, here drawn as a blur in a capsule.
+            ControlCase("Spacer", source: "Spacer.swift",
+                Spacer()
                     .minimumWidth(8)
                     .background(.blur(.thin))
                     .shape(.capsule)),

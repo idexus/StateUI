@@ -41,7 +41,7 @@ SearchField.pivotX: ✓ read pivotX of SearchField: the host's own transform, ch
 Separator.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Slider.accessibilityActionPerformed: ✅
 Slider.accessibilityActions: ✅
-Space.presentationFrame: ✅
+Spacer.presentationFrame: ✅
 Spinner.accessibilityPresence: ✅
 Stepper.isVisible: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own transform, checked against the layer it composed itself

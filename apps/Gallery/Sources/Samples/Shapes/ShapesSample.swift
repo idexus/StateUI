@@ -190,13 +190,13 @@ struct ShapesSample: SampleContent, ExampleContent {
             // Over stripes, so what each figure lets through shows.
             ZStack {
                 HStack {
-                    Space()
+                    Spacer()
                         .background(.tomato)
-                    Space()
+                    Spacer()
                         .background(.gold)
-                    Space()
+                    Spacer()
                         .background(.steelBlue)
-                    Space()
+                    Spacer()
                         .background(Palette.accent)
                 }
 

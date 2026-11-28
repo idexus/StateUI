@@ -43,7 +43,7 @@ Slider.maximumWidth: ✅
 Slider.minimumHeight: ✅
 Slider.minimumWidth: ✅
 Slider.scaleX: ✓ read scaleX of Slider: the host's own transform, checked against the layer it composed itself
-Space.layoutDirection: ✅
+Spacer.layoutDirection: ✅
 Spinner.presentationFrame: ✅
 Stepper.accessibilityValue: ✅
 Surface.rotation: ✓ read rotation of Surface: the host's own transform, checked against the layer it composed itself

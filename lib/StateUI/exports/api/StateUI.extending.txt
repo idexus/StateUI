@@ -920,18 +920,18 @@ swift.conformance Slider: StateUI.VisualElement
 swift.conformance Slider: StateUI.VisualElementProperties
 swift.conformance SliderContract: StateUI.Contract
 swift.conformance SliderContract: StateUI.ElementContract
-swift.conformance Space: StateUI.AutomationElement
-swift.conformance Space: StateUI.BorderElement
-swift.conformance Space: StateUI.Element
-swift.conformance Space: StateUI.ElementView
-swift.conformance Space: StateUI.ModifiableElement
-swift.conformance Space: StateUI.PropertyContainer
-swift.conformance Space: StateUI.StyleTarget
-swift.conformance Space: StateUI.ViewProperties
-swift.conformance Space: StateUI.VisualElement
-swift.conformance Space: StateUI.VisualElementProperties
-swift.conformance SpaceContract: StateUI.Contract
-swift.conformance SpaceContract: StateUI.ElementContract
+swift.conformance Spacer: StateUI.AutomationElement
+swift.conformance Spacer: StateUI.BorderElement
+swift.conformance Spacer: StateUI.Element
+swift.conformance Spacer: StateUI.ElementView
+swift.conformance Spacer: StateUI.ModifiableElement
+swift.conformance Spacer: StateUI.PropertyContainer
+swift.conformance Spacer: StateUI.StyleTarget
+swift.conformance Spacer: StateUI.ViewProperties
+swift.conformance Spacer: StateUI.VisualElement
+swift.conformance Spacer: StateUI.VisualElementProperties
+swift.conformance SpacerContract: StateUI.Contract
+swift.conformance SpacerContract: StateUI.ElementContract
 swift.conformance Spinner: StateUI.AutomationElement
 swift.conformance Spinner: StateUI.Element
 swift.conformance Spinner: StateUI.ElementView
@@ -2110,17 +2110,17 @@ swift.method Slider.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_
 swift.method Slider.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Slider.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Slider.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method Space.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
-swift.method Space.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method Space.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method Space.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method Space.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method Space.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method Space.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method Space.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
-swift.method Space.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
-swift.method Space.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method Space.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
+swift.method Spacer.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method Spacer.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Spacer.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Spacer.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Spacer.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Spacer.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Spacer.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Spacer.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method Spacer.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method Spacer.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method Spacer.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method Spinner.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Spinner.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Spinner.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2516,8 +2516,8 @@ swift.property Separator.node: @MainActor var node: Node
 swift.property Separator.nodes: @MainActor var nodes: [Node] { get }
 swift.property Slider.node: @MainActor var node: Node
 swift.property Slider.nodes: @MainActor var nodes: [Node] { get }
-swift.property Space.node: @MainActor var node: Node
-swift.property Space.nodes: @MainActor var nodes: [Node] { get }
+swift.property Spacer.node: @MainActor var node: Node
+swift.property Spacer.nodes: @MainActor var nodes: [Node] { get }
 swift.property Spinner.node: @MainActor var node: Node
 swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
 swift.property SplitPane.memberValue: var memberValue: MemberValue { get }
@@ -3322,13 +3322,13 @@ swift.type.property SliderContract.members: static let members: [any ContractMem
 swift.type.property SliderContract.nodeType: static let nodeType: NodeType
 swift.type.property SliderContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property SliderContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property Space.nodeType: @MainActor static var nodeType: NodeType { get }
-swift.type.property SpaceContract.layer: static let layer: ElementLayer
-swift.type.property SpaceContract.layer: static var layer: ElementLayer { get }
-swift.type.property SpaceContract.members: static let members: [any ContractMember]
-swift.type.property SpaceContract.nodeType: static let nodeType: NodeType
-swift.type.property SpaceContract.tiers: static let tiers: [any Tier.Type]
-swift.type.property SpaceContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property Spacer.nodeType: @MainActor static var nodeType: NodeType { get }
+swift.type.property SpacerContract.layer: static let layer: ElementLayer
+swift.type.property SpacerContract.layer: static var layer: ElementLayer { get }
+swift.type.property SpacerContract.members: static let members: [any ContractMember]
+swift.type.property SpacerContract.nodeType: static let nodeType: NodeType
+swift.type.property SpacerContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property SpacerContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Spinner.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property SpinnerContract.layer: static let layer: ElementLayer
 swift.type.property SpinnerContract.layer: static var layer: ElementLayer { get }

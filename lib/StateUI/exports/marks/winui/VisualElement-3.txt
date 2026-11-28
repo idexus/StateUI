@@ -48,8 +48,8 @@ Separator.accessibilityHeading: ✅
 Slider.maximumHeight: ✅
 Slider.maximumWidth: ✅
 Slider.pivotY: ✅
-Space.accessibilityHeading: ✅
-Space.scaleX: ✅
+Spacer.accessibilityHeading: ✅
+Spacer.scaleX: ✅
 Spinner.height: ✅
 Spinner.layoutDirection: ✓ read layoutDirection of Spinner: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Spinner.width: ✅

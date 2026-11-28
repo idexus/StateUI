@@ -27,7 +27,7 @@ ScrollView.accessibilityIdentifier: ✅
 SearchField.accessibilityIdentifier: ✅
 Separator.accessibilityIdentifier: ✅
 Slider.accessibilityIdentifier: ✅
-Space.accessibilityIdentifier: ✅
+Spacer.accessibilityIdentifier: ✅
 Spinner.accessibilityIdentifier: ✅
 SplitView.accessibilityIdentifier: ✅
 Stepper.accessibilityIdentifier: ✅

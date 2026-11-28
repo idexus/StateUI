@@ -35,7 +35,7 @@ ScrollView.presentationFrame: ✅
 SearchField.rotation: ✓ read rotation of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityHint: ✅
 Slider.tooltip: ✅
-Space.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+Spacer.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Spinner.layoutDirection: ✅
 Stepper.height: ✅
 Stepper.scale: ✓ read scale of Stepper: the host's own transform, checked against the layer it composed itself

@@ -36,8 +36,8 @@ SearchField.maximumWidth: ✅
 SearchField.scaleY: ✓ read scaleY of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.tooltip: ✅
 Slider.pivotX: ✓ read pivotX of Slider: the host's own transform, checked against the layer it composed itself
-Space.accessibilityActionPerformed: ✅
-Space.accessibilityActions: ✅
+Spacer.accessibilityActionPerformed: ✅
+Spacer.accessibilityActions: ✅
 Spinner.opacity: ✅
 Spinner.rotationY: ✓ read rotationY of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.presentationFrame: ✅

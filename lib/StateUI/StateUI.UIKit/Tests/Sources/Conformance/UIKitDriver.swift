@@ -38,7 +38,7 @@ final class UIKitDriver: HostDriver {
                     "StateUI places and moves a shape's figure into its layer's path, which holds no \(member); its drawing proves it"
             }
         }
-        for region in ["Surface", "Space"] {
+        for region in ["Surface", "Spacer"] {
             none["read shape of \(region)"] = "UIKit holds a box's outline as its layer's path, no shape; its drawing proves it"
         }
         for layout in ["Grid", "HStack", "VStack", "ZStack", "ScrollView"] {

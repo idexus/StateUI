@@ -140,7 +140,7 @@
 
     /// The places on one line as a layout written left to right has them: each child measured once, a growing one
     /// given its share of the room the others leave.
-    /// Design: docs/design/host/layout.md#a-space
+    /// Design: docs/design/host/layout.md#a-spacer
     @MainActor
     private static func oneLine<Child: LayoutChild>(
         of items: [Child], orientation: Orientation, spacing: Double, padding: Insets, in bounds: Rect

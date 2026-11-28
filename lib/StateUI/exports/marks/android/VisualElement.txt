@@ -824,39 +824,39 @@ Slider.translationX: ✅
 Slider.translationY: ✅
 Slider.width: ✅
 Slider.zIndex: ✅
-Space.accessibilityActionPerformed: ✅
-Space.accessibilityActions: ✅
-Space.accessibilityAdjusted: ✅
-Space.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
-Space.accessibilityHint: ✅
-Space.accessibilityLabel: ✅
-Space.accessibilityPresence: ✅
-Space.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
-Space.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
-Space.height: ✅
-Space.ignoresInput: ✅
-Space.isVisible: ✅
-Space.layoutDirection: ✅
-Space.layoutFrame: ✅
-Space.maximumHeight: ✅
-Space.maximumWidth: ✅
-Space.minimumHeight: ✅
-Space.minimumWidth: ✅
-Space.opacity: ✅
-Space.pivotX: ✅
-Space.pivotY: ✅
-Space.presentationFrame: ✅
-Space.rotation: ✅
-Space.rotationX: ✅
-Space.rotationY: ✅
-Space.scale: ✅
-Space.scaleX: ✅
-Space.scaleY: ✅
-Space.tooltip: ✅
-Space.translationX: ✅
-Space.translationY: ✅
-Space.width: ✅
-Space.zIndex: ✅
+Spacer.accessibilityActionPerformed: ✅
+Spacer.accessibilityActions: ✅
+Spacer.accessibilityAdjusted: ✅
+Spacer.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
+Spacer.accessibilityHint: ✅
+Spacer.accessibilityLabel: ✅
+Spacer.accessibilityPresence: ✅
+Spacer.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
+Spacer.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
+Spacer.height: ✅
+Spacer.ignoresInput: ✅
+Spacer.isVisible: ✅
+Spacer.layoutDirection: ✅
+Spacer.layoutFrame: ✅
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.opacity: ✅
+Spacer.pivotX: ✅
+Spacer.pivotY: ✅
+Spacer.presentationFrame: ✅
+Spacer.rotation: ✅
+Spacer.rotationX: ✅
+Spacer.rotationY: ✅
+Spacer.scale: ✅
+Spacer.scaleX: ✅
+Spacer.scaleY: ✅
+Spacer.tooltip: ✅
+Spacer.translationX: ✅
+Spacer.translationY: ✅
+Spacer.width: ✅
+Spacer.zIndex: ✅
 Spinner.accessibilityActionPerformed: ✅
 Spinner.accessibilityActions: ✅
 Spinner.accessibilityAdjusted: ✅

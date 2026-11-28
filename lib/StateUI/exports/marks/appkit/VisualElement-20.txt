@@ -36,7 +36,7 @@ ScrollView.translationY: ✓ read translationY of ScrollView: the host's own tra
 SearchField.pivotY: ✓ read pivotY of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityLabel: ✅
 Slider.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Space.zIndex: ✅
+Spacer.zIndex: ✅
 Spinner.accessibilityPresence: ✅
 Stepper.opacity: ✅
 Stepper.rotationY: ✓ read rotationY of Stepper: the host's own transform, checked against the layer it composed itself

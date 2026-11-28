@@ -19,10 +19,10 @@ extension WinUIRegistrations {
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
         }
 
-        // A space is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
+        // A spacer is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
         // the theme's line.
-        // Design: docs/design/host/layout.md#a-space
-        registry.add(SpaceContract.self, create: { _ in WinUIZStackView() }) { space in
+        // Design: docs/design/host/layout.md#a-spacer
+        registry.add(SpacerContract.self, create: { _ in WinUIZStackView() }) { space in
             space.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
         registry.add(SeparatorContract.self, create: { _ in WinUISeparatorView.separator() })

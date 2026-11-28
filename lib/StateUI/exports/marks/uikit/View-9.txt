@@ -128,11 +128,11 @@ Slider.swipeThreshold: ✓ pan on Slider: the view's listening handed the recogn
 Slider.swiped: ✓ pan on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.tapped: ✓ pressDown on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.transition: ✅
-Space.swipeDirections: ✓ pan on Space: the view's listening handed the recognizer's states, no touch sent
-Space.swipeThreshold: ✓ pan on Space: the view's listening handed the recognizer's states, no touch sent
-Space.swiped: ✓ pan on Space: the view's listening handed the recognizer's states, no touch sent
-Space.tapped: ✓ pressDown on Space: the view's listening handed the recognizer's states, no touch sent
-Space.transition: ✅
+Spacer.swipeDirections: ✓ pan on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.swipeThreshold: ✓ pan on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.swiped: ✓ pan on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.tapped: ✓ pressDown on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spacer.transition: ✅
 Spinner.swipeDirections: ✓ pan on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.swipeThreshold: ✓ pan on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.swiped: ✓ pan on Spinner: the view's listening handed the recognizer's states, no touch sent

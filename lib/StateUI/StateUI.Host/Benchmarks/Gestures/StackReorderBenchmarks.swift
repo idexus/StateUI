@@ -53,7 +53,7 @@ private struct Row: View {
     var body: some View {
         HStack {
             Text("Row \(number)")
-            Space()
+            Spacer()
             Text("\(number * 3)")
         }
     }

@@ -37,7 +37,7 @@ SearchField.isVisible: ✅
 SearchField.rotationX: ✓ read rotationX of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityRole: ✅
 Slider.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-Space.accessibilityLabel: ✅
+Spacer.accessibilityLabel: ✅
 Spinner.pivotX: ✓ read pivotX of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅

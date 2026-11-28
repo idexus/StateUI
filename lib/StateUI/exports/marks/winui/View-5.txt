@@ -108,9 +108,9 @@ Slider.droppedFileTypes: ✓ dropFiles on Slider: the relay's drop report told t
 Slider.filesDropped: ✓ dropFiles on Slider: the relay's drop report told the driver's files, no drag WinUI began
 Slider.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Slider.presentationFrameChanged: ✅
-Space.area: ✅
-Space.dismissed: ✓ pressDown on Space: the relay's report of the press handed to the host, no pointer sent
-Space.layoutFrameChanged: ✅
+Spacer.area: ✅
+Spacer.dismissed: ✓ pressDown on Spacer: the relay's report of the press handed to the host, no pointer sent
+Spacer.layoutFrameChanged: ✅
 Spinner.area: ✅
 Spinner.dismissed: ✓ pressDown on Spinner: the relay's report of the press handed to the host, no pointer sent
 Spinner.layoutFrameChanged: ✅

@@ -113,7 +113,7 @@ final class WebPointerTests: XCTestCase {
                         .width(200).height(40)
                         .onTapped { taps += 1 }
                         .id("row")
-                    Space().height(2000)
+                    Spacer().height(2000)
                 }
             }
         }

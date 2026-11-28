@@ -17,9 +17,9 @@ ScrollView.stroke: ☑️ AppKit outlines a scroller in one color: a gradient dr
 SearchField.lineWidth: – AppKit's search field draws its own rounded field, which no outline replaces.
 SearchField.shape: – AppKit's search field draws its own rounded field, which no outline replaces.
 SearchField.stroke: – AppKit's search field draws its own rounded field, which no outline replaces.
-Space.lineWidth: ✅
-Space.shape: ✅
-Space.stroke: ✅
+Spacer.lineWidth: ✅
+Spacer.shape: ✅
+Spacer.stroke: ✅
 Surface.lineWidth: ✅
 Surface.shape: ✅
 Surface.stroke: ✅

@@ -23,10 +23,10 @@ extension UIKitRegistrations {
             stack.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
 
-        // A space is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
+        // A spacer is a box of its own the stack's arithmetic sizes, drawn as a layout's box; a separator in a stack is
         // a separator line.
-        // Design: docs/design/host/layout.md#a-space
-        registry.add(SpaceContract.self, create: { _ in UIKitZStackView() }) { space in
+        // Design: docs/design/host/layout.md#a-spacer
+        registry.add(SpacerContract.self, create: { _ in UIKitZStackView() }) { space in
             space.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
         registry.add(SeparatorContract.self, create: { _ in UIKitSeparatorView() })

@@ -36,7 +36,7 @@ SearchField.layoutFrame: ✅
 SearchField.translationY: ✓ read translationY of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityPresence: ✅
 Slider.rotation: ✓ read rotation of Slider: the host's own transform, checked against the layer it composed itself
-Space.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Spacer.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.minimumHeight: ✅

@@ -53,7 +53,7 @@ extension NodeType {
     static let separator = SeparatorContract.nodeType
     static let menuSeparator = MenuSeparatorContract.nodeType
     static let buttonMenu = ButtonMenuContract.nodeType
-    static let space = SpaceContract.nodeType
+    static let spacer = SpacerContract.nodeType
     static let surface = SurfaceContract.nodeType
     static let navigationStack = NavigationStackContract.nodeType
     static let titleView = TitleViewContract.nodeType

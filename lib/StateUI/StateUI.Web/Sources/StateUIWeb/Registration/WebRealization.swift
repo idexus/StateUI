@@ -169,7 +169,7 @@ enum WebRealization {
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
         .partial(BackgroundElementContract.background, on: SurfaceContract.self,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
-        .partial(BackgroundElementContract.background, on: SpaceContract.self,
+        .partial(BackgroundElementContract.background, on: SpacerContract.self,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
         .partial(BackgroundElementContract.background, on: MotionLayoutContract.self,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),

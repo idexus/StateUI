@@ -35,7 +35,7 @@ ScrollView.presentationFrame: ✅
 SearchField.rotation: ✓ read rotation of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityHint: ✅
 Slider.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-Space.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+Spacer.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Spinner.layoutDirection: ✅
 Stepper.height: ✅
 Stepper.scale: ✓ read scale of Stepper: the host's own transform, checked against the layer it composed itself

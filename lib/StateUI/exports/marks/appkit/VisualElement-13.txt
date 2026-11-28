@@ -34,8 +34,8 @@ Separator.minimumHeight: ✅
 Separator.minimumWidth: ✅
 Separator.scaleX: ✓ read scaleX of Separator: the host's own transform, checked against the layer it composed itself
 Slider.zIndex: ✅
-Space.opacity: ✅
-Space.rotationY: ✓ read rotationY of Space: the host's own transform, checked against the layer it composed itself
+Spacer.opacity: ✅
+Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityRole: ✅
 Stepper.accessibilityPresence: ✅
 Surface.maximumHeight: ✅

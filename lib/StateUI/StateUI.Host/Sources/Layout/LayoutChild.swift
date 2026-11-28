@@ -59,7 +59,7 @@
     /// The part of a ZStack's room the child stands in; the whole room where it names none.
     public var area: Area?
 
-    /// Whether the child grows along its stack into the room the others leave - a space.
+    /// Whether the child grows along its stack into the room the others leave - a spacer.
     public var grows = false
 
     /// How the child lays out words (`NodeType.laidOutWords`): its place travels no narrower than they need.

@@ -104,12 +104,12 @@ Separator.presentationFrameChanged: ✅
 Slider.area: ✅
 Slider.dismissed: ✓ pressDown on Slider: the relay's report of the press handed to the host, no pointer sent
 Slider.layoutFrameChanged: ✅
-Space.swipeDirections: ✓ pan on Space: the relay's report of the press dragged handed to the host, no pointer sent
-Space.swipeThreshold: ✓ pan on Space: the relay's report of the press dragged handed to the host, no pointer sent
-Space.swiped: ✓ pan on Space: the relay's report of the press dragged handed to the host, no pointer sent
-Space.tapCount: ✓ tap on Space: the relay's report of the tap handed to the host, no pointer sent
-Space.tapped: ✓ tap on Space: the relay's report of the tap handed to the host, no pointer sent
-Space.transitionID: ✅
+Spacer.swipeDirections: ✓ pan on Spacer: the relay's report of the press dragged handed to the host, no pointer sent
+Spacer.swipeThreshold: ✓ pan on Spacer: the relay's report of the press dragged handed to the host, no pointer sent
+Spacer.swiped: ✓ pan on Spacer: the relay's report of the press dragged handed to the host, no pointer sent
+Spacer.tapCount: ✓ tap on Spacer: the relay's report of the tap handed to the host, no pointer sent
+Spacer.tapped: ✓ tap on Spacer: the relay's report of the tap handed to the host, no pointer sent
+Spacer.transitionID: ✅
 Spinner.swipeDirections: ✓ pan on Spinner: the relay's report of the press dragged handed to the host, no pointer sent
 Spinner.swipeThreshold: ✓ pan on Spinner: the relay's report of the press dragged handed to the host, no pointer sent
 Spinner.swiped: ✓ pan on Spinner: the relay's report of the press dragged handed to the host, no pointer sent

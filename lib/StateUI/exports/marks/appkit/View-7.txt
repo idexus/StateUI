@@ -101,10 +101,10 @@ Slider.gridColumnSpan: ✅
 Slider.gridRowSpan: ✅
 Slider.layoutFrameChanged: ✅
 Slider.tapped: ✓ pressDown on Slider: handed to the host's recognizer or handler, no NSEvent sent
-Space.gridColumnSpan: ✅
-Space.gridRowSpan: ✅
-Space.layoutFrameChanged: ✅
-Space.tapped: ✓ pressDown on Space: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.gridColumnSpan: ✅
+Spacer.gridRowSpan: ✅
+Spacer.layoutFrameChanged: ✅
+Spacer.tapped: ✓ pressDown on Spacer: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.gridColumnSpan: ✅
 Spinner.gridRowSpan: ✅
 Spinner.layoutFrameChanged: ✅

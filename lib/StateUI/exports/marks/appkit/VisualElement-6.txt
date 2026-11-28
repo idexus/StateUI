@@ -38,7 +38,7 @@ SearchField.zIndex: ✅
 Separator.layoutDirection: ✅
 Slider.opacity: ✅
 Slider.rotationY: ✓ read rotationY of Slider: the host's own transform, checked against the layer it composed itself
-Space.accessibilityPresence: ✅
+Spacer.accessibilityPresence: ✅
 Spinner.ignoresInput: ✅
 Spinner.translationX: ✓ read translationX of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityHint: ✅

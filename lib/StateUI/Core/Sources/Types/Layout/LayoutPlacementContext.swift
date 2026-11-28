@@ -9,7 +9,7 @@
 ///         }
 ///     }
 /// Design: docs/design/views/motion-layout.md#measuring-a-view
-public struct LayoutContext<ID: Hashable> {
+public struct LayoutPlacementContext<ID: Hashable> {
     /// The room the layout stands in, from its own top left, at its size.
     public let bounds: Rect
 

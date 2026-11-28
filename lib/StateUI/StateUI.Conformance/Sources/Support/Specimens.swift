@@ -29,7 +29,7 @@
         case "Image": return dressing.dress(Bare(contract: ImageContract.self))
         case "ItemsView": return dressing.dress(ItemsView(0..<20) { Text("Item \($0)") }.width(240).height(160))
         case "MotionLayout":
-            return dressing.dress(AnyView(MotionLayout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Space() } placements: { _, _ in [] }))
+            return dressing.dress(AnyView(MotionLayout([Int](), parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() } placements: { _, _ in [] }))
         case "Text": return dressing.dress(Text())
         case "Line": return dressing.dress(Bare(contract: LineContract.self))
         case "Link": return dressing.dress(Link("Swift", address: "https://www.swift.org"))
@@ -44,7 +44,7 @@
         case "ScrollView": return dressing.dress(ScrollView())
         case "SearchField": return dressing.dress(Bare(contract: SearchFieldContract.self))
         case "Slider": return dressing.dress(Bare(contract: SliderContract.self))
-        case "Space": return dressing.dress(Space())
+        case "Spacer": return dressing.dress(Spacer())
         case "Stepper": return dressing.dress(Bare(contract: StepperContract.self))
         case "Switch": return dressing.dress(Bare(contract: SwitchContract.self))
         case "TextEditor": return dressing.dress(Bare(contract: TextEditorContract.self))

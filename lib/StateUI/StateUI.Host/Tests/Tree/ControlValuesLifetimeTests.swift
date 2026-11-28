@@ -30,7 +30,7 @@ final class ControlValuesLifetimeTests: XCTestCase {
         runtime.tree.apply(text, complete: false)
         XCTAssertEqual(saved?[TextElementContract.text], "Second")
 
-        runtime.tree.apply(HostPatch(id: .named("replacement"), type: SpaceContract.nodeType), complete: true)
+        runtime.tree.apply(HostPatch(id: .named("replacement"), type: SpacerContract.nodeType), complete: true)
         XCTAssertNil(released, "values handed to a control must not retain a removed element")
         XCTAssertNil(saved?[TextElementContract.text])
         XCTAssertEqual(saved?.changed(TextElementContract.text), true)

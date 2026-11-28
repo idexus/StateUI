@@ -17,9 +17,9 @@ ScrollView.stroke: ✅
 SearchField.lineWidth: ✓ read lineWidth of SearchField: the class of the host's style sheet the widget wears: GTK reads back no lineWidth
 SearchField.shape: ✓ read shape of SearchField: the class of the host's style sheet the widget wears: GTK reads back no shape
 SearchField.stroke: ✓ read stroke of SearchField: the class of the host's style sheet the widget wears: GTK reads back no stroke
-Space.lineWidth: ✅
-Space.shape: ✅
-Space.stroke: ✅
+Spacer.lineWidth: ✅
+Spacer.shape: ✅
+Spacer.stroke: ✅
 Surface.lineWidth: ✅
 Surface.shape: ✅
 Surface.stroke: ✅

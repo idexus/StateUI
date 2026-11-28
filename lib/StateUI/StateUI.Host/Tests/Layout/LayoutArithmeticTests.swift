@@ -38,7 +38,7 @@ final class LayoutArithmeticTests: XCTestCase {
         XCTAssertEqual(ExtentArithmetic.bounded(.nan, minimum: 5, maximum: nil), 5)
     }
 
-    /// A growing child - a space - takes the room its siblings leave along the stack, shared alike among several,
+    /// A growing child - a spacer - takes the room its siblings leave along the stack, shared alike among several,
     /// and none where nothing is left; it measures as no room of its own.
     func testAGrowingChildTakesTheRoomItsSiblingsLeave() {
         var space = Child(width: 0, height: 0)
@@ -81,7 +81,7 @@ final class LayoutArithmeticTests: XCTestCase {
         XCTAssertTrue(NodeType.viewlessTypes.contains(.menuSeparator))
         XCTAssertTrue(NodeType.menuTypes.contains(.menuSeparator))
         XCTAssertTrue(NodeType.viewlessTypes.contains(.menuItem))
-        XCTAssertFalse(NodeType.viewlessTypes.contains(.space))
+        XCTAssertFalse(NodeType.viewlessTypes.contains(.spacer))
     }
 
     /// A vertical stack sets shown children one under another; a hidden one takes no room and no spacing.

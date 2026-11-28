@@ -56,8 +56,8 @@ Separator.accessibilityPresence: ✅
 Separator.opacity: ✅
 Slider.layoutFrame: ✅
 Slider.rotationX: ✓ read rotationX of Slider: the host's own tip, checked against the projection it laid on the element
-Space.accessibilityHint: ✅
-Space.translationX: ✅
+Spacer.accessibilityHint: ✅
+Spacer.translationX: ✅
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.pivotY: ✅

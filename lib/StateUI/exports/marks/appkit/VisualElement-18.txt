@@ -42,8 +42,8 @@ ScrollView.scaleY: ✓ read scaleY of ScrollView: the host's own transform, chec
 SearchField.layoutDirection: ✅
 Separator.zIndex: ✅
 Slider.accessibilityValue: – AppKit's slider says its own number to assistive technology, over any value given.
-Space.layoutFrame: ✅
-Space.translationY: ✓ read translationY of Space: the host's own transform, checked against the layer it composed itself
+Spacer.layoutFrame: ✅
+Spacer.translationY: ✓ read translationY of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Stepper.rotation: ✓ read rotation of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.

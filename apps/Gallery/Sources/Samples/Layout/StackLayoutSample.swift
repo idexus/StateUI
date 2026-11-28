@@ -76,17 +76,17 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             Switch("On one baseline", isOn: $onBaseline)
                 .accessibilityIdentifier("stackLayout.baseline")
 
-            SectionTitle("Space")
+            SectionTitle("Spacer")
 
-            // A space takes the room the other children leave.
+            // A spacer takes the room the other children leave.
             HStack {
                 StackCell(text: "Draft")
-                if spaced { Space() }
+                if spaced { Spacer() }
                 StackCell(text: "Send")
             }
             .spacing(8)
 
-            Switch("Space", isOn: $spaced)
+            Switch("Spacer", isOn: $spaced)
                 .accessibilityIdentifier("stackLayout.spaced")
 
             SectionTitle("Short of room")
@@ -152,7 +152,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("`.horizontalAlignment` places a child across the room its stack gives it; `.firstBaseline` rests "
-            + "words of other sizes on one line. A `Space` takes the room its siblings leave; a row short of room "
+            + "words of other sizes on one line. A `Spacer` takes the room its siblings leave; a row short of room "
             + "takes it from its words, and `.wraps(true)` goes on onto further lines, each standing where "
             + "`.lineAlignment` says; a `Separator` draws the platform's line across its stack.")
             .fontSize(12)

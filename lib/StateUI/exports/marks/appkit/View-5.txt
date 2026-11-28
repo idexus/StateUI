@@ -102,10 +102,10 @@ Slider.area: ✅
 Slider.heldChanged: ✓ pressDown on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.layoutBody: ✅
 Slider.layoutFrameChanged: ✅
-Space.area: ✅
-Space.heldChanged: ✓ pressDown on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.layoutBody: ✅
-Space.layoutFrameChanged: ✅
+Spacer.area: ✅
+Spacer.heldChanged: ✓ pressDown on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.layoutBody: ✅
+Spacer.layoutFrameChanged: ✅
 Spinner.area: ✅
 Spinner.heldChanged: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.layoutBody: ✅

@@ -156,11 +156,11 @@
     /// of them.
     static let answeringByGestures: Set<String> = [
         "Spinner", "Capsule", "Ellipse", "Surface", "Grid", "HStack", "Image", "Line", "Path", "Polygon",
-        "Polyline", "ProgressBar", "Rectangle", "Space", "Text", "VStack", "ZStack",
+        "Polyline", "ProgressBar", "Rectangle", "Spacer", "Text", "VStack", "ZStack",
     ]
 
-    /// The layouts, a space and a surface drawing their own box, whose background may be a blur or glass.
-    static let boxes: Set<String> = ["Surface", "Grid", "HStack", "MotionLayout", "Space", "VStack", "ZStack"]
+    /// The layouts, a spacer and a surface drawing their own box, whose background may be a blur or glass.
+    static let boxes: Set<String> = ["Surface", "Grid", "HStack", "MotionLayout", "Spacer", "VStack", "ZStack"]
 
     /// A box's background is the blur the tree gives it and then the glass it changes it to - or what stands in for
     /// the glass, the blur as clear as it is, whose color a host that blurs nothing paints.

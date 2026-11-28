@@ -36,7 +36,7 @@ SearchField.opacity: ✅
 SearchField.rotationY: ✓ read rotationY of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityValue: ✅
 Slider.accessibilityPresence: ✅
-Space.accessibilityHint: ✅
+Spacer.accessibilityHint: ✅
 Spinner.pivotY: ✓ read pivotY of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅

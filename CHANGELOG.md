@@ -192,7 +192,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `Placement.lanes` are gone, and `Placement` is no `LaneValue`: a motion layout hands the host its views' places
   typed, so nothing reads a placement as twelve numbers any more. A `Placement` is what `placements:` answers, as
   before.
-- **A motion layout's arithmetic is handed a context.** `placements:` takes a `LayoutContext` in place of the room's
+- **A motion layout's arithmetic is handed a context.** `placements:` takes a `LayoutPlacementContext` in place of the room's
   `Rect`: the room is `context.bounds`, and `context.subviews` are the views, which the arithmetic may measure.
 
   ```swift
@@ -260,6 +260,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `BottomViewContract` and its node type `"BottomView"`; the bar a page's `.toolbar(.bottom)` items stand on is the one
   bottom bar. For a host, the place it stands in is `BottomViewPlace` and a page's is `chromeBottomView`, where they
   were `BottomBarPlace` and `chromeBottomBar`. The dictionary's page and every host's marks follow.
+- **A spacer says what it is.** The room that pushes along a stack is a `Spacer`, where it was a `Space` - "space"
+  stays the word of a coordinate space and the key: `Spacer()`, `Style<Spacer>`, its contract `SpacerContract` and its
+  node type `"Spacer"`. What a motion layout's placements are handed is a `LayoutPlacementContext`, beside the
+  `LayoutMeasurementContext` its measurement is handed, where it was a `LayoutContext`.
 - **For a host: a report says who wrote, and a movement's end says how.** `HostBoundary.report(_:through:origin:)`
   and `report(_:updating:through:at:origin:)` take a `WriteOrigin` - `.user` for a control the user moved,
   `.animation` for a frame, `.measurement` for a size read, `.program` for a halt the application asked for - and

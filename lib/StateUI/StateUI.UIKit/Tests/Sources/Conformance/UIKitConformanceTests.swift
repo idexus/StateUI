@@ -20,7 +20,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testMotionLayout() { conform(MotionLayoutFamily.self) }
     @MainActor func testCheckBox() { conform(CheckBoxFamily.self) }
     @MainActor func testColorPicker() { conform(ColorPickerFamily.self) }
-    @MainActor func testSpace() { conform(SpaceFamily.self) }
+    @MainActor func testSpacer() { conform(SpacerFamily.self) }
     @MainActor func testDatePicker() { conform(DatePickerFamily.self) }
     @MainActor func testEllipse() { conform(EllipseFamily.self) }
     @MainActor func testGrid() { conform(GridFamily.self) }

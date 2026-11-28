@@ -37,7 +37,7 @@ Separator.rotation: ✓ read rotation of Separator: the host's own transform, ch
 Slider.maximumHeight: ✅
 Slider.maximumWidth: ✅
 Slider.scaleY: ✓ read scaleY of Slider: the host's own transform, checked against the layer it composed itself
-Space.pivotX: ✓ read pivotX of Space: the host's own transform, checked against the layer it composed itself
+Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.zIndex: ✅
 Stepper.accessibilityActionPerformed: ✅
 Stepper.accessibilityActions: ✅

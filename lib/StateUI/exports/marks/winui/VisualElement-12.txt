@@ -51,8 +51,8 @@ SearchField.zIndex: ✅
 Separator.scale: ✅
 Separator.zIndex: ✅
 Slider.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-Space.accessibilityPresence: ✅
-Space.isVisible: ✅
+Spacer.accessibilityPresence: ✅
+Spacer.isVisible: ✅
 Spinner.accessibilityHint: ✅
 Spinner.translationX: ✅
 Stepper.ignoresInput: ✅

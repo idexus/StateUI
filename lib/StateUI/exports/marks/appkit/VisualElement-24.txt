@@ -38,7 +38,7 @@ SearchField.width: ✅
 Separator.accessibilityActionPerformed: ✅
 Separator.accessibilityActions: ✅
 Slider.accessibilityPresence: ✅
-Space.accessibilityRole: ✅
+Spacer.accessibilityRole: ✅
 Spinner.rotation: ✓ read rotation of Spinner: the host's own transform, checked against the layer it composed itself
 Stepper.ignoresInput: ✅
 Stepper.translationX: ✓ read translationX of Stepper: the host's own transform, checked against the layer it composed itself

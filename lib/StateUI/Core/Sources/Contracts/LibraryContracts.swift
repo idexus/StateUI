@@ -73,7 +73,7 @@
         PolylineContract.self,
         ProgressBarContract.self,
         RectangleContract.self, SceneContract.self, ScrollViewContract.self,
-        SearchFieldContract.self, SliderContract.self, SpaceContract.self, TextSpanContract.self,
+        SearchFieldContract.self, SliderContract.self, SpacerContract.self, TextSpanContract.self,
         TextSpansContract.self, SplitViewContract.self, StepperContract.self, SwitchContract.self,
         TabViewContract.self, TextEditorContract.self, TextFieldContract.self, TimePickerContract.self,
         TitleViewContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self, ToolbarLabelContract.self,

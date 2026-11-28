@@ -49,8 +49,8 @@ Separator.pointerEntered: ✓ hover on Separator: the relay's report of the poin
 Separator.pointerExited: ✓ hover on Separator: the relay's report of the pointer handed to the host, no pointer sent
 Slider.pointerEntered: ✓ hover on Slider: the relay's report of the pointer handed to the host, no pointer sent
 Slider.pointerExited: ✓ hover on Slider: the relay's report of the pointer handed to the host, no pointer sent
-Space.pointerEntered: ✓ hover on Space: the relay's report of the pointer handed to the host, no pointer sent
-Space.pointerExited: ✓ hover on Space: the relay's report of the pointer handed to the host, no pointer sent
+Spacer.pointerEntered: ✓ hover on Spacer: the relay's report of the pointer handed to the host, no pointer sent
+Spacer.pointerExited: ✓ hover on Spacer: the relay's report of the pointer handed to the host, no pointer sent
 Spinner.pointerEntered: ✓ hover on Spinner: the relay's report of the pointer handed to the host, no pointer sent
 Spinner.pointerExited: ✓ hover on Spinner: the relay's report of the pointer handed to the host, no pointer sent
 Stepper.pointerEntered: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent

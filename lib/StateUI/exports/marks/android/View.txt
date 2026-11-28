@@ -1049,48 +1049,48 @@ Slider.transition: ✅
 Slider.transitionID: ✅
 Slider.transitionScope: ✅
 Slider.verticalAlignment: ✅
-Space.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Space.area: ✅
-Space.dismissed: ✅
-Space.dragEnded: ✓ dragAndDrop on Space: the views' drag listeners' reports told by the driver, no drag started
-Space.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Space.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Space.dragStarting: ✓ dragAndDrop on Space: the views' drag listeners' reports told by the driver, no drag started
-Space.dragText: ✓ dragAndDrop on Space: the views' drag listeners' reports told by the driver, no drag started
-Space.dropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Space.droppedFileTypes: ✓ dropFiles on Space: the view's drag listener's report told the driver's documents, no drag started
-Space.filesDropped: ✓ dropFiles on Space: the view's drag listener's report told the driver's documents, no drag started
-Space.gridColumn: ✅
-Space.gridColumnSpan: ✅
-Space.gridRow: ✅
-Space.gridRowSpan: ✅
-Space.heldChanged: ✅
-Space.horizontalAlignment: ✅
-Space.interaction: ✅
-Space.isDraggable: ✓ dragAndDrop on Space: the views' drag listeners' reports told by the driver, no drag started
-Space.layoutBody: ✅
-Space.layoutFrameChanged: ✅
-Space.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
-Space.longPressed: ✅
-Space.margin: ✅
-Space.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-Space.panUpdated: ✅
-Space.pinchUpdated: ✅
-Space.pointerMoved: ✅
-Space.pointerPressed: ✅
-Space.pointerReleased: ✅
-Space.presentationFrameChanged: ✅
-Space.presentationSample: ✅
-Space.rotationUpdated: ✅
-Space.swipeDirections: ✅
-Space.swipeThreshold: ✅
-Space.swiped: ✅
-Space.tapCount: ✅
-Space.tapped: ✅
-Space.transition: ✅
-Space.transitionID: ✅
-Space.transitionScope: ✅
-Space.verticalAlignment: ✅
+Spacer.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Spacer.area: ✅
+Spacer.dismissed: ✅
+Spacer.dragEnded: ✓ dragAndDrop on Spacer: the views' drag listeners' reports told by the driver, no drag started
+Spacer.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Spacer.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Spacer.dragStarting: ✓ dragAndDrop on Spacer: the views' drag listeners' reports told by the driver, no drag started
+Spacer.dragText: ✓ dragAndDrop on Spacer: the views' drag listeners' reports told by the driver, no drag started
+Spacer.dropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Spacer.droppedFileTypes: ✓ dropFiles on Spacer: the view's drag listener's report told the driver's documents, no drag started
+Spacer.filesDropped: ✓ dropFiles on Spacer: the view's drag listener's report told the driver's documents, no drag started
+Spacer.gridColumn: ✅
+Spacer.gridColumnSpan: ✅
+Spacer.gridRow: ✅
+Spacer.gridRowSpan: ✅
+Spacer.heldChanged: ✅
+Spacer.horizontalAlignment: ✅
+Spacer.interaction: ✅
+Spacer.isDraggable: ✓ dragAndDrop on Spacer: the views' drag listeners' reports told by the driver, no drag started
+Spacer.layoutBody: ✅
+Spacer.layoutFrameChanged: ✅
+Spacer.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
+Spacer.longPressed: ✅
+Spacer.margin: ✅
+Spacer.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Spacer.panUpdated: ✅
+Spacer.pinchUpdated: ✅
+Spacer.pointerMoved: ✅
+Spacer.pointerPressed: ✅
+Spacer.pointerReleased: ✅
+Spacer.presentationFrameChanged: ✅
+Spacer.presentationSample: ✅
+Spacer.rotationUpdated: ✅
+Spacer.swipeDirections: ✅
+Spacer.swipeThreshold: ✅
+Spacer.swiped: ✅
+Spacer.tapCount: ✅
+Spacer.tapped: ✅
+Spacer.transition: ✅
+Spacer.transitionID: ✅
+Spacer.transitionScope: ✅
+Spacer.verticalAlignment: ✅
 Spinner.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Spinner.area: ✅
 Spinner.dismissed: ✅

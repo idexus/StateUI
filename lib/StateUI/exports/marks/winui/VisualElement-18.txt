@@ -53,8 +53,8 @@ Separator.accessibilityActionPerformed: – UI Automation offers no action of an
 Separator.accessibilityActions: – UI Automation offers no action of an application's own words.
 Slider.accessibilityPresence: ✅
 Slider.opacity: ✅
-Space.layoutFrame: ✅
-Space.rotationX: ✓ read rotationX of Space: the host's own tip, checked against the projection it laid on the element
+Spacer.layoutFrame: ✅
+Spacer.rotationX: ✓ read rotationX of Spacer: the host's own tip, checked against the projection it laid on the element
 Spinner.accessibilityHeading: ✅
 Stepper.accessibilityHint: ✅
 Stepper.translationX: ✅

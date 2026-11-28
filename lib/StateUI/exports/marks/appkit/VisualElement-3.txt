@@ -38,7 +38,7 @@ SearchField.ignoresInput: ✅
 SearchField.translationX: ✓ read translationX of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Slider.pivotY: ✓ read pivotY of Slider: the host's own transform, checked against the layer it composed itself
-Space.accessibilityAdjusted: ✅
+Spacer.accessibilityAdjusted: ✅
 Spinner.height: ✅
 Spinner.scale: ✓ read scale of Spinner: the host's own transform, checked against the layer it composed itself
 Spinner.width: ✅

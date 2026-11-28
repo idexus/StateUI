@@ -50,8 +50,8 @@ SearchField.accessibilityValue: – A WinUI control says its own value to assist
 Separator.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Slider.accessibilityPresence: ✅
 Slider.isVisible: ✅
-Space.ignoresInput: ✅
-Space.rotation: ✅
+Spacer.ignoresInput: ✅
+Spacer.rotation: ✅
 Spinner.tooltip: ✅
 Stepper.accessibilityLabel: ✅
 Stepper.scaleY: ✅

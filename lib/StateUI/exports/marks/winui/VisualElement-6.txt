@@ -51,8 +51,8 @@ Separator.layoutDirection: ✓ read layoutDirection of Separator: the direction 
 Separator.width: ✅
 Slider.presentationFrame: ✅
 Slider.rotationY: ✓ read rotationY of Slider: the host's own tip, checked against the projection it laid on the element
-Space.accessibilityRole: ✅
-Space.translationY: ✅
+Spacer.accessibilityRole: ✅
+Spacer.translationY: ✅
 Spinner.ignoresInput: not realized
 Spinner.rotation: ✅
 Stepper.accessibilityHeading: ✅

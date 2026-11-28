@@ -38,7 +38,7 @@ SearchField.presentationFrame: ✅
 Separator.accessibilityPresence: ✅
 Slider.isVisible: ✅
 Slider.rotationX: ✓ read rotationX of Slider: the host's own transform, checked against the layer it composed itself
-Space.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+Spacer.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.scaleY: ✓ read scaleY of Spinner: the host's own transform, checked against the layer it composed itself

@@ -824,39 +824,39 @@ Slider.translationX: ✓ read translationX of Slider: the host's own transform: 
 Slider.translationY: ✓ read translationY of Slider: the host's own transform: GTK reads back no part of one
 Slider.width: ✅
 Slider.zIndex: ✅
-Space.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
-Space.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
-Space.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Space.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
-Space.accessibilityHint: ✅
-Space.accessibilityLabel: ✅
-Space.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
-Space.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
-Space.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
-Space.height: ✅
-Space.ignoresInput: ✅
-Space.isVisible: ✅
-Space.layoutDirection: ✅
-Space.layoutFrame: ✅
-Space.maximumHeight: ✅
-Space.maximumWidth: ✅
-Space.minimumHeight: ✅
-Space.minimumWidth: ✅
-Space.opacity: ✅
-Space.pivotX: ✓ read pivotX of Space: the host's own transform: GTK reads back no part of one
-Space.pivotY: ✓ read pivotY of Space: the host's own transform: GTK reads back no part of one
-Space.presentationFrame: ✅
-Space.rotation: ✓ read rotation of Space: the host's own transform: GTK reads back no part of one
-Space.rotationX: ✓ read rotationX of Space: the host's own transform: GTK reads back no part of one
-Space.rotationY: ✓ read rotationY of Space: the host's own transform: GTK reads back no part of one
-Space.scale: ✓ read scale of Space: the host's own transform: GTK reads back no part of one
-Space.scaleX: ✓ read scaleX of Space: the host's own transform: GTK reads back no part of one
-Space.scaleY: ✓ read scaleY of Space: the host's own transform: GTK reads back no part of one
-Space.tooltip: ✅
-Space.translationX: ✓ read translationX of Space: the host's own transform: GTK reads back no part of one
-Space.translationY: ✓ read translationY of Space: the host's own transform: GTK reads back no part of one
-Space.width: ✅
-Space.zIndex: ✅
+Spacer.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
+Spacer.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
+Spacer.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
+Spacer.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Spacer.accessibilityHint: ✅
+Spacer.accessibilityLabel: ✅
+Spacer.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
+Spacer.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
+Spacer.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
+Spacer.height: ✅
+Spacer.ignoresInput: ✅
+Spacer.isVisible: ✅
+Spacer.layoutDirection: ✅
+Spacer.layoutFrame: ✅
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.opacity: ✅
+Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.presentationFrame: ✅
+Spacer.rotation: ✓ read rotation of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.rotationX: ✓ read rotationX of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.scale: ✓ read scale of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.scaleX: ✓ read scaleX of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.scaleY: ✓ read scaleY of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.tooltip: ✅
+Spacer.translationX: ✓ read translationX of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.translationY: ✓ read translationY of Spacer: the host's own transform: GTK reads back no part of one
+Spacer.width: ✅
+Spacer.zIndex: ✅
 Spinner.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Spinner.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Spinner.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

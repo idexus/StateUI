@@ -1049,48 +1049,48 @@ Slider.transition: ✅
 Slider.transitionID: ✅
 Slider.transitionScope: ✅
 Slider.verticalAlignment: ✅
-Space.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.area: ✅
-Space.dismissed: ✅
-Space.dragEnded: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dragStarting: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dragText: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.droppedFileTypes: ✓ dropFiles on Space: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Space.filesDropped: ✓ dropFiles on Space: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Space.gridColumn: ✅
-Space.gridColumnSpan: ✅
-Space.gridRow: ✅
-Space.gridRowSpan: ✅
-Space.heldChanged: ✅
-Space.horizontalAlignment: ✅
-Space.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
-Space.isDraggable: ✓ dragAndDrop on Space: the DOM's drag events dispatched by the driver, no drag the browser began
-Space.layoutBody: ✅
-Space.layoutFrameChanged: ✅
-Space.longPressDuration: ✓ read longPressDuration of Space: the relay's own wait: a page hears no long press of the browser's
-Space.longPressed: ✅
-Space.margin: ✅
-Space.panTouchCount: ✅
-Space.panUpdated: ✅
-Space.pinchUpdated: ✅
-Space.pointerMoved: ✅
-Space.pointerPressed: ✅
-Space.pointerReleased: ✅
-Space.presentationFrameChanged: ✅
-Space.presentationSample: ✅
-Space.rotationUpdated: ✅
-Space.swipeDirections: ✅
-Space.swipeThreshold: ✅
-Space.swiped: ✅
-Space.tapCount: ✅
-Space.tapped: ✅
-Space.transition: ✅
-Space.transitionID: ✅
-Space.transitionScope: ✅
-Space.verticalAlignment: ✅
+Spacer.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.area: ✅
+Spacer.dismissed: ✅
+Spacer.dragEnded: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dragStarting: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dragText: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.dropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.droppedFileTypes: ✓ dropFiles on Spacer: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Spacer.filesDropped: ✓ dropFiles on Spacer: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Spacer.gridColumn: ✅
+Spacer.gridColumnSpan: ✅
+Spacer.gridRow: ✅
+Spacer.gridRowSpan: ✅
+Spacer.heldChanged: ✅
+Spacer.horizontalAlignment: ✅
+Spacer.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Spacer.isDraggable: ✓ dragAndDrop on Spacer: the DOM's drag events dispatched by the driver, no drag the browser began
+Spacer.layoutBody: ✅
+Spacer.layoutFrameChanged: ✅
+Spacer.longPressDuration: ✓ read longPressDuration of Spacer: the relay's own wait: a page hears no long press of the browser's
+Spacer.longPressed: ✅
+Spacer.margin: ✅
+Spacer.panTouchCount: ✅
+Spacer.panUpdated: ✅
+Spacer.pinchUpdated: ✅
+Spacer.pointerMoved: ✅
+Spacer.pointerPressed: ✅
+Spacer.pointerReleased: ✅
+Spacer.presentationFrameChanged: ✅
+Spacer.presentationSample: ✅
+Spacer.rotationUpdated: ✅
+Spacer.swipeDirections: ✅
+Spacer.swipeThreshold: ✅
+Spacer.swiped: ✅
+Spacer.tapCount: ✅
+Spacer.tapped: ✅
+Spacer.transition: ✅
+Spacer.transitionID: ✅
+Spacer.transitionScope: ✅
+Spacer.verticalAlignment: ✅
 Spinner.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Spinner.area: ✅
 Spinner.dismissed: ✅

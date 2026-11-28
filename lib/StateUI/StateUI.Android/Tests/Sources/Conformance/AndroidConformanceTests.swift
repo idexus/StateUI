@@ -39,7 +39,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testItemsView", testItemsView),
             ("testSearchField", testSearchField),
             ("testSlider", testSlider),
-            ("testSpace", testSpace),
+            ("testSpacer", testSpacer),
             ("testStepper", testStepper),
             ("testSwitch", testSwitch),
             ("testTextEditor", testTextEditor),
@@ -137,7 +137,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testMotionLayout() throws { try conform(MotionLayoutFamily.self) }
     func testCheckBox() throws { try conform(CheckBoxFamily.self) }
     func testColorPicker() throws { try conform(ColorPickerFamily.self) }
-    func testSpace() throws { try conform(SpaceFamily.self) }
+    func testSpacer() throws { try conform(SpacerFamily.self) }
     func testDatePicker() throws { try conform(DatePickerFamily.self) }
     func testEllipse() throws { try conform(EllipseFamily.self) }
     func testGrid() throws { try conform(GridFamily.self) }

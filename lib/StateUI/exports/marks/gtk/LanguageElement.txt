@@ -24,7 +24,7 @@ ScrollView.language: – GTK gives a widget no language of its own: Orca reads i
 SearchField.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Separator.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Slider.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
-Space.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
+Spacer.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Spinner.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Stepper.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Surface.language: – GTK gives a widget no language of its own: Orca reads it in the system's.

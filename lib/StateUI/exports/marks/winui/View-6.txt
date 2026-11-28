@@ -106,11 +106,11 @@ Separator.panUpdated: ✓ pan on Separator: the relay's report of the press drag
 Slider.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Slider.layoutBody: ✅
 Slider.presentationSample: ✅
-Space.gridColumn: ✅
-Space.gridRow: ✅
-Space.layoutFrameChanged: ✅
-Space.tapped: ✓ pressDown on Space: the relay's report of the press handed to the host, no pointer sent
-Space.transition: ✅
+Spacer.gridColumn: ✅
+Spacer.gridRow: ✅
+Spacer.layoutFrameChanged: ✅
+Spacer.tapped: ✓ pressDown on Spacer: the relay's report of the press handed to the host, no pointer sent
+Spacer.transition: ✅
 Spinner.gridColumn: ✅
 Spinner.gridRow: ✅
 Spinner.layoutFrameChanged: ✅

@@ -42,8 +42,8 @@ ScrollView.scaleX: ✓ read scaleX of ScrollView: the host's own transform, chec
 SearchField.accessibilityPresence: ✅
 Separator.presentationFrame: ✅
 Slider.accessibilityRole: ✅
-Space.ignoresInput: ✅
-Space.translationX: ✓ read translationX of Space: the host's own transform, checked against the layer it composed itself
+Spacer.ignoresInput: ✅
+Spacer.translationX: ✓ read translationX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Stepper.pivotY: ✓ read pivotY of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.zIndex: ✅

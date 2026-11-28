@@ -53,7 +53,7 @@ Separator.layoutFrame: ✅
 Separator.rotationX: ✓ read rotationX of Separator: the host's own tip, checked against the projection it laid on the element
 Slider.accessibilityHint: ✅
 Slider.translationX: ✅
-Space.tooltip: ✅
+Spacer.tooltip: ✅
 Spinner.accessibilityHeading: ✅
 Spinner.scaleX: ✅
 Stepper.maximumHeight: ✅

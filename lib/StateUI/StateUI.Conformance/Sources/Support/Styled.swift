@@ -43,7 +43,7 @@ enum Styled {
             dimmed(ScrollView.self)
             dimmed(SearchField.self)
             dimmed(Slider.self)
-            dimmed(Space.self)
+            dimmed(Spacer.self)
             dimmed(Surface.self)
             dimmed(Stepper.self)
             dimmed(Switch.self)
@@ -90,6 +90,6 @@ struct WearsStyledSheet: View {
 
     var body: some View {
         let application = self.application
-        return Space().onCreated { application.styles = Styled.sheet }
+        return Spacer().onCreated { application.styles = Styled.sheet }
     }
 }

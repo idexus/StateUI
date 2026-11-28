@@ -128,11 +128,11 @@ Slider.swipeThreshold: ✓ pan on Slider: handed to the host's recognizer or han
 Slider.swiped: ✓ pan on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.tapped: ✓ pressDown on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.transition: ✅
-Space.swipeDirections: ✓ pan on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.swipeThreshold: ✓ pan on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.swiped: ✓ pan on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.tapped: ✓ pressDown on Space: handed to the host's recognizer or handler, no NSEvent sent
-Space.transition: ✅
+Spacer.swipeDirections: ✓ pan on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.swipeThreshold: ✓ pan on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.swiped: ✓ pan on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.tapped: ✓ pressDown on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.transition: ✅
 Spinner.swipeDirections: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.swipeThreshold: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.swiped: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent

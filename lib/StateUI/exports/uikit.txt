@@ -255,7 +255,7 @@ Slider
   pressed()
   released()
   valueChanged()
-Space
+Spacer
   background
   lineWidth
   shape

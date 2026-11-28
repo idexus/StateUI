@@ -157,7 +157,7 @@ A row with less room than its shown children, their margins and the spacing
 need takes it from its words: a label (`LaidOutWords.bare`) that states no
 width of its own (`LayoutValues.yieldsInARow`) shares what the others leave
 with the other labels, in proportion to their natural widths and within
-their bounds; every other child keeps its natural width, and a space has
+their bounds; every other child keeps its natural width, and a spacer has
 none left (`StackArithmetic.rowWidths`). A label narrowed is measured again
 at its width, so its words wrap to it, and a row measured for a width works
 its labels out at the widths it would place them at: it is as tall as they
@@ -208,19 +208,19 @@ once measured, WinUI a text block's `BaselineOffset` below its border, GTK a
 widget's natural baseline as `gtk_widget_measure` answers it; the Web lays a
 row out as the browser's flexbox, `align-self: first baseline`.
 
-## A space
+## A spacer
 
-A child that grows - a `Space` - takes the room the stack's shown children
+A child that grows - a `Spacer` - takes the room the stack's shown children
 leave along its axis: the stack's length less their natural lengths, their
-margins and the spacing, shared alike among the spaces, none where nothing is
+margins and the spacing, shared alike among the spacers, none where nothing is
 left. It measures as no room of its own, so a stack sized by its children
-leaves it none, and its least and most lengths still bound it. A space that
+leaves it none, and its least and most lengths still bound it. A spacer that
 states its length along the axis grows no more: it is a child of that length
 like any other (`LayoutValues.grows(along:)`). The arithmetic is the host
-layer's, so the room a space takes is the same on every host. The Web hands
-its stacks to the browser, so there the same rule is written as CSS: a space
+layer's, so the room a spacer takes is the same on every host. The Web hands
+its stacks to the browser, so there the same rule is written as CSS: a spacer
 is a flex item growing from nothing (`flex: 1 1 0`), which the browser shares
-alike. Each host stands a space in the view its `ZStack` stands in, so what it
+alike. Each host stands a spacer in the view its `ZStack` stands in, so what it
 is made of, its outline and its shape are drawn as a surface's are.
 
 ## A surface

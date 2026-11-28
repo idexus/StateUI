@@ -17,9 +17,9 @@ ScrollView.stroke: ✅
 SearchField.lineWidth: ✅
 SearchField.shape: ✅
 SearchField.stroke: ✅
-Space.lineWidth: ✅
-Space.shape: ✅
-Space.stroke: ✅
+Spacer.lineWidth: ✅
+Spacer.shape: ✅
+Spacer.stroke: ✅
 Surface.lineWidth: ✅
 Surface.shape: ✅
 Surface.stroke: ✅

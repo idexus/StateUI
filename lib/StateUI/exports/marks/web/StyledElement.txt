@@ -24,7 +24,7 @@ ScrollView.style: ✅
 SearchField.style: ✅
 Separator.style: ✅
 Slider.style: ✅
-Space.style: ✅
+Spacer.style: ✅
 Spinner.style: ✅
 Stepper.style: ✅
 Surface.style: ✅

@@ -120,11 +120,11 @@ Slider.dropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by t
 Slider.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Slider.layoutFrameChanged: ✅
 Slider.margin: ✅
-Space.heldChanged: ✓ pressDown on Space: the relay's report of the press handed to the host, no pointer sent
-Space.horizontalAlignment: ✅
-Space.layoutFrameChanged: ✅
-Space.transition: ✅
-Space.verticalAlignment: ✅
+Spacer.heldChanged: ✓ pressDown on Spacer: the relay's report of the press handed to the host, no pointer sent
+Spacer.horizontalAlignment: ✅
+Spacer.layoutFrameChanged: ✅
+Spacer.transition: ✅
+Spacer.verticalAlignment: ✅
 Spinner.heldChanged: ✓ pressDown on Spinner: the relay's report of the press handed to the host, no pointer sent
 Spinner.horizontalAlignment: ✅
 Spinner.layoutFrameChanged: ✅

@@ -1,9 +1,9 @@
 import StateUI
 
-/// A surface: the room it is offered, made of a material in its shape - or clear, for the hand; beside it, a space.
+/// A surface: the room it is offered, made of a material in its shape - or clear, for the hand; beside it, a spacer.
 struct SurfaceSample: SampleContent, ExampleContent {
     // listing: SurfaceSample
-    /// Whether the room between the words is a space rather than a surface.
+    /// Whether the room between the words is a spacer rather than a surface.
     @State private var spaced = false
 
     /// How many taps the clear surface heard.
@@ -11,7 +11,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
     // listing: end
 
     static let id = "surface"
-    static let title = "Surface and space"
+    static let title = "Surface and spacer"
     static let summary = "Room made of a color, a gradient, a blur or glass: the room offered, or the room left."
 
     // listing: SurfaceSample keep
@@ -20,11 +20,11 @@ struct SurfaceSample: SampleContent, ExampleContent {
             SectionTitle("Offered or left")
 
             // Along a stack a surface is as long as it says: the one between the words says nothing, so it gets no
-            // room and is gone; the one at the foot says 24 and stands 24 tall. A space pushes, taking the rest.
+            // room and is gone; the one at the foot says 24 and stands 24 tall. A spacer pushes, taking the rest.
             VStack {
                 Text("Top")
                 if spaced {
-                    Space()
+                    Spacer()
                         .background(Palette.accent)
                         .shape(.roundedRectangle(10))
                 } else {
@@ -39,7 +39,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
             .spacing(8)
             .height(160)
 
-            Switch("A space, not a surface", isOn: $spaced)
+            Switch("A spacer, not a surface", isOn: $spaced)
                 .accessibilityIdentifier("surface.spaced")
 
             SectionTitle("Across")
@@ -105,7 +105,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("A `Surface` is made of what it is given - a color, a gradient, a blur or glass - in its box's "
-            + "shape, outlined where it says so, and takes the room it is offered. A `Space` pushes: in a "
+            + "shape, outlined where it says so, and takes the room it is offered. A `Spacer` pushes: in a "
             + "stack it takes the room the others leave, and it may be drawn alike.")
             .fontSize(12)
             .textColor(Palette.subtle)

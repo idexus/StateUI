@@ -137,7 +137,7 @@ enum GTKRealization {
         .complete(BackgroundElementContract.background, on: VStackContract.self),
         .complete(BackgroundElementContract.background, on: ZStackContract.self),
         .complete(BackgroundElementContract.background, on: SurfaceContract.self),
-        .complete(BackgroundElementContract.background, on: SpaceContract.self),
+        .complete(BackgroundElementContract.background, on: SpacerContract.self),
         .complete(BackgroundElementContract.background, on: MotionLayoutContract.self),
         .complete(MotionLayoutContract.itemDismissed),
         .complete(MotionLayoutContract.itemDragUpdated),

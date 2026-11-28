@@ -48,8 +48,8 @@ Separator.accessibilityAdjusted: – UI Automation steps a range by its numbers,
 Slider.height: ✅
 Slider.layoutDirection: ✅
 Slider.width: ✅
-Space.presentationFrame: ✅
-Space.rotationY: ✓ read rotationY of Space: the host's own tip, checked against the projection it laid on the element
+Spacer.presentationFrame: ✅
+Spacer.rotationY: ✓ read rotationY of Spacer: the host's own tip, checked against the projection it laid on the element
 Spinner.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Spinner.isVisible: ✅
 Stepper.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
