@@ -128,7 +128,7 @@ enum WebCSS {
     /// held fixed where the look gives none.
     /// Design: docs/design/platforms/web/controls.md#a-text-role
     static func font(_ look: TextLook) -> [(String, String?)] {
-        let (size, weight) = look.standing(styleSize: look.style?.webSize, styleWeight: look.style?.webWeight)
+        let (size, weight) = look.standing(roleSize: look.role?.webSize, roleWeight: look.role?.webWeight)
         return [("font-size", look.scales ? size.map(rems) : pixels(size) ?? "var(--stateui-words-fixed)"),
                 ("font-weight", weight.map { String($0.number) }),
                 ("font-style", look.attributesGiven ? (look.attributes.contains(.italic) ? "italic" : "normal") : nil),

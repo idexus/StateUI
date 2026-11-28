@@ -236,7 +236,7 @@ final class AndroidActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
+                alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
             return true
         }

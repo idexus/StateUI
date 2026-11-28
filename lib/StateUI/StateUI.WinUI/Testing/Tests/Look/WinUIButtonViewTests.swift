@@ -93,7 +93,7 @@ final class WinUIButtonViewTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     Button("Go")
-                    Button("Send").icon("test_wide.png").iconPosition(.end)
+                    Button("Send").icon("test_wide.png").iconSide(.end)
                 }
             }
             let buttons = host.views(WinUIButtonView.self)

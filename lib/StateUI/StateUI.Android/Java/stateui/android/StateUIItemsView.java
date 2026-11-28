@@ -173,8 +173,8 @@ final class StateUIItemsView extends RecyclerView {
         });
     }
 
-    /** Scrolls until the item of `identity` stands where `anchor` says, gliding there or not. */
-    void scrollToItem(String identity, int anchor, boolean animated) {
+    /** Scrolls until the item of `identity` stands where `alignment` says, gliding there or not. */
+    void scrollToItem(String identity, int alignment, boolean animated) {
         change(() -> {
             Integer position = positions.get(identity);
             LinearLayoutManager manager = (LinearLayoutManager) getLayoutManager();
@@ -184,40 +184,40 @@ final class StateUIItemsView extends RecyclerView {
             // - come a moment ago past the end - is laid out first, a room beyond the list's own, and glides there.
             if (animated && isLaidOut() && getChildCount() > 0) {
                 if (!hasPendingAdapterUpdates() && manager.findViewByPosition(position) != null) {
-                    glide(position, anchor);
+                    glide(position, alignment);
                     return;
                 }
                 reaching = true;
                 settling = () -> {
                     reaching = false;
-                    glide(position, anchor);
+                    glide(position, alignment);
                 };
                 requestLayout();
                 return;
             }
             if (manager.findViewByPosition(position) != null) {
-                settle(position, anchor);
+                settle(position, alignment);
                 return;
             }
             // Far off, the item is brought to the start first, and stood where it was asked once it is laid out.
             int first = manager.findFirstVisibleItemPosition();
-            int standing = anchor == NEAREST ? (position < first ? START : END) : anchor;
+            int standing = alignment == NEAREST ? (position < first ? START : END) : alignment;
             manager.scrollToPositionWithOffset(position, 0);
             settling = () -> settle(position, standing);
         });
     }
 
     /**
-     * Glides until the item at `position` stands where `anchor` says: by the recycler's own glide over a distance where
+     * Glides until the item at `position` stands where `alignment` says: by the recycler's own glide over a distance where
      * it is laid out, else flying there by a smooth scroller that stands it as it comes.
      */
-    private void glide(int position, int anchor) {
+    private void glide(int position, int alignment) {
         LinearLayoutManager manager = (LinearLayoutManager) getLayoutManager();
         View shown = manager == null ? null : manager.findViewByPosition(position);
         if (shown != null) {
             int dt = shape == ROW
-                    ? distance(shown.getLeft(), shown.getRight(), getPaddingLeft(), getWidth() - getPaddingRight(), anchor)
-                    : distance(shown.getTop(), shown.getBottom(), getPaddingTop(), getHeight() - getPaddingBottom(), anchor);
+                    ? distance(shown.getLeft(), shown.getRight(), getPaddingLeft(), getWidth() - getPaddingRight(), alignment)
+                    : distance(shown.getTop(), shown.getBottom(), getPaddingTop(), getHeight() - getPaddingBottom(), alignment);
             if (dt != 0) smoothScrollBy(shape == ROW ? -dt : 0, shape == ROW ? 0 : -dt);
             return;
         }
@@ -225,7 +225,7 @@ final class StateUIItemsView extends RecyclerView {
         LinearSmoothScroller scroller = new LinearSmoothScroller(getContext()) {
             @Override
             public int calculateDtToFit(int viewStart, int viewEnd, int boxStart, int boxEnd, int snap) {
-                return distance(viewStart, viewEnd, boxStart, boxEnd, anchor);
+                return distance(viewStart, viewEnd, boxStart, boxEnd, alignment);
             }
         };
         scroller.setTargetPosition(position);
@@ -382,24 +382,24 @@ final class StateUIItemsView extends RecyclerView {
         return grid;
     }
 
-    /** Stands the item at `position`, laid out, where `anchor` says. */
-    private void settle(int position, int anchor) {
+    /** Stands the item at `position`, laid out, where `alignment` says. */
+    private void settle(int position, int alignment) {
         View shown = getLayoutManager().findViewByPosition(position);
         if (shown == null) return;
         boolean across = shape == ROW;
         int dt = across
-                ? distance(shown.getLeft(), shown.getRight(), getPaddingLeft(), getWidth() - getPaddingRight(), anchor)
-                : distance(shown.getTop(), shown.getBottom(), getPaddingTop(), getHeight() - getPaddingBottom(), anchor);
+                ? distance(shown.getLeft(), shown.getRight(), getPaddingLeft(), getWidth() - getPaddingRight(), alignment)
+                : distance(shown.getTop(), shown.getBottom(), getPaddingTop(), getHeight() - getPaddingBottom(), alignment);
         if (dt != 0) scrollAlong(-dt);
     }
 
-    /** How far the item from `start` to `end` moves to stand where `anchor` says in the room from `boxStart` to `boxEnd`. */
-    private int distance(int start, int end, int boxStart, int boxEnd, int anchor) {
+    /** How far the item from `start` to `end` moves to stand where `alignment` says in the room from `boxStart` to `boxEnd`. */
+    private int distance(int start, int end, int boxStart, int boxEnd, int alignment) {
         if (shape == ROW && getLayoutDirection() == LAYOUT_DIRECTION_RTL) {
             int width = getWidth();
-            return -StateUIHost.itemsDistance(view, anchor, width - end, width - start, width - boxEnd, width - boxStart);
+            return -StateUIHost.itemsDistance(view, alignment, width - end, width - start, width - boxEnd, width - boxStart);
         }
-        return StateUIHost.itemsDistance(view, anchor, start, end, boxStart, boxEnd);
+        return StateUIHost.itemsDistance(view, alignment, start, end, boxStart, boxEnd);
     }
 
     /** Tells the Swift view the items in view, once the scroll or the layout under way is over. */

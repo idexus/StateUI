@@ -152,7 +152,7 @@ final class AppKitActToolkit: ActToolkit {
             case (.scrollTo, let items as AppKitItemsView):
                 items.scroll(
                     to: call.arguments.value(1)?.string ?? "",
-                    anchor: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
+                    alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
             case (.moveToRegion, let map as MapKitView):
                 guard let region = call.arguments.value(1).flatMap(MapRegion.init(memberValue:)) else {
                     core.fail(call, "moveToRegion was given no region", log: { AppKitRuntime.log.error($0) })

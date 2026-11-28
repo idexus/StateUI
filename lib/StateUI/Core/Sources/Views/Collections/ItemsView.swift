@@ -314,7 +314,7 @@ extension ItemsView {
     ///     @Aim(ItemsView<Int>.self) private var list
     ///
     ///     ItemsView(0..<500) { Text("Row \($0)") }.aim(list)
-    ///     Button("Top").onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, anchor: .start) }
+    ///     Button("Top").onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
     public func aim(_ aim: Aim<Self>) -> Self {
         var copy = self
         copy.aimed = aim

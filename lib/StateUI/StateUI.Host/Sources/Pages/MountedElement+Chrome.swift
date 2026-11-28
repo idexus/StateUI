@@ -133,8 +133,8 @@ extension MountedElement {
     }
 
     /// How this element's bar's buttons stand, found as its bar's colors; `.automatic` where none is declared.
-    public var barButtonStyle: ToolbarStyle {
-        barValue(.barButtonStyle)?.enumeration.flatMap(ToolbarStyle.init(rawValue:)) ?? .automatic
+    public var barButtonStyle: BarButtonStyle {
+        barValue(.barButtonStyle)?.enumeration.flatMap(BarButtonStyle.init(rawValue:)) ?? .automatic
     }
 
     /// How what scrolls under this element's bar shows at its edge, found as its bar's colors; `.automatic` where

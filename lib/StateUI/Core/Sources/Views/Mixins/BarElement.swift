@@ -61,7 +61,7 @@ extension BarElement {
     }
 
     /// `barButtonStyle` from a state, `$x`: the host shows each new look as it stands.
-    public func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Modified {
+    public func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Modified {
         twin(BarElementContract.barButtonStyle, by: state)
     }
 
@@ -86,7 +86,7 @@ extension BarElement {
     /// over. Native bars keep their platform's buttons.
     ///
     ///     .barButtonStyle(.plain)
-    public func barButtonStyle(_ value: ToolbarStyle) -> Modified {
+    public func barButtonStyle(_ value: BarButtonStyle) -> Modified {
         setValue(BarElementContract.barButtonStyle, value)
     }
 

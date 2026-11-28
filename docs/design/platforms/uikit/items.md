@@ -19,7 +19,7 @@ the tree selects is selected inside `ProgramWrite` and told nobody. An item
 opened is the collection's primary action, which a tap performs - but not in
 a choice of many (`ItemsTap.opens`): where UIKit performs a primary action, a
 tap chooses the item alone instead of adding it to the choice.
-`scrollTo` stands the item where its anchor says ([scrolling to an
+`scrollTo` stands the item where its alignment says ([scrolling to an
 item](#scrolling-to-an-item)). The end reached is watched as the collection
 scrolls and lays out.
 
@@ -94,7 +94,7 @@ gives it its entry back.
 
 ## Scrolling to an item
 
-`scrollTo` stands the item where its anchor says, by the host layer's rule
+`scrollTo` stands the item where its alignment says, by the host layer's rule
 (`ScrollAlignment.place`), from the item's frame as the layout holds it, within
 the room the collection's insets leave and within its reach - gliding there
 unless the user asks for less motion; nearest scrolls only where the item is

@@ -14,12 +14,12 @@ final class WinUIScrollDocument: WinUILayoutView {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
 
-    var axes = Orientations.vertical {
-        didSet { if axes != oldValue { invalidateMeasurements() } }
+    var orientations = Orientations.vertical {
+        didSet { if orientations != oldValue { invalidateMeasurements() } }
     }
 
     override func contentSize(width: Double?) -> Size {
-        ScrollArithmetic.contentSize(of: items.first, padding: padding, axes: axes, width: width)
+        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width)
     }
 
     /// Its own size is the document's: never smaller than the viewport, which the scroller sees to.
@@ -27,7 +27,7 @@ final class WinUIScrollDocument: WinUILayoutView {
         guard let item = items.first, item.isShown else { return }
 
         let arranged = ScrollArithmetic.arrange(
-            item, padding: padding, axes: axes,
+            item, padding: padding, orientations: orientations,
             in: Size(width: bounds.width, height: bounds.height), direction: direction)
         item.view.layout(arranged.place)
     }

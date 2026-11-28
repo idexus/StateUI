@@ -18,16 +18,16 @@
             false
         }
         let clicks = if case .replace(let events) = patch.events { events[.clicked] != nil } else { false }
-        let kind = patch.properties[.menuKind].flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic
-        return ResolvedButtonMenuOpening(holdsMenu: holdsMenu, clicks: clicks, kind: kind)
+        let opening = patch.properties[.menuKind].flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic
+        return ResolvedButtonMenuOpening(holdsMenu: holdsMenu, clicks: clicks, opening: opening)
     }
 
     /// How `button` - a button or a bar's button - opens its menu as it stands.
     public static func opening(of button: MountedElement) -> ResolvedButtonMenuOpening {
         guard button.type == .button || button.type == .toolbarButton else { return .none }
-        let kind = button.value(.menuKind).flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic
+        let opening = button.value(.menuKind).flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic
         return ResolvedButtonMenuOpening(holdsMenu: menu(of: button) != nil, clicks: button.handler(.clicked) != nil,
-            kind: kind)
+            opening: opening)
     }
 
     /// Whether a button made from `patch`, opening its menu by its click, shows the arrow saying so: unless the patch

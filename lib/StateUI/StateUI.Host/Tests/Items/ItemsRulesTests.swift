@@ -61,7 +61,7 @@ final class ItemsRulesTests: XCTestCase {
 
     /// An item stands at the start, the center or the end of the room; nearest moves it only where it is not wholly
     /// in view, the shorter way.
-    func testAnAnchorPlacesTheItem() {
+    func testAnAlignmentPlacesTheItem() {
         XCTAssertEqual(ScrollAlignment.start.place(of: 500, length: 40, in: 300, at: 0), 500)
         XCTAssertEqual(ScrollAlignment.center.place(of: 500, length: 40, in: 300, at: 0), 370)
         XCTAssertEqual(ScrollAlignment.end.place(of: 500, length: 40, in: 300, at: 0), 240)
@@ -70,11 +70,11 @@ final class ItemsRulesTests: XCTestCase {
         XCTAssertEqual(ScrollAlignment.nearest.place(of: 100, length: 40, in: 300, at: 400), 100, "above: to the start")
     }
 
-    /// A scroller's offset for an item is the anchor's place, past the bar over it and held within its reach: no
+    /// A scroller's offset for an item is the alignment's place, past the bar over it and held within its reach: no
     /// further back than the bar, no further on than its content's end and the bar under it.
     func testAScrollerTakesTheAnchorsPlaceWithinItsReach() {
-        let offset = { (anchor: ScrollAlignment, start: Double) in
-            anchor.offset(of: start, length: 40, side: 300, content: 1_000, before: 20, after: 10, at: 0)
+        let offset = { (alignment: ScrollAlignment, start: Double) in
+            alignment.offset(of: start, length: 40, side: 300, content: 1_000, before: 20, after: 10, at: 0)
         }
         XCTAssertEqual(offset(.start, 500), 480, "the place, less the bar before it")
         XCTAssertEqual(offset(.start, 0), -20, "never before the bar")

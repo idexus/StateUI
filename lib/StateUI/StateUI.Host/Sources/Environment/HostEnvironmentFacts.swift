@@ -59,13 +59,13 @@ extension HostBatteryInfo {
     public init(present: Bool, level: Double, charging: Bool, onMains: Bool, full: Bool, saving: Bool) {
         let saver: EnergySaver = saving ? .on : .off
         guard present else {
-            self.init(chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaverStatus: saver)
+            self.init(chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaver: saver)
             return
         }
         let state: BatteryState = charging ? .charging : !onMains ? .discharging : full ? .full : .notCharging
         self.init(
             chargeLevel: level.isFinite ? min(max(level, 0), 1) : 0, state: state,
-            powerSource: onMains ? .ac : .battery, energySaverStatus: saver)
+            powerSource: onMains ? .ac : .battery, energySaver: saver)
     }
 }
 

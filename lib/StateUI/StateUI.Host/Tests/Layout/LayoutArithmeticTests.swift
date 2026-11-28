@@ -227,11 +227,11 @@ final class LayoutArithmeticTests: XCTestCase {
     /// A picture beside a button's words leaves half of what the two and their gap do not fill on each side, so they
     /// stand together in the middle; nothing where they fill the room, or where the picture stands above or below.
     func testAButtonsPictureAndWordsStandTogetherInTheMiddle() {
-        XCTAssertEqual(ButtonArithmetic.sideRoom(300, picture: 40, gap: 8, words: 52, position: .start), 100)
-        XCTAssertEqual(ButtonArithmetic.sideRoom(300, picture: 40, gap: 8, words: 52, position: .end), 100)
-        XCTAssertEqual(ButtonArithmetic.sideRoom(80, picture: 40, gap: 8, words: 52, position: .start), 0, "too narrow")
-        XCTAssertEqual(ButtonArithmetic.sideRoom(300, picture: 40, gap: 8, words: 52, position: .top), 0)
-        XCTAssertEqual(ButtonArithmetic.sideRoom(300, picture: 40, gap: 8, words: 52, position: .bottom), 0)
+        XCTAssertEqual(ButtonArithmetic.sideRoom(300, picture: 40, gap: 8, words: 52, side: .start), 100)
+        XCTAssertEqual(ButtonArithmetic.sideRoom(300, picture: 40, gap: 8, words: 52, side: .end), 100)
+        XCTAssertEqual(ButtonArithmetic.sideRoom(80, picture: 40, gap: 8, words: 52, side: .start), 0, "too narrow")
+        XCTAssertEqual(ButtonArithmetic.sideRoom(300, picture: 40, gap: 8, words: 52, side: .top), 0)
+        XCTAssertEqual(ButtonArithmetic.sideRoom(300, picture: 40, gap: 8, words: 52, side: .bottom), 0)
     }
 
     /// One child and its margin turn with the room; left to right is the default, and changes nothing.
@@ -627,7 +627,7 @@ final class LayoutArithmeticTests: XCTestCase {
                 in: room, direction: .leftToRight)
         }, [84, 84], "a grid's row and its place")
         XCTAssertEqual(offered {
-            _ = ScrollArithmetic.contentSize(of: child, padding: Insets(0), axes: .vertical, width: 100)
+            _ = ScrollArithmetic.contentSize(of: child, padding: Insets(0), orientations: .vertical, width: 100)
         }, [84], "a scroller's document")
     }
 
@@ -642,10 +642,10 @@ final class LayoutArithmeticTests: XCTestCase {
         let viewport = Size(width: 100, height: 50)
 
         XCTAssertEqual(ScrollArithmetic.arrange(
-            child, padding: Insets(0), axes: .vertical, in: viewport, direction: .rightToLeft).place,
+            child, padding: Insets(0), orientations: .vertical, in: viewport, direction: .rightToLeft).place,
             Rect(x: 75, y: 0, width: 20, height: 10))
         XCTAssertEqual(ScrollArithmetic.arrange(
-            child, padding: Insets(0), axes: .vertical, in: viewport, direction: .leftToRight).place,
+            child, padding: Insets(0), orientations: .vertical, in: viewport, direction: .leftToRight).place,
             Rect(x: 5, y: 0, width: 20, height: 10))
     }
 

@@ -201,7 +201,7 @@ final class ContractTests: XCTestCase {
             [GridLength.automatic, .proportional(2), .fixed(100)] as [GridLength],
             [Draw.fillColor(.gold)] as [DrawCommand],
             FontAttributes.italic, FontWeight.semibold, TextRole.title, PickerKind.radio,
-            ButtonMenuOpening.longPress, ToolbarStyle.rounded,
+            ButtonMenuOpening.longPress, BarButtonStyle.rounded,
             TextDecorations(rawValue: 1),
             KeyboardShortcut("s"), KeyboardShortcut(.f5, modifiers: [.primary, .shift, .alt]),
             Area.absolute(Rect(x: 0, y: 0, width: 120, height: 40)),

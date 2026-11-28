@@ -55,7 +55,7 @@ final class AndroidTextView: AndroidTextualView {
             spans.append(Java.new(JavaAPI.foregroundSpan, JavaAPI.newForegroundSpan, .int(argb)))
         }
         let runScales = look.scales && scales
-        let (ownSize, weight) = look.standing(styleSize: look.style?.androidSize, styleWeight: look.style?.androidWeight)
+        let (ownSize, weight) = look.standing(roleSize: look.role?.androidSize, roleWeight: look.role?.androidWeight)
         if let size = ownSize ?? (runScales == scales ? nil : labelPoints) {
             let held = AndroidPixels.size(size, density: runScales ? points.scaled : 1)
             spans.append(Java.new(JavaAPI.sizeSpan, JavaAPI.newSizeSpan, .int(held), .bool(!runScales)))

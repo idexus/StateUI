@@ -204,13 +204,13 @@ final class AppKitButtonViewTests: XCTestCase {
     /// Leading and trailing are AppKit's own sides of a line, which follow
     /// the layout direction.
     @MainActor
-    func testAButtonsIconPositionComesThroughTheHost() throws {
+    func testAButtonsIconSideComesThroughTheHost() throws {
         let renderer = AppKitRuntime.running {
             VStack {
-                Button("Leading").icon("save.png").iconPosition(.start)
-                Button("Top").icon("save.png").iconPosition(.top)
-                Button("Trailing").icon("save.png").iconPosition(.end)
-                Button("Bottom").icon("save.png").iconPosition(.bottom)
+                Button("Leading").icon("save.png").iconSide(.start)
+                Button("Top").icon("save.png").iconSide(.top)
+                Button("Trailing").icon("save.png").iconSide(.end)
+                Button("Bottom").icon("save.png").iconSide(.bottom)
             }
         }
         defer { renderer.finish() }

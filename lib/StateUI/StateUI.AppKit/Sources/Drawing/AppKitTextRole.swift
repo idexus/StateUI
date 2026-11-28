@@ -13,9 +13,9 @@ import AppKit
 /// Design: docs/design/platforms/appkit/views.md#a-text-role
 @MainActor
 func appKitFont(_ look: TextLook, fallback: NSFont) -> NSFont {
-    let styled = look.style.map { NSFont.preferredFont(forTextStyle: $0.appKit) }
+    let styled = look.role.map { NSFont.preferredFont(forTextStyle: $0.appKit) }
     let (size, weight) = look.standing(
-        styleSize: styled.map { Double($0.pointSize) }, styleWeight: styled.map { FontWeight(appKit: $0.weight) })
+        roleSize: styled.map { Double($0.pointSize) }, roleWeight: styled.map { FontWeight(appKit: $0.weight) })
     let points = size.map { CGFloat($0) } ?? fallback.pointSize
     let thickness = weight?.appKit ?? fallback.weight
     var font = look.family.flatMap { family in

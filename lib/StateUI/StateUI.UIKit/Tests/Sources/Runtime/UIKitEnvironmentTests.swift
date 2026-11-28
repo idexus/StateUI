@@ -178,14 +178,14 @@ final class UIKitEnvironmentTests: XCTestCase {
         let battery = StandardEnvironment.device.battery
         let before = HostBatteryInfo(
             chargeLevel: battery.chargeLevel, state: battery.state, powerSource: battery.powerSource,
-            energySaverStatus: battery.energySaverStatus)
+            energySaver: battery.energySaver)
         defer { HostBoundary.setBatteryInfo(before) }
         battery.state = .unknown
 
         UIKitEnvironment(core: CoreLink()).reportBattery()
 
         XCTAssertNotEqual(battery.state, .unknown)
-        XCTAssertNotEqual(battery.energySaverStatus, .unknown)
+        XCTAssertNotEqual(battery.energySaver, .unknown)
         if battery.state == .notPresent {
             XCTAssertNil(battery.chargeLevel)
         } else {

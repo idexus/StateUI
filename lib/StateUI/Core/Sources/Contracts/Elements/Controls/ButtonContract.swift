@@ -23,7 +23,7 @@ public enum ButtonContract: ElementContract {
     ]
 
     /// Which side of the caption the icon stands on.
-    public static let iconPosition = ElementProperty<Self, IconSide>("iconPosition", layer: .adaptive)
+    public static let iconSide = ElementProperty<Self, IconSide>("iconSide", layer: .adaptive)
 
     /// The gap between the icon and the caption, in device units.
     public static let iconSpacing = ElementProperty<Self, Double>("iconSpacing", layer: .adaptive)
@@ -33,5 +33,5 @@ public enum ButtonContract: ElementContract {
     public static let role = ElementProperty<Self, ButtonRole>("role", layer: .adaptive)
 
     /// The element's own members.
-    public static let members: [any ContractMember] = [iconPosition, iconSpacing, role]
+    public static let members: [any ContractMember] = [iconSide, iconSpacing, role]
 }

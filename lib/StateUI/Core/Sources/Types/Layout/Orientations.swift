@@ -8,7 +8,7 @@
 /// `ScrollView` scrolls along them, and stands at its beginning with none; a view the hand drags by itself follows
 /// the hand along them.
 ///
-///     ScrollView { … }.axes(.horizontal)
+///     ScrollView { … }.orientations(.horizontal)
 ///     Rectangle().interaction(.drag(.all))
 ///
 /// A scroller that says none of it scrolls up and down.

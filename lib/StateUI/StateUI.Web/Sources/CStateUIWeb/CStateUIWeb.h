@@ -171,7 +171,7 @@ STATEUI_WEB(close_modal) void stateui_web_close_modal(int32_t element);
 
 /// Scrolls the element into its scrollers' view, standing as `anchor` says: 0 at the start, 1 the middle, 2 the end,
 /// 3 the nearest edge.
-STATEUI_WEB(scroll_into_view) void stateui_web_scroll_into_view(int32_t element, int32_t anchor);
+STATEUI_WEB(scroll_into_view) void stateui_web_scroll_into_view(int32_t element, int32_t alignment);
 
 /// The pointer of the event being heard goes on telling the element, wherever it moves, until it lets go.
 STATEUI_WEB(capture_pointer) void stateui_web_capture_pointer(int32_t element);

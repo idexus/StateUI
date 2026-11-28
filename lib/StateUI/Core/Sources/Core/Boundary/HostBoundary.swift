@@ -67,7 +67,7 @@
         update(battery, \.chargeLevel, info.chargeLevel)
         update(battery, \.state, info.state)
         update(battery, \.powerSource, info.powerSource)
-        update(battery, \.energySaverStatus, info.energySaverStatus)
+        update(battery, \.energySaver, info.energySaver)
     }
 
     /// Replaces the standard report of the user's accessibility settings.

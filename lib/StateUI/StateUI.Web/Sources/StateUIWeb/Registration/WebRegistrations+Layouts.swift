@@ -71,14 +71,14 @@ extension WebRegistrations {
         // Design: docs/design/platforms/web/layout.md#scrolling
         registry.add(ScrollViewContract.self, create: { _ in WebScrollView() }) { scroll in
             scroll.applies(
-                ScrollViewContract.axes, ScrollViewContract.verticalScrollIndicator,
+                ScrollViewContract.orientations, ScrollViewContract.verticalScrollIndicator,
                 ScrollViewContract.horizontalScrollIndicator, ScrollViewContract.scrollOffset,
                 PaddingElementContract.padding) { view, values in
-                let axes = values[ScrollViewContract.axes] ?? .vertical
-                let bars = axes == .horizontal
+                let orientations = values[ScrollViewContract.orientations] ?? .vertical
+                let bars = orientations == .horizontal
                     ? values[ScrollViewContract.horizontalScrollIndicator] : values[ScrollViewContract.verticalScrollIndicator]
                 view.apply(
-                    axes: axes, bars: bars ?? .automatic,
+                    orientations: orientations, bars: bars ?? .automatic,
                     offset: values.changed(ScrollViewContract.scrollOffset) ? values[ScrollViewContract.scrollOffset] : nil)
                 view.setPadding(values[PaddingElementContract.padding])
             }

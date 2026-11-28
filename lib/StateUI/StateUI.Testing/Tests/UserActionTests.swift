@@ -7,7 +7,7 @@ import XCTest
 
 /// Every act a test's window offers it does, on the view the act is for, as that view's user can.
 @MainActor
-final class UserActTests: XCTestCase {
+final class UserActionTests: XCTestCase {
     /// Each act the window offers, once.
     private static let acts: [UserAction] = [
         .activate, .tap(count: 2), .toggle, .type("Ada"), .submit, .focus, .slide(to: 0.5), .step(up: true),

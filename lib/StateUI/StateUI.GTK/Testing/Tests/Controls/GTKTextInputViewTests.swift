@@ -116,7 +116,7 @@ final class GTKTextInputViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 ScrollView { TextEditor(State(wrappedValue: "Words").projectedValue).width(3_000_000_000) }
-                    .axes(.horizontal)
+                    .orientations(.horizontal)
             }
             host.settle { (host.views(GTKTextEditorView.self).first?.laidOutFrame.height ?? 0) > 0 }
 
@@ -135,7 +135,7 @@ final class GTKTextInputViewTests: XCTestCase {
                             .verticalAlignment(.firstBaseline)
                     }
                 }
-                .axes(.horizontal)
+                .orientations(.horizontal)
             }
             host.settle { (host.views(GTKTextEditorView.self).first?.laidOutFrame.height ?? 0) > 0 }
 

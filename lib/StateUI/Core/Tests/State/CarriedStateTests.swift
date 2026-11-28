@@ -815,7 +815,7 @@ final class CarriedStateTests: XCTestCase {
 
         let patch = renders.render(
             ScrollView { Text("x") }
-                .axes(.horizontal)
+                .orientations(.horizontal)
                 .scrollOffset(offset.projectedValue)
                 .node)
 

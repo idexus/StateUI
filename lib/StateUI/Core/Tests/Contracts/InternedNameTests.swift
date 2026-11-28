@@ -5,7 +5,7 @@ import XCTest
 
 @_spi(Host) @testable import StateUI
 
-final class KeyNameTests: XCTestCase {
+final class InternedNameTests: XCTestCase {
     /// A key's number is its name's 64-bit FNV-1a hash, so one name has one number in every process on every platform.
     func testAKeysNumberIsItsNamesFNV1aHash() {
         XCTAssertEqual(KeyNumbers.number(of: ""), 0xcbf2_9ce4_8422_2325)

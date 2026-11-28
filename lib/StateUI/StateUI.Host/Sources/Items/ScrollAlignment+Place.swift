@@ -5,7 +5,7 @@
 
 extension ScrollAlignment {
     /// Where a scroller over `room`, standing at `now`, stands for an item from `start`, `length` long, to stand
-    /// where the anchor says; nil where the anchor is nearest and the item stands wholly in view already. The
+    /// where the alignment says; nil where the alignment is nearest and the item stands wholly in view already. The
     /// scroller keeps the place within its reach.
     /// Design: docs/design/host/items.md#scrolling-to-an-item
     @_spi(Host) public func place(of start: Double, length: Double, in room: Double, at now: Double) -> Double? {
@@ -20,8 +20,8 @@ extension ScrollAlignment {
     }
 
     /// Where a scroller `side` long over `content`, `before` and `after` covered at its ends by the bars over it and
-    /// standing at `now`, stands for an item from `start`, `length` long: the anchor's place in the room the bars
-    /// leave, held within the scroller's reach; nil where the anchor is nearest and the item stands in view.
+    /// standing at `now`, stands for an item from `start`, `length` long: the alignment's place in the room the bars
+    /// leave, held within the scroller's reach; nil where the alignment is nearest and the item stands in view.
     /// Design: docs/design/host/items.md#scrolling-to-an-item
     @_spi(Host) public func offset(
         of start: Double, length: Double, side: Double, content: Double, before: Double, after: Double, at now: Double

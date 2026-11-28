@@ -131,7 +131,7 @@ final class GTKButtonView: GTKView {
     /// The picture beside the caption or in its place, where it stands, how far from the words, and how it fills its
     /// room; nil for none.
     private(set) var picture: GTKImageView?
-    private var position = IconSide.start
+    private var side = IconSide.start
     private var spacing: Double?
 
     /// What the button shows: its caption's label, its picture, or the two in a box - asked of the widget its
@@ -274,7 +274,7 @@ final class GTKButtonView: GTKView {
     /// libadwaita's 6 where it is nil - or in its place where there are no words, filling the room as `aspect`
     /// says; none shows the caption alone.
     func setPicture(
-        _ source: HostPicture?, position: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool = true
+        _ source: HostPicture?, side: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool = true
     ) {
         showsWords = showsText
         guard let source else {
@@ -288,7 +288,7 @@ final class GTKButtonView: GTKView {
         let picture = self.picture ?? GTKImageView()
         self.picture = picture
         picture.apply(picture: source, aspect: aspect)
-        (self.position, self.spacing) = (position, spacing)
+        (self.side, self.spacing) = (side, spacing)
         compose()
     }
 
@@ -304,13 +304,13 @@ final class GTKButtonView: GTKView {
             return writeWords()
         }
 
-        let across = position == .start || position == .end
+        let across = side == .start || side == .end
         let gap = spacing.flatMap { GeometryArithmetic.pixels($0) } ?? 6
         let box = gtk_box_new(across ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL, gap)!
         gtk_widget_set_direction(box, gtk_widget_get_direction(widget))
         gtk_widget_set_halign(box, GTK_ALIGN_CENTER)
         let label = gtk_label_new(caption)!
-        let first = position == .start || position == .top
+        let first = side == .start || side == .top
         for part in first ? [picture.widget, label] : [label, picture.widget] {
             gtk_box_append(box.of(GtkBox.self), part)
         }

@@ -27,7 +27,7 @@ extension AppKitRegistrations {
         }, members: { button in
             button.applies(
                 TextElementContract.text, TextualElementContract.textCase, IconElementContract.icon,
-                ButtonContract.iconPosition, ContentModeElementContract.contentMode, LineBreakElementContract.lineBreak,
+                ButtonContract.iconSide, ContentModeElementContract.contentMode, LineBreakElementContract.lineBreak,
                 TextColorElementContract.textColor, BackgroundElementContract.background, BorderElementContract.shape,
                 BorderElementContract.stroke, BorderElementContract.lineWidth, EnabledElementContract.isEnabled,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
@@ -46,7 +46,7 @@ extension AppKitRegistrations {
                     values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true)
                 let position: NSControl.ImagePosition = alone
                     ? .imageOnly
-                    : Self.imagePosition(values[ButtonContract.iconPosition] ?? .start)
+                    : Self.imagePosition(values[ButtonContract.iconSide] ?? .start)
                 // Beside words a picture stands at its own size, smaller where the button is; so does an icon alone.
                 let scaling: NSImageScaling = if alone, case .icon? = source {
                     .scaleProportionallyDown
@@ -98,8 +98,8 @@ extension AppKitRegistrations {
     }
 
     /// Where an icon sits beside its caption.
-    private static func imagePosition(_ position: IconSide) -> NSControl.ImagePosition {
-        switch position {
+    private static func imagePosition(_ side: IconSide) -> NSControl.ImagePosition {
+        switch side {
         case .top: .imageAbove
         case .end: .imageTrailing
         case .bottom: .imageBelow

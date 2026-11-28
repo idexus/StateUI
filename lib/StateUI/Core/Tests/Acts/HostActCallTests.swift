@@ -13,7 +13,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 @MainActor
-final class ActCallTests: XCTestCase {
+final class HostActCallTests: XCTestCase {
     // MARK: - The name
 
     /// An act is never called a command. The queue and its take,

@@ -17,7 +17,7 @@ final class WinUIScrollView: WinUILayoutView {
     /// Asks for the display's frames: the scroller moves, or has something to say.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = Orientations.vertical
+    private(set) var orientations = Orientations.vertical
 
     /// Where the scroller stands, in DIPs, as it last said.
     var offset: Point { scrollerOffset.standing }
@@ -90,20 +90,20 @@ final class WinUIScrollView: WinUILayoutView {
         wrapper.forgetMeasurements()
     }
 
-    /// The scroller's axes, padding, bars, and an offset the tree moved it to.
+    /// The scroller's orientations, padding, bars, and an offset the tree moved it to.
     func apply(
-        axes: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
+        orientations: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility, offset: Point?
     ) {
-        if axes != self.axes || verticalBar != bars.vertical || horizontalBar != bars.horizontal {
-            self.axes = axes
+        if orientations != self.orientations || verticalBar != bars.vertical || horizontalBar != bars.horizontal {
+            self.orientations = orientations
             bars = (verticalBar, horizontalBar)
             configure()
         }
         document.padding = padding
-        document.axes = axes
+        document.orientations = orientations
 
-        if let target = scrollerOffset.written(offset, axes: axes) {
+        if let target = scrollerOffset.written(offset, orientations: orientations) {
             move(to: target)
         }
     }
@@ -116,8 +116,8 @@ final class WinUIScrollView: WinUILayoutView {
     /// document without bound there itself, and asking for none it stands exactly where it is placed.
     /// Design: docs/design/platforms/winui/layout.md#scrolling
     override func measure(width: Double, height: Double) -> Size {
-        let across = axes.contains(.horizontal)
-        let down = axes.contains(.vertical)
+        let across = orientations.contains(.horizontal)
+        let down = orientations.contains(.vertical)
         _ = outermost.measure(
             width: across ? 0 : (width.isFinite ? width : nil),
             height: down ? 0 : (height.isFinite ? height : nil))
@@ -216,7 +216,7 @@ final class WinUIScrollView: WinUILayoutView {
 
     private func configure() {
         scroller.set(
-            content: document, axes: axes, verticalBar: bars.vertical, horizontalBar: bars.horizontal)
+            content: document, orientations: orientations, verticalBar: bars.vertical, horizontalBar: bars.horizontal)
     }
 
     /// Moves the scroller to `target`, kept within what it reaches, as the program's move; one already there is

@@ -127,7 +127,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 }
                 .spacing(8)
             }
-            .axes(.horizontal)
+            .orientations(.horizontal)
             .height(44)
             .accessibilityIdentifier("board.closed")
 

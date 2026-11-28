@@ -6,7 +6,7 @@
 import CStateUIWinUI
 
 /// A Picker: WinUI's `ComboBox`, its choices, the one chosen and its list, which the user opens and closes - or, as
-/// its presentation says, a `SelectorBar` of segments or `RadioButtons`, the relay telling each apart.
+/// its kind says, a `SelectorBar` of segments or `RadioButtons`, the relay telling each apart.
 /// Design: docs/design/platforms/winui/controls.md#a-picker
 @MainActor
 final class WinUIPickerView: WinUIView {
@@ -28,8 +28,8 @@ final class WinUIPickerView: WinUIView {
     /// Design: docs/design/platforms/winui/controls.md#a-pickers-segments-and-radio-buttons
     private var standing: Int?
 
-    init(presentation: PickerKind = .menu) {
-        super.init { number in stateui_winui_picker_make(number, presentation.rawValue) }
+    init(kind: PickerKind = .menu) {
+        super.init { number in stateui_winui_picker_make(number, kind.rawValue) }
     }
 
     /// The choices, the one chosen - written only where `writeChosen` or the choices changed, so the user's choice

@@ -399,7 +399,7 @@ author's own:
 let cards = Text("Cards")
 
 ScrollView { cards }
-    .axes(.horizontal)
+    .orientations(.horizontal)
     .scrollOffset($offset)
     // The last reading is taken before the scroller says it stopped.
     .samples(\.scrollOffset, into: $stands)

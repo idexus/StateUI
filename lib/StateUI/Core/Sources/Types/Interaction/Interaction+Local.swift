@@ -16,7 +16,7 @@ extension Interaction {
 
     /// A view's own drag: which ways the hand takes it, and when.
     struct Drag: Equatable {
-        let axes: Orientations
+        let orientations: Orientations
         let begins: DragStart
         var dismissal: HostDismissal?
     }
@@ -83,18 +83,18 @@ extension Interaction {
     /// How quickly an elastic press's pull comes to rest toward the edge: the higher, the sooner.
     static let elasticity = 2.5
 
-    /// The hand taking the view by itself: it stays under the hand along `axes`, over what stands beside it, and
-    /// goes back where its layout puts it once let go. It moves no state.
+    /// The hand taking the view by itself: it stays under the hand along `orientations`, over what stands beside it,
+    /// and goes back where its layout puts it once let go. It moves no state.
     ///
     ///     Card().interaction(.drag(.vertical, begins: .directional))
     ///
     /// - Parameters:
-    ///   - axes: which ways the hand takes the view; at least one - a drag of none is refused.
+    ///   - orientations: which ways the hand takes the view; at least one - a drag of none is refused.
     ///   - begins: when it takes it: `.immediately` unless said; `.longPress` after a press standing still;
     ///     `.directional` once the first move goes the drag's one axis.
     /// - Returns: the interaction.
-    public static func drag(_ axes: Orientations, begins: DragStart = .immediately) -> Interaction {
-        Interaction(leaves: [], isSet: false, drag: Drag(axes: axes, begins: begins))
+    public static func drag(_ orientations: Orientations, begins: DragStart = .immediately) -> Interaction {
+        Interaction(leaves: [], isSet: false, drag: Drag(orientations: orientations, begins: begins))
     }
 
     /// The drag letting its view go as a dismissal where the hand took it far enough one of `directions`, or threw
@@ -143,17 +143,17 @@ extension Interaction {
     /// is told it.
     func standingLocal() -> (press: Press?, drag: Drag?, complaints: [String]) {
         guard let drag else { return (press, nil, []) }
-        if drag.axes.isEmpty {
+        if drag.orientations.isEmpty {
             return (press, nil, [
                 "An interaction's drag was given no orientation, and would hold its view without moving it: say "
                     + "`.horizontal`, `.vertical` or `.all`. The hand takes the view no way.",
             ])
         }
-        guard drag.begins == .directional, drag.axes == .all else { return (press, drag, []) }
+        guard drag.begins == .directional, drag.orientations == .all else { return (press, drag, []) }
 
         return (press, nil, [
-            "An interaction's directional drag was given both axes, and takes the view by the one its first move "
-                + "goes: say `.horizontal` or `.vertical`. The hand takes the view no way.",
+            "An interaction's directional drag was given both orientations, and takes the view by the one its first "
+                + "move goes: say `.horizontal` or `.vertical`. The hand takes the view no way.",
         ])
     }
 }

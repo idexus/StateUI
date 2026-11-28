@@ -390,25 +390,25 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 }
 :is(.stateui-bar, .stateui-bottom-toolbar) button img { width: 22px; height: 22px; }
 /* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons. */
-.stateui-bar[data-toolbar-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
+.stateui-bar[data-bar-button-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
   background: transparent;
   box-shadow: none;
   border-radius: 6px;
 }
 @media (hover: hover) {
-  .stateui-bar[data-toolbar-style="plain"] button:hover:where(:not(:disabled)) {
+  .stateui-bar[data-bar-button-style="plain"] button:hover:where(:not(:disabled)) {
     background: color-mix(in srgb, currentColor 10%, transparent);
   }
 }
-.stateui-bar[data-toolbar-style="plain"] button:active:where(:not(:disabled)) {
+.stateui-bar[data-bar-button-style="plain"] button:active:where(:not(:disabled)) {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 /* Rounded buttons: a flat rounded rectangle behind each, a group of them sharing one. */
-.stateui-bar[data-toolbar-style="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
+.stateui-bar[data-bar-button-style="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
   border-radius: 8px;
   box-shadow: none;
 }
-.stateui-bar[data-toolbar-style] button:focus-visible { box-shadow: var(--stateui-focus); }
+.stateui-bar[data-bar-button-style] button:focus-visible { box-shadow: var(--stateui-focus); }
 .stateui-glyph {
   display: block;
   width: 22px;

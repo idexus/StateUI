@@ -96,7 +96,7 @@ struct SampleTabPage: View {
                     }
                     .spacing(24)
                 }
-                .axes(.vertical)
+                .orientations(.vertical)
                 .gridRow(1)
             }
         }

@@ -25,7 +25,7 @@
             let heard = Received<String>()
             s.start {
                 MenuButtons.standing(
-                    element, "Save", clicked: { heard.values.append("save") }, kind: .longPress, at: place,
+                    element, "Save", clicked: { heard.values.append("save") }, opening: .longPress, at: place,
                     entries: { MenuItem("Save as").onClicked { heard.values.append("save as") }.id("saveAs") })
             }
             let save = try s.element("save")
@@ -87,18 +87,18 @@ enum MenuButtons {
     }
 
     /// A button of `element`'s kind saying `text`, known by its words in lower case, clicked as `clicked` says,
-    /// holding a menu of `entries` opening as `kind` asks, its arrow as `arrow` says, `beside` views of its page - a
+    /// holding a menu of `entries` opening as `opening` asks, its arrow as `arrow` says, `beside` views of its page - a
     /// bar's button standing at `place`.
     @MainActor
     static func standing(
         _ element: String, _ text: String, clicked: (@MainActor () -> Void)? = nil,
-        kind: ButtonMenuOpening = .automatic,
+        opening: ButtonMenuOpening = .automatic,
         arrow: Bool? = nil, at place: BarPlace = .top, @MenuBuilder entries: @escaping @MainActor () -> MenuEntries,
         beside: [any View] = []
     ) -> AnyView {
         let id = text.lowercased()
         if element == "ToolbarButton" {
-            var item = ToolbarButton(text).menu(kind, entries).id(id)
+            var item = ToolbarButton(text).menu(opening, entries).id(id)
             if let arrow { item = item.showsMenuArrow(arrow) }
             if let clicked { item = item.onClicked(clicked) }
             if place == .topOverflow || place == .footOverflow { item = item.placement(at: .overflow) }
@@ -112,7 +112,7 @@ enum MenuButtons {
                 DeclaringPage(beside: beside) { [page] }
             } destination: { _ in Text("Pushed") })
         }
-        var button = Button(text).menu(kind, entries).id(id)
+        var button = Button(text).menu(opening, entries).id(id)
         if let arrow { button = button.showsMenuArrow(arrow) }
         if let clicked { button = button.onClicked(clicked) }
         return AnyView(VStack { Beside([button] + beside) })

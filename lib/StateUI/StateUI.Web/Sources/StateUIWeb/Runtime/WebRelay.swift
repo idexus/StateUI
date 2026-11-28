@@ -397,11 +397,11 @@ enum WebRelay {
         return length < 0 ? nil : copyRead(length: length)
     }
 
-    /// Shows the popover `element` under `anchor`, or beside it, else at `point` in the window.
+    /// Shows the popover `element` under `alignment`, or beside it, else at `point` in the window.
     static func showPopover(
-        _ element: Int32, under anchor: Int32 = 0, at point: Point = Point(x: 0, y: 0), beside: Bool = false
+        _ element: Int32, under alignment: Int32 = 0, at point: Point = Point(x: 0, y: 0), beside: Bool = false
     ) {
-        stateui_web_show_popover(element, anchor, point.x, point.y, beside ? 1 : 0)
+        stateui_web_show_popover(element, alignment, point.x, point.y, beside ? 1 : 0)
     }
 
     static func hidePopover(_ element: Int32) {
@@ -417,9 +417,9 @@ enum WebRelay {
         stateui_web_close_modal(element)
     }
 
-    /// Scrolls `element` into view, standing as `anchor` (`ScrollAlignment`'s number) says.
-    static func scrollIntoView(_ element: Int32, anchor: Int32) {
-        stateui_web_scroll_into_view(element, anchor)
+    /// Scrolls `element` into view, standing as `alignment` (`ScrollAlignment`'s number) says.
+    static func scrollIntoView(_ element: Int32, alignment: Int32) {
+        stateui_web_scroll_into_view(element, alignment)
     }
 
     /// The pointer of the event being heard goes on telling `element` until it lets go.

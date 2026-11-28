@@ -120,7 +120,7 @@ extension UIKitDriver {
             if configuration.cornerStyle == .capsule { return BoxShape.capsule.memberValue }
             let radius = Double(box.cornerRadius)
             return (radius > 0 ? BoxShape.roundedRectangle(radius) : .rectangle).memberValue
-        case .iconPosition:
+        case .iconSide:
             let positions: [(NSDirectionalRectEdge, IconSide)] = [
                 (.leading, .start), (.top, .top), (.trailing, .end), (.bottom, .bottom),
             ]

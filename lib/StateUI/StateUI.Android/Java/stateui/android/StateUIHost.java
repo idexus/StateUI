@@ -206,8 +206,8 @@ final class StateUIHost {
     /** The entries in an ItemsView's view, once a scroll or a layout is over. */
     static native void itemsShowing(long view, String[] identities);
 
-    /** How far an item of an ItemsView moves, in pixels, to stand where an anchor says in the room given. */
-    static native int itemsDistance(long view, int anchor, int start, int end, int boxStart, int boxEnd);
+    /** How far an item of an ItemsView moves, in pixels, to stand where an alignment says in the room given. */
+    static native int itemsDistance(long view, int alignment, int start, int end, int boxStart, int boxEnd);
 
     /** The window's views were laid out or scrolled: what stands where may have moved. */
     static native void laidOut();

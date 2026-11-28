@@ -301,7 +301,7 @@ final class WebLookTests: XCTestCase {
     /// A grouped button lights under a pointer that hovers, whatever the bar's style: its group's ground at rest, its
     /// own light over it - as a button standing alone lights.
     func testAGroupedButtonLightsUnderThePointerInEveryStyle() throws {
-        let style = State(wrappedValue: ToolbarStyle.glass)
+        let style = State(wrappedValue: BarButtonStyle.glass)
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
@@ -329,9 +329,9 @@ final class WebLookTests: XCTestCase {
             ])
         }
         var lit: [String: String] = [:]
-        for look in [ToolbarStyle.glass, .plain, .rounded] {
+        for look in [BarButtonStyle.glass, .plain, .rounded] {
             style.wrappedValue = look
-            host.settle { (try? WebBrowser.evaluate("\(bar).dataset.toolbarStyle ?? 'glass'", on: 0)) == "\(look)" }
+            host.settle { (try? WebBrowser.evaluate("\(bar).dataset.barButtonStyle ?? 'glass'", on: 0)) == "\(look)" }
             move(0, 0)
             let rest = try ground()
             move(middle[0], middle[1])
@@ -345,7 +345,7 @@ final class WebLookTests: XCTestCase {
     /// A button on a bar that cannot be chosen lights under no pointer and no press, whatever the bar's style - as a
     /// menu's entry that cannot be chosen.
     func testADisabledBarButtonLightsUnderNoPointer() throws {
-        let style = State(wrappedValue: ToolbarStyle.glass)
+        let style = State(wrappedValue: BarButtonStyle.glass)
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
@@ -374,9 +374,9 @@ final class WebLookTests: XCTestCase {
             ])
         }
         var lit: [String: String] = [:]
-        for look in [ToolbarStyle.glass, .plain, .rounded] {
+        for look in [BarButtonStyle.glass, .plain, .rounded] {
             style.wrappedValue = look
-            host.settle { (try? WebBrowser.evaluate("\(bar).dataset.toolbarStyle ?? 'glass'", on: 0)) == "\(look)" }
+            host.settle { (try? WebBrowser.evaluate("\(bar).dataset.barButtonStyle ?? 'glass'", on: 0)) == "\(look)" }
             mouse("mouseMoved", 0, 0)
             let rest = try ground()
             mouse("mouseMoved", middle[0], middle[1])

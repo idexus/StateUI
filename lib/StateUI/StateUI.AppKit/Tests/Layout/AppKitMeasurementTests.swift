@@ -528,7 +528,7 @@ final class AppKitMeasurementTests: XCTestCase {
             .joined(separator: "\n")
 
         return node("page", .scrollView, [
-            .axes: .enumeration(Orientations.vertical.rawValue),
+            .orientations: .enumeration(Orientations.vertical.rawValue),
         ], [
             node("content", .vStack, [
                 .padding: .numbers([24, 24, 24, 24]),
@@ -553,7 +553,7 @@ final class AppKitMeasurementTests: XCTestCase {
                     label("heading", "IN SWIFT"),
                     node("codeFrame", .zStack, [:], [
                         node("codeScroll", .scrollView, [
-                            .axes: .enumeration(Orientations.horizontal.rawValue),
+                            .orientations: .enumeration(Orientations.horizontal.rawValue),
                         ], [
                             node("codeStack", .vStack, [:], [label("code", listing)]),
                         ]),

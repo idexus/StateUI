@@ -66,7 +66,7 @@
     /// realizes, a bar's item drawn by its host.
     public static func look(reading value: (PropertyKey) -> MemberValue?) -> TextLook {
         var look = TextLook()
-        look.style = value(.textRole).flatMap(TextRole.init(memberValue:))
+        look.role = value(.textRole).flatMap(TextRole.init(memberValue:))
         look.size = value(.fontSize)?.number
         look.weight = value(.fontWeight).flatMap(FontWeight.init(memberValue:))
         look.attributes = value(.fontAttributes).flatMap(FontAttributes.init(memberValue:)) ?? []
@@ -81,7 +81,7 @@
     @MainActor
     public static func look<Realized>(of values: ElementValues<Realized>) -> TextLook {
         var look = TextLook()
-        look.style = values[FontElementContract.textRole]
+        look.role = values[FontElementContract.textRole]
         look.size = values[FontElementContract.fontSize]
         look.weight = values[FontElementContract.fontWeight]
         look.attributes = values[FontElementContract.fontAttributes] ?? []

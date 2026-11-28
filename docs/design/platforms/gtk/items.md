@@ -78,7 +78,7 @@ where it stands.
 
 An item further off is not laid out - GTK lays its rows out only as it comes
 to them - so GTK brings it into view at once, the shortest way; once it is
-laid out, the scrolled window stands where the anchor says. The item
+laid out, the scrolled window stands where the alignment says. The item
 is laid out over the next frames, not in the next idle moment - its cell is
 bound before it has a size - so the host looks for it every 16 ms, on a GLib
 timeout, sixty times at most, and stands it on every frame it is laid out on

@@ -11,8 +11,8 @@ extension ScrollViewProperties {
     /// None, `[]`, is for a scroller with nothing to scroll, such as an emptied
     /// list: it goes back to the beginning. To stop the user's hand and leave
     /// the scroller where it stands, write `.ignoresInput(true)` instead.
-    public func axes(_ value: Orientations) -> Modified {
-        setValue(ScrollViewContract.axes, value)
+    public func orientations(_ value: Orientations) -> Modified {
+        setValue(ScrollViewContract.orientations, value)
     }
 
     /// Whether the bar down the side is drawn.
@@ -118,10 +118,10 @@ extension ScrollView {
         twin(ScrollViewContract.horizontalScrollIndicator, by: state)
     }
 
-    /// `axes` from a state, `$x`: the host sets each new value as it
+    /// `orientations` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
-    public func axes(_ state: Binding<Orientations>) -> Modified {
-        twin(ScrollViewContract.axes, by: state)
+    public func orientations(_ state: Binding<Orientations>) -> Modified {
+        twin(ScrollViewContract.orientations, by: state)
     }
 
     /// `verticalScrollIndicator` from a state, `$x`: the host sets each new

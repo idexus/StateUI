@@ -21,10 +21,10 @@ extension ButtonProperties {
     ///
     ///     Button("Surprise me")
     ///         .icon("nav_surprise.png")
-    ///         .iconPosition(.start)
+    ///         .iconSide(.start)
     ///         .iconSpacing(8)
-    public func iconPosition(_ value: IconSide) -> Modified {
-        setValue(ButtonContract.iconPosition, value)
+    public func iconSide(_ value: IconSide) -> Modified {
+        setValue(ButtonContract.iconSide, value)
     }
 
     /// The gap between the icon and the caption, in device units.
@@ -102,10 +102,10 @@ public enum IconSide: Int32, Sendable, HostRepresentable {
 extension IconSide: StateChoice {}
 
 extension Button {
-    /// `iconPosition` from a state, `$x`: the host sets each new value as it
+    /// `iconSide` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
-    public func iconPosition(_ state: Binding<IconSide>) -> Modified {
-        twin(ButtonContract.iconPosition, by: state)
+    public func iconSide(_ state: Binding<IconSide>) -> Modified {
+        twin(ButtonContract.iconSide, by: state)
     }
 
     /// `iconSpacing` from a state, `$x`: the host animates the property to each

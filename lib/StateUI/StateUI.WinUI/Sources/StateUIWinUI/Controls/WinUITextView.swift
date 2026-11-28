@@ -57,8 +57,8 @@ final class WinUITextView: WinUITextualView {
                     // The space between the letters in ems of the run's own size, its label's where it says none.
                     let shown = look.over(self.look)
                     let (size, weight) = look.standing(
-                        styleSize: look.style?.winUISize, styleWeight: look.style?.winUIWeight)
-                    let shownSize = shown.standing(styleSize: shown.style?.winUISize, styleWeight: nil).size
+                        roleSize: look.role?.winUISize, roleWeight: look.role?.winUIWeight)
+                    let shownSize = shown.standing(roleSize: shown.role?.winUISize, roleWeight: nil).size
                     let spacing = shown.letterSpacing(inEmsOf: shownSize ?? Self.platformFontSize)
                     return StateUIWordsRun(
                         text: texts[index], color: color ?? 0, background: background ?? 0, size: size ?? 0,

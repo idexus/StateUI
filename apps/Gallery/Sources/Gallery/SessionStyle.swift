@@ -290,7 +290,7 @@ final class SessionStyle {
 
     /// How the bars' buttons stand where the host draws them itself: on glass
     /// on the Web, the gallery's own look for them.
-    @State var barButtonStyle = SessionStyle.ownToolbarStyle
+    @State var barButtonStyle = SessionStyle.ownBarButtonStyle
 
     /// Whether the bars' buttons stand in the gallery's own look, where the
     /// host draws them itself (`AppStyles.sheet(barsInOwnLook:)`).
@@ -298,7 +298,7 @@ final class SessionStyle {
 
     /// The gallery's own look for the bars' buttons: glass on the Web, the
     /// platform's own elsewhere.
-    static var ownToolbarStyle: ToolbarStyle {
+    static var ownBarButtonStyle: BarButtonStyle {
         #if WEB
         .glass
         #else

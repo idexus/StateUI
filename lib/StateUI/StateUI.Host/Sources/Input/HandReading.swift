@@ -148,7 +148,9 @@
     public static func begins(_ drag: HostDrag, with moved: Point) -> Bool {
         switch drag.begins {
         case .immediately: moved != .zero
-        case .directional: drag.axes != .all && claims(moved, way: drag.axes == .horizontal ? .horizontal : .vertical)
+        case .directional:
+            drag.orientations != .all
+                && claims(moved, way: drag.orientations == .horizontal ? .horizontal : .vertical)
         case .longPress: false
         }
     }

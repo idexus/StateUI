@@ -210,7 +210,7 @@ final class WinUIActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                anchor: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
+                alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
             core.reply(call, [])
         } catch {
             core.fail(call, error.reason, log: { WinUIRuntime.log.error($0) })

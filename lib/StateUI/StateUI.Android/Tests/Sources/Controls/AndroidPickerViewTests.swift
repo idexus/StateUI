@@ -71,7 +71,7 @@ final class AndroidPickerViewTests: XCTestCase {
             }
             host.layOut()
             let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
-            XCTAssertEqual(picker.presentation, .radio)
+            XCTAssertEqual(picker.kind, .radio)
             XCTAssertEqual(Java.callStaticInt(AndroidDriver.testPicker, AndroidDriver.checkedRadio, .object(picker.reference)), 1)
 
             Java.callStatic(AndroidDriver.testPicker, AndroidDriver.chooseRadio, .object(picker.reference), .int(2))

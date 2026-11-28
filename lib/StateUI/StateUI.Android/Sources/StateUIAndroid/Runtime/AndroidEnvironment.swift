@@ -76,7 +76,7 @@ enum AndroidEnvironment {
     private static func batteryInfo(_ facts: [Float]) -> HostBatteryInfo {
         let saver: EnergySaver = facts[3] == 1 ? .on : .off
         guard facts[0] >= 0 else {
-            return HostBatteryInfo(chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaverStatus: saver)
+            return HostBatteryInfo(chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaver: saver)
         }
 
         let state: BatteryState = switch Int(facts[1]) {
@@ -93,7 +93,7 @@ enum AndroidEnvironment {
         default: .ac
         }
         return HostBatteryInfo(
-            chargeLevel: Double(facts[0]), state: state, powerSource: source, energySaverStatus: saver)
+            chargeLevel: Double(facts[0]), state: state, powerSource: source, energySaver: saver)
     }
 
     private static func floats(_ array: jobject?) -> [Float] {

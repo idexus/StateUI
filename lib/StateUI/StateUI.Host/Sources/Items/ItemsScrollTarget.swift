@@ -10,12 +10,12 @@
     public let identity: String
 
     /// Where in the list's room it stands.
-    public let anchor: ScrollAlignment
+    public let alignment: ScrollAlignment
 
-    /// The item of `identity`, standing where `anchor` says.
-    public init(identity: String, anchor: ScrollAlignment) {
+    /// The item of `identity`, standing where `alignment` says.
+    public init(identity: String, alignment: ScrollAlignment) {
         self.identity = identity
-        self.anchor = anchor
+        self.alignment = alignment
     }
 
     /// Whether a scroll to an item glides there, the same on every host: unless the user asked for less motion.

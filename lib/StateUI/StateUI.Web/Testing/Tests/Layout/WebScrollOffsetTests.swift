@@ -33,7 +33,7 @@ final class WebScrollOffsetTests: XCTestCase {
         let offset = State(wrappedValue: Point(x: 0, y: 100))
         let host = WebRuntime.running {
             ScrollView { VStack { ForEach(0..<40) { Text("Row \($0)").height(30) } } }
-                .axes(orientation.projectedValue)
+                .orientations(orientation.projectedValue)
                 .scrollOffset(offset.projectedValue)
                 .height(200)
         }

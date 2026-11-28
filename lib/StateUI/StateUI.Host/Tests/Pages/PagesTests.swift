@@ -986,7 +986,7 @@ final class PagesTests: XCTestCase {
     func testTheBarAPathDeclaresIsItsNearest() throws {
         let runtime = runtime(node("window", .window, children: [
             node("outer", .navigationStack, [
-                .barBackground: .string("window"), .barButtonStyle: ToolbarStyle.rounded.memberValue,
+                .barBackground: .string("window"), .barButtonStyle: BarButtonStyle.rounded.memberValue,
             ], children: [
                 node("split", .splitView, [.barForegroundColor: .string("split")], children: [
                     node("menu", .page),

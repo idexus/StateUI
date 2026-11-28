@@ -55,7 +55,7 @@ final class AndroidScrollViewTests: XCTestCase {
                 ScrollView {
                     Text("wide").width(1000).height(40)
                 }
-                .axes(.horizontal)
+                .orientations(.horizontal)
                 .height(100)
             }
             host.layOut()
@@ -193,8 +193,8 @@ final class AndroidScrollViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    ScrollView { Text("code") }.axes(.horizontal).layoutDirection(.leftToRight)
-                    ScrollView { Text("words") }.axes(.horizontal)
+                    ScrollView { Text("code") }.orientations(.horizontal).layoutDirection(.leftToRight)
+                    ScrollView { Text("words") }.orientations(.horizontal)
                 }
                 .layoutDirection(.rightToLeft)
             }

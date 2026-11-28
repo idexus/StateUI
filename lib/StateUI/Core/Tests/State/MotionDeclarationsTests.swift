@@ -8,7 +8,7 @@ import XCTest
 /// The law a view declares for a binding, `.motionLaw(_:for:)`: the law its state's destinations travel under while
 /// the view stands, what several declarations come to, and what a disagreement does.
 @MainActor
-final class MotionLawsTests: XCTestCase {
+final class MotionDeclarationsTests: XCTestCase {
     private let renders = Renders()
     private let slow = MotionLaw.eased(.milliseconds(900), curve: .linear)
     private let quick = MotionLaw.eased(.milliseconds(120), curve: .linear)

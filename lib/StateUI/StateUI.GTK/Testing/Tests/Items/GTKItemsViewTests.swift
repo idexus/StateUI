@@ -31,7 +31,7 @@ final class GTKItemsViewTests: XCTestCase {
         }
     }
 
-    /// An item laid out already glides to where its anchor stands it, unless the user asks for less motion; one
+    /// An item laid out already glides to where its alignment stands it, unless the user asks for less motion; one
     /// further off is brought into view at once, as GTK lays its rows out only as it comes to them.
     func testAnItemLaidOutGlidesToItsPlace() throws {
         try onUIThread {
@@ -45,12 +45,12 @@ final class GTKItemsViewTests: XCTestCase {
             XCTAssertEqual(ids.count, 100)
             guard ids.count == 100 else { return }
 
-            list.scroll(to: ids[3], anchor: .start)
+            list.scroll(to: ids[3], alignment: .start)
             XCTAssertEqual(list.glidesForTesting, !host.runtime.reducesMotion(), "laid out: it glides")
             host.settle { !list.glidesForTesting && abs(list.offsetForTesting - 3 * row) < 0.5 }
             XCTAssertEqual(list.offsetForTesting, 3 * row, accuracy: 0.5, "row 3 at the start")
 
-            list.scroll(to: ids[90], anchor: .start)
+            list.scroll(to: ids[90], alignment: .start)
             XCTAssertFalse(list.glidesForTesting, "too far to be laid out: brought into view at once")
         }
     }

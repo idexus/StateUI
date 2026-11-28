@@ -80,7 +80,7 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertEqual([display.width, display.height, display.density, display.refreshRate], [nil, nil, nil, nil])
 
         HostBoundary.setBatteryInfo(HostBatteryInfo(
-            chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaverStatus: .off))
+            chargeLevel: nil, state: .notPresent, powerSource: .ac, energySaver: .off))
         XCTAssertNil(StandardEnvironment.device.battery.chargeLevel)
     }
 
@@ -91,7 +91,7 @@ final class HostEnvironmentTests: XCTestCase {
         StandardEnvironment.device.battery.chargeLevel = nil
         StandardEnvironment.device.battery.state = .unknown
         StandardEnvironment.device.battery.powerSource = .unknown
-        StandardEnvironment.device.battery.energySaverStatus = .unknown
+        StandardEnvironment.device.battery.energySaver = .unknown
         StandardEnvironment.device.connectivity.networkAccess = .unknown
         StandardEnvironment.device.connectivity.connectionProfiles = []
         StandardEnvironment.device.info.formFactor = .unknown
@@ -151,7 +151,7 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertEqual(builds.count, 1)
 
         HostBoundary.setBatteryInfo(HostBatteryInfo(
-            chargeLevel: 0.87, state: .charging, powerSource: .ac, energySaverStatus: .on))
+            chargeLevel: 0.87, state: .charging, powerSource: .ac, energySaver: .on))
 
         let patch = renders.revisit(changed: changed)
 
@@ -165,7 +165,7 @@ final class HostEnvironmentTests: XCTestCase {
     func testAReportThatChangesNothingAsksForNoRender() {
         let renders = Renders()
         renders.render(stack([BatteryLabel().node], id: "root"))
-        let battery = HostBatteryInfo(chargeLevel: 0.5, state: .charging, powerSource: .usb, energySaverStatus: .off)
+        let battery = HostBatteryInfo(chargeLevel: 0.5, state: .charging, powerSource: .usb, energySaver: .off)
         let network = HostConnectivityInfo(networkAccess: .internet, connectionProfiles: [.wifi])
         let locale = HostUserLocale(
             language: "ar-EG", timeZone: "Africa/Cairo", uses24HourClock: false,
@@ -289,11 +289,11 @@ final class HostEnvironmentTests: XCTestCase {
     /// platform API.
     func testEveryReportLandsOnItsProvidersProperties() {
         HostBoundary.setBatteryInfo(HostBatteryInfo(
-            chargeLevel: 0.42, state: .discharging, powerSource: .battery, energySaverStatus: .off))
+            chargeLevel: 0.42, state: .discharging, powerSource: .battery, energySaver: .off))
         XCTAssertEqual(StandardEnvironment.device.battery.chargeLevel, 0.42)
         XCTAssertEqual(StandardEnvironment.device.battery.state, .discharging)
         XCTAssertEqual(StandardEnvironment.device.battery.powerSource, .battery)
-        XCTAssertEqual(StandardEnvironment.device.battery.energySaverStatus, .off)
+        XCTAssertEqual(StandardEnvironment.device.battery.energySaver, .off)
 
         HostBoundary.setAccessibilityInfo(HostAccessibilityInfo(
             reducesMotion: true, prefersHigherContrast: true, isScreenReaderOn: true, textScale: 1.3))

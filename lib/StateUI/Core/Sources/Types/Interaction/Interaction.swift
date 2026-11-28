@@ -278,7 +278,7 @@ extension Interaction {
                 })
             }
         }
-        let drag = drag.map { HostDrag(axes: $0.axes, begins: $0.begins, dismissal: $0.dismissal) }
+        let drag = drag.map { HostDrag(orientations: $0.orientations, begins: $0.begins, dismissal: $0.dismissal) }
         return HostInteraction(press: press, drag: drag, values: leaves.compactMap { leaf in
             guard let lane = leaf.lane, let image = leaf.image() else { return nil }
 

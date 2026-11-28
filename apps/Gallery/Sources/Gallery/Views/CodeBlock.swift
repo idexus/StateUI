@@ -29,7 +29,7 @@ struct CodeBlock: View {
         ScrollView {
             snippet
         }
-        .axes(.horizontal)
+        .orientations(.horizontal)
         .verticalScrollIndicator(.never)
         .background(Palette.shade)
         .stroke(Palette.edge)

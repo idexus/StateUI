@@ -30,7 +30,7 @@ final class InteractionDismissalTests: XCTestCase {
                 .id("card").node)
 
         XCTAssertEqual(drag(patch), HostDrag(
-            axes: .vertical, begins: .directional,
+            orientations: .vertical, begins: .directional,
             dismissal: HostDismissal(directions: .up, threshold: 120, law: .spring())))
 
         let eased = Renders().render(
@@ -55,7 +55,7 @@ final class InteractionDismissalTests: XCTestCase {
         let none = Renders().render(
             Rectangle().interaction(.drag(.all).dismissal(directions: [], threshold: 10)).id("none").node)
         XCTAssertTrue(hasComplained("at least one direction"))
-        XCTAssertEqual(drag(none), HostDrag(axes: .all, begins: .immediately), "the drag stands")
+        XCTAssertEqual(drag(none), HostDrag(orientations: .all, begins: .immediately), "the drag stands")
 
         let flat = Renders().render(
             Rectangle().interaction(.drag(.all).dismissal(directions: .up, threshold: 0)).id("flat").node)

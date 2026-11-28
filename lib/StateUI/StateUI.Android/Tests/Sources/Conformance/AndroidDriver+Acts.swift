@@ -74,7 +74,7 @@ extension AndroidDriver {
                     .object(Java.strings(names.map { filesFolder + $0 })))
             }
             guard answered else { throw DriverCannot("answer a file dialog: none is held") }
-        case (.choose(let place), let picker as AndroidPickerView) where picker.presentation != .menu:
+        case (.choose(let place), let picker as AndroidPickerView) where picker.kind != .menu:
             Java.callStatic(Self.testPicker, Self.chooseRadio, .object(picker.reference), .int(Int32(place)))
         case (.choose(let place), let picker as AndroidPickerView):
             // The row after the title's, as the user's tap on it in the open list chooses it.
@@ -227,7 +227,7 @@ extension AndroidDriver {
 
     /// Whether each of the view's scrollers, the outermost first, moves across rather than down.
     static func ways(of scroll: AndroidScrollView) -> [Bool] {
-        switch scroll.axes {
+        switch scroll.orientations {
         case .horizontal: [true]
         case .all: [false, true]
         default: [false]

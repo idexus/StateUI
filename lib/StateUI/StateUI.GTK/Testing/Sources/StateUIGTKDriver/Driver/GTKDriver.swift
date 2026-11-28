@@ -358,7 +358,7 @@ final class GTKDriver: HostDriver {
         case (.showsText, let button as GTKButtonView): return (button.captionLabel != nil).memberValue
         case (.icon, let button as GTKButtonView), (ImageContract.source.token, let button as GTKButtonView):
             return button.picture.flatMap { $0.found ? $0.picture?.value : nil }
-        case (.iconPosition, let button as GTKButtonView): return Self.position(in: button)?.memberValue
+        case (.iconSide, let button as GTKButtonView): return Self.position(in: button)?.memberValue
         case (.iconSpacing, let button as GTKButtonView):
             return button.pictureAndCaption.map { Double(gtk_box_get_spacing($0.of(GtkBox.self))).memberValue }
         case (.lineBreak, let button as GTKButtonView): return button.captionLabel.map { Self.lineBreak(of: $0).memberValue }

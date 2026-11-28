@@ -16,7 +16,7 @@
     @MainActor static var written: [ConformanceCase] {
         [
             MemberCases.standsAlone("Button"),
-            MemberCases.holds(ButtonContract.iconPosition, on: "Button", .start, then: .top, with: [
+            MemberCases.holds(ButtonContract.iconSide, on: "Button", .start, then: .top, with: [
                 Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, "test_dot.png"),
             ]),
             MemberCases.holds(ButtonContract.iconSpacing, on: "Button", 4, then: 12, with: [

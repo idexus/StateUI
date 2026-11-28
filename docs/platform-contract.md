@@ -308,7 +308,7 @@ conformance case gives a verdict for a set of facts as a whole, so none is
 claimed for any host.
 
 - `device.accessibility`: `reducesMotion`, `prefersHigherContrast`, `isScreenReaderOn`, `textScale`
-- `device.battery`: `chargeLevel`, `state`, `powerSource`, `energySaverStatus`
+- `device.battery`: `chargeLevel`, `state`, `powerSource`, `energySaver`
 - `device.connectivity`: `networkAccess`, `connectionProfiles`
 - `device.display`: `width`, `height`, `density`, `orientation`, `rotation`, `refreshRate`
 - `device.info`: `formFactor`, `platform`, `model`, `manufacturer`, `name`, `platformVersion`, `isVirtual`
@@ -626,7 +626,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | Element | Members | Count | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [BottomView](controls/BottomView.md) | `scrollEdge` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
-| [Button](controls/Button.md) | `iconPosition`, `iconSpacing`, `role` | 3 | 2 ✅ · 1 – | 3 ✅ | 1 ☑️ | 3 ✅ | 3 ✅ | 3 ✅ |
+| [Button](controls/Button.md) | `iconSide`, `iconSpacing`, `role` | 3 | 2 ✅ · 1 – | 3 ✅ | 1 ☑️ | 3 ✅ | 3 ✅ | 3 ✅ |
 | [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
@@ -647,7 +647,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ProgressBar](controls/ProgressBar.md) | `progress` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Rectangle](controls/Rectangle.md) | `cornerRadius` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Scene](controls/Scene.md) | `windowClosed` | 1 | 1 ✅ |  |  | 1 ✅ | 1 ✅ | 1 – |
-| [ScrollView](controls/ScrollView.md) | `axes`, `horizontalScrollIndicator`, `scrollOffset`, `onScrollStopped` (`scrollStopped`), `verticalScrollIndicator` | 5 | 4 ✅ · 1 ✓ | 3 ✅ | 5 ✅ | 5 ✅ | 5 ✅ | 5 ✅ |
+| [ScrollView](controls/ScrollView.md) | `orientations`, `horizontalScrollIndicator`, `scrollOffset`, `onScrollStopped` (`scrollStopped`), `verticalScrollIndicator` | 5 | 4 ✅ · 1 ✓ | 3 ✅ | 5 ✅ | 5 ✅ | 5 ✅ | 5 ✅ |
 | [Spinner](controls/Spinner.md) | `isAnimating` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SplitView](controls/SplitView.md) | `showsSidebar`, `showsSidebarToggle`, `showsSidebarChanged`, `sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays` | 6 | 5 ✅ · 1 – | 4 ✅ · 2 ✓ | 1 ✅ · 2 ☑️ · 3 ✓ | 3 ✅ · 2 ☑️ · 1 ✓ | 4 ✅ · 2 ☑️ | 4 ✅ · 2 ☑️ |
 | [Stepper](controls/Stepper.md) | `step` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
@@ -693,16 +693,16 @@ realizes the element and each of its members.
 `accessibilityActions`, `accessibilityHeading`, `accessibilityHint`,
 `accessibilityIdentifier`, `accessibilityLabel`, `accessibilityPresence`,
 `accessibilityRole`, `accessibilityValue`, `address`, `allowsDrop`, `area`,
-`axes`, `backButtonTitle`, `background`, `barBackground`, `barButtonStyle`,
-`barEdge`, `barForegroundColor`, `barItemSpacing`, `barScrollEdge`,
-`choosesOpacity`, `clipsContent`, `color`, `columns`, `columnSpacing`,
-`contentMode`, `cornerRadius`, `cursorPosition`, `dash`, `dashPhase`, `data`,
-`date`, `dragText`, `drawing`, `droppedFileTypes`, `endReachedWithin`, `fill`,
+`backButtonTitle`, `background`, `barBackground`, `barButtonStyle`, `barEdge`,
+`barForegroundColor`, `barItemSpacing`, `barScrollEdge`, `choosesOpacity`,
+`clipsContent`, `color`, `columns`, `columnSpacing`, `contentMode`,
+`cornerRadius`, `cursorPosition`, `dash`, `dashPhase`, `data`, `date`,
+`dragText`, `drawing`, `droppedFileTypes`, `endReachedWithin`, `fill`,
 `fillRule`, `floatsOnTop`, `fontAttributes`, `fontFamily`, `fontSize`,
 `fontWeight`, `format`, `from`, `geometryTransform`, `gridColumn`,
 `gridColumnSpan`, `gridRow`, `gridRowSpan`, `growsWithText`, `height`,
 `hidesWhenInactive`, `hidesWithSidebar`, `horizontalAlignment`,
-`horizontalScrollIndicator`, `horizontalTextAlignment`, `icon`, `iconPosition`,
+`horizontalScrollIndicator`, `horizontalTextAlignment`, `icon`, `iconSide`,
 `iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `inputPurpose`, `isAnimating`,
 `isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
 `isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
@@ -715,14 +715,14 @@ realizes the element and each of its members.
 `margin`, `maximum`, `maximumHeight`, `maximumLength`, `maximumLines`,
 `maximumWidth`, `menuKind`, `minimum`, `minimumHeight`, `minimumWidth`,
 `mirrorsRightToLeft`, `miterLimit`, `onIcon`, `opacity`, `options`, `order`,
-`padding`, `pane`, `panTouchCount`, `parameters`, `pivotX`, `pivotY`,
-`placeholder`, `placeholderColor`, `points`, `position`, `presentationFrame`,
-`progress`, `region`, `role`, `rotation`, `rotationX`, `rotationY`, `rows`,
-`rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,
-`selectedIndex`, `selectedItems`, `selectedTab`, `selectionLength`,
-`selectionMode`, `shape`, `showsBackButton`, `showsClearButton`,
-`showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`, `showsSidebar`,
-`showsSidebarToggle`, `showsText`, `showsTitle`, `showsTraffic`,
+`orientations`, `padding`, `pane`, `panTouchCount`, `parameters`, `pivotX`,
+`pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
+`presentationFrame`, `progress`, `region`, `role`, `rotation`, `rotationX`,
+`rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollEdge`,
+`scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`,
+`selectionLength`, `selectionMode`, `shape`, `showsBackButton`,
+`showsClearButton`, `showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`,
+`showsSidebar`, `showsSidebarToggle`, `showsText`, `showsTitle`, `showsTraffic`,
 `showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
 `sidebarOverlays`, `source`, `spacing`, `standsAlone`, `step`, `stroke`,
 `style`, `submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`,

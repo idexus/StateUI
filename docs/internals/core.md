@@ -654,7 +654,7 @@ never against a stored copy
 | `Rendering/` | builders and paths, builds and carried views, the diff, an element's release, determinism, the patch's shape, the typed render, drawings and SVG paths, the inspector, complaints (`ComplaintsTests`), who a view is (`IdentityTests`) |
 | `State/` | `@State`, readers and invalidation, what a state costs (`StateCostTests`), carried state and its cost, a material on it (`MaterialChannelTests`), carried views (`CarriedViewTests`), numbers no type holds (`NumberDecodingTests`), conversions, channels and motion, the cycle and engines, the ticker, kept and model state, the environment, `.onChanged` and lifetime handlers, placed runs, driven patches |
 | `Contracts/` | the contracts and the library's list, closed vocabularies, payloads, the whole contract against every name the library uses, the registry, declarations, realizations, the register and its verdicts, and the rendered dictionary (`ControlDictionaryTests`) |
-| `Pages/` | scenes, windows, pages and their bars, the navigation stack, tabs, the split view, sheets, the environment a host writes, a window's value as text (`ValueTextTests`) |
+| `Pages/` | scenes, windows, pages and their bars, the navigation stack, tabs, the split view, sheets, the environment a host writes, a window's value as text (`JSONTextTests`) |
 | `Acts/` | act calls and their shape, aims, host events |
 | `Views/` | controls, styles and control states, colors and brushes, gestures, the frame reader, the gallery view, the position dots (`PositionDotsTests`), the items view (`ItemsViewTests`), context menus, drawing transforms |
 | `Threading/` | the UI thread's executor and the doorbell, the jobs kept for later (`TimetableTests`), posts, the gates a handler or a task passes through and what a superseded run changes, acts sent from child tasks, no promise the compiler cannot check, every async function on its caller's executor, and the library's four rules: no Foundation, no `DispatchQueue.main` but the one drain, no `Timer` or `RunLoop`, no `strdup` |
@@ -686,7 +686,7 @@ never against a stored copy
   Swift release, one version, the applications and the editor.
 - **The host layer's suite**, `swift test --package-path lib/StateUI/StateUI.Host`,
   proves its rules with no toolkit, the core's `MotionLawArithmetic` among them
-  (`HostMotionLawTests`). ([Testing](host-layer.md#testing))
+  (`MotionLawArithmeticTests`). ([Testing](host-layer.md#testing))
 - **The conformance suite**, `lib/StateUI/StateUI.Conformance`, proves the contract's
   effects through every host's driver; its own tests prove the runner and that
   every member has its case (`ContractCompletenessTests`).

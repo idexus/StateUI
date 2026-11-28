@@ -5,7 +5,7 @@ import XCTest
 @testable import StateUI
 
 /// A language tag as StateUI reads it: its parts, its standard spelling, and whether it is one at all.
-final class LocaleTagTests: XCTestCase {
+final class LanguageTagTests: XCTestCase {
     func testATagIsReadIntoItsParts() {
         let tag: LanguageTag = "sr-Latn-RS"
 

@@ -13,18 +13,18 @@
     public let powerSource: BatteryPowerSource
 
     /// Whether the platform's battery saver is on.
-    public let energySaverStatus: EnergySaver
+    public let energySaver: EnergySaver
 
     /// A complete battery report.
     public init(
         chargeLevel: Double?,
         state: BatteryState,
         powerSource: BatteryPowerSource,
-        energySaverStatus: EnergySaver
+        energySaver: EnergySaver
     ) {
         self.chargeLevel = chargeLevel
         self.state = state
         self.powerSource = powerSource
-        self.energySaverStatus = energySaverStatus
+        self.energySaver = energySaver
     }
 }

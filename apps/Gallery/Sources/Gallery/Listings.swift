@@ -1056,7 +1056,7 @@ enum Listings {
         ]
 
         /// How the bars' buttons may stand, in the order they are offered.
-        private static let toolbarStyles: [(name: String, style: ToolbarStyle)] = [
+        private static let barButtonStyles: [(name: String, style: BarButtonStyle)] = [
             ("The Web's own", .automatic), ("Glass", .glass), ("Plain", .plain), ("Rounded", .rounded),
         ]
 
@@ -1088,8 +1088,8 @@ enum Listings {
                 #if WEB
                 // The bars' buttons, which the Web draws itself.
                 SectionTitle("The bars' buttons")
-                Picker(Self.toolbarStyles.map(\.style), selection: style.$barButtonStyle) { chosen in
-                    Self.toolbarStyles.first { $0.style == chosen }?.name ?? ""
+                Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { chosen in
+                    Self.barButtonStyles.first { $0.style == chosen }?.name ?? ""
                 }
                 // The application's own look for them: a style for every group and
                 // every button on a bar, its states included (AppStyles.bars).
@@ -1385,7 +1385,7 @@ enum Listings {
 
                 Text("state · \(device.battery.state)")
                 Text("source · \(device.battery.powerSource)")
-                Text("saver · \(device.battery.energySaverStatus)")
+                Text("saver · \(device.battery.energySaver)")
             }
         }
         """#,
@@ -1522,9 +1522,9 @@ enum Listings {
                     }
                     .itemsLayout(.list())
                     .aim(list)
-                    .onCreated { try await list.scroll(to: messages.count - 1, anchor: .end) }
+                    .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
                     .onChanged(messages.count, policy: .cancelPrevious) {
-                        try await list.scroll(to: messages.count - 1, anchor: .end)
+                        try await list.scroll(to: messages.count - 1, alignment: .end)
                     }
                 }
                 .ignoresSafeArea(.all)
@@ -2497,7 +2497,7 @@ enum Listings {
                         }
                     }
                 }
-                .axes(.horizontal)
+                .orientations(.horizontal)
                 .height(44)
 
                 // Where a throw or the hand settles: the card the turn is bound for.
@@ -4886,7 +4886,7 @@ enum Listings {
 
             /// How the bars' buttons stand where the host draws them itself: on glass
             /// on the Web, the gallery's own look for them.
-            @State var barButtonStyle = SessionStyle.ownToolbarStyle
+            @State var barButtonStyle = SessionStyle.ownBarButtonStyle
 
             /// Whether the bars' buttons stand in the gallery's own look, where the
             /// host draws them itself (`AppStyles.sheet(barsInOwnLook:)`).
@@ -4894,7 +4894,7 @@ enum Listings {
 
             /// The gallery's own look for the bars' buttons: glass on the Web, the
             /// platform's own elsewhere.
-            static var ownToolbarStyle: ToolbarStyle {
+            static var ownBarButtonStyle: BarButtonStyle {
                 #if WEB
                 .glass
                 #else
@@ -6239,7 +6239,7 @@ enum Listings {
                 Button("Media")
                     .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
                     .showsText($words)
-                    .iconPosition(side)
+                    .iconSide(side)
                     .iconSpacing(gap)
                     .horizontalAlignment(wide ? .fill : .center)
                     .onClicked { taps += 1 }
@@ -10192,10 +10192,10 @@ enum Listings {
             Grid {
                 HStack {
                     Button("Top")
-                        .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, anchor: .start) }
+                        .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
 
                     Button("Row 500")
-                        .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, anchor: .start) }
+                        .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
 
                     Button("Clear")
                         .isEnabled(!chosen.isEmpty)
@@ -11170,7 +11170,7 @@ enum Listings {
                     }
                 }
             }
-            .axes(.horizontal)
+            .orientations(.horizontal)
             .horizontalScrollIndicator(.never)
         }
 

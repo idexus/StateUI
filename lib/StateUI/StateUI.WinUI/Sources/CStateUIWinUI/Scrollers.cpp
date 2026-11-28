@@ -47,13 +47,13 @@ extern "C" StateUIObjectRef stateui_winui_scroller_make(int64_t view) {
 }
 
 extern "C" void stateui_winui_scroller_set(
-    StateUIObjectRef handle, StateUIObjectRef content, int32_t axes, int32_t verticalBar, int32_t horizontalBar
+    StateUIObjectRef handle, StateUIObjectRef content, int32_t orientations, int32_t verticalBar, int32_t horizontalBar
 ) {
     try {
         auto scroller = borrow<controls::ScrollViewer>(handle);
         // Swift's Orientations bits: 1 across, 2 down.
-        auto across = (axes & 1) != 0;
-        auto down = (axes & 2) != 0;
+        auto across = (orientations & 1) != 0;
+        auto down = (orientations & 2) != 0;
         scroller.VerticalScrollMode(down ? controls::ScrollMode::Enabled : controls::ScrollMode::Disabled);
         scroller.HorizontalScrollMode(across ? controls::ScrollMode::Enabled : controls::ScrollMode::Disabled);
         scroller.VerticalScrollBarVisibility(visibility(down, verticalBar));

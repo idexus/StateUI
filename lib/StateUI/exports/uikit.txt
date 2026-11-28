@@ -5,7 +5,7 @@ Button
   fontSize
   fontWeight
   icon
-  iconPosition
+  iconSide
   iconSpacing
   isFontAutoScalingEnabled
   letterSpacing
@@ -207,12 +207,12 @@ Rectangle
   miterLimit
   stroke
 ScrollView
-  axes
   background
   horizontalScrollIndicator
   isRefreshEnabled
   isRefreshing
   lineWidth
+  orientations
   padding
   scrollOffset
   shape

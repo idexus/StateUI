@@ -81,7 +81,7 @@ extension WebDriver {
         case (.placeholder, is WebPickerView): return .some(try WebBrowser.evaluate("e.options[0].text || null", on: e)?.memberValue)
         case (ImageContract.source.token, let image as WebImageView): return .some(try source(of: image))
         case (.contentMode, is WebImageView): return try contentMode(of: e)
-        case (.icon, is WebButtonView), (.iconPosition, is WebButtonView), (.iconSpacing, is WebButtonView),
+        case (.icon, is WebButtonView), (.iconSide, is WebButtonView), (.iconSpacing, is WebButtonView),
              (.contentMode, is WebButtonView), (.lineBreak, is WebButtonView):
             return try buttonHolds(property, e)
         case (.showsSidebar, is WebSplitView): return try WebBrowser.truth("e.dataset.sidebar === 'shown'", on: e).memberValue
@@ -149,8 +149,8 @@ extension WebDriver {
                 on: standingBar(over: element).node)?.memberValue)
         case (_, .barButtonStyle):
             // The bar's buttons on glass where it says no look of its own.
-            let look = try WebBrowser.evaluate("e.dataset.toolbarStyle ?? ''", on: standingBar(over: element).node) ?? ""
-            let style: ToolbarStyle = look == "plain" ? .plain : look == "rounded" ? .rounded : .glass
+            let look = try WebBrowser.evaluate("e.dataset.barButtonStyle ?? ''", on: standingBar(over: element).node) ?? ""
+            let style: BarButtonStyle = look == "plain" ? .plain : look == "rounded" ? .rounded : .glass
             return .some(style.memberValue)
         case (_, .barForegroundColor): return .some(try barColor("--stateui-bar-foreground", over: element))
         case (_, .barScrollEdge):
@@ -496,7 +496,7 @@ extension WebDriver {
         case .icon:
             return .some(try WebBrowser.evaluate("e.querySelector(':scope > img')?.dataset.source ?? null", on: e)
                 .map { .string($0) })
-        case .iconPosition:
+        case .iconSide:
             let positions: [String: IconSide] = [
                 "row": .start, "row-reverse": .end, "column": .top, "column-reverse": .bottom,
             ]

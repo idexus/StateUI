@@ -76,7 +76,7 @@ final class AndroidItemsViewTests: XCTestCase {
 
             numbers.wrappedValue.append(30)
             host.runtime.pump.turn()
-            list.scroll(to: try XCTUnwrap(list.holders.entries.sections.first?.items.last), anchor: .end)
+            list.scroll(to: try XCTUnwrap(list.holders.entries.sections.first?.items.last), alignment: .end)
             TestWindow.run(for: 50)
             XCTAssertLessThan(list.standing.offset.y, list.standing.reach.y - 1, "on its way, not there at once (from \(start))")
 

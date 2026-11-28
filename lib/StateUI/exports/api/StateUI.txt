@@ -89,6 +89,11 @@ swift.conformance AxisValues: Swift.Sendable
 swift.conformance BackgroundElementContract: StateUI.Tier
 swift.conformance BackgroundElementContract: StateUI.WornContract
 swift.conformance BackgroundElementContract: Swift.Sendable
+swift.conformance BarButtonStyle: Swift.CaseIterable
+swift.conformance BarButtonStyle: Swift.Equatable
+swift.conformance BarButtonStyle: Swift.Hashable
+swift.conformance BarButtonStyle: Swift.RawRepresentable
+swift.conformance BarButtonStyle: Swift.Sendable
 swift.conformance BarElementContract: StateUI.Tier
 swift.conformance BarElementContract: StateUI.WornContract
 swift.conformance BarElementContract: Swift.Sendable
@@ -998,11 +1003,6 @@ swift.conformance ToolbarPosition: Swift.Equatable
 swift.conformance ToolbarPosition: Swift.Hashable
 swift.conformance ToolbarPosition: Swift.RawRepresentable
 swift.conformance ToolbarPosition: Swift.Sendable
-swift.conformance ToolbarStyle: Swift.CaseIterable
-swift.conformance ToolbarStyle: Swift.Equatable
-swift.conformance ToolbarStyle: Swift.Hashable
-swift.conformance ToolbarStyle: Swift.RawRepresentable
-swift.conformance ToolbarStyle: Swift.Sendable
 swift.conformance ToolbarToggle: StateUI.ToolbarItem
 swift.conformance ToolbarToggle: Swift.Sendable
 swift.conformance ToolbarToggleContract: StateUI.WornContract
@@ -1095,6 +1095,7 @@ swift.enum ApplicationContract: enum ApplicationContract
 swift.enum Area: enum Area
 swift.enum AutomationElementContract: enum AutomationElementContract
 swift.enum BackgroundElementContract: enum BackgroundElementContract
+swift.enum BarButtonStyle: enum BarButtonStyle
 swift.enum BarElementContract: enum BarElementContract
 swift.enum BatteryPowerSource: enum BatteryPowerSource
 swift.enum BatteryState: enum BatteryState
@@ -1275,7 +1276,6 @@ swift.enum ToolbarGroupBuilder: @MainActor @resultBuilder enum ToolbarGroupBuild
 swift.enum ToolbarGroupContract: enum ToolbarGroupContract
 swift.enum ToolbarLabelContract: enum ToolbarLabelContract
 swift.enum ToolbarPosition: enum ToolbarPosition
-swift.enum ToolbarStyle: enum ToolbarStyle
 swift.enum ToolbarToggleContract: enum ToolbarToggleContract
 swift.enum VStackContract: enum VStackContract
 swift.enum ViewBuilder: @MainActor @resultBuilder enum ViewBuilder
@@ -1320,6 +1320,10 @@ swift.enum.case Alignment.firstBaseline: case firstBaseline
 swift.enum.case Alignment.start: case start
 swift.enum.case Area.absolute(_:): case absolute(Rect)
 swift.enum.case Area.proportional(_:): case proportional(Rect)
+swift.enum.case BarButtonStyle.automatic: case automatic
+swift.enum.case BarButtonStyle.glass: case glass
+swift.enum.case BarButtonStyle.plain: case plain
+swift.enum.case BarButtonStyle.rounded: case rounded
 swift.enum.case BatteryPowerSource.ac: case ac
 swift.enum.case BatteryPowerSource.battery: case battery
 swift.enum.case BatteryPowerSource.unknown: case unknown
@@ -1595,10 +1599,6 @@ swift.enum.case ToolbarEdge.top: case top
 swift.enum.case ToolbarPosition.end: case end
 swift.enum.case ToolbarPosition.overflow: case overflow
 swift.enum.case ToolbarPosition.start: case start
-swift.enum.case ToolbarStyle.automatic: case automatic
-swift.enum.case ToolbarStyle.glass: case glass
-swift.enum.case ToolbarStyle.plain: case plain
-swift.enum.case ToolbarStyle.rounded: case rounded
 swift.enum.case ViewFrameStage.layout: case layout
 swift.enum.case ViewFrameStage.presentation: case presentation
 swift.enum.case WebNavigationKind.back: case back
@@ -1636,7 +1636,7 @@ swift.init Application.init(): @MainActor init()
 swift.init ApplicationInfo.init(name:packageName:version:build:theme:accentColor:): @MainActor init(name: String = "", packageName: String = "", version: String = "", build: String = "", theme: Theme = .light, accentColor: Color? = nil)
 swift.init ApplicationSession.init(): @MainActor init()
 swift.init AxisValues.init(arrayLiteral:): init(arrayLiteral values: Double...)
-swift.init Battery.init(chargeLevel:state:powerSource:energySaverStatus:): @MainActor init(chargeLevel: Double? = nil, state: BatteryState = .unknown, powerSource: BatteryPowerSource = .unknown, energySaverStatus: EnergySaver = .unknown)
+swift.init Battery.init(chargeLevel:state:powerSource:energySaver:): @MainActor init(chargeLevel: Double? = nil, state: BatteryState = .unknown, powerSource: BatteryPowerSource = .unknown, energySaver: EnergySaver = .unknown)
 swift.init Binding.init(_:): @MainActor init(_ state: State<Value>)
 swift.init Binding.init(projectedValue:): @MainActor init(projectedValue: Binding<Value>)
 swift.init Button.init(): @MainActor init()
@@ -2022,7 +2022,7 @@ swift.method Aim.goForward(): @MainActor func goForward() async throws
 swift.method Aim.presentationChange(_:): @MainActor func presentationChange(_ update: () -> Void) throws -> PresentationChange
 swift.method Aim.presentationSample(): @MainActor func presentationSample() async throws -> PresentationSample
 swift.method Aim.reload(): @MainActor func reload() async throws
-swift.method Aim.scroll(to:anchor:): @MainActor func scroll<ID>(to item: ID, anchor: ScrollAlignment = .nearest) async throws where Target == ItemsView<ID>, ID : Hashable
+swift.method Aim.scroll(to:alignment:): @MainActor func scroll<ID>(to item: ID, alignment: ScrollAlignment = .nearest) async throws where Target == ItemsView<ID>, ID : Hashable
 swift.method Aim.show(_:): @MainActor func show(_ region: MapRegion) async throws
 swift.method Aim.unfocus(): @MainActor func unfocus() async throws
 swift.method AnyView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -2224,8 +2224,8 @@ swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
-swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: ToolbarStyle) -> Self.Modified
+swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified
+swift.method BarElement.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method BarElement.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
 swift.method BarElement.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
@@ -2288,7 +2288,7 @@ swift.method Button.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Bindin
 swift.method Button.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method Button.iconPosition(_:): @MainActor func iconPosition(_ state: Binding<IconSide>) -> Button.Modified
+swift.method Button.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Button.Modified
 swift.method Button.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Button.Modified
 swift.method Button.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Button.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -2310,7 +2310,7 @@ swift.method Button.margin(horizontal:vertical:): @MainActor func margin(horizon
 swift.method Button.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method Button.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
-swift.method Button.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
+swift.method Button.menu(_:_:): @MainActor func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
 swift.method Button.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
 swift.method Button.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
@@ -2474,10 +2474,10 @@ swift.method Button.translationY(_:): @MainActor func translationY(_ state: Bind
 swift.method Button.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method ButtonMenuElement.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
+swift.method ButtonMenuElement.menu(_:_:): @MainActor func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method ButtonProperties.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method ButtonProperties.iconPosition(_:): @MainActor func iconPosition(_ value: IconSide) -> Self.Modified
+swift.method ButtonProperties.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
 swift.method ButtonProperties.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Self.Modified
 swift.method Canvas.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Canvas.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
@@ -6867,8 +6867,8 @@ swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ 
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method NavigationStack.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
-swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: ToolbarStyle) -> Self.Modified
+swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified
+swift.method NavigationStack.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method NavigationStack.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
 swift.method NavigationStack.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
@@ -8530,7 +8530,6 @@ swift.method ScrollView.accessibilityRole(_:): @MainActor func accessibilityRole
 swift.method ScrollView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
 swift.method ScrollView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method ScrollView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
-swift.method ScrollView.axes(_:): @MainActor func axes(_ state: Binding<Orientations>) -> ScrollView.Modified
 swift.method ScrollView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ScrollView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
 swift.method ScrollView.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
@@ -8681,6 +8680,7 @@ swift.method ScrollView.onTapped(count:_:): @MainActor func onTapped(count: Int 
 swift.method ScrollView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ScrollView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ScrollView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method ScrollView.orientations(_:): @MainActor func orientations(_ state: Binding<Orientations>) -> ScrollView.Modified
 swift.method ScrollView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
 swift.method ScrollView.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified
 swift.method ScrollView.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
@@ -8732,8 +8732,8 @@ swift.method ScrollView.verticalAlignment(_:): @MainActor func verticalAlignment
 swift.method ScrollView.verticalScrollIndicator(_:): @MainActor func verticalScrollIndicator(_ state: Binding<ScrollIndicatorVisibility>) -> ScrollView.Modified
 swift.method ScrollView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method ScrollView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method ScrollViewProperties.axes(_:): @MainActor func axes(_ value: Orientations) -> Self.Modified
 swift.method ScrollViewProperties.horizontalScrollIndicator(_:): @MainActor func horizontalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Self.Modified
+swift.method ScrollViewProperties.orientations(_:): @MainActor func orientations(_ value: Orientations) -> Self.Modified
 swift.method ScrollViewProperties.verticalScrollIndicator(_:): @MainActor func verticalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Self.Modified
 swift.method SearchField.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method SearchField.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
@@ -9780,8 +9780,8 @@ swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ state:
 swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method SplitView.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method SplitView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
-swift.method SplitView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: ToolbarStyle) -> Self.Modified
+swift.method SplitView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified
+swift.method SplitView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method SplitView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method SplitView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
 swift.method SplitView.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
@@ -10185,7 +10185,6 @@ swift.method Styling.accessibilityPresence(_:): @MainActor func accessibilityPre
 swift.method Styling.accessibilityRole(_:): @MainActor func accessibilityRole(_ value: AccessibilityRole) -> Self.Modified
 swift.method Styling.accessibilityValue(_:): @MainActor func accessibilityValue(_ value: String) -> Self.Modified
 swift.method Styling.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
-swift.method Styling.axes(_:): @MainActor func axes(_ value: Orientations) -> Self.Modified
 swift.method Styling.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method Styling.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
 swift.method Styling.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
@@ -10222,7 +10221,7 @@ swift.method Styling.horizontalAlignment(_:): @MainActor func horizontalAlignmen
 swift.method Styling.horizontalScrollIndicator(_:): @MainActor func horizontalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Self.Modified
 swift.method Styling.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ value: TextAlignment) -> Self.Modified
 swift.method Styling.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method Styling.iconPosition(_:): @MainActor func iconPosition(_ value: IconSide) -> Self.Modified
+swift.method Styling.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
 swift.method Styling.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Self.Modified
 swift.method Styling.ignoresInput(_:): @MainActor func ignoresInput(_ value: Bool) -> Self.Modified
 swift.method Styling.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ edges: SafeAreaEdges) -> Self.Modified
@@ -10265,6 +10264,7 @@ swift.method Styling.minimumHeight(_:): @MainActor func minimumHeight(_ value: D
 swift.method Styling.minimumWidth(_:): @MainActor func minimumWidth(_ value: Double) -> Self.Modified
 swift.method Styling.miterLimit(_:): @MainActor func miterLimit(_ value: Double) -> Self.Modified
 swift.method Styling.opacity(_:): @MainActor func opacity(_ value: Double) -> Self.Modified
+swift.method Styling.orientations(_:): @MainActor func orientations(_ value: Orientations) -> Self.Modified
 swift.method Styling.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
 swift.method Styling.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method Styling.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
@@ -10734,8 +10734,8 @@ swift.method TabView.barBackground(_:): @MainActor func barBackground(_ state: B
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Brush) -> Self.Modified
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Color) -> Self.Modified
 swift.method TabView.barBackground(_:): @MainActor func barBackground(_ value: Material) -> Self.Modified
-swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<ToolbarStyle>) -> Self.Modified
-swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: ToolbarStyle) -> Self.Modified
+swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ state: Binding<BarButtonStyle>) -> Self.Modified
+swift.method TabView.barButtonStyle(_:): @MainActor func barButtonStyle(_ value: BarButtonStyle) -> Self.Modified
 swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ state: Binding<Color>) -> Self.Modified
 swift.method TabView.barForegroundColor(_:): @MainActor func barForegroundColor(_ value: Color) -> Self.Modified
 swift.method TabView.barItemSpacing(_:): @MainActor func barItemSpacing(_ state: Binding<Double>) -> Self.Modified
@@ -11870,7 +11870,7 @@ swift.method ToolbarButton.isEnabled(_:): @MainActor func isEnabled(_ value: Boo
 swift.method ToolbarButton.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
 swift.method ToolbarButton.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
 swift.method ToolbarButton.lineWidth(_:): @MainActor func lineWidth(_ value: Double) -> Self.Modified
-swift.method ToolbarButton.menu(_:_:): @MainActor func menu(_ kind: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
+swift.method ToolbarButton.menu(_:_:): @MainActor func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified
 swift.method ToolbarButton.onClicked(_:): @MainActor func onClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ToolbarButton.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ToolbarButton.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -12842,7 +12842,7 @@ swift.property ApplicationSession.scenes: @MainActor var scenes: [SceneSession] 
 swift.property ApplicationSession.styles: @State @MainActor var styles: StyleSheet? { get set }
 swift.property ApplicationSession.theme: @State @MainActor var theme: Theme? { get set }
 swift.property Battery.chargeLevel: @MainActor var chargeLevel: Double? { get }
-swift.property Battery.energySaverStatus: @MainActor var energySaverStatus: EnergySaver { get }
+swift.property Battery.energySaver: @MainActor var energySaver: EnergySaver { get }
 swift.property Battery.powerSource: @MainActor var powerSource: BatteryPowerSource { get }
 swift.property Battery.state: @MainActor var state: BatteryState { get }
 swift.property Binding.motionChannel: @MainActor var motionChannel: MotionChannel<Value>? { get }
@@ -13396,7 +13396,7 @@ swift.type.method GridTracks.fill(count:): static func fill(count: Int) -> GridT
 swift.type.method GridTracks.fixed(_:count:): static func fixed(_ length: Double, count: Int = 1) -> GridTracks
 swift.type.method GridTracks.proportional(_:count:): static func proportional(_ share: Double, count: Int = 1) -> GridTracks
 swift.type.method ImageSource.platform(_:): static func platform(_ icon: PlatformIcon) -> ImageSource
-swift.type.method Interaction.drag(_:begins:): @MainActor static func drag(_ axes: Orientations, begins: DragStart = .immediately) -> Interaction
+swift.type.method Interaction.drag(_:begins:): @MainActor static func drag(_ orientations: Orientations, begins: DragStart = .immediately) -> Interaction
 swift.type.method Interaction.elasticPress(maximumOffset:scale:maximumScale:): @MainActor static func elasticPress(maximumOffset: Double = 6, scale: Double = 1.02, maximumScale: Double = 1.04) -> Interaction
 swift.type.method Interaction.press(values:_:): @MainActor static func press(values: PresentationValues, _ effect: @escaping @MainActor @Sendable (PressUpdate) -> PresentationOffset) -> Interaction
 swift.type.method Interaction.simultaneous(_:): @MainActor static func simultaneous(_ interactions: [Interaction]) -> Interaction
@@ -13502,7 +13502,7 @@ swift.type.property AxisValues.endpoints: static var endpoints: AxisValues { get
 swift.type.property BackgroundElementContract.background: static let background: ElementProperty<BackgroundElementContract, Material>
 swift.type.property BackgroundElementContract.name: static let name: String
 swift.type.property BarElementContract.barBackground: static let barBackground: ElementProperty<BarElementContract, Material>
-swift.type.property BarElementContract.barButtonStyle: static let barButtonStyle: ElementProperty<BarElementContract, ToolbarStyle>
+swift.type.property BarElementContract.barButtonStyle: static let barButtonStyle: ElementProperty<BarElementContract, BarButtonStyle>
 swift.type.property BarElementContract.barForegroundColor: static let barForegroundColor: ElementProperty<BarElementContract, Color>
 swift.type.property BarElementContract.barItemSpacing: static let barItemSpacing: ElementProperty<BarElementContract, Double>
 swift.type.property BarElementContract.barScrollEdge: static let barScrollEdge: ElementProperty<BarElementContract, ScrollEdgeTreatment>
@@ -13518,7 +13518,7 @@ swift.type.property BorderElementContract.shape: static let shape: ElementProper
 swift.type.property BorderElementContract.stroke: static let stroke: ElementProperty<BorderElementContract, Brush>
 swift.type.property BottomViewContract.name: static var name: String { get }
 swift.type.property BottomViewContract.scrollEdge: static let scrollEdge: ElementProperty<BottomViewContract, ScrollEdgeTreatment>
-swift.type.property ButtonContract.iconPosition: static let iconPosition: ElementProperty<ButtonContract, IconSide>
+swift.type.property ButtonContract.iconSide: static let iconSide: ElementProperty<ButtonContract, IconSide>
 swift.type.property ButtonContract.iconSpacing: static let iconSpacing: ElementProperty<ButtonContract, Double>
 swift.type.property ButtonContract.name: static var name: String { get }
 swift.type.property ButtonContract.role: static let role: ElementProperty<ButtonContract, ButtonRole>
@@ -13846,9 +13846,9 @@ swift.type.property ScreenDirections.down: static let down: ScreenDirections
 swift.type.property ScreenDirections.left: static let left: ScreenDirections
 swift.type.property ScreenDirections.right: static let right: ScreenDirections
 swift.type.property ScreenDirections.up: static let up: ScreenDirections
-swift.type.property ScrollViewContract.axes: static let axes: ElementProperty<ScrollViewContract, Orientations>
 swift.type.property ScrollViewContract.horizontalScrollIndicator: static let horizontalScrollIndicator: ElementProperty<ScrollViewContract, ScrollIndicatorVisibility>
 swift.type.property ScrollViewContract.name: static var name: String { get }
+swift.type.property ScrollViewContract.orientations: static let orientations: ElementProperty<ScrollViewContract, Orientations>
 swift.type.property ScrollViewContract.scrollOffset: static let scrollOffset: ElementProperty<ScrollViewContract, Point>
 swift.type.property ScrollViewContract.scrollStopped: static let scrollStopped: ElementEvent<ScrollViewContract, Void>
 swift.type.property ScrollViewContract.verticalScrollIndicator: static let verticalScrollIndicator: ElementProperty<ScrollViewContract, ScrollIndicatorVisibility>

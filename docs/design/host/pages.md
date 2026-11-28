@@ -361,7 +361,7 @@ Which members those are is said once (`HostRecord.barItemLook`): a host judges t
 alike, realized where it draws the bar (the Web), not planned where the bar is
 the platform's own. Each is judged on the items, never on its tier: a view
 wears the pointer's and the background's tiers too, and keeps its own
-judgment (`BarItemLookRecordsTests`). The style and the states are resolved by StateUI before
+judgment (`BarItemLookTests`). The style and the states are resolved by StateUI before
 the patch, as a control's are; a host shows the values an item holds and tells
 its element the pointer and the press. Every group on the bar wears the group
 style - a lone item's own too - so a button standing alone stands in the same

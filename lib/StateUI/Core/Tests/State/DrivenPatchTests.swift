@@ -549,7 +549,7 @@ final class DrivenPatchTests: XCTestCase {
         let number = State(wrappedValue: 8.0)
         let color = State(wrappedValue: Color.red)
         let day = State(wrappedValue: CalendarDate(year: 2026, month: 1, day: 1))
-        let look = State(wrappedValue: ToolbarStyle.plain)
+        let look = State(wrappedValue: BarButtonStyle.plain)
         let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
         let split = SplitView { Text("x") } detail: { Text("y") }
         let driven: [(Node, PropertyKey, String)] = [

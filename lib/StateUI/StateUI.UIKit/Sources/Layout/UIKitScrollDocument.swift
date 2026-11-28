@@ -16,8 +16,8 @@ final class UIKitScrollDocument: UIKitLayoutView {
         didSet { if padding != oldValue { invalidate() } }
     }
 
-    var axes = Orientations.vertical {
-        didSet { if axes != oldValue { invalidate() } }
+    var orientations = Orientations.vertical {
+        didSet { if orientations != oldValue { invalidate() } }
     }
 
     private func invalidate() {
@@ -26,20 +26,20 @@ final class UIKitScrollDocument: UIKitLayoutView {
     }
 
     override func contentSize(width: Double?) -> Size {
-        ScrollArithmetic.contentSize(of: items.first, padding: padding, axes: axes, width: width)
+        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width)
     }
 
     /// The document's size in `viewport`.
     func documentSize(in viewport: Size) -> Size {
         guard let item = items.first, item.isShown else { return viewport }
         return ScrollArithmetic.arrange(
-            item, padding: padding, axes: axes, in: viewport, direction: direction).document
+            item, padding: padding, orientations: orientations, in: viewport, direction: direction).document
     }
 
     override func arrange(in bounds: Rect) {
         guard let item = items.first, item.isShown else { return }
         let arranged = ScrollArithmetic.arrange(
-            item, padding: padding, axes: axes, in: Size(width: bounds.width, height: bounds.height),
+            item, padding: padding, orientations: orientations, in: Size(width: bounds.width, height: bounds.height),
             direction: direction)
         place(item, at: arranged.place)
     }

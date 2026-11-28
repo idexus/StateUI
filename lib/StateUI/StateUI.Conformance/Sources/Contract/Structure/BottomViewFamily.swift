@@ -97,7 +97,7 @@
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
                     .bottomView {
-                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, anchor: .end) }
+                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, alignment: .end) }
                             .height(tall.wrappedValue)
                             .id("go")
                     }
@@ -127,7 +127,7 @@
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
                     .bottomView {
-                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, anchor: .end) }
+                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, alignment: .end) }
                             .id("go")
                     }
                 }
@@ -157,7 +157,7 @@
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
                     .bottomView {
-                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, anchor: .end) }
+                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, alignment: .end) }
                             .id("go")
                     }
                 }

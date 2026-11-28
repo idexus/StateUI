@@ -1,5 +1,5 @@
 # revision 15.3
 Button: ✅
-Button.iconPosition: ✅
+Button.iconSide: ✅
 Button.iconSpacing: ✅
 Button.role: ✅

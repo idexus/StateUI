@@ -203,7 +203,7 @@ enum PatchDump {
             return spelled(member, as: FontWeight.self)
         case PropertyKey.contentMode.name:
             return spelled(member, as: ContentMode.self)
-        case PropertyKey.iconPosition.name:
+        case PropertyKey.iconSide.name:
             return spelled(member, as: IconSide.self)
         case MapContract.kind.token.name:
             return spelled(member, as: MapKind.self)
@@ -221,7 +221,7 @@ enum PatchDump {
             return spelled(member, as: SubmitLabel.self)
 
         // Scrolling, and the pages.
-        case PropertyKey.axes.name:
+        case PropertyKey.orientations.name:
             return spelled(member, asBitsOf: [
                 ("none", 0), ("horizontal", Orientations.horizontal.rawValue),
                 ("vertical", Orientations.vertical.rawValue),

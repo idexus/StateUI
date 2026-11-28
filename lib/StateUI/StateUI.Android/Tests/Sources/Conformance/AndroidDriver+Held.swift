@@ -130,7 +130,7 @@ extension AndroidDriver {
             return try Self.fieldHolds(property, of: picker)
         case (.fontFamily, is AndroidPickerView):
             throw DriverCannot("read a family", because: "Android's typeface keeps no family's name")
-        case (.options, let picker as AndroidPickerView) where picker.presentation != .menu:
+        case (.options, let picker as AndroidPickerView) where picker.kind != .menu:
             return Java.frame {
                 guard let words = Java.callStaticObject(Self.testPicker, Self.radios, .object(picker.reference)) else {
                     return [String]()
@@ -139,7 +139,7 @@ extension AndroidDriver {
                     Java.jni.GetObjectArrayElement(Java.env, words, index).map { Java.text($0) } ?? ""
                 }
             }.memberValue
-        case (.selectedIndex, let picker as AndroidPickerView) where picker.presentation != .menu:
+        case (.selectedIndex, let picker as AndroidPickerView) where picker.kind != .menu:
             return Int(Java.callStaticInt(Self.testPicker, Self.checkedRadio, .object(picker.reference))).memberValue
         case (.options, let picker as AndroidPickerView): return Array(Self.rows(of: picker).dropFirst()).memberValue
         case (.placeholder, let picker as AndroidPickerView): return Self.rows(of: picker).first?.memberValue

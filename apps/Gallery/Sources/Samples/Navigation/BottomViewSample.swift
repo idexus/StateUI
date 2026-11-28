@@ -67,9 +67,9 @@ struct BottomViewSample: SampleContent, ExampleContent {
                 }
                 .itemsLayout(.list())
                 .aim(list)
-                .onCreated { try await list.scroll(to: messages.count - 1, anchor: .end) }
+                .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
                 .onChanged(messages.count, policy: .cancelPrevious) {
-                    try await list.scroll(to: messages.count - 1, anchor: .end)
+                    try await list.scroll(to: messages.count - 1, alignment: .end)
                 }
             }
             .ignoresSafeArea(.all)

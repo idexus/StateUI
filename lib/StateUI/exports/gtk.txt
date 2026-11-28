@@ -5,7 +5,7 @@ Button
   fontSize
   fontWeight
   icon
-  iconPosition
+  iconSide
   iconSpacing
   isFontAutoScalingEnabled
   keyboardShortcut
@@ -193,9 +193,9 @@ Rectangle
   miterLimit
   stroke
 ScrollView
-  axes
   horizontalScrollIndicator
   lineWidth
+  orientations
   padding
   scrollOffset
   shape

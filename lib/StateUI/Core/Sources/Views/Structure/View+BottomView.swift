@@ -33,13 +33,13 @@ extension View {
     ) -> Modified {
         var layer = ZStack().node
         layer.children = [content().node]
-        var bar = Node(contract: BottomViewContract.self, children: [layer])
-        bar.write(BottomViewContract.scrollEdge, scrollEdge)
+        var view = Node(contract: BottomViewContract.self, children: [layer])
+        view.write(BottomViewContract.scrollEdge, scrollEdge)
         return modified {
             // After the element's own children; the host finds it by type. The view stands in a layer of its own,
             // which places it as its values say: no layout arranges what a slot holds.
             // Design: docs/design/views/modifiers.md#slot-children
-            $0.children.append(bar)
+            $0.children.append(view)
         }
     }
 }

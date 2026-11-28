@@ -91,14 +91,14 @@ final class TextRulesTests: XCTestCase {
     func testAStyleAndAWeightAreTheTreesOrTheLabels() throws {
         let held: [PropertyKey: MemberValue] = [.textRole: TextRole.title.memberValue, .fontWeight: FontWeight.semibold.memberValue]
         let look = try XCTUnwrap(TextMembers.look(ElementValues<TextContract>(changed: [.textRole]) { held[$0] }))
-        XCTAssertEqual(look.style, .title)
+        XCTAssertEqual(look.role, .title)
         XCTAssertEqual(look.weight, .semibold)
         XCTAssertNotNil(TextMembers.look(ElementValues<TextContract>(changed: [.fontWeight]) { held[$0] }),
                         "the look where only its weight changed")
 
         var run = TextLook()
         run.weight = .bold
-        XCTAssertEqual(run.over(look).style, .title, "a run given no style takes its label's")
+        XCTAssertEqual(run.over(look).role, .title, "a run given no style takes its label's")
         XCTAssertEqual(run.over(look).weight, .bold, "a run's own weight")
         XCTAssertEqual(TextLook().over(look).weight, .semibold, "a run given no weight takes its label's")
     }
@@ -110,7 +110,7 @@ final class TextRulesTests: XCTestCase {
         shown.lineHeight = 1.5
         shown.decorations = .underline
         var look = TextLook()
-        look.style = .caption
+        look.role = .caption
         look.size = 11
         look.weight = .medium
         look.attributes = .italic
@@ -131,12 +131,12 @@ final class TextRulesTests: XCTestCase {
     /// with no style, the host's own.
     func testTheTreesSizeAndWeightStandOverTheStyles() {
         var look = TextLook()
-        look.style = .title
-        XCTAssertTrue(look.standing(styleSize: 28, styleWeight: .semibold) == (28, .semibold), "the style's")
+        look.role = .title
+        XCTAssertTrue(look.standing(roleSize: 28, roleWeight: .semibold) == (28, .semibold), "the style's")
         look.size = 13
         look.weight = .regular
-        XCTAssertTrue(look.standing(styleSize: 28, styleWeight: .semibold) == (13, .regular), "the tree's")
-        XCTAssertTrue(TextLook().standing(styleSize: nil, styleWeight: nil) == (nil, nil), "the host's own")
+        XCTAssertTrue(look.standing(roleSize: 28, roleWeight: .semibold) == (13, .regular), "the tree's")
+        XCTAssertTrue(TextLook().standing(roleSize: nil, roleWeight: nil) == (nil, nil), "the host's own")
     }
 
     /// A weight is weighed by its number, 400 to 700, and a font's number reads as the weight nearest it.

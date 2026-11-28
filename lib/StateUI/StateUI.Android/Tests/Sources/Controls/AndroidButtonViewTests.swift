@@ -73,7 +73,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     Button("Go").icon("test_wide.png")
-                    Button("Go").icon("test_wide.png").iconPosition(.top)
+                    Button("Go").icon("test_wide.png").iconSide(.top)
                 }
             }
             host.layOut()

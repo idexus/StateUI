@@ -77,10 +77,10 @@
         ] + PickerKind.allCases.map(keepsItsValue(as:))
     }
 
-    /// A picker offered as `presentation` whose values change their order keeps the value it holds, at its new
+    /// A picker of `kind` whose values change their order keeps the value it holds, at its new
     /// place, and tells nobody.
-    @MainActor static func keepsItsValue(as presentation: PickerKind) -> ConformanceCase {
-        ConformanceCase("\(presentation)KeepsItsValueAsItsValuesChangeTheirOrder", proves: [
+    @MainActor static func keepsItsValue(as kind: PickerKind) -> ConformanceCase {
+        ConformanceCase("\(kind)KeepsItsValueAsItsValuesChangeTheirOrder", proves: [
             VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.options),
             VerdictSubject(PickerContract.selectedIndex),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
@@ -91,7 +91,7 @@
                 VStack {
                     Picker(reversed.wrappedValue ? ["L", "M", "S"] : ["S", "M", "L"], selection: size.projectedValue)
                         .onSelectionChanged { heard.values.append(size.wrappedValue) }
-                        .kind(presentation)
+                        .kind(kind)
                         .id("picker")
                     Button("Reverse").onClicked { reversed.wrappedValue = true }.id("reverse")
                 }
@@ -112,16 +112,16 @@
         }
     }
 
-    /// A picker offered as `presentation` offers its values and shows the one chosen, and the one the program chooses.
-    @MainActor static func offersItsValues(as presentation: PickerKind) -> ConformanceCase {
-        ConformanceCase("\(presentation)OffersItsValuesAndShowsTheOneChosen", proves: [
+    /// A picker of `kind` offers its values and shows the one chosen, and the one the program chooses.
+    @MainActor static func offersItsValues(as kind: PickerKind) -> ConformanceCase {
+        ConformanceCase("\(kind)OffersItsValuesAndShowsTheOneChosen", proves: [
             VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.options),
             VerdictSubject(PickerContract.selectedIndex),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let size = State(wrappedValue: "M")
             s.start {
                 VStack {
-                    Picker(["S", "M", "L"], selection: size.projectedValue).kind(presentation).id("picker")
+                    Picker(["S", "M", "L"], selection: size.projectedValue).kind(kind).id("picker")
                     Button("Small").onClicked { size.wrappedValue = "S" }.id("small")
                 }
             }
@@ -135,9 +135,9 @@
         }
     }
 
-    /// A picker offered as `presentation` takes the user's choice, which lands on the state as its value once.
-    @MainActor static func takesTheUsersChoice(as presentation: PickerKind) -> ConformanceCase {
-        ConformanceCase("\(presentation)TakesTheUsersChoice", proves: [
+    /// A picker of `kind` takes the user's choice, which lands on the state as its value once.
+    @MainActor static func takesTheUsersChoice(as kind: PickerKind) -> ConformanceCase {
+        ConformanceCase("\(kind)TakesTheUsersChoice", proves: [
             VerdictSubject(PickerContract.kind), VerdictSubject(PickerContract.selectedIndexChanged),
         ], needs: [VerdictSubject(TextElementContract.text, on: TextContract.self)]) { s in
             let size = State(wrappedValue: "M")
@@ -148,7 +148,7 @@
                     Text("size \(size.wrappedValue)").id("label")
                     Picker(sizes, selection: size.projectedValue)
                         .onSelectionChanged { written.values.append(size.wrappedValue) }
-                        .kind(presentation)
+                        .kind(kind)
                         .id("picker")
                 }
             }

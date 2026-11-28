@@ -19,7 +19,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     /// Asks for the display's frames: the scroller moves, or has something to say.
     var onFramesWanted: (() -> Void)?
 
-    private(set) var axes = Orientations.vertical
+    private(set) var orientations = Orientations.vertical
 
     /// Where the scroller stands, in points, as it was last seen.
     var offset: Point { scrollerOffset.standing }
@@ -91,17 +91,17 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         wrapper.forgetMeasurements()
     }
 
-    /// The scroller's axes, padding, bars, and an offset the tree moved it to.
+    /// The scroller's orientations, padding, bars, and an offset the tree moved it to.
     func apply(
-        axes: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
+        orientations: Orientations, padding: Insets, verticalBar: ScrollIndicatorVisibility,
         horizontalBar: ScrollIndicatorVisibility, offset: Point?
     ) {
-        if axes != self.axes {
-            self.axes = axes
+        if orientations != self.orientations {
+            self.orientations = orientations
             build()
         }
         document.padding = padding
-        document.axes = axes
+        document.orientations = orientations
 
         for scroller in scrollers {
             Java.call(scroller.reference, JavaAPI.setVerticalScrollBarEnabled, .bool(verticalBar != .never))
@@ -112,7 +112,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         }
 
         // Design: docs/design/host/layout.md#an-offset-the-tree-writes
-        if let target = scrollerOffset.written(offset, axes: axes) {
+        if let target = scrollerOffset.written(offset, orientations: orientations) {
             move(to: target)
         }
     }
@@ -229,10 +229,10 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
 
     // MARK: - Android's scrollers
 
-    /// The scroller moving down, and the one moving across; nil where the axes has none.
-    private var vertical: JavaObject? { axes == .horizontal ? nil : scrollers.first }
+    /// The scroller moving down, and the one moving across; nil where the orientations has none.
+    private var vertical: JavaObject? { orientations == .horizontal ? nil : scrollers.first }
     private var horizontal: JavaObject? {
-        axes.contains(.horizontal) ? scrollers.last : nil
+        orientations.contains(.horizontal) ? scrollers.last : nil
     }
 
     /// Where Android's scrollers stand, in points.
@@ -280,7 +280,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         Java.release(local: held)
     }
 
-    /// Makes the scrollers the axes asks for, each listened to, the document in the innermost.
+    /// Makes the scrollers the orientations asks for, each listened to, the document in the innermost.
     private func build() {
         if let swipe = refresh?.layout.reference, let old = scrollers.first {
             Java.call(swipe, JavaAPI.removeView, .object(old.reference))
@@ -291,7 +291,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
             Java.release(local: parent)
         }
 
-        let kinds: [Bool] = switch axes {
+        let kinds: [Bool] = switch orientations {
         case .horizontal: [false]
         case .all: [true, false]
         default: [true]

@@ -83,8 +83,8 @@ extension MountedElement {
         return (own ?? layouts)?.host
     }
 
-    /// The hand holding the view itself, as `report` says: the view stays under it along its drag's axes, and goes
-    /// back where its layout puts it let go - at the hand's speed - or taken away.
+    /// The hand holding the view itself, as `report` says: the view stays under it along its drag's orientations, and
+    /// goes back where its layout puts it let go - at the hand's speed - or taken away.
     func draggedLocally(_ report: HandReading.Report, in runtime: HostRuntime) {
         // Let go, the element is told so - once: a drag that left it under the hand told it then.
         if report.phase == .ended || report.phase == .cancelled { tellHeld(false, in: runtime.tree) }
@@ -94,7 +94,9 @@ extension MountedElement {
         // is the other way there.
         let turn = programPlacing?.layout.runDirection == .rightToLeft ? -1.0 : 1.0
         func along(_ move: Point) -> Point {
-            Point(x: drag.axes.contains(.horizontal) ? move.x * turn : 0, y: drag.axes.contains(.vertical) ? move.y : 0)
+            Point(
+                x: drag.orientations.contains(.horizontal) ? move.x * turn : 0,
+                y: drag.orientations.contains(.vertical) ? move.y : 0)
         }
         var moved = local
         switch report.phase {
@@ -109,9 +111,11 @@ extension MountedElement {
         case .changed:
             moved.held = along(Point(x: report.at.x - dragFrom.x, y: report.at.y - dragFrom.y))
         case .ended:
-            // Along the drag's axes as the user sees them: what a dismissal is measured by, and told.
+            // Along the drag's orientations as the user sees them: what a dismissal is measured by, and told.
             func seen(_ move: Point) -> Point {
-                Point(x: drag.axes.contains(.horizontal) ? move.x : 0, y: drag.axes.contains(.vertical) ? move.y : 0)
+                Point(
+                    x: drag.orientations.contains(.horizontal) ? move.x : 0,
+                    y: drag.orientations.contains(.vertical) ? move.y : 0)
             }
             let gone = seen(Point(x: report.at.x - dragFrom.x, y: report.at.y - dragFrom.y))
             if let rule = drag.dismissal, let way = Self.dismissed(by: rule, gone: gone,
@@ -164,11 +168,11 @@ extension MountedElement {
     private func tellLayout(of report: HandReading.Report, in runtime: HostRuntime) {
         guard let (layout, place) = programPlacing, layout.handler(.itemDragUpdated) != nil else { return }
 
-        // The layout is told the hand as the view's drag takes it: along its axes alone, so what the layout makes
-        // of it - what the view is over, a dismissal, a flight - goes the way the view went.
-        let axes = interaction?.drag?.axes ?? .all
+        // The layout is told the hand as the view's drag takes it: along its orientations alone, so what the layout
+        // makes of it - what the view is over, a dismissal, a flight - goes the way the view went.
+        let orientations = interaction?.drag?.orientations ?? .all
         func along(_ move: Point) -> Point {
-            Point(x: axes.contains(.horizontal) ? move.x : 0, y: axes.contains(.vertical) ? move.y : 0)
+            Point(x: orientations.contains(.horizontal) ? move.x : 0, y: orientations.contains(.vertical) ? move.y : 0)
         }
         let moved = along(Point(x: report.at.x - dragFrom.x, y: report.at.y - dragFrom.y))
         let at = Point(x: dragFrom.x + moved.x, y: dragFrom.y + moved.y)

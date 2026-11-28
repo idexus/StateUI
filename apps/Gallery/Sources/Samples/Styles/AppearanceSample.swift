@@ -29,7 +29,7 @@ struct AppearanceSample: SampleContent, ExampleContent {
     ]
 
     /// How the bars' buttons may stand, in the order they are offered.
-    private static let toolbarStyles: [(name: String, style: ToolbarStyle)] = [
+    private static let barButtonStyles: [(name: String, style: BarButtonStyle)] = [
         ("The Web's own", .automatic), ("Glass", .glass), ("Plain", .plain), ("Rounded", .rounded),
     ]
 
@@ -65,10 +65,10 @@ struct AppearanceSample: SampleContent, ExampleContent {
             #if WEB
             // The bars' buttons, which the Web draws itself.
             SectionTitle("The bars' buttons")
-            Picker(Self.toolbarStyles.map(\.style), selection: style.$barButtonStyle) { chosen in
-                Self.toolbarStyles.first { $0.style == chosen }?.name ?? ""
+            Picker(Self.barButtonStyles.map(\.style), selection: style.$barButtonStyle) { chosen in
+                Self.barButtonStyles.first { $0.style == chosen }?.name ?? ""
             }
-                .accessibilityIdentifier("appearance.toolbarStyle")
+                .accessibilityIdentifier("appearance.barButtonStyle")
                 .accessibilityLabel("Buttons")
             // The application's own look for them: a style for every group and
             // every button on a bar, its states included (AppStyles.bars).

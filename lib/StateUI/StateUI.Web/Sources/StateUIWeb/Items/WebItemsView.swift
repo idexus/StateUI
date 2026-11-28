@@ -160,20 +160,20 @@ final class WebItemsView: WebDOMView {
         }
     }
 
-    /// Scrolls the entry of `identity` into view at once, standing where `anchor` says - and again as the cells near
+    /// Scrolls the entry of `identity` into view at once, standing where `alignment` says - and again as the cells near
     /// it come and take their entries, while the host layer holds it. A scroll gliding there would build every entry
     /// it passed, each then keeping its own size, and the entry would stand elsewhere when it arrived.
     /// Design: docs/design/platforms/web/items.md#scrolling-to-an-item
-    func scroll(to identity: String, anchor: ScrollAlignment) {
+    func scroll(to identity: String, alignment: ScrollAlignment) {
         guard made[identity] != nil else { return }
-        holders.scroll(to: identity, anchor: anchor)
+        holders.scroll(to: identity, alignment: alignment)
         stand(holders.scrollTarget)
     }
 
-    /// Scrolls the entry `target` names into view, standing where its anchor says.
+    /// Scrolls the entry `target` names into view, standing where its alignment says.
     private func stand(_ target: ItemsScrollTarget?) {
         guard let target, let cell = made[target.identity] else { return }
-        WebRelay.scrollIntoView(cell.node, anchor: target.anchor.rawValue)
+        WebRelay.scrollIntoView(cell.node, alignment: target.alignment.rawValue)
     }
 
     override func release() {

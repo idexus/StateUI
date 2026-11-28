@@ -13,13 +13,13 @@ enum GTKTypeRamp {
     /// A label of each style's class.
     private static var probes: [TextRole: GTKWidget] = [:]
 
-    /// The size of `style`, in StateUI's points, and its weight's number on libadwaita's type ramp.
-    static func step(_ style: TextRole) -> (size: Double, weight: Int) {
-        let probe = probes[style] ?? {
+    /// The size of `role`, in StateUI's points, and its weight's number on libadwaita's type ramp.
+    static func step(_ role: TextRole) -> (size: Double, weight: Int) {
+        let probe = probes[role] ?? {
             let label = gtk_label_new(nil)!
             g_object_ref_sink(label)
-            gtk_widget_add_css_class(label, style.adwaitaClass)
-            probes[style] = label
+            gtk_widget_add_css_class(label, role.adwaitaClass)
+            probes[role] = label
             return label
         }()
         guard let font = pango_context_get_font_description(gtk_widget_get_pango_context(probe)) else {
@@ -50,8 +50,8 @@ extension TextLook {
     /// type ramp - its own number, which may stand between StateUI's weights.
     @MainActor
     var gtkStanding: (size: Double?, weight: Int?) {
-        let step = style.map(GTKTypeRamp.step)
-        let (size, weight) = standing(styleSize: step?.size, styleWeight: step.map { FontWeight(nearest: Double($0.weight)) })
+        let step = role.map(GTKTypeRamp.step)
+        let (size, weight) = standing(roleSize: step?.size, roleWeight: step.map { FontWeight(nearest: Double($0.weight)) })
         return (size, self.weight == nil ? step?.weight : weight?.number)
     }
 }

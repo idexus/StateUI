@@ -887,7 +887,7 @@ each in its own type.
 ## Motion laws
 
 `MotionLawArithmetic` gives where an animation stands at a time since it began. Every
-runtime animates with these numbers by calling it, and `HostMotionLawTests` holds
+runtime animates with these numbers by calling it, and `MotionLawArithmeticTests` holds
 every animation of its table to where it starts and where it lands.
 
 ```text

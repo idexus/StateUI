@@ -10,10 +10,10 @@ private struct PickList: ExampleContent {
         Grid {
             HStack {
                 Button("Top")
-                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, anchor: .start) }
+                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
 
                 Button("Row 500")
-                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, anchor: .start) }
+                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
 
                 Button("Clear")
                     .isEnabled(!chosen.isEmpty)

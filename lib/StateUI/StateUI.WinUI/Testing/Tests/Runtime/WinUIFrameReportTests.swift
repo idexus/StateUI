@@ -121,7 +121,7 @@ final class WinUIFrameReportTests: XCTestCase {
             // A list asked to move before its first frames are composed stays: asked until it starts moving.
             host.settle {
                 if list.standing.offset.y > 0 { return true }
-                list.scroll(to: target, anchor: .nearest)
+                list.scroll(to: target, alignment: .nearest)
                 return false
             }
             host.settle { list.standing.offset.y == 60 && heard.values.last?[5] == before[5] - 60 }

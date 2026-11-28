@@ -19,11 +19,11 @@ extension AndroidRegistrations {
                 view.setLetterSpacing(spacing ?? 0)
             }
             button.applies(
-                IconElementContract.icon, ButtonContract.iconPosition, ButtonContract.iconSpacing,
+                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing,
                 ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
                 let icon = HostPicture(values[IconElementContract.icon], dark: false)
                 view.setIcon(
-                    icon, position: values[ButtonContract.iconPosition] ?? .start,
+                    icon, side: values[ButtonContract.iconSide] ?? .start,
                     spacing: values[ButtonContract.iconSpacing], aspect: values[ContentModeElementContract.contentMode] ?? .fit,
                     showsText: TextAndIconArithmetic.showsText(
                         values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true))

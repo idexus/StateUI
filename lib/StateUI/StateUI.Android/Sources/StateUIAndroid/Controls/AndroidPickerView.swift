@@ -6,7 +6,7 @@
 import CStateUIAndroid
 
 /// A Picker: the host's `StateUIPicker`, Android's dropdown spinner, whose closed field shows the title
-/// while nothing is chosen - or, as its presentation says, the host's `StateUIChoices`, a radio group in a column,
+/// while nothing is chosen - or, as its kind says, the host's `StateUIChoices`, a radio group in a column,
 /// or in a row for segments.
 /// Design: docs/design/platforms/android/controls.md#a-picker
 @MainActor
@@ -31,16 +31,16 @@ final class AndroidPickerView: AndroidView {
     private var listShows = false
 
     /// How the values are offered: only a menu has a list to open, and an arrow to tint.
-    let presentation: PickerKind
+    let kind: PickerKind
 
-    init(presentation: PickerKind = .menu) {
-        self.presentation = presentation
+    init(kind: PickerKind = .menu) {
+        self.kind = kind
         super.init { number in
-            presentation == .menu
+            kind == .menu
                 ? Java.new(JavaAPI.picker, JavaAPI.newPicker, .object(AndroidRuntime.context), .long(number))
                 : Java.new(
                     JavaAPI.choices, JavaAPI.newChoices, .object(AndroidRuntime.context), .long(number),
-                    .bool(presentation == .segmented))
+                    .bool(kind == .segmented))
         }
     }
 
@@ -62,7 +62,7 @@ final class AndroidPickerView: AndroidView {
     /// How the words look (`TextMembers.look`) - each the theme's where it says nothing - and where they stand across
     /// the field.
     func setLook(_ look: TextLook, alignment: TextAlignment) {
-        let (size, weight) = look.standing(styleSize: look.style?.androidSize, styleWeight: look.style?.androidWeight)
+        let (size, weight) = look.standing(roleSize: look.role?.androidSize, roleWeight: look.role?.androidWeight)
         let color = look.color
         Java.frame {
             let italic = look.attributes.contains(.italic)
@@ -78,13 +78,13 @@ final class AndroidPickerView: AndroidView {
 
     /// Opens the list for the program, heard by nobody. A spinner's list closes only by the user's hand.
     func openList() {
-        guard presentation == .menu, opening.programAsks(open: true, shown: listShows) else { return }
+        guard kind == .menu, opening.programAsks(open: true, shown: listShows) else { return }
         Java.call(reference, JavaAPI.openList)
     }
 
     /// The arrow's color; nil puts back the platform's.
     func setTint(_ color: MemberValue?) {
-        guard presentation == .menu else { return }
+        guard kind == .menu else { return }
         if madeTint == nil {
             madeTint = .some(Java.callObject(reference, JavaAPI.getBackgroundTintList).map(JavaObject.init))
         }

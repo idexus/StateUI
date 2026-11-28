@@ -48,7 +48,7 @@ private struct BarsApplication: Application {
 /// The law a view declares for a binding, declared by two windows of one scene: the same motion from both is one
 /// law, and a window that opens or closes while the state travels cuts nothing.
 @MainActor
-final class MotionLawsWindowsTests: XCTestCase {
+final class MotionDeclarationsWindowsTests: XCTestCase {
     private let renders = Renders()
 
     override func setUp() async throws {

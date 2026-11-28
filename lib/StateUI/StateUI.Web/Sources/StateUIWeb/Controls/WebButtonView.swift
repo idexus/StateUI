@@ -87,7 +87,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
 
     /// The picture beside the words - before them, after, above or below, `spacing` apart, 8 where nil - or alone,
     /// filling the button as `aspect` says, where the words show not; none shows the words alone.
-    func setIcon(_ source: ImageSource?, position: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
+    func setIcon(_ source: ImageSource?, side: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
         showsWords = showsText
         guard let source = HostPicture(source, dark: false) else {
             picture?.release()
@@ -99,7 +99,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
         if picture == nil { WebRelay.insert(shown.node, into: node, at: 0) }
         picture = shown
         shown.apply(picture: source, aspect: aspect)
-        let direction: String? = switch position {
+        let direction: String? = switch side {
         case .start: nil
         case .end: "row-reverse"
         case .top: "column"

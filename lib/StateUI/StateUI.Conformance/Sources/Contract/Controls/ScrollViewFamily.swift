@@ -14,7 +14,7 @@
         [
             MemberCases.standsAlone("ScrollView"),
             ConformanceCase("scrollingDownItsContentTakesItsWidth", proves: [
-                VerdictSubject(ScrollViewContract.axes),
+                VerdictSubject(ScrollViewContract.orientations),
             ]) { s in
                 let frames = Received<[Double]>()
                 s.start {
@@ -25,7 +25,7 @@
                                 .height(2000)
                                 .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                         }
-                        .axes(.vertical)
+                        .orientations(.vertical)
                         .width(200).height(100)
                     }
                     .horizontalAlignment(.start)
@@ -36,7 +36,7 @@
                 s.expect(frames.values.last.map(ViewFrameReport.size), [200, 2000], "the scroller's width, its own height")
             },
             ConformanceCase("scrollingAcrossItsContentKeepsItsOwnWidth", proves: [
-                VerdictSubject(ScrollViewContract.axes),
+                VerdictSubject(ScrollViewContract.orientations),
             ]) { s in
                 let frames = Received<[Double]>()
                 s.start {
@@ -48,7 +48,7 @@
                                 .height(40)
                                 .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                         }
-                        .axes(.horizontal)
+                        .orientations(.horizontal)
                         .width(200).height(100)
                     }
                     .horizontalAlignment(.start)
@@ -187,7 +187,7 @@
                 s.expect(rests.values, [1], "at rest once")
             },
             ConformanceCase("theUsersScrollAcrossLandsOnTheState", proves: [
-                VerdictSubject(ScrollViewContract.scrollOffset), VerdictSubject(ScrollViewContract.axes),
+                VerdictSubject(ScrollViewContract.scrollOffset), VerdictSubject(ScrollViewContract.orientations),
             ]) { s in
                 let clock = DriverClock()
                 let offset = State(wrappedValue: Point(x: 0, y: 0))
@@ -199,7 +199,7 @@
                                 .width(3000)
                                 .height(40)
                         }
-                            .axes(.horizontal)
+                            .orientations(.horizontal)
                             .scrollOffset(offset.projectedValue)
                             .width(200).height(100).id("scroller")
                     }
@@ -248,7 +248,7 @@
             },
             MemberCases.holds(ScrollViewContract.verticalScrollIndicator, on: "ScrollView", .visible, then: .never),
             MemberCases.holds(ScrollViewContract.horizontalScrollIndicator, on: "ScrollView", .visible, then: .never,
-                          with: [Write(ScrollViewContract.axes, Orientations.horizontal)]),
+                          with: [Write(ScrollViewContract.orientations, Orientations.horizontal)]),
         ]
     }
 }

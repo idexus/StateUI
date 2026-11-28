@@ -153,7 +153,7 @@ namespace {
         if (what == "icon") return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
         if (what == "stretch") return box ? number(static_cast<int32_t>(box.Stretch())) : "";
         if (what == "iconSpacing") return both ? number(both.Spacing()) : "";
-        if (what == "iconPosition") {
+        if (what == "iconSide") {
             if (!both) return std::string("0");
             auto first = both.Children().GetAt(0).try_as<controls::Viewbox>() != nullptr;
             auto across = both.Orientation() == controls::Orientation::Horizontal;

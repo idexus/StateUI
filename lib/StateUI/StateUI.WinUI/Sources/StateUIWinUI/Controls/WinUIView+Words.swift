@@ -15,7 +15,7 @@ extension WinUIView {
     /// Design: docs/design/platforms/winui/controls.md#a-text-role
     @discardableResult
     func setFont(_ look: TextLook) -> Double? {
-        let (size, weight) = look.standing(styleSize: look.style?.winUISize, styleWeight: look.style?.winUIWeight)
+        let (size, weight) = look.standing(roleSize: look.role?.winUISize, roleWeight: look.role?.winUIWeight)
         stateui_winui_set_font(
             handle, size ?? 0, Int32(weight?.number ?? 0), look.attributes.contains(.italic),
             look.attributes.contains(.monospacedDigits), look.family ?? "")

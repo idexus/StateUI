@@ -721,7 +721,7 @@ where they run under the room's foot (`ToolbarEdge.covers`), beyond its top
 where it stands beside the page (`continues`), its scroller short of its end.
 `.automatic` is the platform's: UIKit's own scroll edge effect under the bar
 (`UIScrollEdgeElementContainerInteraction`, soft on iOS 26, hard on iOS 27),
-GNOME's flat bottom view, which shows its shadow while the content scrolls; on
+GNOME's flat bottom bar, which shows its shadow while the content scrolls; on
 AppKit and the Web, which draw none, a blur in the page's hue under the bar
 (`BottomViewPlace.blur`, `tint`), and where the bar stands beside the page -
 Android, WinUI - the hard one. `.hard` cuts the rows off at the bar: UIKit's

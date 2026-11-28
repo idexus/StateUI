@@ -381,10 +381,10 @@ enum AndroidCallbacks {
             }
         }
         let itemsDistance: @convention(c) (Environment, jclass?, jlong, jint, jint, jint, jint, jint) -> jint = {
-            _, _, number, anchor, start, end, boxStart, boxEnd in
+            _, _, number, alignment, start, end, boxStart, boxEnd in
             MainActor.assumeIsolated {
                 (AndroidView.find(number) as? AndroidItemsView)?.distance(
-                    anchor: anchor, start: start, end: end, boxStart: boxStart, boxEnd: boxEnd) ?? 0
+                    alignment: alignment, start: start, end: end, boxStart: boxStart, boxEnd: boxEnd) ?? 0
             }
         }
         let laidOut: @convention(c) (Environment, jclass?) -> Void = { _, _ in

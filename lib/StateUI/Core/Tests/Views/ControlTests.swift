@@ -131,7 +131,7 @@ final class ControlTests: XCTestCase {
                     .shape(.roundedRectangle(8))
                     .lineBreak(.noWrap)
                     .icon("tab_list.png")
-                    .iconPosition(.start)
+                    .iconSide(.start)
                     .iconSpacing(8)
                     .keyboardShortcut("i", modifiers: [.primary, .shift])
                     .role(.primary)
@@ -325,7 +325,7 @@ final class ControlTests: XCTestCase {
                 ScrollView {
                     Text("content")
                 }
-                .axes(.all)
+                .orientations(.all)
                 .verticalScrollIndicator(.never)
                 .horizontalScrollIndicator(.visible)
                 // The offset is ONE POINT - both axes on one state - written
@@ -396,7 +396,7 @@ final class ControlTests: XCTestCase {
             // not a control of its own - it is a marker on the map - so this
             // case is where its modifiers are exercised as well. Where the
             // map LOOKS is an act (moveToRegion), checked with the other acts
-            // in ActCallShapeTests rather than here.
+            // in HostActCallShapeTests rather than here.
             ControlCase("Map", source: "Map.swift",
                 Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
                     .kind(.hybrid)

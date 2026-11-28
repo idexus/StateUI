@@ -31,11 +31,11 @@ extension UIKitRegistrations {
                 view.setLook { $0.letterSpacing = spacing ?? 0 }
             }
             button.applies(
-                IconElementContract.icon, ButtonContract.iconPosition, ButtonContract.iconSpacing,
+                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing,
                 TextAndIconElementContract.showsText) { view, values in
                 let icon = HostPicture(values[IconElementContract.icon], dark: false).flatMap(UIKitRuntime.image)
                 view.setIcon(
-                    icon, position: values[ButtonContract.iconPosition] ?? .start,
+                    icon, side: values[ButtonContract.iconSide] ?? .start,
                     spacing: values[ButtonContract.iconSpacing],
                     showsText: TextAndIconArithmetic.showsText(
                         values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true))

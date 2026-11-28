@@ -32,7 +32,7 @@ struct BatterySample: SampleContent, ExampleContent {
                 .fontSize(15)
             Text("source · \(device.battery.powerSource)")
                 .fontSize(15)
-            Text("saver · \(device.battery.energySaverStatus)")
+            Text("saver · \(device.battery.energySaver)")
                 .fontSize(15)
         }
         .spacing(10)

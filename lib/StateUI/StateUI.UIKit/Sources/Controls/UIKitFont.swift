@@ -20,14 +20,14 @@ extension UIFont {
     /// Design: docs/design/platforms/uikit/controls.md#a-text-role
     static func stateUI(_ look: TextLook, in traits: UITraitCollection = .current) -> UIFont {
         let font = unscaled(look)
-        let metrics = UIFontMetrics(forTextStyle: look.style?.uiKit ?? .body)
+        let metrics = UIFontMetrics(forTextStyle: look.role?.uiKit ?? .body)
         return look.scales ? metrics.scaledFont(for: font, compatibleWith: traits) : font
     }
 
     private static func unscaled(_ look: TextLook) -> UIFont {
-        let styled = look.style.map { UIFont.preferredFont(forTextStyle: $0.uiKit, compatibleWith: platformSize) }
+        let styled = look.role.map { UIFont.preferredFont(forTextStyle: $0.uiKit, compatibleWith: platformSize) }
         let (size, weight) = look.standing(
-            styleSize: styled.map { Double($0.pointSize) }, styleWeight: styled.map { FontWeight(uiKit: $0.weight) })
+            roleSize: styled.map { Double($0.pointSize) }, roleWeight: styled.map { FontWeight(uiKit: $0.weight) })
         let points = CGFloat(size ?? Double(body.pointSize))
         let thickness = weight?.uiKit ?? .regular
         let base = look.family.flatMap { UIFont(name: $0, size: points) }.map { named in

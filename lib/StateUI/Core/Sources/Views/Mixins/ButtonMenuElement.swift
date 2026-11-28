@@ -39,7 +39,7 @@ extension ButtonMenuElement where Self: Element, Modified == Self {
     ///     Button("Save")
     ///         .onClicked { save() }
     ///         .menu { MenuItem("Save as…").onClicked { saveAs() } }
-    public func menu(_ kind: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Modified {
+    public func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Modified {
         let menu = modified {
             // The button's one menu, after its own children; written again, it stands in for the last.
             // Design: docs/design/views/modifiers.md#slot-children
@@ -48,6 +48,6 @@ extension ButtonMenuElement where Self: Element, Modified == Self {
             // Its kind with it: a menu saying none takes no kind an earlier one said.
             $0.props[ButtonMenuElementContract.menuKind.token] = nil
         }
-        return kind == .automatic ? menu : menu.setValue(ButtonMenuElementContract.menuKind, kind)
+        return opening == .automatic ? menu : menu.setValue(ButtonMenuElementContract.menuKind, opening)
     }
 }

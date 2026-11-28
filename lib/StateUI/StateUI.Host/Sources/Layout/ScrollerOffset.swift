@@ -22,18 +22,18 @@
     /// A scroller at its origin, not laid out yet.
     public init() {}
 
-    /// The tree wrote `offset` for a scroller along `axes`: where to move it now; nil where it asks nothing,
+    /// The tree wrote `offset` for a scroller along `orientations`: where to move it now; nil where it asks nothing,
     /// or waits for the first layout.
-    public mutating func written(_ offset: Point?, axes: Orientations) -> Point? {
+    public mutating func written(_ offset: Point?, orientations: Orientations) -> Point? {
         // Before the first layout the last offset written waits, one back where the scroller stands as nothing.
-        if !laidOut, !axes.isEmpty, let offset, offset.x.isFinite, offset.y.isFinite {
+        if !laidOut, !orientations.isEmpty, let offset, offset.x.isFinite, offset.y.isFinite {
             waiting = ScrollArithmetic.differs(offset, standing) ? offset : nil
             return nil
         }
-        guard let target = ScrollArithmetic.offsetWritten(offset, standing: standing, axes: axes) else {
+        guard let target = ScrollArithmetic.offsetWritten(offset, standing: standing, orientations: orientations) else {
             return nil
         }
-        guard laidOut || axes.isEmpty else {
+        guard laidOut || orientations.isEmpty else {
             waiting = target
             return nil
         }

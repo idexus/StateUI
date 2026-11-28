@@ -446,7 +446,7 @@ lift the host layer asks its rule (`MountedElement.dismissed(by:gone:speed:)`):
 of the ways the rule names, the one the view went furthest - how far it
 stands from where the hand took it, plus what the rule's law carries a throw
 at the hand's speed - and whether that passes the threshold. Both are read
-along the drag's axes as the user sees them, so a layout mirrored right to
+along the drag's orientations as the user sees them, so a layout mirrored right to
 left is thrown the way the hand went. A view short of it is let go as any
 dragged view is.
 

@@ -127,10 +127,10 @@
 
     // MARK: - The program's scroll
 
-    /// The program scrolls the list to the item of `identity`, to stand where `anchor` says - held while a cell
+    /// The program scrolls the list to the item of `identity`, to stand where `alignment` says - held while a cell
     /// waits for its entry.
-    public func scroll(to identity: String, anchor: ScrollAlignment) {
-        scrollTarget = ItemsScrollTarget(identity: identity, anchor: anchor)
+    public func scroll(to identity: String, alignment: ScrollAlignment) {
+        scrollTarget = ItemsScrollTarget(identity: identity, alignment: alignment)
         stood = nil
     }
 

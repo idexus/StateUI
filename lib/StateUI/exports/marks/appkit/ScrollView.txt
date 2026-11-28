@@ -1,7 +1,7 @@
 # revision 9.1
 ScrollView: ✅
-ScrollView.axes: ✅
 ScrollView.horizontalScrollIndicator: ✅
+ScrollView.orientations: ✅
 ScrollView.scrollOffset: ✅
 ScrollView.scrollStopped: ✓ scroll on ScrollView: the host's movement moved, not the clip view
 ScrollView.verticalScrollIndicator: ✅

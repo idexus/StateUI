@@ -66,6 +66,10 @@ swift.conformance AutomationElementContract: StateUI.Contract
 swift.conformance BackgroundElementContract: StateUI.Contract
 swift.conformance BarButtonElement: StateUI.BarItemElement
 swift.conformance BarButtonElement: StateUI.PropertyContainer
+swift.conformance BarButtonStyle: StateUI.CarriedValue
+swift.conformance BarButtonStyle: StateUI.HostRepresentable
+swift.conformance BarButtonStyle: StateUI.LaneValue
+swift.conformance BarButtonStyle: StateUI.StateChoice
 swift.conformance BarElement: StateUI.PropertyContainer
 swift.conformance BarElementContract: StateUI.Contract
 swift.conformance BarItemElement: StateUI.PropertyContainer
@@ -1337,10 +1341,6 @@ swift.conformance ToolbarLabel: StateUI.PropertyContainer
 swift.conformance ToolbarLabelContract: StateUI.Contract
 swift.conformance ToolbarLabelContract: StateUI.ElementContract
 swift.conformance ToolbarPosition: StateUI.HostRepresentable
-swift.conformance ToolbarStyle: StateUI.CarriedValue
-swift.conformance ToolbarStyle: StateUI.HostRepresentable
-swift.conformance ToolbarStyle: StateUI.LaneValue
-swift.conformance ToolbarStyle: StateUI.StateChoice
 swift.conformance ToolbarToggle: StateUI.AutomationElement
 swift.conformance ToolbarToggle: StateUI.BarButtonElement
 swift.conformance ToolbarToggle: StateUI.BarItemElement
@@ -1510,6 +1510,9 @@ swift.init Alignment.init(carried:): init?(carried: CarriedForm)
 swift.init Alignment.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Alignment.init(rawValue:): init?(rawValue: Int32)
 swift.init Area.init(memberValue:): init?(memberValue: MemberValue)
+swift.init BarButtonStyle.init(carried:): init?(carried: CarriedForm)
+swift.init BarButtonStyle.init(memberValue:): init?(memberValue: MemberValue)
+swift.init BarButtonStyle.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryPowerSource.init(rawValue:): init?(rawValue: Int32)
 swift.init BatteryState.init(rawValue:): init?(rawValue: Int32)
 swift.init Blur.Thickness.init(memberValue:): init?(memberValue: MemberValue)
@@ -1677,9 +1680,6 @@ swift.init ToolbarEdge.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ToolbarEdge.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarPosition.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ToolbarPosition.init(rawValue:): init?(rawValue: Int32)
-swift.init ToolbarStyle.init(carried:): init?(carried: CarriedForm)
-swift.init ToolbarStyle.init(memberValue:): init?(memberValue: MemberValue)
-swift.init ToolbarStyle.init(rawValue:): init?(rawValue: Int32)
 swift.init Transition.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ViewTransform.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WebNavigationKind.init(memberValue:): init?(memberValue: MemberValue)
@@ -2311,6 +2311,8 @@ swift.property Alignment.memberValue: var memberValue: MemberValue { get }
 swift.property AnyView.node: @MainActor var node: Node
 swift.property AnyView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Area.memberValue: var memberValue: MemberValue { get }
+swift.property BarButtonStyle.carried: var carried: CarriedForm { get }
+swift.property BarButtonStyle.memberValue: var memberValue: MemberValue { get }
 swift.property Blur.Thickness.memberValue: var memberValue: MemberValue { get }
 swift.property BoxShape.memberValue: var memberValue: MemberValue { get }
 swift.property Brush.memberValue: var memberValue: MemberValue { get }
@@ -2562,8 +2564,6 @@ swift.property ToolbarEdge.memberValue: var memberValue: MemberValue { get }
 swift.property ToolbarGroup.node: @MainActor var node: Node
 swift.property ToolbarLabel.node: @MainActor var node: Node
 swift.property ToolbarPosition.memberValue: var memberValue: MemberValue { get }
-swift.property ToolbarStyle.carried: var carried: CarriedForm { get }
-swift.property ToolbarStyle.memberValue: var memberValue: MemberValue { get }
 swift.property ToolbarToggle.node: @MainActor var node: Node
 swift.property Transition.memberValue: var memberValue: MemberValue { get }
 swift.property VStack.node: @MainActor var node: Node
@@ -2702,6 +2702,8 @@ swift.type.method Alignment.list(from:): static func list(from value: MemberValu
 swift.type.method Alignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Area.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Area.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method BarButtonStyle.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method BarButtonStyle.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Blur.Thickness.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Blur.Thickness.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method BoxShape.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2855,8 +2857,6 @@ swift.type.method ToolbarEdge.list(from:): static func list(from value: MemberVa
 swift.type.method ToolbarEdge.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ToolbarPosition.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ToolbarPosition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method ToolbarStyle.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method ToolbarStyle.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Transition.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Transition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ViewTransform.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -2913,6 +2913,9 @@ swift.type.property AutomationElementContract.members: static let members: [any 
 swift.type.property AutomationElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property BackgroundElementContract.members: static let members: [any ContractMember]
 swift.type.property BackgroundElementContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property BarButtonStyle.laneKind: static var laneKind: LaneKind { get }
+swift.type.property BarButtonStyle.lanes: static var lanes: Int { get }
+swift.type.property BarButtonStyle.moving: static var moving: MotionValues { get }
 swift.type.property BarElementContract.members: static let members: [any ContractMember]
 swift.type.property BarElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property BorderElementContract.members: static let members: [any ContractMember]
@@ -3487,9 +3490,6 @@ swift.type.property ToolbarLabelContract.members: static let members: [any Contr
 swift.type.property ToolbarLabelContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarLabelContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarLabelContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property ToolbarStyle.laneKind: static var laneKind: LaneKind { get }
-swift.type.property ToolbarStyle.lanes: static var lanes: Int { get }
-swift.type.property ToolbarStyle.moving: static var moving: MotionValues { get }
 swift.type.property ToolbarToggle.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ToolbarToggleContract.layer: static let layer: ElementLayer
 swift.type.property ToolbarToggleContract.layer: static var layer: ElementLayer { get }

@@ -52,7 +52,7 @@ final class GTKScrollViewTests: XCTestCase {
                 ScrollView {
                     Text("wide").width(3000).height(40)
                 }
-                .axes(.horizontal)
+                .orientations(.horizontal)
                 .height(100)
             }
 

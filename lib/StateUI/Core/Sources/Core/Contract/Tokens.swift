@@ -100,7 +100,7 @@ extension NodeType {
     static let accessibilityValue = VisualElementContract.accessibilityValue.token
     static let allowsDrop = ViewContract.allowsDrop.token
     static let area = ViewContract.area.token
-    static let axes = ScrollViewContract.axes.token
+    static let orientations = ScrollViewContract.orientations.token
     static let barScrollEdge = BarElementContract.barScrollEdge.token
     static let barForegroundColor = BarElementContract.barForegroundColor.token
     static let endReachedWithin = ItemsViewContract.endReachedWithin.token
@@ -128,7 +128,7 @@ extension NodeType {
     static let address = LinkContract.address.token
     static let columns = GridContract.columns.token
     static let columnSpacing = GridContract.columnSpacing.token
-    static let iconPosition = ButtonContract.iconPosition.token
+    static let iconSide = ButtonContract.iconSide.token
     static let iconSpacing = ButtonContract.iconSpacing.token
     static let cornerRadius = RectangleContract.cornerRadius.token
     static let selectedTab = TabViewContract.selectedTab.token

@@ -20,7 +20,7 @@ private func tileStrip() -> ScrollView {
         }
         .spacing(20)
     }
-    .axes(.horizontal)
+    .orientations(.horizontal)
     .horizontalScrollIndicator(.never)
 }
 // listing: end

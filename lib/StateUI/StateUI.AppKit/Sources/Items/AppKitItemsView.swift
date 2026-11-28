@@ -141,7 +141,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     private func roomChanged() {
         guard let target = holders.roomChanged(), let indexPath = source.indexPath(for: target.identity) else { return }
         layoutSubtreeIfNeeded()
-        guard let point = self.target(of: indexPath, anchor: target.anchor) else { return }
+        guard let point = self.target(of: indexPath, alignment: target.alignment) else { return }
         if gliding { glide(to: point) } else {
             scroller.contentView.scroll(to: point)
             scroller.reflectScrolledClipView(scroller.contentView)
@@ -340,17 +340,17 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     // MARK: - Acts
 
-    /// Scrolls until the item of `identity` stands where `anchor` says; nearest scrolls only where it is not wholly
+    /// Scrolls until the item of `identity` stands where `alignment` says; nearest scrolls only where it is not wholly
     /// in view, the shorter way. The place is worked out from the item's frame as the layout holds it once the cells
     /// around it are measured - AppKit's own scroll to an item goes by the sizes it estimated.
     /// Design: docs/design/platforms/appkit/items.md#scrolling-to-an-item
-    func scroll(to identity: String, anchor: ScrollAlignment) {
+    func scroll(to identity: String, alignment: ScrollAlignment) {
         guard let indexPath = source.indexPath(for: identity) else { return }
-        holders.scroll(to: identity, anchor: anchor)
+        holders.scroll(to: identity, alignment: alignment)
         glides += 1
         gliding = false
         guard !ItemsScrollTarget.glides(reducingMotion: reducesMotion()) else {
-            guard let target = target(of: indexPath, anchor: anchor) else { return }
+            guard let target = target(of: indexPath, alignment: alignment) else { return }
             gliding = true
             return glide(to: target)
         }
@@ -381,12 +381,12 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     private var gliding = false
     private var glides = 0
 
-    /// Stands the item the program scrolled to where its anchor says, from the frames the layout holds now - and
+    /// Stands the item the program scrolled to where its alignment says, from the frames the layout holds now - and
     /// so after every pass that brings cells their entries, while the host layer holds it.
     /// Design: docs/design/platforms/appkit/items.md#scrolling-to-an-item
     private func settle() {
         guard !gliding, let scrolledTo = holders.laidOut(), let indexPath = source.indexPath(for: scrolledTo.identity),
-              let target = target(of: indexPath, anchor: scrolledTo.anchor)
+              let target = target(of: indexPath, alignment: scrolledTo.alignment)
         else { return }
         scroller.contentView.scroll(to: target)
         scroller.reflectScrolledClipView(scroller.contentView)
@@ -401,9 +401,9 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
         holders.userScrolled()
     }
 
-    /// Where the clip view stands for the item at `indexPath` to stand where `anchor` says, within reach; nil where
-    /// the item is nowhere, or where it stands wholly in view and the anchor is nearest.
-    private func target(of indexPath: IndexPath, anchor: ScrollAlignment) -> NSPoint? {
+    /// Where the clip view stands for the item at `indexPath` to stand where `alignment` says, within reach; nil where
+    /// the item is nowhere, or where it stands wholly in view and the alignment is nearest.
+    private func target(of indexPath: IndexPath, alignment: ScrollAlignment) -> NSPoint? {
         guard let item = collection.layoutAttributesForItem(at: indexPath)?.frame else { return nil }
         let visible = scroller.contentView.bounds
         let size = collection.frame.size
@@ -414,7 +414,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
             ? (item.minX, item.width, visible.width, visible.minX)
             : (item.minY, item.height, visible.height, visible.minY)
         let content = across ? size.width : size.height
-        guard let offset = anchor.offset(
+        guard let offset = alignment.offset(
             of: start, length: length, side: side, content: content, before: before, after: after, at: now)
         else { return nil }
         return across ? NSPoint(x: offset, y: visible.minY) : NSPoint(x: visible.minX, y: offset)

@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 extension Aim {
-    /// Scrolls the list until `item` stands where `anchor` says, as the
+    /// Scrolls the list until `item` stands where `alignment` says, as the
     /// platform scrolls.
     ///
     /// The list finds the item itself, whatever section holds it, and throws where it holds no such item.
-    public func scroll<ID>(to item: ID, anchor: ScrollAlignment = .nearest) async throws
+    public func scroll<ID>(to item: ID, alignment: ScrollAlignment = .nearest) async throws
     where Target == ItemsView<ID> {
-        try await call(ItemsViewContract.scrollTo, try identity(of: item), anchor)
+        try await call(ItemsViewContract.scrollTo, try identity(of: item), alignment)
     }
 
     /// The token the live list wrote for `item`; no described identity is a substitute for a missing target.

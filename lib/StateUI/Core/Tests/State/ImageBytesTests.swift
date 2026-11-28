@@ -7,7 +7,7 @@ import XCTest
 
 /// How a value lies on the image: eight little-endian bytes a lane - every bit of its pattern - or text as its length
 /// and UTF-8; and the lanes read back where the bytes stop short.
-final class StateImageTests: XCTestCase {
+final class ImageBytesTests: XCTestCase {
     /// A LANE IS ITS BIT PATTERN, LOWEST BYTE FIRST: one, minus nought and a NaN with a payload of its own.
     func testALaneIsItsBitPatternLowestByteFirst() {
         let payload = Double(bitPattern: 0x7FF8_0000_0000_ABCD)

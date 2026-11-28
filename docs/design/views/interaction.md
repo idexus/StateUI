@@ -153,7 +153,7 @@ view itself, which moves no state:
   .press(values:_:)        the view drawn as an effect answers while a press
                            stands on it
   .elasticPress(...)       a press pulling the view toward itself and growing it
-  .drag(_:begins:)         the hand taking the view, along its axes
+  .drag(_:begins:)         the hand taking the view, along its orientations
 ```
 
 A press is watched, never taken: a tap, a scroll and a drag go on as they
@@ -191,7 +191,7 @@ down to the one it rests on, and back the same way. A press with an effect
 of the application's has no spring: it is drawn at once, and a body
 following its layout is what lags behind it.
 
-A drag says the axes the hand takes the view along and when it does:
+A drag says the orientations the hand takes the view along and when it does:
 
 ```text
   .immediately    as soon as the press moves
@@ -203,7 +203,7 @@ A drag says the axes the hand takes the view along and when it does:
 The view stays under the hand, over what stands beside it, and goes back
 where its layout puts it let go. One press and one drag stand on a view:
 two of either said at once are refused together, as two values moving one
-number are, and a directional drag given both axes takes the view no way -
+number are, and a directional drag given both orientations takes the view no way -
 it could never tell its way from the other.
 
 The trap is the effect's identity. A closure is made anew at every
@@ -261,7 +261,7 @@ throw dismisses the view, how far it must go one of them - or be thrown, by
 drag and of nothing else: said of a value, a press or several at once it is
 refused, as is one naming no direction or a threshold that is not above
 nought, and the drag stands without it. The host is handed the rule as data
-beside the drag's axes (`HostDismissal`), so a view described again is the
+beside the drag's orientations (`HostDismissal`), so a view described again is the
 same program.
 
 `onDismissed` hears `ViewContract.dismissed` - the way the view left and the

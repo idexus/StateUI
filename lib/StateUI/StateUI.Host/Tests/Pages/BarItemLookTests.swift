@@ -8,7 +8,7 @@ import XCTest
 /// The look of a bar's items, judged alike on every host: its records reach the bar's items and the bar alone,
 /// whatever else wears the tiers their members belong to.
 @MainActor
-final class BarItemLookRecordsTests: XCTestCase {
+final class BarItemLookTests: XCTestCase {
     /// Every element a record of the look reaches - the element it names, or every element wearing its tier - is a
     /// bar's item or an arrangement holding a bar: a view wearing the same tier keeps its own judgment.
     func testItsRecordsReachTheBarsItemsAndTheBarAlone() {

@@ -206,11 +206,11 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     // MARK: - Acts
 
-    /// Brings the item of `identity` where `anchor` says.
-    func scroll(to identity: String, anchor: ScrollAlignment) {
+    /// Brings the item of `identity` where `alignment` says.
+    func scroll(to identity: String, alignment: ScrollAlignment) {
         guard let place = holders.identities.firstIndex(of: identity) else { return }
         stateui_winui_items_scroll_to(
-            list.handle, Int32(place), anchor.rawValue, ItemsScrollTarget.glides(reducingMotion: reducesMotion()))
+            list.handle, Int32(place), alignment.rawValue, ItemsScrollTarget.glides(reducingMotion: reducesMotion()))
     }
 
     /// The list left: WinUI lets its cells go, and they leave with it.

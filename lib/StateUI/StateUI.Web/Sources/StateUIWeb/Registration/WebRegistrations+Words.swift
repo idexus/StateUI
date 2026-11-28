@@ -41,10 +41,10 @@ extension WebRegistrations {
         }, members: { button in
             button.applies(TextMembers.members) { view, values in applyWords(view, values) }
             button.applies(
-                IconElementContract.icon, ButtonContract.iconPosition, ButtonContract.iconSpacing,
+                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing,
                 ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
                 view.setIcon(
-                    values[IconElementContract.icon], position: values[ButtonContract.iconPosition] ?? .start,
+                    values[IconElementContract.icon], side: values[ButtonContract.iconSide] ?? .start,
                     spacing: values[ButtonContract.iconSpacing], aspect: values[ContentModeElementContract.contentMode] ?? .fit,
                     showsText: TextAndIconArithmetic.showsText(
                         values[TextAndIconElementContract.showsText],

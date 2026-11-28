@@ -236,7 +236,7 @@ final class AndroidButtonView: AndroidTextualView {
 
     /// The picture beside the words `spacing` points away - the platform's gap for nil - or alone where
     /// there are none, filling its room as `aspect` says.
-    func setIcon(_ source: HostPicture?, position: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
+    func setIcon(_ source: HostPicture?, side: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
         if showsText != showsWords {
             showsWords = showsText
             showWords()
@@ -247,7 +247,7 @@ final class AndroidButtonView: AndroidTextualView {
             icon.size = source.flatMap(AndroidPictures.size(of:))
             icon.held = source.flatMap { AndroidPictures.take($0, sample: 1) }
         }
-        icon.position = position
+        icon.side = side
         icon.spacing = spacing
         icon.aspect = aspect
         showIcon(room: placedSize)
@@ -338,7 +338,7 @@ final class AndroidButtonView: AndroidTextualView {
             side = AndroidPixels.distance(ButtonArithmetic.sideRoom(
                 Double(Int64(width) - Int64(left) - Int64(right) + 2 * Int64(sideRoom)),
                 picture: Double(picture), gap: Double(gap),
-                words: Double(wordsWidth), position: icon.position), rounding: .down)
+                words: Double(wordsWidth), side: icon.side), rounding: .down)
         }
         guard side != sideRoom else { return }
         Java.call(reference, JavaAPI.setPadding,
@@ -394,12 +394,12 @@ final class AndroidButtonView: AndroidTextualView {
     private func showIcon(room: (width: Int32, height: Int32)?) {
         let alone = hasWords ? (width: Int32(0), height: Int32(0)) : iconSizeAlone(in: room)
         let shown = Icon.Shown(
-            source: icon.source, position: icon.position, spacing: icon.spacing, words: hasWords,
+            source: icon.source, side: icon.side, spacing: icon.spacing, words: hasWords,
             width: alone.width, height: alone.height, arrow: showsArrow || opening == .arrow)
         guard shown != shownIcon else { return }
         shownIcon = shown
 
-        let position: Int32 = switch icon.position {
+        let position: Int32 = switch icon.side {
         case .start: 0
         case .end: 1
         case .top: 2
@@ -460,7 +460,7 @@ final class AndroidButtonView: AndroidTextualView {
     private struct Icon {
         var source: HostPicture?
         var size: (width: Int32, height: Int32)?
-        var position: IconSide = .start
+        var side: IconSide = .start
         var spacing: Double?
         var aspect: ContentMode = .fit
         var held: AndroidPictures.Held?
@@ -471,7 +471,7 @@ final class AndroidButtonView: AndroidTextualView {
         /// What an icon shows as: its picture, where, and its size alone in pixels.
         struct Shown: Equatable {
             let source: HostPicture?
-            let position: IconSide
+            let side: IconSide
             let spacing: Double?
             let words: Bool
             let width: Int32

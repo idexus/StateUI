@@ -45,7 +45,7 @@
     public var foreground: MemberValue?
 
     /// How the bars' buttons stand: the nearest declared on the visible page's path, `.automatic` where none is.
-    public var barButtonStyle = ToolbarStyle.automatic
+    public var barButtonStyle = BarButtonStyle.automatic
 
     /// How what scrolls under the bars shows at their edge: the nearest declared on the visible page's path.
     public var barScrollEdge = ScrollEdgeTreatment.automatic

@@ -48,10 +48,10 @@ final class InteractionLocalTests: XCTestCase {
         let patch = Renders().render(
             Rectangle().interaction(.drag(.vertical, begins: .directional)).id("dragged").node)
 
-        XCTAssertEqual(program(patch)?.drag, HostDrag(axes: .vertical, begins: .directional))
+        XCTAssertEqual(program(patch)?.drag, HostDrag(orientations: .vertical, begins: .directional))
         XCTAssertEqual(
             program(Renders().render(Rectangle().interaction(.drag(.all)).id("dragged").node))?.drag,
-            HostDrag(axes: .all, begins: .immediately), "any way, at once, unless said")
+            HostDrag(orientations: .all, begins: .immediately), "any way, at once, unless said")
     }
 
     /// A PRESS, A DRAG AND A VALUE STAND TOGETHER: one view answers a press, is taken by the hand and has a state
@@ -71,7 +71,7 @@ final class InteractionLocalTests: XCTestCase {
         let handed = try XCTUnwrap(program(patch))
         XCTAssertEqual(handed.values.count, 1)
         XCTAssertEqual(handed.press?.values, [.translation, .scale])
-        XCTAssertEqual(handed.drag, HostDrag(axes: .vertical, begins: .longPress))
+        XCTAssertEqual(handed.drag, HostDrag(orientations: .vertical, begins: .longPress))
     }
 
     /// A MOTION LAYOUT HANDS ON THE PRESS AND THE DRAG WRITTEN ON IT, beside the values it reads for its own run.
@@ -90,7 +90,7 @@ final class InteractionLocalTests: XCTestCase {
         let handed = try XCTUnwrap(program(patch, .motionLayout))
         XCTAssertEqual(handed.values.count, 1)
         XCTAssertNotNil(handed.press)
-        XCTAssertEqual(handed.drag, HostDrag(axes: .vertical, begins: .immediately))
+        XCTAssertEqual(handed.drag, HostDrag(orientations: .vertical, begins: .immediately))
     }
 
     // MARK: - The elastic press
@@ -173,7 +173,7 @@ final class InteractionLocalTests: XCTestCase {
         let patch = Renders().render(Rectangle().interaction(.drag(.all, begins: .directional)).id("dragged").node)
 
         XCTAssertNil(program(patch))
-        XCTAssertTrue(hasComplained("An interaction's directional drag was given both axes"))
+        XCTAssertTrue(hasComplained("An interaction's directional drag was given both orientations"))
     }
 
     /// A DRAG NAMES AT LEAST ONE ORIENTATION: given none, the hand would hold the view and never move it, so it

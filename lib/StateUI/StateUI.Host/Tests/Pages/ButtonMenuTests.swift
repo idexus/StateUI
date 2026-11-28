@@ -10,12 +10,12 @@ import XCTest
 @MainActor
 final class ButtonMenuTests: XCTestCase {
     private func button(
-        menu: Bool, clicks: Bool, kind: ButtonMenuOpening? = nil, arrow: Bool? = nil, type: NodeType = .button
+        menu: Bool, clicks: Bool, opening: ButtonMenuOpening? = nil, arrow: Bool? = nil, type: NodeType = .button
     ) -> HostPatch {
         var button = HostPatch(id: .named("button"), type: type)
         button.properties[.text] = .string("Save")
         if clicks { button.events = .replace([.clicked: 1]) }
-        if let kind { button.properties[.menuKind] = kind.memberValue }
+        if let opening { button.properties[.menuKind] = opening.memberValue }
         if let arrow { button.properties[.showsMenuArrow] = .bool(arrow) }
         if menu {
             var slot = HostPatch(id: .named("menu"), type: .buttonMenu)
@@ -33,8 +33,8 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertEqual(ButtonMenu.opening(made: button(menu: false, clicks: true)), .none)
         XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: false)), .click)
         XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: true)), .arrow)
-        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: true, kind: .longPress)), .longPress)
-        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: false, kind: .split)), .arrow)
+        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: true, opening: .longPress)), .longPress)
+        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: false, opening: .split)), .arrow)
         XCTAssertEqual(ButtonMenu.opening(made: nil), .none)
     }
 
@@ -49,14 +49,14 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertTrue(try shows(button(menu: true, clicks: false)))
         XCTAssertFalse(try shows(button(menu: true, clicks: false, arrow: false)))
         XCTAssertFalse(try shows(button(menu: true, clicks: true)), "a split button's arrow is its own part")
-        XCTAssertFalse(try shows(button(menu: true, clicks: true, kind: .longPress)))
+        XCTAssertFalse(try shows(button(menu: true, clicks: true, opening: .longPress)))
     }
 
     func testAButtonIsMadeShowingItsArrowAsItsPatchSays() {
         XCTAssertTrue(ButtonMenu.showsArrow(made: button(menu: true, clicks: false)))
         XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: true, clicks: false, arrow: false)))
         XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: true, clicks: true)), "a split button's arrow is a part")
-        XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: true, clicks: true, kind: .longPress)))
+        XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: true, clicks: true, opening: .longPress)))
         XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: false, clicks: false)))
     }
 
@@ -80,7 +80,7 @@ final class ButtonMenuTests: XCTestCase {
         }
         XCTAssertEqual(try opening(button(menu: true, clicks: false, type: .toolbarButton)), .click)
         XCTAssertEqual(try opening(button(menu: true, clicks: true, type: .toolbarButton)), .arrow)
-        XCTAssertEqual(try opening(button(menu: true, clicks: true, kind: .longPress, type: .toolbarButton)), .longPress)
+        XCTAssertEqual(try opening(button(menu: true, clicks: true, opening: .longPress, type: .toolbarButton)), .longPress)
         XCTAssertEqual(try opening(button(menu: false, clicks: true, type: .toolbarButton)), .none)
     }
 

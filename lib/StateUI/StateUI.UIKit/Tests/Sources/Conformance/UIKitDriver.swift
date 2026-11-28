@@ -588,7 +588,7 @@ final class UIKitDriver: HostDriver {
             return bar?.shownEdge?.memberValue
         case (.scrollOffset, let scroll as UIKitScrollView):
             return scroll.toolkitStanding.memberValue
-        case (.axes, let scroll as UIKitScrollView): return scroll.axes.memberValue
+        case (.orientations, let scroll as UIKitScrollView): return scroll.orientations.memberValue
         case (ImageContract.source.token, let image as UIKitImageView): return image.image?.accessibilityIdentifier.map { .string($0) }
         case (.userAgent, let web as WebKitView): return web.customUserAgent.memberValue
         case (WebViewContract.source.token, let web as WebKitView): return Self.shown(by: web)?.memberValue

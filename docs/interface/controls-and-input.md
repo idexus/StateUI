@@ -560,7 +560,7 @@ Button("Share")
 Image(ImageSource(bytes: downloaded))
 ```
 
-A button's picture is its `icon`, beside its words, placed by `iconPosition` and
+A button's picture is its `icon`, beside its words, placed by `iconSide` and
 set apart by `iconSpacing`. A button standing for its picture alone keeps its
 words and leaves them out of sight with `showsText(false)` - they still name it
 to a screen reader:
@@ -572,7 +572,7 @@ Button("Delete")
 
 Button("Surprise me")
     .icon("nav_surprise.png")
-    .iconPosition(.start)
+    .iconSide(.start)
     .iconSpacing(8)
 ```
 
@@ -821,7 +821,7 @@ struct ContactsPage: View {
 
             if let first = contacts.first {
                 Button("Back to the top")
-                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: first.name, anchor: .start) }
+                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: first.name, alignment: .start) }
                     .gridRow(1)
             }
         }

@@ -87,7 +87,7 @@
 /// A view's own drag as the host meets it: which ways the hand takes it, and when.
 @_spi(Host) public struct HostDrag: Equatable, Sendable {
     /// Which ways the hand takes the view.
-    public var axes: Orientations
+    public var orientations: Orientations
 
     /// When it takes it.
     public var begins: DragStart
@@ -95,9 +95,9 @@
     /// How letting the view go dismisses it; nil where it never does.
     public var dismissal: HostDismissal?
 
-    /// A drag along `axes` beginning as `begins` says, dismissing its view as `dismissal` says.
-    public init(axes: Orientations, begins: DragStart, dismissal: HostDismissal? = nil) {
-        self.axes = axes
+    /// A drag along `orientations` beginning as `begins` says, dismissing its view as `dismissal` says.
+    public init(orientations: Orientations, begins: DragStart, dismissal: HostDismissal? = nil) {
+        self.orientations = orientations
         self.begins = begins
         self.dismissal = dismissal
     }

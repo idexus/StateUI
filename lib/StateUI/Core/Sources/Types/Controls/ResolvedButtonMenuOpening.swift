@@ -14,13 +14,13 @@
     /// The button's click is its own; a long press opens the menu.
     case longPress
 
-    /// How the menu of a button holding one or not opens, its click heard or not, as `kind` asks.
-    public init(holdsMenu: Bool, clicks: Bool, kind: ButtonMenuOpening) {
+    /// How the menu of a button holding one or not opens, its click heard or not, as `opening` asks.
+    public init(holdsMenu: Bool, clicks: Bool, opening: ButtonMenuOpening) {
         guard holdsMenu else {
             self = .none
             return
         }
-        self = switch kind {
+        self = switch opening {
         case .automatic: clicks ? .arrow : .click
         case .split: .arrow
         case .longPress: .longPress

@@ -213,7 +213,7 @@ final class GTKPageBars {
     private(set) var footBar: GTKBottomToolbar?
 
     /// The holder of the bottom view, made with the bar at the foot beneath it: the toolbar view stands its bottom
-    /// views in the order they came.
+    /// bars in the order they came.
     private func holder() -> GTKWidget {
         if let bottomHolder { return bottomHolder }
         let made = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0)!

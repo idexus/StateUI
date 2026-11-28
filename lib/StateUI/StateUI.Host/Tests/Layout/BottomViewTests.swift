@@ -39,11 +39,12 @@ final class BottomViewTests: XCTestCase {
     func testAScrollerLaysItsContentClearAcrossTheWaysItDoesNotMove() {
         let bounds = Size(width: 400, height: 300)
         let clearance = Clearance(top: 20, left: 40, bottom: 30, right: 30)
-        XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, axes: .vertical),
+        XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, orientations: .vertical),
                        Size(width: 330, height: 300))
-        XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, axes: .horizontal),
+        XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, orientations: .horizontal),
                        Size(width: 400, height: 250))
-        XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, axes: [.horizontal, .vertical]), bounds)
+        XCTAssertEqual(
+            ScrollArithmetic.viewport(bounds, keeping: clearance, orientations: [.horizontal, .vertical]), bounds)
     }
 
     /// The keyboard stands over a room's foot in place of the system's bar while it is the higher, never on it.

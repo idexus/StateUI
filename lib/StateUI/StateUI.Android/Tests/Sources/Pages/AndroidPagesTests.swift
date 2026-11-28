@@ -1180,14 +1180,15 @@ extension AndroidPagesTests {
         }
     }
 
-    /// A page's scroller keeps the bars clear as its axes change: the scrollers made for the new axes keep them too.
+    /// A page's scroller keeps the bars clear as its orientations change: the scrollers made for the new orientations
+    /// keep them too.
     func testAPagesScrollerKeepsTheBarsClearAsItsAxesChange() throws {
         try onMainActor {
             let both = State(wrappedValue: false)
             let host = AndroidRuntime.running(reducesMotion: true) {
                 Grid {
                     ScrollView { Text("rows").height(2000).width(2000) }
-                        .axes(both.wrappedValue ? .all : .vertical)
+                        .orientations(both.wrappedValue ? .all : .vertical)
                 }
                 .ignoresSafeArea(.all)
             }

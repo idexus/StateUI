@@ -313,12 +313,12 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     // MARK: - Acts
 
-    /// Scrolls until the item of `identity` stands where `anchor` says, by the host layer's rule
+    /// Scrolls until the item of `identity` stands where `alignment` says, by the host layer's rule
     /// (`ScrollAlignment.place`), within the room the collection's insets leave and within its reach - gliding there
     /// unless the user asks for less motion.
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
-    func scroll(to identity: String, anchor: ScrollAlignment) {
-        holders.scroll(to: identity, anchor: anchor)
+    func scroll(to identity: String, alignment: ScrollAlignment) {
+        holders.scroll(to: identity, alignment: alignment)
         gliding = false
         glideOwed = ItemsScrollTarget.glides(reducingMotion: reducesMotion())
         settle()
@@ -362,10 +362,10 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         settle()
     }
 
-    /// Stands `target` where its anchor says from the frames the layout holds now; whether the collection moved.
+    /// Stands `target` where its alignment says from the frames the layout holds now; whether the collection moved.
     @discardableResult
     private func stand(_ target: ItemsScrollTarget, animated: Bool) -> Bool {
-        let anchor = target.anchor
+        let alignment = target.alignment
         guard let indexPath = source.indexPath(for: target.identity),
               let item = collection.layoutAttributesForItem(at: indexPath)?.frame
         else { return false }
@@ -376,7 +376,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         let (start, length, side, content, now) = across
             ? (item.minX, item.width, bounds.width, size.width, standing.x)
             : (item.minY, item.height, bounds.height, size.height, standing.y)
-        guard let offset = anchor.offset(
+        guard let offset = alignment.offset(
             of: start, length: length, side: side, content: content, before: before, after: after, at: now)
         else { return false }
         var point = collection.contentOffset

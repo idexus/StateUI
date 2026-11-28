@@ -67,7 +67,7 @@ class AndroidTextualView: AndroidView {
     /// nothing.
     func setLook(_ look: TextLook) {
         scales = look.scales
-        let (size, weight) = look.standing(styleSize: look.style?.androidSize, styleWeight: look.style?.androidWeight)
+        let (size, weight) = look.standing(roleSize: look.role?.androidSize, roleWeight: look.role?.androidWeight)
         setFontSize(size)
         fontWeight = weight
         fontAttributes = look.attributes

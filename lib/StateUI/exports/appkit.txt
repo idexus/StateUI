@@ -6,7 +6,7 @@ Button
   fontSize
   fontWeight
   icon
-  iconPosition
+  iconSide
   keyboardShortcut
   letterSpacing
   lineBreak
@@ -190,9 +190,9 @@ Rectangle
   miterLimit
   stroke
 ScrollView
-  axes
   horizontalScrollIndicator
   lineWidth
+  orientations
   padding
   scrollOffset
   shape

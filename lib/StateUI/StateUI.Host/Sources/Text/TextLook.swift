@@ -8,7 +8,7 @@
 /// Design: docs/design/host/tree.md#runs-of-words
 @_spi(Host) public struct TextLook: Equatable, Sendable {
     /// The step of the platform's type ramp the words are set in.
-    public var style: TextRole?
+    public var role: TextRole?
 
     /// The font's size in points.
     public var size: Double?
@@ -63,8 +63,8 @@
     /// Takes `other`'s font, its scaling and its color - what `TextMembers.look` reads - keeping this look's own
     /// spacing, lines and decorations.
     public mutating func adopt(fontAndColorOf other: TextLook) {
-        (style, size, weight, attributes, attributesGiven, family, color, scales) = (
-            other.style, other.size, other.weight, other.attributes, other.attributesGiven, other.family, other.color,
+        (role, size, weight, attributes, attributesGiven, family, color, scales) = (
+            other.role, other.size, other.weight, other.attributes, other.attributesGiven, other.family, other.color,
             other.scales
         )
     }
@@ -72,7 +72,7 @@
     /// This look where it says something, `other` where it says nothing: a run of words over its label's look.
     public func over(_ other: TextLook) -> TextLook {
         var look = self
-        look.style = style ?? other.style
+        look.role = role ?? other.role
         look.size = size ?? other.size
         look.weight = weight ?? other.weight
         look.attributes = attributes.isEmpty && !attributesGiven ? other.attributes : attributes
@@ -110,7 +110,7 @@ extension MountedElement {
     /// lines' height and its decorations - each nil or empty where it says nothing.
     public var textLook: TextLook {
         var look = TextLook()
-        look.style = value(.textRole)?.enumeration.flatMap(TextRole.init(rawValue:))
+        look.role = value(.textRole)?.enumeration.flatMap(TextRole.init(rawValue:))
         look.size = number(.fontSize)
         look.weight = value(.fontWeight)?.enumeration.flatMap(FontWeight.init(rawValue:))
         look.attributes = value(.fontAttributes)?.enumeration.map { FontAttributes(rawValue: $0) } ?? []

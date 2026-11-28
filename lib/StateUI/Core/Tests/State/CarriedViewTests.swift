@@ -384,8 +384,8 @@ final class CarriedViewTests: XCTestCase {
         let renders = Renders()
         let builds = Builds()
 
-        func tree(_ axes: Orientations) -> Node {
-            VStack { Caption(text: "fixed", builds: builds).interaction(.drag(axes)) }.node
+        func tree(_ orientations: Orientations) -> Node {
+            VStack { Caption(text: "fixed", builds: builds).interaction(.drag(orientations)) }.node
         }
 
         renders.render(tree(.vertical))
@@ -393,7 +393,7 @@ final class CarriedViewTests: XCTestCase {
         guard case .replace(let program)? = patch.children.first?.interaction else {
             return XCTFail("the interaction the parent wrote last never reached the host")
         }
-        XCTAssertEqual(program.drag, HostDrag(axes: .horizontal, begins: .immediately))
+        XCTAssertEqual(program.drag, HostDrag(orientations: .horizontal, begins: .immediately))
     }
 
     func testAValueAskedAsACarriedViewIsDescribedIsTheNewestOne() {

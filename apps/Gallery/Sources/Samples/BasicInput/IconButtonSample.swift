@@ -65,7 +65,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
             Button("Media")
                 .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
                 .showsText($words)
-                .iconPosition(side)
+                .iconSide(side)
                 .iconSpacing(gap)
                 .horizontalAlignment(wide ? .fill : .center)
                 .onClicked { taps += 1 }

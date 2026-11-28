@@ -62,7 +62,7 @@ final class EnvironmentFactsTests: XCTestCase {
         XCTAssertEqual(none.state, .notPresent)
         XCTAssertEqual(none.powerSource, .ac)
         XCTAssertNil(none.chargeLevel)
-        XCTAssertEqual(none.energySaverStatus, .on)
+        XCTAssertEqual(none.energySaver, .on)
         XCTAssertEqual(state(charging: true, onMains: true, full: false), .charging)
         XCTAssertEqual(state(charging: false, onMains: false, full: false), .discharging)
         XCTAssertEqual(state(charging: false, onMains: true, full: true), .full)

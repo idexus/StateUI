@@ -9,7 +9,7 @@ final class APIAccessTests: XCTestCase {
         ("AccessibilitySettings()", ["reducesMotion", "prefersHigherContrast", "isScreenReaderOn", "textScale"]),
         ("ApplicationInfo()", ["name", "packageName", "version", "build", "theme", "accentColor"]),
         ("ApplicationSession()", ["phase"]),
-        ("Battery()", ["chargeLevel", "state", "powerSource", "energySaverStatus"]),
+        ("Battery()", ["chargeLevel", "state", "powerSource", "energySaver"]),
         ("Connectivity()", ["networkAccess", "connectionProfiles"]),
         ("DeviceDisplay()", ["width", "height", "density", "orientation", "rotation", "refreshRate"]),
         ("DeviceInfo()", ["formFactor", "platform", "model", "manufacturer", "name", "platformVersion", "isVirtual"]),

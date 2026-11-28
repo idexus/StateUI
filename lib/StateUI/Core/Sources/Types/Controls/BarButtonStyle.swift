@@ -14,7 +14,7 @@
 ///     }
 ///     .showsSidebar($showsMenu)
 ///     .barButtonStyle(.rounded)
-public enum ToolbarStyle: Int32, Sendable, CaseIterable {
+public enum BarButtonStyle: Int32, Sendable, CaseIterable {
     /// The platform's own: on the Web, `.plain`.
     case automatic = 0
 
@@ -29,6 +29,6 @@ public enum ToolbarStyle: Int32, Sendable, CaseIterable {
     case rounded = 3
 }
 
-extension ToolbarStyle: HostRepresentable {}
+extension BarButtonStyle: HostRepresentable {}
 
-extension ToolbarStyle: StateChoice {}
+extension BarButtonStyle: StateChoice {}

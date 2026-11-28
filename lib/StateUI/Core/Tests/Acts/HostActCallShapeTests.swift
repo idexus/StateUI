@@ -15,7 +15,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 @MainActor
-final class ActCallShapeTests: XCTestCase {
+final class HostActCallShapeTests: XCTestCase {
     private typealias Act<Value> = @MainActor () async throws -> Value
 
     /// Empties the shared queue, so a test starts from nothing.
@@ -24,7 +24,7 @@ final class ActCallShapeTests: XCTestCase {
         drainedActs()
     }
 
-    /// Starts an act and lets it reach its suspension - see ActCallTests.
+    /// Starts an act and lets it reach its suspension - see HostActCallTests.
     @MainActor
     private static func begin<Value: Sendable>(_ body: @escaping Act<Value>) -> Task<Value, Error> {
         Task.immediate { @MainActor in try await body() }
@@ -236,7 +236,7 @@ final class ActCallShapeTests: XCTestCase {
         drain()
         try await check("scrollTo", [.values([.string("list")]), .string(entries.sections[0].items[500]),
                                      .enumeration(ScrollAlignment.start.rawValue)]) {
-            try await list.scroll(to: 500, anchor: .start)
+            try await list.scroll(to: 500, alignment: .start)
         }
         withExtendedLifetime(renders) {}
     }
@@ -566,7 +566,8 @@ final class ActCallShapeTests: XCTestCase {
     /// none is one a host could read wrongly with every suite green. Read out
     /// of this file's own `check` and `taken` calls.
     func testEveryActOfEveryContractIsCheckedHere() throws {
-        let source = try XCTUnwrap(SourceTree.testSources().first { $0.path.hasSuffix("/ActCallShapeTests.swift") }?.text)
+        let source = try XCTUnwrap(
+            SourceTree.testSources().first { $0.path.hasSuffix("/HostActCallShapeTests.swift") }?.text)
         let named = try NSRegularExpression(pattern: #"(?:check|taken)\((?:[^"\n]*?, )?"([A-Za-z]+)""#)
         let checked = Set(
             named.matches(in: source, range: NSRange(source.startIndex..., in: source)).compactMap { match in

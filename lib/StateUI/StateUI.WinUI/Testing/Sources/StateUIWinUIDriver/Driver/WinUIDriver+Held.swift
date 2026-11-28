@@ -423,8 +423,8 @@ extension WinUIDriver {
             return (try read(picker, "longDate") == "1" ? DateFormat.long : .short).memberValue
         case ("time", let picker as WinUITimePickerView): return picker.time?.memberValue
         case ("source", let image as WinUIImageView): return ImageSource(try read(image, "source")).memberValue
-        case ("iconPosition", let button as WinUIButtonView):
-            return IconSide(rawValue: Int32(try read(button, "iconPosition")) ?? 0)?.memberValue
+        case ("iconSide", let button as WinUIButtonView):
+            return IconSide(rawValue: Int32(try read(button, "iconSide")) ?? 0)?.memberValue
         case ("iconSpacing", let button as WinUIButtonView): return Double(try read(button, "iconSpacing"))?.memberValue
         case ("contentMode", _) where view is WinUIImageView || view is WinUIButtonView:
             let stretch = Int(try read(view, "stretch")) ?? 2
@@ -439,11 +439,11 @@ extension WinUIDriver {
             return Self.bar(try read(scroll.scroller, "verticalBar")).memberValue
         case ("horizontalScrollIndicator", let scroll as WinUIScrollView):
             return Self.bar(try read(scroll.scroller, "horizontalBar")).memberValue
-        case ("axes", let scroll as WinUIScrollView):
-            var axes: Orientations = []
-            if try read(scroll.scroller, "horizontalMode") != "0" { axes.insert(.horizontal) }
-            if try read(scroll.scroller, "verticalMode") != "0" { axes.insert(.vertical) }
-            return axes.memberValue
+        case ("orientations", let scroll as WinUIScrollView):
+            var orientations: Orientations = []
+            if try read(scroll.scroller, "horizontalMode") != "0" { orientations.insert(.horizontal) }
+            if try read(scroll.scroller, "verticalMode") != "0" { orientations.insert(.vertical) }
+            return orientations.memberValue
         default: return nil
         }
     }

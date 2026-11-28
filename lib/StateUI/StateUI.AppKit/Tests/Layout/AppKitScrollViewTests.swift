@@ -17,7 +17,7 @@ final class AppKitScrollViewTests: XCTestCase {
         scroll.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         scroll.apply(
-            axes: Orientations.horizontal.rawValue,
+            orientations: Orientations.horizontal.rawValue,
             padding: Insets(start: 5, top: 3, end: 11, bottom: 7),
             verticalBarVisibility: 2,
             horizontalBarVisibility: 2,
@@ -57,7 +57,7 @@ final class AppKitScrollViewTests: XCTestCase {
         scroll.onOffsetChanged = { changes.append(($0, $1)) }
 
         scroll.apply(
-            axes: Orientations.vertical.rawValue,
+            orientations: Orientations.vertical.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 0,
             horizontalBarVisibility: 0,
@@ -84,7 +84,7 @@ final class AppKitScrollViewTests: XCTestCase {
             view: FixedScrollTestView(width: 80, height: 500))])
 
         scroll.apply(
-            axes: Orientations.vertical.rawValue,
+            orientations: Orientations.vertical.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 0,
             horizontalBarVisibility: 0,
@@ -103,7 +103,7 @@ final class AppKitScrollViewTests: XCTestCase {
         scroll.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
         scroll.setItems([AppKitLayoutChild(view: FixedScrollTestView(width: 80, height: 500))])
         scroll.apply(
-            axes: Orientations.vertical.rawValue, padding: Insets(0), verticalBarVisibility: 0,
+            orientations: Orientations.vertical.rawValue, padding: Insets(0), verticalBarVisibility: 0,
             horizontalBarVisibility: 0, offset: nil)
         scroll.layoutSubtreeIfNeeded()
         let moves = scroll.programmaticMovesForTesting
@@ -126,7 +126,7 @@ final class AppKitScrollViewTests: XCTestCase {
     func testOrientationAndBarVisibilityMapToNativeScrolling() {
         let scroll = AppKitScrollView()
         scroll.apply(
-            axes: Orientations.horizontal.rawValue,
+            orientations: Orientations.horizontal.rawValue,
             padding: Insets(start: 3, top: 2, end: 5, bottom: 4),
             verticalBarVisibility: 1,
             horizontalBarVisibility: 2,
@@ -136,7 +136,7 @@ final class AppKitScrollViewTests: XCTestCase {
         XCTAssertFalse(scroll.hasHorizontalScroller)
         XCTAssertFalse(scroll.autohidesScrollers)
         XCTAssertEqual(scroll.padding.start, 3)
-        XCTAssertEqual(scroll.axes, .horizontal)
+        XCTAssertEqual(scroll.orientations, .horizontal)
     }
 
     @MainActor
@@ -147,14 +147,14 @@ final class AppKitScrollViewTests: XCTestCase {
         defer { renderer.finish() }
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.properties = [
-            .axes: .enumeration(Orientations.horizontal.rawValue),
+            .orientations: .enumeration(Orientations.horizontal.rawValue),
         ]
         renderer.applyForTesting(tree(scroll))
 
         let native = try XCTUnwrap(
             renderer.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
 
-        XCTAssertEqual(native.axes, .horizontal)
+        XCTAssertEqual(native.orientations, .horizontal)
         XCTAssertTrue(native.hasHorizontalScroller)
         XCTAssertFalse(native.hasVerticalScroller)
     }
@@ -171,7 +171,7 @@ final class AppKitScrollViewTests: XCTestCase {
         inner.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         inner.apply(
-            axes: Orientations.horizontal.rawValue,
+            orientations: Orientations.horizontal.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 2,
             horizontalBarVisibility: 0,
@@ -243,7 +243,7 @@ final class AppKitScrollViewTests: XCTestCase {
         inner.setItems([AppKitLayoutChild(
             view: FixedScrollTestView(width: 500, height: 36))])
         inner.apply(
-            axes: Orientations.horizontal.rawValue,
+            orientations: Orientations.horizontal.rawValue,
             padding: Insets(0),
             verticalBarVisibility: 2,
             horizontalBarVisibility: 0,
@@ -298,12 +298,12 @@ final class AppKitScrollViewTests: XCTestCase {
         let renderer = AppKitRuntime.running {
             VStack {
                 ScrollView { Text("Default") }
-                    .axes(.horizontal)
+                    .orientations(.horizontal)
                 ScrollView { Text("Never") }
-                    .axes(.horizontal)
+                    .orientations(.horizontal)
                     .horizontalScrollIndicator(.never)
                 ScrollView { Text("Always") }
-                    .axes(.horizontal)
+                    .orientations(.horizontal)
                     .horizontalScrollIndicator(.visible)
             }
         }

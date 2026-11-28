@@ -9,13 +9,13 @@
     /// The content's natural size for the width offered; a scroller along its width offers none.
     @MainActor
     public static func contentSize<Child: LayoutChild>(
-        of item: Child?, padding: Insets, axes: Orientations, width offered: Double?
+        of item: Child?, padding: Insets, orientations: Orientations, width offered: Double?
     ) -> Size {
         guard let item else { return .zero }
 
         let values = item.values
         let (across, down) = insets(values.margin, padding)
-        let constrained = fitsWidth(axes) ? offered.map { max(0, $0 - across) } : nil
+        let constrained = fitsWidth(orientations) ? offered.map { max(0, $0 - across) } : nil
         let natural = item.size(offered: constrained)
         let width = values.horizontal == 3 && values.width == nil ? (constrained ?? natural.width) : natural.width
 
@@ -26,17 +26,17 @@
     /// `direction`.
     @MainActor
     public static func arrange<Child: LayoutChild>(
-        _ item: Child, padding: Insets, axes: Orientations, in viewport: Size,
+        _ item: Child, padding: Insets, orientations: Orientations, in viewport: Size,
         direction: LayoutDirection
     ) -> (document: Size, place: Rect) {
         let values = item.values
         let margin = values.margin
         let (across, down) = insets(margin, padding)
-        let natural = item.size(offered: fitsWidth(axes) ? max(0, viewport.width - across) : nil)
+        let natural = item.size(offered: fitsWidth(orientations) ? max(0, viewport.width - across) : nil)
         let document = Size(
-            width: axes.contains(.horizontal)
+            width: orientations.contains(.horizontal)
                 ? max(viewport.width, natural.width + across) : viewport.width,
-            height: axes.contains(.vertical)
+            height: orientations.contains(.vertical)
                 ? max(viewport.height, natural.height + down) : viewport.height)
         let room = Rect(
             x: padding.start + margin.start,
@@ -62,15 +62,17 @@
     /// ways it does not move - between its sides where it moves only down, between its top and foot where only
     /// across - while along the way it moves its content scrolls under the clearance.
     /// Design: docs/design/host/layout.md#the-safe-area
-    public static func viewport(_ bounds: Size, keeping clearance: Clearance, axes: Orientations) -> Size {
+    public static func viewport(_ bounds: Size, keeping clearance: Clearance, orientations: Orientations) -> Size {
         Size(
-            width: axes.contains(.horizontal) ? bounds.width : max(0, bounds.width - clearance.left - clearance.right),
-            height: axes.contains(.vertical) ? bounds.height : max(0, bounds.height - clearance.top - clearance.bottom))
+            width: orientations.contains(.horizontal)
+                ? bounds.width : max(0, bounds.width - clearance.left - clearance.right),
+            height: orientations.contains(.vertical)
+                ? bounds.height : max(0, bounds.height - clearance.top - clearance.bottom))
     }
 
     /// Whether the content is held to the scroller's width: it scrolls only down, or not at all.
-    private static func fitsWidth(_ axes: Orientations) -> Bool {
-        !axes.contains(.horizontal)
+    private static func fitsWidth(_ orientations: Orientations) -> Bool {
+        !orientations.contains(.horizontal)
     }
 
     /// The room the padding and the child's margin take, across and down.

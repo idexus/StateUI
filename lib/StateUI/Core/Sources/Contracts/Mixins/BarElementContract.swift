@@ -15,7 +15,7 @@ public enum BarElementContract: Tier {
     public static let barForegroundColor = ElementProperty<Self, Color>("barForegroundColor", layer: .adaptive)
 
     /// How the bar's buttons stand, where the host draws them itself.
-    public static let barButtonStyle = ElementProperty<Self, ToolbarStyle>("barButtonStyle", layer: .adaptive)
+    public static let barButtonStyle = ElementProperty<Self, BarButtonStyle>("barButtonStyle", layer: .adaptive)
 
     /// The room between the bar's groups and its own buttons, where the host draws the bar itself.
     public static let barItemSpacing = ElementProperty<Self, Double>("barItemSpacing", layer: .adaptive)

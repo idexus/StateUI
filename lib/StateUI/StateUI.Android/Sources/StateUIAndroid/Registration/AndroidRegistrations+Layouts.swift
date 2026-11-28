@@ -76,11 +76,11 @@ extension AndroidRegistrations {
         // Design: docs/design/platforms/android/layout.md#scrolling
         registry.add(ScrollViewContract.self, create: { _ in AndroidScrollView() }) { scroll in
             scroll.applies(
-                ScrollViewContract.axes, ScrollViewContract.verticalScrollIndicator,
+                ScrollViewContract.orientations, ScrollViewContract.verticalScrollIndicator,
                 ScrollViewContract.horizontalScrollIndicator, ScrollViewContract.scrollOffset,
                 PaddingElementContract.padding) { view, values in
                 view.apply(
-                    axes: values[ScrollViewContract.axes] ?? .vertical,
+                    orientations: values[ScrollViewContract.orientations] ?? .vertical,
                     padding: values[PaddingElementContract.padding] ?? Insets(0),
                     verticalBar: values[ScrollViewContract.verticalScrollIndicator] ?? .automatic,
                     horizontalBar: values[ScrollViewContract.horizontalScrollIndicator] ?? .automatic,
