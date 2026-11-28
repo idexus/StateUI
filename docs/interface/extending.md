@@ -256,11 +256,11 @@ flag or words animated does not compile:
 
 ```swift listing extending.md.state
 // Sources/Samples/Interop/RatingBar.swift
-/// How many stars are filled, walked by the host from a state.
+/// How many stars are filled, animated by the host from a state.
 ///
 ///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
 ///
-/// `.animated`: the host walks it on the state's channel, and a tap the
+/// `.animated`: the host animates it on the state's channel, and a tap the
 /// native bar reports lands on the state before `.onRatingChanged(_:)`
 /// hears it.
 ///

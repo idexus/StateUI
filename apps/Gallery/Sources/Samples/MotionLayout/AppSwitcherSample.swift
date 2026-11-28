@@ -166,7 +166,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
                         .textColor(Palette.onBrand)
                         .lineBreak(.tailTruncation)
                         .opacity($named)
-                        // The number is the opacity already: nothing walks to it.
+                        // The number is the opacity already: nothing animates it.
                         .motionLaw(.none, for: $named)
                 }
                 .spacing(10)

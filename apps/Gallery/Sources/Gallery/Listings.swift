@@ -992,7 +992,7 @@ enum Listings {
                             .fontWeight(.semibold)
                             .lineBreak(.tailTruncation)
                             .opacity($named)
-                            // The number is the opacity already: nothing walks to it.
+                            // The number is the opacity already: nothing animates it.
                             .motionLaw(.none, for: $named)
                     }
                     .gridRow(0)
@@ -1575,11 +1575,11 @@ enum Listings {
         """#,
         "BoundPropertiesSample": #"""
         // Sources/Samples/Driven/BoundPropertiesSample.swift
-        /// A number the host WALKS: handed to `fontSize`, an assignment travels
+        /// A number the host ANIMATES: handed to `fontSize`, an assignment travels
         /// there under the label's law.
-        @State private var size = 18.0   // a number: the host walks it
+        @State private var size = 18.0   // a number: the host animates it
 
-        /// A color the host walks the same way.
+        /// A color the host animates the same way.
         @State private var tint = Palette.accent   // a color: the same
 
         /// Which of the two tints is worn - read by handlers alone.
@@ -1611,7 +1611,7 @@ enum Listings {
                 // A CHANNEL. `size = 30` sends the font size there under the
                 // application's law - none is declared for `$size` - and the row
                 // is never built again.
-                row("1 · a number the host walks - fontSize($size)") {
+                row("1 · a number the host animates - fontSize($size)") {
                     Text("The quick brown fox")
                     DebugInfoLabel()   // stays at one
                 }
@@ -1622,7 +1622,7 @@ enum Listings {
                 }
                 .horizontalAlignment(.center)
 
-                row("2 · a color the host walks - textColor($tint)") {
+                row("2 · a color the host animates - textColor($tint)") {
                     Text("Tinted words")
                     DebugInfoLabel()   // stays at one
                 }
@@ -3301,7 +3301,7 @@ enum Listings {
             public static let tiers: [any Tier.Type] = [ViewContract.self]
 
             /// How long the cube's edge is, as a share of the room the view is given,
-            /// 0 through 1. A size HAS a half way, so a change travels and a walk of
+            /// 0 through 1. A size HAS a half way, so a change travels and an animation of
             /// it is a cube that grows.
             public static let size = ElementProperty<Self, Double>("size")
 
@@ -3333,7 +3333,7 @@ enum Listings {
                 setValue(Cube3DContract.size, value)
             }
 
-            /// The same edge, walked by the host from a state.
+            /// The same edge, animated by the host from a state.
             ///
             ///     @State private var size = 0.6
             ///
@@ -3346,9 +3346,9 @@ enum Listings {
             /// same state grows the cube on the host's own frames, and nothing here is
             /// built again for it.
             ///
-            /// `.animated`: the host walks it on the state's channel - so
+            /// `.animated`: the host animates it on the state's channel - so
             /// `$size.motionChannel?.move(to: 1)` grows the cube the way it moves any
-            /// other walked value.
+            /// other animated value.
             public func size(_ state: Binding<Double>) -> Modified {
                 setValue(Cube3DContract.size, on: state, as: .animated)
             }
@@ -3749,7 +3749,7 @@ enum Listings {
                 }
                 .style(.card)
                 .width($apart)
-                // A number worked out, not chosen: it stands at once, never walked.
+                // A number worked out, not chosen: it stands at once, never animated.
                 .motionLaw(.none, for: $apart)
                 .height(10)
                 .lineWidth(0)
@@ -5338,7 +5338,7 @@ enum Listings {
                 // THE PARENT, DRAWN in a gentle tint, because `slot` below is
                 // measured against THIS box and the numbers say nothing until
                 // there is something on the screen for them to be relative to.
-                // It fills the page's width, so narrowing the panel walks its x
+                // It fills the page's width, so narrowing the panel moves its x
                 // in towards the middle.
                 VStack {
                     Text("the parent")
@@ -8359,7 +8359,7 @@ enum Listings {
         /// Whether the glass answers the touch and the pointer.
         @State private var interactive = false
 
-        /// The color the last panel walks to and back - a color's channel.
+        /// The color the last panel animates to and back - a color's channel.
         @State private var wash = Palette.accent
 
         /// Which ground the last panel stands on: a blur, a color, or none.
@@ -8401,7 +8401,7 @@ enum Listings {
                         // A blur in the dark theme, and nearly white in the light one.
                         panel("Light and dark", Material(light: .color(Color.white.opacity(0.85)), dark: .blur(.regular)))
                             .gridRow(2).gridColumn(0)
-                        // A color's channel: the host walks the color, and no view is built again.
+                        // A color's channel: the host animates the color, and no view is built again.
                         words("A color's channel")
                             .height(76)
                             .gridRow(2).gridColumn(1)
@@ -8760,7 +8760,7 @@ enum Listings {
             // tree says where the panel is going and the host carries it there.
             VStack {
                 // The panels are described from `wide`, `warm` and `law`, read
-                // here, so a press builds this closure once and the host walks
+                // here, so a press builds this closure once and the host animates
                 // the rest.
                 DebugInfoLabel()
 
@@ -9866,8 +9866,8 @@ enum Listings {
         """#,
         "PacedStateSample": #"""
         // Sources/Samples/State/PacedStateSample.swift
-        /// What the host walks. A write puts the DESTINATION on it at once, and
-        /// the host walks the control there on its own frames.
+        /// What the host animates. A write puts the DESTINATION on it at once, and
+        /// the host animates the control there on its own frames.
         @State private var fade = 1.0
 
         /// The reading the second block shows on every frame: where its swatch
@@ -9884,11 +9884,11 @@ enum Listings {
         @State private var taken = 0
 
         var body: some View {
-            // One walked value, shown three ways.
+            // One animated value, shown three ways.
             VStack {
                 // A CONVERTER. The words are worked out from the destination as
                 // it is written, and the host wears them, so nothing here is
-                // described again - this count stands still for the whole walk.
+                // described again - this count stands still for the whole animation.
                 VStack {
                     DebugInfoLabel()
 
@@ -15014,11 +15014,11 @@ enum Listings {
         """#,
         "extending.md.state": #"""
         // Sources/Samples/Interop/RatingBar.swift
-        /// How many stars are filled, walked by the host from a state.
+        /// How many stars are filled, animated by the host from a state.
         ///
         ///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
         ///
-        /// `.animated`: the host walks it on the state's channel, and a tap the
+        /// `.animated`: the host animates it on the state's channel, and a tap the
         /// native bar reports lands on the state before `.onRatingChanged(_:)`
         /// hears it.
         ///

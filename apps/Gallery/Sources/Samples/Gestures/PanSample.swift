@@ -176,7 +176,7 @@ struct PanSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("`The drag snaps` is the whole lesson, and on a walked state it is "
+            Text("`The drag snaps` is the whole lesson, and on an animated state it is "
                 + "the choice of how to write. `$liveX.motionChannel?.move(to: x, .none)` puts "
                 + "the box under the finger, going nowhere, standing still. The state "
                 + "itself is where it is GOING, so writing that on every report starts "

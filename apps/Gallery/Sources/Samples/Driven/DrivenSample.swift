@@ -118,8 +118,8 @@ struct DrivenSample: SampleContent, ExampleContent {
                 + "`.translationX($offset)`, `.fill($tint)`. Send it somewhere from a "
                 + "handler - `offset = 240`, under the law the page declares for it with "
                 + "`.motionLaw(_:for: $offset)` - and the host "
-                + "walks the property there on the display's own frames, which the tree "
-                + "does not have. Every `@State` the host can walk has a channel while a view "
+                + "animates the property there on the display's own frames, which the tree "
+                + "does not have. Every `@State` the host can animate has a channel while a view "
                 + "shows it, so both values here are ordinary `@State`; nothing reads either in a "
                 + "body, and the run costs no render at all.")
                 .fontSize(12)

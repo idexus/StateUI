@@ -64,7 +64,7 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
             }
             .style(.card)
             .width($apart)
-            // A number worked out, not chosen: it stands at once, never walked.
+            // A number worked out, not chosen: it stands at once, never animated.
             .motionLaw(.none, for: $apart)
             .height(10)
             .background(Palette.subtle)

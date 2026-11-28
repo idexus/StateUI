@@ -33,7 +33,7 @@ struct MotionLawSample: SampleContent, ExampleContent {
         // tree says where the panel is going and the host carries it there.
         VStack {
             // The panels are described from `wide`, `warm` and `law`, read
-            // here, so a press builds this closure once and the host walks
+            // here, so a press builds this closure once and the host animates
             // the rest.
             DebugInfoLabel()
 

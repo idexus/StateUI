@@ -6,11 +6,11 @@ import StateUI
 /// cost is on the screen: a write renders nobody, unless somebody reads.
 struct BoundPropertiesSample: SampleContent, ExampleContent {
     // listing: BoundPropertiesSample
-    /// A number the host WALKS: handed to `fontSize`, an assignment travels
+    /// A number the host ANIMATES: handed to `fontSize`, an assignment travels
     /// there under the label's law.
-    @State private var size = 18.0   // a number: the host walks it
+    @State private var size = 18.0   // a number: the host animates it
 
-    /// A color the host walks the same way.
+    /// A color the host animates the same way.
     @State private var tint = Palette.accent   // a color: the same
 
     /// Which of the two tints is worn - read by handlers alone.
@@ -48,7 +48,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
             // A CHANNEL. `size = 30` sends the font size there under the
             // application's law - none is declared for `$size` - and the row
             // is never built again.
-            row("1 · a number the host walks - fontSize($size)") {
+            row("1 · a number the host animates - fontSize($size)") {
                 Text("The quick brown fox")
                     .fontSize($size)
                 DebugInfoLabel()   // stays at one
@@ -61,7 +61,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
             .spacing(8)
             .horizontalAlignment(.center)
 
-            row("2 · a color the host walks - textColor($tint)") {
+            row("2 · a color the host animates - textColor($tint)") {
                 Text("Tinted words")
                     .fontSize(17)
                     .textColor($tint)
@@ -129,7 +129,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Every property here is handed a plain `@State` as `$x`, and the host "
-                + "carries it: a number and a color are WALKED there under the "
+                + "carries it: a number and a color are ANIMATED there under the "
                 + "element's law, a flag is SET as it stands, words are WRITTEN, and a "
                 + "slider's value or a toggle is set from the state and landed on it when the "
                 + "user moves it. A MEMBER - an alignment, a keyboard, a line break - "

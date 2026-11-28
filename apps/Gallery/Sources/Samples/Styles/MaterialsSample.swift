@@ -17,7 +17,7 @@ struct MaterialsSample: SampleContent, ExampleContent {
     /// Whether the glass answers the touch and the pointer.
     @State private var interactive = false
 
-    /// The color the last panel walks to and back - a color's channel.
+    /// The color the last panel animates to and back - a color's channel.
     @State private var wash = Palette.accent
 
     /// Which ground the last panel stands on: a blur, a color, or none.
@@ -67,7 +67,7 @@ struct MaterialsSample: SampleContent, ExampleContent {
                     // A blur in the dark theme, and nearly white in the light one.
                     panel("Light and dark", Material(light: .color(Color.white.opacity(0.85)), dark: .blur(.regular)))
                         .gridRow(2).gridColumn(0)
-                    // A color's channel: the host walks the color, and no view is built again.
+                    // A color's channel: the host animates the color, and no view is built again.
                     words("A color's channel")
                         .background($wash)
                         .shape(.roundedRectangle(14))
@@ -139,7 +139,7 @@ struct MaterialsSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("`.background($wash)` hands the color to the host as a channel: it walks the color "
+            Text("`.background($wash)` hands the color to the host as a channel: it animates the color "
                 + "to each new one, and nothing here is built again.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

@@ -635,7 +635,7 @@ final class ContractRoadsTests: XCTestCase {
                 _ = Slider(0.5).samples(\\.value) { (_: Double) in }
                 """),
         Road(
-            name: "a channel of a state no host walks",
+            name: "a channel of a state no host animates",
             closed: """
                 @State var title = "Harbour"
                 _ = $title.motionChannel
@@ -719,7 +719,7 @@ final class ContractRoadsTests: XCTestCase {
                     .measure { context in Size(width: context.proposal.width ?? 0, height: 20) }
                 """),
         Road(
-            name: "no parameters walked by a channel",
+            name: "no parameters animated by a channel",
             closed: """
                 @State var none = NoLayoutParameters()
                 _ = $none.motionChannel

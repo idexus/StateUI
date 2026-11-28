@@ -18,7 +18,7 @@ public enum RatingBarContract: ElementContract {
     public static let tiers: [any Tier.Type] = [ViewContract.self]
 
     /// How many stars are filled. Declared by every host's registration, so
-    /// the host assigns it, walks it and lets a style set it.
+    /// the host assigns it, animates it and lets a style set it.
     public static let rating = ElementProperty<Self, Double>("rating")
 
     /// How many stars the bar has. Every host takes it with the rating, at
@@ -26,7 +26,7 @@ public enum RatingBarContract: ElementContract {
     public static let maximum = ElementProperty<Self, Double>("maximum")
 
     /// A star was tapped. A value this side assigns - described, styled or
-    /// walked - never comes back as this event.
+    /// animated - never comes back as this event.
     public static let ratingChanged = ElementEvent<Self, Double>("ratingChanged")
 
     /// Draws attention to one bar: the performer the aim reaches fades the
@@ -69,7 +69,7 @@ public struct RatingBar: ElementView, RatingBarProperties {
     ///
     ///     RatingBar($stars)
     ///
-    /// The state is handed to the host, which walks the property from it, so
+    /// The state is handed to the host, which animates the property from it, so
     /// the view writing this line is not a reader of it. A tap is reported
     /// with the rating it gave, which lands on the state as the user's - the
     /// control already shows the tapped star, so nothing travels - and then
@@ -80,11 +80,11 @@ public struct RatingBar: ElementView, RatingBarProperties {
     }
 
 // listing: extending.md.state
-    /// How many stars are filled, walked by the host from a state.
+    /// How many stars are filled, animated by the host from a state.
     ///
     ///     try await $stars.motionChannel?.move(to: 5, .eased(.milliseconds(1200))).result()
     ///
-    /// `.animated`: the host walks it on the state's channel, and a tap the
+    /// `.animated`: the host animates it on the state's channel, and a tap the
     /// native bar reports lands on the state before `.onRatingChanged(_:)`
     /// hears it.
     ///

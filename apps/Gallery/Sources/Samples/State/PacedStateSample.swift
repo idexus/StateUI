@@ -1,14 +1,14 @@
 import StateUI
 
-/// Three roads to the same walking number, and what each one costs.
+/// Three roads to the same animated number, and what each one costs.
 struct PacedStateSample: SampleContent, ExampleContent {
     static let id = "paced"
     static let title = "A state on a cadence"
-    static let summary = "One walked value shown three ways - converted, read, and sampled ten times a second."
+    static let summary = "One animated value shown three ways - converted, read, and sampled ten times a second."
 
     // listing: PacedStateSample
-    /// What the host walks. A write puts the DESTINATION on it at once, and
-    /// the host walks the control there on its own frames.
+    /// What the host animates. A write puts the DESTINATION on it at once, and
+    /// the host animates the control there on its own frames.
     @State private var fade = 1.0
 
     /// The reading the second block shows on every frame: where its swatch
@@ -25,11 +25,11 @@ struct PacedStateSample: SampleContent, ExampleContent {
     @State private var taken = 0
 
     var body: some View {
-        // One walked value, shown three ways.
+        // One animated value, shown three ways.
         VStack {
             // A CONVERTER. The words are worked out from the destination as
             // it is written, and the host wears them, so nothing here is
-            // described again - this count stands still for the whole walk.
+            // described again - this count stands still for the whole animation.
             VStack {
                 DebugInfoLabel()
                     .accessibilityIdentifier("paced.converted.builds")
@@ -135,7 +135,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("A state is at its value the moment it is written. `move(to:)` puts "
-                + "the destination on the state at once and the host walks the control "
+                + "the destination on the state at once and the host animates the control "
                 + "there - which is what lets the box travel without a single render. "
                 + "`fade` is that destination; a reading of a view showing it - "
                 + "`.samples(\\.opacity, into: $shown)` - says where it has got to.")

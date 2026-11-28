@@ -54,7 +54,7 @@ struct EngineAnimationSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("A button writes where the dot goes; the engine walks it there with a spring of its own, "
+        Text("A button writes where the dot goes; the engine animates it there with a spring of its own, "
             + "and the host draws each frame it says. Where less motion is asked for the dot is "
             + "landed for it, and its arithmetic is not run.")
             .fontSize(12)

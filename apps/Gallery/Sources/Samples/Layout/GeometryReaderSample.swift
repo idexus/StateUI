@@ -39,7 +39,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
             // THE PARENT, DRAWN in a gentle tint, because `slot` below is
             // measured against THIS box and the numbers say nothing until
             // there is something on the screen for them to be relative to.
-            // It fills the page's width, so narrowing the panel walks its x
+            // It fills the page's width, so narrowing the panel moves its x
             // in towards the middle.
             VStack {
                 Text("the parent")
@@ -136,7 +136,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
         VStack {
             Text("The tinted box is the parent, drawn because the first reading is measured "
                 + "against it: `in its parent` is where the panel sits inside that box. "
-                + "Narrowing the panel walks its x in towards the middle, while the window "
+                + "Narrowing the panel moves its x in towards the middle, while the window "
                 + "and safe-area readings move by the same amount from wherever the page is.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
@@ -144,7 +144,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
             Text("A frame costs nothing until something asks for it: a view with no "
                 + "`.onFrameChanged` is not even subscribed. A report comes when the frame "
                 + "settles somewhere new, so dragging the slider re-lays the panel out and "
-                + "the button's walk reports every step of the way.")
+                + "the button reports every step of its way.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
