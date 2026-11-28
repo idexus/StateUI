@@ -51,7 +51,7 @@ final class Differ {
     private(set) var changed: Set<ObjectIdentifier> = []
 
     /// The changed states themselves, for `debugInfo()` and an inspector to name
-    /// (Builds.swift).
+    /// (Element+DebugInfo.swift).
     var written: [ObjectIdentifier: AnyObject] = [:]
 
     /// Whether the element described next is the view a page shows, whose page values the page takes.

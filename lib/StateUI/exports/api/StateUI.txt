@@ -5320,7 +5320,7 @@ swift.method HStack.translationX(_:): @MainActor func translationX(_ state: Bind
 swift.method HStack.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
 swift.method HStack.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method HStack.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
-swift.method HStack.wraps(_:): @MainActor func wraps(_ state: Binding<Bool>) -> HStack
+swift.method HStack.wraps(_:): @MainActor func wraps(_ state: Binding<Bool>) -> HStack.Modified
 swift.method HStack.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method HStackProperties.lineAlignment(_:): @MainActor func lineAlignment(_ value: TextAlignment) -> Self.Modified
 swift.method HStackProperties.rowSpacing(_:): @MainActor func rowSpacing(_ value: Double) -> Self.Modified

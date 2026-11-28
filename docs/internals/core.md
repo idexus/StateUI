@@ -394,7 +394,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   the differ reads of a composed view: its state boxes, its environment slots
   and the inputs it compares to carry the view. *Internal.*
   ([Carrying a view](../design/core/identity-and-diffing.md#carrying-a-view))
-- **`.onChanged`**, **`.onCreated`** and **`.onDestroying`** (`Changes.swift`,
+- **`.onChanged`**, **`.onCreated`** and **`.onDestroying`** (`ModifiableElement+Changes.swift`,
   `ModifiableElement+Lifetime.swift`) are about the tree, not the platform: they run after the
   walk, and what they write is in the same message. *Application.*
   ([Created and destroying](../design/core/identity-and-diffing.md#created-and-destroying);

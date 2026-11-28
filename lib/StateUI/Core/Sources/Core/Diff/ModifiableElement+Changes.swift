@@ -5,40 +5,6 @@
 // render. Nothing about it crosses to the host.
 // Design: docs/design/core/identity-and-diffing.md#watching-values
 
-/// What `.onChanged` runs, the value's type erased - what a node stores: the old value and the new one.
-typealias ErasedChangeHandler = @MainActor (Any, Any) async throws -> Void
-
-/// One value a view watches and what to run when it moves; the comparison is
-/// captured where the value's type was known.
-struct ChangeWatch {
-    /// The value as this render wrote it.
-    let value: Any
-
-    /// Whether a stored value equals this one, or nil where the types differ - a slot
-    /// that changed hands, which starts over rather than firing.
-    let matches: (Any) -> Bool?
-
-    /// What to run, given the old value and the new one.
-    let run: ErasedChangeHandler
-
-    /// What a change does while a run is under way.
-    let gate: HandlerGate
-
-    /// A watch on one value. Written by `.onChanged`, never by hand.
-    init<Value: Equatable>(_ value: Value, gate: HandlerGate, run: @escaping ErasedChangeHandler) {
-        self.value = value
-        self.matches = { stored in (stored as? Value).map { $0 == value } }
-        self.gate = gate
-        self.run = run
-    }
-
-    /// A watch whose handler is a step: one that does not await, which passes no gate.
-    /// Design: docs/design/core/runs.md#a-step
-    init<Value: Equatable>(_ value: Value, step: @escaping @MainActor (Any, Any) throws -> Void) {
-        self.init(value, gate: .own(.runConcurrently)) { old, new in try step(old, new) }
-    }
-}
-
 extension ModifiableElement {
     /// Runs something when `value` is not what it was last render - all of it,
     /// after the render's walk, in that render.

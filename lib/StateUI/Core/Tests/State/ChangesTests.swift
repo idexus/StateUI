@@ -300,7 +300,7 @@ final class ChangesTests: XCTestCase {
         XCTAssertFalse(Renderer.shared.pendingChanges.isEmpty, """
             the handler's state write was swallowed by the render that fired it \
             - it must land AFTER the render's bookkeeping clears, so it asks for \
-            the next one. See Changes.swift.
+            the next one. See ModifiableElement+Changes.swift.
             """)
 
         Renderer.shared.clearInvalidation()

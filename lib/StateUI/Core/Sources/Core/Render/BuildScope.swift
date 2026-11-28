@@ -5,14 +5,6 @@
 // `debugInfo()` answers.
 // Design: docs/design/core/invalidation.md#why-a-view-is-described
 
-/// A state that can say what the author calls it - worn by the storage, the one
-/// object that is the state across renders.
-@MainActor
-protocol AuthorNamed: AnyObject {
-    /// What the author calls it, once a reflection walk has said.
-    var authorName: String? { get }
-}
-
 /// Which view is being described now, and what changed that it had read: one
 /// frame per body or bare container's content, pushed around the build.
 @MainActor
@@ -105,22 +97,5 @@ enum BuildScope {
         }
 
         return name.isEmpty ? path : String(name)
-    }
-}
-
-extension Element {
-    /// Why this view is being described, and how often. This library's own.
-    ///
-    ///     Text(debugInfo())
-    ///
-    /// Answers the view's name, how many times the closure this is written in has
-    /// been described, and which state this description is for -
-    /// `"PlacedSample: 3 builds, for grabbing"`. A view described because an ancestor
-    /// was says `with its parent`. Reading it causes no render; outside a body it
-    /// says nothing is being described.
-    ///
-    /// - Returns: what is being described here, how often, and why.
-    public func debugInfo() -> String {
-        BuildScope.sentence()
     }
 }

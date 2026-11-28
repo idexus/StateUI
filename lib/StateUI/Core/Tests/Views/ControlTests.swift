@@ -290,13 +290,13 @@ final class ControlTests: XCTestCase {
                 .rowSpacing(12)
                 .columnSpacing(8)),
 
-            ControlCase("VStack", source: "StackLayouts.swift",
+            ControlCase("VStack", source: "VStack.swift",
                 VStack {
                     Text("One")
                 }
                 .spacing(12)),
 
-            ControlCase("HStack", sources: ["StackLayouts.swift", "HStackProperties.swift"],
+            ControlCase("HStack", sources: ["HStack.swift", "HStackProperties.swift"],
                 HStack {
                     Text("One")
                 }

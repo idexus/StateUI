@@ -13,7 +13,7 @@ protocol StateBox: AnyObject {
     /// Whether the storage the box holds has its name: a state the walk met before has.
     var isNamed: Bool { get }
 
-    /// Tells the box the property the author declared it as, spelled as the walk reached it (Builds.swift).
+    /// Tells the box the property the author declared it as, spelled as the walk reached it (AuthorNamed.swift).
     func named(_ path: String)
 }
 

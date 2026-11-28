@@ -120,7 +120,7 @@ extension State {
             givenUp ? adopted?.standsFor : self
         }
 
-        /// What the author calls this state (Builds.swift).
+        /// What the author calls this state (AuthorNamed.swift).
         var authorName: String?
 
         /// Names this storage where nothing has yet.

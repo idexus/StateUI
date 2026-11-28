@@ -100,7 +100,7 @@ final class KeyGuardTests: XCTestCase {
     private static let makingKeys: [String: String] = [
         "ActKey.swift": keyType, "EventKey.swift": keyType, "NodeType.swift": keyType, "PropertyKey.swift": keyType,
         "SceneKey.swift": keyType, "WindowKind.swift": keyType, "StyleKey.swift": keyType,
-        "Persistence.swift": keyType,
+        "PersistentKey.swift": keyType,
         "ElementAct.swift": member, "ElementEvent.swift": member, "ElementProgram.swift": member,
         "ElementProperty.swift": member,
         "HostRealization.swift": startUp, "HostRealizations.swift": startUp, "HostDeclaration.swift": startUp,
@@ -140,7 +140,7 @@ final class KeyGuardTests: XCTestCase {
         "CoreLink.swift": register + ", and " + diagnostic,
         "HostDriver.swift": "a driver's abilities, as its verdicts word them, and " + toolkit + ": its views' kinds",
         // Diagnostics.
-        "HostBoundary+Inspection.swift": diagnostic, "Complaint.swift": diagnostic, "Inspection.swift": diagnostic,
+        "HostBoundary+Inspection.swift": diagnostic, "SaidOnce.swift": diagnostic, "Inspection.swift": diagnostic,
         "InspectorModel.swift": diagnostic, "HostRealizations.swift": diagnostic + ": the names nearest a miss",
         "StyleSheet.swift": "the names a style is based on, while the sheet is written",
         // The toolkits'.

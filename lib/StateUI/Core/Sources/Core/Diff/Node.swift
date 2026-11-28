@@ -346,7 +346,7 @@ public struct Node {
     /// The laws it declares for how states travel - what `.motionLaw(_:for:)` wrote (MotionDeclarations.swift).
     var motionDeclarations: [MotionDeclarations.Declaration] = []
 
-    /// The values `.onChanged` watches, in written order (Changes.swift).
+    /// The values `.onChanged` watches, in written order (ChangeWatch.swift).
     var watches: [ChangeWatch] = []
 
     /// What `.onCreated` runs, in written order (ModifiableElement+Lifetime.swift).
@@ -360,7 +360,7 @@ public struct Node {
     var hostEvents: [HostEventDeclaration] = []
 
     /// The engines this element runs, in written order; the differ registers them
-    /// under numbers the element keeps (Engine.swift).
+    /// under numbers the element keeps (EngineDeclaration.swift).
     var engines: [EngineDeclaration] = []
 
     /// The programs the element runs, by their members' keys (`setProgram`).
