@@ -9,7 +9,7 @@ extension GTKRegistrations {
     static func pickers(_ registry: Registry<GTKView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports -> GTKView in
-            let picker: any GTKChoosing = switch PickerChoices.kind(made: reports.made) {
+            let picker: any GTKChoosing = switch PickerOptions.kind(made: reports.made) {
             case .menu: GTKPickerView()
             case .segmented: GTKChoiceGroupView(segmented: true)
             case .radio: GTKChoiceGroupView(segmented: false)

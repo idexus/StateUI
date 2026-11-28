@@ -7,15 +7,15 @@ import XCTest
 
 /// A picker is made as a menu unless the patch it is made from says segments or radio buttons.
 @MainActor
-final class PickerChoicesTests: XCTestCase {
+final class PickerOptionsTests: XCTestCase {
     func testAPickerIsAMenuUnlessItSaysOtherwise() {
         var patch = HostPatch(id: .named("p"), type: .picker)
-        XCTAssertEqual(PickerChoices.kind(made: patch), .menu, "nothing said")
-        XCTAssertEqual(PickerChoices.kind(made: nil), .menu, "no patch")
+        XCTAssertEqual(PickerOptions.kind(made: patch), .menu, "nothing said")
+        XCTAssertEqual(PickerOptions.kind(made: nil), .menu, "no patch")
 
         patch.properties = [PickerContract.kind.token: PickerKind.segmented.memberValue]
-        XCTAssertEqual(PickerChoices.kind(made: patch), .segmented)
+        XCTAssertEqual(PickerOptions.kind(made: patch), .segmented)
         patch.properties = [PickerContract.kind.token: PickerKind.radio.memberValue]
-        XCTAssertEqual(PickerChoices.kind(made: patch), .radio)
+        XCTAssertEqual(PickerOptions.kind(made: patch), .radio)
     }
 }

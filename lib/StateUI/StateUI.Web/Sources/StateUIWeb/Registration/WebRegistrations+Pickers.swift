@@ -9,7 +9,7 @@ extension WebRegistrations {
     static func pickers(_ registry: Registry<WebDOMView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports -> WebDOMView in
-            let picker: any WebChoosing = switch PickerChoices.kind(made: reports.made) {
+            let picker: any WebChoosing = switch PickerOptions.kind(made: reports.made) {
             case .menu: WebPickerView()
             case .segmented: WebChoiceGroupView(segmented: true)
             case .radio: WebChoiceGroupView(segmented: false)

@@ -338,7 +338,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and `ItemHolders.userChose(_:)` `userSelected(_:)`; `StateChannels.presentedValue` is `standingValue`. The side of
   their room words stand at is `TextAlignment.side(in:)` and `CanvasArithmetic.wordsSide(_:)`, where they were
   `edge(in:)` and `wordsEdge(_:)`, and the frames of described motions are taken by `DescribedMotions.takeFrames()`,
-  where it was `takeOutputs()`. The names alone change.
+  where it was `takeOutputs()`. A layout's law from the application is `TravelingLayouts.applicationLaw`, where it was
+  `applicationMotion`; the tab a native element shows selected is `NativeElement.selectedTabIndex`, where it was
+  `chosenTab`; and a picker's words as the tree writes them are `PickerOptions` - its `options`, written by
+  `write(_:selectedIndex:selectedIndexChanged:)` - where they were `PickerChoices`, `choices` and `chosen:`. The names
+  alone change.
 - **For a host: one rule says it once.** Whether a page's bar shows its edge is `ToolbarEdge`'s
   `covers(contentRunsUnder:scroller:)` and `continues(scroller:)` at either edge, where `TopBarEdge` and
   `BottomViewPlace` said it twice; `BottomViewPlace` keeps the bar's place. A stack runs along an `Orientation`, the

@@ -15,8 +15,8 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     convenience init() {
         self.init(frame: .zero)
@@ -40,21 +40,21 @@ final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
         tint: NSColor?, alignment: TextAlignment, enabled: Bool, open: Bool, writeOpen: Bool
     ) {
         ProgramWrite.perform {
-            let write = written.write(items, chosen: selectedIndex, choiceChanged: writeSelection)
-            if let choices = write.choices {
+            let write = written.write(items, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+            if let choices = write.options {
                 for button in buttons { removeView(button) }
                 for caption in choices {
                     addArrangedSubview(NSButton(radioButtonWithTitle: caption, target: self, action: #selector(chosen)))
                 }
             }
-            if write.writesChoice {
-                for (place, button) in buttons.enumerated() { button.state = place == write.chosen ? .on : .off }
+            if write.writesSelection {
+                for (place, button) in buttons.enumerated() { button.state = place == write.selectedIndex ? .on : .off }
             }
             for (place, button) in buttons.enumerated() {
                 button.font = font
                 button.contentTintColor = tint
                 button.attributedTitle = NSAttributedString(
-                    string: written.choices[place], attributes: [.font: font, .foregroundColor: textColor])
+                    string: written.options[place], attributes: [.font: font, .foregroundColor: textColor])
             }
             self.alignment = switch alignment {
             case .start: .leading

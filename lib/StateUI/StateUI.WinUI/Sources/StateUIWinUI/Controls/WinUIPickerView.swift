@@ -17,8 +17,8 @@ final class WinUIPickerView: WinUIView {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     /// Whose the list's opening and closing are.
     private var showing = PickerOpening()
@@ -35,14 +35,14 @@ final class WinUIPickerView: WinUIView {
     /// The choices, the one chosen - written only where `writeChosen` or the choices changed, so the user's choice
     /// is never argued with - and what the picker says while none is.
     func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String) {
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if let choices = write.choices {
+        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+        if let choices = write.options {
             WinUIStrings.withCStrings(choices) { pointers in
                 stateui_winui_picker_set_options(handle, pointers, Int32(choices.count))
             }
         }
-        if write.writesChoice { standing = write.chosen ?? -1 }
-        stateui_winui_picker_set(handle, Int32(clamping: write.chosen ?? -1), write.writesChoice, title)
+        if write.writesSelection { standing = write.selectedIndex ?? -1 }
+        stateui_winui_picker_set(handle, Int32(clamping: write.selectedIndex ?? -1), write.writesSelection, title)
     }
 
     /// Where the choices stand across the picker.

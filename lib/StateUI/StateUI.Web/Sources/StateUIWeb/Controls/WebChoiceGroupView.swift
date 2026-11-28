@@ -18,7 +18,7 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
     private var choices: [WebDOMView] = []
     private var inputs: [WebDOMView] = []
     private var captions: [WebDOMView] = []
-    private var written = PickerChoices()
+    private var written = PickerOptions()
 
     /// Whether the user may choose: every value offered takes it, those offered later too.
     private var enabled = true
@@ -37,9 +37,9 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
     func setText(_ text: String) {}
 
     func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title words: String?) {
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if let shown = write.choices { offer(shown) }
-        if write.writesChoice { mark(write.chosen) }
+        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+        if let shown = write.options { offer(shown) }
+        if write.writesSelection { mark(write.selectedIndex) }
     }
 
     /// Stands an element for each of `shown`, in order, each choosing its value as the user clicks it.

@@ -412,7 +412,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         let host = testRuntime(
             resourceDirectory: nil, presentsWindows: false, clock: { 0 }, reducesMotion: { false })
         defer { host.finish() }
-        host.runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        host.runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
         let law = HostLayoutMotion(law: .eased(.milliseconds(700), curve: .linear), lanes: .all)
         func keyed(_ id: String, _ key: Int, width: Double?, height: Double) -> HostPatch {
             var box = HostPatch(id: .named(id), type: .rectangle)

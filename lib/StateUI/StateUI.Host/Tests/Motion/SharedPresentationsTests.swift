@@ -118,7 +118,7 @@ final class SharedPresentationsTests: XCTestCase {
                 view.keepsExits = keeps
                 return view
             }, log: { _ in })
-            runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+            runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
         }
 
         var tree: MountedTree { runtime.tree }
@@ -487,7 +487,7 @@ final class SharedPresentationsTests: XCTestCase {
     /// goes - and the detail, kept as it leaves, is drawn from it too.
     func testAReturnSendsTheSamePresentationOn() throws {
         let bench = Bench(keeps: true)
-        bench.runtime.travelingLayouts.applicationMotion = .spring(response: .milliseconds(300), damping: 1)
+        bench.runtime.travelingLayouts.applicationLaw = .spring(response: .milliseconds(300), damping: 1)
         _ = try standingList(bench)
         paged(bench)
         bench.stands("detail", at: Point(x: 30, y: 150), size: Size(width: 200, height: 100))
@@ -600,7 +600,7 @@ final class SharedPresentationsTests: XCTestCase {
     /// it over too.
     func testTheViewLeavingGoesOnAtTheSpeedItHad() throws {
         let bench = Bench(keeps: true)
-        bench.runtime.travelingLayouts.applicationMotion = .spring(response: .milliseconds(300), damping: 1)
+        bench.runtime.travelingLayouts.applicationLaw = .spring(response: .milliseconds(300), damping: 1)
         let list = try standingList(bench)
         let thumbnail = try XCTUnwrap(bench.element("thumbnail"))
         bench.runtime.tree.receiveProperty(
@@ -866,7 +866,7 @@ final class SharedPresentationsTests: XCTestCase {
         detailShown.wrappedValue = false
         CardBoardApplication.register()
         let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
         runtime.connectWindow()
         runtime.pump.turn()
         let root = try XCTUnwrap(runtime.tree.root)
@@ -906,7 +906,7 @@ final class SharedPresentationsTests: XCTestCase {
             view.keepsExits = keeps
             return view
         }, log: { _ in })
-        runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
         runtime.connectWindow()
         runtime.pump.turn()
         let root = try XCTUnwrap(runtime.tree.root)

@@ -309,7 +309,7 @@ the row it started on, then the program's - when the program's write is long
 over, so the picker itself knows the row the program's choice stands on, and
 a report of that row, or of the title's, is no change. The picker is given
 its options where they changed and the choice only where the tree changed it
-or them (`PickerChoices`): a new title leaves the user's choice standing.
+or them (`PickerOptions`): a new title leaves the user's choice standing.
 Its rows' words are sized in points the user's font scale applies to, as a
 label's are. Offered as radio buttons or segments, it is a radio group
 (`StateUIChoices`) - a column, or a row - whose buttons keep the words' look

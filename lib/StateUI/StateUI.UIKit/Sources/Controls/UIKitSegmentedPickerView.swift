@@ -14,12 +14,12 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     private(set) var title: String?
 
-    var choices: [String] { written.choices }
+    var choices: [String] { written.options }
     var chosen: Int? { selectedSegmentIndex == UISegmentedControl.noSegment ? nil : selectedSegmentIndex }
 
     init() {
@@ -36,17 +36,17 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
     }
 
     func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?) {
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if let shown = write.choices {
+        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+        if let shown = write.options {
             removeAllSegments()
             for (place, caption) in shown.enumerated() { insertSegment(withTitle: caption, at: place, animated: false) }
         }
-        if write.writesChoice { selectedSegmentIndex = write.chosen ?? UISegmentedControl.noSegment }
+        if write.writesSelection { selectedSegmentIndex = write.selectedIndex ?? UISegmentedControl.noSegment }
         self.title = title
     }
 
     func userChose(_ place: Int) {
-        guard written.choices.indices.contains(place) else { return }
+        guard written.options.indices.contains(place) else { return }
         selectedSegmentIndex = place
         onChosen?(place)
     }

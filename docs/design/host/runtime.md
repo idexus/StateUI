@@ -1354,7 +1354,7 @@ so a character of several units - an emoji, a letter and its mark - is never
 split; each end is kept within the words before any arithmetic, as a number
 a program hands may be any, and a start past the words selects nothing at
 their end. A picker is given its choices where they changed, and
-its choice only where the tree changed it or the choices (`PickerChoices`):
+its choice only where the tree changed it or the choices (`PickerOptions`):
 the user's own choice is never argued with.
 
 ## What typing is given

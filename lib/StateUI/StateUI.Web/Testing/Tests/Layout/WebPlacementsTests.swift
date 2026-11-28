@@ -19,7 +19,7 @@ final class WebPlacementsTests: XCTestCase {
     private func stack() -> (WebLayoutView, WebDOMView, WebDOMView) {
         let layout = WebLayoutView(arrangement: .stack(.vertical))
         let (first, second) = (WebDOMView(tag: "div"), WebDOMView(tag: "div"))
-        travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
         layout.placing = placements
         layout.places.travelingLayouts = travelingLayouts
         placements.follow(layout)

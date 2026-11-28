@@ -21,7 +21,7 @@ extension UIKitElement {
     }
 
     /// The tab the user chose on a tabbed view, which the host layer shows.
-    var chosenTab: Int? {
+    var selectedTabIndex: Int? {
         (controller as? UIKitTabBarController)?.choice.chosen
     }
 

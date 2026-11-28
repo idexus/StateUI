@@ -66,7 +66,7 @@ final class PresentationChangesTests: XCTestCase {
                 view.keepsExits = keeps
                 return view
             }, log: { _ in })
-            runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(milliseconds), curve: .linear)
+            runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(milliseconds), curve: .linear)
             show(panel: 1, beside: 1, lines: ["line"], complete: true)
             place("line", at: 0)
         }

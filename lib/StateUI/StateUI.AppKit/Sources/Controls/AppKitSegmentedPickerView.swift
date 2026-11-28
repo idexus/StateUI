@@ -14,8 +14,8 @@ final class AppKitSegmentedPickerView: NSSegmentedControl, AppKitChoosing {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     convenience init() {
         self.init(labels: [], trackingMode: .selectOne, target: nil, action: nil)
@@ -30,12 +30,12 @@ final class AppKitSegmentedPickerView: NSSegmentedControl, AppKitChoosing {
         tint: NSColor?, alignment: TextAlignment, enabled: Bool, open: Bool, writeOpen: Bool
     ) {
         ProgramWrite.perform {
-            let write = written.write(items, chosen: selectedIndex, choiceChanged: writeSelection)
-            if let choices = write.choices {
+            let write = written.write(items, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+            if let choices = write.options {
                 segmentCount = choices.count
                 for (place, caption) in choices.enumerated() { setLabel(caption, forSegment: place) }
             }
-            if write.writesChoice { selectedSegment = write.chosen ?? -1 }
+            if write.writesSelection { selectedSegment = write.selectedIndex ?? -1 }
             self.font = font
             selectedSegmentBezelColor = tint
             isEnabled = enabled

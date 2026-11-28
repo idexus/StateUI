@@ -13,7 +13,7 @@ extension GTKElement {
     static let framedTypes: Set<NodeType> = [.page, .tabView]
 
     /// The tab the user chose on a tabbed view, which the host layer shows.
-    var chosenTab: Int? {
+    var selectedTabIndex: Int? {
         (view as? GTKTabView)?.choice.chosen
     }
 

@@ -17,8 +17,8 @@ final class UIKitPickerView: UIButton {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     /// The choice shown, as the tree wrote it or the user made it; nil for none.
     private(set) var chosen: Int?
@@ -26,7 +26,7 @@ final class UIKitPickerView: UIButton {
     /// What the button says while nothing is chosen.
     private(set) var title: String?
 
-    var choices: [String] { written.choices }
+    var choices: [String] { written.options }
 
     init() {
         super.init(frame: .zero)
@@ -45,16 +45,16 @@ final class UIKitPickerView: UIButton {
 
     /// The choices, the tree's choice - written only where the tree changed it or the choices - and the title.
     func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?) {
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if write.writesChoice { self.chosen = write.chosen }
+        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+        if write.writesSelection { self.chosen = write.selectedIndex }
         self.title = title
-        if write.choices != nil || write.writesChoice { showMenu() }
+        if write.options != nil || write.writesSelection { showMenu() }
         showCaption()
     }
 
     /// The user chose the choice at `place` in the menu.
     func userChose(_ place: Int) {
-        guard written.choices.indices.contains(place) else { return }
+        guard written.options.indices.contains(place) else { return }
         chosen = place
         showMenu()
         showCaption()
@@ -77,13 +77,13 @@ final class UIKitPickerView: UIButton {
     }
 
     private func showMenu() {
-        menu = UIMenu(children: written.choices.enumerated().map { place, caption in
+        menu = UIMenu(children: written.options.enumerated().map { place, caption in
             UIAction(title: caption, state: place == chosen ? .on : .off) { [weak self] _ in self?.userChose(place) }
         })
     }
 
     private func showCaption() {
-        configuration?.title = chosen.map { written.choices[$0] } ?? title ?? ""
+        configuration?.title = chosen.map { written.options[$0] } ?? title ?? ""
     }
 
     override func contextMenuInteraction(

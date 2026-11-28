@@ -5,7 +5,7 @@ what an arrangement shows, the phases its pages hear, a tabbed view's choice,
 a sidebar's first room, the way back, what stands in a slot, and the one
 chrome a window composes. A host turns each into its toolkit's calls and
 supplies two facts only it knows: the tab the user chose, and whether a split
-view shows its sidebar on screen (`NativeElement.chosenTab`, `showsSidebar`).
+view shows its sidebar on screen (`NativeElement.selectedTabIndex`, `showsSidebar`).
 
 ## The page path
 

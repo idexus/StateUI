@@ -95,7 +95,7 @@ extension PlacedView {
     }
 
     /// The application's motion, which a layout that says nothing of its own animates under.
-    public var applicationMotion: MotionLaw = .none
+    public var applicationLaw: MotionLaw = .none
 
     /// Called when an animation starts, so the frame clock is held while it runs.
     public var onStart: () -> Void = {}
@@ -141,7 +141,7 @@ extension PlacedView {
 
     /// The timing `motion` resolves to, or nil where nothing animates.
     public func law(of layoutMotion: HostLayoutMotion?) -> MotionLaw? {
-        let law = layoutMotion.map { $0.law.kind == .inherited ? applicationMotion : $0.law } ?? applicationMotion
+        let law = layoutMotion.map { $0.law.kind == .inherited ? applicationLaw : $0.law } ?? applicationLaw
         return law.animates && !reducesMotion() ? law : nil
     }
 

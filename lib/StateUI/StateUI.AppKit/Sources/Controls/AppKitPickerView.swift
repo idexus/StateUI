@@ -24,8 +24,8 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     private var openingScheduled = false
     /// Who opened or closed the list: only the user's are heard.
     private var opening = PickerOpening()
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
@@ -93,8 +93,8 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     ) {
         let alignment = NSTextAlignment(alignment, in: userInterfaceLayoutDirection)
         ProgramWrite.perform {
-            let write = written.write(items, chosen: selectedIndex, choiceChanged: writeSelection)
-            if let choices = write.choices {
+            let write = written.write(items, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+            if let choices = write.options {
                 button.removeAllItems()
                 button.addItems(withTitles: choices)
                 button.menu?.delegate = self
@@ -106,8 +106,8 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
             button.contentTintColor = tint
             styleItems(font: font, color: textColor, alignment: alignment)
 
-            if write.writesChoice {
-                if let chosen = write.chosen { button.selectItem(at: chosen) } else { button.select(nil) }
+            if write.writesSelection {
+                if let chosen = write.selectedIndex { button.selectItem(at: chosen) } else { button.select(nil) }
             }
 
             placeholder.stringValue = title ?? ""
@@ -123,7 +123,7 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     private func styleItems(font: NSFont, color: NSColor, alignment: NSTextAlignment) {
         for (index, item) in button.itemArray.enumerated() {
             item.attributedTitle = styled(
-                written.choices[index],
+                written.options[index],
                 font: font,
                 color: color,
                 alignment: alignment)
@@ -205,7 +205,7 @@ final class AppKitPickerView: NSView, NSMenuDelegate {
     var contentTintForTesting: NSColor? { button.contentTintColor }
 
     func chooseForTesting(index: Int) {
-        if written.choices.indices.contains(index) {
+        if written.options.indices.contains(index) {
             button.selectItem(at: index)
         } else {
             button.select(nil)

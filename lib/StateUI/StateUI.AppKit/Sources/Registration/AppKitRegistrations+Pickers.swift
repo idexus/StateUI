@@ -11,7 +11,7 @@ extension AppKitRegistrations {
     static func pickers(_ registry: Registry<NSView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports -> NSView in
-            let picker: any AppKitChoosing = switch PickerChoices.kind(made: reports.made) {
+            let picker: any AppKitChoosing = switch PickerOptions.kind(made: reports.made) {
             case .menu: AppKitPickerView()
             case .segmented: AppKitSegmentedPickerView()
             case .radio: AppKitRadioPickerView()

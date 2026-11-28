@@ -14,7 +14,7 @@ extension WebElement {
     }
 
     /// The tab the user chose on a tabbed view, which the tree may not say yet.
-    var chosenTab: Int? {
+    var selectedTabIndex: Int? {
         (view as? WebTabView)?.choice.chosen
     }
 

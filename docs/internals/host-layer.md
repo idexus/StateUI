@@ -236,7 +236,7 @@ per described node, each with a native half its toolkit writes.
   (`directionChanged`), follows its view as a reading of its frame by key
   begins or ends (`viewFrameReadersChanged`), says whether it shows a view of its own
   (`presentsView`), says where a property stands natively (`standingValue`) and
-  whether the toolkit animates it, says the tab the user chose (`chosenTab`)
+  whether the toolkit animates it, says the tab the user selected (`selectedTabIndex`)
   and whether a sidebar shows on screen (`showsSidebar`) where its toolkit
   knows them, and lets go of what it attached outside the tree as the element
   leaves. The element owns its half; the half refers back without owning, and
@@ -499,7 +499,7 @@ host.
   what the user typed in the field's case within its bound (`held`) and gives
   a caret or a selection in the UTF-16 units a toolkit counts
   (`utf16Selection`). ([Typed words](../design/host/runtime.md#typed-words))
-- **`PickerChoices`** writes a picker's choices where they changed, and its
+- **`PickerOptions`** writes a picker's choices where they changed, and its
   choice only where the tree changed it or the choices.
   ([Typed words](../design/host/runtime.md#typed-words))
 - **`ColorChoiceArithmetic`** is the color a picker shows - black where the tree gives

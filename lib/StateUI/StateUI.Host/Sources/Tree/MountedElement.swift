@@ -596,7 +596,7 @@
         if let motion = patch.layoutMotion {
             self.layoutMotion = motion
             // The application says its motion once; every layout that says none animates under it.
-            if type == .application { tree.travelingLayouts.applicationMotion = motion.law }
+            if type == .application { tree.travelingLayouts.applicationLaw = motion.law }
         } else if tree.appliesCompleteMessage {
             // A complete message that says no motion says the inherited one.
             self.layoutMotion = nil

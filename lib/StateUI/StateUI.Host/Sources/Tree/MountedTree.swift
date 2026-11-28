@@ -106,7 +106,7 @@
     var keepsExits: Bool { get }
 
     /// The tab the user chose on a tabbed view, which the tree may not say yet; nil where none.
-    var chosenTab: Int? { get }
+    var selectedTabIndex: Int? { get }
 
     /// Whether a split view shows its sidebar on screen; nil where the tree's word stands.
     var showsSidebar: Bool? { get }
@@ -114,7 +114,7 @@
 
 @_spi(Host) extension NativeElement {
     /// No tab chosen apart from the tree.
-    public var chosenTab: Int? { nil }
+    public var selectedTabIndex: Int? { nil }
 
     /// The sidebar as the tree says.
     public var showsSidebar: Bool? { nil }

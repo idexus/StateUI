@@ -12,7 +12,7 @@ extension UIKitRegistrations {
     static func pickers(_ registry: Registry<UIView>) {
         // Each presentation is another control: the picker is made as the one it is made with.
         registry.add(PickerContract.self, create: { reports -> UIView in
-            let picker: any UIKitChoosing = switch PickerChoices.kind(made: reports.made) {
+            let picker: any UIKitChoosing = switch PickerOptions.kind(made: reports.made) {
             case .menu: UIKitPickerView()
             case .segmented: UIKitSegmentedPickerView()
             case .radio: UIKitRadioPickerView()

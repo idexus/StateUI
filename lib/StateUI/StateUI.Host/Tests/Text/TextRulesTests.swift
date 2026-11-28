@@ -349,22 +349,22 @@ final class TextRulesTests: XCTestCase {
         }
     }
 
-    /// A picker is given its choices where they changed, and its choice only where the tree changed it or the
-    /// choices - a place no choice stands at is none.
-    func testAPickersChoiceIsWrittenOnlyWhereTheTreeChangedIt() {
-        var picker = PickerChoices()
-        let first = picker.write(["S", "M"], chosen: 1, choiceChanged: false)
-        XCTAssertEqual(first.choices, ["S", "M"])
-        XCTAssertTrue(first.writesChoice, "new choices bring their choice")
-        XCTAssertEqual(first.chosen, 1)
+    /// A picker is given its options where they changed, and its selection only where the tree changed it or the
+    /// options - a place no option stands at is none.
+    func testAPickersSelectionIsWrittenOnlyWhereTheTreeChangedIt() {
+        var picker = PickerOptions()
+        let first = picker.write(["S", "M"], selectedIndex: 1, selectedIndexChanged: false)
+        XCTAssertEqual(first.options, ["S", "M"])
+        XCTAssertTrue(first.writesSelection, "new options bring their selection")
+        XCTAssertEqual(first.selectedIndex, 1)
 
-        let again = picker.write(["S", "M"], chosen: 0, choiceChanged: false)
-        XCTAssertNil(again.choices)
-        XCTAssertFalse(again.writesChoice, "the user's choice is not argued with")
+        let again = picker.write(["S", "M"], selectedIndex: 0, selectedIndexChanged: false)
+        XCTAssertNil(again.options)
+        XCTAssertFalse(again.writesSelection, "the user's selection is not argued with")
 
-        let program = picker.write(["S", "M"], chosen: 5, choiceChanged: true)
-        XCTAssertTrue(program.writesChoice)
-        XCTAssertNil(program.chosen, "a place no choice stands at is none")
+        let program = picker.write(["S", "M"], selectedIndex: 5, selectedIndexChanged: true)
+        XCTAssertTrue(program.writesSelection)
+        XCTAssertNil(program.selectedIndex, "a place no option stands at is none")
     }
 
     /// Words stand at the edge their alignment names as the layout reads: a line's start on the left left to right

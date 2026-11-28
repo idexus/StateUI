@@ -220,7 +220,7 @@ final class TravelingLayoutsTests: XCTestCase {
     func testALayoutThatSaysNothingTravelsTheApplicationsWay() {
         for said in [nil, HostLayoutMotion(law: .inherited, lanes: .all)] {
             let layout = HandWoundLayout(layoutMotion: said)
-            layout.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+            layout.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
             let moved = Placed()
             layout.arrange([(moved, 1, Self.row(1))])
 

@@ -9,7 +9,7 @@
 /// Design: docs/design/platforms/winui/pages.md
 extension WinUIElement {
     /// The tab the user chose on a tabbed view, which the host layer shows.
-    var chosenTab: Int? {
+    var selectedTabIndex: Int? {
         (view as? WinUITabView)?.choice.chosen
     }
 

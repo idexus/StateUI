@@ -12,7 +12,7 @@ import AppKit
 /// Design: docs/design/host/pages.md
 extension AppKitElement {
     /// The tab the user chose on a tabbed view, which the host layer shows.
-    var chosenTab: Int? {
+    var selectedTabIndex: Int? {
         (view as? AppKitTabView)?.choice.chosen
     }
 

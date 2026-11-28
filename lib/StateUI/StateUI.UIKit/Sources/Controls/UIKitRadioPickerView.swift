@@ -15,15 +15,15 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
-    /// The choices and the choice as the tree last wrote them (`PickerChoices`).
-    private var written = PickerChoices()
+    /// The choices and the choice as the tree last wrote them (`PickerOptions`).
+    private var written = PickerOptions()
 
     private(set) var chosen: Int?
     private(set) var title: String?
     private var look = TextLook()
     private var tint: UIColor?
 
-    var choices: [String] { written.choices }
+    var choices: [String] { written.options }
 
     var isEnabled = true {
         didSet { for button in buttons { button.isEnabled = isEnabled } }
@@ -53,8 +53,8 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
     }
 
     func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title: String?) {
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if let shown = write.choices {
+        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+        if let shown = write.options {
             for button in buttons { button.removeFromSuperview() }
             for place in shown.indices {
                 let button = UIButton(configuration: .plain(), primaryAction: UIAction { [weak self] _ in
@@ -65,13 +65,13 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
             }
             invalidateIntrinsicContentSize()
         }
-        if write.writesChoice { self.chosen = write.chosen }
+        if write.writesSelection { self.chosen = write.selectedIndex }
         self.title = title
         mark()
     }
 
     func userChose(_ place: Int) {
-        guard written.choices.indices.contains(place) else { return }
+        guard written.options.indices.contains(place) else { return }
         chosen = place
         mark()
         onChosen?(place)
@@ -98,7 +98,7 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
         for (place, button) in buttons.enumerated() {
             var configuration = button.configuration ?? .plain()
             let on = place == chosen
-            configuration.title = written.choices[place]
+            configuration.title = written.options[place]
             configuration.image = UIImage(systemName: on ? "largecircle.fill.circle" : "circle")
             configuration.imagePadding = 8
             configuration.imageColorTransformer = tint.map { tint in UIConfigurationColorTransformer { _ in tint } }

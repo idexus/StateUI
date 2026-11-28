@@ -110,7 +110,7 @@ final class PlacesRulesTests: XCTestCase {
     func testALayoutsChildrenTravelOnlyWhereAPatchSentThem() {
         let animator = Animator()
         let travelingLayouts = TravelingLayouts(animator: animator, now: { 0 }, reducesMotion: { false })
-        travelingLayouts.applicationMotion = .spring(response: .milliseconds(240))
+        travelingLayouts.applicationLaw = .spring(response: .milliseconds(240))
         let places = TravelingPlaces()
         let child = Placed()
         var values = LayoutValues()

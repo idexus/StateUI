@@ -31,7 +31,7 @@ final class StructuralEntryTests: XCTestCase {
     ) -> (HostRuntime, WoundClock, MountedElement) {
         let clock = WoundClock()
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
         var root = HostPatch(id: .named("root"), type: .vStack)
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = properties
@@ -176,7 +176,7 @@ final class StructuralEntryTests: XCTestCase {
         _ transition: Transition, clips: Bool
     ) throws -> (runtime: HostRuntime, label: MountedElement, stack: MountedElement, tree: HostPatch) {
         let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.travelingLayouts.applicationMotion = .eased(.milliseconds(200), curve: .linear)
+        runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.transition: transition.memberValue]
         var stack = HostPatch(id: .named("stack"), type: .vStack)
@@ -245,7 +245,7 @@ final class StructuralEntryTests: XCTestCase {
     func testWhereNothingMovesAChildStandsAtOnce() {
         let transition = Transition.symmetric(.opacity.combined(with: .translation(y: 12)))
         let (runtime, _, element) = label([.transition: transition.memberValue])
-        runtime.travelingLayouts.applicationMotion = .none
+        runtime.travelingLayouts.applicationLaw = .none
 
         element.enter(Joining(), as: .joining(under: .eased(.milliseconds(200), curve: .linear)), presentsOpacity: true)
 

@@ -31,7 +31,7 @@ final class StructuralTransitionsTests: XCTestCase {
                     return view
                 },
                 log: { _ in })
-            runtime.travelingLayouts.applicationMotion = law
+            runtime.travelingLayouts.applicationLaw = law
             runtime.tree.exits.onEnded = { [unowned self] element, result in ended.append((element.id, result)) }
         }
 

@@ -14,7 +14,7 @@ final class WebPickerView: WebDOMView, WebWordsView {
 
     private let title = WebDOMView(tag: "option")
     private var options: [WebDOMView] = []
-    private var written = PickerChoices()
+    private var written = PickerOptions()
 
     init() {
         super.init(tag: "select")
@@ -34,8 +34,8 @@ final class WebPickerView: WebDOMView, WebWordsView {
     /// The choices and the tree's choice, each written only where the tree changed it, and the title.
     func setChoices(_ choices: [String], chosen: Int, writeChosen: Bool, title words: String?) {
         WebRelay.setText(title.node, words ?? "")
-        let write = written.write(choices, chosen: chosen, choiceChanged: writeChosen)
-        if let choices = write.choices {
+        let write = written.write(choices, selectedIndex: chosen, selectedIndexChanged: writeChosen)
+        if let choices = write.options {
             for option in options { option.release() }
             options = choices.enumerated().map { index, words in
                 let option = WebDOMView(tag: "option")
@@ -44,8 +44,8 @@ final class WebPickerView: WebDOMView, WebWordsView {
                 return option
             }
         }
-        guard write.writesChoice else { return }
-        WebRelay.setNumber(node, "selectedIndex", Double((write.chosen ?? -1) + 1))
+        guard write.writesSelection else { return }
+        WebRelay.setNumber(node, "selectedIndex", Double((write.selectedIndex ?? -1) + 1))
     }
 
     override func setEnabled(_ enabled: Bool) {

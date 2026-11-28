@@ -9,7 +9,7 @@
 /// Design: docs/design/platforms/android/pages.md
 extension AndroidElement {
     /// The tab the user chose on a tabbed view, which the host layer shows.
-    var chosenTab: Int? {
+    var selectedTabIndex: Int? {
         (view as? AndroidTabView)?.choice.chosen
     }
 
