@@ -73,8 +73,8 @@ final class GTKDriver: HostDriver {
         return none
     }
 
-    /// What the families ask of a driver that GTK's has no path for yet says so, and stays empty in GTK's column
-    /// with why, rather than failing: GTK's reads and acts are written on Linux (work-plan.md, ON LINUX).
+    /// What the families ask of a driver that GTK's has no path for yet says so, and stands as a dot (`·`) in GTK's
+    /// column with why, rather than failing.
     func reason(cannot ability: String) -> String? {
         cannot[ability] ?? "GTK's driver has no path for it yet"
     }

@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The six shapes, each one WinUI Path in a figure: a rectangle and an ellipse
-// filling their room, and a geometry of their own - a line, a path, a polygon,
-// a polyline - placed in it where Swift says.
+// The shapes, each one WinUI Path in a figure: a rectangle - a capsule is one
+// with round ends - and an ellipse filling their room, and a geometry of their
+// own - a line, a path, a polygon, a polyline - placed in it where Swift says.
 // Design: docs/design/platforms/winui/drawing.md#the-shapes
 
 #include "Figure.h"

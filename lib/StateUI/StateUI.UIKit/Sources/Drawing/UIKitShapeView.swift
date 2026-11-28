@@ -6,7 +6,7 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// One of the six shapes: its geometry drawn for the room its layout gives it by shape layers, filled and outlined
+/// One of the shapes: its geometry drawn for the room its layout gives it by shape layers, filled and outlined
 /// by their brushes - a gradient through a layer the shape cuts out.
 /// Design: docs/design/platforms/uikit/drawing.md#the-shapes
 @MainActor

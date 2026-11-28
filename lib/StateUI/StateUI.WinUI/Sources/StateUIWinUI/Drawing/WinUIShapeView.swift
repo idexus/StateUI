@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIWinUI
 
-/// One of the six shapes: a WinUI Path, its geometry drawn for the room it is given, filled and outlined.
+/// One of the shapes: a WinUI Path, its geometry drawn for the room it is given, filled and outlined.
 /// Design: docs/design/platforms/winui/drawing.md#the-shapes
 @MainActor
 final class WinUIShapeView: WinUIView {

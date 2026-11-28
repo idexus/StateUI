@@ -198,7 +198,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
 }
 .stateui-bar[data-clear][data-under][data-edge="hard"]::before { border-bottom: 0.5px solid var(--stateui-separator); }
-/* The room between the bar's parts, its own buttons and its groups: the application's (toolbarSpacing), else these. */
+/* The room between the bar's parts, its own buttons and its groups: the application's (barItemSpacing), else these. */
 .stateui-bar-lead, .stateui-bar-side, .stateui-bar-start {
   display: flex; align-items: center; gap: var(--stateui-bar-spacing, 10px); min-width: 0;
 }
@@ -857,7 +857,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-toggle[data-words] { display: inline-flex; align-items: center; gap: 8px; user-select: none; -webkit-user-select: none; }
 .stateui-toggle[data-words] > span { flex: 1; min-width: 0; }
 .stateui-toggle[aria-disabled] > span { opacity: 0.45; }
-/* A picker's segments: a row of buttons in one rounded frame, the one chosen in the accent; its radio buttons, a
+/* A picker's segments: a row of buttons in one rounded frame, the selected one in the accent; its radio buttons, a
    column. */
 /* Segments: one frame, rounded at its ends, split by lines - each segment a part of it, sharing the room it is
    given, none a button of its own look (the room's rule for a button stands under these). */

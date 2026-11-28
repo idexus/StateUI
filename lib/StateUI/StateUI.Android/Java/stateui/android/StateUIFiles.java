@@ -97,7 +97,7 @@ final class StateUIFiles {
         }
     }
 
-    /** The MIME type of the files ending in `extension`; any where none is known. */
+    /** The MIME type of the files ending in `extension`; `application/octet-stream` where none is known. */
     private static String type(String extension) {
         String type = extension == null ? null : MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension);
         return type == null ? "application/octet-stream" : type;

@@ -138,9 +138,11 @@ final class StateUIHost {
     static native void launched(long ticket, boolean taken);
 
     /**
-     * What the user did to a view, as `StateUIGestures` numbers its kind: a tap and its place in its run; a pinch's
-     * phase, its scale since the last and where it is centered; the pointer entering, moving, pressing, releasing or
-     * leaving, and where - all in points.
+     * What the user did to a view, as `StateUIGestures` numbers its kind: a tap, `phase` the milliseconds since the
+     * view's gestures were made and the point of the screen it hit - the Swift host counts its run; a pinch's phase,
+     * its scale since the last and where it is centered; a button's press, its phase, where it is in the view and
+     * whether a finger pressed (`z`); the pointer entering or leaving, and moving or releasing where it is in the view
+     * - every place in points.
      */
     static native void gestured(long view, int kind, int phase, float x, float y, float z);
 
@@ -164,7 +166,10 @@ final class StateUIHost {
      */
     static native void fingers(long view, int phase, float firstX, float firstY, float secondX, float secondY);
 
-    /** A wheel's notch over a layout, as what it moved under the hand, in points; whether the layout took it. */
+    /**
+     * A wheel's notches over a layout, across and down - as many as Android's scroll axes count, a part of one for a
+     * fine wheel; whether the layout took them.
+     */
     static native boolean notched(long view, float x, float y);
 
     /** A view took the keyboard's focus, or lost it. */

@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIAndroid
 
-/// A Rectangle, an Ellipse, a Line, a Path, a Polygon or a Polyline: the host's `StateUIShapeView`, told its
+/// A Rectangle, a Capsule, an Ellipse, a Line, a Path, a Polygon or a Polyline: the host's `StateUIShapeView`, told its
 /// geometry, brush and outline one call each, and moved as the host layer places it (`ShapeArithmetic`) - a
 /// rectangle and an ellipse by the shape's transform, drawn geometry by its aspect, then the transform.
 /// Design: docs/design/platforms/android/drawing.md#shapes

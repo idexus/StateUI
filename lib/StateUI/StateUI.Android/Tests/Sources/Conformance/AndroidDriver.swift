@@ -68,8 +68,8 @@ final class AndroidDriver: HostDriver {
         return none
     }
 
-    /// What the families ask of a driver that Android's has no path for yet says so, and stays empty in Android's
-    /// column with why, rather than failing.
+    /// What the families ask of a driver that Android's has no path for yet says so, and stands as a dot (`·`) in
+    /// Android's column with why, rather than failing.
     func reason(cannot ability: String) -> String? {
         cannot[ability] ?? "Android's driver has no path for it yet"
     }

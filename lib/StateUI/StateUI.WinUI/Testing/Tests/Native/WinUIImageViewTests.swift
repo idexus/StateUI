@@ -53,7 +53,7 @@ final class WinUIImageViewTests: XCTestCase {
     }
 
     /// A stretched SVG's copy among the system's temporary files is named by what it holds, not by the process: every
-    /// run showing the picture shares one copy, and none is left behind a run.
+    /// run showing the picture shares one copy, and no run leaves a file of its own behind.
     func testAStretchedSVGsCopyIsNamedByWhatItHolds() throws {
         try onUIThread {
             let host = WinUIRuntime.running { Image("test_halves.svg").contentMode(.stretch).width(60).height(60) }

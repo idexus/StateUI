@@ -178,7 +178,8 @@ namespace stateui {
     /// WinUI's input scope the relay numbers `scope` (`WinUIInputScope`): the on-screen keyboard a field brings up.
     xaml::Input::InputScope inputScope(int32_t scope);
 
-    /// The day `moment` falls on in the user's calendar - year, month and day - as a date picker's days are written.
+    /// The Gregorian day `moment` falls on in the user's time zone - year, month and day - as a date picker's days
+    /// cross.
     void dayOf(winrt::Windows::Foundation::DateTime moment, int32_t *parts);
 
     /// The file dialog showing in the process, and the field its file's name is typed in; null for none.

@@ -814,7 +814,7 @@ bool stateui_winui_go_to_state(StateUIObjectRef control, char const *state);
 void stateui_winui_button_invoke(StateUIObjectRef button);
 
 /// A control's one accent color, `argb`, where `tinted`, and the platform's accent otherwise: a check box's tick,
-/// a switch's track while it is on, a slider's thumb and the track behind it, a picker's chosen choice in its list, a
+/// a switch's track while it is on, a slider's thumb and the track behind it, a picker's selected option in its list, a
 /// progress bar and a spinner - kept `underPointer` and `pressed` of its opacity under the pointer and pressed.
 void stateui_winui_set_tint(StateUIObjectRef control, uint32_t argb, bool tinted, double underPointer,
                             double pressed);
@@ -1281,7 +1281,7 @@ void stateui_winui_title_bar_set(StateUIObjectRef bar, char const *title, char c
 /// state - 1 on, 0 off, -1 for an action, -2 for words nobody chooses, which stand on the bar as a label - which
 /// makes its button a two-state one, and how a menu it holds opens:
 /// 0 from WinUI's bar button, 1 by a split button's arrow, its click its own, 2 by a drop-down button's click, its
-/// chevron showing; and its place on a capsule behind the bar's buttons (`StateUIBarCapsule`: 0 none, 1 a whole one, 2
+/// chevron showing; and its place on a capsule behind the bar's buttons (`CapsulePlace`: 0 none, 1 a whole one, 2
 /// its group's start, 3 middle, 4 end). A group stands apart from the one before it; a press tells the action's place.
 void stateui_winui_title_bar_set_actions(StateUIObjectRef bar, char const *const *texts,
                                          char const *const *identifiers, char const *const *icons, bool const *words,

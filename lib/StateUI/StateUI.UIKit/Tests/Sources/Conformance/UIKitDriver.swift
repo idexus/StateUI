@@ -55,8 +55,8 @@ final class UIKitDriver: HostDriver {
         return none
     }
 
-    /// What the families ask of a driver that UIKit's has no path for yet says so, and stays empty in UIKit's column
-    /// with why, rather than failing.
+    /// What the families ask of a driver that UIKit's has no path for yet says so, and stands as a dot (`·`) in
+    /// UIKit's column with why, rather than failing.
     func reason(cannot ability: String) -> String? {
         cannot[ability] ?? "UIKit's driver has no path for it yet"
     }

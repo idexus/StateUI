@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// One of the six shapes: a panel drawing its geometry with GSK's own paths for the room its layout gives it, filled
+/// One of the shapes: a panel drawing its geometry with GSK's own paths for the room its layout gives it, filled
 /// and outlined by their brushes.
 /// Design: docs/design/platforms/gtk/drawing.md#the-shapes
 @MainActor

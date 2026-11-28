@@ -251,8 +251,9 @@ namespace {
     int32_t svgsMade = 0;
 
     /// Where the SVG `file` stands with its proportions let go: a copy of its text with `preserveAspectRatio="none"`
-    /// on its root among the system's temporary files, named by what it holds - every run showing the picture shares
-    /// it, and none is left behind a run - written where it is missing, whole before it takes its name.
+    /// on its root among the system's temporary files, named by what it holds: every run showing the picture shares
+    /// it, and it stays for the next. Where it is missing it is written to a file named by the process, which takes
+    /// the copy's name whole or is removed - no run leaves a file of its own behind.
     std::wstring stretchedCopy(std::wstring const &file) {
         static std::map<std::wstring, std::wstring> copies;
         if (auto found = copies.find(file); found != copies.end()) return found->second;

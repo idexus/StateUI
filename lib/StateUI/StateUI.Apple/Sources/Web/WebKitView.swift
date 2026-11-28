@@ -16,7 +16,7 @@ public final class WebKitView: WKWebView, WKNavigationDelegate {
     /// What the view does when a navigation ends: how, why, and where it went.
     public var onNavigated: ((WebNavigationResult, StateUI.WebNavigationKind, String) -> Void)?
 
-    /// What the view does when there comes to be, or stops being, a page behind it and ahead of it.
+    /// What the view does when there comes to be, or stops being, a page behind it.
     public var onCanGoBack: ((Bool) -> Void)?
 
     /// What the view does when there comes to be, or stops being, a page ahead of it.
