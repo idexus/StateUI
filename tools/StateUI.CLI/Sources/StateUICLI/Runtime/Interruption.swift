@@ -13,8 +13,8 @@ import Glibc
 import WinSDK
 #endif
 
-/// The terminal's interrupt: the first cancels the command's work, which stops what it started; the second ends
-/// the tool at once.
+/// The terminal's interrupt - Ctrl+C, the tool asked to end (SIGTERM), its terminal closed (SIGHUP): the first cancels
+/// the command's work, which stops what it started; the second ends the tool at once.
 /// Design: docs/design/tooling/command-line.md#an-interrupt
 enum Interruption {
     private static let count = Mutex(0)
@@ -28,7 +28,7 @@ enum Interruption {
         listen()
         #else
         let signals = listen()
-        defer { signals.cancel() }
+        defer { for each in signals { each.cancel() } }
         #endif
         do {
             try await task.value
@@ -61,13 +61,16 @@ enum Interruption {
         }, true)
     }
     #else
-    /// The terminal's interrupt, heard while the source returned lives.
-    private static func listen() -> any DispatchSourceSignal {
-        signal(SIGINT, SIG_IGN)
-        let signals = DispatchSource.makeSignalSource(signal: SIGINT, queue: DispatchQueue(label: "stateui interrupt"))
-        signals.setEventHandler { interrupted() }
-        signals.resume()
-        return signals
+    /// The interrupts, heard while the sources returned live.
+    private static func listen() -> [any DispatchSourceSignal] {
+        let queue = DispatchQueue(label: "stateui interrupt")
+        return [SIGINT, SIGTERM, SIGHUP].map { number in
+            signal(number, SIG_IGN)
+            let source = DispatchSource.makeSignalSource(signal: number, queue: queue)
+            source.setEventHandler { interrupted() }
+            source.resume()
+            return source
+        }
     }
     #endif
 }

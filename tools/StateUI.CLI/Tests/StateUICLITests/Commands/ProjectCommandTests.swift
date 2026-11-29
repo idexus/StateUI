@@ -51,8 +51,12 @@ final class ProjectCommandTests: XCTestCase {
 
     #if !os(Windows)
     /// An interrupt stops the command's work - the program it ran and every program that started - and the tool
-    /// ends with status 130.
+    /// ends with status 130: Ctrl+C, the tool asked to end (`kill`'s SIGTERM) and its terminal closed (SIGHUP) alike.
     func testAnInterruptStopsTheWorkAndEndsWith130() throws {
+        for signal in [SIGINT, SIGTERM, SIGHUP] { try interrupting(by: signal) }
+    }
+
+    private func interrupting(by signal: Int32) throws {
         let project = try folder(["Package.swift", "Platforms/AppKit/Package.swift"])
         try ApplicationFile(identifier: "com.example.demo", version: "1.0.0", build: 1)
             .write(to: project.appendingPathComponent("stateui.json"))
@@ -68,15 +72,15 @@ final class ProjectCommandTests: XCTestCase {
         try process.run()
 
         let descendant = try Stateui.identifier(writtenTo: file)
-        process.interrupt()
+        kill(process.processIdentifier, signal)
         let deadline = Date().addingTimeInterval(20)
         while process.isRunning, Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }
-        XCTAssertFalse(process.isRunning, "the tool did not end")
-        XCTAssertEqual(process.terminationStatus, 130)
+        XCTAssertFalse(process.isRunning, "the tool did not end on signal \(signal)")
+        XCTAssertEqual(process.terminationStatus, 130, "signal \(signal)")
         while Stateui.runs(descendant), Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }
         let alive = Stateui.runs(descendant)
         if alive { kill(descendant, SIGKILL) }
-        XCTAssertFalse(alive, "a program the work started outlived the interrupt")
+        XCTAssertFalse(alive, "a program the work started outlived signal \(signal)")
     }
     #endif
 }

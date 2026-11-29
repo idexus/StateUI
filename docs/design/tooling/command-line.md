@@ -41,8 +41,9 @@ read as `2`.
 
 ## An interrupt
 
-The terminal's interrupt - Ctrl+C - stops the command's work instead of
-the tool: the work's task is cancelled, so each program it runs is stopped
+The terminal's interrupt - Ctrl+C, and as much the tool asked to end
+(SIGTERM, `kill`'s) or its terminal closed (SIGHUP) - stops the command's
+work instead of the tool: the work's task is cancelled, so each program it runs is stopped
 with every program it started, and the tool ends with status `130` once they
 are gone. A second interrupt ends the tool at once, with what is still
 running left as it stands. On Windows the console's Ctrl+C and Ctrl+Break are
