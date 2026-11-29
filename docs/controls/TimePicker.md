@@ -244,7 +244,7 @@ What an element the pointer comes over and leaves reports: a view, an item on a 
 
 ## From [PopupElement](tiers/PopupElement.md)
 
-What a control whose choices open in a list of their own holds and reports: a picker, a date's and a time's.
+What a control whose choices open over the page holds and reports - a picker, a date's and a time's: whether they show, and their opening and closing.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

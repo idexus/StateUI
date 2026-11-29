@@ -1465,6 +1465,6 @@ host layer uses the stem; a host prefixes its toolkit to what only it has
 application frame code, a **channel** only a state's, an **animation** one
 animated value, a **cycle** only the display cycle, a **report** only a value
 the host hands the core with who wrote it - the user, a measurement, an
-animation's frame - and an **act** a call the application makes on a
-control through its aim or on the application itself. [The glossary](../glossary.md) maps every
-StateUI term to the common one.
+animation's frame, the program's stop - and an **act** a call the application
+makes on a control through its aim or of its application's tier. [The
+glossary](../glossary.md) maps every StateUI term to the common one.

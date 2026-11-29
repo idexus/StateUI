@@ -1457,8 +1457,8 @@ enum Listings {
                 let count = BuildCount.of(debugInfo())   // stays at one
 
                 return VStack {
-                    // The words are the host's own arithmetic over the state, worked
-                    // out on its frames - handing a conversion on reads nothing here.
+                    // The words are worked out from where `level` is going, as it is
+                    // written - handing a conversion on reads nothing here.
                     Text($level.convert { "\(Int(($0 * 100).rounded()))%" })
 
                     Text("a conversion of the same state — \(count)")
@@ -1576,7 +1576,7 @@ enum Listings {
         "BoundPropertiesSample": #"""
         // Sources/Samples/Driven/BoundPropertiesSample.swift
         /// A number the host ANIMATES: handed to `fontSize`, an assignment travels
-        /// there under the label's law.
+        /// there under the law declared for the binding, else the application's.
         @State private var size = 18.0   // a number: the host animates it
 
         /// A color the host animates the same way.

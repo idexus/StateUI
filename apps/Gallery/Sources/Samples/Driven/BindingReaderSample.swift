@@ -49,9 +49,10 @@ struct BindingReaderSample: SampleContent, ExampleContent {
             Text("`@Binding` is the same spelling at every depth: in a child, `level` "
                 + "is the value and `$level` is the binding again, so `Slider($level)`, "
                 + "`following: $level` and `level = 1` are written as the owner writes "
-                + "them. Full and Empty are assignments, and every view showing `level` "
-                + "travels to it together, under the law the knob declares for the "
-                + "binding: `.motionLaw(_:for: $level)`.")
+                + "them. Full and Empty are assignments: the slider travels to the new "
+                + "level under the law the knob declares for the binding, "
+                + "`.motionLaw(_:for: $level)`, while both meters show where `level` is "
+                + "going at once - the first reads it, the second converts it.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
@@ -126,8 +127,8 @@ private struct ConvertedMeter: View {
         let count = BuildCount.of(debugInfo())   // stays at one
 
         return VStack {
-            // The words are the host's own arithmetic over the state, worked
-            // out on its frames - handing a conversion on reads nothing here.
+            // The words are worked out from where `level` is going, as it is
+            // written - handing a conversion on reads nothing here.
             Text($level.convert { "\(Int(($0 * 100).rounded()))%" })
                 .fontSize(17)
 

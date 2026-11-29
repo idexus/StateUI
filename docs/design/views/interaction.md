@@ -226,8 +226,9 @@ does not animate, is handed as nothing.
 
 `HostPatch.interaction` carries it: `.replace` where the values changed,
 `.clear` where the hand moves nothing any more, nil for no change. The
-program holds no closure, so it is compared as it is (`RenderedNode.interaction`)
-and one described again alike is not told again - a hand holding a value
+program's one closure, a press's effect, stands in an object kept while its view
+stands (`HostPressEffect`), so the program is compared as it is
+(`RenderedNode.interaction`) and one described again alike is not told again - a hand holding a value
 through a render stays where it is.
 
 ## What is refused

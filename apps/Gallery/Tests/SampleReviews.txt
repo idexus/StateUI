@@ -13,9 +13,9 @@ AppThemeSample.swift 628f45c019fc0a7f
 AppearanceSample.swift 8ac7ab02fbf7ea9e
 ApplicationSessionSample.swift a2e58874bc9de16b
 BatterySample.swift 3195ca46ec154d68
-BindingReaderSample.swift 90a3d35a1b83ade6
+BindingReaderSample.swift 23fe0c06d96f5f94
 BottomViewSample.swift 7b03b721408d67c4
-BoundPropertiesSample.swift 68d080211594c609
+BoundPropertiesSample.swift 18309e9613aee220
 BrushSample.swift 05bfa1025c390d89
 BuilderSample.swift 0275d3a2df5a10da
 ButtonMenuSample.swift 696a072e17c74832

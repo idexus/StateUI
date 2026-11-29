@@ -50,7 +50,7 @@ and this table maps the two.
 | reading (`.samples`) | throttled copy | what one view shows of one property, read by its key into ordinary state or a closure at a pace |
 | host-carried state, reactive path 2 | bound control value | a state a native control shows and changes with no rebuild |
 | attachment, wear (a state), wearer | binding, bound control | a control property tied to a state |
-| report | input event | a value the host hands the core, said with who wrote it (`WriteOrigin`) - the user's change on a control, the platform's measurement, a frame of the host's animation |
+| report | host report | a value the host hands the core, said with who wrote it (`WriteOrigin`) - the user's change on a control, the platform's measurement, a frame of the host's animation, or the program's stop |
 | feed | host-supplied value | a value only the platform knows, such as the focus or a sidebar's place, written into a state |
 | kept value (`persistentKey:`) | persisted state | a state saved in a store and read back at launch |
 | standard environment, provider | environment object | the typed values an application and its host provide down the tree |
@@ -142,7 +142,7 @@ and this table maps the two.
 | active, exiting, released (`ElementLifecycle`) | mounted, unmounting, unmounted | where an element stands in its life in the mounted tree: the application's; no more the application's, its view still standing; gone |
 | deactivate, release | teardown | the two steps of leaving: an element stops being the application's, then its presentation ends |
 | program write | programmatic change | a write to a control made by the program, not the user |
-| act | imperative call | a call the application makes on a control through its aim, such as `focus`, or on the application itself, such as opening a window |
+| act | imperative call | a call the application makes on a control through its aim, such as `focus`, or of its application's tier, such as launching an address or sending a request |
 | run | in-flight handler call | one going of a handler that awaits, or of a task through a gate, from its start to its end |
 | gate (`GatePolicy`, `Gate`) | concurrency policy | what an event or a task does while a run is under way: let go, cancel the run before it, wait, or run beside it - a handler's own, or shared by every handler and task written with it |
 | superseded run | cancelled task | a run a later event, its task's cancellation or its element leaving ended: it changes nothing more |

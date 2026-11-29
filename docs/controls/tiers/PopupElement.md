@@ -2,7 +2,7 @@
 
 # PopupElement
 
-What a control whose choices open in a list of their own holds and reports: a picker, a date's and a time's.
+What a control whose choices open over the page holds and reports - a picker, a date's and a time's: whether they show, and their opening and closing.
 
 ```swift
 @State var due = CalendarDate(year: 2026, month: 11, day: 7)

@@ -139,8 +139,9 @@ One state may be shown both ways: a view that travels on its channel and a view
 that sets it as it stands - `Rectangle().width($limit)` beside
 `Slider(0.5).maximum($limit)` - each through its own image of the one state.
 A state the host feeds - what an element's host measures - is the exception: it
-has no channel, so handing it to a view that animates it, or reading its
-channel, is refused and said. Declare a second state for what is animated.
+has no channel, so handing it to a view that animates it, or to an engine or a
+reading that samples it, is refused and said, and its `motionChannel` is nil.
+Declare a second state for what is animated.
 
 This path is for continuous or platform-owned values:
 

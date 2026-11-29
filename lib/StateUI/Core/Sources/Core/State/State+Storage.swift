@@ -785,7 +785,7 @@ extension State.Storage where Value: CarriedValue {
     }
 
     /// The image the host carries this state on as its own lanes, made once from the
-    /// value as it stands - or nothing, said out loud, where the image is the channel one.
+    /// value as it stands - for an animated state, the one standing beside its channel's.
     /// Design: docs/design/core/state.md#carried-state
     func carry() -> CarriedImage? {
         let made: CarriedImage? = {

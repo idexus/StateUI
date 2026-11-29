@@ -9,8 +9,8 @@ public enum TimePickerContract: ElementContract {
     /// Every base host presents it with its native control.
     public static let layer: ElementLayer = .native
 
-    /// A time picker is a view whose text has a color and a font, which takes focus and opens its choices in a
-    /// list of their own.
+    /// A time picker is a view whose text has a color and a font, which takes focus and opens its choices over
+    /// the page.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, TextColorElementContract.self, FontElementContract.self, FocusElementContract.self,
         PopupElementContract.self,

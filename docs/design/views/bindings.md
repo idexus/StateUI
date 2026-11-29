@@ -2,8 +2,9 @@
 
 A property whose value moves can be handed a state instead of a value. The
 value modifier takes a value; its binding twin takes the state as `$x`, and
-the host carries it. A property that sets how a control behaves rather than
-what it shows - a text's `isSelectable` - takes a value alone. A property whose value moves is then never a reason to build the
+the host carries it. Which properties take a state too is said by their
+overloads - `isEnabled` and a field's `isReadOnly` do - and a few take a value
+alone, as a text's `isSelectable`. A property whose value moves is then never a reason to build the
 view again. This is the second of the core's two reactive paths: a value
 reaches a native control with no rebuild, and the user's change comes back
 into the state.

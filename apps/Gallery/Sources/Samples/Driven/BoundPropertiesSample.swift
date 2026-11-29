@@ -1,13 +1,13 @@
 import StateUI
 
-/// EVERY PROPERTY CAN BE HANDED A BINDING: a font size, a color, a flag, a
+/// A PROPERTY THAT MOVES IS HANDED A BINDING: a font size, a color, a flag, a
 /// placeholder, a slider's value, a toggle - each a plain `@State` handed on as `$x`,
 /// each carried by the host, and each row wearing its own build count so the
 /// cost is on the screen: a write renders nobody, unless somebody reads.
 struct BoundPropertiesSample: SampleContent, ExampleContent {
     // listing: BoundPropertiesSample
     /// A number the host ANIMATES: handed to `fontSize`, an assignment travels
-    /// there under the label's law.
+    /// there under the law declared for the binding, else the application's.
     @State private var size = 18.0   // a number: the host animates it
 
     /// A color the host animates the same way.

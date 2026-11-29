@@ -7,7 +7,7 @@ what its hosts need ([Getting started](getting-started.md#requirements)).
 
 ## A Mac: AppKit, UIKit, Android Views, Web
 
-Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan - the core (1905), the host layer (1243), the conformance runner, the application-testing package, the Gallery, HelloWorld and the stateui tool (278); the Gallery and HelloWorld as AppKit builds; AppKit's suite (634); UIKit's on the iPhone 18 Pro and the iPad Air 13-inch (M4) simulators (323 each, every family); Android's on the Pixel 3a emulator and the CPH2363 (614 each); the Web's own suite, in Node and in Chrome; the editor extension's suite (123); every package built clean, with no warning. On 2026-11-14, last: the extension's suite on the installed Release `stateui`, and the tool's distribution packaged, read back and run with no Swift on the search path.
+Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan - the core (1905), the host layer (1243), the conformance runner, the application-testing package, the Gallery, HelloWorld and the stateui tool (278); the Gallery and HelloWorld as AppKit builds; AppKit's suite (634); UIKit's on the iPhone 18 Pro and the iPad Air 13-inch (M4) simulators (323 each, every family); Android's on the Pixel 3a emulator and the CPH2363 (614 each); the Web's own suite, in Node and in Chrome; the editor extension's suite (123); the core, the host layer, application testing, the conformance runner, AppKit, the Gallery and the tool each built clean, with no warning. On 2026-11-14, last: the extension's suite on the installed Release `stateui`, and the tool's distribution packaged, read back and run with no Swift on the search path.
 
 | | |
 | --- | --- |

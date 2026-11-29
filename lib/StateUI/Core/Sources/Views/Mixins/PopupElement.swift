@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a control whose choices open in a list of their own shares - a picker, a date's and a time's: whether the
-/// list is showing, and what its opening and closing do.
+/// What a control whose choices open over the page shares - a picker, a date's and a time's: whether they show,
+/// and what their opening and closing do.
 ///
 ///     DatePicker($due)
 ///         .isOpen($choosing)
@@ -10,7 +10,7 @@
 public protocol PopupElement: ElementView {}
 
 extension PopupElement {
-    /// The user has opened its list of choices. Opening it with `isOpen(true)` raises
+    /// The user has opened its choices. Opening it with `isOpen(true)` raises
     /// nothing: the application already knows.
     public func onOpened(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         onEvent(PopupElementContract.opened, handler)
@@ -43,7 +43,7 @@ extension PopupElement {
         onEvent(PopupElementContract.closed, gate: gate, handler)
     }
 
-    /// Whether its list of choices is showing.
+    /// Whether its choices are showing.
     ///
     /// Settable, so a button elsewhere on the page can open it - and the
     /// platform closes it by itself, which is what `onClosed` is for.
@@ -51,7 +51,7 @@ extension PopupElement {
         setValue(PopupElementContract.isOpen, value)
     }
 
-    /// `isOpen` from a state, `$x`, both ways: the host opens and closes its list of choices as the state stands, and
+    /// `isOpen` from a state, `$x`, both ways: the host opens and closes its choices as the state stands, and
     /// the user's opening and closing come back into it; no view is rebuilt for it.
     public func isOpen(_ state: Binding<Bool>) -> Modified {
         opening(PopupElementContract.isOpen, by: state, opened: PopupElementContract.opened, closed: PopupElementContract.closed)

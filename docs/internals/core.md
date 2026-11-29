@@ -643,9 +643,10 @@ the tokens and `Contract.worn`, `MemberValues`, `LibraryContracts`,
 `MotionLawArithmetic` and the realization types. No object of the
 application's crosses: a handler crosses as its id, a drawing as records, a
 carried state as its number and image, and a themed value as the half in
-force. The one closure that crosses is a layout's program (`HostLayoutProgram`),
-typed and by reference in one process, which the host asks where the children
-stand ([values a host is handed](host-contract.md#values-a-host-is-handed)).
+force. Two closures cross, typed and by reference in one process: a layout's
+program (`HostLayoutProgram`), which the host asks where the children stand, and
+a press's effect (`HostPressEffect`), which answers a press's offset
+([values a host is handed](host-contract.md#values-a-host-is-handed)).
 
 ## Testing
 
