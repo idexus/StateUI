@@ -111,7 +111,7 @@ and x64, started with no Swift on the search path.
 
 ## A Linux machine: GTK 4, Web
 
-Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1907, the host layer 1243, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 258); GTK's suite (350); GTK's whole conformance run, recorded; the editor extension's suite (99), with the WebAssembly DWARF Debugging extension installed. On 2026-11-14, last: F5 on HelloWorldGTK, the tool's distribution packaged, read back and run with no Swift on the search path, and the Web's suite in Node - in Chromium three of its browser cases differ from the Mac's marks (owed).
+Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1932, the host layer 1259, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 269); GTK's suite (350); GTK's whole conformance run, recorded; the editor extension's suite (99), with the WebAssembly DWARF Debugging extension installed. On 2026-11-14, last: F5 on HelloWorldGTK, the tool's distribution packaged, read back and run with no Swift on the search path, and the Web's suite in Node - in Chromium three of its browser cases differ from the Mac's marks (owed).
 
 | | |
 | --- | --- |
