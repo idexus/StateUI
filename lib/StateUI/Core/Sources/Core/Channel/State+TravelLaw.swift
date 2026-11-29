@@ -7,7 +7,7 @@ extension State.Storage where Value: ChannelValue {
     /// declare for it, `.motionLaw(_:for:)`, and where none does by the application's. A state an engine
     /// animates takes no law: what the host is handed is the engine's.
     /// Design: docs/design/core/channels.md#a-law-for-a-binding
-    func travelling(_ changed: [Int] = []) -> (law: MotionLaw, landing: [Int]) {
+    func traveling(_ changed: [Int] = []) -> (law: MotionLaw, landing: [Int]) {
         guard !engineAnimates else { return (.custom, []) }
 
         let lanes = changed.isEmpty ? Array(0..<max(Value.lanes, 1)) : changed

@@ -103,9 +103,9 @@ final class ViewFrameStageTests: XCTestCase {
         XCTAssertEqual(Staged.heardPresentation.last, [40, 20, 100, 60, 140, 120, 140, 80])
     }
 
-    /// A VIEW TRAVELLING TO A NEW PLACE IS AT ITS DESTINATION FOR THE LAYOUT STAGE, said once, and where it stands
+    /// A VIEW TRAVELING TO A NEW PLACE IS AT ITS DESTINATION FOR THE LAYOUT STAGE, said once, and where it stands
     /// on the way for the presentation stage, said at each place.
-    func testATravellingViewIsAtItsDestinationForTheLayoutStage() throws {
+    func testATravelingViewIsAtItsDestinationForTheLayoutStage() throws {
         let (runtime, view, _) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
         places.travelingLayouts = runtime.travelingLayouts

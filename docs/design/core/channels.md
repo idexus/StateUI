@@ -282,7 +282,7 @@ field, arms no hearing of a model and opens no channel.
   the differ, describing the element     MotionDeclarations.declare(_:by:at:)  - gone with the element (retract)
   the walk done                          MotionDeclarations.settle()    - beside the channels' settling
       |
-  a write, a move                        State.Storage.travelling(_:) -> (law, the lanes that land)
+  a write, a move                        State.Storage.traveling(_:) -> (law, the lanes that land)
   a hand let go, a notch                 HostBoundary.restingLaw(of:lane:), asked per number
       a field's source     its own part's law, weighed with its whole state's
       a state of several   the law of each lane changed: the whole state's with that axis's;

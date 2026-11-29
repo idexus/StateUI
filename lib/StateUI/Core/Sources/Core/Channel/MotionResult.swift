@@ -52,8 +52,8 @@ public enum MotionImmediateReason: Equatable, Sendable {
 
 /// Why no movement was made.
 public enum MotionRefusal: Equatable, Sendable {
-    /// Nothing shows the state any more: a channel kept past its last view
-    /// writes nothing.
+    /// Nothing consumes the state any more: a channel kept past its last
+    /// consumer writes nothing.
     case noConsumer
 
     /// The state refuses the destination; nothing is written.

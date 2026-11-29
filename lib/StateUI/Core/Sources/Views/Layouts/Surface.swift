@@ -16,7 +16,7 @@
 /// a stack only the length it states: `Surface(.gray).height(1)` is a rule, and a surface stating none stands 0 long
 /// there. Room that pushes along a stack is a `Spacer`. What a surface is made of is its background, which the
 /// platform draws as a layout's: a blur or glass where it has one, the material's own color where it has none; a
-/// later `background` replaces it. A clear `Surface()` still takes a tap - a region for a gesture.
+/// later `background` value replaces a value it was made of, and a surface made of a state keeps showing the state. A clear `Surface()` still takes a tap - a region for a gesture.
 ///
 /// A figure - its line dashed or joined, its corners rounded one by one - is a `Rectangle` or another shape.
 ///

@@ -29,12 +29,12 @@
         ConformanceCase("\(element).joinsItsCornersAsTheTreeSays", proves: [
             VerdictSubject(CorneredShapeContract.lineJoin, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-            let bevelled = State(wrappedValue: false)
+            let beveled = State(wrappedValue: false)
             s.start {
                 Specimens.page(element, ShapeFamily.outlined(element, width: 8) + [
-                    Write(CorneredShapeContract.lineJoin, bevelled.wrappedValue ? LineJoin.bevel : .miter),
+                    Write(CorneredShapeContract.lineJoin, beveled.wrappedValue ? LineJoin.bevel : .miter),
                     Write(CorneredShapeContract.miterLimit, 10.0),
-                ], beside: [Button("Bevel").onClicked { bevelled.wrappedValue = true }.id("change")])
+                ], beside: [Button("Bevel").onClicked { beveled.wrappedValue = true }.id("change")])
             }
             let tip = Self.cornerTip(element)
             let shape = try s.specimen(element)
@@ -43,7 +43,7 @@
 
             try s.perform(.activate, on: s.element("change"))
             try s.settle { try s.color(of: shape, at: tip) == nil }
-            s.expect(try s.color(of: shape, at: tip), nil, "a bevelled one is cut across")
+            s.expect(try s.color(of: shape, at: tip), nil, "a beveled one is cut across")
         }
     }
 

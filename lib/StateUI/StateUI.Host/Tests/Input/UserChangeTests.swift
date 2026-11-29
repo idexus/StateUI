@@ -24,7 +24,7 @@ final class UserChangeTests: XCTestCase {
     }
 
     /// A USER'S REPORT LANDS THE STATE, THEN RAISES ITS EVENT: an animated value stands where the user
-    /// left it, travelling nowhere, and the handler of the event finds it there - no handler writes it back.
+    /// left it, traveling nowhere, and the handler of the event finds it there - no handler writes it back.
     func testAUsersReportLandsTheStateBeforeItsEvent() throws {
         let model = Model()
         held = model
@@ -51,7 +51,7 @@ final class UserChangeTests: XCTestCase {
         XCTAssertEqual(model.level, 0.7)
         let standing = try XCTUnwrap(runtime.stateChannels.standing(state))
         XCTAssertEqual(standing.value, [0.7])
-        XCTAssertEqual(standing.destination, [0.7], "standing, travelling nowhere")
+        XCTAssertEqual(standing.destination, [0.7], "standing, traveling nowhere")
         XCTAssertEqual(standing.velocity, [0])
     }
 

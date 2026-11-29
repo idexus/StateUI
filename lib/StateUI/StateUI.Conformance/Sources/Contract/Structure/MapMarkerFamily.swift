@@ -25,12 +25,12 @@
                         }.height(300)
                     }
                 }
-                let pin = try s.element(ofType: MapMarkerContract.nodeType)
+                let marker = try s.element(ofType: MapMarkerContract.nodeType)
 
-                s.expect(try s.held(MapMarkerContract.title, on: pin), "Home")
-                s.expect(try s.held(MapMarkerContract.subtitle, on: pin), "Nowy Świat 1")
-                s.expect(try s.held(MapMarkerContract.kind, on: pin), .place)
-                s.expect(try s.held(MapMarkerContract.location, on: pin),
+                s.expect(try s.held(MapMarkerContract.title, on: marker), "Home")
+                s.expect(try s.held(MapMarkerContract.subtitle, on: marker), "Nowy Świat 1")
+                s.expect(try s.held(MapMarkerContract.kind, on: marker), .place)
+                s.expect(try s.held(MapMarkerContract.location, on: marker),
                     MapLocation(latitude: 52.23, longitude: 21.02))
             },
             ConformanceCase("aClickOnAMapMarkerAndOnItsDetailsIsHeard", proves: [

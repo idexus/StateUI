@@ -20,11 +20,11 @@
     /// The stack whose top page the way back takes, and the way back's words.
     public var back: (stack: MountedElement, title: String)?
 
-    /// The actions the visible page declares, composed: under a split view, its bar's detail part.
+    /// The actions the visible page declares, composed: under a split view, its bar's detail pane.
     public var actions = ChromeActions()
 
-    /// The actions in the sidebar's part of the split view's bar, from the sidebar's page; none while the sidebar is
-    /// not shown, its part's then standing among `actions`, or where the window shows no split view.
+    /// The actions in the sidebar's pane of the split view's bar, from the sidebar's page; none while the sidebar is
+    /// not shown, its pane's then standing among `actions`, or where the window shows no split view.
     public var sidebarActions = ChromeActions()
 
     /// What stands in the title's place: the title view the visible page's path declares.

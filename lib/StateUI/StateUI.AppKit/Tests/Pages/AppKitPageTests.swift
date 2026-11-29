@@ -1094,7 +1094,7 @@ final class AppKitPageTests: XCTestCase {
     /// A menu on the bar at the page's foot opens as it does on the window's: its click opening it where its button
     /// has none of its own, a split button's beside it, and one behind More a submenu of the entries it shows there.
     @MainActor
-    func testAMenuOnTheFootBarOpensAsOnTheWindowsBar() throws {
+    func testAMenuOnTheBottomToolbarOpensAsOnTheWindowsBar() throws {
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
@@ -1132,7 +1132,7 @@ final class AppKitPageTests: XCTestCase {
     /// A held menu on the bar at the page's foot is held as on the window's: no arrow and no split, its click its own,
     /// and assistive technology asking for its menu opens it.
     @MainActor
-    func testALongPressMenuOnTheFootBarKeepsItsClickItsOwn() throws {
+    func testALongPressMenuOnTheBottomToolbarKeepsItsClickItsOwn() throws {
         let heard = Received<String>()
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

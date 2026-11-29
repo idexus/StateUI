@@ -251,9 +251,10 @@ extension Binding {
 }
 
 extension Binding where Value: CarriedValue {
-    /// The image the host carries the borrowed state on, made the first time anything
-    /// asks and kept for good - what every driven modifier and feed takes from
-    /// `$state`. For a state the host animates, the image standing beside its channel's.
+    /// The image the host carries the borrowed state on as it stands, made the first
+    /// time anything asks and kept for good - what a discrete driven modifier and a
+    /// feed take from `$state`; a modifier the host animates takes the channel's
+    /// image (`channelImage()`), which this one stands beside.
     var image: CarriedImage? { storage.carry() }
 }
 

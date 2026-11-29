@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class ComplaintsTests: XCTestCase {
     /// An application routes the complaints where it wants them - each said once - and nil sends them back to the
-    /// standard output.
+    /// host's log, else the standard output.
     func testAComplaintGoesWhereTheApplicationRoutesIt() {
         let heard = Mutex<[String]>([])
         Complaints.route { words in heard.withLock { $0.append(words) } }

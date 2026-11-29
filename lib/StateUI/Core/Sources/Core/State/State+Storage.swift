@@ -511,7 +511,7 @@ extension State.Storage where Value: ChannelValue {
                 // A move's own law ended with it: a write travels under the law declared for the state, else the
                 // application's - and lands at once on the lanes whose laws disagree.
                 // Design: docs/design/core/channels.md#a-law-for-a-binding
-                let ruled = self?.travelling(changed)
+                let ruled = self?.traveling(changed)
                 let own = ruled?.law ?? lanes.law
                 let lawful: [ChannelLaneGroup] = lanes.law == own ? [] : [.law]
                 lanes.law = own

@@ -126,7 +126,7 @@ final class EngineSamplingTests: XCTestCase {
 
         report(level, value: [3], destination: [9], velocity: [-7], at: 64)
         cycle(at: 64)
-        XCTAssertEqual(velocities, [-2, -7], "an arithmetic of the speed alone is run by it")
+        XCTAssertEqual(velocities, [-2, -7], "an arithmetic of the velocity alone is run by it")
         _ = renders
     }
 

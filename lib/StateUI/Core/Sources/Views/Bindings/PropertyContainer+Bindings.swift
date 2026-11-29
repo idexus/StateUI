@@ -247,7 +247,7 @@ extension PropertyContainer {
     }
 
     /// A twin whose state carries another type than its member's - a color into a material, a radius into its
-    /// corners: walked where the member travels and the value can be.
+    /// corners: animated where the member travels and the value can be.
     func twin<Owner: WornContract, Member, Value: ChannelValue>(
         _ property: ElementProperty<Owner, Member>,
         carrying state: Binding<Value>

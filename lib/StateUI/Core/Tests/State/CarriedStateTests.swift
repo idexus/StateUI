@@ -539,8 +539,8 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertNotEqual(value.number, State(wrappedValue: 0.0).number)
     }
 
-    /// A view is a value REBUILT on every render, and the wrapper is rebuilt
-    /// with it - so the storage has to be taken over, or the host would be
+    /// A view is a value built again whenever its body runs, and the wrapper
+    /// is rebuilt with it - so the storage has to be taken over, or the host would be
     /// moving a value nothing reads. One number and one value across both.
     func testACarriedStateRenderedTwiceCarriesOneNumber() {
         let renders = Renders()

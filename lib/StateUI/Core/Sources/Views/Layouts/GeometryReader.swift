@@ -36,7 +36,7 @@ extension View {
     /// Each handler hears only changes in its own space. At `.layout` it hears
     /// where the view's layout puts it: a transform - `.translationX`,
     /// `.rotation`, `.scale` - moves what is drawn and not that frame, and a view
-    /// travelling to a new place is reported there once. At `.presentation` it
+    /// traveling to a new place is reported there once. At `.presentation` it
     /// hears the rectangle around what is drawn: every step of the way, and the
     /// view's own transform.
     ///

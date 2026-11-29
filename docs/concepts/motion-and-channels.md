@@ -361,7 +361,7 @@ struct SharedWidth: View {
 `width = 260` is a plain write, and it travels under the law. The switch
 changes the law of the next movement; one under way keeps the motion it set
 out under. A bar that joins half way stands where the others do, and the
-slider taken away leaves the bar travelling: the channel is the state's, not
+slider taken away leaves the bar traveling: the channel is the state's, not
 a view's.
 
 The law belongs to the binding, not to the view that declares it and not to
@@ -460,7 +460,7 @@ again, the slider still mounted.
 A field has a channel of its own, `$draft.progress.motionChannel`. A field
 that is an axis of its state has the channel of that axis alone:
 `try $table.zoom.motionChannel?.stop()` stops the zoom and leaves the other
-axes travelling. Where an engine animates the whole state, a stop of an axis
+axes traveling. Where an engine animates the whole state, a stop of an axis
 the engine moves ends its one movement whole, and a stop of an axis at rest
 stops nothing.
 

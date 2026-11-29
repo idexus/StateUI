@@ -29,7 +29,7 @@ extension Binding where Value: ChannelValue {
         // The laws views declare for it disagree: only a movement that does not animate goes through.
         let standing = storage.channelLanes?.destination ?? wrappedValue
         let moved = axis.map { [$0] } ?? State<Value>.Storage.lanes(changedFrom: standing, to: target)
-        let ruled = storage.travelling(moved)
+        let ruled = storage.traveling(moved)
         if !ruled.landing.isEmpty, law?.kind != MotionLaw.Kind.none {
             return MotionRun(ended: .notStarted(.conflictingDeclarations))
         }
