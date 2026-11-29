@@ -47,12 +47,29 @@ final class HandedEnvironmentTests: XCTestCase {
         XCTAssertEqual(adapter.environment.removed, ["STATEUI_INSPECT"])
     }
 
+    /// What is handed arrives whole whatever its words hold: a page's parameter encoded, an Android extra quoted for
+    /// the device's shell, a simulator's `SIMCTL_CHILD_STATEUI_` variables of the running tool let go of; and what
+    /// crosses to another machine is the `STATEUI_` variables alone.
+    func testWhatIsHandedArrivesWhole() {
+        let label = HandedEnvironment(of: ["STATEUI_LABEL": "A&B C'd+"])
+        #if canImport(NIOPosix)
+        XCTAssertEqual(WebLaunch.query(of: label), "?STATEUI_LABEL=A%26B%20C'd%2B")
+        #endif
+        XCTAssertEqual(AndroidLaunch.switches(label), ["-e", "STATEUI_LABEL", #"'A&B C'\''d+'"#])
+        #if os(macOS)
+        let simctl = SimulatorLaunch.environment(handing: HandedEnvironment(of: [:]), own: ["SIMCTL_CHILD_STATEUI_TALLY": "1"])
+        XCTAssertEqual(simctl.removed, ["SIMCTL_CHILD_STATEUI_TALLY"])
+        #endif
+        let asked = RunRequest(build: BuildRequest(host: .gtk), environment: ["STATEUI_TALLY": "1", "PATH": "/x"])
+        XCTAssertEqual(RemoteWork.handing(asked, own: [:]).environment, ["STATEUI_TALLY": "1"])
+    }
+
     /// Every launch hands them in its platform's form, in their names' order: an extra of Android's start, a
     /// parameter of the page's address, a variable of a simulator's or a device's process - nothing where none is
     /// handed.
     func testEveryLaunchHandsTheVariablesInItsPlatformsForm() {
         let handed = HandedEnvironment(of: tool), none = HandedEnvironment(of: ["PATH": "/usr/bin"])
-        XCTAssertEqual(AndroidLaunch.switches(handed), ["-e", "STATEUI_INSPECT", "1", "-e", "STATEUI_TALLY", "1"])
+        XCTAssertEqual(AndroidLaunch.switches(handed), ["-e", "STATEUI_INSPECT", "'1'", "-e", "STATEUI_TALLY", "'1'"])
         XCTAssertEqual(AndroidLaunch.switches(none), [])
         #if canImport(NIOPosix)
         XCTAssertEqual(WebLaunch.query(of: handed), "?STATEUI_INSPECT=1&STATEUI_TALLY=1")
@@ -61,10 +78,10 @@ final class HandedEnvironmentTests: XCTestCase {
         #if os(macOS)
         XCTAssertEqual(DeviceLaunch.handing(handed), ["--environment-variables", #"{"STATEUI_INSPECT":"1","STATEUI_TALLY":"1"}"#])
         XCTAssertEqual(DeviceLaunch.handing(none), [])
-        let simctl = SimulatorLaunch.environment(handing: handed).set
+        let simctl = SimulatorLaunch.environment(handing: handed, own: [:]).set
         XCTAssertEqual(simctl["SIMCTL_CHILD_STATEUI_TALLY"], "1")
         XCTAssertEqual(simctl["SIMCTL_CHILD_STATEUI_INSPECT"], "1")
-        XCTAssertEqual(SimulatorLaunch.environment(handing: none).set.keys.filter { $0.hasPrefix("SIMCTL_CHILD_") }, [])
+        XCTAssertEqual(SimulatorLaunch.environment(handing: none, own: [:]).set.keys.filter { $0.hasPrefix("SIMCTL_CHILD_") }, [])
         #endif
     }
 }

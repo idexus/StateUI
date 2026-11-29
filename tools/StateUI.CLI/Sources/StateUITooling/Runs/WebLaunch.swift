@@ -64,10 +64,12 @@ struct WebLaunch {
         if debugger == nil, browser != "none" { await Browsers.open(url, in: browser ?? "default") }
     }
 
-    /// The page address's query: what the run hands the application, each a parameter.
+    /// The page address's query: what the run hands the application, each a parameter, its words encoded whole.
     static func query(of environment: HandedEnvironment) -> String {
         let parameters = environment.sorted
-        return parameters.isEmpty ? "" : "?" + parameters.map { "\($0.name)=\($0.value)" }.joined(separator: "&")
+        let whole = CharacterSet.urlQueryAllowed.subtracting(CharacterSet(charactersIn: "&=+#"))
+        let encoded = { (words: String) in words.addingPercentEncoding(withAllowedCharacters: whole) ?? words }
+        return parameters.isEmpty ? "" : "?" + parameters.map { "\(encoded($0.name))=\(encoded($0.value))" }.joined(separator: "&")
     }
 
     /// This machine's IPv4 addresses on its networks, the loopback aside.

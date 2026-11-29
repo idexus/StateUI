@@ -167,7 +167,7 @@ public struct RemoteWork: Sendable {
     /// Design: docs/design/tooling/runs.md#what-a-run-hands-the-application
     static func handing(_ request: RunRequest, own: [String: String]) -> RunRequest {
         var asked = request
-        asked.environment = request.environment ?? HandedEnvironment(of: own).variables
+        asked.environment = HandedEnvironment(of: request.environment ?? own).variables
         return asked
     }
 

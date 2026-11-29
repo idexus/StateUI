@@ -20,9 +20,10 @@ struct SimulatorLaunch {
     var environment: HandedEnvironment
 
     /// `simctl`'s own environment, handing the application `environment`: simctl hands it each variable named
-    /// `SIMCTL_CHILD_<name>` as `<name>`.
-    static func environment(handing environment: HandedEnvironment) -> ProcessEnvironment {
-        environment.sorted.reduce(ProcessEnvironment.inherited) { $0.setting("SIMCTL_CHILD_\($1.name)", to: $1.value) }
+    /// `SIMCTL_CHILD_<name>` as `<name>` - the running tool's own of them, in `own`, let go of.
+    static func environment(handing environment: HandedEnvironment, own: [String: String]) -> ProcessEnvironment {
+        let mine = own.keys.filter { $0.hasPrefix("SIMCTL_CHILD_STATEUI_") }.reduce(ProcessEnvironment.inherited) { $0.removing($1) }
+        return environment.sorted.reduce(mine) { $0.setting("SIMCTL_CHILD_\($1.name)", to: $1.value) }
     }
 
     func run(_ built: BuildResult, held: Bool, reporter: RunReporter) async throws -> RunResult {
@@ -64,7 +65,7 @@ struct SimulatorLaunch {
         do {
             said = try await ToolStep.run(.name("xcrun"), ["simctl", "launch", "--terminate-running-process"]
                 + (held ? ["--wait-for-debugger"] : []) + ["--stdout=\(out.path)", "--stderr=\(err.path)", simulator.udid, identifier],
-                environment: Self.environment(handing: environment), limit: .seconds(60))
+                environment: Self.environment(handing: environment, own: ProcessInfo.processInfo.environment), limit: .seconds(60))
         } catch let refused as ToolingError {
             throw ToolingError(.toolFailed, "\(identifier) did not start on \(simulator.name): \(refused.message)\nWhere"
                 + " `xcrun simctl spawn \(simulator.udid) launchctl list` still lists it, an earlier process of it never"

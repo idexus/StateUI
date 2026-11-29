@@ -19,9 +19,10 @@ struct AndroidLaunch {
     /// What the run hands the application of the tool's environment.
     var environment: HandedEnvironment
 
-    /// `am start`'s words handing the application `environment`: each variable an extra.
+    /// `am start`'s words handing the application `environment`: each variable an extra, its value quoted for the
+    /// device's shell, which `adb shell` hands the words to joined.
     static func switches(_ environment: HandedEnvironment) -> [String] {
-        environment.sorted.flatMap { ["-e", $0.name, $0.value] }
+        environment.sorted.flatMap { ["-e", $0.name, "'" + $0.value.replacingOccurrences(of: "'", with: #"'\''"#) + "'"] }
     }
 
     func run(_ built: BuildResult, debugger: Bool, reporter: RunReporter) async throws -> RunResult {
