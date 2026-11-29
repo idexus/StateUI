@@ -748,6 +748,13 @@ host layer drops a finger's entering, moving over and leaving
 (`HeardInput.pointer(_:_:byFinger:)`); its press and its letting go stay. A
 host whose toolkit tells a finger's pointer apart says so.
 
+A move to where the pointer last moved to over a view is no move. GTK tells
+one after each layout under a still pointer, and a body its own move lays out
+again - a count of its builds beside where the pointer is - heard it a
+hundred times a second, the pointer standing still. So the host layer drops
+a move to the point the last one reached (`pointerMovedTo`), until the
+pointer leaves or comes over the view again.
+
 ## A disabled branch
 
 A view the tree disables keeps its place and still stands in the way of a

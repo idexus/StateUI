@@ -73,6 +73,9 @@
     /// Whether the pointer stands over the element's view, as its toolkit last told it.
     var pointerIsOver = false
 
+    /// Where the pointer last moved to over the element's view, since it came over it; nil before a move.
+    var pointerMovedTo: Point?
+
     /// The frame report this element last said, which a report the same says again to nobody - but to a reader
     /// come since, which hears where the element stands once (`frameReportDue`).
     var reportedFrame: [Double] = []

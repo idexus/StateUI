@@ -33,6 +33,23 @@ final class PointerHoverTests: XCTestCase {
         XCTAssertEqual(heard, ["entered", "moved", "exited"])
     }
 
+    /// A move to where the pointer last moved to is no move - a toolkit tells one after each layout under a still
+    /// pointer, and a body laid out again by its own move would hear it for ever; a pointer come over the view again
+    /// moves anew.
+    func testAMoveToWhereThePointerStandsIsNoMove() throws {
+        let (runtime, view) = try running()
+
+        view.hear(.pointer(.pointerEntered, Point(x: 4, y: 4)), in: runtime)
+        for _ in 0..<3 { view.hear(.pointer(.pointerMoved, Point(x: 6, y: 4)), in: runtime) }
+        view.hear(.pointer(.pointerMoved, Point(x: 7, y: 4)), in: runtime)
+        view.hear(.pointer(.pointerExited, Point(x: 7, y: 40)), in: runtime)
+        view.hear(.pointer(.pointerEntered, Point(x: 7, y: 4)), in: runtime)
+        view.hear(.pointer(.pointerMoved, Point(x: 7, y: 4)), in: runtime)
+        for _ in 0..<5 { runtime.pump.turn() }
+
+        XCTAssertEqual(heard, ["entered", "moved", "moved", "exited", "entered", "moved"])
+    }
+
     private func running() throws -> (HostRuntime, MountedElement) {
         heard = []
         PointerApplication.register()
