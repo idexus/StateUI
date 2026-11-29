@@ -51,7 +51,7 @@
           "type": "string",
           "default": "0.8.6",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
-          "markdownDescription": "The oldest StateUI release **StateUI: New Project Group** offers to clone into a group: the first whose heads are packages of their own, each naming its host by a trait, as this extension builds them."
+          "markdownDescription": "The oldest StateUI release **StateUI: New Project Group** offers to clone into a group. It only raises the floor: `0.8.6`, the first whose heads are packages of their own, each naming its host by a trait, as this extension builds them, is offered at the least."
         }
       }
     },

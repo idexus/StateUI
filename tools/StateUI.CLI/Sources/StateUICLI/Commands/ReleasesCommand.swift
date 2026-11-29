@@ -13,11 +13,11 @@ struct ReleasesCommand: AsyncParsableCommand {
         subcommands: [List.self]
     )
 
-    /// `stateui releases list`: the releases a workspace can build with, newest first.
+    /// `stateui releases list`: the releases tagged, newest first - from the oldest the tool can build with.
     struct List: AsyncParsableCommand {
-        static let configuration = CommandConfiguration(abstract: "Lists the releases a workspace can build with, newest first.")
+        static let configuration = CommandConfiguration(abstract: "Lists the releases tagged, newest first.")
 
-        @Option(help: "The oldest release listed; the oldest the tool can build with when left out.")
+        @Option(help: "The oldest release listed; the oldest the tool can build with when left out - one older is listed, never cloned.")
         var minimum: String?
 
         @Option(help: "The repository read; StateUI's own when left out.")
