@@ -27,6 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - name: Use Xcode 27.0
+        id: setup
         run: sudo xcode-select -s /Applications/Xcode_27.0.app/Contents/Developer
       - name: Report the toolchain
         run: swift --version
@@ -38,9 +39,11 @@ jobs:
         with:
           node-version: 22
       - name: Test the extension's client of the tool
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: editors/VSCode
         run: npm ci && npm run test:tooling
       - name: Package the tool's distribution, then read it back
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo distribution package --output artifacts/stateui
       - uses: actions/upload-artifact@v5
         with:
@@ -61,6 +64,7 @@ jobs:
       - name: Trust the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Report the toolchain
+        id: setup
         run: swift --version
       - name: Test the stateui tool
         run: swift test --package-path tools/StateUI.CLI
@@ -68,9 +72,11 @@ jobs:
         with:
           node-version: 22
       - name: Test the extension's client of the tool
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: editors/VSCode
         run: npm ci && npm run test:tooling
       - name: Package the tool's distribution, then read it back
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo distribution package --output artifacts/stateui
       - uses: actions/upload-artifact@v5
         with:
@@ -96,6 +102,7 @@ jobs:
           swift-version: swift-6.4.2-release
           swift-build: 6.4.2-RELEASE
       - name: Find and report the toolchain
+        id: setup
         run: |
           $roots = @(
             "$env:USERPROFILE\AppData\Local\Programs\Swift",
@@ -120,6 +127,7 @@ jobs:
       # Path past 8191 characters - and the developer environment's, its folders
       # named again by the setup steps, is longer: each folder stands once.
       - name: Test the extension's client of the tool
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: editors/VSCode
         run: |
           "Path: $($env:Path.Length) characters"
@@ -127,6 +135,7 @@ jobs:
           "Path, each folder once: $($env:Path.Length) characters"
           npm ci; if ($LASTEXITCODE -eq 0) { npm run test:tooling }
       - name: Package the tool's distribution, then read it back
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo distribution package --output artifacts/stateui
       - uses: actions/upload-artifact@v5
         with:

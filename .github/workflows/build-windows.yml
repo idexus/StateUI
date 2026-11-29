@@ -72,6 +72,7 @@ jobs:
       # there, LOCALAPPDATA is not), so the profile is reached through
       # USERPROFILE, which is.
       - name: Find and report the toolchain
+        id: toolchain
         run: |
           $roots = @(
             "$env:USERPROFILE\AppData\Local\Programs\Swift",
@@ -110,20 +111,25 @@ jobs:
         run: swift test
 
       - name: Host layer tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift test --package-path lib/StateUI/StateUI.Host
 
       # The conformance runner's own rules and every contract's family complete,
       # pure Swift: no host runs here, so no verdict is read or written.
       - name: Conformance runner tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift test --package-path lib/StateUI/StateUI.Conformance
 
       - name: Application-testing package tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift test --package-path lib/StateUI/StateUI.Testing
 
       # In this job rather than one of their own, as on macOS and Linux: here a
       # job sets Swift and Visual Studio up first, at the steps above.
       - name: Gallery tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift test --package-path apps/Gallery
 
       - name: HelloWorld tests
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: swift test --package-path apps/HelloWorld
