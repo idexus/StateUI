@@ -17,7 +17,8 @@ final class ReleaseFloorTests: XCTestCase {
         XCTAssertEqual(setting?["default"] as? String, Release.oldestUsable, "the editor's setting")
 
         let source = try String(contentsOf: editor.appendingPathComponent("Sources/extension.ts"), encoding: .utf8)
-        let fallback = source.firstMatch(of: #/get<string>\("minimumRelease", "([0-9.]+)"\)/#).map { String($0.1) }
-        XCTAssertEqual(fallback, Release.oldestUsable, "the editor's fallback where the setting is gone")
+        let floor = source.firstMatch(of: #/const releaseFloor = "([0-9.]+)"/#).map { String($0.1) }
+        XCTAssertEqual(floor, Release.oldestUsable, "the editor's floor, the least it offers whatever the setting says")
+        XCTAssertNotNil(source.firstMatch(of: #/get<string>\("minimumRelease", releaseFloor\)/#), "the setting's fallback")
     }
 }

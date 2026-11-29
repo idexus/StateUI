@@ -9,8 +9,8 @@ tests reads a project the same way.
 
 A command's target is the nearest application up from the folder it is run in:
 a folder holding its `stateui.json` beside its `Package.swift`. Its hosts are
-its heads - a `main.swift` in `Platforms/<Host>`, or Android's Gradle build in
-`Platforms/Android`. A library's manifest or a host's test package holds no
+its heads - each a package of its own, `Platforms/<Host>/Package.swift`. A
+library's manifest or a host's test package holds no
 `stateui.json`, so it is no target. Outside any application, the target is the
 workspace - the nearest `stateui-workspace.json` up - with every application it
 lists.
