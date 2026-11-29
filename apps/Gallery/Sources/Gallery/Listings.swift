@@ -2746,10 +2746,9 @@ enum Listings {
         // Sources/Samples/Animation/ConcurrentAnimationSample.swift
         @State private var playing = false
 
-        /// One driven state per bar. FOUR of them rather than an array, because a
-        /// driven state is ONE image the host reads: a binding into an array has no
-        /// image of its own, so there would be nothing for the host to read a bar's
-        /// place off. Four names is what four independent movements cost.
+        /// One driven state per bar, FOUR of them for the example: an array works
+        /// as well - one position of it, `$hops[2]`, drives a bar as a state of its
+        /// own does - and four names show four independent movements plainly.
         @State private var hop0 = 0.0
         @State private var hop1 = 0.0
         @State private var hop2 = 0.0
@@ -5360,7 +5359,8 @@ enum Listings {
                     .horizontalAlignment(.center)
                     // Reporting is a modifier on ANY view - one handler per
                     // space. Nothing is measured unless something asks: a view
-                    // without a handler is not even subscribed.
+                    // with no handler and no reading of its frame is not even
+                    // subscribed.
                     .onFrameChanged { slot = $0 }
                     .onFrameChanged(in: .global) { window = $0 }
                     .onFrameChanged(in: .safeArea) { safe = $0 }

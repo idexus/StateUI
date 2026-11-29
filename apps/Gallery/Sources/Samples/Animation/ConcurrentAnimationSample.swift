@@ -7,10 +7,9 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
     // listing: ConcurrentAnimationSample
     @State private var playing = false
 
-    /// One driven state per bar. FOUR of them rather than an array, because a
-    /// driven state is ONE image the host reads: a binding into an array has no
-    /// image of its own, so there would be nothing for the host to read a bar's
-    /// place off. Four names is what four independent movements cost.
+    /// One driven state per bar, FOUR of them for the example: an array works
+    /// as well - one position of it, `$hops[2]`, drives a bar as a state of its
+    /// own does - and four names show four independent movements plainly.
     @State private var hop0 = 0.0
     @State private var hop1 = 0.0
     @State private var hop2 = 0.0

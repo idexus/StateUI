@@ -189,9 +189,9 @@ struct ConverterSample: SampleContent, ExampleContent {
 
             Text("Two steppers on one Celsius state, one of them converted to Fahrenheit "
                 + "and back; two sliders worked into one caption with "
-                + "`.multi($width, $height)`, which takes as many states as you like - two "
-                + "or more, of any types, the closure taking them in the order they were "
-                + "named, as `.multi($named, $width, $height)` does. Every count here stays at one, the "
+                + "`.multi($width, $height)`, which takes two states and as many more as you "
+                + "like, of any types the host carries, the closure taking them in the order "
+                + "they were named, as `.multi($named, $width, $height)` does. Every count here stays at one, the "
                 + "field's included: `TextField($named)` hands the state to the host as a "
                 + "caption does, so what is typed lands on `named` with no render - type "
                 + "in the field and watch the `.multi` caption in the next row follow "

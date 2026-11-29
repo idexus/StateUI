@@ -66,7 +66,8 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
                 // Reporting is a modifier on ANY view - one handler per
                 // space. Nothing is measured unless something asks: a view
-                // without a handler is not even subscribed.
+                // with no handler and no reading of its frame is not even
+                // subscribed.
                 .onFrameChanged { slot = $0 }
                 .onFrameChanged(in: .global) { window = $0 }
                 .onFrameChanged(in: .safeArea) { safe = $0 }
