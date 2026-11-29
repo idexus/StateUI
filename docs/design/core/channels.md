@@ -768,7 +768,10 @@ with no view showing it would otherwise be handed its first destination for
 ever (`EngineSamplingTests`). The consumer keeps the conversion
 (`ConsumedChannel`): made where the engine is declared,
 `.engine(sampling: $x.convert { … })`, its result has no other holder, and
-the storage knows it weakly. A conversion is stale when a source's
+the storage knows it weakly. An engine following or tracking a result wears
+it the same way (`EngineDeclaration.converting`): with no view showing it,
+its destination would never be worked out again, and the engine never woken
+by its change. A conversion is stale when a source's
 destination revision moved since it was worked out
 (`AnyStateStorage.targetRevision`: the image's count of changed destination
 lanes, or every write where the value cannot be compared).

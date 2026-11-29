@@ -851,4 +851,93 @@ final class ConversionTests: XCTestCase {
         XCTAssertEqual(builds.count, 2, "the body read the source through the conversion")
         XCTAssertEqual(patch.properties[.text], .string("75%"), "and read the converted value afresh")
     }
+
+    /// Overlapping fields accept one compatible proposal, and an incompatible pair commits nothing to any owner.
+    func testOverlappingFieldsCommitTogetherOrLeaveEveryOwnerUntouched() {
+        let record = State(AliasedRecord())
+        let other = State(1.0)
+        let pair = Binding<Double>.multi(record.projectedValue.amount, record.projectedValue.alias)
+            .convert({ _, alias in alias }, back: { amount in (amount < 0 ? amount + 1 : amount, amount) })
+        let value = Binding<Double>.multi(pair, other.projectedValue)
+            .convert({ $0 + $1 }, back: { ($0 / 2, $0 / 2) })
+        var kept: [Double] = []
+        var otherWrites: [Double] = []
+        record.storage.keep = { kept.append($0.amount) }
+        other.storage.keep = { otherWrites.append($0) }
+
+        value.wrappedValue = 12
+        XCTAssertEqual(kept, [6])
+        XCTAssertEqual(otherWrites, [6])
+
+        value.wrappedValue = -8
+        XCTAssertEqual(kept, [6])
+        XCTAssertEqual(otherWrites, [6])
+        XCTAssertEqual(record.wrappedValue.amount, 6)
+        XCTAssertEqual(other.wrappedValue, 6)
+        XCTAssertEqual(value.wrappedValue, 12)
+    }
+
+    /// A read-only branch makes the combined channel refuse a movement before the writable branch takes a value.
+    func testAReadOnlyBranchRefusesTheWholeMovement() throws {
+        let left = State(2.0)
+        let right = State(3.0)
+        let readOnly = right.projectedValue.convert { $0 * 2 }
+        let sum = Binding<Double>.multi(left.projectedValue, readOnly)
+            .convert({ $0 + $1 }, back: { ($0 / 2, $0 / 2) })
+        let renders = Renders()
+        renders.render(Rectangle().width(sum).node)
+
+        let channel = try XCTUnwrap(sum.motionChannel)
+        let run = try channel.move(to: 20, .eased(.seconds(1)))
+        XCTAssertEqual(run.resultSoFar, .notStarted(.readOnlyConversion))
+        XCTAssertEqual(left.wrappedValue, 2)
+        XCTAssertEqual(right.wrappedValue, 3)
+        XCTAssertEqual(sum.wrappedValue, 8)
+        withExtendedLifetime(renders) {}
+    }
+
+    /// Writing a field of a converted result preserves the current sibling without registering the writer as a reader.
+    func testWritingAConvertedFieldCreatesNoReadDependency() {
+        let point = State(Point(x: 3, y: 7))
+        let converted = point.projectedValue.convert({ $0 }, back: { $0 })
+        point.wrappedValue.y = 9
+
+        let (_, reads) = ReadScope.collect { converted.x.wrappedValue = 5 }
+
+        XCTAssertEqual(point.wrappedValue, Point(x: 5, y: 9))
+        XCTAssertTrue(reads.isEmpty, "the field write subscribed its caller to the conversion or its source")
+    }
+
+    /// A command on a detached result invokes no inverse even after a new consumer attaches to the conversion.
+    func testAStaleConvertedChannelDoesNotInvokeTheWayBack() throws {
+        let source = State(2.0)
+        var proposed: [Double] = []
+        let result = source.projectedValue.convert({ $0 * 2 }, back: {
+            proposed.append($0)
+            return $0 / 2
+        })
+        let renders = Renders()
+        let shown = { stack([Rectangle().width(result).node], id: "root") }
+        renders.render(shown())
+        let previous = try XCTUnwrap(result.motionChannel)
+        renders.render(stack([], id: "root"))
+        XCTAssertNil(result.motionChannel)
+        renders.render(shown())
+
+        XCTAssertEqual(try previous.move(to: 10).resultSoFar, .notStarted(.noConsumer))
+        XCTAssertTrue(proposed.isEmpty)
+        XCTAssertEqual(source.wrappedValue, 2)
+
+        try XCTUnwrap(result.motionChannel).move(to: 12)
+        XCTAssertEqual(proposed, [12])
+        XCTAssertEqual(source.wrappedValue, 6)
+    }
+}
+
+private struct AliasedRecord {
+    var amount = 1.0
+    var alias: Double {
+        get { amount }
+        set { amount = newValue }
+    }
 }

@@ -8,6 +8,7 @@
 // closes with its last, and what stands between two channels is the destination alone: no speed, no place on
 // the way, no waiter left waiting.
 
+import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -210,4 +211,86 @@ final class ChannelLifetimeTests: XCTestCase {
             HostBoundary.report(lanes, updating: .frame, through: binding, at: time), "the report was refused",
             file: file, line: line)
     }
+
+    /// Removing the last sampler detaches its movement while a discrete property keeps receiving the destination.
+    func testADiscreteReceiverSurvivesTheLastChannelConsumersRemoval() throws {
+        let limit = State(10.0)
+        let binding = limit.projectedValue
+        let renders = Renders()
+        let slider = { Slider(1.0).maximum(binding).id("limit").node }
+        let sampler = Text("sample").engine(sampling: binding) { _, _ in .wait }.node
+        let patch = renders.render(stack([slider(), sampler], id: "root"))
+        let attachment = try XCTUnwrap(patch.children.first?.driven?.attachments[RangeElementContract.maximum.token])
+        let channel = try XCTUnwrap(binding.motionChannel)
+        let run = try channel.move(to: 15, .eased(.seconds(1)))
+        XCTAssertNil(run.resultSoFar)
+
+        renders.render(stack([slider()], id: "root"))
+        XCTAssertNil(binding.motionChannel)
+        XCTAssertEqual(run.resultSoFar, .detached)
+        XCTAssertEqual(try channel.move(to: 30).resultSoFar, .notStarted(.noConsumer))
+        XCTAssertEqual(limit.wrappedValue, 15)
+        limit.wrappedValue = 20
+        cycle(16)
+        XCTAssertEqual(HostBoundary.value(for: attachment), .lanes([20]))
+    }
+
+    /// Returning to the original model leaves its previous channel handle detached and permits a fresh command.
+    func testReturningToTheSameModelDoesNotReviveItsPreviousHandle() throws {
+        let first = Dial()
+        let second = Dial()
+        let owner = State(first)
+        let field = owner.projectedValue.level
+        let renders = Renders()
+        renders.render(Slider(field).node)
+        let original = try XCTUnwrap(field.motionChannel)
+        let run = try original.move(to: 0.7, .eased(.seconds(1)))
+
+        owner.wrappedValue = second
+        XCTAssertEqual(run.resultSoFar, .detached)
+        owner.wrappedValue = first
+        XCTAssertEqual(try original.move(to: 0.9).resultSoFar, .notStarted(.noConsumer))
+        XCTAssertThrowsError(try original.stop())
+        XCTAssertEqual(first.level, 0.7)
+        XCTAssertEqual(second.level, 0.2)
+        try XCTUnwrap(field.motionChannel).move(to: 0.5)
+        XCTAssertEqual(first.level, 0.5)
+    }
+
+    /// Retargeting a mounted law transfers it to the new binding while both receivers remain mounted.
+    func testRebindingALawTransfersItBetweenLiveChannels() throws {
+        let first = State(0.0)
+        let second = State(0.0)
+        let renders = Renders()
+        let declared = MotionLaw.eased(.seconds(2), curve: .linear)
+        func page(declaring binding: Binding<Double>) -> Node {
+            stack([
+                Rectangle().width(first.projectedValue).motionLaw(.none).id("first").node,
+                Rectangle().width(second.projectedValue).motionLaw(.none).id("second").node,
+                Text("law").motionLaw(declared, for: binding).id("law").node,
+            ], id: "root")
+        }
+        renders.render(page(declaring: first.projectedValue))
+        let firstChannel = try XCTUnwrap(first.projectedValue.motionChannel)
+        let secondChannel = try XCTUnwrap(second.projectedValue.motionChannel)
+        try firstChannel.move(to: 10)
+        try secondChannel.move(to: 20)
+        XCTAssertEqual(first.storage.channelLanes?.law, declared)
+        XCTAssertEqual(second.storage.channelLanes?.law, .inherited)
+
+        renders.render(page(declaring: second.projectedValue))
+        try firstChannel.move(to: 30)
+        try secondChannel.move(to: 40)
+        XCTAssertEqual(first.storage.channelLanes?.law, .inherited)
+        XCTAssertEqual(second.storage.channelLanes?.law, declared)
+    }
+
+    private func cycle(_ milliseconds: Double) {
+        _ = Renderer.shared.hostCycle(now: milliseconds, reducesMotion: false)
+    }
+}
+
+@MainActor @Observable
+private final class Dial {
+    var level = 0.2
 }

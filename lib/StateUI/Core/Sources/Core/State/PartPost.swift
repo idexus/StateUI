@@ -16,6 +16,8 @@ struct PartPost<Target: PostTarget>: PostEntry where Target.Value: Sendable {
 
     var replaces: Bool { value != nil }
 
+    var reads: Bool { !transforms.isEmpty }
+
     var steps: [any PostEntry] {
         (value.map { [PartPost(target: target, value: $0)] } ?? [])
             + transforms.map { PartPost(target: target, transforms: [$0]) }

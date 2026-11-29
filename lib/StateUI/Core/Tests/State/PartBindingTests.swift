@@ -708,9 +708,82 @@ final class PartBindingTests: XCTestCase {
         typed(tie, "typed")
         XCTAssertEqual(model.wrappedValue.name, "posted", "what the user typed is not written back")
     }
+
+    /// A binding into a slice keeps its collection index when the leading element disappears.
+    func testASliceBindingUsesTheCollectionsIndexSpace() {
+        let rows = State(["unused", "first", "second", "third"][1...])
+        let second = rows.projectedValue[2]
+        XCTAssertEqual(second.wrappedValue, "second")
+
+        rows.wrappedValue = rows.wrappedValue.dropFirst()
+        second.wrappedValue = "edited"
+        XCTAssertEqual(rows.wrappedValue.startIndex, 2)
+        XCTAssertEqual(Array(rows.wrappedValue), ["edited", "third"])
+        XCTAssertEqual(second.wrappedValue, "edited")
+
+        rows.wrappedValue = rows.wrappedValue.dropFirst()
+        XCTAssertEqual(second.wrappedValue, "edited")
+        second.wrappedValue = "late"
+        XCTAssertEqual(Array(rows.wrappedValue), ["third"])
+    }
+
+    /// A nil initial value is evaluated once and remains distinct from a value awaiting initialization.
+    func testAnOptionalStateCachesItsNilInitialValue() {
+        var calls = 0
+        func initial() -> String? {
+            calls += 1
+            return calls == 1 ? nil : "initialized twice"
+        }
+        let state = State(initial())
+
+        XCTAssertNil(state.wrappedValue)
+        XCTAssertNil(state.projectedValue.wrappedValue)
+        state.wrappedValue = "present"
+        state.projectedValue.wrappedValue = nil
+        XCTAssertNil(state.wrappedValue)
+        XCTAssertEqual(calls, 1)
+    }
+
+    /// After a reader switches positions it follows the new element and ignores writes to the previous one.
+    func testAnIndexedReaderChangesWhichWritesRebuildIt() {
+        let rows = State(["first", "second"])
+        let index = State(0)
+        let seen = ReadValues()
+        let renders = Renders()
+        renders.render(IndexedReader(rows: rows.projectedValue, index: index.projectedValue, seen: seen).node)
+
+        func revisit() {
+            let changes = Renderer.shared.pendingChanges
+            Renderer.shared.clearInvalidation()
+            renders.revisit(changed: changes)
+        }
+        index.wrappedValue = 1
+        revisit()
+        rows.projectedValue[0].wrappedValue = "old position"
+        revisit()
+        rows.projectedValue[1].wrappedValue = "new position"
+        revisit()
+        XCTAssertEqual(seen.values, ["first", "second", "new position"])
+    }
 }
 
 /// What a test holds as an element would: the sources a build made or found.
 private final class Holding {
     var sources: [AnyObject] = []
+}
+
+private final class ReadValues {
+    var values: [String] = []
+}
+
+private struct IndexedReader: View {
+    @Binding var rows: [String]
+    @Binding var index: Int
+    let seen: ReadValues
+
+    var body: some View {
+        let value = $rows[index].wrappedValue
+        seen.values.append(value)
+        return Text(value)
+    }
 }

@@ -11,6 +11,9 @@ struct EngineDeclaration {
     /// The states it follows by their channels: each state's channel has it for a consumer while its element stands.
     var consumes: [ConsumedChannel] = []
 
+    /// The conversions of the derived states it follows, held: its element wears them (channels.md).
+    var converting: [Conversion] = []
+
     /// The state it animates as its declared animator, weighed with what else views declare for that state.
     var animates: AnimatorDeclaration? = nil
 

@@ -37,9 +37,10 @@ extension HostPatch {
             merged.clearedProperties.removeAll { $0 == prop }
         }
 
+        // A value taken away carries its transition back where it rests, as it would alone.
         for prop in later.clearedProperties {
             merged.properties[prop] = nil
-            merged.describedMotions[prop] = nil
+            merged.describedMotions[prop] = fresh ? nil : later.describedMotions[prop]
 
             if !fresh, !merged.clearedProperties.contains(prop) {
                 merged.clearedProperties.append(prop)
@@ -97,8 +98,14 @@ extension HostChildrenUpdate {
         case .arranged(let laterPatches):
             let earlierPatches = earlier.patches
             return .arranged(laterPatches.map { child in
-                earlierPatches.first { $0.id == child.id }
-                    .map { $0.merging(child) } ?? child
+                if let before = earlierPatches.first(where: { $0.id == child.id }) { return before.merging(child) }
+                // A name the earlier arrangement let go and the later brings again is another element: the host may
+                // still hold the one that left under it, so it is built anew.
+                // Design: docs/design/core/identity-and-diffing.md#an-identity-that-comes-back
+                guard case .arranged = earlier, case .named = child.id else { return child }
+                var anew = child
+                anew.replace = true
+                return anew
             })
 
         case .changed(let laterPatches):

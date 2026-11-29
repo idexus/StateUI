@@ -75,8 +75,9 @@ struct LentPart<Value> {
     func write(_ value: Value) {
         let owner = whole.owner()
 
-        // A conversion's result is worked out of its sources as they stand: the part is laid in that.
-        if whole.derived { whole.record() }
+        // A conversion's result is worked out of its sources as they stand, a read recorded nowhere: the part is laid
+        // in that. Design: docs/design/core/state.md#reading-without-recording
+        if whole.derived { _ = ReadScope.collect(whole.record) }
         guard road.get(owner) != nil else {
             return complain("A write through a part of a state to an element its collection no longer has - "
                 + "the list shrank under it - was dropped. Hand the element's identity rather than its index.")

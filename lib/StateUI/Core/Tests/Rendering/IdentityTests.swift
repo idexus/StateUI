@@ -207,4 +207,96 @@ final class IdentityTests: XCTestCase {
 
         XCTAssertFalse(hasComplained("\"identityA\""))
     }
+
+    /// Unequal IDs with the same hash keep their own live handlers through insertion and reordering.
+    func testAHashCollisionDoesNotExchangeHandlers() throws {
+        let renders = Renders()
+        var heard: [Int] = []
+        func tree(_ numbers: [Int]) -> Node {
+            VStack {
+                ForEach(numbers.map { Collision(number: $0) }) { key in
+                    Button("\(key.number)").onClicked { heard.append(key.number) }
+                }
+            }.node
+        }
+        let first = renders.render(tree([7, 9]))
+        let seven = try XCTUnwrap(first.children.first)
+        let nine = try XCTUnwrap(first.children.last)
+        XCTAssertNotEqual(seven.id, nine.id)
+        let moved = renders.render(tree([9, 11, 7]))
+        XCTAssertEqual(moved.arrangement?.first, nine.id)
+        XCTAssertEqual(moved.arrangement?.last, seven.id)
+        XCTAssertTrue(renders.fire(try XCTUnwrap(nine.events?[.clicked])))
+        XCTAssertTrue(renders.fire(try XCTUnwrap(seven.events?[.clicked])))
+        XCTAssertEqual(heard, [9, 7])
+    }
+
+    /// Hand-written slots keep their positions among one another when the builder inserts both named and unnamed siblings.
+    func testPositionalChildrenIgnoreBuilderAndNamedSiblings() throws {
+        let renders = Renders()
+        func tree(expanded: Bool) -> Node {
+            var node = VStack {
+                if expanded {
+                    Text("conditional")
+                    Text("extra").id("named")
+                }
+                Text("stable")
+            }.node
+            node.children.append(Text("first slot").node)
+            node.children.append(Text("second slot").node)
+            return node
+        }
+        let first = renders.render(tree(expanded: false))
+        let ids = try XCTUnwrap(first.arrangement)
+        guard ids.count == 3 else { return XCTFail("Expected the builder child and two positional slots") }
+        let expanded = try XCTUnwrap(renders.render(tree(expanded: true)).arrangement)
+        XCTAssertEqual(Array(expanded.dropFirst()), [.named("named"), ids[0], ids[1], ids[2]])
+        XCTAssertEqual(renders.render(tree(expanded: false)).arrangement, ids)
+    }
+
+    /// A change of transition identity updates the presentation of a named control while its handler stays live.
+    func testChangingTheTransitionIdentityKeepsTheControlHandler() throws {
+        let renders = Renders()
+        var heard: [String] = []
+        func tree(_ name: String) -> Node {
+            VStack { Button("Open").id("button").transitionID(name).onClicked { heard.append(name) } }.node
+        }
+        let first = try XCTUnwrap(renders.render(tree("thumbnail")).child("button"))
+        let handler = try XCTUnwrap(first.events?[.clicked])
+        let oldTransition = try XCTUnwrap(first.properties[.transitionID])
+        let next = try XCTUnwrap(renders.render(tree("card")).child("button"))
+        XCTAssertNotEqual(try XCTUnwrap(next.properties[.transitionID]), oldTransition)
+        XCTAssertFalse(next.replace)
+        XCTAssertTrue(renders.fire(handler))
+        XCTAssertEqual(heard, ["card"])
+    }
+
+    /// Reusing a sibling's name and aim after removal never routes a late event from its previous life to the new control.
+    func testANamedControlCanRegainItsAimWithoutRegainingItsHandler() throws {
+        let renders = Renders()
+        let aim = Aim(Button.self)
+        var heard: [Int] = []
+        func tree(_ generation: Int?) -> Node {
+            VStack {
+                if let generation {
+                    Button("Go").id("action").aim(aim).onClicked { heard.append(generation) }
+                }
+            }.node
+        }
+        let first = try XCTUnwrap(renders.render(tree(1)).child("action")?.events?[.clicked])
+        let place = try XCTUnwrap(aim.place)
+        XCTAssertEqual(renders.render(tree(nil)).arrangement, [])
+        XCTAssertNil(aim.place, "its view gone, the aim is on none")
+        XCTAssertFalse(renders.fire(first))
+        let next = try XCTUnwrap(renders.render(tree(2)).child("action")?.events?[.clicked])
+        XCTAssertEqual(aim.place, place)
+        XCTAssertFalse(renders.fire(first))
+        XCTAssertTrue(renders.fire(next))
+        XCTAssertEqual(heard, [2])
+    }
+}
+
+private struct Collision: Hashable {
+    let number: Int
+    func hash(into hasher: inout Hasher) { hasher.combine(0) }
 }

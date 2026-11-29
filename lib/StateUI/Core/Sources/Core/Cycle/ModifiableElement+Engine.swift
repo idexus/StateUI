@@ -33,9 +33,13 @@ extension ModifiableElement {
         _ run: @escaping @MainActor (EngineCycle) -> Void
     ) -> Modified {
         var follows = [first.followed]
-        for storage in repeat (each more).followed { follows.append(storage) }
+        var converting = [first.storage.conversion]
+        for binding in repeat each more {
+            follows.append(binding.followed)
+            converting.append(binding.storage.conversion)
+        }
 
-        return engine(follows, priority: priority) { cycle in
+        return engine(follows, converting: converting.compactMap { $0 }, priority: priority) { cycle in
             run(cycle)
             return .wait
         }
@@ -71,18 +75,23 @@ extension ModifiableElement {
         _ run: @escaping @MainActor (EngineCycle) -> EngineAnswer
     ) -> Modified {
         var follows: [any EngineWatch] = []
-        for storage in repeat (each tracking).followed { follows.append(storage) }
+        var converting: [Conversion] = []
+        for binding in repeat each tracking {
+            follows.append(binding.followed)
+            if let conversion = binding.storage.conversion { converting.append(conversion) }
+        }
 
-        return engine(follows, priority: priority, run)
+        return engine(follows, converting: converting, priority: priority, run)
     }
 
     /// Registers an engine woken by the writes of the states it `follows`, a consumer of the channels it `consumes`.
     func engine(
-        _ follows: [any EngineWatch], consuming consumes: [ConsumedChannel] = [], priority: Double,
-        _ run: @escaping @MainActor (EngineCycle) -> EngineAnswer
+        _ follows: [any EngineWatch], consuming consumes: [ConsumedChannel] = [], converting: [Conversion] = [],
+        priority: Double, _ run: @escaping @MainActor (EngineCycle) -> EngineAnswer
     ) -> Modified {
         modified {
-            $0.engines.append(EngineDeclaration(follows: follows, consumes: consumes, priority: priority, run: run))
+            $0.engines.append(EngineDeclaration(
+                follows: follows, consumes: consumes, converting: converting, priority: priority, run: run))
         }
     }
 }

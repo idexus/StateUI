@@ -1104,4 +1104,111 @@ final class CycleTests: XCTestCase {
             arms the engine again
             """)
     }
+
+    /// An equal write to an indexed field wakes its follower once, and the follower's own write lets it sleep.
+    func testAnEngineFollowingAnIndexedFieldHearsEqualExternalWrites() {
+        let rows = State([Entry(count: 1), Entry(count: 9)])
+        let field = rows.projectedValue[0].count
+        let renders = Renders()
+        var heard: [Int] = []
+        renders.render(Text("count").engine(following: field) { _ in
+            let before = field.wrappedValue
+            heard.append(before)
+            field.wrappedValue = before + 1
+        }.node)
+        cycle(0)
+        rows.projectedValue[1].count.wrappedValue = 10
+        cycle(16)
+        XCTAssertEqual(heard, [1])
+
+        field.wrappedValue = 2
+        cycle(32)
+        cycle(48)
+        XCTAssertEqual(heard, [1, 2])
+        XCTAssertEqual(rows.wrappedValue.map(\.count), [3, 10])
+    }
+
+    /// An engine following a converted destination wakes when the result changes even when no control displays it.
+    func testAnEngineAloneFollowsAChangedConvertedDestination() {
+        let left = State(2.0)
+        let right = State(3.0)
+        let sum = Binding<Double>.multi(left.projectedValue, right.projectedValue).convert { $0 + $1 }
+        let renders = Renders()
+        var heard: [Double] = []
+        renders.render(Text("sum").engine(following: sum) { _ in
+            heard.append(sum.wrappedValue)
+        }.node)
+        cycle(0)
+        XCTAssertEqual(heard, [5])
+
+        left.wrappedValue = 4
+        right.wrappedValue = 1
+        cycle(16)
+        XCTAssertEqual(heard, [5], "the result still equals five")
+
+        right.wrappedValue = 4
+        cycle(32)
+        cycle(48)
+        XCTAssertEqual(heard, [5, 8], "the engine follows the derived destination")
+    }
+
+    /// A waiting sampler runs once when only the reported destination changes.
+    func testAChangedSampleDestinationAloneWakesTheEngineOnce() throws {
+        let width = State(20.0)
+        let renders = Renders()
+        var heard: [MotionSample<Double>] = []
+        renders.render(Text("width").engine(sampling: width.projectedValue) { _, sample in
+            heard.append(sample)
+            return .wait
+        }.node)
+        cycle(0)
+        let (attachment, initial) = try XCTUnwrap(HostAnimatorReport.standing(width.number))
+        XCTAssertTrue(HostBoundary.report(initial, updating: .position, through: attachment, at: 16, origin: .program))
+        cycle(16)
+        let retargeted = HostChannelLanes(
+            value: initial.value, destination: [80], velocity: initial.velocity,
+            law: initial.law, completion: initial.completion, stopped: initial.stopped)
+        for time in [32.0, 48.0] {
+            XCTAssertTrue(HostBoundary.report(retargeted, updating: .destination, through: attachment, at: time, origin: .program))
+            cycle(time)
+        }
+        XCTAssertEqual(heard, [
+            MotionSample(value: 20, destination: 20, velocity: 0, time: .milliseconds(16)),
+            MotionSample(value: 20, destination: 80, velocity: 0, time: .milliseconds(32)),
+        ])
+    }
+
+    /// Removing an engine discards its queued wake even if the same view identity returns before the next frame.
+    func testAReturningViewCannotRunThePreviousEnginesQueuedWake() {
+        let old = State(0)
+        let new = State(10)
+        let renders = Renders()
+        var heard: [Int] = []
+        func page(_ input: Binding<Int>) -> Node {
+            stack([Text("read").engine(following: input) { _ in
+                heard.append(input.wrappedValue)
+            }.transition(.symmetric(.opacity)).id("reader").node], id: "root")
+        }
+        renders.render(page(old.projectedValue))
+        cycle(0)
+        old.wrappedValue = 1
+        renders.render(stack([], id: "root"))
+        renders.render(page(new.projectedValue))
+        cycle(16)
+
+        old.wrappedValue = 2
+        cycle(32)
+        new.wrappedValue = 11
+        cycle(48)
+        XCTAssertEqual(heard, [0, 10, 11])
+    }
+
+    private func cycle(_ milliseconds: Double) {
+        _ = Renderer.shared.hostCycle(now: milliseconds, reducesMotion: false)
+    }
 }
+
+private struct Entry {
+    var count: Int
+}
+

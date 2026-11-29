@@ -48,10 +48,13 @@ final class Mailroom: Sendable {
         onward?.post(value, through: target, order: order)
     }
 
-    /// Drops what waits for `part` and for every part of it - back to the last change waiting of a whole it is a
-    /// part of, which reads what was posted before it: a value posted since replaces nothing that change is owed.
+    /// Drops what waits for `part` and for every part of it - back to the last entry of a whole it is shown a part
+    /// of, or the last change of a part not shown to be one of its own, which may be its whole by other steps: what
+    /// reads what was posted before it is owed it, and a value posted since replaces none of that.
     private static func drop(whatWaitsFor part: PartPath?, from entries: inout [any PostEntry]) {
-        let reader = entries.lastIndex { !PartPath.covers(part, $0.part) && PartPath.covers($0.part, part) }
+        let reader = entries.lastIndex { entry in
+            !PartPath.covers(part, entry.part) && (PartPath.covers(entry.part, part) || entry.reads)
+        }
         let first = reader.map { $0 + 1 } ?? 0
 
         entries = Array(entries[..<first]) + entries[first...].filter { !PartPath.covers(part, $0.part) }

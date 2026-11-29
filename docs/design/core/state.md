@@ -172,7 +172,10 @@ one key path, so `$a.b.c` and `$a[dynamicMember: \.b.c]` are one part, while
 entry, and a child handed the second is described again rather than carried
 with the first. The steps as written stay beside it for a post, which
 replaces what waits for a part only where the cover shows - a part reached by
-other steps than its whole's keeps its place in the order instead.
+other steps than its whole's keeps its place in the order instead, and a
+change waiting for a part not shown to be one of the posted part's own - its
+whole, perhaps, written `$a[dynamicMember: \.b]` - stops the drop as a change
+of its whole does: it is owed what was posted before it.
 
 A road past an object - `$basket.note`, a class's property, or a struct's
 that holds a class - writes straight into the object both sides hold (Swift

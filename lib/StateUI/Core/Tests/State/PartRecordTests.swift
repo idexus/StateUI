@@ -241,4 +241,37 @@ final class PartRecordTests: XCTestCase {
         XCTAssertNil(adopted, "the conversion keeps the adopted state")
         _ = kept
     }
+
+    /// A posted transform on a parent reads the child value posted before it through a different key-path spelling.
+    func testAPostedParentTransformSeesTheEarlierChildAcrossKeyPathSpellings() async {
+        let book = State(Book())
+        let text = book.projectedValue.page.line.text
+        let line = book.projectedValue[dynamicMember: \.page.line]
+
+        text.post("first")
+        line.post { line in
+            var edited = line
+            edited.copy = line.text
+            return edited
+        }
+        text.post("last")
+        await settle()
+
+        XCTAssertEqual(book.wrappedValue.page.line.text, "last")
+        XCTAssertEqual(book.wrappedValue.page.line.copy, "first")
+    }
 }
+
+private struct Book: Sendable {
+    var page = Page()
+
+    struct Page: Sendable {
+        var line = Line()
+    }
+
+    struct Line: Sendable {
+        var text = "initial"
+        var copy = ""
+    }
+}
+

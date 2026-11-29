@@ -14,6 +14,9 @@ protocol PostEntry: Sendable {
     /// Whether its first step is a value, which replaces what waited before it for its part.
     var replaces: Bool { get }
 
+    /// Whether a change is among its steps: it reads its part as what was posted before it left it.
+    var reads: Bool { get }
+
     /// Each of its steps as an entry of its own, in order.
     var steps: [any PostEntry] { get }
 
