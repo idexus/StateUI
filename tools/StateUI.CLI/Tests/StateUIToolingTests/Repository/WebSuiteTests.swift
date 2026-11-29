@@ -20,6 +20,13 @@ final class WebSuiteTests: XCTestCase {
         XCTAssertTrue(browser.contains("StateUIWebTests.WebLookTests"))
     }
 
+    /// Every family, as `conformance run --all` asks for the class whole, runs each in a program of its own: one
+    /// program holding them all strands the handlers its later families resume.
+    func testEveryFamilyRunsApartWhenTheClassIsAskedWhole() {
+        XCTAssertTrue(WebSuite.split(listed, filter: ConformanceRun.filter(for: .web, families: nil)) == ([], [
+            "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testSlider"]))
+    }
+
     /// A filter names a family, a class or a test, which runs where it belongs.
     func testAFilterRunsWhereItBelongs() {
         XCTAssertTrue(WebSuite.split(listed, filter: "Button") == ([], ["StateUIWebTests.WebConformanceTests/testButton"]))

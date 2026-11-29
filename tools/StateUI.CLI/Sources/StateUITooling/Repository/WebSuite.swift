@@ -107,6 +107,12 @@ struct WebSuite {
         var node: [String] = []
         var browser: [String] = []
         for name in filter.split(separator: ",").map({ $0.trimmingCharacters(in: .whitespaces) }) where !name.isEmpty {
+            // The conformance class whole is every family, each a program of its own, as an unfiltered run has them:
+            // one program holding them all strands the handlers its later families resume.
+            if "StateUIWebTests.\(name)" == conformance || name == conformance {
+                browser += listed.filter { $0.hasPrefix(conformance + "/") }
+                continue
+            }
             // A family's name selects its test, or each of its parts: `testVisualElement1`, …
             let family = listed.filter { test in
                 test.hasPrefix("\(conformance)/test\(name)") && test.dropFirst("\(conformance)/test\(name)".count).allSatisfy(\.isNumber)
