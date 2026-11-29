@@ -208,6 +208,17 @@ final class InspectionTests: XCTestCase {
 
     // MARK: - As text
 
+    /// An inspector's pause holds what it shows, never the host's log: taking the passes as text records for good,
+    /// through a pause as through a close.
+    func testAPauseKeepsRecordingWhileTheHostLogs() {
+        Inspection.logging = true
+        InspectorModel.shared.windows = 1
+        InspectorModel.shared.pause()
+        defer { if InspectorModel.shared.paused { InspectorModel.shared.pause() } }
+
+        XCTAssertTrue(Inspection.recording, "a pause stopped the host's log")
+    }
+
     /// A pass is written out as text once the host has said what applying it
     /// cost - what the host prints for `STATEUI_INSPECT=1` - and taken once.
     func testAPassIsWrittenOutOnceTheHostReportsOnIt() throws {

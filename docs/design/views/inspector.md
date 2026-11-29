@@ -82,4 +82,6 @@ drawing itself; where it docks is its scene's (`dockedInspector`), so a pass
 that docks or moves it is kept. It is built again at most once per
 `Inspector.pace` milliseconds however fast the application renders. Nothing is
 recorded while every inspector is closed or paused, so an application that
-offers one costs nothing until somebody looks.
+offers one costs nothing until somebody looks - unless the host takes the
+passes as text for its diagnostic log, which records for good from its first
+ask, through a pause and a close alike.

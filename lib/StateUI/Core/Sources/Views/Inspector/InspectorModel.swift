@@ -42,10 +42,11 @@ final class InspectorModel {
     /// Whether any inspector shows, docked or in a window.
     var showing: Bool { !places.isEmpty || windows > 0 }
 
-    /// Holds recording, or takes it up again.
+    /// Holds recording, or takes it up again - never the host's log, which records for good once it takes the
+    /// passes as text.
     func pause() {
         paused.toggle()
-        Inspection.recording = !paused && showing
+        Inspection.recording = Inspection.logging || (!paused && showing)
     }
 
     /// Forgets every render.
