@@ -267,7 +267,7 @@ These surfaces lack an honest native counterpart on at least one target:
 - `TabView`: Android Views has no framework tab bar; Web has no tab element.
 - `SplitView`: Android Views has no framework drawer or split pane, so its host lays out its own; Web has no native pane.
 - `Sheet`: Android Views has no modal page presentation, so its host slides a sheet over the activity; WinUI 3 shows one `ContentDialog` at a time, so its host stacks sheets of a dialog's look over the window.
-- The application's name and mark in the bar - its name from its manifest (`ApplicationInfo.name`) and its mark from `Resources/AppIcon`, beside each page's own `.pageTitle`: UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the mark before the application's name in its bar, and the browser's tab shows the site's icon.
+- The application's name and mark in the bar - its name from its manifest (`ApplicationInfo.name`) and its mark from `Resources/AppIcon`, beside each page's own `.pageTitle` and `.pageIcon` - a tab shows its page's icon, and a sidebar's page that gives no title shows the application's name: UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the mark before the application's name in its bar, and the browser's tab shows the site's icon.
 - Menus: Android Views has no menu bar, so a menu bar's menus join the bar's overflow; Web has no native menu element.
 - `Grid`: AppKit, UIKit, and GTK 4 have no container with star and auto tracks.
 - `CheckBox`: UIKit has no check box.
@@ -276,7 +276,7 @@ These surfaces lack an honest native counterpart on at least one target:
 - `TimePicker`: GTK 4 has no time picker; its host sets a time as GNOME's applications do, with spin buttons.
 - `Switch`: Web has no switch element; AppKit's, UIKit's and GTK 4's switch says no words, so their hosts set its words beside it.
 - `Spinner`: Web has no spinner - an indeterminate `<progress>` draws a bar - so its host draws a ring.
-- `Map` / `MapMarker`: Android Views, WinUI 3, GTK 4 and Web have no map of the platform's own - Google Play services, Azure Maps and libshumate each need a provider and its key, and the DOM has no map element - so the application registers its own with the host, the pins as the map's children.
+- `Map` / `MapMarker`: Android Views, WinUI 3, GTK 4 and Web have no map of the platform's own - Google Play services, Azure Maps and libshumate each need a provider and its key, and the DOM has no map element - so the application registers its own with the host, the markers as the map's children.
 - `ItemsView`: Android Views depends on AndroidX `RecyclerView`; Web has no native virtualized list.
 - `WebView`: WinUI 3 and GTK 4 depend on an engine their toolkit does not ship - the WebView2 runtime, WebKitGTK - so their web view is a backend the application registers (`lib/Backends`); Web cannot observe navigation or set a user agent in a cross-origin `<iframe>`.
 
@@ -311,7 +311,7 @@ claimed for any host.
 - `device.battery`: `chargeLevel`, `state`, `powerSource`, `energySaver`
 - `device.connectivity`: `networkAccess`, `transports`
 - `device.display`: `width`, `height`, `density`, `orientation`, `rotation`, `refreshRate`
-- `device.info`: `formFactor`, `platform`, `model`, `manufacturer`, `name`, `platformVersion`, `isVirtual`
+- `device.info`: `formFactor`, `platform`, `model`, `manufacturer`, `name`, `platformVersion`, `isVirtual`, `architecture`
 - `locale`: `language`, `languages`, `timeZone`, `uses24HourClock`, `firstDayOfWeek`, `isMetric`, `writingDirection`
 - `application.info`: `name`, `packageName`, `version`, `build`, `libraryVersion`, `theme`, `accentColor`
 - `application`: `phase`

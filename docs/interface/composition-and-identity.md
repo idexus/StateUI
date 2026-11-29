@@ -416,9 +416,11 @@ When an application hands the library something it cannot use - a gallery's
 fade of 1.4, a write from a run that a later event, or its element leaving,
 superseded - the library carries on
 with what it can use and says so once per process - in the host's log, where
-the host keeps one, else on the standard output. An application routes those
-complaints to its own log or crash reporter, each on the thread that
-complained:
+the host keeps one, else on the standard output. What no value can mend stops
+the application instead: one persistent key's name given two types
+([Persistent state](../concepts/state-and-reactivity.md#persistent-state)).
+An application routes those complaints to its own log or crash reporter, each
+on the thread that complained:
 
 ```swift
 struct LoggingApp: Application {

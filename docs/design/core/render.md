@@ -112,14 +112,14 @@ Every handler runs on `MainActor`, inside a task, which gives it somewhere to
 suspend. There are three ways in, one path each:
 
 ```text
-  start(registration)  an event the host dispatched: the payload is read NOW,
+  start(handlers)      an event the host dispatched: the payload is read NOW,
                        each of the event's handlers handed to its gate's
                        GateRuns, which starts a run as the gate says (runs.md)
-  run(fired)           a handler a render's walk found, started in a settle
+  run(found)           a handler a render's walk found, started in a settle
                        pass through its gate, under an owner its element's
                        ElementRuns keep; a farewell (.onDestroying) through
                        begin, a plain Task.immediate with no run
-  queue(fired)         a handler found with no settle pass left: libraryTask,
+  queue(found)         a handler found with no settle pass left: libraryTask,
                        a later turn of the UI thread
 ```
 

@@ -101,7 +101,7 @@ tree at all - can both wear them; a line's height is a paragraph's, so
 `LineHeightElement` is worn by `Text` alone.
 
 There are two text tiers because some controls color text they do not own. A
-Picker shows the chosen item, and a DatePicker and a TimePicker format a value:
+Picker shows the selected option, and a DatePicker and a TimePicker format a value:
 each carries `textColor` through `TextColorElement`, and
 only a control that says something of its own wears `TextualElement`, which adds
 the text and its case. Changing the case of a formatted picker value would be

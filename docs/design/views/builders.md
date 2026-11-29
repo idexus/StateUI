@@ -146,16 +146,19 @@ so its views are built only when the differ reaches the container.
 ## Menus collect without keys
 
 `MenuBuilder` collects `MenuEntries`, and its expressions are a menu's entries
-alone - a `MenuItem`, a `Menu`, a `MenuSeparator`, a list of items - so a view
+alone - a `MenuItem`, a `MenuToggle`, a `Menu`, a `MenuSeparator`, a list of
+items or of toggles - so a view
 in a menu does not compile; what it hands a menu is typed, never a list of
 `any`. A list of views written as an array is no `Views` either: a list of
 views is a `ForEach` over data, or the statements of a builder. `if` and `if/else` work in a menu, and a plain `for`
 does not. It records no path. An entry is matched by its `.id()` and otherwise
 by its position, so an `if` whose entry comes and goes re-matches every entry
 below it against a different one. An entry standing beside a conditional, and
-each of a list of entries that changes, wants an id. `MenuBarBuilder`, `ToolbarBuilder`, `TextSpanBuilder` and `MapMarkerBuilder`
-collect one type each - a `Menu`, a `ToolbarButton`, a `TextSpan`, a `MapMarker` - the
-same way, an array of them standing for a loop.
+each of a list of entries that changes, wants an id. `MenuBarBuilder`, `TextSpanBuilder` and `MapMarkerBuilder`
+collect one type each - a `Menu`, a `TextSpan`, a `MapMarker` - and
+`ToolbarBuilder` a bar's items - a `ToolbarButton`, a `ToolbarToggle`, a
+`ToolbarLabel` - and its `ToolbarGroup`s, the same way, an array of them
+standing for a loop.
 
 ## Scenes and styles
 

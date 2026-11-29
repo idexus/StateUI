@@ -1,7 +1,7 @@
 # Motion
 
 UIKit draws a change that travels frame by frame, as every host does ([motion
-in the runtime](../../host/motion.md)): the host layer walks each value on the
+in the runtime](../../host/motion.md)): the host layer animates each value on the
 display link's frames, and the element puts each frame's value on its view.
 The element answers what it moves from the host layer's surface ([what
 travels](../../host/motion.md#what-travels)); UIKit's own animations are never

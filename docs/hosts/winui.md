@@ -245,11 +245,12 @@ no map of its own, and a map needs a provider and its key, so the host makes
 neither (`byApplication` in `WinUIRealization.swift`), and the
 [platform contract](../platform-contract.md#reading-the-matrix) marks them 🧩.
 What the user sees there is the application's own registration. The
-`WebView` is a backend, as [Requirements](#requirements) says: the
-application's manifest depends on the package `lib/Backends/WebView.WinUI` by
-its path and its WinUI head on that package's `StateUIWebViewWinUI`, and the
-head calls `WinUIWebViewBackend.register()` before `WinUIHost.run()`, as
-the Gallery's does. Until then the host realizes no web view.
+`WebView` is a backend, as [Requirements](#requirements) says: the WinUI head's
+manifest, `Platforms/WinUI/Package.swift`, depends on the package
+`lib/Backends/WebView.WinUI` by its path from the head and its executable on
+that package's `StateUIWebViewWinUI`, and the head calls
+`WinUIWebViewBackend.register()` before `WinUIHost.run()`, as the Gallery's
+does. Until then the host realizes no web view.
 
 ### An act
 

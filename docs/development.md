@@ -474,8 +474,8 @@ matters; a deliberate change updates the assertion that states it.
 
 The documentation examples are another executable check. Every exact
 `swift` fence in `README.md` and the handbook under `docs/` - the design notes
-of `docs/design/` aside, which hold no application code - is type-checked by
-the Gallery's `DocumentationExamplesTests`.
+of `docs/design/` and the pictures of `docs/assets/` aside, which hold no
+application code - is type-checked by the Gallery's `DocumentationExamplesTests`.
 Mark a deliberately partial declaration or manifest as `swift quote`; keep
 copyable application examples as plain `swift` so API drift fails visibly.
 
@@ -505,8 +505,10 @@ The core's suite also guards the project itself, in
   library and nothing of its own;
 - `HeldByNumberTests` - every number a host hands out is the process's one
   count's, and what a host holds by number stands in the shared tables;
-- `DesignNotesTests` - every `Design:` reference in a source names a note and
-  a heading that exist, and in each directory it holds, comments stay under
+- `DesignNotesTests` - every `Design:` reference in the library's, the hosts',
+  the backends', the tool's and the test sources names a note and a heading
+  that exist, and in the sources of the library, the host layer, every host
+  and backend, the conformance runner and the tool, comments stay under
   30% of each file's lines - or within eight lines, where 30% is fewer - a
   public declaration's `///` and the license header not counted;
 - `NativeProjectTests` - each host package and head keeps its shape, and

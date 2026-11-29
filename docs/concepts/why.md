@@ -262,7 +262,7 @@ time - an array of `any View` placed as views among them, and a menu's
 entries handed over as a list of `any`. Where a program chooses a view at run
 time - one of several pages kept in an array - it erases the type itself,
 explicitly, with `AnyView`; the library takes `some View` everywhere else. The
-one list of `any` that stands is a contract's `members`: metadata of members
+lists of `any` that stand are a contract's `members` and its `tiers`: metadata
 of different types, never a view.
 
 ## A mistake is refused by its type, or said once
@@ -272,7 +272,9 @@ with no gate, a write to a fact the host owns, a style key of another control.
 Where only running can tell, the library carries on with what it can use and
 says so once, naming what and where - a repeated identity, a whole number past
 2^53, and in a debug build a write
-built on a value another wrote while the handler waited. An application routes
+built on a value another wrote while the handler waited. What no value can
+mend stops the application instead: one persistent key's name given two
+types, since the store holds one value under a name. An application routes
 what the library says to its own log
 ([Complaints](../interface/composition-and-identity.md#complaints)).
 

@@ -29,7 +29,7 @@ as a landed render does.
   DebugInspector ──page──▶ InspectorPage                        in a window of its own
         │
         ▼
-  InspectorView: head (actions) · summary line · list of renders · chosen render's tree
+  InspectorView: head (actions) · summary line · list of renders · selected render's tree
                  · or the complaints said
 ```
 

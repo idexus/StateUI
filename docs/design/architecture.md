@@ -8,7 +8,8 @@ the packages, what crosses between them, and where each part of the work runs.
 ## The packages
 
 ```text
-  apps/<App>                              one Swift package per application
+  apps/<App>                              the application's Swift package;
+                                          each head beneath it a package of its own
     Sources/                              views, @State, handlers, engines
     Platforms/AppKit                      the AppKit head: an executable
     Platforms/UIKit                       the UIKit head: an application bundle
@@ -108,7 +109,7 @@ frame, and never computes again what the core decides.
 ```
 
 A state's value is the destination ([channels](core/channels.md)): nothing in
-the core walks a bound state toward it, and what the core knows of where it
+the core animates a bound state toward it, and what the core knows of where it
 stands is what the host layer reported on its last frame. The host layer owns
 that standing value, its speed and the runs carrying it
 ([motion in the runtime](host/motion.md)), with one clock and one animator, so

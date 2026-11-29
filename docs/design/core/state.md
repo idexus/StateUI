@@ -400,7 +400,7 @@ stays the value's, numbered or not, and the channel has an image of its own;
 a value image asked for after the channel one is made then. Nothing is reshaped.
 Each image counts its own consumers, so a channel stands while a presentation
 receiver does - the slider's maximum alone opens none - and a write with
-nothing to walk it lands. A model exchanged renews both.
+nothing to animate it lands. A model exchanged renews both.
 
 A feed is the exception. The host writes it - what an element's own host
 measures - so it stands beside no channel image, and a state handed to both is
@@ -423,7 +423,7 @@ names it lists, and any other member would arrive as a number.
 
 Text is no `LaneValue`: it has no lanes, and it goes through the text door
 alone. `plain` and the lane form of `setValue(_:on:as:)` refuse it by type;
-its own form takes `.oneWay` and `.twoWay` alone - words are never walked and
+its own form takes `.oneWay` and `.twoWay` alone - words are never animated and
 never fed.
 
 ## Three protocols, three capabilities
@@ -495,7 +495,7 @@ theme in force too, so a theme turning changes the bytes and the host shows
 the other half. A material, a color pair and the accent are each a value
 wearing the theme (`ThemedValue`): the storage keeps it whole and the
 element handing it on reads the theme, as for a color pair above. A material
-is shown as it stands, never walked: `.background($material)` is a plain
+is shown as it stands, never animated: `.background($material)` is a plain
 channel, while `.background($color)` stays a channel the host animates.
 Lanes that are no material - a kind, a count or a choice that is no whole
 number, or none a material has, or more than the lanes hold - read as nil, so

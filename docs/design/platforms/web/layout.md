@@ -12,8 +12,10 @@ A stack is a flexbox along its axis, its spacing the flexbox's gap along that
 axis and its padding the element's own. A page, and the window's room, is a grid of one
 cell that its one child stands in. A child of a stack takes its natural size
 along the stack and does not shrink: a stack offers its children no less than
-they need, as the host layer's stack does - but for a label in a row, which
-gives up its words' width where the row is short of room (below).
+they need, as the host layer's stack does - but for a label in a row stating
+no width of its own, which gives up its words' width where the row is short
+of room, and a spacer or a child that grows, which takes a share of the room
+the others leave (below).
 
 ## A row that wraps
 
@@ -42,10 +44,12 @@ which would stand a filling shape at nothing. The least size a control's look gi
 field's, a slider's - is its own size, and yields where the tree states a
 size or a most, where the child fills its slot and in an area: CSS's least
 wins over a stated size, so a button stated 30 high stood 36. A label in a
-row shrinks by its natural width down to nothing (`flex: 0 1 auto`,
-`min-width: 0`), so a row short of room takes it from its words as the host
-layer's arithmetic does elsewhere (host/layout.md, a row short of room); every
-other child of a stack keeps its own (`flex: none`). A hidden child
+row stating no width of its own shrinks by its natural width down to nothing
+(`flex: 0 1 auto`, `min-width: 0`), so a row short of room takes it from its
+words as the host layer's arithmetic does elsewhere (host/layout.md, a row
+short of room); a spacer, or a child that grows along the stack and states no
+length there, takes an equal share of the room its siblings leave
+(`flex: 1 1 0`); every other child of a stack keeps its own (`flex: none`). A hidden child
 is `hidden`, which takes it out of the layout: it takes no room and no
 spacing.
 

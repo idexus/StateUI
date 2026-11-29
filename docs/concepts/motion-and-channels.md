@@ -465,9 +465,10 @@ the engine moves ends its one movement whole, and a stop of an axis at rest
 stops nothing.
 
 A `MotionChannel` stands for the channel it was taken on and keeps nothing
-alive. Kept past the last view showing the state, it refuses - `move` answers
-`.notStarted(.noConsumer)` with nothing written, `stop` throws - and the
-channel the state has when it is shown again is asked for again. So it is
+alive. Kept past the state's last consumer (a view showing it, an engine
+sampling it), it refuses - `move` answers `.notStarted(.noConsumer)` with
+nothing written, `stop` throws - and the channel the state has once it is
+consumed again is asked for again. So it is
 with a field of a model once the model was exchanged for another, though the
 first came back, and with a position of a list once the list lost it: what
 moved there ended `.detached`, and what stands there now has a channel of its
@@ -714,8 +715,9 @@ struct CardTitle: View {
 One view leaves and one comes: where a transition id stands on more than one
 view of the page, in its scope, as the change runs - two leaving, two coming,
 or another one staying - none takes over from another. Each comes by its own
-transition, and StateUI says once, on the standard output or where
-`Complaints.route` sends it, which id it was.
+transition, and StateUI says once which id it was - where
+`Complaints.route` sends it, else to the host's log, else on the standard
+output.
 
 The entry moves under the entering view's own `.motionLaw(_:)`, else the
 application's. Where the layout that held the leaving view keeps a view that

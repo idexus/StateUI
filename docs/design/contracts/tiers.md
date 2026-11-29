@@ -134,7 +134,7 @@ Swift protocols behind them refine each other.
   FocusElement         Button, CheckBox, ColorPicker, DatePicker, ItemsView,
                        Link, Picker, ScrollView, Slider, Stepper, Switch,
                        TimePicker, WebView, every TextInput
-  PageElement          NavigationStack, Page, SplitView, TabView
+  PageElement          NavigationStack, Page, TabView
   BarElement           NavigationStack, SplitView, TabView
   PresentedElement     Popover, Sheet
   SessionElement       Scene, Window
@@ -179,4 +179,6 @@ property a button carries, and nothing else. A page
 and a page arrangement say their title and icon under the same keys, so both
 wear `PageElement`, which wears only `BackgroundElement` and `IconElement`: a
 page carries its title, its ground and its icon and no other value an element
-carries.
+carries. A split view wears none: it stands only at a window's or a sheet's
+root, where nothing presents it as an item, and the pages in its panes say
+theirs.

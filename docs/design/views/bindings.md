@@ -173,8 +173,9 @@ A control's purpose value - a switch's state, a slider's value, a field's text,
 a picker's selection - is given in its initializer alone, as a value or as a
 state: `Switch($wifi)`, `TextField($name)`, `Slider(0.5)`,
 `Picker(sizes, selection: $size)`. No modifier writes it a second way, and no
-control is made without it but `Text()` of runs, `Surface()` and `Map()`, which
-have a meaning of their own; `CheckBox($a).isOn($b)` does not compile. One
+control is made without it but `Text()` of runs, `Surface()`, `Map()`, and
+`Button()` and `ToolbarButton()`, which an icon stands for - each with a
+meaning of its own; `CheckBox($a).isOn($b)` does not compile. One
 control's purpose value is a member every view has: a surface is made of its
 background, so `Surface(.gray)` and `Surface().background(.gray)` write one
 member, and a later `.background` value replaces a value the surface was
@@ -236,14 +237,14 @@ into several states at several rates; each reading has its own window.
 
 ## A finger takes a moving thumb
 
-A slider or a stepper carries its `Double` walked. An assignment
+A slider or a stepper carries its `Double` animated. An assignment
 (`volume = 1`) sends the thumb there under the element's motion, and
 `.motionLaw(.none)` on the slider lands it at once. A drag is written onto the
 channel's value and destination together, so nothing aims the thumb out from
 under the hand holding it; a report raised inside the host's own write is the
 host hearing itself, and is dropped. A finger that takes a thumb already moving
 ends the old animation where the user put it: its first report zeroes the
-velocity and resumes an awaiting move with `false`.
+velocity and resumes an awaiting move with `.superseded`.
 
 A reading that keeps up with every report is a text an engine following
 `$volume` writes, or `$volume.convert { … }`; a body that prints `volume`

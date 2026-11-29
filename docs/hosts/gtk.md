@@ -209,11 +209,11 @@ no map of its own, and a map needs a provider and its key, so the host makes
 neither (`byApplication` in `GTKRealization.swift`), and the
 [platform contract](../platform-contract.md#reading-the-matrix) marks them 🧩.
 What the user sees there is the application's own registration. The
-`WebView` is a backend, as [Requirements](#requirements) says: the
-application's manifest depends on the package `lib/Backends/WebView.GTK` by
-its path and its GTK head on that package's `StateUIWebViewGTK`, and the head
-calls `GTKWebViewBackend.register()` before `GTKHost.run`, as the
-Gallery's does. Until then the host realizes no web view.
+`WebView` is a backend, as [Requirements](#requirements) says: the GTK head's
+manifest, `Platforms/GTK/Package.swift`, depends on the package
+`lib/Backends/WebView.GTK` by its path from the head and its executable on that
+package's `StateUIWebViewGTK`, and the head calls
+`GTKWebViewBackend.register()` before `GTKHost.run`, as the Gallery's does. Until then the host realizes no web view.
 
 ### GTK from a head
 

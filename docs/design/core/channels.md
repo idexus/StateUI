@@ -276,7 +276,7 @@ declaring it need not show the state, and declaring it makes no source of a
 field, arms no hearing of a model and opens no channel.
 
 ```text
-  .motionLaw(m, for: binding)     Node.motionDeclarations: MotionDeclarations.Declaration
+  .motionLaw(m, for: binding)     Node.motionDeclarations: [MotionDeclarations.Declaration]
       key    what the binding lends: (the owner's storage, the part's PartIdentity or none)
       |
   the differ, describing the element     MotionDeclarations.declare(_:by:at:)  - gone with the element (retract)

@@ -762,8 +762,8 @@ Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373)
 
 A map's markers are written as statements, which a `MapMarkerBuilder` collects.
 Markers drawn from data are each given an id - `places.map { MapMarker(at: $0.location).id($0.name) }`
-- so a marker put before them leaves the others themselves, each pin and its
-open callout where it stood; without one a marker is matched by its position.
+- so a marker put before them leaves the others themselves, each marker and
+its open callout where it stood; without one a marker is matched by its position.
 
 The user pans and zooms the map as the platform lets them, and
 `isScrollEnabled` and `isZoomEnabled` say whether they may. The region in the
