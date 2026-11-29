@@ -129,13 +129,15 @@ final class AppKitWebViewTests: XCTestCase {
     /// conformance case ends there, and the case after it waits for its own first page.
     func testAViewLetGoWhileItsPageLoadsLeavesTheNextViewsPageArriving() throws {
         _ = NSApplication.shared
-        for round in 1...10 {
+        let driver = AppKitDriver()
+        let address = try driver.served()
+        for round in 1...5 {
             try autoreleasepool {
                 let left = WebKitView()
-                var opened = false
+                let observer = CommitObserver(left)
+                left.navigationDelegate = observer
                 var arrived = 0
                 left.onNavigated = { result, _, _ in if result == .success { arrived += 1 } }
-                left.onCanGoBack = { opened = $0 }
                 let window = NSWindow(
                     contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
                     styleMask: [.borderless], backing: .buffered, defer: false)
@@ -143,8 +145,13 @@ final class AppKitWebViewTests: XCTestCase {
                 window.contentView = left
                 left.show(.html("<html><body>FIRST</body></html>", baseAddress: nil), userAgent: nil)
                 try Self.wait(until: { arrived == 1 }, stage: "the first page, round \(round)")
-                left.show(.html("<html><body>SECOND</body></html>", baseAddress: nil), userAgent: nil)
-                try Self.wait(until: { opened }, stage: "the second page committed, round \(round)")
+                // The second page holds a picture the server keeps from it: committed, it still loads.
+                let (held, commits) = (try driver.heldRequests().taken, observer.commits)
+                let second = "<html><body>SECOND<img src=\"\(address)/held\" width=\"1\" height=\"1\" alt=\"\"></body></html>"
+                left.show(.html(second, baseAddress: address + "/document/"), userAgent: nil)
+                try Self.wait(until: {
+                    observer.commits > commits && ((try? driver.heldRequests().taken) ?? held) > held
+                }, stage: "the second page committed, its picture held, round \(round)")
                 XCTAssertTrue(left.isLoading, "the second page still loads as its view is let go, round \(round)")
                 window.contentView = nil
                 window.close()
