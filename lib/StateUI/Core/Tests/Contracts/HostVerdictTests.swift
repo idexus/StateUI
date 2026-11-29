@@ -109,6 +109,19 @@ final class HostVerdictTests: XCTestCase {
         XCTAssertEqual(texts.count, 1, texts.sorted().joined(separator: " | "))
     }
 
+    /// The worst is the same however the verdicts are grouped: ◐ says the first reason of every case that did not
+    /// prove the subject, whichever part of its family each ran in.
+    func testTheWorstIsTheSameInEveryGrouping() {
+        let subject = { (mark: HostVerdict.Mark) in HostVerdict(element: "Slider", member: "value", mark: mark) }
+        let (late, early) = (subject(.cannot("read Z - Hidden.")), subject(.waiting(on: "Slider.step")))
+        let whole = HostVerdict.text([late, early, subject(.proven)])
+        for groups in [[[late, subject(.proven)], [early]], [[early, subject(.proven)], [late]], [[late], [early], [subject(.proven)]]] {
+            let parts = groups.flatMap { HostVerdict.merged($0) }
+            XCTAssertEqual(HostVerdict.text(parts), whole)
+        }
+        XCTAssertEqual(whole, "Slider.value: ◐ cannot read Z - Hidden.\n")
+    }
+
     /// A case that does not apply on the host - its platform holds nothing the case reads - judges a subject only
     /// where no other case does: beside a proof, written in another part of its family, the proof stands whole.
     func testACaseThatDoesNotApplyGivesWayToAnyOther() {

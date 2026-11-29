@@ -109,7 +109,7 @@
     /// start is the application's first launch, and finds nothing kept; a start after it is the next launch.
     public func start(clock: DriverClock? = nil, application: @escaping @MainActor () -> any Application) throws {
         if tree == nil { driver.forgetWhatIsKept() }
-        tree = try driver.start(clock: clock, application: application)
+        tree = try driven { try driver.start(clock: clock, application: application) }
         self.clock = clock
     }
 

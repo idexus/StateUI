@@ -210,7 +210,9 @@ needs: `needs:` holds the button whose click makes the change, and the case
 runs only where the host realizes it too. The verdicts of one subject from all
 its cases combine into the worst: a case that does not apply gives way to any
 other word, and "not realized" to any word of a case; a failure stands over
-everything, and a proof beside a case that could not run or read makes ◐; of
+everything, and a proof beside a case that could not run or read makes ◐,
+saying the first reason in the order of its words of every case that did not
+prove it - so a family run in parts says what it says run whole; of
 proofs, ☑️ stands over ✅ and ✅ over ✓, so a proof is whole only where every
 case proved it. The verdicts combine in the order of their text, not of the
 cases: two at a time is not associative, and a mark must not move because a

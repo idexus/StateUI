@@ -146,8 +146,13 @@
         case (_, .failed): return second
         case (.notRealized, _): return second
         case (_, .notRealized): return first
-        case (.partly, _): return first
-        case (_, .partly): return second
+        // Partly proven, by the first reason of all the cases that did not prove it: the same whichever runs met first.
+        case (.partly(let why), .partly(let other)):
+            return HostVerdict(element: first.element, member: first.member, mark: .partly(min(why, other)))
+        case (.partly(let why), _):
+            return second.passed ? first : HostVerdict(element: first.element, member: first.member, mark: .partly(min(why, second.said)))
+        case (_, .partly(let why)):
+            return first.passed ? second : HostVerdict(element: first.element, member: first.member, mark: .partly(min(why, first.said)))
         default: break
         }
         switch (first.passed, second.passed) {
