@@ -400,7 +400,17 @@
     /// Design: docs/design/host/conformance.md#nothing-left-behind
     public private(set) static var liveCount = 0
 
-    init(_ patch: HostPatch, tree: MountedTree, parent: MountedElement?) {
+    /// The element `patch` describes under `parent`, made, then applied with its children: the frame that made it is
+    /// gone before they are.
+    /// Design: docs/design/host/runtime.md#the-mounts-stack
+    static func made(_ patch: HostPatch, tree: MountedTree, parent: MountedElement?) -> MountedElement {
+        let element = MountedElement(patch, tree: tree, parent: parent)
+        element.apply(patch)
+        if !element.isRemade { tree.shared.made(element) }
+        return element
+    }
+
+    private init(_ patch: HostPatch, tree: MountedTree, parent: MountedElement?) {
         Self.liveCount += 1
         id = patch.id
         returnID = tree.returnsAs[patch.id] ?? patch.id
@@ -417,8 +427,6 @@
         native = tree.makeNative(self)
         made = nil
         tree.tally?.made += 1
-        apply(patch)
-        if !isRemade { tree.shared.made(self) }
     }
 
     isolated deinit {
@@ -671,7 +679,7 @@
             let presented = presentedChildren
             let keyed = !tree.remakes && tree.shared.dropped(child)
             if !child.awaitsPartner(in: self, holdingAKey: keyed) { child.leave() }
-            let anew = MountedElement(childPatch, tree: tree, parent: self)
+            let anew = MountedElement.made(childPatch, tree: tree, parent: self)
             if isSlot { slots[index] = anew } else { children[index] = anew }
             orderPresented(after: presented)
             changedByRender([])
@@ -769,7 +777,7 @@
             return child
         }
 
-        return MountedElement(patch, tree: tree, parent: self)
+        return MountedElement.made(patch, tree: tree, parent: self)
     }
 
     /// Whether this element is an arrangement of pages, whose children are its pages alone.

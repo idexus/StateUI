@@ -509,7 +509,11 @@ motion; [patches](patches.md) those of the patch intake and the program write;
 The host layer makes and applies the tree by recursion - an element's patch
 applied, then its children made or applied, each an element - so, as the
 differ's walk does (core/identity-and-diffing.md, the walk's stack), it goes
-down through small frames: `apply` takes the patch's own values in one step
+down through small frames: an element is made - its stored properties, each
+a slot of the initializer's frame in a debug build, and its native half -
+by an initializer that returns before its patch is applied
+(`MountedElement.made`), so the element's size costs no level; `apply`
+takes the patch's own values in one step
 (`received`), walks the children (`childrenApplied`, `arrange`, `mounted` -
 loops, no closures held across them), and tells the native half in another
 (`settled`), what crosses the children kept behind one reference

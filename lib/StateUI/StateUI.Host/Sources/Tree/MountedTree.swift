@@ -431,7 +431,7 @@
             root.apply(patch)
         } else if root == nil || complete || patch.replace {
             root?.leave()
-            root = MountedElement(patch, tree: self, parent: nil)
+            root = MountedElement.made(patch, tree: self, parent: nil)
         } else {
             intake.drifted("a sparse message describes a root '\(patch.id)' the tree does not hold")
         }
