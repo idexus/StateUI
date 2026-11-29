@@ -179,6 +179,6 @@ property a button carries, and nothing else. A page
 and a page arrangement say their title and icon under the same keys, so both
 wear `PageElement`, which wears only `BackgroundElement` and `IconElement`: a
 page carries its title, its ground and its icon and no other value an element
-carries. A split view wears none: it stands only at a window's or a sheet's
+carries. A split view wears no `PageElement`: it stands only at a window's or a sheet's
 root, where nothing presents it as an item, and the pages in its panes say
 theirs.

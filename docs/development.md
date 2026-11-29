@@ -505,9 +505,9 @@ The core's suite also guards the project itself, in
   library and nothing of its own;
 - `HeldByNumberTests` - every number a host hands out is the process's one
   count's, and what a host holds by number stands in the shared tables;
-- `DesignNotesTests` - every `Design:` reference in the library's, the hosts',
-  the backends', the tool's and the test sources names a note and a heading
-  that exist, and in the sources of the library, the host layer, every host
+- `DesignNotesTests` - every `Design:` reference in the Swift sources of the
+  library, the hosts, the backends, the tool and the tests names a note and a
+  heading that exist, and in the Swift sources of the library, the host layer, every host
   and backend, the conformance runner and the tool, comments stay under
   30% of each file's lines - or within eight lines, where 30% is fewer - a
   public declaration's `///` and the license header not counted;

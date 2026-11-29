@@ -152,7 +152,8 @@ the vocabulary's name for a run.
 
 ## Images
 
-An image's source is a file among the application's resources, never an
+An image's source is a file among the application's resources, a platform's
+icon (`.platform(_:)`) or bytes in memory (`ImageSource(bytes:)`) - never an
 address: a name that looks like a url is looked for among the resources like
 any other and is not found. Artwork kept as an SVG is asked for by its PNG
 name. A source with a half for each theme carries both halves to the differ,

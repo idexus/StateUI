@@ -149,7 +149,8 @@ turns the nodes into the patch.
   the tier contract of its name. *Application.*
   ([Two halves](../design/views/tiers.md#two-halves),
   [modifiers](../design/views/modifiers.md))
-- **The binding twins**, the `Binding` form of each value modifier, stand
+- **The binding twins**, the `Binding` form of a value modifier - most have
+  one; a few, `Text.isSelectable` among them, take a value alone - stand
   beside their value forms; `Bindings/` holds the driven words of a label, the
   feeds the platform reports into a state, the described two-way form, and
   `setValue(_:on:as:)`, which carries an application's own property.
@@ -643,9 +644,10 @@ the tokens and `Contract.worn`, `MemberValues`, `LibraryContracts`,
 `MotionLawArithmetic` and the realization types. No object of the
 application's crosses: a handler crosses as its id, a drawing as records, a
 carried state as its number and image, and a themed value as the half in
-force. Two closures cross, typed and by reference in one process: a layout's
-program (`HostLayoutProgram`), which the host asks where the children stand, and
-a press's effect (`HostPressEffect`), which answers a press's offset
+force. Two objects carrying closures cross, typed and by reference in one
+process: a layout's program (`HostLayoutProgram`), which the host asks where
+the children stand and tells what it measured, and a press's effect
+(`HostPressEffect`), which answers a press's offset
 ([values a host is handed](host-contract.md#values-a-host-is-handed)).
 
 ## Testing

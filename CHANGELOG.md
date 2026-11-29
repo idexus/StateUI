@@ -10,8 +10,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A member's value is a `MemberValue`.** `PropValue` - the value of a property, an event's payload, an act's
   argument and a kept value alike - is `MemberValue`, and a type the host carries says it with `memberValue` and
   `init?(memberValue:)`, where it said `propValue` and `init?(propValue:)`, and a list's own encoding is
-  `static func memberValue(of:)`, where it was `static func propValue(of:)`. Rename all three: a list encoder
-  left under its old name still compiles, and the list crosses as the default's `.values(…)` instead.
+  `static func memberValue(of:)`, where it was `static func propValue(of:)`, and a list read back takes a
+  `MemberValue` - `static func list(from:)`. Rename them all: a list encoder left under its old name still
+  compiles, and the list crosses as the default's `.values(…)` instead.
 
   ```swift
   // before
@@ -19,13 +20,21 @@ over. StateUI is before 1.0: a release may break what the one before it promised
       var propValue: PropValue { .number(celsius) }
       init?(propValue: PropValue) { … }
       static func propValue(of list: [Temperature]) -> PropValue { .numbers(list.map(\.celsius)) }
+      static func list(from value: PropValue) -> [Temperature]? { … }
   }
 
   // now
   extension Temperature: HostRepresentable {
       var memberValue: MemberValue { .number(celsius) }
-      init?(memberValue: MemberValue) { … }
+      init?(memberValue: MemberValue) {
+          guard case .number(let celsius) = memberValue else { return nil }
+          self.celsius = celsius
+      }
       static func memberValue(of list: [Temperature]) -> MemberValue { .numbers(list.map(\.celsius)) }
+      static func list(from value: MemberValue) -> [Temperature]? {
+          guard case .numbers(let all) = value else { return nil }
+          return all.map { Temperature(celsius: $0) }
+      }
   }
   ```
 - **A value's protocols say what carries it.** `Walked` is `ChannelValue`, a value a channel can carry;
@@ -78,7 +87,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   control showing the state no longer decides it: two controls showing one state travel alike whichever was built
   first. An element's `.motionLaw(_:)` animates its own described properties as before. A law that should change is
   declared from ordinary state: `.motionLaw(slow ? a : b, for: $x)`. Two views declaring different laws for one
-  state disagree: its writes land at once and a movement of it is refused, which is said.
+  state disagree: its writes land at once and a movement of it is refused, which is said - a movement under `.none`,
+  which lands, alone goes through.
 - **A conversion works out a destination from destinations.** `$x.convert { ... }` and
   `.multi($a, $b).convert { ... }` give the result's destination from their sources' destinations and nothing else;
   a control showing the result animates it under the law declared for the result - `.motionLaw(_:for: result)` -
@@ -202,7 +212,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   children. A host built on `StateUIHost` no longer sets `TravelingPlaces.framesRead`.
 - **A frame is read where the layout puts the view.** `.onFrameChanged` and a reading of `\.layoutFrame` report the
   layout's rectangle: a view traveling to a new place reports where it is going, once, where it reported every step of
-  the way. The steps are the presentation's (`stage: .presentation`, below). In the contracts
+  the way. The steps are the presentation's (`\.presentationFrame`, below). In the contracts
   `VisualElementContract.frame` is `layoutFrame` and `ViewContract.frameChanged` is `layoutFrameChanged`.
 - **A hand's speed is no longer written into a value.** `$x.journey.velocity = update.velocity.x` is gone with the
   setter. A throw is a movement of its own: a cubic-out movement sets out three times as fast as it averages, so one
@@ -240,22 +250,22 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `DisplayRotation`'s turns are `.none`, `.quarter`, `.half` and `.threeQuarters`, where they were `.rotation0` to
   `.rotation270`. The names alone change.
 - **A tier, an element and two members say what they are.** The space between letters is `letterSpacing`:
-  `.letterSpacing(_:)`, the sample key `\.letterSpacing` and the tier `LetterSpacingElement`, where they were
-  `.tracking(_:)`, `\.tracking` and `TrackingElement`. A text's decorations are the tier `TextDecorationsElement`,
-  where it was `DecorableTextElement`. A map's marker is a `MapMarker` of a `MapMarkerKind`, built by
-  `MapMarkerBuilder`, where they were `Marker`, `MarkerKind` and `MarkerBuilder`. Which picker a `Picker` is - a menu,
-  segments or radio buttons - is its `PickerKind`, set by `.kind(_:)` and styled by `Style<Picker>(kind:)`, where it
-  was its `PickerPresentation`, `.presentation(_:)` and `Style<Picker>(presentation:)`. The contracts' names follow,
-  and with them the dictionary's pages and every host's marks.
+  `.letterSpacing(_:)` and the tier `LetterSpacingElement`, where they were `.tracking(_:)` and `TrackingElement`, and
+  its sample key is `\.letterSpacing`. A text's decorations are the tier `TextDecorationsElement`, where it was
+  `DecorableTextElement`. A map's marker is a `MapMarker` of a `MapMarkerKind`, built by `MapMarkerBuilder`, where
+  they were `Marker`, `MarkerKind` and `MarkerBuilder`. Which picker a `Picker` is - a menu, segments or radio
+  buttons - is its `PickerKind`, set by `.kind(_:)` and styled by `Style<Picker>(kind:)`, where it was its
+  `PickerPresentation`, `.presentation(_:)` and `Style<Picker>(presentation:)`. The contracts' names follow, and with
+  them the dictionary's pages and every host's marks.
 - **The ways on the screen, a theme and a size say what they are.** The ways a scroller scrolls and a dragged view
   follows the hand are one `Orientations` - `.horizontal`, `.vertical`, `.all` or `[]` - where they were `ScrollAxes`;
   a drag given none, `.drag([])`, is refused. The application's theme is a `Theme`: `application.theme` and
   `info.theme`, and `ApplicationInfo(theme:)`, where they were `ColorScheme`, `application.colorScheme`,
-  `info.colorScheme` and `ApplicationInfo(colorScheme:)`. A size is `Size`, beside `Point` and `Rect`, where it was
-  `LayoutSize`. `ScrollAnchor` is `ScrollAlignment`, `SwipeDirection` and `SwipeDirections` `ScreenDirection` and
-  `ScreenDirections`, `LocaleInfo` `UserLocale`, `LocalizationCatalog` `LanguageCatalog`, `IconPosition` `IconSide`
-  and `TextStyle` `TextRole`. For a host, `HostLocaleInfo` is `HostUserLocale`, and `HostBoundary.setColorScheme(_:)`
-  and `setLocaleInfo(_:)` are `setTheme(_:)` and `setUserLocale(_:)`.
+  `info.colorScheme` and `ApplicationInfo(colorScheme:)`. `ScrollAnchor` is `ScrollAlignment`, `SwipeDirection` and
+  `SwipeDirections` `ScreenDirection` and `ScreenDirections`, `LocaleInfo` `UserLocale`, `LocalizationCatalog`
+  `LanguageCatalog`, `IconPosition` `IconSide` and `TextStyle` `TextRole`. For a host, a size is `Size`, beside
+  `Point` and `Rect`, where it was `LayoutSize`; `HostLocaleInfo` is `HostUserLocale`, and
+  `HostBoundary.setColorScheme(_:)` and `setLocaleInfo(_:)` are `setTheme(_:)` and `setUserLocale(_:)`.
 - **A text's role, a bar's buttons and a split view's pane say what they are.** The step of the platform's type ramp
   a text stands at is set by `.textRole(_:)`, where it was `.textStyle(_:)`. How a bar's buttons stand and the room
   between its groups are `.barButtonStyle(_:)` and `.barItemSpacing(_:)`, where they were `.toolbarStyle(_:)` and
@@ -289,13 +299,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `HostConnectivityInfo(networkAccess:transports:)` reports them, a drag's ways are `HostDrag.orientations`, a text's
   role `TextLook.role` (`standing(roleSize:roleWeight:)`), a scroll target's `ItemsScrollTarget.alignment` and a
   menu's opening `ResolvedButtonMenuOpening(holdsMenu:clicks:opening:)`.
-- **Events and fields say what they carry.** A text dropped on a view is heard by `ViewContract.textDropped`,
-  where it was `dropped` - `.onDropped` stays, beside `filesDropped`; the items an `ItemsView` holds standing are
-  told by `ItemsViewContract.itemsReachChanged`, where it was `realizedChanged`; a dragged item's bounds and a press's
-  place and travel are `ItemDragUpdate.bounds`, `PressUpdate.at` and `PressUpdate.total`, where they were `room`,
-  `location` and `displacement`; and a television is `FormFactor.television`, where it was `.tv`. The contracts'
-  members follow, and with them the dictionary's pages and every host's marks. For a host, a heard drop is
-  `HeardInput.textDropped(_:)`, where it was `dropped(_:)`, and a press is made by
+- **Events and fields say what they carry.** A text dropped on a view is heard by `ViewContract.textDropped`, where it
+  was `dropped` - `.onDropped` stays, beside `filesDropped`; the items an `ItemsView` holds standing are told by
+  `ItemsViewContract.itemsReachChanged`, where it was `realizedChanged`; a dragged item's bounds are
+  `ItemDragUpdate.bounds`, where they were `room`; and a television is `FormFactor.television`, where it was `.tv`.
+  The contracts' members follow, and with them the dictionary's pages and every host's marks. For a host, a heard drop
+  is `HeardInput.textDropped(_:)`, where it was `dropped(_:)`, and a press is made by
   `PressUpdate(phase:at:total:velocity:bounds:)`.
 - **A control reports an event of a contract it wears.** `ControlReports.report(_:_:as:)` takes its event from a
   `WornContract` - the element's own contract or a tier it wears - as `raise(_:_:)` does. An event of an

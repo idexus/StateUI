@@ -34,7 +34,8 @@ which space was asked for: the host computes all of them in one walk. A report
 of any other length is a version mismatch, not an event, and reaches no
 handler.
 
-Nothing is measured unless something asks. A view without a handler is not
+Nothing is measured unless something asks. A view with no handler and no
+reading of its frame (`\.layoutFrame`, `\.presentationFrame`) is not
 subscribed at all, the rule every reported property follows: a frame moves at
 every measure, and a standing subscription per control would cost real work
 for an answer nobody wanted.

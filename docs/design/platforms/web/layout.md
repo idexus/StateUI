@@ -44,8 +44,9 @@ which would stand a filling shape at nothing. The least size a control's look gi
 field's, a slider's - is its own size, and yields where the tree states a
 size or a most, where the child fills its slot and in an area: CSS's least
 wins over a stated size, so a button stated 30 high stood 36. A label in a
-row stating no width of its own shrinks by its natural width down to nothing
-(`flex: 0 1 auto`, `min-width: 0`), so a row short of room takes it from its
+row stating no width of its own shrinks by its natural width down to the
+least it states, nothing where it states none (`flex: 0 1 auto`, `min-width`
+that least, else `0`), so a row short of room takes it from its
 words as the host layer's arithmetic does elsewhere (host/layout.md, a row
 short of room); a spacer, or a child that grows along the stack and states no
 length there, takes an equal share of the room its siblings leave

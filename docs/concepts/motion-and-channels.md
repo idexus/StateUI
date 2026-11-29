@@ -281,12 +281,12 @@ Every movement ends exactly once:
 | `.reached(.immediate(reason))` | it was put there at once: it stood there already, its motion does not animate, or the user asks for less motion |
 | `.superseded` | a newer destination, a movement under `.none`, the user's hand, an engine taking the state over - a movement waiting for the hand included - or what the views declare for the state coming to disagree took the value |
 | `.stopped` | `stop()` ended it |
-| `.detached` | nothing carries the movement any more: the state's last view left, or the animator that had it left or was replaced |
+| `.detached` | nothing carries the movement any more: the state's last consumer left, or the animator that had it left or was replaced |
 | `.notStarted(reason)` | no movement was made |
 
 `.notStarted(.noConsumer)` is the answer of a channel kept past its last
-view: nothing is written. The other reasons say a refusal:
-the state refuses the destination, an engine's state was given a motion, a
+consumer: nothing is written. The other reasons say a refusal:
+the state refuses the destination, an engine's state was given a law that animates, a
 derived state has no way back, what the views declare for the state disagrees
 - two laws, two animators, or an animator beside a law.
 

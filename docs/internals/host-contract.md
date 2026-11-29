@@ -126,8 +126,9 @@ A host applies one generation as one transaction:
    a new complete patch;
 3. replace an element only when `replace` says so;
 4. clear `clearedProperties`, then take the changed `properties`;
-5. replace driven bindings, followed states, the layout program and event
-   subscriptions only when their optional update is present - a followed
+5. replace driven bindings, followed states, the layout program, the
+   interaction - `.clear` takes it away - and event subscriptions only when
+   their optional update is present - a followed
    state is a consumer of its channel as a driven one is
    ([state channels](../design/host/motion.md#state-channels)), and a layout
    program is told the room the element stands in and asked after each

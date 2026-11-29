@@ -238,8 +238,8 @@ into several states at several rates; each reading has its own window.
 ## A finger takes a moving thumb
 
 A slider or a stepper carries its `Double` animated. An assignment
-(`volume = 1`) sends the thumb there under the element's motion, and
-`.motionLaw(.none)` on the slider lands it at once. A drag is written onto the
+(`volume = 1`) sends the thumb there under the law declared for the binding,
+and `.motionLaw(.none, for: $volume)` lands it at once. A drag is written onto the
 channel's value and destination together, so nothing aims the thumb out from
 under the hand holding it; a report raised inside the host's own write is the
 host hearing itself, and is dropped. A finger that takes a thumb already moving

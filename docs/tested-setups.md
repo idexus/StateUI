@@ -78,7 +78,7 @@ It stands for CI, not for a desktop: X11, no portals, no GNOME Shell.
 
 ## A Windows machine: WinUI 3
 
-Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1907, the host layer 1243, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 249); the host's own tests (232), the test window brought in front before the system's keys or mouse reach it. On 2026-11-14, last: the editor extension's suite (83: project groups, both architectures packaged and run with no Swift on the search path, F5 on HelloWorldWinUI), and the tool's distribution packaged, read back and run with no Swift on the search path. The whole conformance run, recorded, on 2026-11-29 (141 families' tests, each in a process of its own).
+Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1907, the host layer 1243, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 249); the host's own tests (232), the test window brought in front before the system's keys or mouse reach it. On 2026-11-14, last: the editor extension's suite (83: project groups, both architectures packaged and run with no Swift on the search path, F5 on HelloWorldWinUI), and the tool's distribution packaged, read back and run with no Swift on the search path. The whole conformance run, recorded, on 2026-11-29 (112 families in 141 tests - a large family in parts - each in a process of its own).
 
 | | |
 | --- | --- |

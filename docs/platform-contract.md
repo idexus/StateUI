@@ -267,7 +267,7 @@ These surfaces lack an honest native counterpart on at least one target:
 - `TabView`: Android Views has no framework tab bar; Web has no tab element.
 - `SplitView`: Android Views has no framework drawer or split pane, so its host lays out its own; Web has no native pane.
 - `Sheet`: Android Views has no modal page presentation, so its host slides a sheet over the activity; WinUI 3 shows one `ContentDialog` at a time, so its host stacks sheets of a dialog's look over the window.
-- The application's name and mark in the bar - its name from its manifest (`ApplicationInfo.name`) and its mark from `Resources/AppIcon`, beside each page's own `.pageTitle` and `.pageIcon` - a tab shows its page's icon, and a sidebar's page that gives no title shows the application's name: UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the mark before the application's name in its bar, and the browser's tab shows the site's icon.
+- The application's name and mark in the bar - its name from its manifest (`ApplicationInfo.name`) and its mark from `Resources/AppIcon`, beside each page's own `.pageTitle` and `.pageIcon` - a tab shows its page's icon, and a sidebar's page that gives no title shows the application's name: UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the sidebar page's `.pageIcon` as the mark before the application's name in its bar, none where the page gives none, and the browser's tab shows the site's icon.
 - Menus: Android Views has no menu bar, so a menu bar's menus join the bar's overflow; Web has no native menu element.
 - `Grid`: AppKit, UIKit, and GTK 4 have no container with star and auto tracks.
 - `CheckBox`: UIKit has no check box.
@@ -303,7 +303,8 @@ as such, so none is claimed for any host.
 ## Standard environment
 
 The facts a host supplies and keeps current, read through the environment by
-name - `\.device`, `\.locale`, `\.application`. These carry no mark: no
+name - `\.device`, `\.locale`, `\.application` - but `device.info.architecture`,
+compiled into the application, never a host's. These carry no mark: no
 conformance case gives a verdict for a set of facts as a whole, so none is
 claimed for any host.
 

@@ -399,9 +399,9 @@ Every movement ends once, and `MotionRun.result()` answers how:
                                           user's hand
   .stopped                                `stop()`
   .detached                               the last consumer left
-  .notStarted(.noConsumer)                nothing shows the state any more: a
-                                          channel kept past its last view writes
-                                          nothing
+  .notStarted(.noConsumer)                nothing consumes the state any more: a
+                                          channel kept past its last consumer
+                                          writes nothing
   .notStarted(.invalidDestination)        the state refuses it; nothing written
   .notStarted(.incompatibleAnimator)      an engine's state takes no motion
   .notStarted(.readOnlyConversion)        a conversion with no way back
