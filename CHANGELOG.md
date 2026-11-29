@@ -860,6 +860,38 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   view's own document - one the page could no longer reach among them - its listening to the frame's loads, the
   reads a load hands on a turn later, and a long press still waiting stayed after their listener was let go.
 
+- **An aim whose view left aims at nothing.** A view removed revoked its handlers but not its aim, so an act on
+  the aim reached whatever view of the same name stood in its place since - a field given another aim among them;
+  it now throws `aimOnNoView` until the aim is put on a view again.
+
+- **A field of a converted result written records no read.** Writing `$converted.x` read the result as an
+  application does, so a body or an engine writing it came to depend on the conversion and its sources.
+
+- **An engine following a converted result alone wakes as it changes.** With no view showing the result, its
+  destination was never worked out again and the engine never woken; the engine now keeps the conversion as a
+  sampling one does.
+
+- **A change posted to a whole by other steps reads what was posted before it.** `$a[dynamicMember: \.b].post { … }`
+  between two posts to `$a.b.c` read the value before the first: the second post dropped it, not seeing the change's
+  part as its whole.
+
+- **What leaves a control state carries its motion back within one message.** A control state left in a render
+  whose handlers wrote state - a button enabled as a sibling appeared - lost the transition back of a value it took
+  away; and a named view removed and written again in that message kept the properties of the one that left.
+
+- **A press where the pointer stands moves it nowhere.** A press and its letting go made the next move to the same
+  point a move again.
+
+- **An offset written before a scroller's first layout yields to scrolling neither way.** A scroller told to
+  scroll neither way before its first layout still went to the offset written earlier as it was laid out.
+
+- **A wrapped line stands where its alignment says when a space held to its most width leaves room.** A growing
+  child capped short of its line made the line stand at its start, whatever `lineAlignment` said.
+
+- **A conformance case that lets a refused launch pass is no proof.** A case catching a driver's refusal to start
+  an application marked its members ✅; and ◐ says the first reason of every case that did not prove a member, so a
+  family run in parts says what it says run whole.
+
 ### Tooling
 
 - A command asked to end - `kill`'s SIGTERM, its terminal closed - stops its work as Ctrl+C does: a run ends its
@@ -873,6 +905,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - The tool builds releases from 0.8.6 on - the first whose heads are packages of their own - and refuses an older
   one before anything is cloned; the editor's least release is the same.
 - `stateui doctor --host gtk` asks for GTK 4.20 or newer, the least the GTK host is written against.
+- An editor's service interrupted ends with status 130, as every command does; it ended with 6, as a client lost.
+- A release is a tag named three numbers whole: a tag ending in them - `archive/refs/tags/9.0.0` - is none.
+- A Web suite's filter naming nothing fails, as a run of none proves nothing; it ran nothing and passed.
 
 ## 0.8.6 - 2026-11-16
 
