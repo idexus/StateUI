@@ -12,6 +12,22 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `init?(memberValue:)`, where it said `propValue` and `init?(propValue:)`, and a list's own encoding is
   `static func memberValue(of:)`, where it was `static func propValue(of:)`. Rename all three: a list encoder
   left under its old name still compiles, and the list crosses as the default's `.values(…)` instead.
+
+  ```swift
+  // before
+  extension Temperature: HostRepresentable {
+      var propValue: PropValue { .number(celsius) }
+      init?(propValue: PropValue) { … }
+      static func propValue(of list: [Temperature]) -> PropValue { .numbers(list.map(\.celsius)) }
+  }
+
+  // now
+  extension Temperature: HostRepresentable {
+      var memberValue: MemberValue { .number(celsius) }
+      init?(memberValue: MemberValue) { … }
+      static func memberValue(of list: [Temperature]) -> MemberValue { .numbers(list.map(\.celsius)) }
+  }
+  ```
 - **A value's protocols say what carries it.** `Walked` is `ChannelValue`, a value a channel can carry;
   `StateValue` is `CarriedValue` and `StateCarried` is `CarriedForm`, so a type of the application's own declares
   `extension Temperature: ChannelValue {}`. `Binding.multi` answers `ConversionSources`, where it answered a
@@ -48,13 +64,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A movement answers a `MotionRun`, which ends one way.** `Arrival` and `arrived() -> Bool` are gone. A channel's
   `move(to:)` answers a `MotionRun`, and `try await run.result()` a `MotionResult`: `.reached(.animated)`,
   `.reached(.immediate(reason))` - already there, motion off, the user asking for less motion - `.superseded` by a
-  newer destination or the user's hand, `.stopped`, `.detached` as the last control showing the state went, or
-  `.notStarted(reason)` where no movement was made: a channel kept past its last view (`.noConsumer` - nothing is
-  written), a destination its validator refused, a conversion with no way back, an engine's state given a motion,
-  laws that disagree. `run.resultSoFar` reads the same without waiting. `try await $x.journey.move(to: 1).arrived()`
-  becomes `try await $x.motionChannel?.move(to: 1).result()`; code that tested the `Bool` matches any arrival -
-  `if case .reached = result` - since an arrival at once, `.reached(.immediate(…))`, was `true` too; it compares
-  with `.reached(.animated)` only where it asks whether the value traveled.
+  newer destination or the user's hand, `.stopped`, `.detached` as the state's last consumer went, or
+  `.notStarted(reason)` where no movement was made: a channel kept past its last consumer (`.noConsumer` - nothing is
+  written), a destination its validator refused, a conversion with no way back, an engine's state given a law that
+  animates - `.none` lands it at once - laws that disagree. `run.resultSoFar` reads the same without waiting.
+  `try await $x.journey.move(to: 1).arrived()` becomes `try await $x.motionChannel?.move(to: 1).result()`; code that
+  tested the `Bool` matches any arrival - `if case .reached = result` - since an arrival at once,
+  `.reached(.immediate(…))`, was `true` too; it compares with `.reached(.animated)` only where it asks whether the
+  value traveled.
 - **A state travels under the law declared for its binding, whichever control shows it.** A write that names no
   motion animates under the law a view declares for the binding - `.motionLaw(law, for: $x)`, on any view that
   stands while it should hold - else the application's, else the library's standard one. The `.motionLaw(_:)` of a
@@ -76,7 +93,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `StatePassage.animated`: `setValue(RatingBarContract.rating, on: state, as: .animated)`. The host animates the
   property on the state's channel, and what the native control reports lands on the state as the user's before its
   event is raised, so an event handler that wrote the reported value back - `rating.journey.snap(to: $0)` - goes.
-- **A view's frame is read by its key.** `.frame(into:stage:)` is gone. A view's two rectangles are properties it
+- **A view's frame is read by its key.** `.frame(into:)` is gone. A view's two rectangles are properties it
   shows, read like any other: `\.layoutFrame` is where its layout puts it, `\.presentationFrame` the rectangle around
   what is drawn of it, and `\.layoutFrame.width` - `x`, `y`, `width`, `height` - one number, delivered as that
   number changes. A reading is handed where the view stands as it begins, takes a cadence, and is delivered once
@@ -87,12 +104,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   // before
   Grid { tiles }
       .frame(into: $room)
-      .frame(into: $drawn, stage: .presentation)
 
   // now
   Grid { tiles }
       .samples(\.layoutFrame, into: $room)
-      .samples(\.presentationFrame, into: $drawn)
   ```
 
   A host built on `StateUIHost` answers `NativeElement.viewFrameReadersChanged()` with what it does as a patch is in:
@@ -397,6 +412,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   host layer keeps where a motion set out, by the marks the program's axes name (`HostLayoutAxis`), measures what
   a layout built again moved, keeps each child's way and steps it on the display's frames, and tells the layout
   once it rests (`MotionLayoutContract.settled`). A host built on `StateUIHost` changes nothing for it.
+- **For a host: the Web relay's clock reads the date and the time.** The WebAssembly import `local_time` is
+  `local_date_time`, `stateui_web_local_date_time` in C, since it answers the day and the time of day together.
 - **A platform's own icon as a picture is `.platform(_:)`.** `ImageSource.icon(_:)` is `ImageSource.platform(_:)`,
   so a button's icon no longer says the word twice: `.icon(.icon(.share))` is `.icon(.platform(.share))`, and
   `Image(.icon(.star))` is `Image(.platform(.star))`.
@@ -451,8 +468,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   let quick: MotionLaw = .eased(.milliseconds(200))   // now
   ```
 - **A view says its law with `.motionLaw`.** `.motion(_:)` and `.motion(_:_:)` are `.motionLaw(_:)` and
-  `.motionLaw(_:_:)`, the application's `application.motion` is `application.motionLaw`, and the two parameters that
-  name a law take it under that label: `dismissal(directions:threshold:motionLaw:)`, `TestWindow(motionLaw:)`.
+  `.motionLaw(_:_:)`, the application's `application.motion` is `application.motionLaw`, and `TestWindow(motion:)` is
+  `TestWindow(motionLaw:)`.
   A state's law is declared for its binding, `.motionLaw(_:for:)`, below.
 
   ```swift
@@ -556,17 +573,17 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   as a grid sends each tile onto its own cell, with no `MotionLayout`. Where no single partner is found - none, two of
   one id, another window or page, a view coming with a `MotionLayout` laid out in a room of nothing, which places
   nothing - each goes by its own `.transition(_:)`; a transition id standing on more than one view of the page as the
-  change runs - two leaving, two coming, or one staying beside them - is said once on the standard output, or where
-  `Complaints.route` sends it; a view coming with the `MotionLayout` that places it - a card coming back from its
-  detail into its deck - is one with its partner. A host compares no value: the core hands it numbers. On its way the
-  entering view is drawn in front of what it passes over - every sibling in a stack, what stood before it in a layout
-  that layers its children - until it lands. Where the layout that held the leaving view keeps a view that leaves - a
-  stack, a grid, a ZStack - the two are drawn as one: the leaving one goes along onto where the entering one lands;
-  they cross over near the smaller, a rounded corner - a rectangle's, a layout's rounded shape - going from the one's
-  to the other's as drawn, whatever either is scaled to, and only the one in front, the larger, fades, so the two
-  never let through what lies under them. What goes along is the view with the transition id, with what it holds:
-  anything else that left with it - a caption under a picture - stands where it is drawn and fades out there, so a
-  view meant to travel whole has the id itself.
+  change runs - two leaving, two coming, or one staying beside them - is said once where `Complaints.route` sends it,
+  else to the host's log, else on the standard output; a view coming with the `MotionLayout` that places it - a card
+  coming back from its detail into its deck - is one with its partner. A host compares no value: the core hands it
+  numbers. On its way the entering view is drawn in front of what it passes over - every sibling in a stack, what
+  stood before it in a layout that layers its children - until it lands. Where the layout that held the leaving view
+  keeps a view that leaves - a stack, a grid, a ZStack - the two are drawn as one: the leaving one goes along onto
+  where the entering one lands; they cross over near the smaller, a rounded corner - a rectangle's, a layout's rounded
+  shape - going from the one's to the other's as drawn, whatever either is scaled to, and only the one in front, the
+  larger, fades, so the two never let through what lies under them. What goes along is the view with the transition
+  id, with what it holds: anything else that left with it - a caption under a picture - stands where it is drawn and
+  fades out there, so a view meant to travel whole has the id itself.
 - **For a host: a layout draws its children in one order.** `DrawingOrderArithmetic.of(_:placedBy:inFront:)`, and
   `TravelingPlaces.drawingOrder(of:placedBy:)` over the children's mounts, replace
   `ZStackArithmetic.drawingOrder(of:placedBy:)`: a run's ranks, else the tree's order, and last a child a shared
@@ -680,8 +697,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   click.
 - **What a view presents.** `element.presentation()` answers a `TestPresentation`: the view's opacity, translation,
   scale and rotation where a movement has got them to, whether it takes input and how assistive technology meets it.
-  Its `id` may be kept and asked again with `window.presentation(_:)`, and `generation` tells one mounting of a view
-  from the next.
+  Its `id`, a `TestViewID`, may be kept and asked again with `window.presentation(_:)`, and `generation` tells one
+  mounting of a view from the next.
 - **An `@Observable` model's properties are bindings.** A model another package owns is held in a `@State` as it
   is - the deprecation warning on that line is gone - and `$player.title` is a `Binding<String>` to that property:
   `TextField($player.title)`, `Slider($player.progress)`, a child's `@Binding`. The model's own writes are heard
@@ -822,8 +839,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   were the system's and the main screen's, whichever screen the window stood on.
 
 - **On the Web a listener let go leaves nothing hung.** A handler a press, a long press or an event hung in a web
-  view's own document, its listening to the frame's loads, and a long press still waiting stayed after their
-  listener was let go.
+  view's own document - one the page could no longer reach among them - its listening to the frame's loads, the
+  reads a load hands on a turn later, and a long press still waiting stayed after their listener was let go.
 
 ### Tooling
 
