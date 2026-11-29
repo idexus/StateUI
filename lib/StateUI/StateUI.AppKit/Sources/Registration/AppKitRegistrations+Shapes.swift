@@ -8,8 +8,9 @@ import AppKit
 
 extension AppKitRegistrations {
     /// The shapes and the box they are drawn beside. Seven elements share one
-    /// native view and one tier - `ShapeContract` carries the stroke, the fill
-    /// and the transform, and each element adds only the geometry it is: a
+    /// native view - `ShapeContract` carries the stroke and the transform,
+    /// `FilledShapeContract` the fill of every shape but a line, and each
+    /// element adds only the geometry it is: a
     /// radius, four coordinates, a path's data, a run of points. The box is its
     /// own thing: two colors and a radius.
     static func shapes(_ registry: Registry<NSView>) {
@@ -67,8 +68,8 @@ extension AppKitRegistrations {
 
 
 
-    /// The stroke, the fill and the transform every shape draws with, around
-    /// the one geometry it is.
+    /// The stroke and the transform every shape draws with, and the fill of
+    /// every shape but a line, around the one geometry it is.
     private static func draw<Realized: ElementContract>(
         _ view: AppKitShapeView,
         _ values: ElementValues<Realized>,

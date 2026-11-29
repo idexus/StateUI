@@ -66,8 +66,8 @@ typedef enum {
     StateUIHearingLongPresses = 64,
 } StateUIHearing;
 
-/// What a view heard: a tap, its place in a quick run of taps from 1, 0 for a press assistive technology made; the
-/// pointer at (x, y) DIPs of the view; a pinch's `StateUIGesturePhase`, its scale since the last, at (x, y) as shares of the
+/// What a view heard: a tap, at (x, y) DIPs of the view, when in milliseconds from the relay's first - Swift counts
+/// the run; the pointer at (x, y) DIPs of the view; a pinch's `StateUIGesturePhase`, its scale since the last, at (x, y) as shares of the
 /// view's size; a rotation's `StateUIGesturePhase` and its degrees clockwise since the last, in the scale's
 /// place; a wheel turned with Control, as Windows tells a trackpad's pinch, its notches in the scale's place - or,
 /// over a layout WinUI's own scroller hears, the scale it scales for it; a long press, at (x, y) DIPs of the view; a
@@ -362,8 +362,8 @@ typedef struct {
     /// another screen.
     void (*environmentChanged)(void);
 
-    /// What a view heard of the user's input, as `StateUIHeard` says: `phase` a tap's place, a gesture's phase, or
-    /// 1 where a finger is a pointer event's pointer.
+    /// What a view heard of the user's input, as `StateUIHeard` says: `phase` a tap's time in milliseconds, a
+    /// gesture's phase, or 1 where a finger is a pointer event's pointer.
     void (*heard)(int64_t view, StateUIHeard what, int32_t phase, double x, double y, double scale);
 
     /// A press a drag may become, at its `StateUIPressPhase`, at (x, y) DIPs of the window's content - which the view
@@ -1090,7 +1090,7 @@ void stateui_winui_field_set_outline(StateUIObjectRef field, StateUIBrush stroke
 void stateui_winui_field_set_look(StateUIObjectRef field, int32_t alignment, uint32_t placeholderArgb,
                                   bool placeholderColored);
 
-/// Puts the caret `start` characters in and selects `length` from it, both kept inside the words.
+/// Puts the caret `start` UTF-16 units in and selects `length` units from it, both kept inside the words.
 void stateui_winui_field_select(StateUIObjectRef field, int32_t start, int32_t length);
 
 /// Does an Edit menu's own entry to the field - undo 0, redo 1, cut 2, copy 3, paste 4, delete 5, select all 6 - which
@@ -1098,7 +1098,7 @@ void stateui_winui_field_select(StateUIObjectRef field, int32_t start, int32_t l
 void stateui_winui_field_edit(StateUIObjectRef field, int32_t command);
 
 /// What a test reads of a field, an editor or a search box's text box: read only, spell checked, predicting, its input scope's first name
-/// (-1 for none), its words' alignment, its selection's start and length, whether its placeholder is colored,
+/// (-1 for none), its words' alignment, its selection's start and length in UTF-16 units, whether its placeholder is colored,
 /// whether Enter starts a new line - nine values.
 void stateui_winui_field_facts(StateUIObjectRef field, int32_t *facts);
 
@@ -1117,7 +1117,7 @@ void stateui_winui_box_set(StateUIObjectRef box, double radius, StateUIBrush fil
 StateUIObjectRef stateui_winui_shape_make(int64_t view);
 
 /// Paints a shape: its fill and outline, the outline's width, its dashes and their offset in outline widths, its ends
-/// (StateUI's LineCap), its joins (LineJoin) and how far a mitred join may reach.
+/// (StateUI's LineCap), its joins (LineJoin) and how far a mitered join may reach.
 void stateui_winui_shape_paint(StateUIObjectRef shape, StateUIBrush fill, StateUIBrush stroke, double width,
                                double const *dashes, int32_t dashCount, double dashOffset, int32_t cap, int32_t join,
                                double miter);
@@ -1364,8 +1364,8 @@ void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t 
                                             bool const *destructive, int32_t const *keys, int32_t const *modifiers,
                                             bool const *givesWay, int32_t count);
 
-/// What a test reads: the menu of the foot bar's action at `place`, as `stateui_winui_title_bar_action_menu` writes
-/// one; the length it needs. And the item at `index` of it chosen, as assistive technology does.
+/// What a test reads: the menu of the bottom toolbar's action at `place`, as `stateui_winui_title_bar_action_menu`
+/// writes one; the length it needs. And the item at `index` of it chosen, as assistive technology does.
 int32_t stateui_winui_bottom_toolbar_action_menu(StateUIObjectRef bar, int32_t place, char *utf8, int32_t capacity);
 void stateui_winui_bottom_toolbar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
 

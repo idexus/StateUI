@@ -66,15 +66,16 @@ final class AppKitImageView: AppKitPanelView, AppKitPictureResolving {
         needsLayout = true
     }
 
-    /// The picture as its contract names it: a file this host resolves.
+    /// The picture as its contract names it - a named file, a platform icon or
+    /// bytes - which this host resolves.
     ///
-    /// A registration hands a view the values its members declare, and a file
-    /// NAME is what an `ImageSource` crosses as - so resolving it belongs to
-    /// the side holding the application's resources, which is why `picture` is
+    /// A registration hands a view the values its members declare, and an
+    /// `ImageSource` crosses as one of those - so resolving it belongs to the
+    /// side holding the application's resources, which is why `picture` is
     /// given rather than found.
     ///
     /// - Parameters:
-    ///   - source: the picture's file, or none to show nothing.
+    ///   - source: the picture, or none to show nothing.
     ///   - aspect: how it fills the room it is given.
     ///   - animationPlaying: whether an animated picture runs.
     func apply(source: ImageSource?, aspect: ContentMode, animationPlaying: Bool) {

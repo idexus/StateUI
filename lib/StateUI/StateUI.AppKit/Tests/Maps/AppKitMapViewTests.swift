@@ -73,9 +73,9 @@ final class AppKitMapViewTests: XCTestCase {
         defer { host.finish() }
 
         let map = try XCTUnwrap(host.nativeViews(AppKitMapView.self).first)
-        let pin = try XCTUnwrap(map.annotations.compactMap { $0 as? MapKitMarker }.first)
-        let marker = MKMarkerAnnotationView(annotation: pin, reuseIdentifier: nil)
-        map.dressCallout(marker, of: pin)
+        let annotation = try XCTUnwrap(map.annotations.compactMap { $0 as? MapKitMarker }.first)
+        let marker = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: nil)
+        map.dressCallout(marker, of: annotation)
         let details = try XCTUnwrap(marker.rightCalloutAccessoryView as? NSButton)
         XCTAssertEqual(details.image?.accessibilityDescription, "Szczegóły")
     }

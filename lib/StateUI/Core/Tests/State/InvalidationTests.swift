@@ -9,7 +9,8 @@
 // The mechanism under test is in ReadScope.swift (reads), Renderer
 // (changes and the choice of path) and Differ.revisit (the walk). The promise
 // the whole thing rests on: a view is built again when its own recorded reads
-// moved OR when its parent was built again - never skipped on a guess.
+// moved OR when its parent, built again, hands it other inputs - never skipped
+// on a guess, and carried where nothing it stands on moved.
 
 import XCTest
 @_spi(Host) @testable import StateUI

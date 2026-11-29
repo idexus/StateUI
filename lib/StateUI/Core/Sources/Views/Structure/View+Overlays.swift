@@ -16,8 +16,9 @@ extension View {
     ///
     /// The overlays are built with the body declaring them, so one comes and
     /// goes with the state it reads. Declared on a window's page they stand
-    /// over every page the window shows, and every sheet; declared on a page,
-    /// they stand while that page is shown and go with it. The overlays
+    /// over every page the window shows, under its sheets - each sheet lays
+    /// its own over itself; declared on a page, they stand while that page is
+    /// shown and go with it. The overlays
     /// declared further in stand over those declared around them, and
     /// `.zIndex` reorders them. Each has the window's whole area and stands
     /// where its alignments put it; a touch beside it goes on to what is

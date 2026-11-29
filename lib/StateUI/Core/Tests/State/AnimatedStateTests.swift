@@ -205,12 +205,12 @@ final class AnimatedStateTests: XCTestCase {
         _ = renders
     }
 
-    /// A LAW ON THE IMAGE OVERRIDES THE ELEMENT'S, per property. `.inherited`
-    /// is a REQUEST - the crossing answers it with whatever the element
-    /// resolved - and anything else is an answer already given, which the
-    /// crossing leaves alone. So a color driven from one value can travel the
-    /// application's way while a coordinate driven from another, on the SAME
-    /// element, travels its own.
+    /// A LAW ON THE IMAGE STANDS AT THE CROSSING. `.inherited` is a REQUEST -
+    /// the crossing answers it with the law the state resolved, the one
+    /// declared for its binding, else the application's - and anything else
+    /// is an answer already given, which the crossing leaves alone. So one
+    /// state shown by an element can travel the application's way while
+    /// another, on the SAME element, travels its own.
     func testAValuesOwnLawSurvivesTheCrossingAndInheritedDoesNot() {
         let asked = CarriedImage(ImageBytes.bytes(of: ChannelLanes(0.0).carried))
         let stated = CarriedImage(
@@ -222,7 +222,7 @@ final class AnimatedStateTests: XCTestCase {
         }
 
         XCTAssertEqual(law(crossing: asked), .eased(.milliseconds(200)),
-                       "`.inherited` is answered by the element's law")
+                       "`.inherited` is answered by the law the state resolved")
         XCTAssertEqual(law(crossing: stated), .spring(),
                        "a law the value states is left alone")
     }

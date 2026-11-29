@@ -74,7 +74,7 @@ STATEUI_WEB(read_value) int32_t stateui_web_read_value(int32_t element);
 STATEUI_WEB(copy_read) void stateui_web_copy_read(char *into);
 
 /// Takes off whatever the relay hung for listener `listener` - on the page, on an element or in a web view's own
-/// document - and each wait it set for it.
+/// document, one it can no longer reach among them - each wait it set for it, and its record of the listener.
 STATEUI_WEB(forget) void stateui_web_forget(int32_t listener);
 
 /// Calls listener `listener` whenever the element hears the DOM event named `event`.

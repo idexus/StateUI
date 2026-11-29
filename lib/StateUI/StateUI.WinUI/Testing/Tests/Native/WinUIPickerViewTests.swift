@@ -45,8 +45,8 @@ final class WinUIPickerViewTests: XCTestCase {
         try onUIThread {
             let options = ["", "a\nb", "c"]
             for kind in [PickerKind.menu, .segmented, .radio] {
-                let chosen = State(wrappedValue: "c")
-                let host = WinUIRuntime.running { Picker(options, selection: chosen.projectedValue).kind(kind) }
+                let selected = State(wrappedValue: "c")
+                let host = WinUIRuntime.running { Picker(options, selection: selected.projectedValue).kind(kind) }
                 let picker = try XCTUnwrap(host.views(WinUIPickerView.self).first)
                 host.settle { picker.options.count == options.count }
                 XCTAssertEqual(picker.options, options, "\(kind)")

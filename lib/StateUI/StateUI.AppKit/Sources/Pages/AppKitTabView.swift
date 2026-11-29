@@ -78,7 +78,7 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     /// Design: docs/design/host/pages.md#tabs
     func setItems(_ items: [AppKitTab], requestedIndex: Int?) {
         let requested = selection.request(requestedIndex)
-        // THE TABS IT HAS, CHOSEN AS THEY ARE: a patch on its way to a page
+        // THE TABS IT HAS, SELECTED AS THEY ARE: a patch on its way to a page
         // applies this view again, and that asks nothing of it.
         guard requested || !Self.sameTabs(self.items, items) else { return }
 

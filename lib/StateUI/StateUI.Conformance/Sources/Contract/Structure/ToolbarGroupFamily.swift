@@ -6,8 +6,8 @@
 
 /// `ToolbarGroupContract` on a host: a page's groups stand on its own bar while it is shown - a pushed page's
 /// alone - a group's items together, by their order and at their position, out of reach with a disabled group, the
-/// room between them its own, a lone item's own group told from one its author declared; a split view's stand in the part of its bar they name
-/// over the page shown there, move to the other part as their part changes, and while the sidebar is not shown stand
+/// room between them its own, a lone item's own group told from one its author declared; a split view's stand in the pane of its bar they name
+/// over the page shown there, move to the other pane as their pane changes, and while the sidebar is not shown stand
 /// at the detail's start or hide with it; those declared for the bar at a page's foot stand there.
 @_spi(Host) public enum ToolbarGroupFamily: ConformanceFamily {
     public static let name = "ToolbarGroup"
@@ -205,10 +205,10 @@
                         ToolbarButton("Home").id("home")
                     }
                 }
-                let part = { everyItem(try s.bar(of: try shownPage(s))) }
+                let pane = { everyItem(try s.bar(of: try shownPage(s))) }
 
-                try s.settle { try part() == "save home" }
-                s.expect(try part(), "save home", "the detail's own nearer the title, its part's at the edge")
+                try s.settle { try pane() == "save home" }
+                s.expect(try pane(), "save home", "the detail's own nearer the title, its pane's at the edge")
             },
             ConformanceCase("aSplitViewsSidebarItemsStandBesideTheSidebarsOwn", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),
@@ -225,10 +225,10 @@
                         ToolbarButton("Home").id("home")
                     }
                 }
-                let part = { everyItem(try s.bar(of: try sidebarPage(s))) }
+                let pane = { everyItem(try s.bar(of: try sidebarPage(s))) }
 
-                try s.settle { try part() == "folder add" }
-                s.expect(try part(), "folder add", "the sidebar's own nearer the title, its part's at the edge")
+                try s.settle { try pane() == "folder add" }
+                s.expect(try pane(), "folder add", "the sidebar's own nearer the title, its pane's at the edge")
             },
             ConformanceCase("anItemWhosePaneChangesMovesToTheOther", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),
@@ -248,11 +248,11 @@
                 let detail = { try s.bar(of: try detailPage(s)) }
 
                 try s.settle { try detail() == "|[save]|" }
-                s.expect(try detail(), "|[save]|", "in the sidebar's part")
+                s.expect(try detail(), "|[save]|", "in the sidebar's pane")
 
                 try s.perform(.activate, on: s.element("change"))
                 try s.settle { try detail() == "|[save] [pin]|" }
-                s.expect(try detail(), "|[save] [pin]|", "moved to the detail's part")
+                s.expect(try detail(), "|[save] [pin]|", "moved to the detail's pane")
             },
             ConformanceCase("aHiddenSidebarsItemsStandAtTheDetailsStartOrHide", proves: [
                 VerdictSubject(ToolbarGroupContract.hidesWithSidebar),
@@ -293,8 +293,8 @@ func reading(_ bar: String) -> String {
     return onBar + "|" + parts[2]
 }
 
-/// A part of a split view's bar as its reader meets it, whatever room the part has: every item in reading order,
-/// those behind its More last. Which fit a part's room is a host's look, which its own tests prove.
+/// A pane of a split view's bar as its reader meets it, whatever room the pane has: every item in reading order,
+/// those behind its More last. Which fit a pane's room is a host's look, which its own tests prove.
 func everyItem(_ bar: String) -> String {
     bar.split { "|[] ".contains($0) }.joined(separator: " ")
 }

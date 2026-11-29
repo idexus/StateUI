@@ -624,8 +624,8 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(main.properties["textColor"], Color.black.memberValue, "another role wears the implicit style")
     }
 
-    /// A style for a picker's presentation stands over the one every picker wears, worn by every picker of that
-    /// presentation - a picker saying none is a menu - and by no other.
+    /// A style for a picker's kind stands over the one every picker wears, worn by every picker of that kind - a
+    /// picker saying none is a menu - and by no other.
     func testAStyleForAKindStandsOverTheOneEveryPickerWears() {
         let sheet = StyleSheet {
             Style<Picker>(kind: .segmented).tint(.red)

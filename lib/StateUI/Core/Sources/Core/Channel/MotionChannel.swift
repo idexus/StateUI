@@ -15,9 +15,9 @@
 ///
 /// Every view showing the state travels together, whichever of them the
 /// command was written beside. The handle stands for the channel it was taken
-/// on and keeps nothing alive: kept past the last view showing the state, it
-/// refuses and writes nothing, and the channel the state has when it is shown
-/// again is asked for again.
+/// on and keeps nothing alive: kept past the state's last consumer - a view
+/// showing it, an engine sampling it - it refuses and writes nothing, and the
+/// channel the state has once it is consumed again is asked for again.
 @MainActor
 public struct MotionChannel<Value: ChannelValue> {
     /// The state's storage - a field's source - known weakly; nil for a field that is an axis of its owner.

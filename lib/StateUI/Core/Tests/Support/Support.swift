@@ -744,9 +744,11 @@ enum SourceTree {
         return found.sorted { $0.path < $1.path }
     }
 
-    /// Every active test source, so a guard can ask whether some test names a
-    /// thing across the core, Gallery, AppKit, UIKit, Android, WinUI, GTK and Web
-    /// host suites and the conformance suite they share.
+    /// The test sources of the library, its foundation, the Gallery, the host
+    /// layer and its benchmarks, every host's suite and driver, and the
+    /// conformance suite they share, so a guard can ask whether some test names
+    /// a thing there; the tool's, the editor's, HelloWorld's and application
+    /// testing's suites stand apart.
     static func testSources() throws -> [(path: String, text: String)] {
         var found: [(path: String, text: String)] = []
 

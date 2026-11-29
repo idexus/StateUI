@@ -612,7 +612,7 @@ final class WebLookTests: XCTestCase {
     }
 
     /// Segments stand in one frame, rounded at its ends and split by lines: a segment draws no frame, corners or
-    /// ground of its own, but the chosen one's accent, and the segments share the room the picker is given.
+    /// ground of its own, but the selected one's accent, and the segments share the room the picker is given.
     func testSegmentsStandInOneFrame() throws {
         let host = WebRuntime.running {
             Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue) { $0 }
@@ -631,7 +631,7 @@ final class WebLookTests: XCTestCase {
             XCTAssertEqual(try segment(index, "borderTopWidth"), "0px", "no frame of its own")
         }
         XCTAssertEqual(try segment(0, "backgroundColor"), "rgba(0, 0, 0, 0)", "no ground of its own")
-        XCTAssertNotEqual(try segment(1, "backgroundColor"), "rgba(0, 0, 0, 0)", "the chosen one's accent")
+        XCTAssertNotEqual(try segment(1, "backgroundColor"), "rgba(0, 0, 0, 0)", "the selected one's accent")
         XCTAssertEqual(try segment(1, "borderInlineStartWidth"), "1px", "a line between")
         let widths = try (0..<3).map {
             try XCTUnwrap(WebBrowser.number(

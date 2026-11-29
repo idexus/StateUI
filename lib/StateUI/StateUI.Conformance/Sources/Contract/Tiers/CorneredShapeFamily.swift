@@ -23,7 +23,7 @@
         }
     }
 
-    /// A corner is mitred to a point, and cut across once the tree bevels it.
+    /// A corner is mitered to a point, and cut across once the tree bevels it.
     @MainActor
     static func joined(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).joinsItsCornersAsTheTreeSays", proves: [
@@ -39,7 +39,7 @@
             let tip = Self.cornerTip(element)
             let shape = try s.specimen(element)
             try s.settle { try s.shows(.red, on: shape, at: tip) }
-            s.expect(try s.color(of: shape, at: tip), shows: .red, "a mitred corner reaches its point")
+            s.expect(try s.color(of: shape, at: tip), shows: .red, "a mitered corner reaches its point")
 
             try s.perform(.activate, on: s.element("change"))
             try s.settle { try s.color(of: shape, at: tip) == nil }
@@ -47,7 +47,7 @@
         }
     }
 
-    /// A mitred corner is cut off where its point would reach past the limit the tree sets: nothing stands past the
+    /// A mitered corner is cut off where its point would reach past the limit the tree sets: nothing stands past the
     /// reach the limit allows, however a platform cuts it - across the corner, or at that reach.
     @MainActor
     static func limited(_ element: String) -> ConformanceCase {

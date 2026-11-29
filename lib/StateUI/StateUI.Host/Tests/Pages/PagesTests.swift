@@ -628,7 +628,7 @@ final class PagesTests: XCTestCase {
     }
 
     /// A page's own actions stand nearest the title, its stack's for every page it shows further out, and a split
-    /// view's in their part - by default the detail's - at the edge.
+    /// view's in their pane - by default the detail's - at the edge.
     func testEachPageShowsItsOwnItsStacksAndItsSplitViewsPane() throws {
         let runtime = runtime(pageWindow(
             outer: [toolbarGroup("page", [toolbarAction("more")])],
@@ -640,12 +640,12 @@ final class PagesTests: XCTestCase {
             stacked: [toolbarGroup("stacked", [toolbarAction("shared")])])) { _ in }
 
         XCTAssertEqual(bar("detail", in: runtime), "|[more] [shared] [inspector]|",
-                       "the detail's own, its stack's, then its part's")
-        XCTAssertEqual(bar("menu", in: runtime), "|[folder] [add]|", "the sidebar's own, then its part's")
-        XCTAssertEqual(bar("home", in: runtime), "|[shared] [inspector]|", "a page under the top: its stack's and its part's")
+                       "the detail's own, its stack's, then its pane's")
+        XCTAssertEqual(bar("menu", in: runtime), "|[folder] [add]|", "the sidebar's own, then its pane's")
+        XCTAssertEqual(bar("home", in: runtime), "|[shared] [inspector]|", "a page under the top: its stack's and its pane's")
     }
 
-    /// A page's group naming the other part stands there, beside that part's own.
+    /// A page's group naming the other pane stands there, beside that pane's own.
     func testAPagesGroupNamingTheOtherPaneStandsThere() throws {
         let runtime = runtime(pageWindow(
             outer: [toolbarGroup("pinned", [toolbarAction("pin")], pane: .sidebar)],
@@ -655,7 +655,7 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(bar("detail", in: runtime), "||")
     }
 
-    /// While the sidebar is not shown its part's groups stand at the start of the detail's, the overflow's in its
+    /// While the sidebar is not shown its pane's groups stand at the start of the detail's, the overflow's in its
     /// overflow, or hide with it where they say so.
     func testTheSidebarsGroupsMoveToTheDetailOrHideWithIt() throws {
         let window = { (shown: Bool) in
@@ -676,7 +676,7 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(bar("detail", in: runtime), "[add]|[more]|[sort]", "moved, the hiding one gone")
     }
 
-    /// An action whose part changes stands in the other part, the same element.
+    /// An action whose pane changes stands in the other pane, the same element.
     func testAnActionWhosePaneChangesStandsInTheOther() throws {
         let window = { (pane: SplitPane) in
             self.pageWindow(split: [self.toolbarGroup("pin.group", [self.toolbarAction("pin")], pane: pane)])
@@ -692,8 +692,8 @@ final class PagesTests: XCTestCase {
         XCTAssertTrue(runtime.tree.root?.first(id: .named("pin")) === pin, "one element moving")
     }
 
-    /// A window's one chrome shows both parts of its split view's bar: the sidebar's from the sidebar's page while the
-    /// sidebar shows, the detail's from the visible page - and, the sidebar hidden, the sidebar's part in the detail's.
+    /// A window's one chrome shows both panes of its split view's bar: the sidebar's from the sidebar's page while the
+    /// sidebar shows, the detail's from the visible page - and, the sidebar hidden, the sidebar's pane in the detail's.
     func testAWindowsChromeShowsBothPanesOfItsSplitViewsBar() throws {
         let window = { (shown: Bool) in
             self.pageWindow(

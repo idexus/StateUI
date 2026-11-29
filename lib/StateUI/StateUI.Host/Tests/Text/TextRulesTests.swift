@@ -127,12 +127,12 @@ final class TextRulesTests: XCTestCase {
         XCTAssertEqual(shown, expected)
     }
 
-    /// The size and the weight the tree gives stand over the style's; where it gives none, the style's stand, and
-    /// with no style, the host's own.
+    /// The size and the weight the tree gives stand over the role's; where it gives none, the role's stand, and
+    /// with no role, the host's own.
     func testTheTreesSizeAndWeightStandOverTheRoles() {
         var look = TextLook()
         look.role = .title
-        XCTAssertTrue(look.standing(roleSize: 28, roleWeight: .semibold) == (28, .semibold), "the style's")
+        XCTAssertTrue(look.standing(roleSize: 28, roleWeight: .semibold) == (28, .semibold), "the role's")
         look.size = 13
         look.weight = .regular
         XCTAssertTrue(look.standing(roleSize: 28, roleWeight: .semibold) == (13, .regular), "the tree's")

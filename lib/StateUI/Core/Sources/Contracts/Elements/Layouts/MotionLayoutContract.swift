@@ -11,7 +11,7 @@ public enum MotionLayoutContract: ElementContract {
     /// draws what was decided.
     public static let layer: ElementLayer = .stateUI
 
-    /// It is a layout; where each child stands is the run of placements an engine writes.
+    /// It is a layout; where each child stands is what its layout program answers.
     public static let tiers: [any Tier.Type] = [LayoutContract.self]
 
     /// Where the parameters rest or are going, one number an axis: the element wears the state of the layout's

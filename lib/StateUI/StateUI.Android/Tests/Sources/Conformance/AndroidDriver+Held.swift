@@ -173,7 +173,7 @@ extension AndroidDriver {
         return attributes
     }
 
-    /// The look of the words a picker's closed field shows: the row the spinner shows as chosen.
+    /// The look of the words a picker's closed field shows: the row the spinner shows as selected.
     private static func fieldHolds(_ property: PropertyKey, of picker: AndroidPickerView) throws -> MemberValue? {
         let held: MemberValue?? = Java.frame {
             guard let row = Java.callObject(picker.reference, getSelectedView) else { return .none }

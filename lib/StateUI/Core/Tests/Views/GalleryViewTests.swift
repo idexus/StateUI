@@ -770,7 +770,7 @@ final class GalleryViewTests: XCTestCase {
     /// The cards are placed by a layout PROGRAM: the message names it, no
     /// state carries the run or the room, and one cycle after the host said
     /// the room answers where the cards go.
-    func testTheCardsArePlacedByAStateTheHostTurns() throws {
+    func testTheCardsArePlacedByALayoutProgram() throws {
         let renders = Renders()
         let showing = laid(renders, { self.gallery(3).node }).whole
         let placer = board(showing)

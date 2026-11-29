@@ -292,7 +292,7 @@ extern "C" int32_t stateui_winui_bottom_toolbar_action_menu(StateUIObjectRef han
     try {
         return actionMenu(footActionEdges(borrow<controls::Grid>(handle)), place, utf8, capacity);
     } catch (...) {
-        report("reading a foot bar's action's menu");
+        report("reading a bottom toolbar's action's menu");
         return 0;
     }
 }
@@ -309,7 +309,7 @@ extern "C" void stateui_winui_bottom_toolbar_action_menu_choose(StateUIObjectRef
     try {
         chooseInActionMenu(footActionEdges(borrow<controls::Grid>(handle)), place, index);
     } catch (...) {
-        report("choosing in a foot bar's action's menu");
+        report("choosing in a bottom toolbar's action's menu");
     }
 }
 

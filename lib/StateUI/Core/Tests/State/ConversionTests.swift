@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A BINDING CONVERTED ON ITS WAY TO A CONTROL: a second state the host
-// carries, worked out from the first by an engine the differ writes, and - with
-// a way back - worked back from a report. Held here end to end: the derived
-// image, the engines each way, the one object across renders, and the read at
-// build that makes a body a reader of the sources.
+// carries, its destination worked out from the first's by the board's graph of
+// conversions, and - with a way back - worked back from a write into it. Held
+// here end to end: the derived image, the way out and the way back, the one
+// object across renders, and the read at build that makes a body a reader of
+// the sources.
 
 import XCTest
 @_spi(Host) @testable import StateUI
@@ -264,9 +265,9 @@ final class ConversionTests: XCTestCase {
     }
 
     /// A converted binding is a second state the host carries: the control is
-    /// tied to the DERIVED image, the forward engine settles it from the
-    /// source, a report on it comes back through the way back, and a write to
-    /// the source goes forward again.
+    /// tied to the DERIVED image, its destination worked out from the source's,
+    /// a report on it comes back through the way back, and a write to the
+    /// source is worked out forward again.
     func testAConvertedBindingIsASecondStateTheHostCarries() throws {
         let volume = State(wrappedValue: 0.2)
         let renders = Renders()
@@ -463,7 +464,8 @@ final class ConversionTests: XCTestCase {
     }
 
     /// `.multi` reads several states as one, in the order they are named -
-    /// the same engine, written at the call site the way a control reads.
+    /// one conversion of several sources, written at the call site the way a
+    /// control reads.
     func testMultiReadsSeveralStatesAsOne() throws {
         let info = State(wrappedValue: "width")
         let value = State(wrappedValue: 3.0)
@@ -562,9 +564,9 @@ final class ConversionTests: XCTestCase {
         XCTAssertFalse(value.storage.readAtBuild, "and so is the second")
     }
 
-    /// The way back is the host's reports alone: what the application writes goes forward and stays as written,
-    /// however the conversion rounds it on the way - only a report comes back.
-    func testTheApplicationsWriteIsNotWorkedBack() throws {
+    /// The way back runs for a write into the result alone: what the application writes to the source is worked
+    /// out forward and stays as written, however the conversion rounds it on the way - a report comes back.
+    func testAWriteToTheSourceIsNotWorkedBack() throws {
         let volume = State(wrappedValue: 0.2)
         let renders = Renders()
 

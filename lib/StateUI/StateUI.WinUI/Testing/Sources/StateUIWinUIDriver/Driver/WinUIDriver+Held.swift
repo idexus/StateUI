@@ -7,8 +7,8 @@ import CStateUIWinUI
 @testable import StateUIWinUI
 @_spi(Host) import StateUIConformance
 
-/// What the WinUI driver reads of a member: from the control WinUI holds, by the relay's reader, never from what the
-/// host last wrote.
+/// What the WinUI driver reads of a member: from the control WinUI holds, by the relay's reader - else from what
+/// the host keeps, which `byHost` says: a layout's direction, what a window keeps for the next start.
 /// Design: docs/design/platforms/winui/conformance.md#what-the-driver-reads
 extension WinUIDriver {
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {

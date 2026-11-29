@@ -7,7 +7,7 @@ import UIKit
 @_spi(Host) import StateUIHost
 
 extension UIKitRegistrations {
-    /// A Picker - its choices and the one chosen, which the user chooses too - a DatePicker and a TimePicker: the day
+    /// A Picker - its options and the one selected, which the user selects too - a DatePicker and a TimePicker: the day
     /// or the time picked, in the range the tree gives - and a ColorPicker: the color chosen.
     static func pickers(_ registry: Registry<UIView>) {
         // Each presentation is another control: the picker is made as the one it is made with.

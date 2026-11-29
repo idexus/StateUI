@@ -6,8 +6,8 @@
 
 extension GTKRegistrations {
     /// An ItemsView: GTK's own list view or grid view, which the host makes itself - its rows ask the tree for what
-    /// they hold (`ItemHolders`). Its entries, layout and choice; the user's choosing, activating and reaching the
-    /// end; and the cells it holds.
+    /// they hold (`ItemHolders`). Its entries, layout and selection; the user's selecting, activating and reaching
+    /// the end; and the cells it holds.
     static func items(_ registry: Registry<GTKView>) {
         registry.add(ItemsViewContract.self, madeByHost: GTKItemsView.self) { list in
             list.applies(

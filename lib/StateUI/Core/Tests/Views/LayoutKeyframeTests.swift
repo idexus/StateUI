@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// A motion layout's arithmetic asked at an axis's keyframes alone - its ends, its snaps and the keyframes given -
-// the poses between them blended by identity, each asked once while what it was worked out with stands.
+// A motion layout's arithmetic asked at an axis's keyframes alone - its ends and the keyframes given, never the
+// interaction's snaps - the poses between them blended by identity, each asked once while what it was worked out with stands.
 
 import XCTest
 

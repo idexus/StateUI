@@ -7,9 +7,9 @@
 // What has to hold, and each of these is one test below: a write records
 // nothing and asks for no render; the value is still THERE for whoever reads
 // it; an element that drives a property says so in its message, by the state's
-// number, its mode and its door; and `.inherited` on such a value means THIS
-// element's law, resolved on this side because the host cannot read a motion
-// plan.
+// number, its mode and its door; and `.inherited` on such a value means the
+// law declared for its binding, else the application's, resolved on this side
+// because the host cannot read a motion plan - never a receiver's own.
 //
 // The mechanism is in Core/Carried; a host's half - which runs the cycle on
 // the platform's own frames and writes the values onto the controls - is the
@@ -963,8 +963,8 @@ final class CarriedStateTests: XCTestCase {
         XCTAssertFalse(SaidOnce.shared.said("two elements answer differently"), "nothing to disagree about")
     }
 
-    /// A value NO element drives holds `.inherited` as its law - there being
-    /// no element to ask - until one that drives it says its own.
+    /// A value nothing shows holds `.inherited` as its law - nothing resolved
+    /// it - until a view showing it resolves it.
     func testAValueNobodyDrivesHoldsInherited() throws {
         let loose = State(wrappedValue: 1.0)
 

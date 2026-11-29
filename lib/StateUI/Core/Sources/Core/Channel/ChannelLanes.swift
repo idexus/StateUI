@@ -25,7 +25,7 @@ struct ChannelLanes<Value: ChannelValue>: CarriedValue {
     /// are two changes.
     var stopped: Double = 0
 
-    /// A value standing still where it says, under the element's law unless said.
+    /// A value standing still where it says, under the law its state resolves unless said.
     init(_ value: Value, law: MotionLaw = .inherited) {
         self.value = value
         self.destination = value

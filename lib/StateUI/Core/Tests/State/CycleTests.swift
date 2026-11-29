@@ -884,9 +884,9 @@ final class CycleTests: XCTestCase {
         XCTAssertEqual(room.wrappedValue, Rect(x: 0, y: 0, width: 3, height: 3))
     }
 
-    /// A CONVERSION'S SOURCE WRITTEN BY THE HOST re-runs the forward engine:
-    /// the differ's engine follows the source's storage, whose stamp counts
-    /// the image's writes once the host carries it.
+    /// A CONVERSION'S SOURCE WRITTEN BY THE HOST works the result out again:
+    /// the board's graph follows the source's destination revision, which
+    /// counts the image's changed destination lanes once the host carries it.
     func testAConversionFollowsASourceTheHostWrites() {
         let renders = Renders()
         let source = State(wrappedValue: 1.0)
@@ -900,7 +900,7 @@ final class CycleTests: XCTestCase {
         dragged(source.number, to: 5)
         board.cycle(now: 32, reducesMotion: false)
 
-        XCTAssertEqual(words.wrappedValue, "5", "the forward engine followed the source's image")
+        XCTAssertEqual(words.wrappedValue, "5", "the result followed the source's destination")
     }
 
     /// A state LENT to a child is followed through the binding: the child

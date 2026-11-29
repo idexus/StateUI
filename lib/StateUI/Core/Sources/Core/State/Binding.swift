@@ -19,8 +19,9 @@
 ///
 /// A write through it reaches the owner. It is the state itself: the host
 /// carries it, so a control shows it with no view rebuilt, and it has a
-/// channel. A model lent this way may be edited or replaced; to hand over
-/// less, hand over the value or the object instead. One property or element
+/// channel while something consumes it. A model lent this way may be
+/// edited or replaced; to hand over less, hand over the value or the object
+/// instead. One property or element
 /// of it - `$profile.name`, `$hops[2]` - is a binding too, to that part
 /// alone: `TextField($profile.name)` edits the name and leaves the rest of
 /// the record as it stands. A class of `@State` properties is lent the same
@@ -199,9 +200,10 @@ public struct Binding<Value> {
 
     /// One property of a model, through the model - `$basket.note`.
     ///
-    /// The write goes straight to the object, and nothing is put back. Nothing
-    /// says when an object's property changes, so a control handed this shows
-    /// the value as built: the property's own state is `basket.$note`, which
+    /// The write goes straight to the object, and nothing is put back. An
+    /// `@Observable` object says when the property changes, and a control
+    /// handed this shows it; a plain object says nothing, so the control shows
+    /// the value as built - the property's own state, `basket.$note`, is one
     /// the host carries.
     public subscript<Subject>(
         dynamicMember keyPath: ReferenceWritableKeyPath<Value, Subject> & Sendable

@@ -109,10 +109,10 @@ final class EngineSamplingTests: XCTestCase {
     /// again later, and is run where nothing but the speed changed.
     func testTimeAloneWakesItNotAndAVelocityAloneDoes() {
         let level = State(wrappedValue: 0.0)
-        var speeds: [Double] = []
+        var velocities: [Double] = []
         let renders = Renders()
         renders.render(Text("at").engine(sampling: level.projectedValue) { _, level in
-            speeds.append(level.velocity)
+            velocities.append(level.velocity)
             return .wait
         }.node)
         cycle(at: 0)
@@ -122,11 +122,11 @@ final class EngineSamplingTests: XCTestCase {
         report(level, value: [3], destination: [9], velocity: [-2], at: 32)
         cycle(at: 32)
         cycle(at: 48)
-        XCTAssertEqual(speeds, [-2], "the same sample at a later time is no reason")
+        XCTAssertEqual(velocities, [-2], "the same sample at a later time is no reason")
 
         report(level, value: [3], destination: [9], velocity: [-7], at: 64)
         cycle(at: 64)
-        XCTAssertEqual(speeds, [-2, -7], "an arithmetic of the speed alone is run by it")
+        XCTAssertEqual(velocities, [-2, -7], "an arithmetic of the speed alone is run by it")
         _ = renders
     }
 

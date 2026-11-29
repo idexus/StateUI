@@ -325,8 +325,8 @@ final class AndroidRuntime {
         }
     }
 
-    /// Shows what the first window asks for: its arrangement of pages in the activity's root, the pages its modal
-    /// stack presents over it, and its overlays over them all. The host layer tells the page the user sees and the
+    /// Shows what the first window asks for: its arrangement of pages in the activity's root, its overlays over
+    /// them, and the pages its modal stack presents over those, each with its own overlays. The host layer tells the page the user sees and the
     /// window made.
     /// Design: docs/design/platforms/android/pages.md#the-windows-overlays
     private func showWindow() {
