@@ -463,8 +463,9 @@ enum Listings {
                         .maximum(1)
 
                     button("Send the top one") {
-                        // An assignment sends the thumb there under the element's
-                        // law, and costs the one render this line asks for.
+                        // An assignment sends the thumb there under the law
+                        // declared for the binding, and costs the one render this
+                        // line asks for.
                         volume = volume < 0.5 ? 1 : 0
                     }
                 }

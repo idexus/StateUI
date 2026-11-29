@@ -39,7 +39,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
     // listing: end
 
     static let id = "boundProperties"
-    static let title = "Every property by binding"
+    static let title = "Properties by binding"
     static let summary = "A size, a color, a flag and more, each handed on as `$x` and carried by the host."
 
     // listing: BoundPropertiesSample

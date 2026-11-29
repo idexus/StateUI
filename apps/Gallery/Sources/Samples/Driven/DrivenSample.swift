@@ -127,7 +127,7 @@ struct DrivenSample: SampleContent, ExampleContent {
 
             Text("`offset` itself is where the value is going. Where the host shows it is "
                 + "the channel's sample: where it stands on this frame, where the host "
-                + "is taking it and how fast - or nothing, while no view shows the state. "
+                + "is taking it and how fast - or nothing, while nothing consumes the state. "
                 + "`$offset.motionChannel?.move(to: 0, .none)` puts the value there at once. "
                 + "`.engine(sampling: $offset)` runs on "
                 + "every frame the marker moves, handed that frame's sample, and writes "

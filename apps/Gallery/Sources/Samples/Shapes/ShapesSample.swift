@@ -233,8 +233,9 @@ struct ShapesSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("The stroke and everything about it are the `Shape` protocol, shared by all "
-                + "seven shapes and every native host; the fill is `FilledShape`'s, which "
+            Text("The stroke, its width and its dashes are the `Shape` protocol, shared by all "
+                + "seven shapes and every native host - the joins and the miter limit "
+                + "`CorneredShape`'s; the fill is `FilledShape`'s, which "
                 + "every shape but a `Line` is. A shape with no "
                 + "stroke draws no outline and one with no fill has no inside - a "
                 + "`Line` has only an outline, as there is nothing to fill. A `Rectangle`, "
