@@ -7,7 +7,7 @@ what its hosts need ([Getting started](getting-started.md#requirements)).
 
 ## A Mac: AppKit, UIKit, Android Views, Web
 
-Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan - the core (1905), the host layer (1243), the conformance runner, the application-testing package, the Gallery, HelloWorld and the stateui tool (278); the Gallery and HelloWorld as AppKit builds; AppKit's suite (634); UIKit's on the iPhone 18 Pro and the iPad Air 13-inch (M4) simulators (323 each, every family); Android's on the Pixel 3a emulator and the CPH2363 (614 each); the Web's own suite, in Node and in Chrome; the editor extension's suite (123); the core, the host layer, application testing, the conformance runner, AppKit, the Gallery and the tool each built clean, with no warning. On 2026-11-14, last: the extension's suite on the installed Release `stateui`, and the tool's distribution packaged, read back and run with no Swift on the search path.
+Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan - the core (1907), the host layer (1243), the conformance runner, the application-testing package, the Gallery, HelloWorld and the stateui tool (278); the Gallery and HelloWorld as AppKit builds; AppKit's suite (634); UIKit's on the iPhone 18 Pro and the iPad Air 13-inch (M4) simulators (323 each, every family); Android's on the Pixel 3a emulator and the CPH2363 (614 each); the Web's own suite, in Node and in Chrome; the editor extension's suite (123); the core, the host layer, application testing, the conformance runner, AppKit, the Gallery and the tool each built clean, with no warning. Every host's whole conformance run, recorded the same day - AppKit, UIKit, Android Views and the Web here, GTK 4 and WinUI 3 on their guests - changed no mark. On 2026-11-14, last: the extension's suite on the installed Release `stateui`, and the tool's distribution packaged, read back and run with no Swift on the search path.
 
 | | |
 | --- | --- |
@@ -78,7 +78,7 @@ It stands for CI, not for a desktop: X11, no portals, no GNOME Shell.
 
 ## A Windows machine: WinUI 3
 
-Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1905, the host layer 1243, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 249); the host's own tests (232), the test window brought in front before the system's keys or mouse reach it. On 2026-11-14, last: the editor extension's suite (83: project groups, both architectures packaged and run with no Swift on the search path, F5 on HelloWorldWinUI), and the tool's distribution packaged, read back and run with no Swift on the search path. The whole conformance run last on 2026-11-12.
+Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1907, the host layer 1243, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 249); the host's own tests (232), the test window brought in front before the system's keys or mouse reach it. On 2026-11-14, last: the editor extension's suite (83: project groups, both architectures packaged and run with no Swift on the search path, F5 on HelloWorldWinUI), and the tool's distribution packaged, read back and run with no Swift on the search path. The whole conformance run, recorded, on 2026-11-29 (141 families' tests, each in a process of its own).
 
 | | |
 | --- | --- |
@@ -111,7 +111,7 @@ and x64, started with no Swift on the search path.
 
 ## A Linux machine: GTK 4, Web
 
-Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1905, the host layer 1243, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 258); GTK's suite (350). On 2026-11-14, last: the editor extension's suite (82, F5 on HelloWorldGTK), the tool's distribution packaged, read back and run with no Swift on the search path, and the Web's suite in Node - in Chromium three of its browser cases differ from the Mac's marks (owed).
+Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1907, the host layer 1243, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 258); GTK's suite (350); GTK's whole conformance run, recorded; the editor extension's suite, whole, with the WebAssembly DWARF Debugging extension installed. On 2026-11-14, last: F5 on HelloWorldGTK, the tool's distribution packaged, read back and run with no Swift on the search path, and the Web's suite in Node - in Chromium three of its browser cases differ from the Mac's marks (owed).
 
 | | |
 | --- | --- |
