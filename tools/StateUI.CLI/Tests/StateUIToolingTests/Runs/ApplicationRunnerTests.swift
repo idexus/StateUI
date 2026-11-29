@@ -45,11 +45,13 @@ final class ApplicationRunnerTests: XCTestCase {
         XCTAssertEqual(held.programUri, FileURI.string(URL(fileURLWithPath: "/home/me/Notes/NotesGTK")))
         XCTAssertEqual(held.workingUri, FileURI.string(URL(fileURLWithPath: "/home/me/Notes")))
         let (program, commands) = (URL(fileURLWithPath: "/home/me/Notes/NotesGTK"), URL(fileURLWithPath: "/tmp/gdb.cmd"))
-        let under = DesktopLaunch.request(program, gdbCommands: commands)
+        let none = HandedEnvironment(of: [:])
+        let under = DesktopLaunch.request(program, gdbCommands: commands, handing: none, own: [:])
         XCTAssertEqual(under.executable, .name("gdb"))
         XCTAssertEqual(under.arguments, ["-batch", "-x", "/tmp/gdb.cmd", "--args", "/home/me/Notes/NotesGTK"])
         XCTAssertEqual(under.environment.set["SWIFT_BACKTRACE"], "enable=no")
-        XCTAssertEqual(DesktopLaunch.request(program, gdbCommands: nil).executable, .path("/home/me/Notes/NotesGTK"))
+        XCTAssertEqual(
+            DesktopLaunch.request(program, gdbCommands: nil, handing: none, own: [:]).executable, .path("/home/me/Notes/NotesGTK"))
         XCTAssertTrue(GTKHead.gdbCommands(for: .arm64).contains("break g_return_if_fail_warning"))
     }
 

@@ -35,6 +35,15 @@ its platform's form, in the variables' order: a simulator's as `simctl`'s
 `--environment-variables`, Android's as extras, a page's as parameters of
 its address.
 
+What is handed is the asking machine's. A run another machine asks for - a GTK
+or WinUI head on a guest, any head on a machine paired - carries the asking
+tool's `STATEUI_` variables in its request (`RunRequest.environment`,
+`RemoteWork.handing`), and the machine running it hands those in place of
+its own, none where the request carries none: a desktop program starts with
+them, and gdb hands them on to the program it runs. So
+`STATEUI_TALLY=1 stateui run --host gtk --device "Ubuntu 26"` on a Mac
+reaches the application on the guest.
+
 ## A desktop head
 
 A desktop head - AppKit's, GTK's or WinUI's - run by `application/run` - on

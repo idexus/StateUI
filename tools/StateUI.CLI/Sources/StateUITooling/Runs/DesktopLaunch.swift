@@ -11,6 +11,9 @@ import Synchronization
 /// the toolchain's `lldb-dap` starts it. Cancelled, the program is stopped with everything it started.
 /// Design: docs/design/tooling/runs.md#a-desktop-head
 struct DesktopLaunch: Sendable {
+    /// What the program is handed of the asking tool's environment, in place of the running tool's own.
+    var handed: HandedEnvironment
+
     /// Readies `built`'s program to start: a GTK head installed for the user, a copy of it running stopped.
     static func ready(_ built: BuildResult) async throws {
         guard built.host == .gtk else { return }
@@ -31,7 +34,8 @@ struct DesktopLaunch: Sendable {
         reporter.started(LaunchedApplication(build: built, process: nil, held: false))
         let said = reporter.output
         let result = try await ProcessRunner().run(
-            Self.request(program, gdbCommands: underGDB ? commands : nil), output: { line in if !underGDB || !Self.gdbNoise(line.text) { said(line) } })
+            Self.request(program, gdbCommands: underGDB ? commands : nil, handing: handed, own: ProcessInfo.processInfo.environment),
+            output: { line in if !underGDB || !Self.gdbNoise(line.text) { said(line) } })
         try Task.checkCancellation()
         return RunResult(launched: LaunchedApplication(build: built, process: nil, held: false), exitStatus: Int(result.exitStatus))
     }
@@ -72,11 +76,14 @@ struct DesktopLaunch: Sendable {
     }
 
     /// What starts `program`: itself, or gdb running it with the commands in `gdbCommands` - Swift's own backtrace off,
-    /// as gdb tells the stack.
-    static func request(_ program: URL, gdbCommands: URL?) -> ProcessRequest {
-        guard let gdbCommands else { return ProcessRequest(.path(program.path)) }
+    /// as gdb tells the stack - with what is `handing` in place of the `STATEUI_` variables of `own`, the running
+    /// tool's environment, which gdb hands the program it runs.
+    static func request(_ program: URL, gdbCommands: URL?, handing: HandedEnvironment, own: [String: String]) -> ProcessRequest {
+        var environment = own.keys.filter { $0.hasPrefix("STATEUI_") }.reduce(ProcessEnvironment.inherited) { $0.removing($1) }
+        for (name, value) in handing.sorted { environment = environment.setting(name, to: value) }
+        guard let gdbCommands else { return ProcessRequest(.path(program.path), environment: environment) }
         return ProcessRequest(
             .name("gdb"), arguments: ["-batch", "-x", gdbCommands.path, "--args", program.path],
-            environment: ProcessEnvironment.inherited.setting("SWIFT_BACKTRACE", to: "enable=no"))
+            environment: environment.setting("SWIFT_BACKTRACE", to: "enable=no"))
     }
 }

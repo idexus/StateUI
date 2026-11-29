@@ -142,7 +142,9 @@ guest builds and again before it is filled: the guest lays it on its own
 disk, `stateui-guest/<identity>/artifacts/<Name>/<Host>`, the Mac fetches it from there
 through the connection, and the answer names the Mac's paths. A run is the
 guest's
-`application/run`, its application's output told on the Mac as it comes;
+`application/run`, handing the application the Mac's `STATEUI_` variables
+([What a run hands the application](runs.md#what-a-run-hands-the-application)), its application's output told
+on the Mac as it comes;
 cancelled on the Mac - Ctrl+C - the guest's operation is cancelled and its
 end waited for, up to twenty seconds, before the connection closes, so the
 application stops with it: a served tool torn down first would leave it

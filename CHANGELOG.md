@@ -844,6 +844,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Tooling
 
+- A run on a guest or a machine paired hands the application the `STATEUI_` variables of the tool that asked
+  for it - `STATEUI_TALLY=1 stateui run --host gtk --device "Ubuntu 26"` on a Mac tallies on the guest; it handed
+  the guest service's own. `application/run` takes them as `environment`.
 - The tool builds releases from 0.8.6 on - the first whose heads are packages of their own - and refuses an older
   one before anything is cloned; the editor's least release is the same.
 - `stateui doctor --host gtk` asks for GTK 4.20 or newer, the least the GTK host is written against.

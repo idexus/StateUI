@@ -162,6 +162,15 @@ public struct RemoteWork: Sendable {
         return FileURI.string(inside.split(separator: "/").reduce(output) { $0.appendingPathComponent(String($1)) })
     }
 
+    /// `request` as it crosses to another machine: carrying this machine's `STATEUI_` variables of `own`, where it
+    /// carries none of an asker's already, so the application there is handed what was asked here.
+    /// Design: docs/design/tooling/runs.md#what-a-run-hands-the-application
+    static func handing(_ request: RunRequest, own: [String: String]) -> RunRequest {
+        var asked = request
+        asked.environment = request.environment ?? HandedEnvironment(of: own).variables
+        return asked
+    }
+
     /// Runs `request` on its machine and follows it until it ends; cancelled, it stops there. What a run cannot start is
     /// refused before the machine is touched.
     func run(_ request: RunRequest, in folder: URL, reporter: RunReporter) async throws -> RunResult {
@@ -172,7 +181,7 @@ public struct RemoteWork: Sendable {
                 .invalidConfiguration,
                 "A debugger reaches \(ready.reached.name) through its service alone: pair it - `stateui guest pair --device \"\(ready.reached.name)\"`.")
         }
-        var asked = request
+        var asked = Self.handing(request, own: ProcessInfo.processInfo.environment)
         (asked.build.projectUri, asked.build.device, asked.build.machine) = (ready.applicationUri, Self.theirDevice(of: request.build), nil)
         let output = BuildReporter(progress: reporter.build.progress, output: reporter.output)
         let relays = Relays()

@@ -13,14 +13,21 @@ public struct RunRequest: Codable, Equatable, Sendable {
     public var port: Int?
     /// A Web head's: whether its page is shared with the network, not served on this machine alone.
     public var lan: Bool?
+    /// The `STATEUI_` variables the run hands its application - the asking machine's, where a run crosses to another
+    /// machine; nil, the running tool's own.
+    public var environment: [String: String]?
 
     /// A run of what `build` makes, held for LLDB where `debugger`, under gdb where `gdb`, a page served on `port`, on
-    /// the network where `lan`.
-    public init(build: BuildRequest, debugger: Bool = false, gdb: Bool? = nil, port: Int? = nil, lan: Bool? = nil) {
+    /// the network where `lan`, handing its application `environment`.
+    public init(
+        build: BuildRequest, debugger: Bool = false, gdb: Bool? = nil, port: Int? = nil, lan: Bool? = nil,
+        environment: [String: String]? = nil
+    ) {
         self.build = build
         self.debugger = debugger
         self.gdb = gdb
         self.port = port
         self.lan = lan
+        self.environment = environment
     }
 }

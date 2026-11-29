@@ -275,9 +275,12 @@ export const BuildResult = object<BuildResult>({
     symbolsUri: optional(string),
 });
 
-export interface RunRequest { build: BuildRequest; debugger: boolean; gdb?: boolean; port?: number; lan?: boolean }
+export interface RunRequest {
+    build: BuildRequest; debugger: boolean; gdb?: boolean; port?: number; lan?: boolean; environment?: Record<string, string>;
+}
 export const RunRequest = object<RunRequest>({
     build: BuildRequest, debugger: boolean, gdb: optional(boolean), port: optional(number), lan: optional(boolean),
+    environment: optional(dictionary(string)),
 });
 
 export type DebugKind = "lldb" | "browser";

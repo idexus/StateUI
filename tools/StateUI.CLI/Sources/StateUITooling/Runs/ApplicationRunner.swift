@@ -31,7 +31,8 @@ public struct ApplicationRunner: Sendable {
         }
         if let host = request.build.host, HostFamily.desktop.contains(host) {
             let (built, _) = try await builder.built(request.build, in: folder, operation: operation, reporter: reporter.build)
-            return try await DesktopLaunch().run(built, underGDB: request.gdb == true, held: request.debugger, reporter: reporter)
+            return try await DesktopLaunch(handed: HandedEnvironment(for: request, own: ProcessInfo.processInfo.environment))
+                .run(built, underGDB: request.gdb == true, held: request.debugger, reporter: reporter)
         }
         if request.build.host == .web {
             #if canImport(NIOPosix)
@@ -39,7 +40,7 @@ public struct ApplicationRunner: Sendable {
             let debugged = request.debugger ? await Self.debuggedBrowser(request.build.device) : nil
             return try await WebLaunch(
                 site: try FileURI.url(built.folderUri), port: request.port, lan: request.lan ?? false, browser: request.build.device,
-                environment: HandedEnvironment(of: ProcessInfo.processInfo.environment), debugged: debugged
+                environment: HandedEnvironment(for: request, own: ProcessInfo.processInfo.environment), debugged: debugged
             ).run(built, reporter: reporter)
             #else
             throw ToolingError(.invalidConfiguration, "A Web head's page is served on macOS and Linux.")
@@ -60,12 +61,12 @@ public struct ApplicationRunner: Sendable {
             let logs = root.appendingPathComponent(".stateui/operations").appendingPathComponent(operation)
             return try await SimulatorLaunch(
                 simulator: destination, bundle: bundle, identifier: identifier, logs: logs,
-                environment: HandedEnvironment(of: ProcessInfo.processInfo.environment))
+                environment: HandedEnvironment(for: request, own: ProcessInfo.processInfo.environment))
                 .run(built, held: request.debugger, reporter: reporter)
         case .device:
             return try await DeviceLaunch(
                 device: destination, bundle: bundle, identifier: identifier,
-                environment: HandedEnvironment(of: ProcessInfo.processInfo.environment))
+                environment: HandedEnvironment(for: request, own: ProcessInfo.processInfo.environment))
                 .run(built, held: request.debugger, reporter: reporter)
         case .machine, .emulator, .browser, .guest, .remote:
             throw ToolingError(.internalError, "A UIKit head runs on no \(destination.kind.rawValue).")
@@ -118,6 +119,6 @@ public struct ApplicationRunner: Sendable {
         let ndk = request.debugger ? tools.ndk(for: await tools.swift()?.sdk) : nil
         return try await AndroidLaunch(
             device: built.destination ?? destination, apk: apk, package: package, activity: activity, ndk: ndk, tools: tools,
-            environment: HandedEnvironment(of: environment)).run(built, debugger: request.debugger, reporter: reporter)
+            environment: HandedEnvironment(for: request, own: environment)).run(built, debugger: request.debugger, reporter: reporter)
     }
 }

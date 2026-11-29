@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Foundation
+import StateUIToolingProtocol
 
 /// What a run hands an application it starts elsewhere - a simulator, a device, Android, a page - of the tool's
 /// environment: each `STATEUI_` variable, a switch such as `STATEUI_TALLY=1`.
@@ -12,6 +13,12 @@ struct HandedEnvironment: Sendable, Equatable {
     /// What of `environment` a run hands its application.
     init(of environment: [String: String]) {
         variables = environment.filter { $0.key.hasPrefix("STATEUI_") }
+    }
+
+    /// What `request` hands its application: the variables it carries from the machine asking for it, else of `own`,
+    /// the running tool's environment.
+    init(for request: RunRequest, own: [String: String]) {
+        self.init(of: request.environment ?? own)
     }
 
     var sorted: [(name: String, value: String)] {
