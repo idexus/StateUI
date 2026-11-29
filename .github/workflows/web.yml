@@ -74,12 +74,14 @@ jobs:
           "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --version
 
       - name: Build the stateui tool
+        id: tool
         run: swift build --package-path tools/StateUI.CLI --product stateui
 
       - name: Web host tests in Node and in a browser, every verdict held, then the API record
         run: tools/StateUI.CLI/.build/debug/stateui repo test --suite host:web
 
 
-      # Each application's release module, gzipped, within its budget.
+      # Each application's release module, gzipped, within its budget - whatever the tests said, once the tool stands.
       - name: Size budgets of the release modules
+        if: ${{ !cancelled() && steps.tool.outcome == 'success' }}
         run: tools/StateUI.CLI/.build/debug/stateui repo web-size check

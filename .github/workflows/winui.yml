@@ -95,6 +95,7 @@ jobs:
           Write-Host "the WebView2 runtime $($version.Name)"
 
       - name: The stateui tool
+        id: tool
         run: swift build --package-path tools/StateUI.CLI --product stateui
 
       - name: WinUI host tests
@@ -103,7 +104,9 @@ jobs:
           & $stateui repo test --suite host:winui
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+      # Whatever the host's own tests said, once the tool stands.
       - name: WinUI conformance, every verdict held
+        if: ${{ !cancelled() && steps.tool.outcome == 'success' }}
         run: |
           $stateui = Join-Path (swift build --package-path tools/StateUI.CLI --show-bin-path).Trim() 'stateui.exe'
           & $stateui repo test --suite host:winui --filter WinUIConformanceTests
