@@ -40,6 +40,11 @@ final class HandedEnvironmentTests: XCTestCase {
         XCTAssertEqual(plain.removed, ["STATEUI_INSPECT"])
         let gdb = DesktopLaunch.request(program, gdbCommands: URL(fileURLWithPath: "/tmp/gdb.cmd"), handing: handed, own: own)
         XCTAssertEqual(gdb.environment.set, ["STATEUI_TALLY": "1", "SWIFT_BACKTRACE": "enable=no"])
+        // Held for LLDB, the adapter starts the program in its own environment: it is handed them the same.
+        let adapter = DesktopLaunch.adapterRequest(URL(fileURLWithPath: "/usr/bin/lldb-dap"), port: 41300, handing: handed, own: own)
+        XCTAssertEqual(adapter.arguments, ["--connection", "listen://127.0.0.1:41300"])
+        XCTAssertEqual(adapter.environment.set, ["STATEUI_TALLY": "1"])
+        XCTAssertEqual(adapter.environment.removed, ["STATEUI_INSPECT"])
     }
 
     /// Every launch hands them in its platform's form, in their names' order: an extra of Android's start, a
