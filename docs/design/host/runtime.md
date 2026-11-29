@@ -512,7 +512,7 @@ differ's walk does (core/identity-and-diffing.md, the walk's stack), it goes
 down through small frames: an element is made - its stored properties, each
 a slot of the initializer's frame in a debug build, and its native half -
 by an initializer that returns before its patch is applied
-(`MountedElement.made`), so the element's size costs no level; `apply`
+(`MountedElement.make`), so the element's size costs no level; `apply`
 takes the patch's own values in one step
 (`received`), walks the children (`childrenApplied`, `arrange`, `mounted` -
 loops, no closures held across them), and tells the native half in another

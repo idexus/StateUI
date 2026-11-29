@@ -403,7 +403,7 @@
     /// The element `patch` describes under `parent`, made, then applied with its children: the frame that made it is
     /// gone before they are.
     /// Design: docs/design/host/runtime.md#the-mounts-stack
-    static func made(_ patch: HostPatch, tree: MountedTree, parent: MountedElement?) -> MountedElement {
+    static func make(_ patch: HostPatch, tree: MountedTree, parent: MountedElement?) -> MountedElement {
         let element = MountedElement(patch, tree: tree, parent: parent)
         element.apply(patch)
         if !element.isRemade { tree.shared.made(element) }
@@ -679,7 +679,7 @@
             let presented = presentedChildren
             let keyed = !tree.remakes && tree.shared.dropped(child)
             if !child.awaitsPartner(in: self, holdingAKey: keyed) { child.leave() }
-            let anew = MountedElement.made(childPatch, tree: tree, parent: self)
+            let anew = MountedElement.make(childPatch, tree: tree, parent: self)
             if isSlot { slots[index] = anew } else { children[index] = anew }
             orderPresented(after: presented)
             changedByRender([])
@@ -777,7 +777,7 @@
             return child
         }
 
-        return MountedElement.made(patch, tree: tree, parent: self)
+        return MountedElement.make(patch, tree: tree, parent: self)
     }
 
     /// Whether this element is an arrangement of pages, whose children are its pages alone.
