@@ -159,8 +159,10 @@ not a `.name` of the open vocabulary.
 
 An aim put on two views in one walk is a conflict; the next act reports it and
 the next walk's first attachment clears it. An act on an aim that reached no view
-throws. An aim whose view left the tree keeps its last key, and the act reports
-that no such view is on screen.
+throws. An aim whose view left the tree is on no view: the view's removal
+revokes it as it does the view's handlers (`AimBox.leave`), so an act on it
+throws even where another view - one of the same name - stands in its place
+since, until a walk puts the aim on a view again.
 
 An aim identifies its control without owning it. A list's resolver borrows
 the live item source weakly; the element's producer owns that source while

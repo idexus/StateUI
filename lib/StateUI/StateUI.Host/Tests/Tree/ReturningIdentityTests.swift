@@ -1,0 +1,111 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+import XCTest
+
+/// A field removed and another of its name put in its place: nothing of the first reaches the second.
+@MainActor
+final class ReturningIdentityTests: XCTestCase {
+    /// An aim whose field left aims at nothing: the field put in its place under another aim is that aim's alone.
+    func testAnAimWhoseFieldLeftReachesNoFieldInItsPlace() async throws {
+        let fields = Fields()
+        let runtime = fields.open()
+        let old = try fields.editor(in: runtime)
+        let first = try await focus(fields.original, in: runtime)
+        XCTAssertTrue(first === old)
+
+        fields.stage = .empty
+        runtime.pump.turn()
+        XCTAssertNil(runtime.tree.root?.first(id: .named("editor")))
+        fields.stage = .replacement
+        runtime.pump.turn()
+        let new = try fields.editor(in: runtime)
+        XCTAssertFalse(old === new)
+        let live = try await focus(fields.current, in: runtime)
+        XCTAssertTrue(live === new)
+
+        do {
+            let target = try await focus(fields.original, in: runtime)
+            XCTFail(target === new ? "The removed field's focus act reached its replacement"
+                                   : "The removed field's focus act succeeded")
+        } catch StateUIError.aimOnNoView {}
+        XCTAssertEqual(fields.original.description, "nowhere")
+    }
+
+    /// A removed field's late edit changes neither the binding it shared nor what its replacement heard.
+    func testALateEditOfARemovedFieldReachesNothing() throws {
+        let fields = Fields()
+        let runtime = fields.open()
+        let old = try fields.editor(in: runtime)
+        func edit(_ element: MountedElement, _ text: String) {
+            element.reportUserChange(.text, .textChanged, .string(text), in: runtime)
+        }
+        edit(old, "before")
+        XCTAssertEqual(fields.text, "before")
+        XCTAssertEqual(fields.edits, ["old before"])
+
+        fields.stage = .empty
+        runtime.pump.turn()
+        XCTAssertNil(runtime.tree.root?.first(id: .named("editor")))
+        fields.stage = .replacement
+        runtime.pump.turn()
+        let new = try fields.editor(in: runtime)
+        XCTAssertFalse(old === new)
+        edit(old, "late")
+        XCTAssertEqual(fields.text, "before")
+        XCTAssertEqual(fields.edits, ["old before"])
+        edit(new, "after")
+        XCTAssertEqual(fields.text, "after")
+        XCTAssertEqual(fields.edits, ["old before", "new after"])
+    }
+
+    private func focus(_ aim: Aim<TextField>, in runtime: HostRuntime) async throws -> MountedElement? {
+        let request = Task.immediate { @MainActor in try await aim.focus() }
+        var focused: MountedElement?
+        for call in runtime.core.takeActCalls() {
+            XCTAssertEqual(call.act, .focus)
+            do {
+                focused = try runtime.tree.aimed(call)
+                runtime.core.reply(call, [.bool(true)])
+            } catch {
+                runtime.core.fail(call, error.reason, log: { _ in })
+            }
+        }
+        _ = try await request.value
+        return focused
+    }
+
+    @MainActor
+    private final class Fields {
+        enum Stage { case original, empty, replacement }
+        @State var stage = Stage.original
+        @State var text = "editor"
+        let original = Aim(TextField.self)
+        let current = Aim(TextField.self)
+        var edits: [String] = []
+
+        func open() -> HostRuntime {
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack {
+                    if self.stage == .original {
+                        TextField(self.$text).aim(self.original).id("editor")
+                            .onTextChanged { self.edits.append("old " + $0) }
+                    } else if self.stage == .replacement {
+                        TextField(self.$text).aim(self.current).id("editor")
+                            .onTextChanged { self.edits.append("new " + $0) }
+                    }
+                }
+            })
+            let runtime = HostRuntime.still()
+            runtime.connectWindow()
+            runtime.pump.turn()
+            return runtime
+        }
+
+        func editor(in runtime: HostRuntime) throws -> MountedElement {
+            try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
+        }
+    }
+}

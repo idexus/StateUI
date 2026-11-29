@@ -50,6 +50,40 @@ final class PointerHoverTests: XCTestCase {
         XCTAssertEqual(heard, ["entered", "moved", "moved", "exited", "entered", "moved"])
     }
 
+    /// A press and its letting go where the pointer stands move it nowhere: a move there after them is no move.
+    func testAPressWhereThePointerStandsMovesItNowhere() throws {
+        let (runtime, view) = try running()
+        let point = Point(x: 5, y: 11)
+
+        for event in [EventKey.pointerEntered, .pointerMoved, .pointerPressed, .pointerReleased, .pointerMoved] {
+            view.hear(.pointer(event, point), in: runtime)
+        }
+        for _ in 0..<5 { runtime.pump.turn() }
+
+        XCTAssertEqual(heard, ["entered", "moved", "pressed", "released"])
+    }
+
+    /// Each view keeps where the pointer last moved to over it, and a finger leaving leaves the mouse's place kept.
+    func testEachViewKeepsWhereThePointerMovedOverIt() throws {
+        heard = []
+        NestedApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let inner = try XCTUnwrap(runtime.tree.root?.first(id: .named("inner")))
+        let outer = try XCTUnwrap(runtime.tree.root?.first(id: .named("outer")))
+        let point = Point(x: 7, y: 3)
+
+        for view in [outer, inner] { view.hear(.pointer(.pointerEntered, point), in: runtime) }
+        inner.hear(.pointer(.pointerMoved, point), in: runtime)
+        outer.hear(.pointer(.pointerMoved, point), in: runtime)
+        inner.hear(.pointer(.pointerExited, point, byFinger: true), in: runtime)
+        inner.hear(.pointer(.pointerMoved, point), in: runtime)
+        for _ in 0..<5 { runtime.pump.turn() }
+
+        XCTAssertEqual(heard, ["inner moved", "outer moved"])
+    }
+
     private func running() throws -> (HostRuntime, MountedElement) {
         heard = []
         PointerApplication.register()
@@ -73,6 +107,19 @@ private struct PointerApplication: Application {
                 .onPointerPressed { @MainActor _ in heard.append("pressed") }
                 .onPointerReleased { @MainActor _ in heard.append("released") }
                 .id("view")
+        }
+    }
+}
+
+/// A view inside another, each hearing its own moves.
+private struct NestedApplication: Application {
+    var body: some Scene {
+        WindowGroup {
+            ZStack {
+                Text("Over").onPointerMoved { @MainActor _ in heard.append("inner moved") }.id("inner")
+            }
+            .onPointerMoved { @MainActor _ in heard.append("outer moved") }
+            .id("outer")
         }
     }
 }

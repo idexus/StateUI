@@ -25,11 +25,13 @@
     /// The tree wrote `offset` for a scroller along `orientations`: where to move it now; nil where it asks nothing,
     /// or waits for the first layout.
     public mutating func written(_ offset: Point?, orientations: Orientations) -> Point? {
-        // Before the first layout the last offset written waits, one back where the scroller stands as nothing.
+        // Before the first layout the last offset written waits, one back where the scroller stands as nothing; a
+        // scroller that scrolls neither way stands at its origin at once, and nothing waits.
         if !laidOut, !orientations.isEmpty, let offset, offset.x.isFinite, offset.y.isFinite {
             waiting = ScrollArithmetic.differs(offset, standing) ? offset : nil
             return nil
         }
+        if !laidOut, orientations.isEmpty { waiting = nil }
         guard let target = ScrollArithmetic.offsetWritten(offset, standing: standing, orientations: orientations) else {
             return nil
         }

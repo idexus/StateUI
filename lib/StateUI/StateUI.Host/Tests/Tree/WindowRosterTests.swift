@@ -82,4 +82,38 @@ final class WindowRosterTests: XCTestCase {
         XCTAssertTrue(traits.floatsOnTop)
         XCTAssertNil(shownWindow.show(root, in: runtime.sessionPhases).traits, "said once until they change")
     }
+
+    /// Scenes put in another order, each window keeps its controller - windows of one name in two scenes told apart -
+    /// and the first window is said to be another; a scene gone closes its window alone.
+    func testScenesReorderedKeepEachWindowsController() throws {
+        final class Controller {}
+        let runtime = HostRuntime.still()
+        let roster = WindowRoster<Controller>()
+        var closed: [Controller] = []
+        func update(_ scenes: [String]) -> Bool {
+            var root = HostPatch(id: .named("app"), type: .application)
+            root.children = .arranged(scenes.map { name in
+                var window = HostPatch(id: .named("document"), type: .window)
+                window.children = .arranged([HostPatch(id: .named("page"), type: .text)])
+                var scene = HostPatch(id: .named(name), type: .scene)
+                scene.children = .arranged([window])
+                return scene
+            })
+            runtime.tree.apply(root, complete: false)
+            return roster.update(root: runtime.tree.root, make: { _ in Controller() }, close: { closed.append($0) })
+        }
+
+        XCTAssertTrue(update(["draft", "reference"]))
+        let (draft, reference) = (try XCTUnwrap(roster.controllers.first), try XCTUnwrap(roster.controllers.last))
+        XCTAssertFalse(draft === reference)
+        XCTAssertTrue(update(["reference", "draft"]))
+        XCTAssertEqual(roster.controllers.map(ObjectIdentifier.init), [reference, draft].map(ObjectIdentifier.init))
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("reference"))?.first(id: .named("page")))
+        XCTAssertTrue(roster.controller(of: page) === reference)
+        XCTAssertTrue(closed.isEmpty)
+
+        XCTAssertFalse(update(["reference"]))
+        XCTAssertEqual(closed.map(ObjectIdentifier.init), [ObjectIdentifier(draft)])
+        XCTAssertTrue(roster.controller(of: page) === reference)
+    }
 }

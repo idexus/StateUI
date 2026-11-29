@@ -123,12 +123,11 @@
                 .height
             let room = Rect(x: content.x, y: y, width: content.width, height: height)
             let placed = oneLine(of: children, orientation: .horizontal, spacing: spacing, padding: Insets(0), in: room)
-            // A line shorter than the row stands where its alignment says; one a growing child fills, as it fills.
+            // A line shorter than the row stands where its alignment says; one a growing child fills leaves nothing.
             let end = zip(children, placed).compactMap { child, place in
                 place.map { $0.x + $0.width + child.values.margin.end }
             }.max() ?? content.x
-            let fills = children.contains { $0.isShown && $0.values.grows(along: .horizontal) }
-            let left = fills ? 0 : max(0, content.x + content.width - end)
+            let left = max(0, content.x + content.width - end)
             let shift = alignment == .center ? left / 2 : alignment == .end ? left : 0
             for (index, place) in zip(line, placed) {
                 places[index] = place.map { Rect(x: $0.x + shift, y: $0.y, width: $0.width, height: $0.height) }

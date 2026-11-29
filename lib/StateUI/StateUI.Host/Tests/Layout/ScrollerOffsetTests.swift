@@ -127,4 +127,48 @@ final class ScrollerOffsetTests: XCTestCase {
         XCTAssertNil(heard, "standing where the program put it is no move")
         XCTAssertEqual(offset.toolkitMoved(to: Point(x: 0, y: 100.2))?.from, Point(x: 0, y: 100))
     }
+
+    /// A program move starts at half a point on either axis, even when both coordinates just below it are ignored.
+    func testEitherAxisCanReachTheHalfPointThreshold() {
+        let below = 0.5.nextDown
+        for boundary in [Point(x: 0.5, y: 0), Point(x: 0, y: 0.5)] {
+            var offset = ScrollerOffset()
+            XCTAssertFalse(offset.programMoves(to: Point(x: below, y: below)))
+            XCTAssertEqual(offset.standing, .zero)
+            XCTAssertTrue(offset.programMoves(to: boundary))
+            XCTAssertEqual(offset.standing, boundary)
+        }
+    }
+
+    /// A delayed report half a point off the target is user input, including when the toolkit lands below the target.
+    func testDelayedReportAtTheThresholdIsUserInput() {
+        var offset = ScrollerOffset()
+        let target = Point(x: 10, y: 20)
+        let landed = Point(x: 9.5, y: 20)
+        XCTAssertTrue(offset.programMoves(to: target))
+        let report = offset.toolkitMoved(to: landed)
+        XCTAssertEqual(report?.from, target)
+        XCTAssertEqual(report?.to, landed)
+        XCTAssertEqual(offset.standing, landed)
+    }
+
+    /// An offset waiting for the first layout goes once the scroller scrolls neither way: laid out, it stands at its
+    /// origin.
+    func testAScrollerThatScrollsNeitherWayKeepsNoOffsetWaiting() {
+        var offset = ScrollerOffset()
+        let requested = Point(x: 0, y: 160)
+        XCTAssertNil(offset.written(requested, orientations: .vertical))
+        XCTAssertEqual(offset.written(requested, orientations: []), .zero)
+        XCTAssertEqual(offset.laidOutNow() ?? offset.standing, .zero)
+    }
+
+    /// A change in reach preserves the end independently on each axis, including the half-point edge.
+    func testOnlyAnAxisAtItsEndFollowsTheNewReach() {
+        let before = Point(x: 20, y: 40)
+        let after = Point(x: 50, y: 60)
+        let xAtEnd = Point(x: 19.5, y: 39.5.nextDown)
+        let yAtEnd = Point(x: 19.5.nextDown, y: 39.5)
+        XCTAssertEqual(ScrollArithmetic.keptAtEnd(xAtEnd, reach: before, now: after), Point(x: 50, y: xAtEnd.y))
+        XCTAssertEqual(ScrollArithmetic.keptAtEnd(yAtEnd, reach: before, now: after), Point(x: yAtEnd.x, y: 60))
+    }
 }

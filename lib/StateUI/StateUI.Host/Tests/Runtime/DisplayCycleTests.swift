@@ -197,6 +197,29 @@ final class DisplayCycleTests: XCTestCase {
         runtime.displayCycle.frame(now: 500)
         XCTAssertEqual(slider.number(.value) ?? .nan, 0.25, accuracy: 1e-9, "where the handler sent it")
     }
+
+    /// A toolkit's layout pass inside another keeps the outer pass's frame time until both return; then the
+    /// animations go on.
+    func testANestedLayoutPassKeepsTheOuterFramesTime() {
+        let runtime = HostRuntime.still()
+        var shown = 0.0
+        runtime.sidebarSlides.slide(1, from: 0, shown: true, following: .eased(.milliseconds(400), curve: .linear)) {
+            position, _ in shown = position
+        }
+        let cycle = runtime.displayCycle
+        cycle.advanceAnimations(now: 100, reducesMotion: false)
+        XCTAssertEqual(shown, 0.25, accuracy: 1e-9)
+        cycle.inLayoutPass {
+            cycle.inLayoutPass {
+                cycle.advanceAnimations(now: 150, reducesMotion: false)
+                XCTAssertEqual(shown, 0.25, accuracy: 1e-9)
+            }
+            cycle.advanceAnimations(now: 200, reducesMotion: false)
+            XCTAssertEqual(shown, 0.25, accuracy: 1e-9)
+        }
+        cycle.advanceAnimations(now: 300, reducesMotion: false)
+        XCTAssertEqual(shown, 0.75, accuracy: 1e-9)
+    }
 }
 
 /// A motion layout, whose element wears its phase and whose view draws none of it.

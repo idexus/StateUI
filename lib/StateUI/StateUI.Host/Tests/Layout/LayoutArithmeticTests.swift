@@ -347,7 +347,8 @@ final class LayoutArithmeticTests: XCTestCase {
     }
 
     /// A WRAPPED ROW'S LINES STAND WHERE ITS LINE ALIGNMENT SAYS: a line shorter than the row in its middle or at its
-    /// end - right to left, the end the left - and a line a growing child fills stands as it fills.
+    /// end - right to left, the end the left - and a line a growing child fills stands as it fills; one a growing
+    /// child held to its most width leaves short stands where its alignment says.
     func testAWrappedRowsLinesStandWhereItsLineAlignmentSays() {
         let row = [Child(width: 60, height: 20), Child(width: 60, height: 20), Child(width: 60, height: 20)]
         let bounds = Rect(x: 0, y: 0, width: 130, height: 46)
@@ -369,6 +370,52 @@ final class LayoutArithmeticTests: XCTestCase {
             spacing: 10,
             lines: .wrapped(spacing: 6, alignment: .center), padding: Insets(0), in: bounds, direction: .leftToRight)
         XCTAssertEqual(filled[1]?.x, 0, "a line a growing child fills stands as it fills")
+
+        var held = space
+        held.values.maximumWidth = 10
+        let short = StackArithmetic.places(
+            of: [Child(width: 120, height: 10), Child(width: 60, height: 10), held], orientation: .horizontal,
+            spacing: 10, lines: .wrapped(spacing: 6, alignment: .center), padding: Insets(0), in: bounds,
+            direction: .leftToRight)
+        XCTAssertEqual(short.map { $0?.x }, [5, 25, 95], "a growing child held short of its line leaves it in the middle")
+    }
+
+    /// A wrapped row breaks a line only where a child no longer fits with its margins, each counted once, and the
+    /// spacing before it; a hidden child's margins and spacing count for nothing.
+    func testAWrappedRowBreaksWhereAChildNoLongerFits() {
+        var first = Child(width: 10, height: 8)
+        first.values.margin = Insets(start: 5, top: 0, end: 5, bottom: 0)
+        var hidden = Child(width: 80, height: 100, shown: false)
+        hidden.values.margin = Insets(20)
+        let children = [first, hidden, Child(width: 20, height: 8)]
+
+        for (width, ys, height) in [(48.0, [2.0, nil, 2.0], 12.0), (47.0, [2.0, nil, 13.0], 23.0)] {
+            let places = StackArithmetic.places(
+                of: children, orientation: .horizontal, spacing: 4, lines: .wrapped(spacing: 3),
+                padding: Insets(2), in: Rect(x: 0, y: 0, width: width, height: 30), direction: .leftToRight)
+            XCTAssertEqual(places.map { $0?.y }, ys)
+            XCTAssertEqual(StackArithmetic.size(
+                of: children, orientation: .horizontal, spacing: 4, lines: .wrapped(spacing: 3),
+                padding: Insets(2), width: width).height, height)
+        }
+    }
+
+    /// A stack's first baseline is its first shown child's with one, from the stack's top.
+    func testAStacksFirstBaselineIsItsFirstShownChildsWithOne() {
+        var hidden = Child(width: 10, height: 20, shown: false)
+        hidden.baseline = 7
+        let box = Child(width: 20, height: 10)
+        var label = Child(width: 30, height: 12)
+        label.baseline = 8
+        label.values.margin = Insets(start: 0, top: 3, end: 0, bottom: 0)
+        func baseline(_ children: [Child]) -> Double? {
+            StackArithmetic.firstBaseline(
+                of: children, orientation: .vertical, spacing: 4, padding: Insets(2),
+                in: Rect(x: 15, y: 80, width: 120, height: 90))
+        }
+
+        XCTAssertEqual(baseline([hidden, box, label]), 27)
+        XCTAssertNil(baseline([hidden, box]))
     }
 
     func testARowShortOfRoomTakesItFromItsWords() {

@@ -110,6 +110,37 @@ final class SessionPhasesTests: XCTestCase {
         XCTAssertTrue(lifecycle.framesWindow(among: windows) === second, "the first minimized: the next on the screen")
     }
 
+    /// The application gone behind another, the frames stay with the window the user was in last while the screen
+    /// shows it - not the first of its windows.
+    func testTheFramesStayWithTheWindowTheUserLeft() throws {
+        let (runtime, lifecycle) = Self.application([("1", [Self.window("window 1")]), ("2", [Self.window("window 1")])])
+        let windows = [try Self.window("window 1", in: "1", of: runtime), try Self.window("window 1", in: "2", of: runtime)]
+        lifecycle.report(windows[1], inBackground: false, activated: true)
+        _ = lifecycle.settle(windows: runtime.tree.root!.windows)
+
+        lifecycle.report(windows[1], inBackground: false, activated: false)
+        XCTAssertEqual(lifecycle.settle(windows: runtime.tree.root!.windows).phase, .inactive)
+        XCTAssertTrue(lifecycle.framesWindow(among: windows) === windows[1])
+    }
+
+    /// A window moved to another scene: everything leaving hears it before anything activated, whichever scene stands
+    /// first in the tree.
+    func testAMoveToAnotherSceneSaysWhatLeavesFirst() throws {
+        let (runtime, lifecycle) = Self.application([("destination", [Self.window("window 1")]), ("source", [Self.window("window 1")])])
+        let old = try Self.window("window 1", in: "source", of: runtime)
+        let new = try Self.window("window 1", in: "destination", of: runtime)
+        lifecycle.report(old, inBackground: false, activated: true)
+        _ = lifecycle.settle(windows: runtime.tree.root!.windows)
+
+        lifecycle.report(old, inBackground: false, activated: false)
+        lifecycle.report(new, inBackground: false, activated: true)
+        let changes = lifecycle.settle(windows: runtime.tree.root!.windows)
+        XCTAssertNil(changes.phase)
+        XCTAssertEqual(Self.names(changes.heard), [
+            "source deactivated", "source/window 1 deactivated", "destination activated", "destination/window 1 activated",
+        ])
+    }
+
     /// The scene in front is the one whose window was activated last: the application going behind another moves it
     /// nowhere, another scene's window activated moves it there - and that scene hears it.
     func testOnlyAnotherScenesWindowMovesTheSceneInFront() throws {

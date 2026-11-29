@@ -22,8 +22,8 @@
 /// parent's control.
 ///
 /// An aim is not a key: a collection's rows still want `.id()`, and the two
-/// compose. An act on an aim that reached no view, or two, throws; one whose view
-/// has left reports that no such view is on screen.
+/// compose. An act on an aim that reached no view, or two, throws, and so does
+/// one whose view has left - whatever view stands in its place since.
 @propertyWrapper
 @MainActor
 public final class Aim<Target>: @MainActor CustomStringConvertible {
@@ -154,6 +154,14 @@ final class AimBox: Hashable {
         } else if standing != place {
             conflicted = true
         }
+    }
+
+    /// The element `element` it was put on left the tree: unless this walk put it on another, it is on no view now -
+    /// its view's removal revokes it as it does the view's handlers.
+    func leave(_ element: ElementID, walk: Int) {
+        guard self.walk != walk, standing?.last == element else { return }
+        standing = nil
+        conflicted = false
     }
 
     /// The act argument this box aims with - each key from the root down, a number or the author's name as text,

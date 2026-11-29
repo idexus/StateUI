@@ -336,6 +336,10 @@ final class Differ {
         // Its conversions: the graph works them out for one wearer fewer.
         node.conversions.forEach(Renderer.shared.board.conversions.unwear)
 
+        // Its aims, unless this walk put them on another view: an act on one throws as on an aim on no view.
+        node.placeholder?.aim?.leave(node.id, walk: walkStamp)
+        node.contentAim?.leave(node.id, walk: walkStamp)
+
         departures.forget(node.id)
         for worn in [node.properties[.transitionID]?.int, node.properties[.transitionScope]?.int].compactMap({ $0 }) {
             Renderer.shared.transitionNumbers.unwear(worn)

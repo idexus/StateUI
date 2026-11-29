@@ -150,8 +150,10 @@ a sequence two engines step through on purpose reaches it too, and goes on.
 
 Where a toolkit gives frames one window at a time - AppKit's display link,
 GTK's frame clock - the clock takes them from a window the screen shows
-(`SessionPhases.framesWindow`): the one the user is in, else the
-first that stands on the screen, else the first. A window minimized, or
+(`SessionPhases.framesWindow`): the one the user is in - or was in last,
+while the application is behind another - else the first that stands on the
+screen, else the first; so the frames do not move from window to window as
+the user goes to another application and back. A window minimized, or
 hidden by its scene, draws nothing, and its frames stop; held there, every
 other window's motion would stand still. The host follows the rule after
 every render of its windows and every state its windows tell.
