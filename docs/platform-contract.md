@@ -492,7 +492,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Map](controls/Map.md) | 90 | 47 ✅ · 3 ☑️ · 38 ✓ · 2 – | 47 ✅ · 3 ☑️ · 38 ✓ · 2 – | 90 🧩 | 90 🧩 | 90 🧩 | 90 🧩 |
 | [MotionLayout](controls/MotionLayout.md) | 98 | 53 ✅ · 2 ☑️ · 37 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 2 – | 75 ✅ · 5 ☑️ · 12 ✓ · 3 – | 58 ✅ · 3 ☑️ · 28 ✓ · 8 – | 58 ✅ · 3 ☑️ · 24 ✓ · 9 – | 71 ✅ · 2 ☑️ · 21 ✓ · 4 – |
 | [Path](controls/Path.md) | 93 | 52 ✅ · 3 ☑️ · 37 ✓ · 1 – | 51 ✅ · 4 ☑️ · 37 ✓ · 1 – | 74 ✅ · 6 ☑️ · 10 ✓ · 2 – | 53 ✅ · 3 ☑️ · 30 ✓ · 7 – | 59 ✅ · 5 ☑️ · 22 ✓ · 7 – | 66 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [Picker](controls/Picker.md) | 104 | 57 ✅ · 3 ☑️ · 38 ✓ · 3 – | 50 ✅ · 4 ☑️ · 42 ✓ · 5 – | 75 ✅ · 6 ☑️ · 13 ✓ · 5 – | 67 ✅ · 3 ☑️ · 28 ✓ · 6 – | 63 ✅ · 4 ☑️ · 24 ✓ · 13 – | 58 ✅ · 1 ☑️ · 20 ✓ · 16 – |
+| [Picker](controls/Picker.md) | 104 | 57 ✅ · 3 ☑️ · 38 ✓ · 3 – | 49 ✅ · 4 ☑️ · 43 ✓ · 5 – | 76 ✅ · 6 ☑️ · 12 ✓ · 5 – | 67 ✅ · 3 ☑️ · 28 ✓ · 6 – | 63 ✅ · 4 ☑️ · 24 ✓ · 13 – | 58 ✅ · 1 ☑️ · 20 ✓ · 16 – |
 | [Polygon](controls/Polygon.md) | 94 | 53 ✅ · 3 ☑️ · 37 ✓ · 1 – | 52 ✅ · 4 ☑️ · 37 ✓ · 1 – | 75 ✅ · 6 ☑️ · 10 ✓ · 2 – | 54 ✅ · 3 ☑️ · 30 ✓ · 7 – | 60 ✅ · 5 ☑️ · 22 ✓ · 7 – | 67 ✅ · 3 ☑️ · 21 ✓ · 3 – |
 | [Polyline](controls/Polyline.md) | 94 | 53 ✅ · 3 ☑️ · 37 ✓ · 1 – | 52 ✅ · 4 ☑️ · 37 ✓ · 1 – | 75 ✅ · 6 ☑️ · 10 ✓ · 2 – | 54 ✅ · 3 ☑️ · 30 ✓ · 7 – | 60 ✅ · 5 ☑️ · 22 ✓ · 7 – | 67 ✅ · 3 ☑️ · 21 ✓ · 3 – |
 | [ProgressBar](controls/ProgressBar.md) | 84 | 41 ✅ · 3 ☑️ · 37 ✓ · 3 – | 42 ✅ · 3 ☑️ · 37 ✓ · 2 – | 66 ✅ · 5 ☑️ · 10 ✓ · 2 – | 47 ✅ · 2 ☑️ · 28 ✓ · 7 – | 50 ✅ · 4 ☑️ · 23 ✓ · 7 – | 58 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -513,8 +513,8 @@ Every control, and every part an application, its windows and its pages are made
 | [VStack](controls/VStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 50 ✅ · 3 ☑️ · 38 ✓ · 1 – | 75 ✅ · 5 ☑️ · 11 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 59 ✅ · 3 ☑️ · 23 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 98 | 55 ✅ · 3 ☑️ · 38 ✓ · 2 – | 53 ✅ · 3 ☑️ · 40 ✓ · 2 – | 75 ✅ · 5 ☑️ · 12 ✓ · 5 – | 56 ✅ · 13 ✓ · 26 – | 63 ✅ · 4 ☑️ · 24 ✓ · 7 – | 66 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 92 | 51 ✅ · 2 ☑️ · 37 ✓ · 1 – | 48 ✅ · 3 ☑️ · 39 ✓ · 1 – | 73 ✅ · 5 ☑️ · 12 ✓ · 2 – | 55 ✅ · 3 ☑️ · 28 ✓ · 5 – | 57 ✅ · 3 ☑️ · 24 ✓ · 8 – | 66 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1899 | 1841 | 2582 | 2016 | 2133 | 2425 |
-| ✓ |  | 1380 | 1423 | 398 | 1019 | 853 | 755 |
+| ✅ |  | 1899 | 1840 | 2583 | 2016 | 2133 | 2425 |
+| ✓ |  | 1380 | 1424 | 397 | 1019 | 853 | 755 |
 | – |  | 93 | 106 | 194 | 248 | 273 | 144 |
 | **Met** | 3506 | **3372** | **3370** | **3174** | **3283** | **3259** | **3324** |
 | 🧩 |  | 0 | 0 | 90 | 90 | 90 | 90 |
@@ -643,7 +643,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [NavigationStack](controls/NavigationStack.md) | `popped` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✓ | 1 ✅ | 1 ✅ |
 | [Page](controls/Page.md) | `onAppearing` (`appearing`), `backButtonTitle`, `onDisappearing` (`disappearing`), `showsBackButton`, `showsCloseButton`, `showsNavigationBar`, `showsTitle`, `onNavigatedFrom` (`navigatedFrom`), `onNavigatedTo` (`navigatedTo`), `onNavigatingFrom` (`navigatingFrom`) | 10 | 8 ✅ | 10 ✅ | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ · 1 – | 9 ✅ |
 | [Path](controls/Path.md) | `data` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [Picker](controls/Picker.md) | `options`, `kind`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 4 | 3 ✅ · 1 ✓ | 1 ☑️ · 3 ✓ | 2 ✅ · 1 ☑️ · 1 ✓ | 4 ✅ | 4 ✅ | 4 ✅ |
+| [Picker](controls/Picker.md) | `options`, `kind`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 4 | 3 ✅ · 1 ✓ | 1 ☑️ · 3 ✓ | 3 ✅ · 1 ☑️ | 4 ✅ | 4 ✅ | 4 ✅ |
 | [ProgressBar](controls/ProgressBar.md) | `progress` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Rectangle](controls/Rectangle.md) | `cornerRadius` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Scene](controls/Scene.md) | `windowClosed` | 1 | 1 ✅ |  |  | 1 ✅ | 1 ✅ | 1 – |

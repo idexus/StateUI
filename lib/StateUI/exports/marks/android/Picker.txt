@@ -1,6 +1,6 @@
 # revision 8.1
 Picker: ✅
 Picker.kind: ☑️ Android has no segmented control: `.segmented` is a radio group in a row.
-Picker.options: ✓ read options of Picker: the rows the relay keeps, not the spinner's
+Picker.options: ✅
 Picker.selectedIndex: ✅
 Picker.selectedIndexChanged: ✅

@@ -41,7 +41,6 @@ extension AndroidDriver {
             return "the host's own range; the SeekBar holds only steps"
         case "read value of Stepper": return "the host's own number; Android's stepper is two buttons, which hold none"
         case "read role of Button": return "the host's own record; Android has no role on a button"
-        case "read options of Picker", "read title of Picker": return "the rows the relay keeps, not the spinner's"
         case "read showsSidebar of SplitView": return "the split's own flag; the drawer slides on it"
         case "read sidebarOverlays of SplitView": return "the split's own place for the room; the drawer stands by it"
         case "read sidebarBackground of SplitView":

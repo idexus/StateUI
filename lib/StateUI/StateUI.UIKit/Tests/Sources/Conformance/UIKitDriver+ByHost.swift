@@ -49,7 +49,7 @@ extension UIKitDriver {
             return "the host's own flag, not the button's state"
         case "read selectedIndex of Picker": return "the selection the host keeps, not the menu's"
         case "read options of Picker": return "the options the host wrote, not the menu's"
-        case "read title of Picker": return "the title the host wrote, not the menu's"
+        case "read placeholder of Picker": return "the placeholder the host wrote, not the button's caption"
         case "read the menu of Window": return "the host's menu bar entries, not UIKit's main menu"
         case "read keyboardShortcut of ToolbarButton": return "the host's own record; UIKit holds no shortcut on a bar's item"
         case "read showsSidebarToggle of SplitView":

@@ -1,5 +1,5 @@
 # revision 1.1
-Picker.placeholder: ✅
+Picker.placeholder: ✓ choose on Picker: the host's choice called, not the menu's action
 SearchField.placeholder: ✅
 TextEditor.placeholder: ✅
 TextField.placeholder: ✅
