@@ -396,6 +396,42 @@ final class WebLeaveTests: XCTestCase {
         host.finish()
     }
 
+    /// A web view's frame gone to a document the page cannot reach lets go of the one it heard before, its listener
+    /// still standing.
+    func testAFrameGoneWhereThePageCannotReachLetsGoOfItsDocument() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { WebView(html: "<p>One</p>") }
+        host.step()
+        let view = try XCTUnwrap(host.views(WebIFrameView.self).first)
+        let frame = view.named.node
+        let loaded = { (try? WebBrowser.truth("e.contentDocument?.body?.textContent === 'One'", on: frame)) == true }
+        for _ in 0..<100 {
+            guard !loaded() else { break }
+            host.step()
+            WebBrowser.pause()
+        }
+        try WebBrowser.run("""
+            const [add, remove] = [e.contentDocument.addEventListener, e.contentDocument.removeEventListener];
+            globalThis.__documentHung = 0;
+            e.contentDocument.addEventListener = function (...a) { __documentHung += 1; return add.apply(this, a); };
+            e.contentDocument.removeEventListener = function (...a) { __documentHung -= 1; return remove.apply(this, a); };
+            """, on: frame)
+        let listener = WebRelay.listener {}
+        WebRelay.listen(view.node, "pointerdown", listener)
+        XCTAssertEqual(try WebBrowser.number("__documentHung", on: 0), 1, "the frame's document hears the listener")
+
+        try WebBrowser.run("e.src = 'data:text/html,<p>Elsewhere</p>'", on: frame)
+        for _ in 0..<100 {
+            guard try WebBrowser.number("__documentHung", on: 0) != 0 else { break }
+            host.step()
+            WebBrowser.pause()
+        }
+
+        XCTAssertEqual(try WebBrowser.number("__documentHung", on: 0), 0, "the document left behind is still heard")
+        WebRelay.forget(listener)
+        host.finish()
+    }
+
     /// A long press, and a finger held for a menu, still waiting as its listener is forgotten waits no more.
     func testAWaitingLongPressGoesWithItsListener() throws {
         let view = WebDOMView(tag: "div")
