@@ -838,6 +838,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **WinUI's display facts are those of the screen the window stands on.** The density, refresh rate and rotation
   were the system's and the main screen's, whichever screen the window stood on.
 
+- **A pointer standing still moves nothing.** A move to where the pointer last moved to over a view is no move: GTK
+  tells one after each layout under a still pointer, and a view whose own move lays it out again - a count of its
+  builds beside where the pointer is - was built a hundred times a second, a core burned, with the mouse at rest.
+
 - **On the Web a listener let go leaves nothing hung.** A handler a press, a long press or an event hung in a web
   view's own document - one the page could no longer reach among them - its listening to the frame's loads, the
   reads a load hands on a turn later, and a long press still waiting stayed after their listener was let go.
