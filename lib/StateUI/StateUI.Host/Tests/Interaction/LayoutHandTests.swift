@@ -198,6 +198,28 @@ final class LayoutHandTests: XCTestCase {
         }
     }
 
+    /// A THROW OF A RUN THAT COMES ROUND, its unit the view in front, carries as far as the hand's speed says: the
+    /// view going 100 points a unit, 1000 points a second are 10 units, which a 600 ms glide carries 2 on.
+    func testAThrowOfARingMeasuredByItsFrontViewCarriesByTheHandsSpeed() throws {
+        let phase = State(wrappedValue: 0.0)
+        func tree() -> Node {
+            MotionLayout([1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+                [Placement(Rect(x: 500 - 100 * at, y: 0, width: 10, height: 10))]
+            }
+            .interaction(
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).reversed(true)
+                    .range(0...10).periodic(true).snaps(.every(1)).release(.projected(.glide(longest: .milliseconds(600)))))
+            .node
+        }
+
+        bench.laid(tree)
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: -10, y: 0))
+        bench.hand(.ended, velocity: Point(x: -1_000, y: 0))
+
+        XCTAssertEqual(phase.wrappedValue, 2, "0.1 and 2 on")
+    }
+
     /// A THROW TOO SLOW TO CARRY THE RUN PAST THE TARGET IT STANDS NEAREST COMES BACK ONTO IT, as a run let go
     /// still does - never thrown on past where the hand left it.
     func testAThrowTooSlowToPassItsNearestComesBackOntoIt() throws {
