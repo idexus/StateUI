@@ -838,6 +838,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **WinUI's display facts are those of the screen the window stands on.** The density, refresh rate and rotation
   were the system's and the main screen's, whichever screen the window stood on.
 
+- **A WinUI application that drew a canvas closes cleanly.** Its last window closed, it ended by an access
+  violation as the process let go of Direct2D's devices after WinUI; the devices now stand for the process.
+- **WinUI's and GTK's screen is the first window's.** The display's facts are read again as another window becomes
+  the first - the first one closed - and on WinUI as a window first moves onto another screen.
+
 - **A pointer standing still moves nothing.** A move to where the pointer last moved to over a view is no move: GTK
   tells one after each layout under a still pointer, and a view whose own move lays it out again - a count of its
   builds beside where the pointer is - was built a hundred times a second, a core burned, with the mouse at rest.
@@ -848,9 +853,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Tooling
 
+- A command asked to end - `kill`'s SIGTERM, its terminal closed - stops its work as Ctrl+C does: a run ends its
+  application and every process it started; it left them running, an Android run's log follower among them.
+- A Web conformance run that lists nothing of what it was asked for fails; a listing that failed or ran out of
+  time ran no family and passed.
 - A run on a guest or a machine paired hands the application the `STATEUI_` variables of the tool that asked
   for it - `STATEUI_TALLY=1 stateui run --host gtk --device "Ubuntu 26"` on a Mac tallies on the guest; it handed
-  the guest service's own. `application/run` takes them as `environment`.
+  the guest service's own. `application/run` takes them as `environment`. What is handed arrives whole on every
+  platform - a page's parameter encoded, an Android extra quoted - and a debugger's run is handed them too.
 - The tool builds releases from 0.8.6 on - the first whose heads are packages of their own - and refuses an older
   one before anything is cloned; the editor's least release is the same.
 - `stateui doctor --host gtk` asks for GTK 4.20 or newer, the least the GTK host is written against.
