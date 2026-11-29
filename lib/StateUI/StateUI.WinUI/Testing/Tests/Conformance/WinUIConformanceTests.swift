@@ -98,18 +98,26 @@ final class WinUIConformanceTests: XCTestCase {
     func testVisualElement16() { conform(VisualElementFamily.self, part: Conformance.Part(16, of: 18)) }
     func testVisualElement17() { conform(VisualElementFamily.self, part: Conformance.Part(17, of: 18)) }
     func testVisualElement18() { conform(VisualElementFamily.self, part: Conformance.Part(18, of: 18)) }
-    func testView1() { conform(ViewFamily.self, part: Conformance.Part(1, of: 12)) }
-    func testView2() { conform(ViewFamily.self, part: Conformance.Part(2, of: 12)) }
-    func testView3() { conform(ViewFamily.self, part: Conformance.Part(3, of: 12)) }
-    func testView4() { conform(ViewFamily.self, part: Conformance.Part(4, of: 12)) }
-    func testView5() { conform(ViewFamily.self, part: Conformance.Part(5, of: 12)) }
-    func testView6() { conform(ViewFamily.self, part: Conformance.Part(6, of: 12)) }
-    func testView7() { conform(ViewFamily.self, part: Conformance.Part(7, of: 12)) }
-    func testView8() { conform(ViewFamily.self, part: Conformance.Part(8, of: 12)) }
-    func testView9() { conform(ViewFamily.self, part: Conformance.Part(9, of: 12)) }
-    func testView10() { conform(ViewFamily.self, part: Conformance.Part(10, of: 12)) }
-    func testView11() { conform(ViewFamily.self, part: Conformance.Part(11, of: 12)) }
-    func testView12() { conform(ViewFamily.self, part: Conformance.Part(12, of: 12)) }
+    func testView1() { conform(ViewFamily.self, part: Conformance.Part(1, of: 20)) }
+    func testView2() { conform(ViewFamily.self, part: Conformance.Part(2, of: 20)) }
+    func testView3() { conform(ViewFamily.self, part: Conformance.Part(3, of: 20)) }
+    func testView4() { conform(ViewFamily.self, part: Conformance.Part(4, of: 20)) }
+    func testView5() { conform(ViewFamily.self, part: Conformance.Part(5, of: 20)) }
+    func testView6() { conform(ViewFamily.self, part: Conformance.Part(6, of: 20)) }
+    func testView7() { conform(ViewFamily.self, part: Conformance.Part(7, of: 20)) }
+    func testView8() { conform(ViewFamily.self, part: Conformance.Part(8, of: 20)) }
+    func testView9() { conform(ViewFamily.self, part: Conformance.Part(9, of: 20)) }
+    func testView10() { conform(ViewFamily.self, part: Conformance.Part(10, of: 20)) }
+    func testView11() { conform(ViewFamily.self, part: Conformance.Part(11, of: 20)) }
+    func testView12() { conform(ViewFamily.self, part: Conformance.Part(12, of: 20)) }
+    func testView13() { conform(ViewFamily.self, part: Conformance.Part(13, of: 20)) }
+    func testView14() { conform(ViewFamily.self, part: Conformance.Part(14, of: 20)) }
+    func testView15() { conform(ViewFamily.self, part: Conformance.Part(15, of: 20)) }
+    func testView16() { conform(ViewFamily.self, part: Conformance.Part(16, of: 20)) }
+    func testView17() { conform(ViewFamily.self, part: Conformance.Part(17, of: 20)) }
+    func testView18() { conform(ViewFamily.self, part: Conformance.Part(18, of: 20)) }
+    func testView19() { conform(ViewFamily.self, part: Conformance.Part(19, of: 20)) }
+    func testView20() { conform(ViewFamily.self, part: Conformance.Part(20, of: 20)) }
     func testLayout() { conform(LayoutFamily.self) }
     func testStack() { conform(StackFamily.self) }
     func testTextInput() { conform(TextInputFamily.self) }
