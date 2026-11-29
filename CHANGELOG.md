@@ -892,6 +892,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   an application marked its members ✅; and ◐ says the first reason of every case that did not prove a member, so a
   family run in parts says what it says run whole.
 
+- **A host makes a deep tree in little stack.** A level of the tree cost a host some 8 KB of stack in a debug build,
+  more with every property an element holds, and a deep tree came near a tablet browser's whole stack; an element
+  is now made before its patch is applied, and a level costs some 4.5 KB.
+
 ### Tooling
 
 - A command asked to end - `kill`'s SIGTERM, its terminal closed - stops its work as Ctrl+C does: a run ends its
