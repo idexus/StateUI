@@ -25,7 +25,7 @@ struct InspectorView: View {
 
         let element = ElementID.scene(scene)
         let index = OpenScenes.shared.index(of: scene)
-        let all = Array(Inspection.passes.reversed())
+        let all = Array(InspectorModel.shared.shownPasses.reversed())
         let passes = InspectorView.history(of: element, in: all)
         let selected = model.selected.flatMap { number in passes.first { $0.number == number } }
 

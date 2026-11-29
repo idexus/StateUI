@@ -209,14 +209,23 @@ final class InspectionTests: XCTestCase {
     // MARK: - As text
 
     /// An inspector's pause holds what it shows, never the host's log: taking the passes as text records for good,
-    /// through a pause as through a close.
-    func testAPauseKeepsRecordingWhileTheHostLogs() {
+    /// through a pause as through a close - a pass recorded while paused is logged, and the inspectors show it only
+    /// once they take up recording again.
+    func testAPauseKeepsRecordingWhileTheHostLogs() throws {
         Inspection.logging = true
         InspectorModel.shared.windows = 1
+        _ = pass { Renders().render(Holds(counts: Counts()).node) }
+        let before = InspectorModel.shared.shownPasses.map(\.number)
         InspectorModel.shared.pause()
         defer { if InspectorModel.shared.paused { InspectorModel.shared.pause() } }
 
         XCTAssertTrue(Inspection.recording, "a pause stopped the host's log")
+        let during = try XCTUnwrap(pass { Renders().render(Holds(counts: Counts()).node) })
+        XCTAssertEqual(Inspection.passes.last?.number, during.number, "the pass is recorded, for the log")
+        XCTAssertEqual(InspectorModel.shared.shownPasses.map(\.number), before, "the inspectors hold what they showed")
+
+        InspectorModel.shared.pause()
+        XCTAssertEqual(InspectorModel.shared.shownPasses.last?.number, during.number, "taken up again, they show it")
     }
 
     /// A pass is written out as text once the host has said what applying it

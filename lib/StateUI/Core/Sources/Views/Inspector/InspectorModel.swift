@@ -37,6 +37,13 @@ final class InspectorModel {
     /// Whether a rebuild is already asked for.
     private var asking = false
 
+    /// The renders the inspectors held as they paused; nil while they record.
+    private var held: [InspectedPass]?
+
+    /// The renders the inspectors show: those they held as they paused - a host logging records on - else every one
+    /// recorded.
+    var shownPasses: [InspectedPass] { held ?? Inspection.passes }
+
     private init() {}
 
     /// Whether any inspector shows, docked or in a window.
@@ -46,12 +53,14 @@ final class InspectorModel {
     /// passes as text.
     func pause() {
         paused.toggle()
+        held = paused ? Inspection.passes : nil
         Inspection.recording = Inspection.logging || (!paused && showing)
     }
 
     /// Forgets every render.
     func clear() {
         selected = nil
+        if held != nil { held = [] }
         Inspection.clear()
     }
 

@@ -84,4 +84,6 @@ that docks or moves it is kept. It is built again at most once per
 recorded while every inspector is closed or paused, so an application that
 offers one costs nothing until somebody looks - unless the host takes the
 passes as text for its diagnostic log, which records for good from its first
-ask, through a pause and a close alike.
+ask, through a pause and a close alike. A paused inspector holds the renders it
+showed (`InspectorModel.shownPasses`) while that log records on, and shows what
+came meanwhile once it records again.

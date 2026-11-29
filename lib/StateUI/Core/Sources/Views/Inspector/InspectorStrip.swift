@@ -14,7 +14,7 @@ struct InspectorStrip: View {
         _ = model.revision
 
         let element = ElementID.scene(scene)
-        let all = Inspection.passes
+        let all = InspectorModel.shared.shownPasses
         let last = all.last { pass in pass.entries.contains { $0.scene == element } }
 
         return Grid {
