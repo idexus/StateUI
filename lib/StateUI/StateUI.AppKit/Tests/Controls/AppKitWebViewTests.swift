@@ -125,6 +125,37 @@ final class AppKitWebViewTests: XCTestCase {
         }
     }
 
+    /// A web view let go as its next page commits, still loading, leaves the next web view's page arriving: a
+    /// conformance case ends there, and the case after it waits for its own first page.
+    func testAViewLetGoWhileItsPageLoadsLeavesTheNextViewsPageArriving() throws {
+        _ = NSApplication.shared
+        for round in 1...10 {
+            try autoreleasepool {
+                let left = WebKitView()
+                var opened = false
+                var arrived = 0
+                left.onNavigated = { result, _, _ in if result == .success { arrived += 1 } }
+                left.onCanGoBack = { opened = $0 }
+                let window = NSWindow(
+                    contentRect: NSRect(x: 0, y: 0, width: 400, height: 200),
+                    styleMask: [.borderless], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.contentView = left
+                left.show(.html("<html><body>FIRST</body></html>", baseAddress: nil), userAgent: nil)
+                try Self.wait(until: { arrived == 1 }, stage: "the first page, round \(round)")
+                left.show(.html("<html><body>SECOND</body></html>", baseAddress: nil), userAgent: nil)
+                try Self.wait(until: { opened }, stage: "the second page committed, round \(round)")
+                XCTAssertTrue(left.isLoading, "the second page still loads as its view is let go, round \(round)")
+                window.contentView = nil
+                window.close()
+            }
+            try Self.withPage { web, heard in
+                web.show(.html("<html><body>NEXT_VIEW</body></html>", baseAddress: nil), userAgent: nil)
+                try Self.wait(until: { !heard.arrived.isEmpty }, stage: "the next view's page, round \(round)")
+            }
+        }
+    }
+
     /// A script's answer JSON cannot say - not a number, a date - reads as nothing and never stops the application;
     /// words and numbers read as JSON writes them.
     func testAScriptsAnswerThatIsNoJSONReadsAsNothing() throws {
