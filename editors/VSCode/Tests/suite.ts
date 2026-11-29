@@ -1266,9 +1266,13 @@ export async function run(): Promise<void> {
             await api.selectHost("appkit");
             await api.selectApplication("HelloWorld");
             check("the chosen application is remembered", api.application() === "HelloWorld");
-            // A breakpoint the first render reaches - the button's caption - and the stop lldb-dap reports.
+            // A breakpoint the first render reaches - the button's caption, its line found in the page as it is
+            // written - and the stop lldb-dap reports.
             const page = vscode.Uri.file(path.join(root.uri.fsPath, "apps", "HelloWorld", "Sources", "MainPage.swift"));
-            const breakpoint = new vscode.SourceBreakpoint(new vscode.Location(page, new vscode.Position(40, 0)));
+            const captionLine = new TextDecoder().decode(await vscode.workspace.fs.readFile(page)).split("\n")
+                .findIndex((line) => line.includes("static func caption(clicks")) + 1;
+            check("the page holds the button's caption", captionLine > 0);
+            const breakpoint = new vscode.SourceBreakpoint(new vscode.Location(page, new vscode.Position(captionLine, 0)));
             const breakpointStop = () => new Promise<number>((resolve) => {
                 const tracking = vscode.debug.registerDebugAdapterTrackerFactory("lldb-dap", {
                     createDebugAdapterTracker: () => ({
@@ -1291,9 +1295,9 @@ export async function run(): Promise<void> {
                     const scopes = await running.customRequest("scopes", { frameId: frame?.id });
                     const locals = (scopes.scopes ?? []).find((each: { name: string }) => /local/i.test(each.name));
                     const variables = locals ? await running.customRequest("variables", { variablesReference: locals.variablesReference }) : {};
-                    check(`it stops in MainPage.caption(clicks:) at line 41, its locals holding count${on} - ${frame?.name} ${frame?.source?.path}:${frame?.line}`,
+                    check(`it stops in MainPage.caption(clicks:) at line ${captionLine + 1}, its locals holding count${on} - ${frame?.name} ${frame?.source?.path}:${frame?.line}`,
                         String(frame?.name ?? "").includes("caption") && String(frame?.source?.path ?? "").endsWith("MainPage.swift")
-                        && frame?.line === 41 && (variables.variables ?? []).some((each: { name: string }) => each.name === "count"));
+                        && frame?.line === captionLine + 1 && (variables.variables ?? []).some((each: { name: string }) => each.name === "count"));
                     vscode.debug.removeBreakpoints([breakpoint]);
                     await running.customRequest("continue", { threadId: thread });
                 } else {
