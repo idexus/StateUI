@@ -305,7 +305,7 @@ final class ProtocolExamplesTests: XCTestCase {
             Example(name: "workspace-create", messages: [
                 ("request", try request("10", "workspace/create", Mutation(
                     requestToken: "0b6f2c8e-3d1a-4f5b-8c7e-9a2d4b6c8e10",
-                    request: WorkspaceRequest(name: "Demo", parentUri: "file:///Users/example/Projects", release: "0.8.5",
+                    request: WorkspaceRequest(name: "Demo", parentUri: "file:///Users/example/Projects", release: "0.9.0",
                                               application: "Notes")))),
                 ("response", try response("10", OperationHandle(operationId: operation, state: .queued))),
                 ("result", try JSONValue(encoding: made)),
