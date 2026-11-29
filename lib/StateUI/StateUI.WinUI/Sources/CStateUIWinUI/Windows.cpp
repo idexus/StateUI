@@ -193,12 +193,14 @@ extern "C" StateUIObjectRef stateui_winui_window_make(int64_t number) {
             }
             callbacks.windowStateChanged(number, hidden, activated);
         }));
-        // A window moved onto another screen tells the environment changed: the screen's facts follow the window.
-        window.AppWindow().Changed(guarded("handling Changed", [number, screen = std::make_shared<HMONITOR>()](
+        // A window moved onto another screen tells the environment changed: the screen's facts follow the window,
+        // from the screen it stands on as it is made.
+        auto made = MonitorFromWindow(reinterpret_cast<HWND>(window.AppWindow().Id().Value), MONITOR_DEFAULTTONEAREST);
+        window.AppWindow().Changed(guarded("handling Changed", [number, screen = std::make_shared<HMONITOR>(made)](
                 windowing::AppWindow const &sender, windowing::AppWindowChangedEventArgs const &args) {
                 if (args.DidPositionChange() || args.DidSizeChange()) {
                     auto now = MonitorFromWindow(reinterpret_cast<HWND>(sender.Id().Value), MONITOR_DEFAULTTONEAREST);
-                    if (*screen && now != *screen) post([] { callbacks.environmentChanged(); });
+                    if (now != *screen) post([] { callbacks.environmentChanged(); });
                     *screen = now;
                 }
                 if (args.DidVisibilityChange()) {

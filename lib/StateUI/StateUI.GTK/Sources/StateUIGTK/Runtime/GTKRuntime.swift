@@ -176,9 +176,12 @@ final class GTKRuntime {
     /// holds closes - each page hearing that it shows, each window told once, in its turn, that it was made.
     /// Design: docs/design/platforms/gtk/runtime.md#the-window
     private func showWindows() {
-        roster.update(
+        // The display's facts are the first window's: read again as another is first.
+        if roster.update(
             root: runtime.tree.root, make: { [application] in GTKWindowController($0, application: application) },
-            close: { $0.window.close() })
+            close: { $0.window.close() }) {
+            reportedDisplay = false
+        }
         acts.windowsOpen(roster.windows.map(\.element))
         for (element, controller) in roster.windows {
             controller.present(element, in: runtime)

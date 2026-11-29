@@ -9,7 +9,8 @@ import XCTest
 @MainActor
 final class WindowRosterTests: XCTestCase {
     /// Each window element has a controller, in the tree's order: one the tree keeps keeps its controller, one it
-    /// no longer holds is closed, and the first window's coming is said once.
+    /// no longer holds is closed, and the first window is said where it is another - come, or the next standing in
+    /// for one gone.
     func testAWindowKeepsItsControllerWhileTheTreeHoldsIt() throws {
         final class Controller {
             let name: String
@@ -46,9 +47,16 @@ final class WindowRosterTests: XCTestCase {
         XCTAssertEqual(made, ["main", "note"], "the windows kept keep their controllers")
 
         scene(["main"])
-        _ = update()
+        XCTAssertFalse(update(), "the first window stands")
         XCTAssertEqual(closed, ["note"])
         XCTAssertEqual(roster.controllers.map(\.name), ["main"])
+
+        scene(["main", "note"])
+        XCTAssertFalse(update(), "a window after the first")
+        scene(["note"])
+        XCTAssertTrue(update(), "the next window is the first now")
+        scene(["main", "note"])
+        XCTAssertTrue(update(), "a window come before the first")
 
         scene(["main", "note", "fonts"])
         _ = update()

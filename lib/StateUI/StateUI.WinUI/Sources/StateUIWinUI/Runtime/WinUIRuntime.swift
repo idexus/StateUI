@@ -180,7 +180,8 @@ final class WinUIRuntime {
             gone.append(controller.window)
         }
         if first, let window {
-            // The screen is known once there is a window; what reads it renders in the turn after this one.
+            // The screen is the first window's, known once there is one and read again as another is first; what
+            // reads it renders in the turn after this one.
             WinUIEnvironment.reportDisplay(to: runtime.core, window: window)
             runtime.pump.turn()
         }

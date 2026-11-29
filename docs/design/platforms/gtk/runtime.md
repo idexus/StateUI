@@ -147,9 +147,9 @@ GTK hears: it is the one `TZ` names, else the machine's as it stands - one
 reader for the locale, the clock and a local offset (`GTKEnvironment.localZone`),
 GLib keeping its own local zone from its first reading - read again as the
 application comes back to the front ([facts read again at the
-front](../../host/runtime.md#facts-read-again-at-the-front)). Once the window stands it
+front](../../host/runtime.md#facts-read-again-at-the-front)). Once the first window stands it
 tells the screen it stands on: its size in pixels, its scale and its refresh
-rate.
+rate - read again once another window is first (`WindowRoster.update`).
 
 ## The suite's desktop
 

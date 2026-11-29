@@ -28,7 +28,8 @@
     }
 
     /// Stands the roster as `root` holds its windows now: a controller made by `make` for each new window, one
-    /// handed to `close` for each window gone, the last first; whether the first window came now.
+    /// handed to `close` for each window gone, the last first; whether the first window is another now - come, or the
+    /// next standing in for one gone - whose screen the display's facts are.
     @discardableResult
     public func update(
         root: MountedElement?, make: (MountedElement) -> Controller, close: (Controller) -> Void
@@ -38,11 +39,11 @@
             close(entry.controller)
         }
 
-        let first = entries.isEmpty && !elements.isEmpty
+        let first = entries.first?.element
         entries = elements.map { element in
             entries.first { $0.element === element } ?? Entry(element: element, controller: make(element))
         }
-        return first
+        return entries.first.map { $0.element !== first } ?? false
     }
 
     /// The controller of the window `element` stands in; nil for none.

@@ -187,7 +187,8 @@ virtual machine - the application's identifier, name, version and build, read
 from the `stateui.json` the head carries beside its program (the program's
 name alone where none stands there), the system's theme, the user's
 locale, the battery and the network; and the screen once there is a window -
-the one its first window stands on, its size, scale and refresh rate - and
+the one its first window stands on, its size, scale and refresh rate, read
+again as another window is first (`WindowRoster.update`) - and
 turned as Windows says (`dmDisplayOrientation`, quarters of the picture's
 turn clockwise, the host layer's rotation). The theme is the one Windows
 paints its controls in, so a color written for light and dark reads as
