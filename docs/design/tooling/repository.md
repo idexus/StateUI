@@ -114,7 +114,9 @@ its own, so nothing a class emulated - a touch screen among them - reaches the
 next. Every tab's pointer is a desktop's mouse that hovers, whatever the
 machine has: a machine with no mouse makes Chromium say none. `--filter`
 names a class, a class's test, or a conformance family, which then runs
-where it belongs.
+where it belongs; a name the suite lists no test of - or a filter naming
+none - fails the run, as a listing that came back empty does: a run of none
+proves nothing.
 
 ## The Web modules' sizes
 

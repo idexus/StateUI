@@ -5,6 +5,11 @@ import Foundation
 import StateUITooling
 import StateUIToolingProtocol
 import XCTest
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 final class ServeCommandTests: XCTestCase {
     private static let initialize = #"{"jsonrpc":"2.0","id":"1","method":"initialize","params":{"#
@@ -135,6 +140,35 @@ final class ServeCommandTests: XCTestCase {
         XCTAssertEqual(messages, [])
         XCTAssertTrue(errors.contains("no frame"), errors)
     }
+
+    #if !os(Windows)
+    /// An interrupt ends a service waiting on its client with status 130, its input still open: Ctrl+C, the tool
+    /// asked to end and its terminal closed alike - never as a client lost.
+    func testAnInterruptEndsAWaitingServiceWith130() throws {
+        for signal in [SIGINT, SIGTERM, SIGHUP] {
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: Stateui.path)
+            process.arguments = ["serve", "--stdio"]
+            let (standardInput, standardOutput) = (Pipe(), Pipe())
+            process.standardInput = standardInput
+            process.standardOutput = standardOutput
+            process.standardError = FileHandle.nullDevice
+            try process.run()
+            defer { try? standardInput.fileHandleForWriting.close() }
+            try standardInput.fileHandleForWriting.write(contentsOf: frame(#"{"jsonrpc":"2.0","id":1,"method":"server/info"}"#))
+            // Its answer says it serves; the signal comes while it waits for more.
+            XCTAssertFalse(standardOutput.fileHandleForReading.availableData.isEmpty)
+
+            kill(process.processIdentifier, signal)
+            let deadline = Date().addingTimeInterval(10)
+            while process.isRunning, Date() < deadline { Thread.sleep(forTimeInterval: 0.05) }
+            XCTAssertFalse(process.isRunning, "the service outlived signal \(signal)")
+            if process.isRunning { process.terminate() }
+            process.waitUntilExit()
+            XCTAssertEqual(process.terminationStatus, 130, "signal \(signal)")
+        }
+    }
+    #endif
 }
 
 /// What a stream said, gathered as it comes.

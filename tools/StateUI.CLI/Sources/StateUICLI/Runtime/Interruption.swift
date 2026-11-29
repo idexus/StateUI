@@ -30,9 +30,10 @@ enum Interruption {
         let signals = listen()
         defer { for each in signals { each.cancel() } }
         #endif
+        // Whatever the work ends with once interrupted - a service's lost client among it - the interrupt is said.
         do {
             try await task.value
-        } catch is CancellationError where task.isCancelled {
+        } catch where task.isCancelled {
         }
         if task.isCancelled {
             StandardOutput.diagnose("stateui: interrupted")

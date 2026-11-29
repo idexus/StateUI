@@ -15,9 +15,11 @@ final class WorkspaceMakerTests: XCTestCase {
 
     private func text(_ url: URL) throws -> String { try String(contentsOf: url, encoding: .utf8) }
 
-    /// A repository's releases are its tags of three numbers from the minimum, newest first.
+    /// A repository's releases are its tags named three numbers whole - not a tag ending in them - from the minimum,
+    /// newest first.
     func testReleasesAreTagsOfThreeNumbersNewestFirst() async throws {
         let listing = "a\trefs/tags/0.4.0\nb\trefs/tags/0.9.1\nc\trefs/tags/v1\nd\trefs/tags/0.10.0\ne\trefs/tags/1.0.0-beta\n"
+            + "f\trefs/tags/archive/refs/tags/9.0.0\n"
         XCTAssertEqual(ReleaseCatalog.releases(in: listing, from: "0.5.0"), ["0.10.0", "0.9.1"])
 
         let origin = try await GitFixture.repository(tagged: ["0.8.5", "0.8.6", "0.9.1", "0.10.0", "v2"])
@@ -78,13 +80,16 @@ final class WorkspaceMakerTests: XCTestCase {
         XCTAssertTrue(try text(demo.appendingPathComponent(".gitignore")).contains("/StateUI/"))
     }
 
-    /// A name no build tool takes, a folder holding files, and a release older than the tool builds with are refused,
-    /// leaving nothing.
+    /// A name no build tool takes, a folder holding files, a release older than the tool builds with and a name that
+    /// is no release are refused, leaving nothing.
     func testWhatCannotBeIsRefusedLeavingNothing() async throws {
         let parent = try folder()
         for (name, library, code) in [
             ("Bad Name", WorkspaceMaker.Library.checkout(ProjectReaderTests.repository), ToolingErrorCode.invalidName),
             ("Old", .release("0.4.0", repository: "file:///nowhere"), .incompatibleLibrary),
+            ("Short", .release("99.0", repository: "file:///nowhere"), .incompatibleLibrary),
+            ("Candidate", .release("99.0.0-rc.1", repository: "file:///nowhere"), .incompatibleLibrary),
+            ("Qualified", .release("refs/tags/99.0.0", repository: "file:///nowhere"), .incompatibleLibrary),
         ] {
             do {
                 _ = try await WorkspaceMaker().make(name, in: parent, library: library, application: nil)

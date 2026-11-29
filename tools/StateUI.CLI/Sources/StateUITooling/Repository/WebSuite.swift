@@ -129,12 +129,13 @@ struct WebSuite {
         return (node, browser)
     }
 
-    /// What `filter` asks for that `listed` holds no test of - a family, a class or a test; unfiltered, the conformance
-    /// class, so an empty listing lacks it.
+    /// What `filter` asks for that `listed` holds no test of - a family, a class or a test, or the filter itself where
+    /// it names none; unfiltered, the conformance class, so an empty listing lacks it.
     static func missing(_ listed: [String], filter: String?) -> [String] {
         let conformance = "StateUIWebTests.WebConformanceTests"
         let names = filter?.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
             ?? ["WebConformanceTests"]
+        guard !names.isEmpty else { return [filter ?? ""] }
         return names.filter { name in
             let named = name.hasPrefix("StateUIWebTests.") ? name : "StateUIWebTests.\(name)"
             let family = "\(conformance)/test\(name)"

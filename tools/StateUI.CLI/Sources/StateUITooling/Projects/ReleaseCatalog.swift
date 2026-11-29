@@ -37,11 +37,11 @@ public struct ReleaseCatalog: Sendable {
         return checkout
     }
 
-    /// The releases a `git ls-remote --tags --refs` listing names - tags of three numbers - from `minimum`, newest
-    /// first.
+    /// The releases a `git ls-remote --tags --refs` listing names - tags named three numbers whole - from `minimum`,
+    /// newest first.
     static func releases(in listing: String, from minimum: String) -> [String] {
         listing.split(whereSeparator: \.isNewline)
-            .compactMap { $0.firstMatch(of: /refs\/tags\/(\d+\.\d+\.\d+)$/).map { String($0.output.1) } }
+            .compactMap { $0.wholeMatch(of: /[^\t]+\trefs\/tags\/(\d+\.\d+\.\d+)/).map { String($0.output.1) } }
             .filter { Versions.atLeast($0, minimum) }
             .sorted { Versions.compare($0, $1) > 0 }
     }
