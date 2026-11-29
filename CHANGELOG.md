@@ -67,7 +67,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   newer destination or the user's hand, `.stopped`, `.detached` as the state's last consumer went, or
   `.notStarted(reason)` where no movement was made: a channel kept past its last consumer (`.noConsumer` - nothing is
   written), a destination its validator refused, a conversion with no way back, an engine's state given a law that
-  animates - `.none` lands it at once - laws that disagree. `run.resultSoFar` reads the same without waiting.
+  animates (`.none` lands it at once), laws that disagree. `run.resultSoFar` reads the same without waiting.
   `try await $x.journey.move(to: 1).arrived()` becomes `try await $x.motionChannel?.move(to: 1).result()`; code that
   tested the `Bool` matches any arrival - `if case .reached = result` - since an arrival at once,
   `.reached(.immediate(…))`, was `true` too; it compares with `.reached(.animated)` only where it asks whether the
