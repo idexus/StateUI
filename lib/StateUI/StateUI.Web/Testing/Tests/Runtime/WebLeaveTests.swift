@@ -468,6 +468,27 @@ final class WebLeaveTests: XCTestCase {
             "a wait outlived its listener")
     }
 
+    /// A drag offered by a view goes with its listener: the view's handlers are taken off as the listener is let go
+    /// of, so a node still standing takes no drop for it.
+    func testADragOfferedGoesWithItsListener() throws {
+        let view = WebDOMView(tag: "div")
+        defer { view.release() }
+        let drag = WebRelay.listener {}
+        WebRelay.offerDrag(view.node, DragAndDropOffer(words: "note", takesWords: true), drag)
+        let over = """
+            const over = new DragEvent('dragover', { cancelable: true, dataTransfer: new DataTransfer() });
+            over.dataTransfer.setData('text/plain', 'x');
+            e.dispatchEvent(over);
+            globalThis.__taken = over.defaultPrevented ? 1 : 0;
+            """
+        try WebBrowser.run(over, on: view.node)
+        XCTAssertEqual(try WebBrowser.number("__taken", on: 0), 1, "the view takes the drop")
+
+        WebRelay.forget(drag)
+        try WebBrowser.run(over, on: view.node)
+        XCTAssertEqual(try WebBrowser.number("__taken", on: 0), 0, "a drop handler outlived its listener")
+    }
+
     /// A host that leaves takes off the page - its window, its document, its body, the appearance it follows -
     /// every handler it hung there: another host after it hears each key once.
     func testAHostThatLeavesTakesItsHandlersOffThePage() throws {
