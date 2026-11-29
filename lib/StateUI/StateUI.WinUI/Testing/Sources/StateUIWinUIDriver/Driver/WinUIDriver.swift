@@ -269,21 +269,21 @@ final class WinUIDriver: HostDriver {
             stateui_winui_popover_hide(flyout)
         case (.close, _) where element.type == .window: stateui_winui_window_close(try window(of: element).handle)
         case (.close, _) where element.type == .page: try sheet(of: element).chose(-2)
-        case (.minimize, _) where element.type == .window: try state(of: element, minimized: true, activated: false)
-        case (.restore, _) where element.type == .window: try state(of: element, minimized: false, activated: true)
+        case (.minimize, _) where element.type == .window: try state(of: element, inBackground: true, activated: false)
+        case (.restore, _) where element.type == .window: try state(of: element, inBackground: false, activated: true)
         case (.openLink(let address), _):
             address.withCString { WinUICallbacks.table.linkOpened($0) }
         case (.switchAway, _) where element.type == .window:
             for window in runtime?.windows ?? [] {
                 WinUICallbacks.table.windowStateChanged(window.window.number, false, false)
             }
-        case (.switchBack, _) where element.type == .window: try state(of: element, minimized: false, activated: true)
+        case (.switchBack, _) where element.type == .window: try state(of: element, inBackground: false, activated: true)
         case (.bringToFront, _) where element.type == .window:
             let front = try window(of: element)
             for window in runtime?.windows ?? [] where window.window !== front {
                 WinUICallbacks.table.windowStateChanged(window.window.number, false, false)
             }
-            try state(of: element, minimized: false, activated: true)
+            try state(of: element, inBackground: false, activated: true)
         case (.answer(let button, let words), _): try answer(button, typing: words, over: element)
         case (.answerFiles(let names), _): try answerFiles(names)
         case (.answerShare(let shared), _):
@@ -347,8 +347,8 @@ final class WinUIDriver: HostDriver {
     }
 
     /// Tells the state of the window `element` stands in as its own events do.
-    private func state(of element: MountedElement, minimized: Bool, activated: Bool) throws {
-        WinUICallbacks.table.windowStateChanged(try window(of: element).number, minimized, activated)
+    private func state(of element: MountedElement, inBackground: Bool, activated: Bool) throws {
+        WinUICallbacks.table.windowStateChanged(try window(of: element).number, inBackground, activated)
     }
 
     /// A click on a button or a link, a menu's item chosen, a toolbar's action chosen, a view that hears taps pressed as

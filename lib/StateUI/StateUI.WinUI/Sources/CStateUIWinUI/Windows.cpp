@@ -3,8 +3,8 @@
 
 // A window: its title, and a root of four rows - the window's chrome, its
 // menu bar, the row of tabs, and the arrangement of pages - with the overlays
-// laid over the page, shown and closed; its activation and its minimizing
-// told as the application's phase.
+// laid over the page, shown and closed; its activation and its going to the
+// background told as the application's phase.
 // Design: docs/design/platforms/winui/pages.md#the-windows-chrome
 
 #include "Relay.h"
@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <memory>
 
 #include <winrt/Windows.System.h>
 #include <winrt/Microsoft.UI.Composition.h>
@@ -192,9 +193,14 @@ extern "C" StateUIObjectRef stateui_winui_window_make(int64_t number) {
             }
             callbacks.windowStateChanged(number, hidden, activated);
         }));
-        window.AppWindow().Changed(
-            guarded("handling Changed",
-                [number](windowing::AppWindow const &sender, windowing::AppWindowChangedEventArgs const &args) {
+        // A window moved onto another screen tells the environment changed: the screen's facts follow the window.
+        window.AppWindow().Changed(guarded("handling Changed", [number, screen = std::make_shared<HMONITOR>()](
+                windowing::AppWindow const &sender, windowing::AppWindowChangedEventArgs const &args) {
+                if (args.DidPositionChange() || args.DidSizeChange()) {
+                    auto now = MonitorFromWindow(reinterpret_cast<HWND>(sender.Id().Value), MONITOR_DEFAULTTONEAREST);
+                    if (*screen && now != *screen) post([] { callbacks.environmentChanged(); });
+                    *screen = now;
+                }
                 if (args.DidVisibilityChange()) {
                     auto active = GetActiveWindow() == reinterpret_cast<HWND>(sender.Id().Value);
                     callbacks.windowStateChanged(number, offScreen(sender), active && sender.IsVisible());

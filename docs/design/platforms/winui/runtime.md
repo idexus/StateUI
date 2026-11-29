@@ -162,11 +162,12 @@ theme so it follows the theme by itself. A window left to the platform keeps Win
 
 ## The application's phase
 
-Each window's activation and its minimizing settle into the phases of the
-application, its scenes and its windows by the host layer's rule ([the
-application's phase](../../host/runtime.md#the-applications-phase)): the
-relay tells the window's state at each of WinUI's events - whether it stands
-minimized, and whether it is activated - because a window being minimized is
+Each window's activation and its going to the background settle into the
+phases of the application, its scenes and its windows by the host layer's
+rule ([the application's phase](../../host/runtime.md#the-applications-phase)):
+the relay tells the window's state at each of WinUI's events - whether it
+stands in the background, minimized or hidden, and whether it is activated -
+because a window being minimized is
 also told it lost its activation, in either order; a change of its size or
 presenter tells it only where it is minimized. A window its scene hides is
 `AppWindow.Hide`, and shown again without being activated; one hidden before
@@ -185,13 +186,14 @@ Windows - the device's maker, model, name and version, and whether it is a
 virtual machine - the application's identifier, name, version and build, read
 from the `stateui.json` the head carries beside its program (the program's
 name alone where none stands there), the system's theme, the user's
-locale, the battery and the network; and the screen once there is a window,
-at the system's scale, which a window on a second screen may not share, and
+locale, the battery and the network; and the screen once there is a window -
+the one its first window stands on, its size, scale and refresh rate - and
 turned as Windows says (`dmDisplayOrientation`, quarters of the picture's
 turn clockwise, the host layer's rotation). The theme is the one Windows
 paints its controls in, so a color written for light and dark reads as
 WinUI's own text beside it. Windows says when the theme, the power, the
-network or a screen's area changes - a tablet turned among them; the relay
+network or a screen's area changes - a tablet turned among them - or a
+window moves onto another screen; the relay
 posts each change to the UI thread, and the host tells the core again,
 the screen with it, and renders what it changed. The accessibility settings
 are Windows's - animations off for less motion, high contrast, a screen

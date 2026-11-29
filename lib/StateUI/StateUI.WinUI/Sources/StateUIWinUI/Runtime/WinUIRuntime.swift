@@ -125,8 +125,8 @@ final class WinUIRuntime {
         actToolkit.typed(ticket: ticket, words, composing: composing)
     }
 
-    /// Windows said the theme, the power, the network or a screen changed: the core hears it, and renders what it
-    /// changed.
+    /// Windows said the theme, the power, the network or a screen changed, or a window moved onto another screen: the
+    /// core hears it, and renders what it changed.
     func environmentChanged() {
         runtime.environmentChanged {
             WinUIEnvironment.reportChanging(to: runtime.core)
@@ -134,14 +134,15 @@ final class WinUIRuntime {
         }
     }
 
-    /// The window numbered `number` was activated, deactivated or minimized: the host layer settles what that means
-    /// for the application, its scenes and its windows, where it is one of this runtime's windows.
+    /// The window numbered `number` was activated, deactivated, or sent to the background or back - minimized or
+    /// hidden: the host layer settles what that means for the application, its scenes and its windows, where it
+    /// is one of this runtime's windows.
     /// Design: docs/design/platforms/winui/runtime.md#the-applications-phase
-    func windowStateChanged(number: Int64, minimized: Bool, activated: Bool) {
+    func windowStateChanged(number: Int64, inBackground: Bool, activated: Bool) {
         guard let controller = windows.first(where: { $0.window.number == number }), !controller.window.isClosed,
               let element = controller.element
         else { return }
-        runtime.windowStateChanged(element, inBackground: minimized, activated: activated)
+        runtime.windowStateChanged(element, inBackground: inBackground, activated: activated)
     }
 
     /// The window numbered `number` closed: one the tree closed tells nothing; one the user closed is heard by it

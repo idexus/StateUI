@@ -358,7 +358,8 @@ typedef struct {
     /// What a view presents opened or closed of WinUI's accord: a split view's sidebar, a picker's list, a calendar.
     void (*presented)(int64_t view, bool open);
 
-    /// Something the environment reports changed: the theme, the power, the network, a screen.
+    /// Something the environment reports changed: the theme, the power, the network, a screen, a window moved onto
+    /// another screen.
     void (*environmentChanged)(void);
 
     /// What a view heard of the user's input, as `StateUIHeard` says: `phase` a tap's place, a gesture's phase, or
@@ -408,9 +409,9 @@ typedef struct {
     /// The keyboard came into a view - to it or to what stands in it - or left it.
     void (*focused)(int64_t view, bool focused);
 
-    /// The window `window` names was activated or deactivated, or minimized: whether it stands minimized, and
-    /// whether it is activated.
-    void (*windowStateChanged)(int64_t window, bool minimized, bool activated);
+    /// The window `window` names was activated or deactivated, or went to the background or came back - minimized
+    /// or hidden: whether it stands in the background, and whether it is activated.
+    void (*windowStateChanged)(int64_t window, bool inBackground, bool activated);
 
     /// The window `window` names closed - the user's click, or the program's.
     void (*windowClosed)(int64_t window);
@@ -511,7 +512,8 @@ StateUIObjectRef stateui_winui_retain(StateUIObjectRef object);
 /// Lets go of a handle.
 void stateui_winui_release(StateUIObjectRef object);
 
-/// A window, its activation and its minimizing told through `windowStateChanged` under the number `window`.
+/// A window, its activation and its going to the background told through `windowStateChanged` under the number
+/// `window`.
 StateUIObjectRef stateui_winui_window_make(int64_t window);
 void stateui_winui_window_set_title(StateUIObjectRef window, char const *title);
 void stateui_winui_window_set_content(StateUIObjectRef window, StateUIObjectRef content);

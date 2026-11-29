@@ -1089,8 +1089,9 @@ popover's, a sheet's page); none where its view's parent holds it already.
 
 ## The application's phase
 
-A toolkit tells what each window does - whether it is minimized, and whether
-it is activated - and whether the whole application is hidden, and every host
+A toolkit tells what each window does - whether it stands in the background,
+minimized or hidden, and whether it is activated - and whether the whole
+application is hidden, and every host
 tells it on alike (`SessionPhases`, `HostRuntime.windowStateChanged`);
 whether a scene hides a window is the host layer's (`hidesWhenInactive`).
 What it tells settles a turn later, with whatever else it tells in the same

@@ -183,9 +183,9 @@ enum WinUICallbacks {
             focused: { view, focused in
                 MainActor.assumeIsolated { WinUIView.find(view)?.focusChanged(focused) }
             },
-            windowStateChanged: { window, minimized, activated in
+            windowStateChanged: { window, inBackground, activated in
                 MainActor.assumeIsolated {
-                    WinUIRuntime.shared?.windowStateChanged(number: window, minimized: minimized, activated: activated)
+                    WinUIRuntime.shared?.windowStateChanged(number: window, inBackground: inBackground, activated: activated)
                 }
             },
             windowClosed: { window in
