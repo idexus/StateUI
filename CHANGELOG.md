@@ -107,23 +107,22 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `motion.velocity` are where it stands, `motion.update(value:velocity:)` shows a frame and `motion.finish()` lands it
   and ends the movements waiting on it. An engine that wrote `journey.value` and `journey.velocity` under
   `.engine(tracking:)` moves there. A state has one animator: two, or one beside a `.motionLaw(_:for:)` of the state,
-  disagree - none animates, writes land at once, a movement is refused `.notStarted(.conflictingDeclarations)` and both
-  places are said. `move(to:_:)` with an animating motion of its own is refused on such a state as
+  disagree - none animates, writes land at once, a movement is refused `.notStarted(.conflictingDeclarations)` and
+  both places are said. `move(to:_:)` with an animating motion of its own is refused on such a state as
   `.notStarted(.incompatibleAnimator)`; under `.none` it puts the state at its destination at once, and under
-  `.inherited`, or `move(to:)`, it hands the destination to the engine. Its view gone, the
-  movements handed to it end `.detached` and the state is the host's to move again. `@State(animatedBy: .engine)`,
-  `AnimationOwner` and `MotionResult`'s `.notStarted(.noAnimator)` are gone: drop `animatedBy:` from the declaration.
-  No hand moves a state an engine animates: an `.interaction` naming it moves the program's other states and is
-  said once, and an engine mounted while a hand holds the state takes it, a movement waiting for the hand ending
-  `.superseded`.
-  `.engine(following:)` and `.engine(tracking:)` wake an engine as a state they name is written;
-  `.engine(sampling: $x, $y)` on every frame a sample of a state it names changes, handed the samples of that frame.
-  The speed an engine reads and gives is its value's `Velocity`, a type `ChannelValue` names: signed amounts a second,
-  one for each lane. A number's is a `Double`, a point's a `Point`, a rectangle's a `Rect` and insets' are `Insets`;
-  a color's is `[Double]` - red, green, blue, alpha, so `[2, -2, 0, 0]` - where `journey.velocity` was a `Color`,
-  which holds no channel below nought and read a falling one back standing still. An application's own `ChannelValue`
-  type has `[Double]` too unless it names another with `velocity(lanes:)` and `velocityLanes(_:)`. A speed of
-  another count than the value's lanes, or of a number that is none, is refused and said.
+  `.inherited`, or `move(to:)`, it hands the destination to the engine. Its view gone, the movements handed to it end
+  `.detached` and the state is the host's to move again. `@State(animatedBy: .engine)` and `AnimationOwner` are gone:
+  drop `animatedBy:` from the declaration. No hand moves a state an engine animates: an `.interaction` naming it moves
+  the program's other states and is said once, and an engine mounted while a hand holds the state takes it, a movement
+  waiting for the hand ending `.superseded`. `.engine(following:)` and `.engine(tracking:)` wake an engine as a state
+  they name is written; `.engine(sampling: $x, $y)` on every frame a sample of a state it names changes, handed the
+  samples of that frame. The speed an engine reads and gives is its value's `Velocity`, a type `ChannelValue` names:
+  signed amounts a second, one for each lane. A number's is a `Double`, a point's a `Point`, a rectangle's a `Rect`
+  and insets' are `Insets`; a color's is `[Double]` - red, green, blue, alpha, so `[2, -2, 0, 0]` - where
+  `journey.velocity` was a `Color`, which holds no channel below nought and read a falling one back standing still. An
+  application's own `ChannelValue` type has `[Double]` too unless it names another with `velocity(lanes:)` and
+  `velocityLanes(_:)`. A speed of another count than the value's lanes, or of a number that is none, is refused and
+  said.
 - **A spring's numbers are held alike wherever one runs.** A motion's and a layout body's spring take the same
   floors - a response to the millisecond and at least 1, a damping of at least 0.05 - so a layout body's damping
   below 0.05 is 0.05, as a motion's always was.
@@ -462,15 +461,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   application.motion = .none            // before
   application.motionLaw = .none         // now
   ```
-- **The hand's number is named by its binding.** `Interaction.value(_:axis:input:)` is gone: an axis of a state of
-  several numbers is its field, and `value(_:gesture:)` takes it. The hand holds that axis of the state's own channel,
-  as before - the layout on the whole state follows it frame for frame, and a write of another field takes its own
-  axis alone.
-
-  ```swift
-  .value($table, axis: \.zoom, input: .magnification)   // before
-  .value($table.zoom, gesture: .magnification)            // now
-  ```
 - **A test window animates every movement.** In a `TestWindow` a property described anew under a `.motionLaw` used to
   be put at its new value at once; it travels now, on the window's clock, as a state's movement always did. A test
   that reads such a property straight after `send(_:)` reads where it has got to: advance the clock, `perform(_:)`
@@ -520,11 +510,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   feeds still is.
 - **A law for a binding: `.motionLaw(_:for:)`.** How a state's destinations travel is declared once, on any view, for
   the binding: `.motionLaw(.eased(.milliseconds(300)), for: $width)`. Every view the binding is handed to moves under
-  it together; a plain write, and a `move` that names no motion, travel under it, and where no view declares one
-  the state travels under the application's law. `@State(motion:)`, `journey.setMotion(_:)` and
-  `convert(_:motion:)` are gone: declare the law for the binding. A field takes its own,
-  `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one binding are
-  said once: until they agree its writes land at once and a movement of it answers the new
+  it together; a plain write, and a `move` that names no motion, travel under it, and where no view declares one the
+  state travels under the application's law. `@State(motion:)` is gone: declare the law for the binding. A field takes
+  its own, `for: $table.zoom`, and so does a conversion's result. Places that declare different motions for one
+  binding are said once: until they agree its writes land at once and a movement of it answers the new
   `.notStarted(.conflictingDeclarations)`, `.none` alone going through.
 - **A view's property is read by its key: `samples(_:_:_:)` and `samples(_:into:_:)`.** `Slider($level).samples(\.value)
   { shown in … }` hands the closure what the thumb shows, on its way too, and `.samples(\.width, into: $shown,
