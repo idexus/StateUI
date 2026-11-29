@@ -27,6 +27,17 @@ final class WebSuiteTests: XCTestCase {
             "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testSlider"]))
     }
 
+    /// A run says what it was asked for and lists nothing of - a family, a class, a test none of the listed - and a
+    /// listing that came back empty, as a failed or a timed-out one does, lacks every family: no test ran, so the run
+    /// cannot pass.
+    func testWhatIsListedNothingOfIsSaid() {
+        XCTAssertEqual(WebSuite.missing(listed, filter: nil), [])
+        XCTAssertEqual(WebSuite.missing(listed, filter: "Button,WebLookTests,WebRelayTests/testOne"), [])
+        XCTAssertEqual(WebSuite.missing(listed, filter: "Bogus,Slider"), ["Bogus"])
+        XCTAssertEqual(WebSuite.missing([], filter: nil), ["WebConformanceTests"])
+        XCTAssertEqual(WebSuite.missing([], filter: ConformanceRun.filter(for: .web, families: ["Button"])), ["Button"])
+    }
+
     /// A filter names a family, a class or a test, which runs where it belongs.
     func testAFilterRunsWhereItBelongs() {
         XCTAssertTrue(WebSuite.split(listed, filter: "Button") == ([], ["StateUIWebTests.WebConformanceTests/testButton"]))

@@ -78,6 +78,12 @@ struct WebSuite {
         let runner = testing.appendingPathComponent("JavaScript").path
         let listed = (await ToolOutput.standardOutput(.name("node"), ["\(runner)/run.mjs", relay, program, "--list-tests"]) ?? "")
             .split(separator: "\n").map(String.init).filter { $0.hasPrefix("StateUIWebTests.") }
+        // A listing that failed or ran out of time lists nothing, and a name it holds nothing of runs nothing.
+        let missing = Self.missing(listed, filter: filter)
+        guard missing.isEmpty else {
+            reporter.progress("no test listed for \(missing.joined(separator: ", "))")
+            return phases + [SuiteResult.Phase(name: "tests listed", passed: false)]
+        }
         let (inNode, inBrowser) = Self.split(listed, filter: filter)
         if !inNode.isEmpty {
             reporter.progress("running the Web host's tests in Node")
@@ -121,6 +127,22 @@ struct WebSuite {
             if !family.isEmpty { browser += family } else if needsBrowser(named) { browser.append(named) } else { node.append(named) }
         }
         return (node, browser)
+    }
+
+    /// What `filter` asks for that `listed` holds no test of - a family, a class or a test; unfiltered, the conformance
+    /// class, so an empty listing lacks it.
+    static func missing(_ listed: [String], filter: String?) -> [String] {
+        let conformance = "StateUIWebTests.WebConformanceTests"
+        let names = filter?.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            ?? ["WebConformanceTests"]
+        return names.filter { name in
+            let named = name.hasPrefix("StateUIWebTests.") ? name : "StateUIWebTests.\(name)"
+            let family = "\(conformance)/test\(name)"
+            return !listed.contains { test in
+                test == named || test.hasPrefix(named + "/")
+                    || test.hasPrefix(family) && test.dropFirst(family.count).allSatisfy(\.isNumber)
+            }
+        }
     }
 
     /// Google Chrome or Chromium, as the browser tests drive them over DevTools - or the one `STATEUI_BROWSER` names.
