@@ -5,8 +5,9 @@
 import XCTest
 
 /// A surface is made of its background: what its initializer takes is the background's member, so `Surface(x)` and
-/// `Surface().background(x)` write one member and a later `.background` replaces it - the one control whose purpose
-/// value a modifier writes too, by design (`APISurfaceTests.testAPurposeValueHasOneRoad`).
+/// `Surface().background(x)` write one member and a later `.background` value replaces a value - the one control
+/// whose purpose value a modifier writes too, by design (`APISurfaceTests.testAPurposeValueHasOneRoad`). A surface made
+/// of a state keeps showing the state: a carried value wins over one stated beside it.
 /// Design: docs/design/views/bindings.md#the-purpose-value-is-the-initializers
 @MainActor
 final class SurfaceTests: XCTestCase {
@@ -36,6 +37,16 @@ final class SurfaceTests: XCTestCase {
         XCTAssertEqual(
             Renders().render(Surface(material.projectedValue).node).driven?[.background],
             Renders().render(Surface().background(material.projectedValue).node).driven?[.background])
+        XCTAssertNotNil(Renders().render(Surface(color.projectedValue).node).driven?[.background])
         XCTAssertNotNil(Renders().render(Surface(material.projectedValue).node).driven?[.background])
+    }
+
+    /// A surface made of a state keeps showing it under a background stated later: the carried value wins, and the
+    /// stated one stands beneath it for where the state has none.
+    func testASurfaceOfAStateKeepsItUnderABackgroundStatedLater() {
+        let tint = State(wrappedValue: Color.blue)
+        let rendered = Renders().render(Surface(tint.projectedValue).background(.red).node)
+        XCTAssertNotNil(rendered.driven?[.background], "the state no longer carries the background")
+        XCTAssertEqual(rendered.properties[.background], Material.color(.red).memberValue)
     }
 }

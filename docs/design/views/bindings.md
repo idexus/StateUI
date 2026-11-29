@@ -177,8 +177,11 @@ control is made without it but `Text()` of runs, `Surface()` and `Map()`, which
 have a meaning of their own; `CheckBox($a).isOn($b)` does not compile. One
 control's purpose value is a member every view has: a surface is made of its
 background, so `Surface(.gray)` and `Surface().background(.gray)` write one
-member, and a later `.background` replaces what the surface was made of
-(`SurfaceTests`). The
+member, and a later `.background` value replaces a value the surface was
+made of; a surface made of a state keeps showing the state, as any carried
+value wins over one stated beside it
+([a stated value beside a driven one](#a-stated-value-beside-a-driven-one),
+`SurfaceTests`). The
 initializer of a state builds on an internal modifier, so there is one body.
 A control's caption is its initializer's too - a button's, a switch's, a check
 box's, a link's, a bar's or a menu's item's - so a control says its words one
