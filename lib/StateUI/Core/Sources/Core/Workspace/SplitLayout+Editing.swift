@@ -1,0 +1,115 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+extension SplitLayout {
+    // The allocator, selection and topology commit together. Design: docs/design/core/workspace.md#an-atomic-edit
+    private mutating func apply<Result>(_ edit: (inout Self) throws -> (Result, Bool)) rethrows -> Result {
+        var next = self
+        let (result, changed) = try edit(&next)
+        if changed {
+            next.revision += 1
+            self = next
+        }
+        return result
+    }
+
+    private mutating func apply(_ edit: (inout Self) throws -> Bool) rethrows {
+        try apply { draft in ((), try edit(&draft)) }
+    }
+
+    /// Opens a new tab at the destination and activates its group. Equal items can have independent openings.
+    @discardableResult
+    public mutating func open(_ item: Item, at target: SplitTarget) throws -> SplitTabID {
+        try apply { draft in
+            let region = try draft.destinationRegion(for: target)
+            guard draft.regionDomains[region] == item.splitDomain else { throw SplitEditError.incompatibleDomain }
+            let tab = draft.allocateTab()
+            let group: SplitNodeID
+            if case let .group(destination, before) = target {
+                try draft.insertTabs([tab], selected: tab, in: destination, before: before)
+                group = destination
+            } else {
+                group = draft.makeGroup(tabs: [tab])
+                try draft.insertNode(group, at: target)
+            }
+            draft.items[tab] = item
+            draft.tabOrder.append(tab)
+            draft.setActiveGroup(group, in: region)
+            return (tab, true)
+        }
+    }
+
+    /// Creates an empty group beside the given group. Its region determines which items it can accept.
+    @discardableResult
+    public mutating func split(_ group: SplitNodeID, toward edge: SplitEdge) throws -> SplitNodeID {
+        try apply { draft in
+            guard let region = draft.region(of: group) else { throw SplitEditError.missingSource }
+            guard case .group = draft.nodes[group] else { throw SplitEditError.unsupportedTarget }
+            let newGroup = draft.makeGroup(tabs: [])
+            try draft.insertNode(newGroup, at: .edge(of: group, edge))
+            draft.setActiveGroup(newGroup, in: region)
+            return (newGroup, true)
+        }
+    }
+
+    /// Moves an existing tab, group or branch. Rejection or an unchanged position preserves the entire layout.
+    public mutating func move(_ source: SplitSource, to target: SplitTarget) throws {
+        try apply { try $0.moveSource(source, to: target) }
+    }
+
+    /// Selects an open tab and activates the group containing it.
+    public mutating func select(_ tab: SplitTabID) throws {
+        try apply { draft in
+            let index = draft.index
+            guard let group = index.groups[tab], let region = index.regions[group],
+                  case let .group(tabs, selected) = draft.nodes[group] else { throw SplitEditError.missingSource }
+            guard selected != tab || draft.active != group else { return false }
+            draft.nodes[group] = .group(tabs, selected: tab)
+            draft.setActiveGroup(group, in: region)
+            return true
+        }
+    }
+
+    /// Activates a group, including an empty group, preserving the selected tabs in the other groups.
+    public mutating func activate(_ group: SplitNodeID) throws {
+        try apply { draft in
+            guard let region = draft.region(of: group) else { throw SplitEditError.missingSource }
+            guard case .group = draft.nodes[group] else { throw SplitEditError.unsupportedTarget }
+            guard draft.active != group else { return false }
+            draft.setActiveGroup(group, in: region)
+            return true
+        }
+    }
+
+    /// Closes an opening or a subtree and all its openings. Each region retains a group that accepts new tabs.
+    public mutating func close(_ source: SplitSource) throws {
+        try apply { try $0.remove(source) }
+    }
+
+    /// Gives the adjustable children of a branch equal shares, preserving their limits and any fixed slots.
+    public mutating func equalize(_ split: SplitNodeID) throws {
+        try apply { try $0.adjustChildren(of: split, equalizing: true) }
+    }
+
+    /// Restores the child slots of a branch to their declared lengths.
+    public mutating func resetSize(_ split: SplitNodeID) throws {
+        try apply { try $0.adjustChildren(of: split, equalizing: false) }
+    }
+
+    private mutating func adjustChildren(of split: SplitNodeID, equalizing: Bool) throws -> Bool {
+        guard let node = nodes[split] else { throw SplitEditError.missingSource }
+        guard case let .branch(_, children) = node else { throw SplitEditError.unsupportedTarget }
+        var changed = false
+        for child in children {
+            guard var size = sizes[child] else { preconditionFailure("Workspace child has no slot.") }
+            if case .fixed = size.length { continue }
+            let adjustment: GridLength? = equalizing && size.length != .fill ? .fill : nil
+            if size.adjusted != adjustment {
+                size.adjusted = adjustment
+                sizes[child] = size
+                changed = true
+            }
+        }
+        return changed
+    }
+}

@@ -21,9 +21,9 @@ enum PartSpeaker {
 }
 
 /// What a value sent along a road reaches its owner as.
-enum PartPut {
-    /// The program's write, admitted as any write is.
-    case written
+enum PartPut: Equatable {
+    /// An edit through a binding, admitted by the owner at the end of the road.
+    case written(WriteOrigin)
 
     /// A value the part's own source took - a control's report, a movement's destination - admitted already.
     case taken

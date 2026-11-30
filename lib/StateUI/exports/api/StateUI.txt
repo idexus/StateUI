@@ -4,6 +4,7 @@ swift.associatedtype LocalizedResources.Catalog: associatedtype Catalog : Langua
 swift.associatedtype ParameterizedLayout.Parameters: associatedtype Parameters : LayoutParameters
 swift.associatedtype PropertyContainer.Modified: associatedtype Modified = Self
 swift.associatedtype Scene.Body: associatedtype Body : Scene
+swift.associatedtype SplitItem.Domain: associatedtype Domain : Hashable = SplitDefaultDomain
 swift.associatedtype View.Body: associatedtype Body : View
 swift.class AccessibilitySettings: @MainActor final class AccessibilitySettings
 swift.class Aim: @MainActor @propertyWrapper final class Aim<Target>
@@ -828,10 +829,47 @@ swift.conformance Spinner: StateUI.Views
 swift.conformance Spinner: Swift.Sendable
 swift.conformance SpinnerContract: StateUI.WornContract
 swift.conformance SpinnerContract: Swift.Sendable
+swift.conformance SplitDefaultDomain: Swift.Decodable
+swift.conformance SplitDefaultDomain: Swift.Encodable
+swift.conformance SplitDefaultDomain: Swift.Equatable
+swift.conformance SplitDefaultDomain: Swift.Hashable
+swift.conformance SplitDefaultDomain: Swift.Sendable
 swift.conformance SplitDividerContext: Swift.Equatable
 swift.conformance SplitDividerContext: Swift.Sendable
 swift.conformance SplitDividerContract: StateUI.WornContract
 swift.conformance SplitDividerContract: Swift.Sendable
+swift.conformance SplitEdge: Swift.Equatable
+swift.conformance SplitEdge: Swift.Hashable
+swift.conformance SplitEdge: Swift.Sendable
+swift.conformance SplitEditError: Swift.Equatable
+swift.conformance SplitEditError: Swift.Error
+swift.conformance SplitEditError: Swift.Hashable
+swift.conformance SplitEditError: Swift.Sendable
+swift.conformance SplitItem: Swift.Equatable
+swift.conformance SplitItem: Swift.Hashable
+swift.conformance SplitLayout: Swift.Equatable
+swift.conformance SplitNodeID: Swift.Decodable
+swift.conformance SplitNodeID: Swift.Encodable
+swift.conformance SplitNodeID: Swift.Equatable
+swift.conformance SplitNodeID: Swift.Hashable
+swift.conformance SplitNodeID: Swift.Sendable
+swift.conformance SplitRegionID: Swift.Decodable
+swift.conformance SplitRegionID: Swift.Encodable
+swift.conformance SplitRegionID: Swift.Equatable
+swift.conformance SplitRegionID: Swift.Hashable
+swift.conformance SplitRegionID: Swift.Sendable
+swift.conformance SplitSource: Swift.Equatable
+swift.conformance SplitSource: Swift.Sendable
+swift.conformance SplitTabContext: Swift.Equatable
+swift.conformance SplitTabID: Swift.Decodable
+swift.conformance SplitTabID: Swift.Encodable
+swift.conformance SplitTabID: Swift.Equatable
+swift.conformance SplitTabID: Swift.Hashable
+swift.conformance SplitTabID: Swift.Sendable
+swift.conformance SplitTarget: Swift.Equatable
+swift.conformance SplitTarget: Swift.Sendable
+swift.conformance SplitTreeView: Swift.Equatable
+swift.conformance SplitTreeView: Swift.Sendable
 swift.conformance SplitView: StateUI.Layout
 swift.conformance SplitView: StateUI.View
 swift.conformance SplitView: StateUI.Views
@@ -1237,7 +1275,13 @@ swift.enum SidebarViewPane: enum SidebarViewPane
 swift.enum SliderContract: enum SliderContract
 swift.enum SpacerContract: enum SpacerContract
 swift.enum SpinnerContract: enum SpinnerContract
+swift.enum SplitDefaultDomain: enum SplitDefaultDomain
 swift.enum SplitDividerContract: enum SplitDividerContract
+swift.enum SplitEdge: enum SplitEdge
+swift.enum SplitEditError: enum SplitEditError
+swift.enum SplitSource: enum SplitSource
+swift.enum SplitTarget: enum SplitTarget
+swift.enum SplitTreeView: indirect enum SplitTreeView
 swift.enum SplitViewContract: enum SplitViewContract
 swift.enum StackContract: enum StackContract
 swift.enum StackElementContract: enum StackElementContract
@@ -1569,6 +1613,25 @@ swift.enum.case SessionPhase.background: case background
 swift.enum.case SessionPhase.inactive: case inactive
 swift.enum.case SidebarViewPane.detail: case detail
 swift.enum.case SidebarViewPane.sidebar: case sidebar
+swift.enum.case SplitDefaultDomain.content: case content
+swift.enum.case SplitEdge.bottom: case bottom
+swift.enum.case SplitEdge.end: case end
+swift.enum.case SplitEdge.start: case start
+swift.enum.case SplitEdge.top: case top
+swift.enum.case SplitEditError.cycle: case cycle
+swift.enum.case SplitEditError.incompatibleDomain: case incompatibleDomain
+swift.enum.case SplitEditError.missingSource: case missingSource
+swift.enum.case SplitEditError.missingTarget: case missingTarget
+swift.enum.case SplitEditError.staleTarget: case staleTarget
+swift.enum.case SplitEditError.unsupportedTarget: case unsupportedTarget
+swift.enum.case SplitSource.node(_:): case node(SplitNodeID)
+swift.enum.case SplitSource.tab(_:): case tab(SplitTabID)
+swift.enum.case SplitTarget.between(split:first:second:): case between(split: SplitNodeID, first: SplitNodeID, second: SplitNodeID)
+swift.enum.case SplitTarget.edge(of:_:): case edge(of: SplitNodeID, _: SplitEdge)
+swift.enum.case SplitTarget.group(_:before:): case group(_: SplitNodeID, before: SplitTabID? = nil)
+swift.enum.case SplitTarget.regionEdge(_:_:): case regionEdge(_: SplitRegionID, _: SplitEdge)
+swift.enum.case SplitTreeView.branch(_:_:_:): case branch(SplitNodeID, Orientation, [SplitTreeView])
+swift.enum.case SplitTreeView.group(_:): case group(SplitNodeID)
 swift.enum.case StandardMenu.edit: case edit
 swift.enum.case StandardMenu.file: case file
 swift.enum.case StandardMenu.help: case help
@@ -1777,6 +1840,8 @@ swift.init Slider.init(_:): @MainActor init(_ value: Double)
 swift.init Spacer.init(): @MainActor init()
 swift.init Spinner.init(_:): @MainActor init(_ isAnimating: Bool)
 swift.init Spinner.init(_:): @MainActor init(_ state: Binding<Bool>)
+swift.init SplitLayout.init(_:): init(_ groups: SplitGroups<Item>) where Item.Domain == SplitDefaultDomain
+swift.init SplitLayout.init(regions:): init(regions: SplitRegions<Item>)
 swift.init SplitView.init(_:): @MainActor init(_ orientation: Orientation)
 swift.init SplitView.init(_:content:): @MainActor init<Content>(_ orientation: Orientation, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Stack.init(_:): @MainActor init(_ orientation: Orientation)
@@ -9809,6 +9874,22 @@ swift.method Spinner.translationY(_:): @MainActor func translationY(_ state: Bin
 swift.method Spinner.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spinner.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitGroups.size(_:minimum:maximum:): func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> SplitGroups<Item>
+swift.method SplitLayout.activate(_:): mutating func activate(_ group: SplitNodeID) throws
+swift.method SplitLayout.activeGroup(for:): func activeGroup(for domain: Item.Domain) -> SplitNodeID?
+swift.method SplitLayout.close(_:): mutating func close(_ source: SplitSource) throws
+swift.method SplitLayout.equalize(_:): mutating func equalize(_ split: SplitNodeID) throws
+swift.method SplitLayout.groups(in:): func groups(in region: SplitRegionID) -> [SplitNodeID]
+swift.method SplitLayout.move(_:to:): mutating func move(_ source: SplitSource, to target: SplitTarget) throws
+swift.method SplitLayout.open(_:at:): @discardableResult mutating func open(_ item: Item, at target: SplitTarget) throws -> SplitTabID
+swift.method SplitLayout.region(named:): func region(named key: String) -> SplitRegionID?
+swift.method SplitLayout.resetSize(_:): mutating func resetSize(_ split: SplitNodeID) throws
+swift.method SplitLayout.select(_:): mutating func select(_ tab: SplitTabID) throws
+swift.method SplitLayout.selected(in:): func selected(in group: SplitNodeID) -> SplitTabID?
+swift.method SplitLayout.split(_:toward:): @discardableResult mutating func split(_ group: SplitNodeID, toward edge: SplitEdge) throws -> SplitNodeID
+swift.method SplitLayout.tabs(in:): func tabs(in group: SplitNodeID) -> [SplitTabContext<Item>]
+swift.method SplitLayout.tree(in:): func tree(in region: SplitRegionID) -> SplitTreeView?
+swift.method SplitRegions.size(_:minimum:maximum:): func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> SplitRegions<Item>
 swift.method SplitView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method SplitView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method SplitView.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13181,6 +13262,15 @@ swift.property SplitDividerContext.isHovered: let isHovered: Bool
 swift.property SplitDividerContext.isResizing: let isResizing: Bool
 swift.property SplitDividerContext.isRevealed: let isRevealed: Bool
 swift.property SplitDividerContext.orientation: let orientation: Orientation
+swift.property SplitItem.splitDomain: var splitDomain: Self.Domain { get }
+swift.property SplitItem.splitDomain: var splitDomain: SplitDefaultDomain { get } in extension where Self.Domain == SplitDefaultDomain
+swift.property SplitLayout.openTabs: var openTabs: [SplitTabContext<Item>] { get }
+swift.property SplitLayout.regions: let regions: [SplitRegionID]
+swift.property SplitLayout.revision: var revision: UInt64 { get }
+swift.property SplitTabContext.groupID: let groupID: SplitNodeID?
+swift.property SplitTabContext.id: let id: SplitTabID
+swift.property SplitTabContext.item: let item: Item
+swift.property SplitTabContext.regionID: let regionID: SplitRegionID?
 swift.property SplitView.body: @MainActor var body: Never { get }
 swift.property Stack.body: @MainActor var body: Never { get }
 swift.property StandardMenu.description: var description: String { get }
@@ -13268,6 +13358,7 @@ swift.protocol PersistentValue: protocol PersistentValue
 swift.protocol PointsShape: @MainActor protocol PointsShape : PropertyContainer
 swift.protocol Scene: @MainActor protocol Scene
 swift.protocol Shape: @MainActor protocol Shape : ContentModeElement, ElementView, ShapeProperties
+swift.protocol SplitItem: protocol SplitItem : Hashable
 swift.protocol TextInput: @MainActor protocol TextInput : ElementView, FocusElement, PlaceholderElement, TextInputProperties
 swift.protocol Tier: protocol Tier : WornContract
 swift.protocol ToolbarItem: @MainActor protocol ToolbarItem : Element
@@ -13392,6 +13483,13 @@ swift.struct Slider: @MainActor struct Slider
 swift.struct Spacer: @MainActor struct Spacer
 swift.struct Spinner: @MainActor struct Spinner
 swift.struct SplitDividerContext: struct SplitDividerContext
+swift.struct SplitGroups: struct SplitGroups<Item> where Item : SplitItem
+swift.struct SplitLayout: struct SplitLayout<Item> where Item : SplitItem
+swift.struct SplitNodeID: struct SplitNodeID
+swift.struct SplitRegionID: struct SplitRegionID
+swift.struct SplitRegions: struct SplitRegions<Item> where Item : SplitItem
+swift.struct SplitTabContext: struct SplitTabContext<Item> where Item : SplitItem
+swift.struct SplitTabID: struct SplitTabID
 swift.struct SplitView: @MainActor struct SplitView
 swift.struct Stack: @MainActor struct Stack
 swift.struct Statements: @MainActor struct Statements<each Part> where repeat each Part : Views
@@ -13530,6 +13628,12 @@ swift.type.method SceneBuilder.buildFinalResult(_:): @MainActor static func buil
 swift.type.method SceneBuilder.buildOptional(_:): @MainActor static func buildOptional(_ declared: SceneBuilder.Declared?) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildPartialBlock(accumulated:next:): @MainActor static func buildPartialBlock(accumulated: SceneBuilder.Declared, next: SceneBuilder.Declared) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildPartialBlock(first:): @MainActor static func buildPartialBlock(first: SceneBuilder.Declared) -> SceneBuilder.Declared
+swift.type.method SplitGroups.columns(_:_:_:): static func columns(_ first: SplitGroups<Item>, _ second: SplitGroups<Item>, _ rest: SplitGroups<Item>...) -> SplitGroups<Item>
+swift.type.method SplitGroups.group(_:): static func group(_ items: [Item]) -> SplitGroups<Item>
+swift.type.method SplitGroups.rows(_:_:_:): static func rows(_ first: SplitGroups<Item>, _ second: SplitGroups<Item>, _ rest: SplitGroups<Item>...) -> SplitGroups<Item>
+swift.type.method SplitRegions.columns(_:_:_:): static func columns(_ first: SplitRegions<Item>, _ second: SplitRegions<Item>, _ rest: SplitRegions<Item>...) -> SplitRegions<Item>
+swift.type.method SplitRegions.region(_:title:accepting:content:): static func region(_ key: String, title: String, accepting domain: Item.Domain, content: SplitGroups<Item>) -> SplitRegions<Item>
+swift.type.method SplitRegions.rows(_:_:_:): static func rows(_ first: SplitRegions<Item>, _ second: SplitRegions<Item>, _ rest: SplitRegions<Item>...) -> SplitRegions<Item>
 swift.type.method StyleBuilder.buildArray(_:): @MainActor static func buildArray(_ parts: [[AnyStyle]]) -> [AnyStyle]
 swift.type.method StyleBuilder.buildBlock(_:): @MainActor static func buildBlock(_ parts: [AnyStyle]...) -> [AnyStyle]
 swift.type.method StyleBuilder.buildEither(first:): @MainActor static func buildEither(first: [AnyStyle]) -> [AnyStyle]

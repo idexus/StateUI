@@ -72,15 +72,17 @@ struct LentPart<Value> {
 
     /// The program's write: through the owner, the part's own source hearing a write that names it even where the
     /// owner's record did not change.
-    func write(_ value: Value) {
+    @discardableResult
+    func write(_ value: Value, origin: WriteOrigin = .program) -> Bool {
         let owner = whole.owner()
 
         // A conversion's result is worked out of its sources as they stand, a read recorded nowhere: the part is laid
         // in that. Design: docs/design/core/state.md#reading-without-recording
         if whole.derived { _ = ReadScope.collect(whole.record) }
         guard road.get(owner) != nil else {
-            return complain("A write through a part of a state to an element its collection no longer has - "
+            complain("A write through a part of a state to an element its collection no longer has - "
                 + "the list shrank under it - was dropped. Hand the element's identity rather than its index.")
+            return false
         }
 
         // Past an object no state's own write stands guard: a superseded run's write is refused here, and one
@@ -89,18 +91,20 @@ struct LentPart<Value> {
             let name = "\(owner.authorName ?? "a state")\(road.identity)"
 
             guard !ConversionScope.running else {
-                return complain("`\(name)` was written inside a conversion's arithmetic, which reads its sources "
+                complain("`\(name)` was written inside a conversion's arithmetic, which reads its sources "
                     + "and writes nothing; the write is refused.")
+                return false
             }
-            guard HandlerRun.admitsWrite(of: name) else { return }
+            guard HandlerRun.admitsWrite(of: name) else { return false }
         }
 
         let named = owner.madeParts?.known(Value.self, at: road.identity)
         let stamp = named?.storage?.stamp
 
-        guard road.put(value, into: owner, as: .written) else { return }
+        guard road.put(value, into: owner, as: .written(origin)) else { return false }
 
-        named?.written(since: stamp, in: owner)
+        named?.written(since: stamp, in: owner, landing: origin == .user)
+        return true
     }
 
     /// The part's source in the owner as it stands: the state a control, a conversion or an engine takes.

@@ -49,7 +49,7 @@ final class APISurfaceTests: XCTestCase {
     /// store as, and what a contract declares of its element.
     static let extendingMembers: Set<String> = [
         "carried", "init(carried:)", "init(memberValue:)", "laneKind", "lanes", "list(from:)", "modified", "moving",
-        "node", "nodes", "onEvent", "onHostEvent", "memberValue", "setValue",
+        "onEvent", "onHostEvent", "memberValue", "setValue",
         "rawValue", "init(rawValue:)", "persistentKind", "persistentValue", "init(persistentValue:)",
         "nodeType", "layer", "tiers", "members", "velocity(lanes:)", "velocityLanes(_:)",
         "Aim.call", "ApplicationSession.call", "ApplicationSession.tell", "@SwiftArray.value",
@@ -66,6 +66,12 @@ final class APISurfaceTests: XCTestCase {
     /// Splits the surface's lines into what an application writes and what an author extending StateUI does.
     static func split(_ lines: [String]) -> (application: [String], extending: [String]) {
         var protocols: Set<String> = []
+        var decodable: Set<Substring> = [], encodable: Set<Substring> = []
+        for line in lines where line.hasPrefix("swift.conformance ") {
+            let fields = line.split(separator: " ", maxSplits: 2)
+            if fields[2] == "Swift.Decodable" { decodable.insert(fields[1].dropLast()) }
+            if fields[2] == "Swift.Encodable" { encodable.insert(fields[1].dropLast()) }
+        }
         for line in lines where line.hasPrefix("swift.protocol ") {
             let name = line.dropFirst("swift.protocol ".count).prefix { $0 != ":" }
             if isExtendingProtocol(String(name)) { protocols.insert(String(name)) }
@@ -90,7 +96,12 @@ final class APISurfaceTests: XCTestCase {
             } else if member.isEmpty {
                 isExtending = extendingTypes.contains(owner) || protocols.contains(owner)
             } else {
-                isExtending = extendingTypes.contains(owner) || extendingMembers.contains(String(named))
+                let viewNode = kind == "swift.property" && (fields[2].contains(/\bnode: Node\b/) || fields[2].contains("nodes: [Node]"))
+                let codingWitness = (kind == "swift.init" && named == "init(from:)" && decodable.contains(owner[...])
+                    && fields[2] == "init(from decoder: any Decoder) throws")
+                    || (kind == "swift.method" && named == "encode(to:)" && encodable.contains(owner[...])
+                    && fields[2] == "func encode(to encoder: any Encoder) throws")
+                isExtending = viewNode || codingWitness || extendingTypes.contains(owner) || extendingMembers.contains(String(named))
                     || extendingMembers.contains(bare) || extendingMembers.contains("\(owner).\(bare)")
             }
             if isExtending { extending.append(line) } else { application.append(line) }
@@ -117,6 +128,24 @@ final class APISurfaceTests: XCTestCase {
         }
 
         XCTAssertEqual(missing, [], "a See names a declaration the API record holds")
+    }
+
+    func testWorkspaceSourcesAreOnTheApplicationSurfaceAndViewNodesOnTheExtensionSurface() {
+        let cases = ["swift.enum.case SplitSource.tab(_:): case tab(SplitTabID)",
+                     "swift.enum.case SplitSource.node(_:): case node(SplitNodeID)"]
+        let property = "swift.property View.node: @MainActor var node: Node"
+        let surface = Self.split(cases + [property])
+        XCTAssertEqual(surface.application, cases)
+        XCTAssertEqual(surface.extending, [property])
+    }
+
+    func testCodingWitnessesHaveTheirOwnSurfaceWhileAnApplicationInitializerKeepsItsPlace() {
+        let conformance = "swift.conformance SplitTabID: Swift.Decodable"
+        let witness = "swift.init SplitTabID.init(from:): init(from decoder: any Decoder) throws"
+        let initializer = "swift.init Line.init(from:to:): @MainActor init(from start: Point, to end: Point)"
+        let surface = Self.split([conformance, witness, initializer])
+        XCTAssertEqual(surface.application, [conformance, initializer])
+        XCTAssertEqual(surface.extending, [witness])
     }
 
     /// The handbook names every public type of every record - README and docs/, the design notes left out: what
@@ -242,10 +271,23 @@ final class APISurfaceTests: XCTestCase {
             return owner.hasSuffix("Contract") || owner.hasSuffix("Tier")
         }
 
+        let handbook = SourceTree.repository.appendingPathComponent("docs/interface")
+        var constructions: Set<String> = []
+        for file in SourceTree.files(under: handbook) where file.hasSuffix(".md") {
+            let page = try String(contentsOf: handbook.appendingPathComponent(file), encoding: .utf8)
+            for block in page.matches(of: /(?ms)^```swift\n(.*?)^```/) {
+                for call in block.1.matches(of: /\b([A-Z]\w*)(?:<[\w., ]+>)?\(/) {
+                    constructions.insert(String(call.1))
+                }
+            }
+        }
         var unmet: [String] = []
         for type in fields where ["swift.struct", "swift.enum", "swift.class"].contains(type.kind) {
             let own = { (path: String) in path == type.path || path.hasPrefix(type.path + ".") }
-            let isWritten = type.text.contains("class ") || isContract(type.path)
+            let isEditableValue = type.kind == "swift.struct" && constructions.contains(type.path)
+                && fields.contains { $0.kind == "swift.method" && own($0.path) && $0.text.contains("mutating func ") }
+                && fields.contains { $0.kind == "swift.init" && own($0.path) }
+            let isWritten = type.text.contains("class ") || isEditableValue || isContract(type.path)
                 || fields.contains { $0.kind == "swift.conformance" && $0.path == type.path && written.contains($0.text) }
                 || (type.kind == "swift.enum" && !fields.contains { $0.kind == "swift.enum.case" && own($0.path) })
             let word = try Regex("(?:^|[^A-Za-z0-9_])\(type.path.split(separator: ".").last!)(?:$|[^A-Za-z0-9_])")

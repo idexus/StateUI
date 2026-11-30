@@ -155,12 +155,12 @@ final class PartSource<Value>: AnyPartSource {
 
     /// The part was written by name: where the write changed nothing of it, the write is the part's all the
     /// same, and what follows it wakes.
-    func written(since stamp: Int?, in owner: any AnyStateStorage) {
+    func written(since stamp: Int?, in owner: any AnyStateStorage, landing: Bool) {
         // An object's record is no owner's to follow: the source takes what the setter left.
-        if road.speaker == .object { catchUp(owner, landing: false) }
+        if road.speaker == .object { catchUp(owner, landing: landing) }
         guard let storage, storage.stamp == stamp else { return }
 
-        lay(storage.value, on: storage, landing: false)
+        lay(storage.value, on: storage, landing: landing)
     }
 
     private func lay(_ value: Value, on storage: State<Value>.Storage, landing: Bool) {

@@ -511,6 +511,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **Editable workspace layout values.** `SplitLayout` describes typed regions,
+  groups and tab openings. Applications can split groups, move tabs or branches,
+  and close subtrees while preserving the identities of surviving openings.
+  [Workspace layout values](docs/interface/workspace-layout.md)
+
 - **Resizable split views.** `SplitView(.horizontal) { … }` and `SplitView(.vertical) { … }` arrange panels with adjustable dividers. A panel's `.splitLength` sets its initial share or length. `.dividerThickness` reserves the gap, and `.divider { … }` supplies its appearance.
 
 - **A view the hand holds is in `.dragging`.** `.controlState(.dragging) { $0.scale(1.18) }` on a view with its own

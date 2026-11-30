@@ -128,6 +128,7 @@ final class KeyGuardTests: XCTestCase {
     private static let keyedByWords: [String: String] = [
         // Identities.
         "ItemsSource.swift": identity,
+        "SplitLayout.swift": "the region keys an application declares in its workspace preset",
         "ItemHolders.swift": identity, "AppKitItemsView.swift": identity, "WebItemsView.swift": identity,
         "OpenScene.swift": identity + ", and " + file,
         // Files.

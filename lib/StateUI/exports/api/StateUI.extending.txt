@@ -1655,7 +1655,11 @@ swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
 swift.init SidebarViewPane.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)
+swift.init SplitDefaultDomain.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitDividerContext.init(memberValue:): init?(memberValue: MemberValue)
+swift.init SplitNodeID.init(from:): init(from decoder: any Decoder) throws
+swift.init SplitRegionID.init(from:): init(from decoder: any Decoder) throws
+swift.init SplitTabID.init(from:): init(from decoder: any Decoder) throws
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -2531,6 +2535,9 @@ swift.property Spacer.nodes: @MainActor var nodes: [Node] { get }
 swift.property Spinner.node: @MainActor var node: Node
 swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
 swift.property SplitDividerContext.memberValue: var memberValue: MemberValue { get }
+swift.property SplitNodeID.rawValue: let rawValue: UInt64
+swift.property SplitRegionID.rawValue: let rawValue: UInt64
+swift.property SplitTabID.rawValue: let rawValue: UInt64
 swift.property SplitView.node: @MainActor var node: Node
 swift.property SplitView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Stack.node: @MainActor var node: Node

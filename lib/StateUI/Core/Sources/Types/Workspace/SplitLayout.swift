@@ -1,0 +1,97 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// The editable value of a workspace. Each region retains its identity and accepts one domain of items.
+/// Copy a layout to try an edit independently. A successful edit changes its revision once.
+///
+///     enum Document: String, SplitItem { case readme, notes }
+///     let layout = SplitLayout<Document>(.columns(.group([.readme]), .group([.notes])))
+public struct SplitLayout<Item: SplitItem>: Equatable {
+    /// The version of the layout, initially zero. An edit that leaves the layout unchanged preserves this value.
+    public internal(set) var revision: UInt64 = 0
+
+    /// All regions in the order they were declared, including the implicit region of a single-domain layout.
+    public let regions: [SplitRegionID]
+
+    let regionTree: SplitPreset<SplitRegionID>
+    private var regionNames: [String: SplitRegionID] = [:]
+    var regionTitles: [SplitRegionID: String] = [:]
+    var regionDomains: [SplitRegionID: Item.Domain] = [:]
+    var roots: [SplitRegionID: SplitNodeID] = [:]
+    var nodes: [SplitNodeID: SplitLayoutNode] = [:]
+    var sizes: [SplitNodeID: SplitLayoutSize] = [:]
+    var active: SplitNodeID?
+    var activeGroups: [Item.Domain: SplitNodeID] = [:]
+    var tabOrder: [SplitTabID] = []
+    var items: [SplitTabID: Item] = [:]
+    private var lastNode: UInt64 = 0
+    private var lastTab: UInt64 = 0
+
+    /// Opens the given groups in one region accepting the default domain.
+    public init(_ groups: SplitGroups<Item>) where Item.Domain == SplitDefaultDomain {
+        self.init(SplitPreset(content: .leaf(SplitRegionPreset(key: nil, title: "", domain: .content, groups: groups.preset))))
+    }
+
+    /// Creates a layout from named regions. Each initial item must belong to its region's declared domain.
+    public init(regions: SplitRegions<Item>) {
+        self.init(regions.preset)
+    }
+
+    private init(_ preset: SplitPreset<SplitRegionPreset<Item>>) {
+        var seeds: [(id: SplitRegionID, region: SplitRegionPreset<Item>, path: String)] = []
+        regionTree = preset.mapLeaves(at: "regions") { region, path in
+            let id = SplitRegionID(rawValue: UInt64(seeds.count) + 1)
+            seeds.append((id, region, path))
+            return id
+        }
+        regions = seeds.map(\.id)
+        for (id, region, path) in seeds {
+            if let key = region.key {
+                precondition(regionNames[key] == nil, "\(path): duplicate region key '\(key)'.")
+                regionNames[key] = id
+            }
+            regionTitles[id] = region.title
+            regionDomains[id] = region.domain
+            roots[id] = materialize(region.groups, accepting: region.domain, at: region.key.map { "\(path).\($0)" } ?? path)
+        }
+    }
+
+    /// The region declared with this key, if present.
+    public func region(named key: String) -> SplitRegionID? { regionNames[key] }
+
+    mutating func allocateTab() -> SplitTabID {
+        lastTab += 1
+        return SplitTabID(rawValue: lastTab)
+    }
+
+    mutating func allocateNode() -> SplitNodeID {
+        lastNode += 1
+        return SplitNodeID(rawValue: lastNode)
+    }
+
+    private mutating func materialize(_ preset: SplitPreset<[Item]>, accepting domain: Item.Domain, at path: String) -> SplitNodeID {
+        let id = allocateNode()
+        sizes[id] = preset.size
+        preset.size.validate(at: path)
+        switch preset.content {
+        case .leaf(let values):
+            var tabs: [SplitTabID] = []
+            for (position, value) in values.enumerated() {
+                precondition(value.splitDomain == domain, "\(path).tabs[\(position)]: item belongs to a different domain.")
+                let tab = allocateTab()
+                items[tab] = value
+                tabOrder.append(tab)
+                tabs.append(tab)
+            }
+            nodes[id] = .group(tabs, selected: tabs.first)
+            if active == nil { active = id }
+            if activeGroups[domain] == nil { activeGroups[domain] = id }
+        case let .branch(axis, children):
+            let ids = children.enumerated().map { index, child in
+                materialize(child, accepting: domain, at: "\(path)[\(index)]")
+            }
+            nodes[id] = .branch(axis, ids)
+        }
+        return id
+    }
+}

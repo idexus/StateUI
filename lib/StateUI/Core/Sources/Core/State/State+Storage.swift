@@ -373,10 +373,10 @@ extension State {
         /// taking what it goes back to whole or not at all - refused, and said, with no way back or where the value
         /// is not what the sources make of it. Answers whether the write may go on; a plain state's always may.
         /// Design: docs/design/core/channels.md#the-way-back
-        func writtenBack(_ value: Value, by conversion: Conversion?) -> Bool {
+        func writtenBack(_ value: Value, by conversion: Conversion?, origin: WriteOrigin = .program) -> Bool {
             guard let conversion else { return true }
 
-            switch conversion.writeBack(value, origin: .program) {
+            switch conversion.writeBack(value, origin: origin) {
             case .landed:
                 return true
             case .refused(let why):
@@ -446,10 +446,18 @@ extension State {
                 value = record
                 return true
             }
-            if way == .written, !admitsWrite(record) { return false }
-            guard writtenBack(record, by: conversion) else { return false }
+            let origin: WriteOrigin
+            if case let .written(by) = way {
+                guard admitsWrite(record) else { return false }
+                origin = by
+            } else {
+                origin = .program
+            }
+            guard writtenBack(record, by: conversion, origin: origin) else { return false }
 
-            if conversion == nil { write(record) }
+            if conversion == nil {
+                if origin == .user { snap(record) } else { write(record) }
+            }
             askForRender()
             return true
         }

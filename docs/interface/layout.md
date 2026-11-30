@@ -312,6 +312,9 @@ two modifiers.
 
 ## Split views
 
+For an editable tree of regions, groups and tab openings, see
+[Workspace layout values](workspace-layout.md).
+
 `SplitView(.horizontal)` places panels side by side in reading order, with a
 vertical divider between neighbors. `SplitView(.vertical)` places panels one
 above the next. The split keeps its children's identities when its axis changes.

@@ -248,6 +248,12 @@ extension Binding {
 
         return true
     }
+
+    /// Publishes an edit at the owner of the record, following the original road for a borrowed part.
+    func put(_ newValue: Value, origin: WriteOrigin) -> Bool {
+        if case .part(let part) = lending { return part.write(newValue, origin: origin) }
+        return storage.take(newValue, as: .written(origin))
+    }
 }
 
 extension Binding where Value: CarriedValue {

@@ -237,7 +237,8 @@ element of the application's own, a value a state carries, the application's
 own acts and events: a contract and its members, a node and what is written
 on it by member (`setValue`, `onEvent`, `onHostEvent`, `modified`, `node`), the
 values a host is handed, a value's conversions and wire codes (`rawValue`,
-`list(from:)`), what a kept value is handed to the store as, what a contract
+`list(from:)`), its coding witnesses for Swift's encoders and decoders,
+what a kept value is handed to the store as, what a contract
 declares of its element (`nodeType`, `layer`, `tiers`, `members`),
 `application.call` and `HostEvents` - so the application's file names no
 `MemberValue` and no existential but the key paths the language asks for. A
@@ -247,7 +248,8 @@ conformance to it, while its members, the modifiers, are the application's.
 `APISurfaceTests` keeps the two lists, `extendingTypes` and `extendingMembers`,
 and every line goes to exactly one file. A type of the application's file is
 one an application meets: one it writes itself - a protocol it adopts, an
-object it makes, a view, a scene, an error it catches, a namespace it calls, a
+object it makes, an editable value it constructs in a compiled interface
+handbook example, a view, a scene, an error it catches, a namespace it calls, a
 contract - or one another of its declarations names, as a sample key names the
 corner radius it reads. A value only a contract's member, a host or the store
 takes - a keyboard shortcut, a web view's source - is the extending file's. A
