@@ -71,6 +71,7 @@ final class SimulatorLaunchTests: XCTestCase {
         #endif
     }
 
+    #if os(macOS)
     /// A launch with `simctl` in place of `xcrun simctl`, its streams' two files in a folder of its own.
     private static func launch(_ simctl: Simctl) -> (SimulatorLaunch, URL, URL) {
         let logs = FileManager.default.temporaryDirectory.appendingPathComponent("launch-\(UUID().uuidString)")
@@ -119,4 +120,5 @@ final class SimulatorLaunchTests: XCTestCase {
         var lines: [String] { said.withLock { $0 } }
         func add(_ line: String) { said.withLock { $0.append(line) } }
     }
+    #endif
 }
