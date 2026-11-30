@@ -1,0 +1,68 @@
+# Workspaces on the host
+
+A `SplitWorkspace` presents a `SplitLayout` on one element. The element lays
+out a logical tree of regions, branches and groups, but its children never
+follow that tree: every panel, header, content and divider is a direct child
+of the element. [Layout](layout.md) describes the arithmetic a
+split view shares with it; [the model](../core/workspace.md) describes the
+tree edits.
+
+## One element, many places
+
+```text
+  SplitLayout (value)          regions, branches, groups, openings, sizes
+          |
+          v
+  SplitWorkspace.body          one SplitWorkspace element and its places:
+          |                      frame(group)  content(tab)  header(group)
+          |                      divider(branch, after child)
+          v
+  Differ.describeWorkspace     names each place by its element ID and writes
+          |                    the element's `arrangement`
+          v
+  SplitPresentation            lays the tree out with SplitWorkspaceArithmetic
+          |                    and hands each child its frame
+          v
+  the host's split view        stands each place and divider where it is told
+```
+
+Each child is identified by a `SplitPlace` value, so the differ matches it
+under the same parent whatever the tree does. Their order is fixed by
+identity, not by the tree: frames by group ID, contents in opening order,
+headers by group ID, then dividers by branch and the child before them. A
+move, a new group or another selected tab changes the `arrangement`, never
+the list of children, so the native control in a content place keeps its
+parent. The arrangement is structural: it names the tree's nodes, each slot's
+declared length, bounds and adjustment, and the element IDs of each group's
+places and each branch's dividers. Node IDs cross the boundary as two 32-bit
+halves.
+
+A tab's content is made the first time the tab is selected and stays on the
+element until the opening closes (`SplitWorkspaceMemory`). Content that the
+arrangement does not show has no frame; the host hides it, so it takes no
+input and no part in measurement.
+
+## Measuring the tree
+
+`SplitWorkspaceArithmetic` measures from the leaves. A group needs its header's
+height and its panel's insets; a branch needs the sum of its children's
+minimums along its axis, its dividers included, and the largest across it.
+An automatic slot asks for its subtree's natural size: a group's header and
+content, a branch's children. Each branch then divides its rectangle with the
+same `SplitSizing` a split view uses, and each group stands its header,
+measured at the panel's width, over its content. Right-to-left reading
+mirrors each row within its own rectangle. Where the minimums exceed the room,
+the arrangement keeps them and reports the larger extent.
+
+## Adjusting a branch
+
+A divider belongs to one branch. A drag previews the branch's sizing in the
+host and writes nothing. Letting go sends one `SplitBranchAdjustment`: the
+branch, its children as they stood, and each adjusted slot with the length
+it was declared with. The workspace applies it to the layout with one edit,
+which writes the binding once; a branch whose children or declarations have
+changed refuses it and writes nothing. The host takes the committed sizing
+from the arrangement only when the arrangement changes, so the panels stay
+where the hand left them while the write is on its way. Inside the host
+layer a slot's sizing key is its node; at the boundary it is always a
+`SplitNodeID`.

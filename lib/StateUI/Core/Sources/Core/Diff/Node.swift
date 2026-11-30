@@ -298,6 +298,9 @@ public struct Node {
     /// The optional drawing inside the dividers this split lays between its panels.
     var splitAppearance: (@MainActor (SplitDividerContext) -> [Node])?
 
+    /// The arrangement of a workspace surface, given the elements its children became.
+    var workspaceArrangement: (@MainActor ((SplitPlace) -> ElementID?) -> SplitWorkspaceArrangement)?
+
     /// What the element reads of a state it was handed, run as the differ describes it.
     /// Design: docs/design/core/invalidation.md#an-element-reads-what-it-was-handed
     var describedReads: [DescribedRead] = []

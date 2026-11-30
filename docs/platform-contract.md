@@ -137,6 +137,7 @@ of its members each meets, and why a cell is empty.
 | [Spinner](controls/Spinner.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitDivider](controls/SplitDivider.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitView](controls/SplitView.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [SplitWorkspace](controls/SplitWorkspace.md) | stateUI |  |  |  |  |  |  |
 | [Stack](controls/Stack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stepper](controls/Stepper.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Surface](controls/Surface.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -231,6 +232,7 @@ contract.
 | `Stack` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | flexbox |
 | `SplitView` | scrollable `NSView` layout | scrollable `UIView` layout | scrollable `ViewGroup` | scrollable `Panel` | scrollable GTK layout | scrollable DOM layout |
 | `SplitDivider` | adjustable AppKit separator | adjustable UIKit view | adjustable Android view | adjustable WinUI control | adjustable GTK widget | ARIA separator |
+| `SplitWorkspace` | the split view's scrollable `NSView` layout | the split view's scrollable `UIView` layout | the split view's scrollable `ViewGroup` | the split view's scrollable `Panel` | the split view's scrollable GTK layout | the split view's scrollable DOM layout |
 | `Grid` | custom `NSView` | custom `UIView` | custom `ViewGroup` | custom `Panel` | custom `GtkWidget` | CSS grid |
 | `ScrollView` | `NSScrollView` | `UIScrollView` | `ScrollView` / `HorizontalScrollView` | `ScrollViewer` | `GtkScrolledWindow` | `overflow: auto` |
 | `Text` / `TextSpans` / `TextSpan` | `NSTextField` label; `NSAttributedString` runs | `UILabel`; `NSAttributedString` runs | `TextView`; `SpannableStringBuilder` spans | `TextBlock`; `Run` inlines | `GtkLabel`; `PangoAttrList` runs | `<span>`; `<span>` runs |
@@ -508,6 +510,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Spacer](controls/Spacer.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Spinner](controls/Spinner.md) | 85 | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 45 ✅ · 3 ☑️ · 29 ✓ · 7 – | 52 ✅ · 4 ☑️ · 22 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [SplitView](controls/SplitView.md) | 97 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 75 ✅ · 5 ☑️ · 12 ✓ · 2 – | 58 ✅ · 3 ☑️ · 28 ✓ · 7 – | 58 ✅ · 3 ☑️ · 24 ✓ · 8 – | 71 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [SplitWorkspace](controls/SplitWorkspace.md) | 95 |  |  |  |  |  |  |
 | [Stack](controls/Stack.md) | 98 | 58 ✅ · 2 ☑️ · 36 ✓ · 1 – | 55 ✅ · 3 ☑️ · 38 ✓ · 1 – | 80 ✅ · 5 ☑️ · 11 ✓ · 2 – | 62 ✅ · 3 ☑️ · 27 ✓ · 5 – | 64 ✅ · 3 ☑️ · 23 ✓ · 8 – | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stepper](controls/Stepper.md) | 93 | 51 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 5 – | 69 ✅ · 5 ☑️ · 12 ✓ · 6 – | 55 ✅ · 4 ☑️ · 28 ✓ · 6 – | 58 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Surface](controls/Surface.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -521,7 +524,7 @@ Every control, and every part an application, its windows and its pages are made
 | ✅ |  | 1936 | 1879 | 2619 | 2057 | 2169 | 2465 |
 | ✓ |  | 1380 | 1424 | 397 | 1019 | 853 | 755 |
 | – |  | 93 | 106 | 195 | 247 | 273 | 144 |
-| **Met** | 3547 | **3409** | **3409** | **3211** | **3323** | **3295** | **3364** |
+| **Met** | 3642 | **3409** | **3409** | **3211** | **3323** | **3295** | **3364** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 
 ### Application structure
@@ -657,6 +660,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Spinner](controls/Spinner.md) | `isAnimating` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SplitDivider](controls/SplitDivider.md) | `after`, `contextChanged` | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ |
 | [SplitView](controls/SplitView.md) | `adjustments`, `dividerThickness`, `orientation`, `resized` | 4 | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ |
+| [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized` | 2 |  |  |  |  |  |  |
 | [Stack](controls/Stack.md) | `orientation` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Stepper](controls/Stepper.md) | `step` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [TabView](controls/TabView.md) | `selectedTab`, `selectedTabChanged` | 2 | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
@@ -692,21 +696,21 @@ realizes the element and each of its members.
 `NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`, `Polygon`, `Polyline`,
 `Popover`, `ProgressBar`, `Rectangle`, `Scene`, `ScrollView`, `SearchField`,
 `Separator`, `Sheet`, `SidebarView`, `Slider`, `Spacer`, `Spinner`,
-`SplitDivider`, `SplitView`, `Stack`, `Stepper`, `Surface`, `Switch`, `TabView`,
-`Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`, `TimePicker`,
-`TitleView`, `ToolbarButton`, `ToolbarGroup`, `ToolbarLabel`, `ToolbarToggle`,
-`WebView`, `Window`, `ZStack`.
+`SplitDivider`, `SplitView`, `SplitWorkspace`, `Stack`, `Stepper`, `Surface`,
+`Switch`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
+`TimePicker`, `TitleView`, `ToolbarButton`, `ToolbarGroup`, `ToolbarLabel`,
+`ToolbarToggle`, `WebView`, `Window`, `ZStack`.
 
 ### Properties
 
 `accessibilityActions`, `accessibilityHeading`, `accessibilityHint`,
 `accessibilityIdentifier`, `accessibilityLabel`, `accessibilityPresence`,
 `accessibilityRole`, `accessibilityValue`, `address`, `adjustments`, `after`,
-`allowsDrop`, `area`, `backButtonTitle`, `background`, `barBackground`,
-`barButtonStyle`, `barEdge`, `barForegroundColor`, `barItemSpacing`,
-`barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`, `columns`,
-`columnSpacing`, `contentMode`, `cornerRadius`, `cursorPosition`, `dash`,
-`dashPhase`, `data`, `date`, `dividerThickness`, `dragText`, `drawing`,
+`allowsDrop`, `area`, `arrangement`, `backButtonTitle`, `background`,
+`barBackground`, `barButtonStyle`, `barEdge`, `barForegroundColor`,
+`barItemSpacing`, `barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`,
+`columns`, `columnSpacing`, `contentMode`, `cornerRadius`, `cursorPosition`,
+`dash`, `dashPhase`, `data`, `date`, `dividerThickness`, `dragText`, `drawing`,
 `droppedFileTypes`, `endReachedWithin`, `fill`, `fillRule`, `floatsOnTop`,
 `fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`, `format`, `from`,
 `geometryTransform`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`,
@@ -746,16 +750,16 @@ realizes the element and each of its members.
 ### Events
 
 `accessibilityActionPerformed`, `accessibilityAdjusted`, `activated`,
-`appearing`, `canGoBackChanged`, `canGoForwardChanged`, `clicked`, `closed`,
-`colorChanged`, `contextChanged`, `created`, `dateChanged`, `deactivated`,
-`destroying`, `detailsClicked`, `disappearing`, `dismissed`, `dragEnded`,
-`dragEntered`, `dragExited`, `dragStarting`, `endReached`, `filesDropped`,
-`heldChanged`, `isFocusedChanged`, `isPresentedChanged`, `itemActivated`,
-`itemDismissed`, `itemDragUpdated`, `itemsReachChanged`, `keyPressed`,
-`layoutFrameChanged`, `linkOpened`, `locationTapped`, `longPressed`,
-`navigated`, `navigatedFrom`, `navigatedTo`, `navigating`, `navigatingFrom`,
-`opened`, `panUpdated`, `pinchUpdated`, `pointerEntered`, `pointerExited`,
-`pointerMoved`, `pointerPressed`, `pointerReleased`, `popped`,
+`appearing`, `branchResized`, `canGoBackChanged`, `canGoForwardChanged`,
+`clicked`, `closed`, `colorChanged`, `contextChanged`, `created`, `dateChanged`,
+`deactivated`, `destroying`, `detailsClicked`, `disappearing`, `dismissed`,
+`dragEnded`, `dragEntered`, `dragExited`, `dragStarting`, `endReached`,
+`filesDropped`, `heldChanged`, `isFocusedChanged`, `isPresentedChanged`,
+`itemActivated`, `itemDismissed`, `itemDragUpdated`, `itemsReachChanged`,
+`keyPressed`, `layoutFrameChanged`, `linkOpened`, `locationTapped`,
+`longPressed`, `navigated`, `navigatedFrom`, `navigatedTo`, `navigating`,
+`navigatingFrom`, `opened`, `panUpdated`, `pinchUpdated`, `pointerEntered`,
+`pointerExited`, `pointerMoved`, `pointerPressed`, `pointerReleased`, `popped`,
 `presentationFrameChanged`, `pressed`, `processTerminated`, `refreshRequested`,
 `released`, `resized`, `rotationUpdated`, `scrollStopped`, `selected`,
 `selectedIndexChanged`, `selectedItemsChanged`, `selectedTabChanged`, `settled`,

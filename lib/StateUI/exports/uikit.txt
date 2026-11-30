@@ -266,6 +266,16 @@ SplitView
   shape
   stroke
   resized()
+SplitWorkspace
+  arrangement
+  background
+  clipsContent
+  letsInputThrough
+  lineWidth
+  padding
+  shape
+  stroke
+  branchResized()
 Stack
   background
   clipsContent

@@ -19,6 +19,18 @@ extension UIKitRegistrations {
             split.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
             split.declares(SplitViewContract.resized)
         }
+        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
+        // places its panes.
+        // Design: docs/design/host/workspace.md#one-element-many-places
+        registry.add(SplitWorkspaceContract.self, create: { _ in UIKitSplitView() }) { surface in
+            surface.applies(LayoutMembers.workspaceMembers) { view, _ in
+                view.forgetMeasurements()
+                view.setNeedsLayout()
+            }
+            surface.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
+            surface.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
+            surface.declares(SplitWorkspaceContract.branchResized)
+        }
         registry.add(SplitDividerContract.self, create: { _ in UIKitSplitDivider() }) { handle in
             handle.property(SplitDividerContract.after) { view, _ in view.setNeedsLayout() }
             handle.declares(SplitDividerContract.contextChanged)

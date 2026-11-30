@@ -57,7 +57,8 @@ extension SplitPresentation {
             let valid = dividers[handle.id] != nil
             let over = valid && hovered == handle.id, focus = valid && focused == handle.id
             let resizing = valid && drag?.handle == handle.mount
-            let state = SplitDividerContext(orientation: orientation == .horizontal ? .vertical : .horizontal,
+            let line = dividers[handle.id]?.orientation ?? (orientation == .horizontal ? .vertical : .horizontal)
+            let state = SplitDividerContext(orientation: line,
                 isHovered: over, isFocused: focus, isResizing: resizing,
                 isRevealed: valid && (touchInput || revealing || over || focus || resizing),
                 isDropTarget: false, isAdjustable: dividers[handle.id]?.isAdjustable == true)

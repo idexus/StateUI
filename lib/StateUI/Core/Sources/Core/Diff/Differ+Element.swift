@@ -59,6 +59,7 @@ extension Differ {
             if let sizes = work.splitSizes {
                 sizes.describe(in: &work.node.properties, previously: work.previous?.properties[.adjustments], into: &work.patch)
             }
+            if let arrange = work.node.workspaceArrangement { describeWorkspace(work, children: children, arrange) }
             describesPageRoot = false
         }
         return finish(work, children: children)

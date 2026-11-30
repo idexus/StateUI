@@ -1,0 +1,165 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) import StateUI
+@_spi(Host) @testable import StateUIHost
+
+@MainActor
+final class SplitWorkspaceArithmeticTests: XCTestCase {
+    private var nextElement = 0
+    private var headers: [ElementID: (Double?) -> Size] = [:]
+    private var contents: [ElementID: Size] = [:]
+
+    private func node(_ raw: UInt64) -> SplitNodeID { SplitNodeID(memberValue: .numbers([0, Double(raw)]))! }
+
+    private func element() -> ElementID {
+        nextElement += 1
+        return .numbered(nextElement)
+    }
+
+    private func group(_ raw: UInt64, header: Double = 0, headerWidth: Double = 0, content: Size? = nil) -> SplitWorkspaceNode {
+        let top = element()
+        headers[top] = { _ in Size(width: headerWidth, height: header) }
+        let body = content.map { size -> ElementID in
+            let id = element()
+            contents[id] = size
+            return id
+        }
+        return .group(SplitWorkspaceGroup(node: node(raw), frame: element(), header: top, content: body))
+    }
+
+    private func slot(_ raw: UInt64, length: GridLength = .fill, min: Double = 0, max: Double? = nil,
+                      adjusted: GridLength? = nil, _ content: SplitWorkspaceNode) -> SplitWorkspaceSlot {
+        SplitWorkspaceSlot(node: node(raw), length: length, minimum: min, maximum: max, adjusted: adjusted, content: content)
+    }
+
+    private func branch(_ raw: UInt64, _ axis: Orientation, slack: Double = 0, _ slots: [SplitWorkspaceSlot]) -> SplitWorkspaceNode {
+        .branch(SplitWorkspaceBranch(node: node(raw), orientation: axis, slots: slots,
+                                   dividers: slots.dropFirst().map { _ in element() }, slackWeight: slack))
+    }
+
+    private var measure: SplitWorkspaceArithmetic.Measure {
+        let headers = headers, contents = contents
+        return { id, width, _ in headers[id]?(width) ?? contents[id] ?? .zero }
+    }
+
+    private func place(_ root: SplitWorkspaceNode, width: Double, height: Double = 100, thickness: Double = 8, inset: Double = 0,
+                       direction: LayoutDirection = .leftToRight, sizings: inout [SplitNodeID: SplitSizing]) -> SplitWorkspacePlacement {
+        SplitWorkspaceArithmetic.places(of: SplitWorkspaceArrangement(root: root, dividerThickness: thickness, inset: inset),
+                                      in: Rect(x: 0, y: 0, width: width, height: height), padding: Insets(0),
+                                      direction: direction, sizings: &sizings, measure: measure)
+    }
+
+    private func widths(_ placement: SplitWorkspacePlacement, _ groups: [UInt64]) -> [Double] {
+        groups.map { placement.groups[node($0)]?.width ?? -1 }
+    }
+
+    func testTheFirstDividerTradesRoomWithItsNeighborAloneAndTheModelReproducesTheResult() throws {
+        let root = branch(10, .horizontal, [slot(1, group(1)), slot(2, group(2)), slot(3, group(3))])
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let before = place(root, width: 916, sizings: &sizings)
+        XCTAssertEqual(widths(before, [1, 2, 3]), [300, 300, 300])
+        let allocation = try XCTUnwrap(before.allocations[node(10)])
+        XCTAssertTrue(sizings[node(10)]!.resize(allocation, at: 0, by: 40))
+        XCTAssertEqual(widths(place(root, width: 916, sizings: &sizings), [1, 2, 3]), [340, 260, 300])
+
+        // The committed record, read back by a surface that never saw the gesture, gives the same panels.
+        let record = sizings[node(10)]!.adjustment(for: .horizontal)
+        let values = Dictionary(uniqueKeysWithValues: record.slots.map { ($0.element, $0.value) })
+        let committed = branch(10, .horizontal, slack: record.slackWeight, (1...3).map { raw in
+            slot(raw, adjusted: values[SplitWorkspaceArithmetic.key(node(raw))], group(raw))
+        })
+        var fresh: [SplitNodeID: SplitSizing] = [:]
+        SplitWorkspaceArithmetic.commit(SplitWorkspaceArrangement(root: committed, dividerThickness: 8, inset: 0), into: &fresh)
+        XCTAssertEqual(widths(place(committed, width: 916, sizings: &fresh), [1, 2, 3]), [340, 260, 300])
+    }
+
+    func testSharesRespectAMinimumAndAnAutomaticSidebarKeepsItsWidthAsTheWindowGrows() {
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let weighted = branch(10, .horizontal, [slot(1, length: .proportional(2), group(1)), slot(2, min: 380, group(2))])
+        XCTAssertEqual(widths(place(weighted, width: 1000, sizings: &sizings), [1, 2]), [612, 380])
+
+        let sidebar = branch(11, .horizontal, [slot(1, length: .automatic, group(1, headerWidth: 260)), slot(2, group(2))])
+        XCTAssertEqual(widths(place(sidebar, width: 1000, sizings: &sizings), [1, 2]), [260, 732])
+        XCTAssertEqual(widths(place(sidebar, width: 1200, sizings: &sizings), [1, 2]), [260, 932])
+    }
+
+    func testTheStudioRegionsTakeTheirAutomaticBoundsAndEachGroupStandsItsHeaderOverItsContent() throws {
+        let editors = group(1, header: 30, headerWidth: 300, content: Size(width: 400, height: 300))
+        let bottom = group(2, header: 30, headerWidth: 80, content: Size(width: 60, height: 50))
+        let root = branch(10, .horizontal, [
+            slot(5, length: .automatic, min: 128, max: 260, group(3, header: 30, headerWidth: 80, content: Size(width: 60, height: 60))),
+            slot(6, branch(11, .vertical, [slot(7, editors), slot(8, length: .automatic, min: 96, max: 240, bottom)])),
+            slot(9, length: .automatic, min: 128, max: 260, group(4, header: 30, headerWidth: 400, content: Size(width: 60, height: 60))),
+        ])
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let placed = place(root, width: 1000, height: 700, inset: 6, sizings: &sizings)
+        XCTAssertEqual(placed.groups[node(3)], Rect(x: 0, y: 0, width: 128, height: 700), "a narrow panel takes its minimum")
+        XCTAssertEqual(placed.groups[node(4)], Rect(x: 740, y: 0, width: 260, height: 700), "a wide header meets the maximum")
+        XCTAssertEqual(placed.groups[node(1)], Rect(x: 136, y: 0, width: 596, height: 596))
+        XCTAssertEqual(placed.groups[node(2)], Rect(x: 136, y: 604, width: 596, height: 96),
+                       "the bottom panel's natural 92 rises to its minimum")
+        guard case .group(let parts) = editors else { return XCTFail("Expected a group") }
+        XCTAssertEqual(placed.places[parts.frame], Rect(x: 136, y: 0, width: 596, height: 596))
+        XCTAssertEqual(placed.places[parts.header], Rect(x: 142, y: 6, width: 584, height: 30))
+        XCTAssertEqual(placed.places[try XCTUnwrap(parts.content)], Rect(x: 142, y: 36, width: 584, height: 554))
+        XCTAssertEqual(Set(placed.dividers.values.map(\.branch)), [node(10), node(11)])
+        XCTAssertEqual(placed.dividers.count, 3)
+    }
+
+    func testAWrappingHeaderIsMeasuredAtThePanelsWidth() throws {
+        let top = element()
+        headers[top] = { width in Size(width: 150, height: (width ?? .infinity) < 150 ? 40 : 20) }
+        let narrow = SplitWorkspaceNode.group(SplitWorkspaceGroup(node: node(1), frame: element(), header: top, content: nil))
+        let root = branch(10, .horizontal, [slot(1, length: .fixed(100), narrow), slot(2, group(2))])
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let placed = place(root, width: 400, inset: 4, sizings: &sizings)
+        XCTAssertEqual(placed.places[top]?.height, 40)
+        XCTAssertEqual(placed.places[top]?.width, 92)
+    }
+
+    func testMinimumsFromTheLeavesOverflowByOneUnitAndFitAtTheirSum() {
+        let root = branch(10, .horizontal, [slot(1, min: 300, group(1)), slot(2, min: 300, group(2))])
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        XCTAssertEqual(place(root, width: 607, sizings: &sizings).extent.width, 608)
+        XCTAssertEqual(widths(place(root, width: 608, sizings: &sizings), [1, 2]), [300, 300])
+        let size = SplitWorkspaceArithmetic.size(
+            of: SplitWorkspaceArrangement(root: branch(11, .vertical, [slot(1, group(1, header: 30)), slot(2, group(2, header: 30))]),
+                                        dividerThickness: 8, inset: 6),
+            padding: Insets(0), width: 300, height: 10, measure: measure)
+        XCTAssertEqual(size, Size(width: 300, height: 92), "two headers and their insets are the least height")
+    }
+
+    func testRightToLeftMirrorsTheColumnsAndAPairOfFixedSlotsHasNoRange() throws {
+        let root = branch(10, .horizontal, [slot(1, length: .fixed(100), group(1)), slot(2, length: .fixed(150), group(2)), slot(3, group(3))])
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let placed = place(root, width: 400, direction: .rightToLeft, sizings: &sizings)
+        XCTAssertEqual(placed.groups[node(1)]?.x, 300)
+        XCTAssertEqual(placed.groups[node(2)]?.x, 142)
+        let allocation = try XCTUnwrap(placed.allocations[node(10)])
+        XCTAssertEqual(allocation.deltaRange(at: 0), 0...0)
+        XCTAssertEqual(allocation.deltaRange(at: 1), 0...0, "a fixed slot gives its neighbor no room")
+    }
+
+    func testPanelsAndDividersMeetOnTheSamePixelAtTwoDensities() throws {
+        let root = branch(10, .horizontal, [slot(1, group(1)), slot(2, length: .proportional(1.3), group(2)), slot(3, group(3))])
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let placed = place(root, width: 917.5, thickness: 7.25, sizings: &sizings)
+        let dividers = placed.dividers.values.sorted { $0.slot.x < $1.slot.x }
+        XCTAssertEqual(dividers.count, 2)
+        for density in [2.0, 2.625] {
+            func pixel(_ points: Double) throws -> Int32 { try XCTUnwrap(GeometryArithmetic.pixels(points, density: density)) }
+            var edge = try pixel(0)
+            for (index, group) in [1, 2, 3].map({ placed.groups[node(UInt64($0))]! }).enumerated() {
+                XCTAssertEqual(try pixel(group.x), edge, "panel \(index) starts where the room or its divider ends at \(density)x")
+                edge = try pixel(group.x + group.width)
+                if index < dividers.count {
+                    XCTAssertEqual(try pixel(dividers[index].slot.x), edge, "divider \(index) starts where its panel ends at \(density)x")
+                    edge = try pixel(dividers[index].slot.x + dividers[index].slot.width)
+                }
+            }
+            XCTAssertEqual(edge, try pixel(917.5))
+        }
+    }
+}

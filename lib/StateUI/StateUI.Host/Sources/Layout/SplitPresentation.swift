@@ -7,7 +7,9 @@
 @_spi(Host) @MainActor public final class SplitPresentation {
     weak var owner: MountedElement?
     var sizing = SplitSizing()
+    var sizings: [SplitNodeID: SplitSizing] = [:]
     var placement: SplitPlacement?
+    var surface: SplitWorkspacePlacement?
     var bounds = Rect.zero
     var direction = LayoutDirection.leftToRight
     var dividers: [ElementID: SplitDividerInfo] = [:]
@@ -20,6 +22,7 @@
     var queued = false
     var sent: [UInt64: SplitDividerContext] = [:]
     private var lastRecord: MemberValue?
+    private var lastArrangement: SplitWorkspaceArrangement?
 
     /// Repositions the existing native children after a preview changes.
     public var invalidate: (() -> Void)?
@@ -59,6 +62,12 @@
         owner?.value(SplitViewContract.orientation.token).flatMap(Orientation.init(memberValue:)) ?? .horizontal
     }
 
+    /// The workspace tree this presentation lays out; nil for a split view's own panes.
+    var arrangement: SplitWorkspaceArrangement? {
+        guard owner?.type == SplitWorkspaceContract.nodeType else { return nil }
+        return owner?.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
+    }
+
     private var thickness: Double { owner?.number(SplitViewContract.dividerThickness.token) ?? SplitViewContract.defaultDividerThickness }
     private var padding: Insets { owner?.insets(.padding) ?? Insets(0) }
 
@@ -67,6 +76,13 @@
     }
 
     private func takeCommittedState() {
+        if let arrangement {
+            guard arrangement != lastArrangement else { return }
+            lastArrangement = arrangement
+            let branches = SplitWorkspaceArithmetic.commit(arrangement, into: &sizings)
+            if let held = drag, let branch = held.branch, !branches.contains(branch) { drag = nil }
+            return
+        }
         let record = owner?.value(SplitViewContract.adjustments.token)
         guard record != lastRecord else { return }
         lastRecord = record
@@ -78,6 +94,10 @@
     public func size(width: Double?, height: Double?) -> Size {
         takeCommittedState()
         guard let owner else { return .zero }
+        if let arrangement {
+            let measure = measurer(of: owner.arrangedChildren)
+            return SplitWorkspaceArithmetic.size(of: arrangement, padding: padding, width: width, height: height, measure: measure)
+        }
         let items = panes(of: owner.arrangedChildren)
         return SplitArithmetic.size(of: items, ids: items.map(\.element.id), lengths: items.map(\.length),
             orientation: orientation, divider: thickness, sizing: sizing, padding: padding, width: width, height: height)
@@ -87,6 +107,7 @@
     public func places(in room: Rect) -> [Rect?] {
         takeCommittedState()
         guard let owner else { return [] }
+        if let arrangement { return places(of: arrangement, in: room, owner: owner) }
         let children = owner.arrangedChildren
         let items = panes(of: children)
         let ids = items.map(\.element.id)
@@ -126,6 +147,53 @@
                   let range = plan.allocation.deltaRange(at: index) else { return .zero }
             let info = SplitDividerInfo(slot: plan.dividers[index], axis: axis, index: index, lengths: plan.allocation.lengths,
                                         range: range)
+            infos[child.id] = info
+            return info.hit
+        }
+        dividers = infos
+        slots = viewports
+        publishContexts()
+        return frames
+    }
+
+    private func measurer(of children: [MountedElement]) -> SplitWorkspaceArithmetic.Measure {
+        let byID = Dictionary(children.map { ($0.id, Pane(element: $0)) }, uniquingKeysWith: { first, _ in first })
+        return { id, width, height in byID[id]?.size(offered: width, height: height) ?? .zero }
+    }
+
+    private func places(of arrangement: SplitWorkspaceArrangement, in room: Rect, owner: MountedElement) -> [Rect?] {
+        let children = owner.arrangedChildren
+        let measure = measurer(of: children)
+        let reading = owner.layoutDirection
+        var plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
+                                                 sizings: &sizings, measure: measure)
+        if let held = drag, let branch = held.branch {
+            if plan.allocations[branch] == held.original, bounds == room, reading == direction {
+                var preview = held.start
+                if preview.resize(held.original, at: held.index, by: held.delta) {
+                    var scratch = sizings
+                    plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
+                                                         sizings: &scratch, preview: (branch, preview), measure: measure)
+                }
+            } else { drag = nil }
+        }
+        bounds = room
+        direction = reading
+        extent = plan.extent
+        surface = plan
+        var infos: [ElementID: SplitDividerInfo] = [:]
+        var viewports: [Rect?] = []
+        let frames: [Rect?] = children.map { child in
+            guard child.type == SplitDividerContract.nodeType else {
+                let place = plan.places[child.id]
+                viewports.append(place)
+                return place
+            }
+            viewports.append(nil)
+            guard let divider = plan.dividers[child.id], let range = divider.allocation.deltaRange(at: divider.index)
+            else { return .zero }
+            let info = SplitDividerInfo(slot: divider.slot, axis: divider.allocation.orientation, index: divider.index,
+                                        lengths: divider.allocation.lengths, range: range, branch: divider.branch)
             infos[child.id] = info
             return info.hit
         }

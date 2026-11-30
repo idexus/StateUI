@@ -13,13 +13,15 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     /// All regions in the order they were declared, including the implicit region of a single-domain layout.
     public let regions: [SplitRegionID]
 
-    let regionTree: SplitPreset<SplitRegionID>
+    var skeletonRoot = SplitNodeID(rawValue: 0)
+    var skeleton: [SplitNodeID: SplitSkeletonNode] = [:]
     private var regionNames: [String: SplitRegionID] = [:]
     var regionTitles: [SplitRegionID: String] = [:]
     var regionDomains: [SplitRegionID: Item.Domain] = [:]
     var roots: [SplitRegionID: SplitNodeID] = [:]
     var nodes: [SplitNodeID: SplitLayoutNode] = [:]
     var sizes: [SplitNodeID: SplitLayoutSize] = [:]
+    var slack: [SplitNodeID: Double] = [:]
     var active: SplitNodeID?
     var activeGroups: [Item.Domain: SplitNodeID] = [:]
     var tabOrder: [SplitTabID] = []
@@ -39,7 +41,7 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
 
     private init(_ preset: SplitPreset<SplitRegionPreset<Item>>) {
         var seeds: [(id: SplitRegionID, region: SplitRegionPreset<Item>, path: String)] = []
-        regionTree = preset.mapLeaves(at: "regions") { region, path in
+        let regionTree = preset.mapLeaves(at: "regions") { region, path in
             let id = SplitRegionID(rawValue: UInt64(seeds.count) + 1)
             seeds.append((id, region, path))
             return id
@@ -54,6 +56,7 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
             regionDomains[id] = region.domain
             roots[id] = materialize(region.groups, accepting: region.domain, at: region.key.map { "\(path).\($0)" } ?? path)
         }
+        skeletonRoot = materialize(regionTree)
     }
 
     /// The region declared with this key, if present.
@@ -67,6 +70,20 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     mutating func allocateNode() -> SplitNodeID {
         lastNode += 1
         return SplitNodeID(rawValue: lastNode)
+    }
+
+    // The skeleton's IDs follow the groups', so a group's ID does not depend on how the regions are arranged.
+    private mutating func materialize(_ preset: SplitPreset<SplitRegionID>) -> SplitNodeID {
+        let id = allocateNode()
+        sizes[id] = preset.size
+        switch preset.content {
+        case .leaf(let region): skeleton[id] = .region(region)
+        case let .branch(axis, children):
+            var ids: [SplitNodeID] = []
+            for child in children { ids.append(materialize(child)) }
+            skeleton[id] = .branch(axis, ids)
+        }
+        return id
     }
 
     private mutating func materialize(_ preset: SplitPreset<[Item]>, accepting domain: Item.Domain, at path: String) -> SplitNodeID {

@@ -876,6 +876,11 @@ swift.conformance SplitView: StateUI.Views
 swift.conformance SplitView: Swift.Sendable
 swift.conformance SplitViewContract: StateUI.WornContract
 swift.conformance SplitViewContract: Swift.Sendable
+swift.conformance SplitWorkspace: StateUI.View
+swift.conformance SplitWorkspace: StateUI.Views
+swift.conformance SplitWorkspace: Swift.Sendable
+swift.conformance SplitWorkspaceContract: StateUI.WornContract
+swift.conformance SplitWorkspaceContract: Swift.Sendable
 swift.conformance Stack: StateUI.Layout
 swift.conformance Stack: StateUI.View
 swift.conformance Stack: StateUI.Views
@@ -1283,6 +1288,7 @@ swift.enum SplitSource: enum SplitSource
 swift.enum SplitTarget: enum SplitTarget
 swift.enum SplitTreeView: indirect enum SplitTreeView
 swift.enum SplitViewContract: enum SplitViewContract
+swift.enum SplitWorkspaceContract: enum SplitWorkspaceContract
 swift.enum StackContract: enum StackContract
 swift.enum StackElementContract: enum StackElementContract
 swift.enum StandardMenu: enum StandardMenu
@@ -1842,8 +1848,10 @@ swift.init Spinner.init(_:): @MainActor init(_ isAnimating: Bool)
 swift.init Spinner.init(_:): @MainActor init(_ state: Binding<Bool>)
 swift.init SplitLayout.init(_:): init(_ groups: SplitGroups<Item>) where Item.Domain == SplitDefaultDomain
 swift.init SplitLayout.init(regions:): init(regions: SplitRegions<Item>)
+swift.init SplitTab.init(_:content:): init(_ title: String, @ViewBuilder content: @escaping () -> Content)
 swift.init SplitView.init(_:): @MainActor init(_ orientation: Orientation)
 swift.init SplitView.init(_:content:): @MainActor init<Content>(_ orientation: Orientation, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init SplitWorkspace.init(_:tab:): @MainActor init(_ state: Binding<SplitLayout<Item>>, tab: @escaping @MainActor @Sendable (SplitTabContext<Item>) -> SplitTab<Content>)
 swift.init Stack.init(_:): @MainActor init(_ orientation: Orientation)
 swift.init Stack.init(_:content:): @MainActor init<Content>(_ orientation: Orientation, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init State.init(_:): @MainActor convenience init(_ initialValue: @autoclosure @escaping () -> Value)
@@ -10098,6 +10106,203 @@ swift.method SplitView.verticalAlignment(_:): @MainActor func verticalAlignment(
 swift.method SplitView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitViewProperties.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
+swift.method SplitWorkspace.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
+swift.method SplitWorkspace.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
+swift.method SplitWorkspace.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
+swift.method SplitWorkspace.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
+swift.method SplitWorkspace.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
+swift.method SplitWorkspace.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
+swift.method SplitWorkspace.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method SplitWorkspace.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
+swift.method SplitWorkspace.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
+swift.method SplitWorkspace.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
+swift.method SplitWorkspace.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
+swift.method SplitWorkspace.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
+swift.method SplitWorkspace.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
+swift.method SplitWorkspace.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method SplitWorkspace.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method SplitWorkspace.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method SplitWorkspace.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method SplitWorkspace.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
+swift.method SplitWorkspace.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
+swift.method SplitWorkspace.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
+swift.method SplitWorkspace.debugInfo(): @MainActor func debugInfo() -> String
+swift.method SplitWorkspace.divider(_:): @MainActor func divider<Drawing>(@ViewBuilder _ appearance: @escaping @MainActor @Sendable (SplitDividerContext) -> Drawing) -> SplitWorkspace<Item, Content> where Drawing : Views
+swift.method SplitWorkspace.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> SplitWorkspace<Item, Content>
+swift.method SplitWorkspace.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> SplitWorkspace<Item, Content>
+swift.method SplitWorkspace.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
+swift.method SplitWorkspace.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
+swift.method SplitWorkspace.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
+swift.method SplitWorkspace.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
+swift.method SplitWorkspace.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
+swift.method SplitWorkspace.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
+swift.method SplitWorkspace.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method SplitWorkspace.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitWorkspace.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitWorkspace.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitWorkspace.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitWorkspace.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method SplitWorkspace.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method SplitWorkspace.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitWorkspace.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
+swift.method SplitWorkspace.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitWorkspace.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
+swift.method SplitWorkspace.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitWorkspace.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitWorkspace.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
+swift.method SplitWorkspace.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method SplitWorkspace.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
+swift.method SplitWorkspace.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method SplitWorkspace.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method SplitWorkspace.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
+swift.method SplitWorkspace.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
+swift.method SplitWorkspace.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method SplitWorkspace.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
+swift.method SplitWorkspace.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method SplitWorkspace.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method SplitWorkspace.onAppearing(_:): @MainActor func onAppearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onAppearing(gate:_:): @MainActor func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onAppearing(policy:_:): @MainActor func onAppearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
+swift.method SplitWorkspace.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
+swift.method SplitWorkspace.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method SplitWorkspace.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method SplitWorkspace.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method SplitWorkspace.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method SplitWorkspace.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method SplitWorkspace.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method SplitWorkspace.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDisappearing(_:): @MainActor func onDisappearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onDisappearing(gate:_:): @MainActor func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDisappearing(policy:_:): @MainActor func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDismissed(_:): @MainActor func onDismissed(_ handler: @escaping @MainActor @Sendable (Dismissal) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onDismissed(gate:_:): @MainActor func onDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method SplitWorkspace.onDismissed(policy:_:): @MainActor func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method SplitWorkspace.onDragEnded(_:): @MainActor func onDragEnded(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onDragEnded(gate:_:): @MainActor func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDragEnded(policy:_:): @MainActor func onDragEnded(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDragEntered(_:): @MainActor func onDragEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onDragEntered(gate:_:): @MainActor func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDragEntered(policy:_:): @MainActor func onDragEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDragExited(_:): @MainActor func onDragExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onDragExited(gate:_:): @MainActor func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDragExited(policy:_:): @MainActor func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDragStarting(_:): @MainActor func onDragStarting(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onDragStarting(gate:_:): @MainActor func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDragStarting(policy:_:): @MainActor func onDragStarting(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onDropped(_:): @MainActor func onDropped(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onDropped(files:_:): @MainActor func onDropped(files types: [FileType], _ handler: @escaping @MainActor @Sendable ([ChosenFile]) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onDropped(files:gate:_:): @MainActor func onDropped(files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method SplitWorkspace.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method SplitWorkspace.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SplitWorkspace.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SplitWorkspace.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method SplitWorkspace.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method SplitWorkspace.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SplitWorkspace.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SplitWorkspace.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onNavigatedTo(gate:_:): @MainActor func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onNavigatingFrom(gate:_:): @MainActor func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onPanUpdated(touchCount:gate:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method SplitWorkspace.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method SplitWorkspace.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onPinchUpdated(gate:_:): @MainActor func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method SplitWorkspace.onPinchUpdated(policy:_:): @MainActor func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method SplitWorkspace.onPointerEntered(_:): @MainActor func onPointerEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onPointerEntered(gate:_:): @MainActor func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onPointerEntered(policy:_:): @MainActor func onPointerEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onPointerExited(_:): @MainActor func onPointerExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onPointerExited(gate:_:): @MainActor func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onPointerExited(policy:_:): @MainActor func onPointerExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onPointerMoved(_:): @MainActor func onPointerMoved(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onPointerMoved(gate:_:): @MainActor func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitWorkspace.onPointerMoved(policy:_:): @MainActor func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitWorkspace.onPointerPressed(_:): @MainActor func onPointerPressed(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onPointerPressed(gate:_:): @MainActor func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitWorkspace.onPointerPressed(policy:_:): @MainActor func onPointerPressed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitWorkspace.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitWorkspace.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitWorkspace.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method SplitWorkspace.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method SplitWorkspace.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method SplitWorkspace.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method SplitWorkspace.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitWorkspace.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitWorkspace.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
+swift.method SplitWorkspace.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
+swift.method SplitWorkspace.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method SplitWorkspace.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
+swift.method SplitWorkspace.pageBackground(_:): @MainActor func pageBackground(_ value: Color) -> Self.Modified
+swift.method SplitWorkspace.pageBackground(_:): @MainActor func pageBackground(_ value: Material) -> Self.Modified
+swift.method SplitWorkspace.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
+swift.method SplitWorkspace.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
+swift.method SplitWorkspace.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method SplitWorkspace.panelShape(_:): @MainActor func panelShape(_ shape: BoxShape) -> SplitWorkspace<Item, Content>
+swift.method SplitWorkspace.panelShape(_:): @MainActor func panelShape(_ state: Binding<BoxShape>) -> SplitWorkspace<Item, Content>
+swift.method SplitWorkspace.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method SplitWorkspace.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method SplitWorkspace.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method SplitWorkspace.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
+swift.method SplitWorkspace.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method SplitWorkspace.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method SplitWorkspace.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitWorkspace.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
+swift.method SplitWorkspace.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitWorkspace.showsCloseButton(_:): @MainActor func showsCloseButton(_ value: Bool) -> Self.Modified
+swift.method SplitWorkspace.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitWorkspace.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
+swift.method SplitWorkspace.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitWorkspace.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method SplitWorkspace.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method SplitWorkspace.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
+swift.method SplitWorkspace.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method SplitWorkspace.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
+swift.method SplitWorkspace.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
+swift.method SplitWorkspace.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
+swift.method SplitWorkspace.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
+swift.method SplitWorkspace.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
+swift.method SplitWorkspace.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
+swift.method SplitWorkspace.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method SplitWorkspace.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitWorkspace.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method Stack.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Stack.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Stack.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13272,6 +13477,7 @@ swift.property SplitTabContext.id: let id: SplitTabID
 swift.property SplitTabContext.item: let item: Item
 swift.property SplitTabContext.regionID: let regionID: SplitRegionID?
 swift.property SplitView.body: @MainActor var body: Never { get }
+swift.property SplitWorkspace.body: @MainActor var body: some View { get }
 swift.property Stack.body: @MainActor var body: Never { get }
 swift.property StandardMenu.description: var description: String { get }
 swift.property State.projectedValue: @MainActor var projectedValue: Binding<Value> { get }
@@ -13488,9 +13694,11 @@ swift.struct SplitLayout: struct SplitLayout<Item> where Item : SplitItem
 swift.struct SplitNodeID: struct SplitNodeID
 swift.struct SplitRegionID: struct SplitRegionID
 swift.struct SplitRegions: struct SplitRegions<Item> where Item : SplitItem
+swift.struct SplitTab: struct SplitTab<Content> where Content : Views
 swift.struct SplitTabContext: struct SplitTabContext<Item> where Item : SplitItem
 swift.struct SplitTabID: struct SplitTabID
 swift.struct SplitView: @MainActor struct SplitView
+swift.struct SplitWorkspace: @MainActor struct SplitWorkspace<Item, Content> where Item : SplitItem, Content : Views
 swift.struct Stack: @MainActor struct Stack
 swift.struct Statements: @MainActor struct Statements<each Part> where repeat each Part : Views
 swift.struct Stepper: @MainActor struct Stepper
@@ -14073,6 +14281,7 @@ swift.type.property SplitDividerContract.name: static var name: String { get }
 swift.type.property SplitViewContract.dividerThickness: static let dividerThickness: ElementProperty<SplitViewContract, Double>
 swift.type.property SplitViewContract.name: static var name: String { get }
 swift.type.property SplitViewContract.orientation: static let orientation: ElementProperty<SplitViewContract, Orientation>
+swift.type.property SplitWorkspaceContract.name: static var name: String { get }
 swift.type.property StackContract.name: static var name: String { get }
 swift.type.property StackContract.orientation: static let orientation: ElementProperty<StackContract, Orientation>
 swift.type.property StackElementContract.lineAlignment: static let lineAlignment: ElementProperty<StackElementContract, TextAlignment>

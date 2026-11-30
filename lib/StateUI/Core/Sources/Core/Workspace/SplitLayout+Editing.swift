@@ -96,10 +96,49 @@ extension SplitLayout {
         try apply { try $0.adjustChildren(of: split, equalizing: false) }
     }
 
+    /// Records the sizing a user committed by moving a divider of one branch of the region or group tree.
+    mutating func adjust(_ change: SplitBranchAdjustment) throws {
+        try apply { draft in
+            guard let (_, children) = draft.branch(change.branch) else { throw SplitEditError.missingSource }
+            guard children == change.children else { throw SplitEditError.staleTarget }
+            guard change.slackWeight.isFinite && change.slackWeight >= 0 else { throw SplitEditError.unsupportedTarget }
+            let values = Dictionary(uniqueKeysWithValues: change.slots.map { ($0.node, $0) })
+            for slot in change.slots {
+                guard let size = draft.sizes[slot.node], children.contains(slot.node), size.length == slot.declared
+                else { throw SplitEditError.staleTarget }
+                guard slot.value.adjusts(slot.declared) else { throw SplitEditError.unsupportedTarget }
+            }
+            var changed = false
+            for child in children {
+                guard var size = draft.sizes[child] else { preconditionFailure("Workspace child has no slot.") }
+                let value = values[child]?.value
+                let adjustment = value == size.length ? nil : value
+                if size.adjusted != adjustment {
+                    size.adjusted = adjustment
+                    draft.sizes[child] = size
+                    changed = true
+                }
+            }
+            let slack = change.slackWeight > 0 ? change.slackWeight : nil
+            if draft.slack[change.branch] != slack {
+                draft.slack[change.branch] = slack
+                changed = true
+            }
+            return changed
+        }
+    }
+
+    /// The axis and children of a branch in a region's tree or in the fixed region arrangement.
+    func branch(_ id: SplitNodeID) -> (Orientation, [SplitNodeID])? {
+        if case let .branch(axis, children)? = nodes[id] { return (axis, children) }
+        if case let .branch(axis, children)? = skeleton[id] { return (axis, children) }
+        return nil
+    }
+
     private mutating func adjustChildren(of split: SplitNodeID, equalizing: Bool) throws -> Bool {
-        guard let node = nodes[split] else { throw SplitEditError.missingSource }
-        guard case let .branch(_, children) = node else { throw SplitEditError.unsupportedTarget }
-        var changed = false
+        guard nodes[split] != nil || skeleton[split] != nil else { throw SplitEditError.missingSource }
+        guard let (_, children) = branch(split) else { throw SplitEditError.unsupportedTarget }
+        var changed = slack.removeValue(forKey: split) != nil
         for child in children {
             guard var size = sizes[child] else { preconditionFailure("Workspace child has no slot.") }
             if case .fixed = size.length { continue }

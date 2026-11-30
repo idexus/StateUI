@@ -248,6 +248,14 @@ SplitView
   shape
   stroke
   resized()
+SplitWorkspace
+  arrangement
+  clipsContent
+  lineWidth
+  padding
+  shape
+  stroke
+  branchResized()
 Stack
   clipsContent
   lineAlignment

@@ -185,8 +185,17 @@ final class ContractTests: XCTestCase {
                 SplitSlotAdjustment(element: .numbered(7), declared: .proportional(2), value: .proportional(1.5)),
             ], slackWeight: 0.5),
         ]
+        let surface = SplitWorkspaceArrangement(root: .branch(SplitWorkspaceBranch(
+            node: SplitNodeID(rawValue: 1 << 40), orientation: .horizontal, slots: [
+                SplitWorkspaceSlot(node: SplitNodeID(rawValue: 1), length: .automatic, minimum: 128, maximum: 260,
+                                 adjusted: .fixed(200), content: .group(SplitWorkspaceGroup(
+                                    node: SplitNodeID(rawValue: 1), frame: .numbered(10), header: .numbered(11), content: .numbered(12)))),
+                SplitWorkspaceSlot(node: SplitNodeID(rawValue: 2), length: .fill, minimum: 0, maximum: nil, adjusted: nil,
+                                 content: .group(SplitWorkspaceGroup(
+                                    node: SplitNodeID(rawValue: 2), frame: .numbered(13), header: .named("header"), content: nil))),
+            ], dividers: [.numbered(15)], slackWeight: 0.5)), dividerThickness: 8, inset: 5)
         let samples: [any HostRepresentable & Equatable] = [
-            true, 3, 0.5, "text", Name("Card"), LanguageTag("sr-Latn-RS"),
+            true, 3, 0.5, "text", surface, Name("Card"), LanguageTag("sr-Latn-RS"),
             Color.tomato, Color(light: .white, dark: .black),
             Brush.solidColor(.gold),
             Brush.linearGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)]),

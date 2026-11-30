@@ -516,6 +516,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and close subtrees while preserving the identities of surviving openings.
   [Workspace layout values](docs/interface/workspace-layout.md)
 
+- **Workspaces of tab groups.** `SplitWorkspace($layout) { tab in SplitTab(…) { … } }` presents a `SplitLayout`: each group is a panel in `.panelShape`, its tabs' titles over the selected tab's content, with a divider between neighboring panels. Moving a divider records the new sizes in the layout with one write when the user lets go. A tab's content stays mounted while its tab is open. [Present a layout](docs/interface/workspace-layout.md#present-a-layout)
+
 - **Resizable split views.** `SplitView(.horizontal) { … }` and `SplitView(.vertical) { … }` arrange panels with adjustable dividers. A panel's `.splitLength` sets its initial share or length. `.dividerThickness` reserves the gap, and `.divider { … }` supplies its appearance.
 
 - **A view the hand holds is in `.dragging`.** `.controlState(.dragging) { $0.scale(1.18) }` on a view with its own

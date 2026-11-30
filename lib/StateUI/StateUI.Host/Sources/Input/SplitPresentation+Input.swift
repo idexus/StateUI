@@ -11,38 +11,53 @@ extension SplitPresentation {
         let index: Int
         let grabbedOffset: Double
         var delta = 0.0
+        /// The workspace branch being adjusted; nil in a split view.
+        var branch: SplitNodeID?
+        var axis: Orientation { original.orientation }
+    }
+
+    private func allocation(for info: SplitDividerInfo) -> SplitAllocation? {
+        guard let branch = info.branch else { return placement?.allocation }
+        return surface?.allocations[branch]
+    }
+
+    private func sizing(for branch: SplitNodeID?) -> SplitSizing {
+        guard let branch else { return sizing }
+        return sizings[branch] ?? SplitSizing()
     }
 
     func hear(_ input: HeardInput, on divider: MountedElement, in runtime: HostRuntime) -> Bool {
         switch input {
         case .drag(let phase, let x, let y, _):
-            let movement = orientation == .horizontal ? x : y
+            func movement(_ axis: Orientation) -> Double { axis == .horizontal ? x : y }
             switch phase {
             case .began:
-                guard let info = dividers[divider.id], info.isAdjustable, let allocation = placement?.allocation else { return false }
+                guard let info = dividers[divider.id], info.isAdjustable, let allocation = allocation(for: info) else { return false }
+                let axis = allocation.orientation
                 let travel = runtime.travelingLayouts.travel(of: divider.mount)
                 let offset = travel.map {
                     let a = $0.standing, b = $0.destination
-                    let physical = orientation == .horizontal
+                    let physical = axis == .horizontal
                         ? a.x - b.x + (a.width - b.width) / 2 : a.y - b.y + (a.height - b.height) / 2
                     return allocation.logicalDelta(physical, direction: direction)
                 } ?? 0
-                drag = Drag(handle: divider.mount, original: allocation, start: sizing, index: info.index,
-                            grabbedOffset: offset, delta: offset + allocation.logicalDelta(movement, direction: direction))
+                drag = Drag(handle: divider.mount, original: allocation, start: sizing(for: info.branch), index: info.index,
+                            grabbedOffset: offset, delta: offset + allocation.logicalDelta(movement(axis), direction: direction),
+                            branch: info.branch)
                 runtime.toolkit?.focus(divider)
                 invalidate?()
                 publishContexts()
             case .changed:
                 guard let held = drag, held.handle == divider.mount else { return false }
-                drag?.delta = held.grabbedOffset + held.original.logicalDelta(movement, direction: direction)
+                drag?.delta = held.grabbedOffset + held.original.logicalDelta(movement(held.axis), direction: direction)
                 invalidate?()
             case .ended:
                 guard let held = drag, held.handle == divider.mount else { return false }
                 drag = nil
                 var adjusted = held.start
-                let final = held.grabbedOffset + held.original.logicalDelta(movement, direction: direction)
+                let final = held.grabbedOffset + held.original.logicalDelta(movement(held.axis), direction: direction)
                 if adjusted.resize(held.original, at: held.index, by: final) {
-                    commit(adjusted, in: runtime)
+                    commit(adjusted, of: held.branch, axis: held.axis, in: runtime)
                 }
                 invalidate?()
                 publishContexts()
@@ -64,12 +79,12 @@ extension SplitPresentation {
 
     func press(_ key: Key, on divider: MountedElement, in runtime: HostRuntime) -> Bool {
         if key == .escape { return hear(.drag(.cancelled, x: 0, y: 0, from: .zero), on: divider, in: runtime) }
-        guard let info = dividers[divider.id], info.isAdjustable, let plan = placement?.allocation else { return false }
+        guard let info = dividers[divider.id], info.isAdjustable, let plan = allocation(for: info) else { return false }
         let delta: Double
         switch key {
-        case .leftArrow where orientation == .horizontal, .upArrow where orientation == .vertical:
+        case .leftArrow where info.axis == .horizontal, .upArrow where info.axis == .vertical:
             delta = plan.logicalDelta(-8, direction: direction)
-        case .rightArrow where orientation == .horizontal, .downArrow where orientation == .vertical:
+        case .rightArrow where info.axis == .horizontal, .downArrow where info.axis == .vertical:
             delta = plan.logicalDelta(8, direction: direction)
         case .home: delta = info.minimum - info.value
         case .end: delta = info.maximum - info.value
@@ -80,16 +95,27 @@ extension SplitPresentation {
     }
 
     func step(_ divider: MountedElement, by delta: Double, in runtime: HostRuntime) {
-        guard let info = dividers[divider.id], let plan = placement?.allocation, drag == nil else { return }
-        var adjusted = sizing
+        guard let info = dividers[divider.id], let plan = allocation(for: info), drag == nil else { return }
+        var adjusted = sizing(for: info.branch)
         guard adjusted.resize(plan, at: info.index, by: delta) else { return }
-        commit(adjusted, in: runtime)
+        commit(adjusted, of: info.branch, axis: plan.orientation, in: runtime)
         invalidate?()
     }
 
-    private func commit(_ adjusted: SplitSizing, in runtime: HostRuntime) {
-        sizing = adjusted
-        let record = adjusted.adjustment(for: orientation)
-        owner?.send(SplitViewContract.resized.token, [record.memberValue], in: runtime)
+    private func commit(_ adjusted: SplitSizing, of branch: SplitNodeID?, axis: Orientation, in runtime: HostRuntime) {
+        let record = adjusted.adjustment(for: axis)
+        guard let branch else {
+            sizing = adjusted
+            owner?.send(SplitViewContract.resized.token, [record.memberValue], in: runtime)
+            return
+        }
+        sizings[branch] = adjusted
+        guard let children = surface?.children[branch] else { return }
+        let nodes = Dictionary(uniqueKeysWithValues: children.map { (SplitWorkspaceArithmetic.key($0), $0) })
+        let slots = record.slots.compactMap { slot in
+            nodes[slot.element].map { SplitNodeAdjustment(node: $0, declared: slot.declared, value: slot.value) }
+        }
+        let change = SplitBranchAdjustment(branch: branch, children: children, slots: slots, slackWeight: record.slackWeight)
+        owner?.send(SplitWorkspaceContract.branchResized.token, [change.memberValue], in: runtime)
     }
 }

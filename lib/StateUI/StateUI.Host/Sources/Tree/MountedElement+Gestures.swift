@@ -13,7 +13,7 @@ extension MountedElement {
     public var hearing: Hearing {
         var hearing: Hearing = []
         if type == SplitDividerContract.nodeType { hearing.formUnion([.drags, .pointer]) }
-        if type == SplitViewContract.nodeType { hearing.insert(.pointer) }
+        if splitPresentation != nil { hearing.insert(.pointer) }
         if handler(.tapped) != nil { hearing.insert(.taps) }
         if handler(.longPressed) != nil { hearing.insert(.longPresses) }
         if Self.pointerEvents.contains(where: { handler($0) != nil }) { hearing.insert(.pointer) }
@@ -121,9 +121,9 @@ extension MountedElement {
             pressed(.cancelled, over: false, in: runtime)
             send(.longPressed, [], in: runtime)
         case .pointer(let event, let point, let byFinger):
-            if let split = enclosing(type: SplitViewContract.nodeType)?.splitPresentation {
-                split.pointer(event, over: self, finger: byFinger)
-            }
+            var holder: MountedElement? = self
+            while let each = holder, each.splitPresentation == nil { holder = each.parent }
+            holder?.splitPresentation?.pointer(event, over: self, finger: byFinger)
             // Design: docs/design/host/runtime.md#a-finger-hovers-over-nothing
             if byFinger, [.pointerEntered, .pointerMoved, .pointerExited].contains(event) { return false }
             // A move to where the pointer stands is no move: a toolkit tells one after a layout under a still pointer.

@@ -17,6 +17,18 @@ extension WebRegistrations {
             split.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
             split.declares(SplitViewContract.resized)
         }
+        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
+        // places its panes.
+        // Design: docs/design/host/workspace.md#one-element-many-places
+        registry.add(SplitWorkspaceContract.self, create: { _ in WebSplitView() }) { surface in
+            surface.applies(LayoutMembers.workspaceMembers) { view, values in
+                view.setPadding(values[PaddingElementContract.padding])
+                view.arrange()
+            }
+            surface.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
+            surface.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            surface.declares(SplitWorkspaceContract.branchResized)
+        }
         registry.add(SplitDividerContract.self, create: { _ in WebSplitDivider() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in (view.placingLayout as? WebSplitView)?.arrange() }
             divider.declares(SplitDividerContract.contextChanged)

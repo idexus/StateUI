@@ -27,13 +27,7 @@
         guard let parts = memberValue.values, parts.count == 3,
               let element = ElementID(memberValue: parts[0]), let declared = GridLength(memberValue: parts[1]),
               let value = GridLength(memberValue: parts[2]) else { return nil }
-        switch (declared, value) {
-        case (.automatic, .fixed(let amount)) where amount.isFinite && amount >= 0: break
-        case (.proportional(let weight), .proportional(let amount))
-            where weight.isFinite && weight > 0 && amount.isFinite && amount >= 0: break
-        case (.automatic, .proportional(let weight)) where weight.isFinite && weight >= 0: break
-        default: return nil
-        }
+        guard value.adjusts(declared) else { return nil }
         self.init(element: element, declared: declared, value: value)
     }
 }

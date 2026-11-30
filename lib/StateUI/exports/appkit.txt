@@ -238,6 +238,10 @@ SplitView
   orientation
   padding
   resized()
+SplitWorkspace
+  arrangement
+  padding
+  branchResized()
 Stack
   lineAlignment
   lineSpacing

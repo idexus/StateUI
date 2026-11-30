@@ -69,6 +69,37 @@ Moving Tasks into the side group appends the existing tab and selects it. The
 bottom region retains an empty group. Moving Tasks into the editors region
 throws `SplitEditError.incompatibleDomain` and preserves the entire layout.
 
+## Present a layout
+
+`SplitWorkspace` shows a layout. Each group is a panel: its tabs' titles
+along the top and the selected tab's content below them. Its closure
+describes each opening as a `SplitTab`: the title on the tab and the content
+it presents. `panelShape` sets every panel's outline, `dividerThickness` the
+room between neighboring panels, and `divider` the drawing inside each
+divider, as on a `SplitView`.
+
+```swift
+enum Note: String, SplitItem { case readme, todo }
+
+struct Notes: View {
+    @State private var layout = SplitLayout<Note>(.columns(.group([.readme]), .group([.todo])))
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in
+            SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) }
+        }
+        .panelShape(.roundedRectangle(12))
+        .dividerThickness(8)
+    }
+}
+```
+
+Moving a divider resizes only the two panels beside it. The workspace
+records the new sizes in the layout when the user lets go, with one write;
+a cancelled drag writes nothing. A tab's content is made the first time the
+tab is selected and is kept while the tab stays open, so an editor keeps its
+text, selection and scroll position when another tab covers it.
+
 ## Address and edit
 
 | Address | What it identifies |

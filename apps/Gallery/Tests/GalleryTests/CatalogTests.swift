@@ -987,6 +987,25 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(report(resizing: false, hovered: true), Material.color(.lightGray).memberValue)
     }
 
+    func testEveryStudioToolNamesExactlyOneHomeScreenIcon() {
+        for tool in StudioDomainSample.StudioTool.allCases {
+            XCTAssertEqual(HomeScreenSample.all.filter { $0.name == tool.rawValue }.count, 1, tool.rawValue)
+        }
+        XCTAssertEqual(StudioDomainSample.StudioTool.allCases.map { $0.homeIcon.glyph },
+                       [.copy, .search, .calendar, .clock, .checkmark, .warning])
+    }
+
+    func testTheStudioOpensFourPanelsEachShowingItsFirstTab() throws {
+        let layout = StudioDomainSample.studioLayout()
+        XCTAssertEqual(layout.regions.count, 4)
+        let groups = layout.regions.flatMap { layout.groups(in: $0) }
+        XCTAssertEqual(groups.count, 4)
+        XCTAssertEqual(groups.compactMap { layout.selected(in: $0) }.count, 4)
+        let firsts = groups.compactMap { group in layout.tabs(in: group).first { $0.id == layout.selected(in: group) }?.item.title }
+        XCTAssertEqual(firsts, ["Files", "README.md", "Tasks", "Calendar"])
+        XCTAssertEqual(layout.openTabs.count, 8)
+    }
+
     /// An example shows no paragraphs: its words are declared as `notes`.
     ///
     /// The example is what a user tries; the words about it sit under

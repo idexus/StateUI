@@ -1,0 +1,12 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// Who a child of a workspace surface is: a group's panel or header, an opening's content, or the divider after
+/// one child of a branch. A place keeps its native view while the logical tree around it changes.
+/// Design: docs/design/host/workspace.md#one-element-many-places
+enum SplitPlace: Hashable {
+    case frame(SplitNodeID)
+    case header(SplitNodeID)
+    case content(SplitTabID)
+    case divider(SplitNodeID, after: SplitNodeID)
+}

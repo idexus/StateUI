@@ -1,0 +1,60 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+extension SplitLayout {
+    /// Every group, region by region in declaration order, each region's in tree order.
+    var allGroups: [SplitNodeID] { regions.flatMap { groups(in: $0) } }
+
+    /// Each branch's dividers: the branch, the child before the divider and the divider's own direction.
+    var boundaries: [(SplitNodeID, SplitNodeID, Orientation)] {
+        var result: [(SplitNodeID, SplitNodeID, Orientation)] = []
+        func add(_ branch: SplitNodeID, _ axis: Orientation, _ children: [SplitNodeID]) {
+            for child in children.dropLast() { result.append((branch, child, axis == .horizontal ? .vertical : .horizontal)) }
+        }
+        for (id, node) in skeleton { if case let .branch(axis, children) = node { add(id, axis, children) } }
+        for (id, node) in nodes { if case let .branch(axis, children) = node { add(id, axis, children) } }
+        return result
+    }
+
+    /// The tree a surface lays out, naming each place by the element `place` finds for it.
+    func workspaceTree(_ place: (SplitPlace) -> ElementID?) -> SplitWorkspaceNode {
+        workspaceNode(skeletonRoot, place)
+    }
+
+    private func workspaceNode(_ id: SplitNodeID, _ place: (SplitPlace) -> ElementID?) -> SplitWorkspaceNode {
+        if let part = skeleton[id] {
+            switch part {
+            case .region(let region):
+                guard let root = roots[region] else { preconditionFailure("Workspace region has no root.") }
+                return workspaceNode(root, place)
+            case let .branch(axis, children):
+                return workspaceBranch(id, axis, children, place)
+            }
+        }
+        switch nodes[id] {
+        case let .group(_, selected):
+            guard let frame = place(.frame(id)), let header = place(.header(id)) else {
+                preconditionFailure("Workspace group has no place on its surface.")
+            }
+            return .group(SplitWorkspaceGroup(node: id, frame: frame, header: header, content: selected.flatMap { place(.content($0)) }))
+        case let .branch(axis, children):
+            return workspaceBranch(id, axis, children, place)
+        case nil:
+            preconditionFailure("Workspace tree refers to an unknown node.")
+        }
+    }
+
+    private func workspaceBranch(_ id: SplitNodeID, _ axis: Orientation, _ children: [SplitNodeID],
+                               _ place: (SplitPlace) -> ElementID?) -> SplitWorkspaceNode {
+        let slots = children.map { child in
+            let size = sizes[child] ?? SplitLayoutSize()
+            return SplitWorkspaceSlot(node: child, length: size.length, minimum: size.minimum, maximum: size.maximum,
+                                    adjusted: size.adjusted, content: workspaceNode(child, place))
+        }
+        let dividers = children.dropLast().map { child in
+            guard let divider = place(.divider(id, after: child)) else { preconditionFailure("Workspace divider has no place.") }
+            return divider
+        }
+        return .branch(SplitWorkspaceBranch(node: id, orientation: axis, slots: slots, dividers: dividers, slackWeight: slack[id] ?? 0))
+    }
+}

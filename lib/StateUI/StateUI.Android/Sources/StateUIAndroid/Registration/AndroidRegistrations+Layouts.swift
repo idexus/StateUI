@@ -17,6 +17,18 @@ extension AndroidRegistrations {
             split.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
             split.declares(SplitViewContract.resized)
         }
+        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
+        // places its panes.
+        // Design: docs/design/host/workspace.md#one-element-many-places
+        registry.add(SplitWorkspaceContract.self, create: { _ in AndroidSplitView() }) { surface in
+            surface.applies(LayoutMembers.workspaceMembers) { view, _ in
+                view.invalidateMeasurements()
+            }
+            surface.applies(boxMembers) { view, values in applyBox(view, values) }
+            surface.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
+            surface.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
+            surface.declares(SplitWorkspaceContract.branchResized)
+        }
         registry.add(SplitDividerContract.self, create: { _ in AndroidSplitDividerView() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }
             divider.declares(SplitDividerContract.contextChanged)

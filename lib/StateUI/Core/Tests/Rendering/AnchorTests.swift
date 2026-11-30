@@ -229,7 +229,7 @@ final class AnchorTests: XCTestCase {
             "controlStateListeners", "children", "pageValues",
         ]
         let kept: Set = ["environments"]
-        let own: Set = ["type", "contract", "identity", "aim", "key", "branch", "producer", "splitAppearance", "composed"]
+        let own: Set = ["type", "contract", "identity", "aim", "key", "branch", "producer", "splitAppearance", "workspaceArrangement", "composed"]
         let fields = Set(Mirror(reflecting: Node(contract: TextContract.self)).children.compactMap(\.label))
 
         XCTAssertEqual(fields, landed.union(kept).union(own))

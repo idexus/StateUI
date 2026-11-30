@@ -15,6 +15,16 @@ extension WinUIRegistrations {
             split.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             split.declares(SplitViewContract.resized)
         }
+        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
+        // places its panes.
+        // Design: docs/design/host/workspace.md#one-element-many-places
+        registry.add(SplitWorkspaceContract.self, create: { _ in WinUISplitView() }) { surface in
+            surface.applies(LayoutMembers.workspaceMembers) { view, _ in
+                view.invalidateMeasurements()
+            }
+            surface.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
+            surface.declares(SplitWorkspaceContract.branchResized)
+        }
         registry.add(SplitDividerContract.self, create: { _ in WinUISplitDividerView() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }
             divider.declares(SplitDividerContract.contextChanged)

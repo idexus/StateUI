@@ -35,6 +35,9 @@ extension StyleKey where Target == Stack {
     fileprivate static let card = StyleKey("Card")
 }
 
+/// The items of the workspace case.
+private enum ControlNote: String, SplitItem { case one, two }
+
 /// One control, built with everything of its own that it can do.
 @MainActor
 private struct ControlCase {
@@ -97,6 +100,9 @@ final class ControlTests: XCTestCase {
         let selected = State<String?>(wrappedValue: "two")
         let turn = State(wrappedValue: 0.0)
         let dial = State(wrappedValue: ControlDial())
+        let workspace = State(wrappedValue: SplitLayout<ControlNote>(.columns(.group([.one]), .group([.two]))))
+        let panel = State(wrappedValue: BoxShape.roundedRectangle(12))
+        let gap = State(wrappedValue: 8.0)
 
         return [
             ControlCase("Text", source: "Text.swift",
@@ -281,6 +287,15 @@ final class ControlTests: XCTestCase {
                     .dividerThickness(8)
                     .setValue(SplitViewContract.adjustments, [SplitAdjustment(orientation: .horizontal, slots: [], slackWeight: 1)])
                     .divider { _ in Capsule().fill(Color.gray) }),
+            ControlCase("SplitWorkspace", sources: ["SplitWorkspace.swift", "SplitTab.swift"],
+                SplitWorkspace(workspace.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
+                    .panelShape(.roundedRectangle(12))
+                    .dividerThickness(8)
+                    .divider { _ in Capsule().fill(Color.gray) }),
+            ControlCase("SplitWorkspace", source: "SplitWorkspace.swift",
+                SplitWorkspace(workspace.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
+                    .panelShape(panel.projectedValue)
+                    .dividerThickness(gap.projectedValue)),
             ControlCase("SplitDivider", source: "SplitDivider.swift",
                 SplitDivider(after: .named("one"), direction: .vertical, thickness: 8,
                              drivenThickness: nil, appearance: nil).body),

@@ -4,13 +4,13 @@
 /// A divider's private reader; a change to its presentation only describes this branch again.
 struct SplitDivider: View {
     @State private var reported: SplitDividerContext?
-    let after: ElementID
+    let after: ElementID?
     let direction: Orientation
     let thickness: Double
     let drivenThickness: StateAttachment?
     let appearance: ((SplitDividerContext) -> [Node])?
 
-    init(after: ElementID, direction: Orientation, thickness: Double, drivenThickness: StateAttachment?,
+    init(after: ElementID?, direction: Orientation, thickness: Double, drivenThickness: StateAttachment?,
          appearance: ((SplitDividerContext) -> [Node])?) {
         self.after = after
         self.direction = direction
@@ -51,9 +51,9 @@ struct SplitDivider: View {
     private struct DividerElement: ElementView, FocusElement {
         var node: Node
 
-        init(after: ElementID) {
+        init(after: ElementID?) {
             node = Node(contract: SplitDividerContract.self)
-            node.write(SplitDividerContract.after, after)
+            if let after { node.write(SplitDividerContract.after, after) }
         }
     }
 }

@@ -19,6 +19,16 @@ extension AppKitRegistrations {
             }
             split.declares(SplitViewContract.resized)
         }
+        // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
+        // places its panes.
+        // Design: docs/design/host/workspace.md#one-element-many-places
+        registry.add(SplitWorkspaceContract.self, create: { _ in AppKitSplitView(frame: .zero) }) { surface in
+            surface.applies(LayoutMembers.workspaceMembers) { view, _ in
+                view.invalidateMeasurements()
+                view.needsLayout = true
+            }
+            surface.declares(SplitWorkspaceContract.branchResized)
+        }
         registry.add(SplitDividerContract.self, create: { _ in AppKitSplitDivider(frame: .zero) }) { handle in
             handle.property(SplitDividerContract.after) { view, _ in view.needsLayout = true }
             handle.declares(SplitDividerContract.contextChanged)

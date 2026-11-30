@@ -109,6 +109,12 @@ final class ContractPayloadTests: XCTestCase {
             ]),
             .number(0),
         ])])
+        check(SplitWorkspaceContract.branchResized, [.values([
+            .numbers([0, 4]),
+            .values([.numbers([0, 1]), .numbers([0, 2])]),
+            .values([.values([.numbers([0, 1]), GridLength.fill.memberValue, GridLength.proportional(1.4).memberValue])]),
+            .number(0),
+        ])])
         check(SplitDividerContract.contextChanged, [.values([
             Orientation.vertical.memberValue, .bool(true), .bool(false), .bool(true),
             .bool(true), .bool(false), .bool(true),

@@ -17,7 +17,7 @@
 
     /// The shared measurement and input of this split, for the life of its mount.
     public private(set) lazy var splitPresentation: SplitPresentation? =
-        type == SplitViewContract.nodeType ? SplitPresentation(self) : nil
+        type == SplitViewContract.nodeType || type == SplitWorkspaceContract.nodeType ? SplitPresentation(self) : nil
 
     /// The element that holds this one.
     public private(set) weak var parent: MountedElement?

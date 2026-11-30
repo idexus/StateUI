@@ -1,0 +1,152 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+
+/// Places a workspace surface's children by its logical tree: each branch divides its rectangle with the same
+/// sizing as a split view, and each group stands its header over its content inside its panel.
+/// Design: docs/design/host/workspace.md#one-element-many-places
+@_spi(Host) public enum SplitWorkspaceArithmetic {
+    /// The size of a place's element offered a width and a height, either unbounded.
+    public typealias Measure = (ElementID, Double?, Double?) -> Size
+
+    /// The least room the whole arrangement needs, and its natural size where an axis is unbounded.
+    @MainActor
+    public static func size(of arrangement: SplitWorkspaceArrangement, padding: Insets, width: Double?, height: Double?,
+                            measure: @escaping Measure) -> Size {
+        let tree = Tree(arrangement: arrangement, measure: measure)
+        let horizontal = padding.start + padding.end, vertical = padding.top + padding.bottom
+        func axis(_ offered: Double?, _ orientation: Orientation, _ edges: Double) -> Double {
+            let least = tree.minimum(arrangement.root, orientation) + edges
+            guard let offered, offered.isFinite else { return max(least, tree.ideal(arrangement.root, orientation) + edges) }
+            return max(least, offered)
+        }
+        return Size(width: axis(width, .horizontal, horizontal), height: axis(height, .vertical, vertical))
+    }
+
+    /// Every place's frame and every divider's slot in physical coordinates, the arrangement filling `bounds`.
+    /// `sizings` holds each branch's adjustments; `preview` stands in for one branch while its divider moves.
+    @MainActor
+    public static func places(of arrangement: SplitWorkspaceArrangement, in bounds: Rect, padding: Insets,
+                              direction: LayoutDirection, sizings: inout [SplitNodeID: SplitSizing],
+                              preview: (branch: SplitNodeID, sizing: SplitSizing)? = nil,
+                              measure: @escaping Measure) -> SplitWorkspacePlacement {
+        let tree = Tree(arrangement: arrangement, measure: measure)
+        var result = SplitWorkspacePlacement()
+        let room = bounds.inset(padding)
+        let least = Size(width: tree.minimum(arrangement.root, .horizontal), height: tree.minimum(arrangement.root, .vertical))
+        let canvas = Rect(x: room.x, y: room.y, width: max(room.width, least.width), height: max(room.height, least.height))
+        tree.place(arrangement.root, in: canvas, direction: direction, sizings: &sizings, preview: preview, into: &result)
+        result.extent = Size(width: max(bounds.width, canvas.width + padding.start + padding.end),
+                             height: max(bounds.height, canvas.height + padding.top + padding.bottom))
+        return result
+    }
+
+    /// The sizing key of a slot: its node, never a renderer identity.
+    static func key(_ node: SplitNodeID) -> ElementID { .numbered(Int(truncatingIfNeeded: node.rawValue)) }
+
+    /// Gives each branch's sizing the adjustments its arrangement committed, forgetting branches that left. Returns
+    /// the branches present.
+    @discardableResult
+    public static func commit(_ arrangement: SplitWorkspaceArrangement, into sizings: inout [SplitNodeID: SplitSizing]) -> Set<SplitNodeID> {
+        var branches: [SplitNodeID: SplitWorkspaceBranch] = [:]
+        func collect(_ node: SplitWorkspaceNode) {
+            guard case .branch(let branch) = node else { return }
+            branches[branch.node] = branch
+            for slot in branch.slots { collect(slot.content) }
+        }
+        collect(arrangement.root)
+        sizings = sizings.filter { branches[$0.key] != nil }
+        for (id, branch) in branches {
+            let committed = SplitAdjustment(orientation: branch.orientation, slots: branch.slots.compactMap { slot in
+                slot.adjusted.map { SplitSlotAdjustment(element: key(slot.node), declared: slot.length, value: $0) }
+            }, slackWeight: branch.slackWeight)
+            sizings[id, default: SplitSizing()].apply([committed])
+        }
+        return Set(branches.keys)
+    }
+
+    @MainActor
+    private struct Tree {
+        let arrangement: SplitWorkspaceArrangement
+        let measure: Measure
+        var inset: Double { arrangement.inset }
+        var gap: Double { max(0, GeometryArithmetic.distance(arrangement.dividerThickness)) }
+
+        func header(_ group: SplitWorkspaceGroup, width: Double?) -> Double { measure(group.header, width, nil).height }
+
+        func minimum(_ node: SplitWorkspaceNode, _ axis: Orientation) -> Double {
+            switch node {
+            case .group(let group):
+                return axis == .horizontal ? 2 * inset : 2 * inset + header(group, width: nil)
+            case .branch(let branch):
+                let sizes = branch.slots.map { max($0.minimum, minimum($0.content, axis)) }
+                guard axis == branch.orientation else { return sizes.max() ?? 0 }
+                return sizes.reduce(0, +) + Double(max(0, sizes.count - 1)) * gap
+            }
+        }
+
+        func ideal(_ node: SplitWorkspaceNode, _ axis: Orientation) -> Double {
+            switch node {
+            case .group(let group):
+                let top = measure(group.header, nil, nil)
+                let content = group.content.map { measure($0, nil, nil) } ?? .zero
+                return axis == .horizontal ? max(top.width, content.width) + 2 * inset : top.height + content.height + 2 * inset
+            case .branch(let branch):
+                let sizes = branch.slots.map { slot in
+                    min(slot.maximum ?? .infinity, max(slot.minimum, minimum(slot.content, axis), ideal(slot.content, axis)))
+                }
+                guard axis == branch.orientation else { return sizes.max() ?? 0 }
+                return sizes.reduce(0, +) + Double(max(0, sizes.count - 1)) * gap
+            }
+        }
+
+        func place(_ node: SplitWorkspaceNode, in rect: Rect, direction: LayoutDirection,
+                   sizings: inout [SplitNodeID: SplitSizing], preview: (branch: SplitNodeID, sizing: SplitSizing)?,
+                   into result: inout SplitWorkspacePlacement) {
+            switch node {
+            case .group(let group):
+                result.places[group.frame] = rect
+                let width = max(0, rect.width - 2 * inset)
+                let top = min(max(0, rect.height - 2 * inset), header(group, width: width))
+                result.places[group.header] = Rect(x: rect.x + inset, y: rect.y + inset, width: width, height: top)
+                if let content = group.content {
+                    result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top, width: width,
+                                                  height: max(0, rect.height - 2 * inset - top))
+                }
+                result.groups[group.node] = rect
+            case .branch(let branch):
+                let axis = branch.orientation, horizontal = axis == .horizontal
+                let slots = branch.slots.map { slot in
+                    SplitSlot(id: SplitWorkspaceArithmetic.key(slot.node), length: slot.length,
+                              minimum: max(slot.minimum, minimum(slot.content, axis)), maximum: slot.maximum,
+                              ideal: slot.length == .automatic ? ideal(slot.content, axis) : 0)
+                }
+                var sizing = sizings[branch.node] ?? SplitSizing()
+                let available = horizontal ? rect.width : rect.height
+                var allocation = sizing.allocation(slots, orientation: axis, available: available, divider: gap)
+                sizings[branch.node] = sizing
+                result.allocations[branch.node] = allocation
+                result.children[branch.node] = branch.slots.map(\.node)
+                if let preview, preview.branch == branch.node {
+                    var moving = preview.sizing
+                    allocation = moving.allocation(slots, orientation: axis, available: available, divider: gap)
+                }
+                func frame(_ offset: Double, _ length: Double) -> Rect {
+                    let local = horizontal ? Rect(x: rect.x + offset, y: rect.y, width: length, height: rect.height)
+                        : Rect(x: rect.x, y: rect.y + offset, width: rect.width, height: length)
+                    return direction.places(local, in: rect)
+                }
+                for (index, slot) in branch.slots.enumerated() where allocation.lengths.indices.contains(index) {
+                    place(slot.content, in: frame(allocation.origins[index], allocation.lengths[index]),
+                          direction: direction, sizings: &sizings, preview: preview, into: &result)
+                }
+                for (index, divider) in branch.dividers.enumerated() where allocation.dividerOrigins.indices.contains(index) {
+                    result.dividers[divider] = SplitWorkspaceDivider(
+                        branch: branch.node, index: index, slot: frame(allocation.dividerOrigins[index], gap),
+                        allocation: allocation)
+                }
+            }
+        }
+    }
+}

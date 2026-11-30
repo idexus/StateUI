@@ -112,7 +112,7 @@ final class SplitDockingTests: XCTestCase {
                     let tree = layout.nodeIDs(under: try XCTUnwrap(layout.roots[region]))
                     XCTAssertEqual(tree.count, Set(tree).count)
                     XCTAssertEqual(Set(tree), Set(layout.nodes.keys))
-                    XCTAssertEqual(Set(tree), Set(layout.sizes.keys))
+                    XCTAssertEqual(Set(tree).union(layout.skeleton.keys), Set(layout.sizes.keys))
                     let tabs = layout.groups(in: region).flatMap { layout.tabs(in: $0).map(\.id) }
                     XCTAssertEqual(tabs.count, original.tabOrder.count)
                     XCTAssertEqual(Set(tabs), Set(original.tabOrder))
