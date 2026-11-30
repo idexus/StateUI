@@ -18,6 +18,12 @@ struct SimulatorLaunch {
     var logs: URL
     /// What the run hands the application of the tool's environment.
     var environment: HandedEnvironment
+    /// `xcrun simctl` asked `arguments` in `environment` for at most `limit`: a step that must succeed, its standard
+    /// output returned.
+    var simctl: @Sendable (_ arguments: [String], _ environment: ProcessEnvironment, _ limit: Duration) async throws -> String
+        = { arguments, environment, limit in
+            try await ToolStep.run(.name("xcrun"), ["simctl"] + arguments, environment: environment, limit: limit)
+        }
 
     /// `simctl`'s own environment, handing the application `environment`: simctl hands it each variable named
     /// `SIMCTL_CHILD_<name>` as `<name>` - the running tool's own of them, in `own`, let go of.
@@ -38,7 +44,7 @@ struct SimulatorLaunch {
         let (out, err) = (logs.appendingPathComponent("stdout.log"), logs.appendingPathComponent("stderr.log"))
         for file in [out, err] { try? files.removeItem(at: file) }
         reporter.build.progress("starting \(identifier)")
-        let process = try await launch(held: held, out: out, err: err)
+        let process = try await launch(held: held, out: out, err: err, told: reporter.build.progress)
         let launched = LaunchedApplication(
             build: built, process: process, held: held, debugger: held ? DebugDescriptors.simulator(process: process) : nil)
         reporter.started(launched)
@@ -57,25 +63,49 @@ struct SimulatorLaunch {
         return RunResult(launched: launched, exitStatus: nil)
     }
 
-    /// The process `simctl launch` started of the application, its two streams written to `out` and `err`.
+    /// The process `simctl launch` started of the application, its two streams written to `out` and `err`. A launch
+    /// simctl refuses is asked once more, `told` so with what it found, once the simulator says it has booted: a
+    /// simulator slow after a build refuses a launch it then makes.
+    /// Design: docs/design/tooling/runs.md#on-a-simulator
     ///
-    /// - Throws: ``ToolingError`` `TOOL_FAILED` with what simctl said and how it ended, where it started none.
-    func launch(held: Bool, out: URL, err: URL) async throws -> Int {
+    /// - Throws: ``ToolingError`` `TOOL_FAILED` with what simctl said each time, how it ended, what launchd lists of
+    ///   the application and the last of what it wrote, where the second launch started none either.
+    func launch(held: Bool, out: URL, err: URL, told: @Sendable (String) -> Void) async throws -> Int {
+        let asked = ["launch", "--terminate-running-process"] + (held ? ["--wait-for-debugger"] : [])
+            + ["--stdout=\(out.path)", "--stderr=\(err.path)", simulator.udid, identifier]
+        let environment = Self.environment(handing: environment, own: ProcessInfo.processInfo.environment)
         let said: String
         do {
-            said = try await ToolStep.run(.name("xcrun"), ["simctl", "launch", "--terminate-running-process"]
-                + (held ? ["--wait-for-debugger"] : []) + ["--stdout=\(out.path)", "--stderr=\(err.path)", simulator.udid, identifier],
-                environment: Self.environment(handing: environment, own: ProcessInfo.processInfo.environment), limit: .seconds(60))
-        } catch let refused as ToolingError {
-            throw ToolingError(.toolFailed, "\(identifier) did not start on \(simulator.name): \(refused.message)\nWhere"
-                + " `xcrun simctl spawn \(simulator.udid) launchctl list` still lists it, an earlier process of it never"
-                + " ended - one a stopped debugserver holds.")
+            said = try await simctl(asked, environment, .seconds(60))
+        } catch let first as ToolingError {
+            told("\(identifier) did not start on \(simulator.name), asked once more: \(first.message)\n"
+                + (await found(out: out, err: err)))
+            do {
+                _ = try await simctl(["bootstatus", simulator.udid, "-b"], .inherited, .seconds(300))
+                said = try await simctl(asked, environment, .seconds(60))
+            } catch let refused as ToolingError {
+                throw ToolingError(.toolFailed, "\(identifier) did not start on \(simulator.name): \(first.message)\n"
+                    + "Asked once more: \(refused.message)\n" + (await found(out: out, err: err)))
+            }
         }
         guard let process = said.split(separator: ":").last.flatMap({ Int($0.trimmingCharacters(in: .whitespaces)) }) else {
             throw ToolingError(.toolFailed, "\(identifier) did not start on \(simulator.name): simctl launch named no process"
                 + " - it said \"\(said)\"")
         }
         return process
+    }
+
+    /// What tells a refused launch's reasons apart: what launchd lists of the application - a process of it that
+    /// never ended, one a stopped debugserver holds, or one that ended and how - and the last of what it wrote.
+    func found(out: URL, err: URL) async -> String {
+        let listed = (try? await simctl(["spawn", simulator.udid, "launchctl", "list"], .inherited, .seconds(30)))?
+            .split(separator: "\n").filter { $0.contains(identifier) } ?? []
+        var lines = [listed.isEmpty ? "launchd lists no process of it" : "launchd lists: " + listed.joined(separator: "; ")]
+        for (stream, file) in [("standard output", out), ("standard error", err)] {
+            let last = ((try? String(contentsOf: file, encoding: .utf8)) ?? "").split(separator: "\n").suffix(5)
+            lines.append(last.isEmpty ? "its \(stream) holds nothing" : "its \(stream) ends:\n" + last.joined(separator: "\n"))
+        }
+        return lines.joined(separator: "\n")
     }
 
     /// Whether process `process` of this Mac still runs - a held one too.

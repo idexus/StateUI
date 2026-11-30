@@ -76,7 +76,12 @@ Simulator brought to it; the bundle is installed, and `simctl launch
 streams written to `stdout.log` and `stderr.log` in the operation's journal
 folder. `simctl launch` returns once the application started, saying its
 process, which is one of this Mac's: the run reads both files as they grow and ends when that process
-ends. Stopping it is `simctl terminate`. No `simctl` process stays behind
+ends. A launch simctl refuses is asked once more, the run told so, once
+`simctl bootstatus -b` says the simulator has booted: a simulator slow just
+after a build refuses a launch it then makes. Each refusal says what launchd
+lists of the application - a process of it that never ended, one a stopped
+debugserver holds, or one that ended and how - and the last of what it wrote
+to each stream. Stopping it is `simctl terminate`. No `simctl` process stays behind
 the run: a `simctl launch` following the console outlives the debug session
 it served and holds the next launch for a debugger.
 
