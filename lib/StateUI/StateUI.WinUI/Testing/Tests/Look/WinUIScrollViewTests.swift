@@ -87,4 +87,33 @@ final class WinUIScrollViewTests: XCTestCase {
             XCTAssertTrue(atItsEnd(), "at \(scroll.scroller.standing.offset.y) of \(scroll.scroller.standing.reach.y)")
         }
     }
+
+    /// A scroller at its end the program sends elsewhere as its room shrinks stands where it was sent: it left its
+    /// end, though WinUI moves it only after.
+    func testAScrollerSentFromItsEndAsItsRoomShrinksStandsWhereItWasSent() throws {
+        try onUIThread {
+            let (offset, room) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: 300.0))
+            let host = WinUIRuntime.running(reducesMotion: true) {
+                VStack {
+                    ScrollView {
+                        Rectangle()
+                            .fill(.red)
+                            .height(3000)
+                    }
+                    .scrollOffset(offset.projectedValue)
+                    .height(room.wrappedValue)
+                }
+                .verticalAlignment(.start)
+            }
+            let scroll = try XCTUnwrap(host.views(WinUIScrollView.self).first)
+            offset.wrappedValue = Point(x: 0, y: 10_000)
+            host.settle { scroll.scroller.standing.offset.y == 2700 }
+
+            offset.wrappedValue = Point(x: 0, y: 100)
+            room.wrappedValue = 240
+            host.settle { scroll.scroller.standing.reach.y == 2760 && scroll.scroller.standing.offset.y == 100 }
+            for _ in 0..<20 { host.step() }
+            XCTAssertEqual(scroll.scroller.standing.offset.y, 100, "where it was sent, its reach \(scroll.scroller.standing.reach.y)")
+        }
+    }
 }

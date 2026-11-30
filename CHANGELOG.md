@@ -895,9 +895,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A host makes a deep tree in less stack.** A level of the tree cost a host some 8 KB of stack in a debug build,
   more with every property an element holds; an element is now made before its patch is applied, and a level costs
   some 4.5 KB.
-- **On WinUI a scroller sent to its end stays at its end as its room shrinks.** A scroller the program sent to its
-  end, its room shrinking before WinUI had moved it - a bottom view growing below it - came to rest short of its new
-  end; it stands at its end.
+- **On WinUI a scroller the program moves as its room shrinks stands where it was sent.** Where the room shrank -
+  a bottom view growing below it - before WinUI had moved the scroller, one sent to its end came to rest short of
+  its new end, and one sent away from its end went back to it.
 
 ### Tooling
 
@@ -915,6 +915,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - An editor's service interrupted ends with status 130, as every command does; it ended with 6, as a client lost.
 - A release is a tag named three numbers whole: a tag ending in them - `archive/refs/tags/9.0.0` - is none.
 - A Web suite's filter naming nothing fails, as a run of none proves nothing; it ran nothing and passed.
+- A launch a simulator refuses is asked once more, once the simulator says it has booted, and the run says so; a
+  launch refused again says what launchd lists of the application and the last of what it wrote to each stream.
 
 ## 0.8.6 - 2026-11-16
 
