@@ -969,6 +969,24 @@ final class CatalogTests: XCTestCase {
             + "height it asks for, and a scroller asks for the whole of its content")
     }
 
+    func testSplitViewHighlightsOnlyTheDragAndClearsItWhileTheDividerKeepsFocus() throws {
+        let renders = Renders()
+        let initial = renders.render(SplitViewSample().node)
+        let handler = try XCTUnwrap(eventId(SplitDividerContract.contextChanged.token, in: initial))
+        func fill(in patch: HostPatch) -> MemberValue? {
+            patch.properties[FilledShapeContract.fill.token] ?? patch.children.lazy.compactMap { fill(in: $0) }.first
+        }
+        func report(resizing: Bool, hovered: Bool = false) -> MemberValue? {
+            let context = SplitDividerContext(orientation: .vertical, isHovered: hovered, isFocused: true,
+                isResizing: resizing, isRevealed: true, isDropTarget: false, isAdjustable: true)
+            XCTAssertTrue(renders.fire(handler, with: [context.memberValue]))
+            return fill(in: renders.revisit(changed: Renderer.shared.pendingChanges))
+        }
+        XCTAssertEqual(report(resizing: true), Material.color(Color(hex: 0x90EE90)).memberValue)
+        XCTAssertEqual(report(resizing: false), Material.color(.gray).memberValue)
+        XCTAssertEqual(report(resizing: false, hovered: true), Material.color(.lightGray).memberValue)
+    }
+
     /// An example shows no paragraphs: its words are declared as `notes`.
     ///
     /// The example is what a user tries; the words about it sit under

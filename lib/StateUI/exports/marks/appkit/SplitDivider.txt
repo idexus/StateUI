@@ -1,0 +1,4 @@
+# revision 2.1
+SplitDivider: ✅
+SplitDivider.after: ✓ pan on SplitDivider: handed to the host's recognizer or handler, no NSEvent sent
+SplitDivider.contextChanged: ✅

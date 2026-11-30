@@ -40,8 +40,8 @@ extension UIKitElement: ViewFrameReporter {
               MountedElement.isLaidOut(placed: isPlaced, width: given.width, height: given.height)
         else { return nil }
         let safe = Self.safeCorner(of: view, in: window)
-        return MountedElement.frameNumbers(
-            place: placedFrame, corner: windowCorner ?? .zero, content: Point(x: safe.x, y: safe.y))
+        return element.frameInSplit(MountedElement.frameNumbers(
+            place: placedFrame, corner: windowCorner ?? .zero, content: Point(x: safe.x, y: safe.y)))
     }
 
     /// The size UIKit's own layout gave the view: none for a view a layout of StateUI's holds, whose size before

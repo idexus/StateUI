@@ -1480,6 +1480,10 @@ void stateui_winui_panel_hide_children(StateUIObjectRef panel, bool hidden);
 /// null for none.
 void stateui_winui_panel_set_kind(StateUIObjectRef panel, int32_t controlType, char const *value);
 
+/// The pane divider's cursor, keyboard stop and automation range.
+void stateui_winui_panel_set_divider(StateUIObjectRef panel, bool shown, bool verticalLine, bool enabled,
+                                    double low, double high, double value);
+
 /// The `AutomationControlType` assistive technology meets the element as; -1 where it meets none.
 int32_t stateui_winui_automation_control_type(StateUIObjectRef element);
 

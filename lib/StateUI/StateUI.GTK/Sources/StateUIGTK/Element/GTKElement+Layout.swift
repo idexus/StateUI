@@ -12,8 +12,12 @@ extension GTKElement {
         view?.setDirection(element.layoutDirection == .rightToLeft ? GTK_TEXT_DIR_RTL : GTK_TEXT_DIR_LTR)
     }
 
+    var travelingLayout: GTKTravelingLayout? {
+        (view as? GTKSplitView)?.panes ?? view as? GTKTravelingLayout
+    }
+
     func orderChildren() {
-        (view as? GTKTravelingLayout)?.orderChildren()
+        travelingLayout?.orderChildren()
     }
 
     /// Hands a layout its children's items, in order - a page's slots furnish its header bar and stand in none of
@@ -28,8 +32,15 @@ extension GTKElement {
         (view as? GTKSidebarView)?.framedPanes = arranged.map { Self.framedTypes.contains($0.type) }
         let layout = view as? GTKLayoutView
         layout?.direction = element.layoutDirection
+        if let split = view as? GTKSplitView {
+            split.split = element.splitPresentation
+        }
+        if let divider = view as? GTKSplitDividerView {
+            divider.owner = element
+            divider.runtime = host?.runtime
+        }
         if keepsExits {
-            layout?.keep(leavingViews(), presented: element.presentedMounts { $0.gtk.layoutItem?.mount }.mounts)
+            travelingLayout?.keep(leavingViews(), presented: element.presentedMounts { $0.gtk.layoutItem?.mount }.mounts)
         }
         layout?.setItems(arranged.compactMap(\.layoutItem))
     }
@@ -41,6 +52,10 @@ extension GTKElement {
         element.presentedChildren.filter { $0.lifecycle == .exiting }.compactMap { child in
             guard let view = child.gtk.view else { return nil }
             view.setIgnoresInput(child.ignoresInput)
+            if let viewport = (self.view as? GTKSplitView)?.panes.viewports[child.mount]?.viewport {
+                viewport.setIgnoresInput(true)
+                viewport.setAccessibility(child.accessibilityDescription)
+            }
             view.setAccessibility(child.accessibilityDescription)
             return (child.mount, view)
         }
@@ -49,7 +64,7 @@ extension GTKElement {
     /// A stack, a grid and a ZStack keep a child that left: its view stands until the tree releases it.
     /// Design: docs/design/platforms/gtk/layout.md#a-view-kept-as-it-leaves
     var keepsExits: Bool {
-        view is GTKTravelingLayout
+        travelingLayout != nil
     }
 
     /// A label's spans as runs of its words (`MountedElement.textRuns`); without spans, its own words, once the runs
@@ -70,7 +85,7 @@ extension GTKElement {
     /// layout's program asks of a child.
     func measured(width: Double?, height: Double?) -> HostChildSize {
         guard let item = layoutItem else { return HostChildSize(size: .zero, firstBaseline: nil) }
-        return HostChildSize(size: item.size(offered: width), firstBaseline: item.firstBaseline(offered: width))
+        return HostChildSize(size: item.size(offered: width, height: height), firstBaseline: item.firstBaseline(offered: width))
     }
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.

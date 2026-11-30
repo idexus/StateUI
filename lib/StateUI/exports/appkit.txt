@@ -229,6 +229,15 @@ Slider
 Spacer
 Spinner
   isAnimating
+SplitDivider
+  after
+  contextChanged()
+SplitView
+  adjustments
+  dividerThickness
+  orientation
+  padding
+  resized()
 Stack
   lineAlignment
   lineSpacing
@@ -361,6 +370,7 @@ WebView
   scale
   scaleX
   scaleY
+  splitLength
   swipeDirections
   swipeThreshold
   tapCount

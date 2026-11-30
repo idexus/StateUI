@@ -165,12 +165,14 @@ and this table maps the two.
 | section (`ItemsSection`) | list section, group | a run of a list's items under its own header and footer, known by its `.id`: `ItemsView(sections:)` |
 | fill (`Alignment.fill`) | stretch | a child taking its whole slot across or down, where it would stand at its own size |
 | fill (`.fill(_:)` on a shape) | fill paint | the brush a shape's inside is painted with, beside its outline's `stroke` |
-| fill (`GridLength.fill`, `.fill(count:)`) | star sizing, fractional track | a grid track taking an equal share of the room the fixed and automatic ones leave |
+| fill (`GridLength.fill`) | star sizing, fractional track | a grid track or split panel taking one share of the room the fixed and automatic lengths leave. `GridTracks.fill(count:)` defines several such grid tracks |
 | surface (`Surface`) | filler view, background view | a view holding nothing that takes the room it is offered, made of its background's material |
 | spacer (`Spacer`) | spacer, flexible space | room that pushes along a stack, taking what its siblings leave; "space" stays a coordinate space and a key |
 | orientations (`Orientations`) | scroll axes | across, up and down, both (`.all`) or none: the ways a scroller scrolls and a dragged view follows the hand |
 | bottom view (`.bottomView`) | bottom accessory, input bar | the view a page stands at its foot, above the keyboard; the bar a page's `.toolbar(.bottom)` items stand on is the bottom bar |
 | sidebar pane (`SidebarViewPane`) | sidebar, detail column | the sidebar or detail pane of a `SidebarView`, identified by `.sidebar` or `.detail` when placing a toolbar item |
+| split view (`SplitView`) | resizable panes | a row or column of panels whose neighbors can exchange room across their shared divider |
+| split divider | adjustable separator | the focusable handle between neighboring panels, with a system or author-supplied drawing |
 | text role (`TextRole`) | text style, type ramp step | the step of the platform's type ramp words stand at: display, title, subtitle, headline, body, caption |
 | theme (`Theme`) | color scheme, appearance | light or dark: the one an application holds (`application.theme`) and the one in force (`info.theme`) |
 | gesture (`InteractionGesture`) | gesture recognizer kind | what of the user's hand moves a value: a hand one way, a swipe, two fingers spreading or turning |

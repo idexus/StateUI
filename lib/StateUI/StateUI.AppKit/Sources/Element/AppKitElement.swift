@@ -152,7 +152,7 @@ final class AppKitElement: NSObject, NativeElement {
     /// A stack, a grid and a ZStack keep a child that left: their subviews are what the tree presents.
     /// Design: docs/design/platforms/appkit/views.md#a-view-kept-as-it-leaves
     var keepsExits: Bool {
-        view is AppKitStackView || view is AppKitGridView || view is AppKitZStackView
+        view is AppKitStackView || view is AppKitGridView || view is AppKitZStackView || view is AppKitSplitView
     }
 
     /// Crosses a change of visibility by the host layer's rule - out, fading and then hidden, deaf to input

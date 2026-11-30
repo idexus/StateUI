@@ -1,4 +1,4 @@
-# revision 34.4
+# revision 36.4
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.minimumHeight: ✅
@@ -52,8 +52,9 @@ Slider.accessibilityActions: – UI Automation offers no action of an applicatio
 Spacer.accessibilityPresence: ✅
 Spacer.opacity: ✅
 Spinner.tooltip: ✅
-Stack.accessibilityValue: ✅
-Stack.layoutDirection: ✅
+SplitView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Stack.accessibilityPresence: ✅
+Stack.isVisible: ✅
 Stepper.layoutFrame: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own tip, checked against the projection it laid on the element
 Surface.height: ✅
@@ -74,7 +75,8 @@ TextField.minimumWidth: ✅
 TextField.pivotX: ✅
 TimePicker.scale: ✅
 TimePicker.zIndex: ✅
-WebView.accessibilityHeading: ✅
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.pivotY: ✅
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.pivotY: ✅
+ZStack.accessibilityHeading: ✅
+ZStack.scaleX: ✅

@@ -97,7 +97,7 @@ enum GTKPanel {
         guint(MemoryLayout<GtkWidget>.size), nil, GTypeFlags(rawValue: 0))
 
     /// A new panel carrying `number`.
-    static func make(number: Int64) -> GTKWidget {
+    static func make(number: Int64, type: GType = GTKPanel.type) -> GTKWidget {
         let panel = g_object_new_with_properties(type, 0, nil, nil)!
         g_object_set_data(panel, numberKey, UnsafeMutableRawPointer(bitPattern: Int(number)))
         setPressable(panel.of(GtkWidget.self), false)

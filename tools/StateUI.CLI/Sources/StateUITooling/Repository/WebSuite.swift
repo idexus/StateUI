@@ -32,6 +32,7 @@ struct WebSuite {
         "WebLookTests",
         "WebRelayWritesTests",
         "WebScrollOffsetTests",
+        "WebSplitViewTests",
         "WebHandTests",
         "WebPointerTests",
         "WebTabStripTests",

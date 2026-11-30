@@ -124,6 +124,9 @@ struct LibraryWords: LocalizedResources {
 /// What a control a host composes itself, where its platform has none, says of its own parts to a screen reader - a
 /// stepper's step down and step up, a map pin's button to its details - in the system's language.
 @_spi(Host) public struct ControlWords: Equatable, Sendable {
+    /// A divider the user moves between neighboring panels.
+    public let divider: String
+
     /// A step down.
     public let decrease: String
 

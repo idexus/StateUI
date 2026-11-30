@@ -48,6 +48,14 @@ extension AppKitElement {
             return
         }
 
+        if let split = view as? AppKitSplitView, let presentation = element.splitPresentation {
+            split.setItems(items, presenting: presented, split: presentation)
+            return
+        }
+        if let handle = view as? AppKitSplitDivider {
+            handle.element = element
+            handle.runtime = host?.runtime
+        }
         if let stack = view as? AppKitStackView {
             stack.setItems(items, presenting: presented)
             return

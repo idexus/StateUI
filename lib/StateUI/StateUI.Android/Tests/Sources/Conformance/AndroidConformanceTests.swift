@@ -24,6 +24,8 @@ final class AndroidConformanceTests: XCTestCase {
             ("testDatePicker", testDatePicker),
             ("testEllipse", testEllipse),
             ("testGrid", testGrid),
+            ("testSplitDivider", testSplitDivider),
+            ("testSplitView", testSplitView),
             ("testStack", testStack),
             ("testImage", testImage),
             ("testText", testText),
@@ -140,6 +142,8 @@ final class AndroidConformanceTests: XCTestCase {
     func testDatePicker() throws { try conform(DatePickerFamily.self) }
     func testEllipse() throws { try conform(EllipseFamily.self) }
     func testGrid() throws { try conform(GridFamily.self) }
+    func testSplitDivider() throws { try conform(SplitDividerFamily.self) }
+    func testSplitView() throws { try conform(SplitViewFamily.self) }
     func testStack() throws { try conform(StackFamily.self) }
     func testImage() throws { try conform(ImageFamily.self) }
     func testText() throws { try conform(TextFamily.self) }

@@ -47,6 +47,8 @@ final class StateUIHost {
     /** A screen reader stepped a view up or down: whether the view took the step. */
     static native boolean accessibilityStepped(long view, boolean up);
 
+    static native boolean dividerAdjusted(long view, double value);
+
     /** A tab was selected, by its place among the tabs. */
     static native void tabSelected(long view, int tab);
 

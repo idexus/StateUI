@@ -4,6 +4,7 @@
 package stateui.android.test;
 
 import android.os.Build;
+import android.os.Bundle;
 import android.view.View;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.ArrayList;
@@ -57,6 +58,16 @@ public final class TestAccessibility {
                 : AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD;
         if (!view.createAccessibilityNodeInfo().getActionList().contains(wanted)) return false;
         return view.performAccessibilityAction(wanted.getId(), null);
+    }
+
+    /** Moves the actual range control through the action and arguments its accessibility node offers. */
+    public static boolean setProgress(View view, float value) {
+        AccessibilityNodeInfo node = view.createAccessibilityNodeInfo();
+        AccessibilityNodeInfo.AccessibilityAction action = AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS;
+        if (node.getRangeInfo() == null || !node.getActionList().contains(action)) return false;
+        Bundle arguments = new Bundle();
+        arguments.putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, value);
+        return view.performAccessibilityAction(action.getId(), arguments);
     }
 
     /**

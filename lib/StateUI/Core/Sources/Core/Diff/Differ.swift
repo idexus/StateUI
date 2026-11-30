@@ -263,6 +263,14 @@ final class Differ {
 
         if !changedChildren.isEmpty {
             patch.children = .changed(changedChildren)
+            if let sizes = rendered.splitSizes,
+               changedChildren.contains(where: { $0.properties[.splitLength] != nil || $0.clearedProperties.contains(.splitLength) || $0.replace }) {
+                let panels = rendered.children.filter { $0.type != .splitDivider && !NodeType.slotTypes.contains($0.type) }
+                let axis = rendered.properties[SplitViewContract.orientation.token].flatMap(Orientation.init(memberValue:)) ?? .horizontal
+                sizes.reconcile(panels, orientation: axis)
+                let old = rendered.properties[.adjustments]
+                sizes.describe(in: &rendered.properties, previously: old, into: &patch)
+            }
         }
 
         return (rendered, patch)

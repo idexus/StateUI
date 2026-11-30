@@ -30,6 +30,23 @@ room. Each line stands across the row as the row's line alignment says
 all the same. A label wider than its line stands alone on it and shrinks to it,
 and a spacer grows into what its line leaves, as elsewhere.
 
+## A split and its dividers
+
+A split measures its panes in the browser and gives their sizes to the common
+split arithmetic. Each pane has a persistent scrolling viewport. A child with
+a minimum wider than a fixed pane can scroll within it while its neighbor
+keeps its place. The split itself scrolls when the combined slots extend
+beyond the available room. Frames inside those viewports are physical. The
+child retains its reading direction and the right-to-left viewport opens at
+its aligned edge.
+
+An adjustable divider participates in the page's keyboard focus order. Its
+DOM element has the separator role, names the pane it controls, and exposes
+its orientation, value and limits to assistive technology. A custom drawing
+is inert and clipped inside the same pointer target as the standard rule.
+A pointer drag places the existing viewports directly under the hand. Other
+layout changes use their ordinary traveling places.
+
 ## A child's place
 
 A layout writes each child's place as the child's own CSS: its margin - below

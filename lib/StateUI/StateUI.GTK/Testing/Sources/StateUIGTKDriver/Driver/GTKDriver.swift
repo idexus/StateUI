@@ -58,6 +58,8 @@ final class GTKDriver: HostDriver {
                 none["read \(member) of \(layout)"] =
                     "StateUI draws a layout's box on GTK's snapshot, which holds none of its \(member); its drawing proves it"
             }
+        }
+        for layout in ["Grid", "SplitView", "Stack", "ZStack", "ScrollView"] {
             none["read padding of \(layout)"] =
                 "GTK's panel places its children where StateUI's layout says; their frames prove it"
         }
@@ -444,7 +446,8 @@ final class GTKDriver: HostDriver {
     /// that order - the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")
-        guard let parent = (layout.native as? GTKElement)?.view?.widget else { throw cannot }
+        guard let view = (layout.native as? GTKElement)?.view else { throw cannot }
+        let parent = ((view as? GTKSplitView)?.panes ?? view).widget
         var drawn: [UnsafeMutablePointer<GtkWidget>] = []
         var child = gtk_widget_get_first_child(parent)
         while let each = child {

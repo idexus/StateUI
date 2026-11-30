@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.pivotY: ✓ read pivotY of Button: the host's own transform, checked against the layer it composed itself
 Canvas.accessibilityAdjusted: ✅
 Capsule.zIndex: ✅
@@ -39,7 +39,9 @@ Spacer.scale: ✓ read scale of Spacer: the host's own transform, checked agains
 Spacer.width: ✅
 Spinner.ignoresInput: ✅
 Spinner.translationX: ✓ read translationX of Spinner: the host's own transform, checked against the layer it composed itself
-Stack.zIndex: ✅
+SplitView.zIndex: ✅
+Stack.opacity: ✅
+Stack.rotationY: ✓ read rotationY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityPresence: ✅
 Surface.pivotX: ✓ read pivotX of Surface: the host's own transform, checked against the layer it composed itself
 Switch.accessibilityRole: ✅
@@ -48,6 +50,5 @@ TextEditor.ignoresInput: ✅
 TextEditor.translationX: ✓ read translationX of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.pivotY: ✓ read pivotY of TextField: the host's own transform, checked against the layer it composed itself
 TimePicker.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-WebView.isVisible: ✅
-WebView.rotationX: ✓ read rotationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+WebView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+ZStack.accessibilityLabel: ✅

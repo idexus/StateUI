@@ -200,7 +200,7 @@ final class AppKitSharedMemberTests: XCTestCase {
     /// still is.
     @MainActor
     func testALayoutThatLetsInputThroughStillHasItsChildrenHit() throws {
-        for type in [NodeType.stack, .grid, .zStack] {
+        for type in [NodeType.stack, .grid, .zStack, .splitView] {
             let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { host.finish() }
             var child = HostPatch(id: .named("child"), type: .rectangle)
@@ -219,8 +219,8 @@ final class AppKitSharedMemberTests: XCTestCase {
             let nativeChild = try XCTUnwrap(host.viewForTesting(id: .named("child")), type.name)
             nativeLayout.frame = NSRect(x: 0, y: 0, width: 100, height: 100)
             nativeLayout.layoutSubtreeIfNeeded()
-            let onChild = nativeLayout.convert(
-                NSPoint(x: nativeChild.frame.midX, y: nativeChild.frame.midY),
+            let onChild = nativeChild.convert(
+                NSPoint(x: nativeChild.bounds.midX, y: nativeChild.bounds.midY),
                 to: nativeLayout.superview)
             let onRoom = nativeLayout.convert(NSPoint(x: 90, y: 90), to: nativeLayout.superview)
 

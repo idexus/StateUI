@@ -61,7 +61,7 @@ matrix, the control dictionary and the design notes beside them.
 - [Navigation and presentation](interface/navigation-and-presentation.md)
   covers stacks, tabs, sidebar views, modal pages, toolbars, menu bars, and
   context menus.
-- [Layout](interface/layout.md) covers stacks, grids, layers, scrolling,
+- [Layout](interface/layout.md) covers stacks, resizable split views, grids, layers, scrolling,
   frame readings, sizing, and the boundary for StateUI-authored layouts.
 - [Controls and input](interface/controls-and-input.md) explains control
   initializers, modifiers, two-way input, text, selection, focus, and control

@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Canvas.zIndex: ✅
 Capsule.opacity: ✅
@@ -41,8 +41,9 @@ Slider.scale: ✓ read scale of Slider: the host's own transform, checked agains
 Slider.width: ✅
 Spacer.accessibilityPresence: ✅
 Spinner.pivotY: ✓ read pivotY of Spinner: the host's own transform, checked against the layer it composed itself
-Stack.opacity: ✅
-Stack.rotationY: ✓ read rotationY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.opacity: ✅
+SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityPresence: ✅
 Stepper.accessibilityRole: ✅
 Surface.accessibilityActionPerformed: ✅
 Surface.accessibilityActions: ✅
@@ -52,5 +53,9 @@ Text.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every l
 TextEditor.pivotY: ✓ read pivotY of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 TimePicker.zIndex: ✅
-WebView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-ZStack.accessibilityLabel: ✅
+WebView.accessibilityLabel: ✅
+ZStack.maximumHeight: ✅
+ZStack.maximumWidth: ✅
+ZStack.minimumHeight: ✅
+ZStack.minimumWidth: ✅
+ZStack.scaleX: ✓ read scaleX of ZStack: the host's own transform, checked against the layer it composed itself

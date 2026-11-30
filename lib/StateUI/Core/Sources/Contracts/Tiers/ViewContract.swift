@@ -165,6 +165,9 @@ public enum ViewContract: Tier {
     public static let verticalAlignment = ElementProperty<Self, Alignment>(
         "verticalAlignment", layer: .native)
 
+    /// The room this child asks of its split view along the split's axis; one share when absent.
+    public static let splitLength = ElementProperty<Self, GridLength>("splitLength", layer: .stateUI)
+
     /// The tier's own members.
-    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
+    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, splitLength, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
 }

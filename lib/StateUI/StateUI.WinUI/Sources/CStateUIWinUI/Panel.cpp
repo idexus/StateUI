@@ -10,6 +10,7 @@
 
 #include <vector>
 
+#include <winrt/Microsoft.UI.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Provider.h>
 #include <winrt/Microsoft.UI.Xaml.Media.Animation.h>
@@ -69,6 +70,32 @@ namespace {
 
         int64_t view;
 
+        bool divider = false;
+        bool adjustable = false;
+        bool vertical = false;
+        double lower = 0, upper = 0, position = 0;
+
+        void setDivider(bool shown, bool verticalLine, bool enabled, double low, double high, double current) {
+            bool cursorChanged = !divider || adjustable != enabled || verticalLine != vertical;
+            divider = true;
+            adjustable = enabled;
+            vertical = verticalLine;
+            lower = low;
+            upper = high;
+            position = current;
+            IsTabStop(enabled);
+            Visibility(shown ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+            if (!cursorChanged) return;
+            namespace input = winrt::Microsoft::UI::Input;
+            if (enabled) {
+                auto shape = verticalLine ? input::InputSystemCursorShape::SizeWestEast
+                                          : input::InputSystemCursorShape::SizeNorthSouth;
+                ProtectedCursor(input::InputSystemCursor::Create(shape));
+            } else {
+                ProtectedCursor(nullptr);
+            }
+        }
+
         /// Whether assistive technology meets none of what stands in the panel.
         bool childrenHidden = false;
 
@@ -84,7 +111,30 @@ namespace {
         return winrt::get_self<StateUIPanel>(element.as<xaml::IFrameworkElementOverrides>());
     }
 
+    struct DividerRange : winrt::implements<DividerRange, provider::IRangeValueProvider> {
+        explicit DividerRange(xaml::UIElement const &owner) : owner(owner) {}
+        bool IsReadOnly() { return !get()->adjustable; }
+        double Minimum() { return get()->lower; }
+        double Maximum() { return get()->upper; }
+        double Value() { return get()->position; }
+        double SmallChange() { return 1; }
+        double LargeChange() { return 10; }
+        void SetValue(double value) {
+            auto p = get();
+            if (p->adjustable) callbacks.valueChanged(p->view, value);
+        }
+    private:
+        winrt::weak_ref<xaml::UIElement> owner;
+        winrt::com_ptr<StateUIPanel> get() {
+            auto element = owner.get();
+            if (!element) throw winrt::hresult_error(E_FAIL);
+            return panel(element)->get_strong();
+        }
+    };
+
     IInspectable StateUIPanelPeer::GetPatternCore(peers::PatternInterface const &pattern) {
+        if (pattern == peers::PatternInterface::RangeValue && panel(Owner())->divider)
+            return winrt::make<DividerRange>(Owner());
         if (pattern == peers::PatternInterface::Invoke && hearsTaps(view)) return *this;
         if (pattern == peers::PatternInterface::Value && panel(Owner())->valued) return *this;
         return Base::GetPatternCore(pattern);
@@ -92,6 +142,8 @@ namespace {
 
     /// The control type the panel's element says it is, else a panel's own.
     peers::AutomationControlType StateUIPanelPeer::GetAutomationControlTypeCore() {
+        if (panel(Owner())->divider)
+            return panel(Owner())->adjustable ? peers::AutomationControlType::Thumb : peers::AutomationControlType::Separator;
         auto said = panel(Owner())->controlType;
         return said < 0 ? Base::GetAutomationControlTypeCore() : static_cast<peers::AutomationControlType>(said);
     }
@@ -165,6 +217,15 @@ extern "C" void stateui_winui_panel_hide_children(StateUIObjectRef handle, bool 
         panel(as<xaml::UIElement>(handle))->childrenHidden = hidden;
     } catch (...) {
         report("hiding a panel's children from assistive technology");
+    }
+}
+
+extern "C" void stateui_winui_panel_set_divider(StateUIObjectRef handle, bool shown, bool verticalLine, bool enabled,
+                                                double low, double high, double value) {
+    try {
+        panel(as<xaml::UIElement>(handle))->setDivider(shown, verticalLine, enabled, low, high, value);
+    } catch (...) {
+        report("updating a split divider");
     }
 }
 

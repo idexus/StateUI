@@ -8,6 +8,20 @@ extension AndroidRegistrations {
     /// The stacks, the grid, the ZStack and the scroller: the room a layout leaves around and between its
     /// children, and the box it paints.
     static func layouts(_ registry: Registry<AndroidView>) {
+        registry.add(SplitViewContract.self, create: { _ in AndroidSplitView() }) { split in
+            split.applies(LayoutMembers.splitMembers) { view, _ in
+                view.invalidateMeasurements()
+            }
+            split.applies(boxMembers) { view, values in applyBox(view, values) }
+            split.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
+            split.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
+            split.declares(SplitViewContract.resized)
+        }
+        registry.add(SplitDividerContract.self, create: { _ in AndroidSplitDividerView() }) { divider in
+            divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }
+            divider.declares(SplitDividerContract.contextChanged)
+        }
+
         registry.add(StackContract.self, create: { _ in AndroidStackView(orientation: .vertical) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in
                 view.orientation = values[StackContract.orientation] ?? .vertical

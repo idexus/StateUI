@@ -1,0 +1,58 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// The accepted adjustments of one live split, keyed by the renderer's panel IDs.
+@MainActor
+final class SplitSizeRecord {
+    @State private var revision = 0
+    private(set) var adjustments: [SplitAdjustment] = []
+    private var orientation: Orientation = .horizontal
+    private var panels: [ElementID: GridLength] = [:]
+
+    func listen(on node: inout Node) {
+        node.readsWhenDescribed { [self] node in
+            _ = revision
+            node.describe(SplitViewContract.adjustments, adjustments.isEmpty ? nil : adjustments)
+        }
+        node.addHandler(SplitViewContract.resized) { [self] change in
+            guard change.orientation == orientation, change.slots.allSatisfy({ panels[$0.element] == $0.declared }) else { return }
+            let next = adjustments.filter { $0.orientation != change.orientation } + [change]
+            let ordered = next.sorted { $0.orientation.rawValue < $1.orientation.rawValue }
+            if ordered != adjustments { adjustments = ordered; revision += 1 }
+        }
+    }
+
+    func reconcile(_ children: [RenderedNode], orientation: Orientation) {
+        let next = Dictionary(uniqueKeysWithValues: children.map {
+            ($0.id, $0.properties[ViewContract.splitLength.token].flatMap(GridLength.init(memberValue:)) ?? .fill)
+        })
+        let previous = panels
+        let previousAxis = self.orientation
+        panels = next
+        self.orientation = orientation
+        guard previous != next || previousAxis != orientation else { return }
+        let changedSlots = previous.keys != next.keys
+        adjustments = adjustments.compactMap { adjustment in
+            let slots = adjustment.slots.filter { slot in
+                guard let declared = next[slot.element] else { return false }
+                return adjustment.orientation != orientation || declared == slot.declared
+            }
+            let declarationsChanged = adjustment.orientation == orientation && previousAxis == orientation && previous != next
+            let slack = changedSlots || declarationsChanged || slots.count != adjustment.slots.count ? 0 : adjustment.slackWeight
+            return slots.isEmpty && slack == 0 ? nil : SplitAdjustment(orientation: adjustment.orientation, slots: slots, slackWeight: slack)
+        }
+    }
+
+    /// May clear an adjustment when a panel alone rebuilt with a different declared length.
+    func describe(in properties: inout [PropertyKey: MemberValue], previously old: MemberValue?, into patch: inout HostPatch) {
+        let member = SplitViewContract.adjustments.token
+        let value = adjustments.isEmpty ? nil : adjustments.memberValue
+        guard properties[member] != value else { return }
+        properties[member] = value
+        patch.properties[member] = value == old && !patch.fresh ? nil : value
+        if old != nil && value == nil && !patch.clearedProperties.contains(member) {
+            patch.clearedProperties.append(member)
+            patch.clearedProperties.sort()
+        }
+    }
+}

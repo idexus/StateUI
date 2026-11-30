@@ -1,4 +1,4 @@
-# revision 2.1
+# revision 4.1
 Button.language: ✅
 Canvas.language: ✅
 Capsule.language: ✅
@@ -25,6 +25,7 @@ Separator.language: ✅
 Slider.language: ✅
 Spacer.language: ✅
 Spinner.language: ✅
+SplitView.language: ✅
 Stack.language: ✅
 Stepper.language: ✅
 Surface.language: ✅

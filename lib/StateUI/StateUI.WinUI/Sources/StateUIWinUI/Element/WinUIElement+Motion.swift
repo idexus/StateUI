@@ -10,7 +10,7 @@
 extension WinUIElement {
     /// Hands a traveling layout what its children travel under, and tells it a patch reached it.
     func configureLayoutMotion() {
-        guard let layout = view as? WinUITravelingLayout else { return }
+        guard let layout = travelingLayout else { return }
 
         layout.places.travelingLayouts = host?.runtime.travelingLayouts
         layout.places.layoutMotion = element.layoutMotion
@@ -31,7 +31,7 @@ extension WinUIElement {
     /// Crosses a change of visibility by the host layer's rule; as a fade out ends, the layout closes over it.
     func crossVisibility() {
         guard let view else { return }
-        element.crossVisibility(view, closingIn: (layoutParent?.view as? WinUITravelingLayout)?.places)
+        element.crossVisibility(view, closingIn: layoutParent?.travelingLayout?.places)
     }
 }
 

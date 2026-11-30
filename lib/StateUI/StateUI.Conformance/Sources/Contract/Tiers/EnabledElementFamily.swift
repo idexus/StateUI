@@ -66,5 +66,6 @@
             },
         ] + (VisualElementFamily.written + ItemElementCases.written + MenuFamily.written + ToolbarGroupFamily.written)
             .proving(EnabledElementContract.self)
+            + Specimens.wearing(LayoutContract.self).map(VisualElementFamily.disablingItsBranch)
     }
 }

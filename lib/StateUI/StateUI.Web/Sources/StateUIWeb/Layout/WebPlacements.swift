@@ -44,7 +44,7 @@ final class WebPlacements {
         let standing = reading.flatMap { layout in
             layout.children.filter { $0.traveling == nil && !$0.isReleased }.map { (layout, $0) }
         }
-        let places = WebRelay.places(standing.map { ($0.0.node, $0.1.node) })
+        let places = WebRelay.places(standing.map { ($0.0.childContainer.node, $0.1.node) })
         for ((_, child), place) in zip(standing, places) { child.slot = child.frame(laidOut: place) }
     }
 
@@ -91,13 +91,14 @@ final class WebPlacements {
                 // Where a standing child stood is where its place sets out from.
                 if child.traveling == nil { child.traveling = child.slot }
                 child.clearSizeOverride()
-                pairs.append((layout.node, child.node))
+                pairs.append((layout.childContainer.node, child.node))
             }
         }
         var read = WebRelay.places(pairs)[...]
         for layout in layouts {
             let room = read.removeFirst()
-            layout.places.begin(width: room?.width ?? 0, height: room?.height ?? 0)
+            layout.places.begin(width: room?.width ?? 0, height: room?.height ?? 0,
+                                underHand: (layout as? WebSplitView)?.underHand ?? false)
             for (index, child) in layout.children.enumerated() {
                 child.slot = child.frame(laidOut: read.removeFirst())
                 moved[ObjectIdentifier(child)] = child

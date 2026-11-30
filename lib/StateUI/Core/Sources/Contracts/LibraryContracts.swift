@@ -78,7 +78,7 @@
         TabViewContract.self, TextEditorContract.self, TextFieldContract.self, TimePickerContract.self,
         TitleViewContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self, ToolbarLabelContract.self,
         ToolbarToggleContract.self,
-        StackContract.self, WebViewContract.self,
+        SplitDividerContract.self, SplitViewContract.self, StackContract.self, WebViewContract.self,
         WindowContract.self, ZStackContract.self,
     ]
 

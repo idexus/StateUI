@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 13.1
 Grid.clipsContent: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
@@ -7,6 +7,10 @@ MotionLayout.clipsContent: ✅
 MotionLayout.ignoresSafeArea: ✅
 MotionLayout.layoutBodies: ✅
 MotionLayout.letsInputThrough: ✅
+SplitView.clipsContent: ✅
+SplitView.ignoresSafeArea: ✅
+SplitView.layoutBodies: ✅
+SplitView.letsInputThrough: ✅
 Stack.clipsContent: ✅
 Stack.ignoresSafeArea: ✅
 Stack.layoutBodies: ✅

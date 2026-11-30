@@ -42,6 +42,7 @@ extension Differ {
     /// The places a layout gives its children, by the layout giving them - made once, asked of every child.
     private static let placements: [(layout: NodeType, members: [PropertyKey])] = [
         (.grid, [.gridRow, .gridColumn, .gridRowSpan, .gridColumnSpan]),
+        (.splitView, [.splitLength]),
         (.zStack, [.area]),
     ]
 }

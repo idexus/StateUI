@@ -1,4 +1,4 @@
-# revision 34.4
+# revision 36.4
 Button.accessibilityPresence: ✅
 Button.opacity: ✅
 Canvas.layoutFrame: ✅
@@ -54,8 +54,9 @@ Slider.translationY: ✅
 Spacer.accessibilityHeading: ✅
 Spinner.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Spinner.accessibilityActions: – UI Automation offers no action of an application's own words.
-Stack.accessibilityHint: ✅
-Stack.translationX: ✅
+SplitView.accessibilityHint: ✅
+SplitView.translationX: ✅
+Stack.tooltip: ✅
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.pivotY: ✅
@@ -71,7 +72,8 @@ TextField.accessibilityPresence: ✅
 TextField.opacity: ✅
 TimePicker.layoutFrame: ✅
 TimePicker.rotationX: ✓ read rotationX of TimePicker: the host's own tip, checked against the projection it laid on the element
-WebView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-ZStack.height: ✅
-ZStack.layoutDirection: ✓ read layoutDirection of ZStack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-ZStack.width: ✅
+WebView.height: ✅
+WebView.layoutDirection: ✓ read layoutDirection of WebView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+WebView.width: ✅
+ZStack.presentationFrame: ✅
+ZStack.rotationY: ✓ read rotationY of ZStack: the host's own tip, checked against the projection it laid on the element

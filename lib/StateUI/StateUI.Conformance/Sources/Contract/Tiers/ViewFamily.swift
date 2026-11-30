@@ -19,7 +19,7 @@
     public static var cases: [ConformanceCase] {
         Specimens.wearing(ViewContract.self).flatMap { element in
             [
-                margined(element), drawn(element), sampled(element), aligned(element), inArea(element), inCell(element), acrossCells(element),
+                margined(element), drawn(element), sampled(element), aligned(element), inArea(element), inCell(element), acrossCells(element), sizedInSplit(element),
                 tapped(element), pressedAsAButton(element), longPressed(element), longPressedAfterItsTime(element), panned(element), moved(element), pressedByItself(element), taken(element), held(element), thrown(element), pressTakenAway(element), takenFromTheHand(element), swiped(element), pinched(element), rotated(element), pointed(element),
                 dragged(element), droppedOn(element), filesDroppedOn(element), bodied(element), entered(element), joined(element), left(element), returned(element), shared(element), sharedInItsScope(element),
             ]

@@ -42,6 +42,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
 
     /// The long press, while the view listens for one, and UIKit's own time, which a view saying none waits.
     private var hold: UILongPressGestureRecognizer?
+    private var pointerPressByFinger = false
     private static let platformLongPress = UILongPressGestureRecognizer().minimumPressDuration
 
     /// The place in its quick run of the tap the tap recognizer follows, as the touch counts it.
@@ -178,8 +179,8 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
 
     @objc func pressed(_ recognizer: UILongPressGestureRecognizer) {
         switch recognizer.state {
-        case .began: tell(.pointer(.pointerPressed, location(of: recognizer)))
-        case .ended, .cancelled: tell(.pointer(.pointerReleased, location(of: recognizer)))
+        case .began: tell(.pointer(.pointerPressed, location(of: recognizer), byFinger: pointerPressByFinger))
+        case .ended, .cancelled: tell(.pointer(.pointerReleased, location(of: recognizer), byFinger: pointerPressByFinger))
         default: break
         }
     }
@@ -320,6 +321,10 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     // MARK: - Recognizers together
 
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        if recognizer.state == .possible, recognizer is UILongPressGestureRecognizer,
+           recognizers[.pointer]?.contains(where: { $0 === recognizer }) == true {
+            pointerPressByFinger = touch.type == .direct
+        }
         if recognizer is UITapGestureRecognizer { tapRun = max(1, touch.tapCount) }
         if recognizer is UIKitPressRecognizer { return pressIsOwn(touch.view) }
         return true
@@ -347,6 +352,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     func gestureRecognizer(
         _ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
     ) -> Bool {
+        if dividerDrag(recognizer, precedes: other) { return false }
         // A scroll takes the press: its pan recognized, the press fails and is told taken away.
         if recognizer is UIKitPressRecognizer || other is UIKitPressRecognizer {
             let another = recognizer is UIKitPressRecognizer ? other : recognizer
@@ -366,11 +372,18 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     func gestureRecognizer(
         _ recognizer: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer
     ) -> Bool {
+        if dividerDrag(recognizer, precedes: other) { return true }
         if recognizer === handPan || recognizer === handWheel, let scroller = other.view as? UIScrollView,
            other === scroller.panGestureRecognizer {
             return true
         }
         return recognizer is UIPanGestureRecognizer && isSwipeBack(other)
+    }
+
+    private func dividerDrag(_ recognizer: UIGestureRecognizer, precedes other: UIGestureRecognizer) -> Bool {
+        guard let divider = view as? UIKitSplitDivider, recognizer === recognizers[.drags]?.first,
+              let scroller = other.view as? UIScrollView, other === scroller.panGestureRecognizer else { return false }
+        return divider.isDescendant(of: scroller)
     }
 
     /// Whether `other` is the view's own tap or drag, which a long press keeps from it.

@@ -15,9 +15,10 @@ extension Differ {
         of previous: RenderedNode?,
         node: Node,
         into patch: inout HostPatch,
-        pagePlacer: NodeType? = nil
+        pagePlacer: NodeType? = nil,
+        splitSizes: SplitSizeRecord? = nil
     ) -> [RenderedNode] {
-        let matching = ChildMatching(previous?.children ?? [])
+        let matching = ChildMatching(previous?.children ?? [], under: node.type)
         // What stands its children where a page stands: itself, or for an anchor what stands the anchor there.
         let placer = NodeType.pagePositions.contains(node.type) ? node.type : node.type == .anchor ? pagePlacer : nil
         var children: [RenderedNode] = []
@@ -40,6 +41,10 @@ extension Differ {
             patches.append(childPatch)
         }
 
+        if let splitSizes {
+            insertSplitDividers(in: node, children: &children, patches: &patches, sizes: splitSizes,
+                               matching: matching, under: patch.id)
+        }
         arranged(children, patches, after: matching, into: &patch)
         return children
     }
@@ -47,7 +52,7 @@ extension Differ {
     /// The child `written` at `index` as the walk goes on with it: its identity - its own, its builder path's, its
     /// position's - and the rendered element it continues, matched by `matching`.
     @inline(never)
-    private func identified(
+    func identified(
         _ written: Node, at index: Int, by matching: ChildMatching, under holder: ElementID
     ) -> (id: ElementID, match: RenderedNode?, node: Node) {
         // A repeated identity takes a stable variant: the value and its occurrence.
@@ -174,9 +179,9 @@ final class ChildMatching {
     var unkeyedSoFar = 0
     var identitiesSeen: [AuthoredIdentity: Int] = [:]
 
-    init(_ rendered: [RenderedNode]) {
+    init(_ rendered: [RenderedNode], under parent: NodeType) {
         self.rendered = rendered
-        unkeyed = rendered.filter { $0.key == nil }
+        unkeyed = rendered.filter { $0.key == nil && (parent != .splitView || $0.type != .splitDivider) }
         for child in rendered {
             if let identity = child.identity, byIdentity[identity] == nil {
                 byIdentity[identity] = child

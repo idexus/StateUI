@@ -940,6 +940,26 @@ swift.conformance Spinner: StateUI.VisualElement
 swift.conformance Spinner: StateUI.VisualElementProperties
 swift.conformance SpinnerContract: StateUI.Contract
 swift.conformance SpinnerContract: StateUI.ElementContract
+swift.conformance SplitDividerContext: StateUI.HostRepresentable
+swift.conformance SplitDividerContract: StateUI.Contract
+swift.conformance SplitDividerContract: StateUI.ElementContract
+swift.conformance SplitView: StateUI.AutomationElement
+swift.conformance SplitView: StateUI.BorderElement
+swift.conformance SplitView: StateUI.Element
+swift.conformance SplitView: StateUI.ElementView
+swift.conformance SplitView: StateUI.KeyboardElement
+swift.conformance SplitView: StateUI.LayoutProperties
+swift.conformance SplitView: StateUI.ModifiableElement
+swift.conformance SplitView: StateUI.PaddingElement
+swift.conformance SplitView: StateUI.PropertyContainer
+swift.conformance SplitView: StateUI.SplitViewProperties
+swift.conformance SplitView: StateUI.StyleTarget
+swift.conformance SplitView: StateUI.ViewProperties
+swift.conformance SplitView: StateUI.VisualElement
+swift.conformance SplitView: StateUI.VisualElementProperties
+swift.conformance SplitViewContract: StateUI.Contract
+swift.conformance SplitViewContract: StateUI.ElementContract
+swift.conformance SplitViewProperties: StateUI.PropertyContainer
 swift.conformance Stack: StateUI.AutomationElement
 swift.conformance Stack: StateUI.BorderElement
 swift.conformance Stack: StateUI.Element
@@ -1056,6 +1076,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target == Image
 swift.conformance Styling: StateUI.PropertyContainer where Target == Map
 swift.conformance Styling: StateUI.PropertyContainer where Target == Rectangle
 swift.conformance Styling: StateUI.PropertyContainer where Target == ScrollView
+swift.conformance Styling: StateUI.PropertyContainer where Target == SplitView
 swift.conformance Styling: StateUI.PropertyContainer where Target == Stepper
 swift.conformance Styling: StateUI.PropertyContainer where Target == Text
 swift.conformance Styling: StateUI.PropertyContainer where Target == TextEditor
@@ -1069,6 +1090,7 @@ swift.conformance Styling: StateUI.ScrollViewProperties where Target == ScrollVi
 swift.conformance Styling: StateUI.ShapeProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : Shape, Target : StyleTarget
+swift.conformance Styling: StateUI.SplitViewProperties where Target == SplitView
 swift.conformance Styling: StateUI.StackProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.StepperProperties where Target == Stepper
 swift.conformance Styling: StateUI.SubmitElement where Target : StyleTarget, Target : SubmitElement
@@ -1633,6 +1655,7 @@ swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
 swift.init SidebarViewPane.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)
+swift.init SplitDividerContext.init(memberValue:): init?(memberValue: MemberValue)
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -2112,6 +2135,17 @@ swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Spinner.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
+swift.method SplitView.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method SplitView.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method SplitView.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method SplitView.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method SplitView.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method SplitView.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method SplitView.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method SplitView.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method SplitView.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method SplitView.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method SplitView.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method Stack.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Stack.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Stack.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2496,6 +2530,9 @@ swift.property Spacer.node: @MainActor var node: Node
 swift.property Spacer.nodes: @MainActor var nodes: [Node] { get }
 swift.property Spinner.node: @MainActor var node: Node
 swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
+swift.property SplitDividerContext.memberValue: var memberValue: MemberValue { get }
+swift.property SplitView.node: @MainActor var node: Node
+swift.property SplitView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Stack.node: @MainActor var node: Node
 swift.property Stack.nodes: @MainActor var nodes: [Node] { get }
 swift.property StateChoice.carried: var carried: CarriedForm { get }
@@ -2598,6 +2635,7 @@ swift.protocol RefreshElement: @MainActor protocol RefreshElement : View
 swift.protocol ScrollViewProperties: @MainActor protocol ScrollViewProperties : PropertyContainer
 swift.protocol ShapeProperties: @MainActor protocol ShapeProperties : ViewProperties
 swift.protocol ShortcutElement: @MainActor protocol ShortcutElement : PropertyContainer
+swift.protocol SplitViewProperties: @MainActor protocol SplitViewProperties : PropertyContainer
 swift.protocol StackElement: @MainActor protocol StackElement : Layout, StackProperties
 swift.protocol StackProperties: @MainActor protocol StackProperties : LayoutProperties
 swift.protocol StateChoice: protocol StateChoice : LaneValue, RawRepresentable where Self.RawValue == Int32
@@ -2810,6 +2848,8 @@ swift.type.method SelectionMode.list(from:): static func list(from value: Member
 swift.type.method SelectionMode.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SidebarViewPane.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SidebarViewPane.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SplitDividerContext.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SplitDividerContext.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SubmitLabel.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SubmitLabel.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3310,6 +3350,19 @@ swift.type.property SpinnerContract.members: static let members: [any ContractMe
 swift.type.property SpinnerContract.nodeType: static let nodeType: NodeType
 swift.type.property SpinnerContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property SpinnerContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property SplitDividerContract.layer: static let layer: ElementLayer
+swift.type.property SplitDividerContract.layer: static var layer: ElementLayer { get }
+swift.type.property SplitDividerContract.members: static let members: [any ContractMember]
+swift.type.property SplitDividerContract.nodeType: static let nodeType: NodeType
+swift.type.property SplitDividerContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property SplitDividerContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property SplitView.nodeType: @MainActor static var nodeType: NodeType { get }
+swift.type.property SplitViewContract.layer: static let layer: ElementLayer
+swift.type.property SplitViewContract.layer: static var layer: ElementLayer { get }
+swift.type.property SplitViewContract.members: static let members: [any ContractMember]
+swift.type.property SplitViewContract.nodeType: static let nodeType: NodeType
+swift.type.property SplitViewContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property SplitViewContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Stack.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property StackContract.layer: static let layer: ElementLayer
 swift.type.property StackContract.layer: static var layer: ElementLayer { get }

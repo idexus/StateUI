@@ -14,7 +14,7 @@ extension MountedElement {
         VisualElementContract.maximumWidth.token, VisualElementContract.maximumHeight.token,
         .isVisible,
         .gridRow, .gridColumn, .gridRowSpan, .gridColumnSpan,
-        .area,
+        .area, ViewContract.splitLength.token,
     ]
 
     /// The properties drawn without changing any measurement; any other one measures the element again.

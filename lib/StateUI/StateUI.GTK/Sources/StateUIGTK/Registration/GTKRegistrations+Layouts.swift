@@ -8,6 +8,19 @@ extension GTKRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, the box it
     /// paints, and whether a click beside its children goes on to what is under it.
     static func layouts(_ registry: Registry<GTKView>) {
+        registry.add(SplitViewContract.self, create: { _ in GTKSplitView() }) { split in
+            split.applies(LayoutMembers.splitMembers) { view, _ in
+                view.invalidateMeasurements()
+            }
+            split.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
+            split.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
+            split.declares(SplitViewContract.resized)
+        }
+        registry.add(SplitDividerContract.self, create: { _ in GTKSplitDividerView() }) { divider in
+            divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }
+            divider.declares(SplitDividerContract.contextChanged)
+        }
+
         registry.add(StackContract.self, create: { _ in GTKStackView(orientation: .vertical) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in
                 view.orientation = values[StackContract.orientation] ?? .vertical

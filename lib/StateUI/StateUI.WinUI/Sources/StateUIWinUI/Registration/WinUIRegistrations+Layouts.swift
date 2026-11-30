@@ -8,6 +8,18 @@ extension WinUIRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, and the box
     /// it paints.
     static func layouts(_ registry: Registry<WinUIView>) {
+        registry.add(SplitViewContract.self, create: { _ in WinUISplitView() }) { split in
+            split.applies(LayoutMembers.splitMembers) { view, _ in
+                view.invalidateMeasurements()
+            }
+            split.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
+            split.declares(SplitViewContract.resized)
+        }
+        registry.add(SplitDividerContract.self, create: { _ in WinUISplitDividerView() }) { divider in
+            divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }
+            divider.declares(SplitDividerContract.contextChanged)
+        }
+
         registry.add(StackContract.self, create: { _ in WinUIStackView(orientation: .vertical) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in
                 view.orientation = values[StackContract.orientation] ?? .vertical

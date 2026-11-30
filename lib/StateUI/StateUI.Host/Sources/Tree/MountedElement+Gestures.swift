@@ -12,6 +12,8 @@ extension MountedElement {
     /// one pointer; one asking for more is not recognized.
     public var hearing: Hearing {
         var hearing: Hearing = []
+        if type == SplitDividerContract.nodeType { hearing.formUnion([.drags, .pointer]) }
+        if type == SplitViewContract.nodeType { hearing.insert(.pointer) }
         if handler(.tapped) != nil { hearing.insert(.taps) }
         if handler(.longPressed) != nil { hearing.insert(.longPresses) }
         if Self.pointerEvents.contains(where: { handler($0) != nil }) { hearing.insert(.pointer) }
@@ -71,7 +73,8 @@ extension MountedElement {
         switch input {
         case .press(let phase, let at, let size, let byFinger) where phase != .began:
             return .press(.cancelled, at: at, size: size, byFinger: byFinger)
-        case .drag(let phase, let x, let y, let from) where phase != .began && panUnderWay:
+        case .drag(let phase, let x, let y, let from)
+                where phase != .began && (panUnderWay || parent?.splitPresentation?.drag?.handle == mount):
             return .drag(.cancelled, x: x, y: y, from: from)
         case .pinch(let phase, _, let at) where phase != .began && (pinchFromStart != nil || hearsFingers):
             return .pinch(.cancelled, scale: 1, at: at)
@@ -94,6 +97,8 @@ extension MountedElement {
     /// What the view heard, as its events; whether it took it.
     @discardableResult
     private func take(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
+        if type == SplitDividerContract.nodeType,
+           parent?.splitPresentation?.hear(input, on: self, in: runtime) == true { return true }
         switch input {
         case .press(let phase, let point, let size, let byFinger):
             if phase == .began { tapTaken = false }
@@ -116,6 +121,9 @@ extension MountedElement {
             pressed(.cancelled, over: false, in: runtime)
             send(.longPressed, [], in: runtime)
         case .pointer(let event, let point, let byFinger):
+            if let split = enclosing(type: SplitViewContract.nodeType)?.splitPresentation {
+                split.pointer(event, over: self, finger: byFinger)
+            }
             // Design: docs/design/host/runtime.md#a-finger-hovers-over-nothing
             if byFinger, [.pointerEntered, .pointerMoved, .pointerExited].contains(event) { return false }
             // A move to where the pointer stands is no move: a toolkit tells one after a layout under a still pointer.

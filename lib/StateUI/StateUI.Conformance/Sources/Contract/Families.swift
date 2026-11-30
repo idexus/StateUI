@@ -19,6 +19,8 @@
         DatePickerFamily.self,
         EllipseFamily.self,
         GridFamily.self,
+        SplitDividerFamily.self,
+        SplitViewFamily.self,
         StackFamily.self,
         ImageFamily.self,
         TextFamily.self,

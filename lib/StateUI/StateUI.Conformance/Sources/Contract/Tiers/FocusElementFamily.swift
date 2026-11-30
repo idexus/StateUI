@@ -10,7 +10,7 @@
     public static let name = "FocusElement"
 
     public static var cases: [ConformanceCase] {
-        Specimens.wearing(FocusElementContract.self).map(focused)
+        Specimens.wearing(FocusElementContract.self).map { $0 == SplitDividerContract.name ? focusesTheDivider : focused($0) }
     }
 
     /// The keyboard put on the element is heard coming, and heard going as it is taken off. One that refuses it on a

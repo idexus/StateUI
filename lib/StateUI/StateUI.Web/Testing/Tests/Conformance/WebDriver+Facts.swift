@@ -31,7 +31,7 @@ extension WebDriver {
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")
         guard let parent = (layout.native as? WebElement)?.view else { throw cannot }
-        try WebBrowser.run("window.stateuiLayout = e", on: parent.node)
+        try WebBrowser.run("window.stateuiLayout = e", on: (parent as? WebLayoutView)?.childContainer.node ?? parent.node)
         return try layout.presentedChildren.map { child in
             guard let node = (child.native as? WebElement)?.view?.node else { throw cannot }
             let key = try numbers("""

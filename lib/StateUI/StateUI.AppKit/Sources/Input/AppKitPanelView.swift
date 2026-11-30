@@ -49,6 +49,8 @@ class AppKitPanelView: NSView {
         (ignoresInput, transparencyReachesChildren)
     }
 
+    var passesBesideChildren: Bool { ignoresInput && !transparencyReachesChildren }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard ignoresInput else { return hitPassingIgnored(point) }
         guard !transparencyReachesChildren else { return nil }

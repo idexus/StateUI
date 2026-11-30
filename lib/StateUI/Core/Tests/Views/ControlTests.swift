@@ -276,6 +276,14 @@ final class ControlTests: XCTestCase {
                     .lineWidth(1)),
 
             ControlCase("Separator", source: "Separator.swift", Separator()),
+            ControlCase("SplitView", source: "SplitView.swift",
+                SplitView(.horizontal) { Text("One").splitLength(.automatic); Text("Two") }
+                    .dividerThickness(8)
+                    .setValue(SplitViewContract.adjustments, [SplitAdjustment(orientation: .horizontal, slots: [], slackWeight: 1)])
+                    .divider { _ in Capsule().fill(Color.gray) }),
+            ControlCase("SplitDivider", source: "SplitDivider.swift",
+                SplitDivider(after: .named("one"), direction: .vertical, thickness: 8,
+                             drivenThickness: nil, appearance: nil).body),
 
             ControlCase("Grid", source: "Grid.swift",
                 Grid {

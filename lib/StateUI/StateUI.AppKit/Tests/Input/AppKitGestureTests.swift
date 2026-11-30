@@ -11,6 +11,18 @@ import XCTest
 
 @MainActor
 final class AppKitGestureTests: XCTestCase {
+    func testPointerTrackingAreaOwnerHandlesTheAppKitTrackingSelectors() {
+        let view = NSView(frame: NSRect(x: 0, y: 0, width: 40, height: 20))
+        let pointer = AppKitPointerRecognizer(onHeard: { _ in })
+        pointer.install(on: view)
+        defer { pointer.detach() }
+        XCTAssertTrue(view.trackingAreas.contains { $0.owner === pointer })
+        for selector in [#selector(NSResponder.mouseEntered(with:)), #selector(NSResponder.mouseExited(with:)),
+                         #selector(NSResponder.mouseMoved(with:))] {
+            XCTAssertTrue(pointer.responds(to: selector), NSStringFromSelector(selector))
+        }
+    }
+
     @MainActor
     func testRemovingPointerEventsDetachesTheNativeRecognizer() throws {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)

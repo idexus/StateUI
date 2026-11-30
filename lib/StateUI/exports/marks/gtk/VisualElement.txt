@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -857,6 +857,39 @@ Spinner.translationX: ✓ read translationX of Spinner: the host's own transform
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform: GTK reads back no part of one
 Spinner.width: ✅
 Spinner.zIndex: ✅
+SplitView.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
+SplitView.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
+SplitView.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
+SplitView.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+SplitView.accessibilityHint: ✅
+SplitView.accessibilityLabel: ✅
+SplitView.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
+SplitView.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
+SplitView.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
+SplitView.height: ✅
+SplitView.ignoresInput: ✅
+SplitView.isVisible: ✅
+SplitView.layoutDirection: ✅
+SplitView.layoutFrame: ✅
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.minimumHeight: ✅
+SplitView.minimumWidth: ✅
+SplitView.opacity: ✅
+SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.presentationFrame: ✅
+SplitView.rotation: ✓ read rotation of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.scale: ✓ read scale of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.scaleX: ✓ read scaleX of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.scaleY: ✓ read scaleY of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.tooltip: ✅
+SplitView.translationX: ✓ read translationX of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.translationY: ✓ read translationY of SplitView: the host's own transform: GTK reads back no part of one
+SplitView.width: ✅
+SplitView.zIndex: ✅
 Stack.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Stack.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Stack.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

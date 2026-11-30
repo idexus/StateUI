@@ -15,6 +15,10 @@
     /// The element's instance number, which its animations are filed under.
     public let mount: UInt64
 
+    /// The shared measurement and input of this split, for the life of its mount.
+    public private(set) lazy var splitPresentation: SplitPresentation? =
+        type == SplitViewContract.nodeType ? SplitPresentation(self) : nil
+
     /// The element that holds this one.
     public private(set) weak var parent: MountedElement?
 

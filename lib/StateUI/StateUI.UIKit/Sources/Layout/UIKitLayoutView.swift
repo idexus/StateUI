@@ -26,7 +26,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
 
     /// The views of children kept as they leave, by their mounts: drawn where they stood, and no item's; and every
     /// view the layout presents, by mount, in the order they stand.
-    private var leaving: [(mount: UInt64, view: UIView)] = []
+    private(set) var leaving: [(mount: UInt64, view: UIView)] = []
     private var presented: [UInt64] = []
 
     /// What the layout says once it has placed its children: whoever reads a frame may have moved.
@@ -103,7 +103,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
 
     /// Stands the children again where their host changed - the box's interactive glass came or went - their order
     /// otherwise left as it is.
-    private func followChildrenHost() {
+    func followChildrenHost() {
         let host = childrenHost
         guard items.contains(where: { $0.view.superview !== host }) else { return }
         standChildren()
@@ -119,13 +119,20 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     /// they stand otherwise - a run's ranks where `placements` say them, each kept view after the one it stood after.
     /// Design: docs/design/host/layout.md#drawing-order
     func standInDrawingOrder(placedBy placements: [HostPlacement]) {
-        let mounts = leaving.isEmpty ? items.map(\.mount) : presented
         var views: [UInt64: UIView] = [:]
         for item in items { views[item.mount] = item.view }
         for kept in leaving { views[kept.mount] = kept.view }
         let host = childrenHost
-        let ordered = places.drawingOrder(of: mounts, kept: Set(leaving.map(\.mount)), placedBy: placements)
-            .compactMap { views[mounts[$0]] }.filter { $0.superview === host }
+        let ordered = mountsInDrawingOrder(placedBy: placements).compactMap { views[$0] }.filter { $0.superview === host }
+        stand(ordered, in: host)
+    }
+
+    func mountsInDrawingOrder(placedBy placements: [HostPlacement]) -> [UInt64] {
+        let mounts = leaving.isEmpty ? items.map(\.mount) : presented
+        return places.drawingOrder(of: mounts, kept: Set(leaving.map(\.mount)), placedBy: placements).map { mounts[$0] }
+    }
+
+    func stand(_ ordered: [UIView], in host: UIView) {
         let wanted = Set(ordered.map(ObjectIdentifier.init))
         guard host.subviews.filter({ wanted.contains(ObjectIdentifier($0)) }) != ordered else { return }
         for view in ordered { host.bringSubviewToFront(view) }
@@ -161,6 +168,9 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     /// Stands every child in `bounds`, by this layout's arithmetic.
     func arrange(in bounds: Rect) {}
 
+    /// Whether child placement is driven directly by the user's hand.
+    var placingUnderHand: Bool { false }
+
     /// The size the layout is bound for while its place travels: its children stand there meanwhile, as they will
     /// once it lands, its own box traveling around them. Design: docs/design/host/motion.md#a-layout-bound-for-a-size
     var arrangementRoom: CGSize? {
@@ -172,7 +182,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
         box.paint(on: self)
         followChildrenHost()
         let room = arrangementRoom ?? bounds.size
-        places.begin(width: room.width, height: room.height)
+        places.begin(width: room.width, height: room.height, underHand: placingUnderHand)
         arrange(in: Rect(x: 0, y: 0, width: room.width, height: room.height))
         laidOut?()
     }

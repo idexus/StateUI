@@ -11,8 +11,12 @@ extension WinUIElement {
         view?.setDirection(element.layoutDirection)
     }
 
+    var travelingLayout: WinUITravelingLayout? {
+        (view as? WinUISplitView)?.panes ?? view as? WinUITravelingLayout
+    }
+
     func orderChildren() {
-        (view as? WinUITravelingLayout)?.orderChildren()
+        travelingLayout?.orderChildren()
     }
 
     /// Hands a layout its children's items, in order - a page's slots furnish it and stand in none of its room - and
@@ -25,8 +29,15 @@ extension WinUIElement {
         let arranged = element.arrangedChildren.map(\.winUI)
         let layout = view as? WinUILayoutView
         layout?.direction = element.layoutDirection
+        if let split = view as? WinUISplitView {
+            split.split = element.splitPresentation
+        }
+        if let divider = view as? WinUISplitDividerView {
+            divider.owner = element
+            divider.runtime = host?.runtime
+        }
         if keepsExits {
-            layout?.keep(leavingViews(), presented: element.presentedMounts { $0.winUI.layoutItem?.mount }.mounts)
+            travelingLayout?.keep(leavingViews(), presented: element.presentedMounts { $0.winUI.layoutItem?.mount }.mounts)
         }
         layout?.setItems(arranged.compactMap(\.layoutItem))
     }
@@ -38,6 +49,10 @@ extension WinUIElement {
         element.presentedChildren.filter { $0.lifecycle == .exiting }.compactMap { child in
             guard let view = child.winUI.view else { return nil }
             view.setIgnoresInput(child.ignoresInput)
+            if let viewport = (self.view as? WinUISplitView)?.panes.viewports[child.mount]?.viewport {
+                viewport.setIgnoresInput(true)
+                viewport.setAccessibility(child.accessibilityDescription)
+            }
             view.setAccessibility(child.accessibilityDescription)
             return (child.mount, view)
         }
@@ -46,7 +61,7 @@ extension WinUIElement {
     /// A stack, a grid and a ZStack keep a child that left: its view stands until the tree releases it.
     /// Design: docs/design/platforms/winui/layout.md#a-view-kept-as-it-leaves
     var keepsExits: Bool {
-        view is WinUITravelingLayout
+        travelingLayout != nil
     }
 
     /// A label's spans as runs of its words (`MountedElement.textRuns`); without spans, its own words, once the runs
@@ -67,7 +82,7 @@ extension WinUIElement {
     /// layout's program asks of a child.
     func measured(width: Double?, height: Double?) -> HostChildSize {
         guard let item = layoutItem else { return HostChildSize(size: .zero, firstBaseline: nil) }
-        return HostChildSize(size: item.size(offered: width), firstBaseline: item.firstBaseline(offered: width))
+        return HostChildSize(size: item.size(offered: width, height: height), firstBaseline: item.firstBaseline(offered: width))
     }
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.

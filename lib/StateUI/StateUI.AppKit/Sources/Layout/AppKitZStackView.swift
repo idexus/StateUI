@@ -8,7 +8,7 @@ import AppKit
 
 /// A ZStack: its children one over another, each in its area, or where a motion layout's placements put it.
 @MainActor
-final class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
+class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     AppKitMeasurementCaching {
     let measurements = MeasurementCache()
     var placements: HostPlacements? {

@@ -1,4 +1,4 @@
-# revision 34.4
+# revision 36.4
 Button.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Button.accessibilityActions: – UI Automation offers no action of an application's own words.
 Canvas.accessibilityPresence: ✅
@@ -55,8 +55,10 @@ Spacer.accessibilityRole: ✅
 Spacer.translationY: ✅
 Spinner.accessibilityHeading: ✅
 Spinner.scaleX: ✅
-Stack.layoutFrame: ✅
-Stack.rotationX: ✓ read rotationX of Stack: the host's own tip, checked against the projection it laid on the element
+SplitView.layoutFrame: ✅
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own tip, checked against the projection it laid on the element
+Stack.accessibilityHint: ✅
+Stack.translationX: ✅
 Stepper.accessibilityHeading: ✅
 Surface.accessibilityValue: ✅
 Switch.maximumHeight: ✅
@@ -70,6 +72,7 @@ TextField.accessibilityActionPerformed: – UI Automation offers no action of an
 TextField.accessibilityActions: – UI Automation offers no action of an application's own words.
 TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 TimePicker.opacity: ✅
-WebView.accessibilityLabel: ✅
-WebView.scaleY: ✅
-ZStack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+WebView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+ZStack.height: ✅
+ZStack.layoutDirection: ✓ read layoutDirection of ZStack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+ZStack.width: ✅

@@ -32,9 +32,9 @@ extension WebElement: ViewFrameReporter {
         let laid = WebRelay.box(of: view.node)
         let box = view.frame(laidOut: laid) ?? laid
         let content = host.contentBox
-        return MountedElement.frameNumbers(
+        return element.frameInSplit(MountedElement.frameNumbers(
             place: placeStanding ?? placeAsDrawn(box), corner: windowCorner ?? Point(x: box.x, y: box.y),
-            content: Point(x: content.x, y: content.y))
+            content: Point(x: content.x, y: content.y)))
     }
 
     /// Where the top left corner of the view's laid-out rectangle stands on the page, no transform in it.
@@ -43,7 +43,9 @@ extension WebElement: ViewFrameReporter {
         element.cornerInWindow(
             toolkit: { ($0.native as? WebElement)?.cornerAsDrawn },
             place: { ($0.native as? WebElement)?.placeStanding.map { Point(x: $0.x, y: $0.y) } },
-            scrolled: { ($0.native as? WebElement)?.view.map { WebRelay.scroll(of: $0.node) } ?? .zero })
+            scrolled: { ($0.native as? WebElement)?.view.map {
+                WebRelay.scroll(of: ($0 as? WebSplitView)?.viewport.node ?? $0.node)
+            } ?? .zero })
     }
 
     /// Where the view's place stands now in the layout placing it: on its way where it travels - the browser lays
@@ -64,8 +66,9 @@ extension WebElement: ViewFrameReporter {
     /// Where the view stands in the layout placing it, as that layout laid it out - no transform in it, and its place
     /// in a scroller's content as it scrolls; nil where the page lays out no such place.
     var placeInLayout: Rect? {
+        if let split = layoutParent?.view as? WebSplitView, let frame = split.contentFrame(of: element.mount) { return frame }
         guard let view, let layout = layoutParent?.view,
-              let place = WebRelay.places([(layout.node, view.node)]).first ?? nil else { return nil }
+              let place = WebRelay.places([((layout as? WebLayoutView)?.childContainer.node ?? layout.node, view.node)]).first ?? nil else { return nil }
         return view.frame(laidOut: place) ?? place
     }
 

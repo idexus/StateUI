@@ -269,6 +269,37 @@ stroke, GTK's separator - turned to run down a row - and the document's rule
 on the Web. A hairline is one pixel, a third of a point on a dense screen, so
 a test reads its thickness unrounded.
 
+## Resizable splits
+
+`SplitView` places its children in reading order. The renderer matches the
+children first, then places a semantic divider after each panel that has a
+successor. A divider follows its preceding child's identity. The host resolves
+its next visible neighbor at layout time. The patch order is also the logical
+order for navigation and accessibility.
+
+`SplitSizing` allocates the length left after padding and visible gaps. Fixed
+slots reserve their length. Automatic slots use the panel's measured size.
+Proportional slots share the rest by weight, redistributing room from shares
+that reach a limit. An unbounded offer uses natural lengths. A pane that
+cannot fit in a fixed slot scrolls locally. The split scrolls when the slots
+themselves need more room. Each viewport belongs to the mounted pane through
+resizing and axis changes.
+
+`SplitPresentation` owns one interaction across the hosts. A drag previews a
+delta against the allocation at pointer down. Only adjacent panes exchange
+length. Physical movement is converted to logical movement once, including
+in a horizontal right-to-left layout. The native views follow the hand
+directly. Release commits a single adjustment to the renderer. Cancellation
+restores the committed allocation. The renderer remembers adjustments by pane
+identity and axis. Programmatic placement uses the layout's regular motion.
+
+The visible divider occupies the declared thickness. `SplitDividerInfo`
+derives its wider hit area within the neighboring slots and the rectangle of
+the native rule. A custom decoration is centered, clipped and hidden from
+accessibility inside the same handle. The handle keeps focus and exposes the
+allowed range. Each custom drawing receives discrete changes in hover, focus,
+drag and reveal, so animating its color does not require rebuilding the panels.
+
 ## Grids
 
 A grid has as many rows and columns as it defines, or as its children reach,

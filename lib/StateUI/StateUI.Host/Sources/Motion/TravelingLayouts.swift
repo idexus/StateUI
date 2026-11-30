@@ -156,7 +156,7 @@ extension PlacedView {
         natural: () -> Size,
         enter: ((LayoutEntry) -> Void)?,
         in arrangement: ArrangementMotion,
-        room: Size?
+        room: Size?, underHand: Bool = false
     ) {
         guard mount != 0 else {
             view.placedFrame = target
@@ -178,6 +178,10 @@ extension PlacedView {
         seats[mount]?.view = view
         seats[mount]?.placed = target
         seats[mount]?.room = room
+        if underHand {
+            arrive(view, at: target, mount: mount)
+            return
+        }
         let key = AnimationTarget.placed(mount)
         let destination = Self.lanes(target)
         let running = animator.animation(for: key)

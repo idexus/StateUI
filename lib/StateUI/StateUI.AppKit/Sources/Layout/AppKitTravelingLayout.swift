@@ -34,11 +34,17 @@ class AppKitTravelingLayout: AppKitPanelView, AppKitDirectedLayout {
     /// each view kept as it leaves after the one it stood after, a view a shared transition carries last.
     /// Design: docs/design/host/layout.md#drawing-order
     func standInDrawingOrder(of items: [AppKitLayoutChild], placedBy placements: [HostPlacement]) {
+        replaceSubviews(with: viewsInDrawingOrder(of: items, placedBy: placements) { view, _ in view })
+    }
+
+    func viewsInDrawingOrder(
+        of items: [AppKitLayoutChild], placedBy placements: [HostPlacement], showing: (NSView, UInt64) -> NSView
+    ) -> [NSView] {
         var mounts = keptMounts
         for item in items { mounts[ObjectIdentifier(item.view)] = item.mount }
-        let ordered = places.drawingOrder(
-            of: presented.map { mounts[ObjectIdentifier($0)] ?? 0 }, kept: Set(keptMounts.values), placedBy: placements)
-        replaceSubviews(with: ordered.map { presented[$0] })
+        let presentedMounts = presented.map { mounts[ObjectIdentifier($0)] ?? 0 }
+        let order = places.drawingOrder(of: presentedMounts, kept: Set(keptMounts.values), placedBy: placements)
+        return order.map { showing(presented[$0], presentedMounts[$0]) }
     }
 
     override func layout() {
@@ -73,8 +79,8 @@ class AppKitTravelingLayout: AppKitPanelView, AppKitDirectedLayout {
     }
 
     /// Starts an arrangement, deciding once for every child how it is placed.
-    func beginArrangement() {
-        places.begin(width: Double(arrangementBounds.width), height: Double(arrangementBounds.height))
+    func beginArrangement(underHand: Bool = false) {
+        places.begin(width: Double(arrangementBounds.width), height: Double(arrangementBounds.height), underHand: underHand)
     }
 
     /// Stands `item` at `frame`, or on its way there; an item no element places arrives at once.

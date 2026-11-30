@@ -1,4 +1,4 @@
-# revision 34.4
+# revision 36.4
 Button.accessibilityLabel: ✅
 Button.scaleY: ✅
 Canvas.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
@@ -53,9 +53,11 @@ Spacer.scale: ✅
 Spacer.zIndex: ✅
 Spinner.ignoresInput: not realized
 Spinner.rotation: ✅
-Stack.height: ✅
-Stack.layoutDirection: ✓ read layoutDirection of Stack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Stack.width: ✅
+SplitView.height: ✅
+SplitView.layoutDirection: ✅
+SplitView.width: ✅
+Stack.presentationFrame: ✅
+Stack.rotationY: ✓ read rotationY of Stack: the host's own tip, checked against the projection it laid on the element
 Stepper.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Surface.accessibilityHeading: ✅
 Surface.scaleX: ✅
@@ -68,7 +70,6 @@ TextEditor.rotation: ✅
 TextField.accessibilityLabel: ✅
 TextField.scaleY: ✅
 TimePicker.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-WebView.layoutFrame: ✅
-WebView.rotationX: ✓ read rotationX of WebView: the host's own tip, checked against the projection it laid on the element
-ZStack.accessibilityHint: ✅
-ZStack.translationX: ✅
+WebView.accessibilityHint: ✅
+WebView.translationX: ✅
+ZStack.tooltip: ✅

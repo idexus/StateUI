@@ -64,6 +64,7 @@ final class ElementWork {
     var covered: [PropertyKey] = []
     var engines: [Int] = []
     var previous: RenderedNode?
+    var splitSizes: SplitSizeRecord?
     var kept = ElementRuns()
     var events: [EventKey: Int] = [:]
     var driven: [PropertyKey: HostStateAttachment] = [:]

@@ -1,4 +1,4 @@
-# revision 3.1
+# revision 6.1
 Button.isEnabled: ✅
 Canvas.isEnabled: ✅
 Capsule.isEnabled: ✅
@@ -28,6 +28,7 @@ Separator.isEnabled: ✅
 Slider.isEnabled: ✅
 Spacer.isEnabled: ✅
 Spinner.isEnabled: ✅
+SplitView.isEnabled: ✅
 Stack.isEnabled: ✅
 Stepper.isEnabled: ✅
 Surface.isEnabled: ✅

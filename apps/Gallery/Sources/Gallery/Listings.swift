@@ -12481,6 +12481,40 @@ enum Listings {
             }
         }
         """#,
+        "SplitViewSample": #"""
+        // Sources/Samples/Layout/SplitViewSample.swift
+        @State private var vertical = false
+        @State private var draft = "let value = 2"
+
+        var body: some View {
+            VStack {
+                SplitView(vertical ? .vertical : .horizontal) {
+                    Text("let value = 1")
+                    TextEditor($draft)
+                }
+                .height(160)
+
+                Switch("Place working copy below", isOn: $vertical)
+
+                // Drag the first handle: the third panel keeps its width.
+                SplitView(.horizontal) {
+                    Surface(.teal).minimumWidth(32)
+                    Surface(.indigo).minimumWidth(32).splitLength(.proportional(2))
+                    Surface(.orange).minimumWidth(32)
+                }
+                .dividerThickness(10)
+                .divider { divider in
+                    let resting: Color = divider.isHovered ? .lightGray : .gray
+                    Capsule()
+                        .fill(divider.isResizing ? Color(hex: 0x90EE90) : resting)
+                        .width(3)
+                        .height(24)
+                        .opacity(divider.isRevealed ? 1 : 0)
+                }
+                .height(100)
+            }
+        }
+        """#,
         "StackInASheet": #"""
         // Sources/Samples/Navigation/SheetsSample.swift
         @State private var presented = false

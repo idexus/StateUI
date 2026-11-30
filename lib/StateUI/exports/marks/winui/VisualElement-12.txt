@@ -1,4 +1,4 @@
-# revision 34.4
+# revision 36.4
 Button.tooltip: ✅
 Canvas.maximumHeight: ✅
 Canvas.maximumWidth: ✅
@@ -56,8 +56,10 @@ Spacer.accessibilityActionPerformed: – UI Automation offers no action of an ap
 Spacer.accessibilityActions: – UI Automation offers no action of an application's own words.
 Spinner.accessibilityHint: ✅
 Spinner.translationX: ✅
-Stack.scale: ✅
-Stack.zIndex: ✅
+SplitView.scale: ✅
+SplitView.zIndex: ✅
+Stack.accessibilityValue: ✅
+Stack.layoutDirection: ✅
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Stepper.opacity: ✅
 Surface.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
@@ -72,6 +74,7 @@ TimePicker.maximumWidth: ✅
 TimePicker.minimumHeight: ✅
 TimePicker.minimumWidth: ✅
 TimePicker.pivotX: ✅
-WebView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-WebView.translationY: ✅
-ZStack.accessibilityHeading: ✅
+WebView.accessibilityHeading: ✅
+ZStack.maximumHeight: ✅
+ZStack.maximumWidth: ✅
+ZStack.pivotY: ✅

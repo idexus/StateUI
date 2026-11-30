@@ -310,6 +310,83 @@ way to say when it began. Under less motion every child stands at its
 place. A [motion layout](#a-motion-layout)'s views are bodies by the same
 two modifiers.
 
+## Split views
+
+`SplitView(.horizontal)` places panels side by side in reading order, with a
+vertical divider between neighbors. `SplitView(.vertical)` places panels one
+above the next. The split keeps its children's identities when its axis changes.
+Drag a divider to give room to one neighbor and take the same amount from the
+other. A focused divider also takes the arrow keys along the split's axis.
+Home and End move it to its limits. Escape cancels a drag.
+On a scrolling page, drag an adjustable divider to resize its panels. A swipe
+on the surrounding content still scrolls the page.
+
+```swift
+struct RevisionComparison: View {
+    @State private var vertical = false
+    @State private var draft = "let value = 2"
+
+    var body: some View {
+        VStack {
+            SplitView(vertical ? .vertical : .horizontal) {
+                Text("let value = 1").splitLength(.fill)
+                TextEditor($draft).splitLength(.proportional(2))
+            }
+            .height(180)
+
+            Switch("Place working copy below", isOn: $vertical)
+        }
+    }
+}
+```
+
+A panel's `.splitLength` defaults to `.fill`. `.proportional(2)` takes two
+shares of the available space, `.automatic` asks the panel for its natural
+size, and `.fixed(120)` reserves exactly 120 units. A panel's minimum and
+maximum sizes limit the divider's travel on the relevant axis. With fewer
+than two visible panels there is no divider to move. Each axis keeps its own
+adjustments. An explicit child `.id` associates those adjustments with the
+same panel across insertion and reordering.
+
+A fixed slot keeps its declared length even when its child needs more room.
+The child scrolls within that slot. When the sum of the panels' minima and
+the dividers exceeds the available room, the split itself scrolls. Inside a
+scroller that offers an unbounded length, the split measures at the panels'
+natural sizes.
+
+`SplitViewProperties` supplies `.dividerThickness` on a split and on a
+`Style<SplitView>`. It sets the space between panels. The host provides the
+standard line and a larger target for the pointer, touch and accessibility.
+Use `.divider { … }` to draw the appearance inside that space. The context's
+`orientation` describes the line itself.
+
+```swift
+SplitView(.horizontal) {
+    Text("Source")
+    Text("Preview")
+}
+.dividerThickness(10)
+.divider { divider in
+    let resting: Color = divider.isHovered ? .lightGray : .gray
+    Capsule()
+        .fill(divider.isResizing ? Color(hex: 0x90EE90) : resting)
+        .width(3)
+        .height(24)
+        .opacity(divider.isRevealed ? 1 : 0)
+}
+```
+
+This grip is light green during the drag. Lifting a finger restores gray even
+while the divider retains keyboard focus. A mouse hovering over it sees light gray.
+A clear `Surface()` in the closure leaves an empty, adjustable gap.
+`isRevealed` lets a custom grip appear when the pointer moves in the split;
+focus and dragging keep the grip visible. With touch input, each split keeps
+all its available grips visible while you adjust a divider in the same or another split.
+A custom drawing can read `isAdjustable` to distinguish a fixed boundary.
+The divider owns input and accessibility for its decoration. Try both layouts
+under **Layout → SplitView** in the Gallery. `SidebarView` presents an adaptive sidebar and detail
+at the root of a window or sheet. [Sidebar view](navigation-and-presentation.md#sidebar-view)
+
 ## Grid
 
 A grid owns row and column definitions; each child states its cell and spans:

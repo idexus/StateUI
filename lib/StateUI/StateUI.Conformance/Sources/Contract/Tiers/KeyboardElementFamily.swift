@@ -11,7 +11,9 @@
     public static let name = "KeyboardElement"
 
     public static var cases: [ConformanceCase] {
-        Specimens.wearing(KeyboardElementContract.self).flatMap { [keyed($0), moving($0)] }
+        Specimens.wearing(KeyboardElementContract.self).flatMap {
+            $0 == SplitDividerContract.name ? [adjustsTheDivider] : [keyed($0), moving($0)]
+        }
             + [keyedThroughTheKeyboard, keyedInASheetOverAStack]
     }
 

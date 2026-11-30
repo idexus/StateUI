@@ -176,6 +176,15 @@ final class ContractTests: XCTestCase {
             Value(memberValue: value.memberValue) == value
         }
 
+        let adjustedAxes = [
+            SplitAdjustment(orientation: .horizontal, slots: [
+                SplitSlotAdjustment(element: .named("editor"), declared: .automatic, value: .fixed(112)),
+                SplitSlotAdjustment(element: .numbered(7), declared: .fill, value: .proportional(0.75)),
+            ], slackWeight: 0),
+            SplitAdjustment(orientation: .vertical, slots: [
+                SplitSlotAdjustment(element: .numbered(7), declared: .proportional(2), value: .proportional(1.5)),
+            ], slackWeight: 0.5),
+        ]
         let samples: [any HostRepresentable & Equatable] = [
             true, 3, 0.5, "text", Name("Card"), LanguageTag("sr-Latn-RS"),
             Color.tomato, Color(light: .white, dark: .black),
@@ -199,6 +208,7 @@ final class ContractTests: XCTestCase {
             BoxShape.rectangle, BoxShape.roundedRectangle(12), BoxShape.ellipse,
             BoxShape.capsule,
             [GridLength.automatic, .proportional(2), .fixed(100)] as [GridLength],
+            GridLength.fixed(112), ElementID.named("editor"), ElementID.numbered(7), adjustedAxes,
             [Draw.fillColor(.gold)] as [DrawCommand],
             FontAttributes.italic, FontWeight.semibold, TextRole.title, PickerKind.radio,
             ButtonMenuOpening.longPress, BarButtonStyle.rounded,

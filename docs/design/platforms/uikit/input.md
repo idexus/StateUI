@@ -29,6 +29,11 @@ reads back.
 
 ## A press dragged
 
+The pan on an adjustable split divider takes precedence over the pan of each
+enclosing scroll view. UIKit resolves the relationship when a touch starts
+on that handle. A finger elsewhere can scroll the same page, including when
+several splits share it.
+
 UIKit recognizes a pan past its own distance; the host puts its press back
 where it went down, on the window - which the view it moves does not move -
 and in the view's own points, its drag's `from`, and hands the host layer the

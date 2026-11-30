@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 10.1
 Button.keyPressed: ✅
 Button.keysTaken: ✅
 CheckBox.keyPressed: ✅
@@ -23,6 +23,10 @@ SearchField.keyPressed: ✅
 SearchField.keysTaken: ✅
 Slider.keyPressed: ✅
 Slider.keysTaken: ✅
+SplitDivider.keyPressed: ✅
+SplitDivider.keysTaken: ✅
+SplitView.keyPressed: ✅
+SplitView.keysTaken: ✅
 Stack.keyPressed: ✅
 Stack.keysTaken: ✅
 Stepper.keyPressed: ✅

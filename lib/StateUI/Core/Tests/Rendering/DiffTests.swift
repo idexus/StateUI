@@ -187,12 +187,14 @@ final class DiffTests: XCTestCase {
     func testAPlaceForAnotherLayoutIsSaid() {
         Renders().render(VStack {
             Text("row").gridRow(1)
+            Text("panel").splitLength(.automatic)
             Text("area").area(.proportional(Rect(x: 0, y: 0, width: 1, height: 1)))
         }.node)
         Renders().render(Grid { Text("in a grid").gridColumn(1) }.node)
 
         XCTAssertTrue(hasComplained("Text's \(PropertyKey.gridRow) places it in a Grid, and it stands in a Stack"))
         XCTAssertTrue(hasComplained("Text's \(PropertyKey.area) places it in a ZStack, and it stands in a Stack"))
+        XCTAssertTrue(hasComplained("Text's \(PropertyKey.splitLength) places it in a SplitView, and it stands in a Stack"))
         XCTAssertFalse(hasComplained("Text's \(PropertyKey.gridColumn) places it in a Grid, and it stands in a Grid"))
     }
 

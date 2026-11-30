@@ -58,7 +58,7 @@ extension WebElement {
                 }
             }
         }
-        if element.handler(.isFocusedChanged) != nil, !listensForFocus {
+        if element.type == SplitDividerContract.nodeType || element.handler(.isFocusedChanged) != nil, !listensForFocus {
             listensForFocus = true
             view.hear(.within) { [weak self] in self?.send(.isFocusedChanged, [.bool(WebRelay.eventDetail != 0)]) }
         }

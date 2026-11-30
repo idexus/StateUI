@@ -203,7 +203,8 @@ final class MotionTests: XCTestCase {
         //
         // A NUMBER is what each is given, because a number is exactly the
         // value that would travel if the property were not on the list.
-        for property in LibraryContracts.facts.filter({ !$0.value.travels }).keys.sorted() {
+        // The split's committed sizes go through their typed event in testCommittedSplitSizesNeverTravel.
+        for property in LibraryContracts.facts.filter({ !$0.value.travels }).keys.sorted() where property != .adjustments {
             let alone = Renders()
             // On an element wearing it: one that does not leaves it out.
             let wearer = LibraryContracts.elements.first { element in
@@ -222,6 +223,24 @@ final class MotionTests: XCTestCase {
             XCTAssertTrue(
                 moved.describedMotions.isEmpty,
                 "\(property.name) traveled, and no member that does not travel may")
+        }
+    }
+
+    func testCommittedSplitSizesNeverTravel() throws {
+        XCTAssertFalse(SplitViewContract.adjustments.travels)
+        let renders = Renders()
+        let first = renders.render(SplitView(.horizontal) { Text("One").id("one"); Text("Two").id("two") }.node)
+        let resized = try XCTUnwrap(first.events?[SplitViewContract.resized.token])
+        for weight in [1.25, 1.75] {
+            let adjustment = SplitAdjustment(orientation: .horizontal, slots: [
+                SplitSlotAdjustment(element: .named("one"), declared: .fill, value: .proportional(weight)),
+                SplitSlotAdjustment(element: .named("two"), declared: .fill, value: .proportional(2 - weight)),
+            ], slackWeight: 0)
+            XCTAssertTrue(renders.fire(resized, with: [adjustment.memberValue]))
+            let patch = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
+            let written = try XCTUnwrap(patch.properties[SplitViewContract.adjustments.token])
+            XCTAssertEqual([SplitAdjustment](memberValue: written), [adjustment])
+            XCTAssertTrue(patch.describedMotions.isEmpty, "a completed resize updates the structural sizes directly")
         }
     }
 

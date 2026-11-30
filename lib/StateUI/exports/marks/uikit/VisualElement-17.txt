@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Canvas.height: ✅
 Canvas.scale: ✓ read scale of Canvas: the host's own transform, checked against the layer it composed itself
@@ -37,7 +37,8 @@ Separator.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a c
 Slider.layoutDirection: ✅
 Spacer.accessibilityValue: ✅
 Spinner.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-Stack.accessibilityPresence: ✅
+SplitView.accessibilityPresence: ✅
+Stack.accessibilityRole: ✅
 Stepper.layoutFrame: ✅
 Stepper.translationY: ✓ read translationY of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.zIndex: ✅
@@ -52,7 +53,7 @@ TextField.accessibilityHeading: ☑️ UIKit marks a heading, not its level: eve
 TimePicker.height: ✅
 TimePicker.scale: ✓ read scale of TimePicker: the host's own transform, checked against the layer it composed itself
 TimePicker.width: ✅
-WebView.accessibilityHint: ✅
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.scaleY: ✓ read scaleY of ZStack: the host's own transform, checked against the layer it composed itself
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.scaleY: ✓ read scaleY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform, checked against the layer it composed itself

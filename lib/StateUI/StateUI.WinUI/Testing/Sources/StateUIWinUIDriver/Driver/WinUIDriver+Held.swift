@@ -208,6 +208,7 @@ extension WinUIDriver {
         case "accessibilityHint": return .string(view.automationWords.help)
         case "accessibilityRole":
             let type = stateui_winui_automation_control_type(view.handle)
+            if view is WinUISplitDividerView, type == 27 { return AccessibilityRole.adjustable.memberValue }
             return AccessibilityRole.allCases.first { WinUILayoutView.controlType($0) == type }?.memberValue
         case "accessibilityValue":
             let value = view.automationWords.value

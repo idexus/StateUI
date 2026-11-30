@@ -60,6 +60,9 @@ extension WinUIElement {
             return
         }
 
+        if changed.contains(ViewContract.splitLength.token) {
+            (layoutParent?.view as? WinUISplitView)?.invalidateMeasurements()
+        }
         let taken = WinUIRegistrations.registry.apply(changed, to: view, presenting: element)
         if view.replacedNative {
             // Another native element stands in the view's place: it takes every value the element holds.

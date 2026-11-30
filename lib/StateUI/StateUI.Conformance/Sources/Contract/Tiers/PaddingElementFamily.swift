@@ -19,7 +19,7 @@
 
     /// Whether `element` is a layout, whose padding its children's frames show.
     static func holdsChildren(_ element: String) -> Bool {
-        ["Grid", "Stack", "ZStack", "ScrollView"].contains(element)
+        ["Grid", "SplitView", "Stack", "ZStack", "ScrollView"].contains(element)
     }
 
     /// A layout's child stands its padding in from the layout's corner, and the padding the tree changes it to.
@@ -65,6 +65,7 @@ enum Padded {
         let dressing = Dressing([Write(PaddingElementContract.padding, padding)], id: "layout")
         let layout: any View = switch element {
         case "Grid": dressing.dress(Grid { held })
+        case "SplitView": dressing.dress(SplitView(.horizontal) { held })
         case "Stack": dressing.dress(HStack { held })
         case "ZStack": dressing.dress(ZStack { held })
         case "ScrollView": dressing.dress(ScrollView { held }.height(100))

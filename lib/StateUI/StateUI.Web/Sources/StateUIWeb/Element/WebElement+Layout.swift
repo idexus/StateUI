@@ -7,7 +7,10 @@
 /// Children placed: each child's view in its layout, with its place written as CSS.
 extension WebElement {
     /// The browser measures a layout again itself; the host writes again the size a motion layout's program says.
-    func invalidateMeasurements() { writeProgramSize() }
+    func invalidateMeasurements() {
+        (view as? WebSplitView)?.arrange()
+        writeProgramSize()
+    }
 
     /// Writes the size a motion layout's program says as the size CSS takes a contained box to have.
     /// Design: docs/design/host/layout.md#a-motion-layout
@@ -27,6 +30,7 @@ extension WebElement {
         if let text = view as? WebTextView { return text.setRuns(element.textRuns, over: element.textLook) }
         if let items = view as? WebItemsView { return items.childrenChanged() }
         if arrangePages() { return }
+        if let split = view as? WebSplitView { return split.update(element) }
         guard let layout = view as? WebLayoutView else { return }
         let items = element.arrangedChildren.compactMap(\.web.placedElement)
         layout.setItems(
@@ -40,6 +44,9 @@ extension WebElement {
 
     /// The element's own size in the room offered, as the browser lays its view out; it tells no first baseline.
     func measured(width: Double?, height: Double?) -> HostChildSize {
+        if let split = element.splitPresentation {
+            return HostChildSize(size: split.size(width: width, height: height), firstBaseline: nil)
+        }
         guard let placed = placedElement?.view else { return HostChildSize(size: .zero, firstBaseline: nil) }
         let size = placed.heldWords ?? WebRelay.fitting(placed.node, width: width)
         return HostChildSize(size: size, firstBaseline: nil)

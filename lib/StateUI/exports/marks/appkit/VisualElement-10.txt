@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.height: ✅
 Button.scale: ✓ read scale of Button: the host's own transform, checked against the layer it composed itself
 Button.width: ✅
@@ -40,7 +40,9 @@ Slider.accessibilityValue: – AppKit's slider says its own number to assistive 
 Spacer.layoutFrame: ✅
 Spacer.translationY: ✓ read translationY of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-Stack.accessibilityRole: ✅
+SplitView.accessibilityRole: ✅
+Stack.ignoresInput: ✅
+Stack.translationX: ✓ read translationX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.rotation: ✓ read rotation of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.opacity: ✅
 Surface.rotationY: ✓ read rotationY of Surface: the host's own transform, checked against the layer it composed itself
@@ -51,7 +53,6 @@ TextField.height: ✅
 TextField.scale: ✓ read scale of TextField: the host's own transform, checked against the layer it composed itself
 TextField.width: ✅
 TimePicker.accessibilityPresence: ✅
-WebView.maximumHeight: ✅
-WebView.maximumWidth: ✅
-WebView.scaleY: ✓ read scaleY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform, checked against the layer it composed itself
+WebView.pivotX: ✓ read pivotX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityActionPerformed: ✅
+ZStack.accessibilityActions: ✅

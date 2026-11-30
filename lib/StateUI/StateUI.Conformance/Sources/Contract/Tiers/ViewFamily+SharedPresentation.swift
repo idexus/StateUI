@@ -75,18 +75,18 @@ extension ViewFamily {
             let layout = try s.element("layout")
             // The one setting out is drawn last; the one leaving, kept for it, stands where it stood.
             let traveling = { () -> [ElementID] in
-                let written = layout.children.map(\.id)
+                let written = SettingOut.panelIDs(in: layout.children)
                 guard written.count == 3 else { return [] }
-                return layout.presentedChildren.map(\.id).filter { $0 != written[1] } + [written[1]]
+                return SettingOut.panelIDs(in: layout.presentedChildren).filter { $0 != written[1] } + [written[1]]
             }
             try s.perform(.activate, on: s.element("toggle"))
-            try s.settle { try s.drawingOrder(of: layout) == traveling() }
-            s.expect(try s.drawingOrder(of: layout), traveling(), "the one setting out, in front")
-            let written = layout.children.map(\.id)
+            try s.settle { try SettingOut.drawingOrder(of: layout, on: s) == traveling() }
+            s.expect(try SettingOut.drawingOrder(of: layout, on: s), traveling(), "the one setting out, in front")
+            let written = SettingOut.panelIDs(in: layout.children)
 
             s.frames(of: clock, until: 1_400)
-            try s.settle { try s.drawingOrder(of: layout) == written }
-            s.expect(try s.drawingOrder(of: layout), written, "landed: in its layout's order")
+            try s.settle { try SettingOut.drawingOrder(of: layout, on: s) == written }
+            s.expect(try SettingOut.drawingOrder(of: layout, on: s), written, "landed: in its layout's order")
         }
     }
 
@@ -113,20 +113,21 @@ extension ViewFamily {
             s.frames(of: clock, until: 200)
 
             let layout = try s.element("layout")
-            let small = layout.children.map(\.id)
+            let small = SettingOut.panelIDs(in: layout.children)
             let standing = { () -> [ElementID] in
-                small.count == 3 && layout.children.count == 3 ? small + [layout.children[1].id] : []
+                let panels = SettingOut.panelIDs(in: layout.children)
+                return small.count == 3 && panels.count == 3 ? small + [panels[1]] : []
             }
             try s.perform(.activate, on: s.element("toggle"))
-            try s.settle { try s.drawingOrder(of: layout) == standing() }
-            s.expect(try s.drawingOrder(of: layout), standing(), "the small one where it stood, the large in front")
+            try s.settle { try SettingOut.drawingOrder(of: layout, on: s) == standing() }
+            s.expect(try SettingOut.drawingOrder(of: layout, on: s), standing(), "the small one where it stood, the large in front")
             s.frames(of: clock, until: 400)
-            s.expect(try s.drawingOrder(of: layout), standing(), "both drawn on the way")
+            s.expect(try SettingOut.drawingOrder(of: layout, on: s), standing(), "both drawn on the way")
 
             s.frames(of: clock, until: 1_400)
-            let landed = layout.children.map(\.id)
-            try s.settle { try s.drawingOrder(of: layout) == landed }
-            s.expect(try s.drawingOrder(of: layout), landed, "landed: the one that left is gone")
+            let landed = SettingOut.panelIDs(in: layout.children)
+            try s.settle { try SettingOut.drawingOrder(of: layout, on: s) == landed }
+            s.expect(try SettingOut.drawingOrder(of: layout, on: s), landed, "landed: the one that left is gone")
         }
     }
 
@@ -228,22 +229,22 @@ extension ViewFamily {
             s.frames(of: clock, until: 200)
 
             let layout = try s.element("layout")
-            let small = layout.children.map(\.id)
+            let small = SettingOut.panelIDs(in: layout.children)
             try s.perform(.activate, on: s.element("toggle"))
-            s.settle { layout.children.count == 3 && layout.children.map(\.id) != small }
-            let large = layout.children[1].id
+            s.settle { SettingOut.panelIDs(in: layout.children) != small && SettingOut.panelIDs(in: layout.children).count == 3 }
+            let large = try s.element("large").id
             s.frames(of: clock, until: 300)
 
             // A sixth of its way in, the large one is closed: the small one made again where it still leaves, and
             // the two on their way back - a view let go had gone two frames on.
             try s.perform(.activate, on: s.element("toggle"))
             s.frames(of: clock, until: 500)
-            s.expect(try s.drawingOrder(of: layout).contains(large), true, "the large one goes back along, drawn")
+            s.expect(try SettingOut.drawingOrder(of: layout, on: s).contains(large), true, "the large one goes back along, drawn")
 
             s.frames(of: clock, until: 2_000)
-            let landed = layout.children.map(\.id)
-            try s.settle { try s.drawingOrder(of: layout) == landed }
-            s.expect(try s.drawingOrder(of: layout), landed, "landed: the large one is gone")
+            let landed = SettingOut.panelIDs(in: layout.children)
+            try s.settle { try SettingOut.drawingOrder(of: layout, on: s) == landed }
+            s.expect(try SettingOut.drawingOrder(of: layout, on: s), landed, "landed: the large one is gone")
         }
     }
 
@@ -325,15 +326,25 @@ private struct Swapped: View {
 /// of its own once `detailed`, the two of one id.
 @MainActor
 enum SettingOut {
+    static func panelIDs(in children: [MountedElement]) -> [ElementID] {
+        children.filter { $0.type != .splitDivider }.map(\.id)
+    }
+
+    static func drawingOrder(of layout: MountedElement, on session: CaseHarness) throws -> [ElementID] {
+        let handles = Set(layout.presentedChildren.filter { $0.type == .splitDivider }.map(\.id))
+        return try session.drawingOrder(of: layout).filter { !handles.contains($0) }
+    }
+
     /// The layouts whose children are its own views, side by side or over each other.
-    static let kinds: Set<String> = ["Stack", "Grid", "ZStack", "MotionLayout"]
+    static let kinds: Set<String> = ["Stack", "SplitView", "Grid", "ZStack", "MotionLayout"]
 
     /// The layouts that keep a view leaving them: a stack, a grid, a ZStack.
-    static let keeping: Set<String> = ["Stack", "Grid", "ZStack"]
+    static let keeping: Set<String> = ["Stack", "SplitView", "Grid", "ZStack"]
 
     static func layout(_ element: String, detailed: Bool) -> AnyView {
         let dressing = Dressing([], id: "layout")
         let layout: any View = switch element {
+        case "SplitView": dressing.dress(SplitView(.horizontal) { box("before"); picture(detailed); box("after") })
         case "Stack": dressing.dress(HStack { box("before"); picture(detailed); box("after") })
         case "Grid": dressing.dress(Grid { box("before"); picture(detailed); box("after") })
         case "ZStack": dressing.dress(ZStack { box("before"); picture(detailed); box("after") })
@@ -377,6 +388,7 @@ enum SettingOut {
     ) -> AnyView {
         let dressing = Dressing([], id: "layout")
         let layout: any View = switch element {
+        case "SplitView": dressing.dress(SplitView(.horizontal) { pair(detailed, first, second) })
         case "Stack": dressing.dress(HStack { pair(detailed, first, second) })
         case "Grid": dressing.dress(Grid { pair(detailed, first, second) })
         case "ZStack": dressing.dress(ZStack { pair(detailed, first, second) })

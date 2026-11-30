@@ -114,6 +114,11 @@ enum AndroidCallbacks {
                 return heard(.accessibilityAdjustment(up != 0 ? .increment : .decrement)) ? 1 : 0
             }
         }
+        let dividerAdjusted: @convention(c) (Environment, jclass?, jlong, jdouble) -> jboolean = { _, _, number, value in
+            MainActor.assumeIsolated {
+                (AndroidView.find(number) as? AndroidSplitDividerView)?.adjust(to: value) == true ? 1 : 0
+            }
+        }
         let menuChose: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, number, item in
             MainActor.assumeIsolated {
                 AndroidView.find(number)?.menuChose(Int(item))
@@ -422,6 +427,7 @@ enum AndroidCallbacks {
             ("longClicked", "(J)Z", unsafeBitCast(longClicked, to: UnsafeMutableRawPointer.self)),
             ("accessibilityActed", "(JLjava/lang/String;)Z", unsafeBitCast(accessibilityActed, to: UnsafeMutableRawPointer.self)),
             ("accessibilityStepped", "(JZ)Z", unsafeBitCast(accessibilityStepped, to: UnsafeMutableRawPointer.self)),
+            ("dividerAdjusted", "(JD)Z", unsafeBitCast(dividerAdjusted, to: UnsafeMutableRawPointer.self)),
             ("menuChose", "(JI)V", unsafeBitCast(menuChose, to: UnsafeMutableRawPointer.self)),
             ("keyPressed", "(III)Z", unsafeBitCast(keyPressed, to: UnsafeMutableRawPointer.self)),
             ("keyTaken", "(ZIII)Z", unsafeBitCast(keyTaken, to: UnsafeMutableRawPointer.self)),

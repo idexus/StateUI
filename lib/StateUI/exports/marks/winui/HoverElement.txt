@@ -1,4 +1,4 @@
-# revision 3.2
+# revision 4.2
 Button.pointerEntered: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Button.pointerExited: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Canvas.pointerEntered: ✓ hover on Canvas: the relay's report of the pointer handed to the host, no pointer sent
@@ -51,6 +51,8 @@ Spacer.pointerEntered: ✓ hover on Spacer: the relay's report of the pointer ha
 Spacer.pointerExited: ✓ hover on Spacer: the relay's report of the pointer handed to the host, no pointer sent
 Spinner.pointerEntered: ✓ hover on Spinner: the relay's report of the pointer handed to the host, no pointer sent
 Spinner.pointerExited: ✓ hover on Spinner: the relay's report of the pointer handed to the host, no pointer sent
+SplitView.pointerEntered: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
+SplitView.pointerExited: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
 Stack.pointerEntered: ✓ hover on Stack: the relay's report of the pointer handed to the host, no pointer sent
 Stack.pointerExited: ✓ hover on Stack: the relay's report of the pointer handed to the host, no pointer sent
 Stepper.pointerEntered: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent

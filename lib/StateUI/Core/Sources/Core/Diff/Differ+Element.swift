@@ -42,6 +42,7 @@ extension Differ {
 
         if let carried = expand(work) { return carried }
         if work.node.type == .page { describePage(work) }
+        if work.node.type == .splitView { prepareSplit(work) }
         prepare(work)
         enterEnablement(work)
 
@@ -54,7 +55,10 @@ extension Differ {
             // Design: docs/design/core/identity-and-diffing.md#a-views-anchor
             describesPageRoot = work.atPageRoot && work.node.type == .anchor
             children = reconcileChildren(
-                of: work.previous, node: work.node, into: &work.patch, pagePlacer: work.pagePlacer)
+                of: work.previous, node: work.node, into: &work.patch, pagePlacer: work.pagePlacer, splitSizes: work.splitSizes)
+            if let sizes = work.splitSizes {
+                sizes.describe(in: &work.node.properties, previously: work.previous?.properties[.adjustments], into: &work.patch)
+            }
             describesPageRoot = false
         }
         return finish(work, children: children)

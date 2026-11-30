@@ -47,6 +47,7 @@ extension Differ {
         result.pagePlacer = work.pagePlacer
         result.activity = work.activity
         result.runs = work.kept
+        result.splitSizes = work.splitSizes
         result.controlState = work.controlState
         result.covered = work.covered
 

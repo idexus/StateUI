@@ -81,6 +81,12 @@ enum TestAccessibility {
     private static let wording = Java.staticMethod(
         owner, "word", "(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;")
 
+    static func setProgress(_ value: Double, on view: AndroidView) -> Bool {
+        Java.callStaticBool(owner, setProgressAction, .object(view.reference), .float(Float(value)))
+    }
+
+    private static let setProgressAction = Java.staticMethod(owner, "setProgress", "(Landroid/view/View;F)Z")
+
     /// Performs the action of `view`'s node named `name`, as TalkBack does; whether the view took it.
     static func perform(_ name: String, on view: AndroidView) -> Bool {
         Java.frame { Java.callStaticBool(owner, performing, .object(view.reference), .object(Java.string(name))) }

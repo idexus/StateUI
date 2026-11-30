@@ -53,6 +53,8 @@ extension NodeType {
     static let menuSeparator = MenuSeparatorContract.nodeType
     static let buttonMenu = ButtonMenuContract.nodeType
     static let spacer = SpacerContract.nodeType
+    static let splitDivider = SplitDividerContract.nodeType
+    static let splitView = SplitViewContract.nodeType
     static let surface = SurfaceContract.nodeType
     static let navigationStack = NavigationStackContract.nodeType
     static let titleView = TitleViewContract.nodeType
@@ -87,6 +89,10 @@ extension NodeType {
 }
 
 @_spi(Host) public extension PropertyKey {
+    static let adjustments = SplitViewContract.adjustments.token
+    static let after = SplitDividerContract.after.token
+    static let dividerThickness = SplitViewContract.dividerThickness.token
+    static let splitLength = ViewContract.splitLength.token
     static let accessibilityActions = VisualElementContract.accessibilityActions.token
     static let accessibilityHeading = VisualElementContract.accessibilityHeading.token
     static let accessibilityHint = VisualElementContract.accessibilityHint.token
@@ -99,7 +105,6 @@ extension NodeType {
     static let accessibilityValue = VisualElementContract.accessibilityValue.token
     static let allowsDrop = ViewContract.allowsDrop.token
     static let area = ViewContract.area.token
-    static let orientation = StackContract.orientation.token
     static let orientations = ScrollViewContract.orientations.token
     static let barScrollEdge = BarElementContract.barScrollEdge.token
     static let barForegroundColor = BarElementContract.barForegroundColor.token
@@ -275,6 +280,8 @@ extension NodeType {
 }
 
 @_spi(Host) public extension EventKey {
+    static let contextChanged = SplitDividerContract.contextChanged.token
+    static let resized = SplitViewContract.resized.token
     static let accessibilityActionPerformed = VisualElementContract.accessibilityActionPerformed.token
     static let accessibilityAdjusted = VisualElementContract.accessibilityAdjusted.token
     static let activated = SessionElementContract.activated.token

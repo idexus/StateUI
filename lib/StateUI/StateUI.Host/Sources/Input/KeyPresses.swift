@@ -60,6 +60,9 @@
         _ key: Key, modifiers: KeyModifiers, focused: MountedElement?, front: MountedElement?, in runtime: HostRuntime
     ) -> Bool {
         guard let target = target(of: key, modifiers: modifiers, focused: focused, front: front) else { return false }
+        if target.type == SplitDividerContract.nodeType, let split = target.parent?.splitPresentation {
+            return split.press(key, on: target, in: runtime)
+        }
         target.send(.keyPressed, [key.memberValue, modifiers.memberValue], in: runtime)
         return true
     }

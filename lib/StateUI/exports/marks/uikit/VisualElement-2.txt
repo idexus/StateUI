@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.accessibilityPresence: ✅
 Canvas.accessibilityHint: ✅
 Capsule.maximumHeight: ✅
@@ -41,9 +41,10 @@ Slider.translationX: ✓ read translationX of Slider: the host's own transform, 
 Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.opacity: ✅
 Spinner.rotationY: ✓ read rotationY of Spinner: the host's own transform, checked against the layer it composed itself
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.scaleY: ✓ read scaleY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.scaleY: ✓ read scaleY of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.pivotX: ✓ read pivotX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Surface.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Switch.zIndex: ✅
@@ -52,5 +53,6 @@ TextEditor.opacity: ✅
 TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.accessibilityPresence: ✅
 TimePicker.accessibilityHint: ✅
-WebView.layoutDirection: ✅
-ZStack.accessibilityValue: ✅
+WebView.accessibilityValue: ✅
+ZStack.layoutFrame: ✅
+ZStack.translationY: ✓ read translationY of ZStack: the host's own transform, checked against the layer it composed itself

@@ -1,4 +1,4 @@
-# revision 34.4
+# revision 36.4
 Button.presentationFrame: ✅
 Button.rotationY: ✓ read rotationY of Button: the host's own tip, checked against the projection it laid on the element
 Canvas.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
@@ -52,7 +52,10 @@ Spacer.rotation: ✅
 Spinner.height: ✅
 Spinner.layoutDirection: ✓ read layoutDirection of Spinner: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Spinner.width: ✅
-Stack.accessibilityHeading: ✅
+SplitView.accessibilityHeading: ✅
+Stack.maximumHeight: ✅
+Stack.maximumWidth: ✅
+Stack.pivotY: ✅
 Stepper.accessibilityLabel: ✅
 Stepper.scaleY: ✅
 Surface.layoutFrame: ✅
@@ -67,10 +70,7 @@ TextField.presentationFrame: ✅
 TextField.rotationY: ✓ read rotationY of TextField: the host's own tip, checked against the projection it laid on the element
 TimePicker.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 TimePicker.translationY: ✅
-WebView.maximumHeight: ✅
-WebView.maximumWidth: ✅
-WebView.minimumHeight: ✅
-WebView.minimumWidth: ✅
-WebView.pivotX: ✅
-ZStack.scale: ✅
-ZStack.zIndex: ✅
+WebView.scale: ✅
+WebView.zIndex: ✅
+ZStack.accessibilityValue: ✅
+ZStack.layoutDirection: ✅

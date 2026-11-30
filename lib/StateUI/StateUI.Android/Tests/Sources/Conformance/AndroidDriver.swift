@@ -52,6 +52,8 @@ final class AndroidDriver: HostDriver {
                 none["read \(member) of \(layout)"] =
                     "StateUI draws a layout's box in a drawable of its own, which holds none of its \(member); its drawing proves it"
             }
+        }
+        for layout in ["Grid", "SplitView", "Stack", "ZStack", "ScrollView"] {
             none["read padding of \(layout)"] =
                 "Android's view group places its children where StateUI's layout says; their frames prove it"
         }
@@ -310,7 +312,8 @@ final class AndroidDriver: HostDriver {
     /// (`TestDrawing.drawingOrder`), the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")
-        guard let group = (layout.native as? AndroidElement)?.view else { throw cannot }
+        guard let view = (layout.native as? AndroidElement)?.view else { throw cannot }
+        let group = (view as? AndroidSplitView)?.panes ?? view
         let places: [Int?] = Java.frame {
             guard let order = Java.callStaticObject(Self.testDrawing, Self.drawingOrderOf, .object(group.reference))
             else { return [] }

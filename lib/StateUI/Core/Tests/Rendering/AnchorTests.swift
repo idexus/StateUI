@@ -179,6 +179,47 @@ final class AnchorTests: XCTestCase {
         }
     }
 
+    func testAnAnchoredSplitKeepsItsOwnDividerAppearanceAsItsBranchIsDescribedAgain() throws {
+        func page(split: Bool, label: String) -> Node {
+            VStack {
+                Group {
+                    if split {
+                        SplitView(.horizontal) { Text("One").id("one"); Text("Two").id("two") }
+                            .divider { state in Text(state.isHovered ? "Over " + label : label) }
+                    } else {
+                        Text("Closed")
+                    }
+                }
+                .onChanged(split) {}
+            }.node
+        }
+        let renders = Renders()
+        let first = renders.render(page(split: true, label: "First"))
+        let anchor = try XCTUnwrap(first.subtree.first { $0.type == .anchor })
+        let holder = try XCTUnwrap(anchor.children.first)
+        XCTAssertEqual(holder.type, .splitView)
+        let handle = try XCTUnwrap(holder.children.first { $0.type == .splitDivider })
+        XCTAssertTrue(handle.subtree.contains { $0.properties[.text] == .string("First") })
+
+        let changed = renders.render(page(split: true, label: "Second"))
+        XCTAssertTrue(changed.subtree.contains { $0.properties[.text] == .string("Second") })
+        XCTAssertTrue(changed.subtree.contains { $0.id == handle.id && !$0.replace })
+        XCTAssertFalse(changed.subtree.contains(where: \.replace))
+
+        let closed = renders.render(page(split: false, label: "Unused"))
+        XCTAssertEqual(closed.subtree.first { $0.id == anchor.id }?.children.first?.type, .text)
+        let reopened = renders.render(page(split: true, label: "Reopened"))
+        let sameAnchor = try XCTUnwrap(reopened.subtree.first { $0.id == anchor.id })
+        let next = try XCTUnwrap(sameAnchor.subtree.first { $0.type == .splitDivider })
+        let event = try XCTUnwrap(next.events?[.contextChanged])
+        let hover = SplitDividerContext(orientation: .vertical, isHovered: true, isFocused: false,
+                                       isResizing: false, isRevealed: true, isDropTarget: false, isAdjustable: true)
+        XCTAssertTrue(renders.fire(event, with: [hover.memberValue]))
+        let decoration = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
+        XCTAssertTrue(decoration.subtree.contains { $0.properties[.text] == .string("Over Reopened") })
+        XCTAssertFalse(decoration.subtree.contains(where: \.replace))
+    }
+
     /// EVERY FIELD OF A NODE HAS ITS ROAD: what a modifier writes on a view lands on what it builds and is weighed
     /// by `sameWriting(as:)`, or an anchor keeps it, or it is the element's own. A field none names fails here.
     func testEveryFieldOfANodeHasItsRoad() {
@@ -188,7 +229,7 @@ final class AnchorTests: XCTestCase {
             "controlStateListeners", "children", "pageValues",
         ]
         let kept: Set = ["environments"]
-        let own: Set = ["type", "contract", "identity", "aim", "key", "branch", "producer", "composed"]
+        let own: Set = ["type", "contract", "identity", "aim", "key", "branch", "producer", "splitAppearance", "composed"]
         let fields = Set(Mirror(reflecting: Node(contract: TextContract.self)).children.compactMap(\.label))
 
         XCTAssertEqual(fields, landed.union(kept).union(own))

@@ -18,6 +18,7 @@ extension Registry {
     /// A view's place in its layout, by the layout arithmetic: its stated sizes and bounds, its margin, its
     /// alignment, its grid cell, its area, and its depth among siblings it overlaps (`MountedElement.children`).
     public func everyElementTakesItsPlace() {
+        everyElementRealizes(ViewContract.splitLength)
         everyElementRealizes(VisualElementContract.width)
         everyElementRealizes(VisualElementContract.height)
         everyElementRealizes(VisualElementContract.minimumWidth)

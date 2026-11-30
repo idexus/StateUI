@@ -31,6 +31,8 @@ class WebLayoutView: WebDOMView {
     /// children are set again, so a child a run places never reads it.
     /// Design: docs/design/platforms/web/layout.md#a-placing-run
     private(set) var children: [WebDOMView] = []
+    /// The DOM container that owns children's physical coordinates.
+    var childContainer: WebDOMView { self }
     private var readValues: [() -> LayoutValues] = []
     private var valuesRead: [LayoutValues?] = []
 
@@ -57,7 +59,7 @@ class WebLayoutView: WebDOMView {
     private var columns: [GridLength] = []
 
     /// The room inside the layout's edge, which a ZStack's areas stand in.
-    private var padding = Insets(0)
+    private(set) var padding = Insets(0)
 
     /// A ZStack's placing run; nil while each child stands in its own area.
     private var placements: HostPlacements?
@@ -182,7 +184,7 @@ class WebLayoutView: WebDOMView {
         (leaving, keptMounts, self.presented) = (standing.map(\.view), standing.map(\.mount), presented)
         let views = items.map(\.view)
         if views.count != children.count || !zip(views, children).allSatisfy({ $0 === $1 }) {
-            for (index, view) in views.enumerated() { WebRelay.insert(view.node, into: node, at: index) }
+            for (index, view) in views.enumerated() { WebRelay.insert(view.node, into: childContainer.node, at: index) }
         }
         // A child let go of first - a page popped - is gone from the page already, and its number names nothing.
         for gone in children where !gone.isReleased && gone.placingLayout === self

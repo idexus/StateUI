@@ -251,6 +251,21 @@ Spacer
 Spinner
   isAnimating
   tint
+SplitDivider
+  after
+  contextChanged()
+SplitView
+  adjustments
+  background
+  clipsContent
+  dividerThickness
+  letsInputThrough
+  lineWidth
+  orientation
+  padding
+  shape
+  stroke
+  resized()
 Stack
   background
   clipsContent
@@ -415,6 +430,7 @@ ZStack
   scale
   scaleX
   scaleY
+  splitLength
   swipeDirections
   swipeThreshold
   tapCount

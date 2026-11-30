@@ -49,6 +49,7 @@
         case "TextEditor": return dressing.dress(Bare(contract: TextEditorContract.self))
         case "TextField": return dressing.dress(Bare(contract: TextFieldContract.self))
         case "TimePicker": return dressing.dress(Bare(contract: TimePickerContract.self))
+        case "SplitView": return dressing.dress(SplitView(.horizontal))
         case "Stack": return dressing.dress(VStack())
         case "WebView": return dressing.dress(Bare(contract: WebViewContract.self))
         case "ZStack": return dressing.dress(ZStack())
@@ -71,6 +72,7 @@
         let view: any View = switch layout {
         case "Grid": dressing.dress(Grid { child })
         case "ScrollView": dressing.dress(ScrollView { child })
+        case "SplitView": dressing.dress(SplitView(.horizontal) { child })
         case "Stack": dressing.dress(VStack { child })
         case "ZStack": dressing.dress(ZStack { child })
         case "MotionLayout": dressing.dress(AnyView(Specimens.motionLayout(holding: child)))

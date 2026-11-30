@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.minimumHeight: ✅
@@ -39,7 +39,9 @@ Slider.accessibilityActionPerformed: ✅
 Slider.accessibilityActions: ✅
 Spacer.presentationFrame: ✅
 Spinner.accessibilityLabel: ✅
-Stack.accessibilityValue: ✅
+SplitView.accessibilityValue: ✅
+Stack.layoutFrame: ✅
+Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.isVisible: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.height: ✅
@@ -54,6 +56,5 @@ TextField.minimumHeight: ✅
 TextField.minimumWidth: ✅
 TextField.scaleX: ✓ read scaleX of TextField: the host's own transform, checked against the layer it composed itself
 TimePicker.layoutDirection: ✅
-WebView.ignoresInput: ✅
-WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform, checked against the layer it composed itself
+WebView.pivotY: ✓ read pivotY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityAdjusted: ✅

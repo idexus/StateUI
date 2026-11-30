@@ -212,10 +212,10 @@ extension AppKitElement {
         let parentFrame = topLeftFrame(view.frame, in: view.superview)
         let windowFrame = topLeftFrame(view.convert(view.bounds, to: content), in: content)
         let safeArea = topLeftFrame(content.safeAreaRect, in: content)
-        return MountedElement.frameNumbers(
+        return element.frameInSplit(MountedElement.frameNumbers(
             place: parentFrame.placed,
             corner: Point(x: Double(windowFrame.minX), y: Double(windowFrame.minY)),
-            content: Point(x: Double(safeArea.minX), y: Double(safeArea.minY)))
+            content: Point(x: Double(safeArea.minX), y: Double(safeArea.minY))))
     }
 
 

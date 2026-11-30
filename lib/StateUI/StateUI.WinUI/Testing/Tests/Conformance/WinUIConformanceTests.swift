@@ -28,6 +28,8 @@ final class WinUIConformanceTests: XCTestCase {
     func testDatePicker() { conform(DatePickerFamily.self) }
     func testEllipse() { conform(EllipseFamily.self) }
     func testGrid() { conform(GridFamily.self) }
+    func testSplitDivider() { conform(SplitDividerFamily.self) }
+    func testSplitView() { conform(SplitViewFamily.self) }
     func testStack() { conform(StackFamily.self) }
     func testImage() { conform(ImageFamily.self) }
     func testText() { conform(TextFamily.self) }

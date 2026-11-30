@@ -710,16 +710,16 @@ final class StyleTests: XCTestCase {
         let declared = try SourceTree.text(in: "StyleTarget.swift")
         var read = 0
 
-        // A MotionLayout is a layout of views its arithmetic places, worn by no style.
-        let unnamed: Set<String> = ["MotionLayout"]
+        let styled = Set(LibraryContracts.elements.filter { element in
+            element.worn.contains { ObjectIdentifier($0) == ObjectIdentifier(StyledElementContract.self) }
+        }.map { $0.nodeType.name })
 
         for source in try SourceTree.controlSources() {
             for type in try SourceTree.nodeTypes(in: source).sorted()
-            where !SourceTree.notViews.contains(type) && !unnamed.contains(type) {
+            where !SourceTree.notViews.contains(type) {
                 read += 1
-                XCTAssertTrue(declared.contains("extension \(type): StyleTarget {"), """
-                    \(source) describes \(type), which StyleTarget.swift does \
-                    not declare a style target.
+                XCTAssertEqual(declared.contains("extension \(type): StyleTarget {"), styled.contains(type), """
+                    \(source) describes \(type). Its StyleTarget conformance must agree with whether its contract wears StyledElement.
 
                     Every control can be styled: add the conformance, naming \
                     the control's node type.

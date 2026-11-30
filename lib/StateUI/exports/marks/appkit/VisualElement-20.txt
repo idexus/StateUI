@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.accessibilityRole: ✅
 Canvas.ignoresInput: ✅
 Canvas.translationX: ✓ read translationX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -36,7 +36,8 @@ Separator.accessibilityPresence: ✅
 Slider.rotation: ✓ read rotation of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.tooltip: ✅
 Spinner.accessibilityPresence: ✅
-Stack.pivotY: ✓ read pivotY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityAdjusted: ✅
 Stepper.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Surface.accessibilityHint: ✅
 Switch.height: ✅
@@ -48,7 +49,6 @@ TextEditor.accessibilityPresence: ✅
 TextField.accessibilityRole: ✅
 TimePicker.ignoresInput: ✅
 TimePicker.translationX: ✓ read translationX of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityActionPerformed: ✅
-WebView.accessibilityActions: ✅
-ZStack.layoutDirection: ✅
-ZStack.presentationFrame: ✅
+WebView.presentationFrame: ✅
+ZStack.isVisible: ✅
+ZStack.rotationX: ✓ read rotationX of ZStack: the host's own transform, checked against the layer it composed itself

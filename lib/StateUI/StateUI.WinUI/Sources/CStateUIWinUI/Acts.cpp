@@ -142,7 +142,7 @@ extern "C" bool stateui_winui_focus(StateUIObjectRef handle, bool focus) {
     try {
         auto element = as<xaml::UIElement>(handle);
         if (!focus) return within(focused(element), element) && letGoOfFocus(element);
-        auto target = element.try_as<controls::Control>()
+        auto target = element.IsTabStop() || element.try_as<controls::Control>()
             ? element.as<xaml::DependencyObject>() : input::FocusManager::FindFirstFocusableElement(element);
         auto takes = target ? target.try_as<xaml::UIElement>() : nullptr;
         return takes && takes.Focus(xaml::FocusState::Programmatic);

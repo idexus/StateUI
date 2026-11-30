@@ -27,7 +27,7 @@ final class AndroidRegistrationTests: XCTestCase {
                     "Polyline",
                     "Rectangle",
                     "Picker", "ProgressBar", "ScrollView", "SearchField", "Slider", "Spacer",
-                    "Stepper", "Switch", "TextEditor", "TextField", "TimePicker", "WebView", "ZStack",
+                    "SplitView", "SplitDivider", "Stepper", "Switch", "TextEditor", "TextField", "TimePicker", "WebView", "ZStack",
                 ])
             for member in [
                 HostRealizedMember(element: "Button", owner: "ClickElement", member: "clicked"),

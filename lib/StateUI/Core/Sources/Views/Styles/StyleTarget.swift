@@ -115,6 +115,11 @@ extension Stack: StyleTarget {
     /// Stack's node type, shared by both orientations.
     public static var nodeType: NodeType { StackContract.nodeType }
 }
+
+extension SplitView: StyleTarget {
+    /// A style of split views.
+    public static var nodeType: NodeType { SplitViewContract.nodeType }
+}
 extension ZStack: StyleTarget {
     /// ZStack's node type.
     public static var nodeType: NodeType { ZStackContract.nodeType }

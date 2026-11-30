@@ -828,6 +828,16 @@ swift.conformance Spinner: StateUI.Views
 swift.conformance Spinner: Swift.Sendable
 swift.conformance SpinnerContract: StateUI.WornContract
 swift.conformance SpinnerContract: Swift.Sendable
+swift.conformance SplitDividerContext: Swift.Equatable
+swift.conformance SplitDividerContext: Swift.Sendable
+swift.conformance SplitDividerContract: StateUI.WornContract
+swift.conformance SplitDividerContract: Swift.Sendable
+swift.conformance SplitView: StateUI.Layout
+swift.conformance SplitView: StateUI.View
+swift.conformance SplitView: StateUI.Views
+swift.conformance SplitView: Swift.Sendable
+swift.conformance SplitViewContract: StateUI.WornContract
+swift.conformance SplitViewContract: Swift.Sendable
 swift.conformance Stack: StateUI.Layout
 swift.conformance Stack: StateUI.View
 swift.conformance Stack: StateUI.Views
@@ -1227,6 +1237,8 @@ swift.enum SidebarViewPane: enum SidebarViewPane
 swift.enum SliderContract: enum SliderContract
 swift.enum SpacerContract: enum SpacerContract
 swift.enum SpinnerContract: enum SpinnerContract
+swift.enum SplitDividerContract: enum SplitDividerContract
+swift.enum SplitViewContract: enum SplitViewContract
 swift.enum StackContract: enum StackContract
 swift.enum StackElementContract: enum StackElementContract
 swift.enum StandardMenu: enum StandardMenu
@@ -1765,6 +1777,8 @@ swift.init Slider.init(_:): @MainActor init(_ value: Double)
 swift.init Spacer.init(): @MainActor init()
 swift.init Spinner.init(_:): @MainActor init(_ isAnimating: Bool)
 swift.init Spinner.init(_:): @MainActor init(_ state: Binding<Bool>)
+swift.init SplitView.init(_:): @MainActor init(_ orientation: Orientation)
+swift.init SplitView.init(_:content:): @MainActor init<Content>(_ orientation: Orientation, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Stack.init(_:): @MainActor init(_ orientation: Orientation)
 swift.init Stack.init(_:content:): @MainActor init<Content>(_ orientation: Orientation, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init State.init(_:): @MainActor convenience init(_ initialValue: @autoclosure @escaping () -> Value)
@@ -2001,6 +2015,7 @@ swift.method @SwiftNever.showsNavigationBar(_:): @MainActor func showsNavigation
 swift.method @SwiftNever.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method @SwiftNever.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method @SwiftNever.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method @SwiftNever.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method @SwiftNever.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method @SwiftNever.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method @SwiftNever.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -2197,6 +2212,7 @@ swift.method AnyView.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method AnyView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method AnyView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method AnyView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method AnyView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method AnyView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method AnyView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method AnyView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -2456,6 +2472,7 @@ swift.method Button.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Button.showsText(_:): @MainActor func showsText(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Button.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Button.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Button.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Button.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
@@ -2656,6 +2673,7 @@ swift.method Canvas.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Canvas.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Canvas.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Canvas.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Canvas.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Canvas.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Canvas.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Canvas.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -2858,6 +2876,7 @@ swift.method Capsule.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method Capsule.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Capsule.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Capsule.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Capsule.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Capsule.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Capsule.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Capsule.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -3057,6 +3076,7 @@ swift.method CheckBox.showsNavigationBar(_:): @MainActor func showsNavigationBar
 swift.method CheckBox.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method CheckBox.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method CheckBox.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method CheckBox.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method CheckBox.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method CheckBox.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method CheckBox.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
@@ -3268,6 +3288,7 @@ swift.method ColorPicker.showsNavigationBar(_:): @MainActor func showsNavigation
 swift.method ColorPicker.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method ColorPicker.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method ColorPicker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method ColorPicker.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ColorPicker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ColorPicker.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ColorPicker.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -3491,6 +3512,7 @@ swift.method DatePicker.showsNavigationBar(_:): @MainActor func showsNavigationB
 swift.method DatePicker.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method DatePicker.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method DatePicker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method DatePicker.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method DatePicker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method DatePicker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method DatePicker.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
@@ -3682,6 +3704,7 @@ swift.method DebugInspector.showsNavigationBar(_:): @MainActor func showsNavigat
 swift.method DebugInspector.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method DebugInspector.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method DebugInspector.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method DebugInspector.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method DebugInspector.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DebugInspector.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method DebugInspector.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -3867,6 +3890,7 @@ swift.method DebugInspectorButton.showsNavigationBar(_:): @MainActor func showsN
 swift.method DebugInspectorButton.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method DebugInspectorButton.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method DebugInspectorButton.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method DebugInspectorButton.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method DebugInspectorButton.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DebugInspectorButton.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method DebugInspectorButton.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -4088,6 +4112,8 @@ swift.method Either.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Either.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Either.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Either.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Either.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method Either.splitLength(_:): @MainActor func splitLength(_ value: GridLength) -> Self.Modified
 swift.method Either.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Either.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Either.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -4296,6 +4322,7 @@ swift.method Ellipse.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method Ellipse.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Ellipse.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Ellipse.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Ellipse.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Ellipse.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Ellipse.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Ellipse.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -4517,6 +4544,7 @@ swift.method GalleryView.showsNavigationBar(_:): @MainActor func showsNavigation
 swift.method GalleryView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method GalleryView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method GalleryView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method GalleryView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method GalleryView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GalleryView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method GalleryView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -4702,6 +4730,7 @@ swift.method GeometryReader.showsNavigationBar(_:): @MainActor func showsNavigat
 swift.method GeometryReader.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method GeometryReader.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method GeometryReader.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method GeometryReader.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method GeometryReader.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GeometryReader.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method GeometryReader.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -4910,6 +4939,7 @@ swift.method Grid.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ s
 swift.method Grid.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Grid.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Grid.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Grid.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Grid.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Grid.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Grid.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -5101,6 +5131,7 @@ swift.method Group.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ 
 swift.method Group.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Group.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Group.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Group.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Group.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Group.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Group.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -5294,6 +5325,7 @@ swift.method Image.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ 
 swift.method Image.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Image.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Image.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Image.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Image.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Image.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Image.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -5523,6 +5555,7 @@ swift.method ItemsView.showsNavigationBar(_:): @MainActor func showsNavigationBa
 swift.method ItemsView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method ItemsView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method ItemsView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method ItemsView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ItemsView.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ItemsView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ItemsView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -5740,6 +5773,7 @@ swift.method Line.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ s
 swift.method Line.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Line.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Line.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Line.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Line.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Line.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Line.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -5943,6 +5977,7 @@ swift.method Link.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ s
 swift.method Link.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Link.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Link.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Link.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Link.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Link.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
@@ -6155,6 +6190,7 @@ swift.method Map.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Boo
 swift.method Map.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Map.showsTraffic(_:): @MainActor func showsTraffic(_ state: Binding<Bool>) -> Map.Modified
 swift.method Map.showsUserLocation(_:): @MainActor func showsUserLocation(_ state: Binding<Bool>) -> Map.Modified
+swift.method Map.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Map.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Map.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Map.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -6402,6 +6438,7 @@ swift.method ModifiedContent.showsNavigationBar(_:): @MainActor func showsNaviga
 swift.method ModifiedContent.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method ModifiedContent.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method ModifiedContent.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method ModifiedContent.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ModifiedContent.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ModifiedContent.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ModifiedContent.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -6616,6 +6653,7 @@ swift.method MotionLayout.showsNavigationBar(_:): @MainActor func showsNavigatio
 swift.method MotionLayout.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method MotionLayout.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method MotionLayout.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method MotionLayout.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method MotionLayout.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method MotionLayout.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method MotionLayout.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -6817,6 +6855,7 @@ swift.method NavigationStack.showsNavigationBar(_:): @MainActor func showsNaviga
 swift.method NavigationStack.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method NavigationStack.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method NavigationStack.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method NavigationStack.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method NavigationStack.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method NavigationStack.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method NavigationStack.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -7024,6 +7063,7 @@ swift.method Path.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ s
 swift.method Path.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Path.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Path.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Path.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Path.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Path.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Path.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -7239,6 +7279,7 @@ swift.method Picker.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Picker.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Picker.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Picker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Picker.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Picker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Picker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Picker.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
@@ -7451,6 +7492,7 @@ swift.method Polygon.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method Polygon.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Polygon.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Polygon.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Polygon.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Polygon.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Polygon.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Polygon.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -7657,6 +7699,7 @@ swift.method Polyline.showsNavigationBar(_:): @MainActor func showsNavigationBar
 swift.method Polyline.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Polyline.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Polyline.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Polyline.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Polyline.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Polyline.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Polyline.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -7868,6 +7911,7 @@ swift.method PositionDots.showsNavigationBar(_:): @MainActor func showsNavigatio
 swift.method PositionDots.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method PositionDots.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method PositionDots.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method PositionDots.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method PositionDots.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method PositionDots.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method PositionDots.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -8066,6 +8110,7 @@ swift.method ProgressBar.showsNavigationBar(_:): @MainActor func showsNavigation
 swift.method ProgressBar.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method ProgressBar.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method ProgressBar.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method ProgressBar.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ProgressBar.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ProgressBar.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method ProgressBar.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -8280,6 +8325,7 @@ swift.method Rectangle.showsNavigationBar(_:): @MainActor func showsNavigationBa
 swift.method Rectangle.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Rectangle.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Rectangle.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Rectangle.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Rectangle.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Rectangle.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Rectangle.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -8505,6 +8551,7 @@ swift.method ScrollView.showsNavigationBar(_:): @MainActor func showsNavigationB
 swift.method ScrollView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method ScrollView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method ScrollView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method ScrollView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ScrollView.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method ScrollView.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ScrollView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -8730,6 +8777,7 @@ swift.method SearchField.showsNavigationBar(_:): @MainActor func showsNavigation
 swift.method SearchField.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method SearchField.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method SearchField.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method SearchField.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method SearchField.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method SearchField.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method SearchField.submitLabel(_:): @MainActor func submitLabel(_ state: Binding<SubmitLabel>) -> Self.Modified in extension where Self : ModifiableElement
@@ -8926,6 +8974,7 @@ swift.method Separator.showsNavigationBar(_:): @MainActor func showsNavigationBa
 swift.method Separator.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Separator.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Separator.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Separator.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Separator.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Separator.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Separator.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -9151,6 +9200,7 @@ swift.method SidebarView.sidebarOverlayBackground(_:): @MainActor func sidebarOv
 swift.method SidebarView.sidebarOverlayBackground(_:): @MainActor func sidebarOverlayBackground(_ value: Color) -> SidebarView.Modified
 swift.method SidebarView.sidebarOverlayBackground(_:): @MainActor func sidebarOverlayBackground(_ value: Material) -> SidebarView.Modified
 swift.method SidebarView.sidebarOverlays(into:): @MainActor func sidebarOverlays(into state: Binding<Bool>) -> SidebarView.Modified
+swift.method SidebarView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method SidebarView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SidebarView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method SidebarView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -9356,6 +9406,7 @@ swift.method Slider.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Slider.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Slider.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Slider.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Slider.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Slider.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Slider.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Slider.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -9550,6 +9601,7 @@ swift.method Spacer.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Spacer.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Spacer.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Spacer.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Spacer.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Spacer.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Spacer.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Spacer.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -9742,6 +9794,7 @@ swift.method Spinner.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method Spinner.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Spinner.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Spinner.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Spinner.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Spinner.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Spinner.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Spinner.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -9756,6 +9809,214 @@ swift.method Spinner.translationY(_:): @MainActor func translationY(_ state: Bin
 swift.method Spinner.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spinner.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
+swift.method SplitView.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
+swift.method SplitView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
+swift.method SplitView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
+swift.method SplitView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
+swift.method SplitView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
+swift.method SplitView.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
+swift.method SplitView.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
+swift.method SplitView.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method SplitView.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method SplitView.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method SplitView.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method SplitView.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
+swift.method SplitView.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
+swift.method SplitView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
+swift.method SplitView.debugInfo(): @MainActor func debugInfo() -> String
+swift.method SplitView.divider(_:): @MainActor func divider<Content>(@ViewBuilder _ appearance: @escaping @MainActor @Sendable (SplitDividerContext) -> Content) -> SplitView.Modified where Content : Views
+swift.method SplitView.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> SplitView.Modified
+swift.method SplitView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
+swift.method SplitView.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
+swift.method SplitView.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
+swift.method SplitView.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
+swift.method SplitView.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
+swift.method SplitView.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method SplitView.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitView.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitView.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitView.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitView.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method SplitView.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method SplitView.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
+swift.method SplitView.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
+swift.method SplitView.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
+swift.method SplitView.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> Self.Modified
+swift.method SplitView.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
+swift.method SplitView.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method SplitView.letsInputThrough(_:): @MainActor func letsInputThrough(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method SplitView.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
+swift.method SplitView.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method SplitView.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method SplitView.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
+swift.method SplitView.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
+swift.method SplitView.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method SplitView.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
+swift.method SplitView.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
+swift.method SplitView.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method SplitView.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method SplitView.onAppearing(_:): @MainActor func onAppearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onAppearing(gate:_:): @MainActor func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onAppearing(policy:_:): @MainActor func onAppearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
+swift.method SplitView.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
+swift.method SplitView.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method SplitView.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method SplitView.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method SplitView.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method SplitView.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
+swift.method SplitView.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method SplitView.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method SplitView.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDisappearing(_:): @MainActor func onDisappearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onDisappearing(gate:_:): @MainActor func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDisappearing(policy:_:): @MainActor func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDismissed(_:): @MainActor func onDismissed(_ handler: @escaping @MainActor @Sendable (Dismissal) throws -> Void) -> Self.Modified
+swift.method SplitView.onDismissed(gate:_:): @MainActor func onDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method SplitView.onDismissed(policy:_:): @MainActor func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method SplitView.onDragEnded(_:): @MainActor func onDragEnded(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onDragEnded(gate:_:): @MainActor func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDragEnded(policy:_:): @MainActor func onDragEnded(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDragEntered(_:): @MainActor func onDragEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onDragEntered(gate:_:): @MainActor func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDragEntered(policy:_:): @MainActor func onDragEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDragExited(_:): @MainActor func onDragExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onDragExited(gate:_:): @MainActor func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDragExited(policy:_:): @MainActor func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDragStarting(_:): @MainActor func onDragStarting(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onDragStarting(gate:_:): @MainActor func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDragStarting(policy:_:): @MainActor func onDragStarting(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onDropped(_:): @MainActor func onDropped(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method SplitView.onDropped(files:_:): @MainActor func onDropped(files types: [FileType], _ handler: @escaping @MainActor @Sendable ([ChosenFile]) throws -> Void) -> Self.Modified
+swift.method SplitView.onDropped(files:gate:_:): @MainActor func onDropped(files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method SplitView.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method SplitView.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SplitView.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SplitView.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
+swift.method SplitView.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method SplitView.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method SplitView.onKeyPressed(_:_:): @MainActor func onKeyPressed(_ keys: [Key], _ handler: @escaping @MainActor @Sendable (KeyPress) throws -> Void) -> Self.Modified
+swift.method SplitView.onKeyPressed(_:gate:_:): @MainActor func onKeyPressed(_ keys: [Key], gate: Gate, _ handler: @escaping ValueEventHandler<KeyPress>) -> Self.Modified
+swift.method SplitView.onKeyPressed(_:policy:_:): @MainActor func onKeyPressed(_ keys: [Key], policy: GatePolicy, _ handler: @escaping ValueEventHandler<KeyPress>) -> Self.Modified
+swift.method SplitView.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method SplitView.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SplitView.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method SplitView.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onNavigatedTo(gate:_:): @MainActor func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onNavigatingFrom(gate:_:): @MainActor func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
+swift.method SplitView.onPanUpdated(touchCount:gate:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method SplitView.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method SplitView.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
+swift.method SplitView.onPinchUpdated(gate:_:): @MainActor func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method SplitView.onPinchUpdated(policy:_:): @MainActor func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method SplitView.onPointerEntered(_:): @MainActor func onPointerEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onPointerEntered(gate:_:): @MainActor func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onPointerEntered(policy:_:): @MainActor func onPointerEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onPointerExited(_:): @MainActor func onPointerExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onPointerExited(gate:_:): @MainActor func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onPointerExited(policy:_:): @MainActor func onPointerExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onPointerMoved(_:): @MainActor func onPointerMoved(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method SplitView.onPointerMoved(gate:_:): @MainActor func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitView.onPointerMoved(policy:_:): @MainActor func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitView.onPointerPressed(_:): @MainActor func onPointerPressed(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method SplitView.onPointerPressed(gate:_:): @MainActor func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitView.onPointerPressed(policy:_:): @MainActor func onPointerPressed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitView.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method SplitView.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitView.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method SplitView.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
+swift.method SplitView.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method SplitView.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method SplitView.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
+swift.method SplitView.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method SplitView.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method SplitView.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method SplitView.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SplitView.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
+swift.method SplitView.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
+swift.method SplitView.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method SplitView.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method SplitView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
+swift.method SplitView.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method SplitView.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
+swift.method SplitView.pageBackground(_:): @MainActor func pageBackground(_ value: Color) -> Self.Modified
+swift.method SplitView.pageBackground(_:): @MainActor func pageBackground(_ value: Material) -> Self.Modified
+swift.method SplitView.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
+swift.method SplitView.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method SplitView.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method SplitView.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method SplitView.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method SplitView.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
+swift.method SplitView.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method SplitView.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method SplitView.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method SplitView.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
+swift.method SplitView.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.showsCloseButton(_:): @MainActor func showsCloseButton(_ value: Bool) -> Self.Modified
+swift.method SplitView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
+swift.method SplitView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
+swift.method SplitView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method SplitView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method SplitView.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method SplitView.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
+swift.method SplitView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method SplitView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
+swift.method SplitView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
+swift.method SplitView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
+swift.method SplitView.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
+swift.method SplitView.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
+swift.method SplitView.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
+swift.method SplitView.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method SplitView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
+swift.method SplitView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitViewProperties.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
 swift.method Stack.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Stack.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Stack.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -9949,6 +10210,7 @@ swift.method Stack.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ 
 swift.method Stack.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Stack.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Stack.spacing(_:): @MainActor func spacing(_ state: Binding<Double>) -> Self.Modified
+swift.method Stack.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Stack.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Stack.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Stack.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -10159,6 +10421,7 @@ swift.method Stepper.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method Stepper.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Stepper.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Stepper.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Stepper.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Stepper.step(_:): @MainActor func step(_ state: Binding<Double>) -> Stepper.Modified
 swift.method Stepper.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Stepper.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -10202,6 +10465,7 @@ swift.method Styling.cornerRadius(_:): @MainActor func cornerRadius(_ value: Dou
 swift.method Styling.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
 swift.method Styling.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Styling.dashPhase(_:): @MainActor func dashPhase(_ value: Double) -> Self.Modified
+swift.method Styling.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
 swift.method Styling.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Modified
 swift.method Styling.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
 swift.method Styling.fill(_:): @MainActor func fill(_ value: Material) -> Self.Modified
@@ -10290,6 +10554,7 @@ swift.method Styling.showsText(_:): @MainActor func showsText(_ value: Bool) -> 
 swift.method Styling.showsTraffic(_:): @MainActor func showsTraffic(_ value: Bool) -> Self.Modified
 swift.method Styling.showsUserLocation(_:): @MainActor func showsUserLocation(_ value: Bool) -> Self.Modified
 swift.method Styling.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
+swift.method Styling.splitLength(_:): @MainActor func splitLength(_ value: GridLength) -> Self.Modified
 swift.method Styling.step(_:): @MainActor func step(_ value: Double) -> Self.Modified
 swift.method Styling.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method Styling.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
@@ -10498,6 +10763,7 @@ swift.method Surface.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method Surface.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Surface.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Surface.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Surface.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Surface.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Surface.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Surface.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -10697,6 +10963,7 @@ swift.method Switch.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method Switch.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Switch.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Switch.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Switch.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Switch.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Switch.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Switch.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
@@ -10900,6 +11167,7 @@ swift.method TabView.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method TabView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method TabView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method TabView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method TabView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method TabView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TabView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method TabView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
@@ -11105,6 +11373,7 @@ swift.method Text.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ v
 swift.method Text.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Text.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Text.spans(_:): @MainActor func spans(@TextSpanBuilder _ spans: () -> [TextSpan]) -> Text.Modified
+swift.method Text.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Text.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Text.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Text.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
@@ -11336,6 +11605,7 @@ swift.method TextEditor.showsNavigationBar(_:): @MainActor func showsNavigationB
 swift.method TextEditor.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method TextEditor.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method TextEditor.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method TextEditor.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method TextEditor.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextEditor.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method TextEditor.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
@@ -11563,6 +11833,7 @@ swift.method TextField.showsNavigationBar(_:): @MainActor func showsNavigationBa
 swift.method TextField.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method TextField.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method TextField.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method TextField.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method TextField.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextField.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method TextField.submitLabel(_:): @MainActor func submitLabel(_ state: Binding<SubmitLabel>) -> Self.Modified in extension where Self : ModifiableElement
@@ -11834,6 +12105,7 @@ swift.method TimePicker.showsNavigationBar(_:): @MainActor func showsNavigationB
 swift.method TimePicker.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method TimePicker.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method TimePicker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method TimePicker.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method TimePicker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method TimePicker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method TimePicker.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
@@ -12070,6 +12342,7 @@ swift.method View.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ s
 swift.method View.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method View.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method View.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method View.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method View.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method View.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method View.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
@@ -12083,6 +12356,7 @@ swift.method ViewProperties.layoutBody(_:): @MainActor func layoutBody(_ body: L
 swift.method ViewProperties.margin(_:): @MainActor func margin(_ value: Insets) -> Self.Modified
 swift.method ViewProperties.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method ViewProperties.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method ViewProperties.splitLength(_:): @MainActor func splitLength(_ value: GridLength) -> Self.Modified
 swift.method ViewProperties.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
 swift.method ViewProperties.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
 swift.method ViewProperties.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
@@ -12370,6 +12644,7 @@ swift.method WebView.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method WebView.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method WebView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method WebView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method WebView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method WebView.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method WebView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method WebView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
@@ -12596,6 +12871,7 @@ swift.method ZStack.showsNavigationBar(_:): @MainActor func showsNavigationBar(_
 swift.method ZStack.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method ZStack.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method ZStack.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method ZStack.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ZStack.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method ZStack.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ZStack.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
@@ -12898,6 +13174,14 @@ swift.property Size.width: var width: Double
 swift.property Slider.body: @MainActor var body: Never { get }
 swift.property Spacer.body: @MainActor var body: Never { get }
 swift.property Spinner.body: @MainActor var body: Never { get }
+swift.property SplitDividerContext.isAdjustable: let isAdjustable: Bool
+swift.property SplitDividerContext.isDropTarget: let isDropTarget: Bool
+swift.property SplitDividerContext.isFocused: let isFocused: Bool
+swift.property SplitDividerContext.isHovered: let isHovered: Bool
+swift.property SplitDividerContext.isResizing: let isResizing: Bool
+swift.property SplitDividerContext.isRevealed: let isRevealed: Bool
+swift.property SplitDividerContext.orientation: let orientation: Orientation
+swift.property SplitView.body: @MainActor var body: Never { get }
 swift.property Stack.body: @MainActor var body: Never { get }
 swift.property StandardMenu.description: var description: String { get }
 swift.property State.projectedValue: @MainActor var projectedValue: Binding<Value> { get }
@@ -13107,6 +13391,8 @@ swift.struct Size: struct Size
 swift.struct Slider: @MainActor struct Slider
 swift.struct Spacer: @MainActor struct Spacer
 swift.struct Spinner: @MainActor struct Spinner
+swift.struct SplitDividerContext: struct SplitDividerContext
+swift.struct SplitView: @MainActor struct SplitView
 swift.struct Stack: @MainActor struct Stack
 swift.struct Statements: @MainActor struct Statements<each Part> where repeat each Part : Views
 swift.struct Stepper: @MainActor struct Stepper
@@ -13678,6 +13964,11 @@ swift.type.property SliderContract.name: static var name: String { get }
 swift.type.property SpacerContract.name: static var name: String { get }
 swift.type.property SpinnerContract.isAnimating: static let isAnimating: ElementProperty<SpinnerContract, Bool>
 swift.type.property SpinnerContract.name: static var name: String { get }
+swift.type.property SplitDividerContract.contextChanged: static let contextChanged: ElementEvent<SplitDividerContract, SplitDividerContext>
+swift.type.property SplitDividerContract.name: static var name: String { get }
+swift.type.property SplitViewContract.dividerThickness: static let dividerThickness: ElementProperty<SplitViewContract, Double>
+swift.type.property SplitViewContract.name: static var name: String { get }
+swift.type.property SplitViewContract.orientation: static let orientation: ElementProperty<SplitViewContract, Orientation>
 swift.type.property StackContract.name: static var name: String { get }
 swift.type.property StackContract.orientation: static let orientation: ElementProperty<StackContract, Orientation>
 swift.type.property StackElementContract.lineAlignment: static let lineAlignment: ElementProperty<StackElementContract, TextAlignment>
@@ -13790,6 +14081,7 @@ swift.type.property ViewContract.pointerReleased: static let pointerReleased: El
 swift.type.property ViewContract.presentationFrameChanged: static let presentationFrameChanged: ElementEvent<ViewContract, [Double]>
 swift.type.property ViewContract.presentationSample: static let presentationSample: ElementAct<ViewContract, Void, PresentationSample>
 swift.type.property ViewContract.rotationUpdated: static let rotationUpdated: ElementEvent<ViewContract, (GesturePhase, Double, Double)>
+swift.type.property ViewContract.splitLength: static let splitLength: ElementProperty<ViewContract, GridLength>
 swift.type.property ViewContract.swipeDirections: static let swipeDirections: ElementProperty<ViewContract, ScreenDirections>
 swift.type.property ViewContract.swipeThreshold: static let swipeThreshold: ElementProperty<ViewContract, Double>
 swift.type.property ViewContract.swiped: static let swiped: ElementEvent<ViewContract, ScreenDirection>

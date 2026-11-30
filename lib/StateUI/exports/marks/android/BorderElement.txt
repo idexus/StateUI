@@ -1,4 +1,4 @@
-# revision 15.1
+# revision 16.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
@@ -17,6 +17,9 @@ SearchField.stroke: ✅
 Spacer.lineWidth: ✅
 Spacer.shape: ✅
 Spacer.stroke: ✅
+SplitView.lineWidth: cannot read lineWidth of SplitView - Android's driver has no path for it yet
+SplitView.shape: cannot read shape of SplitView - Android's driver has no path for it yet
+SplitView.stroke: cannot read stroke of SplitView - Android's driver has no path for it yet
 Stack.lineWidth: ✅
 Stack.shape: ✅
 Stack.stroke: ✅

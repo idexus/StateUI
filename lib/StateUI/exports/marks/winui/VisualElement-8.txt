@@ -1,4 +1,4 @@
-# revision 34.4
+# revision 36.4
 Button.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Button.translationY: ✅
 Canvas.accessibilityHeading: ✅
@@ -52,9 +52,11 @@ Spacer.accessibilityLabel: ✅
 Spacer.scaleY: ✅
 Spinner.presentationFrame: ✅
 Spinner.rotationY: ✓ read rotationY of Spinner: the host's own tip, checked against the projection it laid on the element
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.pivotY: ✅
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.pivotY: ✅
+Stack.accessibilityHeading: ✅
+Stack.scaleX: ✅
 Stepper.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Surface.accessibilityHint: ✅
 Surface.translationX: ✅
@@ -68,7 +70,6 @@ TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own tip, chec
 TextField.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 TextField.translationY: ✅
 TimePicker.accessibilityHeading: ✅
-WebView.scale: ✅
-WebView.zIndex: ✅
-ZStack.accessibilityValue: ✅
-ZStack.layoutDirection: ✅
+WebView.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+ZStack.accessibilityPresence: ✅
+ZStack.isVisible: ✅

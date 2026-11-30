@@ -67,6 +67,11 @@ extension MountedElement {
     /// kind, a value, an action, a heading - or answers a tap; else as its view stands of itself.
     /// Design: docs/design/host/tree.md#what-assistive-technology-meets
     public var accessibilityDescription: AccessibilityDescription {
+        if type == .splitDivider {
+            return AccessibilityDescription(identifier: nil, label: CoreLink().controlWords.divider, hint: nil,
+                                            role: .adjustable, headingLevel: 0,
+                                            presence: lifecycle == .exiting ? .hiddenWithContents : .element)
+        }
         let (label, hint) = (string(.accessibilityLabel) ?? wordsOutOfSight, string(.accessibilityHint))
         let (role, said) = (value(.accessibilityRole).flatMap(AccessibilityRole.init(memberValue:)), string(.accessibilityValue))
         let actions = value(.accessibilityActions).flatMap([String].init(memberValue:)) ?? []
@@ -95,7 +100,8 @@ extension MountedElement {
     /// element's words for assistive technology on its view again: to one of them, to whether its words show beside
     /// its picture, or - its words out of sight naming it - to its words or its picture.
     public func changesAccessibility(_ changed: Set<PropertyKey>) -> Bool {
-        !changed.isDisjoint(with: Self.accessibilityProperties) || changed.contains(.showsText)
+        (type == .splitDivider && changed.contains(.after)) || !changed.isDisjoint(with: Self.accessibilityProperties)
+            || changed.contains(.showsText)
             || (value(.showsText)?.bool == false && !changed.isDisjoint(with: [.text, .icon]))
     }
 

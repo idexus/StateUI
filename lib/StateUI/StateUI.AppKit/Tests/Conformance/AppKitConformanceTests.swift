@@ -25,6 +25,8 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testDatePicker() { conform(DatePickerFamily.self) }
     @MainActor func testEllipse() { conform(EllipseFamily.self) }
     @MainActor func testGrid() { conform(GridFamily.self) }
+    @MainActor func testSplitDivider() { conform(SplitDividerFamily.self) }
+    @MainActor func testSplitView() { conform(SplitViewFamily.self) }
     @MainActor func testStack() { conform(StackFamily.self) }
     @MainActor func testImage() { conform(ImageFamily.self) }
     @MainActor func testText() { conform(TextFamily.self) }

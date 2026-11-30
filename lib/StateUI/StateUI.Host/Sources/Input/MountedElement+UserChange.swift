@@ -16,6 +16,9 @@ extension MountedElement {
         // What a view that left tells late has no effect: no handler, no link opened, no focus moved.
         // Design: docs/design/host/tree.md#leaving
         guard lifecycle == .active else { return }
+        if type == SplitDividerContract.nodeType, event == .isFocusedChanged, let focus = values.first?.bool {
+            parent?.splitPresentation?.focus(focus, on: self)
+        }
         // The hand begins nothing on a control no input reaches - a disabled branch's - whatever its toolkit says;
         // a release still ends a press begun before.
         // Design: docs/design/host/runtime.md#a-disabled-branch

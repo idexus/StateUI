@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 13.1
 Grid.clipsContent: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
@@ -7,6 +7,10 @@ MotionLayout.clipsContent: ✅
 MotionLayout.ignoresSafeArea: ✅
 MotionLayout.layoutBodies: ✅
 MotionLayout.letsInputThrough: ◐ cannot read letsInputThrough of MotionLayout - AppKit's driver has no path for it yet
+SplitView.clipsContent: ✅
+SplitView.ignoresSafeArea: ✅
+SplitView.layoutBodies: ✅
+SplitView.letsInputThrough: ◐ cannot read letsInputThrough of SplitView - AppKit's driver has no path for it yet
 Stack.clipsContent: ✅
 Stack.ignoresSafeArea: ✅
 Stack.layoutBodies: ✅

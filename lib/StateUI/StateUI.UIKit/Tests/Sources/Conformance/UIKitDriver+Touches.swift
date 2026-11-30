@@ -48,9 +48,14 @@ extension UIKitDriver {
         guard let listening, listening.hearing.contains(.drags) else { return }
         let pan = DrivenPan(on: view)
         pan.start = CGPoint(x: view.bounds.midX, y: view.bounds.midY)
+        let window = view.window
+        let start = view.convert(pan.start, to: window)
+        let end = view.convert(CGPoint(x: pan.start.x + offset.x, y: pan.start.y + offset.y), to: window)
         for (state, share) in [(UIGestureRecognizer.State.began, 0.5), (.changed, 1.0), (.ended, 1.0)] {
             pan.driven = state
-            pan.point = CGPoint(x: pan.start.x + offset.x * share, y: pan.start.y + offset.y * share)
+            // The finger travels in the window while the view beneath it can move.
+            let point = CGPoint(x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share)
+            pan.point = view.convert(point, from: window)
             listening.dragged(pan)
         }
     }

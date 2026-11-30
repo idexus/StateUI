@@ -23,6 +23,11 @@ extension UIKitElement {
         if let items = view as? UIKitItemsView { return items.childrenChanged() }
         if let label = view as? any UIKitTextWordsView { return label.setRuns(element.textRuns) }
         guard let layout = view as? UIKitLayoutView else { return }
+        if let split = layout as? UIKitSplitView, let presentation = element.splitPresentation { split.connect(presentation) }
+        if let handle = layout as? UIKitSplitDivider {
+            handle.element = element
+            handle.runtime = host?.runtime
+        }
         layout.direction = element.layoutDirection
         layout.laidOut = { [weak host] in host?.runtime.frames.laidOut() }
         if keepsExits {
@@ -46,7 +51,7 @@ extension UIKitElement {
     /// A stack, a grid and a ZStack keep a child that left: its view stands until the tree releases it.
     /// Design: docs/design/platforms/uikit/layout.md#a-view-kept-as-it-leaves
     var keepsExits: Bool {
-        view is UIKitStackView || view is UIKitGridView || view is UIKitZStackView
+        view is UIKitStackView || view is UIKitGridView || view is UIKitZStackView || view is UIKitSplitView
     }
 
     /// The element's own size and first baseline in the room offered, as its layout item measures them: what a

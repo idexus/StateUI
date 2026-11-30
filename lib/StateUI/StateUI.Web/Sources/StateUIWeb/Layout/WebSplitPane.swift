@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+
+/// The viewport of one panel. The same DOM nodes stand whether the panel fits or scrolls.
+@MainActor
+final class WebSplitPane: WebDOMView {
+    private let document = WebDOMView(tag: "div")
+    private(set) weak var child: WebDOMView?
+    private var previousOffset = Point.zero
+    private(set) var frame: Rect?
+    private(set) var contentFrame = Rect.zero
+    var name: String { "stateui-split-pane-\(serial)" }
+
+    init(child: WebDOMView, onScroll: @escaping @MainActor () -> Void) {
+        self.child = child
+        super.init(tag: "div")
+        attribute("id", name)
+        style("position", "absolute")
+        style("overflow", "auto")
+        style("direction", "ltr")
+        document.style("position", "relative")
+        WebRelay.insert(document.node, into: node, at: 0)
+        WebRelay.insert(child.node, into: document.node, at: 0)
+        listen("scroll", onScroll)
+    }
+
+    func place(slot: Rect, childFrame: Rect) {
+        let pane = SplitPanePlacement(slot: slot, child: childFrame)
+        let oldScroll = pane.offset != previousOffset && WebRelay.isLaidOut(node) ? WebRelay.scroll(of: node) : nil
+        style("overflow", pane.extent.width > slot.width || pane.extent.height > slot.height ? "auto" : "visible")
+        frame = slot
+        contentFrame = pane.content
+        setShown(true)
+        placeDOMFrame(slot)
+        document.style("width", WebCSS.signedPixels(pane.extent.width))
+        document.style("height", WebCSS.signedPixels(pane.extent.height))
+        child?.placeDOMFrame(pane.content)
+        if let current = oldScroll {
+            WebRelay.scroll(node, to: Point(x: current.x + pane.offset.x - previousOffset.x,
+                                            y: current.y + pane.offset.y - previousOffset.y))
+            previousOffset = pane.offset
+        }
+    }
+
+    override func release() {
+        document.release()
+        super.release()
+    }
+}
+
+extension WebDOMView {
+    /// A frame already placed by the common layout: only physical coordinates reach the browser.
+    func placeDOMFrame(_ frame: Rect) {
+        style("position", "absolute")
+        style("left", WebCSS.signedPixels(frame.x))
+        style("top", WebCSS.signedPixels(frame.y))
+        style("width", WebCSS.signedPixels(frame.width))
+        style("height", WebCSS.signedPixels(frame.height))
+    }
+}

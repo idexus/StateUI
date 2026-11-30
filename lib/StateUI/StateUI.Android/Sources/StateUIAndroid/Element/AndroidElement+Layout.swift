@@ -14,8 +14,12 @@ extension AndroidElement {
         (view as? AndroidTextualView)?.direction = element.layoutDirection
     }
 
+    var travelingLayout: AndroidTravelingLayout? {
+        (view as? AndroidSplitView)?.panes ?? view as? AndroidTravelingLayout
+    }
+
     func orderChildren() {
-        (view as? AndroidTravelingLayout)?.orderChildren()
+        travelingLayout?.orderChildren()
     }
 
     /// Hands a layout its children's items, in order, and a label the runs of its spans.
@@ -27,8 +31,15 @@ extension AndroidElement {
         let layout = view as? AndroidLayoutView
         layout?.direction = element.layoutDirection
         (view as? AndroidSidebarView)?.framesDetail = element.arrangedChildren.dropFirst().first?.type == .page
+        if let split = view as? AndroidSplitView {
+            split.split = element.splitPresentation
+        }
+        if let divider = view as? AndroidSplitDividerView {
+            divider.owner = element
+            divider.runtime = host?.runtime
+        }
         if keepsExits {
-            layout?.keep(leavingViews(), presented: element.presentedMounts { $0.android.layoutItem?.mount }.mounts)
+            travelingLayout?.keep(leavingViews(), presented: element.presentedMounts { $0.android.layoutItem?.mount }.mounts)
         }
         layout?.setItems(element.arrangedChildren.compactMap { $0.android.layoutItem })
     }
@@ -40,6 +51,10 @@ extension AndroidElement {
         element.presentedChildren.filter { $0.lifecycle == .exiting }.compactMap { child in
             guard let view = child.android.view else { return nil }
             view.setIgnoresInput(child.ignoresInput)
+            if let viewport = (self.view as? AndroidSplitView)?.panes.viewports[child.mount]?.viewport {
+                viewport.setIgnoresInput(true)
+                viewport.setAccessibility(child.accessibilityDescription) { _ in false }
+            }
             view.setAccessibility(child.accessibilityDescription) { _ in false }
             return (child.mount, view)
         }
@@ -48,7 +63,7 @@ extension AndroidElement {
     /// A stack, a grid and a ZStack keep a child that left: its view stands until the tree releases it.
     /// Design: docs/design/platforms/android/layout.md#a-view-kept-as-it-leaves
     var keepsExits: Bool {
-        view is AndroidTravelingLayout
+        travelingLayout != nil
     }
 
     /// A label's spans as runs of its words, as the host layer reads them; without spans, its own words, once they

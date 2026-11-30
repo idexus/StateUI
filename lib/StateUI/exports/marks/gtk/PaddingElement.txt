@@ -1,8 +1,9 @@
-# revision 4.1
+# revision 6.1
 Button.padding: ✓ read padding of Button: the class of the host's style sheet the widget wears: GTK reads back no padding
 Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
 ScrollView.padding: ✅
+SplitView.padding: ✅
 Stack.padding: ✅
 Text.padding: ✓ read padding of Text: the class of the host's style sheet the widget wears: GTK reads back no padding
 ToolbarButton.padding: – A header bar's buttons stand in libadwaita's own look.

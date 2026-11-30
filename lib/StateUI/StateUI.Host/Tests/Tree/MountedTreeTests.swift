@@ -859,6 +859,28 @@ final class MountedTreeTests: XCTestCase {
     /// What assistive technology meets of an element is its words and its presence: left out with its children
     /// before hidden, hidden before met, and nothing said where the element says nothing.
     @MainActor
+    func testASplitDividerIsNamedAndAdjustableAtItsFirstMount() throws {
+        let (tree, log) = Self.tree()
+        let locale = StandardEnvironment.locale
+        let was = locale.languages
+        defer { locale.languages = was }
+        locale.languages = [LanguageTag("en")]
+        tree.followTheLanguagesDirection()
+        var divider = HostPatch(id: .named("grip"), type: .splitDivider)
+        divider.properties[.after] = ElementID.named("panel").memberValue
+        tree.apply(divider, complete: true)
+        let grip = try XCTUnwrap(tree.root)
+        XCTAssertTrue(grip.changesAccessibility([.after]))
+        XCTAssertEqual(grip.accessibilityDescription.label, CoreLink().controlWords.divider)
+        XCTAssertEqual(grip.accessibilityDescription.role, .adjustable)
+        XCTAssertEqual(grip.accessibilityDescription.presence, .element)
+        log.applied.removeAll()
+        locale.languages = [LanguageTag("pl")]
+        tree.followTheLanguagesDirection()
+        XCTAssertEqual(grip.accessibilityDescription.label, "Podział paneli")
+        XCTAssertEqual(log.applied, ["grip"], "the same native divider receives the new name")
+    }
+
     func testAnElementsAccessibilityDescriptionIsItsOwn() {
         let (tree, _) = Self.tree()
         func label(_ id: String, _ properties: [PropertyKey: MemberValue]) -> HostPatch {

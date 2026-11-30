@@ -66,7 +66,11 @@ enum WinUICallbacks {
                 MainActor.assumeIsolated { (WinUIView.find(view) as? WinUIToggleView)?.onToggled?(on) }
             },
             valueChanged: { view, value in
-                MainActor.assumeIsolated { (WinUIView.find(view) as? WinUIValueView)?.onValueChanged?(value) }
+                MainActor.assumeIsolated {
+                    let control = WinUIView.find(view)
+                    if let divider = control as? WinUISplitDividerView { divider.adjust(to: value) }
+                    else { (control as? WinUIValueView)?.onValueChanged?(value) }
+                }
             },
             textChanged: { view, utf8, composing in
                 let text = utf8.map { String(cString: $0) } ?? ""

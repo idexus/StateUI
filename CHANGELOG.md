@@ -511,6 +511,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **Resizable split views.** `SplitView(.horizontal) { … }` and `SplitView(.vertical) { … }` arrange panels with adjustable dividers. A panel's `.splitLength` sets its initial share or length. `.dividerThickness` reserves the gap, and `.divider { … }` supplies its appearance.
+
 - **A view the hand holds is in `.dragging`.** `.controlState(.dragging) { $0.scale(1.18) }` on a view with its own
   drag, `.interaction(.drag(…))`, is its look while the hand holds it: from the drag taking it - after the long press
   where it begins so - until it is lifted, taken away, thrown or its drag goes. It comes after `.disabled` and before

@@ -1,4 +1,4 @@
-# revision 34.4
+# revision 36.4
 Button.accessibilityHeading: ✅
 Button.scaleX: ✅
 Canvas.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
@@ -54,8 +54,10 @@ Spacer.rotationY: ✓ read rotationY of Spacer: the host's own tip, checked agai
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.pivotY: ✅
-Stack.accessibilityPresence: ✅
-Stack.opacity: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.opacity: ✅
+Stack.layoutFrame: ✅
+Stack.rotationX: ✓ read rotationX of Stack: the host's own tip, checked against the projection it laid on the element
 Stepper.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Stepper.translationY: ✅
 Surface.scale: ✅
@@ -70,7 +72,6 @@ TextField.accessibilityHeading: ✅
 TextField.scaleX: ✅
 TimePicker.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 TimePicker.accessibilityActions: – UI Automation offers no action of an application's own words.
-WebView.ignoresInput: ✅
-WebView.rotation: ✅
-ZStack.accessibilityLabel: ✅
-ZStack.scaleY: ✅
+WebView.accessibilityLabel: ✅
+WebView.scaleY: ✅
+ZStack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.

@@ -295,6 +295,9 @@ public struct Node {
     /// Design: docs/design/core/identity-and-diffing.md#containers-run-their-own-content
     var producer: (() -> [Node])?
 
+    /// The optional drawing inside the dividers this split lays between its panels.
+    var splitAppearance: (@MainActor (SplitDividerContext) -> [Node])?
+
     /// What the element reads of a state it was handed, run as the differ describes it.
     /// Design: docs/design/core/invalidation.md#an-element-reads-what-it-was-handed
     var describedReads: [DescribedRead] = []

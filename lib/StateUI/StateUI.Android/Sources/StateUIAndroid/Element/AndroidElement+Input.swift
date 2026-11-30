@@ -76,8 +76,8 @@ extension AndroidElement: ViewFrameReporter {
     func frameNumbers() -> [Double]? {
         guard let host, let view, view.isLaidOut else { return nil }
         let page = element.enclosing(type: .page)?.android.view
-        return MountedElement.frameNumbers(
+        return element.frameInSplit(MountedElement.frameNumbers(
             place: view.standingFrame, corner: windowCorner ?? view.cornerInWindow,
-            content: page?.cornerInWindow ?? host.safeAreaOrigin)
+            content: page?.cornerInWindow ?? host.safeAreaOrigin))
     }
 }

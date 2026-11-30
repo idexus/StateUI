@@ -39,6 +39,7 @@ final class WinUIDriver: HostDriver {
         "read isEnabled of Ellipse": WinUIDriver.noEnabledState,
         "read isEnabled of Surface": WinUIDriver.noEnabledState,
         "read isEnabled of Grid": WinUIDriver.noEnabledState,
+        "read isEnabled of SplitView": WinUIDriver.noEnabledState,
         "read isEnabled of Stack": WinUIDriver.noEnabledState,
         "read isEnabled of Image": WinUIDriver.noEnabledState,
         "read isEnabled of Line": WinUIDriver.noEnabledState,
@@ -75,6 +76,7 @@ final class WinUIDriver: HostDriver {
         "read maximumLength of SearchField":
             "WinUI bounds UTF-16 units, not characters, so the host cuts what is typed; typing proves it",
         "read padding of Grid": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
+        "read padding of SplitView": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
         "read padding of Stack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
         "read padding of ZStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
         "read padding of ScrollView": "WinUI's panel places its children where StateUI's layout says; their frames prove it",

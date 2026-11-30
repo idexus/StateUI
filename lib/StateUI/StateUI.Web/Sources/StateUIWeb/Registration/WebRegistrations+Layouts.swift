@@ -8,6 +8,19 @@ extension WebRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, and the box it
     /// paints.
     static func layouts(_ registry: Registry<WebDOMView>) {
+        registry.add(SplitViewContract.self, create: { _ in WebSplitView() }) { split in
+            split.applies(LayoutMembers.splitMembers) { view, values in
+                view.setPadding(values[PaddingElementContract.padding])
+                view.arrange()
+            }
+            split.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
+            split.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
+            split.declares(SplitViewContract.resized)
+        }
+        registry.add(SplitDividerContract.self, create: { _ in WebSplitDivider() }) { divider in
+            divider.property(SplitDividerContract.after) { view, _ in (view.placingLayout as? WebSplitView)?.arrange() }
+            divider.declares(SplitDividerContract.contextChanged)
+        }
         registry.add(StackContract.self, create: { _ in WebLayoutView(arrangement: .stack(.vertical)) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in
                 view.setStack(orientation: values[StackContract.orientation] ?? .vertical,

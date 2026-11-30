@@ -15,6 +15,10 @@ class GTKPanelView: GTKView {
         super.init { number in GTKPanel.make(number: number) }
     }
 
+    init(type: GType) {
+        super.init { number in GTKPanel.make(number: number, type: type) }
+    }
+
     /// Answers GTK's measure along one axis: the width across, or the height for the width `forSize`.
     func measure(across: Bool, forSize: Int32) -> Double {
         0

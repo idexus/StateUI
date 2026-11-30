@@ -1,0 +1,146 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+@testable import StateUIWeb
+import XCTest
+
+@MainActor
+final class WebSplitViewTests: XCTestCase {
+    override func setUp() async throws {
+        WebTestLoop.started
+    }
+
+    func testSplitAndDividerHaveDOMRealizations() {
+        let made = WebRegistrations.registry.realization.elements
+        XCTAssertTrue(made.contains("SplitView"))
+        XCTAssertTrue(made.contains("SplitDivider"))
+    }
+
+    func testASeparatorReportsItsNativeRangeAndMovesWithTheKeyboard() throws {
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal) {
+                    Rectangle().minimumWidth(40)
+                    Rectangle().minimumWidth(60)
+                }
+                .dividerThickness(8).width(208).height(100)
+            }
+        }
+        let handle = try XCTUnwrap(host.views(WebSplitDivider.self).first)
+        let value = "Number(e.getAttribute('aria-valuenow'))"
+        host.settle { (try? WebBrowser.number(value, on: handle.node)) == 100 }
+        XCTAssertEqual(try WebBrowser.evaluate("e.getAttribute('role')", on: handle.node), "separator")
+        XCTAssertTrue(try WebBrowser.truth("document.getElementById(e.getAttribute('aria-controls')) === e.previousElementSibling", on: handle.node))
+        XCTAssertEqual(try WebBrowser.evaluate("e.getAttribute('aria-orientation')", on: handle.node), "vertical")
+        XCTAssertEqual(try WebBrowser.number("Number(e.getAttribute('aria-valuemin'))", on: handle.node), 40)
+        XCTAssertEqual(try WebBrowser.number("Number(e.getAttribute('aria-valuemax'))", on: handle.node), 140)
+        XCTAssertEqual(try WebBrowser.number("e.offsetWidth", on: handle.node), 20)
+        XCTAssertEqual(try WebBrowser.number("e.firstElementChild.offsetWidth", on: handle.node), 1)
+        try WebBrowser.run("e.focus(); e.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', code: 'ArrowRight', bubbles: true }))", on: handle.node)
+        host.settle { (try? WebBrowser.number(value, on: handle.node)) == 108 }
+        XCTAssertEqual(try WebBrowser.number(value, on: handle.node), 108)
+        XCTAssertEqual(try WebBrowser.number("e.previousElementSibling.offsetWidth", on: handle.node), 108)
+    }
+
+    func testFixedPaneKeepsOverflowReachableAndTheDecorationTakesNoInput() throws {
+        var frame: [Double] = []
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal) {
+                    Rectangle().minimumWidth(120).splitLength(.fixed(60))
+                        .onEvent(ViewContract.layoutFrameChanged) { frame = $0 }
+                    Rectangle()
+                }
+                .dividerThickness(6)
+                .divider { _ in Capsule().width(3).height(16) }
+                .width(206).height(100)
+            }
+        }
+        let handle = try XCTUnwrap(host.views(WebSplitDivider.self).first)
+        let pane = "e.previousElementSibling"
+        host.settle { (try? WebBrowser.number(pane + ".offsetWidth", on: handle.node)) == 60 }
+        XCTAssertEqual(try WebBrowser.number(pane + ".scrollWidth", on: handle.node), 120)
+        XCTAssertEqual(try WebBrowser.number("e.nextElementSibling.offsetLeft", on: handle.node), 66)
+        XCTAssertEqual(try WebBrowser.evaluate("e.getAttribute('aria-disabled')", on: handle.node), "true")
+        XCTAssertTrue(try WebBrowser.truth("e.querySelector('[inert]')?.getAttribute('aria-hidden') === 'true'", on: handle.node))
+        XCTAssertEqual(try WebBrowser.number("e.querySelector('[inert]').offsetWidth", on: handle.node), 6)
+        try WebBrowser.run(pane + ".scrollLeft = 45", on: handle.node)
+        XCTAssertEqual(try WebBrowser.number(pane + ".scrollLeft", on: handle.node), 45)
+        host.settle { frame.first == -45 }
+        XCTAssertEqual(frame.first, -45)
+    }
+
+    func testAutomaticPaneMeasuresTheWidthStatedByItsChild() throws {
+        let stated = State(wrappedValue: 90.0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal) {
+                    Rectangle().width(stated.projectedValue).splitLength(.automatic)
+                    Rectangle()
+                }
+                .dividerThickness(4).width(240).height(60)
+            }
+        }
+        let handle = try XCTUnwrap(host.views(WebSplitDivider.self).first)
+        let width = "Number(e.getAttribute('aria-valuenow'))"
+        host.settle { (try? WebBrowser.number(width, on: handle.node)) == 90 }
+        XCTAssertEqual(try WebBrowser.number(width, on: handle.node), 90)
+        stated.wrappedValue = 130
+        host.settle { (try? WebBrowser.number(width, on: handle.node)) == 130 }
+        XCTAssertEqual(try WebBrowser.number(width, on: handle.node), 130)
+    }
+
+    func testRightToLeftOverflowOpensAtTheFirstPaneAndBothEndsAreReachable() throws {
+        let minimum = State(wrappedValue: 140.0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal) {
+                    Rectangle().minimumWidth(minimum.projectedValue)
+                    Rectangle().minimumWidth(120)
+                }
+                .layoutDirection(.rightToLeft).dividerThickness(8).width(200).height(80)
+            }
+        }
+        let split = try XCTUnwrap(host.views(WebSplitView.self).first)
+        XCTAssertEqual(try WebBrowser.evaluate("getComputedStyle(e).direction", on: split.node), "rtl")
+        host.settle { (try? WebBrowser.number("e.scrollWidth", on: split.viewport.node)) == 268 }
+        XCTAssertEqual(try WebBrowser.number("e.scrollLeft", on: split.viewport.node), 68)
+        try WebBrowser.run("e.scrollLeft = 0", on: split.viewport.node)
+        XCTAssertEqual(try WebBrowser.number("e.scrollLeft", on: split.viewport.node), 0)
+        try WebBrowser.run("e.scrollLeft = e.scrollWidth", on: split.viewport.node)
+        XCTAssertEqual(try WebBrowser.number("e.scrollLeft", on: split.viewport.node), 68)
+        minimum.wrappedValue = 120
+        host.settle { (try? WebBrowser.number("e.scrollWidth", on: split.viewport.node)) == 248 }
+        XCTAssertEqual(try WebBrowser.number("e.scrollLeft", on: split.viewport.node), 48)
+    }
+
+    func testAlignmentMovesASmallChildThroughItsSlotOnTheDisplayClock() throws {
+        let clock = DriverClock()
+        let atEnd = State(wrappedValue: false)
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                SplitView(.horizontal) {
+                    Rectangle().width(30).horizontalAlignment(atEnd.wrappedValue ? .end : .start)
+                        .accessibilityIdentifier("moving-pane")
+                    Rectangle()
+                }
+                .dividerThickness(8).width(208).height(100)
+            }
+        }
+        let split = try XCTUnwrap(host.views(WebSplitView.self).first)
+        let x = "e.querySelector('[data-identifier=moving-pane]').getBoundingClientRect().left - e.getBoundingClientRect().left"
+        host.settle { (try? WebBrowser.number(x, on: split.node)) == 0 }
+        atEnd.wrappedValue = true
+        host.step()
+        clock.now += 40
+        host.frame()
+        let passing = try XCTUnwrap(WebBrowser.number(x, on: split.node))
+        XCTAssertGreaterThan(passing, 0)
+        XCTAssertLessThan(passing, 70)
+        clock.now += 2_000
+        host.frame()
+        XCTAssertEqual(try WebBrowser.number(x, on: split.node), 70)
+    }
+}

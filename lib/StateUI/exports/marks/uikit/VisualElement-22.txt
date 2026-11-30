@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Canvas.presentationFrame: ✅
@@ -41,8 +41,9 @@ Slider.opacity: ✅
 Slider.rotationY: ✓ read rotationY of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.accessibilityPresence: ✅
 Spinner.pivotX: ✓ read pivotX of Spinner: the host's own transform, checked against the layer it composed itself
-Stack.isVisible: ✅
-Stack.rotationX: ✓ read rotationX of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.isVisible: ✅
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Stepper.accessibilityHint: ✅
 Surface.accessibilityValue: ✅
 Switch.maximumHeight: ✅
@@ -53,5 +54,7 @@ TextEditor.pivotX: ✓ read pivotX of TextEditor: the host's own transform, chec
 TextField.accessibilityActionPerformed: ✅
 TextField.accessibilityActions: ✅
 TimePicker.presentationFrame: ✅
-WebView.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-ZStack.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+WebView.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+ZStack.height: ✅
+ZStack.scale: ✓ read scale of ZStack: the host's own transform, checked against the layer it composed itself
+ZStack.width: ✅

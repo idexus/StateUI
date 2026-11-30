@@ -17,7 +17,12 @@
         _ points: Double, density: Double = 1, rounding: FloatingPointRoundingRule = .toNearestOrAwayFromZero
     ) -> Int32? {
         guard density.isFinite, density > 0 else { return nil }
-        return Int32(exactly: (points * density).rounded(rounding))
+        let pixels = points * density
+        if rounding == .up || rounding == .down {
+            let whole = pixels.rounded()
+            if abs(pixels - whole) <= 4 * pixels.ulp { return Int32(exactly: whole) }
+        }
+        return Int32(exactly: pixels.rounded(rounding))
     }
 
     static func value(_ value: MemberValue?, for property: PropertyKey) -> MemberValue? {

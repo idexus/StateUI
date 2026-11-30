@@ -273,6 +273,9 @@ extension WebDriver {
         case .accessibilityHint: return .some(try WebBrowser.evaluate("e.getAttribute('aria-description')", on: named)?.memberValue)
         case .accessibilityRole:
             let role = try WebBrowser.evaluate("e.getAttribute('role') ?? ''", on: e) ?? ""
+            if role == "separator", try WebBrowser.truth("e.hasAttribute('aria-valuenow')", on: e) {
+                return AccessibilityRole.adjustable.memberValue
+            }
             return AccessibilityRole.allCases.first { WebDOMView.role($0) == role }?.memberValue
         case .accessibilityValue:
             return .some(try WebBrowser.evaluate("e.getAttribute('aria-valuetext')", on: e)?.memberValue)

@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 7.1
 Button.focus: ✅
 Button.isFocusedChanged: ✅
 Button.unfocus: ✅
@@ -29,6 +29,9 @@ SearchField.unfocus: ✅
 Slider.focus: ✅
 Slider.isFocusedChanged: ✅
 Slider.unfocus: ✅
+SplitDivider.focus: ✅
+SplitDivider.isFocusedChanged: ✅
+SplitDivider.unfocus: ✅
 Stepper.focus: ✅
 Stepper.isFocusedChanged: ✅
 Stepper.unfocus: ✅
@@ -44,6 +47,6 @@ TextField.unfocus: ✅
 TimePicker.focus: ✅
 TimePicker.isFocusedChanged: ✅
 TimePicker.unfocus: ✅
-WebView.focus: – WebView takes no keyboard focus here: it refuses it, and nothing is heard
-WebView.isFocusedChanged: – WebView takes no keyboard focus here: it refuses it, and nothing is heard
-WebView.unfocus: – WebView takes no keyboard focus here: it refuses it, and nothing is heard
+WebView.focus: ✅
+WebView.isFocusedChanged: ✅
+WebView.unfocus: ✅

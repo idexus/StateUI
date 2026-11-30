@@ -9,6 +9,21 @@ import XCTest
 /// child on its way bends, keeps its way, or stops as it leaves.
 @MainActor
 final class TravelingLayoutsTests: XCTestCase {
+    func testDirectAdjustmentTakesTheSeatEvenWhenItHasTheSameMovingDestination() {
+        let layout = HandWoundLayout()
+        let view = Placed()
+        layout.arrange([(view, 2, Self.row(0))])
+        layout.arrange([(view, 2, Self.row(1))], bodies: [2: .followsLayout()])
+        layout.frame(at: 50)
+        XCTAssertNotEqual(view.placedFrame, Self.row(1))
+        layout.arrange([(view, 2, Self.row(1))], bodies: [2: .followsLayout()], underHand: true)
+        XCTAssertEqual(view.placedFrame, Self.row(1))
+        XCTAssertNil(layout.animator.animation(for: .placed(2)))
+        layout.arrange([(view, 2, Self.row(2))], bodies: [2: .followsLayout()], underHand: true)
+        XCTAssertEqual(view.placedFrame, Self.row(2))
+        layout.arrange([(view, 2, Self.row(0))])
+        XCTAssertNotNil(layout.animator.animation(for: .placed(2)), "a later structural change uses its law again")
+    }
     /// A child a patch moves starts from where it stood, travels on the layout's law, and lands exactly on its new
     /// place; the first arrangement is an arrival.
     func testAChildAPatchMovesTravelsToItsNewPlace() {
@@ -410,10 +425,11 @@ private final class HandWoundLayout {
         measured: Set<UInt64> = [],
         words: [UInt64: Size] = [:],
         boxed: Set<UInt64> = [],
-        bodies: [UInt64: LayoutBody] = [:]
+        bodies: [UInt64: LayoutBody] = [:],
+        underHand: Bool = false
     ) {
         if patched { places.patchArrived() }
-        places.begin(width: width, height: 200)
+        places.begin(width: width, height: 200, underHand: underHand)
         for child in children {
             var values = LayoutValues()
             values.width = measured.contains(child.mount) ? nil : 100

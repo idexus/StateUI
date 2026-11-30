@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.pivotX: ✓ read pivotX of Button: the host's own transform, checked against the layer it composed itself
 Canvas.accessibilityActionPerformed: ✅
 Canvas.accessibilityActions: ✅
@@ -42,8 +42,9 @@ Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform, checke
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.scaleY: ✓ read scaleY of Spinner: the host's own transform, checked against the layer it composed itself
-Stack.layoutDirection: ✅
-Stack.presentationFrame: ✅
+SplitView.presentationFrame: ✅
+Stack.isVisible: ✅
+Stack.rotationX: ✓ read rotationX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityPresence: ✅
 Surface.layoutDirection: ✅
 Switch.accessibilityHint: ✅
@@ -54,5 +55,5 @@ TextEditor.scaleY: ✓ read scaleY of TextEditor: the host's own transform, chec
 TextField.pivotX: ✓ read pivotX of TextField: the host's own transform, checked against the layer it composed itself
 TimePicker.accessibilityActionPerformed: ✅
 TimePicker.accessibilityActions: ✅
-WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.tooltip: ✅
+WebView.tooltip: ✅
+ZStack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.

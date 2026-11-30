@@ -32,11 +32,6 @@
         .menuBar, .contextMenu, .buttonMenu, .menu, .menuItem, .menuToggle, .menuSeparator,
     ]
 
-    /// What is declared on an element to furnish the chrome or the window rather than stand in its room.
-    public static let slotTypes: Set<NodeType> = [
-        .toolbarGroup, .titleView, .bottomView, .menuBar, .contextMenu, .buttonMenu, .overlay, .popover, .sheet,
-    ]
-
     /// The elements that lay words out in their room, and how - a label's bare, a button's in its box: one whose place
     /// travels stands no narrower than its words need where it is bound (`LayoutValues.words`).
     /// Design: docs/design/host/motion.md#words-on-the-way

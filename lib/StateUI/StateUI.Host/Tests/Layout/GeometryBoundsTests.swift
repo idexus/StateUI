@@ -88,6 +88,10 @@ final class GeometryBoundsTests: XCTestCase {
     }
 
     func testPixelsAreWholeNumbersInt32HoldsOrNothing() {
+        XCTAssertEqual(GeometryArithmetic.pixels(124.0.nextUp, density: 2, rounding: .up), 248)
+        XCTAssertEqual(GeometryArithmetic.pixels(124.0.nextDown, density: 2, rounding: .down), 248)
+        XCTAssertEqual(GeometryArithmetic.pixels(124.00001, density: 2, rounding: .up), 249)
+        XCTAssertEqual(GeometryArithmetic.pixels(123.99999, density: 2, rounding: .down), 247)
         XCTAssertEqual(GeometryArithmetic.pixels(-3.5, density: 2), -7)
         XCTAssertEqual(GeometryArithmetic.pixels(2.2, rounding: .up), 3)
         XCTAssertEqual(GeometryArithmetic.pixels(-2.2, rounding: .down), -3)

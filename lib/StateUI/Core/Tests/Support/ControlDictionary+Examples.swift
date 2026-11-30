@@ -140,6 +140,28 @@ extension ControlDictionary {
             .columnSpacing(12)
             """#),
 
+        (SplitViewContract.self, #"""
+            SplitView(.horizontal) {
+                Text("Source").splitLength(.proportional(2))
+                Text("Preview")
+            }
+            .dividerThickness(8)
+            """#),
+
+        (SplitDividerContract.self, #"""
+            SplitView(.vertical) {
+                Text("Preview")
+                Text("Output")
+            }
+            .dividerThickness(8)
+            .divider { divider in
+                let resting: Color = divider.isHovered ? .lightGray : .gray
+                Capsule()
+                    .fill(divider.isResizing ? Color(hex: 0x90EE90) : resting)
+                    .width(24).height(3)
+            }
+            """#),
+
         (StackContract.self, #"""
             @State var vertical = false
             @State var name = ""

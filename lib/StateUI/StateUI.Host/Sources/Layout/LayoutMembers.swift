@@ -6,6 +6,9 @@
 /// What a layout takes of its own box and its children's spacing, and a spacer or a surface of its box, the same on
 /// every host.
 @_spi(Host) public enum LayoutMembers {
+    /// What changes a split's allocation or its committed user adjustments.
+    public static let splitMembers = PropertyList(SplitViewContract.orientation, SplitViewContract.dividerThickness,
+        SplitViewContract.adjustments, PaddingElementContract.padding)
     /// What a spacer or a surface takes of its box: what it is made of, its outline and its shape - it holds nothing to
     /// cut.
     public static let regionMembers = PropertyList(

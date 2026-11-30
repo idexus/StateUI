@@ -12,6 +12,17 @@ extension AppKitRegistrations {
     /// its own rows, which is the host's work, and a registration describes
     /// one view.
     static func layouts(_ registry: Registry<NSView>) {
+        registry.add(SplitViewContract.self, create: { _ in AppKitSplitView(frame: .zero) }) { split in
+            split.applies(LayoutMembers.splitMembers) { view, _ in
+                view.invalidateMeasurements()
+                view.needsLayout = true
+            }
+            split.declares(SplitViewContract.resized)
+        }
+        registry.add(SplitDividerContract.self, create: { _ in AppKitSplitDivider(frame: .zero) }) { handle in
+            handle.property(SplitDividerContract.after) { view, _ in view.needsLayout = true }
+            handle.declares(SplitDividerContract.contextChanged)
+        }
         registry.add(StackContract.self, create: { _ in AppKitStackView(orientation: .vertical) }) { stack in
             stack.applies(LayoutMembers.stackMembers) { view, values in
                 view.orientation = values[StackContract.orientation] ?? .vertical

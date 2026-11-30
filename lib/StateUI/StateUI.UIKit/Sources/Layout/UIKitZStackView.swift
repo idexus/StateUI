@@ -10,7 +10,7 @@ import UIKit
 /// run puts it.
 /// Design: docs/design/platforms/uikit/drawing.md#a-placed-child
 @MainActor
-final class UIKitZStackView: UIKitLayoutView {
+class UIKitZStackView: UIKitLayoutView {
     /// The placement a state drives, one per child; nil while each child stands in its own area.
     var placements: HostPlacements? {
         didSet {

@@ -65,7 +65,8 @@ extension WinUIDriver {
     /// among the panel's children - the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")
-        guard let panel = (layout.native as? WinUIElement)?.view else { throw cannot }
+        guard let view = (layout.native as? WinUIElement)?.view else { throw cannot }
+        let panel = (view as? WinUISplitView)?.panes ?? view
         return try layout.presentedChildren.map { child in
             guard let view = (child.native as? WinUIElement)?.view, let drawn = panel.drawnPlace(of: view) else {
                 throw cannot

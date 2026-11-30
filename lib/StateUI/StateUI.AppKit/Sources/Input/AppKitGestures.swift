@@ -317,15 +317,15 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
         onHeard?(.pointer(event, point))
     }
 
-    @objc func mouseEntered(with event: NSEvent) {
+    @objc(mouseEntered:) func mouseEntered(with event: NSEvent) {
         told(.pointerEntered, event)
     }
 
-    @objc func mouseExited(with event: NSEvent) {
+    @objc(mouseExited:) func mouseExited(with event: NSEvent) {
         told(.pointerExited, event)
     }
 
-    @objc func mouseMoved(with event: NSEvent) {
+    @objc(mouseMoved:) func mouseMoved(with event: NSEvent) {
         told(.pointerMoved, event)
     }
 

@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Button.accessibilityActions: – ARIA offers no action of an application's own words.
 Button.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -857,6 +857,39 @@ Spinner.translationX: ✓ read translationX of Spinner: the host's own transform
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spinner.width: ✅
 Spinner.zIndex: ✅
+SplitView.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+SplitView.accessibilityActions: – ARIA offers no action of an application's own words.
+SplitView.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+SplitView.accessibilityHeading: ✅
+SplitView.accessibilityHint: ✅
+SplitView.accessibilityLabel: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.accessibilityRole: ✅
+SplitView.accessibilityValue: ✅
+SplitView.height: ✅
+SplitView.ignoresInput: ✅
+SplitView.isVisible: ✅
+SplitView.layoutDirection: ✅
+SplitView.layoutFrame: ✅
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.minimumHeight: ✅
+SplitView.minimumWidth: ✅
+SplitView.opacity: ✅
+SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.presentationFrame: ✅
+SplitView.rotation: ✓ read rotation of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.scale: ✓ read scale of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.scaleX: ✓ read scaleX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.scaleY: ✓ read scaleY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.tooltip: ✅
+SplitView.translationX: ✓ read translationX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.translationY: ✓ read translationY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SplitView.width: ✅
+SplitView.zIndex: ✅
 Stack.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Stack.accessibilityActions: – ARIA offers no action of an application's own words.
 Stack.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

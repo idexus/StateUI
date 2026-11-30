@@ -47,9 +47,9 @@ extension AppKitRuntime {
     /// the main actor as its event is dispatched, as an application's does,
     /// and has run by the time the native control's report returns.
     @MainActor
-    static func running(@ViewBuilder _ page: @escaping @MainActor () -> any View) -> AppKitRuntime {
+    static func running(reducesMotion: Bool = false, @ViewBuilder _ page: @escaping @MainActor () -> any View) -> AppKitRuntime {
         Renderer.shared.setApplication(OneWindowApplication(page: page))
-        let host = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false)
+        let host = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: false, reducesMotion: { reducesMotion })
         host.startForTesting()
         return host
     }

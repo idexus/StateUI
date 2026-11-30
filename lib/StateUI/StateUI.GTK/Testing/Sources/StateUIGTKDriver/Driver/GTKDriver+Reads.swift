@@ -411,6 +411,11 @@ extension GTKDriver {
             return message != nil
         }
         switch property {
+        case .accessibilityRole where view is GTKSplitDividerView:
+            guard gtk_accessible_get_accessible_role(accessible) == GTK_ACCESSIBLE_ROLE_SEPARATOR,
+                  g_type_check_instance_is_a(view.widget.of(GTypeInstance.self), gtk_accessible_range_get_type()) != 0
+            else { return .some(nil) }
+            return AccessibilityRole.adjustable.memberValue
         case .accessibilityLabel, .accessibilityHint:
             let property = property == .accessibilityLabel ? GTK_ACCESSIBLE_PROPERTY_LABEL : GTK_ACCESSIBLE_PROPERTY_DESCRIPTION
             guard gtk_test_accessible_has_property(accessible, property) != 0 else { return .some(nil) }

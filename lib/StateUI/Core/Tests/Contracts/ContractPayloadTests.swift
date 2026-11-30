@@ -101,6 +101,18 @@ final class ContractPayloadTests: XCTestCase {
         check(PressElementContract.pressed)
         check(RangeElementContract.valueChanged, [.number(0.5)])
         check(SidebarViewContract.showsSidebarChanged, [.bool(false)])
+        check(SplitViewContract.resized, [.values([
+            Orientation.horizontal.memberValue,
+            .values([
+                .values([.string("editor"), GridLength.automatic.memberValue, GridLength.fixed(112).memberValue]),
+                .values([.number(7), GridLength.fill.memberValue, GridLength.proportional(0.75).memberValue]),
+            ]),
+            .number(0),
+        ])])
+        check(SplitDividerContract.contextChanged, [.values([
+            Orientation.vertical.memberValue, .bool(true), .bool(false), .bool(true),
+            .bool(true), .bool(false), .bool(true),
+        ])])
         check(RangeElementContract.valueChanged, [.number(3)])
         check(ToggleElementContract.toggled, [.bool(true)])
         check(TabViewContract.selectedTabChanged, [.number(1)])

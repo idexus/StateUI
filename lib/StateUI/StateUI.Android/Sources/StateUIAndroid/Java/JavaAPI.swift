@@ -445,6 +445,9 @@ enum JavaAPI {
     // MARK: - The host's own classes
 
     static let viewGroupHost = Java.findClass("stateui/android/StateUIViewGroup")
+    static let splitDivider = Java.findClass("stateui/android/StateUISplitDivider")
+    static let newSplitDivider = Java.method(splitDivider, "<init>", "(Landroid/content/Context;J)V")
+    static let setDividerRange = Java.method(splitDivider, "setRange", "(ZZZDDD)V")
     static let newViewGroupHost = Java.method(
         viewGroupHost, "<init>", "(Landroid/content/Context;J)V")
     static let setChildren = Java.method(viewGroupHost, "setChildren", "([Landroid/view/View;)V")

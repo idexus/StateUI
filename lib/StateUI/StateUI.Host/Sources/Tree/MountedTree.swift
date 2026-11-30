@@ -332,6 +332,7 @@
     }
     private var patchTime: Double?
     private(set) var languageDirection: LayoutDirection?
+    private var dividerName: String?
     private var patchReducesMotion: Bool?
 
     /// Whether the message being applied is complete: an element it keeps holds only what it names.
@@ -466,9 +467,18 @@
         return chromeTouched
     }
 
-    /// Lays the whole tree out again where the language's direction turned since the tree last followed it.
+    /// Refreshes the dividers' spoken name when the language changes and lays the tree out again when its direction turns.
     /// Design: docs/design/host/layout.md#right-to-left
     public func followTheLanguagesDirection() {
+        let name = core.controlWords.divider
+        if let previous = dividerName, previous != name {
+            for entry in byMount.values {
+                if let divider = entry.object, divider.type == .splitDivider, divider.lifecycle == .active {
+                    divider.native.applied(changed: [.accessibilityLabel], wasDescribed: true)
+                }
+            }
+        }
+        dividerName = name
         let direction = core.languageDirection
         guard direction != languageDirection else { return }
         languageDirection = direction

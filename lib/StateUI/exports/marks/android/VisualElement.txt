@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.accessibilityAdjusted: ✅
@@ -857,6 +857,39 @@ Spinner.translationX: ✅
 Spinner.translationY: ✅
 Spinner.width: ✅
 Spinner.zIndex: ✅
+SplitView.accessibilityActionPerformed: ✅
+SplitView.accessibilityActions: ✅
+SplitView.accessibilityAdjusted: ✅
+SplitView.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
+SplitView.accessibilityHint: ✅
+SplitView.accessibilityLabel: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
+SplitView.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
+SplitView.height: ✅
+SplitView.ignoresInput: ✅
+SplitView.isVisible: ✅
+SplitView.layoutDirection: ✅
+SplitView.layoutFrame: ✅
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.minimumHeight: ✅
+SplitView.minimumWidth: ✅
+SplitView.opacity: ✅
+SplitView.pivotX: ✅
+SplitView.pivotY: ✅
+SplitView.presentationFrame: ✅
+SplitView.rotation: ✅
+SplitView.rotationX: ✅
+SplitView.rotationY: ✅
+SplitView.scale: ✅
+SplitView.scaleX: ✅
+SplitView.scaleY: ✅
+SplitView.tooltip: ✅
+SplitView.translationX: ✅
+SplitView.translationY: ✅
+SplitView.width: ✅
+SplitView.zIndex: ✅
 Stack.accessibilityActionPerformed: ✅
 Stack.accessibilityActions: ✅
 Stack.accessibilityAdjusted: ✅

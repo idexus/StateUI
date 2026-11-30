@@ -20,7 +20,7 @@ extension GTKElement: ViewFrameReporter {
 
     /// Where the view stands now, as a frame report says it; nil while it stands nowhere yet.
     func frameNumbers() -> [Double]? {
-        view?.frameReport(corner: windowCorner)
+        element.frameInSplit(view?.frameReport(corner: windowCorner))
     }
 
     /// Says where the element stands, where that changed (`MountedElement.reportFrame`); nothing while it stands

@@ -1,4 +1,4 @@
-# revision 34.1
+# revision 36.1
 Button.rotation: ✓ read rotation of Button: the host's own transform, checked against the layer it composed itself
 Canvas.tooltip: ✅
 Capsule.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
@@ -39,7 +39,10 @@ Spacer.minimumWidth: ✅
 Spacer.scaleX: ✓ read scaleX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.layoutFrame: ✅
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+SplitView.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+Stack.height: ✅
+Stack.scale: ✓ read scale of Stack: the host's own transform, checked against the layer it composed itself
+Stack.width: ✅
 Stepper.layoutDirection: ✅
 Surface.pivotY: ✓ read pivotY of Surface: the host's own transform, checked against the layer it composed itself
 Switch.accessibilityValue: ✅
@@ -48,6 +51,5 @@ TextEditor.layoutFrame: ✅
 TextEditor.translationY: ✓ read translationY of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.rotation: ✓ read rotation of TextField: the host's own transform, checked against the layer it composed itself
 TimePicker.tooltip: ✅
-WebView.opacity: ✅
-WebView.rotationY: ✓ read rotationY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityPresence: ✅
+WebView.accessibilityPresence: ✅
+ZStack.accessibilityHint: ✅

@@ -144,10 +144,17 @@ extension MountedElement {
         var (across, down) = (0.0, 0.0)
         if let own = travel {
             // What is left of its own way, from where the toolkit holds it now - the numbers its corner was read with.
-            across += own.destination.x - numbers[0]
-            down += own.destination.y - numbers[1]
-            frame.replaceSubrange(
-                0..<4, with: [own.destination.x, own.destination.y, own.destination.width, own.destination.height])
+            if let paneFrame {
+                across += own.destination.x - paneFrame.slot.x
+                down += own.destination.y - paneFrame.slot.y
+                frame[0] += across
+                frame[1] += down
+            } else {
+                across += own.destination.x - numbers[0]
+                down += own.destination.y - numbers[1]
+                frame.replaceSubrange(
+                    0..<4, with: [own.destination.x, own.destination.y, own.destination.width, own.destination.height])
+            }
         }
         var above = parent
         while let layout = above {
@@ -221,6 +228,10 @@ extension MountedElement {
         guard standsApartFromItsToolkit, let parent = layoutParent, let at = place(self),
               let above = parent.cornerInWindow(toolkit: toolkit, place: place, scrolled: scrolled)
         else { return toolkit(self) }
+        if let paneFrame {
+            let local = paneFrame.place(at)
+            return Point(x: above.x + local.x, y: above.y + local.y)
+        }
         let scroll = scrolled(parent)
         return Point(x: above.x + at.x - scroll.x, y: above.y + at.y - scroll.y)
     }

@@ -303,7 +303,8 @@ extension AppKitDriver {
     /// The layout's children by where each one's view stands among its view's subviews, the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")
-        guard let parent = (layout.native as? AppKitElement)?.view else { throw cannot }
+        guard let view = (layout.native as? AppKitElement)?.view else { throw cannot }
+        let parent = (view as? AppKitSplitView)?.drawingSurface ?? view
         return try layout.presentedChildren.map { child in
             guard var view = (child.native as? AppKitElement)?.view else { throw cannot }
             while let above = view.superview, above !== parent { view = above }

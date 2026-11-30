@@ -14,6 +14,9 @@
     /// The layout's own motion, as its patches said it; nil while it says nothing of its own.
     public var layoutMotion: HostLayoutMotion?
 
+    /// Identifies this layout's overlay controls, drawn above its ordered children and any retained exits.
+    public var isOverlay: ((UInt64) -> Bool)?
+
     /// Whether a patch reached the layout since its last arrangement.
     private(set) var patched = false
 
@@ -23,6 +26,7 @@
     /// Whether this arrangement places what a patch said, and whether the layout's own width is another.
     private var said = false
     private var resized = false
+    private var underHand = false
 
     private var arrangement = ArrangementMotion()
 
@@ -38,15 +42,16 @@
     private var room = Size(width: 0, height: 0)
 
     /// Starts an arrangement in a room `width` by `height`, deciding once for every child how it is placed: what a
-    /// patch said travels, what a new width gave arrives.
-    public func begin(width: Double, height: Double) {
+    /// patch said travels, what a new width gave arrives. A direct adjustment follows the hand immediately.
+    public func begin(width: Double, height: Double, underHand: Bool = false) {
+        self.underHand = underHand
         room = Size(width: width, height: height)
         said = patched && arrangedWidth != nil
         resized = arrangedWidth.map { abs($0 - width) > 0.5 } ?? false
         patched = false
         arrangedWidth = width
 
-        arrangement = travelingLayouts?.arrangement(
+        arrangement = underHand ? ArrangementMotion() : travelingLayouts?.arrangement(
             said: said, resized: resized, layoutMotion: layoutMotion) ?? ArrangementMotion()
     }
 
@@ -66,20 +71,22 @@
         if values.width != nil { stated.insert(.width) }
         if values.height != nil { stated.insert(.height) }
         // A child that is a body - its own, or its layout's for every child - comes onto its place as its body says.
-        let arrangement = values.body.map {
+        let arrangement = underHand ? arrangement : values.body.map {
             travelingLayouts.arrangement(of: $0, said: said, resized: resized, among: arrangement)
         } ?? arrangement
         travelingLayouts.place(
             view, mount: mount, at: place, stated: stated, words: values.words, natural: natural,
-            enter: enter, in: arrangement, room: room)
+            enter: enter, in: arrangement, room: room, underHand: underHand)
     }
 
     /// The views of `presented` - the layout's items and those kept as they leave, `kept`, by their mounts, in the
     /// order they stand - back to front as the layout draws them, run by `placements` (`DrawingOrderArithmetic`), by
     /// their place in `presented`.
     public func drawingOrder(of presented: [UInt64], kept: Set<UInt64> = [], placedBy placements: [HostPlacement]) -> [Int] {
-        DrawingOrderArithmetic.of(presented: presented.map(kept.contains), placedBy: placements) {
+        let order = DrawingOrderArithmetic.of(presented: presented.map(kept.contains), placedBy: placements) {
             travelingLayouts?.drawsInFront(presented[$0]) == true
         }
+        guard let isOverlay else { return order }
+        return order.filter { !isOverlay(presented[$0]) } + order.filter { isOverlay(presented[$0]) }
     }
 }

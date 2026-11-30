@@ -1,4 +1,4 @@
-# revision 11.2
+# revision 13.2
 Grid.clipsContent: ✅
 Grid.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
 Grid.layoutBodies: ✅
@@ -7,6 +7,10 @@ MotionLayout.clipsContent: ✅
 MotionLayout.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
 MotionLayout.layoutBodies: ✅
 MotionLayout.letsInputThrough: not realized
+SplitView.clipsContent: ✅
+SplitView.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
+SplitView.layoutBodies: ✅
+SplitView.letsInputThrough: not realized
 Stack.clipsContent: ✅
 Stack.ignoresSafeArea: – A Windows desktop window keeps no area of its content clear: nothing of the window stands over its content.
 Stack.layoutBodies: ✅

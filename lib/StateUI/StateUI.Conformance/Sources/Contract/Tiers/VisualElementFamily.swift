@@ -47,7 +47,7 @@
             ]
             let answered: [ConformanceCase] = answeringByGestures.contains(element) ? [answering(element)] : []
             let laidOut: [ConformanceCase] = layouts.contains(element)
-                ? [disablingItsBranch(element), directingItsChild(element)] : []
+                ? [directingItsChild(element)] : []
             let boxed: [ConformanceCase] = boxes.contains(element) ? [blurredOrGlass(element)] : []
             let material: [ConformanceCase] = element == "Stack" ? [followsAMaterial] : []
             let transformed: [ConformanceCase] = element == "Rectangle"
@@ -155,7 +155,7 @@
     /// The views whose only answer to the hand is the View tier's gestures: what disabling one stops is what it hears
     /// of them.
     static let answeringByGestures: Set<String> = [
-        "Spinner", "Capsule", "Ellipse", "Surface", "Grid", "Stack", "Image", "Line", "Path", "Polygon",
+        "Spinner", "Capsule", "Ellipse", "Surface", "Grid", "SplitView", "Stack", "Image", "Line", "Path", "Polygon",
         "Polyline", "ProgressBar", "Rectangle", "Spacer", "Text", "ZStack",
     ]
 

@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 10.1
 Button.keyPressed: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
 Button.keysTaken: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
 CheckBox.keyPressed: ✓ pressKeys on CheckBox: the key event no view took handed to the host as the application's activity hands it
@@ -23,6 +23,10 @@ SearchField.keyPressed: ✓ pressKeys on SearchField: the key event no view took
 SearchField.keysTaken: ✓ pressKeys on SearchField: the key event no view took handed to the host as the application's activity hands it
 Slider.keyPressed: ✓ pressKeys on Slider: the key event no view took handed to the host as the application's activity hands it
 Slider.keysTaken: ✓ pressKeys on Slider: the key event no view took handed to the host as the application's activity hands it
+SplitDivider.keyPressed: ✓ pressKeys on SplitDivider: the key event no view took handed to the host as the application's activity hands it
+SplitDivider.keysTaken: ✓ pressKeys on SplitDivider: the key event no view took handed to the host as the application's activity hands it
+SplitView.keyPressed: ✓ pressKeys on SplitView: the key event no view took handed to the host as the application's activity hands it
+SplitView.keysTaken: ✓ pressKeys on SplitView: the key event no view took handed to the host as the application's activity hands it
 Stack.keyPressed: ✅
 Stack.keysTaken: ✓ pressKeys on Stack: the key event no view took handed to the host as the application's activity hands it
 Stepper.keyPressed: ✓ pressKeys on Stepper: the key event no view took handed to the host as the application's activity hands it

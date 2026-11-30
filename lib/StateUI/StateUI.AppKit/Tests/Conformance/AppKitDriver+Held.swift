@@ -103,6 +103,7 @@ extension AppKitDriver {
         case .accessibilityHint: return target.accessibilityHelp().memberValue
         case .accessibilityRole:
             let role = target.accessibilityRole()
+            if role == .splitter { return AccessibilityRole.adjustable.memberValue }
             return AccessibilityRole.allCases.first { AppKitElement.accessibilityRole($0) == role }?.memberValue
         case .accessibilityValue: return (target.accessibilityValue() as? String).memberValue
         case .accessibilityIdentifier: return target.accessibilityIdentifier().memberValue
