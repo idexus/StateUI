@@ -55,4 +55,36 @@ final class WinUIScrollViewTests: XCTestCase {
                 "the outline at the top edge, the content inside, the corner cut")
         }
     }
+
+    /// A scroller the program sends to its end as its room shrinks stands at its end: the end it was sent to is
+    /// where it stands as the room changes, though WinUI moves it only after.
+    func testAScrollerSentToItsEndAsItsRoomShrinksStandsAtItsEnd() throws {
+        try onUIThread {
+            let (offset, room) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: 300.0))
+            let host = WinUIRuntime.running(reducesMotion: true) {
+                VStack {
+                    ScrollView {
+                        Rectangle()
+                            .fill(.red)
+                            .height(3000)
+                    }
+                    .scrollOffset(offset.projectedValue)
+                    .height(room.wrappedValue)
+                }
+                .verticalAlignment(.start)
+            }
+            let scroll = try XCTUnwrap(host.views(WinUIScrollView.self).first)
+            offset.wrappedValue = Point(x: 0, y: 100)
+            host.settle { scroll.scroller.standing.offset.y == 100 }
+
+            offset.wrappedValue = Point(x: 0, y: 10_000)
+            room.wrappedValue = 240
+            let atItsEnd = { () -> Bool in
+                let (offset, reach) = scroll.scroller.standing
+                return reach.y == 2760 && abs(offset.y - reach.y) < 0.5
+            }
+            host.settle(until: atItsEnd)
+            XCTAssertTrue(atItsEnd(), "at \(scroll.scroller.standing.offset.y) of \(scroll.scroller.standing.reach.y)")
+        }
+    }
 }

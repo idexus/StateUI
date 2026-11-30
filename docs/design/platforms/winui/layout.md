@@ -203,7 +203,12 @@ keeps it, and the host layer takes the view arriving within half a point of
 it as the program's
 ([where a scroller stands](../../host/layout.md#where-a-scroller-stands)); a
 target the view already stands at is not moved to at all, as the scroller
-would say nothing of it, and a user's hold forgets the target.
+would say nothing of it, and a user's hold forgets the target. Until the view
+arrives the scroller stands where the program sent it: a room changing in
+that time keeps a scroller sent to its end at its new end
+([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)) by where the host
+layer says it stands, not by the `ScrollViewer`'s offset, which is still the
+one it left.
 
 ## The pull to refresh
 

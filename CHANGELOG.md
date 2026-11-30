@@ -895,6 +895,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A host makes a deep tree in less stack.** A level of the tree cost a host some 8 KB of stack in a debug build,
   more with every property an element holds; an element is now made before its patch is applied, and a level costs
   some 4.5 KB.
+- **On WinUI a scroller sent to its end stays at its end as its room shrinks.** A scroller the program sent to its
+  end, its room shrinking before WinUI had moved it - a bottom view growing below it - came to rest short of its new
+  end; it stands at its end.
 
 ### Tooling
 

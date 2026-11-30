@@ -134,11 +134,12 @@ final class WinUIScrollView: WinUILayoutView {
     private var laidOutIn: Rect?
 
     /// Stands WinUI's scroller over the whole of the room, then an offset the tree wrote before there was one - or at
-    /// its end still where it stood at its end as its room changed, a move of its own told as the user's is. WinUI
-    /// tells the new reach once its own pass is over: it is the old one and what the room lost.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    /// its end still where it stood at its end as its room changed, a move of its own told as the user's is. Where it
+    /// stood is the host's word, a move of the program's on its way included; WinUI tells the new reach once its own
+    /// pass is over: it is the old one and what the room lost.
+    /// Design: docs/design/platforms/winui/layout.md#the-programs-move
     override func arrange(in bounds: Rect) {
-        let (before, was) = (scroller.standing, laidOutIn)
+        let (before, was) = ((offset: offset, reach: scroller.standing.reach), laidOutIn)
         laidOutIn = bounds
         outermost.layout(bounds)
         if let target = scrollerOffset.laidOutNow() {
