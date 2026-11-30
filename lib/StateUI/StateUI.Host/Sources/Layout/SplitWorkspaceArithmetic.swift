@@ -99,7 +99,8 @@
             switch node {
             case .group(let group):
                 let content = group.content.map { measure($0, nil, nil) } ?? .zero
-                let parts = (group.tabs.map { $0 } + [group.tools, group.menu]).map { natural($0).width }.filter { $0 > 0 }
+                // The tools yield first and the menu names them, so they ask no room of the panel.
+                let parts = (group.tabs.map { $0 } + [group.menu]).map { natural($0).width }.filter { $0 > 0 }
                 let across = max(natural(group.header).width, parts.reduce(0, +) + Self.spacing * Double(max(0, parts.count - 1)))
                 return axis == .horizontal ? max(across, content.width) + 2 * inset : strip(group) + content.height + 2 * inset
             case .branch(let branch):
@@ -128,9 +129,13 @@
                 result.places[tab] = at(x, min(widths[index], max(0, room - x)))
                 x += widths[index] + Self.spacing
             }
+            var words = room
             if let place = group.tools, tools > 0, !shown.contains(false), x + tools <= room {
                 result.places[place] = at(room - tools, tools)
+                words = room - tools - Self.spacing
             }
+            // The strip's own place is where its tabs stand, under them; the tools and the menu stand beside it.
+            if let header = group.header { result.places[header] = at(0, max(0, words)) }
         }
 
         func place(_ node: SplitWorkspaceNode, in rect: Rect, direction: LayoutDirection,
@@ -142,7 +147,6 @@
                 let width = max(0, rect.width - 2 * inset)
                 let top = min(max(0, rect.height - 2 * inset), strip(group, width: width))
                 let strip = Rect(x: rect.x + inset, y: rect.y + inset, width: width, height: top)
-                if let header = group.header { result.places[header] = strip }
                 placeHeader(group, in: strip, direction: direction, into: &result)
                 if let content = group.content {
                     result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top, width: width,

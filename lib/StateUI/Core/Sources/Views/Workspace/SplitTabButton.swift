@@ -14,7 +14,7 @@ struct SplitTabButton: View {
         var row = Stack(.horizontal)
         var parts: [Node] = []
         if let icon { parts.append(Image(icon).width(16).height(16).verticalAlignment(.center).node) }
-        parts.append(Text(title).fontWeight(selected ? .semibold : .regular).opacity(selected ? 1 : 0.65)
+        parts.append(Text(title).maximumLines(1).fontWeight(selected ? .semibold : .regular).opacity(selected ? 1 : 0.65)
             .verticalAlignment(.center).node)
         row.node.children = parts
         return row

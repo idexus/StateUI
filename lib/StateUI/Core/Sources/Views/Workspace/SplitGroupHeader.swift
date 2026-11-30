@@ -8,7 +8,7 @@ struct SplitGroupHeader: View {
 
     var body: some View {
         var row = Stack(.horizontal)
-        if !placeholder.isEmpty { row.node.children = [Text(placeholder).opacity(0.6).node] }
+        if !placeholder.isEmpty { row.node.children = [Text(placeholder).maximumLines(1).opacity(0.6).node] }
         return row.padding(horizontal: 10, vertical: 5).verticalAlignment(.center).onPanUpdated { _ in }
     }
 }

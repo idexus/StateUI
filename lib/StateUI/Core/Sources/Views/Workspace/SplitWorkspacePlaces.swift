@@ -39,22 +39,23 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
         }
         for opening in model.tabOrder where shown.contains(opening) {
             guard let made = descriptor(opening) else { continue }
-            places.append(ZStack { made.content() }.node.identified(.content(opening)))
+            places.append(ZStack { made.content() }.clipsContent(true).node.identified(.content(opening)))
         }
         for group in groups where model.tabIDs(in: group).isEmpty {
             guard let empty, let context = context(group) else { continue }
             var holder = ZStack()
             holder.node.children = empty(context)
-            places.append(holder.node.identified(.empty(group)))
+            places.append(holder.clipsContent(true).node.identified(.empty(group)))
         }
         for group in groups {
             let title = model.tabIDs(in: group).isEmpty ? locations.regions[group].flatMap { model.regionTitles[$0] } ?? "" : ""
             places.append(SplitGroupHeader(placeholder: title).node.identified(.header(group)))
         }
+        // Every opening has its tab, placed or not, so a tab keeps its life when a layout leaves it out.
         for opening in model.tabOrder {
-            guard let group = locations.groups[opening], let made = descriptor(opening) else { continue }
-            let button = SplitTabButton(title: made.title, icon: made.icon, selected: model.selected(in: group) == opening,
-                                        tab: opening, perform: perform)
+            guard let made = descriptor(opening) else { continue }
+            let selected = locations.groups[opening].map { model.selected(in: $0) == opening } ?? false
+            let button = SplitTabButton(title: made.title, icon: made.icon, selected: selected, tab: opening, perform: perform)
             places.append(button.node.identified(.tab(opening)))
         }
         var toolNodes: [SplitNodeID: [Node]] = [:]

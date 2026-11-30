@@ -59,7 +59,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         ))
     }
 
-    private func running(_ layout: State<SplitLayout<Note>>, texts: State<[String]>) -> AppKitRuntime {
+    private func running(_ layout: State<SplitLayout<Note>>, texts: State<[String]>, enabled: State<Bool>? = nil) -> AppKitRuntime {
         StateUIControls.add(WorkspaceProbeContract.self, create: { _ in WorkspaceProbeView() })
         return AppKitRuntime.running(reducesMotion: true) {
             SplitWorkspace(layout.projectedValue) { tab in
@@ -75,6 +75,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
             }
             .panelShape(.roundedRectangle(12))
             .dividerThickness(8)
+            .isEnabled(enabled?.wrappedValue ?? true)
             .width(1000).height(600).id("workspace")
         }
     }
@@ -207,6 +208,70 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(probe.windowMoves, moves, "and its content never left the window")
         XCTAssertGreaterThan(try frame(of: "fill-doc1", in: host, to: surface).minX, panel.x + panel.width / 3,
                              "the content stands in the new group to the right")
+    }
+
+    func testACarryThatLosesItsTabEndsWithNoWriteAndNoPreview() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"]), enabled = State(wrappedValue: true)
+        var writes = 0
+        layout.storage.keep = { _ in writes += 1 }
+        let host = running(layout, texts: texts, enabled: enabled)
+        defer { host.finish() }
+        _ = try arrange(host)
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        let split = try XCTUnwrap(owner.splitPresentation)
+        let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:)))
+        guard case .branch(let columns) = arrangement.root, case .group(let docs) = columns.slots[0].content else { return XCTFail("Expected the documents group") }
+        let tab = try XCTUnwrap(owner.children.first { $0.id == docs.tabs.first })
+        let panel = try XCTUnwrap(split.surface?.groups[docs.node])
+        let from = Point(x: 8, y: 8)
+        XCTAssertTrue(tab.hear(.drag(.began, x: 0, y: 0, from: from), in: host.runtime))
+        XCTAssertTrue(tab.hear(.drag(.changed, x: panel.width - 40, y: panel.height / 2, from: from), in: host.runtime))
+        _ = try arrange(host)
+        XCTAssertNotNil(split.carrying)
+        enabled.wrappedValue = false
+        _ = try arrange(host)
+        _ = tab.hear(.drag(.changed, x: panel.width - 30, y: panel.height / 2, from: from), in: host.runtime)
+        _ = tab.hear(.drag(.ended, x: panel.width - 30, y: panel.height / 2, from: from), in: host.runtime)
+        _ = try arrange(host)
+        XCTAssertNil(split.carrying, "the carry ends when its tab can no longer be carried")
+        let preview = try XCTUnwrap(owner.children.first { $0.id == arrangement.preview }.flatMap { $0.native as? AppKitElement }?.view)
+        XCTAssertTrue(preview.isHiddenOrHasHiddenAncestor)
+        XCTAssertEqual(writes, 0)
+    }
+
+    func testACarriedHeaderTakesItsWholeGroup() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        var writes = 0
+        layout.storage.keep = { _ in writes += 1 }
+        let host = running(layout, texts: texts)
+        defer { host.finish() }
+        _ = try arrange(host)
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        let split = try XCTUnwrap(owner.splitPresentation)
+        let model = layout.wrappedValue
+        let bottom = model.groups(in: model.regions[1])[0], side = model.groups(in: model.regions[2])[0]
+        let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:)))
+        var header: ElementID?
+        func walk(_ node: SplitWorkspaceNode) {
+            switch node {
+            case .group(let group): if group.node == bottom { header = group.header }
+            case .branch(let branch): branch.slots.forEach { walk($0.content) }
+            }
+        }
+        walk(arrangement.root)
+        let strip = try XCTUnwrap(owner.children.first { $0.id == header })
+        let plan = try XCTUnwrap(split.surface)
+        let place = try XCTUnwrap(plan.places[strip.id]), target = try XCTUnwrap(plan.groups[side])
+        let from = Point(x: place.width - 4, y: 4)
+        let start = Point(x: place.x + from.x, y: place.y + from.y)
+        let aim = Point(x: target.x + target.width / 2 - start.x, y: target.y + target.height / 2 - start.y)
+        XCTAssertTrue(strip.hear(.drag(.began, x: 0, y: 0, from: from), in: host.runtime))
+        XCTAssertTrue(strip.hear(.drag(.changed, x: aim.x, y: aim.y, from: from), in: host.runtime))
+        XCTAssertTrue(strip.hear(.drag(.ended, x: aim.x, y: aim.y, from: from), in: host.runtime))
+        _ = try arrange(host)
+        XCTAssertEqual(writes, 1)
+        XCTAssertEqual(layout.wrappedValue.tabs(in: side).count, 3, "the side group took both of the bottom group's tabs")
+        XCTAssertTrue(layout.wrappedValue.tabs(in: layout.wrappedValue.groups(in: layout.wrappedValue.regions[1])[0]).isEmpty)
     }
 
     func testShownContentKeepsItsNativeViewThroughEditsSelectionAndANewGroup() throws {

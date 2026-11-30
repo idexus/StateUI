@@ -23,6 +23,7 @@ struct SplitGroupMenu: View {
         return Button(LibraryWords.inSystemLanguage.workspace.panelMenu)
             .icon(.platform(.more))
             .showsText(false)
+            .style(.platform)
             .menu {
                 shown
                 MenuSeparator()

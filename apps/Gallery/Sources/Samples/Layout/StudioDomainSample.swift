@@ -170,13 +170,14 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         .divider { grip in StudioGrip(grip: grip) }
         .panelToolbar { group in
             if case .source(let file)? = group.selected?.item {
-                Button("Save").id("save").onClicked { documents[file]?.save() }
-                Button("Open beside").id("beside").onClicked {
-                    try layout.open(.source(file), at: .edge(of: group.id, .end))
-                }
+                Button("Save").icon(.platform(.download)).showsText(false).id("save")
+                    .onClicked { documents[file]?.save() }
+                Button("Open beside").icon(.platform(.add)).showsText(false).id("beside")
+                    .onClicked { try layout.open(.source(file), at: .edge(of: group.id, .end)) }
             }
             if group.domain == .tool {
-                Button("Add Tasks").id("addTasks").onClicked { try layout.open(.tool(.tasks), at: .group(group.id)) }
+                Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).id("addTasks")
+                    .onClicked { try layout.open(.tool(.tasks), at: .group(group.id)) }
             }
         }
         .emptyGroup { group in

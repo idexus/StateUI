@@ -103,7 +103,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
                        "the bottom panel's natural 92 rises to its minimum")
         guard case .group(let parts) = editors else { return XCTFail("Expected a group") }
         XCTAssertEqual(placed.places[try XCTUnwrap(parts.frame)], Rect(x: 136, y: 0, width: 596, height: 596))
-        XCTAssertEqual(placed.places[try XCTUnwrap(parts.header)], Rect(x: 142, y: 6, width: 584, height: 30))
+        XCTAssertEqual(placed.places[try XCTUnwrap(parts.header)], Rect(x: 142, y: 6, width: 580, height: 30))
         XCTAssertEqual(placed.places[try XCTUnwrap(parts.content)], Rect(x: 142, y: 36, width: 584, height: 554))
         XCTAssertEqual(Set(placed.dividers.values.map(\.branch)), [node(10), node(11)])
         XCTAssertEqual(placed.dividers.count, 3)
@@ -118,7 +118,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let placed = place(root, width: 400, inset: 4, sizings: &sizings)
         XCTAssertEqual(placed.places[top]?.height, 40)
-        XCTAssertEqual(placed.places[top]?.width, 92)
+        XCTAssertEqual(placed.places[top]?.width, 88, "the strip's place ends a spacing before the menu")
     }
 
     func testMinimumsFromTheLeavesOverflowByOneUnitAndFitAtTheirSum() {
@@ -195,7 +195,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(wide.places[tabs[1]]?.x, 59)
         XCTAssertEqual(wide.places[menu], Rect(x: 275, y: 5, width: 20, height: 24))
         XCTAssertEqual(wide.places[tools]?.x, 231, "the tools stand before the menu where every tab fits")
-        XCTAssertEqual(wide.places[header], Rect(x: 5, y: 5, width: 290, height: 24))
+        XCTAssertEqual(wide.places[header], Rect(x: 5, y: 5, width: 222, height: 24), "the strip's place stops where the tools begin")
 
         let narrow = place(group, width: 110, inset: 5, sizings: &sizings)
         XCTAssertNil(narrow.places[tools], "the tools give way first: the menu names them")

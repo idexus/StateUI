@@ -74,7 +74,8 @@ extension MountedElement {
         case .press(let phase, let at, let size, let byFinger) where phase != .began:
             return .press(.cancelled, at: at, size: size, byFinger: byFinger)
         case .drag(let phase, let x, let y, let from)
-                where phase != .began && (panUnderWay || parent?.splitPresentation?.drag?.handle == mount):
+                where phase != .began && (panUnderWay || parent?.splitPresentation?.drag?.handle == mount
+                    || parent?.splitPresentation?.carrying?.mount == mount):
             return .drag(.cancelled, x: x, y: y, from: from)
         case .pinch(let phase, _, let at) where phase != .began && (pinchFromStart != nil || hearsFingers):
             return .pinch(.cancelled, scale: 1, at: at)
@@ -101,7 +102,7 @@ extension MountedElement {
            parent?.splitPresentation?.hear(input, on: self, in: runtime) == true { return true }
         // A workspace's tab or group header, carried by the hand, goes to its workspace.
         // Design: docs/design/host/workspace.md#carrying-a-tab
-        if case .drag = input, let split = parent?.splitPresentation, split.carries(self),
+        if case .drag = input, let split = parent?.splitPresentation, split.carrying?.mount == mount || split.carries(self),
            split.carry(input, on: self, in: runtime) { return true }
         switch input {
         case .press(let phase, let point, let size, let byFinger):

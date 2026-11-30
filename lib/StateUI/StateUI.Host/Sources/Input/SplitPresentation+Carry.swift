@@ -32,7 +32,15 @@ extension SplitPresentation {
     /// go over. The layout's edit decides what each destination does.
     /// Design: docs/design/host/workspace.md#carrying-a-tab
     func carry(_ input: HeardInput, on element: MountedElement, in runtime: HostRuntime) -> Bool {
-        guard case let .drag(phase, x, y, from) = input, let arrangement, let plan = surface else { return false }
+        guard case let .drag(phase, x, y, from) = input else { return false }
+        guard let arrangement, let plan = surface, source(of: element.id, in: arrangement.root) != nil else {
+            // A tab that left the layout under the hand carries nothing further.
+            guard carrying?.mount == element.mount else { return false }
+            carrying = nil
+            owner?.send(SplitWorkspaceContract.dropTargetChanged.token, [.nothing], in: runtime)
+            invalidate?()
+            return true
+        }
         func destination(_ held: Carry) -> SplitTarget? {
             SplitWorkspaceDrop.target(at: Point(x: held.from.x + x, y: held.from.y + y), in: plan, arrangement: arrangement,
                                       direction: direction)
