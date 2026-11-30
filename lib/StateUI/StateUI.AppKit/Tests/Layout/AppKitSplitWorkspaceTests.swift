@@ -127,6 +127,40 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(writes, 1, "a cancelled drag writes nothing")
     }
 
+    func testTheRowDividerMovesItsNeighborsDownByDragAndByKey() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        var writes = 0
+        layout.storage.keep = { _ in writes += 1 }
+        let host = running(layout, texts: texts)
+        defer { host.finish() }
+        let surface = try arrange(host)
+        let bottom = try frame(of: "fill-tool1", in: host, to: surface)
+        let side = try frame(of: "fill-tool3", in: host, to: surface)
+        let docs = try frame(of: "fill-doc1", in: host, to: surface)
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        let rows = try XCTUnwrap(owner.children.first { $0.splitDividerInfo?.orientation == .horizontal })
+        XCTAssertEqual(rows.splitDividerInfo?.axis, .vertical)
+
+        XCTAssertTrue(rows.hear(.drag(.began, x: 0, y: 0, from: .zero), in: host.runtime))
+        XCTAssertTrue(rows.hear(.drag(.changed, x: 30, y: 30, from: .zero), in: host.runtime))
+        XCTAssertTrue(rows.hear(.drag(.ended, x: 30, y: 30, from: .zero), in: host.runtime))
+        _ = try arrange(host)
+        XCTAssertEqual(try frame(of: "fill-tool1", in: host, to: surface).height, bottom.height + 30, accuracy: 0.5,
+                       "the row above takes the room the vertical drag gives it")
+        XCTAssertEqual(try frame(of: "fill-tool3", in: host, to: surface).height, side.height - 30, accuracy: 0.5)
+        XCTAssertEqual(try frame(of: "fill-tool1", in: host, to: surface).width, bottom.width, accuracy: 0.5,
+                       "a sideways movement moves no row")
+        XCTAssertEqual(try frame(of: "fill-doc1", in: host, to: surface), docs, "the other column stands still")
+        XCTAssertEqual(writes, 1)
+
+        let split = try XCTUnwrap(owner.splitPresentation)
+        XCTAssertFalse(split.press(.leftArrow, on: rows, in: host.runtime), "a row divider ignores the other axis's keys")
+        XCTAssertTrue(split.press(.downArrow, on: rows, in: host.runtime))
+        _ = try arrange(host)
+        XCTAssertEqual(try frame(of: "fill-tool1", in: host, to: surface).height, bottom.height + 38, accuracy: 0.5)
+        XCTAssertEqual(writes, 2, "each key step writes the layout once")
+    }
+
     func testShownContentKeepsItsNativeViewThroughEditsSelectionAndANewGroup() throws {
         let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
         let host = running(layout, texts: texts)

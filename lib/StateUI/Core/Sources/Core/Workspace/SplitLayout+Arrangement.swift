@@ -5,6 +5,15 @@ extension SplitLayout {
     /// Every group, region by region in declaration order, each region's in tree order.
     var allGroups: [SplitNodeID] { regions.flatMap { groups(in: $0) } }
 
+    /// The region of every group and branch, read from one index.
+    var groupRegions: [SplitNodeID: SplitRegionID] { index.regions }
+
+    /// A group's tabs in order, without a context for each.
+    func tabIDs(in group: SplitNodeID) -> [SplitTabID] {
+        guard case let .group(tabs, _) = nodes[group] else { return [] }
+        return tabs
+    }
+
     /// Each branch's dividers: the branch, the child before the divider and the divider's own direction.
     var boundaries: [(SplitNodeID, SplitNodeID, Orientation)] {
         var result: [(SplitNodeID, SplitNodeID, Orientation)] = []

@@ -16,12 +16,13 @@
 /// Moving a divider records the new sizes in the layout, with one write when the user lets go.
 /// Design: docs/design/host/workspace.md
 public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
+    // State first. Design: docs/design/views/composition.md#state-declared-first
+    @State private var memory = SplitWorkspaceMemory()
     private let layout: Binding<SplitLayout<Item>>
     private let tab: @MainActor (SplitTabContext<Item>) -> SplitTab<Content>
     private var shape: @MainActor () -> BoxShape = { .rectangle }
     private var thickness: @MainActor () -> Double = { 8 }
     private var appearance: (@MainActor (SplitDividerContext) -> [Node])?
-    @State private var memory = SplitWorkspaceMemory()
 
     /// A workspace presenting the layout in `state`, which describes each opening's tab and content with `tab`.
     public init(_ state: Binding<SplitLayout<Item>>,
@@ -82,14 +83,16 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         for group in groups.sorted(by: { $0.rawValue < $1.rawValue }) {
             places.append(SplitPanel(shape: shape).node.identified(SplitPlace.frame(group)))
         }
+        let contexts = Dictionary(uniqueKeysWithValues: model.openTabs.map { ($0.id, $0) })
+        let regionOf = model.groupRegions
         for opening in model.tabOrder where memory.shown.contains(opening) {
-            guard let context = model.openTabs.first(where: { $0.id == opening }) else { continue }
+            guard let context = contexts[opening] else { continue }
             let descriptor = tab(context)
             places.append(ZStack { descriptor.content() }.node.identified(SplitPlace.content(opening)))
         }
         for group in groups.sorted(by: { $0.rawValue < $1.rawValue }) {
-            let titles = model.tabs(in: group).map { (tab($0).title, $0.id == model.selected(in: group)) }
-            let region = model.region(of: group).flatMap { model.regionTitles[$0] } ?? ""
+            let titles = model.tabIDs(in: group).compactMap { contexts[$0] }.map { (tab($0).title, $0.id == model.selected(in: group)) }
+            let region = regionOf[group].flatMap { model.regionTitles[$0] } ?? ""
             places.append(SplitGroupHeader(titles: titles, placeholder: region).node.identified(SplitPlace.header(group)))
         }
         for (branch, after, direction) in model.boundaries.sorted(by: { ($0.0.rawValue, $0.1.rawValue) < ($1.0.rawValue, $1.1.rawValue) }) {

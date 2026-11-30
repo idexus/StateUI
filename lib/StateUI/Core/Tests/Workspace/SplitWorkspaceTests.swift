@@ -54,6 +54,52 @@ final class SplitWorkspaceTests: XCTestCase {
                        dividers.sorted { "\($0)" < "\($1)" })
     }
 
+    func testDescribingTheWorkspaceAgainWithTheSameLayoutNeitherClearsNorResendsItsArrangement() throws {
+        let state = State(F.studio())
+        let renders = Renders()
+        _ = try surface(in: renders.render(workspace(state.projectedValue)))
+        let again = renders.render(workspace(state.projectedValue))
+        for patch in again.subtree where patch.type == SplitWorkspaceContract.nodeType {
+            XCTAssertFalse(patch.clearedProperties.contains(.arrangement), "the arrangement stands")
+            XCTAssertNil(patch.properties[.arrangement], "an unchanged arrangement is not sent again")
+        }
+        try state.wrappedValue.select(state.wrappedValue.tabs(in: state.wrappedValue.allGroups[0])[1].id)
+        let changed = renders.render(workspace(state.projectedValue))
+        let holder = try XCTUnwrap(changed.subtree.first { $0.type == SplitWorkspaceContract.nodeType })
+        XCTAssertNotNil(holder.properties[.arrangement])
+        XCTAssertFalse(holder.clearedProperties.contains(.arrangement))
+    }
+
+    func testAnAnchoredWorkspaceKeepsItsArrangementAsItsBranchIsDescribedAgain() throws {
+        let state = State(F.studio())
+        func page(open: Bool, label: String) -> Node {
+            VStack {
+                Group {
+                    if open {
+                        SplitWorkspace(state.projectedValue) { tab in SplitTab(label) { Text(label) } }
+                    } else {
+                        Text("Closed")
+                    }
+                }
+                .onChanged(open) {}
+            }.node
+        }
+        let renders = Renders()
+        let first = renders.render(page(open: true, label: "First"))
+        let anchor = try XCTUnwrap(first.subtree.first { $0.type == .anchor })
+        let holder = try XCTUnwrap(anchor.children.first)
+        XCTAssertEqual(holder.type, SplitWorkspaceContract.nodeType)
+        XCTAssertNotNil(holder.properties[.arrangement])
+        let relabeled = renders.render(page(open: true, label: "Second"))
+        XCTAssertTrue(relabeled.subtree.contains { $0.properties[.text] == .string("Second") })
+        XCTAssertFalse(relabeled.subtree.contains { $0.clearedProperties.contains(.arrangement) })
+        XCTAssertFalse(relabeled.subtree.contains(where: \.replace))
+        _ = renders.render(page(open: false, label: "Closed"))
+        let reopened = renders.render(page(open: true, label: "Third"))
+        let again = try XCTUnwrap(reopened.subtree.first { $0.type == SplitWorkspaceContract.nodeType })
+        XCTAssertNotNil(again.properties[.arrangement], "a workspace made again names its places")
+    }
+
     func testAResizeFromTheHostWritesTheLayoutOnceAndAStaleOneNotAtAll() throws {
         let state = State(F.studio())
         var writes: [F.Layout] = []
