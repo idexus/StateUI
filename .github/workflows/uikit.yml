@@ -26,8 +26,11 @@ jobs:
     name: UIKit on the ${{ matrix.family }}
     runs-on: xcode-27
     timeout-minutes: 60
+    # One family after the other: side by side, one of the two met a simulator
+    # too slow to start the suite now and then, and alone it passed.
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         family: [iPhone, iPad]
     steps:
