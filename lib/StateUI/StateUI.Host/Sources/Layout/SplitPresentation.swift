@@ -10,6 +10,7 @@
     var sizings: [SplitNodeID: SplitSizing] = [:]
     var placement: SplitPlacement?
     var surface: SplitWorkspacePlacement?
+    var carrying: Carry?
     var bounds = Rect.zero
     var direction = LayoutDirection.leftToRight
     var dividers: [ElementID: SplitDividerInfo] = [:]
@@ -183,9 +184,10 @@
         surface = plan
         var infos: [ElementID: SplitDividerInfo] = [:]
         var viewports: [Rect?] = []
+        let preview = previewFrame(of: arrangement, in: room, measure: measure)
         let frames: [Rect?] = children.map { child in
             guard child.type == SplitDividerContract.nodeType else {
-                let place = plan.places[child.id]
+                let place = child.id == arrangement.preview ? preview : plan.places[child.id]
                 viewports.append(place)
                 return place
             }

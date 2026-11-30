@@ -137,7 +137,7 @@ of its members each meets, and why a cell is empty.
 | [Spinner](controls/Spinner.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitDivider](controls/SplitDivider.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitView](controls/SplitView.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [SplitWorkspace](controls/SplitWorkspace.md) | stateUI | ✅ | ✅ |  |  |  | ✅ |
+| [SplitWorkspace](controls/SplitWorkspace.md) | stateUI | ✅ | ✅ |  |  |  | ⌛ |
 | [Stack](controls/Stack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stepper](controls/Stepper.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Surface](controls/Surface.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -510,7 +510,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Spacer](controls/Spacer.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – |  |  |  | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Spinner](controls/Spinner.md) | 85 | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 2 ✅ | 2 ✅ | 2 ✅ | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [SplitView](controls/SplitView.md) | 97 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 4 ✅ | 4 ✅ | 4 ✅ | 71 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [SplitWorkspace](controls/SplitWorkspace.md) | 95 | 50 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – |  |  |  | 68 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [SplitWorkspace](controls/SplitWorkspace.md) | 98 | 53 ✅ · 2 ☑️ · 37 ✓ · 1 – | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – |  |  |  | 66 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stack](controls/Stack.md) | 98 | 58 ✅ · 2 ☑️ · 36 ✓ · 1 – | 55 ✅ · 3 ☑️ · 38 ✓ · 1 – | 5 ✅ | 5 ✅ | 5 ✅ | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stepper](controls/Stepper.md) | 93 | 51 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 5 – | 5 ✅ · 3 – | 8 ✅ | 8 ✅ | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Surface](controls/Surface.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – |  |  |  | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -521,10 +521,10 @@ Every control, and every part an application, its windows and its pages are made
 | [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 11 ✅ · 1 ✓ · 3 – | 12 ✅ | 14 ✅ · 1 ✓ | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 11 ✅ · 3 – | 14 ✅ | 14 ✅ | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – |  |  |  | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1986 | 1928 | 285 | 329 | 320 | 2533 |
+| ✅ |  | 1989 | 1931 | 285 | 329 | 320 | 2531 |
 | ✓ |  | 1417 | 1463 | 8 | 3 | 11 | 776 |
 | – |  | 94 | 107 | 43 | 8 | 15 | 147 |
-| **Met** | 3642 | **3497** | **3498** | **336** | **340** | **346** | **3456** |
+| **Met** | 3645 | **3500** | **3501** | **336** | **340** | **346** | **3454** |
 | 🧩 |  | 0 | 0 | 8 | 8 | 8 | 91 |
 
 ### Application structure
@@ -660,7 +660,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Spinner](controls/Spinner.md) | `isAnimating` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SplitDivider](controls/SplitDivider.md) | `after`, `contextChanged` | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ |
 | [SplitView](controls/SplitView.md) | `adjustments`, `dividerThickness`, `orientation`, `resized` | 4 | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ |
-| [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized` | 2 | 2 ✅ | 2 ✅ |  |  |  | 2 ✅ |
+| [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized`, `dropTargetChanged`, `dropped`, `preview` | 5 | 5 ✅ | 5 ✅ |  |  |  |  |
 | [Stack](controls/Stack.md) | `orientation` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Stepper](controls/Stepper.md) | `step` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [TabView](controls/TabView.md) | `selectedTab`, `selectedTabChanged` | 2 | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
@@ -731,9 +731,9 @@ realizes the element and each of its members.
 `mirrorsRightToLeft`, `miterLimit`, `onIcon`, `opacity`, `options`, `order`,
 `orientation`, `orientations`, `padding`, `pane`, `panTouchCount`, `parameters`,
 `pivotX`, `pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
-`presentationFrame`, `progress`, `region`, `role`, `rotation`, `rotationX`,
-`rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollEdge`,
-`scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`,
+`presentationFrame`, `preview`, `progress`, `region`, `role`, `rotation`,
+`rotationX`, `rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`,
+`scrollEdge`, `scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`,
 `selectionLength`, `selectionMode`, `shape`, `showsBackButton`,
 `showsClearButton`, `showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`,
 `showsSidebar`, `showsSidebarToggle`, `showsText`, `showsTitle`, `showsTraffic`,
@@ -753,19 +753,19 @@ realizes the element and each of its members.
 `appearing`, `branchResized`, `canGoBackChanged`, `canGoForwardChanged`,
 `clicked`, `closed`, `colorChanged`, `contextChanged`, `created`, `dateChanged`,
 `deactivated`, `destroying`, `detailsClicked`, `disappearing`, `dismissed`,
-`dragEnded`, `dragEntered`, `dragExited`, `dragStarting`, `endReached`,
-`filesDropped`, `heldChanged`, `isFocusedChanged`, `isPresentedChanged`,
-`itemActivated`, `itemDismissed`, `itemDragUpdated`, `itemsReachChanged`,
-`keyPressed`, `layoutFrameChanged`, `linkOpened`, `locationTapped`,
-`longPressed`, `navigated`, `navigatedFrom`, `navigatedTo`, `navigating`,
-`navigatingFrom`, `opened`, `panUpdated`, `pinchUpdated`, `pointerEntered`,
-`pointerExited`, `pointerMoved`, `pointerPressed`, `pointerReleased`, `popped`,
-`presentationFrameChanged`, `pressed`, `processTerminated`, `refreshRequested`,
-`released`, `resized`, `rotationUpdated`, `scrollStopped`, `selected`,
-`selectedIndexChanged`, `selectedItemsChanged`, `selectedTabChanged`, `settled`,
-`showsSidebarChanged`, `stopped`, `submitted`, `swiped`, `tapped`,
-`textChanged`, `textDropped`, `timeChanged`, `toggled`, `valueChanged`,
-`windowClosed`.
+`dragEnded`, `dragEntered`, `dragExited`, `dragStarting`, `dropped`,
+`dropTargetChanged`, `endReached`, `filesDropped`, `heldChanged`,
+`isFocusedChanged`, `isPresentedChanged`, `itemActivated`, `itemDismissed`,
+`itemDragUpdated`, `itemsReachChanged`, `keyPressed`, `layoutFrameChanged`,
+`linkOpened`, `locationTapped`, `longPressed`, `navigated`, `navigatedFrom`,
+`navigatedTo`, `navigating`, `navigatingFrom`, `opened`, `panUpdated`,
+`pinchUpdated`, `pointerEntered`, `pointerExited`, `pointerMoved`,
+`pointerPressed`, `pointerReleased`, `popped`, `presentationFrameChanged`,
+`pressed`, `processTerminated`, `refreshRequested`, `released`, `resized`,
+`rotationUpdated`, `scrollStopped`, `selected`, `selectedIndexChanged`,
+`selectedItemsChanged`, `selectedTabChanged`, `settled`, `showsSidebarChanged`,
+`stopped`, `submitted`, `swiped`, `tapped`, `textChanged`, `textDropped`,
+`timeChanged`, `toggled`, `valueChanged`, `windowClosed`.
 
 ### Acts
 

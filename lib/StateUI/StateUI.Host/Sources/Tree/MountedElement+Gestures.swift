@@ -99,6 +99,10 @@ extension MountedElement {
     private func take(_ input: HeardInput, in runtime: HostRuntime) -> Bool {
         if type == SplitDividerContract.nodeType,
            parent?.splitPresentation?.hear(input, on: self, in: runtime) == true { return true }
+        // A workspace's tab or group header, carried by the hand, goes to its workspace.
+        // Design: docs/design/host/workspace.md#carrying-a-tab
+        if case .drag = input, let split = parent?.splitPresentation, split.carries(self),
+           split.carry(input, on: self, in: runtime) { return true }
         switch input {
         case .press(let phase, let point, let size, let byFinger):
             if phase == .began { tapTaken = false }

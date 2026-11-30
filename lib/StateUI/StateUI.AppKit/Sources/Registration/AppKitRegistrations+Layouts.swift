@@ -28,6 +28,8 @@ extension AppKitRegistrations {
                 view.needsLayout = true
             }
             surface.declares(SplitWorkspaceContract.branchResized)
+            surface.declares(SplitWorkspaceContract.dropTargetChanged)
+            surface.declares(SplitWorkspaceContract.dropped)
         }
         registry.add(SplitDividerContract.self, create: { _ in AppKitSplitDivider(frame: .zero) }) { handle in
             handle.property(SplitDividerContract.after) { view, _ in view.needsLayout = true }

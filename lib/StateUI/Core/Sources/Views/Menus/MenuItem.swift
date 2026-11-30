@@ -26,3 +26,13 @@ public struct MenuItem: Element, ItemElement, ActionElement {
         modified { $0.identify(value) }
     }
 }
+
+extension MenuItem {
+    /// The entry standing for a button elsewhere: its caption and what its click does; nil for any other view.
+    init?(mirroring button: Node) {
+        guard button.type == ButtonContract.nodeType, let title = button.properties[TextElementContract.text.token]?.string
+        else { return nil }
+        self.init(title)
+        node.addHandlers(ClickElementContract.clicked.token, button.events[ClickElementContract.clicked.token] ?? [])
+    }
+}

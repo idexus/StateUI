@@ -92,6 +92,7 @@ extension NodeType {
 @_spi(Host) public extension PropertyKey {
     static let adjustments = SplitViewContract.adjustments.token
     static let arrangement = SplitWorkspaceContract.arrangement.token
+    static let preview = SplitWorkspaceContract.preview.token
     static let after = SplitDividerContract.after.token
     static let dividerThickness = SplitViewContract.dividerThickness.token
     static let splitLength = ViewContract.splitLength.token
@@ -285,6 +286,8 @@ extension NodeType {
     static let contextChanged = SplitDividerContract.contextChanged.token
     static let resized = SplitViewContract.resized.token
     static let branchResized = SplitWorkspaceContract.branchResized.token
+    static let dropTargetChanged = SplitWorkspaceContract.dropTargetChanged.token
+    static let dropped = SplitWorkspaceContract.dropped.token
     static let accessibilityActionPerformed = VisualElementContract.accessibilityActionPerformed.token
     static let accessibilityAdjusted = VisualElementContract.accessibilityAdjusted.token
     static let activated = SessionElementContract.activated.token

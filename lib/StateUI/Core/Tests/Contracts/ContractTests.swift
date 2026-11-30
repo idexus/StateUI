@@ -189,13 +189,17 @@ final class ContractTests: XCTestCase {
             node: SplitNodeID(rawValue: 1 << 40), orientation: .horizontal, slots: [
                 SplitWorkspaceSlot(node: SplitNodeID(rawValue: 1), length: .automatic, minimum: 128, maximum: 260,
                                  adjusted: .fixed(200), content: .group(SplitWorkspaceGroup(
-                                    node: SplitNodeID(rawValue: 1), frame: .numbered(10), header: .numbered(11), content: .numbered(12)))),
+                                    node: SplitNodeID(rawValue: 1), frame: .numbered(10), header: .numbered(11), tools: .numbered(16),
+                                    menu: .numbered(17), tabIDs: [SplitTabID(rawValue: 3), SplitTabID(rawValue: 1 << 33)],
+                                    tabs: [.numbered(18), .named("tab")], selected: 1, content: .numbered(12)))),
                 SplitWorkspaceSlot(node: SplitNodeID(rawValue: 2), length: .fill, minimum: 0, maximum: nil, adjusted: nil,
                                  content: .group(SplitWorkspaceGroup(
-                                    node: SplitNodeID(rawValue: 2), frame: .numbered(13), header: .named("header"), content: nil))),
-            ], dividers: [.numbered(15)], slackWeight: 0.5)), dividerThickness: 8, inset: 5)
+                                    node: SplitNodeID(rawValue: 2), frame: nil, header: nil, tools: nil,
+                                    menu: nil, tabIDs: [], tabs: [], selected: nil, content: nil))),
+            ], dividers: [nil], slackWeight: 0.5)), dividerThickness: 8, inset: 5, preview: .numbered(21))
+        let carried = SplitWorkspacePreview(root: surface.root, focus: SplitNodeID(rawValue: 2))
         let samples: [any HostRepresentable & Equatable] = [
-            true, 3, 0.5, "text", surface, Name("Card"), LanguageTag("sr-Latn-RS"),
+            true, 3, 0.5, "text", surface, carried, Name("Card"), LanguageTag("sr-Latn-RS"),
             Color.tomato, Color(light: .white, dark: .black),
             Brush.solidColor(.gold),
             Brush.linearGradient([GradientStop(.gold, 0), GradientStop(.tomato, 1)]),

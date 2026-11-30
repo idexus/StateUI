@@ -115,6 +115,12 @@ final class ContractPayloadTests: XCTestCase {
             .values([.values([.numbers([0, 1]), GridLength.fill.memberValue, GridLength.proportional(1.4).memberValue])]),
             .number(0),
         ])])
+        let drop = MemberValue.values([.values([.enumeration(0), .numbers([0, 7])]),
+                                       .values([.enumeration(1), .numbers([0, 3]), .enumeration(3)])])
+        check(SplitWorkspaceContract.dropTargetChanged, [drop])
+        check(SplitWorkspaceContract.dropTargetChanged, [.nothing])
+        check(SplitWorkspaceContract.dropped, [.values([.values([.enumeration(1), .numbers([0, 2])]),
+                                                       .values([.enumeration(3), .numbers([0, 9]), .numbers([0, 2]), .numbers([0, 4])])])])
         check(SplitDividerContract.contextChanged, [.values([
             Orientation.vertical.memberValue, .bool(true), .bool(false), .bool(true),
             .bool(true), .bool(false), .bool(true),

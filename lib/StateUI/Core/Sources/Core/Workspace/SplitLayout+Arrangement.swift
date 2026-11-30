@@ -25,43 +25,52 @@ extension SplitLayout {
         return result
     }
 
-    /// The tree a surface lays out, naming each place by the element `place` finds for it.
-    func workspaceTree(_ place: (SplitPlace) -> ElementID?) -> SplitWorkspaceNode {
-        workspaceNode(skeletonRoot, place)
+    /// The tree a workspace element lays out, naming each place by the element `place` finds for it. A preview's tree
+    /// may hold groups with no places yet.
+    func workspaceTree(_ place: (SplitPlace) -> ElementID?, previewing: Bool = false) -> SplitWorkspaceNode {
+        workspaceNode(skeletonRoot, place, previewing)
     }
 
-    private func workspaceNode(_ id: SplitNodeID, _ place: (SplitPlace) -> ElementID?) -> SplitWorkspaceNode {
+    private func workspaceNode(_ id: SplitNodeID, _ place: (SplitPlace) -> ElementID?, _ previewing: Bool) -> SplitWorkspaceNode {
         if let part = skeleton[id] {
             switch part {
             case .region(let region):
                 guard let root = roots[region] else { preconditionFailure("Workspace region has no root.") }
-                return workspaceNode(root, place)
+                return workspaceNode(root, place, previewing)
             case let .branch(axis, children):
-                return workspaceBranch(id, axis, children, place)
+                return workspaceBranch(id, axis, children, place, previewing)
             }
         }
         switch nodes[id] {
-        case let .group(_, selected):
-            guard let frame = place(.frame(id)), let header = place(.header(id)) else {
-                preconditionFailure("Workspace group has no place on its surface.")
-            }
-            return .group(SplitWorkspaceGroup(node: id, frame: frame, header: header, content: selected.flatMap { place(.content($0)) }))
+        case let .group(tabs, selected):
+            let frame = place(.frame(id)), header = place(.header(id)), tools = place(.tools(id)), menu = place(.menu(id))
+            precondition(previewing || (frame != nil && header != nil && tools != nil && menu != nil),
+                         "Workspace group has no place on its element.")
+            let placed = tabs.compactMap { tab in place(.tab(tab)).map { (tab, $0) } }
+            let content = selected.flatMap { place(.content($0)) } ?? (tabs.isEmpty ? place(.empty(id)) : nil)
+            return .group(SplitWorkspaceGroup(node: id, frame: frame, header: header, tools: tools, menu: menu,
+                                              tabIDs: placed.map(\.0), tabs: placed.map(\.1),
+                                              selected: selected.flatMap { chosen in placed.firstIndex { $0.0 == chosen } },
+                                              content: content))
         case let .branch(axis, children):
-            return workspaceBranch(id, axis, children, place)
+            return workspaceBranch(id, axis, children, place, previewing)
         case nil:
             preconditionFailure("Workspace tree refers to an unknown node.")
         }
     }
 
     private func workspaceBranch(_ id: SplitNodeID, _ axis: Orientation, _ children: [SplitNodeID],
-                               _ place: (SplitPlace) -> ElementID?) -> SplitWorkspaceNode {
+                                 _ place: (SplitPlace) -> ElementID?, _ previewing: Bool) -> SplitWorkspaceNode {
         let slots = children.map { child in
             let size = sizes[child] ?? SplitLayoutSize()
             return SplitWorkspaceSlot(node: child, length: size.length, minimum: size.minimum, maximum: size.maximum,
-                                    adjusted: size.adjusted, content: workspaceNode(child, place))
+                                    adjusted: size.adjusted, content: workspaceNode(child, place, previewing))
         }
-        let dividers = children.dropLast().map { child in
-            guard let divider = place(.divider(id, after: child)) else { preconditionFailure("Workspace divider has no place.") }
+        let dividers = children.dropLast().map { child -> ElementID? in
+            guard let divider = place(.divider(id, after: child)) else {
+                precondition(previewing, "Workspace divider has no place.")
+                return nil
+            }
             return divider
         }
         return .branch(SplitWorkspaceBranch(node: id, orientation: axis, slots: slots, dividers: dividers, slackWeight: slack[id] ?? 0))

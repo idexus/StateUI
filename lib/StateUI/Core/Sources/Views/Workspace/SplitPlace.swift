@@ -8,5 +8,10 @@ enum SplitPlace: Hashable {
     case frame(SplitNodeID)
     case header(SplitNodeID)
     case content(SplitTabID)
+    case empty(SplitNodeID)
+    case tab(SplitTabID)
+    case tools(SplitNodeID)
+    case menu(SplitNodeID)
     case divider(SplitNodeID, after: SplitNodeID)
+    case preview
 }

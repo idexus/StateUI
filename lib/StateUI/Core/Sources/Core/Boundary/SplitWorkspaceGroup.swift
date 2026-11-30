@@ -1,37 +1,69 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The surface children that present one workspace group.
+/// The children of a workspace element that present one group. In a preview, a group a drop would make has none.
 @_spi(Host) public struct SplitWorkspaceGroup: Equatable, Sendable, HostRepresentable {
     /// The group's identity in its layout.
     public let node: SplitNodeID
     /// The panel drawn behind the header and content.
-    public let frame: ElementID
-    /// The group's tabs and local tools, at the top of the panel.
-    public let header: ElementID
-    /// The selected tab's content below the header; nil for an empty group.
+    public let frame: ElementID?
+    /// The strip at the top of the panel, under the tabs.
+    public let header: ElementID?
+    /// The group's own controls, at the end of the strip.
+    public let tools: ElementID?
+    /// The `…` menu, after the tools.
+    public let menu: ElementID?
+    /// The group's tabs, in order.
+    public let tabIDs: [SplitTabID]
+    /// The place of each of those tabs.
+    public let tabs: [ElementID]
+    /// The position of the selected tab, nil for an empty group.
+    public let selected: Int?
+    /// The selected tab's content, or what an empty group shows; nil when there is neither.
     public let content: ElementID?
 
-    /// Names the places of one group.
-    public init(node: SplitNodeID, frame: ElementID, header: ElementID, content: ElementID?) {
+    /// Names the places of one group; each tab has its place.
+    public init(node: SplitNodeID, frame: ElementID?, header: ElementID?, tools: ElementID?, menu: ElementID?,
+                tabIDs: [SplitTabID], tabs: [ElementID], selected: Int?, content: ElementID?) {
+        precondition(tabIDs.count == tabs.count, "A workspace group names a place for each of its tabs.")
         self.node = node
         self.frame = frame
         self.header = header
+        self.tools = tools
+        self.menu = menu
+        self.tabIDs = tabIDs
+        self.tabs = tabs
+        self.selected = selected
         self.content = content
     }
 
-    /// The group and its three places.
+    /// The group and its places.
     public var memberValue: MemberValue {
-        .values([node.memberValue, frame.memberValue, header.memberValue, content?.memberValue ?? .nothing])
+        func place(_ id: ElementID?) -> MemberValue { id?.memberValue ?? .nothing }
+        return .values([node.memberValue, place(frame), place(header), place(tools), place(menu),
+                        .values(tabIDs.map(\.memberValue)), .values(tabs.map(\.memberValue)),
+                        selected.map { .number(Double($0)) } ?? .nothing, place(content)])
     }
 
-    /// Reads a group's places.
+    /// Reads a group's places; a selection must name one of its tabs.
     public init?(memberValue: MemberValue) {
-        guard let parts = memberValue.values, parts.count == 4, let node = SplitNodeID(memberValue: parts[0]),
-              let frame = ElementID(memberValue: parts[1]), let header = ElementID(memberValue: parts[2]) else { return nil }
-        let content: ElementID?
-        if case .nothing = parts[3] { content = nil }
-        else { guard let id = ElementID(memberValue: parts[3]) else { return nil }; content = id }
-        self.init(node: node, frame: frame, header: header, content: content)
+        guard let parts = memberValue.values, parts.count == 9, let node = SplitNodeID(memberValue: parts[0]),
+              let ids = parts[5].values, let words = parts[6].values, ids.count == words.count else { return nil }
+        var places: [ElementID?] = []
+        for index in [1, 2, 3, 4, 8] {
+            if parts[index] == .nothing { places.append(nil); continue }
+            guard let id = ElementID(memberValue: parts[index]) else { return nil }
+            places.append(id)
+        }
+        let tabIDs = ids.compactMap(SplitTabID.init(memberValue:))
+        let tabs = words.compactMap(ElementID.init(memberValue:))
+        guard tabIDs.count == ids.count, tabs.count == words.count else { return nil }
+        var selected: Int?
+        if case .number(let position) = parts[7] {
+            guard let index = Int(exactly: position), tabs.indices.contains(index) else { return nil }
+            selected = index
+        } else if parts[7] != .nothing { return nil }
+        self.init(node: node, frame: places[0], header: places[1], tools: places[2], menu: places[3], tabIDs: tabIDs,
+                  tabs: tabs, selected: selected, content: places[4])
     }
 }

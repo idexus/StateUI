@@ -273,9 +273,12 @@ SplitWorkspace
   letsInputThrough
   lineWidth
   padding
+  preview
   shape
   stroke
   branchResized()
+  dropTargetChanged()
+  dropped()
 Stack
   background
   clipsContent

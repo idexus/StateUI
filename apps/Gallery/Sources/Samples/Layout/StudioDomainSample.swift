@@ -4,7 +4,7 @@ import StateUI
 struct StudioDomainSample: SampleContent, ExampleContent {
     static let id = "studioDomain"
     static let title = "SplitWorkspace"
-    static let summary = "Panels of tabs around two notes. Drag a divider to resize neighboring panels."
+    static let summary = "Panels of tabs around two notes. Drag a tab to another panel or a divider to resize panels."
     static let scrolls = false
     static let fills = true
 
@@ -56,14 +56,20 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
     }
 
-    /// One note's text, shared by every tab that opens it.
+    /// One note's text, shared by every tab that opens it, and the text last saved.
     @MainActor
     final class StudioDocument {
         @State var text: String
+        @State private var savedText: String
+
+        var isDirty: Bool { text != savedText }
 
         init(_ text: String) {
             _text = State(wrappedValue: text)
+            _savedText = State(wrappedValue: text)
         }
+
+        func save() { savedText = text }
     }
 
     /// The notes the editor knows, by key.
@@ -153,18 +159,38 @@ struct StudioDomainSample: SampleContent, ExampleContent {
 
     var body: some View {
         SplitWorkspace($layout) { tab in
-            SplitTab(tab.item.title) {
+            let described = SplitTab(tab.item.title) {
                 StudioTabBody(item: tab.item, documents: documents)
             }
+            if case .tool(let tool) = tab.item { return described.icon(.platform(tool.homeIcon.glyph)) }
+            return described
         }
         .panelShape(.roundedRectangle(12))
         .dividerThickness(10)
         .divider { grip in StudioGrip(grip: grip) }
+        .panelToolbar { group in
+            if case .source(let file)? = group.selected?.item {
+                Button("Save").id("save").onClicked { documents[file]?.save() }
+                Button("Open beside").id("beside").onClicked {
+                    try layout.open(.source(file), at: .edge(of: group.id, .end))
+                }
+            }
+            if group.domain == .tool {
+                Button("Add Tasks").id("addTasks").onClicked { try layout.open(.tool(.tasks), at: .group(group.id)) }
+            }
+        }
+        .emptyGroup { group in
+            if group.domain == .document {
+                Button("Open README.md").onClicked { try layout.open(.source(17), at: .group(group.id)) }
+            } else {
+                Button("Open Files").onClicked { try layout.open(.tool(.files), at: .group(group.id)) }
+            }
+        }
         .accessibilityIdentifier("studio.workspace")
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs. Moving a divider resizes only the two panels beside it.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it.")
     }
 }

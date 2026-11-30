@@ -74,6 +74,17 @@ extension AppKitDriver {
         // AppKit taking the drag away: its recognizer's cancelled state, as its action tells it.
         case (.cancelPress, _) where native?.handReader != nil:
             native?.handReader?.dragging.recognized(.cancelled, at: .zero, moved: .zero)
+        // A press held on a view that hears only a press dragged: its pan, moved and let go step by step.
+        case (.pressDown(let point), _) where native?.panRecognizer != nil && native?.tapRecognizer != nil:
+            heldPan = (element.mount, point)
+            native?.panRecognizer?.dragged(.began, x: 0, y: 0, from: point)
+        case (.drag(let point), _) where heldPan?.mount == element.mount:
+            let start = heldPan?.start ?? .zero
+            native?.panRecognizer?.dragged(.changed, x: point.x - start.x, y: point.y - start.y, from: start)
+        case (.lift(let point), _) where heldPan?.mount == element.mount:
+            let start = heldPan?.start ?? .zero
+            heldPan = nil
+            native?.panRecognizer?.dragged(.ended, x: point.x - start.x, y: point.y - start.y, from: start)
         case (.pressDown(let point), let view?): try press(view, native, down: true, at: point, element)
         case (.lift(let point), let view?): try press(view, native, down: false, at: point, element)
         case (.cancelPress, let view?): try takeAway(view, native, element)

@@ -26,6 +26,8 @@ extension GTKRegistrations {
             surface.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             surface.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
             surface.declares(SplitWorkspaceContract.branchResized)
+            surface.declares(SplitWorkspaceContract.dropTargetChanged)
+            surface.declares(SplitWorkspaceContract.dropped)
         }
         registry.add(SplitDividerContract.self, create: { _ in GTKSplitDividerView() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }

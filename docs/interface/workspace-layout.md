@@ -100,6 +100,72 @@ a cancelled drag writes nothing. A tab's content is made the first time the
 tab is selected and is kept while the tab stays open, so an editor keeps its
 text, selection and scroll position when another tab covers it.
 
+## Tabs, tools and empty panels
+
+Each panel's header shows its tabs from the start and the panel's own tools
+and `…` menu at the end. Tapping a tab selects it. `icon` puts a picture
+beside a tab's title; the title stays its name to assistive technology.
+`panelToolbar` describes the controls a panel shows, given its
+`SplitGroupContext`: the group, its region and domain, and its selected tab.
+A control acts on the panel where it stands, and its `.id` is its own within
+that panel. `emptyGroup` describes what a panel with no tabs shows. The `…`
+menu lists every tab of the panel, so a tab that finds no room in a narrow
+header is still one choice away, and offers splitting the panel and closing
+its tab.
+
+```swift
+enum Pane: Hashable { case document, tool }
+
+enum Part: SplitItem {
+    case note(String), clock
+
+    var splitDomain: Pane {
+        switch self {
+        case .note: .document
+        case .clock: .tool
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .note(let name): name
+        case .clock: "Clock"
+        }
+    }
+}
+
+struct Studio: View {
+    @State private var layout = SplitLayout<Part>(regions: .columns(
+        .region("notes", title: "Notes", accepting: .document, content: .group([.note("README.md")])),
+        .region("tools", title: "Tools", accepting: .tool, content: .group([.clock]))
+    ))
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in
+            let described = SplitTab(tab.item.title) { Text(tab.item.title) }
+            return tab.item == .clock ? described.icon(.platform(.clock)) : described
+        }
+        .panelToolbar { group in
+            if group.domain == .tool {
+                Button("Add Clock").onClicked { try layout.open(.clock, at: .group(group.id)) }
+            }
+        }
+        .emptyGroup { group in
+            Text(group.domain == .document ? "No notes open" : "No tools open")
+        }
+    }
+}
+```
+
+The hand can carry a tab to another panel: over a header it goes before the
+tab under it, over a panel's middle it joins that panel, near a panel's edge
+it splits the panel there, and over a divider it stands between the two
+panels beside it. A carried group header takes the whole group. While the
+hand carries, the panel the tab would stand in is lit; the workspace works
+it out with the same `move` the drop makes, so a destination its region
+refuses, such as a tool over the notes, lights nothing and changes nothing.
+Letting go makes the move with one write.
+
 ## Address and edit
 
 | Address | What it identifies |

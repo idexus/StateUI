@@ -10,7 +10,8 @@
     public static let splitMembers = PropertyList(SplitViewContract.orientation, SplitViewContract.dividerThickness,
         SplitViewContract.adjustments, PaddingElementContract.padding)
     /// What changes a workspace surface's arrangement of its places.
-    public static let workspaceMembers = PropertyList(SplitWorkspaceContract.arrangement, PaddingElementContract.padding)
+    public static let workspaceMembers = PropertyList(SplitWorkspaceContract.arrangement, SplitWorkspaceContract.preview,
+        PaddingElementContract.padding)
     /// What a spacer or a surface takes of its box: what it is made of, its outline and its shape - it holds nothing to
     /// cut.
     public static let regionMembers = PropertyList(

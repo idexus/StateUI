@@ -66,3 +66,24 @@ from the arrangement only when the arrangement changes, so the panels stay
 where the hand left them while the write is on its way. Inside the host
 layer a slot's sizing key is its node; at the boundary it is always a
 `SplitNodeID`.
+
+## Carrying a tab
+
+The hand carries a tab from its place in a header, or a whole group from the
+header's strip. The tab's own view asks for the drag; the host hands the drag
+to the workspace's presentation, which knows the tab and its group from the
+arrangement. `SplitWorkspaceDrop` names the destination under the hand: a
+divider between two panels, a position before a tab over a header, a panel's
+edge within a quarter of its size, or its middle. Right-to-left reading swaps
+the start and end edges.
+
+The host tells the workspace only a change of destination. The workspace runs
+`move` on a copy of its layout, the same edit a drop makes, and answers with
+the tree that edit would leave and the group that would hold the carried
+content. The host lays that tree out with the same arithmetic and stands the
+preview place on that group's panel, so the preview is the outcome. A
+destination the layout refuses, such as a tool over the editors, or one that
+would change nothing, has no preview. Letting go sends the destination once;
+the workspace makes the edit with one write, or none where it is refused. The
+list of children does not change while the hand carries: only the
+arrangement does, after the drop.

@@ -241,7 +241,10 @@ SplitView
 SplitWorkspace
   arrangement
   padding
+  preview
   branchResized()
+  dropTargetChanged()
+  dropped()
 Stack
   lineAlignment
   lineSpacing

@@ -10,7 +10,7 @@
     public static let name = "SplitWorkspace"
 
     public static var cases: [ConformanceCase] {
-        [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag]
+        [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab]
     }
 
     /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
@@ -70,6 +70,39 @@
             s.settle { widths() == [176, 128] }
             s.expect(widths(), [176, 128], "the first panel took the room the second gave")
             s.expect(layout.wrappedValue.revision, revision + 1, "one write records the adjustment")
+        }
+    }
+}
+
+extension SplitWorkspaceFamily {
+    @MainActor
+    private static var carriesATab: ConformanceCase {
+        ConformanceCase("aCarriedTabShowsWhereItWouldLandAndLandsThere", proves: [
+            VerdictSubject(SplitWorkspaceContract.dropTargetChanged), VerdictSubject(SplitWorkspaceContract.preview),
+            VerdictSubject(SplitWorkspaceContract.dropped),
+        ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self)]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.columns(.group([.one]), .group([.two]))))
+            let frames: [WorkspaceSpecimen: Received<[Double]>] = [.one: Received(), .two: Received()]
+            s.start(clock: DriverClock()) { workspace(layout, frames: frames) }
+            let widths = { [frames[.one], frames[.two]].map { $0?.values.last.map(ViewFrameReport.size)?.first } }
+            s.settle { widths() == [152, 152] }
+            let holder = try s.element(ofType: SplitWorkspaceContract.nodeType)
+            let arrangement = holder.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
+            guard case .branch(let columns)? = arrangement?.root, case .group(let first) = columns.slots[0].content,
+                  case .group(let second) = columns.slots[1].content, let place = first.tabs.first,
+                  let tab = holder.children.first(where: { $0.id == place }) else { throw CaseHarness.Missing(id: "the first group's tab") }
+            let revision = layout.wrappedValue.revision
+            try s.perform(.pressDown(at: Point(x: 8, y: 8)), on: tab)
+            try s.perform(.drag(to: Point(x: 120, y: 60)), on: tab)
+            try s.perform(.drag(to: Point(x: 240, y: 100)), on: tab)
+            let focus = { holder.value(SplitWorkspaceContract.preview.token).flatMap(SplitWorkspacePreview.init(memberValue:))?.focus }
+            s.settle { focus() == second.node }
+            s.expect(focus(), second.node, "while carried, the tab would land in the other group")
+            s.expect(layout.wrappedValue.revision, revision, "carrying writes nothing")
+            try s.perform(.lift(at: Point(x: 240, y: 100)), on: tab)
+            s.settle { widths().first == 314 }
+            s.expect(widths().first, 314, "let go, the tab's content fills the one group left")
+            s.expect(layout.wrappedValue.revision, revision + 1, "one write moved it")
         }
     }
 }

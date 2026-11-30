@@ -24,6 +24,8 @@ extension WinUIRegistrations {
             }
             surface.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             surface.declares(SplitWorkspaceContract.branchResized)
+            surface.declares(SplitWorkspaceContract.dropTargetChanged)
+            surface.declares(SplitWorkspaceContract.dropped)
         }
         registry.add(SplitDividerContract.self, create: { _ in WinUISplitDividerView() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }

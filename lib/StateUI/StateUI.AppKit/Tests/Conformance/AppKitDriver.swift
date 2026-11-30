@@ -81,6 +81,8 @@ final class AppKitDriver: HostDriver {
     /// What the system restores at the next launch: the windows open when the last host ended, each as its delegate
     /// encoded it.
     private var restorable: [ArchivedWindow] = []
+    /// A pan the case holds: the view it began on and where.
+    var heldPan: (mount: UInt64, start: Point)?
 
     func start(
         clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View

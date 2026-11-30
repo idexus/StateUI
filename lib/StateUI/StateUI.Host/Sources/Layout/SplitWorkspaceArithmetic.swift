@@ -73,12 +73,21 @@
         var inset: Double { arrangement.inset }
         var gap: Double { max(0, GeometryArithmetic.distance(arrangement.dividerThickness)) }
 
-        func header(_ group: SplitWorkspaceGroup, width: Double?) -> Double { measure(group.header, width, nil).height }
+        static let spacing = 4.0
+
+        func natural(_ id: ElementID?) -> Size { id.map { measure($0, nil, nil) } ?? .zero }
+
+        /// The height of a group's header strip: its tallest tab, tool row or menu, or its own words measured at the
+        /// strip's width.
+        func strip(_ group: SplitWorkspaceGroup, width: Double? = nil) -> Double {
+            max(group.header.map { measure($0, width, nil).height } ?? 0,
+                ([group.tools, group.menu] + group.tabs.map { $0 }).map { natural($0).height }.max() ?? 0)
+        }
 
         func minimum(_ node: SplitWorkspaceNode, _ axis: Orientation) -> Double {
             switch node {
             case .group(let group):
-                return axis == .horizontal ? 2 * inset : 2 * inset + header(group, width: nil)
+                return axis == .horizontal ? 2 * inset + natural(group.menu).width : 2 * inset + strip(group)
             case .branch(let branch):
                 let sizes = branch.slots.map { max($0.minimum, minimum($0.content, axis)) }
                 guard axis == branch.orientation else { return sizes.max() ?? 0 }
@@ -89,9 +98,10 @@
         func ideal(_ node: SplitWorkspaceNode, _ axis: Orientation) -> Double {
             switch node {
             case .group(let group):
-                let top = measure(group.header, nil, nil)
                 let content = group.content.map { measure($0, nil, nil) } ?? .zero
-                return axis == .horizontal ? max(top.width, content.width) + 2 * inset : top.height + content.height + 2 * inset
+                let parts = (group.tabs.map { $0 } + [group.tools, group.menu]).map { natural($0).width }.filter { $0 > 0 }
+                let across = max(natural(group.header).width, parts.reduce(0, +) + Self.spacing * Double(max(0, parts.count - 1)))
+                return axis == .horizontal ? max(across, content.width) + 2 * inset : strip(group) + content.height + 2 * inset
             case .branch(let branch):
                 let sizes = branch.slots.map { slot in
                     min(slot.maximum ?? .infinity, max(slot.minimum, minimum(slot.content, axis), ideal(slot.content, axis)))
@@ -101,15 +111,39 @@
             }
         }
 
+        /// The tabs from the strip's start, the tools and the menu at its end. The menu always stands and names every
+        /// tab and tool; the selected tab stands next, then the other tabs, and the tools only where every tab fits.
+        func placeHeader(_ group: SplitWorkspaceGroup, in strip: Rect, direction: LayoutDirection,
+                         into result: inout SplitWorkspacePlacement) {
+            func at(_ x: Double, _ width: Double) -> Rect {
+                direction.places(Rect(x: strip.x + x, y: strip.y, width: width, height: strip.height), in: strip)
+            }
+            let menu = natural(group.menu).width, tools = natural(group.tools).width
+            if let place = group.menu { result.places[place] = at(max(0, strip.width - menu), min(menu, strip.width)) }
+            let widths = group.tabs.map { natural($0).width }
+            let room = max(0, strip.width - menu - Self.spacing)
+            let shown = SplitTabStrip.fit(widths, selected: group.selected, room: room, spacing: Self.spacing)
+            var x = 0.0
+            for (index, tab) in group.tabs.enumerated() where shown[index] {
+                result.places[tab] = at(x, min(widths[index], max(0, room - x)))
+                x += widths[index] + Self.spacing
+            }
+            if let place = group.tools, tools > 0, !shown.contains(false), x + tools <= room {
+                result.places[place] = at(room - tools, tools)
+            }
+        }
+
         func place(_ node: SplitWorkspaceNode, in rect: Rect, direction: LayoutDirection,
                    sizings: inout [SplitNodeID: SplitSizing], preview: (branch: SplitNodeID, sizing: SplitSizing)?,
                    into result: inout SplitWorkspacePlacement) {
             switch node {
             case .group(let group):
-                result.places[group.frame] = rect
+                if let frame = group.frame { result.places[frame] = rect }
                 let width = max(0, rect.width - 2 * inset)
-                let top = min(max(0, rect.height - 2 * inset), header(group, width: width))
-                result.places[group.header] = Rect(x: rect.x + inset, y: rect.y + inset, width: width, height: top)
+                let top = min(max(0, rect.height - 2 * inset), strip(group, width: width))
+                let strip = Rect(x: rect.x + inset, y: rect.y + inset, width: width, height: top)
+                if let header = group.header { result.places[header] = strip }
+                placeHeader(group, in: strip, direction: direction, into: &result)
                 if let content = group.content {
                     result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top, width: width,
                                                   height: max(0, rect.height - 2 * inset - top))
@@ -142,6 +176,7 @@
                           direction: direction, sizings: &sizings, preview: preview, into: &result)
                 }
                 for (index, divider) in branch.dividers.enumerated() where allocation.dividerOrigins.indices.contains(index) {
+                    guard let divider else { continue }
                     result.dividers[divider] = SplitWorkspaceDivider(
                         branch: branch.node, index: index, slot: frame(allocation.dividerOrigins[index], gap),
                         allocation: allocation)

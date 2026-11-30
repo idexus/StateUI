@@ -28,6 +28,8 @@ extension AndroidRegistrations {
             surface.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
             surface.property(LayoutContract.letsInputThrough) { view, lets in view.passEmptySpace(lets ?? false) }
             surface.declares(SplitWorkspaceContract.branchResized)
+            surface.declares(SplitWorkspaceContract.dropTargetChanged)
+            surface.declares(SplitWorkspaceContract.dropped)
         }
         registry.add(SplitDividerContract.self, create: { _ in AndroidSplitDividerView() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }

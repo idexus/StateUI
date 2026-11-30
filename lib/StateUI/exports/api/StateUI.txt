@@ -845,6 +845,7 @@ swift.conformance SplitEditError: Swift.Equatable
 swift.conformance SplitEditError: Swift.Error
 swift.conformance SplitEditError: Swift.Hashable
 swift.conformance SplitEditError: Swift.Sendable
+swift.conformance SplitGroupContext: Swift.Equatable
 swift.conformance SplitItem: Swift.Equatable
 swift.conformance SplitItem: Swift.Hashable
 swift.conformance SplitLayout: Swift.Equatable
@@ -9898,6 +9899,7 @@ swift.method SplitLayout.split(_:toward:): @discardableResult mutating func spli
 swift.method SplitLayout.tabs(in:): func tabs(in group: SplitNodeID) -> [SplitTabContext<Item>]
 swift.method SplitLayout.tree(in:): func tree(in region: SplitRegionID) -> SplitTreeView?
 swift.method SplitRegions.size(_:minimum:maximum:): func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> SplitRegions<Item>
+swift.method SplitTab.icon(_:): func icon(_ source: ImageSource) -> SplitTab<Content>
 swift.method SplitView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method SplitView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method SplitView.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -10135,6 +10137,7 @@ swift.method SplitWorkspace.dividerThickness(_:): @MainActor func dividerThickne
 swift.method SplitWorkspace.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> SplitWorkspace<Item, Content>
 swift.method SplitWorkspace.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method SplitWorkspace.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
+swift.method SplitWorkspace.emptyGroup(_:): @MainActor func emptyGroup<Shown>(@ViewBuilder _ content: @escaping @MainActor @Sendable (SplitGroupContext<Item>) -> Shown) -> SplitWorkspace<Item, Content> where Shown : Views
 swift.method SplitWorkspace.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
 swift.method SplitWorkspace.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
 swift.method SplitWorkspace.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
@@ -10267,6 +10270,7 @@ swift.method SplitWorkspace.pageTitle(_:): @MainActor func pageTitle(_ state: Bi
 swift.method SplitWorkspace.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
 swift.method SplitWorkspace.panelShape(_:): @MainActor func panelShape(_ shape: BoxShape) -> SplitWorkspace<Item, Content>
 swift.method SplitWorkspace.panelShape(_:): @MainActor func panelShape(_ state: Binding<BoxShape>) -> SplitWorkspace<Item, Content>
+swift.method SplitWorkspace.panelToolbar(_:): @MainActor func panelToolbar<Tools>(@ViewBuilder _ content: @escaping @MainActor @Sendable (SplitGroupContext<Item>) -> Tools) -> SplitWorkspace<Item, Content> where Tools : Views
 swift.method SplitWorkspace.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -13467,6 +13471,10 @@ swift.property SplitDividerContext.isHovered: let isHovered: Bool
 swift.property SplitDividerContext.isResizing: let isResizing: Bool
 swift.property SplitDividerContext.isRevealed: let isRevealed: Bool
 swift.property SplitDividerContext.orientation: let orientation: Orientation
+swift.property SplitGroupContext.domain: let domain: Item.Domain
+swift.property SplitGroupContext.id: let id: SplitNodeID
+swift.property SplitGroupContext.region: let region: SplitRegionID
+swift.property SplitGroupContext.selected: let selected: SplitTabContext<Item>?
 swift.property SplitItem.splitDomain: var splitDomain: Self.Domain { get }
 swift.property SplitItem.splitDomain: var splitDomain: SplitDefaultDomain { get } in extension where Self.Domain == SplitDefaultDomain
 swift.property SplitLayout.openTabs: var openTabs: [SplitTabContext<Item>] { get }
@@ -13689,6 +13697,7 @@ swift.struct Slider: @MainActor struct Slider
 swift.struct Spacer: @MainActor struct Spacer
 swift.struct Spinner: @MainActor struct Spinner
 swift.struct SplitDividerContext: struct SplitDividerContext
+swift.struct SplitGroupContext: struct SplitGroupContext<Item> where Item : SplitItem
 swift.struct SplitGroups: struct SplitGroups<Item> where Item : SplitItem
 swift.struct SplitLayout: struct SplitLayout<Item> where Item : SplitItem
 swift.struct SplitNodeID: struct SplitNodeID

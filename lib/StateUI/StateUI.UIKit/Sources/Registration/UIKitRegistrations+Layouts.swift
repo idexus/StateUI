@@ -30,6 +30,8 @@ extension UIKitRegistrations {
             surface.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             surface.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
             surface.declares(SplitWorkspaceContract.branchResized)
+            surface.declares(SplitWorkspaceContract.dropTargetChanged)
+            surface.declares(SplitWorkspaceContract.dropped)
         }
         registry.add(SplitDividerContract.self, create: { _ in UIKitSplitDivider() }) { handle in
             handle.property(SplitDividerContract.after) { view, _ in view.setNeedsLayout() }

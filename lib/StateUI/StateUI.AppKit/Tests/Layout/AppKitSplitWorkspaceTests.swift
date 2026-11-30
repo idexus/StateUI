@@ -161,6 +161,54 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(writes, 2, "each key step writes the layout once")
     }
 
+    func testACarriedTabLandsInTheGroupItsPreviewShowedAndKeepsItsEditor() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        var writes = 0
+        layout.storage.keep = { _ in writes += 1 }
+        let host = running(layout, texts: texts)
+        defer { host.finish() }
+        let surface = try arrange(host)
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("editor-1")))
+        let probe = try XCTUnwrap(host.viewForTesting(id: .named("probe-doc1")) as? WorkspaceProbeView)
+        let moves = probe.windowMoves
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        let split = try XCTUnwrap(owner.splitPresentation)
+        let docs = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0]
+        let tabs = layout.wrappedValue.tabs(in: docs).map(\.id)
+        let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:)))
+        var places: [ElementID] = []
+        func walk(_ node: SplitWorkspaceNode) {
+            switch node {
+            case .group(let group): if group.node == docs { places = group.tabs }
+            case .branch(let branch): branch.slots.forEach { walk($0.content) }
+            }
+        }
+        walk(arrangement.root)
+        let tab = try XCTUnwrap(owner.children.first { $0.id == places.first })
+        let plan = try XCTUnwrap(split.surface)
+        let panel = try XCTUnwrap(plan.groups[docs]), place = try XCTUnwrap(plan.places[tab.id])
+        let from = Point(x: 8, y: 8)
+        let start = Point(x: place.x + from.x, y: place.y + from.y)
+        let aim = Point(x: panel.x + panel.width - 20 - start.x, y: panel.y + panel.height / 2 - start.y)
+        XCTAssertTrue(tab.hear(.drag(.began, x: 0, y: 0, from: from), in: host.runtime))
+        XCTAssertTrue(tab.hear(.drag(.changed, x: aim.x, y: aim.y, from: from), in: host.runtime))
+        _ = try arrange(host)
+        let preview = try XCTUnwrap(owner.value(SplitWorkspaceContract.preview.token).flatMap(SplitWorkspacePreview.init(memberValue:)))
+        XCTAssertNotEqual(preview.focus, docs, "the tab would stand in a new group beside its own")
+        let shown = try XCTUnwrap(owner.children.first { $0.id == arrangement.preview }.flatMap { $0.native as? AppKitElement }?.view)
+        XCTAssertFalse(shown.isHiddenOrHasHiddenAncestor, "the preview stands while the hand carries")
+        XCTAssertEqual(writes, 0)
+        XCTAssertTrue(tab.hear(.drag(.ended, x: aim.x, y: aim.y, from: from), in: host.runtime))
+        _ = try arrange(host)
+        XCTAssertEqual(writes, 1)
+        XCTAssertEqual(layout.wrappedValue.groups(in: layout.wrappedValue.regions[0]).count, 2)
+        XCTAssertEqual(layout.wrappedValue.tabs(in: layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[1]).map(\.id), [tabs[0]])
+        XCTAssertIdentical(host.viewForTesting(id: .named("editor-1")), editor, "the carried tab keeps its editor")
+        XCTAssertEqual(probe.windowMoves, moves, "and its content never left the window")
+        XCTAssertGreaterThan(try frame(of: "fill-doc1", in: host, to: surface).minX, panel.x + panel.width / 3,
+                             "the content stands in the new group to the right")
+    }
+
     func testShownContentKeepsItsNativeViewThroughEditsSelectionAndANewGroup() throws {
         let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
         let host = running(layout, texts: texts)

@@ -25,6 +25,9 @@ struct LibraryWords: LocalizedResources {
     /// What a file a host names itself is called.
     let file: FileWords
 
+    /// What a workspace says of its panels' own controls.
+    let workspace: WorkspaceWords
+
     /// What a question says on its own buttons.
     var question: QuestionWords { QuestionWords(accept: ok, cancel: cancel) }
 
@@ -135,6 +138,24 @@ struct LibraryWords: LocalizedResources {
 
     /// The button opening what a pin tells of its place.
     public let details: String
+}
+
+/// What a workspace says of the controls it adds to each panel, in the system's language.
+struct WorkspaceWords: Equatable, Sendable {
+    /// The `…` menu of a panel.
+    let panelMenu: String
+
+    /// A tab that is the one its panel shows.
+    let selected: String
+
+    /// A new empty panel beside this one, after it in reading order.
+    let splitRight: String
+
+    /// A new empty panel below this one.
+    let splitDown: String
+
+    /// Closing the tab the panel shows.
+    let closeTab: String
 }
 
 /// What a file a host names itself is called, where the application names it nothing - a save written to a file

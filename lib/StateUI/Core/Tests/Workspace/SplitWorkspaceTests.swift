@@ -40,14 +40,20 @@ final class SplitWorkspaceTests: XCTestCase {
             switch node {
             case .group(let group): groups.append(group)
             case .branch(let branch):
-                dividers += branch.dividers
+                dividers += branch.dividers.compactMap { $0 }
                 branch.slots.forEach { walk($0.content) }
             }
         }
         walk(arrangement.root)
         XCTAssertEqual(groups.map(\.node), state.wrappedValue.allGroups)
         XCTAssertEqual(dividers.count, 2)
-        let placed = groups.flatMap { [$0.frame, $0.header] + ($0.content.map { [$0] } ?? []) } + dividers
+        var placed: [ElementID] = dividers + [arrangement.preview]
+        for group in groups {
+            let parts: [ElementID?] = [group.frame, group.header, group.tools, group.menu, group.content]
+            placed += parts.compactMap { $0 } + group.tabs
+        }
+        XCTAssertEqual(groups.map(\.tabs.count), state.wrappedValue.allGroups.map { state.wrappedValue.tabs(in: $0).count })
+        XCTAssertEqual(groups.map(\.selected), groups.map { _ in 0 }, "each group starts on its first tab")
         XCTAssertEqual(Set(placed).count, placed.count)
         XCTAssertEqual(Set(surface.children.map(\.id)), Set(placed), "the surface's children are exactly its places")
         XCTAssertEqual(surface.children.filter { $0.type == SplitDividerContract.nodeType }.map(\.id).sorted { "\($0)" < "\($1)" },
@@ -141,6 +147,161 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertNotEqual(selected.content, shown)
         XCTAssertFalse(second.children.contains { $0.id == shown && $0.replace }, "the first tab's content stays mounted")
         if case .arranged(let patches) = second.children { XCTAssertTrue(patches.map(\.id).contains(shown)) }
+    }
+
+    private func walk(_ node: SplitWorkspaceNode, _ visit: (SplitWorkspaceGroup) -> Void) {
+        switch node {
+        case .group(let group): visit(group)
+        case .branch(let branch): branch.slots.forEach { walk($0.content, visit) }
+        }
+    }
+
+    func testATappedTabIsSelectedWithOneUserWrite() throws {
+        let state = State(F.studio())
+        var writes: [F.Layout] = []
+        state.storage.keep = { writes.append($0) }
+        let renders = Renders()
+        let holder = try surface(in: renders.render(workspace(state.projectedValue)))
+        var docs: SplitWorkspaceGroup?
+        walk(try arrangement(of: holder).root) { if docs == nil { docs = $0 } }
+        let second = try XCTUnwrap(docs?.tabs.last)
+        let tab = try XCTUnwrap(holder.subtree.first { $0.id == second })
+        let tapped = try XCTUnwrap(tab.events?[ViewContract.tapped.token])
+        XCTAssertTrue(renders.fire(tapped))
+        XCTAssertEqual(writes.count, 1)
+        let group = state.wrappedValue.allGroups[0]
+        XCTAssertEqual(state.wrappedValue.selected(in: group), state.wrappedValue.tabs(in: group).last?.id)
+        XCTAssertTrue(renders.fire(tapped))
+        XCTAssertEqual(writes.count, 1, "the tab already selected writes nothing")
+    }
+
+    func testEachPanelsToolsActForTheirOwnGroupUnderTheSameID() throws {
+        let state = State(F.studio())
+        var saved: [SplitNodeID] = []
+        let renders = Renders()
+        let patch = renders.render(ZStack {
+            SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+                .panelToolbar { group in Button("Save").id("save").onClicked { saved.append(group.id) } }
+        }.node)
+        let holder = try surface(in: patch)
+        var tools: [ElementID] = []
+        walk(try arrangement(of: holder).root) { if let place = $0.tools { tools.append(place) } }
+        let buttons = try tools.map { id in
+            try XCTUnwrap(holder.subtree.first { $0.id == id }?.children.first { $0.type == ButtonContract.nodeType })
+        }
+        XCTAssertEqual(Set(buttons.map(\.id)).count, 3, "one element a group, though each says \"save\"")
+        XCTAssertFalse(buttons.contains { $0.id == .named("save") })
+        for button in buttons { XCTAssertTrue(renders.fire(try XCTUnwrap(button.events?[ClickElementContract.clicked.token]))) }
+        XCTAssertEqual(saved, state.wrappedValue.allGroups)
+        XCTAssertFalse(patch.subtree.contains { $0.type == ToolbarGroupContract.nodeType }, "a panel's tools join no bar")
+        var menus: [ElementID] = []
+        walk(try arrangement(of: holder).root) { if let menu = $0.menu { menus.append(menu) } }
+        let mirrored = try XCTUnwrap(holder.subtree.first { $0.id == menus.last }?.subtree.first {
+            $0.type == MenuItemContract.nodeType && $0.properties[.text] == .string("Save")
+        })
+        XCTAssertTrue(renders.fire(try XCTUnwrap(mirrored.events?[ClickElementContract.clicked.token])))
+        XCTAssertEqual(saved.last, state.wrappedValue.allGroups.last, "the menu's Save acts for its own group")
+    }
+
+    func testAnEmptyGroupShowsWhatTheWorkspaceGivesItAndTheMenuSplitsWithOneWrite() throws {
+        var layout = F.studio()
+        let side = layout.groups(in: layout.regions[2])[0]
+        try layout.close(.tab(try XCTUnwrap(layout.selected(in: side))))
+        let state = State(layout)
+        var writes = 0
+        state.storage.keep = { _ in writes += 1 }
+        let renders = Renders()
+        let holder = try surface(in: renders.render(ZStack {
+            SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+                .emptyGroup { group in Text("Nothing in \(group.id.rawValue)") }
+        }.node))
+        var empty: SplitWorkspaceGroup?
+        walk(try arrangement(of: holder).root) { if $0.node == side { empty = $0 } }
+        let shown = try XCTUnwrap(empty?.content)
+        XCTAssertNil(empty?.selected)
+        XCTAssertTrue(holder.subtree.first { $0.id == shown }?.subtree.contains { $0.properties[.text] == .string("Nothing in \(side.rawValue)") } == true)
+
+        let menu = try XCTUnwrap(holder.subtree.first { $0.id == empty?.menu })
+        let split = try XCTUnwrap(menu.subtree.first { $0.properties[.text] == .string("Split right") })
+        XCTAssertTrue(renders.fire(try XCTUnwrap(split.events?[ClickElementContract.clicked.token])))
+        XCTAssertEqual(writes, 1)
+        XCTAssertEqual(state.wrappedValue.groups(in: state.wrappedValue.regions[2]).count, 2)
+    }
+
+    func testADropShowsTheLayoutItsEditWouldLeaveAndLandsAsThatEditWithOneWrite() throws {
+        let initial = F.studio(), state = State(initial)
+        var writes: [F.Layout] = []
+        state.storage.keep = { writes.append($0) }
+        let renders = Renders()
+        let holder = try surface(in: renders.render(workspace(state.projectedValue)))
+        let changed = try XCTUnwrap(holder.events?[SplitWorkspaceContract.dropTargetChanged.token])
+        let dropped = try XCTUnwrap(holder.events?[SplitWorkspaceContract.dropped.token])
+        let bottom = initial.groups(in: initial.regions[1])[0], side = initial.groups(in: initial.regions[2])[0]
+        let tasks = try XCTUnwrap(initial.selected(in: bottom))
+        let drop = SplitDrop(source: .tab(tasks), target: .edge(of: side, .top))
+
+        XCTAssertTrue(renders.fire(changed, with: [Optional(drop).memberValue]))
+        let shown = renders.render(workspace(state.projectedValue))
+        let preview = try XCTUnwrap(shown.subtree.first { $0.type == SplitWorkspaceContract.nodeType }?.properties[.preview])
+        var expected = initial
+        try expected.move(.tab(tasks), to: .edge(of: side, .top))
+        XCTAssertEqual(SplitWorkspacePreview(memberValue: preview)?.focus, expected.active, "the group the edit makes")
+        XCTAssertTrue(writes.isEmpty, "a preview writes nothing")
+
+        XCTAssertTrue(renders.fire(dropped, with: [drop.memberValue]))
+        XCTAssertEqual(writes, [expected], "the drop is the command's edit, revision and all")
+        let landed = renders.render(workspace(state.projectedValue))
+        XCTAssertTrue(landed.subtree.contains { $0.clearedProperties.contains(.preview) }, "the preview goes when the hand lets go")
+    }
+
+    func testARefusedDestinationShowsNoPreviewAndWritesNothing() throws {
+        let initial = F.studio(), state = State(initial)
+        var writes = 0
+        state.storage.keep = { _ in writes += 1 }
+        let renders = Renders()
+        let holder = try surface(in: renders.render(workspace(state.projectedValue)))
+        let docs = initial.groups(in: initial.regions[0])[0], bottom = initial.groups(in: initial.regions[1])[0]
+        let tasks = try XCTUnwrap(initial.selected(in: bottom))
+        for target in [SplitTarget.group(docs), .edge(of: docs, .end), .group(bottom, before: tasks)] {
+            let drop = SplitDrop(source: .tab(tasks), target: target)
+            XCTAssertTrue(renders.fire(try XCTUnwrap(holder.events?[SplitWorkspaceContract.dropTargetChanged.token]),
+                                       with: [Optional(drop).memberValue]))
+            let shown = renders.render(workspace(state.projectedValue))
+            XCTAssertFalse(shown.subtree.contains { $0.properties[.preview] != nil }, "\(target) shows no preview")
+            XCTAssertTrue(renders.fire(try XCTUnwrap(holder.events?[SplitWorkspaceContract.dropped.token]), with: [drop.memberValue]))
+        }
+        XCTAssertEqual(writes, 0)
+        XCTAssertEqual(state.wrappedValue, initial)
+    }
+
+    func testACarriedGroupOrABoundaryDropMakesTheEditTheCommandWould() throws {
+        var initial = F.studio()
+        let bottom = initial.groups(in: initial.regions[1])[0]
+        let alerts = try XCTUnwrap(initial.tabs(in: bottom).last?.id)
+        try initial.move(.tab(alerts), to: .edge(of: bottom, .end))
+        guard case let .branch(row, .horizontal, children)? = initial.tree(in: initial.regions[1]) else { return XCTFail("Expected a row") }
+        let state = State(initial)
+        var writes: [F.Layout] = []
+        state.storage.keep = { writes.append($0) }
+        let renders = Renders()
+        let holder = try surface(in: renders.render(workspace(state.projectedValue)))
+        let dropped = try XCTUnwrap(holder.events?[SplitWorkspaceContract.dropped.token])
+        let side = initial.groups(in: initial.regions[2])[0]
+        let clock = try XCTUnwrap(initial.selected(in: side))
+
+        var between = initial
+        try between.move(.tab(clock), to: .between(split: row, first: F.nodeID(children[0]), second: F.nodeID(children[1])))
+        XCTAssertTrue(renders.fire(dropped, with: [SplitDrop(source: .tab(clock),
+            target: .between(split: row, first: F.nodeID(children[0]), second: F.nodeID(children[1]))).memberValue]))
+        XCTAssertEqual(writes.last, between, "a tab over a divider stands between its neighbors")
+
+        _ = renders.render(workspace(state.projectedValue))
+        var carried = between
+        let group = F.nodeID(children[1])
+        try carried.move(.node(group), to: .edge(of: F.nodeID(children[0]), .start))
+        XCTAssertTrue(renders.fire(dropped, with: [SplitDrop(source: .node(group), target: .edge(of: F.nodeID(children[0]), .start)).memberValue]))
+        XCTAssertEqual(writes.last, carried, "a carried header takes its whole group")
+        XCTAssertEqual(writes.count, 2)
     }
 }
 

@@ -13,8 +13,15 @@ public enum SplitWorkspaceContract: ElementContract {
     /// The logical tree and the children that present it.
     @_spi(Host) public static let arrangement = ElementProperty<Self, SplitWorkspaceArrangement>(
         "arrangement", layer: .structure, travels: false)
+    /// The layout a carried tab or group would leave where the hand stands now.
+    @_spi(Host) public static let preview = ElementProperty<Self, SplitWorkspacePreview>(
+        "preview", layer: .structure, travels: false)
+    /// The hand carrying a tab or group came over another destination, or over none.
+    @_spi(Host) public static let dropTargetChanged = ElementEvent<Self, SplitDrop?>("dropTargetChanged", layer: .stateUI)
+    /// The hand let go of a carried tab or group over a destination.
+    @_spi(Host) public static let dropped = ElementEvent<Self, SplitDrop>("dropped", layer: .stateUI)
     /// The user completed an adjustment of one branch.
     @_spi(Host) public static let branchResized = ElementEvent<Self, SplitBranchAdjustment>("branchResized", layer: .stateUI)
     /// The surface's own members.
-    public static let members: [any ContractMember] = [arrangement, branchResized]
+    public static let members: [any ContractMember] = [arrangement, branchResized, dropTargetChanged, dropped, preview]
 }

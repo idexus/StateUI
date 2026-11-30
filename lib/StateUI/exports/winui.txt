@@ -253,9 +253,12 @@ SplitWorkspace
   clipsContent
   lineWidth
   padding
+  preview
   shape
   stroke
   branchResized()
+  dropTargetChanged()
+  dropped()
 Stack
   clipsContent
   lineAlignment

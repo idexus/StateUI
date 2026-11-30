@@ -26,7 +26,8 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
             contents[id] = size
             return id
         }
-        return .group(SplitWorkspaceGroup(node: node(raw), frame: element(), header: top, content: body))
+        return .group(SplitWorkspaceGroup(node: node(raw), frame: element(), header: top, tools: element(), menu: element(),
+                                          tabIDs: [], tabs: [], selected: nil, content: body))
     }
 
     private func slot(_ raw: UInt64, length: GridLength = .fill, min: Double = 0, max: Double? = nil,
@@ -46,7 +47,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
 
     private func place(_ root: SplitWorkspaceNode, width: Double, height: Double = 100, thickness: Double = 8, inset: Double = 0,
                        direction: LayoutDirection = .leftToRight, sizings: inout [SplitNodeID: SplitSizing]) -> SplitWorkspacePlacement {
-        SplitWorkspaceArithmetic.places(of: SplitWorkspaceArrangement(root: root, dividerThickness: thickness, inset: inset),
+        SplitWorkspaceArithmetic.places(of: SplitWorkspaceArrangement(root: root, dividerThickness: thickness, inset: inset, preview: .named("preview")),
                                       in: Rect(x: 0, y: 0, width: width, height: height), padding: Insets(0),
                                       direction: direction, sizings: &sizings, measure: measure)
     }
@@ -71,7 +72,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
             slot(raw, adjusted: values[SplitWorkspaceArithmetic.key(node(raw))], group(raw))
         })
         var fresh: [SplitNodeID: SplitSizing] = [:]
-        SplitWorkspaceArithmetic.commit(SplitWorkspaceArrangement(root: committed, dividerThickness: 8, inset: 0), into: &fresh)
+        SplitWorkspaceArithmetic.commit(SplitWorkspaceArrangement(root: committed, dividerThickness: 8, inset: 0, preview: .named("preview")), into: &fresh)
         XCTAssertEqual(widths(place(committed, width: 916, sizings: &fresh), [1, 2, 3]), [340, 260, 300])
     }
 
@@ -101,8 +102,8 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(placed.groups[node(2)], Rect(x: 136, y: 604, width: 596, height: 96),
                        "the bottom panel's natural 92 rises to its minimum")
         guard case .group(let parts) = editors else { return XCTFail("Expected a group") }
-        XCTAssertEqual(placed.places[parts.frame], Rect(x: 136, y: 0, width: 596, height: 596))
-        XCTAssertEqual(placed.places[parts.header], Rect(x: 142, y: 6, width: 584, height: 30))
+        XCTAssertEqual(placed.places[try XCTUnwrap(parts.frame)], Rect(x: 136, y: 0, width: 596, height: 596))
+        XCTAssertEqual(placed.places[try XCTUnwrap(parts.header)], Rect(x: 142, y: 6, width: 584, height: 30))
         XCTAssertEqual(placed.places[try XCTUnwrap(parts.content)], Rect(x: 142, y: 36, width: 584, height: 554))
         XCTAssertEqual(Set(placed.dividers.values.map(\.branch)), [node(10), node(11)])
         XCTAssertEqual(placed.dividers.count, 3)
@@ -111,7 +112,8 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
     func testAWrappingHeaderIsMeasuredAtThePanelsWidth() throws {
         let top = element()
         headers[top] = { width in Size(width: 150, height: (width ?? .infinity) < 150 ? 40 : 20) }
-        let narrow = SplitWorkspaceNode.group(SplitWorkspaceGroup(node: node(1), frame: element(), header: top, content: nil))
+        let narrow = SplitWorkspaceNode.group(SplitWorkspaceGroup(node: node(1), frame: element(), header: top, tools: element(),
+                                                                  menu: element(), tabIDs: [], tabs: [], selected: nil, content: nil))
         let root = branch(10, .horizontal, [slot(1, length: .fixed(100), narrow), slot(2, group(2))])
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let placed = place(root, width: 400, inset: 4, sizings: &sizings)
@@ -126,7 +128,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(widths(place(root, width: 608, sizings: &sizings), [1, 2]), [300, 300])
         let size = SplitWorkspaceArithmetic.size(
             of: SplitWorkspaceArrangement(root: branch(11, .vertical, [slot(1, group(1, header: 30)), slot(2, group(2, header: 30))]),
-                                        dividerThickness: 8, inset: 6),
+                                        dividerThickness: 8, inset: 6, preview: .named("preview")),
             padding: Insets(0), width: 300, height: 10, measure: measure)
         XCTAssertEqual(size, Size(width: 300, height: 92), "two headers and their insets are the least height")
     }
@@ -162,4 +164,80 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
             XCTAssertEqual(edge, try pixel(917.5))
         }
     }
+
+    func testTheTabStripKeepsTheSelectedTabWhereTheRoomEnds() {
+        XCTAssertEqual(SplitTabStrip.fit([60, 60, 60], selected: 0, room: 188, spacing: 4), [true, true, true])
+        XCTAssertEqual(SplitTabStrip.fit([60, 60, 60], selected: 2, room: 130, spacing: 4), [true, false, true],
+                       "the selected tab takes the place of the last one that fit")
+        XCTAssertEqual(SplitTabStrip.fit([60, 60, 60], selected: nil, room: 130, spacing: 4), [true, true, false])
+        XCTAssertEqual(SplitTabStrip.fit([60, 200, 60], selected: 1, room: 100, spacing: 4), [false, true, false],
+                       "a selected tab wider than the room still stands")
+        XCTAssertEqual(SplitTabStrip.fit([], selected: nil, room: 100, spacing: 4), [])
+    }
+
+    func testAHeaderStandsItsTabsFirstAndItsToolsAndMenuAtTheEndMirroredRightToLeft() throws {
+        let sizes: [Double] = [50, 70]
+        let tabs = sizes.map { width -> ElementID in
+            let id = element()
+            headers[id] = { _ in Size(width: width, height: 24) }
+            return id
+        }
+        let header = element(), tools = element(), menu = element()
+        headers[header] = { _ in Size(width: 0, height: 20) }
+        headers[tools] = { _ in Size(width: 40, height: 22) }
+        headers[menu] = { _ in Size(width: 20, height: 22) }
+        let group = SplitWorkspaceNode.group(SplitWorkspaceGroup(node: node(1), frame: element(), header: header, tools: tools,
+                                                                 menu: menu, tabIDs: tabs.map { _ in SplitTabID(memberValue: .numbers([0, 1]))! },
+                                                                 tabs: tabs, selected: 1, content: nil))
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let wide = place(group, width: 300, inset: 5, sizings: &sizings)
+        XCTAssertEqual(wide.places[tabs[0]], Rect(x: 5, y: 5, width: 50, height: 24), "the strip is its tallest part high")
+        XCTAssertEqual(wide.places[tabs[1]]?.x, 59)
+        XCTAssertEqual(wide.places[menu], Rect(x: 275, y: 5, width: 20, height: 24))
+        XCTAssertEqual(wide.places[tools]?.x, 231, "the tools stand before the menu where every tab fits")
+        XCTAssertEqual(wide.places[header], Rect(x: 5, y: 5, width: 290, height: 24))
+
+        let narrow = place(group, width: 110, inset: 5, sizings: &sizings)
+        XCTAssertNil(narrow.places[tools], "the tools give way first: the menu names them")
+        XCTAssertNil(narrow.places[tabs[0]], "and so does the first tab")
+        XCTAssertEqual(narrow.places[tabs[1]]?.x, 5)
+        XCTAssertEqual(narrow.places[menu]?.x, 85, "the menu stays")
+
+        let mirrored = place(group, width: 300, inset: 5, direction: .rightToLeft, sizings: &sizings)
+        XCTAssertEqual(mirrored.places[tabs[0]]?.x, 245, "the first tab stands at the start of a right-to-left strip")
+        XCTAssertEqual(mirrored.places[menu]?.x, 5, "the menu at its end")
+    }
+
+    func testADropTargetsAStripPositionAPanelsMiddleOrEdgeAndADivider() throws {
+        func tab(_ raw: UInt64) -> SplitTabID { SplitTabID(memberValue: .numbers([0, Double(raw)]))! }
+        func strip(_ raw: UInt64, _ tabs: [UInt64]) -> SplitWorkspaceNode {
+            let header = element()
+            headers[header] = { _ in Size(width: 0, height: 24) }
+            let places = tabs.map { _ -> ElementID in
+                let id = element()
+                headers[id] = { _ in Size(width: 60, height: 24) }
+                return id
+            }
+            return .group(SplitWorkspaceGroup(node: node(raw), frame: element(), header: header, tools: element(), menu: element(),
+                                              tabIDs: tabs.map(tab), tabs: places, selected: 0, content: nil))
+        }
+        let root = branch(10, .horizontal, [slot(1, strip(1, [11, 12])), slot(2, strip(2, [21]))])
+        let arrangement = SplitWorkspaceArrangement(root: root, dividerThickness: 8, inset: 0, preview: element())
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let plan = SplitWorkspaceArithmetic.places(of: arrangement, in: Rect(x: 0, y: 0, width: 408, height: 200),
+                                                   padding: Insets(0), direction: .leftToRight, sizings: &sizings, measure: measure)
+        func target(_ x: Double, _ y: Double, _ direction: LayoutDirection = .leftToRight) -> SplitTarget? {
+            SplitWorkspaceDrop.target(at: Point(x: x, y: y), in: plan, arrangement: arrangement, direction: direction)
+        }
+        XCTAssertEqual(target(70, 10), .group(node(1), before: tab(12)), "past the first tab's middle, before the second")
+        XCTAssertEqual(target(10, 10), .group(node(1), before: tab(11)))
+        XCTAssertEqual(target(180, 10), .group(node(1), before: nil), "past the last tab, at the end")
+        XCTAssertEqual(target(100, 110), .group(node(1)), "the middle of the content")
+        XCTAssertEqual(target(190, 110), .edge(of: node(1), .end), "near the panel's right edge")
+        XCTAssertEqual(target(100, 195), .edge(of: node(1), .bottom))
+        XCTAssertEqual(target(190, 110, .rightToLeft), .edge(of: node(1), .start), "the right edge starts a right-to-left row")
+        XCTAssertEqual(target(203, 110), .between(split: node(10), first: node(1), second: node(2)), "over the divider")
+        XCTAssertNil(target(500, 110))
+    }
 }
+

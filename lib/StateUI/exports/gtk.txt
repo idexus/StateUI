@@ -250,9 +250,12 @@ SplitWorkspace
   letsInputThrough
   lineWidth
   padding
+  preview
   shape
   stroke
   branchResized()
+  dropTargetChanged()
+  dropped()
 Stack
   clipsContent
   letsInputThrough

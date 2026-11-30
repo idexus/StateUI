@@ -18,11 +18,14 @@
 public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     // State first. Design: docs/design/views/composition.md#state-declared-first
     @State private var memory = SplitWorkspaceMemory()
+    @State private var dropping: SplitDrop?
     private let layout: Binding<SplitLayout<Item>>
     private let tab: @MainActor (SplitTabContext<Item>) -> SplitTab<Content>
     private var shape: @MainActor () -> BoxShape = { .rectangle }
     private var thickness: @MainActor () -> Double = { 8 }
     private var appearance: (@MainActor (SplitDividerContext) -> [Node])?
+    private var empty: (@MainActor (SplitGroupContext<Item>) -> [Node])?
+    private var tools: (@MainActor (SplitGroupContext<Item>) -> [Node])?
 
     /// A workspace presenting the layout in `state`, which describes each opening's tab and content with `tab`.
     public init(_ state: Binding<SplitLayout<Item>>,
@@ -73,66 +76,58 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         return copy
     }
 
+    /// What an empty group shows below its header, such as a button opening content its region accepts.
+    ///
+    ///     .emptyGroup { group in
+    ///         Button("Open README.md").onClicked { try layout.open(.readme, at: .group(group.id)) }
+    ///     }
+    public func emptyGroup<Shown: Views>(@ViewBuilder _ content: @escaping @MainActor (SplitGroupContext<Item>) -> Shown) -> Self {
+        var copy = self
+        copy.empty = { content($0).nodes }
+        return copy
+    }
+
+    /// The controls at the end of each group's header, acting on that group. The context names the group and its
+    /// selected tab, so the tools can follow the tab the panel shows.
+    ///
+    ///     .panelToolbar { group in
+    ///         if group.selected != nil { Button("Save").onClicked { save(group.selected) } }
+    ///     }
+    ///
+    /// A control's `.id` is its own within its group, so two panels can each have a "save".
+    public func panelToolbar<Tools: Views>(@ViewBuilder _ content: @escaping @MainActor (SplitGroupContext<Item>) -> Tools) -> Self {
+        var copy = self
+        copy.tools = { content($0).nodes }
+        return copy
+    }
+
     /// The element holding every place of the layout.
     public var body: some View {
         let model = layout.wrappedValue
-        let shape = self.shape(), thickness = self.thickness()
-        let groups = model.allGroups
-        memory.show(groups.compactMap { model.selected(in: $0) }, open: Set(model.tabOrder))
-        var places: [Node] = []
-        for group in groups.sorted(by: { $0.rawValue < $1.rawValue }) {
-            places.append(SplitPanel(shape: shape).node.identified(SplitPlace.frame(group)))
-        }
-        let contexts = Dictionary(uniqueKeysWithValues: model.openTabs.map { ($0.id, $0) })
-        let regionOf = model.groupRegions
-        for opening in model.tabOrder where memory.shown.contains(opening) {
-            guard let context = contexts[opening] else { continue }
-            let descriptor = tab(context)
-            places.append(ZStack { descriptor.content() }.node.identified(SplitPlace.content(opening)))
-        }
-        for group in groups.sorted(by: { $0.rawValue < $1.rawValue }) {
-            let titles = model.tabIDs(in: group).compactMap { contexts[$0] }.map { (tab($0).title, $0.id == model.selected(in: group)) }
-            let region = regionOf[group].flatMap { model.regionTitles[$0] } ?? ""
-            places.append(SplitGroupHeader(titles: titles, placeholder: region).node.identified(SplitPlace.header(group)))
-        }
-        for (branch, after, direction) in model.boundaries.sorted(by: { ($0.0.rawValue, $0.1.rawValue) < ($1.0.rawValue, $1.1.rawValue) }) {
-            let divider = SplitDivider(after: nil, direction: direction, thickness: thickness, drivenThickness: nil,
-                                       appearance: appearance)
-            places.append(divider.node.identified(SplitPlace.divider(branch, after: after)))
-        }
-        var element = WorkspaceElement()
-        element.node.children = places
-        let inset = shape.panelInset
-        element.node.workspaceArrangement = { place in
-            SplitWorkspaceArrangement(root: model.workspaceTree(place), dividerThickness: thickness, inset: inset)
-        }
         let binding = layout
+        memory.show(model.allGroups.compactMap { model.selected(in: $0) }, open: Set(model.tabOrder))
+        let places = SplitWorkspacePlaces(
+            model: model, tab: tab, shape: shape(), thickness: thickness(), appearance: appearance, empty: empty,
+            tools: tools, shown: memory.shown, dropping: dropping,
+            perform: { action in _ = try? binding.editSplitLayout(origin: .user) { try action.apply(to: &$0) } })
+        var element = WorkspaceElement()
+        element.node.children = places.nodes()
+        element.node.workspaceArrangement = places.arrangement
         element.node.addHandler(SplitWorkspaceContract.branchResized) { change in
             _ = try? binding.editSplitLayout(origin: .user) { try $0.adjust(change) }
+        }
+        let carried = $dropping
+        element.node.addHandler(SplitWorkspaceContract.dropTargetChanged) { drop in
+            if carried.wrappedValue != drop { carried.wrappedValue = drop }
+        }
+        element.node.addHandler(SplitWorkspaceContract.dropped) { drop in
+            if carried.wrappedValue != nil { carried.wrappedValue = nil }
+            _ = try? binding.editSplitLayout(origin: .user) { try $0.move(drop.source, to: drop.target) }
         }
         return element
     }
 
     private struct WorkspaceElement: ElementView {
         var node = Node(contract: SplitWorkspaceContract.self)
-    }
-}
-
-private extension Node {
-    func identified(_ place: SplitPlace) -> Node {
-        var copy = self
-        copy.identify(place)
-        return copy
-    }
-}
-
-private extension BoxShape {
-    // A square content corner stays inside a rounded panel's outline.
-    var panelInset: Double {
-        switch self {
-        case .rectangle: 1
-        case .roundedRectangle(let radius): (max(0, radius) * 0.3).rounded(.up) + 1
-        case .ellipse, .capsule: 8
-        }
     }
 }

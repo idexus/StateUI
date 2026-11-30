@@ -288,10 +288,14 @@ final class ControlTests: XCTestCase {
                     .setValue(SplitViewContract.adjustments, [SplitAdjustment(orientation: .horizontal, slots: [], slackWeight: 1)])
                     .divider { _ in Capsule().fill(Color.gray) }),
             ControlCase("SplitWorkspace", sources: ["SplitWorkspace.swift", "SplitTab.swift"],
-                SplitWorkspace(workspace.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
+                SplitWorkspace(workspace.projectedValue) { tab in
+                    SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) }.icon(ImageSource("note.png"))
+                }
                     .panelShape(.roundedRectangle(12))
                     .dividerThickness(8)
-                    .divider { _ in Capsule().fill(Color.gray) }),
+                    .divider { _ in Capsule().fill(Color.gray) }
+                    .emptyGroup { _ in Text("Empty") }
+                    .panelToolbar { _ in Button("Save").id("save") }),
             ControlCase("SplitWorkspace", source: "SplitWorkspace.swift",
                 SplitWorkspace(workspace.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
                     .panelShape(panel.projectedValue)
