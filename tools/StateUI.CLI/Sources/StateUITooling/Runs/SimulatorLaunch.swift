@@ -100,7 +100,9 @@ struct SimulatorLaunch {
     func found(out: URL, err: URL) async -> String {
         let listed = (try? await simctl(["spawn", simulator.udid, "launchctl", "list"], .inherited, .seconds(30)))?
             .split(separator: "\n").filter { $0.contains(identifier) } ?? []
-        var lines = [listed.isEmpty ? "launchd lists no process of it" : "launchd lists: " + listed.joined(separator: "; ")]
+        var lines = [listed.isEmpty ? "launchd lists no process of it" : "launchd lists: " + listed.joined(separator: "; ")
+            + " - a number first is an earlier process of it that never ended, one a stopped debugserver holds; a"
+            + " dash one that ended, its status second"]
         for (stream, file) in [("standard output", out), ("standard error", err)] {
             let last = ((try? String(contentsOf: file, encoding: .utf8)) ?? "").split(separator: "\n").suffix(5)
             lines.append(last.isEmpty ? "its \(stream) holds nothing" : "its \(stream) ends:\n" + last.joined(separator: "\n"))
