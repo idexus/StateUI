@@ -65,6 +65,8 @@ extension PlacedView {
         var words: Size?
         /// Whether the child holds its new words back, its box growing with its former ones.
         var holds = false
+        /// Whether its layout hides the child: the place it is shown at next it takes at once.
+        var hidden = false
 
         /// Where the child stands while its place passes `standing`.
         func frame(_ standing: Rect) -> Rect {
@@ -178,7 +180,8 @@ extension PlacedView {
         seats[mount]?.view = view
         seats[mount]?.placed = target
         seats[mount]?.room = room
-        if underHand {
+        if underHand || seat.hidden {
+            seats[mount]?.hidden = false
             arrive(view, at: target, mount: mount)
             return
         }
@@ -265,6 +268,21 @@ extension PlacedView {
     /// layout placed.
     public func placed(_ mount: UInt64) -> (place: Rect, room: Size?)? {
         seats[mount].map { ($0.placed, $0.room) }
+    }
+
+    /// Stops the child `mount` where it stands as its layout hides it: the place it is shown at next it takes at once,
+    /// rather than travel there from where it was last seen.
+    /// Design: docs/design/host/motion.md#layout-motion
+    public func hide(_ mount: UInt64) {
+        guard seats[mount] != nil else { return }
+        if animator.animation(for: .placed(mount)) != nil { ended?(mount, .superseded) }
+        animator.halt(.placed(mount))
+        seats[mount]?.standing = nil
+        seats[mount]?.words = nil
+        seats[mount]?.holds = false
+        seats[mount]?.hidden = true
+        seats[mount]?.view?.heldWords = nil
+        seats[mount]?.view?.travels(to: nil)
     }
 
     /// Forgets the place of an element that leaves the tree.

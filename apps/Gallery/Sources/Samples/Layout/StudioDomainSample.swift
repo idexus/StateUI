@@ -102,15 +102,10 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             case .tool(let tool):
                 let icon = tool.homeIcon
                 VStack {
-                    ZStack {
-                        Image(.platform(icon.glyph))
-                            .width(26).height(26)
-                            .horizontalAlignment(.center).verticalAlignment(.center)
-                    }
-                    .background(icon.color)
-                    .shape(.roundedRectangle(14))
-                    .width(60).height(60)
-                    .horizontalAlignment(.center)
+                    Image(.platform(icon.glyph))
+                        .width(26).height(26)
+                        .horizontalAlignment(.center)
+                        .verticalAlignment(.center)
                     Text(icon.name).horizontalAlignment(.center)
                 }
                 .spacing(6)
@@ -134,24 +129,42 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
     }
 
-    /// The editors in the middle, Files and Search on the left, Calendar and Clock on the right, Tasks and Alerts below.
+    /// Eight openings in two arrangements: four panels across a wide window - Files and Search, the editors, Tasks
+    /// and Alerts below them, Calendar and Clock - and two down a tall one, Files joining Tasks and Alerts below.
     @MainActor
     static func studioLayout() -> SplitLayout<StudioItem> {
-        SplitLayout(regions: .columns(
-            .region("left", title: "Left panel", accepting: .tool,
-                    content: .group([.tool(.files), .tool(.search)]))
-                .size(.automatic, minimum: 128, maximum: 260),
-            .rows(
-                .region("editors", title: "Editors", accepting: .document,
-                        content: .group([.source(17), .source(18)])),
-                .region("bottom", title: "Bottom panel", accepting: .tool,
-                        content: .group([.tool(.tasks), .tool(.alerts)]))
-                    .size(.automatic, minimum: 96, maximum: 240)
+        SplitLayout(
+            openings: [
+                .init("readme", .source(17)), .init("todo", .source(18)),
+                .init("files", .tool(.files)), .init("search", .tool(.search)),
+                .init("calendar", .tool(.calendar)), .init("clock", .tool(.clock)),
+                .init("tasks", .tool(.tasks)), .init("alerts", .tool(.alerts)),
+            ],
+            landscape: .columns(
+                .region("left", title: "Left panel", accepting: .tool,
+                        content: .group("leftTabs", tabs: ["files", "search"], selected: "files"))
+                    .size(.automatic, minimum: 128, maximum: 260),
+                .rows(
+                    .region("editors", title: "Editors", accepting: .document,
+                            content: .group("documentTabs", tabs: ["readme", "todo"], selected: "readme")),
+                    .region("bottom", title: "Bottom panel", accepting: .tool,
+                            content: .group("bottomTabs", tabs: ["tasks", "alerts"], selected: "tasks"))
+                        .size(.automatic, minimum: 96, maximum: 240)
+                        .maximizationScope()
+                ),
+                .region("side", title: "Right panel", accepting: .tool,
+                        content: .group("sideTabs", tabs: ["calendar", "clock"], selected: "calendar"))
+                    .size(.automatic, minimum: 128, maximum: 260)
             ),
-            .region("side", title: "Right panel", accepting: .tool,
-                    content: .group([.tool(.calendar), .tool(.clock)]))
-                .size(.automatic, minimum: 128, maximum: 260)
-        ))
+            portrait: .rows(
+                .region("editors", title: "Editors", accepting: .document,
+                        content: .group("documentTabs", tabs: ["readme", "todo"], selected: "readme")),
+                .region("bottom", title: "Bottom panel", accepting: .tool,
+                        content: .group("bottomTabs", tabs: ["files", "tasks", "alerts"], selected: "tasks"))
+                    .size(.automatic, minimum: 96, maximum: 240)
+                    .maximizationScope()
+            )
+        )
     }
 
     @State private var documents = StudioDocuments()
@@ -170,14 +183,22 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         .divider { grip in StudioGrip(grip: grip) }
         .panelToolbar { group in
             if case .source(let file)? = group.selected?.item {
-                Button("Save").icon(.platform(.download)).showsText(false).id("save")
+                Button("Save").icon(.platform(.download)).showsText(false).style(.platform).id("save")
                     .onClicked { documents[file]?.save() }
-                Button("Open beside").icon(.platform(.add)).showsText(false).id("beside")
+                Button("Open beside").icon(.platform(.add)).showsText(false).style(.platform).id("beside")
                     .onClicked { try layout.open(.source(file), at: .edge(of: group.id, .end)) }
             }
             if group.domain == .tool {
-                Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).id("addTasks")
+                Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).style(.platform).id("addTasks")
                     .onClicked { try layout.open(.tool(.tasks), at: .group(group.id)) }
+            }
+            if let tab = group.selected {
+                let maximized = layout.isMaximized(tab.id)
+                Button(maximized ? "Restore" : "Maximize").icon(.platform(maximized ? .down : .up)).showsText(false).style(.platform)
+                    .id("maximize")
+                    .onClicked {
+                        if layout.isMaximized(tab.id) { try layout.restore(tab.id) } else { try layout.maximize(tab.id) }
+                    }
             }
         }
         .emptyGroup { group in
@@ -192,6 +213,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked.")
     }
 }

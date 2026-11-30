@@ -24,4 +24,11 @@ public struct SplitGroups<Item: SplitItem> {
     public func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> Self {
         Self(preset: preset.sized(length, minimum: minimum, maximum: maximum))
     }
+
+    /// Makes this branch the room a group inside it fills when maximized.
+    public func maximizationScope() -> Self {
+        var copy = preset
+        copy.scope = true
+        return Self(preset: copy)
+    }
 }

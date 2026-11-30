@@ -11,6 +11,8 @@
     var placement: SplitPlacement?
     var surface: SplitWorkspacePlacement?
     var carrying: Carry?
+    var askedVariant: SplitVariant?
+    var placedOnce = false
     var bounds = Rect.zero
     var direction = LayoutDirection.leftToRight
     var dividers: [ElementID: SplitDividerInfo] = [:]
@@ -164,6 +166,18 @@
 
     private func places(of arrangement: SplitWorkspaceArrangement, in room: Rect, owner: MountedElement) -> [Rect?] {
         let children = owner.arrangedChildren
+        // The room's own proportion picks the arrangement; a first look waits for the one it picks.
+        // Design: docs/design/host/workspace.md#two-arrangements
+        if let shown = arrangement.variant {
+            let wanted: SplitVariant = room.width > room.height ? .landscape : room.height > room.width ? .portrait : shown
+            if wanted != shown {
+                if askedVariant != wanted { ask(wanted, of: owner) }
+                if !placedOnce { return children.map { _ in nil } }
+            } else {
+                askedVariant = nil
+            }
+        }
+        placedOnce = true
         let measure = measurer(of: children)
         let reading = owner.layoutDirection
         var plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
@@ -203,5 +217,14 @@
         slots = viewports
         publishContexts()
         return frames
+    }
+
+    private func ask(_ wanted: SplitVariant, of owner: MountedElement) {
+        askedVariant = wanted
+        Task { @MainActor [weak owner] in
+            guard let owner, owner.lifecycle == .active, let tree = owner.tree,
+                  let handler = owner.handler(SplitWorkspaceContract.variantChanged.token) else { return }
+            tree.raise(handler, [wanted.memberValue])
+        }
     }
 }

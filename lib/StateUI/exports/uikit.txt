@@ -279,6 +279,7 @@ SplitWorkspace
   branchResized()
   dropTargetChanged()
   dropped()
+  variantChanged()
 Stack
   background
   clipsContent

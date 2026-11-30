@@ -196,7 +196,10 @@ final class ContractTests: XCTestCase {
                                  content: .group(SplitWorkspaceGroup(
                                     node: SplitNodeID(rawValue: 2), frame: nil, header: nil, tools: nil,
                                     menu: nil, tabIDs: [], tabs: [], selected: nil, content: nil))),
-            ], dividers: [nil], slackWeight: 0.5)), dividerThickness: 8, inset: 5, preview: .numbered(21))
+            ], dividers: [nil], slackWeight: 0.5)), dividerThickness: 8, inset: 5, preview: .numbered(21),
+            maximized: [SplitWorkspaceMaximized(scope: nil, target: SplitNodeID(rawValue: 1)),
+                        SplitWorkspaceMaximized(scope: SplitNodeID(rawValue: 1 << 40), target: SplitNodeID(rawValue: 2))],
+            variant: .portrait)
         let carried = SplitWorkspacePreview(root: surface.root, focus: SplitNodeID(rawValue: 2))
         let samples: [any HostRepresentable & Equatable] = [
             true, 3, 0.5, "text", surface, carried, Name("Card"), LanguageTag("sr-Latn-RS"),

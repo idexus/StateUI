@@ -116,6 +116,9 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         element.node.addHandler(SplitWorkspaceContract.branchResized) { change in
             _ = try? binding.editSplitLayout(origin: .user) { try $0.adjust(change) }
         }
+        element.node.addHandler(SplitWorkspaceContract.variantChanged) { wanted in
+            binding.showSplitVariant(wanted)
+        }
         let carried = $dropping
         element.node.addHandler(SplitWorkspaceContract.dropTargetChanged) { drop in
             if carried.wrappedValue != drop { carried.wrappedValue = drop }

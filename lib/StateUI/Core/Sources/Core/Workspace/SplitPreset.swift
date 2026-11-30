@@ -9,6 +9,7 @@ struct SplitPreset<Leaf: Equatable>: Equatable {
 
     var content: Content
     var size = SplitLayoutSize()
+    var scope = false
 
     func sized(_ length: GridLength, minimum: Double, maximum: Double?) -> Self {
         var copy = self
@@ -20,12 +21,12 @@ struct SplitPreset<Leaf: Equatable>: Equatable {
         size.validate(at: path)
         switch content {
         case .leaf(let value):
-            return SplitPreset<New>(content: .leaf(transform(value, path)), size: size)
+            return SplitPreset<New>(content: .leaf(transform(value, path)), size: size, scope: scope)
         case let .branch(axis, children):
             let mapped = children.enumerated().map { index, child in
                 child.mapLeaves(at: "\(path)[\(index)]", transform)
             }
-            return SplitPreset<New>(content: .branch(axis, mapped), size: size)
+            return SplitPreset<New>(content: .branch(axis, mapped), size: size, scope: scope)
         }
     }
 }

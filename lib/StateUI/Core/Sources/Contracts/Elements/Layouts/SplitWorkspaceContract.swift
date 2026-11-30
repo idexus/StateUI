@@ -20,8 +20,10 @@ public enum SplitWorkspaceContract: ElementContract {
     @_spi(Host) public static let dropTargetChanged = ElementEvent<Self, SplitDrop?>("dropTargetChanged", layer: .stateUI)
     /// The hand let go of a carried tab or group over a destination.
     @_spi(Host) public static let dropped = ElementEvent<Self, SplitDrop>("dropped", layer: .stateUI)
+    /// The workspace's room turned wider than tall or taller than wide, so the layout's other arrangement fits it.
+    @_spi(Host) public static let variantChanged = ElementEvent<Self, SplitVariant>("variantChanged", layer: .stateUI)
     /// The user completed an adjustment of one branch.
     @_spi(Host) public static let branchResized = ElementEvent<Self, SplitBranchAdjustment>("branchResized", layer: .stateUI)
     /// The surface's own members.
-    public static let members: [any ContractMember] = [arrangement, branchResized, dropTargetChanged, dropped, preview]
+    public static let members: [any ContractMember] = [arrangement, branchResized, dropTargetChanged, dropped, preview, variantChanged]
 }

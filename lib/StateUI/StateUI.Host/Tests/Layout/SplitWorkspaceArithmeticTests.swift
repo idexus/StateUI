@@ -239,5 +239,31 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(target(203, 110), .between(split: node(10), first: node(1), second: node(2)), "over the divider")
         XCTAssertNil(target(500, 110))
     }
+
+    func testAMaximizedGrandchildFillsItsScopeAndTheRestOfTheScopeStandsNowhere() {
+        let editors = group(1), tasks = group(2), alerts = group(3), clock = group(4)
+        let bottom = branch(11, .horizontal, [slot(2, tasks), slot(12, branch(12, .vertical, [slot(3, alerts), slot(4, clock)]))])
+        let root = branch(10, .vertical, [slot(1, editors), slot(20, bottom)])
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        func placed(_ maximized: [SplitWorkspaceMaximized]) -> SplitWorkspacePlacement {
+            SplitWorkspaceArithmetic.places(
+                of: SplitWorkspaceArrangement(root: root, dividerThickness: 0, inset: 0, preview: .named("preview"), maximized: maximized),
+                in: Rect(x: 0, y: 0, width: 800, height: 600), padding: Insets(0), direction: .leftToRight,
+                sizings: &sizings, measure: measure)
+        }
+        let plain = placed([])
+        XCTAssertEqual(plain.groups[node(4)], Rect(x: 400, y: 450, width: 400, height: 150))
+        let scoped = placed([SplitWorkspaceMaximized(scope: node(20), target: node(4))])
+        XCTAssertEqual(scoped.groups[node(4)], Rect(x: 0, y: 300, width: 800, height: 300), "the bottom region's whole room")
+        XCTAssertNil(scoped.groups[node(2)], "the rest of the scope stands nowhere")
+        XCTAssertNil(scoped.groups[node(3)])
+        XCTAssertEqual(scoped.groups[node(1)], Rect(x: 0, y: 0, width: 800, height: 300), "outside the scope nothing moves")
+        let whole = placed([SplitWorkspaceMaximized(scope: nil, target: node(4))])
+        XCTAssertEqual(whole.groups[node(4)], Rect(x: 0, y: 0, width: 800, height: 600))
+        XCTAssertEqual(whole.groups.count, 1)
+        let twice = placed([SplitWorkspaceMaximized(scope: node(20), target: node(12))])
+        XCTAssertEqual(twice.groups[node(3)], Rect(x: 0, y: 300, width: 800, height: 150), "a branch keeps its inside")
+        XCTAssertEqual(twice.groups[node(4)], Rect(x: 0, y: 450, width: 800, height: 150))
+    }
 }
 

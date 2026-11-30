@@ -3,18 +3,19 @@
 
 extension SplitLayout {
     // The allocator, selection and topology commit together. Design: docs/design/core/workspace.md#an-atomic-edit
-    private mutating func apply<Result>(_ edit: (inout Self) throws -> (Result, Bool)) rethrows -> Result {
+    mutating func apply<Result>(revealing: Bool = true, _ edit: (inout Self) throws -> (Result, Bool)) rethrows -> Result {
         var next = self
         let (result, changed) = try edit(&next)
         if changed {
+            next.normalizeMaximized(revealing: revealing && next.active != active ? next.active : nil)
             next.revision += 1
             self = next
         }
         return result
     }
 
-    private mutating func apply(_ edit: (inout Self) throws -> Bool) rethrows {
-        try apply { draft in ((), try edit(&draft)) }
+    mutating func apply(revealing: Bool = true, _ edit: (inout Self) throws -> Bool) rethrows {
+        try apply(revealing: revealing) { draft in ((), try edit(&draft)) }
     }
 
     /// Opens a new tab at the destination and activates its group. Equal items can have independent openings.

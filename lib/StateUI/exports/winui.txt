@@ -259,6 +259,7 @@ SplitWorkspace
   branchResized()
   dropTargetChanged()
   dropped()
+  variantChanged()
 Stack
   clipsContent
   lineAlignment

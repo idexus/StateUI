@@ -79,6 +79,11 @@
             enter: enter, in: arrangement, room: room, underHand: underHand)
     }
 
+    /// Notes that the layout hides the child `mount`: it stops where it stands and takes its next place at once.
+    public func hide(mount: UInt64) {
+        travelingLayouts?.hide(mount)
+    }
+
     /// The views of `presented` - the layout's items and those kept as they leave, `kept`, by their mounts, in the
     /// order they stand - back to front as the layout draws them, run by `placements` (`DrawingOrderArithmetic`), by
     /// their place in `presented`.

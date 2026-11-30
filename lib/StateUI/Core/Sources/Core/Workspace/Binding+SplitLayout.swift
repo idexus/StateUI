@@ -14,4 +14,13 @@ extension Binding {
         guard draft.revision != revision else { return false }
         return put(draft, origin: origin)
     }
+
+    /// Shows the layout's arrangement for the room the workspace measured: one write a crossing, which edits no tree.
+    @discardableResult
+    func showSplitVariant<Item: SplitItem>(_ wanted: SplitVariant) -> Bool where Value == SplitLayout<Item> {
+        guard reaches() else { return false }
+        var draft = standing
+        guard draft.show(wanted) else { return false }
+        return put(draft, origin: .measurement)
+    }
 }

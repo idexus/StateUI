@@ -87,3 +87,27 @@ would change nothing, has no preview. Letting go sends the destination once;
 the workspace makes the edit with one write, or none where it is refused. The
 list of children does not change while the hand carries: only the
 arrangement does, after the drop.
+
+## Two arrangements
+
+The room picks the arrangement: wider than tall shows the landscape tree,
+taller than wide the portrait tree, and a square keeps the one shown. Where
+the room wants the other tree, the presentation asks the workspace once
+(`variantChanged`), which shows it with one measurement write; later frames
+on the same side of the line ask nothing. Before its first arrangement, a
+room wanting the other tree places nothing, so the first look is already the
+right one. The places of openings the new tree leaves out stay mounted and
+hidden.
+
+## Places on the way
+
+The places are children of one layout, so the layout's motion moves them
+([layout motion](motion.md#layout-motion)). An edit reaches the element as a
+new arrangement, and every shown place travels from where it stands: a
+maximized group grows out of its slot, a docked tab's content goes from its
+old panel to its new one, and a second edit bends the way from where it has
+reached. A room that moves - a window resized, a screen turned - starts no
+way of its own; the places follow the room. A place the arrangement hides
+stops where it stood and takes the place it is shown at next at once: a tab
+selected again, or shown in another panel, appears there instead of flying
+from where it was last seen.

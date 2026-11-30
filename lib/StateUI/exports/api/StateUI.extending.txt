@@ -945,6 +945,7 @@ swift.conformance SplitDividerContract: StateUI.Contract
 swift.conformance SplitDividerContract: StateUI.ElementContract
 swift.conformance SplitNodeID: StateUI.HostRepresentable
 swift.conformance SplitTabID: StateUI.HostRepresentable
+swift.conformance SplitVariant: StateUI.HostRepresentable
 swift.conformance SplitView: StateUI.AutomationElement
 swift.conformance SplitView: StateUI.BorderElement
 swift.conformance SplitView: StateUI.Element
@@ -2886,6 +2887,8 @@ swift.type.method SplitNodeID.list(from:): static func list(from value: MemberVa
 swift.type.method SplitNodeID.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SplitTabID.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SplitTabID.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SplitVariant.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SplitVariant.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SubmitLabel.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SubmitLabel.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?

@@ -871,6 +871,9 @@ swift.conformance SplitTarget: Swift.Equatable
 swift.conformance SplitTarget: Swift.Sendable
 swift.conformance SplitTreeView: Swift.Equatable
 swift.conformance SplitTreeView: Swift.Sendable
+swift.conformance SplitVariant: Swift.Equatable
+swift.conformance SplitVariant: Swift.Hashable
+swift.conformance SplitVariant: Swift.Sendable
 swift.conformance SplitView: StateUI.Layout
 swift.conformance SplitView: StateUI.View
 swift.conformance SplitView: StateUI.Views
@@ -1288,6 +1291,7 @@ swift.enum SplitEditError: enum SplitEditError
 swift.enum SplitSource: enum SplitSource
 swift.enum SplitTarget: enum SplitTarget
 swift.enum SplitTreeView: indirect enum SplitTreeView
+swift.enum SplitVariant: enum SplitVariant
 swift.enum SplitViewContract: enum SplitViewContract
 swift.enum SplitWorkspaceContract: enum SplitWorkspaceContract
 swift.enum StackContract: enum StackContract
@@ -1639,6 +1643,8 @@ swift.enum.case SplitTarget.group(_:before:): case group(_: SplitNodeID, before:
 swift.enum.case SplitTarget.regionEdge(_:_:): case regionEdge(_: SplitRegionID, _: SplitEdge)
 swift.enum.case SplitTreeView.branch(_:_:_:): case branch(SplitNodeID, Orientation, [SplitTreeView])
 swift.enum.case SplitTreeView.group(_:): case group(SplitNodeID)
+swift.enum.case SplitVariant.landscape: case landscape
+swift.enum.case SplitVariant.portrait: case portrait
 swift.enum.case StandardMenu.edit: case edit
 swift.enum.case StandardMenu.file: case file
 swift.enum.case StandardMenu.help: case help
@@ -1847,7 +1853,9 @@ swift.init Slider.init(_:): @MainActor init(_ value: Double)
 swift.init Spacer.init(): @MainActor init()
 swift.init Spinner.init(_:): @MainActor init(_ isAnimating: Bool)
 swift.init Spinner.init(_:): @MainActor init(_ state: Binding<Bool>)
+swift.init SplitInitialTab.init(_:_:): init(_ key: String, _ item: Item)
 swift.init SplitLayout.init(_:): init(_ groups: SplitGroups<Item>) where Item.Domain == SplitDefaultDomain
+swift.init SplitLayout.init(openings:landscape:portrait:): init(openings: [SplitInitialTab<Item>], landscape: SplitArrangement<Item.Domain>, portrait: SplitArrangement<Item.Domain>)
 swift.init SplitLayout.init(regions:): init(regions: SplitRegions<Item>)
 swift.init SplitTab.init(_:content:): init(_ title: String, @ViewBuilder content: @escaping () -> Content)
 swift.init SplitView.init(_:): @MainActor init(_ orientation: Orientation)
@@ -9883,21 +9891,32 @@ swift.method Spinner.translationY(_:): @MainActor func translationY(_ state: Bin
 swift.method Spinner.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Spinner.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Spinner.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitArrangement.maximizationScope(): func maximizationScope() -> SplitArrangement<Domain>
+swift.method SplitArrangement.size(_:minimum:maximum:): func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> SplitArrangement<Domain>
+swift.method SplitGroups.maximizationScope(): func maximizationScope() -> SplitGroups<Item>
 swift.method SplitGroups.size(_:minimum:maximum:): func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> SplitGroups<Item>
 swift.method SplitLayout.activate(_:): mutating func activate(_ group: SplitNodeID) throws
 swift.method SplitLayout.activeGroup(for:): func activeGroup(for domain: Item.Domain) -> SplitNodeID?
 swift.method SplitLayout.close(_:): mutating func close(_ source: SplitSource) throws
 swift.method SplitLayout.equalize(_:): mutating func equalize(_ split: SplitNodeID) throws
 swift.method SplitLayout.groups(in:): func groups(in region: SplitRegionID) -> [SplitNodeID]
+swift.method SplitLayout.isMaximized(_:): func isMaximized(_ node: SplitNodeID) -> Bool
+swift.method SplitLayout.isMaximized(_:): func isMaximized(_ tab: SplitTabID) -> Bool
+swift.method SplitLayout.maximize(_:): mutating func maximize(_ node: SplitNodeID) throws
+swift.method SplitLayout.maximize(_:): mutating func maximize(_ tab: SplitTabID) throws
 swift.method SplitLayout.move(_:to:): mutating func move(_ source: SplitSource, to target: SplitTarget) throws
 swift.method SplitLayout.open(_:at:): @discardableResult mutating func open(_ item: Item, at target: SplitTarget) throws -> SplitTabID
 swift.method SplitLayout.region(named:): func region(named key: String) -> SplitRegionID?
 swift.method SplitLayout.resetSize(_:): mutating func resetSize(_ split: SplitNodeID) throws
+swift.method SplitLayout.restore(_:): mutating func restore(_ node: SplitNodeID) throws
+swift.method SplitLayout.restore(_:): mutating func restore(_ tab: SplitTabID) throws
 swift.method SplitLayout.select(_:): mutating func select(_ tab: SplitTabID) throws
 swift.method SplitLayout.selected(in:): func selected(in group: SplitNodeID) -> SplitTabID?
 swift.method SplitLayout.split(_:toward:): @discardableResult mutating func split(_ group: SplitNodeID, toward edge: SplitEdge) throws -> SplitNodeID
 swift.method SplitLayout.tabs(in:): func tabs(in group: SplitNodeID) -> [SplitTabContext<Item>]
 swift.method SplitLayout.tree(in:): func tree(in region: SplitRegionID) -> SplitTreeView?
+swift.method SplitLayout.unplace(_:): mutating func unplace(_ tab: SplitTabID) throws
+swift.method SplitRegions.maximizationScope(): func maximizationScope() -> SplitRegions<Item>
 swift.method SplitRegions.size(_:minimum:maximum:): func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> SplitRegions<Item>
 swift.method SplitTab.icon(_:): func icon(_ source: ImageSource) -> SplitTab<Content>
 swift.method SplitView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -13478,8 +13497,9 @@ swift.property SplitGroupContext.selected: let selected: SplitTabContext<Item>?
 swift.property SplitItem.splitDomain: var splitDomain: Self.Domain { get }
 swift.property SplitItem.splitDomain: var splitDomain: SplitDefaultDomain { get } in extension where Self.Domain == SplitDefaultDomain
 swift.property SplitLayout.openTabs: var openTabs: [SplitTabContext<Item>] { get }
-swift.property SplitLayout.regions: let regions: [SplitRegionID]
+swift.property SplitLayout.regions: var regions: [SplitRegionID] { get }
 swift.property SplitLayout.revision: var revision: UInt64 { get }
+swift.property SplitLayout.variant: var variant: SplitVariant { get }
 swift.property SplitTabContext.groupID: let groupID: SplitNodeID?
 swift.property SplitTabContext.id: let id: SplitTabID
 swift.property SplitTabContext.item: let item: Item
@@ -13696,9 +13716,11 @@ swift.struct Size: struct Size
 swift.struct Slider: @MainActor struct Slider
 swift.struct Spacer: @MainActor struct Spacer
 swift.struct Spinner: @MainActor struct Spinner
+swift.struct SplitArrangement: struct SplitArrangement<Domain> where Domain : Hashable
 swift.struct SplitDividerContext: struct SplitDividerContext
 swift.struct SplitGroupContext: struct SplitGroupContext<Item> where Item : SplitItem
 swift.struct SplitGroups: struct SplitGroups<Item> where Item : SplitItem
+swift.struct SplitInitialTab: struct SplitInitialTab<Item> where Item : SplitItem
 swift.struct SplitLayout: struct SplitLayout<Item> where Item : SplitItem
 swift.struct SplitNodeID: struct SplitNodeID
 swift.struct SplitRegionID: struct SplitRegionID
@@ -13845,6 +13867,10 @@ swift.type.method SceneBuilder.buildFinalResult(_:): @MainActor static func buil
 swift.type.method SceneBuilder.buildOptional(_:): @MainActor static func buildOptional(_ declared: SceneBuilder.Declared?) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildPartialBlock(accumulated:next:): @MainActor static func buildPartialBlock(accumulated: SceneBuilder.Declared, next: SceneBuilder.Declared) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildPartialBlock(first:): @MainActor static func buildPartialBlock(first: SceneBuilder.Declared) -> SceneBuilder.Declared
+swift.type.method SplitArrangement.columns(_:_:_:): static func columns(_ first: SplitArrangement<Domain>, _ second: SplitArrangement<Domain>, _ rest: SplitArrangement<Domain>...) -> SplitArrangement<Domain>
+swift.type.method SplitArrangement.group(_:tabs:selected:): static func group(_ key: String, tabs: [String], selected: String? = nil) -> SplitArrangement<Domain>
+swift.type.method SplitArrangement.region(_:title:accepting:content:): static func region(_ key: String, title: String, accepting domain: Domain, content: SplitArrangement<Domain>) -> SplitArrangement<Domain>
+swift.type.method SplitArrangement.rows(_:_:_:): static func rows(_ first: SplitArrangement<Domain>, _ second: SplitArrangement<Domain>, _ rest: SplitArrangement<Domain>...) -> SplitArrangement<Domain>
 swift.type.method SplitGroups.columns(_:_:_:): static func columns(_ first: SplitGroups<Item>, _ second: SplitGroups<Item>, _ rest: SplitGroups<Item>...) -> SplitGroups<Item>
 swift.type.method SplitGroups.group(_:): static func group(_ items: [Item]) -> SplitGroups<Item>
 swift.type.method SplitGroups.rows(_:_:_:): static func rows(_ first: SplitGroups<Item>, _ second: SplitGroups<Item>, _ rest: SplitGroups<Item>...) -> SplitGroups<Item>

@@ -97,8 +97,12 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
     /// drop under way would leave - worked out by the same edit the drop makes, so nothing a drop would not do shows.
     func arrangement(_ place: (SplitPlace) -> ElementID?) -> (SplitWorkspaceArrangement, SplitWorkspacePreview?) {
         guard let preview = place(.preview) else { preconditionFailure("A workspace has no place for its drop preview.") }
+        let maximized = model.maximized.compactMap { entry in
+            model.node(of: entry.target).map { SplitWorkspaceMaximized(scope: entry.scope, target: $0) }
+        }
         let arrangement = SplitWorkspaceArrangement(root: model.workspaceTree(place), dividerThickness: thickness,
-                                                    inset: shape.panelInset, preview: preview)
+                                                    inset: shape.panelInset, preview: preview, maximized: maximized,
+                                                    variant: model.other == nil ? nil : model.variant)
         guard let dropping else { return (arrangement, nil) }
         var candidate = model
         guard (try? candidate.move(dropping.source, to: dropping.target)) != nil, candidate.revision != model.revision,

@@ -10,7 +10,7 @@
     public static let name = "SplitWorkspace"
 
     public static var cases: [ConformanceCase] {
-        [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab]
+        [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement]
     }
 
     /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
@@ -103,6 +103,37 @@ extension SplitWorkspaceFamily {
             s.settle { widths().first == 314 }
             s.expect(widths().first, 314, "let go, the tab's content fills the one group left")
             s.expect(layout.wrappedValue.revision, revision + 1, "one write moved it")
+        }
+    }
+}
+
+extension SplitWorkspaceFamily {
+    @MainActor
+    private static var picksTheArrangement: ConformanceCase {
+        ConformanceCase("aTallRoomShowsTheLayoutsPortraitArrangement", proves: [
+            VerdictSubject(SplitWorkspaceContract.variantChanged),
+        ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self)]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(
+                openings: [.init("one", .one), .init("two", .two)],
+                landscape: .columns(.region("a", title: "A", accepting: .content, content: .group("first", tabs: ["one"])),
+                                    .region("b", title: "B", accepting: .content, content: .group("second", tabs: ["two"]))),
+                portrait: .region("a", title: "A", accepting: .content, content: .group("both", tabs: ["one", "two"], selected: "two"))))
+            let frames: [WorkspaceSpecimen: Received<[Double]>] = [.one: Received(), .two: Received()]
+            s.start {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) {
+                            Rectangle().onEvent(ViewContract.presentationFrameChanged) { frames[tab.item]?.values.append($0) }
+                        }
+                    }
+                    .width(200).height(400)
+                }
+            }
+            let width = { frames[.two]?.values.last.map(ViewFrameReport.size)?.first }
+            s.settle { layout.wrappedValue.variant == .portrait && width() == 198 }
+            s.expect(layout.wrappedValue.variant, .portrait, "a room taller than wide shows the portrait tree")
+            s.expect(width(), 198, "its one group holds the selected tab across the room")
+            s.expect(layout.wrappedValue.revision, 0, "showing the other tree edits neither")
         }
     }
 }

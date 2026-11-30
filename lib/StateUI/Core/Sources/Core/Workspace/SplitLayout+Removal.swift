@@ -52,6 +52,13 @@ extension SplitLayout {
 
     mutating func remove(_ source: SplitSource) throws -> Bool {
         let index = self.index
+        if case .tab(let tab) = source, index.groups[tab] == nil {
+            // An opening the tree shown leaves out still closes, in both arrangements.
+            guard items.removeValue(forKey: tab) != nil else { throw SplitEditError.missingSource }
+            tabOrder.removeAll { $0 == tab }
+            removeAssignmentsAside([tab])
+            return true
+        }
         let node: SplitNodeID
         switch source {
         case .tab(let tab):
@@ -68,17 +75,21 @@ extension SplitLayout {
             items.removeValue(forKey: tab)
             tabOrder.removeAll { $0 == tab }
             pruneEmptyGroup(node, in: region)
+            removeAssignmentsAside([tab])
         case .node:
             if roots[region] == node, case let .group(tabs, _) = nodes[node], tabs.isEmpty { return false }
             let removed = nodeIDs(under: node)
             detachNode(node, from: region)
+            var closed: [SplitTabID] = []
             for id in removed {
                 if case let .group(tabs, _) = nodes.removeValue(forKey: id) {
                     for tab in tabs { items.removeValue(forKey: tab) }
+                    closed += tabs
                 }
                 sizes.removeValue(forKey: id)
             }
             tabOrder.removeAll { items[$0] == nil }
+            removeAssignmentsAside(closed)
         }
         repairActiveGroup(in: region, previousOrder: oldOrder, previousActive: oldActive)
         return true

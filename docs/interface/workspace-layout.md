@@ -166,6 +166,77 @@ it out with the same `move` the drop makes, so a destination its region
 refuses, such as a tool over the notes, lights nothing and changes nothing.
 Letting go makes the move with one write.
 
+## Turn and maximize
+
+A layout can arrange the same openings twice: once for a workspace wider than
+tall, once for one taller than wide. `SplitLayout(openings:landscape:portrait:)`
+opens each item once, by the key its `SplitInitialTab` gives it, and each
+`SplitArrangement` places the keys it wants in its own groups. An arrangement
+may leave an opening out; it stays open and `move` can place it there later.
+The workspace shows the arrangement its room calls for - the layout's
+`variant`, a `SplitVariant` - and keeps every tab's content, editor and
+selection through the turn. A region key names the same region in both
+arrangements.
+
+`maximize` fills a panel's scope with it: the nearest region or branch marked
+`.maximizationScope()`, or the whole workspace where nothing is marked.
+Everything outside that scope stays as it is. `restore` returns the panel to
+its place, and `isMaximized` says which state a panel or its selected tab is
+in. A maximized tab stays maximized through a turn where the other
+arrangement selects it under the same scope.
+
+```swift
+enum Pane: Hashable { case document, tool }
+
+enum Part: SplitItem {
+    case note, clock, alerts
+
+    var splitDomain: Pane { self == .note ? .document : .tool }
+    var title: String {
+        switch self {
+        case .note: "README.md"
+        case .clock: "Clock"
+        case .alerts: "Alerts"
+        }
+    }
+}
+
+struct Studio: View {
+    @State private var layout = SplitLayout<Part>(
+        openings: [.init("note", .note), .init("clock", .clock), .init("alerts", .alerts)],
+        landscape: .columns(
+            .region("notes", title: "Notes", accepting: .document, content: .group("notes", tabs: ["note"])),
+            .region("tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["clock", "alerts"]))
+                .size(.automatic, minimum: 160, maximum: 280)
+                .maximizationScope()
+        ),
+        portrait: .rows(
+            .region("notes", title: "Notes", accepting: .document, content: .group("notes", tabs: ["note"])),
+            .region("tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["alerts"]))
+                .maximizationScope()
+        )
+    )
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in
+            SplitTab(tab.item.title) { Text(tab.item.title) }
+        }
+        .panelToolbar { group in
+            if let tab = group.selected {
+                Button(layout.isMaximized(tab.id) ? "Restore" : "Maximize").onClicked {
+                    if layout.isMaximized(tab.id) { try layout.restore(tab.id) } else { try layout.maximize(tab.id) }
+                }
+            }
+        }
+    }
+}
+```
+
+An edit moves the panels from where they stand to where it puts them, with
+no animation to declare: a maximized panel grows out of its place, a docked
+tab travels from its old panel to its new one. A tab shown again appears
+where it now stands.
+
 ## Address and edit
 
 | Address | What it identifies |

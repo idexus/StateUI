@@ -288,7 +288,10 @@ where a child is going, once
 ([two rectangles](runtime.md#two-rectangles)). The same place asked for
 again keeps its running animation, and a new place bends a running one from
 where it has reached, at its speed. Layout motion holds each child's view
-weakly: a view the tree dropped is not kept alive for its place.
+weakly: a view the tree dropped is not kept alive for its place. A child its
+layout hides stops where it stood (`TravelingPlaces.hide`), and takes the
+place it is shown at next at once: where it was last seen is no place to set
+out from.
 
 ## A child that is a body
 

@@ -10,12 +10,16 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     /// The version of the layout, initially zero. An edit that leaves the layout unchanged preserves this value.
     public internal(set) var revision: UInt64 = 0
 
-    /// All regions in the order they were declared, including the implicit region of a single-domain layout.
-    public let regions: [SplitRegionID]
+    /// The regions of the tree shown, in the order they were declared, including the implicit region of a
+    /// single-domain layout.
+    public internal(set) var regions: [SplitRegionID] = []
+
+    /// The arrangement shown. A layout made with one arrangement always shows `.landscape`.
+    public internal(set) var variant = SplitVariant.landscape
 
     var skeletonRoot = SplitNodeID(rawValue: 0)
     var skeleton: [SplitNodeID: SplitSkeletonNode] = [:]
-    private var regionNames: [String: SplitRegionID] = [:]
+    var regionNames: [String: SplitRegionID] = [:]
     var regionTitles: [SplitRegionID: String] = [:]
     var regionDomains: [SplitRegionID: Item.Domain] = [:]
     var roots: [SplitRegionID: SplitNodeID] = [:]
@@ -24,10 +28,14 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     var slack: [SplitNodeID: Double] = [:]
     var active: SplitNodeID?
     var activeGroups: [Item.Domain: SplitNodeID] = [:]
+    var scopes: Set<SplitNodeID> = []
+    var maximized: [SplitMaximization] = []
+    var other: SplitVariantTree<Item.Domain>?
     var tabOrder: [SplitTabID] = []
     var items: [SplitTabID: Item] = [:]
     private var lastNode: UInt64 = 0
     private var lastTab: UInt64 = 0
+    var lastRegion: UInt64 = 0
 
     /// Opens the given groups in one region accepting the default domain.
     public init(_ groups: SplitGroups<Item>) where Item.Domain == SplitDefaultDomain {
@@ -47,6 +55,7 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
             return id
         }
         regions = seeds.map(\.id)
+        lastRegion = UInt64(seeds.count)
         for (id, region, path) in seeds {
             if let key = region.key {
                 precondition(regionNames[key] == nil, "\(path): duplicate region key '\(key)'.")
@@ -59,8 +68,8 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
         skeletonRoot = materialize(regionTree)
     }
 
-    /// The region declared with this key, if present.
-    public func region(named key: String) -> SplitRegionID? { regionNames[key] }
+    /// The region declared with this key, if the tree shown holds it.
+    public func region(named key: String) -> SplitRegionID? { regionNames[key].flatMap { roots[$0] != nil ? $0 : nil } }
 
     mutating func allocateTab() -> SplitTabID {
         lastTab += 1
@@ -76,6 +85,7 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     private mutating func materialize(_ preset: SplitPreset<SplitRegionID>) -> SplitNodeID {
         let id = allocateNode()
         sizes[id] = preset.size
+        if preset.scope { scopes.insert(id) }
         switch preset.content {
         case .leaf(let region): skeleton[id] = .region(region)
         case let .branch(axis, children):
@@ -89,6 +99,7 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     private mutating func materialize(_ preset: SplitPreset<[Item]>, accepting domain: Item.Domain, at path: String) -> SplitNodeID {
         let id = allocateNode()
         sizes[id] = preset.size
+        if preset.scope { scopes.insert(id) }
         preset.size.validate(at: path)
         switch preset.content {
         case .leaf(let values):

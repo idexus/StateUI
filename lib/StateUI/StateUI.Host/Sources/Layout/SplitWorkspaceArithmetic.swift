@@ -36,7 +36,9 @@
         let room = bounds.inset(padding)
         let least = Size(width: tree.minimum(arrangement.root, .horizontal), height: tree.minimum(arrangement.root, .vertical))
         let canvas = Rect(x: room.x, y: room.y, width: max(room.width, least.width), height: max(room.height, least.height))
-        tree.place(arrangement.root, in: canvas, direction: direction, sizings: &sizings, preview: preview, into: &result)
+        // A maximization of the whole workspace lays its target out in the whole room; the rest stand nowhere.
+        let root = tree.targets[nil].flatMap { Tree.find($0, in: arrangement.root) } ?? arrangement.root
+        tree.place(root, in: canvas, direction: direction, sizings: &sizings, preview: preview, into: &result)
         result.extent = Size(width: max(bounds.width, canvas.width + padding.start + padding.end),
                              height: max(bounds.height, canvas.height + padding.top + padding.bottom))
         return result
@@ -70,6 +72,18 @@
     private struct Tree {
         let arrangement: SplitWorkspaceArrangement
         let measure: Measure
+        var targets: [SplitNodeID?: SplitNodeID] {
+            Dictionary(arrangement.maximized.map { ($0.scope, $0.target) }, uniquingKeysWith: { _, last in last })
+        }
+
+        static func find(_ id: SplitNodeID, in node: SplitWorkspaceNode) -> SplitWorkspaceNode? {
+            switch node {
+            case .group(let group): return group.node == id ? node : nil
+            case .branch(let branch):
+                if branch.node == id { return node }
+                return branch.slots.lazy.compactMap { find(id, in: $0.content) }.first
+            }
+        }
         var inset: Double { arrangement.inset }
         var gap: Double { max(0, GeometryArithmetic.distance(arrangement.dividerThickness)) }
 
@@ -175,8 +189,11 @@
                         : Rect(x: rect.x, y: rect.y + offset, width: rect.width, height: length)
                     return direction.places(local, in: rect)
                 }
+                let maximized = targets
                 for (index, slot) in branch.slots.enumerated() where allocation.lengths.indices.contains(index) {
-                    place(slot.content, in: frame(allocation.origins[index], allocation.lengths[index]),
+                    // A scope a maximization fills holds its target alone, in the scope's whole room.
+                    let content = maximized[slot.node].flatMap { Tree.find($0, in: slot.content) } ?? slot.content
+                    place(content, in: frame(allocation.origins[index], allocation.lengths[index]),
                           direction: direction, sizings: &sizings, preview: preview, into: &result)
                 }
                 for (index, divider) in branch.dividers.enumerated() where allocation.dividerOrigins.indices.contains(index) {

@@ -36,9 +36,9 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (98)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>53 ✅ · 2 ☑️ · 37 ✓ · 1 –</td><td>the split view's scrollable <code>NSView</code> layout</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>52 ✅ · 3 ☑️ · 39 ✓ · 1 –</td><td>the split view's scrollable <code>UIView</code> layout</td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (99)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 2 ☑️ · 37 ✓ · 1 –</td><td>the split view's scrollable <code>NSView</code> layout</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>53 ✅ · 3 ☑️ · 39 ✓ · 1 –</td><td>the split view's scrollable <code>UIView</code> layout</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2">Android Views</td><td align="center"></td><td></td><td>the split view's scrollable <code>ViewGroup</code></td></tr>
 <tr><td colspan="3">no run of it on these sources</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2">WinUI 3</td><td align="center"></td><td></td><td>the split view's scrollable <code>Panel</code></td></tr>
@@ -59,6 +59,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SplitWorkspaceC
 <tbody><tr></tr><tr><td><code>dropTargetChanged</code></td><td>event</td><td><code>SplitDrop?</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td></tr></tbody>
 <tbody><tr></tr><tr><td><code>dropped</code></td><td>event</td><td><code>SplitDrop</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td></tr></tbody>
 <tbody><tr></tr><tr><td><code>preview</code></td><td>property</td><td><code>SplitWorkspacePreview</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td></tr></tbody>
+<tbody><tr></tr><tr><td><code>variantChanged</code></td><td>event</td><td><code>SplitVariant</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)

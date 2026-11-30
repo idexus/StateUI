@@ -28,6 +28,7 @@ extension GTKRegistrations {
             surface.declares(SplitWorkspaceContract.branchResized)
             surface.declares(SplitWorkspaceContract.dropTargetChanged)
             surface.declares(SplitWorkspaceContract.dropped)
+            surface.declares(SplitWorkspaceContract.variantChanged)
         }
         registry.add(SplitDividerContract.self, create: { _ in GTKSplitDividerView() }) { divider in
             divider.property(SplitDividerContract.after) { view, _ in view.invalidateMeasurements() }

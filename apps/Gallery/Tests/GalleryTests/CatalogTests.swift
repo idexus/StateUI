@@ -1004,6 +1004,19 @@ final class CatalogTests: XCTestCase {
         let firsts = groups.compactMap { group in layout.tabs(in: group).first { $0.id == layout.selected(in: group) }?.item.title }
         XCTAssertEqual(firsts, ["Files", "README.md", "Tasks", "Calendar"])
         XCTAssertEqual(layout.openTabs.count, 8)
+        XCTAssertEqual(layout.variant, .landscape)
+    }
+
+    func testTheStudioStandsTwoPanelsOfTheSameEightTabsInATallRoom() throws {
+        let layout = StudioDomainSample.studioLayout()
+        let state = State(wrappedValue: layout)
+        XCTAssertTrue(state.projectedValue.showSplitVariant(.portrait))
+        let tall = state.wrappedValue
+        let groups = tall.regions.flatMap { tall.groups(in: $0) }
+        XCTAssertEqual(groups.count, 2)
+        XCTAssertEqual(groups.flatMap { tall.tabs(in: $0) }.count, 5)
+        XCTAssertEqual(tall.openTabs.map(\.id), layout.openTabs.map(\.id), "the same eight openings")
+        XCTAssertEqual(tall.revision, layout.revision)
     }
 
     /// An example shows no paragraphs: its words are declared as `notes`.

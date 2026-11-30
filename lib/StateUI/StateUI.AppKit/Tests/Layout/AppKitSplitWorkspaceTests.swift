@@ -59,10 +59,26 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         ))
     }
 
-    private func running(_ layout: State<SplitLayout<Note>>, texts: State<[String]>, enabled: State<Bool>? = nil) -> AppKitRuntime {
+    private static func studioVariants() -> SplitLayout<Note> {
+        SplitLayout(
+            openings: [.init("d1", .document(1)), .init("d2", .document(2)), .init("t1", .tool(1)), .init("t2", .tool(2)),
+                       .init("t3", .tool(3))],
+            landscape: .columns(
+                .region("docs", title: "Documents", accepting: .document, content: .group("docs", tabs: ["d1", "d2"])),
+                .rows(
+                    .region("bottom", title: "Bottom", accepting: .tool, content: .group("bottom", tabs: ["t1", "t2"]))
+                        .maximizationScope(),
+                    .region("side", title: "Side", accepting: .tool, content: .group("side", tabs: ["t3"])))),
+            portrait: .rows(
+                .region("docs", title: "Documents", accepting: .document, content: .group("docs", tabs: ["d1", "d2"])),
+                .region("bottom", title: "Bottom", accepting: .tool, content: .group("bottom", tabs: ["t1", "t2"]))))
+    }
+
+    private func running(_ layout: State<SplitLayout<Note>>, texts: State<[String]>, enabled: State<Bool>? = nil,
+                         reducesMotion: Bool = true, clock: (() -> Double)? = nil, fills: Bool = false) -> AppKitRuntime {
         StateUIControls.add(WorkspaceProbeContract.self, create: { _ in WorkspaceProbeView() })
-        return AppKitRuntime.running(reducesMotion: true) {
-            SplitWorkspace(layout.projectedValue) { tab in
+        return AppKitRuntime.running(reducesMotion: reducesMotion, clock: clock) {
+            let workspace = SplitWorkspace(layout.projectedValue) { tab in
                 SplitTab(tab.item.name) {
                     Surface().id("fill-\(tab.item.name)")
                     VStack {
@@ -76,7 +92,11 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
             .panelShape(.roundedRectangle(12))
             .dividerThickness(8)
             .isEnabled(enabled?.wrappedValue ?? true)
-            .width(1000).height(600).id("workspace")
+            if fills {
+                workspace.id("workspace")
+            } else {
+                workspace.width(1000).height(600).id("workspace")
+            }
         }
     }
 
@@ -274,6 +294,58 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         XCTAssertTrue(layout.wrappedValue.tabs(in: layout.wrappedValue.groups(in: layout.wrappedValue.regions[1])[0]).isEmpty)
     }
 
+    private func settle(_ host: AppKitRuntime, size: NSSize) {
+        let window = host.windowsForTesting.first?.window
+        window?.setContentSize(size)
+        for _ in 0..<6 {
+            host.runtime.pump.turn()
+            window?.contentView?.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+        }
+        host.runtime.pump.turn()
+        window?.contentView?.layoutSubtreeIfNeeded()
+    }
+
+    func testTheEditorKeepsItsViewThroughARotationAMaximizationAndARestore() throws {
+        let layout = State(wrappedValue: Self.studioVariants()), texts = State(wrappedValue: ["A", "B"])
+        var writes = 0
+        layout.storage.keep = { _ in writes += 1 }
+        let host = running(layout, texts: texts, reducesMotion: false, fills: true)
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        XCTAssertNotNil(host.viewForTesting(id: .named("workspace")) as? AppKitSplitView)
+        settle(host, size: NSSize(width: 1000, height: 600))
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("editor-1")))
+        let probe = try XCTUnwrap(host.viewForTesting(id: .named("probe-doc1")) as? WorkspaceProbeView)
+        let side = try XCTUnwrap(host.viewForTesting(id: .named("probe-tool3")) as? WorkspaceProbeView)
+        let moves = (probe.windowMoves, side.windowMoves)
+        let revision = layout.wrappedValue.revision
+
+        settle(host, size: NSSize(width: 600, height: 1000))
+        XCTAssertEqual(layout.wrappedValue.variant, .portrait)
+        XCTAssertEqual(writes, 1, "one write for the crossing")
+        XCTAssertEqual(layout.wrappedValue.revision, revision, "and no edit")
+        settle(host, size: NSSize(width: 600, height: 1000))
+        XCTAssertEqual(writes, 1, "the same side of the line writes nothing")
+        XCTAssertIdentical(host.viewForTesting(id: .named("editor-1")), editor)
+        XCTAssertIdentical(host.viewForTesting(id: .named("probe-tool3")), side, "a tool the tall tree leaves out stays mounted")
+        XCTAssertTrue(side.isHiddenOrHasHiddenAncestor)
+
+        settle(host, size: NSSize(width: 1000, height: 600))
+        XCTAssertEqual(layout.wrappedValue.variant, .landscape)
+        XCTAssertFalse(side.isHiddenOrHasHiddenAncestor, "and shows again where the wide tree places it")
+        let d1 = try XCTUnwrap(layout.wrappedValue.openTabs.first { $0.item == .document(1) }?.id)
+        try layout.wrappedValue.maximize(d1)
+        settle(host, size: NSSize(width: 1000, height: 600))
+        XCTAssertTrue(side.isHiddenOrHasHiddenAncestor, "a maximized editor covers the whole workspace")
+        try layout.wrappedValue.restore(d1)
+        settle(host, size: NSSize(width: 1000, height: 600))
+        XCTAssertFalse(side.isHiddenOrHasHiddenAncestor)
+        XCTAssertIdentical(host.viewForTesting(id: .named("editor-1")), editor, "one editor through it all")
+        XCTAssertEqual(probe.windowMoves, moves.0, "never out of its window")
+        XCTAssertEqual(side.windowMoves, moves.1)
+    }
+
     func testShownContentKeepsItsNativeViewThroughEditsSelectionAndANewGroup() throws {
         let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
         let host = running(layout, texts: texts)
@@ -301,6 +373,57 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(probe.windowMoves, moves, "no edit took the content out of its window")
         XCTAssertNotNil(editor.window)
         XCTAssertGreaterThan(try frame(of: "fill-doc1", in: host, to: surface).width, 100)
+    }
+
+    /// An edit carries each shown place from where it stands to where the edit puts it, a new destination bends it
+    /// from where it has reached, and a place that stood hidden takes its new place at once rather than fly there.
+    func testAnEditCarriesShownPlacesAndAPlaceShownAgainTakesItsPlaceAtOnce() throws {
+        var now = 0.0
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        let host = running(layout, texts: texts, reducesMotion: false, clock: { now })
+        defer { host.finish() }
+        let surface = try arrange(host)
+        func minimum(_ id: String) throws -> NSPoint { try frame(of: id, in: host, to: surface).origin }
+        func wind(to time: Double) {
+            now = time
+            host.advanceAnimationsForTesting()
+            surface.layoutSubtreeIfNeeded()
+        }
+        XCTAssertEqual(try minimum("fill-tool3").x, 509, accuracy: 0.5, "the first arrangement stands in place")
+
+        let model = layout.wrappedValue
+        let bottom = model.groups(in: model.regions[1])[0], side = model.groups(in: model.regions[2])[0]
+        let tool1 = model.tabs(in: bottom)[0].id, tool2 = model.tabs(in: bottom)[1].id
+        let tool3 = model.tabs(in: side)[0].id
+        try layout.wrappedValue.maximize(tool3)
+        _ = try arrange(host)
+        XCTAssertEqual(try minimum("fill-tool3").x, 509, accuracy: 0.5, "a place sets out from where it stood")
+        wind(to: 100)
+        let midway = try minimum("fill-tool3").x
+        XCTAssertLessThan(midway, 508)
+        XCTAssertGreaterThan(midway, 6)
+        try layout.wrappedValue.restore(tool3)
+        _ = try arrange(host)
+        XCTAssertEqual(try minimum("fill-tool3").x, midway, accuracy: 0.5, "a new destination bends it where it stands")
+        wind(to: 1000)
+        XCTAssertEqual(try minimum("fill-tool3").x, 509, accuracy: 0.5, "and it lands in its slot")
+
+        try layout.wrappedValue.select(tool2)
+        _ = try arrange(host)
+        wind(to: 2000)
+        let below = try minimum("fill-tool2")
+        try layout.wrappedValue.move(.tab(tool1), to: .group(side))
+        XCTAssertEqual(layout.wrappedValue.selected(in: side), tool1)
+        _ = try arrange(host)
+        let shown = try minimum("fill-tool1")
+        wind(to: 3000)
+        XCTAssertEqual(shown.y, try minimum("fill-tool1").y, accuracy: 0.5, "a hidden tab shown elsewhere stands there at once")
+
+        try layout.wrappedValue.move(.tab(tool2), to: .group(side))
+        _ = try arrange(host)
+        XCTAssertEqual(try minimum("fill-tool2").y, below.y, accuracy: 0.5, "a shown tab sets out from where it stood")
+        wind(to: 4000)
+        XCTAssertEqual(try minimum("fill-tool2").y, shown.y, accuracy: 0.5, "and lands in its new group")
     }
 }
 #endif

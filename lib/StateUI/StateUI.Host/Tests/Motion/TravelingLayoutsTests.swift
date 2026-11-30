@@ -65,6 +65,27 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNil(words.bound, "and nowhere once it stands")
     }
 
+    /// A child its layout hides stops where it stood and takes the place it is shown at next at once - no flight from
+    /// where it was last seen - and travels again once it is seen.
+    func testAHiddenChildTakesItsNextPlaceAtOnce() {
+        let layout = HandWoundLayout()
+        let view = Placed()
+        layout.arrange([(view, 2, Self.row(0))])
+        layout.arrange([(view, 2, Self.row(2))])
+        layout.frame(at: 100)
+        XCTAssertNotNil(layout.animator.animation(for: .placed(2)))
+
+        layout.places.hide(mount: 2)
+        XCTAssertNil(layout.animator.animation(for: .placed(2)), "nothing travels out of sight")
+        layout.arrange([(view, 2, Self.row(1))])
+        XCTAssertEqual(view.placedFrame, Self.row(1), "shown again, it stands at its new place")
+        XCTAssertNil(layout.animator.animation(for: .placed(2)))
+        XCTAssertEqual(layout.entries[2], [.appearing], "a child shown again enters no more")
+
+        layout.arrange([(view, 2, Self.row(0))])
+        XCTAssertNotNil(layout.animator.animation(for: .placed(2)), "seen, it travels again")
+    }
+
     /// A child laying out words travels its size, never narrower than its words need where it is bound: a button a
     /// wider cell takes grows the whole way, words that need their new width stand in it from the start, and words
     /// that wrap where they are bound stand at their destination's width and height.

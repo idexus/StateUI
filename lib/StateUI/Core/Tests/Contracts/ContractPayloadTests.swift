@@ -117,6 +117,7 @@ final class ContractPayloadTests: XCTestCase {
         ])])
         let drop = MemberValue.values([.values([.enumeration(0), .numbers([0, 7])]),
                                        .values([.enumeration(1), .numbers([0, 3]), .enumeration(3)])])
+        check(SplitWorkspaceContract.variantChanged, [.enumeration(1)])
         check(SplitWorkspaceContract.dropTargetChanged, [drop])
         check(SplitWorkspaceContract.dropTargetChanged, [.nothing])
         check(SplitWorkspaceContract.dropped, [.values([.values([.enumeration(1), .numbers([0, 2])]),

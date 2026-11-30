@@ -31,6 +31,50 @@ When an active group leaves, its replacement comes from the nearest surviving
 group in that region's previous order, favoring the successor at equal distance.
 Activating a tool preserves the document domain's last active group.
 
+## Maximizing
+
+`maximize` records a pair: what was asked for - a node, or a tab standing for
+the group that selects it - and the scope it fills, its nearest ancestor
+marked `.maximizationScope()`. The walk starts at the parent and goes up
+through the group tree into the region arrangement; where nothing is marked,
+the scope is the whole workspace. The list keeps the order requests came in.
+A new request replaces every entry whose scope overlaps its own - the same
+scope, one inside the other, or the whole workspace - so scopes apart keep
+one maximization each. Asking again for what stands maximized, or restoring
+what stands in place, changes nothing and writes nothing.
+
+Every edit normalizes the list as it commits: an entry whose target left, or
+whose nearest scope is another one now, ends; where two scopes came to
+overlap, the later request stays. An edit that activates a group reveals it:
+an entry covering that group ends, while one in a scope apart stays. A tab
+entry follows its tab, so a successor chosen when a tab leaves never
+inherits the maximization.
+
+The layout says what fills which scope; the host projects it. It lays out
+the tree for the current room first, then stands each target in its scope's
+rectangle and hides what that covers, so a restore returns to the slot the
+current room gives, never to a remembered rectangle.
+
+## Two arrangements
+
+`SplitLayout(openings:landscape:portrait:)` makes each opening once and
+builds two trees over them, one allocator naming the nodes of both. A region
+key names the same region in both trees, with its title and domain; a group
+or branch belongs to one tree. The tree shown holds the fields an edit reads;
+the other stands aside (`SplitVariantTree`), and `show` exchanges them.
+Showing the other tree is no edit: the revision stays, and the write that
+records it is a measurement.
+
+An opening belongs to the pool. Closing it removes its place in both trees
+in one edit; `unplace` takes it out of the tree shown only, and `move` places
+it again. Every other edit works on the tree shown.
+
+A tab's maximization goes along to the other tree where the tab stands
+selected there under the corresponding scope - the same region, or the whole
+workspace in both. A node's maximization has no counterpart in another tree
+and ends, as does one whose tab the other tree leaves out or does not select.
+Ending a maximization closes nothing.
+
 ## Publishing the result
 
 The binding operation edits a local value and writes only when the revision

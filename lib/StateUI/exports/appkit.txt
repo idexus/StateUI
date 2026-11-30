@@ -245,6 +245,7 @@ SplitWorkspace
   branchResized()
   dropTargetChanged()
   dropped()
+  variantChanged()
 Stack
   lineAlignment
   lineSpacing

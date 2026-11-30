@@ -88,7 +88,11 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
                 let frame = frames[index] ?? .zero
                 place(item, at: NSRect(placed: frame))
             } else if let pane = panes[item.mount] {
-                guard let frame = frames[index], let slot = split.slots[index] else { pane.isHidden = true; continue }
+                guard let frame = frames[index], let slot = split.slots[index] else {
+                    pane.isHidden = true
+                    places.hide(mount: item.mount)
+                    continue
+                }
                 pane.isHidden = false
                 let visible = SplitPanePlacement.viewport(in: slot, showing: frame)
                 let local = SplitPanePlacement(slot: visible, child: frame)
