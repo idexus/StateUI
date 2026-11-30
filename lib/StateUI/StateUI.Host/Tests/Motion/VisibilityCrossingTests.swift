@@ -149,7 +149,7 @@ final class VisibilityCrossingTests: XCTestCase {
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.isVisible: .bool(visible)]
         if ignoresInput { label.properties[.ignoresInput] = .bool(true) }
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([label])
         return stack
     }

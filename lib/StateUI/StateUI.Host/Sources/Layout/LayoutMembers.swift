@@ -18,9 +18,8 @@
         BorderElementContract.stroke, BorderElementContract.lineWidth, BorderElementContract.shape,
         LayoutContract.clipsContent)
 
-    /// What both stacks take: the space between their children, and the space inside their own edge.
-    public static let stackMembers = PropertyList(StackContract.spacing, PaddingElementContract.padding)
-
-    /// What a row takes besides: whether it wraps, and the space between its lines (`StackArithmetic.Lines`).
-    public static let rowMembers = PropertyList(HStackContract.wraps, HStackContract.rowSpacing, HStackContract.lineAlignment)
+    /// The axis, spacing, wrapping, line alignment and padding a stack takes together.
+    public static let stackMembers = PropertyList(
+        StackContract.orientation, StackElementContract.spacing, StackElementContract.lineSpacing,
+        StackElementContract.wraps, StackElementContract.lineAlignment, PaddingElementContract.padding)
 }

@@ -248,7 +248,7 @@ final class StyleTests: XCTestCase {
         }
 
         let renders = Renders()
-        let tree = Node(type: "VStack", children: [Card().node])
+        let tree = Node(type: "Stack", children: [Card().node])
         renders.render(tree, styles: StyleSheet { Style<Text>().fontSize(14) })
         let patch = renders.render(tree, styles: StyleSheet { Style<Text>().fontSize(20) })
         XCTAssertEqual(patch.children.first?.properties["fontSize"], .number(20))
@@ -262,7 +262,7 @@ final class StyleTests: XCTestCase {
         }
 
         let renders = Renders()
-        let tree = Node(type: "VStack", children: [Card().node])
+        let tree = Node(type: "Stack", children: [Card().node])
         let sheet = { StyleSheet { Style<Text>().fontSize(14) } }
         renders.render(tree, styles: sheet())
         XCTAssertTrue(renders.render(tree, styles: sheet()).isEmpty)
@@ -735,8 +735,8 @@ final class StyleTests: XCTestCase {
         let named: [(NodeType, NodeType)] = [
             (Text.nodeType, Text().node.type), (Button.nodeType, Button().node.type),
             (TextField.nodeType, TextField().node.type), (Slider.nodeType, Slider().node.type),
-            (Grid.nodeType, Grid().node.type), (VStack.nodeType, VStack().node.type),
-            (HStack.nodeType, HStack().node.type), (ZStack.nodeType, ZStack().node.type),
+            (Grid.nodeType, Grid().node.type), (Stack.nodeType, Stack(.vertical).node.type),
+            (ZStack.nodeType, ZStack().node.type),
             (ToolbarButton.nodeType, ToolbarButton().node.type),
             (ToolbarToggle.nodeType, ToolbarToggle("Grid", isOn: false).node.type),
             (ToolbarGroup.nodeType, ToolbarGroup().node.type), (Rectangle.nodeType, Rectangle().node.type),
@@ -788,7 +788,7 @@ final class StyleTests: XCTestCase {
             }
         }
 
-        XCTAssertGreaterThan(read, 15, "the scan read almost nothing")
+        XCTAssertGreaterThanOrEqual(read, 15, "the scan read almost nothing")
     }
 
     /// The property tiers must stay PROPERTY tiers: a handler subscribed from

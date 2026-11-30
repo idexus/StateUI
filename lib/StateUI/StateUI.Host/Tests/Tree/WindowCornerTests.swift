@@ -83,10 +83,10 @@ final class WindowCornerTests: XCTestCase {
         let tree = Self.tree()
         var moved = HostPatch(id: .named("moved"), type: .rectangle)
         moved.properties[.translationX] = .number(50)
-        var held = HostPatch(id: .named("held"), type: .vStack)
+        var held = HostPatch(id: .named("held"), type: .stack)
         held.properties[.scale] = .number(2)
         held.children = .arranged([HostPatch(id: .named("inner"), type: .rectangle)])
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([moved, held, HostPatch(id: .named("plain"), type: .rectangle)])
         tree.apply(root, complete: true)
 

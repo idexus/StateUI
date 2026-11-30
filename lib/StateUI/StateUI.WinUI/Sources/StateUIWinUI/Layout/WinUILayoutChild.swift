@@ -24,7 +24,9 @@ struct WinUILayoutChild: LayoutChild {
     var enter: ((LayoutEntry) -> Void)?
 
     /// The view's size for the width offered it, margin taken out (`LayoutValues.offer`, `sized`).
-    func size(offered width: Double?) -> Size {
+    func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
+
+    func size(offered width: Double?, height: Double?) -> Size {
         // A view holding new words back is measured at their size.
         if let held = view.heldWords { return held }
         let offer = values.offer(width)
@@ -32,8 +34,8 @@ struct WinUILayoutChild: LayoutChild {
         // Design: docs/design/platforms/winui/layout.md#measured-every-pass
         let measured: Size
         if let layout = view as? WinUILayoutView {
-            if WinUIView.arranging == 0 { _ = view.measure(width: layout.standsAt ?? offer, height: nil) }
-            measured = layout.naturalSize(width: offer)
+            if WinUIView.arranging == 0 { _ = view.measure(width: layout.standsAt ?? offer, height: values.offerHeight(height)) }
+            measured = layout.naturalSize(width: offer, height: values.offerHeight(height))
         } else {
             measured = view.measured(width: offer)
         }

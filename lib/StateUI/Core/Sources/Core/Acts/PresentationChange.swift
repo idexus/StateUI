@@ -89,7 +89,7 @@ extension Aim where Target: ViewProperties {
     /// Makes a change of the presentation and answers what to await of it: `update` writes the states, and the
     /// change watches every movement those writes start under the view this aims at.
     ///
-    ///     @Aim(VStack.self) private var panel
+    ///     @Aim(Stack.self) private var panel
     ///
     ///     let opening = try panel.presentationChange { isOpen = true }
     ///     try await opening.settled()

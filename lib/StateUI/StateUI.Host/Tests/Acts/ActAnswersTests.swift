@@ -157,7 +157,7 @@ final class ActAnswersTests: XCTestCase {
     /// the reason.
     func testAnActIsAimedAtTheElementItNames() {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([HostPatch(id: .named("field"), type: .textField)])
         runtime.tree.apply(root, complete: true)
 

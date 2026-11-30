@@ -91,6 +91,14 @@ extension Styling where Scope == StyleScope.Whole, Target == Button {
     }
 }
 
+extension Styling where Scope == StyleScope.Whole, Target == Stack {
+    /// A style for stacks in this orientation. A keyed style takes precedence.
+    public init(orientation: Orientation) {
+        self.init(key: nil)
+        variant = StyleVariant(StackContract.orientation, orientation)
+    }
+}
+
 extension Styling where Scope == StyleScope.Whole, Target == Picker {
     /// A style every picker of `kind` gets - one saying none is a menu - standing over the one every picker
     /// gets: it says only what the presentation changes. A picker asking for a style by its key, or for the

@@ -451,7 +451,7 @@ final class PageTests: XCTestCase {
             NavigationStack(path.projectedValue) { Plain() } destination: { _ in Plain() }
         }.node)
 
-        XCTAssertEqual(patch.subtree.map(\.type), [.vStack, .text])
+        XCTAssertEqual(patch.subtree.map(\.type), [.stack, .text])
     }
 
     /// A sidebar view stands as the root of a window or of a sheet: on a stack's page, in a tab or in another split
@@ -741,7 +741,7 @@ final class PageTests: XCTestCase {
 
         let group = content.children[1]
         XCTAssertEqual(group.properties, [
-            "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "pane": SidebarViewPart.sidebar.memberValue,
+            "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "pane": SidebarViewPane.sidebar.memberValue,
             "position": ToolbarPosition.overflow.memberValue, "standsAlone": .bool(true),
         ])
         let item = try XCTUnwrap(group.children.first)

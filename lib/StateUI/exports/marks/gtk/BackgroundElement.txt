@@ -1,4 +1,4 @@
-# revision 2.1
+# revision 4.1
 Button.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Canvas.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Capsule.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
@@ -7,7 +7,6 @@ ColorPicker.background: ☑️ A brush fills the view with its first color alone
 DatePicker.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Ellipse.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Grid.background: ✅
-HStack.background: ✅
 Image.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 ItemsView.background: does not apply - read background of ItemsView - StateUI draws a list's box on GTK's snapshot, which holds none of its background; its drawing proves it
 Line.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
@@ -25,9 +24,11 @@ Rectangle.background: ☑️ A brush fills the view with its first color alone; 
 ScrollView.background: ✅
 SearchField.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Separator.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
+SidebarView.background: does not apply - read background of Page - StateUI draws a page's box on GTK's snapshot, which holds none of its background; its drawing proves it
 Slider.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Spacer.background: ✅
 Spinner.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
+Stack.background: ✅
 Stepper.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Surface.background: ✅
 Switch.background: – GTK's switch paints its own box as its track: a color there would recolor the track, not lie under it.
@@ -40,7 +41,6 @@ TimePicker.background: ☑️ A brush fills the view with its first color alone;
 ToolbarButton.background: – A header bar's buttons stand in libadwaita's own look.
 ToolbarGroup.background: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.background: – A header bar's buttons stand in libadwaita's own look.
-VStack.background: ✅
 WebView.background: ☑️ A brush fills the view with its first color alone; GTK blurs nothing behind a widget, so a blur or glass shows the theme's color standing in, its tint over it.
 Window.background: ☑️ GNOME draws its windows opaque: a blur or glass shows its color.
 ZStack.background: ✅

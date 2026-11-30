@@ -14,7 +14,7 @@
         [
             ConformanceCase("whatItHoldsStandsInItsPlace", proves: [
                 VerdictSubject(AnchorContract.self),
-            ], needs: [VerdictSubject(VStackContract.self), VerdictSubject(TextContract.self)]) { s in
+            ], needs: [VerdictSubject(StackContract.self), VerdictSubject(TextContract.self)]) { s in
                 let states = AnchorStates(shows: false)
                 s.start { AnchoredPage(states: states) }
 

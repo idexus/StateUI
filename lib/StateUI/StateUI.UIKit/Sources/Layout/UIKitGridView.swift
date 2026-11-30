@@ -43,10 +43,10 @@ final class UIKitGridView: UIKitLayoutView {
         setNeedsLayout()
     }
 
-    override func contentSize(width: Double?) -> Size {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         GridArithmetic.size(
             of: items, rows: rows, columns: columns,
-            rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width)
+            rowSpacing: rowSpacing, columnSpacing: columnSpacing, padding: padding, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

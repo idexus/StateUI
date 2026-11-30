@@ -231,7 +231,7 @@ public typealias ValueEventHandler<each Value> = @MainActor (repeat each Value) 
 @MainActor
 public struct Node {
     /// The element's StateUI type token, such as `.text`,
-    /// `.vStack`, or an application's own registered type.
+    /// `.stack`, or an application's own registered type.
     public internal(set) var type: NodeType
 
     /// The contract the node was made through, which says what members it takes; nil for one made by type.

@@ -463,7 +463,7 @@ final class AppKitPageTests: XCTestCase {
         func top(ignoring edges: SafeAreaEdges) throws -> CGFloat {
             let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { host.finish() }
-            var column = HostPatch(id: .named("column"), type: .vStack)
+            var column = HostPatch(id: .named("column"), type: .stack)
             column.properties[.ignoresSafeArea] = edges.memberValue
             var home = page("home", title: "Home")
             home.children = .arranged([column])
@@ -992,7 +992,8 @@ final class AppKitPageTests: XCTestCase {
         defer { host.finish() }
 
         func details(_ words: [String]) -> HostPatch {
-            var row = HostPatch(id: .named("row"), type: .hStack)
+            var row = HostPatch(id: .named("row"), type: .stack)
+            row.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
             row.children = .arranged(words.map { word in
                 var label = HostPatch(id: .named(word), type: .text)
                 label.properties[.text] = .string(word)

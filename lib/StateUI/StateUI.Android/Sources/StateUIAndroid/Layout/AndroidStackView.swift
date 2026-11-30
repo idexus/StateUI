@@ -4,11 +4,13 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A VStack or an HStack: the host layer's stack arithmetic over a `StateUIViewGroup`.
+/// A stack: the host layer's stack arithmetic over a `StateUIViewGroup`.
 @MainActor
 final class AndroidStackView: AndroidTravelingLayout {
     /// The axis the stack runs along.
-    let orientation: Orientation
+    var orientation: Orientation {
+        didSet { if orientation != oldValue { invalidateMeasurements() } }
+    }
 
     /// The room between two children, in points.
     var spacing = 0.0 {
@@ -20,7 +22,7 @@ final class AndroidStackView: AndroidTravelingLayout {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
 
-    /// Whether a row stands on one line or wraps, and the room between its lines.
+    /// Whether the stack stands on one line or wraps, and the room between its lines.
     var lines = StackArithmetic.Lines.one {
         didSet { if lines != oldValue { invalidateMeasurements() } }
     }
@@ -37,9 +39,9 @@ final class AndroidStackView: AndroidTravelingLayout {
             in: Rect(x: 0, y: 0, width: size.width, height: size.height))
     }
 
-    override func contentSize(width: Double?) -> Size {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         StackArithmetic.size(of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
-            width: width)
+            width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

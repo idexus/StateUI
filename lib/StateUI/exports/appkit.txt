@@ -70,12 +70,6 @@ Grid
   padding
   rowSpacing
   rows
-HStack
-  lineAlignment
-  padding
-  rowSpacing
-  spacing
-  wraps
 Image
   contentMode
   isAnimating
@@ -235,6 +229,13 @@ Slider
 Spacer
 Spinner
   isAnimating
+Stack
+  lineAlignment
+  lineSpacing
+  orientation
+  padding
+  spacing
+  wraps
 Stepper
   maximum
   minimum
@@ -308,9 +309,6 @@ TimePicker
   textRole
   time
   timeChanged()
-VStack
-  padding
-  spacing
 WebView
   source
   userAgent

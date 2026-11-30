@@ -13,7 +13,7 @@
     /// Design: docs/design/host/layout.md#a-motion-layout
     @MainActor
     public static func size<Child: LayoutChild>(
-        of items: [Child], padding: Insets, width offered: Double?, motionLayout: Bool = false,
+        of items: [Child], padding: Insets, width offered: Double?, height offeredHeight: Double? = nil, motionLayout: Bool = false,
         program: (@MainActor (_ width: Double?) -> Size?)? = nil
     ) -> Size {
         let inner = offered.map { max(0, $0 - padding.start - padding.end) }
@@ -23,11 +23,12 @@
                 width: padding.start + padding.end + own.width, height: padding.top + padding.bottom + own.height)
         }
 
+        let innerHeight = offeredHeight.map { max(0, $0 - padding.top - padding.bottom) }
         var width = 0.0
         var height = 0.0
 
         for item in items where item.isShown {
-            let needs = room(for: item, width: inner)
+            let needs = room(for: item, width: inner, height: innerHeight)
             width = max(width, needs.width)
             height = max(height, needs.height)
         }
@@ -68,19 +69,21 @@
     /// The room one child needs at its natural size: where its area ends, or as much as leaves its share
     /// of the room enough for it.
     @MainActor
-    private static func room<Child: LayoutChild>(for item: Child, width offered: Double?) -> Size {
+    private static func room<Child: LayoutChild>(for item: Child, width offered: Double?, height offeredHeight: Double?) -> Size {
         let margin = item.values.margin
         switch item.values.area {
         case .absolute(let area)?:
             return Size(width: max(0, area.x + area.width), height: max(0, area.y + area.height))
         case .proportional(let area)?:
             let (width, height) = (area.width, area.height)
-            let natural = item.size(offered: offered.map { max(0, $0 * width - margin.start - margin.end) })
+            let natural = item.size(offered: offered.map { max(0, $0 * width - margin.start - margin.end) },
+                height: offeredHeight.map { max(0, $0 * height - margin.top - margin.bottom) })
             return Size(
                 width: width > 0 ? (natural.width + margin.start + margin.end) / width : 0,
                 height: height > 0 ? (natural.height + margin.top + margin.bottom) / height : 0)
         case nil:
-            let natural = item.size(offered: offered.map { max(0, $0 - margin.start - margin.end) })
+            let natural = item.size(offered: offered.map { max(0, $0 - margin.start - margin.end) },
+                height: offeredHeight.map { max(0, $0 - margin.top - margin.bottom) })
             return Size(
                 width: natural.width + margin.start + margin.end,
                 height: natural.height + margin.top + margin.bottom)

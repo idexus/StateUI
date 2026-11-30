@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.longPressed: ✓ longPress on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pinchUpdated: ✓ pinch on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.transitionID: ✅
@@ -23,9 +23,6 @@ Ellipse.transitionID: ✅
 Grid.longPressed: ✓ longPress on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.pinchUpdated: ✓ pinch on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.transitionID: ✅
-HStack.longPressed: ✓ longPress on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.pinchUpdated: ✓ pinch on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.transitionID: ✅
 Image.longPressed: ✓ longPress on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.pinchUpdated: ✓ pinch on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.transitionID: ✅
@@ -41,7 +38,7 @@ Link.transitionID: ✅
 Map.longPressed: ✓ longPress on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.pinchUpdated: ✓ pinch on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.transitionID: ✅
-MotionLayout.interaction: ✓ pinch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
+MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.longPressed: ✓ longPress on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.transitionID: ✅
@@ -81,6 +78,9 @@ Spacer.transitionID: ✅
 Spinner.longPressed: ✓ longPress on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.pinchUpdated: ✓ pinch on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.transitionID: ✅
+Stack.longPressed: ✓ longPress on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.pinchUpdated: ✓ pinch on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.transitionID: ✅
 Stepper.longPressed: ✓ longPress on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.pinchUpdated: ✓ pinch on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.transitionID: ✅
@@ -93,7 +93,6 @@ Switch.transitionID: ✅
 Text.longPressed: ✓ longPress on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.pinchUpdated: ✓ pinch on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.transitionID: ✅
-Text.verticalAlignment: ✅
 TextEditor.longPressed: ✓ longPress on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
 TextEditor.pinchUpdated: ✓ pinch on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
 TextEditor.transitionID: ✅
@@ -103,9 +102,6 @@ TextField.transitionID: ✅
 TimePicker.longPressed: ✓ longPress on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.pinchUpdated: ✓ pinch on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.transitionID: ✅
-VStack.longPressed: ✓ longPress on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.pinchUpdated: ✓ pinch on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.transitionID: ✅
 WebView.longPressed: ✓ longPress on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.pinchUpdated: ✓ pinch on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.transitionID: ✅

@@ -3,7 +3,7 @@
 What each release changes for an application and for a host, newest first. A breaking change says how to move
 over. StateUI is before 1.0: a release may break what the one before it promised, and says so here.
 
-## Unreleased
+## 0.9.0 - Unreleased
 
 ### Breaking changes
 
@@ -11,11 +11,18 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside
   its detail or overlay it. Existing `.showsSidebar` bindings, page bars
   and sidebar placement keep their behavior. Rename explicit `SplitPane`
-  annotations to `SidebarViewPart`.
+  annotations to `SidebarViewPane`.
 
-## 0.9.0 - 2026-11-29
-
-### Breaking changes
+- **One stack takes either axis.** Use `Stack(.horizontal) { … }` or
+  `Stack(.vertical) { … }`. The short forms `HStack { … }` and
+  `VStack { … }` return the same type. Change generic constraints on
+  the former `Stack` protocol to `StackElement`. Target `Style<Stack>`
+  and `StyleKey<Stack>`; use `Style<Stack>(orientation: .horizontal)`
+  for a style that applies only to rows.
+- **A wrapped stack inherits its spacing between lines.** Replace stack
+  `.rowSpacing(x)` with `.lineSpacing(x)`. To keep adjacent lines touching
+  when children have a gap, write `.lineSpacing(0)`. Grid row and column
+  spacing keep their meanings.
 
 - **A member's value is a `MemberValue`.** `PropValue` - the value of a property, an event's payload, an act's
   argument and a kept value alike - is `MemberValue`, and a type the host carries says it with `memberValue` and

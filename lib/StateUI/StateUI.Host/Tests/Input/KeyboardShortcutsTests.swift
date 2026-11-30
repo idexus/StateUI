@@ -20,7 +20,7 @@ final class KeyboardShortcutsTests: XCTestCase {
 
     private func mount(_ children: [HostPatch]) -> HostRuntime {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged(children)
         runtime.tree.apply(root, complete: true)
         return runtime

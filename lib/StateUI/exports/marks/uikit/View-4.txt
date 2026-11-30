@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.droppedFileTypes: ✓ dropFiles on Button: the drop interaction's handler told the driver's files, no drag session
 Button.filesDropped: ✓ dropFiles on Button: the drop interaction's handler told the driver's files, no drag session
 Button.horizontalAlignment: ✅
@@ -48,12 +48,6 @@ Grid.interaction: ✓ pressDown on Grid: the view's listening handed the recogni
 Grid.layoutFrameChanged: ✅
 Grid.transitionID: ✅
 Grid.verticalAlignment: ✅
-HStack.droppedFileTypes: ✓ dropFiles on HStack: the drop interaction's handler told the driver's files, no drag session
-HStack.filesDropped: ✓ dropFiles on HStack: the drop interaction's handler told the driver's files, no drag session
-HStack.horizontalAlignment: ✅
-HStack.interaction: ✓ pressDown on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.layoutFrameChanged: ✅
-HStack.verticalAlignment: ✅
 Image.droppedFileTypes: ✓ dropFiles on Image: the drop interaction's handler told the driver's files, no drag session
 Image.filesDropped: ✓ dropFiles on Image: the drop interaction's handler told the driver's files, no drag session
 Image.horizontalAlignment: ✅
@@ -87,7 +81,7 @@ Map.verticalAlignment: ✅
 MotionLayout.droppedFileTypes: ✓ dropFiles on MotionLayout: the drop interaction's handler told the driver's files, no drag session
 MotionLayout.filesDropped: ✓ dropFiles on MotionLayout: the drop interaction's handler told the driver's files, no drag session
 MotionLayout.horizontalAlignment: ✅
-MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.verticalAlignment: ✅
 Path.droppedFileTypes: ✓ dropFiles on Path: the drop interaction's handler told the driver's files, no drag session
@@ -162,6 +156,12 @@ Spinner.horizontalAlignment: ✅
 Spinner.interaction: ✓ pressDown on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.layoutFrameChanged: ✅
 Spinner.verticalAlignment: ✅
+Stack.droppedFileTypes: ✓ dropFiles on Stack: the drop interaction's handler told the driver's files, no drag session
+Stack.filesDropped: ✓ dropFiles on Stack: the drop interaction's handler told the driver's files, no drag session
+Stack.horizontalAlignment: ✅
+Stack.interaction: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.layoutFrameChanged: ✅
+Stack.verticalAlignment: ✅
 Stepper.droppedFileTypes: ✓ dropFiles on Stepper: the drop interaction's handler told the driver's files, no drag session
 Stepper.filesDropped: ✓ dropFiles on Stepper: the drop interaction's handler told the driver's files, no drag session
 Stepper.horizontalAlignment: ✅
@@ -204,13 +204,6 @@ TimePicker.horizontalAlignment: ✅
 TimePicker.interaction: ✓ pressDown on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.layoutFrameChanged: ✅
 TimePicker.verticalAlignment: ✅
-VStack.droppedFileTypes: ✓ dropFiles on VStack: the drop interaction's handler told the driver's files, no drag session
-VStack.filesDropped: ✓ dropFiles on VStack: the drop interaction's handler told the driver's files, no drag session
-VStack.horizontalAlignment: ✅
-VStack.interaction: ✓ pressDown on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.layoutFrameChanged: ✅
-VStack.transitionID: ✅
-VStack.verticalAlignment: ✅
 WebView.droppedFileTypes: ✓ dropFiles on WebView: the drop interaction's handler told the driver's files, no drag session
 WebView.filesDropped: ✓ dropFiles on WebView: the drop interaction's handler told the driver's files, no drag session
 WebView.horizontalAlignment: ✅

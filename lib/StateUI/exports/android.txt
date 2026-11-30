@@ -78,18 +78,6 @@ Grid
   rows
   shape
   stroke
-HStack
-  clipsContent
-  ignoresInput
-  letsInputThrough
-  lineAlignment
-  lineWidth
-  padding
-  rowSpacing
-  shape
-  spacing
-  stroke
-  wraps
 Image
   contentMode
   source
@@ -254,6 +242,19 @@ Spacer
 Spinner
   isAnimating
   tint
+Stack
+  clipsContent
+  ignoresInput
+  letsInputThrough
+  lineAlignment
+  lineSpacing
+  lineWidth
+  orientation
+  padding
+  shape
+  spacing
+  stroke
+  wraps
 Stepper
   maximum
   minimum
@@ -354,15 +355,6 @@ TimePicker
   closed()
   opened()
   timeChanged()
-VStack
-  clipsContent
-  ignoresInput
-  letsInputThrough
-  lineWidth
-  padding
-  shape
-  spacing
-  stroke
 WebView
   source
   userAgent

@@ -45,7 +45,7 @@ final class TravelingPropertiesTests: XCTestCase {
     /// plane does - and where it turns about arrives at once.
     func testEveryTurnScaleAndShiftOfADrawingTravels() {
         let moving = MountedElement.transformProperties.subtracting([.pivotX, .pivotY])
-        for type: NodeType in [.text, .rectangle, .vStack, .button, .image] {
+        for type: NodeType in [.text, .rectangle, .stack, .button, .image] {
             for property in moving.sorted(by: { $0.name < $1.name }) {
                 XCTAssertTrue(TravelingProperties.presents(property, on: type), "\(property.name) on \(type.name)")
             }
@@ -60,6 +60,6 @@ final class TravelingPropertiesTests: XCTestCase {
         XCTAssertFalse(TravelingProperties.presents(.padding, on: .text, atRest: atRest))
         XCTAssertFalse(TravelingProperties.presents(.background, on: .text, atRest: atRest))
         XCTAssertTrue(TravelingProperties.presents(.textColor, on: .text, atRest: atRest))
-        XCTAssertTrue(TravelingProperties.presents(.padding, on: .vStack, atRest: atRest))
+        XCTAssertTrue(TravelingProperties.presents(.padding, on: .stack, atRest: atRest))
     }
 }

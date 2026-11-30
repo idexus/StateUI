@@ -1,4 +1,4 @@
-# revision 33.1
+# revision 34.1
 Button.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -263,39 +263,6 @@ Grid.translationX: ✓ read translationX of Grid: the host's own transform: GTK 
 Grid.translationY: ✓ read translationY of Grid: the host's own transform: GTK reads back no part of one
 Grid.width: ✅
 Grid.zIndex: ✅
-HStack.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
-HStack.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
-HStack.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-HStack.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
-HStack.accessibilityHint: ✅
-HStack.accessibilityLabel: ✅
-HStack.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
-HStack.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
-HStack.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
-HStack.height: ✅
-HStack.ignoresInput: ✅
-HStack.isVisible: ✅
-HStack.layoutDirection: ✅
-HStack.layoutFrame: ✅
-HStack.maximumHeight: ✅
-HStack.maximumWidth: ✅
-HStack.minimumHeight: ✅
-HStack.minimumWidth: ✅
-HStack.opacity: ✅
-HStack.pivotX: ✓ read pivotX of HStack: the host's own transform: GTK reads back no part of one
-HStack.pivotY: ✓ read pivotY of HStack: the host's own transform: GTK reads back no part of one
-HStack.presentationFrame: ✅
-HStack.rotation: ✓ read rotation of HStack: the host's own transform: GTK reads back no part of one
-HStack.rotationX: ✓ read rotationX of HStack: the host's own transform: GTK reads back no part of one
-HStack.rotationY: ✓ read rotationY of HStack: the host's own transform: GTK reads back no part of one
-HStack.scale: ✓ read scale of HStack: the host's own transform: GTK reads back no part of one
-HStack.scaleX: ✓ read scaleX of HStack: the host's own transform: GTK reads back no part of one
-HStack.scaleY: ✓ read scaleY of HStack: the host's own transform: GTK reads back no part of one
-HStack.tooltip: ✅
-HStack.translationX: ✓ read translationX of HStack: the host's own transform: GTK reads back no part of one
-HStack.translationY: ✓ read translationY of HStack: the host's own transform: GTK reads back no part of one
-HStack.width: ✅
-HStack.zIndex: ✅
 Image.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Image.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Image.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -890,6 +857,39 @@ Spinner.translationX: ✓ read translationX of Spinner: the host's own transform
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform: GTK reads back no part of one
 Spinner.width: ✅
 Spinner.zIndex: ✅
+Stack.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
+Stack.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
+Stack.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
+Stack.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Stack.accessibilityHint: ✅
+Stack.accessibilityLabel: ✅
+Stack.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
+Stack.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
+Stack.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
+Stack.height: ✅
+Stack.ignoresInput: ✅
+Stack.isVisible: ✅
+Stack.layoutDirection: ✅
+Stack.layoutFrame: ✅
+Stack.maximumHeight: ✅
+Stack.maximumWidth: ✅
+Stack.minimumHeight: ✅
+Stack.minimumWidth: ✅
+Stack.opacity: ✅
+Stack.pivotX: ✓ read pivotX of Stack: the host's own transform: GTK reads back no part of one
+Stack.pivotY: ✓ read pivotY of Stack: the host's own transform: GTK reads back no part of one
+Stack.presentationFrame: ✅
+Stack.rotation: ✓ read rotation of Stack: the host's own transform: GTK reads back no part of one
+Stack.rotationX: ✓ read rotationX of Stack: the host's own transform: GTK reads back no part of one
+Stack.rotationY: ✓ read rotationY of Stack: the host's own transform: GTK reads back no part of one
+Stack.scale: ✓ read scale of Stack: the host's own transform: GTK reads back no part of one
+Stack.scaleX: ✓ read scaleX of Stack: the host's own transform: GTK reads back no part of one
+Stack.scaleY: ✓ read scaleY of Stack: the host's own transform: GTK reads back no part of one
+Stack.tooltip: ✅
+Stack.translationX: ✓ read translationX of Stack: the host's own transform: GTK reads back no part of one
+Stack.translationY: ✓ read translationY of Stack: the host's own transform: GTK reads back no part of one
+Stack.width: ✅
+Stack.zIndex: ✅
 Stepper.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Stepper.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Stepper.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -1121,39 +1121,6 @@ TimePicker.translationX: ✓ read translationX of TimePicker: the host's own tra
 TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform: GTK reads back no part of one
 TimePicker.width: ✅
 TimePicker.zIndex: ✅
-VStack.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
-VStack.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
-VStack.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-VStack.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
-VStack.accessibilityHint: ✅
-VStack.accessibilityLabel: ✅
-VStack.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
-VStack.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
-VStack.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
-VStack.height: ✅
-VStack.ignoresInput: ✅
-VStack.isVisible: ✅
-VStack.layoutDirection: ✅
-VStack.layoutFrame: ✅
-VStack.maximumHeight: ✅
-VStack.maximumWidth: ✅
-VStack.minimumHeight: ✅
-VStack.minimumWidth: ✅
-VStack.opacity: ✅
-VStack.pivotX: ✓ read pivotX of VStack: the host's own transform: GTK reads back no part of one
-VStack.pivotY: ✓ read pivotY of VStack: the host's own transform: GTK reads back no part of one
-VStack.presentationFrame: ✅
-VStack.rotation: ✓ read rotation of VStack: the host's own transform: GTK reads back no part of one
-VStack.rotationX: ✓ read rotationX of VStack: the host's own transform: GTK reads back no part of one
-VStack.rotationY: ✓ read rotationY of VStack: the host's own transform: GTK reads back no part of one
-VStack.scale: ✓ read scale of VStack: the host's own transform: GTK reads back no part of one
-VStack.scaleX: ✓ read scaleX of VStack: the host's own transform: GTK reads back no part of one
-VStack.scaleY: ✓ read scaleY of VStack: the host's own transform: GTK reads back no part of one
-VStack.tooltip: ✅
-VStack.translationX: ✓ read translationX of VStack: the host's own transform: GTK reads back no part of one
-VStack.translationY: ✓ read translationY of VStack: the host's own transform: GTK reads back no part of one
-VStack.width: ✅
-VStack.zIndex: ✅
 WebView.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 WebView.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 WebView.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

@@ -22,9 +22,9 @@ final class SpokenLanguageTests: XCTestCase {
     func testAnElementHoldsTheNearestLanguageAboveIt() throws {
         let runtime = HostRuntime.still()
         runtime.tree.apply(node("window", .window, children: [
-            node("interface", .vStack, language: "pl", children: [
+            node("interface", .stack, language: "pl", children: [
                 node("title", .text),
-                node("document", .vStack, language: "en-GB", children: [node("letter", .text)]),
+                node("document", .stack, language: "en-GB", children: [node("letter", .text)]),
             ]),
             node("beside", .text),
         ]), complete: true)
@@ -46,10 +46,10 @@ final class SpokenLanguageTests: XCTestCase {
             clock: StillClock(), reducesMotion: { false }, makeNative: { NoView(presentsView: !$0.isViewless) },
             log: { _ in })
         runtime.tree.apply(node("window", .window, language: "pl", children: [
-            node("page", .vStack, children: [
+            node("page", .stack, children: [
                 node("title", .text),
-                node("document", .vStack, language: "en", children: [node("letter", .text)]),
-                node("sheet", .sheet, children: [node("sheetPage", .vStack)]),
+                node("document", .stack, language: "en", children: [node("letter", .text)]),
+                node("sheet", .sheet, children: [node("sheetPage", .stack)]),
             ]),
         ]), complete: true)
         let root = try XCTUnwrap(runtime.tree.root)

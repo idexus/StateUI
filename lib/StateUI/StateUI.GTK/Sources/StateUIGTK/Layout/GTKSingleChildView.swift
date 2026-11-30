@@ -13,8 +13,8 @@ class GTKSingleChildView: GTKLayoutView {
     /// The edge the header bar over a page shows while rows go on past its foot, as its frame stands it.
     var barScrollEdge: ScrollEdgeTreatment?
 
-    override func contentSize(width: Double?) -> Size {
-        SingleChildArithmetic.size(of: items.first, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        SingleChildArithmetic.size(of: items.first, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

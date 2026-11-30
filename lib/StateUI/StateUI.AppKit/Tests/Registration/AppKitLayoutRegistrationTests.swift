@@ -15,17 +15,37 @@ import XCTest
 /// placement a binding carries.
 @MainActor
 final class AppKitLayoutRegistrationTests: XCTestCase {
+    func testTurningAStackKeepsItsNativeViewAndChildren() throws {
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
+        stack.children = .arranged([HostPatch(id: .named("child"), type: .button)])
+        host.applyForTesting(tree(stack))
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("stack")) as? AppKitStackView)
+        let child = try XCTUnwrap(host.viewForTesting(id: .named("child")))
+        XCTAssertEqual(view.orientation, .horizontal)
+
+        var turned = HostPatch(id: .named("stack"), type: .stack)
+        turned.properties[StackContract.orientation.token] = Orientation.vertical.memberValue
+        host.applyForTesting(changedTree(turned))
+        XCTAssertTrue(host.viewForTesting(id: .named("stack")) === view)
+        XCTAssertTrue(host.viewForTesting(id: .named("child")) === child)
+        XCTAssertEqual(view.orientation, .vertical)
+    }
+
     /// The registry realizes the stacks and the grid, each with the members it
     /// takes - and claims nothing of the layouts it does not make.
     @MainActor
     func testTheRegistryRealizesTheStacksAndTheGrid() {
         let realization = AppKitRegistrations.registry.realization
 
-        XCTAssertTrue(realization.elements.isSuperset(of: ["VStack", "HStack", "Grid"]))
+        XCTAssertTrue(realization.elements.isSuperset(of: ["Stack", "Grid"]))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "VStack", owner: "Stack", member: "spacing")))
+            HostRealizedMember(element: "Stack", owner: "StackElement", member: "spacing")))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "HStack", owner: "PaddingElement", member: "padding")))
+            HostRealizedMember(element: "Stack", owner: "PaddingElement", member: "padding")))
         XCTAssertTrue(realization.members.contains(
             HostRealizedMember(element: "Grid", owner: "Grid", member: "rows")))
 
@@ -94,8 +114,8 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { host.finish() }
 
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
-        stack.properties[StackContract.spacing.token] = .number(12)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.properties[StackElementContract.spacing.token] = .number(12)
         stack.properties[.padding] = .numbers([4, 8, 12, 16])
         host.applyForTesting(tree(stack))
 
@@ -106,8 +126,8 @@ final class AppKitLayoutRegistrationTests: XCTestCase {
         XCTAssertEqual(native.padding.end, 12)
         XCTAssertEqual(native.padding.bottom, 16)
 
-        var closer = HostPatch(id: .named("stack"), type: .vStack)
-        closer.properties[StackContract.spacing.token] = .number(2)
+        var closer = HostPatch(id: .named("stack"), type: .stack)
+        closer.properties[StackElementContract.spacing.token] = .number(2)
         host.applyForTesting(changedTree(closer))
 
         XCTAssertEqual(native.spacing, 2)

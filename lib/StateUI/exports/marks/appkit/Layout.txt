@@ -1,20 +1,16 @@
-# revision 10.1
+# revision 11.1
 Grid.clipsContent: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: ◐ cannot read letsInputThrough of Grid - AppKit's driver has no path for it yet
-HStack.clipsContent: ✅
-HStack.ignoresSafeArea: ✅
-HStack.layoutBodies: ✅
-HStack.letsInputThrough: ◐ cannot read letsInputThrough of HStack - AppKit's driver has no path for it yet
 MotionLayout.clipsContent: ✅
 MotionLayout.ignoresSafeArea: ✅
 MotionLayout.layoutBodies: ✅
 MotionLayout.letsInputThrough: ◐ cannot read letsInputThrough of MotionLayout - AppKit's driver has no path for it yet
-VStack.clipsContent: ✅
-VStack.ignoresSafeArea: ✅
-VStack.layoutBodies: ✅
-VStack.letsInputThrough: ◐ cannot read letsInputThrough of VStack - AppKit's driver has no path for it yet
+Stack.clipsContent: ✅
+Stack.ignoresSafeArea: ✅
+Stack.layoutBodies: ✅
+Stack.letsInputThrough: ◐ cannot read letsInputThrough of Stack - AppKit's driver has no path for it yet
 ZStack.clipsContent: ✅
 ZStack.ignoresSafeArea: ✅
 ZStack.layoutBodies: ✅

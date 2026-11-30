@@ -108,8 +108,8 @@ final class WinUIScrollView: WinUILayoutView {
         }
     }
 
-    override func contentSize(width: Double?) -> Size {
-        document.contentSize(width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        document.contentSize(width: width, height: height)
     }
 
     /// Measures WinUI's scroller in every pass, as every child is, with no room the way it scrolls: it measures its

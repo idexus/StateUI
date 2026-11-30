@@ -24,14 +24,22 @@ struct AndroidLayoutChild: LayoutChild {
 
     /// The view's size for the width offered it, as the host layer measures a child (`LayoutValues.offer`,
     /// `sized`): a stated width, within its room, is the width it is measured at, so words wrap to it.
-    func size(offered width: Double?) -> Size {
+    func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
+
+    func size(offered width: Double?, height: Double?) -> Size {
         if let held = view.heldWords { return held }
         let widthSpec = values.offer(width).map {
             AndroidViewConstants.spec(
                 values.width == nil ? AndroidViewConstants.atMost : AndroidViewConstants.exactly,
                 AndroidPixels.size($0, density: view.density))
         } ?? AndroidViewConstants.unspecified
-        let measured = view.measure(width: widthSpec, height: AndroidViewConstants.unspecified)
+        let offeredHeight = view is AndroidLayoutView ? values.offerHeight(height) : nil
+        let heightSpec = offeredHeight.map {
+            AndroidViewConstants.spec(
+                values.height == nil ? AndroidViewConstants.atMost : AndroidViewConstants.exactly,
+                AndroidPixels.size($0, density: view.density))
+        } ?? AndroidViewConstants.unspecified
+        let measured = view.measure(width: widthSpec, height: heightSpec)
         return values.sized(
             Size(width: Double(measured.width) / view.density, height: Double(measured.height) / view.density))
     }

@@ -15,7 +15,7 @@ final class GTKMotionTests: XCTestCase {
             XCTAssertTrue(GTKTravelingProperties.presents(.opacity, on: .text))
             XCTAssertTrue(GTKTravelingProperties.presents(.translationX, on: .button))
             XCTAssertTrue(GTKTravelingProperties.presents(.value, on: .slider))
-            XCTAssertTrue(GTKTravelingProperties.presents(StackContract.spacing.token, on: .vStack))
+            XCTAssertTrue(GTKTravelingProperties.presents(StackElementContract.spacing.token, on: .stack))
             XCTAssertFalse(GTKTravelingProperties.presents(.value, on: .text))
             XCTAssertTrue(GTKTravelingProperties.presents(.opacity, on: .switch), "every registered view")
             XCTAssertFalse(GTKTravelingProperties.presents(.opacity, on: .map))
@@ -73,7 +73,7 @@ final class GTKMotionTests: XCTestCase {
             XCTAssertLessThanOrEqual(GTKStyleSheet.ruleCount, rules + 1, "a rule for each color on its way")
             XCTAssertFalse(GTKTravelingProperties.presents(.background, on: .image))
             XCTAssertFalse(GTKTravelingProperties.presents(.tint, on: .checkBox))
-            XCTAssertTrue(GTKTravelingProperties.presents(.background, on: .vStack), "a layout draws its own box")
+            XCTAssertTrue(GTKTravelingProperties.presents(.background, on: .stack), "a layout draws its own box")
         }
     }
 

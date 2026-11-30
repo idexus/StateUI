@@ -9,14 +9,15 @@
     /// The content's natural size for the width offered; a scroller along its width offers none.
     @MainActor
     public static func contentSize<Child: LayoutChild>(
-        of item: Child?, padding: Insets, orientations: Orientations, width offered: Double?
+        of item: Child?, padding: Insets, orientations: Orientations, width offered: Double?, height: Double? = nil
     ) -> Size {
         guard let item else { return .zero }
 
         let values = item.values
         let (across, down) = insets(values.margin, padding)
         let constrained = fitsWidth(orientations) ? offered.map { max(0, $0 - across) } : nil
-        let natural = item.size(offered: constrained)
+        let natural = item.size(offered: constrained,
+            height: orientations.contains(.vertical) ? nil : height.map { max(0, $0 - down) })
         let width = values.horizontal == 3 && values.width == nil ? (constrained ?? natural.width) : natural.width
 
         return Size(width: max(0, width + across), height: max(0, natural.height + down))
@@ -32,7 +33,8 @@
         let values = item.values
         let margin = values.margin
         let (across, down) = insets(margin, padding)
-        let natural = item.size(offered: fitsWidth(orientations) ? max(0, viewport.width - across) : nil)
+        let natural = item.size(offered: fitsWidth(orientations) ? max(0, viewport.width - across) : nil,
+            height: orientations.contains(.vertical) ? nil : max(0, viewport.height - down))
         let document = Size(
             width: orientations.contains(.horizontal)
                 ? max(viewport.width, natural.width + across) : viewport.width,

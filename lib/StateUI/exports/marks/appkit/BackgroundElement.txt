@@ -1,4 +1,4 @@
-# revision 3.1
+# revision 4.1
 Button.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Canvas.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Capsule.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
@@ -7,7 +7,6 @@ ColorPicker.background: ☑️ AppKit paints a color on this view; a brush, a bl
 DatePicker.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Ellipse.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Grid.background: ✅
-HStack.background: ✅
 Image.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 ItemsView.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Line.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
@@ -29,6 +28,7 @@ SidebarView.background: ✅
 Slider.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Spacer.background: ✅
 Spinner.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
+Stack.background: ✅
 Stepper.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Surface.background: ✅
 Switch.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
@@ -41,7 +41,6 @@ TimePicker.background: ☑️ AppKit paints a color on this view; a brush, a blu
 ToolbarButton.background: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarGroup.background: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.background: – The Mac's toolbar draws its items in the Mac's own look.
-VStack.background: ✅
 WebView.background: ☑️ AppKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Window.background: ☑️ A window's glass is drawn as the blur as clear as it is.
 ZStack.background: ✅

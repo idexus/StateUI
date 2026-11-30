@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 10.1
 Button.accessibilityIdentifier: ✅
 Canvas.accessibilityIdentifier: ✅
 Capsule.accessibilityIdentifier: ✅
@@ -7,7 +7,6 @@ ColorPicker.accessibilityIdentifier: – Android has no color picker of its own:
 DatePicker.accessibilityIdentifier: ✅
 Ellipse.accessibilityIdentifier: ✅
 Grid.accessibilityIdentifier: ✅
-HStack.accessibilityIdentifier: ✅
 Image.accessibilityIdentifier: ✅
 ItemsView.accessibilityIdentifier: ✅
 Line.accessibilityIdentifier: ✅
@@ -26,9 +25,11 @@ Rectangle.accessibilityIdentifier: ✅
 ScrollView.accessibilityIdentifier: ✅
 SearchField.accessibilityIdentifier: ✅
 Separator.accessibilityIdentifier: ✅
+SidebarView.accessibilityIdentifier: ✅
 Slider.accessibilityIdentifier: ✅
 Spacer.accessibilityIdentifier: ✅
 Spinner.accessibilityIdentifier: ✅
+Stack.accessibilityIdentifier: ✅
 Stepper.accessibilityIdentifier: ✅
 Surface.accessibilityIdentifier: ✅
 Switch.accessibilityIdentifier: ✅
@@ -39,6 +40,5 @@ TextField.accessibilityIdentifier: ✅
 TimePicker.accessibilityIdentifier: ✅
 ToolbarButton.accessibilityIdentifier: – An Android bar action is a menu entry, which holds no identifier: automation finds it by its title.
 ToolbarToggle.accessibilityIdentifier: – An Android bar action is a menu entry, which holds no identifier: automation finds it by its title.
-VStack.accessibilityIdentifier: ✅
 WebView.accessibilityIdentifier: ✅
 ZStack.accessibilityIdentifier: ✅

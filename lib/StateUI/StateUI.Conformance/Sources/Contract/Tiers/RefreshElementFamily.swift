@@ -134,7 +134,7 @@
         ], needs: [
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             VerdictSubject(RefreshElementContract.refreshRequested, on: element),
-            VerdictSubject(EnabledElementContract.isEnabled, on: element), VerdictSubject(EnabledElementContract.isEnabled, on: "VStack"),
+            VerdictSubject(EnabledElementContract.isEnabled, on: element), VerdictSubject(EnabledElementContract.isEnabled, on: "Stack"),
         ]) { s in
             let enabled = State(wrappedValue: false)
             s.start {

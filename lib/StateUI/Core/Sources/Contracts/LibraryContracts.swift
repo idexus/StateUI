@@ -12,7 +12,7 @@
         VisualElementContract.self,
         ViewContract.self,
         LayoutContract.self,
-        StackContract.self,
+        StackElementContract.self,
         TextInputContract.self,
         ShapeContract.self,
         FilledShapeContract.self,
@@ -63,7 +63,7 @@
         SpinnerContract.self, AnchorContract.self, ApplicationContract.self, BottomViewContract.self,
         ButtonContract.self, ButtonMenuContract.self, CanvasContract.self, CapsuleContract.self, CheckBoxContract.self,
         ColorPickerContract.self, ContextMenuContract.self, DatePickerContract.self,
-        EllipseContract.self, SurfaceContract.self, GridContract.self, HStackContract.self, ImageContract.self,
+        EllipseContract.self, SurfaceContract.self, GridContract.self, ImageContract.self,
         ItemsViewContract.self,
         TextContract.self,
         MotionLayoutContract.self, LineContract.self, LinkContract.self, MapContract.self, MenuBarContract.self,
@@ -78,7 +78,7 @@
         TabViewContract.self, TextEditorContract.self, TextFieldContract.self, TimePickerContract.self,
         TitleViewContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self, ToolbarLabelContract.self,
         ToolbarToggleContract.self,
-        VStackContract.self, WebViewContract.self,
+        StackContract.self, WebViewContract.self,
         WindowContract.self, ZStackContract.self,
     ]
 

@@ -140,12 +140,29 @@ extension ControlDictionary {
             .columnSpacing(12)
             """#),
 
-        (HStackContract.self, #"""
-            HStack {
-                Image("home.png")
-                Text("Home")
+        (StackContract.self, #"""
+            @State var vertical = false
+            @State var name = ""
+            @State var savedName = ""
+
+            // VStack is short for Stack(.vertical).
+            VStack {
+                Switch("Label above field", isOn: $vertical)
+
+                Stack(vertical ? .vertical : .horizontal) {
+                    Text("Name")
+                    TextField($name).placeholder("Full name")
+                }
+                .spacing(8)
+
+                // HStack is short for Stack(.horizontal).
+                HStack {
+                    Button("Save").onClicked { savedName = name }
+                    Button("Revert").onClicked { name = savedName }
+                }
+                .spacing(8)
             }
-            .spacing(8)
+            .spacing(12)
             """#),
 
         (ImageContract.self, #"""
@@ -580,15 +597,6 @@ extension ControlDictionary {
                 }
             """#),
 
-        (VStackContract.self, #"""
-            VStack {
-                Text("One")
-                Text("Two")
-            }
-            .spacing(12)
-            .padding(24)
-            """#),
-
         (WebViewContract.self, #"""
             @Aim(WebView.self) var browser
             @State var canGoBack = false
@@ -686,8 +694,8 @@ extension ControlDictionary {
             .clipsContent(true)
             """#),
 
-        (StackContract.self, #"""
-            HStack {
+        (StackElementContract.self, #"""
+            Stack(.horizontal) {
                 Button("Cancel")
                 Button("Save")
             }

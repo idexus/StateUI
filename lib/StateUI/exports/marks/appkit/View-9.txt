@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.swipeDirections: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.swipeThreshold: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.swiped: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -39,12 +39,6 @@ Grid.swipeThreshold: ✓ pan on Grid: handed to the host's recognizer or handler
 Grid.swiped: ✓ pan on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.tapped: ✓ pressDown on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.transition: ✅
-HStack.swipeDirections: ✓ pan on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.swipeThreshold: ✓ pan on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.swiped: ✓ pan on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.tapped: ✓ pressDown on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.transition: ✅
-HStack.transitionID: ✅
 Image.swipeDirections: ✓ pan on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.swipeThreshold: ✓ pan on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.swiped: ✓ pan on Image: handed to the host's recognizer or handler, no NSEvent sent
@@ -101,8 +95,6 @@ ProgressBar.swipeThreshold: ✓ pan on ProgressBar: handed to the host's recogni
 ProgressBar.swiped: ✓ pan on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.tapped: ✓ pressDown on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.transition: ✅
-Rectangle.layoutFrameChanged: ✅
-Rectangle.presentationFrameChanged: ✅
 Rectangle.swipeDirections: ✓ pan on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.swipeThreshold: ✓ pan on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.swiped: ✓ pan on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
@@ -138,6 +130,12 @@ Spinner.swipeThreshold: ✓ pan on Spinner: handed to the host's recognizer or h
 Spinner.swiped: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.tapped: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.transition: ✅
+Stack.swipeDirections: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.swipeThreshold: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.swiped: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.tapped: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.transition: ✅
+Stack.transitionID: ✅
 Stepper.swipeDirections: ✓ pan on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.swipeThreshold: ✓ pan on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.swiped: ✓ pan on Stepper: handed to the host's recognizer or handler, no NSEvent sent
@@ -173,12 +171,6 @@ TimePicker.swipeThreshold: ✓ pan on TimePicker: handed to the host's recognize
 TimePicker.swiped: ✓ pan on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.tapped: ✓ pressDown on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.transition: ✅
-VStack.swipeDirections: ✓ pan on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.swipeThreshold: ✓ pan on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.swiped: ✓ pan on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.tapped: ✓ pressDown on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.transition: ✅
-VStack.transitionID: ✅
 WebView.swipeDirections: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.swipeThreshold: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.swiped: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
@@ -189,3 +181,4 @@ ZStack.swipeThreshold: ✓ pan on ZStack: handed to the host's recognizer or han
 ZStack.swiped: ✓ pan on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.transition: ✅
+ZStack.transitionID: ✅

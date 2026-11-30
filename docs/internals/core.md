@@ -142,7 +142,7 @@ turns the nodes into the patch.
   [navigation and presentation](../interface/navigation-and-presentation.md))
 - **The tier protocols** (`Tiers/`) - `PropertyContainer`,
   `ModifiableElement`, `ElementView` (a view that is an element, with no
-  `body`), and `VisualElement`, `View`, `Layout`, `Stack`, `Shape` and
+  `body`), and `VisualElement`, `View`, `Layout`, `StackElement`, `Shape` and
   `TextInput`, each with the `…Properties` half a style wears - and **the
   mixin tiers** (`Mixins/`), `TextualElement`, `FontElement`, `TintElement` and
   their kin, offer the modifiers; a protocol's modifiers write the members of
@@ -164,12 +164,12 @@ turns the nodes into the patch.
   [composition and identity](../interface/composition-and-identity.md))
 - **The library's views** - `Controls/` (`Button`, `Slider`, `Picker`, `Map`,
   `WebView` and the rest), `Text/` (`Text`, `TextSpan`, `TextField`,
-  `TextEditor`, `SearchField`), `Layouts/` (`VStack`, `HStack`, `Grid`,
+  `TextEditor`, `SearchField`), `Layouts/` (`Stack`, `Grid`,
   `ZStack`, `ScrollView`), `Shapes/` (`Rectangle`, `Path`, `Canvas` and
   their kin) and `Collections/` (`ItemsView` and its `ItemsSection`s) -
   are each a node written through its contract, most with a `…Properties`
-  protocol of its own; `VStack`, `ZStack`, `Ellipse`, `TextSpan`, `ItemsView`
-  and `MapMarker` have none - `HStack` has `HStackProperties`, its wrapping. *Application.*
+  protocol of its own; `ZStack`, `Ellipse`, `TextSpan`, `ItemsView`
+  and `MapMarker` have none - `Stack` has `StackProperties` for spacing and wrapping. *Application.*
   ([Controls](../design/views/controls.md);
   [controls and input](../interface/controls-and-input.md), [layout](../interface/layout.md))
 - **The composed layouts** - `GeometryReader` and `MotionLayout` (`Layouts/`),
@@ -212,7 +212,7 @@ author's open vocabulary as a `Name`, and absence as `.nothing`.
 | `Gestures/` | `GesturePhase`, `PanUpdate`, `PinchUpdate`, `RotationUpdate`, `ScreenDirection`, `ScreenDirections` | [gestures](../design/types/gestures.md) |
 | `Environment/` | what the host knows - `Device` (`DeviceInfo`, `DeviceDisplay`, `Battery`, `Connectivity`), `UserLocale`, `ApplicationInfo` - their vocabularies and `Theme`; `StandardEnvironment`, internal | [the standard environment](../design/types/environment.md); [environment](../concepts/environment.md) |
 | `Sessions/` | `ApplicationSession`, `SceneSession`, `WindowSession`, their phases | [sessions](../design/types/sessions.md); [applications and sessions](../interface/application-and-sessions.md) |
-| `Controls/` | the vocabularies one control takes: `Orientations`, `ToolbarPosition`, `SidebarViewPart`, `MapMarkerKind` and their kin | [closed vocabularies](../design/types/vocabularies.md) |
+| `Controls/` | the vocabularies one control takes: `Orientations`, `ToolbarPosition`, `SidebarViewPane`, `MapMarkerKind` and their kin | [closed vocabularies](../design/types/vocabularies.md) |
 | `Collections/` | what an `ItemsView` takes: `ItemsEntries`, `ItemsLayout`, `ScrollAlignment`, `SelectionMode` | [items](../design/views/items.md), [closed vocabularies](../design/types/vocabularies.md) |
 | `Files/` | `ChosenFile`, `FileType`: the files the dialogs open and save | [files](../design/core/acts.md#files) |
 | `Network/` | `HTTPRequest`, `HTTPMethod`, `HTTPResponse`: a request the platform's networking sends, and its answer | [requests](../design/core/acts.md#requests) |

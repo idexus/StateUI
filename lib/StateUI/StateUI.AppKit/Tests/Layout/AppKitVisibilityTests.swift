@@ -104,7 +104,7 @@ final class AppKitVisibilityTests: XCTestCase {
         defer { host.finish() }
 
         func rows(firstVisible: Bool) -> HostPatch {
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var first = HostPatch(id: .named("first"), type: .rectangle)
             first.properties = [

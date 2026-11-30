@@ -12,7 +12,7 @@
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("Surface"), madeOfItsMaterial, takesTheRoomOffered,
-            takesNoRoomAlong("HStack"), takesNoRoomAlong("VStack"),
+            takesNoRoomAlong(.horizontal), takesNoRoomAlong(.vertical),
         ]
     }
 
@@ -73,30 +73,29 @@
     /// In a stack 200 long, a surface stating no length and a box of 20, 8 apart: the surface takes no room along the
     /// stack, so the box stands at 8.
     @MainActor
-    static func takesNoRoomAlong(_ stack: String) -> ConformanceCase {
-        ConformanceCase("\(stack).aSurfaceTakesNoRoomAlongItsStack", proves: [
+    static func takesNoRoomAlong(_ orientation: Orientation) -> ConformanceCase {
+        ConformanceCase("\(orientation).aSurfaceTakesNoRoomAlongItsStack", proves: [
             VerdictSubject(SurfaceContract.self),
         ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
             let last = Received<[Double]>()
             s.start {
                 VStack {
-                    Stacked.stack(stack, spacing: 8) {
-                        [
-                            Surface(.blue),
-                            Rectangle()
-                                .fill(.red)
-                                .width(20)
-                                .height(20)
-                                .onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) },
-                        ]
+                    Stack(orientation) {
+                        Surface(.blue)
+                        Rectangle()
+                            .fill(.red)
+                            .width(20)
+                            .height(20)
+                            .onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
                     }
-                    .width(stack == "HStack" ? 200 : 40)
-                    .height(stack == "HStack" ? 40 : 200)
+                    .spacing(8)
+                    .width(orientation == .horizontal ? 200 : 40)
+                    .height(orientation == .horizontal ? 40 : 200)
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
             }
-            let along = stack == "HStack" ? 0 : 1
+            let along = orientation == .horizontal ? 0 : 1
             s.settle { last.values.last.map(ViewFrameReport.place)?[along] == 8 }
             s.expect(last.values.last.map(ViewFrameReport.place)?[along], 8, "right after the surface and the spacing")
         }

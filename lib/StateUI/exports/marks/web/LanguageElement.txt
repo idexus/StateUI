@@ -1,4 +1,4 @@
-# revision 1.1
+# revision 2.1
 Button.language: ✅
 Canvas.language: ✅
 Capsule.language: ✅
@@ -7,7 +7,6 @@ ColorPicker.language: ✅
 DatePicker.language: ✅
 Ellipse.language: ✅
 Grid.language: ✅
-HStack.language: ✅
 Image.language: ✅
 ItemsView.language: ✅
 Line.language: ✅
@@ -26,6 +25,7 @@ Separator.language: ✅
 Slider.language: ✅
 Spacer.language: ✅
 Spinner.language: ✅
+Stack.language: ✅
 Stepper.language: ✅
 Surface.language: ✅
 Switch.language: ✅
@@ -33,7 +33,6 @@ Text.language: ✅
 TextEditor.language: ✅
 TextField.language: ✅
 TimePicker.language: ✅
-VStack.language: ✅
 WebView.language: ✅
 Window.language: ✅
 ZStack.language: ✅

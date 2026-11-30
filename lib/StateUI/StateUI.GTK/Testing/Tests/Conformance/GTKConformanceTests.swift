@@ -28,7 +28,7 @@ final class GTKConformanceTests: XCTestCase {
     func testDatePicker() { conform(DatePickerFamily.self) }
     func testEllipse() { conform(EllipseFamily.self) }
     func testGrid() { conform(GridFamily.self) }
-    func testHStack() { conform(HStackFamily.self) }
+    func testStack() { conform(StackFamily.self) }
     func testImage() { conform(ImageFamily.self) }
     func testText() { conform(TextFamily.self) }
     func testLine() { conform(LineFamily.self) }
@@ -48,7 +48,6 @@ final class GTKConformanceTests: XCTestCase {
     func testTextEditor() { conform(TextEditorFamily.self) }
     func testTextField() { conform(TextFieldFamily.self) }
     func testTimePicker() { conform(TimePickerFamily.self) }
-    func testVStack() { conform(VStackFamily.self) }
     func testWebView() { conform(WebViewFamily.self) }
     func testZStack() { conform(ZStackFamily.self) }
     func testApplication() { conform(ApplicationFamily.self) }
@@ -83,7 +82,7 @@ final class GTKConformanceTests: XCTestCase {
     func testVisualElement() { conform(VisualElementFamily.self) }
     func testView() { conform(ViewFamily.self) }
     func testLayout() { conform(LayoutFamily.self) }
-    func testStack() { conform(StackFamily.self) }
+    func testStackElement() { conform(StackElementFamily.self) }
     func testTextInput() { conform(TextInputFamily.self) }
     func testShape() { conform(ShapeFamily.self) }
     func testFilledShape() { conform(FilledShapeFamily.self) }

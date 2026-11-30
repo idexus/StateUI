@@ -7,7 +7,7 @@ import XCTest
 
 /// Whether the board below shows its detail, else its deck; the board's scope, which changes are aimed at.
 @MainActor private let detailShown = State(wrappedValue: false)
-@MainActor private let cardBoardScope = Aim(VStack.self)
+@MainActor private let cardBoardScope = Aim(Stack.self)
 
 /// Whether the one item of the deck below shows its large view, else its small one.
 @MainActor private let itemDetailed = State(wrappedValue: false)
@@ -136,14 +136,14 @@ final class SharedPresentationsTests: XCTestCase {
 
         /// A stack of `id` holding `children`.
         static func holder(_ id: String, _ children: [HostPatch]) -> HostPatch {
-            var patch = HostPatch(id: .named(id), type: .vStack)
+            var patch = HostPatch(id: .named(id), type: .stack)
             patch.children = .arranged(children)
             return patch
         }
 
         /// Says the scope's children, whole the first time.
         func show(_ children: [HostPatch], complete: Bool = false) {
-            var root = HostPatch(id: .named("root"), type: .vStack)
+            var root = HostPatch(id: .named("root"), type: .stack)
             root.children = .arranged(children)
             tree.apply(root, complete: complete)
             (self.root.native as? NoView)?.frame = [0, 0, 300, 400, 10, 20, 10, 20]
@@ -880,7 +880,7 @@ final class SharedPresentationsTests: XCTestCase {
         let card = try XCTUnwrap(element("card 5"))
         XCTAssertEqual(card.parent?.parent?.type, .motionLayout, "the card stands in its holder in the layout")
         let board = try XCTUnwrap(card.parent?.parent?.parent)
-        XCTAssertEqual(board.type, .vStack, "the board holding the deck and its detail")
+        XCTAssertEqual(board.type, .stack, "the board holding the deck and its detail")
         (board.native as? NoView)?.frame = [0, 0, 300, 400, 10, 20, 10, 20]
         (card.native as? NoView)?.frame = [40, 40, 40, 40, 50, 60, 50, 60]
 

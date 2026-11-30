@@ -157,7 +157,8 @@ final class AppKitContainerTests: XCTestCase {
             .fontSize: .number(13),
             .padding: .numbers([14, 8, 14, 8]),
         ]
-        var stack = HostPatch(id: .named("stack"), type: .hStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
         stack.children = .arranged([label])
         host.applyForTesting(tree(stack))
 
@@ -183,12 +184,12 @@ final class AppKitContainerTests: XCTestCase {
             .text: .string(String(repeating: "A line that must wrap inside its card. ", count: 8)),
             .fontSize: .number(13),
         ]
-        var innerStack = HostPatch(id: .named("inner"), type: .vStack)
+        var innerStack = HostPatch(id: .named("inner"), type: .stack)
         innerStack.properties[.padding] = .numbers([16, 16, 16, 16])
         innerStack.children = .arranged([label])
         var frame = HostPatch(id: .named("frame"), type: .zStack)
         frame.children = .arranged([innerStack])
-        var outerStack = HostPatch(id: .named("outer"), type: .vStack)
+        var outerStack = HostPatch(id: .named("outer"), type: .stack)
         outerStack.children = .arranged([frame])
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.properties[.orientations] = .enumeration(Orientations.vertical.rawValue)
@@ -215,7 +216,7 @@ final class AppKitContainerTests: XCTestCase {
         var frame = HostPatch(id: .named("frame"), type: .zStack)
         frame.properties[VisualElementContract.height.token] = .number(90)
         frame.driven = .replace([VisualElementContract.height.token: attachment])
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([frame])
         host.applyForTesting(stack)
 
@@ -263,7 +264,7 @@ final class AppKitContainerTests: XCTestCase {
             VisualElementContract.width.token: .number(-1),
             VisualElementContract.height.token: .number(-1),
         ]
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([label])
         host.applyForTesting(tree(stack))
 
@@ -292,7 +293,7 @@ final class AppKitContainerTests: XCTestCase {
             VisualElementContract.minimumWidth.token: .number(100),
             VisualElementContract.maximumWidth.token: .number(120),
         ]
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([label])
         host.applyForTesting(tree(stack))
 
@@ -317,7 +318,7 @@ final class AppKitContainerTests: XCTestCase {
             .text: .string("Maximum"),
             VisualElementContract.maximumWidth.token: .number(80),
         ]
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([label])
         host.applyForTesting(tree(stack))
 
@@ -334,20 +335,21 @@ final class AppKitContainerTests: XCTestCase {
     /// layout: the child keeps its size and stands in the middle of its slot.
     @MainActor
     func testAnExplicitSizeWinsOverFillAndStandsInTheMiddleOfItsSlot() throws {
-        let expected: [(NodeType, NSPoint)] = [
-            (.vStack, NSPoint(x: 128, y: 0)),
-            (.hStack, NSPoint(x: 0, y: 40)),
-            (.zStack, NSPoint(x: 128, y: 40)),
-            (.grid, NSPoint(x: 128, y: 40)),
-            (.scrollView, NSPoint(x: 128, y: 40)),
+        let expected: [(NodeType, Orientation?, NSPoint)] = [
+            (.stack, .vertical, NSPoint(x: 128, y: 0)),
+            (.stack, .horizontal, NSPoint(x: 0, y: 40)),
+            (.zStack, nil, NSPoint(x: 128, y: 40)),
+            (.grid, nil, NSPoint(x: 128, y: 40)),
+            (.scrollView, nil, NSPoint(x: 128, y: 40)),
         ]
 
-        for (container, origin) in expected {
+        for (container, orientation, origin) in expected {
             let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { host.finish() }
             var box = HostPatch(id: .named("box"), type: .rectangle)
             box.properties = [VisualElementContract.width.token: .number(44), VisualElementContract.height.token: .number(20)]
             var layout = HostPatch(id: .named("layout"), type: container)
+            if let orientation { layout.properties[StackContract.orientation.token] = orientation.memberValue }
             layout.children = .arranged([box])
             host.applyForTesting(tree(layout))
 
@@ -370,7 +372,7 @@ final class AppKitContainerTests: XCTestCase {
             .text: .string("Minimum"),
             VisualElementContract.minimumHeight.token: .number(44),
         ]
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([label])
         host.applyForTesting(tree(stack))
 
@@ -391,7 +393,7 @@ final class AppKitContainerTests: XCTestCase {
     /// in a stack stands where it would have stood.
     @MainActor
     func testAnInvisibleChildIsHiddenAndTakesNoRoom() throws {
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([
             box("first", [VisualElementContract.height.token: .number(10)]),
             box("hidden", [VisualElementContract.height.token: .number(10), .isVisible: .bool(false)]),
@@ -414,8 +416,8 @@ final class AppKitContainerTests: XCTestCase {
         func sized(_ width: Double, _ properties: [PropertyKey: MemberValue]) -> [PropertyKey: MemberValue] {
             properties.merging([VisualElementContract.width.token: .number(width), VisualElementContract.height.token: .number(10)]) { $1 }
         }
-        var column = HostPatch(id: .named("column"), type: .vStack)
-        column.properties = [.padding: .numbers([10, 8, 12, 6]), StackContract.spacing.token: .number(4)]
+        var column = HostPatch(id: .named("column"), type: .stack)
+        column.properties = [.padding: .numbers([10, 8, 12, 6]), StackElementContract.spacing.token: .number(4)]
         column.children = .arranged([
             box("start", sized(30, [
                 .margin: .numbers([5, 2, 0, 3]),
@@ -424,7 +426,8 @@ final class AppKitContainerTests: XCTestCase {
             box("end", sized(30, [.horizontalAlignment: .enumeration(Alignment.end.rawValue)])),
             box("center", sized(30, [.horizontalAlignment: .enumeration(Alignment.center.rawValue)])),
         ])
-        var row = HostPatch(id: .named("row"), type: .hStack)
+        var row = HostPatch(id: .named("row"), type: .stack)
+        row.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
         row.properties[.padding] = .numbers([6, 4, 6, 4])
         row.children = .arranged([
             box("bottom", sized(10, [
@@ -556,11 +559,12 @@ final class AppKitContainerTests: XCTestCase {
     @MainActor
     func testARowRightToLeftFillsFromTheRightAndFollowsItsParentsTurn() throws {
         func outer(_ direction: LayoutDirection, arranging: Bool) -> HostPatch {
-            var outer = HostPatch(id: .named("outer"), type: .vStack)
+            var outer = HostPatch(id: .named("outer"), type: .stack)
             outer.properties = [.layoutDirection: .enumeration(direction.rawValue)]
             guard arranging else { return outer }
-            var row = HostPatch(id: .named("row"), type: .hStack)
-            row.properties = [.padding: .numbers([6, 0, 2, 0]), StackContract.spacing.token: .number(4)]
+            var row = HostPatch(id: .named("row"), type: .stack)
+            row.properties = [.padding: .numbers([6, 0, 2, 0]), StackElementContract.spacing.token: .number(4)]
+            row.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
             row.children = .arranged([
                 box("first", [VisualElementContract.width.token: .number(30), VisualElementContract.height.token: .number(10)]),
                 box("second", [VisualElementContract.width.token: .number(10), VisualElementContract.height.token: .number(10)]),
@@ -585,7 +589,7 @@ final class AppKitContainerTests: XCTestCase {
     /// stops it where it would fill.
     @MainActor
     func testAMinimumRaisesAndAMaximumStopsAStacksChild() throws {
-        var column = HostPatch(id: .named("column"), type: .vStack)
+        var column = HostPatch(id: .named("column"), type: .stack)
         column.children = .arranged([
             box("raised", [
                 VisualElementContract.height.token: .number(10),
@@ -594,7 +598,8 @@ final class AppKitContainerTests: XCTestCase {
             ]),
             box("stopped", [VisualElementContract.height.token: .number(10), VisualElementContract.maximumWidth.token: .number(60)]),
         ])
-        var row = HostPatch(id: .named("row"), type: .hStack)
+        var row = HostPatch(id: .named("row"), type: .stack)
+        row.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
         row.children = .arranged([
             box("tall", [
                 VisualElementContract.width.token: .number(10),

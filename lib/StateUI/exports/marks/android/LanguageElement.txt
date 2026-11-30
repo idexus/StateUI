@@ -1,4 +1,4 @@
-# revision 1.1
+# revision 2.1
 Button.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 Canvas.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Capsule.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
@@ -7,7 +7,6 @@ ColorPicker.language: – Android has no color picker of its own: neither the pl
 DatePicker.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 Ellipse.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Grid.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
-HStack.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Image.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 ItemsView.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Line.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
@@ -26,6 +25,7 @@ Separator.language: – Android gives a view no language of its own: TalkBack re
 Slider.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Spacer.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Spinner.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
+Stack.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Stepper.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Surface.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Switch.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
@@ -33,7 +33,6 @@ Text.language: ☑️ Android sets the words by it - their breaks, hyphens and t
 TextEditor.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 TextField.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 TimePicker.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
-VStack.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 WebView.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Window.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 ZStack.language: – Android gives a view no language of its own: TalkBack reads it in the system's.

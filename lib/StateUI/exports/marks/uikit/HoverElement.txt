@@ -1,4 +1,4 @@
-# revision 2.1
+# revision 3.1
 Button.pointerEntered: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerExited: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Canvas.pointerEntered: ✓ hover on Canvas: the view's listening handed the recognizer's states, no touch sent
@@ -15,8 +15,6 @@ Ellipse.pointerEntered: ✓ hover on Ellipse: the view's listening handed the re
 Ellipse.pointerExited: ✓ hover on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Grid.pointerEntered: ✓ hover on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.pointerExited: ✓ hover on Grid: the view's listening handed the recognizer's states, no touch sent
-HStack.pointerEntered: ✓ hover on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.pointerExited: ✓ hover on HStack: the view's listening handed the recognizer's states, no touch sent
 Image.pointerEntered: ✓ hover on Image: the view's listening handed the recognizer's states, no touch sent
 Image.pointerExited: ✓ hover on Image: the view's listening handed the recognizer's states, no touch sent
 ItemsView.pointerEntered: ✓ hover on ItemsView: the view's listening handed the recognizer's states, no touch sent
@@ -53,6 +51,8 @@ Spacer.pointerEntered: ✓ hover on Spacer: the view's listening handed the reco
 Spacer.pointerExited: ✓ hover on Spacer: the view's listening handed the recognizer's states, no touch sent
 Spinner.pointerEntered: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.pointerExited: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
+Stack.pointerEntered: ✓ hover on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.pointerExited: ✓ hover on Stack: the view's listening handed the recognizer's states, no touch sent
 Stepper.pointerEntered: ✓ hover on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.pointerExited: ✓ hover on Stepper: the view's listening handed the recognizer's states, no touch sent
 Surface.pointerEntered: ✓ hover on Surface: the view's listening handed the recognizer's states, no touch sent
@@ -73,8 +73,6 @@ ToolbarGroup.pointerEntered: – A bar's items stand in the system's own look.
 ToolbarGroup.pointerExited: – A bar's items stand in the system's own look.
 ToolbarToggle.pointerEntered: – A bar's items stand in the system's own look.
 ToolbarToggle.pointerExited: – A bar's items stand in the system's own look.
-VStack.pointerEntered: ✓ hover on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.pointerExited: ✓ hover on VStack: the view's listening handed the recognizer's states, no touch sent
 WebView.pointerEntered: ✓ hover on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.pointerExited: ✓ hover on WebView: the view's listening handed the recognizer's states, no touch sent
 ZStack.pointerEntered: ✓ hover on ZStack: the view's listening handed the recognizer's states, no touch sent

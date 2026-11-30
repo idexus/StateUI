@@ -100,7 +100,7 @@ final class PageBarTests: XCTestCase {
         XCTAssertNotNil(toolbar.children[0].events?["clicked"])
 
         let undo = label.children[1]
-        XCTAssertEqual(undo.properties["pane"], .enumeration(0), "SidebarViewPart.sidebar")
+        XCTAssertEqual(undo.properties["pane"], .enumeration(0), "SidebarViewPane.sidebar")
         XCTAssertEqual(undo.properties["position"], .enumeration(1), "ToolbarPosition.start")
         XCTAssertEqual(undo.properties["ToolbarGroup.order"], .number(1))
         XCTAssertEqual(undo.properties["hidesWithSidebar"], .bool(true))

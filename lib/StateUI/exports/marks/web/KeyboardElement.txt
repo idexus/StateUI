@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.keyPressed: ✅
 Button.keysTaken: ✅
 CheckBox.keyPressed: ✅
@@ -9,8 +9,6 @@ DatePicker.keyPressed: ✅
 DatePicker.keysTaken: ✅
 Grid.keyPressed: ✅
 Grid.keysTaken: ✅
-HStack.keyPressed: ✅
-HStack.keysTaken: ✅
 ItemsView.keyPressed: ✅
 ItemsView.keysTaken: ✅
 Link.keyPressed: ✅
@@ -25,6 +23,8 @@ SearchField.keyPressed: ✅
 SearchField.keysTaken: ✅
 Slider.keyPressed: ✅
 Slider.keysTaken: ✅
+Stack.keyPressed: ✅
+Stack.keysTaken: ✅
 Stepper.keyPressed: ✅
 Stepper.keysTaken: ✅
 Switch.keyPressed: ✅
@@ -35,8 +35,6 @@ TextField.keyPressed: ✅
 TextField.keysTaken: ✅
 TimePicker.keyPressed: ✅
 TimePicker.keysTaken: ✅
-VStack.keyPressed: ✅
-VStack.keysTaken: ✅
 WebView.keyPressed: ✅
 WebView.keysTaken: ✅
 ZStack.keyPressed: ✅

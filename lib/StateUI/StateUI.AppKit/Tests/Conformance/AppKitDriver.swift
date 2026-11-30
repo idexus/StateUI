@@ -47,19 +47,17 @@ final class AppKitDriver: HostDriver {
                     "StateUI draws a shape in its view's draw(_:), which holds none of its \(member); its drawing proves it"
             }
         }
-        for box in ["Surface", "Grid", "HStack", "Spacer", "VStack", "ZStack"] {
+        for box in ["Surface", "Grid", "Stack", "Spacer", "ZStack"] {
             for member in ["stroke", "lineWidth", "shape"] {
                 none["read \(member) of \(box)"] =
                     "StateUI draws a box in its view's draw(_:), which holds none of its \(member); its drawing proves it"
             }
         }
-        for layout in ["Grid", "HStack", "VStack", "ZStack", "ScrollView"] {
+        for layout in ["Grid", "Stack", "ZStack", "ScrollView"] {
             none["read padding of \(layout)"] =
                 "AppKit's view places its children where StateUI's layout says; their frames prove it"
         }
-        for stack in ["HStack", "VStack"] {
-            none["read spacing of \(stack)"] = "AppKit's view places its children where StateUI's layout says; their frames prove it"
-        }
+        none["read spacing of Stack"] = "AppKit's view places its children where StateUI's layout says; their frames prove it"
         return none
     }
 

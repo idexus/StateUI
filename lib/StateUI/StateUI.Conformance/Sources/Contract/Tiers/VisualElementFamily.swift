@@ -49,7 +49,7 @@
             let laidOut: [ConformanceCase] = layouts.contains(element)
                 ? [disablingItsBranch(element), directingItsChild(element)] : []
             let boxed: [ConformanceCase] = boxes.contains(element) ? [blurredOrGlass(element)] : []
-            let material: [ConformanceCase] = element == "VStack" ? [followsAMaterial] : []
+            let material: [ConformanceCase] = element == "Stack" ? [followsAMaterial] : []
             let transformed: [ConformanceCase] = element == "Rectangle"
                 ? [placedUnderATransform, reachedWhereDrawn, deafWhileFading] : []
             return held + answered + laidOut + boxed + boxFilled(element) + material + transformed
@@ -155,12 +155,12 @@
     /// The views whose only answer to the hand is the View tier's gestures: what disabling one stops is what it hears
     /// of them.
     static let answeringByGestures: Set<String> = [
-        "Spinner", "Capsule", "Ellipse", "Surface", "Grid", "HStack", "Image", "Line", "Path", "Polygon",
-        "Polyline", "ProgressBar", "Rectangle", "Spacer", "Text", "VStack", "ZStack",
+        "Spinner", "Capsule", "Ellipse", "Surface", "Grid", "Stack", "Image", "Line", "Path", "Polygon",
+        "Polyline", "ProgressBar", "Rectangle", "Spacer", "Text", "ZStack",
     ]
 
     /// The layouts, a spacer and a surface drawing their own box, whose background may be a blur or glass.
-    static let boxes: Set<String> = ["Surface", "Grid", "HStack", "MotionLayout", "Spacer", "VStack", "ZStack"]
+    static let boxes: Set<String> = ["Surface", "Grid", "Stack", "MotionLayout", "Spacer", "ZStack"]
 
     /// A box's background is the blur the tree gives it and then the glass it changes it to - or what stands in for
     /// the glass, the blur as clear as it is, whose color a host that blurs nothing paints.
@@ -191,8 +191,8 @@
     /// A box's background follows the material state handed to it as `$x` - a material's channel.
     @MainActor
     static var followsAMaterial: ConformanceCase {
-        ConformanceCase("VStack.background.followsAMaterialState", proves: [
-            VerdictSubject(BackgroundElementContract.background, on: "VStack"),
+        ConformanceCase("Stack.background.followsAMaterialState", proves: [
+            VerdictSubject(BackgroundElementContract.background, on: "Stack"),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let (first, second) = (Material.color(Color(hex: 0x0F766E)), Material.color(Color(hex: 0x512BD4)))
             let value = State(wrappedValue: first)
@@ -262,7 +262,7 @@
     }
 
     /// The views holding others: their `isEnabled` is their branch's, and they lay their child out in their direction.
-    static let layouts: Set<String> = ["Grid", "HStack", "MotionLayout", "ScrollView", "VStack", "ZStack"]
+    static let layouts: Set<String> = ["Grid", "Stack", "MotionLayout", "ScrollView", "ZStack"]
 
     /// A view is shown or not as the tree says, and hides when the tree says so.
     @MainActor

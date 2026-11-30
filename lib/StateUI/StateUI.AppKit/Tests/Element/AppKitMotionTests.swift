@@ -112,13 +112,13 @@ final class AppKitMotionTests: XCTestCase {
             reducesMotion: { false })
         defer { host.finish() }
 
-        host.applyForTesting(HostPatch(id: .named("stack"), type: .vStack))
+        host.applyForTesting(HostPatch(id: .named("stack"), type: .stack))
 
-        var changed = HostPatch(id: .named("stack"), type: .vStack)
+        var changed = HostPatch(id: .named("stack"), type: .stack)
         changed.properties[.padding] = .numbers([20, 40, 60, 80])
-        changed.properties[StackContract.spacing.token] = .number(10)
+        changed.properties[StackElementContract.spacing.token] = .number(10)
         changed.describedMotions[.padding] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
-        changed.describedMotions[StackContract.spacing.token] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
+        changed.describedMotions[StackElementContract.spacing.token] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
         host.applyForTesting(changed)
 
         let stack = try XCTUnwrap(
@@ -151,9 +151,9 @@ final class AppKitMotionTests: XCTestCase {
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties[.opacity] = .number(0)
         label.properties[.translationX] = .number(0)
-        var initial = HostPatch(id: .named("stack"), type: .vStack)
+        var initial = HostPatch(id: .named("stack"), type: .stack)
         initial.properties[.padding] = .numbers([0, 0, 0, 0])
-        initial.properties[StackContract.spacing.token] = .number(0)
+        initial.properties[StackElementContract.spacing.token] = .number(0)
         initial.children = .arranged([label])
         host.applyForTesting(initial)
 
@@ -163,11 +163,11 @@ final class AppKitMotionTests: XCTestCase {
         movingLabel.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
         movingLabel.describedMotions[.translationX] = HostDescribedMotion(
             law: .eased(.milliseconds(200), curve: .linear))
-        var moving = HostPatch(id: .named("stack"), type: .vStack)
+        var moving = HostPatch(id: .named("stack"), type: .stack)
         moving.properties[.padding] = .numbers([20, 40, 60, 80])
-        moving.properties[StackContract.spacing.token] = .number(10)
+        moving.properties[StackElementContract.spacing.token] = .number(10)
         moving.describedMotions[.padding] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
-        moving.describedMotions[StackContract.spacing.token] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
+        moving.describedMotions[StackElementContract.spacing.token] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
         moving.children = .changed([movingLabel])
         host.applyForTesting(moving)
 
@@ -203,7 +203,7 @@ final class AppKitMotionTests: XCTestCase {
         defer { host.finish() }
 
         func tree(children: HostChildrenUpdate) -> HostPatch {
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.children = children
             var page = HostPatch(id: .named("page"), type: .page)
             page.children = .arranged([stack])
@@ -282,7 +282,7 @@ final class AppKitMotionTests: XCTestCase {
             return child
         }
 
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([
             child("first", state: handMadeState(81)),
             child("second", state: handMadeState(82)),
@@ -564,12 +564,13 @@ final class AppKitMotionTests: XCTestCase {
         }
 
         func branch(_ id: String, child: HostPatch) -> HostPatch {
-            var branch = HostPatch(id: .named(id), type: .hStack)
+            var branch = HostPatch(id: .named(id), type: .stack)
+            branch.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
             branch.children = .arranged([child])
             return branch
         }
 
-        var initial = HostPatch(id: .named("root"), type: .vStack)
+        var initial = HostPatch(id: .named("root"), type: .stack)
         initial.children = .arranged([
             branch("first", child: label(opacity: 0)),
             branch("second", child: label(opacity: 1)),
@@ -584,12 +585,13 @@ final class AppKitMotionTests: XCTestCase {
         }
 
         func changedBranch(_ id: String, child: HostPatch) -> HostPatch {
-            var branch = HostPatch(id: .named(id), type: .hStack)
+            var branch = HostPatch(id: .named(id), type: .stack)
+            branch.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
             branch.children = .changed([child])
             return branch
         }
 
-        var changed = HostPatch(id: .named("root"), type: .vStack)
+        var changed = HostPatch(id: .named("root"), type: .stack)
         changed.children = .changed([
             changedBranch("first", child: changedLabel(opacity: 1)),
             changedBranch("second", child: changedLabel(opacity: 0)),
@@ -615,19 +617,19 @@ final class AppKitMotionTests: XCTestCase {
 
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties[.opacity] = .number(0)
-        var initial = HostPatch(id: .named("root"), type: .vStack)
+        var initial = HostPatch(id: .named("root"), type: .stack)
         initial.children = .arranged([label])
         host.applyForTesting(initial)
 
         var movingLabel = HostPatch(id: .named("label"), type: .text)
         movingLabel.properties[.opacity] = .number(1)
         movingLabel.describedMotions[.opacity] = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
-        var moving = HostPatch(id: .named("root"), type: .vStack)
+        var moving = HostPatch(id: .named("root"), type: .stack)
         moving.children = .changed([movingLabel])
         host.applyForTesting(moving)
         XCTAssertTrue(host.describedMotionActiveForTesting)
 
-        var removed = HostPatch(id: .named("root"), type: .vStack)
+        var removed = HostPatch(id: .named("root"), type: .stack)
         removed.children = .arranged([])
         host.applyForTesting(removed)
         XCTAssertFalse(host.describedMotionActiveForTesting)

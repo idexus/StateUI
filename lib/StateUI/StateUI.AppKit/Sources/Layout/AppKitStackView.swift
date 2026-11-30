@@ -10,7 +10,9 @@ import AppKit
 @MainActor
 final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring, AppKitBaselineMeasuring,
     AppKitMeasurementCaching {
-    let orientation: Orientation
+    var orientation: Orientation {
+        didSet { if orientation != oldValue { invalidateMeasurements() } }
+    }
     let measurements = MeasurementCache()
     var spacing: CGFloat = 0 {
         didSet { if spacing != oldValue { invalidateMeasurements() } }
@@ -18,7 +20,7 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
     var padding = Insets(0) {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
-    /// Whether a row stands on one line or wraps, and the room between its lines.
+    /// Whether the stack stands on one line or wraps, and the room between its lines.
     var lines = StackArithmetic.Lines.one {
         didSet { if lines != oldValue { invalidateMeasurements() } }
     }
@@ -63,16 +65,20 @@ final class AppKitStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
     }
 
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        measurements.size(offering: availableWidth) {
-            measuredContentSize(width: availableWidth)
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        measurements.size(offering: availableWidth, height: height) {
+            measuredContentSize(width: availableWidth, height: height)
         }
     }
 
     /// Measures each visible child once for the width this stack offers it.
-    private func measuredContentSize(width availableWidth: CGFloat?) -> NSSize {
+    private func measuredContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
         NSSize(StackArithmetic.size(
             of: items, orientation: orientation, spacing: Double(spacing), lines: lines, padding: padding,
-            width: availableWidth.map(Double.init)))
+            width: availableWidth.map(Double.init), height: height.map(Double.init)))
     }
 
     func firstBaseline(width: CGFloat?) -> CGFloat? {

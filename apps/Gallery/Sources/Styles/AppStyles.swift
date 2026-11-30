@@ -36,12 +36,10 @@ extension StyleKey where Target == ZStack {
     static let listRow = StyleKey("ListRow")
 }
 
-extension StyleKey where Target == VStack {
+extension StyleKey where Target == Stack {
     /// A group of rows.
     static let rowGroup = StyleKey("RowGroup")
-}
 
-extension StyleKey where Target == HStack {
     /// A row of the gallery's menu.
     static let menuRow = StyleKey("MenuRow")
 }
@@ -199,7 +197,7 @@ enum AppStyles {
             // Gallery/Views/MenuRow.swift, and the rule that a control's own
             // value wins over its style, per property.
 
-            Style<HStack>(.menuRow)
+            Style<Stack>(.menuRow)
                 .shape(.roundedRectangle(8))
                 .background(.transparent)
                 .controlState(.pressed) { $0
@@ -214,7 +212,7 @@ enum AppStyles {
             // A list's rows stand in one rounded group, shaded and edged as a
             // sample's panel is; a row lights up under the pointer, and more
             // while it is pressed - as a button is, out as the press leaves it.
-            Style<VStack>(.rowGroup)
+            Style<Stack>(.rowGroup)
                 .background(Palette.shade)
                 .stroke(Palette.edge)
                 .lineWidth(1)

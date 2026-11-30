@@ -6,10 +6,12 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A VStack or an HStack: its children one after another along its axis (`StackArithmetic`).
+/// A stack: its children one after another along its axis (`StackArithmetic`).
 @MainActor
 final class UIKitStackView: UIKitLayoutView {
-    let orientation: Orientation
+    var orientation: Orientation {
+        didSet { if orientation != oldValue { invalidate() } }
+    }
 
     var spacing = 0.0 {
         didSet { if spacing != oldValue { invalidate() } }
@@ -19,7 +21,7 @@ final class UIKitStackView: UIKitLayoutView {
         didSet { if padding != oldValue { invalidate() } }
     }
 
-    /// Whether a row stands on one line or wraps, and the room between its lines.
+    /// Whether the stack stands on one line or wraps, and the room between its lines.
     var lines = StackArithmetic.Lines.one {
         didSet { if lines != oldValue { invalidate() } }
     }
@@ -41,9 +43,9 @@ final class UIKitStackView: UIKitLayoutView {
             in: Rect(x: 0, y: 0, width: size.width, height: size.height))
     }
 
-    override func contentSize(width: Double?) -> Size {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         StackArithmetic.size(of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
-            width: width)
+            width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

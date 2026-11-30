@@ -295,7 +295,7 @@ private struct Shifting: View {
 
         let layout: any View = switch element {
         case "Grid": dressing.dress(Grid { held }.motionLaw(law))
-        case "HStack": dressing.dress(HStack { held }.motionLaw(law))
+        case "Stack": dressing.dress(HStack { held }.motionLaw(law))
         case "ZStack": dressing.dress(ZStack { held }.motionLaw(law))
         case "MotionLayout":
             dressing.dress(AnyView(
@@ -337,7 +337,7 @@ enum Holding {
         let dressing = Dressing(worn, id: "layout")
         let layout: any View = switch element {
         case "Grid": dressing.dress(Grid { held })
-        case "HStack": dressing.dress(HStack { held })
+        case "Stack": dressing.dress(HStack { held })
         case "ZStack": dressing.dress(ZStack { held })
         case "MotionLayout": dressing.dress(AnyView(Specimens.motionLayout(holding: held)))
         default: dressing.dress(VStack { held })

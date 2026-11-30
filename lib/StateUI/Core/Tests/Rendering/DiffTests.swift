@@ -19,7 +19,7 @@ final class DiffTests: XCTestCase {
 
         let patch = renders.render(stack([label("one", id: "a")], id: "root"))
 
-        XCTAssertEqual(patch.properties["Stack.spacing"], nil)
+        XCTAssertEqual(patch.properties["StackElement.spacing"], nil)
         XCTAssertTrue(patch.arranged, "a first render says how the children stand")
         XCTAssertEqual(patch.children.count, 1)
         XCTAssertEqual(patch.child("a")?.properties["text"], .string("one"))
@@ -191,8 +191,8 @@ final class DiffTests: XCTestCase {
         }.node)
         Renders().render(Grid { Text("in a grid").gridColumn(1) }.node)
 
-        XCTAssertTrue(hasComplained("Text's \(PropertyKey.gridRow) places it in a Grid, and it stands in a VStack"))
-        XCTAssertTrue(hasComplained("Text's \(PropertyKey.area) places it in a ZStack, and it stands in a VStack"))
+        XCTAssertTrue(hasComplained("Text's \(PropertyKey.gridRow) places it in a Grid, and it stands in a Stack"))
+        XCTAssertTrue(hasComplained("Text's \(PropertyKey.area) places it in a ZStack, and it stands in a Stack"))
         XCTAssertFalse(hasComplained("Text's \(PropertyKey.gridColumn) places it in a Grid, and it stands in a Grid"))
     }
 

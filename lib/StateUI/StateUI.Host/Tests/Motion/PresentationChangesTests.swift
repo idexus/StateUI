@@ -7,7 +7,7 @@ import XCTest
 
 /// Whether the application below shows its panel whole, and the aim on that panel.
 @MainActor private let panelShown = State(wrappedValue: true)
-@MainActor private let aimedPanel = Aim(VStack.self)
+@MainActor private let aimedPanel = Aim(Stack.self)
 
 /// A panel that fades by its own motion, beside a line that stands.
 private struct Fading: View {
@@ -29,7 +29,7 @@ private struct FadingApplication: Application {
 /// Two states a host carries - one moving a line in the panel, one a line beside it - and the aim on the panel.
 @MainActor private let panelShift = State(wrappedValue: 0.0)
 @MainActor private let besideShift = State(wrappedValue: 0.0)
-@MainActor private let slidingPanel = Aim(VStack.self)
+@MainActor private let slidingPanel = Aim(Stack.self)
 
 /// A panel whose line a state moves, beside a line another state moves.
 private struct Sliding: View {
@@ -89,8 +89,8 @@ final class PresentationChangesTests: XCTestCase {
             panel: Double?, over panelTime: Int? = nil, beside: Double?, besideOver besideTime: Int? = nil,
             lines: [String]? = nil, complete: Bool = false
         ) {
-            var root = HostPatch(id: .named("root"), type: .vStack)
-            var panelPatch = HostPatch(id: .named("panel"), type: .vStack)
+            var root = HostPatch(id: .named("root"), type: .stack)
+            var panelPatch = HostPatch(id: .named("panel"), type: .stack)
             if let panel { panelPatch.properties = [.opacity: .number(panel)] }
             if let panelTime {
                 panelPatch.describedMotions = [.opacity: HostDescribedMotion(law: .eased(.milliseconds(panelTime), curve: .linear))]
@@ -185,8 +185,8 @@ final class PresentationChangesTests: XCTestCase {
         let comes = Transition(enter: .opacity, exit: .identity)
 
         let change = bench.change {
-            var root = HostPatch(id: .named("root"), type: .vStack)
-            var panel = HostPatch(id: .named("panel"), type: .vStack)
+            var root = HostPatch(id: .named("root"), type: .stack)
+            var panel = HostPatch(id: .named("panel"), type: .stack)
             var coming = HostPatch(id: .named("coming"), type: .text)
             coming.properties = [.transition: comes.memberValue]
             panel.children = .arranged([HostPatch(id: .named("line"), type: .text), coming])
@@ -407,7 +407,7 @@ final class PresentationChangesTests: XCTestCase {
     func testAChangeWaitsForTheRestOfALayoutItsWritesMoved() async throws {
         let bench = LayoutBench()
         let phase = State(wrappedValue: 0.0)
-        let aim = Aim(VStack.self)
+        let aim = Aim(Stack.self)
         var rested = 0
         bench.laid {
             VStack {
@@ -471,7 +471,7 @@ final class PresentationChangesTests: XCTestCase {
         let change = bench.change { bench.show(panel: 0, over: 200, beside: nil) }
         bench.frame(at: 100)
 
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([HostPatch(id: .named("beside"), type: .text)])
         bench.tree.apply(root, complete: false)
         bench.frame(at: 116)

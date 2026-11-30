@@ -144,7 +144,7 @@ final class FrameFollowersTests: XCTestCase {
     private static func elements(of runtime: HostRuntime, _ names: [String]) -> [MountedElement] {
         // What the core waits to render is rendered first, so no turn of the test's own replaces the tree.
         runtime.pump.turn()
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged(names.map { HostPatch(id: .named($0), type: .text) })
         runtime.tree.apply(stack, complete: true)
         return names.compactMap { runtime.tree.root?.first(id: .named($0)) }

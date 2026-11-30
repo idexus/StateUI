@@ -11,8 +11,7 @@ extension Styling: PlaceholderElement where Target: PlaceholderElement {}
 extension Styling: LineBreakElement where Target: LineBreakElement {}
 extension Styling: ViewProperties where Target: View {}
 extension Styling: LayoutProperties where Target: Layout {}
-extension Styling: StackProperties where Target: Stack {}
-extension Styling: HStackProperties where Target == HStack {}
+extension Styling: StackProperties where Target: StackElement {}
 extension Styling: ShapeProperties where Target: Shape {}
 extension Styling: FilledShapeProperties where Target: FilledShape {}
 extension Styling: CorneredShapeProperties where Target: CorneredShape {}

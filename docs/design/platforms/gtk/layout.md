@@ -51,10 +51,11 @@ the child the place it keeps.
 
 ## Measured per axis
 
-GTK asks a widget for its size one axis at a time: its width, then its height
-for a width. A panel says it wants its height for its width, and answers the
-width with the arithmetic's natural width and the height with the
-arithmetic's height at the width GTK gives. Its least is nothing: what fits
+GTK asks a widget for its size one axis at a time. Most StateUI panels
+request height for width so text wraps at the physical width GTK gives it.
+A vertical stack with wrapping enabled requests width for height: GTK
+offers the height at which the stack must start another column. An
+unbounded height leaves all children in one column. Its least is nothing: what fits
 where is the arithmetic's decision, and a panel whose least were its natural
 size would hold the window at the size of its content. Each measure GTK asks
 for measures the children again; GTK keeps each child's own answer until

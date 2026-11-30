@@ -46,13 +46,13 @@ Image 4
 Page 10
 PageElement 7
 IconElement 2
-BackgroundElement 3
-View 51
+BackgroundElement 4
+View 52
 RefreshElement 2
-EnabledElement 2
-VisualElement 33
+EnabledElement 3
+VisualElement 34
 Shape 6
-BorderElement 14
+BorderElement 15
 TextInput 10
 Application 16
 TextSpan 5
@@ -60,7 +60,7 @@ Separator 4
 Canvas 4
 Rectangle 6
 Stepper 8
-KeyboardElement 7
+KeyboardElement 8
 LineBreakElement 2
 LineHeightElement 2
 TextAlignmentElement 2
@@ -75,9 +75,9 @@ TextField 6
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 9
-Layout 10
-PaddingElement 3
+AutomationElement 10
+Layout 11
+PaddingElement 4
 MotionLayout 29
 FocusElement 5
 ScrollView 9
@@ -88,7 +88,8 @@ Capsule 2
 CheckBox 3
 Ellipse 2
 Grid 2
-HStack 5
+Stack 6
+StackElement 2
 ItemsView 7
 Line 3
 Map 4
@@ -96,7 +97,6 @@ Path 2
 Polygon 3
 ProgressBar 3
 TabView 4
-VStack 3
 WebView 5
 ZStack 3
 Popover 6
@@ -115,7 +115,7 @@ Menu 3
 ToolbarLabel 3
 ContentModeElement 2
 RangeElement 9
-HoverElement 2
+HoverElement 3
 PresentedElement 2
 Anchor 2
 CorneredShape 2
@@ -146,5 +146,6 @@ winui IconElement 2
 winui ShortcutElement 2
 winui StyledElement 2
 winui TextElement 2
-
 OpenedLinkElement 2
+LanguageElement 2
+StyledElement 2

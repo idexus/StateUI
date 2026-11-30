@@ -81,6 +81,13 @@
         return [width, maximumWidth].compactMap { $0 }.min().map { boundedWidth($0) }
     }
 
+    /// The finite height offered to a nested layout, including a height stated by the child itself.
+    public func offerHeight(_ offered: Double?) -> Double? {
+        let room = offered.flatMap { $0.isFinite ? $0 : nil }
+        if let height { return boundedHeight(height, available: room) }
+        return [room, maximumHeight].compactMap { $0 }.min().map { boundedHeight($0) }
+    }
+
     /// A child's size from what it measured: a stated width or height before the measured one, each within its
     /// bounds.
     public func sized(_ measured: Size) -> Size {
@@ -110,10 +117,18 @@
     /// margin, both ways; its stated sizes and bounds applied.
     func size(offered width: Double?) -> Size
 
+    /// The child's size within its parent's offer on both axes; a wrapping column also uses the height.
+    func size(offered width: Double?, height: Double?) -> Size
+
     /// How far below its top the child's first line of words rests, laid out `width` wide; nil for a child with no
     /// words, which rests its foot on a baseline.
     /// Design: docs/design/host/layout.md#a-first-baseline
     func firstBaseline(offered width: Double?) -> Double?
+}
+
+extension LayoutChild {
+    /// A child that measures by width alone keeps that measurement at every offered height.
+    public func size(offered width: Double?, height: Double?) -> Size { size(offered: width) }
 }
 
 /// The arithmetic of one child's extent and place along one axis of its slot.
@@ -154,7 +169,7 @@
 /// The sizes one view measured, by the width its parent offered, kept until something changes them.
 /// Design: docs/design/host/layout.md#measured-once
 @_spi(Host) @MainActor public final class MeasurementCache {
-    private var sizes: [(width: Double?, size: Size)] = []
+    private var sizes: [(width: Double?, height: Double?, size: Size)] = []
 
     /// Whether the size measured without a width holds for every width at least as wide: words that fit their
     /// natural lines stand the same in more room.
@@ -166,17 +181,17 @@
         self.holdsWhenWider = holdsWhenWider
     }
 
-    /// The size measured for `width`, measuring only when none is kept.
-    public func size(offering width: Double?, measure: () -> Size) -> Size {
-        if let kept = sizes.first(where: { $0.width == width }) { return kept.size }
-        if holdsWhenWider, let width, let natural = sizes.first(where: { $0.width == nil })?.size,
+    /// The size measured at the offered width and height, measuring only when none is kept.
+    public func size(offering width: Double?, height: Double? = nil, measure: () -> Size) -> Size {
+        if let kept = sizes.first(where: { $0.width == width && $0.height == height }) { return kept.size }
+        if holdsWhenWider, let width, let natural = sizes.first(where: { $0.width == nil && $0.height == height })?.size,
            Self.holds(natural, in: width) {
             return natural
         }
 
         let measured = measure()
         if sizes.count == Self.capacity { sizes.removeFirst() }
-        sizes.append((width, measured))
+        sizes.append((width, height, measured))
         return measured
     }
 

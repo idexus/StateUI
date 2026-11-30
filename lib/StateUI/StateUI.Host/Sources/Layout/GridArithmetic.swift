@@ -11,27 +11,21 @@
     @MainActor
     public static func size<Child: LayoutChild>(
         of items: [Child], rows: [GridLength], columns: [GridLength],
-        rowSpacing: Double, columnSpacing: Double, padding: Insets, width offered: Double? = nil
+        rowSpacing: Double, columnSpacing: Double, padding: Insets, width offered: Double? = nil, height: Double? = nil
     ) -> Size {
         let (rowCount, columnCount) = counts(items.map(\.values), rows: rows, columns: columns)
         let columnDefinitions = completed(columns, count: columnCount)
-        var columnSizes = trackSizes(
-            items, definitions: columnDefinitions, count: columnCount,
-            available: nil, spacing: columnSpacing, vertical: false)
-        let width = padding.start + padding.end + columnSizes.reduce(0, +)
-            + columnSpacing * Double(max(columnCount - 1, 0))
-
-        if let offered, width > offered {
-            columnSizes = trackSizes(
-                items, definitions: columnDefinitions, count: columnCount,
-                available: max(0, offered - padding.start - padding.end), spacing: columnSpacing, vertical: false)
-        }
+        let rowDefinitions = completed(rows, count: rowCount)
+        let fit = columnTracks(for: items, rows: rowDefinitions, columns: columnDefinitions,
+            rowSpacing: rowSpacing, columnSpacing: columnSpacing,
+            width: offered.map { max(0, $0 - padding.start - padding.end) },
+            height: height.map { max(0, $0 - padding.top - padding.bottom) }, measuring: true)
         let rowSizes = trackSizes(
-            items, definitions: completed(rows, count: rowCount), count: rowCount,
-            available: nil, spacing: rowSpacing, vertical: true, columns: (columnSizes, columnSpacing))
+            items, definitions: rowDefinitions, count: rowCount,
+            available: nil, spacing: rowSpacing, vertical: true, rowOffers: fit.offers, columns: (fit.lengths, columnSpacing))
 
         return Size(
-            width: width,
+            width: padding.start + fit.naturalWidth + padding.end,
             height: padding.top + padding.bottom + rowSizes.reduce(0, +)
                 + rowSpacing * Double(max(rowCount - 1, 0)))
     }
@@ -58,12 +52,16 @@
     ) -> [Rect?] {
         let content = bounds.inset(padding)
         let (rowCount, columnCount) = counts(items.map(\.values), rows: rows, columns: columns)
-        let columnSizes = trackSizes(
-            items, definitions: completed(columns, count: columnCount), count: columnCount,
-            available: content.width, spacing: columnSpacing, vertical: false)
+        let rowDefinitions = completed(rows, count: rowCount)
+        let columnDefinitions = completed(columns, count: columnCount)
+        let fit = columnTracks(for: items, rows: rowDefinitions, columns: columnDefinitions,
+            rowSpacing: rowSpacing, columnSpacing: columnSpacing, width: content.width, height: content.height,
+            measuring: false)
+        let columnSizes = fit.lengths
         let rowSizes = trackSizes(
-            items, definitions: completed(rows, count: rowCount), count: rowCount,
-            available: content.height, spacing: rowSpacing, vertical: true, columns: (columnSizes, columnSpacing))
+            items, definitions: rowDefinitions, count: rowCount,
+            available: content.height, spacing: rowSpacing, vertical: true, rowOffers: fit.offers,
+            columns: (columnSizes, columnSpacing))
         let rowOrigins = origins(of: rowSizes, start: content.y, spacing: rowSpacing)
         let columnOrigins = origins(of: columnSizes, start: content.x, spacing: columnSpacing)
 
@@ -82,7 +80,7 @@
                 + rowSpacing * Double(max(rowEnd - row - 1, 0))
             let availableWidth = max(0, cellWidth - margin.start - margin.end)
             let availableHeight = max(0, cellHeight - margin.top - margin.bottom)
-            let natural = item.size(offered: availableWidth)
+            let natural = item.size(offered: availableWidth, height: availableHeight)
             let width = ExtentArithmetic.of(
                 option: values.horizontal, stated: values.width, natural: natural.width,
                 available: availableWidth, minimum: values.minimumWidth, maximum: values.maximumWidth)
@@ -154,7 +152,7 @@
     @MainActor
     private static func trackSizes<Child: LayoutChild>(
         _ items: [Child], definitions: [GridLength], count: Int,
-        available: Double?, spacing: Double, vertical: Bool,
+        available: Double?, spacing: Double, vertical: Bool, rowOffers: RowOffers,
         columns: (sizes: [Double], spacing: Double)? = nil
     ) -> [Double] {
         var sizes = Array(repeating: 0.0, count: count)
@@ -172,7 +170,7 @@
                 let room = columns.sizes[first..<last].reduce(0, +)
                     + columns.spacing * Double(max(last - first - 1, 0))
                 return max(0, room - margin.start - margin.end)
-            })
+            }, height: rowOffers.height(for: item.values))
             return vertical
                 ? measured.height + margin.top + margin.bottom
                 : measured.width + margin.start + margin.end
@@ -224,6 +222,115 @@
         }
 
         return sizes
+    }
+
+    private struct ColumnTracks {
+        let lengths: [Double]
+        let naturalWidth: Double
+        let offers: RowOffers
+    }
+
+    /// Natural column widths can depend on the height available after automatic rows take their room.
+    /// Design: docs/design/host/layout.md#tracks
+    @MainActor
+    private static func columnTracks<Child: LayoutChild>(
+        for items: [Child], rows: [GridLength], columns: [GridLength], rowSpacing: Double, columnSpacing: Double,
+        width: Double?, height: Double?, measuring: Bool
+    ) -> ColumnTracks {
+        let gaps = columnSpacing * Double(columns.count - 1)
+        func fit(_ offers: RowOffers) -> ColumnTracks {
+            var lengths = trackSizes(items, definitions: columns, count: columns.count, available: measuring ? nil : width,
+                spacing: columnSpacing, vertical: false, rowOffers: offers)
+            let naturalWidth = lengths.reduce(gaps, +)
+            if measuring, let width, naturalWidth > width {
+                lengths = trackSizes(items, definitions: columns, count: columns.count, available: width,
+                    spacing: columnSpacing, vertical: false, rowOffers: offers)
+            }
+            return ColumnTracks(lengths: lengths, naturalWidth: naturalWidth, offers: offers)
+        }
+
+        let rowGaps = rowSpacing * Double(rows.count - 1)
+        var fixed = rowGaps
+        var weight = 0.0
+        for row in rows {
+            switch row {
+            case .fixed(let length): fixed += max(0, length)
+            case .proportional(let share): weight += max(share, 0.000_001)
+            case .automatic: break
+            }
+        }
+        func giving(_ room: Double?) -> ColumnTracks {
+            fit(RowOffers(rows: rows, spacing: rowSpacing, height: height, perShare: room.map { $0 / weight }))
+        }
+        guard weight > 0, let height, height.isFinite else { return giving(nil) }
+        guard rows.contains(.automatic) else { return giving(max(0, height - fixed)) }
+
+        func available(_ fit: ColumnTracks) -> Double {
+            let heights = trackSizes(items, definitions: rows, count: rows.count, available: height,
+                spacing: rowSpacing, vertical: true, rowOffers: fit.offers, columns: (fit.lengths, columnSpacing))
+            return zip(rows, heights).reduce(0) { sum, pair in
+                if case .proportional = pair.0 { return sum + pair.1 }
+                return sum
+            }
+        }
+
+        let natural = giving(nil)
+        let room = available(natural)
+        let fitted = giving(room)
+        if fitted.lengths == natural.lengths { return fitted }
+        let next = available(fitted)
+        guard next < room else { return fitted }
+        let upper = giving(next)
+        if next <= available(upper) { return upper }
+
+        // A widening column narrowed a neighbor's text and made its row taller. Only a verified
+        // height may determine the column widths; a zero budget is always conservative.
+        var low = 0.0
+        var high = next
+        var best = giving(low)
+        while high - low > 1.0 / 64 {
+            let middle = low + (high - low) / 2
+            guard middle > low, middle < high else { break }
+            let candidate = giving(middle)
+            if middle <= available(candidate) {
+                low = middle
+                best = candidate
+            } else {
+                high = middle
+            }
+        }
+        return best
+    }
+
+    private struct RowOffers {
+        let rows: [GridLength]
+        let spacing: Double
+        let height: Double?
+        let perShare: Double?
+
+        func height(for values: LayoutValues) -> Double? {
+            let cell = GridArithmetic.cell(of: values)
+            let row = min(cell.row, rows.count - 1)
+            let end = min(row + cell.rowSpan, rows.count)
+            var total = spacing * Double(end - row - 1)
+            var automatic = false
+            var proportional = false
+            for definition in rows[row..<end] {
+                switch definition {
+                case .automatic: automatic = true
+                case .fixed(let size): total += max(0, size)
+                case .proportional(let share):
+                    proportional = true
+                    total += (perShare ?? 0) * max(share, 0.000_001)
+                }
+            }
+            if proportional, row == 0, end == rows.count, let height {
+                total = max(total, height)
+            } else if proportional ? perShare == nil : automatic {
+                return nil
+            }
+            return max(0, total - values.margin.top - values.margin.bottom)
+        }
     }
 
     /// Where each track starts, from `start`, with `spacing` between them.

@@ -13,7 +13,7 @@ final class PatchIntakeTests: XCTestCase {
     /// no generation, so the next render is complete, and the message after it claims its own again.
     func testAMessageAppliedInsideAnotherClaimsNoGeneration() {
         let intake = PatchIntake()
-        let root = HostPatch(id: .named("root"), type: .vStack)
+        let root = HostPatch(id: .named("root"), type: .stack)
         intake.take(root, generation: 1) { _ in }
         XCTAssertEqual(intake.baseline, 1, "a message applied whole is claimed")
 

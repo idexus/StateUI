@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.keyPressed: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 Button.keysTaken: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 CheckBox.keyPressed: ✓ pressKeys on CheckBox: the window's or the main menu's key command performed, no key pressed
@@ -9,8 +9,6 @@ DatePicker.keyPressed: ✓ pressKeys on DatePicker: the window's or the main men
 DatePicker.keysTaken: ✓ pressKeys on DatePicker: the window's or the main menu's key command performed, no key pressed
 Grid.keyPressed: ✓ pressKeys on Grid: the window's or the main menu's key command performed, no key pressed
 Grid.keysTaken: ✓ pressKeys on Grid: the window's or the main menu's key command performed, no key pressed
-HStack.keyPressed: ✓ pressKeys on HStack: the window's or the main menu's key command performed, no key pressed
-HStack.keysTaken: ✓ pressKeys on HStack: the window's or the main menu's key command performed, no key pressed
 ItemsView.keyPressed: ✓ pressKeys on ItemsView: the window's or the main menu's key command performed, no key pressed
 ItemsView.keysTaken: ✓ pressKeys on ItemsView: the window's or the main menu's key command performed, no key pressed
 Link.keyPressed: ✓ pressKeys on Link: the window's or the main menu's key command performed, no key pressed
@@ -25,6 +23,8 @@ SearchField.keyPressed: ✓ pressKeys on SearchField: the window's or the main m
 SearchField.keysTaken: ✓ pressKeys on SearchField: the window's or the main menu's key command performed, no key pressed
 Slider.keyPressed: ✓ pressKeys on Slider: the window's or the main menu's key command performed, no key pressed
 Slider.keysTaken: ✓ pressKeys on Slider: the window's or the main menu's key command performed, no key pressed
+Stack.keyPressed: ✅
+Stack.keysTaken: ✓ pressKeys on Stack: the window's or the main menu's key command performed, no key pressed
 Stepper.keyPressed: ✓ pressKeys on Stepper: the window's or the main menu's key command performed, no key pressed
 Stepper.keysTaken: ✓ pressKeys on Stepper: the window's or the main menu's key command performed, no key pressed
 Switch.keyPressed: ✓ pressKeys on Switch: the window's or the main menu's key command performed, no key pressed
@@ -35,8 +35,6 @@ TextField.keyPressed: ✓ pressKeys on TextField: the window's or the main menu'
 TextField.keysTaken: ✓ pressKeys on TextField: the window's or the main menu's key command performed, no key pressed
 TimePicker.keyPressed: ✓ pressKeys on TimePicker: the window's or the main menu's key command performed, no key pressed
 TimePicker.keysTaken: ✓ pressKeys on TimePicker: the window's or the main menu's key command performed, no key pressed
-VStack.keyPressed: ✅
-VStack.keysTaken: ✓ pressKeys on VStack: the window's or the main menu's key command performed, no key pressed
 WebView.keyPressed: ✓ pressKeys on WebView: the window's or the main menu's key command performed, no key pressed
 WebView.keysTaken: ✓ pressKeys on WebView: the window's or the main menu's key command performed, no key pressed
 ZStack.keyPressed: ✓ pressKeys on ZStack: the window's or the main menu's key command performed, no key pressed

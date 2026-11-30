@@ -1,4 +1,4 @@
-# revision 2.1
+# revision 3.1
 Button.isEnabled: ✅
 Canvas.isEnabled: ✅
 Capsule.isEnabled: ✅
@@ -7,7 +7,6 @@ ColorPicker.isEnabled: ✅
 DatePicker.isEnabled: ✅
 Ellipse.isEnabled: ✅
 Grid.isEnabled: ✅
-HStack.isEnabled: ✅
 Image.isEnabled: ✅
 ItemsView.isEnabled: ✅
 Line.isEnabled: ✅
@@ -29,6 +28,7 @@ Separator.isEnabled: ✅
 Slider.isEnabled: ✅
 Spacer.isEnabled: ✅
 Spinner.isEnabled: ✅
+Stack.isEnabled: ✅
 Stepper.isEnabled: ✅
 Surface.isEnabled: ✅
 Switch.isEnabled: ✅
@@ -39,6 +39,5 @@ TimePicker.isEnabled: ✅
 ToolbarButton.isEnabled: ✅
 ToolbarGroup.isEnabled: ✅
 ToolbarToggle.isEnabled: ✅
-VStack.isEnabled: ✅
 WebView.isEnabled: ✅
 ZStack.isEnabled: ✅

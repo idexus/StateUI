@@ -131,9 +131,9 @@ final class AppKitSharedMemberTests: XCTestCase {
     func testABackgroundColorPaintsEveryView() throws {
         let layered: [NodeType] = [
             .spinner, .button, .canvas, .checkBox, .datePicker,
-            .ellipse, .grid, .hStack, .image, .text, .line, .path, .picker, .polygon,
+            .ellipse, .grid, .stack, .image, .text, .line, .path, .picker, .polygon,
             .polyline, .progressBar, .rectangle, .scrollView,
-            .slider, .stepper, .switch, .timePicker, .vStack, .zStack,
+            .slider, .stepper, .switch, .timePicker, .zStack,
         ]
         let layer: (NSView) -> [CGFloat]? = { channels($0.layer?.backgroundColor) }
         var fills: [(NodeType, (NSView) -> [CGFloat]?)] = layered.map { ($0, layer) }
@@ -158,8 +158,8 @@ final class AppKitSharedMemberTests: XCTestCase {
     @MainActor
     func testAViewThatIgnoresInputIsNotHit() throws {
         let views: [NodeType] = [
-            .canvas, .ellipse, .grid, .hStack, .image,
-            .text, .line, .path, .polygon, .polyline, .rectangle, .vStack, .zStack,
+            .canvas, .ellipse, .grid, .stack, .image,
+            .text, .line, .path, .polygon, .polyline, .rectangle, .zStack,
         ]
 
         for type in views {
@@ -175,7 +175,7 @@ final class AppKitSharedMemberTests: XCTestCase {
                 ]
                 return view
             }
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.children = .arranged([
                 placed("answering", ignoresInput: false),
                 placed("ignoring", ignoresInput: true),
@@ -200,7 +200,7 @@ final class AppKitSharedMemberTests: XCTestCase {
     /// still is.
     @MainActor
     func testALayoutThatLetsInputThroughStillHasItsChildrenHit() throws {
-        for type in [NodeType.vStack, .hStack, .grid, .zStack] {
+        for type in [NodeType.stack, .grid, .zStack] {
             let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
             defer { host.finish() }
             var child = HostPatch(id: .named("child"), type: .rectangle)

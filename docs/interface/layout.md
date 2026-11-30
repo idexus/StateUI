@@ -120,7 +120,30 @@ in the [platform matrix](../platform-contract.md#shared-view-members).
 
 ## Stacks
 
-`VStack` and `HStack` are the two stack layouts:
+`Stack(.horizontal)` places its children in reading order. `Stack(.vertical)`
+places them top to bottom. `HStack { … }` and `VStack { … }` are short forms
+of those initializers and return the same `Stack`. An axis supplied by state
+changes the placement of the existing children.
+
+```swift
+struct RevisionActions: View {
+    @State private var vertical = false
+
+    var body: some View {
+        VStack {
+            Stack(vertical ? .vertical : .horizontal) {
+                Button("Previous change")
+                Button("Next change")
+            }
+            .spacing(8)
+
+            Switch("Vertical", isOn: $vertical)
+        }
+    }
+}
+```
+
+Stacks can nest:
 
 ```swift
 VStack {
@@ -142,35 +165,44 @@ others leave in proportion to their natural widths - wrapping to it, or
 ending where the room does when kept to `.maximumLines(1)`. A label that
 states its own width keeps it.
 
-A row told `.wraps(true)` goes on onto a further line instead: each line
-holds as many children as its room takes at their natural widths, at least
-one, and the lines stand `.rowSpacing` apart, the spacing between children
-on a line staying `.spacing`. `.lineAlignment(_:)` says where a line shorter
-than the row stands - at its start unless said, `.center`, or `.end`:
+A stack with `.wraps(true)` starts a new line when the next child and its
+gap would exceed the available length. A horizontal stack wraps into rows
+at a finite width. A vertical stack wraps into columns at a finite height;
+a vertical scroller offering unbounded height leaves it in one column.
+Children still measure text at its physical width.
+
+`.spacing(8)` leaves eight units between children and between wrapped lines.
+`.lineSpacing(16)` overrides the second distance. Use `.lineSpacing(0)` for
+touching lines with spaced children. Modifier order does not change these
+two distances. `.lineAlignment(.center)` centers each shorter line along
+the stack's axis.
+
+The [migration notes](../../CHANGELOG.md) cover existing wrapped
+rows whose lines touch and styles that target one orientation.
 
 ```swift
 struct Tags: View {
-    let tags = ["Swift", "Layout", "State", "Motion", "Channel", "Native"]
+    let names = ["Swift", "Layout", "State", "Motion", "Channel", "Native"]
 
     var body: some View {
-        HStack {
-            ForEach(tags) { tag in
-                Text(tag)
-                    .padding(horizontal: 10, vertical: 4)
-                    .background(.lightGray)
-            }
+        Stack(.vertical) {
+            ForEach(names) { name in Text(name) }
         }
+        .height(80)
         .wraps(true)
-        .lineAlignment(.center)
         .spacing(8)
-        .rowSpacing(8)
+        .lineSpacing(16)
     }
 }
 ```
 
-Each line is a row of its own: a spacer takes what its line leaves, and
-children aligned `.firstBaseline` rest on their line's baseline. Only a row
-wraps; a column grows as tall as its children need.
+Each line allocates its own remaining space to a spacer. In a horizontal
+line, children aligned to `.firstBaseline` rest on that line's baseline.
+
+In a style sheet, `Style<Stack>(orientation: .horizontal)` selects rows
+and `Style<Stack>(orientation: .vertical)` selects columns. Changing a
+stack's axis selects its matching style. Both short forms accept
+`StyleKey<Stack>`.
 
 The content closure is retained and described when the differ asks for the
 container's children. A state read inside that closure belongs to the

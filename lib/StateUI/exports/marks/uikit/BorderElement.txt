@@ -1,13 +1,10 @@
-# revision 14.1
+# revision 15.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
 Grid.lineWidth: ✅
 Grid.shape: ✅
 Grid.stroke: ✅
-HStack.lineWidth: ✅
-HStack.shape: ✅
-HStack.stroke: ✅
 MotionLayout.lineWidth: ✅
 MotionLayout.shape: ◐ cannot read shape of MotionLayout - UIKit's driver has no path for it yet
 MotionLayout.stroke: ✅
@@ -20,6 +17,9 @@ SearchField.stroke: ✅
 Spacer.lineWidth: ✅
 Spacer.shape: ✅
 Spacer.stroke: ✅
+Stack.lineWidth: ✅
+Stack.shape: ✅
+Stack.stroke: ✅
 Surface.lineWidth: ✅
 Surface.shape: ✅
 Surface.stroke: ✅
@@ -38,9 +38,6 @@ ToolbarGroup.stroke: – A bar's items stand in the system's own look.
 ToolbarToggle.lineWidth: – A bar's items stand in the system's own look.
 ToolbarToggle.shape: – A bar's items stand in the system's own look.
 ToolbarToggle.stroke: – A bar's items stand in the system's own look.
-VStack.lineWidth: ✅
-VStack.shape: ✅
-VStack.stroke: ✅
 ZStack.lineWidth: ✅
 ZStack.shape: ✅
 ZStack.stroke: ✅

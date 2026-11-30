@@ -436,7 +436,7 @@ final class StateChannelsTests: XCTestCase {
             .opacity: HostStateAttachment(state: Self.worn, direction: .out, door: .animated, laneKind: .number),
             .rotation: HostStateAttachment(state: Self.worn + 1, direction: .out, door: .animated, laneKind: .number),
         ])
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([label])
         runtime.tree.apply(stack, complete: true)
         Self.open(Self.worn, in: runtime, from: 1, to: 1)
@@ -457,7 +457,7 @@ final class StateChannelsTests: XCTestCase {
 
     /// Texts under a stack, each wearing `worn` on its opacity.
     private static func labels(_ names: [String]) -> HostPatch {
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged(names.map { name in
             var label = HostPatch(id: .named(name), type: .text)
             label.driven = .replace([.opacity: HostStateAttachment(state: worn, direction: .out, door: .animated, laneKind: .number)])

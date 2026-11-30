@@ -32,7 +32,7 @@ private struct LineApplication: Application {
 final class ReturningViewTests: XCTestCase {
     /// The first stack at or under `element`: the one holding the line.
     private static func stack(_ element: MountedElement) -> MountedElement? {
-        element.type == .vStack ? element : element.children.lazy.compactMap(stack).first
+        element.type == .stack ? element : element.children.lazy.compactMap(stack).first
     }
 
     /// A VIEW OF A NUMBERED IDENTITY WRITTEN AGAIN AS IT LEAVES TAKES OVER FROM THE ONE LEAVING: the core's render

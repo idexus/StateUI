@@ -232,7 +232,7 @@ final class ShownReadingTests: XCTestCase {
     /// A PROPERTY THE HOST DOES NOT REALIZE ON THAT VIEW IS NOT READ, AND SAID.
     func testAPropertyTheHostDoesNotRealizeThereIsNotRead() throws {
         HostBoundary.setRegister(HostRegister(records: [
-            .unrealized(VisualElementContract.width, on: VStackContract.self, why: "a stack takes no width here"),
+            .unrealized(VisualElementContract.width, on: StackContract.self, why: "a stack takes no width here"),
         ]))
         model.caption = "again"
         let reads = try XCTUnwrap(Renderer.shared.renderHost(baseline: -1).shownReadings)

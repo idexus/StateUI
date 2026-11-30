@@ -13,5 +13,12 @@ import AppKit
 @MainActor
 protocol AppKitWidthConstrainedMeasuring: AnyObject {
     func fittingContentSize(width: CGFloat?) -> NSSize
+    func fittingContentSize(width: CGFloat?, height: CGFloat?) -> NSSize
+}
+
+extension AppKitWidthConstrainedMeasuring {
+    func fittingContentSize(width: CGFloat?, height: CGFloat?) -> NSSize {
+        fittingContentSize(width: width)
+    }
 }
 #endif

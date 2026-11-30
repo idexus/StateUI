@@ -18,8 +18,8 @@ final class AndroidScrollDocument: AndroidLayoutView {
         didSet { if orientations != oldValue { invalidateMeasurements() } }
     }
 
-    override func contentSize(width: Double?) -> Size {
-        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width, height: height)
     }
 
     /// Its own size is the document's: never smaller than the viewport, which the scroller saw to.

@@ -24,9 +24,9 @@ final class NextFieldTests: XCTestCase {
     /// field before a page of its own holding a field, and the last field.
     private func page() throws -> MountedElement {
         let page = element("page", .page, [
-            element("form", .vStack, [
+            element("form", .stack, [
                 element("name", .textField, next: true),
-                element("row", .hStack, [
+                element("row", .stack, [
                     element("off", .textField, enabled: false),
                     element("hidden", .textField, shown: false),
                     element("street", .textField, next: true),

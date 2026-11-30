@@ -49,7 +49,7 @@ final class BoardBench {
     /// Whether the board shows its card - its detail otherwise - how far its line is moved, and the aim on its scope.
     static let cardShown = State(wrappedValue: true)
     static let lineShift = State(wrappedValue: 0.0)
-    static let scope = Aim(VStack.self)
+    static let scope = Aim(Stack.self)
     static let dealt = State(wrappedValue: 0.0)
 
     /// A native half held weakly: alive only while something still keeps it.
@@ -61,7 +61,7 @@ final class BoardBench {
     /// The board's states and its aim, for a test holding the bench: the board stands before they are used.
     var shown: State<Bool> { Self.cardShown }
     var shift: State<Double> { Self.lineShift }
-    var scope: Aim<VStack> { Self.scope }
+    var scope: Aim<Stack> { Self.scope }
 
     let clock = WoundClock()
     var runtime: HostRuntime?

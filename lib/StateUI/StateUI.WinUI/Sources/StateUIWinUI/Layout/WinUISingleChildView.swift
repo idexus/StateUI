@@ -8,8 +8,8 @@
 /// its bars (`WinUIPageView`).
 @MainActor
 class WinUISingleChildView: WinUILayoutView {
-    override func contentSize(width: Double?) -> Size {
-        SingleChildArithmetic.size(of: items.first, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        SingleChildArithmetic.size(of: items.first, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

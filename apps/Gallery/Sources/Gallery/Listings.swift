@@ -1995,7 +1995,7 @@ enum Listings {
         @State private var shift = 0.0
 
         // THE VIEW A CHANGE WATCHES: everything its writes move in here.
-        @Aim(VStack.self) private var panel
+        @Aim(Stack.self) private var panel
 
         var body: some View {
             VStack {
@@ -2431,7 +2431,7 @@ enum Listings {
 
         /// THE BOARD the changes are aimed at: what holds the card and its
         /// detail.
-        @Aim(VStack.self) private var board
+        @Aim(Stack.self) private var board
 
         var body: some View {
             VStack {
@@ -2479,6 +2479,7 @@ enum Listings {
                     }
                 }
                 .wraps(true)
+                .lineSpacing(0)
                 .horizontalAlignment(.center)
 
                 // THE LAYOUT CHANGES: the same cards, another arithmetic - each
@@ -9016,6 +9017,7 @@ enum Listings {
                 // line in the middle.
                 .wraps(true)
                 .lineAlignment(.center)
+                .lineSpacing(8)
                 .horizontalAlignment(.center)
                 .gridRow(4)
             }
@@ -12572,12 +12574,13 @@ enum Listings {
         @State private var spaced = true
         @State private var onBaseline = true
         @State private var wraps = true
+        @State private var vertical = false
+        @State private var widerLines = false
 
-        /// Where a wrapped line shorter than the row stands.
+        /// Where a line shorter than the available space stands along the stack.
         @State private var lines = TextAlignment.start
         static let tags = [
-            "Button", "Toggle", "Slider", "Picker", "Text", "Image", "Stack", "Grid",
-            "Scroll", "List", "Map", "Sheet", "Menu", "Toolbar", "Tab", "Split",
+            "One", "Two", "Three", "Four", "Five", "Six",
         ]
 
         var body: some View {
@@ -12656,19 +12659,20 @@ enum Listings {
                     Button("Open")
                 }
 
-                SectionTitle("Wraps")
+                SectionTitle("Direction and wrapping")
 
-                // A row that wraps goes on onto the next line where its room
-                // ends; on one line, its words share the room it has.
-                HStack {
-                    ForEach(Self.tags) { StackCell(text: $0) }
-                }
-                .wraps(wraps)
-                .lineAlignment(lines)
+                wrappedCells
+                    .width(220)
+                    .height(160)
+                    .clipsContent(true)
+
+                Switch("Vertical", isOn: $vertical)
 
                 Switch("Wraps", isOn: $wraps)
 
-                // Where a line shorter than the row stands.
+                Switch("Extra space between lines", isOn: $widerLines)
+
+                // Where a shorter row or column stands along its axis.
                 Picker([TextAlignment.start, .center, .end], selection: $lines) { "\($0)".titled }
                     .kind(.segmented)
 
@@ -12688,6 +12692,20 @@ enum Listings {
                     Text("Italic")
                 }
             }
+        }
+
+        private var wrappedCells: Stack {
+            // Changing the axis moves the same six cells. Without a separate
+            // line spacing, the gap is 8 both along and between lines.
+            let stack = Stack(vertical ? .vertical : .horizontal) {
+                ForEach(Self.tags) { tag in
+                    StackCell(text: tag).width(64).height(32)
+                }
+            }
+            .wraps(wraps)
+            .lineAlignment(lines)
+
+            return widerLines ? stack.lineSpacing(16) : stack
         }
 
         /// One block of color with a word in it, so an arrangement is visible.

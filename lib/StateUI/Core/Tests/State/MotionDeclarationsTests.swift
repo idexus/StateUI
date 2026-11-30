@@ -332,7 +332,7 @@ final class MotionDeclarationsTests: XCTestCase {
     }
 
     /// A layout on `orbit`, which carries it, dressed by `declaring`.
-    private func table(_ orbit: State<Orbit>, _ declaring: (VStack) -> VStack) -> Node {
+    private func table(_ orbit: State<Orbit>, _ declaring: (Stack) -> Stack) -> Node {
         let layout = MotionLayout([1], parameters: orbit.projectedValue) { Text("\($0)") } placements: { _, _ in
             [Placement(Rect(x: 0, y: 0, width: 10, height: 10))]
         }

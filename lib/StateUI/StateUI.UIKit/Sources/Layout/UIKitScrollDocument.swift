@@ -25,8 +25,8 @@ final class UIKitScrollDocument: UIKitLayoutView {
         setNeedsLayout()
     }
 
-    override func contentSize(width: Double?) -> Size {
-        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width, height: height)
     }
 
     /// The document's size in `viewport`.

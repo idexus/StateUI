@@ -10,7 +10,11 @@ import CStateUIGTK
 /// Design: docs/design/host/layout.md#a-separator-in-a-stack
 @MainActor
 final class GTKSeparatorView: GTKView {
-    init(inRow: Bool) {
-        super.init { _ in gtk_separator_new(inRow ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL) }
+    init() {
+        super.init { _ in gtk_separator_new(GTK_ORIENTATION_HORIZONTAL) }
+    }
+
+    func orient(in stack: Orientation) {
+        gtk_orientable_set_orientation(widget.opaque, stack == .horizontal ? GTK_ORIENTATION_VERTICAL : GTK_ORIENTATION_HORIZONTAL)
     }
 }

@@ -51,7 +51,7 @@ final class RefreshPullTests: XCTestCase {
         disabled.properties = [.isEnabled: .bool(false)]
         var inside = HostPatch(id: .named("inside"), type: .itemsView)
         inside.events = .replace([.refreshRequested: 4])
-        var branch = HostPatch(id: .named("branch"), type: .vStack)
+        var branch = HostPatch(id: .named("branch"), type: .stack)
         branch.properties = [.isEnabled: .bool(false)]
         branch.children = .arranged([inside])
         let root = try mounted([disabled, branch, HostPatch(id: .named("bare"), type: .scrollView)])
@@ -66,7 +66,7 @@ final class RefreshPullTests: XCTestCase {
         var list = HostPatch(id: .named("list"), type: .scrollView)
         list.events = .replace([.refreshRequested: 5])
         list.properties = [.isEnabled: .bool(false)]
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.properties = [.isEnabled: .bool(false)]
         stack.children = .arranged([list])
         runtime.tree.apply(stack, complete: true)
@@ -100,7 +100,7 @@ final class RefreshPullTests: XCTestCase {
 
     /// `children` mounted in a stack.
     private func mounted(_ children: [HostPatch], in runtime: HostRuntime = .still()) throws -> MountedElement {
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged(children)
         runtime.tree.apply(stack, complete: true)
         return try XCTUnwrap(runtime.tree.root)

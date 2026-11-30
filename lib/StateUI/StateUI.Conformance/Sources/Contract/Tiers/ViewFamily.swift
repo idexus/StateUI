@@ -38,8 +38,8 @@
     /// tap runs.
     @MainActor
     static var pressedByAScreenReader: ConformanceCase {
-        ConformanceCase("HStack.aScreenReadersPressTapsIt", proves: [
-            VerdictSubject(ViewContract.tapped, on: "HStack"),
+        ConformanceCase("Stack.aScreenReadersPressTapsIt", proves: [
+            VerdictSubject(ViewContract.tapped, on: "Stack"),
         ]) { s in
             let heard = Received<String>()
             s.start {
@@ -254,7 +254,7 @@
     static var onAFirstBaseline: ConformanceCase {
         ConformanceCase("wordsOfOtherSizesInARowRestOnOneFirstBaseline", proves: [
             VerdictSubject(ViewContract.verticalAlignment, on: "Text"),
-        ], needs: [VerdictSubject(HStackContract.self)]) { s in
+        ], needs: [VerdictSubject(StackContract.self)]) { s in
             s.start {
                 VStack {
                     HStack {
@@ -428,7 +428,7 @@
             s.frames(of: clock, until: 200)
             s.settle { drawn.values.last.map(ViewFrameReport.size) == [120, 40] }
             let home = drawn.values.last.map(ViewFrameReport.place) ?? []
-            let holder = try s.element(ofType: .vStack)
+            let holder = try s.element(ofType: .stack)
             // The view under the button: a number names no element for a case to ask for.
             guard holder.children.count == 2, let leaving = holder.children.last else {
                 throw CaseHarness.Missing(id: "the view of id 7")
@@ -777,7 +777,7 @@
             let placed = Received<[Double]>()
             let drawn = Received<[Double]>()
             let settled = Received<PresentationResult>()
-            let layout = Aim(VStack.self)
+            let layout = Aim(Stack.self)
             s.start(clock: clock) {
                 VStack {
                     Carried(far: far.projectedValue, placed: placed, drawn: drawn, aim: layout)
@@ -1103,7 +1103,7 @@
     static func panned(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aPanIsHeardFromItsStartToItsEnd", proves: [
             VerdictSubject(ViewContract.panUpdated, on: element), VerdictSubject(ViewContract.panTouchCount, on: element),
-        ], needs: [VerdictSubject(PaddingElementContract.padding, on: "VStack")]) { s in
+        ], needs: [VerdictSubject(PaddingElementContract.padding, on: "Stack")]) { s in
             let heard = Received<String>()
             let lifted = Received<Point>()
             let began = Received<Point>()
@@ -1628,7 +1628,7 @@ private struct Carried: View {
     let far: Binding<Bool>
     let placed: Received<[Double]>
     let drawn: Received<[Double]>
-    let aim: Aim<VStack>
+    let aim: Aim<Stack>
 
     var body: some View {
         VStack {

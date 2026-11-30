@@ -186,8 +186,8 @@ final class GTKSidebarView: GTKLayoutView {
         collapsesAt * GTKEnvironment.textScale
     }
 
-    override func contentSize(width: Double?) -> Size {
-        split.measure(width: width, height: nil)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        split.measure(width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

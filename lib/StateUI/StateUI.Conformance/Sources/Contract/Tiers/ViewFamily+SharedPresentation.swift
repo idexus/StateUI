@@ -326,15 +326,15 @@ private struct Swapped: View {
 @MainActor
 enum SettingOut {
     /// The layouts whose children are its own views, side by side or over each other.
-    static let kinds: Set<String> = ["VStack", "HStack", "Grid", "ZStack", "MotionLayout"]
+    static let kinds: Set<String> = ["Stack", "Grid", "ZStack", "MotionLayout"]
 
     /// The layouts that keep a view leaving them: a stack, a grid, a ZStack.
-    static let keeping: Set<String> = ["VStack", "HStack", "Grid", "ZStack"]
+    static let keeping: Set<String> = ["Stack", "Grid", "ZStack"]
 
     static func layout(_ element: String, detailed: Bool) -> AnyView {
         let dressing = Dressing([], id: "layout")
         let layout: any View = switch element {
-        case "HStack": dressing.dress(HStack { box("before"); picture(detailed); box("after") })
+        case "Stack": dressing.dress(HStack { box("before"); picture(detailed); box("after") })
         case "Grid": dressing.dress(Grid { box("before"); picture(detailed); box("after") })
         case "ZStack": dressing.dress(ZStack { box("before"); picture(detailed); box("after") })
         case "MotionLayout":
@@ -377,7 +377,7 @@ enum SettingOut {
     ) -> AnyView {
         let dressing = Dressing([], id: "layout")
         let layout: any View = switch element {
-        case "HStack": dressing.dress(HStack { pair(detailed, first, second) })
+        case "Stack": dressing.dress(HStack { pair(detailed, first, second) })
         case "Grid": dressing.dress(Grid { pair(detailed, first, second) })
         case "ZStack": dressing.dress(ZStack { pair(detailed, first, second) })
         default: dressing.dress(VStack { pair(detailed, first, second) })

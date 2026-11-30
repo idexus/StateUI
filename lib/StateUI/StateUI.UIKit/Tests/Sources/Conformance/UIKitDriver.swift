@@ -41,7 +41,7 @@ final class UIKitDriver: HostDriver {
         for region in ["Surface", "Spacer"] {
             none["read shape of \(region)"] = "UIKit holds a box's outline as its layer's path, no shape; its drawing proves it"
         }
-        for layout in ["Grid", "HStack", "VStack", "ZStack", "ScrollView"] {
+        for layout in ["Grid", "Stack", "ZStack", "ScrollView"] {
             none["read shape of \(layout)"] =
                 "UIKit holds a layout's outline as its layer's path, no shape; its drawing proves it"
             for member in ["padding", "ignoresSafeArea"] {
@@ -49,9 +49,7 @@ final class UIKitDriver: HostDriver {
                     "UIKit's view places its children where StateUI's layout says; their frames prove it"
             }
         }
-        for stack in ["HStack", "VStack"] {
-            none["read spacing of \(stack)"] = "UIKit's view places its children where StateUI's layout says; their frames prove it"
-        }
+        none["read spacing of Stack"] = "UIKit's view places its children where StateUI's layout says; their frames prove it"
         return none
     }
 

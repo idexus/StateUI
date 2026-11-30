@@ -1,13 +1,10 @@
-# revision 14.1
+# revision 15.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
 Grid.lineWidth: ✅
 Grid.shape: ✅
 Grid.stroke: ✅
-HStack.lineWidth: ✅
-HStack.shape: ✅
-HStack.stroke: ✅
 MotionLayout.lineWidth: ◐ cannot read lineWidth of MotionLayout - AppKit's driver has no path for it yet
 MotionLayout.shape: ◐ cannot read shape of MotionLayout - AppKit's driver has no path for it yet
 MotionLayout.stroke: ◐ cannot read stroke of MotionLayout - AppKit's driver has no path for it yet
@@ -20,6 +17,9 @@ SearchField.stroke: – AppKit's search field draws its own rounded field, which
 Spacer.lineWidth: ✅
 Spacer.shape: ✅
 Spacer.stroke: ✅
+Stack.lineWidth: ✅
+Stack.shape: ✅
+Stack.stroke: ✅
 Surface.lineWidth: ✅
 Surface.shape: ✅
 Surface.stroke: ✅
@@ -38,9 +38,6 @@ ToolbarGroup.stroke: – The Mac's toolbar draws its items in the Mac's own look
 ToolbarToggle.lineWidth: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.shape: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.stroke: – The Mac's toolbar draws its items in the Mac's own look.
-VStack.lineWidth: ✅
-VStack.shape: ✅
-VStack.stroke: ✅
 ZStack.lineWidth: ✅
 ZStack.shape: ✅
 ZStack.stroke: ✅

@@ -9,6 +9,27 @@ import XCTest
 
 @MainActor
 final class GTKGridViewTests: XCTestCase {
+    func testAHeightOfferedToAGridReachesItsWrappingColumn() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                Grid {
+                    Stack(.vertical) {
+                        Rectangle().width(40).height(20)
+                        Rectangle().width(40).height(30)
+                        Rectangle().width(40).height(12)
+                    }
+                    .wraps(true)
+                    .spacing(8)
+                }
+                .columns(.automatic)
+                .rows(.fill)
+            }
+            let grid = try XCTUnwrap(host.views(GTKGridView.self).first)
+            XCTAssertEqual(grid.measure(width: 88, height: 58), Size(width: 88, height: 58))
+            XCTAssertEqual(grid.measure(width: 88, height: nil), Size(width: 40, height: 78))
+        }
+    }
+
     /// A fixed and a proportional column, two automatic rows, the spacing, the padding and a span, in logical pixels.
     func testAGridStandsEachChildInItsCell() throws {
         try onUIThread {

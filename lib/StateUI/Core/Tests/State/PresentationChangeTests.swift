@@ -16,7 +16,7 @@ final class PresentationChangeTests: XCTestCase {
 
     /// A change aimed at the panel, and the record a render would carry for it.
     private func made(_ update: () -> Void = {}) throws -> (change: PresentationChange, record: HostPresentationChange) {
-        let change = try named("panel", VStack.self).presentationChange(update)
+        let change = try named("panel", Stack.self).presentationChange(update)
         return (change, try XCTUnwrap(Renderer.shared.takeChanges().first))
     }
 
@@ -24,7 +24,7 @@ final class PresentationChangeTests: XCTestCase {
     func testAnAimThatReachedNoViewThrowsBeforeTheWrites() {
         var ran = false
 
-        XCTAssertThrowsError(try Aim(VStack.self).presentationChange { ran = true })
+        XCTAssertThrowsError(try Aim(Stack.self).presentationChange { ran = true })
 
         XCTAssertFalse(ran)
         XCTAssertTrue(Renderer.shared.takeChanges().isEmpty)
@@ -36,7 +36,7 @@ final class PresentationChangeTests: XCTestCase {
         var ran = false
         XCTAssertFalse(Renderer.shared.needsRender)
 
-        _ = try named("panel", VStack.self).presentationChange { ran = true }
+        _ = try named("panel", Stack.self).presentationChange { ran = true }
 
         XCTAssertTrue(ran, "before the call returns")
         XCTAssertTrue(Renderer.shared.needsRender, "a change with no write a view reads still asks for its render")
@@ -60,7 +60,7 @@ final class PresentationChangeTests: XCTestCase {
         let numbers = [fade, shift, untouched].map(\.number)
         _ = Renderer.shared.takeChanges()
 
-        let panel = named("panel", VStack.self)
+        let panel = named("panel", Stack.self)
         _ = try panel.presentationChange {
             shift.wrappedValue = 40
             fade.wrappedValue = 0

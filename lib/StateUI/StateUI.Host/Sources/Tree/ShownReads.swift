@@ -84,9 +84,17 @@ extension MountedElement {
     /// Design: docs/design/host/runtime.md#what-a-view-shows-read
     func shownValue(_ property: PropertyKey) -> MemberValue? {
         if property == .layoutFrame || property == .presentationFrame { return shownFrame(property) }
+        if let inherited = inheritedLineSpacing(for: property) { return inherited }
 
         return native.standingValue(property)
             ?? tree?.presentedPropertyValue(mount: mount, property: property)
             ?? resolvedValue(property)
+    }
+
+    /// An unstated line gap follows the spacing the stack shows, including while it travels.
+    func inheritedLineSpacing(for property: PropertyKey) -> MemberValue? {
+        guard type == .stack, property == StackElementContract.lineSpacing.token, resolvedValue(property) == nil
+        else { return nil }
+        return shownValue(StackElementContract.spacing.token) ?? .number(0)
     }
 }

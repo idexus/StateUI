@@ -123,7 +123,7 @@ final class ChangesTests: XCTestCase {
         // A different node type at the same position replaces the control -
         // and a replaced element has nothing to have changed FROM.
         renders.render(
-            HStack { Text("x") }.onChanged(2) { log.lines.append("fired") }.node)
+            Grid { Text("x") }.onChanged(2) { log.lines.append("fired") }.node)
 
         XCTAssertTrue(log.lines.isEmpty, "a replaced element fired as though it continued")
     }
@@ -231,7 +231,7 @@ final class ChangesTests: XCTestCase {
         renders.render(tree(false, nil))
 
         XCTAssertEqual(first.children.map(\.type), [.anchor], "the group stands as its anchor")
-        XCTAssertEqual(first.children.first?.children.map(\.type), [.vStack], "holding the branch shown")
+        XCTAssertEqual(first.children.first?.children.map(\.type), [.stack], "holding the branch shown")
         XCTAssertEqual(log.lines, ["user 7", "user 0"], "the value moved twice, once as the branch changed")
     }
 

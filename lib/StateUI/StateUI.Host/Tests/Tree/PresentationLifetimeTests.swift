@@ -23,7 +23,7 @@ final class PresentationLifetimeTests: XCTestCase {
 
     /// A stack of a link, a field whose return hands the keyboard on, and the field after it.
     private func mounted(_ runtime: HostRuntime) -> (link: MountedElement, field: MountedElement) {
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         var link = HostPatch(id: .named("link"), type: .link)
         link.properties = [.address: .string("https://www.swift.org"), .text: .string("Swift")]
         var first = HostPatch(id: .named("first"), type: .textField)
@@ -97,7 +97,7 @@ final class PresentationLifetimeTests: XCTestCase {
         let runtime = HostRuntime.still()
         let (link, field) = mounted(runtime)
 
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([HostPatch(id: .named("first"), type: .textField)])
         runtime.tree.apply(root, complete: false)
 

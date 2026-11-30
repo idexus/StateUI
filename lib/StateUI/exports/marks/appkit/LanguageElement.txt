@@ -1,4 +1,4 @@
-# revision 1.1
+# revision 2.1
 Button.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Canvas.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Capsule.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
@@ -7,7 +7,6 @@ ColorPicker.language: – AppKit gives a view no language of its own: VoiceOver 
 DatePicker.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Ellipse.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Grid.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
-HStack.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Image.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 ItemsView.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Line.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
@@ -26,6 +25,7 @@ Separator.language: – AppKit gives a view no language of its own: VoiceOver re
 Slider.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Spacer.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Spinner.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
+Stack.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Stepper.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Surface.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Switch.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
@@ -33,7 +33,6 @@ Text.language: ☑️ A text's words carry it for VoiceOver; AppKit gives no oth
 TextEditor.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 TextField.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 TimePicker.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
-VStack.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 WebView.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Window.language: ☑️ A text's words carry it for VoiceOver; AppKit gives no other view a language of its own.
 ZStack.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.

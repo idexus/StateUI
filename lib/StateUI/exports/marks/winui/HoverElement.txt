@@ -1,4 +1,4 @@
-# revision 2.2
+# revision 3.2
 Button.pointerEntered: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Button.pointerExited: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Canvas.pointerEntered: ✓ hover on Canvas: the relay's report of the pointer handed to the host, no pointer sent
@@ -15,8 +15,6 @@ Ellipse.pointerEntered: ✓ hover on Ellipse: the relay's report of the pointer 
 Ellipse.pointerExited: ✓ hover on Ellipse: the relay's report of the pointer handed to the host, no pointer sent
 Grid.pointerEntered: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
 Grid.pointerExited: ✓ hover on Grid: the relay's report of the pointer handed to the host, no pointer sent
-HStack.pointerEntered: ✓ hover on HStack: the relay's report of the pointer handed to the host, no pointer sent
-HStack.pointerExited: ✓ hover on HStack: the relay's report of the pointer handed to the host, no pointer sent
 Image.pointerEntered: ✓ hover on Image: the relay's report of the pointer handed to the host, no pointer sent
 Image.pointerExited: ✓ hover on Image: the relay's report of the pointer handed to the host, no pointer sent
 ItemsView.pointerEntered: ✓ hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent
@@ -53,6 +51,8 @@ Spacer.pointerEntered: ✓ hover on Spacer: the relay's report of the pointer ha
 Spacer.pointerExited: ✓ hover on Spacer: the relay's report of the pointer handed to the host, no pointer sent
 Spinner.pointerEntered: ✓ hover on Spinner: the relay's report of the pointer handed to the host, no pointer sent
 Spinner.pointerExited: ✓ hover on Spinner: the relay's report of the pointer handed to the host, no pointer sent
+Stack.pointerEntered: ✓ hover on Stack: the relay's report of the pointer handed to the host, no pointer sent
+Stack.pointerExited: ✓ hover on Stack: the relay's report of the pointer handed to the host, no pointer sent
 Stepper.pointerEntered: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent
 Stepper.pointerExited: ✓ hover on Stepper: the relay's report of the pointer handed to the host, no pointer sent
 Surface.pointerEntered: ✓ hover on Surface: the relay's report of the pointer handed to the host, no pointer sent
@@ -73,8 +73,6 @@ ToolbarGroup.pointerEntered: – The title bar's commands stand in WinUI's own l
 ToolbarGroup.pointerExited: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.pointerEntered: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.pointerExited: – The title bar's commands stand in WinUI's own look.
-VStack.pointerEntered: ✓ hover on VStack: the relay's report of the pointer handed to the host, no pointer sent
-VStack.pointerExited: ✓ hover on VStack: the relay's report of the pointer handed to the host, no pointer sent
 WebView.pointerEntered: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 WebView.pointerExited: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 ZStack.pointerEntered: ✓ hover on ZStack: the relay's report of the pointer handed to the host, no pointer sent

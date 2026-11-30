@@ -45,12 +45,12 @@ final class PatchShapeTests: XCTestCase {
     private func window(count: Int, items: [String], sized: Bool = true) -> Node {
         Node(type: "Window", properties: ["Window.title": .string("StateUI")], children: [
             Node(type: "Page", properties: ["PageElement.title": .string("Counter")], children: [
-                Node(type: "VStack", properties: ["Stack.spacing": .number(20)], children: [
+                Node(type: "Stack", properties: ["StackElement.spacing": .number(20)], children: [
                     counter(count: count, sized: sized),
                     Node(type: "Button",
                          properties: ["text": .string("Increment")],
                          events: ["clicked": {}]),
-                    Node(type: "VStack",
+                    Node(type: "Stack",
                          children: items.map { label($0, id: $0) }),
                 ]),
             ]),

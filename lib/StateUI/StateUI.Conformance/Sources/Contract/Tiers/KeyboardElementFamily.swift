@@ -85,7 +85,7 @@
     @MainActor
     static var keyedThroughTheKeyboard: ConformanceCase {
         ConformanceCase("aKeyReachesTheViewHoldingTheKeyboardFirst", proves: [
-            VerdictSubject(KeyboardElementContract.keyPressed, on: "TextField"), VerdictSubject(KeyboardElementContract.keyPressed, on: "VStack"),
+            VerdictSubject(KeyboardElementContract.keyPressed, on: "TextField"), VerdictSubject(KeyboardElementContract.keyPressed, on: "Stack"),
         ], needs: [VerdictSubject(FocusElementContract.focus, on: "TextField")]) { s in
             let heard = Received<String>()
             s.start {

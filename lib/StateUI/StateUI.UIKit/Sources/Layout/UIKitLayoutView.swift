@@ -136,17 +136,19 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     }
 
     /// The size the children ask for, offered `width`.
-    func measuredSize(width: Double?) -> Size {
-        measurements.size(offering: width) { contentSize(width: width) }
+    func measuredSize(width: Double?, height: Double? = nil) -> Size {
+        measurements.size(offering: width, height: height) { contentSize(width: width, height: height) }
     }
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
-        let measured = measuredSize(width: size.width.isFinite ? size.width : nil)
+        let measured = measuredSize(
+            width: size.width.isFinite && size.width < .greatestFiniteMagnitude ? size.width : nil,
+            height: size.height.isFinite && size.height < .greatestFiniteMagnitude ? size.height : nil)
         return CGSize(width: measured.width, height: measured.height)
     }
 
     /// What this layout's arithmetic asks for, offered `width`.
-    func contentSize(width: Double?) -> Size {
+    func contentSize(width: Double?, height: Double? = nil) -> Size {
         .zero
     }
 

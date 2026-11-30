@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.interaction: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.tapCount: ✓ tap on Button: the view's listening handed the recognizer's states, no touch sent
 Button.tapped: ✓ tap on Button: the view's listening handed the recognizer's states, no touch sent
@@ -31,11 +31,6 @@ Grid.interaction: ✓ pressDown on Grid: the view's listening handed the recogni
 Grid.tapCount: ✓ tap on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.tapped: ✓ tap on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.transition: ✅
-HStack.interaction: ✓ pressDown on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.tapCount: ✓ tap on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.tapped: ✓ tap on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.transition: ✅
-HStack.transitionID: ✅
 Image.interaction: ✓ pressDown on Image: the view's listening handed the recognizer's states, no touch sent
 Image.tapCount: ✓ tap on Image: the view's listening handed the recognizer's states, no touch sent
 Image.tapped: ✓ tap on Image: the view's listening handed the recognizer's states, no touch sent
@@ -60,6 +55,7 @@ MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening ha
 MotionLayout.tapCount: ✓ tap on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.tapped: ✓ tap on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.transition: ✅
+MotionLayout.transitionID: ✅
 Path.interaction: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.tapCount: ✓ tap on Path: the view's listening handed the recognizer's states, no touch sent
 Path.tapped: ✓ tap on Path: the view's listening handed the recognizer's states, no touch sent
@@ -81,7 +77,6 @@ ProgressBar.tapCount: ✓ tap on ProgressBar: the view's listening handed the re
 ProgressBar.tapped: ✓ tap on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.transition: ✅
 Rectangle.interaction: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
-Rectangle.layoutFrameChanged: ✅
 Rectangle.tapCount: ✓ tap on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.tapped: ✓ tap on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.transition: ✅
@@ -109,6 +104,10 @@ Spinner.interaction: ✓ pressDown on Spinner: the view's listening handed the r
 Spinner.tapCount: ✓ tap on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.tapped: ✓ tap on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transition: ✅
+Stack.interaction: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.tapCount: ✓ tap on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.tapped: ✓ tap on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.transition: ✅
 Stepper.interaction: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.tapCount: ✓ tap on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.tapped: ✓ tap on Stepper: the view's listening handed the recognizer's states, no touch sent
@@ -137,11 +136,6 @@ TimePicker.interaction: ✓ pressDown on TimePicker: the view's listening handed
 TimePicker.tapCount: ✓ tap on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.tapped: ✓ tap on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.transition: ✅
-VStack.interaction: ✓ pressDown on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.tapCount: ✓ tap on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.tapped: ✓ tap on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.transition: ✅
-VStack.transitionID: ✅
 WebView.interaction: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.tapCount: ✓ tap on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.tapped: ✓ tap on WebView: the view's listening handed the recognizer's states, no touch sent
@@ -150,3 +144,4 @@ ZStack.interaction: ✓ pressDown on ZStack: the view's listening handed the rec
 ZStack.tapCount: ✓ tap on ZStack: the view's listening handed the recognizer's states, no touch sent
 ZStack.tapped: ✓ tap on ZStack: the view's listening handed the recognizer's states, no touch sent
 ZStack.transition: ✅
+ZStack.transitionID: ✅

@@ -123,6 +123,10 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     /// The selected page's size, measured by the page for the width inside the
     /// tab view's own frame, and that frame around it.
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
         let chrome = Self.chrome(of: tabView.tabViewType)
         let minimum = tabView.minimumSize.width
         guard let item = item(at: selectedIndex) else {

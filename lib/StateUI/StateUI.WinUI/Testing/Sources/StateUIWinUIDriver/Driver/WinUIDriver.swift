@@ -39,7 +39,7 @@ final class WinUIDriver: HostDriver {
         "read isEnabled of Ellipse": WinUIDriver.noEnabledState,
         "read isEnabled of Surface": WinUIDriver.noEnabledState,
         "read isEnabled of Grid": WinUIDriver.noEnabledState,
-        "read isEnabled of HStack": WinUIDriver.noEnabledState,
+        "read isEnabled of Stack": WinUIDriver.noEnabledState,
         "read isEnabled of Image": WinUIDriver.noEnabledState,
         "read isEnabled of Line": WinUIDriver.noEnabledState,
         "read isEnabled of Path": WinUIDriver.noEnabledState,
@@ -48,7 +48,6 @@ final class WinUIDriver: HostDriver {
         "read isEnabled of Rectangle": WinUIDriver.noEnabledState,
         "read isEnabled of Spacer": WinUIDriver.noEnabledState,
         "read isEnabled of Text": WinUIDriver.noEnabledState,
-        "read isEnabled of VStack": WinUIDriver.noEnabledState,
         "read isEnabled of ZStack": WinUIDriver.noEnabledState,
         "read isEnabled of MotionLayout": WinUIDriver.noEnabledState,
         "read growsWithText of TextEditor":
@@ -76,12 +75,10 @@ final class WinUIDriver: HostDriver {
         "read maximumLength of SearchField":
             "WinUI bounds UTF-16 units, not characters, so the host cuts what is typed; typing proves it",
         "read padding of Grid": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
-        "read padding of HStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
-        "read padding of VStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
+        "read padding of Stack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
         "read padding of ZStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
         "read padding of ScrollView": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
-        "read spacing of HStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
-        "read spacing of VStack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
+        "read spacing of Stack": "WinUI's panel places its children where StateUI's layout says; their frames prove it",
     ]
 
     /// The host the driver started last.

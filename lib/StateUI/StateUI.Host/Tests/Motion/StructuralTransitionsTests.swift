@@ -46,7 +46,7 @@ final class StructuralTransitionsTests: XCTestCase {
 
         /// The root stack holding `children`, said whole or as a patch.
         func show(_ children: [HostPatch], complete: Bool = false) {
-            var root = HostPatch(id: .named("root"), type: .vStack)
+            var root = HostPatch(id: .named("root"), type: .stack)
             root.children = .arranged(children)
             runtime.tree.apply(root, complete: complete)
         }
@@ -123,7 +123,7 @@ final class StructuralTransitionsTests: XCTestCase {
     /// nothing of it is drawn any more, as the exit lands; a view gone at once says neither.
     func testAKeptViewStaysDrawnUntilItsPresentationIsReleased() {
         let bench = Bench()
-        var card = HostPatch(id: .named("card"), type: .vStack)
+        var card = HostPatch(id: .named("card"), type: .stack)
         card.properties = [.transition: Self.fading.memberValue]
         card.children = .arranged([Bench.text("words")])
         bench.show([Bench.text("a"), card, Bench.text("plain")], complete: true)
@@ -302,7 +302,7 @@ final class StructuralTransitionsTests: XCTestCase {
     func testASubtreeAnEngineRunsInIsNotKept() {
         for engine in [NodeType.webView, .map] {
             let bench = Bench()
-            var card = HostPatch(id: .named("card"), type: .vStack)
+            var card = HostPatch(id: .named("card"), type: .stack)
             card.properties = [.transition: Self.fading.memberValue]
             card.children = .arranged([Bench.text("words"), HostPatch(id: .named("engine"), type: engine)])
             bench.show([Bench.text("a"), card], complete: true)
@@ -375,7 +375,7 @@ final class StructuralTransitionsTests: XCTestCase {
         XCTAssertEqual(bench.runtime.tree.exits.count, 0, "none is kept past it")
         XCTAssertEqual(Set(bench.ended.map(\.result)), [.limited])
 
-        var large = HostPatch(id: .named("large"), type: .vStack)
+        var large = HostPatch(id: .named("large"), type: .stack)
         large.properties = [.transition: Self.fading.memberValue]
         large.children = .arranged((0..<RetainedExits.mountLimit).map { Bench.text("leaf\($0)") })
         bench.show([large])
@@ -389,7 +389,7 @@ final class StructuralTransitionsTests: XCTestCase {
     /// as drawn, end none of their own, and are released with it.
     func testAnElementLeavingOwnsTheLeavingsUnderIt() {
         func box(_ transition: Transition?, _ children: [HostPatch]) -> HostPatch {
-            var patch = HostPatch(id: .named("box"), type: .vStack)
+            var patch = HostPatch(id: .named("box"), type: .stack)
             if let transition { patch.properties = [.transition: transition.memberValue] }
             patch.children = .arranged(children)
             return patch

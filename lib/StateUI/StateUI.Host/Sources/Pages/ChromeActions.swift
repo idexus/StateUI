@@ -28,7 +28,7 @@
 
     /// The actions of `declared` standing in `pane` of a sidebar view's bar - all of them where it is nil, a page off
     /// any sidebar view - its sidebar shown on screen or not.
-    init(_ declared: [Declared], pane: SidebarViewPart?, sidebarShown: Bool) {
+    init(_ declared: [Declared], pane: SidebarViewPane?, sidebarShown: Bool) {
         var placed: [(group: Declared, position: ToolbarPosition, index: Int)] = []
         for (index, group) in declared.enumerated() {
             guard var position = group.position else { continue }
@@ -72,7 +72,7 @@
         let depth: Int
 
         /// The pane it stands in: its own, else its declarer's.
-        let pane: SidebarViewPart
+        let pane: SidebarViewPane
 
         let order: Int
         let hidesWithSidebar: Bool
@@ -80,10 +80,10 @@
         /// Where on the bar it stands; nil for a position no host knows.
         let position: ToolbarPosition?
 
-        init(_ element: MountedElement, depth: Int, declarersPane: SidebarViewPart) {
+        init(_ element: MountedElement, depth: Int, declarersPane: SidebarViewPane) {
             self.element = element
             self.depth = depth
-            pane = element.value(.pane)?.enumeration.flatMap { SidebarViewPart(rawValue: Int32($0)) } ?? declarersPane
+            pane = element.value(.pane)?.enumeration.flatMap { SidebarViewPane(rawValue: Int32($0)) } ?? declarersPane
             order = element.whole(ToolbarGroupContract.order.token) ?? 0
             hidesWithSidebar = element.value(.hidesWithSidebar)?.bool ?? false
             position = element.value(.position)?.enumeration.map { ToolbarPosition(rawValue: Int32($0)) } ?? .end

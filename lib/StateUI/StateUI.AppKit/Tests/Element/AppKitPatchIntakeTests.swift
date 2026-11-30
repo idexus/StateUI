@@ -14,7 +14,7 @@ import XCTest
 @MainActor
 final class AppKitPatchIntakeTests: XCTestCase {
     private func stack(_ children: [String]) -> HostPatch {
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged(children.map { HostPatch(id: .named($0), type: .rectangle) })
         return stack
     }

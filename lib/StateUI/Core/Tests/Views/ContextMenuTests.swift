@@ -63,7 +63,7 @@ final class ContextMenuTests: XCTestCase {
             .contextMenu { MenuItem("Rename") }
             .node.built
 
-        XCTAssertEqual(node.type, "VStack")
+        XCTAssertEqual(node.type, "Stack")
         XCTAssertEqual(node.children.map { $0.type }, ["Text", "ContextMenu"])
     }
 

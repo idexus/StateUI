@@ -32,7 +32,7 @@ final class StructuralEntryTests: XCTestCase {
         let clock = WoundClock()
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = properties
         if !driven.isEmpty { label.driven = .replace(driven) }
@@ -113,7 +113,7 @@ final class StructuralEntryTests: XCTestCase {
         let (runtime, _, first) = label([.transition: transition.memberValue])
         XCTAssertFalse(first.isRemade, "the first message's")
 
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         var added = HostPatch(id: .named("added"), type: .text)
         added.properties = [.transition: transition.memberValue]
         root.children = .arranged([HostPatch(id: .named("label"), type: .text), added])
@@ -123,7 +123,7 @@ final class StructuralEntryTests: XCTestCase {
         joined.enter(Joining(), as: .joining(under: .none), presentsOpacity: true)
         XCTAssertEqual(shown(.translationY, of: joined, in: runtime), 12)
 
-        var whole = HostPatch(id: .named("root"), type: .vStack)
+        var whole = HostPatch(id: .named("root"), type: .stack)
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.transition: transition.memberValue]
         var again = HostPatch(id: .named("again"), type: .text)
@@ -135,7 +135,7 @@ final class StructuralEntryTests: XCTestCase {
         resynced.enter(Joining(), as: .joining(under: .none), presentsOpacity: true)
         XCTAssertNil(shown(.translationY, of: resynced, in: runtime))
 
-        var swapped = HostPatch(id: .named("another"), type: .vStack)
+        var swapped = HostPatch(id: .named("another"), type: .stack)
         swapped.children = .arranged([label])
         runtime.tree.apply(swapped, complete: true)
         let remade = runtime.tree.root!.children[0]
@@ -179,7 +179,7 @@ final class StructuralEntryTests: XCTestCase {
         runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
         var label = HostPatch(id: .named("label"), type: .text)
         label.properties = [.transition: transition.memberValue]
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         if clips { stack.properties = [.clipsContent: .bool(true)] }
         stack.children = .arranged([label])
         var scroller = HostPatch(id: .named("scroller"), type: .scrollView)
@@ -219,7 +219,7 @@ final class StructuralEntryTests: XCTestCase {
 
         var leaving = try scrolled(.symmetric(.opacity), clips: false)
         (leaving.stack.native as? NoView)?.keepsExits = true
-        var emptied = HostPatch(id: .named("stack"), type: .vStack)
+        var emptied = HostPatch(id: .named("stack"), type: .stack)
         emptied.children = .arranged([])
         leaving.tree.children = .arranged([emptied])
         leaving.runtime.tree.apply(leaving.tree, complete: false)
@@ -232,7 +232,7 @@ final class StructuralEntryTests: XCTestCase {
     func testAnExitOutOfItsRoomGoesOutOfSight() throws {
         var (runtime, label, stack, tree) = try scrolled(Transition(enter: .identity, exit: .outside(.down)), clips: false)
         (stack.native as? NoView)?.keepsExits = true
-        var emptied = HostPatch(id: .named("stack"), type: .vStack)
+        var emptied = HostPatch(id: .named("stack"), type: .stack)
         emptied.children = .arranged([])
         tree.children = .arranged([emptied])
         runtime.tree.apply(tree, complete: false)

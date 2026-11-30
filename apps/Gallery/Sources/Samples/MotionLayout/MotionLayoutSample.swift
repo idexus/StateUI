@@ -210,7 +210,7 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
             // line in the middle.
             .wraps(true)
             .lineAlignment(.center)
-            .rowSpacing(8)
+            .lineSpacing(8)
             .horizontalAlignment(.center)
             .gridRow(4)
         }

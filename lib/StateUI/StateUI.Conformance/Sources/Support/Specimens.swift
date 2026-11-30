@@ -25,7 +25,6 @@
         case "Separator": return dressing.dress(Separator())
         case "Ellipse": return dressing.dress(Ellipse())
         case "Grid": return dressing.dress(Grid())
-        case "HStack": return dressing.dress(HStack())
         case "Image": return dressing.dress(Bare(contract: ImageContract.self))
         case "ItemsView": return dressing.dress(ItemsView(0..<20) { Text("Item \($0)") }.width(240).height(160))
         case "MotionLayout":
@@ -50,7 +49,7 @@
         case "TextEditor": return dressing.dress(Bare(contract: TextEditorContract.self))
         case "TextField": return dressing.dress(Bare(contract: TextFieldContract.self))
         case "TimePicker": return dressing.dress(Bare(contract: TimePickerContract.self))
-        case "VStack": return dressing.dress(VStack())
+        case "Stack": return dressing.dress(VStack())
         case "WebView": return dressing.dress(Bare(contract: WebViewContract.self))
         case "ZStack": return dressing.dress(ZStack())
         default: return nil
@@ -71,9 +70,8 @@
         let dressing = Dressing(worn)
         let view: any View = switch layout {
         case "Grid": dressing.dress(Grid { child })
-        case "HStack": dressing.dress(HStack { child })
         case "ScrollView": dressing.dress(ScrollView { child })
-        case "VStack": dressing.dress(VStack { child })
+        case "Stack": dressing.dress(VStack { child })
         case "ZStack": dressing.dress(ZStack { child })
         case "MotionLayout": dressing.dress(AnyView(Specimens.motionLayout(holding: child)))
         default: Text("no layout \(layout) holding a child")

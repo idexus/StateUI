@@ -84,7 +84,7 @@ final class SafeAreaTests: XCTestCase {
     func testARoomSeeksItsScrollerThroughTheViewsALayoutHoldsAlone() throws {
         let runtime = HostRuntime.still()
         let inner = Self.layout(["rows", "foot"], scroller: .itemsView, id: "inner")
-        var outer = HostPatch(id: .named("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .stack)
         outer.children = .arranged([inner])
         var page = HostPatch(id: .named("page"), type: .page)
         page.children = .arranged([outer])
@@ -106,7 +106,7 @@ final class SafeAreaTests: XCTestCase {
 
     /// A stack named `id` holding a `scroller` for the first name and text for the rest.
     private static func layout(_ names: [String], scroller: NodeType, id: String = "stack") -> HostPatch {
-        var stack = HostPatch(id: .named(id), type: .vStack)
+        var stack = HostPatch(id: .named(id), type: .stack)
         stack.children = .arranged(names.enumerated().map { index, name in
             HostPatch(id: .named(name), type: index == 0 ? scroller : .text)
         })

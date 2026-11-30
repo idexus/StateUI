@@ -114,7 +114,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     // MARK: - Its room
 
     /// As wide as it is offered and as tall as nothing asks: its room is what its layout gives it.
-    override func contentSize(width: Double?) -> Size {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         Size(width: width ?? 0, height: 0)
     }
 

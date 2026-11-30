@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.area: ✅
 Button.dismissed: ✅
@@ -335,48 +335,6 @@ Grid.transition: ✅
 Grid.transitionID: ✅
 Grid.transitionScope: ✅
 Grid.verticalAlignment: ✅
-HStack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.area: ✅
-HStack.dismissed: ✅
-HStack.dragEnded: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dragStarting: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.dragText: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.droppedFileTypes: ✓ dropFiles on HStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-HStack.filesDropped: ✓ dropFiles on HStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-HStack.gridColumn: ✅
-HStack.gridColumnSpan: ✅
-HStack.gridRow: ✅
-HStack.gridRowSpan: ✅
-HStack.heldChanged: ✅
-HStack.horizontalAlignment: ✅
-HStack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
-HStack.isDraggable: ✓ dragAndDrop on HStack: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.layoutBody: ✅
-HStack.layoutFrameChanged: ✅
-HStack.longPressDuration: ✓ read longPressDuration of HStack: the relay's own wait: a page hears no long press of the browser's
-HStack.longPressed: ✅
-HStack.margin: ✅
-HStack.panTouchCount: ✅
-HStack.panUpdated: ✅
-HStack.pinchUpdated: ✅
-HStack.pointerMoved: ✅
-HStack.pointerPressed: ✅
-HStack.pointerReleased: ✅
-HStack.presentationFrameChanged: ✅
-HStack.presentationSample: ✅
-HStack.rotationUpdated: ✅
-HStack.swipeDirections: ✅
-HStack.swipeThreshold: ✅
-HStack.swiped: ✅
-HStack.tapCount: ✅
-HStack.tapped: ✅
-HStack.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-HStack.transition: ✅
-HStack.transitionID: ✅
-HStack.transitionScope: ✅
-HStack.verticalAlignment: ✅
 Image.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Image.area: ✅
 Image.dismissed: ✅
@@ -1133,6 +1091,48 @@ Spinner.transition: ✅
 Spinner.transitionID: ✅
 Spinner.transitionScope: ✅
 Spinner.verticalAlignment: ✅
+Stack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.area: ✅
+Stack.dismissed: ✅
+Stack.dragEnded: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.dragStarting: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.dragText: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.droppedFileTypes: ✓ dropFiles on Stack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Stack.filesDropped: ✓ dropFiles on Stack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+Stack.gridColumn: ✅
+Stack.gridColumnSpan: ✅
+Stack.gridRow: ✅
+Stack.gridRowSpan: ✅
+Stack.heldChanged: ✅
+Stack.horizontalAlignment: ✅
+Stack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+Stack.isDraggable: ✓ dragAndDrop on Stack: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.layoutBody: ✅
+Stack.layoutFrameChanged: ✅
+Stack.longPressDuration: ✓ read longPressDuration of Stack: the relay's own wait: a page hears no long press of the browser's
+Stack.longPressed: ✅
+Stack.margin: ✅
+Stack.panTouchCount: ✅
+Stack.panUpdated: ✅
+Stack.pinchUpdated: ✅
+Stack.pointerMoved: ✅
+Stack.pointerPressed: ✅
+Stack.pointerReleased: ✅
+Stack.presentationFrameChanged: ✅
+Stack.presentationSample: ✅
+Stack.rotationUpdated: ✅
+Stack.swipeDirections: ✅
+Stack.swipeThreshold: ✅
+Stack.swiped: ✅
+Stack.tapCount: ✅
+Stack.tapped: ✅
+Stack.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+Stack.transition: ✅
+Stack.transitionID: ✅
+Stack.transitionScope: ✅
+Stack.verticalAlignment: ✅
 Stepper.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Stepper.area: ✅
 Stepper.dismissed: ✅
@@ -1427,48 +1427,6 @@ TimePicker.transition: ✅
 TimePicker.transitionID: ✅
 TimePicker.transitionScope: ✅
 TimePicker.verticalAlignment: ✅
-VStack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.area: ✅
-VStack.dismissed: ✅
-VStack.dragEnded: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dragStarting: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.dragText: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.droppedFileTypes: ✓ dropFiles on VStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-VStack.filesDropped: ✓ dropFiles on VStack: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-VStack.gridColumn: ✅
-VStack.gridColumnSpan: ✅
-VStack.gridRow: ✅
-VStack.gridRowSpan: ✅
-VStack.heldChanged: ✅
-VStack.horizontalAlignment: ✅
-VStack.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
-VStack.isDraggable: ✓ dragAndDrop on VStack: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.layoutBody: ✅
-VStack.layoutFrameChanged: ✅
-VStack.longPressDuration: ✓ read longPressDuration of VStack: the relay's own wait: a page hears no long press of the browser's
-VStack.longPressed: ✅
-VStack.margin: ✅
-VStack.panTouchCount: ✅
-VStack.panUpdated: ✅
-VStack.pinchUpdated: ✅
-VStack.pointerMoved: ✅
-VStack.pointerPressed: ✅
-VStack.pointerReleased: ✅
-VStack.presentationFrameChanged: ✅
-VStack.presentationSample: ✅
-VStack.rotationUpdated: ✅
-VStack.swipeDirections: ✅
-VStack.swipeThreshold: ✅
-VStack.swiped: ✅
-VStack.tapCount: ✅
-VStack.tapped: ✅
-VStack.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-VStack.transition: ✅
-VStack.transitionID: ✅
-VStack.transitionScope: ✅
-VStack.verticalAlignment: ✅
 WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 WebView.area: ✅
 WebView.dismissed: ✅

@@ -8,11 +8,12 @@
 @_spi(Host) public enum SingleChildArithmetic {
     /// The room the child takes for the width offered, with its margin; none without a shown child.
     @MainActor
-    public static func size<Child: LayoutChild>(of item: Child?, width offered: Double?) -> Size {
+    public static func size<Child: LayoutChild>(of item: Child?, width offered: Double?, height: Double? = nil) -> Size {
         guard let item, item.isShown else { return Size(width: 0, height: 0) }
 
         let margin = item.values.margin
-        let size = item.size(offered: offered.map { max(0, $0 - margin.start - margin.end) })
+        let size = item.size(offered: offered.map { max(0, $0 - margin.start - margin.end) },
+            height: height.map { max(0, $0 - margin.top - margin.bottom) })
         return Size(
             width: margin.start + margin.end + size.width, height: margin.top + margin.bottom + size.height)
     }
@@ -30,7 +31,7 @@
         let margin = values.margin
         let availableWidth = max(0, content.width - margin.start - margin.end)
         let availableHeight = max(0, content.height - margin.top - margin.bottom)
-        let natural = placesByNaturalSize(values) ? item.size(offered: availableWidth) : .zero
+        let natural = placesByNaturalSize(values) ? item.size(offered: availableWidth, height: availableHeight) : .zero
         let width = ExtentArithmetic.of(
             option: values.horizontal, stated: values.width, natural: natural.width,
             available: availableWidth, minimum: values.minimumWidth, maximum: values.maximumWidth)

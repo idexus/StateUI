@@ -803,7 +803,7 @@ is what it watches.
 struct Notice: View {
     @State private var shown = true
     @State private var said = "shown"
-    @Aim(VStack.self) private var panel
+    @Aim(Stack.self) private var panel
 
     var body: some View {
         VStack {

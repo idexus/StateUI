@@ -428,7 +428,7 @@ final class BuilderTests: XCTestCase {
     func testAHandBuiltChildListIsStillMatchedByPosition() {
         func tree(_ text: String) -> Node {
             Node(
-                type: "VStack",
+                type: "Stack",
                 children: [
                     Node(type: "Text", properties: ["text": .string(text)]),
                     Node(type: "TextField", properties: ["text": .string("kept")]),

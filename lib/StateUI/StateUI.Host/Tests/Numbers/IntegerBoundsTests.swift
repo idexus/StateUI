@@ -30,7 +30,7 @@ final class IntegerBoundsTests: XCTestCase {
     func testInvalidChromeOrdersKeepDeclarationOrder() throws {
         for number in invalid {
             let runtime = HostRuntime.still()
-            runtime.tree.apply(node("root", .vStack, children: [
+            runtime.tree.apply(node("root", .stack, children: [
                 node("first", .toolbarGroup, [ToolbarGroupContract.order.token: .number(number)], children: [node("one", .toolbarButton)]),
                 node("second", .toolbarGroup, children: [node("two", .toolbarButton)]),
                 node("barOne", .menuBar, [MenuBarContract.order.token: .number(number)], children: [node("menuOne", .menu, [.text: .string("One")])]),

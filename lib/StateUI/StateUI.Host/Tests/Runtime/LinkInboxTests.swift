@@ -76,7 +76,7 @@ final class LinkInboxTests: XCTestCase {
         var root = HostPatch(id: .named("application"), type: .application)
         var scene = HostPatch(id: .scene("1"), type: .scene)
         var window = HostPatch(id: .named("window"), type: .window)
-        var outer = HostPatch(id: .named("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .stack)
         outer.events = .replace([.linkOpened: 1])
         var plain = HostPatch(id: .named("plain"), type: .text)
         plain.properties = [.text: .string("plain")]
@@ -102,7 +102,7 @@ final class LinkInboxTests: XCTestCase {
         var scene = HostPatch(id: .scene("1"), type: .scene)
         scene.children = .arranged(hearing.enumerated().map { place, each in
             var window = HostPatch(id: .named("\(each.key) window"), type: .window)
-            var view = HostPatch(id: .named(each.key), type: .vStack)
+            var view = HostPatch(id: .named(each.key), type: .stack)
             if each.value { view.events = .replace([.linkOpened: Int32(place + 1)]) }
             window.children = .arranged([view])
             return window

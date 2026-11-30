@@ -26,7 +26,16 @@ enum GTKPanel {
         guint(MemoryLayout<GtkWidgetClass>.size),
         { theClass, _ in
             let widgetClass = theClass!.assumingMemoryBound(to: GtkWidgetClass.self)
-            widgetClass.pointee.get_request_mode = { _ in GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH }
+            widgetClass.pointee.get_request_mode = { widget in
+                let number = GTKPanel.number(of: widget)
+                return MainActor.assumeIsolated {
+                    if let stack = GTKPanel.view(number) as? GTKStackView,
+                       stack.orientation == .vertical, case .wrapped = stack.lines {
+                        return GTK_SIZE_REQUEST_WIDTH_FOR_HEIGHT
+                    }
+                    return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH
+                }
+            }
             widgetClass.pointee.measure = { widget, orientation, forSize, least, natural, leastBaseline, naturalBaseline in
                 let number = GTKPanel.number(of: widget)
                 let size = MainActor.assumeIsolated {

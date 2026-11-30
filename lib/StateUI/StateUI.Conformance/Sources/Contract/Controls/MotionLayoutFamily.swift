@@ -361,7 +361,7 @@
             },
             ConformanceCase("mirroredRightToLeftItsViewsStandTurnedAboutItsMiddle", proves: [
                 VerdictSubject(MotionLayoutContract.mirrorsRightToLeft),
-            ], needs: [VerdictSubject(VisualElementContract.layoutDirection, on: "VStack")]) { s in
+            ], needs: [VerdictSubject(VisualElementContract.layoutDirection, on: "Stack")]) { s in
                 let (first, second) = (Received<[Double]>(), Received<[Double]>())
                 s.start {
                     VStack {
@@ -521,7 +521,7 @@
             },
             ConformanceCase("mirroredRightToLeftTheHandMovesTheRunTheOtherWay", proves: [
                 VerdictSubject(MotionLayoutContract.mirrorsRightToLeft),
-            ], needs: [VerdictSubject(ViewContract.interaction, on: MotionLayoutContract.self), VerdictSubject(VisualElementContract.layoutDirection, on: "VStack")]) { s in
+            ], needs: [VerdictSubject(ViewContract.interaction, on: MotionLayoutContract.self), VerdictSubject(VisualElementContract.layoutDirection, on: "Stack")]) { s in
                 let (clock, phase) = (DriverClock(), State(wrappedValue: 0.0))
                 let layout = try HandLayouts.hand(s, clock: clock, phase: phase, mirrored: true)
 

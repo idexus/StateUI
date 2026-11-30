@@ -1,4 +1,4 @@
-# revision 33.1
+# revision 34.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.accessibilityAdjusted: ✅
@@ -263,39 +263,6 @@ Grid.translationX: ✅
 Grid.translationY: ✅
 Grid.width: ✅
 Grid.zIndex: ✅
-HStack.accessibilityActionPerformed: ✅
-HStack.accessibilityActions: ✅
-HStack.accessibilityAdjusted: ✅
-HStack.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
-HStack.accessibilityHint: ✅
-HStack.accessibilityLabel: ✅
-HStack.accessibilityPresence: ✅
-HStack.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
-HStack.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
-HStack.height: ✅
-HStack.ignoresInput: ✅
-HStack.isVisible: ✅
-HStack.layoutDirection: ✅
-HStack.layoutFrame: ✅
-HStack.maximumHeight: ✅
-HStack.maximumWidth: ✅
-HStack.minimumHeight: ✅
-HStack.minimumWidth: ✅
-HStack.opacity: ✅
-HStack.pivotX: ✅
-HStack.pivotY: ✅
-HStack.presentationFrame: ✅
-HStack.rotation: ✅
-HStack.rotationX: ✅
-HStack.rotationY: ✅
-HStack.scale: ✅
-HStack.scaleX: ✅
-HStack.scaleY: ✅
-HStack.tooltip: ✅
-HStack.translationX: ✅
-HStack.translationY: ✅
-HStack.width: ✅
-HStack.zIndex: ✅
 Image.accessibilityActionPerformed: ✅
 Image.accessibilityActions: ✅
 Image.accessibilityAdjusted: ✅
@@ -890,6 +857,39 @@ Spinner.translationX: ✅
 Spinner.translationY: ✅
 Spinner.width: ✅
 Spinner.zIndex: ✅
+Stack.accessibilityActionPerformed: ✅
+Stack.accessibilityActions: ✅
+Stack.accessibilityAdjusted: ✅
+Stack.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
+Stack.accessibilityHint: ✅
+Stack.accessibilityLabel: ✅
+Stack.accessibilityPresence: ✅
+Stack.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
+Stack.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
+Stack.height: ✅
+Stack.ignoresInput: ✅
+Stack.isVisible: ✅
+Stack.layoutDirection: ✅
+Stack.layoutFrame: ✅
+Stack.maximumHeight: ✅
+Stack.maximumWidth: ✅
+Stack.minimumHeight: ✅
+Stack.minimumWidth: ✅
+Stack.opacity: ✅
+Stack.pivotX: ✅
+Stack.pivotY: ✅
+Stack.presentationFrame: ✅
+Stack.rotation: ✅
+Stack.rotationX: ✅
+Stack.rotationY: ✅
+Stack.scale: ✅
+Stack.scaleX: ✅
+Stack.scaleY: ✅
+Stack.tooltip: ✅
+Stack.translationX: ✅
+Stack.translationY: ✅
+Stack.width: ✅
+Stack.zIndex: ✅
 Stepper.accessibilityActionPerformed: ✅
 Stepper.accessibilityActions: ✅
 Stepper.accessibilityAdjusted: ✅
@@ -1121,39 +1121,6 @@ TimePicker.translationX: ✅
 TimePicker.translationY: ✅
 TimePicker.width: ✅
 TimePicker.zIndex: ✅
-VStack.accessibilityActionPerformed: ✅
-VStack.accessibilityActions: ✅
-VStack.accessibilityAdjusted: ✅
-VStack.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
-VStack.accessibilityHint: ✅
-VStack.accessibilityLabel: ✅
-VStack.accessibilityPresence: ✅
-VStack.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
-VStack.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
-VStack.height: ✅
-VStack.ignoresInput: ✅
-VStack.isVisible: ✅
-VStack.layoutDirection: ✅
-VStack.layoutFrame: ✅
-VStack.maximumHeight: ✅
-VStack.maximumWidth: ✅
-VStack.minimumHeight: ✅
-VStack.minimumWidth: ✅
-VStack.opacity: ✅
-VStack.pivotX: ✅
-VStack.pivotY: ✅
-VStack.presentationFrame: ✅
-VStack.rotation: ✅
-VStack.rotationX: ✅
-VStack.rotationY: ✅
-VStack.scale: ✅
-VStack.scaleX: ✅
-VStack.scaleY: ✅
-VStack.tooltip: ✅
-VStack.translationX: ✅
-VStack.translationY: ✅
-VStack.width: ✅
-VStack.zIndex: ✅
 WebView.accessibilityActionPerformed: ✅
 WebView.accessibilityActions: ✅
 WebView.accessibilityAdjusted: ✅

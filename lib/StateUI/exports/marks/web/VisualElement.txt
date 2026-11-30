@@ -1,4 +1,4 @@
-# revision 33.1
+# revision 34.1
 Button.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Button.accessibilityActions: – ARIA offers no action of an application's own words.
 Button.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -263,39 +263,6 @@ Grid.translationX: ✓ read translationX of Grid: the host's own transform: the 
 Grid.translationY: ✓ read translationY of Grid: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Grid.width: ✅
 Grid.zIndex: ✅
-HStack.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-HStack.accessibilityActions: – ARIA offers no action of an application's own words.
-HStack.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-HStack.accessibilityHeading: ✅
-HStack.accessibilityHint: ✅
-HStack.accessibilityLabel: ✅
-HStack.accessibilityPresence: ✅
-HStack.accessibilityRole: ✅
-HStack.accessibilityValue: ✅
-HStack.height: ✅
-HStack.ignoresInput: ✅
-HStack.isVisible: ✅
-HStack.layoutDirection: ✅
-HStack.layoutFrame: ✅
-HStack.maximumHeight: ✅
-HStack.maximumWidth: ✅
-HStack.minimumHeight: ✅
-HStack.minimumWidth: ✅
-HStack.opacity: ✅
-HStack.pivotX: ✓ read pivotX of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.pivotY: ✓ read pivotY of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.presentationFrame: ✅
-HStack.rotation: ✓ read rotation of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.rotationX: ✓ read rotationX of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.rotationY: ✓ read rotationY of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.scale: ✓ read scale of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.scaleX: ✓ read scaleX of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.scaleY: ✓ read scaleY of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.tooltip: ✅
-HStack.translationX: ✓ read translationX of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.translationY: ✓ read translationY of HStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-HStack.width: ✅
-HStack.zIndex: ✅
 Image.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Image.accessibilityActions: – ARIA offers no action of an application's own words.
 Image.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -890,6 +857,39 @@ Spinner.translationX: ✓ read translationX of Spinner: the host's own transform
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spinner.width: ✅
 Spinner.zIndex: ✅
+Stack.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Stack.accessibilityActions: – ARIA offers no action of an application's own words.
+Stack.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Stack.accessibilityHeading: ✅
+Stack.accessibilityHint: ✅
+Stack.accessibilityLabel: ✅
+Stack.accessibilityPresence: ✅
+Stack.accessibilityRole: ✅
+Stack.accessibilityValue: ✅
+Stack.height: ✅
+Stack.ignoresInput: ✅
+Stack.isVisible: ✅
+Stack.layoutDirection: ✅
+Stack.layoutFrame: ✅
+Stack.maximumHeight: ✅
+Stack.maximumWidth: ✅
+Stack.minimumHeight: ✅
+Stack.minimumWidth: ✅
+Stack.opacity: ✅
+Stack.pivotX: ✓ read pivotX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.pivotY: ✓ read pivotY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.presentationFrame: ✅
+Stack.rotation: ✓ read rotation of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.rotationX: ✓ read rotationX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.rotationY: ✓ read rotationY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.scale: ✓ read scale of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.scaleX: ✓ read scaleX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.scaleY: ✓ read scaleY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.tooltip: ✅
+Stack.translationX: ✓ read translationX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.translationY: ✓ read translationY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Stack.width: ✅
+Stack.zIndex: ✅
 Stepper.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Stepper.accessibilityActions: – ARIA offers no action of an application's own words.
 Stepper.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -1121,39 +1121,6 @@ TimePicker.translationX: ✓ read translationX of TimePicker: the host's own tra
 TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TimePicker.width: ✅
 TimePicker.zIndex: ✅
-VStack.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-VStack.accessibilityActions: – ARIA offers no action of an application's own words.
-VStack.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-VStack.accessibilityHeading: ✅
-VStack.accessibilityHint: ✅
-VStack.accessibilityLabel: ✅
-VStack.accessibilityPresence: ✅
-VStack.accessibilityRole: ✅
-VStack.accessibilityValue: ✅
-VStack.height: ✅
-VStack.ignoresInput: ✅
-VStack.isVisible: ✅
-VStack.layoutDirection: ✅
-VStack.layoutFrame: ✅
-VStack.maximumHeight: ✅
-VStack.maximumWidth: ✅
-VStack.minimumHeight: ✅
-VStack.minimumWidth: ✅
-VStack.opacity: ✅
-VStack.pivotX: ✓ read pivotX of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.pivotY: ✓ read pivotY of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.presentationFrame: ✅
-VStack.rotation: ✓ read rotation of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.rotationX: ✓ read rotationX of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.rotationY: ✓ read rotationY of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.scale: ✓ read scale of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.scaleX: ✓ read scaleX of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.scaleY: ✓ read scaleY of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.tooltip: ✅
-VStack.translationX: ✓ read translationX of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.translationY: ✓ read translationY of VStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-VStack.width: ✅
-VStack.zIndex: ✅
 WebView.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 WebView.accessibilityActions: – ARIA offers no action of an application's own words.
 WebView.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

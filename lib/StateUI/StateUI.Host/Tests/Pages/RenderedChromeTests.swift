@@ -68,7 +68,7 @@ final class RenderedChromeTests: XCTestCase {
     /// CHILDREN IN A NEW ORDER TOUCH THE CHROME WHERE ONE HOLDS A DECLARATION: the actions stand in the order the
     /// page's tree gives them.
     func testChildrenInANewOrderTouchTheChromeWhereOneHoldsADeclaration() {
-        let holder = HostPatch(id: .named("holder"), type: .vStack)
+        let holder = HostPatch(id: .named("holder"), type: .stack)
         let (words, cards) = (HostPatch(id: .named("words"), type: .text), HostPatch(id: .named("cards"), type: .zStack))
 
         XCTAssertTrue(touches(Self.content(.arranged([words, holder, cards]))))
@@ -80,7 +80,7 @@ final class RenderedChromeTests: XCTestCase {
         cards.properties[.isEnabled] = .bool(false)
         XCTAssertFalse(touches(Self.content(.changed([cards]))), "a branch holding none")
 
-        var holder = HostPatch(id: .named("holder"), type: .vStack)
+        var holder = HostPatch(id: .named("holder"), type: .stack)
         holder.properties[.isEnabled] = .bool(false)
         XCTAssertTrue(touches(Self.content(.changed([holder]))), "the branch holding the page's actions")
     }
@@ -106,7 +106,7 @@ final class RenderedChromeTests: XCTestCase {
 
     /// The page: its words, a stack holding its actions, and cards.
     private static func page() -> HostPatch {
-        var content = HostPatch(id: .named("content"), type: .vStack)
+        var content = HostPatch(id: .named("content"), type: .stack)
         content.children = .arranged([
             holder(.arranged([HostPatch(id: .named("x"), type: .text), group()])),
             HostPatch(id: .named("words"), type: .text),
@@ -119,7 +119,7 @@ final class RenderedChromeTests: XCTestCase {
 
     /// The page's content as `children` change it.
     private static func content(_ children: HostChildrenUpdate) -> HostPatch {
-        var content = HostPatch(id: .named("content"), type: .vStack)
+        var content = HostPatch(id: .named("content"), type: .stack)
         content.children = children
         var page = HostPatch(id: .named("page"), type: .page)
         page.children = .changed([content])
@@ -127,7 +127,7 @@ final class RenderedChromeTests: XCTestCase {
     }
 
     private static func holder(_ children: HostChildrenUpdate) -> HostPatch {
-        var holder = HostPatch(id: .named("holder"), type: .vStack)
+        var holder = HostPatch(id: .named("holder"), type: .stack)
         holder.children = children
         return holder
     }

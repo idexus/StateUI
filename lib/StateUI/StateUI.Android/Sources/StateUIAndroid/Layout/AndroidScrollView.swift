@@ -117,8 +117,8 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         }
     }
 
-    override func contentSize(width: Double?) -> Size {
-        document.contentSize(width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        document.contentSize(width: width, height: height)
     }
 
     /// Stands Android's scroller - in its swipe to refresh where it has one - over the whole of the room, then an

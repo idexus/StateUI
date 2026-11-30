@@ -71,11 +71,10 @@ final class WinUITabView: WinUILayoutView {
         selection.shown(among: items.count).map { items[$0] }
     }
 
-    override func contentSize(width: Double?) -> Size {
-        let tabbed = RowEdge.size(
-            page: SingleChildArithmetic.size(of: selectedItem, width: width),
-            row: rowHeight(width: width))
-        return heading.map { RowEdge.size(page: tabbed, row: $0.height(width: width)) } ?? tabbed
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        let bars = rowHeight(width: width) + (heading?.height(width: width) ?? 0)
+        let page = SingleChildArithmetic.size(of: selectedItem, width: width, height: RowEdge.pageHeight(in: height, row: bars))
+        return RowEdge.size(page: page, row: bars)
     }
 
     override func arrange(in bounds: Rect) {

@@ -1,4 +1,5 @@
-# revision 1.1
+# revision 2.1
 NavigationStack.linkOpened: ✓ openLink on NavigationStack: the host's entry the page's address with a fragment reaches, no address loaded
 Page.linkOpened: ✓ openLink on Page: the host's entry the page's address with a fragment reaches, no address loaded
+SidebarView.linkOpened: ✓ openLink on SidebarView: the host's entry the page's address with a fragment reaches, no address loaded
 TabView.linkOpened: ✓ openLink on TabView: the host's entry the page's address with a fragment reaches, no address loaded

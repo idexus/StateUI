@@ -7,9 +7,9 @@ import AppKit
 @_spi(Host) import StateUIHost
 
 extension MeasurementCache {
-    /// The size measured for `width`, in AppKit's units, measuring only when none is kept.
-    func size(offering width: CGFloat?, measure: () -> NSSize) -> NSSize {
-        let size = size(offering: width.map(Double.init)) { Size(measure()) }
+    /// The size measured for this offer, in AppKit's units.
+    func size(offering width: CGFloat?, height: CGFloat? = nil, measure: () -> NSSize) -> NSSize {
+        let size = size(offering: width.map(Double.init), height: height.map(Double.init)) { Size(measure()) }
         return NSSize(width: size.width, height: size.height)
     }
 }

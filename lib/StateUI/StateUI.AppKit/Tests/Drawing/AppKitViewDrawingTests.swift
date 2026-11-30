@@ -162,7 +162,7 @@ final class AppKitViewDrawingTests: XCTestCase {
     }
 
     private func stack(_ children: HostPatch...) -> HostPatch {
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged(children)
         return stack
     }

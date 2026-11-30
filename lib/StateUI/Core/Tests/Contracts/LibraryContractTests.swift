@@ -230,8 +230,8 @@ final class LibraryContractTests: XCTestCase {
             "View", "VisualElement", "AutomationElement", "EnabledElement", "BackgroundElement", "StyledElement",
             "LanguageElement", "HoverElement",
         ])
-        XCTAssertEqual(StackContract.worn.map { $0.name }, [
-            "Stack", "Layout", "View", "VisualElement", "AutomationElement", "EnabledElement", "BackgroundElement",
+        XCTAssertEqual(StackElementContract.worn.map { $0.name }, [
+            "StackElement", "Layout", "View", "VisualElement", "AutomationElement", "EnabledElement", "BackgroundElement",
             "StyledElement", "LanguageElement", "HoverElement", "PaddingElement", "BorderElement", "KeyboardElement",
         ])
     }

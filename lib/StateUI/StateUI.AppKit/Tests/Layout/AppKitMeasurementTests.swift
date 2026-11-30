@@ -61,9 +61,9 @@ final class AppKitMeasurementTests: XCTestCase {
         ])
         var caption = HostPatch(id: .named("caption"), type: .text)
         caption.properties[.text] = .string("A card that slides sideways")
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([card, caption])
-        var outer = HostPatch(id: .named("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .stack)
         outer.children = .arranged([stack])
         host.applyForTesting(outer)
 
@@ -248,7 +248,7 @@ final class AppKitMeasurementTests: XCTestCase {
         layout.children = .arranged([card])
         var caption = HostPatch(id: .named("caption"), type: .text)
         caption.properties[.text] = .string("The card in front")
-        var outer = HostPatch(id: .named("outer"), type: .vStack)
+        var outer = HostPatch(id: .named("outer"), type: .stack)
         outer.children = .arranged([layout, caption])
         host.applyForTesting(outer)
         host.presentLayoutForTesting(96)
@@ -278,11 +278,11 @@ final class AppKitMeasurementTests: XCTestCase {
     /// order a sparse patch walks them.
     private let route: [(String, NodeType)] = [
         ("page", .scrollView),
-        ("content", .vStack),
-        ("part", .vStack),
+        ("content", .stack),
+        ("part", .stack),
         ("frame", .zStack),
-        ("boxed", .vStack),
-        ("sample", .vStack),
+        ("boxed", .stack),
+        ("sample", .stack),
     ]
 
     /// A sparse patch reaching one element through its unchanged ancestors.
@@ -457,6 +457,20 @@ final class AppKitMeasurementTests: XCTestCase {
         }
     }
 
+    func testANestedWrappingColumnMeasuresAgainstItsOfferedHeight() {
+        let column = AppKitStackView(orientation: .vertical)
+        column.lines = .wrapped()
+        column.spacing = 8
+        column.setItems([20, 30, 12].map { height in
+            AppKitLayoutChild(view: NSView(), width: 40, height: CGFloat(height))
+        })
+        let child = AppKitLayoutChild(view: column)
+
+        XCTAssertEqual(child.size(offered: 120, height: 58), Size(width: 88, height: 58))
+        XCTAssertEqual(child.size(offered: 120), Size(width: 40, height: 78))
+        XCTAssertEqual(child.size(offered: 120, height: 58), Size(width: 88, height: 58))
+    }
+
     /// A grid keeps what it measured: asked again, it asks its children
     /// nothing until something under it changes.
     @MainActor
@@ -530,32 +544,32 @@ final class AppKitMeasurementTests: XCTestCase {
         return node("page", .scrollView, [
             .orientations: .enumeration(Orientations.vertical.rawValue),
         ], [
-            node("content", .vStack, [
+            node("content", .stack, [
                 .padding: .numbers([24, 24, 24, 24]),
-                StackContract.spacing.token: .number(16),
+                StackElementContract.spacing.token: .number(16),
             ], [
-                node("part", .vStack, [StackContract.spacing.token: .number(16)], [
+                node("part", .stack, [StackElementContract.spacing.token: .number(16)], [
                     label("title", "EXAMPLE"),
                     node("frame", .zStack, [:], [
-                        node("boxed", .vStack, [
+                        node("boxed", .stack, [
                             .padding: .numbers([16, 16, 16, 16]),
-                            StackContract.spacing.token: .number(10),
+                            StackElementContract.spacing.token: .number(10),
                         ], [
-                            node("sample", .vStack, [StackContract.spacing.token: .number(10)], [
+                            node("sample", .stack, [StackElementContract.spacing.token: .number(10)], [
                                 box,
-                                node("buttons", .hStack, [StackContract.spacing.token: .number(8)], [button]),
+                                node("buttons", .stack, [StackContract.orientation.token: Orientation.horizontal.memberValue, StackElementContract.spacing.token: .number(8)], [button]),
                             ]),
                             label("notes", "Press Size."),
                         ]),
                     ]),
                 ]),
-                node("listing", .vStack, [StackContract.spacing.token: .number(8)], [
+                node("listing", .stack, [StackElementContract.spacing.token: .number(8)], [
                     label("heading", "IN SWIFT"),
                     node("codeFrame", .zStack, [:], [
                         node("codeScroll", .scrollView, [
                             .orientations: .enumeration(Orientations.horizontal.rawValue),
                         ], [
-                            node("codeStack", .vStack, [:], [label("code", listing)]),
+                            node("codeStack", .stack, [:], [label("code", listing)]),
                         ]),
                     ]),
                 ]),

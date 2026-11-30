@@ -4,11 +4,18 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A VStack or an HStack: the host layer's stack arithmetic over a panel.
+/// A stack: the host layer's stack arithmetic over a panel.
 @MainActor
 final class GTKStackView: GTKTravelingLayout {
     /// The axis the stack runs along.
-    let orientation: Orientation
+    var orientation: Orientation {
+        didSet {
+            if orientation != oldValue {
+                orientSeparators()
+                invalidateMeasurements()
+            }
+        }
+    }
 
     /// The room between two children.
     var spacing = 0.0 {
@@ -20,7 +27,7 @@ final class GTKStackView: GTKTravelingLayout {
         didSet { if padding != oldValue { invalidateMeasurements() } }
     }
 
-    /// Whether a row stands on one line or wraps, and the room between its lines.
+    /// Whether the stack stands on one line or wraps, and the room between its lines.
     var lines = StackArithmetic.Lines.one {
         didSet { if lines != oldValue { invalidateMeasurements() } }
     }
@@ -30,6 +37,23 @@ final class GTKStackView: GTKTravelingLayout {
         super.init()
     }
 
+    @discardableResult
+    override func setItems(_ items: [GTKLayoutChild]) -> Bool {
+        let changed = super.setItems(items)
+        if changed { orientSeparators() }
+        return changed
+    }
+
+    private func orientSeparators() {
+        for item in items {
+            (item.view as? GTKSeparatorView)?.orient(in: orientation)
+        }
+    }
+
+    override func measure(width: Double?, height: Double?) -> Size {
+        measurements.size(offering: width, height: height) { contentSize(width: width, height: height) }
+    }
+
     override func firstBaseline(width: Double?) -> Double? {
         let size = measurements.size(offering: width) { contentSize(width: width) }
         return StackArithmetic.firstBaseline(
@@ -37,9 +61,9 @@ final class GTKStackView: GTKTravelingLayout {
             in: Rect(x: 0, y: 0, width: size.width, height: size.height))
     }
 
-    override func contentSize(width: Double?) -> Size {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         StackArithmetic.size(of: items, orientation: orientation, spacing: spacing, lines: lines, padding: padding,
-            width: width)
+            width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

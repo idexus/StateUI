@@ -17,15 +17,12 @@ extension SampleKeys where Target: BorderElement & VisualElement {
 }
 
 /// The key of a stack.
-extension SampleKeys where Target: Stack {
+extension SampleKeys where Target: StackElement {
     /// The room between its children.
-    public var spacing: SampleKey<Double> { SampleKey(StackContract.spacing) }
-}
+    public var spacing: SampleKey<Double> { SampleKey(StackElementContract.spacing) }
 
-/// The key of a row that wraps.
-extension SampleKeys where Target: HStackProperties & VisualElement {
-    /// The room between its lines.
-    public var rowSpacing: SampleKey<Double> { SampleKey(HStackContract.rowSpacing) }
+    /// The gap between wrapped lines as shown, inherited from `spacing` until overridden.
+    public var lineSpacing: SampleKey<Double> { SampleKey(StackElementContract.lineSpacing) }
 }
 
 /// The keys of a grid.

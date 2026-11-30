@@ -185,7 +185,11 @@ final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, App
     /// The scrolling axis may then be clipped, while the other axis keeps the
     /// measured size needed by rows such as a tab strip or a code block.
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        documentSurface.fittingContentSize(width: availableWidth)
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        documentSurface.fittingContentSize(width: availableWidth, height: height)
     }
 
     /// The scroller's own box: its outline in a color and the shape it cuts what it shows to, on its layer - an
@@ -450,15 +454,19 @@ private final class AppKitScrollDocumentView: NSView, AppKitMeasurementCaching {
     override var isFlipped: Bool { true }
 
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        measurements.size(offering: availableWidth) {
-            measuredContentSize(width: availableWidth)
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        measurements.size(offering: availableWidth, height: height) {
+            measuredContentSize(width: availableWidth, height: height)
         }
     }
 
-    private func measuredContentSize(width availableWidth: CGFloat?) -> NSSize {
+    private func measuredContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
         NSSize(ScrollArithmetic.contentSize(
             of: item, padding: padding, orientations: orientations,
-            width: availableWidth.map(Double.init)))
+            width: availableWidth.map(Double.init), height: height.map(Double.init)))
     }
 
     func arrange(in viewport: NSSize) {

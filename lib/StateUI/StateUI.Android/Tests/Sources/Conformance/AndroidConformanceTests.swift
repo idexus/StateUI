@@ -24,7 +24,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testDatePicker", testDatePicker),
             ("testEllipse", testEllipse),
             ("testGrid", testGrid),
-            ("testHStack", testHStack),
+            ("testStack", testStack),
             ("testImage", testImage),
             ("testText", testText),
             ("testLine", testLine),
@@ -45,7 +45,6 @@ final class AndroidConformanceTests: XCTestCase {
             ("testTextEditor", testTextEditor),
             ("testTextField", testTextField),
             ("testTimePicker", testTimePicker),
-            ("testVStack", testVStack),
             ("testWebView", testWebView),
             ("testZStack", testZStack),
             ("testApplication", testApplication),
@@ -80,7 +79,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testVisualElement", testVisualElement),
             ("testView", testView),
             ("testLayout", testLayout),
-            ("testStack", testStack),
+            ("testStackElement", testStackElement),
             ("testTextInput", testTextInput),
             ("testShape", testShape),
             ("testFilledShape", testFilledShape),
@@ -141,7 +140,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testDatePicker() throws { try conform(DatePickerFamily.self) }
     func testEllipse() throws { try conform(EllipseFamily.self) }
     func testGrid() throws { try conform(GridFamily.self) }
-    func testHStack() throws { try conform(HStackFamily.self) }
+    func testStack() throws { try conform(StackFamily.self) }
     func testImage() throws { try conform(ImageFamily.self) }
     func testText() throws { try conform(TextFamily.self) }
     func testLine() throws { try conform(LineFamily.self) }
@@ -161,7 +160,6 @@ final class AndroidConformanceTests: XCTestCase {
     func testTextEditor() throws { try conform(TextEditorFamily.self) }
     func testTextField() throws { try conform(TextFieldFamily.self) }
     func testTimePicker() throws { try conform(TimePickerFamily.self) }
-    func testVStack() throws { try conform(VStackFamily.self) }
     func testWebView() throws { try conform(WebViewFamily.self) }
     func testZStack() throws { try conform(ZStackFamily.self) }
     func testApplication() throws { try conform(ApplicationFamily.self) }
@@ -196,7 +194,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testVisualElement() throws { try conform(VisualElementFamily.self) }
     func testView() throws { try conform(ViewFamily.self) }
     func testLayout() throws { try conform(LayoutFamily.self) }
-    func testStack() throws { try conform(StackFamily.self) }
+    func testStackElement() throws { try conform(StackElementFamily.self) }
     func testTextInput() throws { try conform(TextInputFamily.self) }
     func testShape() throws { try conform(ShapeFamily.self) }
     func testFilledShape() throws { try conform(FilledShapeFamily.self) }

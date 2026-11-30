@@ -207,7 +207,7 @@ final class DrivenPatchTests: XCTestCase {
         let page = try page(VStack { card; shape; button; entry; box }.spacing(number.projectedValue).node)
 
         // The number is state 1, the color 2 and the insets 3, in the walk.
-        XCTAssertEqual(ties(page, .numbered(3)), tied(["Stack.spacing"], to: 1, .inOut, .animated, .number))
+        XCTAssertEqual(ties(page, .numbered(3)), tied(["StackElement.spacing"], to: 1, .inOut, .animated, .number))
         XCTAssertEqual(
             ties(page, .numbered(3), .numbered(4)),
             tied([

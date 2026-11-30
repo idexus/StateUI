@@ -59,7 +59,7 @@ final class SheetSizeArithmeticTests: XCTestCase {
 
     func testAPageHoldingAViewThatTakesItsRoomStandsAtTheStandardSize() throws {
         for type in NodeType.roomTakingTypes {
-            let page = try presented(node("page", .page, [node("column", .vStack, [node("words", .text), node("taker", type)])]))
+            let page = try presented(node("page", .page, [node("column", .stack, [node("words", .text), node("taker", type)])]))
             XCTAssertFalse(SheetSizeArithmetic.asks(page), "\(type)")
         }
     }

@@ -28,6 +28,9 @@ final class LayoutArithmeticTests: XCTestCase {
         XCTAssertEqual(bottom.page, Rect(x: 0, y: 10, width: 300, height: 160))
         XCTAssertEqual(RowEdge.top.split(room, row: 500).page.height, 0)
         XCTAssertEqual(RowEdge.size(page: Size(width: 100, height: 60), row: 40), Size(width: 100, height: 100))
+        XCTAssertEqual(RowEdge.pageHeight(in: 200, row: 40), 160)
+        XCTAssertEqual(RowEdge.pageHeight(in: 20, row: 40), 0)
+        XCTAssertNil(RowEdge.pageHeight(in: nil, row: 40))
     }
 
     /// A contradiction between a least and a most size is settled by the least; the room caps both.
@@ -344,6 +347,171 @@ final class LayoutArithmeticTests: XCTestCase {
         XCTAssertEqual(spread[0], Rect(x: 0, y: 0, width: 200, height: 10), "wider than the room, alone on its line")
         XCTAssertEqual(spread[2].map { [$0.x, $0.y, $0.width] }, [70, 16, 40], "the space takes what its own line leaves")
         XCTAssertEqual(spread[3]?.x, 120)
+    }
+
+    func testAVerticalStackWrapsIntoColumnsAtItsOfferedHeight() {
+        let items = [Child(width: 40, height: 20), Child(width: 40, height: 30), Child(width: 40, height: 12)]
+        let bounds = Rect(x: 0, y: 0, width: 88, height: 58)
+        let places = StackArithmetic.places(
+            of: items, orientation: .vertical, spacing: 8, lines: .wrapped(spacing: 8), padding: Insets(0),
+            in: bounds, direction: .leftToRight)
+        XCTAssertEqual(places, [
+            Rect(x: 0, y: 0, width: 40, height: 20), Rect(x: 0, y: 28, width: 40, height: 30),
+            Rect(x: 48, y: 0, width: 40, height: 12),
+        ])
+
+        func size(_ height: Double?) -> Size {
+            StackArithmetic.size(of: items, orientation: .vertical, spacing: 8, lines: .wrapped(), padding: Insets(0),
+                width: 88, height: height)
+        }
+        XCTAssertEqual(size(58), Size(width: 88, height: 58))
+        XCTAssertEqual(size(nil), Size(width: 40, height: 78))
+        XCTAssertEqual(size(0), Size(width: 136, height: 30))
+        let rtl = StackArithmetic.places(of: items, orientation: .vertical, spacing: 8,
+            lines: .wrapped(spacing: 0, alignment: .end), padding: Insets(0), in: bounds, direction: .rightToLeft)
+        XCTAssertEqual(rtl[0]?.x, 48)
+        XCTAssertEqual(rtl[2], Rect(x: 8, y: 46, width: 40, height: 12))
+    }
+
+    func testAWrappedColumnMeasuresTextBeforePackingAtItsPhysicalWidth() {
+        var text = Child(width: 100, height: 24)
+        text.wraps = true
+        text.offers = Offers()
+        let items = [text, text, text]
+        XCTAssertEqual(StackArithmetic.size(of: items, orientation: .vertical, spacing: 4, lines: .wrapped(),
+            padding: Insets(0), width: 100, height: 54), Size(width: 204, height: 52))
+        XCTAssertEqual(text.offers?.widths, [100, 100, 100])
+        let positions = StackArithmetic.places(of: items, orientation: .vertical, spacing: 4, lines: .wrapped(),
+            padding: Insets(0), in: Rect(x: 0, y: 0, width: 100, height: 54), direction: .leftToRight)
+        XCTAssertEqual(positions.compactMap { $0 }.map(\.x), [0, 0, 104])
+        XCTAssertEqual(text.offers?.widths, Array(repeating: 100, count: 6))
+    }
+
+    func testWrappedStacksReserveEachGrowingChildsMinimumBeforeTheNextChild() {
+        var space = Child(width: 0, height: 0)
+        space.values.grows = true
+        space.values.minimumHeight = 50
+        space.values.minimumWidth = 50
+        let box = Child(width: 20, height: 20)
+        let bounds = Rect(x: 0, y: 0, width: 60, height: 60)
+        for axis: Orientation in [.horizontal, .vertical] {
+            let items = [space, box]
+            let measured = StackArithmetic.size(of: items, orientation: axis, spacing: 0, lines: .wrapped(),
+                padding: Insets(0), width: 60, height: 60)
+            let places = StackArithmetic.places(of: items, orientation: axis, spacing: 0, lines: .wrapped(),
+                padding: Insets(0), in: bounds, direction: .leftToRight)
+            XCTAssertEqual(axis == .vertical ? measured.height : measured.width, 50)
+            XCTAssertEqual(axis == .vertical ? places[1]?.x : places[1]?.y, 50)
+            XCTAssertEqual(axis == .vertical ? places[1]?.y : places[1]?.x, 0)
+        }
+    }
+
+    func testGrowersShareTheRemainingRoomAroundEachOthersLimits() {
+        func spacer(_ minimum: Double?, _ maximum: Double?) -> Child {
+            var child = Child(width: 0, height: 0)
+            child.values.grows = true
+            child.values.minimumWidth = minimum
+            child.values.minimumHeight = minimum
+            child.values.maximumWidth = maximum
+            child.values.maximumHeight = maximum
+            return child
+        }
+        let items = [spacer(50, nil), spacer(nil, 10), spacer(nil, nil)]
+        for axis: Orientation in [.horizontal, .vertical] {
+            for lines in [StackArithmetic.Lines.one, .wrapped()] {
+                let places = StackArithmetic.places(of: items, orientation: axis, spacing: 0, lines: lines, padding: Insets(0),
+                    in: Rect(x: 0, y: 0, width: 90, height: 90), direction: .leftToRight)
+                XCTAssertEqual(places.map { axis == .vertical ? $0?.height : $0?.width }, [50, 10, 30])
+            }
+        }
+    }
+
+    func testLineSpacingInheritsItemSpacingUntilOverriddenEvenByZero() {
+        let items = [Child(width: 40, height: 20), Child(width: 40, height: 30), Child(width: 40, height: 12)]
+        func lastY(_ spacing: Double, _ lineSpacing: Double? = nil) -> Double? {
+            let lines = StackArithmetic.Lines.wrapped(spacing: lineSpacing)
+            return StackArithmetic.places(of: items, orientation: .horizontal, spacing: spacing, lines: lines,
+                padding: Insets(0), in: Rect(x: 0, y: 0, width: 88, height: 80), direction: .leftToRight)[2]?.y
+        }
+        XCTAssertEqual(lastY(8), 38)
+        XCTAssertEqual(lastY(8, 0), 30)
+        XCTAssertEqual(lastY(8, 16), 46)
+        XCTAssertEqual(lastY(10), 70)
+    }
+
+    func testWrappedMeasurementCacheKeysTheHeightAsWellAsTheWidth() {
+        let cache = MeasurementCache()
+        var calls = 0
+        func read(_ height: Double?) -> Size {
+            cache.size(offering: 88, height: height) {
+                calls += 1
+                return Size(width: Double(calls), height: height ?? 0)
+            }
+        }
+        XCTAssertEqual(read(nil).width, 1)
+        XCTAssertEqual(read(0).width, 2)
+        XCTAssertEqual(read(58).width, 3)
+        XCTAssertEqual(read(0).width, 2)
+        XCTAssertEqual(read(nil).width, 1)
+    }
+
+    func testAWrappedColumnSeesItsFixedOrAllocatedGridRowHeight() {
+        let nested = NestedColumn()
+        func grid(_ rows: [GridLength], height: Double?) -> Size {
+            GridArithmetic.size(of: [nested], rows: rows, columns: [.automatic], rowSpacing: 0,
+                columnSpacing: 0, padding: Insets(0), width: 88, height: height)
+        }
+        XCTAssertEqual(grid([.fixed(58)], height: nil), Size(width: 88, height: 58))
+        XCTAssertEqual(grid([.fill], height: 58), Size(width: 88, height: 58))
+        XCTAssertEqual(grid([.fill], height: nil), Size(width: 40, height: 78))
+        let scroll = ScrollArithmetic.contentSize(of: nested, padding: Insets(0), orientations: .vertical,
+            width: 88, height: 58)
+        XCTAssertEqual(scroll.height, 78, "a vertical scroller gives the column unbounded height")
+        XCTAssertEqual(ScrollArithmetic.contentSize(of: nested, padding: Insets(0), orientations: .horizontal,
+            width: 88, height: 58), Size(width: 88, height: 58))
+        XCTAssertEqual(SingleChildArithmetic.size(of: nested, width: 88, height: 58), Size(width: 88, height: 58))
+        XCTAssertEqual(ZStackArithmetic.size(of: [nested], padding: Insets(0), width: 88, height: 58),
+            Size(width: 88, height: 58))
+    }
+
+    func testWrappedColumnsStayInsideTheirGridCellAsTheHeadersTextTakesMoreLines() {
+        var header = NestedColumn()
+        header.fixedSize = Size(width: 200, height: 24)
+        header.wrapsText = true
+        header.values.column = 1
+        var column = NestedColumn()
+        column.values.row = 1
+        var right = NestedColumn()
+        right.values.row = 1
+        right.values.column = 1
+        right.fixedSize = Size(width: 10, height: 9)
+        for height in stride(from: 60.0, through: 180, by: 3) {
+            let boxes = GridArithmetic.places(of: [header, column, right], rows: [.automatic, .fill], columns: [.automatic, .fill],
+                rowSpacing: 0, columnSpacing: 0, padding: Insets(0),
+                in: Rect(x: 0, y: 0, width: 150, height: height), direction: .leftToRight)
+            let slot = boxes[1]!
+            XCTAssertLessThanOrEqual(column.size(offered: slot.width, height: slot.height).width, slot.width)
+            XCTAssertEqual(boxes[2]?.x, slot.width)
+        }
+    }
+
+    func testAnAutomaticColumnMeasuresItsWrappedStackAfterAnAutomaticRowTakesItsHeight() {
+        var header = NestedColumn()
+        header.fixedSize = Size(width: 10, height: 20)
+        var stack = NestedColumn()
+        stack.values.row = 1
+        var neighbor = NestedColumn()
+        neighbor.fixedSize = Size(width: 10, height: 9)
+        neighbor.values.row = 1
+        neighbor.values.column = 1
+        let items = [header, stack, neighbor]
+        let positions = GridArithmetic.places(of: items, rows: [.automatic, .fill], columns: [.automatic, .fill],
+            rowSpacing: 0, columnSpacing: 0, padding: Insets(0),
+            in: Rect(x: 0, y: 0, width: 150, height: 78), direction: .leftToRight)
+        XCTAssertEqual(positions[1], Rect(x: 0, y: 20, width: 88, height: 58))
+        XCTAssertEqual(positions[2]?.x, 88)
+        XCTAssertEqual(GridArithmetic.size(of: items, rows: [.automatic, .fill], columns: [.automatic, .fill],
+            rowSpacing: 0, columnSpacing: 0, padding: Insets(0), width: 150, height: 78).width, 98)
     }
 
     /// A WRAPPED ROW'S LINES STAND WHERE ITS LINE ALIGNMENT SAYS: a line shorter than the row in its middle or at its
@@ -774,4 +942,25 @@ private struct Child: LayoutChild {
 @MainActor
 private final class Offers {
     var widths: [Double?] = []
+}
+
+private struct NestedColumn: LayoutChild {
+    let isShown = true
+    var values = LayoutValues()
+    var fixedSize: Size?
+    var wrapsText = false
+    var items: [Child] { [Child(width: 40, height: 20), Child(width: 40, height: 30), Child(width: 40, height: 12)] }
+
+    func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
+    func size(offered width: Double?, height: Double?) -> Size {
+        if let fixedSize {
+            if wrapsText, let width, width > 0 {
+                return Size(width: min(width, fixedSize.width), height: (fixedSize.width / width).rounded(.up) * fixedSize.height)
+            }
+            return fixedSize
+        }
+        return StackArithmetic.size(of: items, orientation: .vertical, spacing: 8, lines: .wrapped(), padding: Insets(0),
+            width: width, height: height)
+    }
+    func firstBaseline(offered width: Double?) -> Double? { nil }
 }

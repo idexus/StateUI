@@ -53,7 +53,7 @@ final class GTKDriver: HostDriver {
             "StateUI draws a page's box on GTK's snapshot, which holds none of its background; its drawing proves it"
         none["read background of ItemsView"] =
             "StateUI draws a list's box on GTK's snapshot, which holds none of its background; its drawing proves it"
-        for layout in ["Grid", "HStack", "VStack", "ZStack", "ScrollView"] {
+        for layout in ["Grid", "Stack", "ZStack", "ScrollView"] {
             for member in ["background", "stroke", "lineWidth", "shape"] {
                 none["read \(member) of \(layout)"] =
                     "StateUI draws a layout's box on GTK's snapshot, which holds none of its \(member); its drawing proves it"
@@ -67,9 +67,7 @@ final class GTKDriver: HostDriver {
                     "StateUI draws a \(region.lowercased())'s box on GTK's snapshot, which holds none of its \(member); its drawing proves it"
             }
         }
-        for stack in ["HStack", "VStack"] {
-            none["read spacing of \(stack)"] = "GTK's panel places its children where StateUI's layout says; their frames prove it"
-        }
+        none["read spacing of Stack"] = "GTK's panel places its children where StateUI's layout says; their frames prove it"
         return none
     }
 

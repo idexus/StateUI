@@ -10,7 +10,7 @@
 extension BorderElementFamily {
     /// The layouts, a spacer and a surface, whose box StateUI draws, and a button.
     static let drawnBoxes: Set<String> = [
-        "Button", "Surface", "Grid", "HStack", "MotionLayout", "ScrollView", "Spacer", "VStack", "ZStack",
+        "Button", "Surface", "Grid", "Stack", "MotionLayout", "ScrollView", "Spacer", "ZStack",
     ]
 
     /// Whether `color`, inside `element`'s outline, is none of the outline: nothing at all in a layout, anything but

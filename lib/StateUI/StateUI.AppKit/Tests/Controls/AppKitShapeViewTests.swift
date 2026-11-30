@@ -291,7 +291,7 @@ final class AppKitShapeViewTests: XCTestCase {
                     .number(1), .number(10), .number(20),
                 ]),
             ]) { $1 }
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.children = .arranged([fitted, moved])
             host.applyForTesting(tree(stack))
 
@@ -320,7 +320,7 @@ final class AppKitShapeViewTests: XCTestCase {
         var rounded = HostPatch(id: .named("rounded"), type: .rectangle)
         rounded.properties[.cornerRadius] = .number(8)
         let square = HostPatch(id: .named("square"), type: .rectangle)
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([rounded, square])
         host.applyForTesting(tree(stack))
 

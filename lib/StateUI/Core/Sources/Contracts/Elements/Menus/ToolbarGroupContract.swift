@@ -26,7 +26,7 @@ public enum ToolbarGroupContract: ElementContract {
 
     /// The pane of its sidebar view whose part of the bar it stands in; unsaid, the pane of the page or sidebar view
     /// declaring it.
-    public static let pane = ElementProperty<Self, SidebarViewPart>("pane", layer: .stateUI, travels: false, cleared: false)
+    public static let pane = ElementProperty<Self, SidebarViewPane>("pane", layer: .stateUI, travels: false, cleared: false)
 
     /// Whether it is the group of its own a lone item stands in, not one its author declared: written by StateUI
     /// alone, read by a host drawing a group a background, which draws none behind a lone item.

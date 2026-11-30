@@ -58,7 +58,7 @@ final class ShownWindowTests: XCTestCase {
         let runtime = HostRuntime.still()
         func tree(_ shown: Set<String>) -> HostPatch {
             node("window", .window, [
-                node("stack", .navigationStack, [node("home", .page, [node("content", .vStack, [
+                node("stack", .navigationStack, [node("home", .page, [node("content", .stack, [
                     node("edit", .button, [sheet("editing", node("editor", .page, [
                         node("pick", .button, [sheet("picking", node("picker", .page), shows: shown.contains("picker"))]),
                     ]), shows: shown.contains("editor"))]),
@@ -87,7 +87,7 @@ final class ShownWindowTests: XCTestCase {
         func tree(pushed: Bool) -> HostPatch {
             node("window", .window, [
                 node("stack", .navigationStack, [
-                    node("home", .page, [node("content", .vStack, [
+                    node("home", .page, [node("content", .stack, [
                         node("words", .text, [sheet("sheeting", node("sheet", .page, [overlay("sheet's")]), shows: true)]),
                         overlay("home's"),
                     ])]),

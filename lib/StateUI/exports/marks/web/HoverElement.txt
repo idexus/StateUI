@@ -1,4 +1,4 @@
-# revision 2.1
+# revision 3.1
 Button.pointerEntered: ✅
 Button.pointerExited: ✅
 Canvas.pointerEntered: ✅
@@ -15,8 +15,6 @@ Ellipse.pointerEntered: ✅
 Ellipse.pointerExited: ✅
 Grid.pointerEntered: ✅
 Grid.pointerExited: ✅
-HStack.pointerEntered: ✅
-HStack.pointerExited: ✅
 Image.pointerEntered: ✅
 Image.pointerExited: ✅
 ItemsView.pointerEntered: ✅
@@ -53,6 +51,8 @@ Spacer.pointerEntered: ✅
 Spacer.pointerExited: ✅
 Spinner.pointerEntered: ✅
 Spinner.pointerExited: ✅
+Stack.pointerEntered: ✅
+Stack.pointerExited: ✅
 Stepper.pointerEntered: ✅
 Stepper.pointerExited: ✅
 Surface.pointerEntered: ✅
@@ -73,8 +73,6 @@ ToolbarGroup.pointerEntered: ✅
 ToolbarGroup.pointerExited: ✅
 ToolbarToggle.pointerEntered: ✅
 ToolbarToggle.pointerExited: ✅
-VStack.pointerEntered: ✅
-VStack.pointerExited: ✅
 WebView.pointerEntered: ✅
 WebView.pointerExited: ✅
 ZStack.pointerEntered: ✅

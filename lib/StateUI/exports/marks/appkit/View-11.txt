@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.longPressDuration: ✅
 Button.rotationUpdated: ✓ rotate on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.transitionScope: ✅
@@ -23,10 +23,6 @@ Ellipse.transitionScope: ✅
 Grid.longPressDuration: ✅
 Grid.rotationUpdated: ✓ rotate on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.transitionScope: ✅
-HStack.longPressDuration: ✅
-HStack.rotationUpdated: ✓ rotate on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.transitionID: ✅
-HStack.transitionScope: ✅
 Image.longPressDuration: ✅
 Image.rotationUpdated: ✓ rotate on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.transitionScope: ✅
@@ -42,7 +38,7 @@ Link.transitionScope: ✅
 Map.longPressDuration: ✅
 Map.rotationUpdated: ✓ rotate on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.transitionScope: ✅
-MotionLayout.interaction: ✓ rotate on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
+MotionLayout.interaction: ✓ notch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.longPressDuration: ✅
 MotionLayout.rotationUpdated: ✓ rotate on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.transitionScope: ✅
@@ -61,6 +57,7 @@ Polyline.transitionScope: ✅
 ProgressBar.longPressDuration: ✅
 ProgressBar.rotationUpdated: ✓ rotate on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.transitionScope: ✅
+Rectangle.layoutFrameChanged: ✅
 Rectangle.longPressDuration: ✅
 Rectangle.rotationUpdated: ✓ rotate on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.transitionScope: ✅
@@ -82,6 +79,10 @@ Spacer.transitionScope: ✅
 Spinner.longPressDuration: ✅
 Spinner.rotationUpdated: ✓ rotate on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.transitionScope: ✅
+Stack.longPressDuration: ✅
+Stack.rotationUpdated: ✓ rotate on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.transitionID: ✅
+Stack.transitionScope: ✅
 Stepper.longPressDuration: ✅
 Stepper.rotationUpdated: ✓ rotate on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.transitionScope: ✅
@@ -103,14 +104,9 @@ TextField.transitionScope: ✅
 TimePicker.longPressDuration: ✅
 TimePicker.rotationUpdated: ✓ rotate on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.transitionScope: ✅
-VStack.longPressDuration: ✅
-VStack.rotationUpdated: ✓ rotate on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.transitionScope: ✅
 WebView.longPressDuration: ✅
 WebView.rotationUpdated: ✓ rotate on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.transitionScope: ✅
 ZStack.longPressDuration: ✅
 ZStack.rotationUpdated: ✓ rotate on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.transitionID: ✅
 ZStack.transitionScope: ✅

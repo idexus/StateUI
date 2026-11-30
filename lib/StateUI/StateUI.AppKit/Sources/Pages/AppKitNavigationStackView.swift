@@ -44,9 +44,15 @@ final class AppKitNavigationStackView: AppKitPanelView, AppKitWidthConstrainedMe
 
     /// The top page's size, measured by the page for the width offered.
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
         guard let item = items.last else { return .zero }
         let margin = item.values.margin.sides(in: direction)
-        let size = item.fittingSize(width: availableWidth.map { max(0, $0 - margin.left - margin.right) })
+        let size = item.fittingSize(
+            width: availableWidth.map { max(0, $0 - margin.left - margin.right) },
+            height: height.map { max(0, $0 - margin.top - margin.bottom) })
         return NSSize(
             width: size.width + margin.left + margin.right,
             height: size.height + margin.top + margin.bottom)

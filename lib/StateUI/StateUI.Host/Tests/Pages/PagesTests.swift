@@ -498,7 +498,7 @@ final class PagesTests: XCTestCase {
     /// A toolbar group of `items`, at `side`, in `order`.
     private func toolbarGroup(
         _ id: String, _ items: [HostPatch], at position: ToolbarPosition = .end, order: Double = 0,
-        pane: SidebarViewPart? = nil, hidesWithSidebar: Bool = false, bar: ToolbarEdge = .top
+        pane: SidebarViewPane? = nil, hidesWithSidebar: Bool = false, bar: ToolbarEdge = .top
     ) -> HostPatch {
         var properties: [PropertyKey: MemberValue] = [.position: .enumeration(position.rawValue), ToolbarGroupContract.order.token: .number(order)]
         if let pane { properties[.pane] = .enumeration(pane.rawValue) }
@@ -519,7 +519,7 @@ final class PagesTests: XCTestCase {
                 node("menu", .page),
                 node("stack", .navigationStack, children: [
                     node("home", .page),
-                    node("detail", .page, children: [node("content", .vStack, children: [node("words", .text)] + inner)]),
+                    node("detail", .page, children: [node("content", .stack, children: [node("words", .text)] + inner)]),
                 ]),
             ] + outer),
         ])
@@ -534,11 +534,11 @@ final class PagesTests: XCTestCase {
     ) -> HostPatch {
         node("window", .window, children: [
             node("split", .sidebarView, [.showsSidebar: .bool(sidebarShown)], children: [
-                node("menu", .page, children: [node("menu.content", .vStack, children: sidebar)]),
+                node("menu", .page, children: [node("menu.content", .stack, children: sidebar)]),
                 node("stack", .navigationStack, children: [
                     node("home", .page),
                     node("detail", .page, children: [
-                        node("content", .vStack, children: [node("deeper", .vStack, children: [node("words", .text)] + inner)]
+                        node("content", .stack, children: [node("deeper", .stack, children: [node("words", .text)] + inner)]
                             + outer),
                     ]),
                 ] + stacked),
@@ -678,7 +678,7 @@ final class PagesTests: XCTestCase {
 
     /// An action whose pane changes stands in the other pane, the same element.
     func testAnActionWhosePaneChangesStandsInTheOther() throws {
-        let window = { (pane: SidebarViewPart) in
+        let window = { (pane: SidebarViewPane) in
             self.pageWindow(split: [self.toolbarGroup("pin.group", [self.toolbarAction("pin")], pane: pane)])
         }
         let runtime = runtime(window(.sidebar)) { _ in }
@@ -739,7 +739,7 @@ final class PagesTests: XCTestCase {
         node("window", .window, children: [
             node("stack", .navigationStack, children: pages.map { page in
                 node(page.id, .page, children: [
-                    node("\(page.id).content", .vStack, children: page.group.isEmpty ? [] : [
+                    node("\(page.id).content", .stack, children: page.group.isEmpty ? [] : [
                         toolbarGroup("\(page.id).group", page.group),
                     ]),
                 ])
@@ -917,7 +917,7 @@ final class PagesTests: XCTestCase {
             node("stack", .navigationStack, children: [
                 node("home", .page),
                 node("detail", .page, children: [
-                    node("content", .vStack, children: [node("view", .titleView, children: [node("own", .text)])]),
+                    node("content", .stack, children: [node("view", .titleView, children: [node("own", .text)])]),
                 ]),
                 node("outer", .titleView, children: [node("shared", .text)]),
             ]),
@@ -936,7 +936,7 @@ final class PagesTests: XCTestCase {
                 node("stack", .navigationStack, children: [
                     node("home", .page),
                     node("detail", .page, children: [
-                        node("content", .vStack, children: [node("bar", .bottomView, children: [node("own", .text)])]),
+                        node("content", .stack, children: [node("bar", .bottomView, children: [node("own", .text)])]),
                     ]),
                     node("outer", .bottomView, children: [node("shared", .text)]),
                 ]),
@@ -1268,7 +1268,7 @@ final class PagesTests: XCTestCase {
     /// A declaration furnishes the chrome and stands in no room: a page, a stack or any element it is declared on
     /// places every child but it.
     func testNoElementPlacesWhatIsDeclaredOnIt() throws {
-        for type in [NodeType.page, .vStack] {
+        for type in [NodeType.page, .stack] {
             let runtime = runtime(node("declarer", type, children: [
                 node("items", .toolbarGroup),
                 node("view", .titleView, children: [node("field", .textField)]),

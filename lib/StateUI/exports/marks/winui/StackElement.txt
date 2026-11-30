@@ -1,0 +1,5 @@
+# revision 2.1
+Stack.lineAlignment: ✅
+Stack.lineSpacing: ✅
+Stack.spacing: ✅
+Stack.wraps: ✅

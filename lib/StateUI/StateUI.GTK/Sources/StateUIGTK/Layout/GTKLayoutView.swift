@@ -156,15 +156,20 @@ class GTKLayoutView: GTKPanelView {
         measurements.invalidate()
     }
 
-    /// Answers GTK's measure: the natural width across, or the height for the width `forSize`, every child
-    /// measured again. The least is nothing: StateUI's arithmetic decides what fits.
+    /// StateUI can offer both dimensions together when this panel sits inside another layout.
+    override func measure(width: Double?, height: Double?) -> Size {
+        guard let height else { return super.measure(width: width, height: nil) }
+        return measurements.size(offering: width, height: height) { contentSize(width: width, height: height) }
+    }
+
+    /// Asks the arithmetic for GTK's requested axis with `forSize` as the offer on the other axis.
     /// Design: docs/design/platforms/gtk/layout.md#measured-per-axis
     override func measure(across: Bool, forSize: Int32) -> Double {
         forgetMeasurements()
-        if across {
-            return measurements.size(offering: nil) { contentSize(width: nil) }.width
-        }
         let offered: Double? = forSize >= 0 ? Double(forSize) : nil
+        if across {
+            return measurements.size(offering: nil, height: offered) { contentSize(width: nil, height: offered) }.width
+        }
         return measurements.size(offering: offered) { contentSize(width: offered) }.height
     }
 
@@ -190,7 +195,7 @@ class GTKLayoutView: GTKPanelView {
     }
 
     /// The room the children take for the width offered.
-    func contentSize(width: Double?) -> Size {
+    func contentSize(width: Double?, height: Double? = nil) -> Size {
         .zero
     }
 

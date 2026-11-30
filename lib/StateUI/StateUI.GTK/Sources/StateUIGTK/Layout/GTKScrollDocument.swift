@@ -18,8 +18,8 @@ final class GTKScrollDocument: GTKLayoutView {
         didSet { if orientations != oldValue { invalidateMeasurements() } }
     }
 
-    override func contentSize(width: Double?) -> Size {
-        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        ScrollArithmetic.contentSize(of: items.first, padding: padding, orientations: orientations, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

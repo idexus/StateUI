@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.longPressed: ✓ longPress on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pinchUpdated: ✓ pinch on Button: the view's listening handed the recognizer's states, no touch sent
 Button.transitionID: ✅
@@ -23,9 +23,6 @@ Ellipse.transitionID: ✅
 Grid.longPressed: ✓ longPress on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.pinchUpdated: ✓ pinch on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.transitionID: ✅
-HStack.longPressed: ✓ longPress on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.pinchUpdated: ✓ pinch on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.transitionID: ✅
 Image.longPressed: ✓ longPress on Image: the view's listening handed the recognizer's states, no touch sent
 Image.pinchUpdated: ✓ pinch on Image: the view's listening handed the recognizer's states, no touch sent
 Image.transitionID: ✅
@@ -41,7 +38,7 @@ Link.transitionID: ✅
 Map.longPressed: ✓ longPress on Map: the view's listening handed the recognizer's states, no touch sent
 Map.pinchUpdated: ✓ pinch on Map: the view's listening handed the recognizer's states, no touch sent
 Map.transitionID: ✅
-MotionLayout.interaction: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.longPressed: ✓ longPress on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.transitionID: ✅
@@ -81,6 +78,9 @@ Spacer.transitionID: ✅
 Spinner.longPressed: ✓ longPress on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.pinchUpdated: ✓ pinch on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transitionID: ✅
+Stack.longPressed: ✓ longPress on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.pinchUpdated: ✓ pinch on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.transitionID: ✅
 Stepper.longPressed: ✓ longPress on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.pinchUpdated: ✓ pinch on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.transitionID: ✅
@@ -93,7 +93,6 @@ Switch.transitionID: ✅
 Text.longPressed: ✓ longPress on Text: the view's listening handed the recognizer's states, no touch sent
 Text.pinchUpdated: ✓ pinch on Text: the view's listening handed the recognizer's states, no touch sent
 Text.transitionID: ✅
-Text.verticalAlignment: ✅
 TextEditor.longPressed: ✓ longPress on TextEditor: the view's listening handed the recognizer's states, no touch sent
 TextEditor.pinchUpdated: ✓ pinch on TextEditor: the view's listening handed the recognizer's states, no touch sent
 TextEditor.transitionID: ✅
@@ -103,9 +102,6 @@ TextField.transitionID: ✅
 TimePicker.longPressed: ✓ longPress on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.pinchUpdated: ✓ pinch on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.transitionID: ✅
-VStack.longPressed: ✓ longPress on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.pinchUpdated: ✓ pinch on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.transitionID: ✅
 WebView.longPressed: ✓ longPress on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.pinchUpdated: ✓ pinch on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.transitionID: ✅

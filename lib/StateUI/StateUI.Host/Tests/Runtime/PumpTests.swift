@@ -373,7 +373,7 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
     var addAndAct: Int32 { buttons[1] }
 
     private var buttons: [Int32] {
-        tree.root?.first(type: .vStack)?.children.filter { $0.type == .button }.compactMap { $0.handler(.clicked) } ?? []
+        tree.root?.first(type: .stack)?.children.filter { $0.type == .button }.compactMap { $0.handler(.clicked) } ?? []
     }
 
     func presentRendered(touchedChrome: Bool) {

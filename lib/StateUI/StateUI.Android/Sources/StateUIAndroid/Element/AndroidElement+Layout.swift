@@ -71,7 +71,7 @@ extension AndroidElement {
     /// layout's program asks of a child.
     func measured(width: Double?, height: Double?) -> HostChildSize {
         guard let item = layoutItem else { return HostChildSize(size: .zero, firstBaseline: nil) }
-        return HostChildSize(size: item.size(offered: width), firstBaseline: item.firstBaseline(offered: width))
+        return HostChildSize(size: item.size(offered: width, height: height), firstBaseline: item.firstBaseline(offered: width))
     }
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.

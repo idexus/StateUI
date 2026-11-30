@@ -26,7 +26,7 @@
         case .page:
             return contentPageProperties.contains(property)
 
-        case .vStack, .hStack:
+        case .stack:
             return stackProperties.contains(property) || layoutBoxProperties.contains(property)
 
         case .grid:
@@ -92,10 +92,10 @@
     private static let nativeViewTypes: Set<NodeType> = [
         .spinner, .button,
         .checkBox, .datePicker, .textEditor, .ellipse, .textField, .canvas,
-        .grid, .hStack, .image, .itemsView, .text, .line,
+        .grid, .stack, .image, .itemsView, .text, .line,
         .path, .picker, .polygon, .polyline, .progressBar,
         .rectangle, .scrollView, .searchField, .slider,
-        .stepper, .switch, .timePicker, .vStack, .zStack, .motionLayout, .surface, .spacer,
+        .stepper, .switch, .timePicker, .zStack, .motionLayout, .surface, .spacer,
     ]
 
     private static let shapeTypes: Set<NodeType> = [
@@ -113,7 +113,9 @@
 
     private static let contentPageProperties: Set<PropertyKey> = [.background]
 
-    private static let stackProperties: Set<PropertyKey> = [.padding, StackContract.spacing.token]
+    private static let stackProperties: Set<PropertyKey> = [
+        .padding, StackElementContract.spacing.token, StackElementContract.lineSpacing.token,
+    ]
 
     /// What a layout, a spacer or a surface draws of its own box.
     private static let layoutBoxProperties: Set<PropertyKey> = [

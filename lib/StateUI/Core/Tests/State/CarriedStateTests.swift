@@ -857,7 +857,7 @@ final class CarriedStateTests: XCTestCase {
         let hand = Interaction.value(across.projectedValue, gesture: .translation(.horizontal))
 
         let composed = Renders().render(Card().interaction(hand).id("card").node)
-        XCTAssertEqual(composed.first(.vStack)?.moved.count, 1, "on the stack the card builds")
+        XCTAssertEqual(composed.first(.stack)?.moved.count, 1, "on the stack the card builds")
 
         let list = Renders().render(ItemsView([1, 2]) { Text("\($0)") }.interaction(hand).id("list").node)
         XCTAssertEqual(list.first(.itemsView)?.moved.count, 1, "on the list's own element")

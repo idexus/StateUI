@@ -79,7 +79,7 @@ final class AppKitAccessibilityTests: XCTestCase {
         defer { host.finish() }
         var child = HostPatch(id: .named("child"), type: .text)
         child.properties[.text] = .string("Skipped child")
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.properties = [
             .accessibilityLabel: .string("Skipped panel"),
             .accessibilityPresence: AccessibilityPresence.hiddenWithContents.memberValue,
@@ -102,7 +102,7 @@ final class AppKitAccessibilityTests: XCTestCase {
         var caption = HostPatch(id: .named("caption"), type: .text)
         caption.properties[.text] = .string("Motion")
         caption.events = .replace([.tapped: 301])
-        var card = HostPatch(id: .named("card"), type: .vStack)
+        var card = HostPatch(id: .named("card"), type: .stack)
         card.properties[.accessibilityLabel] = .string("Motion sample")
         card.events = .replace([.tapped: 300])
         card.children = .arranged([caption])
@@ -116,7 +116,7 @@ final class AppKitAccessibilityTests: XCTestCase {
         XCTAssertTrue(nativeCard.accessibilityPerformPress())
         XCTAssertTrue(nativeCaption.accessibilityPerformPress())
 
-        var plain = HostPatch(id: .named("card"), type: .vStack)
+        var plain = HostPatch(id: .named("card"), type: .stack)
         plain.events = .replace([:])
         host.applyForTesting(changedTree(plain))
 
@@ -139,7 +139,7 @@ final class AppKitAccessibilityTests: XCTestCase {
             .accessibilityIdentifier: .string("semantics.described"),
             .accessibilityLabel: .string("Add to favorites"),
         ]
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([captioned, described])
 
         host.applyForTesting(tree(stack))
@@ -166,7 +166,7 @@ final class AppKitAccessibilityTests: XCTestCase {
             ]
             return patch
         }
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([
             described("picker.size", .picker, "Size"),
             described("entry.name", .textField, "Name"),
@@ -220,9 +220,9 @@ final class AppKitAccessibilityTests: XCTestCase {
             .accessibilityLabel: .string("Decoration"),
             .accessibilityPresence: AccessibilityPresence.hidden.memberValue,
         ]
-        var shown = HostPatch(id: .named("shown"), type: .vStack)
+        var shown = HostPatch(id: .named("shown"), type: .stack)
         shown.properties[.accessibilityPresence] = AccessibilityPresence.element.memberValue
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([hidden, shown])
 
         host.applyForTesting(tree(stack))

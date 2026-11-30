@@ -170,7 +170,7 @@ final class CarriedCostTests: XCTestCase {
         let reader = Reader(builds: reads)
 
         func tree() -> Node {
-            Node(type: "VStack", children: [
+            Node(type: "Stack", children: [
                 VStack {
                     reader
                     Blank(builds: blanks)

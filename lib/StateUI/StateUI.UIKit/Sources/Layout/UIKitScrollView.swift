@@ -97,8 +97,8 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
         }
     }
 
-    override func contentSize(width: Double?) -> Size {
-        document.contentSize(width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        document.contentSize(width: width, height: height)
     }
 
     /// Stands UIKit's scroll view over the whole of the room and the document in it, then an offset the tree wrote

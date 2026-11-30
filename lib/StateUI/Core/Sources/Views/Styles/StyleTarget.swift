@@ -111,13 +111,9 @@ extension ScrollView: StyleTarget {
     /// ScrollView's node type.
     public static var nodeType: NodeType { ScrollViewContract.nodeType }
 }
-extension VStack: StyleTarget {
-    /// VStack's node type.
-    public static var nodeType: NodeType { VStackContract.nodeType }
-}
-extension HStack: StyleTarget {
-    /// HStack's node type.
-    public static var nodeType: NodeType { HStackContract.nodeType }
+extension Stack: StyleTarget {
+    /// Stack's node type, shared by both orientations.
+    public static var nodeType: NodeType { StackContract.nodeType }
 }
 extension ZStack: StyleTarget {
     /// ZStack's node type.

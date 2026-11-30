@@ -108,7 +108,7 @@
     @MainActor
     static func sheetsStackHolds<Value: HostRepresentable & Sendable & Equatable>(
         _ member: ElementProperty<PageContract, Value>, _ first: Value, then second: Value,
-        _ say: @escaping @MainActor (VStack, Value) -> VStack
+        _ say: @escaping @MainActor (Stack, Value) -> Stack
     ) -> ConformanceCase {
         ConformanceCase("Page.\(member.name).holdsWhatItsViewSaysInASheetsStack", proves: [
             VerdictSubject(member),
@@ -156,7 +156,7 @@
     @MainActor
     static func pushedHolds<Value: HostRepresentable & Sendable & Equatable>(
         _ member: ElementProperty<PageContract, Value>, _ first: Value, then second: Value,
-        _ say: @escaping @MainActor (VStack, Value) -> VStack
+        _ say: @escaping @MainActor (Stack, Value) -> Stack
     ) -> ConformanceCase {
         ConformanceCase("Page.\(member.name).holdsWhatItsViewSaysAndChanges", proves: [
             VerdictSubject(member),
@@ -178,7 +178,7 @@
     @MainActor
     static func pushedFollows<Value: HostRepresentable & CarriedValue & Sendable & Equatable>(
         _ member: ElementProperty<PageContract, Value>, _ first: Value, then second: Value,
-        _ say: @escaping @MainActor (VStack, Binding<Value>) -> VStack
+        _ say: @escaping @MainActor (Stack, Binding<Value>) -> Stack
     ) -> ConformanceCase {
         ConformanceCase("Page.\(member.name).followsItsState", proves: [
             VerdictSubject(member),
@@ -197,7 +197,7 @@
 
     /// Words and a button writing `second` into `value`.
     @MainActor
-    static func changing<Value>(_ value: State<Value>, to second: Value) -> VStack {
+    static func changing<Value>(_ value: State<Value>, to second: Value) -> Stack {
         VStack {
             Text("Page")
             Button("Change").onClicked { value.wrappedValue = second }.id("change")
@@ -230,7 +230,7 @@
 struct Saying<Value: HostRepresentable & Sendable & Equatable>: View {
     let value: State<Value>
     let second: Value
-    let say: @MainActor (VStack, Value) -> VStack
+    let say: @MainActor (Stack, Value) -> Stack
 
     var body: some View {
         say(PageFamily.changing(value, to: second), value.wrappedValue)

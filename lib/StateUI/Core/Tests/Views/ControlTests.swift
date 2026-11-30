@@ -31,7 +31,7 @@ import Foundation
 import XCTest
 @_spi(Host) @testable import StateUI
 
-extension StyleKey where Target == VStack {
+extension StyleKey where Target == Stack {
     fileprivate static let card = StyleKey("Card")
 }
 
@@ -290,19 +290,13 @@ final class ControlTests: XCTestCase {
                 .rowSpacing(12)
                 .columnSpacing(8)),
 
-            ControlCase("VStack", source: "VStack.swift",
-                VStack {
-                    Text("One")
-                }
-                .spacing(12)),
-
-            ControlCase("HStack", sources: ["HStack.swift", "HStackProperties.swift"],
-                HStack {
+            ControlCase("Stack", source: "Stack.swift",
+                Stack(.horizontal) {
                     Text("One")
                 }
                 .spacing(6)
                 .wraps(true)
-                .rowSpacing(4)
+                .lineSpacing(4)
                 .lineAlignment(.center)),
 
             ControlCase("ZStack", source: "ZStack.swift",
@@ -584,6 +578,9 @@ final class ControlTests: XCTestCase {
                         .selectionLength(2)
                 }
                 .spacing(12)
+                .wraps(true)
+                .lineSpacing(4)
+                .lineAlignment(.center)
                 // The safe area is one of the LAYOUT tier's own properties;
                 // a set of edges spells its bits in the patch.
                 .ignoresSafeArea([.start, .top])
@@ -1103,7 +1100,7 @@ final class ControlTests: XCTestCase {
 
         // Rendered for the numbers the states are issued, which is what the
         // host's writes below are addressed by.
-        _ = renders.render(Node(type: "VStack", children: [
+        _ = renders.render(Node(type: "Stack", children: [
             TextField(text.projectedValue).node,
             TextEditor(text.projectedValue).id("editor").node,
             Switch(toggled.projectedValue).node,

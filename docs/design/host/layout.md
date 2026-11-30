@@ -85,7 +85,7 @@ complaint keeps the application standing until it is.
 
 ## Measured once
 
-A view keeps the sizes it measured, by the width its parent offered, until
+A view keeps the sizes it measured, by the width and height its parent offered, until
 something that can change them happens: its own content, its arrangement, or a
 change beneath it. A parent offers a child one or two widths in a pass - its
 natural width and the width it then lays it out in - so four kept answers
@@ -180,14 +180,33 @@ across the content, as tall as its children stand there: everything a row
 does - words giving up width where a lone child is wider than its line, a
 space taking what its line leaves, children resting on a first baseline -
 it does line by line, with the same arithmetic. The lines stand from the
-top, `rowSpacing` apart, and the row is as wide as its widest line; offered
+top, `lineSpacing` apart, and the row is as wide as its widest line; offered
 no width, it stands on one line. A line shorter than the row stands where
 `lineAlignment` says - its start, its middle or its end, the room it leaves
 on the other side or split - unless a growing child fills it. Right to left,
-each line fills from the right, and its start is the right. Only a row wraps: a column is measured as tall as its children for a
-width it is offered, and no height is offered to break it at. The Web hands
+each line fills from the right, and its start is the right. Both orientations use
+the current item spacing between lines until an explicit line spacing overrides
+it. Zero is a valid override. The Web hands
 the row to the browser's flexbox, which breaks its lines the same way
 ([web layout](../platforms/web/layout.md#a-row-that-wraps)).
+
+## A column that wraps
+
+A vertical stack with wrapping enabled packs its children into columns when
+the parent offers a finite height. Without a height limit it measures as one
+column. A vertical scroller gives its document unbounded height. A viewport,
+a grid cell, and a child's own height can supply a finite limit.
+
+Each child is measured at its physical width before packing. Its measured
+height, margins and the spacing determine when the next column begins.
+Each column takes the width of its widest child including margins. The
+columns follow reading order, so the second stands to the left in a
+right-to-left interface. A growing child shares the space left in its own
+column. A line's alignment places its children along the vertical axis.
+
+The sum of the column widths may exceed the offered width. Dividing that
+width among the columns after packing would change where text wraps and
+could change the number of columns on the next measure.
 
 ## A first baseline
 
@@ -213,8 +232,10 @@ row out as the browser's flexbox, `align-self: first baseline`.
 A child that grows - a `Spacer` - takes the room the stack's shown children
 leave along its axis: the stack's length less their natural lengths, their
 margins and the spacing, shared alike among the spacers, none where nothing is
-left. It measures as no room of its own, so a stack sized by its children
-leaves it none, and its least and most lengths still bound it. A spacer that
+left. A spacer asks for its minimum along the stack, zero by default.
+Packing a line reserves that minimum. When sharing the remaining length,
+each spacer receives the same share within its own limits. A spacer at
+its maximum leaves the excess to the others. A spacer that
 states its length along the axis grows no more: it is a child of that length
 like any other (`LayoutValues.grows(along:)`). The arithmetic is the host
 layer's, so the room a spacer takes is the same on every host. The Web hands
@@ -285,8 +306,20 @@ width, its words a column of letters, and the row stands that tall however
 wide the grid is placed.
 
 The columns are settled first, and a row measures each of its children at
-the width of the columns it stands in, so words that wrap in a column make
-their row as tall as they will stand. A grid measured for a width narrower
+the resulting widths. When a finite height is offered to a grid with both
+automatic and proportional rows, the initial column widths first give the
+automatic rows their height. The resulting row offers then also reach
+children whose natural width depends on their height, such as a wrapping
+vertical stack. If the widths hold, that finishes the negotiation. When
+the wider stack narrows a multiline header, its automatic row grows and
+leaves less room below. The grid verifies the smaller budget against the
+heights at those new column widths. When they still disagree, it bisects
+between zero and that budget, keeping a measured fit whose proportional
+rows receive at least the height their columns assumed. The range halves
+until it is at most 1/64 logical unit. Text fits at the final physical
+width during this calculation, before the native layout pass.
+
+A grid measured for a width narrower
 than its natural one shares that width among its columns as its placement
 would, and its rows are measured at those widths; its natural width stays
 its children's.

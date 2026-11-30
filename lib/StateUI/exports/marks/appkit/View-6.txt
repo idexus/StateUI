@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.dismissed: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.gridColumn: ✅
 Button.gridRow: ✅
@@ -40,11 +40,6 @@ Grid.gridRow: ✅
 Grid.layoutFrameChanged: ✅
 Grid.transition: ✅
 Grid.transitionID: ✅
-HStack.dismissed: ✓ pressDown on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.gridColumn: ✅
-HStack.gridRow: ✅
-HStack.layoutFrameChanged: ✅
-HStack.transition: ✅
 Image.dismissed: ✓ pressDown on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.gridColumn: ✅
 Image.gridRow: ✅
@@ -73,7 +68,6 @@ Map.transition: ✅
 MotionLayout.dismissed: ✓ pressDown on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.gridColumn: ✅
 MotionLayout.gridRow: ✅
-MotionLayout.interaction: ✓ notch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.transition: ✅
 Path.dismissed: ✓ pressDown on Path: handed to the host's recognizer or handler, no NSEvent sent
@@ -136,6 +130,11 @@ Spinner.gridColumn: ✅
 Spinner.gridRow: ✅
 Spinner.layoutFrameChanged: ✅
 Spinner.transition: ✅
+Stack.dismissed: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.gridColumn: ✅
+Stack.gridRow: ✅
+Stack.layoutFrameChanged: ✅
+Stack.transition: ✅
 Stepper.dismissed: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.gridColumn: ✅
 Stepper.gridRow: ✅
@@ -171,12 +170,6 @@ TimePicker.gridColumn: ✅
 TimePicker.gridRow: ✅
 TimePicker.layoutFrameChanged: ✅
 TimePicker.transition: ✅
-VStack.dismissed: ✓ pressDown on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.gridColumn: ✅
-VStack.gridRow: ✅
-VStack.layoutFrameChanged: ✅
-VStack.transition: ✅
-VStack.transitionID: ✅
 WebView.dismissed: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.gridColumn: ✅
 WebView.gridRow: ✅
@@ -186,4 +179,6 @@ ZStack.dismissed: ✓ pressDown on ZStack: handed to the host's recognizer or ha
 ZStack.gridColumn: ✅
 ZStack.gridRow: ✅
 ZStack.layoutFrameChanged: ✅
+ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.transition: ✅
+ZStack.transitionID: ✅

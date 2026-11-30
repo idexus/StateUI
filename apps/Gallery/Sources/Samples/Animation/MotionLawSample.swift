@@ -152,7 +152,7 @@ struct ChangeAwaited: ExampleContent {
     @State private var shift = 0.0
 
     // THE VIEW A CHANGE WATCHES: everything its writes move in here.
-    @Aim(VStack.self) private var panel
+    @Aim(Stack.self) private var panel
 
     var body: some View {
         VStack {

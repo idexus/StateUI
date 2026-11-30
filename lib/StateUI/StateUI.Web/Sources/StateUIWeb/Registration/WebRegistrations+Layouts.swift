@@ -8,15 +8,12 @@ extension WebRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, and the box it
     /// paints.
     static func layouts(_ registry: Registry<WebDOMView>) {
-        registry.add(VStackContract.self, create: { _ in WebLayoutView(arrangement: .stack(.vertical)) }) { stack in
-            stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
-            stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
-        }
-
-        registry.add(HStackContract.self, create: { _ in WebLayoutView(arrangement: .stack(.horizontal)) }) { stack in
-            stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
-            stack.applies(LayoutMembers.rowMembers) { view, values in view.setLines(StackArithmetic.Lines(values)) }
+        registry.add(StackContract.self, create: { _ in WebLayoutView(arrangement: .stack(.vertical)) }) { stack in
+            stack.applies(LayoutMembers.stackMembers) { view, values in
+                view.setStack(orientation: values[StackContract.orientation] ?? .vertical,
+                    spacing: values[StackElementContract.spacing] ?? 0, lines: StackArithmetic.Lines(values))
+                view.setPadding(values[PaddingElementContract.padding])
+            }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             stack.property(LayoutContract.letsInputThrough) { view, lets in view.setLetsInputThrough(lets ?? false) }
         }
@@ -110,9 +107,4 @@ extension WebRegistrations {
             clips: values[LayoutContract.clipsContent] ?? false)
     }
 
-
-    private static func applyStack<Realized: ElementContract>(_ view: WebLayoutView, _ values: ElementValues<Realized>) {
-        view.setSpacing(values[StackContract.spacing] ?? 0)
-        view.setPadding(values[PaddingElementContract.padding])
-    }
 }

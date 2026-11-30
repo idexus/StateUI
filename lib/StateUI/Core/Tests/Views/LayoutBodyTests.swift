@@ -88,7 +88,7 @@ final class LayoutBodyTests: XCTestCase {
 
         let stack = renders.renderFromScratch(VStack { Text("row") }.layoutBodies(.none).node)
         XCTAssertEqual(
-            stack.first(.vStack)?.properties[LayoutContract.layoutBodies.token].flatMap(LayoutBody.init(memberValue:)),
+            stack.first(.stack)?.properties[LayoutContract.layoutBodies.token].flatMap(LayoutBody.init(memberValue:)),
             LayoutBody.none)
     }
 }

@@ -22,7 +22,7 @@ final class LinkOpeningTests: XCTestCase {
     func testAChosenLinkOpensItsAddress() throws {
         let (runtime, toolkit) = (HostRuntime.still(), Opening())
         runtime.toolkit = toolkit
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         var link = HostPatch(id: .named("link"), type: .link)
         link.properties = [.address: .string("https://www.swift.org"), .text: .string("Swift")]
         var button = HostPatch(id: .named("button"), type: .button)

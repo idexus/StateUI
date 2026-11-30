@@ -118,7 +118,7 @@ final class WinUISidebarView: WinUILayoutView {
     }
 
     /// What WinUI's sidebar view asked, never its pages' own sizes: WinUI measures them in the room it gives them.
-    override func contentSize(width: Double?) -> Size {
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
         asked
     }
 

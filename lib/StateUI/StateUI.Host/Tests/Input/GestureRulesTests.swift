@@ -14,12 +14,12 @@ final class GestureRulesTests: XCTestCase {
     func testAViewListensForWhatItsHandlersAsk() throws {
         let runtime = HostRuntime.still()
         func view(_ id: String, _ properties: [PropertyKey: MemberValue], _ events: [EventKey: Int32]) -> HostPatch {
-            var view = HostPatch(id: .named(id), type: .vStack)
+            var view = HostPatch(id: .named(id), type: .stack)
             view.properties = properties
             view.events = .replace(events)
             return view
         }
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([
             view("tapped", [:], [.tapped: 1, .pinchUpdated: 2]),
             view("panned", [:], [.panUpdated: 6, .pointerMoved: 3]),

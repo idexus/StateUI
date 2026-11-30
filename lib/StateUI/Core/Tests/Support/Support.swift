@@ -825,7 +825,7 @@ enum SourceTree {
     static let sharedTier = [
         "PropertyContainer.swift", "ModifiableElement.swift", "VisualElement.swift",
         "VisualElement+Properties.swift", "VisualElement+Accessibility.swift", "View.swift",
-        "View+Placement.swift", "View+Gestures.swift", "Layout.swift", "Stack.swift",
+        "View+Placement.swift", "View+Gestures.swift", "Layout.swift", "StackElement.swift",
         "Shape.swift", "FilledShape.swift", "CorneredShape.swift", "TextInput.swift",
     ]
 
@@ -980,7 +980,7 @@ func button(_ text: String, id: String? = nil, onClicked: @escaping @MainActor (
 
 @MainActor
 func stack(_ children: [Node], id: String? = nil) -> Node {
-    Node(type: "VStack", id: id, children: children)
+    Node(type: "Stack", id: id, children: children)
 }
 
 /// Runs the closure with the system theme set to `theme`, and puts back

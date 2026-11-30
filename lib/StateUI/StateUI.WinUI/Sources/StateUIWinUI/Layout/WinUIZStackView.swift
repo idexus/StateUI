@@ -52,8 +52,8 @@ final class WinUIZStackView: WinUITravelingLayout {
     var onLaidOut: (@MainActor () -> Void)?
 
 
-    override func contentSize(width: Double?) -> Size {
-        ZStackArithmetic.size(of: items, padding: padding, width: width, motionLayout: motionLayout, program: programSize)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        ZStackArithmetic.size(of: items, padding: padding, width: width, height: height, motionLayout: motionLayout, program: programSize)
     }
 
     override func arrange(in bounds: Rect) {

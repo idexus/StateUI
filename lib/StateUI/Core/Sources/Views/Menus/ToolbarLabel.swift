@@ -49,7 +49,7 @@ public struct ToolbarLabel: PlacedToolbarItem, PropertyContainer {
     /// its sidebar view it stands over - by default its declarer's - the edge of
     /// the bar or its overflow, and its order among the others there, lower earlier.
     public func placement(
-        _ pane: SidebarViewPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Modified {
         var copy = self
         copy.alone.place(pane, at: position, order: order)

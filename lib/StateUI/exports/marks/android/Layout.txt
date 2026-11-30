@@ -1,20 +1,16 @@
-# revision 10.1
+# revision 11.1
 Grid.clipsContent: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
 Grid.letsInputThrough: ✅
-HStack.clipsContent: ✅
-HStack.ignoresSafeArea: ✅
-HStack.layoutBodies: ✅
-HStack.letsInputThrough: ✅
 MotionLayout.clipsContent: ✅
 MotionLayout.ignoresSafeArea: ✅
 MotionLayout.layoutBodies: ✅
 MotionLayout.letsInputThrough: ✅
-VStack.clipsContent: ✅
-VStack.ignoresSafeArea: ✅
-VStack.layoutBodies: ✅
-VStack.letsInputThrough: ✅
+Stack.clipsContent: ✅
+Stack.ignoresSafeArea: ✅
+Stack.layoutBodies: ✅
+Stack.letsInputThrough: ✅
 ZStack.clipsContent: ✅
 ZStack.ignoresSafeArea: ✅
 ZStack.layoutBodies: ✅

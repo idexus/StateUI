@@ -25,7 +25,7 @@ class WebLayoutView: WebDOMView {
         case layers
     }
 
-    let arrangement: Arrangement
+    private(set) var arrangement: Arrangement
 
     /// The children's views and what each one's place reads, in order: read when first wanted and kept until the
     /// children are set again, so a child a run places never reads it.
@@ -88,22 +88,27 @@ class WebLayoutView: WebDOMView {
         }
     }
 
-    /// The room left between the children of a stack, along its axis.
-    func setSpacing(_ spacing: Double) {
-        style(arrangement == .stack(.vertical) ? "row-gap" : "column-gap", spacing == 0 ? nil : WebCSS.pixels(spacing))
-    }
-
-    /// Whether a row wraps, its lines from its top the room between them apart, each standing as its alignment says.
-    /// Design: docs/design/platforms/web/layout.md#a-row-that-wraps
-    func setLines(_ lines: StackArithmetic.Lines) {
-        guard case .wrapped(let spacing, let alignment) = lines else {
-            return ["flex-wrap", "align-content", "row-gap", "justify-content"].forEach { style($0, nil) }
+    /// Applies both gaps together so an unstated line gap follows the current spacing in either orientation.
+    func setStack(orientation: Orientation, spacing: Double, lines: StackArithmetic.Lines) {
+        let turned = arrangement != .stack(orientation)
+        arrangement = .stack(orientation)
+        style("flex-direction", orientation == .vertical ? "column" : "row")
+        let lineGap = lines.spacing(inheriting: spacing)
+        let rowGap = orientation == .vertical ? spacing : lineGap
+        let columnGap = orientation == .vertical ? lineGap : spacing
+        style("row-gap", rowGap == 0 ? nil : WebCSS.pixels(rowGap))
+        style("column-gap", columnGap == 0 ? nil : WebCSS.pixels(columnGap))
+        switch lines {
+        case .one:
+            style("flex-wrap", nil)
+            style("align-content", nil)
+            style("justify-content", nil)
+        case .wrapped(_, let alignment):
+            style("flex-wrap", "wrap")
+            style("align-content", "flex-start")
+            style("justify-content", alignment == .center ? "center" : alignment == .end ? "flex-end" : nil)
         }
-        style("flex-wrap", "wrap")
-        style("align-content", "flex-start")
-        style("row-gap", spacing == 0 ? nil : WebCSS.pixels(spacing))
-        // Each line across the row as its alignment says; a growing child fills its line all the same.
-        style("justify-content", alignment == .center ? "center" : alignment == .end ? "flex-end" : nil)
+        if turned { placeAll() }
     }
 
     /// The room left between a grid's rows and between its columns.

@@ -79,7 +79,7 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
     ///     overflow menu.
     ///   - order: where it stands among the others at its position.
     public func placement(
-        _ pane: SidebarViewPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Modified {
         var copy = self
         copy.alone.place(pane, at: position, order: order)
@@ -98,7 +98,7 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
 
 extension Node {
     /// Writes where a group of actions stands, each part only where said.
-    mutating func place(_ pane: SidebarViewPart?, at position: ToolbarPosition?, order: Int?) {
+    mutating func place(_ pane: SidebarViewPane?, at position: ToolbarPosition?, order: Int?) {
         if let pane { write(ToolbarGroupContract.pane, pane) }
         if let position { write(ToolbarGroupContract.position, position) }
         if let order { write(ToolbarGroupContract.order, order) }

@@ -129,12 +129,11 @@ enum GTKRealization {
             missing: "The return key's word: GTK gives an entry no word for the return key of a keyboard on the screen; Next "
             + "hands the keyboard on all the same."),
         .complete(BackgroundElementContract.background, on: GridContract.self),
-        .complete(BackgroundElementContract.background, on: HStackContract.self),
+        .complete(BackgroundElementContract.background, on: StackContract.self),
         .complete(BackgroundElementContract.background, on: ScrollViewContract.self),
         .notPlanned(BackgroundElementContract.background, on: SwitchContract.self,
             reason: "GTK's switch paints its own box as its track: a color there would "
             + "recolor the track, not lie under it."),
-        .complete(BackgroundElementContract.background, on: VStackContract.self),
         .complete(BackgroundElementContract.background, on: ZStackContract.self),
         .complete(BackgroundElementContract.background, on: SurfaceContract.self),
         .complete(BackgroundElementContract.background, on: SpacerContract.self),

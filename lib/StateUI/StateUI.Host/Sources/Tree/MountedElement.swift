@@ -1274,6 +1274,7 @@
         if let presented = tree?.presentedPropertyValue(mount: mount, property: property) {
             return presented
         }
+        if let inherited = inheritedLineSpacing(for: property) { return inherited }
         if let native = native.standingValue(property) { return native }
         if let value = resolvedValue(property) { return value }
         guard native.animates(property) else { return nil }
@@ -1281,8 +1282,7 @@
         switch property {
         case .margin, .padding:
             return .numbers([0, 0, 0, 0])
-        case StackContract.spacing.token, ToolbarGroupContract.spacing.token, GridContract.rowSpacing.token,
-             HStackContract.rowSpacing.token, .columnSpacing:
+        case StackElementContract.spacing.token, ToolbarGroupContract.spacing.token, GridContract.rowSpacing.token, .columnSpacing:
             return .number(0)
         case ShapeContract.lineWidth.token, BorderElementContract.lineWidth.token:
             return .number(1)

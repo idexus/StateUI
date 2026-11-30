@@ -115,8 +115,8 @@ final class AndroidSidebarView: AndroidLayoutView {
             JavaAPI.transitionManager, JavaAPI.beginDelayedTransition, .object(reference), .object(transitions.reference))
     }
 
-    override func contentSize(width: Double?) -> Size {
-        framesDetail ? detailColumn.contentSize(width: width) : SingleChildArithmetic.size(of: items.dropFirst().first, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        framesDetail ? detailColumn.contentSize(width: width, height: height) : SingleChildArithmetic.size(of: items.dropFirst().first, width: width, height: height)
     }
 
     /// Lays the detail and the drawer out. A layout while the drawer slides leaves it sliding; only a new room -

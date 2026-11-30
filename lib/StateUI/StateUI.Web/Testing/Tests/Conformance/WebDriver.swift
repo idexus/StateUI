@@ -20,9 +20,7 @@ final class WebDriver: HostDriver {
     /// case.
     private static func none() -> [String: String] {
         var none: [String: String] = [:]
-        for stack in ["HStack", "VStack"] {
-            none["read spacing of \(stack)"] = "the page places a stack's children where StateUI's layout says; their frames prove it"
-        }
+        none["read spacing of Stack"] = "the page places a stack's children where StateUI's layout says; their frames prove it"
         for shape in ["Capsule", "Ellipse", "Line", "Path", "Polygon", "Polyline", "Rectangle"] {
             for member in ["contentMode", "geometryTransform"] {
                 none["read \(member) of \(shape)"] =

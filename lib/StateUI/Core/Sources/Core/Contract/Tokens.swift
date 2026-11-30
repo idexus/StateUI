@@ -11,7 +11,7 @@ extension NodeType {
     /// Elements whose host arranges children from native measurement - the ones that
     /// may say how their children animate.
     static let places: Set<NodeType> = [
-        .vStack, .hStack, .grid, .zStack,
+        .stack, .grid, .zStack,
     ]
 
     /// Elements that always say a layout motion: child-placing layouts and the
@@ -38,7 +38,6 @@ extension NodeType {
     static let textSpans = TextSpansContract.nodeType
     static let canvas = CanvasContract.nodeType
     static let grid = GridContract.nodeType
-    static let hStack = HStackContract.nodeType
     static let image = ImageContract.nodeType
     static let link = LinkContract.nodeType
     static let colorPicker = ColorPickerContract.nodeType
@@ -81,7 +80,7 @@ extension NodeType {
     static let toolbarToggle = ToolbarToggleContract.nodeType
     static let toolbarLabel = ToolbarLabelContract.nodeType
     static let toolbarGroup = ToolbarGroupContract.nodeType
-    static let vStack = VStackContract.nodeType
+    static let stack = StackContract.nodeType
     static let webView = WebViewContract.nodeType
     static let window = WindowContract.nodeType
     static let zStack = ZStackContract.nodeType
@@ -100,6 +99,7 @@ extension NodeType {
     static let accessibilityValue = VisualElementContract.accessibilityValue.token
     static let allowsDrop = ViewContract.allowsDrop.token
     static let area = ViewContract.area.token
+    static let orientation = StackContract.orientation.token
     static let orientations = ScrollViewContract.orientations.token
     static let barScrollEdge = BarElementContract.barScrollEdge.token
     static let barForegroundColor = BarElementContract.barForegroundColor.token
@@ -128,6 +128,7 @@ extension NodeType {
     static let address = LinkContract.address.token
     static let columns = GridContract.columns.token
     static let columnSpacing = GridContract.columnSpacing.token
+    static let rowSpacing = GridContract.rowSpacing.token
     static let iconSide = ButtonContract.iconSide.token
     static let iconSpacing = ButtonContract.iconSpacing.token
     static let cornerRadius = RectangleContract.cornerRadius.token
@@ -192,7 +193,8 @@ extension NodeType {
     static let isZoomEnabled = MapContract.isZoomEnabled.token
     static let options = PickerContract.options.token
     static let inputPurpose = TextInputContract.inputPurpose.token
-    static let lineAlignment = HStackContract.lineAlignment.token
+    static let lineAlignment = StackElementContract.lineAlignment.token
+    static let lineSpacing = StackElementContract.lineSpacing.token
     static let lineBreak = LineBreakElementContract.lineBreak.token
     static let menuOpening = ButtonMenuElementContract.menuOpening.token
     static let showsMenuArrow = ButtonMenuElementContract.showsMenuArrow.token
@@ -266,7 +268,7 @@ extension NodeType {
     static let verticalTextAlignment = TextContract.verticalTextAlignment.token
     static let windowKind = WindowContract.windowKind.token
     static let windowValue = WindowContract.windowValue.token
-    static let wraps = HStackContract.wraps.token
+    static let wraps = StackElementContract.wraps.token
     static let x = WindowContract.x.token
     static let y = WindowContract.y.token
     static let zIndex = VisualElementContract.zIndex.token

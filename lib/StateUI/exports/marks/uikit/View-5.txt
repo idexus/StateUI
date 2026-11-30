@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.area: ✅
 Button.heldChanged: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.layoutBody: ✅
@@ -32,10 +32,6 @@ Grid.heldChanged: ✓ pressDown on Grid: the view's listening handed the recogni
 Grid.layoutBody: ✅
 Grid.layoutFrameChanged: ✅
 Grid.transitionID: ✅
-HStack.area: ✅
-HStack.heldChanged: ✓ pressDown on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.layoutBody: ✅
-HStack.layoutFrameChanged: ✅
 Image.area: ✅
 Image.heldChanged: ✓ pressDown on Image: the view's listening handed the recognizer's states, no touch sent
 Image.layoutBody: ✅
@@ -58,10 +54,9 @@ Map.layoutBody: ✅
 Map.layoutFrameChanged: ✅
 MotionLayout.area: ✅
 MotionLayout.heldChanged: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ rotate on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.layoutBody: ✅
 MotionLayout.layoutFrameChanged: ✅
-MotionLayout.transitionID: ✅
 Path.area: ✅
 Path.heldChanged: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.layoutBody: ✅
@@ -110,6 +105,10 @@ Spinner.area: ✅
 Spinner.heldChanged: ✓ pressDown on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.layoutBody: ✅
 Spinner.layoutFrameChanged: ✅
+Stack.area: ✅
+Stack.heldChanged: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.layoutBody: ✅
+Stack.layoutFrameChanged: ✅
 Stepper.area: ✅
 Stepper.heldChanged: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.layoutBody: ✅
@@ -138,11 +137,6 @@ TimePicker.area: ✅
 TimePicker.heldChanged: ✓ pressDown on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.layoutBody: ✅
 TimePicker.layoutFrameChanged: ✅
-VStack.area: ✅
-VStack.heldChanged: ✓ pressDown on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.layoutBody: ✅
-VStack.layoutFrameChanged: ✅
-VStack.transitionID: ✅
 WebView.area: ✅
 WebView.heldChanged: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.layoutBody: ✅
@@ -151,3 +145,5 @@ ZStack.area: ✅
 ZStack.heldChanged: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
 ZStack.layoutBody: ✅
 ZStack.layoutFrameChanged: ✅
+ZStack.tapped: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.transitionID: ✅

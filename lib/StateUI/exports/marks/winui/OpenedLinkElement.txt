@@ -1,4 +1,5 @@
-# revision 1.1
+# revision 2.1
 NavigationStack.linkOpened: ✓ openLink on NavigationStack: the relay's report of an activation told the driver's address, no activation
 Page.linkOpened: ✓ openLink on Page: the relay's report of an activation told the driver's address, no activation
+SidebarView.linkOpened: ✓ openLink on SidebarView: the relay's report of an activation told the driver's address, no activation
 TabView.linkOpened: ✓ openLink on TabView: the relay's report of an activation told the driver's address, no activation

@@ -335,7 +335,7 @@ final class AppKitButtonViewTests: XCTestCase {
         func icon(_ aspect: ContentMode) -> [PropertyKey: MemberValue] {
             [.icon: .string("save.png"), .contentMode: .enumeration(aspect.rawValue)]
         }
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([
             button("padded", [
                 .text: .string("Save"),

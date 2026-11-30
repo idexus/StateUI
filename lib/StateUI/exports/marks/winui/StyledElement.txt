@@ -1,4 +1,4 @@
-# revision 1.2
+# revision 2.2
 Button.style: ✅
 Canvas.style: ✅
 Capsule.style: ✅
@@ -7,7 +7,6 @@ ColorPicker.style: ✅
 DatePicker.style: ✅
 Ellipse.style: ✅
 Grid.style: ✅
-HStack.style: ✅
 Image.style: ✅
 ItemsView.style: ✅
 Line.style: ✅
@@ -26,6 +25,7 @@ Separator.style: ✅
 Slider.style: ✅
 Spacer.style: ✅
 Spinner.style: ✅
+Stack.style: ✅
 Stepper.style: ✅
 Surface.style: ✅
 Switch.style: ✅
@@ -36,6 +36,5 @@ TimePicker.style: ✅
 ToolbarButton.style: – The title bar's commands stand in WinUI's own look.
 ToolbarGroup.style: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.style: – The title bar's commands stand in WinUI's own look.
-VStack.style: ✅
 WebView.style: ✅
 ZStack.style: ✅

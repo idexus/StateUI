@@ -44,7 +44,7 @@ extension MountedElement {
     /// The groups the stacks and tabs around this page declare for every page they show, their pane unsaid being
     /// `pane`: further out than the page's own, the outermost at the edge.
     /// Design: docs/design/host/pages.md#a-pages-actions
-    private func arrangementsGroups(as pane: SidebarViewPart) -> [ChromeActions.Declared] {
+    private func arrangementsGroups(as pane: SidebarViewPane) -> [ChromeActions.Declared] {
         let arrangements = arrangementsAround.filter { $0.type == .navigationStack || $0.type == .tabView }
         return arrangements.enumerated().flatMap { index, arrangement in
             arrangement.slots.filter { $0.type == .toolbarGroup }.map {
@@ -54,13 +54,13 @@ extension MountedElement {
     }
 
     /// The groups this page's own tree declares, their pane unsaid being `pane`.
-    private func ownGroups(as pane: SidebarViewPart) -> [ChromeActions.Declared] {
+    private func ownGroups(as pane: SidebarViewPane) -> [ChromeActions.Declared] {
         declarations(.toolbarGroup).map { ChromeActions.Declared($0.element, depth: $0.depth, declarersPane: pane) }
     }
 
     /// The sidebar view whose bar this page stands under, and its pane: the nearest around it up to its window or
     /// sheet, the sidebar's pane for a page of its sidebar; nil where none stands around it.
-    public var splitBarPane: (split: MountedElement, pane: SidebarViewPart)? {
+    public var splitBarPane: (split: MountedElement, pane: SidebarViewPane)? {
         var (child, each) = (self, parent)
         while let element = each, element.type != .window, element.type != .sheet {
             if element.type == .sidebarView {

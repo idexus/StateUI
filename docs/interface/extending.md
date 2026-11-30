@@ -163,7 +163,7 @@ type a style resolves by (`nodeType`, its contract's). `Styling` is the type
 behind `Style<Target>`. A library control with settings a style may give has
 a protocol of this kind:
 `ButtonProperties`, `ColorPickerProperties`, `DatePickerProperties`,
-`GridProperties`, `HStackProperties`, `ImageProperties`, `MapProperties`,
+`GridProperties`, `ImageProperties`, `MapProperties`,
 `RectangleProperties`, `ScrollViewProperties`, `StepperProperties`,
 `TextEditorProperties`, `TextFieldProperties`, `TextProperties`,
 `TimePickerProperties`, `ToolbarGroupProperties` and `WebViewProperties`. What a control is for -
@@ -176,7 +176,7 @@ What several controls share has one too: `ViewProperties`,
 `VisualElementProperties`, `LayoutProperties`, `StackProperties`,
 `ShapeProperties`, `FilledShapeProperties`, `CorneredShapeProperties` and
 `TextInputProperties`. A tier stands on two sides. On the element side a
-bare name says what an element is - `View`, `Layout`, `Stack`, `Shape`,
+bare name says what an element is - `View`, `Layout`, `StackElement`, `Shape`,
 `TextInput` - and its `…Properties` protocol is the half a style wears too.
 A mixin's name ends in `Element` and says what an element has: one a style
 wears too stands on the property side, `FontElement` or `PaddingElement`, and

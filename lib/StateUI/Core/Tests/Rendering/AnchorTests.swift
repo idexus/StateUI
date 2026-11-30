@@ -115,7 +115,7 @@ final class AnchorTests: XCTestCase {
         let anchor = try XCTUnwrap(built.children.first)
 
         XCTAssertEqual(anchor.type, .anchor)
-        XCTAssertEqual(anchor.children.map(\.type), [.vStack, .sheet])
+        XCTAssertEqual(anchor.children.map(\.type), [.stack, .sheet])
     }
 
     /// Written on a composed view, what is about its look stands on the view its body builds, and no anchor is
@@ -270,7 +270,7 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(after.type, .anchor)
         XCTAssertEqual(after.id, before.id)
         XCTAssertFalse(after.replace, "the anchor stands")
-        XCTAssertEqual(after.children.first?.type, .hStack)
+        XCTAssertEqual(after.children.first?.type, .stack)
         XCTAssertEqual(after.children.first?.id, before.children.first?.id, "in the group's place")
         XCTAssertEqual(after.children.first?.replace, true, "the view shown made anew")
     }
@@ -297,14 +297,14 @@ final class AnchorTests: XCTestCase {
         let shows = State(wrappedValue: true)
         let first = renders.settled(Heading(wide: false, shows: shows.projectedValue).node)
         let anchor = try XCTUnwrap(first.subtree.first { $0.type == .anchor })
-        XCTAssertEqual(anchor.children.map(\.type), [.vStack, .sheet])
+        XCTAssertEqual(anchor.children.map(\.type), [.stack, .sheet])
         XCTAssertNil(anchor.properties[.opacity])
         XCTAssertEqual(anchor.children.first?.properties[.opacity], .number(0.5))
 
         let flipped = renders.settled(Heading(wide: true, shows: shows.projectedValue).node)
         XCTAssertTrue(shows.wrappedValue, "nothing closed it")
         XCTAssertEqual(flipped.subtree.first { $0.type == .anchor }?.id, anchor.id)
-        XCTAssertEqual(flipped.subtree.first { $0.type == .anchor }?.children.first?.type, .hStack)
+        XCTAssertEqual(flipped.subtree.first { $0.type == .anchor }?.children.first?.type, .stack)
     }
 
     /// The identity written on a composed view before what made its anchor stays with the view; the anchor stands

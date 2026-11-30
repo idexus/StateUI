@@ -15,7 +15,7 @@ final class WebTravelingPropertiesTests: XCTestCase {
         XCTAssertTrue(WebTravelingProperties.presents(.opacity, on: .text))
         XCTAssertTrue(WebTravelingProperties.presents(.translationX, on: .button))
         XCTAssertTrue(WebTravelingProperties.presents(.value, on: .slider))
-        XCTAssertTrue(WebTravelingProperties.presents(StackContract.spacing.token, on: .vStack))
+        XCTAssertTrue(WebTravelingProperties.presents(StackElementContract.spacing.token, on: .stack))
         XCTAssertFalse(WebTravelingProperties.presents(.value, on: .text))
         XCTAssertFalse(WebTravelingProperties.presents(WindowContract.width.token, on: .window),
             "the browser keeps its window")

@@ -96,8 +96,8 @@ final class GTKScrollView: GTKLayoutView {
         }
     }
 
-    override func contentSize(width: Double?) -> Size {
-        document.contentSize(width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        document.contentSize(width: width, height: height)
     }
 
     /// Stands GTK's scroller over the whole of the room, then an offset the tree wrote before there was one - or at

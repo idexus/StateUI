@@ -170,7 +170,7 @@ and this table maps the two.
 | spacer (`Spacer`) | spacer, flexible space | room that pushes along a stack, taking what its siblings leave; "space" stays a coordinate space and a key |
 | orientations (`Orientations`) | scroll axes | across, up and down, both (`.all`) or none: the ways a scroller scrolls and a dragged view follows the hand |
 | bottom view (`.bottomView`) | bottom accessory, input bar | the view a page stands at its foot, above the keyboard; the bar a page's `.toolbar(.bottom)` items stand on is the bottom bar |
-| split pane (`SidebarViewPart`) | sidebar, detail column | a sidebar view's sidebar or detail, and the part of its one bar over it |
+| sidebar pane (`SidebarViewPane`) | sidebar, detail column | the sidebar or detail pane of a `SidebarView`, identified by `.sidebar` or `.detail` when placing a toolbar item |
 | text role (`TextRole`) | text style, type ramp step | the step of the platform's type ramp words stand at: display, title, subtitle, headline, body, caption |
 | theme (`Theme`) | color scheme, appearance | light or dark: the one an application holds (`application.theme`) and the one in force (`info.theme`) |
 | gesture (`InteractionGesture`) | gesture recognizer kind | what of the user's hand moves a value: a hand one way, a swipe, two fingers spreading or turning |

@@ -14,16 +14,21 @@
 
         /// Each line as many children as its room takes, at least one, the lines `spacing` apart, each standing
         /// across the row where `alignment` says.
-        case wrapped(spacing: Double, alignment: TextAlignment = .start)
+        case wrapped(spacing: Double? = nil, alignment: TextAlignment = .start)
 
-        /// What a row's members say: wrapped where it `wraps`, its lines `rowSpacing` apart and standing as its
-        /// `lineAlignment` says.
+        /// How the stack wraps and aligns lines, inheriting its spacing where no line spacing is supplied.
         @MainActor
-        public init(_ values: ElementValues<HStackContract>) {
-            self = values[HStackContract.wraps] == true
-                ? .wrapped(spacing: values[HStackContract.rowSpacing] ?? 0,
-                           alignment: values[HStackContract.lineAlignment] ?? .start)
+        public init(_ values: ElementValues<StackContract>) {
+            self = values[StackElementContract.wraps] == true
+                ? .wrapped(spacing: values[StackElementContract.lineSpacing],
+                           alignment: values[StackElementContract.lineAlignment] ?? .start)
                 : .one
+        }
+
+        /// The gap between adjacent lines at the stack's current item spacing.
+        public func spacing(inheriting spacing: Double) -> Double {
+            guard case .wrapped(let override, _) = self else { return 0 }
+            return override ?? spacing
         }
     }
 
@@ -32,10 +37,17 @@
     @MainActor
     public static func size<Child: LayoutChild>(
         of items: [Child], orientation: Orientation, spacing: Double, lines: Lines = .one, padding: Insets,
-        width offered: Double?
+        width offered: Double?, height: Double? = nil
     ) -> Size {
         let visible = items.filter(\.isShown)
-        if orientation == .horizontal, case .wrapped(let lineSpacing, _) = lines, let offered {
+        if orientation == .vertical, case .wrapped = lines, let height, height.isFinite {
+            let columns = WrappedColumns(
+                visible, width: offered.map { max(0, $0 - padding.start - padding.end) },
+                height: max(0, height - padding.top - padding.bottom), spacing: spacing)
+            let size = columns.size(lineSpacing: lines.spacing(inheriting: spacing))
+            return Size(width: padding.start + size.width + padding.end, height: padding.top + size.height + padding.bottom)
+        }
+        if orientation == .horizontal, case .wrapped = lines, let offered, offered.isFinite {
             let room = max(0, offered - padding.start - padding.end)
             let sizes = broken(visible, spacing: spacing, room: room).map { line in
                 size(of: line.map { visible[$0] }, orientation: .horizontal, spacing: spacing, padding: Insets(0),
@@ -44,7 +56,7 @@
             return Size(
                 width: padding.start + padding.end + (sizes.map(\.width).max() ?? 0),
                 height: padding.top + padding.bottom + sizes.reduce(0) { $0 + $1.height }
-                    + lineSpacing * Double(max(sizes.count - 1, 0)))
+                    + lines.spacing(inheriting: spacing) * Double(max(sizes.count - 1, 0)))
         }
         let gaps = spacing * Double(max(visible.count - 1, 0))
         var along = 0.0
@@ -64,13 +76,17 @@
                 height: padding.top + padding.bottom + gaps + along)
 
         case .horizontal:
-            var naturals: [Size?] = visible.map { $0.size(offered: nil) }
+            let cross = height.map { max(0, $0 - padding.top - padding.bottom) }
+            var naturals: [Size?] = visible.map { item in
+                let margin = item.values.margin
+                return item.size(offered: nil, height: cross.map { max(0, $0 - margin.top - margin.bottom) })
+            }
             for (item, natural) in zip(visible, naturals) {
                 along += (natural?.width ?? 0) + item.values.margin.start + item.values.margin.end
             }
             if let offered {
                 let room = max(0, offered - padding.start - padding.end)
-                naturals = wrapped(visible, naturals, rowWidths(of: visible, naturals: naturals, spacing: spacing, room: room))
+                naturals = wrapped(visible, naturals, rowWidths(of: visible, naturals: naturals, spacing: spacing, room: room), height: cross)
             }
             // The children on a first baseline take what stands above the line and what below it.
             var (above, below) = (0.0, 0.0)
@@ -110,10 +126,15 @@
     private static func leftToRight<Child: LayoutChild>(
         of items: [Child], orientation: Orientation, spacing: Double, lines: Lines, padding: Insets, in bounds: Rect
     ) -> [Rect?] {
-        guard orientation == .horizontal, case .wrapped(let lineSpacing, let alignment) = lines else {
+        guard case .wrapped(_, let alignment) = lines else {
             return oneLine(of: items, orientation: orientation, spacing: spacing, padding: padding, in: bounds)
         }
         let content = bounds.inset(padding)
+        let lineSpacing = lines.spacing(inheriting: spacing)
+        if orientation == .vertical {
+            let columns = WrappedColumns(items, width: content.width, height: content.height, spacing: spacing)
+            return columns.places(in: content, spacing: spacing, lineSpacing: lineSpacing, alignment: alignment)
+        }
         var places = [Rect?](repeating: nil, count: items.count)
         var y = content.y
         for line in broken(items, spacing: spacing, room: content.width) {
@@ -149,12 +170,15 @@
         var naturals: [Size?] = items.map { item in
             guard item.isShown else { return nil }
             let margin = item.values.margin
-            return item.size(offered: orientation == .vertical ? max(0, cross - margin.start - margin.end) : nil)
+            if orientation == .horizontal {
+                return item.size(offered: nil, height: max(0, cross - margin.top - margin.bottom))
+            }
+            return item.size(offered: max(0, cross - margin.start - margin.end))
         }
         // A row short of room takes it from its words, which stand at the width they are measured at.
         let row = orientation == .horizontal
             ? rowWidths(of: items, naturals: naturals, spacing: spacing, room: content.width) : nil
-        if let row { naturals = wrapped(items, naturals, row) }
+        if let row { naturals = wrapped(items, naturals, row, height: content.height) }
         let share = row?.yielded == true
             ? 0 : growingShare(of: items, naturals: naturals, orientation: orientation, spacing: spacing, in: content)
         var offset = orientation == .vertical ? content.y : content.x
@@ -234,7 +258,7 @@
         of items: [Child], naturals: [Size?], spacing: Double, room: Double
     ) -> (widths: [Double?], yielded: Bool) {
         let widths: [Double?] = zip(items, naturals).map { item, natural in
-            natural.map { item.values.grows(along: .horizontal) ? 0 : item.values.boundedWidth($0.width) }
+            natural.map { item.values.boundedWidth(item.values.grows(along: .horizontal) ? 0 : $0.width) }
         }
         let shown = items.indices.filter { widths[$0] != nil }
         let margins = shown.reduce(0.0) { $0 + items[$1].values.margin.start + items[$1].values.margin.end }
@@ -261,7 +285,7 @@
         var taken = 0.0
         for (index, item) in items.enumerated() where item.isShown {
             let values = item.values
-            let natural = values.grows(along: .horizontal) ? 0 : values.boundedWidth(item.size(offered: nil).width)
+            let natural = values.boundedWidth(values.grows(along: .horizontal) ? 0 : item.size(offered: nil).width)
             let width = values.margin.start + natural + values.margin.end
             if !line.isEmpty, taken + spacing + width > room {
                 lines.append(line)
@@ -276,13 +300,14 @@
     /// `naturals` with each child a row narrowed measured again at its width, so its words wrap to it.
     @MainActor
     private static func wrapped<Child: LayoutChild>(
-        _ items: [Child], _ naturals: [Size?], _ row: (widths: [Double?], yielded: Bool)
+        _ items: [Child], _ naturals: [Size?], _ row: (widths: [Double?], yielded: Bool), height: Double?
     ) -> [Size?] {
         guard row.yielded else { return naturals }
         return zip(items, zip(naturals, row.widths)).map { item, pair in
             guard let natural = pair.0, let width = pair.1, item.values.yieldsInARow,
                   width < item.values.boundedWidth(natural.width) else { return pair.0 }
-            return item.size(offered: width)
+            let margin = item.values.margin
+            return item.size(offered: width, height: height.map { max(0, $0 - margin.top - margin.bottom) })
         }
     }
 
@@ -292,23 +317,25 @@
     private static func growingShare<Child: LayoutChild>(
         of items: [Child], naturals: [Size?], orientation: Orientation, spacing: Double, in content: Rect
     ) -> Double {
-        let shown = zip(items, naturals).compactMap { item, natural in natural.map { (item, $0) } }
-        let growing = shown.filter { $0.0.values.grows(along: orientation) }.count
-        guard growing > 0 else { return 0 }
-
-        let taken = shown.reduce(0.0) { sum, pair in
-            let (item, natural) = pair
+        var growth = StackGrowth()
+        var taken = 0.0
+        var count = 0
+        for (item, measured) in zip(items, naturals) {
+            guard let natural = measured else { continue }
+            count += 1
             let margin = item.values.margin
             let grows = item.values.grows(along: orientation)
             switch orientation {
             case .vertical:
-                return sum + margin.top + margin.bottom + (grows ? 0 : item.values.boundedHeight(natural.height))
+                if grows { growth.add(minimum: item.values.minimumHeight, maximum: item.values.maximumHeight) }
+                taken += margin.top + margin.bottom + (grows ? 0 : item.values.boundedHeight(natural.height))
             case .horizontal:
-                return sum + margin.start + margin.end + (grows ? 0 : item.values.boundedWidth(natural.width))
+                if grows { growth.add(minimum: item.values.minimumWidth, maximum: item.values.maximumWidth) }
+                taken += margin.start + margin.end + (grows ? 0 : item.values.boundedWidth(natural.width))
             }
         }
         let length = orientation == .vertical ? content.height : content.width
-        return max(0, length - taken - spacing * Double(shown.count - 1)) / Double(growing)
+        return growth.share(in: length - taken - spacing * Double(max(0, count - 1)))
     }
 }
 

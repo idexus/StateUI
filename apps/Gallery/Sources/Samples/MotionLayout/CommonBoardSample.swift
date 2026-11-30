@@ -42,7 +42,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
 
     /// THE BOARD the changes are aimed at: what holds the card and its
     /// detail.
-    @Aim(VStack.self) private var board
+    @Aim(Stack.self) private var board
     // listing: end
 
     // The cards are moved by a hand of their own, so the example is not put in
@@ -105,6 +105,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             }
             .spacing(8)
             .wraps(true)
+            .lineSpacing(0)
             .horizontalAlignment(.center)
 
             // THE LAYOUT CHANGES: the same cards, another arithmetic - each

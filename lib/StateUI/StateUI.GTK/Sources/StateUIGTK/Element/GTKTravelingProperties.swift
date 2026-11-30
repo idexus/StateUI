@@ -26,7 +26,7 @@ enum GTKTravelingProperties {
 
     /// What draws its own box in its snapshot - a layout's, a page arrangement's - which moves frame by frame.
     static let drawsItsOwnBox: Set<NodeType> = [
-        .vStack, .hStack, .zStack, .grid, .motionLayout, .scrollView, .itemsView,
+        .stack, .zStack, .grid, .motionLayout, .scrollView, .itemsView,
         .tabView, .sidebarView, .navigationStack,
     ]
 

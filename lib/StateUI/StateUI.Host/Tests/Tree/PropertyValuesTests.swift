@@ -74,6 +74,34 @@ final class PropertyValuesTests: XCTestCase {
         XCTAssertEqual(box.value(.scale), .number(2))
     }
 
+    func testAStacksLineSpacingStartsAtTheSpacingItShowsAndInheritsItAgainWhenCleared() throws {
+        let runtime = HostRuntime(
+            clock: StillClock(), reducesMotion: { false }, makeNative: { _ in AnimatingView() }, log: { _ in })
+        let spacing = StackElementContract.spacing.token
+        let line = StackElementContract.lineSpacing.token
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.properties = [spacing: .number(8)]
+        runtime.tree.apply(stack, complete: true)
+        let mounted = try XCTUnwrap(runtime.tree.root)
+        let motion = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
+        stack.properties = [spacing: .number(16)]
+        stack.describedMotions = [spacing: motion]
+        runtime.tree.apply(stack, complete: false)
+        runtime.describedMotions.follow(runtime.animator.advance(to: 100))
+        XCTAssertEqual(mounted.shownValue(line), .number(12))
+        stack.properties = [line: .number(20)]
+        stack.describedMotions = [line: motion]
+        runtime.tree.apply(stack, complete: false)
+        XCTAssertEqual(mounted.shownValue(line), .number(12), "an override starts where the inherited spacing stands")
+        stack.properties = [:]
+        stack.clearedProperties = [line]
+        runtime.tree.apply(stack, complete: false)
+        XCTAssertNil(runtime.tree.presentedPropertyValue(mount: mounted.mount, property: line))
+        XCTAssertEqual(mounted.shownValue(line), mounted.shownValue(spacing))
+        runtime.describedMotions.follow(runtime.animator.advance(to: 200))
+        XCTAssertEqual(mounted.shownValue(line), .number(16))
+    }
+
     /// A TRANSFORM TAKEN AWAY TRAVELS BACK TO ITS REST: a scale, a turn and a shift the tree no longer states - a
     /// pressed state left - move back to the identity under their motion, as they moved out from it.
     func testATransformTakenAwayTravelsBackToItsRest() throws {

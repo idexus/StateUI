@@ -98,8 +98,8 @@ final class GTKTabView: GTKLayoutView {
         gtk_stack_set_visible_child(stack.widget.opaque, tabs[index].widget)
     }
 
-    override func contentSize(width: Double?) -> Size {
-        stack.measure(width: width, height: nil)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        stack.measure(width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

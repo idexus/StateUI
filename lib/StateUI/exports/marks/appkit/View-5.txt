@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.area: ✅
 Button.heldChanged: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.layoutBody: ✅
@@ -32,10 +32,6 @@ Grid.heldChanged: ✓ pressDown on Grid: handed to the host's recognizer or hand
 Grid.layoutBody: ✅
 Grid.layoutFrameChanged: ✅
 Grid.transitionID: ✅
-HStack.area: ✅
-HStack.heldChanged: ✓ pressDown on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.layoutBody: ✅
-HStack.layoutFrameChanged: ✅
 Image.area: ✅
 Image.heldChanged: ✓ pressDown on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.layoutBody: ✅
@@ -58,10 +54,9 @@ Map.layoutBody: ✅
 Map.layoutFrameChanged: ✅
 MotionLayout.area: ✅
 MotionLayout.heldChanged: ✓ pressDown on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
+MotionLayout.interaction: ✓ rotate on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.layoutBody: ✅
 MotionLayout.layoutFrameChanged: ✅
-MotionLayout.transitionID: ✅
 Path.area: ✅
 Path.heldChanged: ✓ pressDown on Path: handed to the host's recognizer or handler, no NSEvent sent
 Path.layoutBody: ✅
@@ -110,6 +105,10 @@ Spinner.area: ✅
 Spinner.heldChanged: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.layoutBody: ✅
 Spinner.layoutFrameChanged: ✅
+Stack.area: ✅
+Stack.heldChanged: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.layoutBody: ✅
+Stack.layoutFrameChanged: ✅
 Stepper.area: ✅
 Stepper.heldChanged: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.layoutBody: ✅
@@ -138,11 +137,6 @@ TimePicker.area: ✅
 TimePicker.heldChanged: ✓ pressDown on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.layoutBody: ✅
 TimePicker.layoutFrameChanged: ✅
-VStack.area: ✅
-VStack.heldChanged: ✓ pressDown on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.layoutBody: ✅
-VStack.layoutFrameChanged: ✅
-VStack.transitionID: ✅
 WebView.area: ✅
 WebView.heldChanged: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.layoutBody: ✅
@@ -151,3 +145,5 @@ ZStack.area: ✅
 ZStack.heldChanged: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.layoutBody: ✅
 ZStack.layoutFrameChanged: ✅
+ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.transitionID: ✅

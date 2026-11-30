@@ -19,7 +19,7 @@ final class KeyPressesTests: XCTestCase {
     /// A page holding a list taking Escape, a field in it taking the arrows, a disabled field taking Return and a
     /// button beside them taking "x".
     private func page() throws -> (runtime: HostRuntime, page: MountedElement) {
-        var list = element("list", .vStack, takes: [.escape])
+        var list = element("list", .stack, takes: [.escape])
         list.children = .arranged([
             element("field", .textField, takes: [.upArrow, .downArrow]),
             element("off", .textField, takes: [.return], enabled: false),
@@ -41,7 +41,7 @@ final class KeyPressesTests: XCTestCase {
     private func arranged() throws -> (runtime: HostRuntime, stack: MountedElement, field: MountedElement, front: MountedElement) {
         var field = element("field", .textField, takes: [.upArrow])
         field.events = .replace([.isFocusedChanged: 5])
-        var body = element("body", .vStack, takes: [])
+        var body = element("body", .stack, takes: [])
         body.children = .arranged([field])
         var presented = element("presented", .page, takes: [])
         presented.children = .arranged([body])
@@ -103,7 +103,7 @@ final class KeyPressesTests: XCTestCase {
     /// view shows, which takes what is written on the composed view.
     func testThePagesContentAnAnchorHoldsHears() throws {
         var anchor = element("anchor", .anchor, takes: [])
-        anchor.children = .arranged([element("board", .vStack, takes: [.escape]), element("sheet", .sheet, takes: [])])
+        anchor.children = .arranged([element("board", .stack, takes: [.escape]), element("sheet", .sheet, takes: [])])
         var page = element("page", .page, takes: [])
         page.children = .arranged([anchor])
         let runtime = HostRuntime.still()

@@ -40,8 +40,10 @@ struct AppKitLayoutChild: LayoutChild {
 
     var isShown: Bool { !view.isHidden }
 
-    func size(offered width: Double?) -> Size {
-        Size(fittingSize(width: width.map { CGFloat($0) }))
+    func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
+
+    func size(offered width: Double?, height: Double?) -> Size {
+        Size(fittingSize(width: width.map { CGFloat($0) }, height: height.map { CGFloat($0) }))
     }
 
     func firstBaseline(offered width: Double?) -> Double? {
@@ -56,13 +58,13 @@ struct AppKitLayoutChild: LayoutChild {
     /// The view's size for the width offered to it, its margin already taken out: measured at the width it takes of
     /// the offer, its stated sizes and bounds applied (`LayoutValues.offer`, `sized`).
     /// Design: docs/design/host/layout.md#a-child-measured
-    func fittingSize(width available: CGFloat? = nil) -> NSSize {
+    func fittingSize(width available: CGFloat? = nil, height: CGFloat? = nil) -> NSSize {
         // A view holding new words back is measured at their size.
         if let held = placed?.heldWords { return NSSize(held) }
         let offer = values.offer(available.map { Double($0) }).map { CGFloat($0) }
         let measured: NSSize
         if let measurable = view as? AppKitWidthConstrainedMeasuring {
-            measured = measurable.fittingContentSize(width: offer)
+            measured = measurable.fittingContentSize(width: offer, height: values.offerHeight(height.map(Double.init)).map { CGFloat($0) })
         } else {
             if let label = view as? NSTextField, let offer, offer.isFinite {
                 label.preferredMaxLayoutWidth = offer

@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.gridColumnSpan: ✅
 Button.gridRowSpan: ✅
 Button.layoutFrameChanged: ✅
@@ -31,11 +31,6 @@ Grid.gridColumnSpan: ✅
 Grid.gridRowSpan: ✅
 Grid.layoutFrameChanged: ✅
 Grid.tapped: ✓ pressDown on Grid: the view's listening handed the recognizer's states, no touch sent
-HStack.gridColumnSpan: ✅
-HStack.gridRowSpan: ✅
-HStack.layoutFrameChanged: ✅
-HStack.tapped: ✓ pressDown on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.transitionID: ✅
 Image.gridColumnSpan: ✅
 Image.gridRowSpan: ✅
 Image.layoutFrameChanged: ✅
@@ -58,9 +53,9 @@ Map.layoutFrameChanged: ✅
 Map.tapped: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.gridColumnSpan: ✅
 MotionLayout.gridRowSpan: ✅
-MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.tapped: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.transitionID: ✅
 Path.gridColumnSpan: ✅
 Path.gridRowSpan: ✅
 Path.layoutFrameChanged: ✅
@@ -109,6 +104,10 @@ Spinner.gridColumnSpan: ✅
 Spinner.gridRowSpan: ✅
 Spinner.layoutFrameChanged: ✅
 Spinner.tapped: ✓ pressDown on Spinner: the view's listening handed the recognizer's states, no touch sent
+Stack.gridColumnSpan: ✅
+Stack.gridRowSpan: ✅
+Stack.layoutFrameChanged: ✅
+Stack.tapped: ✓ accessibilityPress on Stack: VoiceOver's activation, else a tap the view's listening is handed, no touch sent
 Stepper.gridColumnSpan: ✅
 Stepper.gridRowSpan: ✅
 Stepper.layoutFrameChanged: ✅
@@ -137,11 +136,6 @@ TimePicker.gridColumnSpan: ✅
 TimePicker.gridRowSpan: ✅
 TimePicker.layoutFrameChanged: ✅
 TimePicker.tapped: ✓ pressDown on TimePicker: the view's listening handed the recognizer's states, no touch sent
-VStack.gridColumnSpan: ✅
-VStack.gridRowSpan: ✅
-VStack.layoutFrameChanged: ✅
-VStack.tapped: ✓ pressDown on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.transitionID: ✅
 WebView.gridColumnSpan: ✅
 WebView.gridRowSpan: ✅
 WebView.layoutFrameChanged: ✅
@@ -150,3 +144,4 @@ ZStack.gridColumnSpan: ✅
 ZStack.gridRowSpan: ✅
 ZStack.layoutFrameChanged: ✅
 ZStack.tapped: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.transitionID: ✅

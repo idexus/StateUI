@@ -27,7 +27,7 @@ final class AnchorsTests: XCTestCase {
     /// A layout places what an anchor holds in the anchor's place, and nothing it presents.
     func testALayoutPlacesWhatAnAnchorHoldsInItsPlace() throws {
         let (_, window) = try mounted(node("window", .window, [node("page", .page, [
-            node("stack", .vStack, [
+            node("stack", .stack, [
                 node("before", .text),
                 node("anchor", .anchor, [node("shown", .text), node("sheet", .sheet)]),
                 node("after", .text),

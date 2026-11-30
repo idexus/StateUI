@@ -9,6 +9,23 @@ import XCTest
 /// A layout stands its children's elements on the page in the tree's order.
 @MainActor
 final class WebLayoutViewTests: XCTestCase {
+    func testTurningAStackMovesBothGapsAndKeepsItsChildren() {
+        let layout = WebLayoutView(arrangement: .stack(.horizontal))
+        let child = WebTextView()
+        defer { layout.release(); child.release() }
+        layout.setItems([(child, { LayoutValues() })])
+
+        layout.setStack(orientation: .horizontal, spacing: 8, lines: .wrapped())
+        XCTAssertEqual(WebPage.style(of: layout.node, "row-gap"), "8px")
+        XCTAssertEqual(WebPage.style(of: layout.node, "column-gap"), "8px")
+
+        layout.setStack(orientation: .vertical, spacing: 8, lines: .wrapped(spacing: 16))
+        XCTAssertEqual(WebPage.style(of: layout.node, "flex-direction"), "column")
+        XCTAssertEqual(WebPage.style(of: layout.node, "row-gap"), "8px")
+        XCTAssertEqual(WebPage.style(of: layout.node, "column-gap"), "16px")
+        XCTAssertEqual(WebPage.children(of: layout.node), [child.node])
+    }
+
     /// Reordered, the children stand in their new order: each takes its place in turn, whatever stood there before.
     func testAReorderedLayoutStandsItsChildrenInTheirNewOrder() {
         let layout = WebLayoutView(arrangement: .stack(.vertical))

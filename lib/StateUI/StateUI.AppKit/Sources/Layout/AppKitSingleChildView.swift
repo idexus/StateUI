@@ -32,13 +32,17 @@ class AppKitSingleChildView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     }
 
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        measurements.size(offering: availableWidth) {
-            measuredContentSize(width: availableWidth)
+        fittingContentSize(width: availableWidth, height: nil)
+    }
+
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        measurements.size(offering: availableWidth, height: height) {
+            measuredContentSize(width: availableWidth, height: height)
         }
     }
 
-    private func measuredContentSize(width availableWidth: CGFloat?) -> NSSize {
-        NSSize(SingleChildArithmetic.size(of: item, width: availableWidth.map(Double.init)))
+    private func measuredContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        NSSize(SingleChildArithmetic.size(of: item, width: availableWidth.map(Double.init), height: height.map(Double.init)))
     }
 
     override func layout() {

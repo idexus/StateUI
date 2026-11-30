@@ -52,10 +52,10 @@ final class AndroidItemCell: AndroidSingleChildView, ItemHolder {
 
     /// A cell whose entry is still on its way keeps the room the list's items last took: measured of nothing, every
     /// cell would fit in view at once, and the recycler would ask for every entry (`ItemHolders.contentSize`).
-    override func contentSize(width: Double?) -> Size {
-        guard let holders = list?.holders else { return super.contentSize(width: width) }
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        guard let holders = list?.holders else { return super.contentSize(width: width, height: height) }
         return holders.contentSize(of: self, across: across, width: width, showing: shown != nil && !items.isEmpty) {
-            super.contentSize(width: width)
+            super.contentSize(width: width, height: height)
         }
     }
 

@@ -10,15 +10,13 @@ extension UIKitRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, the box it
     /// paints, and whether a touch beside its children goes on to what is under it.
     static func layouts(_ registry: Registry<UIView>) {
-        registry.add(VStackContract.self, create: { _ in UIKitStackView(orientation: .vertical) }) { stack in
-            stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
-            stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
-            stack.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
-        }
-
-        registry.add(HStackContract.self, create: { _ in UIKitStackView(orientation: .horizontal) }) { stack in
-            stack.applies(LayoutMembers.stackMembers) { view, values in applyStack(view, values) }
-            stack.applies(LayoutMembers.rowMembers) { view, values in view.lines = StackArithmetic.Lines(values) }
+        registry.add(StackContract.self, create: { _ in UIKitStackView(orientation: .vertical) }) { stack in
+            stack.applies(LayoutMembers.stackMembers) { view, values in
+                view.orientation = values[StackContract.orientation] ?? .vertical
+                view.spacing = values[StackElementContract.spacing] ?? 0
+                view.lines = StackArithmetic.Lines(values)
+                view.padding = values[PaddingElementContract.padding] ?? Insets(0)
+            }
             stack.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             stack.property(LayoutContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }
         }
@@ -113,10 +111,5 @@ extension UIKitRegistrations {
             clips: values[LayoutContract.clipsContent] ?? false)
     }
 
-
-    private static func applyStack<Realized: ElementContract>(_ view: UIKitStackView, _ values: ElementValues<Realized>) {
-        view.spacing = values[StackContract.spacing] ?? 0
-        view.padding = values[PaddingElementContract.padding] ?? Insets(0)
-    }
 }
 #endif

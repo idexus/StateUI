@@ -1,4 +1,4 @@
-# revision 2.1
+# revision 3.1
 Button.pointerEntered: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pointerExited: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.pointerEntered: ✓ hover on Canvas: handed to the host's recognizer or handler, no NSEvent sent
@@ -15,8 +15,6 @@ Ellipse.pointerEntered: ✓ hover on Ellipse: handed to the host's recognizer or
 Ellipse.pointerExited: ✓ hover on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Grid.pointerEntered: ✓ hover on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.pointerExited: ✓ hover on Grid: handed to the host's recognizer or handler, no NSEvent sent
-HStack.pointerEntered: ✓ hover on HStack: handed to the host's recognizer or handler, no NSEvent sent
-HStack.pointerExited: ✓ hover on HStack: handed to the host's recognizer or handler, no NSEvent sent
 Image.pointerEntered: ✓ hover on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.pointerExited: ✓ hover on Image: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.pointerEntered: ✓ hover on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
@@ -53,6 +51,8 @@ Spacer.pointerEntered: ✓ hover on Spacer: handed to the host's recognizer or h
 Spacer.pointerExited: ✓ hover on Spacer: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.pointerEntered: ✓ hover on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.pointerExited: ✓ hover on Spinner: handed to the host's recognizer or handler, no NSEvent sent
+Stack.pointerEntered: ✓ hover on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.pointerExited: ✓ hover on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.pointerEntered: ✓ hover on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.pointerExited: ✓ hover on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Surface.pointerEntered: ✓ hover on Surface: handed to the host's recognizer or handler, no NSEvent sent
@@ -73,8 +73,6 @@ ToolbarGroup.pointerEntered: – The Mac's toolbar draws its items in the Mac's 
 ToolbarGroup.pointerExited: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.pointerEntered: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.pointerExited: – The Mac's toolbar draws its items in the Mac's own look.
-VStack.pointerEntered: ✓ hover on VStack: handed to the host's recognizer or handler, no NSEvent sent
-VStack.pointerExited: ✓ hover on VStack: handed to the host's recognizer or handler, no NSEvent sent
 WebView.pointerEntered: ✓ hover on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.pointerExited: ✓ hover on WebView: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.pointerEntered: ✓ hover on ZStack: handed to the host's recognizer or handler, no NSEvent sent

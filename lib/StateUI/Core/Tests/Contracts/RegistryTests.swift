@@ -249,11 +249,11 @@ final class RegistryTests: XCTestCase {
     /// as an end of a range does.
     func testANumberThatIsNoneIsNoValue() {
         let current: [PropertyKey: MemberValue] = [
-            StackContract.spacing.token: .number(.nan),
+            StackElementContract.spacing.token: .number(.nan),
             PaddingElementContract.padding.token: .numbers([4, .infinity, 4, 4]),
         ]
-        let stack = ElementValues<VStackContract>(changed: [], reading: { current[$0] })
-        XCTAssertNil(stack[StackContract.spacing])
+        let stack = ElementValues<StackContract>(changed: [], reading: { current[$0] })
+        XCTAssertNil(stack[StackElementContract.spacing])
         XCTAssertNil(stack[PaddingElementContract.padding])
 
         let ends: [PropertyKey: MemberValue] = [

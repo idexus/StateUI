@@ -31,8 +31,8 @@
             },
             // A branch its bound state turns off holds its controls off, and a click there raises nothing; turned on,
             // one click raises once.
-            ConformanceCase("VStack.aBranchItsBoundStateDisablesTakesNoClick", proves: [
-                VerdictSubject(EnabledElementContract.isEnabled, on: "VStack"),
+            ConformanceCase("Stack.aBranchItsBoundStateDisablesTakesNoClick", proves: [
+                VerdictSubject(EnabledElementContract.isEnabled, on: "Stack"),
             ], needs: [
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
                 VerdictSubject(EnabledElementContract.isEnabled, on: ButtonContract.self),

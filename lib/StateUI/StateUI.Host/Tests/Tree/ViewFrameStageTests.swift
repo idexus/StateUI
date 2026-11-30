@@ -67,7 +67,7 @@ final class ViewFrameStageTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
         let view = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
-        let stack = try XCTUnwrap(runtime.tree.root?.first(type: .vStack))
+        let stack = try XCTUnwrap(runtime.tree.root?.first(type: .stack))
         return (runtime, view, stack)
     }
 

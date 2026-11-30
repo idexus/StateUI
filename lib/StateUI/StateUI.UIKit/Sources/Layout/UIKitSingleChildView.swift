@@ -9,8 +9,8 @@ import UIKit
 /// A page or an overlay: its one child in its room (`SingleChildArithmetic`).
 @MainActor
 final class UIKitSingleChildView: UIKitLayoutView {
-    override func contentSize(width: Double?) -> Size {
-        SingleChildArithmetic.size(of: items.first, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        SingleChildArithmetic.size(of: items.first, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

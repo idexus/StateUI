@@ -188,7 +188,12 @@ class AndroidLayoutView: AndroidView {
         let offered = AndroidViewConstants.mode(widthSpec) == AndroidViewConstants.unspecified
             ? nil
             : Double(AndroidViewConstants.size(widthSpec)) / density
-        let natural = measurements.size(offering: offered) { contentSize(width: offered) }
+        let offeredHeight = AndroidViewConstants.mode(heightSpec) == AndroidViewConstants.unspecified
+            ? nil
+            : Double(AndroidViewConstants.size(heightSpec)) / density
+        let natural = measurements.size(offering: offered, height: offeredHeight) {
+            contentSize(width: offered, height: offeredHeight)
+        }
 
         return (resolve(widthSpec, natural.width), resolve(heightSpec, natural.height))
     }
@@ -215,7 +220,7 @@ class AndroidLayoutView: AndroidView {
     }
 
     /// The room the children take for the width offered, in points.
-    func contentSize(width: Double?) -> Size {
+    func contentSize(width: Double?, height: Double? = nil) -> Size {
         .zero
     }
 

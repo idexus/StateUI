@@ -20,7 +20,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         heights: [String: Double] = [:],
         watched: String? = nil
     ) -> HostPatch {
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
         if let law { stack.layoutMotion = HostLayoutMotion(law: law, lanes: .all) }
         stack.children = .arranged(order.map { name in
             var box = HostPatch(id: .named(name), type: .rectangle)
@@ -46,7 +46,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { host.finish() }
 
         func caption(_ text: String) -> HostPatch {
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var label = HostPatch(id: .named("caption"), type: .text)
             label.properties = [.text: .string(text), .horizontalAlignment: .enumeration(Alignment.start.rawValue)]
@@ -87,7 +87,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { host.finish() }
 
         func row(filling: Bool) -> HostPatch {
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var button = HostPatch(id: .named("details"), type: .button)
             let alignment = filling ? Alignment.fill : Alignment.center
@@ -129,7 +129,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { host.finish() }
 
         func row(_ words: String) -> HostPatch {
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
             var button = HostPatch(id: .named("toggle"), type: .button)
             button.properties = [.text: .string(words), .horizontalAlignment: .enumeration(Alignment.center.rawValue)]
@@ -172,9 +172,9 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { host.finish() }
 
         func caption(_ text: String) -> HostPatch {
-            var outer = HostPatch(id: .named("outer"), type: .vStack)
+            var outer = HostPatch(id: .named("outer"), type: .stack)
             outer.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.properties = [.horizontalAlignment: .enumeration(Alignment.start.rawValue)]
             var label = HostPatch(id: .named("caption"), type: .text)
             label.properties = [.text: .string(text)]
@@ -322,7 +322,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         let leaving = Transition(enter: .identity, exit: .opacity.combined(with: .translation(x: 40)))
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func rows(_ order: [String]) -> HostPatch {
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = law
             stack.children = .arranged(order.map { name in
                 var box = HostPatch(id: .named(name), type: .rectangle)
@@ -377,7 +377,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         let entering = Transition(enter: .translation(y: 40), exit: .identity)
         func rows(_ order: [String]) -> HostPatch {
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.layoutMotion = law
             stack.children = .arranged(order.map { name in
                 var box = HostPatch(id: .named(name), type: .rectangle)
@@ -427,7 +427,8 @@ final class AppKitLayoutMotionTests: XCTestCase {
             scope.children = .arranged(children)
             return scope
         }
-        var row = HostPatch(id: .named("row"), type: .hStack)
+        var row = HostPatch(id: .named("row"), type: .stack)
+        row.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
         row.properties[.horizontalAlignment] = .enumeration(Alignment.start.rawValue)
         row.properties[.verticalAlignment] = .enumeration(Alignment.start.rawValue)
         row.children = .arranged((0..<3).map { keyed("thumbnail\($0)", $0, width: 56, height: 40) })
@@ -515,7 +516,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         defer { host.finish() }
         let law = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
         func scroller(_ notes: [String]) -> HostPatch {
-            var stack = HostPatch(id: .named("stack"), type: .vStack)
+            var stack = HostPatch(id: .named("stack"), type: .stack)
             stack.properties[VisualElementContract.width.token] = .number(200)
             stack.layoutMotion = law
             stack.children = .arranged(notes.map { name in

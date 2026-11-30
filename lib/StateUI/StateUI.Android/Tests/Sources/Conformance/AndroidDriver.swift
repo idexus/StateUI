@@ -47,7 +47,7 @@ final class AndroidDriver: HostDriver {
                     "StateUI draws a box in a drawable of its own, which holds none of its \(member); its drawing proves it"
             }
         }
-        for layout in ["Grid", "HStack", "VStack", "ZStack", "ScrollView"] {
+        for layout in ["Grid", "Stack", "ZStack", "ScrollView"] {
             for member in ["stroke", "lineWidth", "shape"] {
                 none["read \(member) of \(layout)"] =
                     "StateUI draws a layout's box in a drawable of its own, which holds none of its \(member); its drawing proves it"
@@ -61,10 +61,8 @@ final class AndroidDriver: HostDriver {
         }
         none["read a background of no one color"] =
             "StateUI draws the box in a drawable of its own, which holds no one color; its drawing proves it"
-        for stack in ["HStack", "VStack"] {
-            none["read spacing of \(stack)"] =
-                "Android's view group places its children where StateUI's layout says; their frames prove it"
-        }
+        none["read spacing of Stack"] =
+            "Android's view group places its children where StateUI's layout says; their frames prove it"
         return none
     }
 

@@ -73,9 +73,10 @@ final class AndroidTabView: AndroidLayoutView {
         selection.shown(among: items.count).map { items[$0] }
     }
 
-    override func contentSize(width: Double?) -> Size {
-        let page = SingleChildArithmetic.size(of: selectedItem, width: width)
-        return RowEdge.size(page: page, row: rowHeight(width: width))
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        let row = rowHeight(width: width)
+        let page = SingleChildArithmetic.size(of: selectedItem, width: width, height: RowEdge.pageHeight(in: height, row: row))
+        return RowEdge.size(page: page, row: row)
     }
 
     /// The row across the bottom, the selected tab's page over the rest (`RowEdge`).

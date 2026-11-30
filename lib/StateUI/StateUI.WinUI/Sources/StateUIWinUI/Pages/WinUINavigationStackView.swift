@@ -38,8 +38,8 @@ final class WinUINavigationStackView: WinUILayoutView {
         items.last.map { [$0.view] } ?? []
     }
 
-    override func contentSize(width: Double?) -> Size {
-        SingleChildArithmetic.size(of: items.last, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        SingleChildArithmetic.size(of: items.last, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

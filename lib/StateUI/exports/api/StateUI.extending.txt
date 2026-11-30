@@ -388,24 +388,6 @@ swift.conformance Group: StateUI.PropertyContainer
 swift.conformance Group: StateUI.ViewProperties
 swift.conformance Group: StateUI.VisualElement
 swift.conformance Group: StateUI.VisualElementProperties
-swift.conformance HStack: StateUI.AutomationElement
-swift.conformance HStack: StateUI.BorderElement
-swift.conformance HStack: StateUI.Element
-swift.conformance HStack: StateUI.ElementView
-swift.conformance HStack: StateUI.HStackProperties
-swift.conformance HStack: StateUI.KeyboardElement
-swift.conformance HStack: StateUI.LayoutProperties
-swift.conformance HStack: StateUI.ModifiableElement
-swift.conformance HStack: StateUI.PaddingElement
-swift.conformance HStack: StateUI.PropertyContainer
-swift.conformance HStack: StateUI.StackProperties
-swift.conformance HStack: StateUI.StyleTarget
-swift.conformance HStack: StateUI.ViewProperties
-swift.conformance HStack: StateUI.VisualElement
-swift.conformance HStack: StateUI.VisualElementProperties
-swift.conformance HStackContract: StateUI.Contract
-swift.conformance HStackContract: StateUI.ElementContract
-swift.conformance HStackProperties: StateUI.PropertyContainer
 swift.conformance HostEventSubscription: Swift.Sendable
 swift.conformance HostEvents: Swift.Sendable
 swift.conformance HoverElementContract: StateUI.Contract
@@ -917,7 +899,7 @@ swift.conformance SidebarView: StateUI.VisualElement
 swift.conformance SidebarView: StateUI.VisualElementProperties
 swift.conformance SidebarViewContract: StateUI.Contract
 swift.conformance SidebarViewContract: StateUI.ElementContract
-swift.conformance SidebarViewPart: StateUI.HostRepresentable
+swift.conformance SidebarViewPane: StateUI.HostRepresentable
 swift.conformance Slider: StateUI.AutomationElement
 swift.conformance Slider: StateUI.Element
 swift.conformance Slider: StateUI.ElementView
@@ -967,11 +949,28 @@ swift.conformance Stack: StateUI.LayoutProperties
 swift.conformance Stack: StateUI.ModifiableElement
 swift.conformance Stack: StateUI.PaddingElement
 swift.conformance Stack: StateUI.PropertyContainer
+swift.conformance Stack: StateUI.StackElement
 swift.conformance Stack: StateUI.StackProperties
+swift.conformance Stack: StateUI.StyleTarget
 swift.conformance Stack: StateUI.ViewProperties
 swift.conformance Stack: StateUI.VisualElement
 swift.conformance Stack: StateUI.VisualElementProperties
 swift.conformance StackContract: StateUI.Contract
+swift.conformance StackContract: StateUI.ElementContract
+swift.conformance StackElement: StateUI.AutomationElement
+swift.conformance StackElement: StateUI.BorderElement
+swift.conformance StackElement: StateUI.Element
+swift.conformance StackElement: StateUI.ElementView
+swift.conformance StackElement: StateUI.KeyboardElement
+swift.conformance StackElement: StateUI.LayoutProperties
+swift.conformance StackElement: StateUI.ModifiableElement
+swift.conformance StackElement: StateUI.PaddingElement
+swift.conformance StackElement: StateUI.PropertyContainer
+swift.conformance StackElement: StateUI.StackProperties
+swift.conformance StackElement: StateUI.ViewProperties
+swift.conformance StackElement: StateUI.VisualElement
+swift.conformance StackElement: StateUI.VisualElementProperties
+swift.conformance StackElementContract: StateUI.Contract
 swift.conformance StackProperties: StateUI.LayoutProperties
 swift.conformance StackProperties: StateUI.PropertyContainer
 swift.conformance StackProperties: StateUI.ViewProperties
@@ -1012,10 +1011,9 @@ swift.conformance Styling: StateUI.DatePickerProperties where Target == DatePick
 swift.conformance Styling: StateUI.FilledShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.FontElement where Target : FontElement, Target : StyleTarget
 swift.conformance Styling: StateUI.GridProperties where Target == Grid
-swift.conformance Styling: StateUI.HStackProperties where Target == HStack
 swift.conformance Styling: StateUI.ImageProperties where Target == Image
 swift.conformance Styling: StateUI.LayoutProperties where Target : Layout, Target : StyleTarget
-swift.conformance Styling: StateUI.LayoutProperties where Target : Stack, Target : StyleTarget
+swift.conformance Styling: StateUI.LayoutProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.LetterSpacingElement where Target : LetterSpacingElement, Target : StyleTarget
 swift.conformance Styling: StateUI.LineBreakElement where Target : LineBreakElement, Target : StyleTarget
 swift.conformance Styling: StateUI.LineHeightElement where Target : LineHeightElement, Target : StyleTarget
@@ -1038,7 +1036,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : PlaceholderE
 swift.conformance Styling: StateUI.PropertyContainer where Target : PointsShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : RangeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : Shape, Target : StyleTarget
-swift.conformance Styling: StateUI.PropertyContainer where Target : Stack, Target : StyleTarget
+swift.conformance Styling: StateUI.PropertyContainer where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : SubmitElement
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : TextAlignmentElement, Target : VisualElement
@@ -1054,7 +1052,6 @@ swift.conformance Styling: StateUI.PropertyContainer where Target == Button
 swift.conformance Styling: StateUI.PropertyContainer where Target == ColorPicker
 swift.conformance Styling: StateUI.PropertyContainer where Target == DatePicker
 swift.conformance Styling: StateUI.PropertyContainer where Target == Grid
-swift.conformance Styling: StateUI.PropertyContainer where Target == HStack
 swift.conformance Styling: StateUI.PropertyContainer where Target == Image
 swift.conformance Styling: StateUI.PropertyContainer where Target == Map
 swift.conformance Styling: StateUI.PropertyContainer where Target == Rectangle
@@ -1072,7 +1069,7 @@ swift.conformance Styling: StateUI.ScrollViewProperties where Target == ScrollVi
 swift.conformance Styling: StateUI.ShapeProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : Shape, Target : StyleTarget
-swift.conformance Styling: StateUI.StackProperties where Target : Stack, Target : StyleTarget
+swift.conformance Styling: StateUI.StackProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.StepperProperties where Target == Stepper
 swift.conformance Styling: StateUI.SubmitElement where Target : StyleTarget, Target : SubmitElement
 swift.conformance Styling: StateUI.TextAlignmentElement where Target : StyleTarget, Target : TextAlignmentElement, Target : VisualElement
@@ -1092,14 +1089,14 @@ swift.conformance Styling: StateUI.ViewProperties where Target : CorneredShape, 
 swift.conformance Styling: StateUI.ViewProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ViewProperties where Target : Layout, Target : StyleTarget
 swift.conformance Styling: StateUI.ViewProperties where Target : Shape, Target : StyleTarget
-swift.conformance Styling: StateUI.ViewProperties where Target : Stack, Target : StyleTarget
+swift.conformance Styling: StateUI.ViewProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.ViewProperties where Target : StyleTarget, Target : TextInput
 swift.conformance Styling: StateUI.ViewProperties where Target : StyleTarget, Target : View
 swift.conformance Styling: StateUI.VisualElementProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.VisualElementProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.VisualElementProperties where Target : Layout, Target : StyleTarget
 swift.conformance Styling: StateUI.VisualElementProperties where Target : Shape, Target : StyleTarget
-swift.conformance Styling: StateUI.VisualElementProperties where Target : Stack, Target : StyleTarget
+swift.conformance Styling: StateUI.VisualElementProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.VisualElementProperties where Target : StyleTarget, Target : TextAlignmentElement, Target : VisualElement
 swift.conformance Styling: StateUI.VisualElementProperties where Target : StyleTarget, Target : TextInput
 swift.conformance Styling: StateUI.VisualElementProperties where Target : StyleTarget, Target : View
@@ -1356,22 +1353,6 @@ swift.conformance ToolbarToggle: StateUI.ToggleElement
 swift.conformance ToolbarToggleContract: StateUI.Contract
 swift.conformance ToolbarToggleContract: StateUI.ElementContract
 swift.conformance Transition: StateUI.HostRepresentable
-swift.conformance VStack: StateUI.AutomationElement
-swift.conformance VStack: StateUI.BorderElement
-swift.conformance VStack: StateUI.Element
-swift.conformance VStack: StateUI.ElementView
-swift.conformance VStack: StateUI.KeyboardElement
-swift.conformance VStack: StateUI.LayoutProperties
-swift.conformance VStack: StateUI.ModifiableElement
-swift.conformance VStack: StateUI.PaddingElement
-swift.conformance VStack: StateUI.PropertyContainer
-swift.conformance VStack: StateUI.StackProperties
-swift.conformance VStack: StateUI.StyleTarget
-swift.conformance VStack: StateUI.ViewProperties
-swift.conformance VStack: StateUI.VisualElement
-swift.conformance VStack: StateUI.VisualElementProperties
-swift.conformance VStackContract: StateUI.Contract
-swift.conformance VStackContract: StateUI.ElementContract
 swift.conformance View: StateUI.AutomationElement
 swift.conformance View: StateUI.Element
 swift.conformance View: StateUI.ModifiableElement
@@ -1650,8 +1631,8 @@ swift.init ScrollIndicatorVisibility.init(rawValue:): init?(rawValue: Int32)
 swift.init SelectionMode.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
-swift.init SidebarViewPart.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
-swift.init SidebarViewPart.init(rawValue:): init?(rawValue: Int32)
+swift.init SidebarViewPane.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -1872,17 +1853,6 @@ swift.method Group.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, 
 swift.method Group.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
 swift.method Group.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Group.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method HStack.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
-swift.method HStack.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method HStack.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method HStack.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method HStack.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method HStack.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method HStack.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method HStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
-swift.method HStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
-swift.method HStack.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method HStack.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method HostEventSubscription.cancel(): @MainActor func cancel()
 swift.method Image.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Image.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2142,6 +2112,17 @@ swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Spinner.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
+swift.method Stack.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method Stack.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Stack.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Stack.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Stack.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Stack.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Stack.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Stack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method Stack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method Stack.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method Stack.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method Stepper.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Stepper.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Stepper.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2245,17 +2226,6 @@ swift.method ToolbarButton.modified(_:): @MainActor func modified(_ change: (ino
 swift.method ToolbarGroup.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ToolbarGroup
 swift.method ToolbarLabel.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method ToolbarToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
-swift.method VStack.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
-swift.method VStack.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method VStack.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method VStack.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method VStack.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method VStack.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method VStack.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method VStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
-swift.method VStack.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
-swift.method VStack.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method VStack.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method View.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
 swift.method WebView.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method WebView.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2382,8 +2352,6 @@ swift.property Grid.nodes: @MainActor var nodes: [Node] { get }
 swift.property GridLength.memberValue: var memberValue: MemberValue { get }
 swift.property Group.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property Group.nodes: @MainActor var nodes: [Node] { get }
-swift.property HStack.node: @MainActor var node: Node
-swift.property HStack.nodes: @MainActor var nodes: [Node] { get }
 swift.property HostRepresentable.memberValue: var memberValue: MemberValue { get }
 swift.property HostRepresentable.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property IconSide.carried: var carried: CarriedForm { get }
@@ -2521,13 +2489,15 @@ swift.property Separator.node: @MainActor var node: Node
 swift.property Separator.nodes: @MainActor var nodes: [Node] { get }
 swift.property SidebarView.node: @MainActor var node: Node
 swift.property SidebarView.nodes: @MainActor var nodes: [Node] { get }
-swift.property SidebarViewPart.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property SidebarViewPane.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Slider.node: @MainActor var node: Node
 swift.property Slider.nodes: @MainActor var nodes: [Node] { get }
 swift.property Spacer.node: @MainActor var node: Node
 swift.property Spacer.nodes: @MainActor var nodes: [Node] { get }
 swift.property Spinner.node: @MainActor var node: Node
 swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
+swift.property Stack.node: @MainActor var node: Node
+swift.property Stack.nodes: @MainActor var nodes: [Node] { get }
 swift.property StateChoice.carried: var carried: CarriedForm { get }
 swift.property Statements.nodes: @MainActor var nodes: [Node] { get }
 swift.property Stepper.node: @MainActor var node: Node
@@ -2569,8 +2539,6 @@ swift.property ToolbarLabel.node: @MainActor var node: Node
 swift.property ToolbarPosition.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ToolbarToggle.node: @MainActor var node: Node
 swift.property Transition.memberValue: var memberValue: MemberValue { get }
-swift.property VStack.node: @MainActor var node: Node
-swift.property VStack.nodes: @MainActor var nodes: [Node] { get }
 swift.property View.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property View.nodes: @MainActor var nodes: [Node] { get }
 swift.property ViewTransform.memberValue: var memberValue: MemberValue { get }
@@ -2608,7 +2576,6 @@ swift.protocol FilledShapeProperties: @MainActor protocol FilledShapeProperties 
 swift.protocol FocusElement: @MainActor protocol FocusElement : KeyboardElement
 swift.protocol FontElement: @MainActor protocol FontElement : PropertyContainer
 swift.protocol GridProperties: @MainActor protocol GridProperties : PropertyContainer
-swift.protocol HStackProperties: @MainActor protocol HStackProperties : PropertyContainer
 swift.protocol HostRepresentable: protocol HostRepresentable
 swift.protocol ImageProperties: @MainActor protocol ImageProperties : PropertyContainer
 swift.protocol ItemElement: @MainActor protocol ItemElement : AutomationElement, ShortcutElement
@@ -2631,6 +2598,7 @@ swift.protocol RefreshElement: @MainActor protocol RefreshElement : View
 swift.protocol ScrollViewProperties: @MainActor protocol ScrollViewProperties : PropertyContainer
 swift.protocol ShapeProperties: @MainActor protocol ShapeProperties : ViewProperties
 swift.protocol ShortcutElement: @MainActor protocol ShortcutElement : PropertyContainer
+swift.protocol StackElement: @MainActor protocol StackElement : Layout, StackProperties
 swift.protocol StackProperties: @MainActor protocol StackProperties : LayoutProperties
 swift.protocol StateChoice: protocol StateChoice : LaneValue, RawRepresentable where Self.RawValue == Int32
 swift.protocol StepperProperties: @MainActor protocol StepperProperties : PropertyContainer
@@ -2840,8 +2808,8 @@ swift.type.method ScrollIndicatorVisibility.list(from:): static func list(from v
 swift.type.method ScrollIndicatorVisibility.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SelectionMode.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SelectionMode.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method SidebarViewPart.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method SidebarViewPart.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SidebarViewPane.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SidebarViewPane.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SubmitLabel.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SubmitLabel.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3048,13 +3016,6 @@ swift.type.property GridContract.members: static let members: [any ContractMembe
 swift.type.property GridContract.nodeType: static let nodeType: NodeType
 swift.type.property GridContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property GridContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property HStack.nodeType: @MainActor static var nodeType: NodeType { get }
-swift.type.property HStackContract.layer: static let layer: ElementLayer
-swift.type.property HStackContract.layer: static var layer: ElementLayer { get }
-swift.type.property HStackContract.members: static let members: [any ContractMember]
-swift.type.property HStackContract.nodeType: static let nodeType: NodeType
-swift.type.property HStackContract.tiers: static let tiers: [any Tier.Type]
-swift.type.property HStackContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property HoverElementContract.members: static let members: [any ContractMember]
 swift.type.property HoverElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property IconElementContract.members: static let members: [any ContractMember]
@@ -3349,9 +3310,16 @@ swift.type.property SpinnerContract.members: static let members: [any ContractMe
 swift.type.property SpinnerContract.nodeType: static let nodeType: NodeType
 swift.type.property SpinnerContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property SpinnerContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property Stack.nodeType: @MainActor static var nodeType: NodeType { get }
+swift.type.property StackContract.layer: static let layer: ElementLayer
+swift.type.property StackContract.layer: static var layer: ElementLayer { get }
 swift.type.property StackContract.members: static let members: [any ContractMember]
+swift.type.property StackContract.nodeType: static let nodeType: NodeType
 swift.type.property StackContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property StackContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property StackElementContract.members: static let members: [any ContractMember]
+swift.type.property StackElementContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property StackElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property StateChoice.laneKind: static var laneKind: LaneKind { get }
 swift.type.property StateChoice.lanes: static var lanes: Int { get }
 swift.type.property StateChoice.moving: static var moving: MotionValues { get }
@@ -3501,13 +3469,6 @@ swift.type.property ToolbarToggleContract.members: static let members: [any Cont
 swift.type.property ToolbarToggleContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarToggleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarToggleContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property VStack.nodeType: @MainActor static var nodeType: NodeType { get }
-swift.type.property VStackContract.layer: static let layer: ElementLayer
-swift.type.property VStackContract.layer: static var layer: ElementLayer { get }
-swift.type.property VStackContract.members: static let members: [any ContractMember]
-swift.type.property VStackContract.nodeType: static let nodeType: NodeType
-swift.type.property VStackContract.tiers: static let tiers: [any Tier.Type]
-swift.type.property VStackContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ViewContract.members: static let members: [any ContractMember]
 swift.type.property ViewContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ViewContract.tiers: static var tiers: [any Tier.Type] { get }

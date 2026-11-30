@@ -125,7 +125,7 @@ final class HostActPerformerTests: XCTestCase {
     /// Two windows of one tree, which the tests' questions ask in.
     private static let windows: (runtime: HostRuntime, first: MountedElement, second: MountedElement) = {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([
             HostPatch(id: .named("notes"), type: .window), HostPatch(id: .named("drafts"), type: .window),
         ])
@@ -347,7 +347,7 @@ final class HostActPerformerTests: XCTestCase {
     /// one not on screen, fails.
     func testTheFocusGoesWhereTheActAimsIt() {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([
             HostPatch(id: .named("field"), type: .textField), HostPatch(id: .named("label"), type: .text),
         ])
@@ -372,7 +372,7 @@ final class HostActPerformerTests: XCTestCase {
     /// left, fail.
     func testWhereAViewStandsIsAnsweredAsItIsDrawn() throws {
         let runtime = HostRuntime.still()
-        var root = HostPatch(id: .named("root"), type: .vStack)
+        var root = HostPatch(id: .named("root"), type: .stack)
         var panel = HostPatch(id: .named("panel"), type: .rectangle)
         panel.properties = [.translationX: .number(10), .scale: .number(2), .opacity: .number(0.5)]
         root.children = .arranged([panel, HostPatch(id: .named("unplaced"), type: .text)])

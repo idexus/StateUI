@@ -178,7 +178,7 @@ class WinUILayoutView: WinUIView {
     }
 
     /// Answers WinUI's measure, every child measured again: no room where a StateUI layout places this one, which
-    /// reads its size from `naturalSize(width:)`, and otherwise the room the children take, within the room offered.
+    /// reads its size from `naturalSize(width:height:)`, and otherwise the room the children take, within the room offered.
     /// Design: docs/design/platforms/winui/layout.md#no-room-asked
     func measure(width: Double, height: Double) -> Size {
         Self.measuring += 1
@@ -187,8 +187,9 @@ class WinUILayoutView: WinUIView {
         forgetMeasurements()
         _ = boxView?.measure(width: width, height: height)
         let offered = width.isFinite ? width : nil
-        let size = naturalSize(width: offered)
-        reportChange(of: size, offered: offered)
+        let offeredHeight = height.isFinite ? height : nil
+        let size = naturalSize(width: offered, height: offeredHeight)
+        reportChange(of: size, offered: offered, height: offeredHeight)
         guard placingLayout == nil else { return .zero }
         return Size(width: min(size.width, width), height: min(size.height, height))
     }
@@ -199,25 +200,26 @@ class WinUILayoutView: WinUIView {
     /// The width of the place this layout was last put in; nil before its first.
     var standsAt: Double?
 
-    /// The natural size last measured, and the width it was offered.
-    private var measured: (offered: Double?, size: Size)?
+    /// The natural size last measured and the offer on each axis.
+    private var measured: (offered: Double?, height: Double?, size: Size)?
 
     /// A natural size that changed outside the placing layout's own measure - a picture loaded, a word changed -
     /// asks that layout to measure again: WinUI hears no change from a layout that asks it for no room.
     /// Design: docs/design/platforms/winui/layout.md#a-change-told-upward
-    private func reportChange(of size: Size, offered: Double?) {
-        defer { measured = (offered, size) }
-        guard let placingLayout, Self.measuring == 1, let measured, measured.offered == offered, measured.size != size
+    private func reportChange(of size: Size, offered: Double?, height: Double?) {
+        defer { measured = (offered, height, size) }
+        guard let placingLayout, Self.measuring == 1, let measured, measured.offered == offered,
+              measured.height == height, measured.size != size
         else { return }
 
         placingLayout.invalidateMeasurements()
     }
 
-    /// The room the children take for the width offered, in DIPs, kept until a change beneath marks the layout.
-    func naturalSize(width: Double?) -> Size {
-        measurements.size(offering: width) {
+    /// The room the children take at the offered width and height, in DIPs, kept until the layout changes.
+    func naturalSize(width: Double?, height: Double? = nil) -> Size {
+        measurements.size(offering: width, height: height) {
             Self.sizings += 1
-            return contentSize(width: width)
+            return contentSize(width: width, height: height)
         }
     }
 
@@ -276,7 +278,7 @@ class WinUILayoutView: WinUIView {
     }
 
     /// The room the children take for the width offered, in DIPs.
-    func contentSize(width: Double?) -> Size {
+    func contentSize(width: Double?, height: Double? = nil) -> Size {
         .zero
     }
 

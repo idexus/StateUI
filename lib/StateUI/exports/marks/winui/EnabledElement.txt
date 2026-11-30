@@ -1,4 +1,4 @@
-# revision 2.2
+# revision 3.2
 Button.isEnabled: ✅
 Canvas.isEnabled: does not apply - read isEnabled of Canvas - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
 Capsule.isEnabled: ✓ tap on Capsule: the relay's report of the tap handed to the host, no pointer sent
@@ -7,7 +7,6 @@ ColorPicker.isEnabled: ✅
 DatePicker.isEnabled: ✅
 Ellipse.isEnabled: ✓ tap on Ellipse: the relay's report of the tap handed to the host, no pointer sent
 Grid.isEnabled: ✅
-HStack.isEnabled: ✅
 Image.isEnabled: ✓ tap on Image: the relay's report of the tap handed to the host, no pointer sent
 ItemsView.isEnabled: ✅
 Line.isEnabled: ✓ tap on Line: the relay's report of the tap handed to the host, no pointer sent
@@ -29,6 +28,7 @@ Separator.isEnabled: does not apply - read isEnabled of Separator - WinUI keeps 
 Slider.isEnabled: ✅
 Spacer.isEnabled: ✓ tap on Spacer: the relay's report of the tap handed to the host, no pointer sent
 Spinner.isEnabled: ✅
+Stack.isEnabled: ✅
 Stepper.isEnabled: ✅
 Surface.isEnabled: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent
 Switch.isEnabled: ✅
@@ -39,6 +39,5 @@ TimePicker.isEnabled: ✅
 ToolbarButton.isEnabled: ✅
 ToolbarGroup.isEnabled: ✅
 ToolbarToggle.isEnabled: ✅
-VStack.isEnabled: ✅
 WebView.isEnabled: – WinUI's WebView2 is no control: it keeps no enabled state, and its page takes the user's hand whatever the tree says.
 ZStack.isEnabled: ✅

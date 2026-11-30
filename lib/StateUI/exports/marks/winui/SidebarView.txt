@@ -1,0 +1,8 @@
+# revision 10.2
+SidebarView: ✅
+SidebarView.showsSidebar: ✅
+SidebarView.showsSidebarChanged: ✓ toggle on SidebarView: the title bar's sidebar toggle chosen as the relay reports it, no button pressed
+SidebarView.showsSidebarToggle: ✅
+SidebarView.sidebarBackground: ☑️ WinUI has no glass: a pane of glass shows the in-app acrylic at its fallback thickness.
+SidebarView.sidebarOverlayBackground: ☑️ WinUI has no glass: a pane of glass shows the in-app acrylic at its fallback thickness.
+SidebarView.sidebarOverlays: ✅

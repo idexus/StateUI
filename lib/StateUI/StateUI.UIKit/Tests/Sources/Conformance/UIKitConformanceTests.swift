@@ -24,7 +24,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testDatePicker() { conform(DatePickerFamily.self) }
     @MainActor func testEllipse() { conform(EllipseFamily.self) }
     @MainActor func testGrid() { conform(GridFamily.self) }
-    @MainActor func testHStack() { conform(HStackFamily.self) }
+    @MainActor func testStack() { conform(StackFamily.self) }
     @MainActor func testImage() { conform(ImageFamily.self) }
     @MainActor func testText() { conform(TextFamily.self) }
     @MainActor func testLine() { conform(LineFamily.self) }
@@ -44,7 +44,6 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testTextEditor() { conform(TextEditorFamily.self) }
     @MainActor func testTextField() { conform(TextFieldFamily.self) }
     @MainActor func testTimePicker() { conform(TimePickerFamily.self) }
-    @MainActor func testVStack() { conform(VStackFamily.self) }
     @MainActor func testWebView() { conform(WebViewFamily.self) }
     @MainActor func testZStack() { conform(ZStackFamily.self) }
     @MainActor func testApplication() { conform(ApplicationFamily.self) }
@@ -112,7 +111,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testView10() { conform(ViewFamily.self, part: Conformance.Part(10, of: 11)) }
     @MainActor func testView11() { conform(ViewFamily.self, part: Conformance.Part(11, of: 11)) }
     @MainActor func testLayout() { conform(LayoutFamily.self) }
-    @MainActor func testStack() { conform(StackFamily.self) }
+    @MainActor func testStackElement() { conform(StackElementFamily.self) }
     @MainActor func testTextInput() { conform(TextInputFamily.self) }
     @MainActor func testShape1() { conform(ShapeFamily.self, part: Conformance.Part(1, of: 3)) }
     @MainActor func testShape2() { conform(ShapeFamily.self, part: Conformance.Part(2, of: 3)) }

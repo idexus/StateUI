@@ -7,8 +7,8 @@
 /// A page, or a container like it: its one child in its room.
 @MainActor
 class AndroidSingleChildView: AndroidLayoutView {
-    override func contentSize(width: Double?) -> Size {
-        SingleChildArithmetic.size(of: items.first, width: width)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        SingleChildArithmetic.size(of: items.first, width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

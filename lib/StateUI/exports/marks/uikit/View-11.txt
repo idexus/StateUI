@@ -1,4 +1,4 @@
-# revision 51.1
+# revision 52.1
 Button.longPressDuration: ✅
 Button.rotationUpdated: ✓ rotate on Button: the view's listening handed the recognizer's states, no touch sent
 Button.transitionScope: ✅
@@ -23,10 +23,6 @@ Ellipse.transitionScope: ✅
 Grid.longPressDuration: ✅
 Grid.rotationUpdated: ✓ rotate on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.transitionScope: ✅
-HStack.longPressDuration: ✅
-HStack.rotationUpdated: ✓ rotate on HStack: the view's listening handed the recognizer's states, no touch sent
-HStack.transitionID: ✅
-HStack.transitionScope: ✅
 Image.longPressDuration: ✅
 Image.rotationUpdated: ✓ rotate on Image: the view's listening handed the recognizer's states, no touch sent
 Image.transitionScope: ✅
@@ -42,7 +38,7 @@ Link.transitionScope: ✅
 Map.longPressDuration: ✅
 Map.rotationUpdated: ✓ rotate on Map: the view's listening handed the recognizer's states, no touch sent
 Map.transitionScope: ✅
-MotionLayout.interaction: ✓ rotate on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ notch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.longPressDuration: ✅
 MotionLayout.rotationUpdated: ✓ rotate on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.transitionScope: ✅
@@ -61,6 +57,7 @@ Polyline.transitionScope: ✅
 ProgressBar.longPressDuration: ✅
 ProgressBar.rotationUpdated: ✓ rotate on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.transitionScope: ✅
+Rectangle.layoutFrameChanged: ✅
 Rectangle.longPressDuration: ✅
 Rectangle.rotationUpdated: ✓ rotate on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.transitionScope: ✅
@@ -82,6 +79,10 @@ Spacer.transitionScope: ✅
 Spinner.longPressDuration: ✅
 Spinner.rotationUpdated: ✓ rotate on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transitionScope: ✅
+Stack.longPressDuration: ✅
+Stack.rotationUpdated: ✓ rotate on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.transitionID: ✅
+Stack.transitionScope: ✅
 Stepper.longPressDuration: ✅
 Stepper.rotationUpdated: ✓ rotate on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.transitionScope: ✅
@@ -103,14 +104,9 @@ TextField.transitionScope: ✅
 TimePicker.longPressDuration: ✅
 TimePicker.rotationUpdated: ✓ rotate on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.transitionScope: ✅
-VStack.longPressDuration: ✅
-VStack.rotationUpdated: ✓ rotate on VStack: the view's listening handed the recognizer's states, no touch sent
-VStack.transitionScope: ✅
 WebView.longPressDuration: ✅
 WebView.rotationUpdated: ✓ rotate on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.transitionScope: ✅
 ZStack.longPressDuration: ✅
 ZStack.rotationUpdated: ✓ rotate on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.tapped: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.transitionID: ✅
 ZStack.transitionScope: ✅

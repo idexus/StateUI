@@ -63,13 +63,17 @@ final class AppKitGridView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuri
     /// The grid at its tracks' natural sizes, its rows as tall as their children at the widths the offer
     /// leaves the columns: measured once for each width and kept until something under it changes.
     func fittingContentSize(width availableWidth: CGFloat?) -> NSSize {
-        measurements.size(offering: availableWidth) { measuredContentSize(width: availableWidth) }
+        fittingContentSize(width: availableWidth, height: nil)
     }
 
-    private func measuredContentSize(width: CGFloat?) -> NSSize {
+    func fittingContentSize(width availableWidth: CGFloat?, height: CGFloat?) -> NSSize {
+        measurements.size(offering: availableWidth, height: height) { measuredContentSize(width: availableWidth, height: height) }
+    }
+
+    private func measuredContentSize(width: CGFloat?, height: CGFloat?) -> NSSize {
         NSSize(GridArithmetic.size(
             of: items, rows: rows, columns: columns, rowSpacing: Double(rowSpacing),
-            columnSpacing: Double(columnSpacing), padding: padding, width: width.map(Double.init)))
+            columnSpacing: Double(columnSpacing), padding: padding, width: width.map(Double.init), height: height.map(Double.init)))
     }
 
     override func layout() {

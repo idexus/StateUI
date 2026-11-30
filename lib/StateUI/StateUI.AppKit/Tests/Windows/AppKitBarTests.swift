@@ -315,8 +315,8 @@ private extension AppKitBarTests {
             row.properties[.text] = .string("Row \(index)")
             return row
         }
-        var stack = HostPatch(id: .named("stack"), type: .vStack)
-        stack.properties[StackContract.spacing.token] = .number(12)
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.properties[StackElementContract.spacing.token] = .number(12)
         stack.children = .arranged(rows)
         var scroll = HostPatch(id: .named("scroll"), type: .scrollView)
         scroll.children = .arranged([stack])

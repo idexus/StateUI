@@ -133,8 +133,8 @@ final class GTKNavigationStackView: GTKLayoutView {
         adw_navigation_view_pop(navigation.widget.opaque) != 0
     }
 
-    override func contentSize(width: Double?) -> Size {
-        navigation.measure(width: width, height: nil)
+    override func contentSize(width: Double?, height: Double? = nil) -> Size {
+        navigation.measure(width: width, height: height)
     }
 
     override func arrange(in bounds: Rect) {

@@ -23,11 +23,11 @@ final class AndroidRegistrationTests: XCTestCase {
                 [
                     "Spinner", "Button", "Canvas", "Capsule", "CheckBox", "DatePicker", "Separator", "Ellipse",
                     "Surface",
-                    "Grid", "HStack", "Image", "ItemsView", "Link", "MotionLayout", "Text", "Line", "Path", "Polygon",
+                    "Grid", "Stack", "Image", "ItemsView", "Link", "MotionLayout", "Text", "Line", "Path", "Polygon",
                     "Polyline",
                     "Rectangle",
                     "Picker", "ProgressBar", "ScrollView", "SearchField", "Slider", "Spacer",
-                    "Stepper", "Switch", "TextEditor", "TextField", "TimePicker", "VStack", "WebView", "ZStack",
+                    "Stepper", "Switch", "TextEditor", "TextField", "TimePicker", "WebView", "ZStack",
                 ])
             for member in [
                 HostRealizedMember(element: "Button", owner: "ClickElement", member: "clicked"),
