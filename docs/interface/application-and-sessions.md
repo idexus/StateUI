@@ -577,7 +577,7 @@ VStack { … }
 ```
 
 The surfaces laid over the window's pages stand on its background too - a
-sheet, and a sidebar sliding over the detail where its split view says no
+sheet, and a sidebar sliding over the detail where its sidebar view says no
 `sidebarOverlayBackground` - each laid over the platform's own sheet or drawer, so
 their words keep an opaque surface under them.
 
@@ -611,7 +611,7 @@ VStack { … }
 ## What a view says of its page
 
 Whatever a container shows as a screen - a window's view, a navigation stack's
-root and destinations, a tab, either half of a split view, a sheet - stands on
+root and destinations, a tab, either half of a sidebar view, a sheet - stands on
 a page. Nobody declares one: the container puts the view on a page, kept for
 as long as the same view stands there - the same view type under the same
 explicit id. Another view in that place stands on a page of its own.
@@ -634,7 +634,7 @@ edge and what it shows is that view's own `.padding`. These are said of the
 page only by the view it shows - or by that view's `body` - and a view further
 in that says them says nothing, and is told so once.
 
-An arrangement - `NavigationStack`, `TabView`, `SplitView` - is
+An arrangement - `NavigationStack`, `TabView`, `SidebarView` - is
 a view that stands where a page stands, as the page itself: written there, or
 the `body` of the view written there - through a modifier, a `Group`, or an
 `if`/`else` whose every branch is one. A `body` whose type cannot tell - an
@@ -647,7 +647,7 @@ it keeps only what its contract declares, and takes its own `.pageTitle` and
 view is the exception: nothing presents it as an item, so its title and icon
 are its panes' pages' own, and a `.pageTitle` or `.pageIcon` written on it
 says nothing, which StateUI says once
-([a split view](navigation-and-presentation.md)).
+([a sidebar view](navigation-and-presentation.md)).
 
 What has a body of its own - the page's actions, the view in its title's place
 and its menus - is declared in the view as well, with `.toolbar { }`,
@@ -729,7 +729,7 @@ struct NotesPage: View {
     @State private var query = ""
 
     var body: some View {
-        SplitView {
+        SidebarView {
             Text("Folders")
                 .pageTitle("Notes")
                 .pageIcon("notes.png")
@@ -755,14 +755,14 @@ A page's bar shows its title, and nothing climbs from around the page. `barBackg
 glass - and `barForegroundColor` make the bar and what stands on it, each taken
 from the nearest arrangement
 on the visible path that declares it, so a stack further in paints its own bar
-while it is shown; a sidebar takes only what its own split view declares, and a
+while it is shown; a sidebar takes only what its own sidebar view declares, and a
 stack in a sheet takes the look of the bar over the view presenting the sheet.
 What stands on the bar is
 declared the same way: actions with `.toolbar`, each saying where it stands
 with `.placement`, and a view in the title's place with `.titleView`
 ([Toolbars](navigation-and-presentation.md#toolbars)).
 
-A split view's sidebar page names the application where the platform's chrome
+A sidebar view's sidebar page names the application where the platform's chrome
 does: its title - the application's name where it says none - and its picture
 as the application's mark. WinUI shows them in its title bar's title and icon,
 and heads the detail's page with its own title; the sidebar's own bar shows

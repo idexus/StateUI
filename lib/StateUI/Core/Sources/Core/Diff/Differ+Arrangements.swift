@@ -8,13 +8,13 @@
 
 extension Differ {
     /// Whether `child` may stand under `parent`, whose page positions `placer` stands, nil where none: an
-    /// arrangement only where a page stands, a split view only at the root of a window or of a sheet.
+    /// arrangement only where a page stands, a sidebar view only at the root of a window or of a sheet.
     func standsWhereItMay(_ child: RenderedNode, under parent: NodeType, placedBy placer: NodeType?) -> Bool {
         guard NodeType.arrangements.contains(child.type) else { return true }
 
-        if child.type == .splitView, let placer, placer != .window, placer != .sheet {
+        if child.type == .sidebarView, let placer, placer != .window, placer != .sheet {
             complain(
-                "SplitView stands as the root of a window or of a sheet, and was left out of \(placer.name)")
+                "SidebarView stands as the root of a window or of a sheet, and was left out of \(placer.name)")
             return false
         }
         guard placer == nil else { return true }

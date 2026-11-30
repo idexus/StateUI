@@ -668,13 +668,13 @@ Every room a page stands in - a window, a sheet, a popover - has a safe area:
 the part of it clear of what stands over the page. That is the platform's - a
 phone's status bar, notch and home indicator, the keyboard - the room's - a
 popover's arrow, a sheet's grabber - and the arrangement's own bars over the
-page: a stack's, the tabs', a split view column's part of the bar. A page's
+page: a stack's, the tabs', a sidebar view column's part of the bar. A page's
 content stands in it (`SafeAreaArithmetic.room`); on each edge the content's
 own layout ignores the safe area on (`ignoresSafeArea`, the start and the end
 as it lays out) its room reaches out to the room's edge, so a background or a
 gradient runs behind a bar or the status bar. What stands over an edge is one
 answer whatever it is: no platform keeps a page clear of one thing over an
-edge and under another. A column beside a page - a split view's sidebar
+edge and under another. A column beside a page - a sidebar view's sidebar
 standing beside its detail - is no part of what the page runs under: where a
 toolkit lays the page under that column, the page's room starts at its edge. A scroller let under keeps clear, on each edge it reaches under,
 the depth of what stands over it there (`SafeAreaArithmetic.clearance`): its

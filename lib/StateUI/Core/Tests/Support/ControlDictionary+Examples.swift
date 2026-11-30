@@ -456,12 +456,12 @@ extension ControlDictionary {
                 }
             """#),
 
-        (SplitViewContract.self, #"""
+        (SidebarViewContract.self, #"""
             struct MainPage: View {
                 @State private var showsFolders = true
 
                 var body: some View {
-                    SplitView {
+                    SidebarView {
                         Text("Folders")
                     } detail: {
                         Text("Notes")
@@ -1054,7 +1054,7 @@ extension ControlDictionary {
         (OpenedLinkElementContract.self, #"""
             @State var opened = ""
 
-            SplitView {
+            SidebarView {
                 Text("Notes")
             } detail: {
                 Text(opened)

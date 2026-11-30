@@ -113,7 +113,7 @@ final class SidebarSlidesTests: XCTestCase {
     func testASplitThatLeavesTakesItsSlide() throws {
         let clock = WoundClock()
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        var split = HostPatch(id: .named("split"), type: .splitView)
+        var split = HostPatch(id: .named("split"), type: .sidebarView)
         split.children = .arranged([HostPatch(id: .named("menu"), type: .page)])
         runtime.tree.apply(split, complete: true)
         let mount = try XCTUnwrap(runtime.tree.root?.mount)

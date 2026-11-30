@@ -27,7 +27,7 @@
     /// A layout's children traveling to their new places.
     public let travelingLayouts: TravelingLayouts
 
-    /// Split views' sidebars sliding in and out, where a host slides them itself.
+    /// Sidebar views' sidebars sliding in and out, where a host slides them itself.
     public let sidebarSlides: SidebarSlides
 
     /// The hands holding numbers of states: one hand a number, across every view and window.

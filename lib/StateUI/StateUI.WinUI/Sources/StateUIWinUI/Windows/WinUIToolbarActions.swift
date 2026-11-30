@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIWinUI
 
-/// The actions a bar shows - the window's title bar's, a sheet's head's, or a split view's pane's - in reading order, each with its group's
+/// The actions a bar shows - the window's title bar's, a sheet's head's, or a sidebar view's pane's - in reading order, each with its group's
 /// place, the leading edge's first, or -1 behind "more"; drawn again only where they changed.
 /// Design: docs/design/platforms/winui/pages.md#the-windows-chrome
 @MainActor

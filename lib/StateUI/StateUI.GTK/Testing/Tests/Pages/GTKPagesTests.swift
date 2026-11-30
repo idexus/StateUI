@@ -477,14 +477,14 @@ final class GTKPagesTests: XCTestCase {
         }
     }
 
-    /// A tab that is a stack shows its tabs again after another tab - the tabs the detail of a split view, as the
+    /// A tab that is a stack shows its tabs again after another tab - the tabs the detail of a sidebar view, as the
     /// Gallery's: the tabs stood on the detail's frame meanwhile, and the stack's page, which held them before, takes
     /// them back.
     func testATabThatIsAStackTakesItsTabsBack() throws {
         try onUIThread {
             let tab = State(wrappedValue: 0)
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TabView([0, 1]) { which in
@@ -523,7 +523,7 @@ final class GTKPagesTests: XCTestCase {
         try onUIThread {
             let tab = State(wrappedValue: 1)
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TabView([0, 1]) { which in
@@ -745,13 +745,13 @@ final class GTKPagesTests: XCTestCase {
     }
 
     /// A BAR WITH NO ROOM KEEPS ITS FIRST GROUPS: a window the user narrowed below what its bar's groups ask - a
-    /// split view's, which libadwaita lets stand narrower than what it holds - has its header bar stand the first
+    /// sidebar view's, which libadwaita lets stand narrower than what it holds - has its header bar stand the first
     /// in reading order and the rest behind More, every button within the bar, the window's own among them; given
     /// its room back, they all come back.
     func testABarWithNoRoomKeepsItsFirstGroups() throws {
         try onUIThread {
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     CrowdedBarPage()
@@ -759,7 +759,7 @@ final class GTKPagesTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: false).projectedValue)
             }
             let window = try XCTUnwrap(host.window).widget
-            let bars = try XCTUnwrap(host.views(GTKSplitView.self).first?.detailBars)
+            let bars = try XCTUnwrap(host.views(GTKSidebarView.self).first?.detailBars)
             let least = { () -> Int32 in
                 var least: Int32 = 0
                 gtk_widget_measure(bars.header, GTK_ORIENTATION_HORIZONTAL, -1, &least, nil, nil, nil)

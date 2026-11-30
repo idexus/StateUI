@@ -42,8 +42,8 @@ enum WinUITestHost {
     /// as AppKit's and GTK's windows open.
     static let room = Size(width: 560, height: 440)
 
-    /// A room where a split view's sidebar stands beside its detail, which a screen of 1024 x 768 holds.
-    @MainActor static let wideRoom = Size(width: WinUISplitPaneView.expandsAt + 8, height: 700)
+    /// A room where a sidebar view's sidebar stands beside its detail, which a screen of 1024 x 768 holds.
+    @MainActor static let wideRoom = Size(width: WinUISidebarContentView.expandsAt + 8, height: 700)
 
     /// The window a bare host's root stands in, made once.
     @MainActor static let window: WinUIWindow = {

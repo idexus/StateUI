@@ -9,7 +9,7 @@
 /// Declared on a window's page, it is the whole window's bar; an arrangement
 /// further in stands in its place, one value at a time, while it is shown:
 ///
-///     SplitView {
+///     SidebarView {
 ///         MenuPage()
 ///     } detail: {
 ///         NavigationStack($path) { … } destination: { route in … }
@@ -18,8 +18,8 @@
 ///     .showsSidebar($showsMenu)
 ///     .barForegroundColor(.white)
 ///
-/// A split view's bar is both its panes': a sidebar with a bar of its own
-/// wears what its split view declares, and nothing from around it. A sheet
+/// A sidebar view's bar is both its panes': a sidebar with a bar of its own
+/// wears what its sidebar view declares, and nothing from around it. A sheet
 /// has no bar of its own: a stack in it brings one, in the look of the bar
 /// over the view presenting the sheet unless it declares its own.
 public protocol BarElement: PropertyContainer {}

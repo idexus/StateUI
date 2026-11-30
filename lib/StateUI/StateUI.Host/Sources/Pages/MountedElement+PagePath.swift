@@ -3,17 +3,17 @@
 
 @_spi(Host) import StateUI
 
-/// What an arrangement of pages shows, the same on every host: a stack's top page, the selected tab, a split view's
+/// What an arrangement of pages shows, the same on every host: a stack's top page, the selected tab, a sidebar view's
 /// detail and, while it shows, its sidebar.
 /// Design: docs/design/host/pages.md#the-page-path
 extension MountedElement {
-    /// The page the user sees in this arrangement: a stack's top, the selected tab, a split view's detail.
+    /// The page the user sees in this arrangement: a stack's top, the selected tab, a sidebar view's detail.
     public var visiblePage: MountedElement? {
         switch type {
         case .page: self
         case .navigationStack: arrangedChildren.last?.visiblePage
         case .tabView: selectedTab?.visiblePage
-        case .splitView: arrangedChildren.dropFirst().first?.visiblePage
+        case .sidebarView: arrangedChildren.dropFirst().first?.visiblePage
         default: nil
         }
     }
@@ -22,15 +22,15 @@ extension MountedElement {
     /// with no tab every one - anything else each child it holds.
     public func shows(_ child: MountedElement) -> Bool {
         switch type {
-        case .navigationStack, .splitView: shownChildren.contains { $0 === child.placed }
+        case .navigationStack, .sidebarView: shownChildren.contains { $0 === child.placed }
         case .tabView: selectedTab.map { $0 === child.placed } ?? true
         default: true
         }
     }
 
-    /// The page a split view's sidebar shows - its page, or a stack's top there; nil for any other element.
+    /// The page a sidebar view's sidebar shows - its page, or a stack's top there; nil for any other element.
     public var sidebarPage: MountedElement? {
-        type == .splitView ? arrangedChildren.first?.visiblePage : nil
+        type == .sidebarView ? arrangedChildren.first?.visiblePage : nil
     }
 
     /// The page whose title names the window while this arrangement shows: the visible page, but tabs on a stack are
@@ -41,7 +41,7 @@ extension MountedElement {
         switch type {
         case .page: return self
         case .navigationStack: return arrangedChildren.last?.titledPage
-        case .splitView: return arrangedChildren.dropFirst().first?.titledPage
+        case .sidebarView: return arrangedChildren.dropFirst().first?.titledPage
         case .tabView:
             if let tab = selectedTab, tab.type != .page { return tab.titledPage }
             guard let stack = placingParent, stack.type == .navigationStack else { return selectedTab }
@@ -58,7 +58,7 @@ extension MountedElement {
         switch type {
         case .navigationStack: self
         case .tabView: selectedTab?.visibleNavigationStack
-        case .splitView: arrangedChildren.dropFirst().first?.visibleNavigationStack
+        case .sidebarView: arrangedChildren.dropFirst().first?.visibleNavigationStack
         default: nil
         }
     }
@@ -103,18 +103,18 @@ extension MountedElement {
         switch type {
         case .tabView: self
         case .navigationStack: arrangedChildren.last?.visibleTabView
-        case .splitView: arrangedChildren.dropFirst().first?.visibleTabView
+        case .sidebarView: arrangedChildren.dropFirst().first?.visibleTabView
         default: nil
         }
     }
 
-    /// What this arrangement shows while it is shown itself: a stack's top page, the selected tab, a split view's
+    /// What this arrangement shows while it is shown itself: a stack's top page, the selected tab, a sidebar view's
     /// detail and - while it shows - its sidebar.
     public var shownChildren: [MountedElement] {
         switch type {
         case .navigationStack: arrangedChildren.last.map { [$0] } ?? []
         case .tabView: selectedTab.map { [$0] } ?? []
-        case .splitView:
+        case .sidebarView:
             Array(arrangedChildren.dropFirst().prefix(1)) + (sidebarIsVisible ? Array(arrangedChildren.prefix(1)) : [])
         default: []
         }
@@ -129,7 +129,7 @@ extension MountedElement {
         return tabs[min(max(selected, 0), tabs.count - 1)]
     }
 
-    /// Whether a split view shows its sidebar: as it stands on screen, else as the tree says.
+    /// Whether a sidebar view shows its sidebar: as it stands on screen, else as the tree says.
     public var sidebarIsVisible: Bool {
         native.showsSidebar ?? (value(.showsSidebar)?.bool == true)
     }
@@ -144,7 +144,7 @@ extension MountedElement {
     }
 
     /// Whether a tabbed view's tabs stand in its window's row: the first tabbed view down the window's stacks and split
-    /// view details - never one in a sidebar, in a tab of another, in a sheet or in content. A split view's sidebar
+    /// view details - never one in a sidebar, in a tab of another, in a sheet or in content. A sidebar view's sidebar
     /// is its first child as written, which holds while the children are still being made.
     public var tabsStandInWindow: Bool {
         guard type == .tabView else { return false }
@@ -154,7 +154,7 @@ extension MountedElement {
             switch parent.type {
             case .window: return true
             case .navigationStack, .anchor: break
-            case .splitView where parent.writingOrder[child.id] != 0: break
+            case .sidebarView where parent.writingOrder[child.id] != 0: break
             default: return false
             }
             child = parent

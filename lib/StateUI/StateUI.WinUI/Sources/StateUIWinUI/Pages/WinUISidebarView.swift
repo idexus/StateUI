@@ -5,14 +5,14 @@
 @_spi(Host) import StateUIHost
 import CStateUIWinUI
 
-/// A SplitView: the sidebar page in WinUI's own split pane - beside the detail page where the window is wide, over it
+/// A SidebarView: the sidebar page in WinUI's own split pane - beside the detail page where the window is wide, over it
 /// and closed by a click beside it where it is narrow, by the host layer's rule (`SidebarAdaptation`). Whether the
 /// sidebar shows is StateUI's binding, which the window's chrome toggles and which follows what WinUI shows. The
 /// host's one adaptation is that a window wide enough for both panes opens with the sidebar shown; after that, the
 /// user and the application decide - but a sidebar beside the detail closes as the window narrows it over.
-/// Design: docs/design/platforms/winui/pages.md#a-split-view
+/// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
 @MainActor
-final class WinUISplitView: WinUILayoutView {
+final class WinUISidebarView: WinUILayoutView {
     /// Whether the sidebar shows.
     private(set) var isPresented = false
 
@@ -20,8 +20,8 @@ final class WinUISplitView: WinUILayoutView {
     /// the window's room changing.
     var onPresentationChanged: ((Bool) -> Void)?
 
-    /// WinUI's split view, whose pane is the sidebar.
-    let sidebar = WinUISplitPaneView()
+    /// WinUI's sidebar view, whose pane is the sidebar.
+    let sidebar = WinUISidebarContentView()
 
     /// Whether the sidebar stands beside the detail.
     private var beside = false
@@ -33,12 +33,12 @@ final class WinUISplitView: WinUILayoutView {
     private var pages: [WinUILayoutChild] = []
     private(set) weak var detailRow: WinUIView?
 
-    /// The size WinUI's split view was last arranged at, which it is measured at too; and what it last asked.
+    /// The size WinUI's sidebar view was last arranged at, which it is measured at too; and what it last asked.
     private var arranged: Size?
     private var asked = Size.zero
     private var adaptation = SidebarAdaptation()
 
-    /// The materials the split view says for its sidebar beside the detail and over it.
+    /// The materials the sidebar view says for its sidebar beside the detail and over it.
     var grounds = (beside: HostMaterial(nil), over: HostMaterial(nil)) {
         didSet { paintPane() }
     }
@@ -60,7 +60,7 @@ final class WinUISplitView: WinUILayoutView {
         setChildren([sidebar])
     }
 
-    /// The pages go in WinUI's split view, which places them; the panel holds it alone.
+    /// The pages go in WinUI's sidebar view, which places them; the panel holds it alone.
     @discardableResult
     override func setItems(_ items: [WinUILayoutChild]) -> Bool {
         guard items.count != pages.count || !zip(items, pages).allSatisfy({ $0.view === $1.view }) else { return false }
@@ -111,18 +111,18 @@ final class WinUISplitView: WinUILayoutView {
 
     /// Slides the sidebar in or out by the pane's width, frame by frame; WinUI slides one in over the detail itself,
     /// which keeps its width; one not placed yet stands at once.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     private func slideToPresentation() {
         guard let slide, arranged != nil, beside || !isPresented else { return configure() }
         slide.slide(to: isPresented)
     }
 
-    /// What WinUI's split view asked, never its pages' own sizes: WinUI measures them in the room it gives them.
+    /// What WinUI's sidebar view asked, never its pages' own sizes: WinUI measures them in the room it gives them.
     override func contentSize(width: Double?) -> Size {
         asked
     }
 
-    /// Measures WinUI's split view at the size it was last arranged at, the one its pages are laid out in.
+    /// Measures WinUI's sidebar view at the size it was last arranged at, the one its pages are laid out in.
     /// Design: docs/design/platforms/winui/pages.md#a-native-arrangement
     override func measure(width: Double, height: Double) -> Size {
         let size = arranged ?? Size(width: width.isFinite ? width : 0, height: height.isFinite ? height : 0)
@@ -146,8 +146,8 @@ final class WinUISplitView: WinUILayoutView {
     /// its sidebar shown.
     private func adaptToRoom(width: Double) {
         guard width > 0 else { return }
-        let place = adaptation.place(width, breakpoint: WinUISplitPaneView.expandsAt, shown: isPresented)
-        let opens = adaptation.room(width, breakpoint: WinUISplitPaneView.expandsAt, shown: isPresented)
+        let place = adaptation.place(width, breakpoint: WinUISidebarContentView.expandsAt, shown: isPresented)
+        let opens = adaptation.room(width, breakpoint: WinUISidebarContentView.expandsAt, shown: isPresented)
         guard place.beside != beside || place.closes || opens else { return }
 
         beside = place.beside
@@ -171,10 +171,10 @@ final class WinUISplitView: WinUILayoutView {
         paintPane()
     }
 
-    /// Stands the pane on the split view's material for each place, else on the sidebar page's background - so the
+    /// Stands the pane on the sidebar view's material for each place, else on the sidebar page's background - so the
     /// room WinUI keeps around the page shows no window backdrop - else on WinUI's own; said again whenever either
     /// changes.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     func paintPane() {
         let page = (pages.first?.view as? WinUILayoutView)?.box.fill?.argb
         let grounds = (

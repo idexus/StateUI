@@ -28,7 +28,7 @@ extension MountedElement {
         if let own = value(.background) { return own }
         var (child, each) = (self, parent)
         while let element = each, element.type != .window {
-            if element.type == .splitView, element.children.first === child { return nil }
+            if element.type == .sidebarView, element.children.first === child { return nil }
             if element.isArrangement, let ground = element.value(.background) { return ground }
             (child, each) = (element, element.parent)
         }
@@ -50,15 +50,15 @@ extension MountedElement {
         isArrangement && changed.contains(.background) ? pages : []
     }
 
-    /// Whether this element arranges pages: a stack, tabs, a split view.
+    /// Whether this element arranges pages: a stack, tabs, a sidebar view.
     @MainActor public var isArrangement: Bool {
         type != .page && NodeType.pageTypes.contains(type)
     }
 
-    /// The split views in this element's tree, its sheets' among them: what a host grounds again as its window's
+    /// The sidebar views in this element's tree, its sheets' among them: what a host grounds again as its window's
     /// background changes, as their sidebars over the detail stand on it.
     /// Design: docs/design/host/pages.md#a-sidebars-material
-    @MainActor public var splitViews: [MountedElement] {
-        (type == .splitView ? [self] : []) + children.flatMap(\.splitViews)
+    @MainActor public var sidebarViews: [MountedElement] {
+        (type == .sidebarView ? [self] : []) + children.flatMap(\.sidebarViews)
     }
 }

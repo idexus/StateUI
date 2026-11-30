@@ -229,7 +229,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-bar[data-crowded] .stateui-bar-title { text-align: center; }
 .stateui-bar-title[data-squeezed] { visibility: hidden; }
 
-/* With a split view, five columns: the part over the sidebar - the toggle alone while the sidebar is hidden - what
+/* With a sidebar view, five columns: the part over the sidebar - the toggle alone while the sidebar is hidden - what
    leads the detail, the title, the trailing actions, and a last part as wide as the first while the sidebar is
    hidden and none beside it shown, so the title stands centered over the detail beside a sidebar shown and over the
    whole bar else. The first and last widths move as the sidebar does (`data-moves`); the columns between follow
@@ -582,7 +582,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-question button[data-role="destructive"] { color: #d92d20; }
 .stateui-question button:focus-visible { outline: none; box-shadow: var(--stateui-focus); }
 
-/* A split view: its sidebar beside the detail, sliding out as its column closes, or over it as a drawer where the
+/* A sidebar view: its sidebar beside the detail, sliding out as its column closes, or over it as a drawer where the
    page is narrow. A change the user or the tree makes moves; the first room's does not. */
 .stateui-split {
   display: grid;

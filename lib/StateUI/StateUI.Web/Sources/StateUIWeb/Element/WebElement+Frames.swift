@@ -19,11 +19,11 @@ extension WebElement: ViewFrameReporter {
     }
 
     /// Says nothing while the browser lays the view out nowhere - on a covered page, a tab not selected - so the frame
-    /// it said last stands; a split view says where its sidebar stands too.
+    /// it said last stands; a sidebar view says where its sidebar stands too.
     func reportFrame() {
         guard let view, let host, let numbers = frameNumbers() else { return }
         element.reportFrame(numbers, in: host.runtime)
-        if let split = view as? WebSplitView { element.reportSidebarOverlays(split.overlays, in: host.runtime) }
+        if let split = view as? WebSidebarView { element.reportSidebarOverlays(split.overlays, in: host.runtime) }
     }
 
     /// Where the view stands now, as a frame report says it; nil while the browser lays it out nowhere.

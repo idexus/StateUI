@@ -47,8 +47,8 @@ final class SheetSizeArithmeticTests: XCTestCase {
                        Size(width: 900, height: 700), "no larger than the most: the page scrolls in it")
     }
 
-    func testAStackTabsAndASplitViewStandAtTheStandardSize() throws {
-        for type in [NodeType.navigationStack, .tabView, .splitView] {
+    func testAStackTabsAndASidebarViewStandAtTheStandardSize() throws {
+        for type in [NodeType.navigationStack, .tabView, .sidebarView] {
             let arrangement = try presented(node("arrangement", type, [node("page", .page)]))
             XCTAssertFalse(SheetSizeArithmetic.asks(arrangement), "\(type)")
             XCTAssertEqual(SheetSizeArithmetic.size(of: arrangement, in: room) { _ in Size(width: 10,

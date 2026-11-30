@@ -424,7 +424,7 @@ final class StateUIViews {
     }
 
     /**
-     * Grounds a split view's sidebar: over the detail on the theme's floating surface - a drawer's, its end corners
+     * Grounds a sidebar view's sidebar: over the detail on the theme's floating surface - a drawer's, its end corners
      * rounded - with `argb` laid over it where `painted`; beside the detail in `argb` where `painted`, else on
      * nothing, the window showing through.
      */
@@ -474,7 +474,7 @@ final class StateUIViews {
                 value.resourceId != 0 ? view.getContext().getColor(value.resourceId) : value.data));
     }
 
-    /** The color a split view's sidebar stands on, as ARGB; Long.MIN_VALUE where it stands on nothing. */
+    /** The color a sidebar view's sidebar stands on, as ARGB; Long.MIN_VALUE where it stands on nothing. */
     static long sidebarColor(View view) {
         Drawable ground = view.getBackground();
         if (!(ground instanceof GradientDrawable)) return Long.MIN_VALUE;

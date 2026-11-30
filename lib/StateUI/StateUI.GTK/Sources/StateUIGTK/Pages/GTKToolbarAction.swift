@@ -130,7 +130,7 @@ struct GTKPageChrome {
     var barBackground: MemberValue?
     var barForeground: MemberValue?
 
-    /// The split view's sidebar, where this page's header bar offers its toggle - the detail's: whether it shows,
+    /// The sidebar view's sidebar, where this page's header bar offers its toggle - the detail's: whether it shows,
     /// and what turns it.
     var sidebar: (shows: Bool, toggle: () -> Void)?
 }

@@ -29,7 +29,7 @@ extension MountedElement {
             arrangedChildren.last?.setPagePresented(presented, reason: passed)
         case .tabView:
             selectedTab?.setPagePresented(presented, reason: .appearance)
-        case .splitView:
+        case .sidebarView:
             arrangedChildren.dropFirst().first?.setPagePresented(presented, reason: .appearance)
             if sidebarIsVisible { arrangedChildren.first?.setPagePresented(presented, reason: .appearance) }
         default:

@@ -19,11 +19,11 @@ extension WinUIElement: ViewFrameReporter {
     }
 
     /// Says where the element stands, where that changed (`MountedElement.reportFrame`) - once a layout placed it;
-    /// a split view, where its sidebar stands too.
+    /// a sidebar view, where its sidebar stands too.
     func reportFrame() {
         guard let host, let view, let report = frameNumbers() else { return }
         element.reportFrame(report, in: host.runtime)
-        if let split = view as? WinUISplitView { element.reportSidebarOverlays(split.overlays, in: host.runtime) }
+        if let split = view as? WinUISidebarView { element.reportSidebarOverlays(split.overlays, in: host.runtime) }
     }
 
     /// Where the view stands now, as a frame report says it; nil before a layout placed it.

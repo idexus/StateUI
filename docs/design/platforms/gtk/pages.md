@@ -5,7 +5,7 @@ each page under a header bar of its own, which slides with it.
 
 ## A bar with no room
 
-A header bar asks for every group it holds, and a split view's breakpoint
+A header bar asks for every group it holds, and a sidebar view's breakpoint
 lets the window stand narrower than that: libadwaita gives the bar what it
 asks and the window cuts it off, its own buttons first. So the bar stands its
 groups by the host layer's rule ([a bar with no room](../../host/pages.md#a-bar-with-no-room)):
@@ -24,7 +24,7 @@ A page GTK shows stands in a frame: an `AdwToolbarView` whose top bar is the
 page's own `AdwHeaderBar`, over the page's view. A tabbed view stands in one
 too. A page shown by itself is the window's content in such a frame, its
 header bar the window's title bar; a page of a stack is one in its navigation
-page; a split view's pane is one where it is a page. A stack and a split view
+page; a sidebar view's pane is one where it is a page. A stack and a sidebar view
 stand in none: their pages carry their own. The frame holds its bar's title
 itself, since a title view takes its place in the bar and the bar lets go of
 what it no longer shows. The frame lets go of nothing in
@@ -66,8 +66,8 @@ is realized:
 - the way back, the bar's own back button, which libadwaita shows while the
   page has one below it and the page does not refuse it;
 - no bar at all, for a page that hides its navigation bar;
-- a split view's sidebar toggle, at the start of the bar of the page the user
-  sees in its detail, pressed in while the sidebar shows - where the split view
+- a sidebar view's sidebar toggle, at the start of the bar of the page the user
+  sees in its detail, pressed in while the sidebar shows - where the sidebar view
   offers it (`offersSidebarToggle`);
 - for a tabbed view, its switcher beneath the bar, under the selected tab's
   page's chrome;
@@ -142,9 +142,9 @@ every page a link left stayed. The view therefore takes the window's focus out
 of the pages it replaces away before the replace, and once the new stack
 stands gives it to the top page, as libadwaita's push and pop bring it there.
 
-## A split view
+## A sidebar view
 
-A split view is libadwaita's `AdwOverlaySplitView`: the sidebar beside the
+A sidebar view is libadwaita's `AdwOverlaySplitView`: the sidebar beside the
 detail, and over it in a room narrower than 400sp, as GNOME's applications
 collapse theirs - a breakpoint of an `AdwBreakpointBin` the split stands in,
 which measures the split's own room and goes with it, where a window's would
@@ -165,7 +165,7 @@ what it holds. While it is closed the sidebar takes no focus - GTK's
 hidden from assistive technology; both come back as it shows, so its slide
 stays libadwaita's own.
 
-The sidebar stands on the split view's material for its place ([a sidebar's
+The sidebar stands on the sidebar view's material for its place ([a sidebar's
 material](../../host/pages.md#a-sidebars-material)) - over the detail where
 the split is collapsed, beside it otherwise - as a fill class of the host's
 style sheet on the sidebar's widget, moved as the split's `collapsed` turns.
@@ -196,7 +196,7 @@ one (the host layer's `showsTheStacksBar`): the tabbed view's frame shows no
 header bar - hidden at once with the tab's page, as it comes back at once
 for another tab; libadwaita's reveal, which a page hiding its own bar keeps,
 slid it and jumped the page by the bar's height - and the switcher - with a
-split view's sidebar toggle - stands
+sidebar view's sidebar toggle - stands
 beneath the header bar of the stack's page the user sees, moving with it as
 pages come and go. A widget stands in one place at a time: shown over
 another tab meanwhile, the switcher is taken back by the frame of the
@@ -259,7 +259,7 @@ stands on its window's background ([a page's
 ground](../../host/pages.md#a-pages-ground)): a class of the host's style
 sheet on the dialog lays it over the surface libadwaita paints its `sheet`
 node in, a blur as its color; libadwaita's own where the window says none.
-The window grounds its sheets and its split views again as its background
+The window grounds its sheets and its sidebar views again as its background
 changes. The user's close - Escape, the close button - takes the top sheet
 away through the host layer's way back, false written onto its state;
 a sheet the program takes away closes and tells nothing. A sheet starts a path

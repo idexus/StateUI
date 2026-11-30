@@ -859,7 +859,7 @@ enum SourceTree {
             "Style.swift", "Styling+Properties.swift", "StyleBuilder.swift", "StyleSheet.swift",
             "StyleTarget.swift", "ControlState.swift",
             "StyleTarget+ControlStates.swift",
-            "NavigationStack.swift", "TabView.swift", "SplitView.swift",
+            "NavigationStack.swift", "TabView.swift", "SidebarView.swift",
         ]
 
         guard let walk = FileManager.default.enumerator(atPath: views.path) else {

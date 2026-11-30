@@ -6,7 +6,7 @@
 
 /// `ToolbarGroupContract` on a host: a page's groups stand on its own bar while it is shown - a pushed page's
 /// alone - a group's items together, by their order and at their position, out of reach with a disabled group, the
-/// room between them its own, a lone item's own group told from one its author declared; a split view's stand in the pane of its bar they name
+/// room between them its own, a lone item's own group told from one its author declared; a sidebar view's stand in the pane of its bar they name
 /// over the page shown there, move to the other pane as their pane changes, and while the sidebar is not shown stand
 /// at the detail's start or hide with it; those declared for the bar at a page's foot stand there.
 @_spi(Host) public enum ToolbarGroupFamily: ConformanceFamily {
@@ -188,11 +188,11 @@
                 try s.settle { try foot() == "[share]|" }
                 s.expect(try foot(), "[share]|", "a pushed page's own alone")
             },
-            ConformanceCase("aSplitViewsDetailItemsStandBesideTheDetailsOwn", proves: [
+            ConformanceCase("aSidebarViewsDetailItemsStandBesideTheDetailsOwn", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),
             ]) { s in
                 s.start {
-                    SplitView {
+                    SidebarView {
                         DeclaringPage { [ToolbarButton("Folder").id("folder")] }
                     } detail: {
                         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -210,11 +210,11 @@
                 try s.settle { try pane() == "save home" }
                 s.expect(try pane(), "save home", "the detail's own nearer the title, its pane's at the edge")
             },
-            ConformanceCase("aSplitViewsSidebarItemsStandBesideTheSidebarsOwn", proves: [
+            ConformanceCase("aSidebarViewsSidebarItemsStandBesideTheSidebarsOwn", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),
             ]) { s in
                 s.start {
-                    SplitView {
+                    SidebarView {
                         DeclaringPage { [ToolbarButton("Folder").id("folder")] }
                     } detail: {
                         DeclaringPage { [ToolbarButton("Save").id("save")] }
@@ -235,7 +235,7 @@
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let inDetail = State(wrappedValue: false)
                 s.start {
-                    SplitView {
+                    SidebarView {
                         DeclaringPage()
                     } detail: {
                         DeclaringPage(beside: [Button("Move").onClicked { inDetail.wrappedValue = true }.id("change")]) {
@@ -256,11 +256,11 @@
             },
             ConformanceCase("aHiddenSidebarsItemsStandAtTheDetailsStartOrHide", proves: [
                 VerdictSubject(ToolbarGroupContract.hidesWithSidebar),
-            ], needs: [VerdictSubject(SplitViewContract.showsSidebar)]) { s in
-                // Hidden once shown: a split view first given a wide room shows its sidebar.
+            ], needs: [VerdictSubject(SidebarViewContract.showsSidebar)]) { s in
+                // Hidden once shown: a sidebar view first given a wide room shows its sidebar.
                 let open = State(wrappedValue: true)
                 s.start {
-                    SplitView {
+                    SidebarView {
                         DeclaringPage()
                     } detail: {
                         DeclaringPage { [ToolbarButton("Save").id("save")] }
@@ -272,8 +272,8 @@
                     }
                 }
                 let detail = { reading(try s.bar(of: try detailPage(s))) }
-                let split = try s.element(ofType: SplitViewContract.nodeType)
-                try s.settle { try s.held(SplitViewContract.showsSidebar, on: split) == true }
+                let split = try s.element(ofType: SidebarViewContract.nodeType)
+                try s.settle { try s.held(SidebarViewContract.showsSidebar, on: split) == true }
 
                 open.wrappedValue = false
                 try s.settle { try detail() == "[add] [save]|" }
@@ -293,21 +293,21 @@ func reading(_ bar: String) -> String {
     return onBar + "|" + parts[2]
 }
 
-/// A pane of a split view's bar as its reader meets it, whatever room the pane has: every item in reading order,
+/// A pane of a sidebar view's bar as its reader meets it, whatever room the pane has: every item in reading order,
 /// those behind its More last. Which fit a pane's room is a host's look, which its own tests prove.
 func everyItem(_ bar: String) -> String {
     bar.split { "|[] ".contains($0) }.joined(separator: " ")
 }
 
-/// The page a case's split view shows in its sidebar.
+/// The page a case's sidebar view shows in its sidebar.
 @MainActor func sidebarPage(_ s: CaseHarness) throws -> MountedElement {
-    guard let page = try s.element(ofType: .splitView).arrangedChildren.first?.visiblePage else { throw NoShownPage() }
+    guard let page = try s.element(ofType: .sidebarView).arrangedChildren.first?.visiblePage else { throw NoShownPage() }
     return page
 }
 
-/// The page a case's split view shows in its detail.
+/// The page a case's sidebar view shows in its detail.
 @MainActor func detailPage(_ s: CaseHarness) throws -> MountedElement {
-    guard let page = try s.element(ofType: .splitView).arrangedChildren.dropFirst().first?.visiblePage else {
+    guard let page = try s.element(ofType: .sidebarView).arrangedChildren.dropFirst().first?.visiblePage else {
         throw NoShownPage()
     }
     return page

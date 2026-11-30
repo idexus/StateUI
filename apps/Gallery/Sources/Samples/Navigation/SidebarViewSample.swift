@@ -1,20 +1,20 @@
 import StateUI
 
-/// A native split view whose sidebar is an ordinary StateUI page.
-struct SplitViewSample: SampleContent, ExampleContent {
-    // listing: SplitViewSample
+/// A sidebar page shown beside or over the detail of the window.
+struct SidebarViewSample: SampleContent, ExampleContent {
+    // listing: SidebarViewSample
     /// Where the gallery is: this sample opens and closes the menu, and sends
     /// the user to the section the menu does not always list.
     let nav: Navigation
     // listing: end
 
-    static let id = "splitview"
-    static let title = "Split view and menu"
+    static let id = "sidebarview"
+    static let title = "SidebarView"
     static let summary = "The menu you are looking at is a page, and every row in it is a view."
 
-    static var code: String { Listings.joined("MainPage.split", "MenuPage", "SplitViewSample") }
+    static var code: String { Listings.joined("MainPage.split", "MenuPage", "SidebarViewSample") }
 
-    // listing: SplitViewSample
+    // listing: SidebarViewSample
     var body: some View {
         VStack {
             Text("Open the menu - every row in it a view - and narrow the window to lay it over the page.")
@@ -34,7 +34,7 @@ struct SplitViewSample: SampleContent, ExampleContent {
 
             HStack {
                 Switch(nav.$listsHiddenRow)
-                    .accessibilityIdentifier("splitview.hiddenRow")
+                    .accessibilityIdentifier("sidebarview.hiddenRow")
                     .accessibilityLabel("Show the row that is not in the list")
 
                 Text(nav.listsHiddenRow
@@ -74,7 +74,7 @@ struct SplitViewSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("What the pane stands on beside the page, and while it slides over it, "
-                + "is the split view's: `.sidebarBackground` and `.sidebarOverlayBackground`, "
+                + "is the sidebar view's: `.sidebarBackground` and `.sidebarOverlayBackground`, "
                 + "which the Appearance sample chooses.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

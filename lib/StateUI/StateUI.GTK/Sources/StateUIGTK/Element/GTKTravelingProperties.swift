@@ -27,7 +27,7 @@ enum GTKTravelingProperties {
     /// What draws its own box in its snapshot - a layout's, a page arrangement's - which moves frame by frame.
     static let drawsItsOwnBox: Set<NodeType> = [
         .vStack, .hStack, .zStack, .grid, .motionLayout, .scrollView, .itemsView,
-        .tabView, .splitView, .navigationStack,
+        .tabView, .sidebarView, .navigationStack,
     ]
 
     /// What else a class paints on one kind of widget, and a window's place and size, which the desktop keeps.
@@ -41,7 +41,7 @@ enum GTKTravelingProperties {
         .timePicker: [.fontSize, .textColor],
         .navigationStack: [.barBackground, .barForegroundColor],
         .tabView: [.barBackground, .barForegroundColor],
-        .splitView: [.barBackground, .barForegroundColor],
+        .sidebarView: [.barBackground, .barForegroundColor],
         .window: [.x, .y, WindowContract.width.token, WindowContract.height.token],
     ]
 }

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The native parts of a window and its arrangements of pages: the window's
-// chrome in WinUI's TitleBar, a split view's SplitView, and a row of tabs.
+// chrome in WinUI's TitleBar, a sidebar view's SplitView, and a row of tabs.
 // Each says what the user chose by the view's number and the entry's place.
 // Design: docs/design/platforms/winui/pages.md
 
@@ -86,17 +86,17 @@ namespace {
 
     /// Shows the sidebar in the split's pane, or collapses it: a closed pane keeps what it holds, where the keyboard
     /// and Narrator would still reach it.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     void showSidebar(controls::SplitView const &split, bool shown) {
         auto sidebar = split.Pane();
         auto visibility = shown ? xaml::Visibility::Visible : xaml::Visibility::Collapsed;
         if (sidebar && sidebar.Visibility() != visibility) sidebar.Visibility(visibility);
     }
 
-    /// A split view's pane: a head over the sidebar page holding the actions of the sidebar's part of the bar, at its
+    /// A sidebar view's pane: a head over the sidebar page holding the actions of the sidebar's part of the bar, at its
     /// start and at its end with "more" - a press chosen on `view` by its place - as a Windows application's
     /// navigation pane holds its commands over what it lists.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     controls::Grid paneColumn(int64_t view) {
         auto column = rows({true, false});
         controls::Grid head;
@@ -119,12 +119,12 @@ namespace {
         return column;
     }
 
-    /// The head over a split view's sidebar page.
+    /// The head over a sidebar view's sidebar page.
     controls::Grid paneHead(controls::SplitView const &split) {
         return split.Pane().as<controls::Grid>().Children().GetAt(0).as<controls::Grid>();
     }
 
-    /// The edges of a split view's pane's head.
+    /// The edges of a sidebar view's pane's head.
     ActionEdges headEdges(controls::Grid const &head) {
         return {head.Children().GetAt(0).as<controls::CommandBar>(), head.Children().GetAt(1).as<controls::CommandBar>()};
     }
@@ -138,7 +138,7 @@ namespace {
         if (head.Visibility() != visibility) head.Visibility(visibility);
     }
 
-    /// The card a split view's detail stands in: WinUI's own layer and its edge, as a Windows application's content
+    /// The card a sidebar view's detail stands in: WinUI's own layer and its edge, as a Windows application's content
     /// stands beside its navigation pane, by the theme resources that card is named by - which a window writing its
     /// background clears (`stateui_winui_window_clear_detail`).
     controls::Border detailCard() {
@@ -180,7 +180,7 @@ namespace {
     /// Stands the split as its place says - the pane beside the detail, the card's edge along the top and the pane's
     /// side and its corner rounded where they meet, or over it, the edge along the top alone - and the pane on its
     /// ground for that place: the split's own, else WinUI's navigation pane's.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     void stand(controls::SplitView const &split) {
         bool beside = split.DisplayMode() == controls::SplitViewDisplayMode::Inline;
         auto card = split.Content().as<controls::Border>();
@@ -642,7 +642,7 @@ extern "C" StateUIObjectRef stateui_winui_split_make(int64_t view) {
         }));
         return detach(split);
     } catch (...) {
-        report("making a split view");
+        report("making a sidebar view");
         return nullptr;
     }
 }
@@ -671,7 +671,7 @@ extern "C" void stateui_winui_split_set(
         if (open || anew || beside || !split.IsLoaded()) showSidebar(split, open);
         if (split.IsPaneOpen() != open) split.IsPaneOpen(open);
     } catch (...) {
-        report("setting a split view");
+        report("setting a sidebar view");
     }
 }
 
@@ -688,7 +688,7 @@ extern "C" void stateui_winui_split_set_actions(
                    capsules, count);
         showPaneHead(head);
     } catch (...) {
-        report("setting a split view's sidebar actions");
+        report("setting a sidebar view's sidebar actions");
     }
 }
 
@@ -702,7 +702,7 @@ extern "C" void stateui_winui_split_set_action_menu(
         setActionMenu(headEdges(head), winrt::unbox_value<int64_t>(head.Tag()), place, longPress, first, kinds,
                       titles, enabled, identifiers, icons, destructive, keys, modifiers, givesWay, count);
     } catch (...) {
-        report("giving a split view's sidebar action its menu");
+        report("giving a sidebar view's sidebar action its menu");
     }
 }
 
@@ -775,7 +775,7 @@ extern "C" double stateui_winui_split_pane_width(StateUIObjectRef) {
         auto width = xaml::Application::Current().Resources().TryLookup(key);
         return winrt::unbox_value_or<double>(width, 320);
     } catch (...) {
-        report("reading a split view's pane");
+        report("reading a sidebar view's pane");
         return 320;
     }
 }
@@ -791,7 +791,7 @@ extern "C" void stateui_winui_split_slide(StateUIObjectRef handle, double pane, 
             sidebar.HorizontalAlignment(xaml::HorizontalAlignment::Right);
         }
     } catch (...) {
-        report("sliding a split view's pane");
+        report("sliding a sidebar view's pane");
     }
 }
 
@@ -799,7 +799,7 @@ extern "C" void stateui_winui_split_measure_pane_again(StateUIObjectRef handle) 
     try {
         if (auto pane = borrow<controls::SplitView>(handle).Pane()) measureAgain(pane);
     } catch (...) {
-        report("measuring a split view's pane again");
+        report("measuring a sidebar view's pane again");
     }
 }
 
@@ -849,7 +849,7 @@ extern "C" void stateui_winui_split_set_pane_grounds(
 ) {
     try {
         // Each place's own brush - the whole pane's, around the page in it too; none is WinUI's own.
-        // Design: docs/design/platforms/winui/pages.md#a-split-view
+        // Design: docs/design/platforms/winui/pages.md#a-sidebar-view
         auto split = borrow<controls::SplitView>(handle);
         auto keep = [&](wchar_t const *name, xaml::Media::Brush const &brush) {
             auto key = winrt::box_value(name);
@@ -860,7 +860,7 @@ extern "C" void stateui_winui_split_set_pane_grounds(
         keep(L"StateUIPaneOver", ground(overKind, overArgb, overOpacity, overTintOpacity));
         stand(split);
     } catch (...) {
-        report("standing a split view's sidebar");
+        report("standing a sidebar view's sidebar");
     }
 }
 

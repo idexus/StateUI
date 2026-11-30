@@ -3,6 +3,16 @@
 What each release changes for an application and for a host, newest first. A breaking change says how to move
 over. StateUI is before 1.0: a release may break what the one before it promised, and says so here.
 
+## Unreleased
+
+### Breaking changes
+
+- **The adaptive sidebar is a `SidebarView`.** Write
+  `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside
+  its detail or overlay it. Existing `.showsSidebar` bindings, page bars
+  and sidebar placement keep their behavior. Rename explicit `SplitPane`
+  annotations to `SidebarViewPart`.
+
 ## 0.9.0 - 2026-11-29
 
 ### Breaking changes

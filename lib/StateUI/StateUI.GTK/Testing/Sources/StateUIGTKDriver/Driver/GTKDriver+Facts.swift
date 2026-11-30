@@ -192,8 +192,8 @@ final class GTKLogLines: @unchecked Sendable {
     }
 }
 
-extension GTKSplitView {
-    /// The overlay split view GTK shows the panes in.
+extension GTKSidebarView {
+    /// The overlay sidebar view GTK shows the panes in.
     private var overlay: GTKWidget? {
         GTKTestHost.descendants(of: widget).first { GTKTestHost.holds($0, adw_overlay_split_view_get_type()) }
     }

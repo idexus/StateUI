@@ -1,8 +1,0 @@
-# revision 10.1
-SplitView: ✅
-SplitView.showsSidebar: ✅
-SplitView.showsSidebarChanged: ✅
-SplitView.showsSidebarToggle: ✅
-SplitView.sidebarBackground: ✅
-SplitView.sidebarOverlayBackground: – A Mac sidebar always stands beside the detail: a window too narrow for both hides it.
-SplitView.sidebarOverlays: ✅

@@ -56,7 +56,7 @@ final class PagesTests: XCTestCase {
             node("page", .page),
             node("stack", .navigationStack, children: [node("root", .page)]),
             node("bare", .navigationStack, children: [node("hidden", .page, [.showsNavigationBar: .bool(false)])]),
-            node("split", .splitView, children: [
+            node("split", .sidebarView, children: [
                 node("sidebar", .page), node("detail", .navigationStack, children: [node("top", .page)]),
             ]),
         ]), complete: true)
@@ -149,12 +149,12 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(told, [9, 10])
     }
 
-    /// A tabbed view's tabs stand in the window's row down its stacks and its split view details - the page the
+    /// A tabbed view's tabs stand in the window's row down its stacks and its sidebar view details - the page the
     /// window shows - and nowhere else: never in a sidebar, a tab of another or a sheet.
     func testTabsStandInTheWindowDownItsStacksAndDetails() throws {
         let tabs = { (id: String) in self.node(id, .tabView, children: [self.node("\(id).page", .page)]) }
         let runtime = runtime(node("window", .window, children: [
-            node("split", .splitView, children: [
+            node("split", .sidebarView, children: [
                 tabs("sidebar"),
                 node("stack", .navigationStack, children: [node("detail", .tabView, children: [
                     tabs("inner"), node("detail.page", .page, children: [presenting(tabs("sheet"))]),
@@ -164,7 +164,7 @@ final class PagesTests: XCTestCase {
         let root = try XCTUnwrap(runtime.tree.root)
         let stands = { (id: String) in root.first(id: .named(id))?.tabsStandInWindow }
 
-        XCTAssertEqual(stands("detail"), true, "down a split view's detail and a stack")
+        XCTAssertEqual(stands("detail"), true, "down a sidebar view's detail and a stack")
         XCTAssertTrue(root.first(id: .named("split"))?.visibleTabView === root.first(id: .named("detail")))
         XCTAssertEqual(stands("sidebar"), false, "a sidebar keeps its own row")
         XCTAssertEqual(stands("inner"), false, "a tab of another keeps its own row")
@@ -179,7 +179,7 @@ final class PagesTests: XCTestCase {
     func testTheTabbedViewsAnArrangementShowsAreFoundThroughItsPages() throws {
         let tabs = { (id: String) in self.node(id, .tabView, children: [self.node("\(id).page", .page)]) }
         let runtime = runtime(node("window", .window, children: [
-            node("split", .splitView, children: [
+            node("split", .sidebarView, children: [
                 tabs("sidebar"),
                 node("stack", .navigationStack, children: [node("detail", .tabView, children: [
                     tabs("inner"), node("detail.page", .page, children: [presenting(tabs("sheet"))]),
@@ -197,7 +197,7 @@ final class PagesTests: XCTestCase {
     func testAnUntitledSidebarShowsTheApplicationsName() throws {
         let titled = [PageElementContract.title.token: MemberValue.string("Folders")]
         let runtime = runtime(node("window", .window, children: [
-            node("split", .splitView, children: [
+            node("split", .sidebarView, children: [
                 node("menu", .navigationStack, children: [node("sidebar", .page)]),
                 node("detail", .page),
             ]),
@@ -209,7 +209,7 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(title("detail"), "", "an untitled detail")
 
         let named = self.runtime(node("window", .window, children: [
-            node("split", .splitView, children: [node("sidebar", .page, titled), node("detail", .page)]),
+            node("split", .sidebarView, children: [node("sidebar", .page, titled), node("detail", .page)]),
         ])) { _ in }
         XCTAssertEqual(named.tree.root?.first(id: .named("sidebar"))?.barTitle(applicationName: "Notes"), "Folders")
     }
@@ -242,7 +242,7 @@ final class PagesTests: XCTestCase {
         let tabs = { (id: String) in self.node(id, .tabView, children: [self.node("\(id).page", .page)]) }
 
         runtime.tree.apply(
-            node("window", .window, children: [node("split", .splitView, children: [tabs("sidebar"), tabs("detail")])]),
+            node("window", .window, children: [node("split", .sidebarView, children: [tabs("sidebar"), tabs("detail")])]),
             complete: true)
 
         XCTAssertEqual(read, ["sidebar": false, "detail": true])
@@ -473,32 +473,32 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(chrome.actions.overflowSections.map { $0.map(\.id) }, [[.named("more")]])
         XCTAssertEqual(chrome.center?.id, .named("words"), "the page's title view")
         XCTAssertEqual(chrome.background, .string("stack"))
-        XCTAssertNil(chrome.splitView)
+        XCTAssertNil(chrome.sidebarView)
         XCTAssertFalse(chrome.showsSidebarToggle)
     }
 
-    /// A split view the window shows stands under the chrome, and the chrome offers its sidebar's toggle unless the
-    /// split view says it offers none.
-    func testASplitViewOffersItsToggleUnlessItSaysNot() throws {
+    /// A sidebar view the window shows stands under the chrome, and the chrome offers its sidebar's toggle unless the
+    /// sidebar view says it offers none.
+    func testASidebarViewOffersItsToggleUnlessItSaysNot() throws {
         for (said, offered) in [(nil, true), (.bool(true), true), (.bool(false), false)] as [(MemberValue?, Bool)] {
             let runtime = runtime(node("window", .window, children: [
-                node("split", .splitView, said.map { [.showsSidebarToggle: $0] } ?? [:], children: [
+                node("split", .sidebarView, said.map { [.showsSidebarToggle: $0] } ?? [:], children: [
                     node("sidebar", .page), node("detail", .page),
                 ]),
             ])) { _ in }
             let root = try XCTUnwrap(runtime.tree.root)
 
             let chrome = WindowChrome(window: root, arrangement: root.first(id: .named("split")))
-            XCTAssertEqual(chrome.splitView?.id, .named("split"), "\(said as Any)")
+            XCTAssertEqual(chrome.sidebarView?.id, .named("split"), "\(said as Any)")
             XCTAssertEqual(chrome.showsSidebarToggle, offered, "\(said as Any)")
-            XCTAssertEqual(chrome.splitView?.offersSidebarToggle, offered, "a host drawing its own bars asks it alike")
+            XCTAssertEqual(chrome.sidebarView?.offersSidebarToggle, offered, "a host drawing its own bars asks it alike")
         }
     }
 
     /// A toolbar group of `items`, at `side`, in `order`.
     private func toolbarGroup(
         _ id: String, _ items: [HostPatch], at position: ToolbarPosition = .end, order: Double = 0,
-        pane: SplitPane? = nil, hidesWithSidebar: Bool = false, bar: ToolbarEdge = .top
+        pane: SidebarViewPart? = nil, hidesWithSidebar: Bool = false, bar: ToolbarEdge = .top
     ) -> HostPatch {
         var properties: [PropertyKey: MemberValue] = [.position: .enumeration(position.rawValue), ToolbarGroupContract.order.token: .number(order)]
         if let pane { properties[.pane] = .enumeration(pane.rawValue) }
@@ -512,10 +512,10 @@ final class PagesTests: XCTestCase {
         node(id, .toolbarButton, text.map { [.text: .string($0)] } ?? [:])
     }
 
-    /// A window's split view declaring `outer` around a stack whose top page's content declares `inner`.
+    /// A window's sidebar view declaring `outer` around a stack whose top page's content declares `inner`.
     private func pathWindow(outer: [HostPatch], inner: [HostPatch]) -> HostPatch {
         node("window", .window, children: [
-            node("split", .splitView, children: [
+            node("split", .sidebarView, children: [
                 node("menu", .page),
                 node("stack", .navigationStack, children: [
                     node("home", .page),
@@ -525,15 +525,15 @@ final class PagesTests: XCTestCase {
         ])
     }
 
-    /// A window's split view whose detail is a stack, its top page's content declaring `outer` and a view deeper in
-    /// it `inner`, its sidebar's page `sidebar`; `split` declared on the split view, and `stacked` on the stack, as
+    /// A window's sidebar view whose detail is a stack, its top page's content declaring `outer` and a view deeper in
+    /// it `inner`, its sidebar's page `sidebar`; `split` declared on the sidebar view, and `stacked` on the stack, as
     /// no core sends but a host bears; the sidebar shown or not.
     private func pageWindow(
         outer: [HostPatch] = [], inner: [HostPatch] = [], sidebar: [HostPatch] = [], split: [HostPatch] = [],
         stacked: [HostPatch] = [], sidebarShown: Bool = true
     ) -> HostPatch {
         node("window", .window, children: [
-            node("split", .splitView, [.showsSidebar: .bool(sidebarShown)], children: [
+            node("split", .sidebarView, [.showsSidebar: .bool(sidebarShown)], children: [
                 node("menu", .page, children: [node("menu.content", .vStack, children: sidebar)]),
                 node("stack", .navigationStack, children: [
                     node("home", .page),
@@ -629,7 +629,7 @@ final class PagesTests: XCTestCase {
 
     /// A page's own actions stand nearest the title, its stack's for every page it shows further out, and a split
     /// view's in their pane - by default the detail's - at the edge.
-    func testEachPageShowsItsOwnItsStacksAndItsSplitViewsPane() throws {
+    func testEachPageShowsItsOwnItsStacksAndItsSidebarViewsPane() throws {
         let runtime = runtime(pageWindow(
             outer: [toolbarGroup("page", [toolbarAction("more")])],
             sidebar: [toolbarGroup("menu.group", [toolbarAction("folder")])],
@@ -678,7 +678,7 @@ final class PagesTests: XCTestCase {
 
     /// An action whose pane changes stands in the other pane, the same element.
     func testAnActionWhosePaneChangesStandsInTheOther() throws {
-        let window = { (pane: SplitPane) in
+        let window = { (pane: SidebarViewPart) in
             self.pageWindow(split: [self.toolbarGroup("pin.group", [self.toolbarAction("pin")], pane: pane)])
         }
         let runtime = runtime(window(.sidebar)) { _ in }
@@ -692,9 +692,9 @@ final class PagesTests: XCTestCase {
         XCTAssertTrue(runtime.tree.root?.first(id: .named("pin")) === pin, "one element moving")
     }
 
-    /// A window's one chrome shows both panes of its split view's bar: the sidebar's from the sidebar's page while the
+    /// A window's one chrome shows both panes of its sidebar view's bar: the sidebar's from the sidebar's page while the
     /// sidebar shows, the detail's from the visible page - and, the sidebar hidden, the sidebar's pane in the detail's.
-    func testAWindowsChromeShowsBothPanesOfItsSplitViewsBar() throws {
+    func testAWindowsChromeShowsBothPanesOfItsSidebarViewsBar() throws {
         let window = { (shown: Bool) in
             self.pageWindow(
                 outer: [self.toolbarGroup("page", [self.toolbarAction("more")])],
@@ -828,12 +828,12 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(shown(), [.named("second")])
     }
 
-    /// A split view's sidebar stands on its flyout's material over the detail and on its own beside it; one it does
+    /// A sidebar view's sidebar stands on its flyout's material over the detail and on its own beside it; one it does
     /// not say is empty - the platform's own.
     func testASidebarStandsOnTheMaterialOfItsPlace() throws {
         let flyout = Material.color(Color(hex: 0x512BD4)).memberValue
         let runtime = runtime(node("window", .window, children: [
-            node("split", .splitView, [.sidebarOverlayBackground: flyout], children: [node("menu", .page), node("home", .page)]),
+            node("split", .sidebarView, [.sidebarOverlayBackground: flyout], children: [node("menu", .page), node("home", .page)]),
         ])) { _ in }
         let split = try XCTUnwrap(runtime.tree.root?.first(id: .named("split")))
 
@@ -846,7 +846,7 @@ final class PagesTests: XCTestCase {
     /// arrangement draws none of its own.
     func testAPageStandsOnItsArrangementsBackground() throws {
         let runtime = runtime(node("window", .window, children: [
-            node("split", .splitView, [.background: .string("split")], children: [
+            node("split", .sidebarView, [.background: .string("split")], children: [
                 node("menu", .page),
                 node("stack", .navigationStack, [.background: .string("stack")], children: [
                     node("plain", .page, children: [presenting(node("sheet", .page))]),
@@ -873,7 +873,7 @@ final class PagesTests: XCTestCase {
         let flyout = Material.color(Color(hex: 0x251E4C)).memberValue
         func window(_ background: MemberValue?, flyout: MemberValue? = nil) -> HostPatch {
             node("window", .window, [.background: background ?? .nothing], children: [
-                node("split", .splitView, [.sidebarOverlayBackground: flyout ?? .nothing], children: [
+                node("split", .sidebarView, [.sidebarOverlayBackground: flyout ?? .nothing], children: [
                     node("menu", .page),
                     node("home", .page, children: [node("presenting", .sheet, children: [node("sheet", .page)])]),
                 ]),
@@ -897,13 +897,13 @@ final class PagesTests: XCTestCase {
         XCTAssertTrue(try element("split").sidebarMaterial(over: true).isEmpty, "the platform's own drawer")
     }
 
-    /// A split view saying a material for its sidebar, in either place, gives the sidebar to the application to
+    /// A sidebar view saying a material for its sidebar, in either place, gives the sidebar to the application to
     /// paint; one saying none leaves it the platform's.
     func testASidebarWithAMaterialOfItsOwnIsTheApplicationsToPaint() throws {
         let beside = Material.color(Color(hex: 0x251E4C)).memberValue
         let runtime = runtime(node("window", .window, children: [
-            node("painted", .splitView, [.sidebarBackground: beside], children: [node("a", .page), node("b", .page)]),
-            node("own", .splitView, children: [node("c", .page), node("d", .page)]),
+            node("painted", .sidebarView, [.sidebarBackground: beside], children: [node("a", .page), node("b", .page)]),
+            node("own", .sidebarView, children: [node("c", .page), node("d", .page)]),
         ])) { _ in }
 
         XCTAssertTrue(try XCTUnwrap(runtime.tree.root?.first(id: .named("painted"))).paintsSidebar)
@@ -954,12 +954,12 @@ final class PagesTests: XCTestCase {
         XCTAssertNil(root.first(id: .named("top"))?.chromeBottomView, "the top of a tab not selected")
     }
 
-    /// A split view shows both its pages, each with its own bottom view - the sidebar's while it shows - and a stack in
+    /// A sidebar view shows both its pages, each with its own bottom view - the sidebar's while it shows - and a stack in
     /// its detail shows its top page's alone: each arrangement on the way says whether it shows the branch.
-    func testASplitViewGivesBothItsPagesTheirBarsAndItsDetailsStackItsTopsAlone() throws {
+    func testASidebarViewGivesBothItsPagesTheirBarsAndItsDetailsStackItsTopsAlone() throws {
         func tree(_ sidebarShown: Bool) -> HostPatch {
             node("window", .window, children: [
-                node("split", .splitView, [.showsSidebar: .bool(sidebarShown)], children: [
+                node("split", .sidebarView, [.showsSidebar: .bool(sidebarShown)], children: [
                     node("sidebar", .page, children: [node("sideBar", .bottomView, children: [node("side", .text)])]),
                     node("stack", .navigationStack, children: [
                         node("under", .page, children: [node("underBar", .bottomView, children: [node("unseen", .text)])]),
@@ -981,14 +981,14 @@ final class PagesTests: XCTestCase {
     }
 
     /// The bar's look a path declares is its nearest arrangement's, one value at a time: a stack further in paints
-    /// its own bar. A sidebar wears its own split view's bar and nothing from around it; a sheet wears the look of the
+    /// its own bar. A sidebar wears its own sidebar view's bar and nothing from around it; a sheet wears the look of the
     /// bar over the view presenting it, and its own stack's over that.
     func testTheBarAPathDeclaresIsItsNearest() throws {
         let runtime = runtime(node("window", .window, children: [
             node("outer", .navigationStack, [
                 .barBackground: .string("window"), .barButtonStyle: BarButtonStyle.rounded.memberValue,
             ], children: [
-                node("split", .splitView, [.barForegroundColor: .string("split")], children: [
+                node("split", .sidebarView, [.barForegroundColor: .string("split")], children: [
                     node("menu", .page),
                     node("stack", .navigationStack, [.barBackground: .string("stack")], children: [
                         node("detail", .page, [PageElementContract.title.token: .string("Detail")], children: [
@@ -1007,8 +1007,8 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(chrome.barButtonStyle, .rounded, "the buttons' look is the window's page's")
 
         let menu = try XCTUnwrap(root.first(id: .named("menu")))
-        XCTAssertEqual(menu.barColors.foreground, .string("split"), "the sidebar wears its split view's bar")
-        XCTAssertNil(menu.barColors.background, "and nothing from around the split view")
+        XCTAssertEqual(menu.barColors.foreground, .string("split"), "the sidebar wears its sidebar view's bar")
+        XCTAssertNil(menu.barColors.background, "and nothing from around the sidebar view")
         XCTAssertEqual(menu.barButtonStyle, .automatic, "nor the buttons' look")
 
         let sheet = try XCTUnwrap(root.first(id: .named("sheet")))
@@ -1017,12 +1017,12 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(sheet.barButtonStyle, .rounded, "its buttons' look too")
     }
 
-    /// A page says what its bar says of it, and nothing climbs: the chrome names the application over a split view's
+    /// A page says what its bar says of it, and nothing climbs: the chrome names the application over a sidebar view's
     /// sidebar by the sidebar's page - its title, else the application's name, and its picture. A window showing no
-    /// split view names no application.
+    /// sidebar view names no application.
     func testAPageSaysItsTitleArea() throws {
         let runtime = runtime(node("window", .window, children: [
-            node("split", .splitView, children: [
+            node("split", .sidebarView, children: [
                 node("menu", .page, [.icon: .string("mark.png")]),
                 node("stack", .navigationStack, children: [
                     node("detail", .page, [PageElementContract.title.token: .string("Detail")]),
@@ -1045,7 +1045,7 @@ final class PagesTests: XCTestCase {
         ])) { _ in }
         let bareRoot = try XCTUnwrap(bare.tree.root)
         let alone = WindowChrome(window: bareRoot, arrangement: bareRoot.first(id: .named("page")))
-        XCTAssertNil(alone.titleArea, "no split view, no application named")
+        XCTAssertNil(alone.titleArea, "no sidebar view, no application named")
     }
 
     /// Tabs pushed onto a stack keep the title of the page beneath them; tabs with nothing beneath name the window by

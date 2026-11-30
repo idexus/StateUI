@@ -31,7 +31,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let open = State(wrappedValue: false)
             let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     ScrollView {
@@ -62,7 +62,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let open = State(wrappedValue: true)
             let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+                SidebarView {
                     Text("Menu words").pageTitle("Menu")
                 } detail: {
                     ScrollView { VStack { HStack { Text("row") } } }
@@ -95,14 +95,14 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let open = State(wrappedValue: true)
             let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+                SidebarView {
                     Text("Menu words").pageTitle("Menu")
                 } detail: {
                     Text("Detail words")
                 }
                 .showsSidebar(open.projectedValue)
             }
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             host.settle { Self.words(split.sidebar, "paneOpen") == "1" }
 
             // As the user hides it, by the toggle on the window's title bar.
@@ -120,14 +120,14 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let open = State(wrappedValue: false)
             let host = WinUIRuntime.running {
-                SplitView {
+                SidebarView {
                     Text("Menu words").pageTitle("Menu")
                 } detail: {
                     Text("Detail words")
                 }
                 .showsSidebar(open.projectedValue)
             }
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             host.settle { Self.words(split.sidebar, "paneBeside") == "0" }
 
             open.wrappedValue = true
@@ -154,7 +154,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let open = State(wrappedValue: true)
             let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+                SidebarView {
                     Grid {
                         ScrollView {
                             VStack { ForEach(0..<60) { Text("row \($0)") } }
@@ -170,7 +170,7 @@ final class WinUIPagesTests: XCTestCase {
             for _ in 0..<20 { host.step() }
             host.layOut()
 
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             let footer = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text == "footer" })
             XCTAssertGreaterThan(footer.frame.height, 0)
             XCTAssertLessThanOrEqual(
@@ -184,7 +184,7 @@ final class WinUIPagesTests: XCTestCase {
     func testTheSidebarsFooterStaysInAWindowMadeShorter() throws {
         try onUIThread {
             let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+                SidebarView {
                     Grid {
                         ScrollView {
                             VStack { ForEach(0..<60) { Text("row \($0)") } }
@@ -204,7 +204,7 @@ final class WinUIPagesTests: XCTestCase {
             for _ in 0..<20 { host.step() }
             host.layOut()
 
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             let footer = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text == "footer" })
             XCTAssertLessThan(split.frame.height, 450, "the window made shorter")
             XCTAssertLessThanOrEqual(
@@ -410,14 +410,14 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let tone = State(wrappedValue: Color(red: 0, green: 0, blue: 128))
             let host = WinUIRuntime.running {
-                SplitView {
+                SidebarView {
                     TonedSidebar(tone: tone.wrappedValue)
                 } detail: {
                     Text("detail")
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             host.settle { Self.words(split.sidebar, "paneBackground") == "#FF000080" }
             XCTAssertEqual(Self.words(split.sidebar, "paneBackground"), "#FF000080")
 
@@ -434,7 +434,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let written = State(wrappedValue: Material?.some(.blur(.ultraThick)))
             let host = WinUIRuntime.running {
-                SplitView {
+                SidebarView {
                     Text("sidebar")
                 } detail: {
                     WindowSessionPage(key: "\(String(describing: written.wrappedValue))") {
@@ -456,23 +456,23 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// The sidebar page stands at the top of the split view: no border of the navigation view's and no margin of its
+    /// The sidebar page stands at the top of the sidebar view: no border of the navigation view's and no margin of its
     /// pane's stands above it, as a band of another tone between the window's bar and the page.
-    func testTheSidebarPageStandsAtTheSplitViewsTop() throws {
+    func testTheSidebarPageStandsAtTheSidebarViewsTop() throws {
         try onUIThread {
             let host = WinUIRuntime.running {
-                SplitView {
+                SidebarView {
                     TonedSidebar(tone: Color(red: 0, green: 0, blue: 128))
                 } detail: {
                     Text("detail")
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             host.settle { host.views(WinUITextView.self).contains { $0.text == "sidebar" && $0.frame.height > 0 } }
             host.layOut()
             let sidebar = try XCTUnwrap(host.views(WinUITextView.self).first { $0.text == "sidebar" })
-            XCTAssertEqual(sidebar.origin.y, split.origin.y, accuracy: 0.5, "the page at the split view's top")
+            XCTAssertEqual(sidebar.origin.y, split.origin.y, accuracy: 0.5, "the page at the sidebar view's top")
         }
     }
 
@@ -727,7 +727,7 @@ final class WinUIPagesTests: XCTestCase {
     func testASidebarTallerThanTheWindowScrolls() throws {
         try onUIThread {
             let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+                SidebarView {
                     ScrollView {
                         VStack { ForEach(0..<100) { number in Text("Row \(number)") } }
                     }
@@ -746,11 +746,11 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// A tabbed view in a split view's detail stands its tabs across the detail, beside the sidebar.
+    /// A tabbed view in a sidebar view's detail stands its tabs across the detail, beside the sidebar.
     func testATabbedDetailStandsItsTabsAcrossTheDetail() throws {
         try onUIThread {
             let host = WinUIRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TabView([0, 1]) { number in TitledPage(title: "Tab \(number)") }
@@ -758,13 +758,13 @@ final class WinUIPagesTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
             let window = try XCTUnwrap(host.window)
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             XCTAssertFalse(window.tabsStandInWindow)
             XCTAssertTrue(split.detailRow === window.tabRow)
         }
     }
 
-    /// A tabbed detail of a split view the window's anchor holds - a sheet written on the view choosing the
+    /// A tabbed detail of a sidebar view the window's anchor holds - a sheet written on the view choosing the
     /// window's arrangement - stands its tabs across the detail as it does with no anchor.
     func testATabbedDetailInTheWindowsAnchorStandsItsTabsAcrossTheDetail() throws {
         try onUIThread {
@@ -772,7 +772,7 @@ final class WinUIPagesTests: XCTestCase {
             let host = WinUIRuntime.running {
                 Group {
                     if signedIn.wrappedValue {
-                        SplitView {
+                        SidebarView {
                             TitledPage(title: "Menu")
                         } detail: {
                             TabView([0, 1]) { number in TitledPage(title: "Tab \(number)") }
@@ -787,12 +787,12 @@ final class WinUIPagesTests: XCTestCase {
                 .sheet(isPresented: State(wrappedValue: false).projectedValue) { TitledPage(title: "Sheet") }
             }
             let window = try XCTUnwrap(host.window)
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             XCTAssertTrue(split.detailRow === window.tabRow)
         }
     }
 
-    /// A page that asks for the focus as it appears holds it in a new arrangement of the window - a split view in
+    /// A page that asks for the focus as it appears holds it in a new arrangement of the window - a sidebar view in
     /// place of the stack a sign-in stood on - though the field that held it leaves with that stack.
     func testAPageInANewArrangementHoldsTheFocusItAskedFor() throws {
         try onUIThread {
@@ -817,7 +817,7 @@ final class WinUIPagesTests: XCTestCase {
             for room in [WinUITestHost.room, WinUITestHost.wideRoom] {
                 let open = State(wrappedValue: false)
                 let host = WinUIRuntime.running(room: room) {
-                    SplitView {
+                    SidebarView {
                         Button("Sign out")
                     } detail: {
                         Text("Detail")
@@ -863,12 +863,12 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// A sign-in's field on a stack, then a split view whose stack's page aims at its field.
+    /// A sign-in's field on a stack, then a sidebar view whose stack's page aims at its field.
     @ViewBuilder
     @MainActor
     private static func signIn(_ signedIn: State<Bool>) -> some View {
         if signedIn.wrappedValue {
-            SplitView {
+            SidebarView {
                 Text("Menu")
             } detail: {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

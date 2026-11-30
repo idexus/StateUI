@@ -32,7 +32,7 @@ extension GTKElement {
             overlay.passesBeside = true
             return overlay
         case .navigationStack: return GTKNavigationStackView()
-        case .splitView: return GTKSplitView()
+        case .sidebarView: return GTKSidebarView()
         case .tabView: return GTKTabView()
         default: return GTKUnsupportedView(type)
         }

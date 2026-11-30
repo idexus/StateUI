@@ -7,7 +7,7 @@
 /// `PageElementContract` on a host: a page and an arrangement stand under the title and with the icon the tree gives
 /// them where another container presents them - a tabbed view's tab - and under the titles the tree changes them to,
 /// each case made for every element wearing the tier; an arrangement's background is the ground of its pages that say
-/// none - a split view's too, which wears no title; the visible page's title names its window, from a state too.
+/// none - a sidebar view's too, which wears no title; the visible page's title names its window, from a state too.
 @_spi(Host) public enum PageElementFamily: ConformanceFamily {
     public static let name = "PageElement"
 
@@ -20,7 +20,7 @@
                 inTab(PageElementContract.title, of: element, "Notes", then: "Drafts"),
                 inTab(IconElementContract.icon, of: element, "test_dot.png", then: "test_wide.png"),
             ] + (element == PageContract.nodeType.name ? [] : [groundsItsPages(element)])
-        } + [groundsItsPages(SplitViewContract.nodeType.name)]
+        } + [groundsItsPages(SidebarViewContract.nodeType.name)]
             + [titled, titledByState, groundHolds, groundFollowsColor, followsAMaterial, groundDrawnWhole]
     }
 
@@ -253,8 +253,8 @@ enum Presented {
         case "NavigationStack":
             return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) { words }
                 destination: { _ in Text("Pushed") }.onLinkOpened(handler))
-        case "SplitView":
-            return AnyView(SplitView { Text("Sidebar") }
+        case "SidebarView":
+            return AnyView(SidebarView { Text("Sidebar") }
                 detail: { words }.showsSidebar(State(wrappedValue: true).projectedValue).onLinkOpened(handler))
         case "TabView":
             return AnyView(TabView([0]) { _ in words }.onLinkOpened(handler))
@@ -282,8 +282,8 @@ enum Presented {
             return written.worn(by: NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { Beside([Text("Root")] + others) }
             } destination: { _ in Text("Pushed") })
-        case "SplitView":
-            return written.worn(by: SplitView {
+        case "SidebarView":
+            return written.worn(by: SidebarView {
                 Text("Sidebar")
             } detail: { VStack { Beside([Text("Detail")] + others) } }
             .showsSidebar(State(wrappedValue: true).projectedValue))

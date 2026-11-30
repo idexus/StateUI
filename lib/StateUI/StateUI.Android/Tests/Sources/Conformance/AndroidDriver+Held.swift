@@ -73,12 +73,12 @@ extension AndroidDriver {
             return offset.memberValue
         case (.selectedTab, let tabs as AndroidTabView): return Self.selectedTab(of: tabs)?.memberValue
         case (.progress, let bar as AndroidProgressBarView): return bar.progress.memberValue
-        case (.showsSidebar, let split as AndroidSplitView): return split.isPresented.memberValue
-        case (.showsSidebarToggle, let split as AndroidSplitView): return Self.sidebarBarOffersToggle(split).memberValue
-        case (.sidebarOverlays, let split as AndroidSplitView): return split.overlays.memberValue
-        case (.sidebarBackground, let split as AndroidSplitView):
+        case (.showsSidebar, let split as AndroidSidebarView): return split.isPresented.memberValue
+        case (.showsSidebarToggle, let split as AndroidSidebarView): return Self.sidebarBarOffersToggle(split).memberValue
+        case (.sidebarOverlays, let split as AndroidSidebarView): return split.overlays.memberValue
+        case (.sidebarBackground, let split as AndroidSidebarView):
             return split.grounds.beside.map { Self.material(argb: Int64(UInt32(bitPattern: $0))) }
-        case (.sidebarOverlayBackground, let split as AndroidSplitView):
+        case (.sidebarOverlayBackground, let split as AndroidSidebarView):
             guard split.overlays, let drawer = split.heldViews().last else {
                 throw DriverCannot("read the drawer's surface", because: "the sidebar stands beside the detail")
             }

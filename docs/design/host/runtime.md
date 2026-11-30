@@ -537,7 +537,7 @@ added to a drag grew every patch, and a level of the tree by a tenth.
 
 What a host must do once the layout pass under way is over - on GTK a field's
 caret the toolkit's focus undid, a list's changes held while its rows bind and
-the entries it shows, and a split view's first room; on WinUI a split view's
+the entries it shows, and a sidebar view's first room; on WinUI a sidebar view's
 first room - waits in one queue
 (`HostRuntime.afterLayout`): it runs once the pass is over, in the order it
 came, and work that comes while it runs waits for the next. The host asks once
@@ -582,9 +582,9 @@ The Web, as each call from the page ends and before the browser draws, lets
 what was laid out say it at once (`FrameFollowers.reportLaidOut`), so a
 size worked out from a frame is drawn in the frame that measured it; a
 scroller still says what it did on the display's frame. AppKit does the
-same in each room's layout pass - the window's content, a split view's
+same in each room's layout pass - the window's content, a sidebar view's
 pane - laying the page out, letting it say, and laying it out again where
-anything did (`layOutReporting`): a split view sliding its sidebar lays out
+anything did (`layOutReporting`): a sidebar view sliding its sidebar lays out
 only its panes, and a report left to the display's next frame would stand the
 page's content in the last frame's width every other frame. UIKit does the
 same in each page's layout pass (`UIKitPageController.viewDidLayoutSubviews`):

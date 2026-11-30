@@ -10,12 +10,12 @@ import UIKit
 /// user's choices handed to the host layer, which tells the pages and the states.
 /// Design: docs/design/platforms/uikit/pages.md
 extension UIKitElement {
-    /// The controller an arrangement of pages is: a stack's, a tabbed view's, a split view's.
+    /// The controller an arrangement of pages is: a stack's, a tabbed view's, a sidebar view's.
     func makeController() -> UIViewController? {
         switch type {
         case .navigationStack: UIKitNavigationController()
         case .tabView: UIKitTabBarController()
-        case .splitView: UIKitSplitViewController()
+        case .sidebarView: UIKitSidebarViewController()
         default: nil
         }
     }
@@ -25,9 +25,9 @@ extension UIKitElement {
         (controller as? UIKitTabBarController)?.selection.selected
     }
 
-    /// Whether a split view's sidebar shows on screen.
+    /// Whether a sidebar view's sidebar shows on screen.
     var showsSidebar: Bool? {
-        (controller as? UIKitSplitViewController)?.isPresented
+        (controller as? UIKitSidebarViewController)?.isPresented
     }
 
     // MARK: - The bar
@@ -125,7 +125,7 @@ extension UIKitElement {
         case .navigationStack:
             (controller as? UIKitNavigationController)?.showTopsBar()
             arranged.forEach { $0.composeChrome() }
-        case .splitView:
+        case .sidebarView:
             arranged.forEach { $0.composeChrome() }
         default:
             break
@@ -134,7 +134,7 @@ extension UIKitElement {
 
     // MARK: - The arrangement
 
-    /// Keeps an arrangement's controller with the tree: a stack's pages, a tabbed view's tabs, a split view's two
+    /// Keeps an arrangement's controller with the tree: a stack's pages, a tabbed view's tabs, a sidebar view's two
     /// columns and its sidebar as the tree says.
     func arrangePages(changed: Set<PropertyKey>) {
         switch type {
@@ -158,8 +158,8 @@ extension UIKitElement {
                 requested: element.whole(.selectedTab))
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
             tabs.onBarResized = { [weak self] in self?.paintBarsGradientAgain() }
-        case .splitView:
-            guard let split = controller as? UIKitSplitViewController else { return }
+        case .sidebarView:
+            guard let split = controller as? UIKitSidebarViewController else { return }
             split.show(sidebar: arranged.first?.controller, detail: arranged.dropFirst().first?.controller)
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
             if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
@@ -174,9 +174,9 @@ extension UIKitElement {
         }
     }
 
-    /// Offers UIKit's own sidebar button on the split view's bars, unless the split view says it offers none.
+    /// Offers UIKit's own sidebar button on the sidebar view's bars, unless the sidebar view says it offers none.
     func offerSidebarToggle() {
-        guard let split = controller as? UIKitSplitViewController else { return }
+        guard let split = controller as? UIKitSidebarViewController else { return }
         let toggle: UISplitViewController.DisplayModeButtonVisibility = element.offersSidebarToggle ? .automatic : .never
         if split.displayModeButtonVisibility != toggle { split.displayModeButtonVisibility = toggle }
     }
@@ -187,8 +187,8 @@ extension UIKitElement {
         (controller as? UIKitNavigationController)?.onBarResized = nil
         (controller as? UIKitTabBarController)?.onSelection = nil
         (controller as? UIKitTabBarController)?.onBarResized = nil
-        (controller as? UIKitSplitViewController)?.onPresentationChanged = nil
-        (controller as? UIKitSplitViewController)?.stopSliding()
+        (controller as? UIKitSidebarViewController)?.onPresentationChanged = nil
+        (controller as? UIKitSidebarViewController)?.stopSliding()
     }
 
     /// The arrangement's bar took another width: a gradient on it is drawn again for the size it stands at now.

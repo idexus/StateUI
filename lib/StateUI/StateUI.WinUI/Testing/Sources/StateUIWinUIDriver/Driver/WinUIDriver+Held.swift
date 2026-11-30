@@ -46,7 +46,7 @@ extension WinUIDriver {
             throw cannot
         case .sheet where property.memberName == "background":
             return Self.ground(try read(sheet(of: element), "ground"))
-        case .page, .navigationStack, .splitView, .tabView:
+        case .page, .navigationStack, .sidebarView, .tabView:
             if let held = try pageHolds(property.memberName, element, view) { return held }
         case .popover where property.memberName == "isPresented":
             guard let popover = view as? WinUIPopoverView else { throw cannot }
@@ -474,12 +474,12 @@ extension WinUIDriver {
             // The bar's ground: a color, or the in-app acrylic a blur is.
             if name == "barBackground" { return Self.ground(try read(bar, "background")) }
             return try Self.color(read(bar, "foreground")).map { $0.memberValue }
-        case ("showsSidebar", let split as WinUISplitView): return (try read(split.sidebar, "paneOpen") == "1").memberValue
+        case ("showsSidebar", let split as WinUISidebarView): return (try read(split.sidebar, "paneOpen") == "1").memberValue
         case ("showsSidebarToggle", _): return (try read(window(of: element).titleBar, "paneToggle") == "1").memberValue
-        case ("sidebarOverlays", let split as WinUISplitView):
+        case ("sidebarOverlays", let split as WinUISidebarView):
             return (try read(split.sidebar, "paneBeside") == "0").memberValue
-        case ("sidebarBackground", let split as WinUISplitView): return Self.ground(try read(split.sidebar, "paneBackground"))
-        case ("sidebarOverlayBackground", let split as WinUISplitView):
+        case ("sidebarBackground", let split as WinUISidebarView): return Self.ground(try read(split.sidebar, "paneBackground"))
+        case ("sidebarOverlayBackground", let split as WinUISidebarView):
             return Self.ground(try read(split.sidebar, "overlayPaneBackground"))
         case ("background", let page?) where element.type == .page:
             return try Self.color(read(page, "box.fill")).map { $0.memberValue }
@@ -624,9 +624,9 @@ extension WinUIDriver {
         while let parent = root.parent { root = parent }
         guard edge == .top else { return try bottomToolbar(of: page, in: root) }
         let titleBar = try window(of: page).titleBar
-        // A sidebar's page reads the sidebar's part, on the head of its split view's pane.
+        // A sidebar's page reads the sidebar's part, on the head of its sidebar view's pane.
         let pane = page.splitBarPane.flatMap { bar in
-            bar.pane == .sidebar ? ((bar.split.native as? WinUIElement)?.view as? WinUISplitView)?.sidebar : nil
+            bar.pane == .sidebar ? ((bar.split.native as? WinUIElement)?.view as? WinUISidebarView)?.sidebar : nil
         }
         let read = Self.saidActions(try pane.map { try self.read($0, "bar") } ?? self.read(titleBar, "bar"))
         let drawn = pane?.drawn ?? titleBar.drawn

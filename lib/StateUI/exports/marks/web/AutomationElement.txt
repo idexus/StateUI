@@ -29,7 +29,6 @@ Separator.accessibilityIdentifier: ✅
 Slider.accessibilityIdentifier: ✅
 Spacer.accessibilityIdentifier: ✅
 Spinner.accessibilityIdentifier: ✅
-SplitView.accessibilityIdentifier: ✅
 Stepper.accessibilityIdentifier: ✅
 Surface.accessibilityIdentifier: ✅
 Switch.accessibilityIdentifier: ✅

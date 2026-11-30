@@ -100,7 +100,7 @@ final class PageBarTests: XCTestCase {
         XCTAssertNotNil(toolbar.children[0].events?["clicked"])
 
         let undo = label.children[1]
-        XCTAssertEqual(undo.properties["pane"], .enumeration(0), "SplitPane.sidebar")
+        XCTAssertEqual(undo.properties["pane"], .enumeration(0), "SidebarViewPart.sidebar")
         XCTAssertEqual(undo.properties["position"], .enumeration(1), "ToolbarPosition.start")
         XCTAssertEqual(undo.properties["ToolbarGroup.order"], .number(1))
         XCTAssertEqual(undo.properties["hidesWithSidebar"], .bool(true))
@@ -201,10 +201,10 @@ final class PageBarTests: XCTestCase {
         XCTAssertTrue(hasComplained("A toolbar item in a ToolbarGroup stands where its group does"))
     }
 
-    /// A split view's groups hang on the split view after its columns, each
+    /// A sidebar view's groups hang on the sidebar view after its columns, each
     /// saying the part of its bar it names.
-    func testASplitViewsGroupsFollowItsColumns() {
-        let split = SplitView { Text("Folders") } detail: { Text("Notes") }
+    func testASidebarViewsGroupsFollowItsColumns() {
+        let split = SidebarView { Text("Folders") } detail: { Text("Notes") }
             .showsSidebar(State(wrappedValue: true).projectedValue)
             .toolbar {
                 ToolbarButton("Add").placement(.sidebar)

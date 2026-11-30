@@ -68,7 +68,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testScene", testScene),
             ("testTextSpan", testTextSpan),
             ("testTextSpans", testTextSpans),
-            ("testSplitView", testSplitView),
+            ("testSidebarView", testSidebarView),
             ("testTabView", testTabView),
             ("testTitleView", testTitleView),
             ("testToolbarButton", testToolbarButton),
@@ -184,7 +184,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testScene() throws { try conform(SceneFamily.self) }
     func testTextSpan() throws { try conform(TextSpanFamily.self) }
     func testTextSpans() throws { try conform(TextSpansFamily.self) }
-    func testSplitView() throws { try conform(SplitViewFamily.self) }
+    func testSidebarView() throws { try conform(SidebarViewFamily.self) }
     func testTabView() throws { try conform(TabViewFamily.self) }
     func testTitleView() throws { try conform(TitleViewFamily.self) }
     func testToolbarButton() throws { try conform(ToolbarButtonFamily.self) }

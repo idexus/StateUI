@@ -48,8 +48,8 @@ extension AppKitElement {
         case .tabView:
             return AppKitTabView()
 
-        case .splitView:
-            return AppKitSplitView()
+        case .sidebarView:
+            return AppKitSidebarView()
 
         case .itemsView:
             guard let host else { return nil }
@@ -128,7 +128,7 @@ extension AppKitElement {
             view.setAccessibilityEnabled(element.presented(.isEnabled)?.bool ?? true)
         }
 
-        if let split = view as? AppKitSplitView {
+        if let split = view as? AppKitSidebarView {
             // THE VALUE IS THE REGISTRY'S; THIS REPORT IS THE HOST'S. A change
             // the user makes walks into the first child's page lifetime,
             // which no contract describes, so the closure stays here.

@@ -26,7 +26,7 @@ extension AndroidElement {
         }
         let layout = view as? AndroidLayoutView
         layout?.direction = element.layoutDirection
-        (view as? AndroidSplitView)?.framesDetail = element.arrangedChildren.dropFirst().first?.type == .page
+        (view as? AndroidSidebarView)?.framesDetail = element.arrangedChildren.dropFirst().first?.type == .page
         if keepsExits {
             layout?.keep(leavingViews(), presented: element.presentedMounts { $0.android.layoutItem?.mount }.mounts)
         }

@@ -123,7 +123,7 @@ final class AppKitElement: NSObject, NativeElement {
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
-        // A page's content standing against the safe area otherwise: its window, and a split view's panes, lay their
+        // A page's content standing against the safe area otherwise: its window, and a sidebar view's panes, lay their
         // pages again.
         if changed.contains(.ignoresSafeArea) {
             view?.window?.contentView?.needsLayout = true

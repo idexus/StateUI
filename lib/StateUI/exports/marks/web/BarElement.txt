@@ -4,11 +4,6 @@ NavigationStack.barButtonStyle: ✅
 NavigationStack.barForegroundColor: ✅
 NavigationStack.barItemSpacing: ✅
 NavigationStack.barScrollEdge: ✅
-SplitView.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
-SplitView.barButtonStyle: ✅
-SplitView.barForegroundColor: ✅
-SplitView.barItemSpacing: ✅
-SplitView.barScrollEdge: ✅
 TabView.barBackground: ☑️ A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color.
 TabView.barButtonStyle: ✅
 TabView.barForegroundColor: ✅

@@ -24,7 +24,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt", testTheSidebarsOwnBarHidesItAndTheDetailsShowsIt),
             ("testTheSidebarBesideTheDetailMovesWithIt", testTheSidebarBesideTheDetailMovesWithIt),
             ("testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack", testAPushedPageKeepsTheSidebarsToggleBeforeTheWayBack),
-            ("testAPushedPageShowsOnlyTheWayBackWhereTheSplitViewOffersNoToggle", testAPushedPageShowsOnlyTheWayBackWhereTheSplitViewOffersNoToggle),
+            ("testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle", testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle),
             ("testTheSidebarsBarStandsAsHighAsTheDetails", testTheSidebarsBarStandsAsHighAsTheDetails),
             ("testTheSidebarBesideTheDetailStandsApartByALine", testTheSidebarBesideTheDetailStandsApartByALine),
             ("testALayoutWhileTheDrawerSlidesLeavesItSliding", testALayoutWhileTheDrawerSlidesLeavesItSliding),
@@ -277,7 +277,7 @@ final class AndroidPagesTests: XCTestCase {
     func testADrawerStandsAtTheEdgeTheLanguageStartsFrom() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TitledPage(title: "Home")
@@ -289,7 +289,7 @@ final class AndroidPagesTests: XCTestCase {
             defer { host.runtime.environmentChanged { host.runtime.core.setUserLocale(english) } }
             host.runtime.environmentChanged { host.runtime.core.setUserLocale(hebrew) }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             XCTAssertTrue(split.overlays, "a narrow window's sidebar is a drawer")
             XCTAssertEqual(
                 split.drawer.frame.x + split.drawer.frame.width, split.frame.width, "the drawer stands at the right edge")
@@ -302,7 +302,7 @@ final class AndroidPagesTests: XCTestCase {
         try onMainActor {
             let open = State(wrappedValue: false)
             let host = AndroidRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu", icon: "test_dot.png")
                 } detail: {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -314,7 +314,7 @@ final class AndroidPagesTests: XCTestCase {
                 .showsSidebar(open.projectedValue)
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertTrue(split.overlays)
             XCTAssertEqual(navigation.bar.content.navigation, .sidebar)
@@ -336,7 +336,7 @@ final class AndroidPagesTests: XCTestCase {
         try onMainActor {
             let open = State(wrappedValue: true)
             let host = AndroidRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Notes", icon: "test_wide.png")
                 } detail: {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -349,7 +349,7 @@ final class AndroidPagesTests: XCTestCase {
             }
             host.layOut(width: 2000, height: 1600)
             host.runtime.pump.turn()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             let sidebar = split.drawer.bar
             XCTAssertFalse(split.overlays, "beside the detail")
@@ -378,7 +378,7 @@ final class AndroidPagesTests: XCTestCase {
                 let open = State(wrappedValue: false)
                 let path = State(wrappedValue: [1])
                 let host = AndroidRuntime.running {
-                    SplitView {
+                    SidebarView {
                         TitledPage(title: "Menu", icon: "test_dot.png")
                     } detail: {
                         NavigationStack(path.projectedValue) {
@@ -395,7 +395,7 @@ final class AndroidPagesTests: XCTestCase {
                 open.wrappedValue = false
                 host.runtime.pump.turn()
                 host.layOut(width: width, height: height)
-                let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+                let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
                 let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
                 XCTAssertFalse(split.isPresented, "\(width)")
                 XCTAssertEqual(navigation.bar.content.navigation, .sidebar, "\(width)")
@@ -412,13 +412,13 @@ final class AndroidPagesTests: XCTestCase {
         }
     }
 
-    /// A split view offering its toggle at the detail's root alone - a value from the path - leaves a pushed page
-    /// the way back first, and the root the toggle; the sidebar's own bar shows it as the split view says.
-    func testAPushedPageShowsOnlyTheWayBackWhereTheSplitViewOffersNoToggle() throws {
+    /// A sidebar view offering its toggle at the detail's root alone - a value from the path - leaves a pushed page
+    /// the way back first, and the root the toggle; the sidebar's own bar shows it as the sidebar view says.
+    func testAPushedPageShowsOnlyTheWayBackWhereTheSidebarViewOffersNoToggle() throws {
         try onMainActor {
             let path = State(wrappedValue: [1])
             let host = AndroidRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     NavigationStack(path.projectedValue) {
@@ -432,7 +432,7 @@ final class AndroidPagesTests: XCTestCase {
             }
             host.layOut(width: 1080, height: 1920)
             host.runtime.pump.turn()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertEqual(navigation.bar.content.navigation, .back, "the way back alone")
             XCTAssertEqual(navigation.bar.content.afterNavigation, .none)
@@ -450,7 +450,7 @@ final class AndroidPagesTests: XCTestCase {
     func testTheSidebarsBarStandsAsHighAsTheDetails() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Notes", icon: "test_wide.png")
                 } detail: {
                     NavigationStack(State(wrappedValue: [1]).projectedValue) {
@@ -467,7 +467,7 @@ final class AndroidPagesTests: XCTestCase {
                 host.layOut(width: 2000, height: 1600)
                 host.runtime.pump.turn()
             }
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
             XCTAssertFalse(split.overlays)
             XCTAssertEqual(split.drawer.bar.frame.height, navigation.bar.frame.height, "one height")
@@ -492,13 +492,13 @@ final class AndroidPagesTests: XCTestCase {
     func testTheSidebarBesideTheDetailStandsApartByALine() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                SplitView { TitledPage(title: "Menu") } detail: { ZStack {} }.showsSidebar(State(wrappedValue: true).projectedValue)
+                SidebarView { TitledPage(title: "Menu") } detail: { ZStack {} }.showsSidebar(State(wrappedValue: true).projectedValue)
             }
             for _ in 0..<2 {
                 host.layOut(width: 2000, height: 1600)
                 host.runtime.pump.turn()
             }
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let column = split.drawer
             XCTAssertTrue(column.heldViews().contains { $0 === column.edge }, "beside the detail")
             let line = column.edge.frame
@@ -518,7 +518,7 @@ final class AndroidPagesTests: XCTestCase {
         try onMainActor {
             let open = State(wrappedValue: true)
             let host = AndroidRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     NavigationStack(State(wrappedValue: [1]).projectedValue) {
@@ -535,12 +535,12 @@ final class AndroidPagesTests: XCTestCase {
             let window = try XCTUnwrap(Java.callObject(host.root.reference, AndroidDriver.getParent))
             let (width, height) = (Java.callInt(window, TestJava.getWidth), Java.callInt(window, TestJava.getHeight))
             Java.release(local: window)
-            guard Double(width) / 2 >= AndroidSplitView.sideBySide else {
+            guard Double(width) / 2 >= AndroidSidebarView.sideBySide else {
                 throw XCTSkip("the window is too narrow for the sidebar beside the detail")
             }
             host.layOut(width: width, height: height)
             TestWindow.run(for: 300)
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let detail = try XCTUnwrap(host.view(id: .named("detail")) as? AndroidNavigationStackView)
             let beside = detail.frame.width
             let column = Float(split.drawer.frame.width)
@@ -570,7 +570,7 @@ final class AndroidPagesTests: XCTestCase {
     func testALayoutWhileTheDrawerSlidesLeavesItSliding() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu", icon: "test_dot.png")
                 } detail: {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -582,7 +582,7 @@ final class AndroidPagesTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: false).projectedValue)
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let drawer = try XCTUnwrap(split.heldViews().last)
             let closed = Java.callFloat(drawer.reference, TestJava.getTranslationX)
             XCTAssertLessThan(closed, 0, "a closed drawer stands off the leading edge")
@@ -627,7 +627,7 @@ final class AndroidPagesTests: XCTestCase {
                     .bool(false))
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let drawer = try XCTUnwrap(split.heldViews().last)
             try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar.clicked()
 
@@ -645,7 +645,7 @@ final class AndroidPagesTests: XCTestCase {
                 drawerOverStack(sidebar: TitledPage(title: "Menu", icon: "test_dot.png"))
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(AndroidSplitView.self).first)
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
             let drawer = try XCTUnwrap(split.heldViews().last)
             let visibility = { Java.callInt(drawer.reference, TestJava.getVisibility) }
             XCTAssertEqual(visibility(), AndroidViewConstants.invisible)
@@ -655,7 +655,7 @@ final class AndroidPagesTests: XCTestCase {
 
             XCTAssertTrue(host.goBack())
             XCTAssertEqual(visibility(), AndroidViewConstants.visible, "shown while it slides away")
-            TestWindow.run(for: AndroidSplitView.slide + 250)
+            TestWindow.run(for: AndroidSidebarView.slide + 250)
             XCTAssertEqual(visibility(), AndroidViewConstants.invisible)
         }
     }
@@ -1429,7 +1429,7 @@ private struct ScenePage: View {
 /// A split whose sidebar slides over a stack, as on a phone.
 @MainActor
 private func drawerOverStack(sidebar: some View) -> some View {
-    SplitView {
+    SidebarView {
         sidebar
     } detail: {
         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

@@ -2,7 +2,7 @@
 
 How the UIKit host shows pages and their arrangements: each held by a view
 controller of UIKit's own, so a page stands under UIKit's bars, goes back by
-UIKit's gestures and sits in UIKit's tab bar and split view, and the user's
+UIKit's gestures and sits in UIKit's tab bar and sidebar view, and the user's
 choices on them are handed to the host layer, which tells the pages and the
 states.
 
@@ -120,12 +120,12 @@ UIKit window shows only through its pages: each controller's view is opaque
 by convention - and with neither the system's background. The window's
 background is the window's `backgroundColor`, so a page reads it as it
 appears, and the window has every page under it paint again when its
-background changes. A split view's sidebar page that paints nothing stands
-on the split view's material for its place instead ([a sidebar's
+background changes. A sidebar view's sidebar page that paints nothing stands
+on the sidebar view's material for its place instead ([a sidebar's
 material](../../host/pages.md#a-sidebars-material)) - over the detail, the
-window's background when the split view says none, the system's where the
+window's background when the sidebar view says none, the system's where the
 window says none too - and
-the split view has its pages paint again as its room or its materials
+the sidebar view has its pages paint again as its room or its materials
 change. A blur or glass behind a window shows its color
 (`HostMaterial.painted`): iPadOS draws an application's window opaque.
 
@@ -157,17 +157,17 @@ selected, the user's selection standing where it is a tab there is. The
 user's selection is told as the tab before and the tab now; one the program
 makes is not.
 
-## A split view
+## A sidebar view
 
-A SplitView is UIKit's split view controller: its sidebar the first column,
+A SidebarView is UIKit's sidebar view controller: its sidebar the first column,
 its detail the second, a page standing alone in a column under the column's
 own bar. It is never one column. In a narrow room - a phone, upright or on
 its side - the sidebar slides over the detail from the leading edge, the
 detail shaded behind it, opened by the sidebar button UIKit puts on the
 detail's bar or a swipe from the edge and closed by a tap on the shade; in a
 wide room it stands beside the detail. UIKit shows that button unless the
-split view offers none (`displayModeButtonVisibility` `.never`); the swipe
-stays. The split view says it is wide
+sidebar view offers none (`displayModeButtonVisibility` `.never`); the swipe
+stays. The sidebar view says it is wide
 whatever the room (`traitOverrides`), so UIKit never folds it into one
 column, and each column says the room's own width, so the tabs, sheets and
 bars inside stand as a phone's.

@@ -6,10 +6,10 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A container whose size its place decides - a split view's pane, a window's content - giving its child all of it.
+/// A container whose size its place decides - a sidebar view's pane, a window's content - giving its child all of it.
 ///
 /// A change inside a room is laid out inside it: the measurement climb stops
-/// below the room, and nothing around it - a split view item's glass container
+/// below the room, and nothing around it - a sidebar view item's glass container
 /// included - is asked.
 @MainActor
 protocol AppKitRoom: NSView {}

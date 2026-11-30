@@ -35,7 +35,7 @@ pass allocated, and a move or a scale is part of the allocation, so a
 widget left alone would neither travel nor be drawn. The other is the early
 return of an arrangement of the same items - an exit ending changes none,
 so a change of the kept alone holds the children again. There is one
-`setItems`: a scroller, a split view, tabs and a stack of pages set their
+`setItems`: a scroller, a sidebar view, tabs and a stack of pages set their
 own.
 
 ## A place between passes

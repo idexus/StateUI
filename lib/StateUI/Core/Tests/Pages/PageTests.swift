@@ -379,7 +379,7 @@ final class PageTests: XCTestCase {
         let arrangements: [(view: any View, type: NodeType)] = [
             (stack, .navigationStack),
             (TabView([0, 1]) { _ in Plain() }, .tabView),
-            (SplitView { Plain() } detail: { Plain() }.showsSidebar(sidebar.projectedValue), .splitView),
+            (SidebarView { Plain() } detail: { Plain() }.showsSidebar(sidebar.projectedValue), .sidebarView),
         ]
 
         XCTAssertEqual(Set(arrangements.map(\.type)), NodeType.arrangements, "every arrangement is shown")
@@ -454,34 +454,34 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(patch.subtree.map(\.type), [.vStack, .text])
     }
 
-    /// A split view stands as the root of a window or of a sheet: on a stack's page, in a tab or in another split
+    /// A sidebar view stands as the root of a window or of a sheet: on a stack's page, in a tab or in another split
     /// view's detail it is left out, and said so.
-    func testASplitViewStandsOnlyAtTheRootOfAWindowOrASheet() {
+    func testASidebarViewStandsOnlyAtTheRootOfAWindowOrASheet() {
         let heard = Mutex<[String]>([])
         Complaints.route { words in heard.withLock { $0.append(words) } }
         defer { Complaints.route(to: nil) }
         let (path, sheet) = (State<[Int]>([]), State(wrappedValue: true))
-        func split() -> some View { SplitView { Plain() } detail: { Plain() } }
+        func split() -> some View { SidebarView { Plain() } detail: { Plain() } }
         func splits(_ shown: some View) -> Int {
             let window = Node.window(showing: { Node.page(shown) }, session: WindowSession()).built
-            return Renders().render(window).subtree.filter { $0.type == .splitView }.count
+            return Renders().render(window).subtree.filter { $0.type == .sidebarView }.count
         }
 
         XCTAssertEqual(splits(split()), 1, "a window's root")
         XCTAssertEqual(splits(Text("page").sheet(isPresented: sheet.projectedValue) { split() }), 1, "a sheet's root")
         XCTAssertEqual(splits(NavigationStack(path.projectedValue) { split() } destination: { _ in Plain() }), 0)
         XCTAssertEqual(splits(TabView([0]) { _ in split() }), 0)
-        XCTAssertEqual(splits(SplitView { Plain() } detail: { split() }), 1, "the outer one alone")
+        XCTAssertEqual(splits(SidebarView { Plain() } detail: { split() }), 1, "the outer one alone")
         let said = heard.withLock { $0 }.filter { $0.contains("stands as the root of a window or of a sheet") }
         XCTAssertEqual(said.count, 3, "\(said)")
     }
 
-    /// A split view takes of what a view says of its page the ground of its pages and the links its window is
+    /// A sidebar view takes of what a view says of its page the ground of its pages and the links its window is
     /// given: it has no title or icon of its own, so those - written on it, or on a view whose body is one - are said
     /// and left out, where a stack takes them and its pages keep their own.
-    func testASplitViewTakesTheGroundAndTheLinksOfAPageAlone() throws {
+    func testASidebarViewTakesTheGroundAndTheLinksOfAPageAlone() throws {
         struct Split: View {
-            var body: some View { SplitView { Plain().pageTitle("Places") } detail: { Plain() } }
+            var body: some View { SidebarView { Plain().pageTitle("Places") } detail: { Plain() } }
         }
         let heard = Mutex<[String]>([])
         Complaints.route { words in heard.withLock { $0.append(words) } }
@@ -490,7 +490,7 @@ final class PageTests: XCTestCase {
             let window = Node.window(showing: { Node.page(shown) }, session: WindowSession()).built
             return try XCTUnwrap(Renders().render(window).subtree.first { NodeType.arrangements.contains($0.type) })
         }
-        let direct = SplitView { Plain().pageTitle("Places") } detail: { Plain() }
+        let direct = SidebarView { Plain().pageTitle("Places") } detail: { Plain() }
 
         for split in [try root(Split().pageTitle("Mail").pageIcon("mail.png").pageBackground(.red).onLinkOpened { _ in }),
                       try root(direct.pageTitle("Mail").pageBackground(.red).onLinkOpened { _ in })] {
@@ -502,8 +502,8 @@ final class PageTests: XCTestCase {
             XCTAssertEqual(
                 sidebar.properties[PageElementContract.title.token], .string("Places"), "its page keeps its own")
         }
-        // Each said once: on the view whose body is a split view its title and icon, on the split view its title.
-        let said = heard.withLock { $0 }.filter { $0.contains("written on SplitView") }
+        // Each said once: on the view whose body is a sidebar view its title and icon, on the sidebar view its title.
+        let said = heard.withLock { $0 }.filter { $0.contains("written on SidebarView") }
         XCTAssertEqual(said.map { $0.components(separatedBy: " says").first ?? "" },
                        ["IconElement.icon, PageElement.title", "PageElement.title"], "\(heard.withLock { $0 })")
         XCTAssertTrue(said.allSatisfy { $0.contains("takes only the ground of its pages and the links its window is given") })
@@ -741,7 +741,7 @@ final class PageTests: XCTestCase {
 
         let group = content.children[1]
         XCTAssertEqual(group.properties, [
-            "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "pane": SplitPane.sidebar.memberValue,
+            "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "pane": SidebarViewPart.sidebar.memberValue,
             "position": ToolbarPosition.overflow.memberValue, "standsAlone": .bool(true),
         ])
         let item = try XCTUnwrap(group.children.first)

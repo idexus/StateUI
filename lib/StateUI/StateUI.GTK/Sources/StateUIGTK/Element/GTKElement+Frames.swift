@@ -24,11 +24,11 @@ extension GTKElement: ViewFrameReporter {
     }
 
     /// Says where the element stands, where that changed (`MountedElement.reportFrame`); nothing while it stands
-    /// nowhere yet - a split view, where its sidebar stands too.
+    /// nowhere yet - a sidebar view, where its sidebar stands too.
     func reportFrame() {
         guard let host, let numbers = frameNumbers() else { return }
         element.reportFrame(numbers, in: host.runtime)
-        if let split = view as? GTKSplitView { element.reportSidebarOverlays(split.isCollapsed, in: host.runtime) }
+        if let split = view as? GTKSidebarView { element.reportSidebarOverlays(split.isCollapsed, in: host.runtime) }
     }
 }
 

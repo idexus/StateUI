@@ -221,6 +221,9 @@ SearchField
   submitted()
   textChanged()
 Separator
+SidebarView
+  showsSidebar
+  sidebarBackground
 Slider
   maximum
   minimum
@@ -232,9 +235,6 @@ Slider
 Spacer
 Spinner
   isAnimating
-SplitView
-  showsSidebar
-  sidebarBackground
 Stepper
   maximum
   minimum

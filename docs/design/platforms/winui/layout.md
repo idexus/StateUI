@@ -30,7 +30,7 @@ arranges its holder again, and the panel holds it no more.
 
 The trap is the early return of an arrangement of the same items: an exit
 ending changes no item, so a change of the kept alone holds the children
-again. There is one `setItems`: a scroller, a split view and a stack of
+again. There is one `setItems`: a scroller, a sidebar view and a stack of
 pages set their own.
 
 ## Measured every pass

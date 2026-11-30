@@ -71,7 +71,7 @@ private struct Heading: View {
     }
 }
 
-/// A window's stack or, once `split`, its split view, presenting a sheet from the group holding them.
+/// A window's stack or, once `split`, its sidebar view, presenting a sheet from the group holding them.
 private struct StackPresenting: View {
     let shows: Binding<Bool>
     let split: Binding<Bool>
@@ -80,7 +80,7 @@ private struct StackPresenting: View {
     var body: some View {
         Group {
             if split.wrappedValue {
-                SplitView { Text("Sections") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
+                SidebarView { Text("Sections") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
             } else {
                 NavigationStack($path) { Text("Home") } destination: { _ in Text("Next") }
             }
@@ -351,7 +351,7 @@ final class AnchorTests: XCTestCase {
 
         split.wrappedValue = true
         let flipped = renders.revisit(changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(flipped.subtree.first { $0.type == .anchor }?.children.first?.type, .splitView)
+        XCTAssertEqual(flipped.subtree.first { $0.type == .anchor }?.children.first?.type, .sidebarView)
     }
 
     /// What the view a page shows says of the page reaches it through the anchor: each branch's title.

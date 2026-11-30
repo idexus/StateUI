@@ -12,7 +12,7 @@
 # cases, or what every host decides alike - and a host's own where that host's
 # change alone does. A change that proves nothing new raises nothing.
 TextEditor 3
-SplitView 10
+SidebarView 10
 android TextAlignmentElement 2
 appkit TextInput 3
 android TextInput 2
@@ -25,7 +25,7 @@ MenuItem 4
 Window 16
 Scene 4
 Overlay 6
-BarElement 15
+BarElement 16
 android BarElement 2
 NavigationStack 3
 uikit WebView 2
@@ -46,7 +46,7 @@ Image 4
 Page 10
 PageElement 7
 IconElement 2
-BackgroundElement 2
+BackgroundElement 3
 View 51
 RefreshElement 2
 EnabledElement 2
@@ -75,7 +75,7 @@ TextField 6
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 8
+AutomationElement 9
 Layout 10
 PaddingElement 3
 MotionLayout 29
@@ -126,7 +126,7 @@ winui Anchor 2
 winui NavigationStack 2
 winui Page 2
 winui Scene 2
-winui SplitView 2
+winui SidebarView 2
 winui ToolbarButton 2
 winui ToolbarGroup 2
 winui ToolbarToggle 2
@@ -146,3 +146,5 @@ winui IconElement 2
 winui ShortcutElement 2
 winui StyledElement 2
 winui TextElement 2
+
+OpenedLinkElement 2

@@ -273,7 +273,7 @@ let panel = VStack { Text("Saved") }
 A platform with no glass draws the blur as clear as the glass; one that blurs
 nothing, a color of the theme let through as the blur is, the tint over it.
 A state holding a material is a channel: `.background($material)` -
-`.pageBackground($material)`, a split view's `.sidebarBackground($material)`
+`.pageBackground($material)`, a sidebar view's `.sidebarBackground($material)`
 and `.sidebarOverlayBackground($material)` alike - shows each material written into
 the state as it stands, and no body is built again for it; a pair in it
 follows the theme. A color's channel animates the color instead:

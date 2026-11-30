@@ -19,7 +19,7 @@ final class TravelingPropertiesTests: XCTestCase {
         XCTAssertTrue(TravelingProperties.presents(.background, on: .page))
         XCTAssertTrue(TravelingProperties.presents(.geometryTransform, on: .line))
         XCTAssertTrue(TravelingProperties.presents(.x, on: .window))
-        XCTAssertTrue(TravelingProperties.presents(.barBackground, on: .splitView))
+        XCTAssertTrue(TravelingProperties.presents(.barBackground, on: .sidebarView))
         XCTAssertTrue(TravelingProperties.presents(.barForegroundColor, on: .tabView))
 
         XCTAssertFalse(TravelingProperties.presents(.value, on: .stepper))

@@ -176,11 +176,11 @@ extension GTKDriver {
         return innermost
     }
 
-    /// Every page's frame the window shows: a page by itself, a stack's pages, a split view's panes, a sheet's page.
+    /// Every page's frame the window shows: a page by itself, a stack's pages, a sidebar view's panes, a sheet's page.
     func pageBars() -> [GTKPageBars] {
         guard let runtime else { return [] }
         return (runtime.window?.pageBars.map { [$0] } ?? []) + runtime.views(GTKNavigationStackView.self).flatMap(\.pageBars)
-            + runtime.views(GTKSplitView.self).flatMap { [$0.sidebarBars, $0.detailBars].compactMap { $0 } }
+            + runtime.views(GTKSidebarView.self).flatMap { [$0.sidebarBars, $0.detailBars].compactMap { $0 } }
             + runtime.windows.flatMap { $0.sheets.compactMap(\.sheet.frame) }
     }
 }

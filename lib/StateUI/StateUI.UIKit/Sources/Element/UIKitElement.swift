@@ -135,7 +135,7 @@ final class UIKitElement: NativeElement {
         applyProperties(changed: changed)
         if changed.contains(.isPresented) { configurePopover() }
         if changed.contains(.showsSidebarToggle) { offerSidebarToggle() }
-        if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = controller as? UIKitSplitViewController {
+        if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = controller as? UIKitSidebarViewController {
             split.paintsSidebar = element.paintsSidebar
             split.showPageBackgrounds()
         }

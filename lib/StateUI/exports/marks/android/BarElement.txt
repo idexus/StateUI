@@ -4,11 +4,6 @@ NavigationStack.barButtonStyle: – The toolbar's actions keep Android's own loo
 NavigationStack.barForegroundColor: ☑️ The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words.
 NavigationStack.barItemSpacing: – A toolbar's actions stand in Android's own look.
 NavigationStack.barScrollEdge: ✅
-SplitView.barBackground: ☑️ Android blurs nothing behind a view: a blur or glass shows its color.
-SplitView.barButtonStyle: – The toolbar's actions keep Android's own look.
-SplitView.barForegroundColor: ☑️ The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words.
-SplitView.barItemSpacing: – A toolbar's actions stand in Android's own look.
-SplitView.barScrollEdge: ✅
 TabView.barBackground: ☑️ Android blurs nothing behind a view: a blur or glass shows its color.
 TabView.barButtonStyle: – The toolbar's actions keep Android's own look.
 TabView.barForegroundColor: ☑️ The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words.

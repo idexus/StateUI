@@ -8,7 +8,7 @@
 import XCTest
 
 /// The driver reads and chooses a bar's button's menu where the button stands: behind the More of its own page's bar
-/// at the foot, while both pages of a split view show theirs, and behind the shown page's where a stack's pages share
+/// at the foot, while both pages of a sidebar view show theirs, and behind the shown page's where a stack's pages share
 /// it. A host runs in the page, so the suite runs it in a browser (the stateui tool's `WebSuite.inBrowser`).
 @MainActor
 final class WebDriverBarMenuTests: XCTestCase {
@@ -20,7 +20,7 @@ final class WebDriverBarMenuTests: XCTestCase {
         let heard = Received<String>()
         let driver = WebDriver()
         let tree = driver.start(clock: nil, reducesMotion: true) {
-            SplitView {
+            SidebarView {
                 Text("Places").toolbar(.bottom) {
                     ToolbarButton("Sort").onClicked {}.placement(at: .overflow).id("sort")
                         .menu { MenuItem("By name").onClicked { heard.values.append("name") }.id("byName") }

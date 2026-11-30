@@ -5,7 +5,7 @@ import StateUI
 /// this is a view of its own.
 ///
 /// The view a window shows is where an application says what a screenful IS, so everything
-/// about the way the gallery moves lives here: the split view holding the menu and
+/// about the way the gallery moves lives here: the sidebar view holding the menu and
 /// the section, the stack the sections push onto, the tabs that one section is
 /// arranged as, and the page presented over all of it. `GalleryWindow` next door is
 /// then what it should be - the window's state, and the page built from it.
@@ -56,11 +56,11 @@ struct MainPage: View {
 
     // MARK: - What the user is looking at
 
-    /// THE ARRANGEMENT, and it is three ordinary values: a split view holding two
+    /// THE ARRANGEMENT, and it is three ordinary values: a sidebar view holding two
     /// pages, a stack holding an array, a set of tabs holding a selection.
     var body: some View {
         // listing: MainPage.split
-        SplitView {
+        SidebarView {
             MenuPage(
                 catalog: catalog,
                 nav: nav,
@@ -77,13 +77,13 @@ struct MainPage: View {
         // Where the platform places it for the room: a choice closes it
         // over the page and leaves it open beside it.
         .sidebarOverlays(into: nav.$menuOverlays)
-        // Whether the bar offers the menu's button - the Split view
+        // Whether the bar offers the menu's button - the Sidebar view
         // sample's switch takes it away.
         .showsSidebarToggle(nav.$showsMenuButton)
         // listing: end
         // listing: MainPage.bar
         // The gallery's own actions, declared once over every page of the
-        // detail - the part a split view's own stand in unless they say
+        // detail - the part a sidebar view's own stand in unless they say
         // another - together on one background: a page's own stand nearer
         // the title, and these keep their place at the edge. Each wears an
         // icon, which keeps its size on the bar steady; its caption stays
@@ -154,7 +154,7 @@ struct MainPage: View {
         .onChanged(application.info.accentColor) { dress(window) }
         // listing: end
         // listing: MainPage.modal
-        // What is over all of it: a page presented over the split view,
+        // What is over all of it: a page presented over the sidebar view,
         // the stack and the bars alike - while the state says so, the
         // user's dismissal writing it false.
         .sheet(isPresented: nav.$presentsPage) {
@@ -164,7 +164,7 @@ struct MainPage: View {
     }
 
     // listing: MainPage.detail
-    /// The other half of the split view: the section, arranged the way that section
+    /// The other half of the sidebar view: the section, arranged the way that section
     /// wants to be.
     ///
     /// Almost always a STACK - a `NavigationStack` over the path, with the

@@ -7,7 +7,7 @@ What hears the links its window is given: a link opened into the application - o
 ```swift
 @State var opened = ""
 
-SplitView {
+SidebarView {
     Text("Notes")
 } detail: {
     Text(opened)
@@ -15,7 +15,7 @@ SplitView {
 .onLinkOpened { address in opened = address }
 ```
 
-Worn by: [NavigationStack](../NavigationStack.md) · [Page](../Page.md) · [SplitView](../SplitView.md) · [TabView](../TabView.md)
+Worn by: [NavigationStack](../NavigationStack.md) · [Page](../Page.md) · [SidebarView](../SidebarView.md) · [TabView](../TabView.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/OpenedLinkElementContract.swift`.
 

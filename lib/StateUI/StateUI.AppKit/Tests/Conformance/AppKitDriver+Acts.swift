@@ -42,7 +42,7 @@ extension AppKitDriver {
         case (.pressKeys(let shortcut), _): try pressKeys(shortcut, on: element, view)
         case (.toggle, let toggle as AppKitSwitchView): _ = toggle.control.accessibilityPerformPress()
         case (.toggle, let check as AppKitCheckBoxView): check.performClick(nil)
-        case (.toggle, let split as AppKitSplitView): split.toggleForTesting()
+        case (.toggle, let split as AppKitSidebarView): split.toggleForTesting()
         case (.slide(let value), let slider as AppKitSliderView):
             slider.doubleValue = value
             slider.sendAction(slider.action, to: slider.target)

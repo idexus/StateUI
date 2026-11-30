@@ -328,7 +328,7 @@ its place, chosen once as it is placed.
 
 ## A sidebar sliding
 
-A host whose toolkit moves a split view's pane by itself - the detail beside it
+A host whose toolkit moves a sidebar view's pane by itself - the detail beside it
 laid out once at its end width - slides the sidebar on the runtime's frames
 instead (`SidebarSlides`): how far it has come, 0 hidden and 1 shown, over
 320 milliseconds - the Web's columns' time - slowing as it arrives either

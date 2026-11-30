@@ -49,7 +49,7 @@ final class WinUIWindowController {
         let changes = shownWindow.show(element, in: runtime.sessionPhases)
         stand(changes)
         // The sidebars over the detail stand on the window's background too; the sheets do as they are shown.
-        if changes.traits != nil { for split in element.splitViews { split.winUI.groundSidebar() } }
+        if changes.traits != nil { for split in element.sidebarViews { split.winUI.groundSidebar() } }
         if let (_, arrangement) = changes.arrangement { window.show(arrangement?.winUI.view) }
         showSheets(shownWindow.sheets, in: runtime)
         if let overlays = changes.overlays { window.showOverlays(overlays.compactMap(\.winUI.view)) }
@@ -158,7 +158,7 @@ final class WinUIWindowController {
                 if let element, let stack { runtime.goBack(.pop(stack), in: element) }
             })
         }
-        if composed.showsSidebarToggle, let split = composed.splitView {
+        if composed.showsSidebarToggle, let split = composed.sidebarView {
             chrome.sidebarToggle = { [weak split] in
                 guard let split else { return }
                 split.winUI.changeSidebarVisibility(to: !split.sidebarIsVisible)
@@ -170,7 +170,7 @@ final class WinUIWindowController {
         chrome.overflow = composed.actions.overflowSections.map { $0.map(Self.action) }
         // The sidebar's part stands on the head of its pane, as a Windows application's navigation pane holds its
         // commands.
-        (composed.splitView?.winUI.view as? WinUISplitView)?.sidebar.showActions(
+        (composed.sidebarView?.winUI.view as? WinUISidebarView)?.sidebar.showActions(
             leading: composed.sidebarActions.start.map { $0.map(Self.action) },
             trailing: composed.sidebarActions.end.map { $0.map(Self.action) },
             overflow: composed.sidebarActions.overflowSections.map { $0.map(Self.action) })
@@ -223,7 +223,7 @@ final class WinUIWindowController {
     }
 
     /// The tabs the window shows - the visible tabbed view's, where its tabs stand in the window and no heading
-    /// stands over them - and the split view whose detail they stand across, if any.
+    /// stands over them - and the sidebar view whose detail they stand across, if any.
     private var windowTabs: WinUIWindowTabs? {
         guard let tabbed = shownWindow.arrangement?.visibleTabView, tabbed.tabsStandInWindow,
               let tabs = tabbed.winUI.view as? WinUITabView, !tabs.showsOwnRow
@@ -231,7 +231,7 @@ final class WinUIWindowController {
 
         return WinUIWindowTabs(
             tabs: tabs.tabs, selected: tabs.shownIndex, select: { [weak tabs] index in tabs?.selectByUser(index) },
-            split: tabbed.parent?.enclosing(type: .splitView)?.winUI.view as? WinUISplitView)
+            split: tabbed.parent?.enclosing(type: .sidebarView)?.winUI.view as? WinUISidebarView)
     }
 
     /// The page's corner in the window, in DIPs: where content stands clear of the window's chrome.

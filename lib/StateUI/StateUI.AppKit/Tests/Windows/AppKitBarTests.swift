@@ -239,10 +239,10 @@ final class AppKitBarTests: XCTestCase {
         XCTAssertEqual(line()?.isHidden, false, "a line for the hard one")
     }
 
-    /// A split view declaring the bar keeps its sidebar, its stack and a scroll view in the stack inside the native
+    /// A sidebar view declaring the bar keeps its sidebar, its stack and a scroll view in the stack inside the native
     /// content.
     @MainActor
-    func testASplitViewDeclaringTheBarKeepsItsScrollInsideNativeContent() throws {
+    func testASidebarViewDeclaringTheBarKeepsItsScrollInsideNativeContent() throws {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { host.finish() }
 
@@ -250,7 +250,7 @@ final class AppKitBarTests: XCTestCase {
 
         let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
-        let flyout = try XCTUnwrap(host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+        let flyout = try XCTUnwrap(host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         let scroll = try XCTUnwrap(host.viewForTesting(id: .named("scroll")) as? AppKitScrollView)
         content.layoutSubtreeIfNeeded()
 
@@ -307,7 +307,7 @@ private extension AppKitBarTests {
         [PageElementContract.title.token: .string(title), .icon: .string("notes.png")]
     }
 
-    /// A window whose page is a split view declaring `bar`: a menu saying `menu` of itself beside a stack over a long
+    /// A window whose page is a sidebar view declaring `bar`: a menu saying `menu` of itself beside a stack over a long
     /// scrolling page.
     func flyoutTree(_ bar: [PropertyKey: MemberValue], menu said: [PropertyKey: MemberValue] = [:]) -> HostPatch {
         let rows = (0..<30).map { index -> HostPatch in
@@ -332,7 +332,7 @@ private extension AppKitBarTests {
         menu.properties = said
         menu.children = .arranged([menuLabel])
 
-        var flyout = HostPatch(id: .named("flyout"), type: .splitView)
+        var flyout = HostPatch(id: .named("flyout"), type: .sidebarView)
         flyout.properties = bar
         flyout.children = .arranged([menu, navigation])
 

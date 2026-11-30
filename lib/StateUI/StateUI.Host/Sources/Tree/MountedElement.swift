@@ -314,7 +314,7 @@
         native.invalidateMeasurements()
     }
 
-    /// Where a split view last said its sidebar stands, and onto which state; nil before it said.
+    /// Where a sidebar view last said its sidebar stands, and onto which state; nil before it said.
     var reportedOverlays: (attachment: HostStateAttachment, over: Bool)?
 
     /// A drag between views over the element's view, as the element tells it.
@@ -787,7 +787,7 @@
     var held: [MountedElement] { children + slots }
 
     /// The arrangements of pages, which keep their slots apart from their pages.
-    private static let arrangements: Set<NodeType> = [.navigationStack, .tabView, .splitView]
+    private static let arrangements: Set<NodeType> = [.navigationStack, .tabView, .sidebarView]
 
     /// Puts a grid's or a ZStack's children in the order they are drawn: by `zIndex`, ties in the order
     /// written. Answers whether the order moved.

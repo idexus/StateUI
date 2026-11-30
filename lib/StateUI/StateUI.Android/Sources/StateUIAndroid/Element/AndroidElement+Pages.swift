@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Pages and their arrangements: a stack's bar, a tabbed view's row and a split view's drawer kept with the tree, and
+/// Pages and their arrangements: a stack's bar, a tabbed view's row and a sidebar view's drawer kept with the tree, and
 /// the user's choices on them handed to the host layer, which tells the pages and the states.
 /// Design: docs/design/platforms/android/pages.md
 extension AndroidElement {
@@ -13,20 +13,20 @@ extension AndroidElement {
         (view as? AndroidTabView)?.selection.selected
     }
 
-    /// Whether a split view's sidebar shows on screen.
+    /// Whether a sidebar view's sidebar shows on screen.
     var showsSidebar: Bool? {
-        (view as? AndroidSplitView)?.isPresented
+        (view as? AndroidSidebarView)?.isPresented
     }
 
-    /// Keeps an arrangement's own parts with the tree: a stack's bar, a tabbed view's row, a split view's sidebar.
+    /// Keeps an arrangement's own parts with the tree: a stack's bar, a tabbed view's row, a sidebar view's sidebar.
     func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .navigationStack:
             refreshBar()
         case .tabView:
             refreshTabs()
-        case .splitView:
-            guard let split = view as? AndroidSplitView else { return }
+        case .sidebarView:
+            guard let split = view as? AndroidSidebarView else { return }
             split.onScrimTapped = { [weak self] in self?.changeSidebarVisibility(to: false) }
             split.onAdapted = { [weak self] in
                 self?.sidebarShown(true)
@@ -46,10 +46,10 @@ extension AndroidElement {
         if type != .page, NodeType.pageTypes.contains(type), !changed.isDisjoint(with: Self.barValues) { refreshBars() }
     }
 
-    /// Stands a split view's sidebar on its materials - Android blurs nothing behind a view, so a blur stands as its
+    /// Stands a sidebar view's sidebar on its materials - Android blurs nothing behind a view, so a blur stands as its
     /// color.
     func groundSidebar() {
-        guard let split = view as? AndroidSplitView else { return }
+        guard let split = view as? AndroidSidebarView else { return }
         let color = { (over: Bool) in
             self.element.sidebarMaterial(over: over).painted.flatMap { HostBrush($0).firstColor }.flatMap(AndroidView.argb)
         }
@@ -92,8 +92,8 @@ extension AndroidElement {
     /// The way back a sidebar offers before any other: where it slides over the page and shows, it closes.
     var drawerBack: (() -> Void)? {
         switch type {
-        case .splitView:
-            if let split = view as? AndroidSplitView, split.overlays, split.isPresented {
+        case .sidebarView:
+            if let split = view as? AndroidSidebarView, split.overlays, split.isPresented {
                 return { [weak self] in self?.changeSidebarVisibility(to: false) }
             }
             return arranged.dropFirst().first?.drawerBack
@@ -103,10 +103,10 @@ extension AndroidElement {
         }
     }
 
-    /// The user showed or hid a split view's sidebar: it shows as they said, and the host layer tells its page and
+    /// The user showed or hid a sidebar view's sidebar: it shows as they said, and the host layer tells its page and
     /// the state.
     func changeSidebarVisibility(to presented: Bool) {
-        guard type == .splitView, let split = view as? AndroidSplitView, split.isPresented != presented else { return }
+        guard type == .sidebarView, let split = view as? AndroidSidebarView, split.isPresented != presented else { return }
 
         split.present(presented)
         sidebarShown(presented)
@@ -126,7 +126,7 @@ extension AndroidElement {
     /// back or to the sidebar, the page's actions in their order, and the menus its path declares behind the overflow.
     /// Design: docs/design/platforms/android/pages.md#the-bar
     func refreshBar() {
-        if type == .splitView {
+        if type == .sidebarView {
             refreshSidebarBar()
             return refreshDetailBar()
         }
@@ -142,7 +142,7 @@ extension AndroidElement {
         content.foreground = BandTextColor.color(on: colors.background, written: colors.foreground)
         let items = Self.fill(&content, with: page?.chromeActions ?? ChromeActions(), menus: page?.chromeMenus.menus ?? [])
         // The sidebar's toggle first while the sidebar does not stand beside the detail shown, then the way back -
-        // where the split view offers the toggle.
+        // where the sidebar view offers the toggle.
         // Design: docs/design/platforms/android/pages.md#the-bar
         let way: AndroidBarView.Navigation =
             element.visibleBackStack === element ? .back : element.offersClose ? .close : .none
@@ -223,17 +223,17 @@ extension AndroidElement {
         case .close: if let way = element.closingItsSheet { host?.goBack(way) }
         case .sidebar:
             guard let split = enclosingSplit else { return }
-            split.changeSidebarVisibility(to: (split.view as? AndroidSplitView)?.isPresented != true)
+            split.changeSidebarVisibility(to: (split.view as? AndroidSidebarView)?.isPresented != true)
         case .none: break
         }
     }
 
-    /// Shows on a split view's sidebar its own bar: the title area its page names the application with - its title,
+    /// Shows on a sidebar view's sidebar its own bar: the title area its page names the application with - its title,
     /// else the application's name, and its picture as the mark - in the colors its path declares,
-    /// the toggle hiding the sidebar, where the split view offers it, and the actions of the sidebar's part last.
-    /// Design: docs/design/platforms/android/pages.md#a-split-view
+    /// the toggle hiding the sidebar, where the sidebar view offers it, and the actions of the sidebar's part last.
+    /// Design: docs/design/platforms/android/pages.md#a-sidebar-view
     private func refreshSidebarBar() {
-        guard let split = view as? AndroidSplitView, let page = element.sidebarPage else { return }
+        guard let split = view as? AndroidSidebarView, let page = element.sidebarPage else { return }
         let area = page.titleArea(applicationName: host?.runtime.core.applicationName ?? "")
         let colors = page.barColors
 
@@ -250,12 +250,12 @@ extension AndroidElement {
         bar.onEndButton = { [weak self] in self?.changeSidebarVisibility(to: false) }
     }
 
-    /// Shows on a split view's detail page its own bar, as a stack's top page's: its title or the view standing in for
+    /// Shows on a sidebar view's detail page its own bar, as a stack's top page's: its title or the view standing in for
     /// it, its colors, the actions of the detail's part and its menus, and first the sidebar's
-    /// toggle while the sidebar does not stand beside it, where the split view offers it.
-    /// Design: docs/design/platforms/android/pages.md#a-split-view
+    /// toggle while the sidebar does not stand beside it, where the sidebar view offers it.
+    /// Design: docs/design/platforms/android/pages.md#a-sidebar-view
     private func refreshDetailBar() {
-        guard let split = view as? AndroidSplitView, split.framesDetail,
+        guard let split = view as? AndroidSidebarView, split.framesDetail,
               let page = arranged.dropFirst().first?.element
         else { return }
         let colors = page.barColors
@@ -274,14 +274,14 @@ extension AndroidElement {
         bar.showTitleView(page.chromeTitleView?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.onNavigation = { [weak self] in
-            guard let self, let split = view as? AndroidSplitView else { return }
+            guard let self, let split = view as? AndroidSidebarView else { return }
             changeSidebarVisibility(to: !split.isPresented)
         }
     }
 
-    /// Whether this split view's sidebar shows beside its detail, its toggle on its own bar.
+    /// Whether this sidebar view's sidebar shows beside its detail, its toggle on its own bar.
     private var sidebarStandsBeside: Bool {
-        (view as? AndroidSplitView).map { !$0.overlays && $0.isPresented } ?? false
+        (view as? AndroidSidebarView).map { !$0.overlays && $0.isPresented } ?? false
     }
 
     /// Shows the edge the bar over a page stands at while its rows go on past the bar's foot, as its path declares it.
@@ -312,11 +312,11 @@ extension AndroidElement {
         arranged.forEach { $0.refreshBars() }
     }
 
-    /// The split view whose detail this arrangement stands in, through any stack or tab on the way.
+    /// The sidebar view whose detail this arrangement stands in, through any stack or tab on the way.
     private var enclosingSplit: AndroidElement? {
         var child: AndroidElement = self
         while let parent = child.element.placingParent?.android {
-            if parent.type == .splitView { return parent.arranged.first === child ? nil : parent }
+            if parent.type == .sidebarView { return parent.arranged.first === child ? nil : parent }
             guard NodeType.pageTypes.contains(parent.type) else { return nil }
             child = parent
         }

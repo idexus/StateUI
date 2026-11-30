@@ -110,20 +110,20 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         wash = (laid, brush)
     }
 
-    /// The split view's material for the place its sidebar page stands in, and whether that is over the detail; nil
+    /// The sidebar view's material for the place its sidebar page stands in, and whether that is over the detail; nil
     /// for a page that is no sidebar.
     /// Design: docs/design/host/pages.md#a-sidebars-material
     private func sidebarMaterial(of element: MountedElement?) -> (material: HostMaterial, over: Bool)? {
-        guard let element, let split = element.placingParent, split.type == .splitView,
+        guard let element, let split = element.placingParent, split.type == .sidebarView,
               split.arrangedChildren.first === element,
-              let controller = splitViewController as? UIKitSplitViewController
+              let controller = splitViewController as? UIKitSidebarViewController
         else { return nil }
         return (split.sidebarMaterial(over: controller.overlays), controller.overlays)
     }
 
-    /// The color a sidebar page stands on: its material's - over the detail, the window's ground where the split view
+    /// The color a sidebar page stands on: its material's - over the detail, the window's ground where the sidebar view
     /// says none (`sidebarMaterial(over:)`) - else over the detail the system's background; nil beside the detail
-    /// where the split view says nothing.
+    /// where the sidebar view says nothing.
     private static func ground(of sidebar: (material: HostMaterial, over: Bool)) -> UIColor? {
         sidebar.material.painted.flatMap { HostBrush($0).firstColor }.flatMap(UIColor.init(stateUI:))
             ?? (sidebar.over ? .systemBackground : nil)
@@ -131,7 +131,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
 
     /// Lays `material`'s blur or glass under what the page shows - a blur's tint washed over it, glass tinted in
     /// itself - or takes it away for nil.
-    /// Design: docs/design/platforms/uikit/pages.md#a-split-view
+    /// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
     private func showGround(_ material: HostMaterial?) {
         guard let material else {
             ground?.view.removeFromSuperview()
@@ -168,7 +168,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
 
     /// How far the page's room stands from its leading edge while a sidebar slides beside it - as far as the sidebar
     /// has come - in place of the safe area UIKit gives at once for where the sidebar is going; nil for none.
-    /// Design: docs/design/platforms/uikit/pages.md#a-split-view
+    /// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
     var slidingInset: CGFloat? {
         didSet { if slidingInset != oldValue { view.setNeedsLayout() } }
     }
@@ -188,7 +188,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         return insets
     }
 
-    /// Whether a split view's sidebar stands beside this page - in its detail - rather than over it, or slides so.
+    /// Whether a sidebar view's sidebar stands beside this page - in its detail - rather than over it, or slides so.
     private var standsBesideASidebar: Bool {
         guard let split = splitViewController, let detail = split.viewController(for: .secondary),
               slidingInset != nil || [.oneBesideSecondary, .twoBesideSecondary].contains(split.displayMode)

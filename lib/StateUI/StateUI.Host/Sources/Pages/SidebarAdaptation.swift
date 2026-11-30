@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 
-/// A split view's one adaptation, the same on every host: first given room at least as wide as the platform's own
+/// A sidebar view's one adaptation, the same on every host: first given room at least as wide as the platform's own
 /// breakpoint, it shows its sidebar, said as the user's; after that the user and the application decide. A host
 /// whose toolkit places no sidebar by width of itself places it by `place`.
 /// Design: docs/design/host/pages.md#a-sidebar-on-the-first-room
@@ -16,10 +16,10 @@
     /// No room given yet.
     public init() {}
 
-    /// Whether the first room has decided: a host measures the split view's room for it no more.
+    /// Whether the first room has decided: a host measures the sidebar view's room for it no more.
     public var decided: Bool { adapted }
 
-    /// The split view is given `width`, its sidebar `shown` or not: whether it shows the sidebar now. Only the first
+    /// The sidebar view is given `width`, its sidebar `shown` or not: whether it shows the sidebar now. Only the first
     /// room wider than nothing decides.
     public mutating func room(_ width: Double, breakpoint: Double, shown: Bool) -> Bool {
         guard !adapted, width > 0 else { return false }

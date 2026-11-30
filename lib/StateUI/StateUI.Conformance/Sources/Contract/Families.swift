@@ -63,7 +63,7 @@
         SceneFamily.self,
         TextSpanFamily.self,
         TextSpansFamily.self,
-        SplitViewFamily.self,
+        SidebarViewFamily.self,
         TabViewFamily.self,
         TitleViewFamily.self,
         ToolbarButtonFamily.self,

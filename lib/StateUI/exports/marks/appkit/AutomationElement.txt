@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 9.1
 Button.accessibilityIdentifier: ✅
 Canvas.accessibilityIdentifier: ✅
 Capsule.accessibilityIdentifier: ✅
@@ -26,10 +26,10 @@ Rectangle.accessibilityIdentifier: ✅
 ScrollView.accessibilityIdentifier: ✅
 SearchField.accessibilityIdentifier: ✅
 Separator.accessibilityIdentifier: ✅
+SidebarView.accessibilityIdentifier: ✅
 Slider.accessibilityIdentifier: ✅
 Spacer.accessibilityIdentifier: ✅
 Spinner.accessibilityIdentifier: ✅
-SplitView.accessibilityIdentifier: ✅
 Stepper.accessibilityIdentifier: ✅
 Surface.accessibilityIdentifier: ✅
 Switch.accessibilityIdentifier: ✅

@@ -111,14 +111,14 @@ it always was, with no surface.
 
 ## A sidebar's material
 
-A split view's sidebar is AppKit's own sidebar item, on the system's sidebar
-material. The material its split view says for it beside the detail
+A sidebar view's sidebar is AppKit's own sidebar item, on the system's sidebar
+material. The material its sidebar view says for it beside the detail
 (`sidebarBackground`) stands in its pane as a layout's box does - a color on
 the pane's layer, a blur or glass a view of its own under the page - over
 the system's. A Mac sidebar never slides over the detail: a window too narrow
 for both hides it, so the overlay material is never shown.
 
-Each pane of a split view is a room, as the window is: the window's title bar
+Each pane of a sidebar view is a room, as the window is: the window's title bar
 and toolbar stand over the top of both - the sidebar spans the title bar -
 and its column's content stands clear of them, or under them on the edges
 its visible page's own layout ignores, by the host layer's rule

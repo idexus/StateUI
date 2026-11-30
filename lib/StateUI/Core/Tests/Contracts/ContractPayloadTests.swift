@@ -100,7 +100,7 @@ final class ContractPayloadTests: XCTestCase {
         check(PressElementContract.released)
         check(PressElementContract.pressed)
         check(RangeElementContract.valueChanged, [.number(0.5)])
-        check(SplitViewContract.showsSidebarChanged, [.bool(false)])
+        check(SidebarViewContract.showsSidebarChanged, [.bool(false)])
         check(RangeElementContract.valueChanged, [.number(3)])
         check(ToggleElementContract.toggled, [.bool(true)])
         check(TabViewContract.selectedTabChanged, [.number(1)])

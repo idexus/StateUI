@@ -304,7 +304,7 @@ namespace stateui {
     /// The edges of a sheet's head, beside its title.
     ActionEdges sheetActionEdges(controls::Grid const &sheet);
 
-    /// The edges of the head of a split view's pane, over its sidebar page.
+    /// The edges of the head of a sidebar view's pane, over its sidebar page.
     ActionEdges paneActionEdges(controls::SplitView const &split);
 
     /// The edges of a page's bar at its foot.

@@ -76,8 +76,8 @@ extension AndroidDriver {
         }
     }
 
-    /// Whether the split view's sidebar's own bar shows the toggle at its end.
-    static func sidebarBarOffersToggle(_ split: AndroidSplitView) -> Bool {
+    /// Whether the sidebar view's sidebar's own bar shows the toggle at its end.
+    static func sidebarBarOffersToggle(_ split: AndroidSidebarView) -> Bool {
         Java.callStaticBool(testBars, barEndButton, .object(split.drawer.bar.reference))
     }
 

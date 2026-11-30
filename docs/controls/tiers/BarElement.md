@@ -20,7 +20,7 @@ struct MainPage: View {
 }
 ```
 
-Worn by: [NavigationStack](../NavigationStack.md) · [SplitView](../SplitView.md) · [TabView](../TabView.md)
+Worn by: [NavigationStack](../NavigationStack.md) · [SidebarView](../SidebarView.md) · [TabView](../TabView.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/BarElementContract.swift`.
 

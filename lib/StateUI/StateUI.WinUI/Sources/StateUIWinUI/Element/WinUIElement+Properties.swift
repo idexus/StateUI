@@ -41,7 +41,7 @@ extension WinUIElement {
         case .popover: return WinUIPopoverView()
         case .navigationStack:
             return WinUINavigationStackView(reducesMotion: { [weak host] in host?.runtime.reducesMotion() ?? false })
-        case .splitView: return WinUISplitView()
+        case .sidebarView: return WinUISidebarView()
         case .tabView: return WinUITabView()
         default: return WinUIUnsupportedView(type)
         }
@@ -79,7 +79,7 @@ extension WinUIElement {
             case .tooltip: view.setTooltip(element.string(.tooltip))
             case .background:
                 view.setBackground(HostMaterial(element.drawnBackground).painted)
-                (parent?.view as? WinUISplitView)?.paintPane()
+                (parent?.view as? WinUISidebarView)?.paintPane()
             default: break
             }
         }

@@ -69,7 +69,7 @@
         case .progressBar:
             return property == .progress
 
-        case .navigationStack, .tabView, .splitView:
+        case .navigationStack, .tabView, .sidebarView:
             return barProperties.contains(property)
 
         case .rectangle:

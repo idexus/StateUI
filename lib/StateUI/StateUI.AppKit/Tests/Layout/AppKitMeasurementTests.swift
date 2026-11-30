@@ -299,7 +299,7 @@ final class AppKitMeasurementTests: XCTestCase {
 
     /// A change inside a pane is laid out inside it: a pane gives its page all
     /// of its room, so neither the pane nor anything around it is asked. A
-    /// label's report that reached a split view item's glass container held
+    /// label's report that reached a sidebar view item's glass container held
     /// every scroll event of the Gallery ~90 ms.
     @MainActor
     func testAChangeInsideAPaneIsLaidOutInsideIt() {

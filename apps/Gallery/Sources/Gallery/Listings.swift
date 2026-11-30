@@ -8065,7 +8065,7 @@ enum Listings {
         "MainPage.bar": #"""
         // Sources/Gallery/MainPage.swift
         // The gallery's own actions, declared once over every page of the
-        // detail - the part a split view's own stand in unless they say
+        // detail - the part a sidebar view's own stand in unless they say
         // another - together on one background: a page's own stand nearer
         // the title, and these keep their place at the edge. Each wears an
         // icon, which keeps its size on the bar steady; its caption stays
@@ -8119,7 +8119,7 @@ enum Listings {
         """#,
         "MainPage.detail": #"""
         // Sources/Gallery/MainPage.swift
-        /// The other half of the split view: the section, arranged the way that section
+        /// The other half of the sidebar view: the section, arranged the way that section
         /// wants to be.
         ///
         /// Almost always a STACK - a `NavigationStack` over the path, with the
@@ -8168,7 +8168,7 @@ enum Listings {
         """#,
         "MainPage.modal": #"""
         // Sources/Gallery/MainPage.swift
-        // What is over all of it: a page presented over the split view,
+        // What is over all of it: a page presented over the sidebar view,
         // the stack and the bars alike - while the state says so, the
         // user's dismissal writing it false.
         .sheet(isPresented: nav.$presentsPage) {
@@ -8186,7 +8186,7 @@ enum Listings {
         """#,
         "MainPage.split": #"""
         // Sources/Gallery/MainPage.swift
-        SplitView {
+        SidebarView {
             MenuPage(
                 catalog: catalog,
                 nav: nav,
@@ -8203,7 +8203,7 @@ enum Listings {
         // Where the platform places it for the room: a choice closes it
         // over the page and leaves it open beside it.
         .sidebarOverlays(into: nav.$menuOverlays)
-        // Whether the bar offers the menu's button - the Split view
+        // Whether the bar offers the menu's button - the Sidebar view
         // sample's switch takes it away.
         .showsSidebarToggle(nav.$showsMenuButton)
         """#,
@@ -8552,7 +8552,7 @@ enum Listings {
             /// `WindowPhaseLog` this page holds, as the window's phase moves.
             let log: WindowLog
 
-            /// Whether the row that is hidden by default is listed - the Split view sample
+            /// Whether the row that is hidden by default is listed - the Sidebar view sample
             /// writes it, and here it is an `if` around the row.
             let listsHiddenRow: Bool
 
@@ -12280,15 +12280,15 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Text("Open the split view, hide its sidebar and press 3.")
+                Text("Open the sidebar view, hide its sidebar and press 3.")
 
-                Button("Open the split view")
+                Button("Open the sidebar view")
                     .onClicked { open = true }
 
                 Text("Last pressed: \(last)")
             }
             .sheet(isPresented: $open) {
-                SplitView {
+                SidebarView {
                     VStack {
                         Button("The sidebar's 3")
                             .keyboardShortcut("3", modifiers: [])
@@ -12311,6 +12311,42 @@ enum Listings {
                     .pageTitle("Detail")
                 }
                 .showsSidebar($showsSidebar)
+            }
+        }
+        """#,
+        "SidebarViewSample": #"""
+        // Sources/Samples/Navigation/SidebarViewSample.swift
+        /// Where the gallery is: this sample opens and closes the menu, and sends
+        /// the user to the section the menu does not always list.
+        let nav: Navigation
+
+        var body: some View {
+            VStack {
+                Text("Open the menu - every row in it a view - and narrow the window to lay it over the page.")
+
+                SwitchRow("Menu open", nav.$menuOpen)
+                    .horizontalAlignment(.center)
+
+                SwitchRow("Menu button", nav.$showsMenuButton)
+                    .horizontalAlignment(.center)
+
+                // Where the platform places the menu for the room, as the split
+                // view writes it.
+                Text(nav.menuOverlays ? "The menu lies over the page" : "The menu stands beside the page")
+                    .horizontalAlignment(.center)
+
+                HStack {
+                    Switch(nav.$listsHiddenRow)
+
+                    Text(nav.listsHiddenRow
+                        ? "The menu lists \"Not in the list\""
+                        : "The menu does not list it")
+                        .verticalAlignment(.center)
+                }
+
+                Button("Go there anyway")
+                    .horizontalAlignment(.center)
+                    .onClicked { nav.open(.hidden) }
             }
         }
         """#,
@@ -12440,42 +12476,6 @@ enum Listings {
                 Switch("Working", isOn: $loading)
                     .horizontalAlignment(.center)
 
-            }
-        }
-        """#,
-        "SplitViewSample": #"""
-        // Sources/Samples/Navigation/SplitViewSample.swift
-        /// Where the gallery is: this sample opens and closes the menu, and sends
-        /// the user to the section the menu does not always list.
-        let nav: Navigation
-
-        var body: some View {
-            VStack {
-                Text("Open the menu - every row in it a view - and narrow the window to lay it over the page.")
-
-                SwitchRow("Menu open", nav.$menuOpen)
-                    .horizontalAlignment(.center)
-
-                SwitchRow("Menu button", nav.$showsMenuButton)
-                    .horizontalAlignment(.center)
-
-                // Where the platform places the menu for the room, as the split
-                // view writes it.
-                Text(nav.menuOverlays ? "The menu lies over the page" : "The menu stands beside the page")
-                    .horizontalAlignment(.center)
-
-                HStack {
-                    Switch(nav.$listsHiddenRow)
-
-                    Text(nav.listsHiddenRow
-                        ? "The menu lists \"Not in the list\""
-                        : "The menu does not list it")
-                        .verticalAlignment(.center)
-                }
-
-                Button("Go there anyway")
-                    .horizontalAlignment(.center)
-                    .onClicked { nav.open(.hidden) }
             }
         }
         """#,

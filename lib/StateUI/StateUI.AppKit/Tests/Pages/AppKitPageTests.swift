@@ -173,11 +173,11 @@ final class AppKitPageTests: XCTestCase {
             srgbRed: 51 / 255, green: 179 / 255, blue: 230 / 255, alpha: 1))
     }
 
-    /// In a split view the bars' color paints the window's band, under the
+    /// In a sidebar view the bars' color paints the window's band, under the
     /// sidebar's glass, and the detail's, which the pane under the bars
     /// paints; the sidebar keeps its own glass.
     @MainActor
-    func testAWrittenBarColorPaintsTheBandsUnderTheSplitView() throws {
+    func testAWrittenBarColorPaintsTheBandsUnderTheSidebarView() throws {
         let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
@@ -195,7 +195,7 @@ final class AppKitPageTests: XCTestCase {
         let window = try XCTUnwrap(controller.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
         let split = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         XCTAssertTrue(window.titlebarAppearsTransparent)
         XCTAssertEqual(split.detailBarBrushForTesting.color, NSColor(
             srgbRed: 54 / 255, green: 42 / 255, blue: 86 / 255, alpha: 1))
@@ -225,7 +225,7 @@ final class AppKitPageTests: XCTestCase {
         let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
         let split = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         content.layoutSubtreeIfNeeded()
         XCTAssertEqual(split.detailBarBrushForTesting, content.barBrush, "one brush, the window's and the detail's")
 
@@ -327,7 +327,7 @@ final class AppKitPageTests: XCTestCase {
         let window = try XCTUnwrap(host.windowsForTesting.first?.window)
         let content = try XCTUnwrap(window.contentView as? AppKitWindowContentView)
         let split = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         let color = NSColor(srgbRed: 54 / 255, green: 42 / 255, blue: 86 / 255, alpha: 1)
         XCTAssertEqual(window.backgroundColor, .clear, "the material shows around the sidebar")
         XCTAssertEqual(split.detailBarBrushForTesting.color, color, "the detail's bar wears the color")
@@ -336,8 +336,8 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertNotNil(content.materialForTesting)
         content.layoutSubtreeIfNeeded()
         let order = content.subviews.map { String(describing: type(of: $0)) }
-        XCTAssertEqual(order.prefix(3), ["AppKitMaterialView", "AppKitBandView", "AppKitSplitView"],
-                       "the material, the band over it, the split view over both")
+        XCTAssertEqual(order.prefix(3), ["AppKitMaterialView", "AppKitBandView", "AppKitSidebarView"],
+                       "the material, the band over it, the sidebar view over both")
 
         host.applyForTesting(windowTree(flyout(
             presented: true,
@@ -351,7 +351,7 @@ final class AppKitPageTests: XCTestCase {
     }
 
     /// On a translucent window the material lies under the whole window,
-    /// untinted, and a window with no split view paints its bars' band over
+    /// untinted, and a window with no sidebar view paints its bars' band over
     /// it.
     @MainActor
     func testATranslucentWindowsMaterialStaysTheSystems() throws {
@@ -437,7 +437,7 @@ final class AppKitPageTests: XCTestCase {
         window.contentView?.layoutSubtreeIfNeeded()
 
         let split = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         let panes = split.splitController.splitViewItems.map(\.viewController.view)
         let sidebar = panes[0].convert(panes[0].bounds, to: nil)
         let detail = try XCTUnwrap(panes[1] as? AppKitPaneView)
@@ -456,7 +456,7 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertGreaterThan(sidebar.minX, 0, "the sidebar floats in the window's margin")
     }
 
-    /// A page in a split view's column stands clear of the window's bar over its pane, and under it where its own
+    /// A page in a sidebar view's column stands clear of the window's bar over its pane, and under it where its own
     /// layout ignores the safe area - as a window's page does.
     @MainActor
     func testAColumnsPageRunsUnderTheBarWhereItIgnoresTheSafeArea() throws {
@@ -503,7 +503,7 @@ final class AppKitPageTests: XCTestCase {
 
     /// A tabbed view on the window's page path shows its tabs in a row
     /// beneath the window's toolbar - beneath the title bar where there is no
-    /// split view - one select-one segmented control sharing the width
+    /// sidebar view - one select-one segmented control sharing the width
     /// equally, and none on its content, where nothing is painted. Choosing in
     /// the row is the user choosing.
     @MainActor
@@ -574,7 +574,7 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertEqual(controller.window?.title, "Home")
     }
 
-    /// A tabbed view pushed onto the stack in a split view's detail keeps below
+    /// A tabbed view pushed onto the stack in a sidebar view's detail keeps below
     /// the row its tabs stand in, and the page left when it is popped rises
     /// back beneath the toolbar: the row coming and going changes the detail's
     /// safe area, and the detail lays its page out again in it.
@@ -602,7 +602,7 @@ final class AppKitPageTests: XCTestCase {
         window.contentView?.layoutSubtreeIfNeeded()
 
         let split = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         let row = try XCTUnwrap(split.detailRowForTesting)
         let rowFrame = row.convert(row.bounds, to: nil)
         let tabs = try XCTUnwrap(host.viewForTesting(id: .named("tabs")))
@@ -621,7 +621,7 @@ final class AppKitPageTests: XCTestCase {
             "the page left rises back beneath the toolbar")
     }
 
-    /// A tabbed view in a split view's detail shows its tabs in the row
+    /// A tabbed view in a sidebar view's detail shows its tabs in the row
     /// beneath the toolbar - across that column as its own accessory - and a
     /// detail that is no tabbed view takes the row away; a tabbed view in the
     /// sidebar keeps its tabs on its content.
@@ -642,7 +642,7 @@ final class AppKitPageTests: XCTestCase {
 
         let controller = try XCTUnwrap(host.windowsForTesting.first)
         let split = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         XCTAssertEqual(controller.tabRowForTesting.controlForTesting.segmentCount, 2)
         XCTAssertTrue(split.detailRowForTesting === controller.tabRowForTesting)
         XCTAssertTrue(controller.tabRowSplitForTesting === split)
@@ -761,7 +761,7 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertEqual((0..<row.segmentCount).filter { row.image(forSegment: $0) != nil }, [0, 1, 2, 3])
     }
 
-    /// A navigation stack, a tabbed view and a split view carry their
+    /// A navigation stack, a tabbed view and a sidebar view carry their
     /// accessibility identifier on the native view that presents them.
     @MainActor
     func testAnArrangementCarriesItsAccessibilityIdentifier() throws {
@@ -829,14 +829,14 @@ final class AppKitPageTests: XCTestCase {
             changed: 9), width: 600))
 
         let flyout = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         flyout.toggleForTesting()
 
         XCTAssertTrue(flyout.isEffectivelyPresentedForTesting)
     }
 
     @MainActor
-    func testFlyoutIsPresentedByANativeSplitViewController() throws {
+    func testSidebarUsesTheSystemSplitViewController() throws {
         let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
@@ -850,7 +850,7 @@ final class AppKitPageTests: XCTestCase {
         let controller = try XCTUnwrap(host.windowsForTesting.first)
         let content = try XCTUnwrap(controller.window?.contentView)
         let flyout = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         let split = flyout.splitController
         let toolbar = controller.toolbarForTesting
         content.layoutSubtreeIfNeeded()
@@ -884,7 +884,7 @@ final class AppKitPageTests: XCTestCase {
             detail: page("detail", events: 200),
             changed: 9), width: 900))
         let flyout = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
         XCTAssertTrue(flyout.isEffectivelyPresentedForTesting)
 
@@ -909,7 +909,7 @@ final class AppKitPageTests: XCTestCase {
             changed: 9), width: 900))
 
         let flyout = try XCTUnwrap(
-            host.viewForTesting(id: .named("flyout")) as? AppKitSplitView)
+            host.viewForTesting(id: .named("flyout")) as? AppKitSidebarView)
         host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
 
         XCTAssertTrue(flyout.isEffectivelyPresentedForTesting)
@@ -1409,7 +1409,7 @@ final class AppKitPageTests: XCTestCase {
     @MainActor
     func testTheSidebarsPartPutsWhatHasNoRoomBehindItsMore() throws {
         let host = AppKitRuntime.running {
-            SplitView {
+            SidebarView {
                 Text("Folders").pageTitle("Library")
             } detail: {
                 Text("Books").pageTitle("All books")
@@ -1569,7 +1569,7 @@ private extension AppKitPageTests {
         detail: HostPatch,
         changed: Int32 = 902
     ) -> HostPatch {
-        var flyout = HostPatch(id: .named("flyout"), type: .splitView)
+        var flyout = HostPatch(id: .named("flyout"), type: .sidebarView)
         flyout.properties[.showsSidebar] = .bool(presented)
         flyout.events = .replace([.showsSidebarChanged: changed])
         flyout.children = .arranged([menu, detail])

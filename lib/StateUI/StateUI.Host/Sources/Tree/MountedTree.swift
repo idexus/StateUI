@@ -108,7 +108,7 @@
     /// The tab the user selected on a tabbed view, which the tree may not say yet; nil where none.
     var selectedTabIndex: Int? { get }
 
-    /// Whether a split view shows its sidebar on screen; nil where the tree's word stands.
+    /// Whether a sidebar view shows its sidebar on screen; nil where the tree's word stands.
     var showsSidebar: Bool? { get }
 }
 

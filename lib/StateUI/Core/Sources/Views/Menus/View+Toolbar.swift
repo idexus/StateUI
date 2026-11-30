@@ -3,7 +3,7 @@
 
 extension View {
     /// The actions on the bar of the page this stands in - or, declared on a
-    /// stack or tabs, on the bar of every page they show, and on a split view,
+    /// stack or tabs, on the bar of every page they show, and on a sidebar view,
     /// on the parts of its bar they name - declared where the state they
     /// follow lives.
     ///
@@ -17,9 +17,9 @@ extension View {
     ///
     /// They are built with the body declaring them, so an item follows the
     /// state it reads. A page's stand on its own bar while it is shown - a
-    /// split view's sidebar and its detail each on their own, a page pushed
+    /// sidebar view's sidebar and its detail each on their own, a page pushed
     /// onto a stack with none of the page under it - and go with it; a stack's
-    /// or tabs' stand over every page they show, a split view's over every
+    /// or tabs' stand over every page they show, a sidebar view's over every
     /// page of their part. Each item or `ToolbarGroup` says where it stands
     /// with `.placement`. At an edge they stand by their order, then the
     /// arrangements' and a page's views further out at the edge, those further

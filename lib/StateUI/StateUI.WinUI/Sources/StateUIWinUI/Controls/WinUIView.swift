@@ -387,7 +387,7 @@ class WinUIView {
     /// sidebar toggle (-2) or Escape (-3); a tab; a picker's choice.
     func chose(_ index: Int) {}
 
-    /// What the view presents opened or closed of WinUI's accord: a split view's sidebar, a picker's list, a date
+    /// What the view presents opened or closed of WinUI's accord: a sidebar view's sidebar, a picker's list, a date
     /// picker's calendar.
     func presented(_ open: Bool) {}
 

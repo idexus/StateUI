@@ -8,7 +8,7 @@ import UIKit
 @_spi(Host) import StateUIConformance
 
 /// What the UIKit driver reads of windows and pages, and does to them: each from UIKit's own controllers - a window's
-/// scene, a page's bar and tab item, a tab bar's selection, a split view's sidebar - and through their own paths.
+/// scene, a page's bar and tab item, a tab bar's selection, a sidebar view's sidebar - and through their own paths.
 /// Design: docs/design/platforms/uikit/conformance.md#what-the-driver-reads
 extension UIKitDriver {
     /// A window's title, as its scene holds it, and its background.
@@ -24,7 +24,7 @@ extension UIKitDriver {
     }
 
     /// What a page or an arrangement of pages holds: its tab's title and picture where it stands on a tab, its bar,
-    /// a tabbed view's tab and a split view's sidebar; nil for any other element.
+    /// a tabbed view's tab and a sidebar view's sidebar; nil for any other element.
     func pageHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
         if [.menuItem, .menuToggle].contains(element.type), let command = menuCommand(of: element) {
             switch property {
@@ -98,8 +98,8 @@ extension UIKitDriver {
             guard let split = controller as? UISplitViewController else { return nil }
             return (split.splitBehavior == .overlay).memberValue
         case .sidebarBackground, .sidebarOverlayBackground:
-            // The sidebar page's view in the place it stands; the other place's material as the split view says it.
-            guard let split = controller as? UIKitSplitViewController else { return nil }
+            // The sidebar page's view in the place it stands; the other place's material as the sidebar view says it.
+            guard let split = controller as? UIKitSidebarViewController else { return nil }
             guard split.overlays == (property == .sidebarOverlayBackground) else {
                 return element.sidebarMaterial(over: !split.overlays).paint
             }
@@ -196,7 +196,7 @@ extension UIKitDriver {
             tabs.selectedIndex = place
             tabs.delegate?.tabBarController?(tabs, didSelect: shown[place])
         case .toggle:
-            // As the sidebar button UIKit puts on the detail's bar does - an item of UIKit's own, which the split view
+            // As the sidebar button UIKit puts on the detail's bar does - an item of UIKit's own, which the sidebar view
             // hands out bare: the column shown where it is hidden, and hidden where it shows.
             guard let split = native?.controller as? UISplitViewController else { throw DriverCannot(act, on: element) }
             split.displayMode == .secondaryOnly ? split.show(.primary) : split.hide(.primary)

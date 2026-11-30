@@ -23,8 +23,8 @@ and this table maps the two.
 | mixin tier | mixin, trait | a tier several contracts wear for one group of members |
 | Normal (control state) | default state | the control state a control is in when none of its other states holds |
 | anchor | - | the element a view whose root may change stands on, holding what is written on it to outlive a branch; no view of its own |
-| arrangement | page container | a page that arranges other pages: a stack, tabs, a split view |
-| arrangement (navigation) | navigation container | `NavigationStack`, `TabView` and `SplitView`: what decides which page shows |
+| arrangement | page container | a page that arranges other pages: a stack, tabs, a sidebar view |
+| arrangement (navigation) | navigation container | `NavigationStack`, `TabView` and `SidebarView`: what decides which page shows |
 | session | per-instance runtime state | the values one opening of an application, a scene or a window holds |
 | phase (`SessionPhase`) | lifecycle state | where a session stands: `.active` in front and in use, `.inactive` shown but not in use, `.background` out of sight - one vocabulary for the application, a scene and a window |
 
@@ -170,7 +170,7 @@ and this table maps the two.
 | spacer (`Spacer`) | spacer, flexible space | room that pushes along a stack, taking what its siblings leave; "space" stays a coordinate space and a key |
 | orientations (`Orientations`) | scroll axes | across, up and down, both (`.all`) or none: the ways a scroller scrolls and a dragged view follows the hand |
 | bottom view (`.bottomView`) | bottom accessory, input bar | the view a page stands at its foot, above the keyboard; the bar a page's `.toolbar(.bottom)` items stand on is the bottom bar |
-| split pane (`SplitPane`) | sidebar, detail column | a split view's sidebar or detail, and the part of its one bar over it |
+| split pane (`SidebarViewPart`) | sidebar, detail column | a sidebar view's sidebar or detail, and the part of its one bar over it |
 | text role (`TextRole`) | text style, type ramp step | the step of the platform's type ramp words stand at: display, title, subtitle, headline, body, caption |
 | theme (`Theme`) | color scheme, appearance | light or dark: the one an application holds (`application.theme`) and the one in force (`info.theme`) |
 | gesture (`InteractionGesture`) | gesture recognizer kind | what of the user's hand moves a value: a hand one way, a swipe, two fingers spreading or turning |

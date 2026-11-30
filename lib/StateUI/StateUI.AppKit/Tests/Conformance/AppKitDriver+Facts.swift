@@ -79,7 +79,7 @@ extension AppKitDriver {
                 run.compactMap { word($0, toolbar.itemForTesting($0)?.isEnabled ?? true) }
             }.filter { !$0.isEmpty }
         }
-        // A split view's page reads its part: the sidebar's before the separator tracking it, the detail's after.
+        // A sidebar view's page reads its part: the sidebar's before the separator tracking it, the detail's after.
         let separator = identifiers.firstIndex(of: .sidebarTrackingSeparator)
         let inSidebar = page.splitBarPane?.pane == .sidebar
         let part = separator.map { inSidebar ? identifiers[..<$0] : identifiers[($0 + 1)...] } ?? identifiers[...]

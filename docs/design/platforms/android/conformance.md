@@ -128,7 +128,7 @@ the relay's result path, as no picker is shown, and a drag between views and
 documents dropped to the drag listeners' reports, as a test can make no drag
 event. A few reads are the host's or its relay's own: a slider's range,
 which the SeekBar keeps only as steps, a stepper's value, which its two
-buttons do not hold, a picker's rows, a split view's
+buttons do not hold, a picker's rows, a sidebar view's
 showing sidebar and its color, a date picker's bounds and a date or time
 picker's format, what the relay keeps of a dialog, the document picker it
 holds, what it launched and what the host handed Android to announce - no

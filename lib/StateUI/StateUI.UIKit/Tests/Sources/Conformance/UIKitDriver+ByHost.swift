@@ -52,10 +52,10 @@ extension UIKitDriver {
         case "read placeholder of Picker": return "the placeholder the host wrote, not the button's caption"
         case "read the menu of Window": return "the host's menu bar entries, not UIKit's main menu"
         case "read keyboardShortcut of ToolbarButton": return "the host's own record; UIKit holds no shortcut on a bar's item"
-        case "read showsSidebarToggle of SplitView":
-            return "the visibility the host gave UIKit's own sidebar button, which the split view hands out bare"
-        case "read sidebarBackground of SplitView":
-            return "the split view's material for a sidebar beside the detail, which an iPhone's room never shows"
+        case "read showsSidebarToggle of SidebarView":
+            return "the visibility the host gave UIKit's own sidebar button, which the sidebar view hands out bare"
+        case "read sidebarBackground of SidebarView":
+            return "the sidebar view's material for a sidebar beside the detail, which an iPhone's room never shows"
         case "read what the screen reader said": return "the host's own list of what it announced"
         case "read a question": return "the buttons' captions the host keeps"
         case "read a file dialog": return "the host's own record of the picker it presented"

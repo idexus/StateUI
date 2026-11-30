@@ -244,7 +244,7 @@ extension WinUIRuntime: RuntimeToolkit {
 }
 
 extension WinUIRuntime {
-    /// Runs `work` once the layout pass under way is over: what a pass decides - a split view's first room - is
+    /// Runs `work` once the layout pass under way is over: what a pass decides - a sidebar view's first room - is
     /// said once WinUI has finished laying out.
     /// Design: docs/design/host/runtime.md#after-a-layout-pass
     static func afterLayout(_ work: @escaping @MainActor () -> Void) {

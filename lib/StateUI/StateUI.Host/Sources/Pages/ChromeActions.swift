@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 
 /// The actions a chrome shows, the same on every host: the groups standing on its page's bar - or on the part of its
-/// split view's one bar the page stands under - each at its position in reading order, one group one shared
+/// sidebar view's one bar the page stands under - each at its position in reading order, one group one shared
 /// background, and the overflow's sections.
 /// Design: docs/design/host/pages.md#a-pages-actions
 @_spi(Host) @MainActor public struct ChromeActions {
@@ -26,9 +26,9 @@
     /// None.
     public init() {}
 
-    /// The actions of `declared` standing in `pane` of a split view's bar - all of them where it is nil, a page off
-    /// any split view - its sidebar shown on screen or not.
-    init(_ declared: [Declared], pane: SplitPane?, sidebarShown: Bool) {
+    /// The actions of `declared` standing in `pane` of a sidebar view's bar - all of them where it is nil, a page off
+    /// any sidebar view - its sidebar shown on screen or not.
+    init(_ declared: [Declared], pane: SidebarViewPart?, sidebarShown: Bool) {
         var placed: [(group: Declared, position: ToolbarPosition, index: Int)] = []
         for (index, group) in declared.enumerated() {
             guard var position = group.position else { continue }
@@ -72,7 +72,7 @@
         let depth: Int
 
         /// The pane it stands in: its own, else its declarer's.
-        let pane: SplitPane
+        let pane: SidebarViewPart
 
         let order: Int
         let hidesWithSidebar: Bool
@@ -80,10 +80,10 @@
         /// Where on the bar it stands; nil for a position no host knows.
         let position: ToolbarPosition?
 
-        init(_ element: MountedElement, depth: Int, declarersPane: SplitPane) {
+        init(_ element: MountedElement, depth: Int, declarersPane: SidebarViewPart) {
             self.element = element
             self.depth = depth
-            pane = element.value(.pane)?.enumeration.flatMap { SplitPane(rawValue: Int32($0)) } ?? declarersPane
+            pane = element.value(.pane)?.enumeration.flatMap { SidebarViewPart(rawValue: Int32($0)) } ?? declarersPane
             order = element.whole(ToolbarGroupContract.order.token) ?? 0
             hidesWithSidebar = element.value(.hidesWithSidebar)?.bool ?? false
             position = element.value(.position)?.enumeration.map { ToolbarPosition(rawValue: Int32($0)) } ?? .end

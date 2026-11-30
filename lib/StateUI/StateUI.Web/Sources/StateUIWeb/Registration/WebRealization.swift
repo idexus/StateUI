@@ -10,7 +10,7 @@
 enum WebRealization {
     /// The elements the host makes itself, outside the registry: the pages, the arrangements they stand in, what a
     /// window lays over them, and a view's popover.
-    static let madeByHost: Set<NodeType> = [.page, .navigationStack, .splitView, .tabView, .overlay, .popover]
+    static let madeByHost: Set<NodeType> = [.page, .navigationStack, .sidebarView, .tabView, .overlay, .popover]
 
     /// The entries this host leaves to the application, which registers its own control for each: the browser has
     /// no map of its own, and a map needs a provider and its key.
@@ -82,7 +82,7 @@ enum WebRealization {
         .complete(PageContract.appearing),
         .complete(PageContract.backButtonTitle),
         .complete(BackgroundElementContract.background, on: PageElementContract.self),
-        .complete(BackgroundElementContract.background, on: SplitViewContract.self),
+        .complete(BackgroundElementContract.background, on: SidebarViewContract.self),
         .complete(OpenedLinkElementContract.linkOpened),
         .complete(PageContract.disappearing),
         .complete(PageContract.navigatedFrom),
@@ -94,14 +94,14 @@ enum WebRealization {
         .complete(PageContract.showsTitle),
         .complete(PresentedElementContract.isPresented, on: PopoverContract.self),
         .complete(PresentedElementContract.isPresentedChanged, on: PopoverContract.self),
-        .complete(SplitViewContract.showsSidebar),
-        .complete(SplitViewContract.showsSidebarChanged),
-        .complete(SplitViewContract.showsSidebarToggle),
-        .partial(SplitViewContract.sidebarBackground,
+        .complete(SidebarViewContract.showsSidebar),
+        .complete(SidebarViewContract.showsSidebarChanged),
+        .complete(SidebarViewContract.showsSidebarToggle),
+        .partial(SidebarViewContract.sidebarBackground,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
-        .partial(SplitViewContract.sidebarOverlayBackground,
+        .partial(SidebarViewContract.sidebarOverlayBackground,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
-        .complete(SplitViewContract.sidebarOverlays),
+        .complete(SidebarViewContract.sidebarOverlays),
         .notPlanned(BackgroundElementContract.background, on: SliderContract.self,
             reason: "The browser draws its slider over the whole box and paints no "
             + "background under it."),

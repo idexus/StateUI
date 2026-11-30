@@ -393,7 +393,7 @@ final class UIKitDriver: HostDriver {
             try performOnPages(act, on: element)
         case (.choose, _) where NodeType.pageTypes.contains(element.type):
             try performOnPages(act, on: element)
-        case (.toggle, _) where element.type == .splitView:
+        case (.toggle, _) where element.type == .sidebarView:
             try performOnPages(act, on: element)
         case (.activate, _) where [.toolbarButton, .toolbarToggle].contains(element.type): try performOnPages(act, on: element)
         case (.activate, _) where [.menuItem, .menuToggle].contains(element.type):

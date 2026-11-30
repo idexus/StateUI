@@ -18,7 +18,7 @@ final class WebChoiceTests: XCTestCase {
     /// awaiting handler following the selected filter loaded, with no other event after the selection.
     func testAChoiceLoadsWhatAPageShowsWithNoOtherEvent() throws {
         let host = WebRuntime.running {
-            SplitView {
+            SidebarView {
                 Text("Menu").pageTitle("Parcels")
             } detail: {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

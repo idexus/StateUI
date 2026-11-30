@@ -34,7 +34,7 @@ counted from its first row clear. A sheet's window lays its page alike. A new wi
 stands centered, each after the first a step down and to the right.
 
 The window's title is the visible page's. A Mac window names no application
-of itself: what a split view's sidebar page says - its title and its picture
+of itself: what a sidebar view's sidebar page says - its title and its picture
 ([a page's title area](../../host/pages.md#a-pages-title-area)), and nothing
 where it says none - stands as text at the trailing edge of the title bar, a
 title bar accessory rather than a toolbar control's glass.
@@ -125,7 +125,7 @@ says.
 The bars' material paints the band the title bar and the toolbar cover - a
 color or a gradient over the window's whole width, a blur as its color, under
 the toolbar's own glass - and the toolbar's items keep the system's look; the
-band stands hidden where the bars say nothing. Over a split view the detail's
+band stands hidden where the bars say nothing. Over a sidebar view the detail's
 pane paints its part of the same band, its gradient laid across the window's
 width, so the band under a floating sidebar's glass and the detail's run on
 into one another.
@@ -133,7 +133,7 @@ into one another.
 ## The toolbar
 
 A window's toolbar holds the chrome its arrangement composes - over a split
-view the system's sidebar button where the split view offers it, the
+view the system's sidebar button where the sidebar view offers it, the
 sidebar's part's groups - its start's, then past a flexible space its end's
 and their own More - then the sidebar's tracking separator either way, so the
 detail's items start past the sidebar. AppKit hides what the sidebar's part
@@ -169,7 +169,7 @@ an item standing in two menus.
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand in a
 strip of AppKit's accessory bar controls, 28 points tall, at the foot of the
-page's room - a window, a sheet, a split view's pane - under the page's bottom
+page's room - a window, a sheet, a sidebar view's pane - under the page's bottom
 view (`.bottomView`) and on the same ground: both stand over the page in its
 safe area, on the page while nothing passes under them and on the bar's
 edge while rows do. The strip's leading groups stand at its start and the

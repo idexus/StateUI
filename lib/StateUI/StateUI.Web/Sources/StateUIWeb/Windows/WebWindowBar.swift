@@ -132,7 +132,7 @@ final class WebWindowBar: WebDOMView {
         mark.attribute("alt", "")
         WebRelay.insert(name.node, into: heading.node, at: 0)
         WebRelay.insert(words.node, into: title.node, at: 0)
-        // The window's width, and the part before the title as a split view's sidebar comes and goes, change what
+        // The window's width, and the part before the title as a sidebar view's sidebar comes and goes, change what
         // fits.
         followSize { [weak self] in self?.fit() }
         start.followSize { [weak self] in self?.fit() }
@@ -149,8 +149,8 @@ final class WebWindowBar: WebDOMView {
     }
 
     /// Shows `chrome`: its parts where it has them, its actions in their groups, its colors; `sidebar` says whether
-    /// the split view the toggle serves shows its sidebar, nil where there is none.
-    func show(_ chrome: WindowChrome, title shown: String, sidebar: Bool?, split: WebSplitView? = nil) {
+    /// the sidebar view the toggle serves shows its sidebar, nil where there is none.
+    func show(_ chrome: WindowChrome, title shown: String, sidebar: Bool?, split: WebSidebarView? = nil) {
         attribute("data-sidebar", sidebar.map { $0 ? "shown" : "hidden" })
         // Its parts move as the sidebar does, and stand at once where it does.
         attribute("data-moves", split?.moves == true ? "" : nil)

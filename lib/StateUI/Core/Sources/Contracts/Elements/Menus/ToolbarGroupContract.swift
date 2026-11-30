@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A group of actions a page or a split view declares for its bar - one shared background where the platform draws
+/// A group of actions a page or a sidebar view declares for its bar - one shared background where the platform draws
 /// one - and where it stands: a lone item stands in a group of its own.
 public enum ToolbarGroupContract: ElementContract {
     /// The node type the contract declares.
@@ -16,7 +16,7 @@ public enum ToolbarGroupContract: ElementContract {
         BorderElementContract.self, PaddingElementContract.self, EnabledElementContract.self,
     ]
 
-    /// Whether it hides with its split view's sidebar rather than move over the detail while the sidebar is not shown.
+    /// Whether it hides with its sidebar view's sidebar rather than move over the detail while the sidebar is not shown.
     public static let hidesWithSidebar = ElementProperty<Self, Bool>(
         "hidesWithSidebar", layer: .stateUI, travels: false, cleared: false, unsaid: false)
 
@@ -24,9 +24,9 @@ public enum ToolbarGroupContract: ElementContract {
     public static let order = ElementProperty<Self, Int>(
         "order", layer: .stateUI, travels: false, cleared: false, unsaid: 0)
 
-    /// The pane of its split view whose part of the bar it stands in; unsaid, the pane of the page or split view
+    /// The pane of its sidebar view whose part of the bar it stands in; unsaid, the pane of the page or sidebar view
     /// declaring it.
-    public static let pane = ElementProperty<Self, SplitPane>("pane", layer: .stateUI, travels: false, cleared: false)
+    public static let pane = ElementProperty<Self, SidebarViewPart>("pane", layer: .stateUI, travels: false, cleared: false)
 
     /// Whether it is the group of its own a lone item stands in, not one its author declared: written by StateUI
     /// alone, read by a host drawing a group a background, which draws none behind a lone item.

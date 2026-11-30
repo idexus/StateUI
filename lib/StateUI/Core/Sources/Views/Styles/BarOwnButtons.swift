@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The look a bar's own buttons wear where a host draws the bar itself - the way back, a split view's sidebar
+/// The look a bar's own buttons wear where a host draws the bar itself - the way back, a sidebar view's sidebar
 /// toggle, More, a sheet's close: each stands as a lone item does, in the box the style every `ToolbarGroup` wears
 /// gives it, under the style every `ToolbarButton` wears - in the state the user puts it in. They are no element,
 /// so the host asks as the user moves over them, and StateUI orders the states as everywhere.

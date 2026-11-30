@@ -4,11 +4,6 @@ NavigationStack.barButtonStyle: – The bar's buttons keep iOS's own look.
 NavigationStack.barForegroundColor: ✅
 NavigationStack.barItemSpacing: – A bar's items stand in the system's own look.
 NavigationStack.barScrollEdge: ✅
-SplitView.barBackground: ✅
-SplitView.barButtonStyle: – The bar's buttons keep iOS's own look.
-SplitView.barForegroundColor: ✅
-SplitView.barItemSpacing: – A bar's items stand in the system's own look.
-SplitView.barScrollEdge: ✅
 TabView.barBackground: ✅
 TabView.barButtonStyle: – The bar's buttons keep iOS's own look.
 TabView.barForegroundColor: ✅

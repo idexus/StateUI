@@ -34,7 +34,7 @@ extension NodeType {
     static let capsule = CapsuleContract.nodeType
     static let motionLayout = MotionLayoutContract.nodeType
     static let textField = TextFieldContract.nodeType
-    static let splitView = SplitViewContract.nodeType
+    static let sidebarView = SidebarViewContract.nodeType
     static let textSpans = TextSpansContract.nodeType
     static let canvas = CanvasContract.nodeType
     static let grid = GridContract.nodeType
@@ -174,11 +174,11 @@ extension NodeType {
     static let isMinimizable = WindowContract.isMinimizable.token
     static let isOpen = PopupElementContract.isOpen.token
     static let isPassword = TextFieldContract.isPassword.token
-    static let showsSidebar = SplitViewContract.showsSidebar.token
-    static let showsSidebarToggle = SplitViewContract.showsSidebarToggle.token
-    static let sidebarBackground = SplitViewContract.sidebarBackground.token
-    static let sidebarOverlayBackground = SplitViewContract.sidebarOverlayBackground.token
-    static let sidebarOverlays = SplitViewContract.sidebarOverlays.token
+    static let showsSidebar = SidebarViewContract.showsSidebar.token
+    static let showsSidebarToggle = SidebarViewContract.showsSidebarToggle.token
+    static let sidebarBackground = SidebarViewContract.sidebarBackground.token
+    static let sidebarOverlayBackground = SidebarViewContract.sidebarOverlayBackground.token
+    static let sidebarOverlays = SidebarViewContract.sidebarOverlays.token
     static let isReadOnly = TextInputContract.isReadOnly.token
     static let isPresented = PresentedElementContract.isPresented.token
     static let isRefreshEnabled = RefreshElementContract.isRefreshEnabled.token
@@ -311,7 +311,7 @@ extension NodeType {
     static let itemDragUpdated = MotionLayoutContract.itemDragUpdated.token
     static let keyPressed = KeyboardElementContract.keyPressed.token
     static let linkOpened = OpenedLinkElementContract.linkOpened.token
-    static let showsSidebarChanged = SplitViewContract.showsSidebarChanged.token
+    static let showsSidebarChanged = SidebarViewContract.showsSidebarChanged.token
     static let locationTapped = MapContract.locationTapped.token
     static let navigated = WebViewContract.navigated.token
     static let navigatedFrom = PageContract.navigatedFrom.token

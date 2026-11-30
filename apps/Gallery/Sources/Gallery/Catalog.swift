@@ -403,7 +403,7 @@ final class Catalog {
         SampleGroup(
             route: "navigation",
             title: "Navigation",
-            summary: "Moving between pages - the stack, the tabs and the split view; a "
+            summary: "Moving between pages - the stack, the tabs and the sidebar view; a "
                 + "modal, an alert, a file dialog, the clipboard, sharing, a toolbar, a menu and a popover over them; "
                 + "and a search field in the navigation bar.",
             icon: ImageSource(light: "nav_shell.png", dark: "nav_shell_dark.png"),
@@ -411,7 +411,7 @@ final class Catalog {
             samples: [
                 Sample(NavigationSample(nav: nav)),
                 Sample(TabsSample(nav: nav)),
-                Sample(SplitViewSample(nav: nav)),
+                Sample(SidebarViewSample(nav: nav)),
                 Sample(ModalSample(nav: nav)),
                 Sample(SheetsSample()),
                 Sample(DialogsSample()),

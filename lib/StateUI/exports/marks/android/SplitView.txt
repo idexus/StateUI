@@ -1,8 +1,0 @@
-# revision 10.1
-SplitView: ✅
-SplitView.showsSidebar: ✓ read showsSidebar of SplitView: the split's own flag; the drawer slides on it
-SplitView.showsSidebarChanged: ✓ toggle on SplitView: the host's own entry the scrim's tap and the bar's button call
-SplitView.showsSidebarToggle: ✅
-SplitView.sidebarBackground: ☑️ Android blurs nothing behind a view: a blur or glass shows its color.
-SplitView.sidebarOverlayBackground: ☑️ Android blurs nothing behind a view: a blur or glass shows its color.
-SplitView.sidebarOverlays: ✓ read sidebarOverlays of SplitView: the split's own place for the room; the drawer stands by it

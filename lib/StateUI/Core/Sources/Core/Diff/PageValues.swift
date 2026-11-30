@@ -83,7 +83,7 @@ extension Node {
     private static let arrangementTakes:
         [NodeType: (properties: Set<PropertyKey>, events: Set<EventKey>, said: String)] = {
         let arrangements: [any ElementContract.Type] = [
-            NavigationStackContract.self, TabViewContract.self, SplitViewContract.self,
+            NavigationStackContract.self, TabViewContract.self, SidebarViewContract.self,
         ]
         let words: [(InternedName, String)] = [
             (PageElementContract.title.memberKey, "a title"), (IconElementContract.icon.memberKey, "an icon"),

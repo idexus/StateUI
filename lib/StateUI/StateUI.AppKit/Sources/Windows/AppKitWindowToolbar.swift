@@ -359,7 +359,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         identifiers + [.flexibleSpace, .space, .toggleSidebar, .sidebarTrackingSeparator]
     }
 
-    /// The system's sidebar toggle toggles this window's split view, whoever
+    /// The system's sidebar toggle toggles this window's sidebar view, whoever
     /// holds the keyboard focus.
     func toolbarWillAddItem(_ notification: Notification) {
         guard let item = notification.userInfo?["item"] as? NSToolbarItem,

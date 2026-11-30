@@ -17,9 +17,9 @@ extension GTKElement {
         (view as? GTKTabView)?.selection.selected
     }
 
-    /// Whether a split view's sidebar shows on screen.
+    /// Whether a sidebar view's sidebar shows on screen.
     var showsSidebar: Bool? {
-        (view as? GTKSplitView)?.isPresented
+        (view as? GTKSidebarView)?.isPresented
     }
 
     // MARK: - The header bar
@@ -76,7 +76,7 @@ extension GTKElement {
     }
 
     /// Writes each framed element's chrome on its header bar, through this arrangement and every one it holds;
-    /// `sidebar` shows a split view's sidebar, and `tabs` a tabbed view's switcher, from the header bar of the page the
+    /// `sidebar` shows a sidebar view's sidebar, and `tabs` a tabbed view's switcher, from the header bar of the page the
     /// user sees in it.
     func composeChrome(showingSidebar sidebar: (shows: Bool, toggle: () -> Void)? = nil, tabs: GTKView? = nil) {
         switch type {
@@ -94,11 +94,11 @@ extension GTKElement {
                     bars, title: page.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "", canPop: chrome.offersBack)
                 page.composeChrome()
             }
-        case .splitView:
-            guard let split = view as? GTKSplitView else { return }
+        case .sidebarView:
+            guard let split = view as? GTKSidebarView else { return }
             groundSidebar()
             let shows = element.sidebarIsVisible
-            // The sidebar's toggle on the detail's bar, where the split view offers it.
+            // The sidebar's toggle on the detail's bar, where the sidebar view offers it.
             let showing: (shows: Bool, toggle: () -> Void)? = element.offersSidebarToggle
                 ? (shows, { [weak self] in self?.changeSidebarVisibility(to: !shows) })
                 : nil
@@ -126,7 +126,7 @@ extension GTKElement {
     }
 
     /// Keeps an arrangement's own parts with the tree: a stack hears the user take its top page away, a tabbed view
-    /// names its tabs and hears the user select one, a split view shows its sidebar as the tree says.
+    /// names its tabs and hears the user select one, a sidebar view shows its sidebar as the tree says.
     func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .navigationStack:
@@ -135,8 +135,8 @@ extension GTKElement {
             guard let tabs = view as? GTKTabView else { return }
             tabs.show(arranged.map { $0.value(PageElementContract.title.token)?.string ?? "" }, requested: element.whole(.selectedTab))
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
-        case .splitView:
-            guard let split = view as? GTKSplitView else { return }
+        case .sidebarView:
+            guard let split = view as? GTKSidebarView else { return }
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
             if changed.contains(.showsSidebar) { split.present(value(.showsSidebar)?.bool == true) }
         default:
@@ -158,9 +158,9 @@ extension GTKElement {
         host?.runtime.stackPopped(element, staying: remaining)
     }
 
-    /// The user showed or hid a split view's sidebar through a header bar's button.
+    /// The user showed or hid a sidebar view's sidebar through a header bar's button.
     func changeSidebarVisibility(to presented: Bool) {
-        guard type == .splitView, let split = view as? GTKSplitView, split.isPresented != presented else { return }
+        guard type == .sidebarView, let split = view as? GTKSidebarView, split.isPresented != presented else { return }
 
         split.present(presented)
         sidebarChanged(to: presented)
@@ -172,10 +172,10 @@ extension GTKElement {
         host?.refreshChrome()
     }
 
-    /// Stands a split view's sidebar on its materials - GTK blurs nothing inside a window, so a blur stands as its
+    /// Stands a sidebar view's sidebar on its materials - GTK blurs nothing inside a window, so a blur stands as its
     /// color.
     func groundSidebar() {
-        guard let split = view as? GTKSplitView else { return }
+        guard let split = view as? GTKSidebarView else { return }
         let color = { (over: Bool) in
             self.element.sidebarMaterial(over: over).painted.flatMap { GTKBrush($0).firstColor }
         }

@@ -94,10 +94,10 @@ private struct SidebarShortcut: ExampleContent {
 
     var body: some View {
         VStack {
-            Text("Open the split view, hide its sidebar and press 3.")
+            Text("Open the sidebar view, hide its sidebar and press 3.")
                 .fontSize(14)
 
-            Button("Open the split view")
+            Button("Open the sidebar view")
                 .accessibilityIdentifier("shortcut.split.open")
                 .onClicked { open = true }
 
@@ -107,7 +107,7 @@ private struct SidebarShortcut: ExampleContent {
         }
         .spacing(12)
         .sheet(isPresented: $open) {
-            SplitView {
+            SidebarView {
                 VStack {
                     Button("The sidebar's 3")
                         .keyboardShortcut("3", modifiers: [])

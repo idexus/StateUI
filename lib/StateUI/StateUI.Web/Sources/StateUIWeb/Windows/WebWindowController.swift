@@ -76,7 +76,7 @@ final class WebWindowController {
         }
     }
 
-    /// Shows what the element asks for now; a split view shown is given its first room.
+    /// Shows what the element asks for now; a sidebar view shown is given its first room.
     func present(_ element: MountedElement, in runtime: HostRuntime) {
         self.element = element
         let changes = shownWindow.show(element, in: runtime.sessionPhases)
@@ -102,9 +102,9 @@ final class WebWindowController {
         }
     }
 
-    /// The split view shown is given its first room, where it has not had one.
+    /// The sidebar view shown is given its first room, where it has not had one.
     func adaptSidebar() {
-        (shownWindow.arrangement?.web.view as? WebSplitView)?.adapt()
+        (shownWindow.arrangement?.web.view as? WebSidebarView)?.adapt()
     }
 
     /// The color the page wears under the window, and keeps for its next start: the window's own where it is one
@@ -118,13 +118,13 @@ final class WebWindowController {
         return WebCSS.color(color)
     }
 
-    /// Stands the surfaces over the page on the window's background as it changes: its sheets, and its split views'
+    /// Stands the surfaces over the page on the window's background as it changes: its sheets, and its sidebar views'
     /// sidebars over the detail (`overlaidGround`).
     /// Design: docs/design/host/pages.md#a-pages-ground
     private func groundTheSurfacesOverThePage(_ element: MountedElement) {
         for (page, sheet) in sheets { sheet.stand(on: page.overlaidGround) }
-        for split in element.splitViews {
-            (split.web.view as? WebSplitView)?.ground(
+        for split in element.sidebarViews {
+            (split.web.view as? WebSidebarView)?.ground(
                 beside: split.sidebarMaterial(over: false), over: split.sidebarMaterial(over: true))
         }
     }
@@ -173,7 +173,7 @@ final class WebWindowController {
         guard let element else { return }
         let chrome = WindowChrome(window: element, arrangement: shownWindow.arrangement)
         var title = chrome.title.flatMap { $0.isEmpty ? nil : $0 } ?? element.value(WindowContract.title.token)?.string ?? ""
-        let split = chrome.splitView?.web.view as? WebSplitView
+        let split = chrome.sidebarView?.web.view as? WebSidebarView
         window.bar.show(chrome, title: title, sidebar: split?.isPresented, split: split)
         window.bar.follow(page: shownWindow.arrangement?.visiblePage, sidebar: shownWindow.arrangement?.sidebarPage)
         // The page the user sees may stand with no bar over it.
@@ -211,10 +211,10 @@ final class WebWindowController {
         runtime.goBack(way, in: element)
     }
 
-    /// Shows or hides the sidebar of the split view the window shows, as the user does.
+    /// Shows or hides the sidebar of the sidebar view the window shows, as the user does.
     private func toggleSidebar() {
-        guard let split = WindowChrome(window: element!, arrangement: shownWindow.arrangement).splitView,
-              let view = split.web.view as? WebSplitView
+        guard let split = WindowChrome(window: element!, arrangement: shownWindow.arrangement).sidebarView,
+              let view = split.web.view as? WebSidebarView
         else { return }
         view.userPresents(!view.isPresented)
         refreshChrome()

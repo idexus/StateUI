@@ -238,7 +238,7 @@ final class WebLookTests: XCTestCase {
         WebBrowser.ask([("density", .number(3)), ("width", .number(430))])
         defer { WebBrowser.ask([("density", .number(1))]) }
         let host = WebRuntime.running {
-            SplitView {
+            SidebarView {
                 Text("Samples").pageTitle("Gallery")
             } detail: {
                 Text("Shortcut").pageTitle("Keyboard shortcut").toolbar {
@@ -448,7 +448,7 @@ final class WebLookTests: XCTestCase {
     /// content of the rows under it - 20 from the edge - the toggle at the part's end.
     func testTheApplicationsNameStandsAtTheStartOverTheSidebar() throws {
         let host = WebRuntime.running {
-            SplitView {
+            SidebarView {
                 Text("Samples").pageTitle("Gallery")
             } detail: {
                 Text("Detail").pageTitle("Page")
@@ -471,7 +471,7 @@ final class WebLookTests: XCTestCase {
     /// as wide as its picture is at that height.
     func testTheApplicationsMarkStandsBeforeItsNameOverTheSidebar() throws {
         let host = WebRuntime.running {
-            SplitView {
+            SidebarView {
                 Text("Samples").pageTitle("Gallery").pageIcon("test_dot.png")
             } detail: {
                 Text("Detail").pageTitle("Page")
@@ -725,7 +725,7 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(moving, "", "these move where the user asks for less motion")
     }
 
-    /// The sidebar stands beside the detail from the split view's breakpoint on, and over it below: the stylesheet's
+    /// The sidebar stands beside the detail from the sidebar view's breakpoint on, and over it below: the stylesheet's
     /// drawer stops short of the width the host layer's rule shows the sidebar at, and its bar starts there.
     func testTheDrawerStopsWhereTheSidebarStandsBeside() throws {
         _ = WebRuntime.running { Text("Wide") }
@@ -734,7 +734,7 @@ final class WebLookTests: XCTestCase {
               .filter(r => r.media && /(max|min)-width/.test(r.media.mediaText) && /stateui-split|data-sidebar/.test(r.cssText))
               .map(r => r.media.mediaText).join(" | ")
             """, on: 0) ?? ""
-        let breakpoint = WebSplitView.breakpoint
+        let breakpoint = WebSidebarView.breakpoint
         let most = widths.matches(of: /max-width: ([0-9.]+)px/).compactMap { Double($0.1) }
         let least = widths.matches(of: /min-width: ([0-9.]+)px/).compactMap { Double($0.1) }
 
@@ -774,7 +774,7 @@ final class WebLookTests: XCTestCase {
     func testAButtonMovingBetweenTheBarsPartsSlidesThere() throws {
         let shows = State(wrappedValue: true)
         let host = WebRuntime.running {
-            SplitView {
+            SidebarView {
                 Text("Folders").pageTitle("Library")
             } detail: {
                 Text("Books").pageTitle("All books")
@@ -794,12 +794,12 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.number(sliding, on: 0), 1, "at the detail's start, sliding there")
     }
 
-    /// A bar's columns move as its split view's sidebar does: where the sidebar first stands they stand at once, and
+    /// A bar's columns move as its sidebar view's sidebar does: where the sidebar first stands they stand at once, and
     /// as the user hides it the widths of the bar's first and last columns move with it, and nothing else of them.
     func testABarsColumnsMoveAsTheSidebarDoes() throws {
         let shows = State(wrappedValue: true)
         let host = WebRuntime.running {
-            SplitView {
+            SidebarView {
                 Text("Folders").pageTitle("Library")
             } detail: {
                 Text("Books").pageTitle("All books")

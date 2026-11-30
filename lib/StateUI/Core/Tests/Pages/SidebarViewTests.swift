@@ -3,7 +3,7 @@
 
 // The flyout, as Swift describes it.
 //
-// A SplitView puts two pages in the patch - the pane and the page under it,
+// A SidebarView puts two pages in the patch - the pane and the page under it,
 // each wearing the identity of its half - and whether the pane is showing as
 // one property. Coming back there is one report, and it says what is true now.
 
@@ -47,8 +47,8 @@ private struct DetailPage: View {
 private func flyout(
     _ menu: Binding<Bool>,
     _ section: Binding<String>
-) -> SplitView {
-    SplitView {
+) -> SidebarView {
+    SidebarView {
         MenuPage(section: section, menu: menu)
     } detail: {
         DetailPage(section: section.wrappedValue)
@@ -57,7 +57,7 @@ private func flyout(
 }
 
 @MainActor
-final class SplitViewTests: XCTestCase {
+final class SidebarViewTests: XCTestCase {
     // MARK: - What goes out
 
     /// Two children, each wearing the identity of its half - so a patch about
@@ -68,7 +68,7 @@ final class SplitViewTests: XCTestCase {
 
         let patch = Renders().settled(flyout(menu.projectedValue, section.projectedValue).node)
 
-        XCTAssertEqual(patch.type, "SplitView")
+        XCTAssertEqual(patch.type, "SidebarView")
         XCTAssertEqual(patch.children.map { $0.id }, [.named("sidebar"), .named("detail")])
         XCTAssertEqual(patch.children.map { $0.properties["PageElement.title"] },
                        [.string("Sections"), .string("today")])
@@ -134,7 +134,7 @@ final class SplitViewTests: XCTestCase {
         let section = State<String>("today")
         let path = State<[Int]>([1])
 
-        let tree = SplitView {
+        let tree = SidebarView {
             MenuPage(section: section.projectedValue, menu: menu.projectedValue)
         } detail: {
             NavigationStack(path.projectedValue) {

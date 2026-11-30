@@ -206,7 +206,7 @@ enum GTKStyleSheet {
         return name
     }
 
-    /// The class of a split view whose sidebar stands beside the page: the sidebar's pane lets the window through -
+    /// The class of a sidebar view whose sidebar stands beside the page: the sidebar's pane lets the window through -
     /// shaded a breath as GNOME shades where `shaded`, the platform's own; clear under a material of the tree's.
     static func sidebarBeside(shaded: Bool) -> String {
         let name = shaded ? "stateui-sidebar-shaded" : "stateui-sidebar-clear"

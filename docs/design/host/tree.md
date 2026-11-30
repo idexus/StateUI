@@ -58,7 +58,7 @@ page, a sheet - holds the element, never the native half.
 ## An arrangement's slots
 
 An arrangement's children are its pages: a stack's top is its last child, a
-split view's detail its second, a tab its place among them - and every host
+sidebar view's detail its second, a tab its place among them - and every host
 reads them so. What an arrangement declares beside its pages - its actions,
 its menus, its title view - arrives among its children in the patch, and the
 tree keeps it apart, in the arrangement's slots, so no host ever takes it for
@@ -342,7 +342,7 @@ numbers, as a 64-bit one reaches JavaScript as a `BigInt`.
 ## A window shown
 
 A window shows the first arrangement of pages among its children - a page, a
-stack of them, tabs, a split view, an anchor's standing in its place - and over
+stack of them, tabs, a sidebar view, an anchor's standing in its place - and over
 it the pages its views present as sheets, in the order they showed
 (`MountedTree.presentedSheets`) - a sheet's arrangement an anchor holds
 standing in the anchor's place, as the window's does; the overlays laid over

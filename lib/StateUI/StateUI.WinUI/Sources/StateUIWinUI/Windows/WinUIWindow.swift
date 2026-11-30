@@ -30,9 +30,9 @@ final class WinUIWindow {
     /// Whether the menu bar stands beneath the chrome: while the visible page has menus.
     private(set) var menuBarStands = false
 
-    /// Where the row of tabs stands: across the window beneath its chrome, or across a split view's detail.
+    /// Where the row of tabs stands: across the window beneath its chrome, or across a sidebar view's detail.
     private(set) var tabsStandInWindow = false
-    private(set) weak var tabsSplit: WinUISplitView?
+    private(set) weak var tabsSplit: WinUISidebarView?
 
     private var activated = false
 
@@ -143,7 +143,7 @@ final class WinUIWindow {
         stateui_winui_window_activate(handle)
     }
 
-    /// Shows `chrome`, its menus beneath it, and `tabs` - across the split view's detail they stand in, or across the
+    /// Shows `chrome`, its menus beneath it, and `tabs` - across the sidebar view's detail they stand in, or across the
     /// window.
     func apply(_ chrome: WinUIWindowChrome, tabs: WinUIWindowTabs?) {
         setTitle(chrome.title)

@@ -66,7 +66,7 @@ path = []               // return to root
 The root always exists. Each destination is identified by its route and stack
 depth, so the same route may appear more than once without sharing page state.
 A page position - what a window shows, a stack's root and destinations, a tab,
-either half of a split view, a sheet - shows one page: an `if`/`else` or a
+either half of a sidebar view, a sheet - shows one page: an `if`/`else` or a
 `switch` there chooses among pages, each a page of its own, so swapping
 branches makes the page anew even where both are the same view. An `if` with
 no `else` does not compile there: a position always shows a page. An
@@ -113,13 +113,14 @@ A tab can contain its own `NavigationStack` and path. That arrangement keeps a
 separate stack per tab because each path belongs to the application's state,
 not to the tab host.
 
-## Split view
+## Sidebar view
 
-`SplitView` owns two pages - a sidebar and a detail - and `.showsSidebar`
+`SidebarView` owns two pages. On a wide window the sidebar can stand beside
+the detail. A narrow window can slide it over the detail. `.showsSidebar`
 hands it a state saying whether the sidebar shows, both ways; without it the
-platform shows and hides the sidebar itself. A split view stands as the root of
+platform shows and hides the sidebar itself. A sidebar view stands as the root of
 a window or of a sheet, as the platforms place theirs: on a stack's page, in a
-tab or in another split view's detail it is left out, and StateUI says so. A
+tab or in another sidebar view's detail it is left out, and StateUI says so. A
 stack or tabs stand in its detail instead:
 
 ```swift
@@ -132,7 +133,7 @@ struct MainPage: View { var body: some View { Text("Main") } }
 
 @State private var menuOpen = false
 
-SplitView(sidebar: {
+SidebarView(sidebar: {
     MenuPage(showsSidebar: $menuOpen)
 }, detail: {
     MainPage()
@@ -141,10 +142,10 @@ SplitView(sidebar: {
 ```
 
 The sidebar is a page, so its header, rows, and actions are composed from the
-same controls as any other page. A split view has no title or icon of its own,
+same controls as any other page. A sidebar view has no title or icon of its own,
 as nothing presents it as an item: its pages name themselves - the sidebar's
 title its bar, the detail's the window - so `.pageTitle` and `.pageIcon`
-written on a split view say nothing, and StateUI says so. It takes the ground of
+written on a sidebar view say nothing, and StateUI says so. It takes the ground of
 its pages (`.pageBackground`) and the links its window is given
 (`.onLinkOpened`). StateUI does not require a special menu-item
 model. A committed native show or hide writes `menuOpen`; assigning the state
@@ -192,7 +193,7 @@ struct MainPage: View { var body: some View { Text("Main") } }
 @State private var menuOpen = false
 @State private var menuOverlays = false
 
-SplitView(sidebar: {
+SidebarView(sidebar: {
     MenuPage(showsSidebar: $menuOpen, overlays: $menuOverlays)
 }, detail: {
     MainPage()
@@ -204,7 +205,7 @@ SplitView(sidebar: {
 Nothing the application writes into the state reaches the host; it is the
 platform's report alone.
 
-The split view's bar offers the platform's toggle for the sidebar - the
+The sidebar view's bar offers the platform's toggle for the sidebar - the
 toolbar's sidebar button on a Mac, the navigation button in a Windows title
 bar, ☰ at the start of a phone's bar - unless `.showsSidebarToggle(false)`
 takes it away. A value from a state keeps it to some pages, as to the root
@@ -227,7 +228,7 @@ struct MailPage: View {
 @State private var menuOpen = false
 @State private var path: [Int] = []
 
-SplitView(sidebar: {
+SidebarView(sidebar: {
     MenuPage(showsSidebar: $menuOpen)
 }, detail: {
     NavigationStack($path) { InboxPage() } destination: { MailPage($0) }
@@ -240,7 +241,7 @@ With no toggle the sidebar shows and hides by its binding - and by an edge
 swipe where the platform has one, as iOS does; elsewhere the application's
 own button is then the way in.
 
-What the sidebar stands on is the split view's to say, for each of the two
+What the sidebar stands on is the sidebar view's to say, for each of the two
 places, as a `Material` - a color, a gradient, a blur, glass:
 
 ```swift
@@ -253,7 +254,7 @@ struct MainPage: View { var body: some View { Text("Main") } }
 
 @State private var menuOpen = false
 
-SplitView(sidebar: {
+SidebarView(sidebar: {
     MenuPage(showsSidebar: $menuOpen)
 }, detail: {
     MainPage()
@@ -301,7 +302,7 @@ it away and writes false as well.
 
 On a wide screen a sheet stands as large as its page asks, within the
 platform's bounds; a page taller than they allow scrolls inside it. A sheet
-holding a stack, tabs or a split view - whose pages come and go - or a view
+holding a stack, tabs or a sidebar view - whose pages come and go - or a view
 that takes the room it is given, such as a list or a map, stands at the
 platform's standard size. On a phone a sheet rises from the bottom.
 
@@ -490,7 +491,7 @@ its sheets.
 A view shown as a page says what its page is by modifier - `.pageTitle("Notes")`
 ([What a view says of its page](application-and-sessions.md#what-a-view-says-of-its-page)).
 An arrangement is a page already, and takes its title and icon the same way -
-but for a split view, whose panes' pages name themselves:
+but for a sidebar view, whose panes' pages name themselves:
 
 ```swift
 enum SettingsRoute: Hashable { case account, privacy }
@@ -623,8 +624,8 @@ VStack { … }
     }
 ```
 
-A split view stands under one bar in two parts, over its sidebar and over its
-detail. A page's items stand in its own column's part, and a split view's own
+A sidebar view stands under one bar in two parts, over its sidebar and over its
+detail. A page's items stand in its own column's part, and a sidebar view's own
 over every page of the part they name - the detail's, unsaid - beside the
 page's own, at the edge. An item naming the other part stands there, and one
 whose part changes moves to it. While the sidebar is not shown its part's items
@@ -638,7 +639,7 @@ struct Library: View {
     @State private var showsFolders = true
 
     var body: some View {
-        SplitView {
+        SidebarView {
             Text("Folders").pageTitle("Library")
         } detail: {
             Text("Books").pageTitle("All books")
@@ -652,7 +653,7 @@ struct Library: View {
 }
 ```
 
-A part said on a page that stands in no split view changes nothing. Give stable
+A part said on a page that stands in no sidebar view changes nothing. Give stable
 identities to items whose list can change.
 
 An item given an `icon` shows the picture alone on the bar; its words stay its
@@ -758,7 +759,7 @@ Every arrangement accepts a `barBackground` - a `Material`: a color, a
 gradient, a blur, glass - and a `barForegroundColor` for its title and native
 action affordances; a page's bar takes each from the nearest arrangement
 around it that declares one, so a stack further in paints its own - a sidebar
-takes only what its own split view declares, and a stack in a sheet takes the
+takes only what its own sidebar view declares, and a stack in a sheet takes the
 look of the bar over the view presenting the sheet. What the bar says is each
 page's own ([The window's bar](application-and-sessions.md#the-windows-bar)).
 Native tab selectors keep their selected and unselected states, legible over a
@@ -766,7 +767,7 @@ written background. Leaving the background unwritten preserves the platform's
 material. A blur is the platform's own where its bars blur - iOS, iPadOS,
 WinUI's acrylic, the Web's backdrop filter - and its color elsewhere; glass is
 the platform's own bar where it has one. A gradient runs across each bar the
-platform draws, its points fractions of that bar: in a split view one across
+platform draws, its points fractions of that bar: in a sidebar view one across
 the window where one bar spans it - AppKit's band, beneath a floating
 sidebar's glass and over the detail, and WinUI's title bar - and one in each
 pane where each pane has a bar of its own, on the iPad and GTK. Words
@@ -940,7 +941,7 @@ beside the page, the page ends above it. Declared on a stack or a window's
 page, a bottom view stands on every page shown there that declares none of its
 own; the innermost declaration wins.
 
-The bar at the top shows its edge the same way. A stack, tabs or a split view
+The bar at the top shows its edge the same way. A stack, tabs or a sidebar view
 says it with `.barScrollEdge(_:)`, beside its bar's look: `.automatic` is the
 platform's own, and where it draws none a blur that hides while nothing
 passes under the bar; `.hard` adds a line along its foot on every platform;
@@ -1011,7 +1012,7 @@ struct Welcome: View { var body: some View { Text("Welcome") } }
 
 @State private var sidebar = true
 
-SplitView {
+SidebarView {
     Library()
 } detail: {
     Welcome()

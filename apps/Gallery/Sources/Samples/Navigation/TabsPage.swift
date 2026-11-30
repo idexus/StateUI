@@ -3,7 +3,7 @@ import StateUI
 /// The first tab of the tabs demonstration - the one holding a stack of its own.
 ///
 /// It is the ROOT of a `NavigationStack` that lives inside a `TabView`, and
-/// that `TabView` is the detail of the same split view every other section
+/// that `TabView` is the detail of the same sidebar view every other section
 /// is shown in. All three are pages, and pages nest - so a tab may hold a
 /// stack, and the stack it holds is its own array.
 struct TabsPage: View {

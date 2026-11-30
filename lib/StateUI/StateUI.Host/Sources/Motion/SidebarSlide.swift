@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 
-/// One split view's sidebar sliding in and out on the runtime's frames, the same on every host that slides it itself:
+/// One sidebar view's sidebar sliding in and out on the runtime's frames, the same on every host that slides it itself:
 /// a slide sets out once, stands the sidebar's column each frame as far as it has come - its page at the whole width,
 /// the detail beside it taking every width between - and rests shown or folded away; toggled amid its slide, it turns
 /// back from where it stands. What the tree says of the sidebar while it slides is the slide's own.

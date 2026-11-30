@@ -48,8 +48,8 @@ actions - the rest behind the toolbar's overflow - each an entry of the
 toolbar's menu, written as
 [menus](menus.md) says, and the menus the path declares behind the overflow
 after them. Its navigation button is the way back on a pushed page
-whose back button is not taken away. On every page of a split view's detail,
-while the sidebar does not stand beside it shown and the split view offers its
+whose back button is not taken away. On every page of a sidebar view's detail,
+while the sidebar does not stand beside it shown and the sidebar view offers its
 toggle (`offersSidebarToggle`), the navigation button is
 the sidebar's toggle - the sidebar page's picture, Android's menu glyph where
 the page has none - which shows the sidebar, and the way back stands right
@@ -57,7 +57,7 @@ after it: the toolbar lays its own title out before any view it holds, so
 the title then stands in a row of the bar's after that button, in the
 appearances the toolbar's style names for its own words. The bar stands at
 least the theme's bar height (`actionBarSize`) under what it reaches
-beneath, actions or none, so a split view's two bars stand as one. The bar's words'
+beneath, actions or none, so a sidebar view's two bars stand as one. The bar's words'
 color - the one written, or white or black against a written background -
 is its title's, its overflow button's, its actions' pictures' and its back
 arrow's or menu glyph's; a sidebar page's own picture keeps its colors. Given
@@ -105,10 +105,10 @@ of the bar's menu holding a label as its action view - its title in the
 theme's secondary color of words, its picture before it - which nobody
 chooses; behind the overflow they are an item nobody can choose.
 
-## A split view
+## A sidebar view
 
 Each column stands under a bar of its own, Android's toolbar as a stack's
-is (`AndroidPaneView`), and the split view's one bar stands in two parts
+is (`AndroidPaneView`), and the sidebar view's one bar stands in two parts
 over them ([a page's actions](../../host/pages.md#a-pages-actions)). The
 sidebar's shows the title area the sidebar's page names the application with
 (`titleArea(applicationName:)`) - its title, else the application's name,
@@ -128,7 +128,7 @@ Where the room is narrower than 720 points - a phone, a tablet upright - the
 sidebar is a drawer sliding over the detail from the leading edge, the
 detail shaded behind it; a tap on the shade closes it. The drawer stands on
 the theme's floating surface (`colorBackgroundFloating`), its end corners
-rounded as a modal drawer's, with the split view's overlay material - else the
+rounded as a modal drawer's, with the sidebar view's overlay material - else the
 window's background - laid over it, so a clear window still leaves the drawer
 opaque. Where the room
 is wider, the sidebar stands beside the detail while it shows, on the split
@@ -196,7 +196,7 @@ no longer makes the window smaller, its height counted at the bottom where it
 is taller. Each arrangement passes that down ([the safe
 area](../../host/layout.md#the-safe-area)): a stack's bar reaches under the
 top, its words clear of it and of the sides (`Clearance.underABarAtTheTop`),
-a row of tabs under the bottom (`overABarAtTheBottom`), a split view's sidebar
+a row of tabs under the bottom (`overABarAtTheBottom`), a sidebar view's sidebar
 and detail under the whole; each leaves its page the rest. A page stands its
 content clear of what is left, or under it where the content says so, and a
 scroller let under keeps it as Android's own padding with its content drawn

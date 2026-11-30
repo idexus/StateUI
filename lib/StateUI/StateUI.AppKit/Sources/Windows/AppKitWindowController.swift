@@ -50,10 +50,10 @@ final class AppKitWindowController: NSWindowController {
     lazy var toolbar = AppKitWindowToolbar(windowIdentifier: keptWindow.identifier)
 
     /// The row a window's tabs stand in beneath its toolbar, and where it
-    /// stands: the title bar's accessory, or a split view detail's own.
+    /// stands: the title bar's accessory, or a sidebar view detail's own.
     lazy var tabRow = AppKitTabsView(frame: NSRect(x: 0, y: 0, width: 400, height: 40))
     var tabRowAccessory: NSTitlebarAccessoryViewController?
-    weak var tabRowSplit: AppKitSplitView?
+    weak var tabRowSplit: AppKitSidebarView?
     var titleAccessory: NSTitlebarAccessoryViewController?
     let titleCluster = AppKitTitleAreaView()
 
@@ -86,7 +86,7 @@ final class AppKitWindowController: NSWindowController {
     var tabRowForTesting: AppKitTabsView { tabRow }
     var tabRowStandsInTitleBarForTesting: Bool { tabRowAccessory != nil }
     var tabRowAccessoryForTesting: NSTitlebarAccessoryViewController? { tabRowAccessory }
-    var tabRowSplitForTesting: AppKitSplitView? { tabRowSplit }
+    var tabRowSplitForTesting: AppKitSidebarView? { tabRowSplit }
     var titleAccessoryForTesting: NSTitlebarAccessoryViewController? { titleAccessory }
     var titleClusterForTesting: AppKitTitleAreaView { titleCluster }
 
@@ -203,12 +203,12 @@ final class AppKitWindowController: NSWindowController {
 
         let arrangement = shownWindow.arrangement
         content.visiblePage = arrangement?.visiblePage
-        content.showBottomView(of: arrangement?.type == .splitView ? nil : arrangement?.visiblePage)
-        (arrangement?.appKit.view as? AppKitSplitView)?.columnsChanged()
+        content.showBottomView(of: arrangement?.type == .sidebarView ? nil : arrangement?.visiblePage)
+        (arrangement?.appKit.view as? AppKitSidebarView)?.columnsChanged()
         content.set(
             page: arrangement?.appKit.presentableViews.first,
             overlays: shownWindow.overlays.compactMap { $0.children.first?.appKit.layoutItem },
-            spansTitleBar: arrangement?.type == .splitView)
+            spansTitleBar: arrangement?.type == .sidebarView)
         if window.contentView !== content {
             content.frame = NSRect(origin: .zero, size: window.contentLayoutRect.size)
             content.autoresizingMask = [.width, .height]

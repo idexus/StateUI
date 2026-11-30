@@ -4,11 +4,11 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A SplitView: its sidebar in an `<aside>` beside the detail, or over it as a drawer where the page is narrow; the
+/// A SidebarView: its sidebar in an `<aside>` beside the detail, or over it as a drawer where the page is narrow; the
 /// shade over the detail takes the drawer away. The sidebar moves in and out, but for the first room's decision.
-/// Design: docs/design/platforms/web/pages.md#a-split-view
+/// Design: docs/design/platforms/web/pages.md#a-sidebar-view
 @MainActor
-final class WebSplitView: WebDOMView {
+final class WebSidebarView: WebDOMView {
     let sidebar = WebLayoutView(tag: "aside", arrangement: .single)
     let detail = WebLayoutView(arrangement: .single)
     private let scrim = WebDOMView(tag: "div")
@@ -61,7 +61,7 @@ final class WebSplitView: WebDOMView {
         onPresentationChanged(presented)
     }
 
-    /// The first room the split view is given: where it is wide, the sidebar shows, as the user's - at once.
+    /// The first room the sidebar view is given: where it is wide, the sidebar shows, as the user's - at once.
     func adapt() {
         // Only the first room decides: after it, a render reads the page's layout for nothing.
         guard !adaptation.decided else { return }
@@ -69,7 +69,7 @@ final class WebSplitView: WebDOMView {
         if adaptation.room(width, breakpoint: Self.breakpoint, shown: isPresented) { userPresents(true, moves: false) }
     }
 
-    /// Stands the sidebar on what the split view says of each place - beside the detail, and over it - as variables
+    /// Stands the sidebar on what the sidebar view says of each place - beside the detail, and over it - as variables
     /// the style sheet reads in each: a color, or a blur's filter under its color; none for the page's own. Over the
     /// detail a color is laid over the page's raised surface.
     /// Design: docs/design/host/pages.md#a-sidebars-material

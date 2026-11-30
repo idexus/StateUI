@@ -27,13 +27,13 @@ struct AppKitWindowTabs {
 struct AppKitTabsPlacement {
     let tabs: AppKitWindowTabs
 
-    /// The split view whose detail the tabbed view stands in, if any: the tabs
+    /// The sidebar view whose detail the tabbed view stands in, if any: the tabs
     /// stand across that column; with none, beneath the title bar.
-    weak var split: AppKitSplitView?
+    weak var split: AppKitSidebarView?
 }
 
 /// A window's tabs as a Mac draws them beneath its toolbar: one row - across
-/// the split view detail the tabbed view stands in, where it stands in one,
+/// the sidebar view detail the tabbed view stands in, where it stands in one,
 /// as that column's own accessory; otherwise the title bar's bottom
 /// accessory, which AppKit lays beside a full-height sidebar. A native
 /// select-one segmented control whose tabs share the width equally, each
@@ -43,7 +43,7 @@ struct AppKitTabsPlacement {
 /// beneath it.
 @MainActor
 final class AppKitTabsView: NSView {
-    /// The room between the tabs and the row's edges across a split view
+    /// The room between the tabs and the row's edges across a sidebar view
     /// column, which AppKit pads itself.
     static let columnInsets = NSEdgeInsets()
 

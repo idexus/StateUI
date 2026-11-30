@@ -4,8 +4,8 @@
 // A closed vocabulary, numbered by StateUI: append a case, never insert one.
 // Design: docs/design/types/vocabularies.md#written-out-and-appended
 
-/// A pane of a split view - its sidebar or its detail - and the part of the split view's one bar over it.
-public enum SplitPane: Int32, Sendable {
+/// A pane of a sidebar view - its sidebar or its detail - and the part of the sidebar view's one bar over it.
+public enum SidebarViewPart: Int32, Sendable {
     /// Over the sidebar's pages.
     case sidebar = 0
 
@@ -13,4 +13,4 @@ public enum SplitPane: Int32, Sendable {
     case detail = 1
 }
 
-extension SplitPane: HostRepresentable {}
+extension SidebarViewPart: HostRepresentable {}

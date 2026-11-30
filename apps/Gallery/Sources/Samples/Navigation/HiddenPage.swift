@@ -22,7 +22,7 @@ struct HiddenPage: View {
                     .fontSize(26)
                     .fontWeight(.bold)
 
-                Text("The menu lists this page only when the Split view sample's "
+                Text("The menu lists this page only when the Sidebar view sample's "
                     + "switch says so.")
                     .fontSize(13)
                     .textColor(Palette.subtle)

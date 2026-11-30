@@ -4,13 +4,13 @@
 // An arrangement is a view that stands where a page stands, told by the type of the view written there.
 // Design: docs/design/views/pages.md#an-arrangement-is-a-view
 
-/// A view arranging pages: `NavigationStack`, `TabView`, `SplitView`.
+/// A view arranging pages: `NavigationStack`, `TabView`, `SidebarView`.
 protocol Arrangement: ElementView {}
 
 extension NodeType {
     /// The arrangements' node types.
     static let arrangements: Set<NodeType> = [
-        NavigationStackContract.nodeType, TabViewContract.nodeType, SplitViewContract.nodeType,
+        NavigationStackContract.nodeType, TabViewContract.nodeType, SidebarViewContract.nodeType,
     ]
 
     /// Where a page stands: in a window, among an arrangement's pages, and in a sheet.

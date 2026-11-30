@@ -6,12 +6,12 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A SplitView: UIKit's own split view controller, its sidebar the first column and its detail the second - a page
+/// A SidebarView: UIKit's UISplitViewController, its sidebar the first column and its detail the second - a page
 /// standing alone in a column gets the column's own bar. In a narrow room, as on a phone, the sidebar slides over the
 /// detail; in a wide one it stands beside it. The sidebar showing or hiding on screen is told, whoever moved it.
-/// Design: docs/design/platforms/uikit/pages.md#a-split-view
+/// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
 @MainActor
-final class UIKitSplitViewController: UISplitViewController, UISplitViewControllerDelegate, UIKitSheetStanding {
+final class UIKitSidebarViewController: UISplitViewController, UISplitViewControllerDelegate, UIKitSheetStanding {
     /// What runs once the controller has left the screen, as a sheet (`UIKitSheetStanding`).
     var leftScreen: (() -> Void)?
 
@@ -28,7 +28,7 @@ final class UIKitSplitViewController: UISplitViewController, UISplitViewControll
 
     private var shown: (sidebar: UIViewController?, detail: UIViewController?)
 
-    /// Whether the room the split view stands in is narrow, as its presentation last took it; nil before a room.
+    /// Whether the room the sidebar view stands in is narrow, as its presentation last took it; nil before a room.
     private var narrow: Bool?
 
     /// Whether the sidebar slides over the detail rather than standing beside it.
@@ -47,7 +47,7 @@ final class UIKitSplitViewController: UISplitViewController, UISplitViewControll
     /// Whether the application paints the sidebar: a line of UIKit's separator color then parts it from the detail
     /// (`separator`). It stands on UIKit's sidebar material all the same, under which the detail's column slides
     /// with the sidebar; on UIKit's plain column, which parts them by its own line, the detail jumps to its width.
-    /// Design: docs/design/platforms/uikit/pages.md#a-split-view
+    /// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
     var paintsSidebar = false {
         didSet {
             guard paintsSidebar != oldValue else { return }
@@ -87,7 +87,7 @@ final class UIKitSplitViewController: UISplitViewController, UISplitViewControll
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("UIKitSplitViewController is made in code")
+        fatalError("UIKitSidebarViewController is made in code")
     }
 
     /// The sidebar's controller and the detail's.
@@ -132,7 +132,7 @@ final class UIKitSplitViewController: UISplitViewController, UISplitViewControll
         separator.superview?.bringSubviewToFront(separator)
     }
 
-    /// The room's width class: the split view's own always says wide.
+    /// The room's width class: the sidebar view's own always says wide.
     private var roomIsNarrow: Bool? {
         guard let room = parent?.traitCollection ?? view.window?.windowScene?.traitCollection,
               room.horizontalSizeClass != .unspecified
@@ -142,7 +142,7 @@ final class UIKitSplitViewController: UISplitViewController, UISplitViewControll
 
     /// Lays the sidebar over the detail in a narrow room and beside it in a wide one, where the room changed; the
     /// sidebar keeps showing or hiding as it did.
-    /// Design: docs/design/platforms/uikit/pages.md#a-split-view
+    /// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
     private func adaptToTheRoom() {
         guard let narrow = roomIsNarrow, narrow != self.narrow else { return }
         self.narrow = narrow
@@ -183,16 +183,16 @@ final class UIKitSplitViewController: UISplitViewController, UISplitViewControll
         onPresentationChanged?(presented)
     }
 }
-extension UIKitSplitViewController {
+extension UIKitSidebarViewController {
     /// The motion UIKit slides a sidebar beside its detail by: a spring answering in 340 ms, at rest without
     /// overshooting.
-    /// Design: docs/design/platforms/uikit/pages.md#a-split-view
+    /// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
     static let sidebarMotion = MotionLaw.spring(response: .milliseconds(340))
 
     /// Follows UIKit's slide of the sidebar on `sidebarSlides`, the split mounted as `mount`: as UIKit gives the detail
     /// at once the safe area of where the sidebar is going, the detail's shown pages stand as far from their leading
     /// edge as the sidebar has come, frame by frame in UIKit's motion, so they narrow and widen with it.
-    /// Design: docs/design/platforms/uikit/pages.md#a-split-view
+    /// Design: docs/design/platforms/uikit/pages.md#a-sidebar-view
     func slide(on sidebarSlides: SidebarSlides, mount: UInt64) {
         guard slide == nil else { return }
         let slide = SidebarSlide(slides: sidebarSlides, mount: mount, width: 320, following: Self.sidebarMotion)

@@ -59,7 +59,7 @@ matrix, the control dictionary and the design notes beside them.
   `Application -> Scene -> windows -> a view`, restoration, scene-local state,
   window groups, lifecycle, and geometry.
 - [Navigation and presentation](interface/navigation-and-presentation.md)
-  covers stacks, tabs, split views, modal pages, toolbars, menu bars, and
+  covers stacks, tabs, sidebar views, modal pages, toolbars, menu bars, and
   context menus.
 - [Layout](interface/layout.md) covers stacks, grids, layers, scrolling,
   frame readings, sizing, and the boundary for StateUI-authored layouts.

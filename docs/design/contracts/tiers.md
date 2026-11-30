@@ -81,7 +81,7 @@ Swift protocols behind them refine each other.
   Shape                Line, every CorneredShape, every FilledShape
   FilledShape          Capsule, Ellipse, Path, Polygon, Polyline, Rectangle
   CorneredShape        Path, Polygon, Polyline, Rectangle
-  AutomationElement    MenuItem, MenuToggle, NavigationStack, SplitView,
+  AutomationElement    MenuItem, MenuToggle, NavigationStack, SidebarView,
                        TabView, ToolbarButton, ToolbarToggle, every
                        ActionElement, every VisualElement
   ActionElement        MenuItem, ToolbarButton
@@ -135,7 +135,7 @@ Swift protocols behind them refine each other.
                        Link, Picker, ScrollView, Slider, Stepper, Switch,
                        TimePicker, WebView, every TextInput
   PageElement          NavigationStack, Page, TabView
-  BarElement           NavigationStack, SplitView, TabView
+  BarElement           NavigationStack, SidebarView, TabView
   PresentedElement     Popover, Sheet
   SessionElement       Scene, Window
   no tier              Anchor, Application, BottomView, ButtonMenu,
@@ -179,6 +179,6 @@ property a button carries, and nothing else. A page
 and a page arrangement say their title and icon under the same keys, so both
 wear `PageElement`, which wears only `BackgroundElement` and `IconElement`: a
 page carries its title, its ground and its icon and no other value an element
-carries. A split view wears no `PageElement`: it stands only at a window's or a sheet's
+carries. A sidebar view wears no `PageElement`: it stands only at a window's or a sheet's
 root, where nothing presents it as an item, and the pages in its panes say
 theirs.

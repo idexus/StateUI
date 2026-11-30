@@ -95,7 +95,7 @@
             ConformanceCase("aWindowOfAKindShowsItsOwnPagesTitle", proves: [
                 VerdictSubject(WindowContract.windowKind),
             ], needs: [
-                VerdictSubject(PageContract.showsTitle), VerdictSubject(SplitViewContract.self),
+                VerdictSubject(PageContract.showsTitle), VerdictSubject(SidebarViewContract.self),
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             ]) { s in
                 try s.start(application: { TitledWindowsApplication() })
@@ -338,7 +338,7 @@ struct NotesPage: View {
     }
 }
 
-/// Two windows: the first a split view, its detail a page showing its title and a button opening the second, whose
+/// Two windows: the first a sidebar view, its detail a page showing its title and a button opening the second, whose
 /// page shows none.
 struct TitledWindowsApplication: Application {
     /// The kind of the second window.
@@ -353,7 +353,7 @@ struct TitledWindowsApplication: Application {
 struct TitledWindowsScene: Scene {
     var body: some Scene {
         WindowGroup {
-            SplitView {
+            SidebarView {
                 Text("Sidebar").pageTitle("Places")
             } detail: {
                 TitledPage()

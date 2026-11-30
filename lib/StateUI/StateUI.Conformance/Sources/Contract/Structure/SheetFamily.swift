@@ -34,7 +34,7 @@
             },
             ConformanceCase("aSheetStandsOverAPageArrangedBeneathIt", proves: [
                 VerdictSubject(SheetContract.self),
-            ], needs: [VerdictSubject(SplitViewContract.self), VerdictSubject(NavigationStackContract.self)]) { s in
+            ], needs: [VerdictSubject(SidebarViewContract.self), VerdictSubject(NavigationStackContract.self)]) { s in
                 let shows = State(wrappedValue: false)
                 let (signedIn, path) = (State(wrappedValue: false), State(wrappedValue: [Int]()))
                 s.start { ArrangedBeneath(shows: shows, signedIn: signedIn, path: path) }
@@ -123,7 +123,7 @@ struct ArrangedBeneath: View {
         let signedIn = self.signedIn.wrappedValue
         return Group {
             if signedIn {
-                SplitView {
+                SidebarView {
                     Text("Sections")
                 } detail: {
                     NavigationStack(path.projectedValue) {

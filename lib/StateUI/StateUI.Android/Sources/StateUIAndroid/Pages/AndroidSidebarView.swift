@@ -5,11 +5,11 @@
 @_spi(Host) import StateUIHost
 import CStateUIAndroid
 
-/// A SplitView: its detail - a page in a column under a bar of its own - and its sidebar - a drawer sliding over the
+/// A SidebarView: its detail - a page in a column under a bar of its own - and its sidebar - a drawer sliding over the
 /// detail where the room is narrow, beside it where it is wide.
-/// Design: docs/design/platforms/android/pages.md#a-split-view
+/// Design: docs/design/platforms/android/pages.md#a-sidebar-view
 @MainActor
-final class AndroidSplitView: AndroidLayoutView {
+final class AndroidSidebarView: AndroidLayoutView {
     /// The width from which the sidebar stands beside the detail rather than over it, in points.
     static let sideBySide = 720.0
 
@@ -31,7 +31,7 @@ final class AndroidSplitView: AndroidLayoutView {
     /// What the split does when a new room stands the sidebar over the detail rather than beside it, or back.
     var onPlaced: (() -> Void)?
 
-    /// The colors the sidebar stands on beside the detail and over it, as the split view says them; nil for the
+    /// The colors the sidebar stands on beside the detail and over it, as the sidebar view says them; nil for the
     /// platform's own.
     var grounds: (beside: Int32?, over: Int32?) = (nil, nil) {
         didSet { if grounds != oldValue { ground() } }
@@ -98,7 +98,7 @@ final class AndroidSplitView: AndroidLayoutView {
 
     /// Begins Android's transition over the detail's bounds the next frame lays out, on the easing and length the
     /// sidebar beside it slides on - the detail's own: its bar changes in place.
-    /// Design: docs/design/platforms/android/pages.md#a-split-view
+    /// Design: docs/design/platforms/android/pages.md#a-sidebar-view
     private func moveDetail() {
         guard !reducesMotion(), let detail = detailView else { return }
         let transitions = Java.new(JavaAPI.transitionSet, JavaAPI.newTransitionSet)
@@ -158,7 +158,7 @@ final class AndroidSplitView: AndroidLayoutView {
     /// Stands the drawer and the shade where the sidebar's state puts them. A closed drawer holds nothing the
     /// keyboard or assistive technology reaches: invisible once it has slid away, gone beside the detail. The
     /// shade takes a tap only while the drawer is open over the detail; otherwise every touch goes through it.
-    /// Design: docs/design/platforms/android/pages.md#a-split-view
+    /// Design: docs/design/platforms/android/pages.md#a-sidebar-view
     private func showDrawer(animated: Bool) {
         let duration = animated ? Self.slide : 0
         ground()
@@ -181,7 +181,7 @@ final class AndroidSplitView: AndroidLayoutView {
         scrim.setTapped(shaded ? { [weak self] in self?.onScrimTapped?() } : nil)
     }
 
-    /// Stands the sidebar on what the split view says of its place, or on the platform's own there.
+    /// Stands the sidebar on what the sidebar view says of its place, or on the platform's own there.
     /// Design: docs/design/host/pages.md#a-sidebars-material
     private func ground() {
         let color = overlays ? grounds.over : grounds.beside

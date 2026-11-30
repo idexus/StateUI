@@ -6,7 +6,7 @@ import StateUI
 /// `WindowGroup`, of which launch and *File ▸ New Window* make a window.
 /// What a window shows is a view, MainPage.swift beside this file; where an app
 /// wants a stack, tabs or a menu, that view's `body` is a `NavigationStack`, a
-/// `TabView` or a `SplitView`, over state the view owns. What a window is
+/// `TabView` or a `SidebarView`, over state the view owns. What a window is
 /// called and how big it opens are its session's, written from a view in it
 /// (`@Environment(\.window) private var window`). Every head names it to its
 /// host with `HelloWorldApp.register()` - Platforms/<Host>.

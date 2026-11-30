@@ -7,7 +7,7 @@
 /// How the buttons on a bar stand where the host draws them itself - the
 /// Web; every native bar keeps its platform's own.
 ///
-///     SplitView {
+///     SidebarView {
 ///         MenuPage()
 ///     } detail: {
 ///         DetailPage()

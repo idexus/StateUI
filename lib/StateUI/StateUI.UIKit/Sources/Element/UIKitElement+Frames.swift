@@ -21,12 +21,12 @@ extension UIKitElement: ViewFrameReporter {
         host?.runtime.frames.follow(self, of: element, reads: readsFrame)
     }
 
-    /// Says where the element stands, where that changed (`MountedElement.reportFrame`) - a split view, where its
+    /// Says where the element stands, where that changed (`MountedElement.reportFrame`) - a sidebar view, where its
     /// sidebar stands too.
     func reportFrame() {
         guard let host, let numbers = frameNumbers() else { return }
         element.reportFrame(numbers, in: host.runtime)
-        if let split = controller as? UIKitSplitViewController {
+        if let split = controller as? UIKitSidebarViewController {
             element.reportSidebarOverlays(split.overlays, in: host.runtime)
         }
     }

@@ -132,15 +132,15 @@ final class AppKitFrameTests: XCTestCase {
         XCTAssertEqual(Array(after.prefix(4)), Array(before.prefix(4)), "where it was in its cell")
     }
 
-    /// A split view's pane its split view alone resized - the divider moving, as each frame of the sidebar's slide
+    /// A sidebar view's pane its sidebar view alone resized - the divider moving, as each frame of the sidebar's slide
     /// moves it - lets what reads a frame in it say where it stands in that layout pass, before the window draws: no
     /// display frame comes between.
     @MainActor
-    func testAViewInAPaneTheSplitViewResizedSaysWhereItStandsInThatPass() throws {
+    func testAViewInAPaneTheSidebarViewResizedSaysWhereItStandsInThatPass() throws {
         let heard = Received<[Double]>()
         let shown = State(wrappedValue: true)
         let host = AppKitRuntime.running {
-            SplitView {
+            SidebarView {
                 Text("Menu")
             } detail: {
                 Rectangle()
@@ -150,7 +150,7 @@ final class AppKitFrameTests: XCTestCase {
             .showsSidebar(shown.projectedValue)
         }
         defer { host.finish() }
-        let split = try XCTUnwrap(host.nativeViews(AppKitSplitView.self).first)
+        let split = try XCTUnwrap(host.nativeViews(AppKitSidebarView.self).first)
         settle(host) { split.isEffectivelyPresentedForTesting && !heard.values.isEmpty }
         host.displayFrameForTesting()
         let before = try XCTUnwrap(heard.values.last?[2])

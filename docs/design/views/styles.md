@@ -281,7 +281,7 @@ bar item is pointed at, a button on a bar is pressed, a setting is on or off.
 
 ## A bar's own buttons
 
-The way back, a split view's sidebar toggle, More and a sheet's close are
+The way back, a sidebar view's sidebar toggle, More and a sheet's close are
 buttons a host adds to its bar, no element of the tree. Where a host draws its
 bar itself each stands as a lone item does: in the box the style every
 `ToolbarGroup` wears gives it - its background and outline - under the style

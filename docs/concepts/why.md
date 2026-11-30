@@ -253,7 +253,7 @@ type.
 
 The public API takes `some View`, and a builder keeps the type it was given.
 The type stays known to the compiler and to the core: a view without a `body`
-does not compile, and the core tells a navigation stack, a split view or a tab
+does not compile, and the core tells a navigation stack, a sidebar view or a tab
 view from other views by its type.
 
 **Deliberately rejected:** `any View` and type-erased wrappers as the public

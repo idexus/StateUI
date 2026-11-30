@@ -5,7 +5,7 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// One split view's sidebar sliding on the runtime's frames: it sets out once, stands its column each frame with its
+/// One sidebar view's sidebar sliding on the runtime's frames: it sets out once, stands its column each frame with its
 /// page at the whole width, rests shown or folded, turns back from where it stands, carries what the tree says of
 /// it, and keeps the column's width only while it stands.
 @MainActor

@@ -114,7 +114,7 @@ every host:
 | a handler runs with its payload | `HostRuntime.dispatch` |
 | several changes are one gesture | `HostRuntime.performUserTransaction` |
 | the user selected a tab | `HostRuntime.tabSelected` |
-| a split view's sidebar showed or hid | `HostRuntime.sidebarShown` |
+| a sidebar view's sidebar showed or hid | `HostRuntime.sidebarShown` |
 | the user went back | `HostRuntime.goBack` with the window's `backNavigation` |
 | the theme, locale, power or network changed | `HostRuntime.environmentChanged` |
 | a window was activated, deactivated, or went into the background - minimized, hidden, out of sight | `HostRuntime.windowStateChanged` |
@@ -307,7 +307,7 @@ toolkit's calls:
 - **`visiblePage`**, **`shownChildren`**, **`selectedTab`**,
   **`sidebarIsVisible`**, **`visibleBackStack`** and **`tabsStandInWindow`**
   (on `MountedElement`) walk the page path: a stack's top page, the selected
-  tab, a split view's detail and its shown sidebar, and where a tabbed view's
+  tab, a sidebar view's detail and its shown sidebar, and where a tabbed view's
   tabs stand. ([The page path](../design/host/pages.md#the-page-path))
 - **`setPagePresented`**, **`reconcilePresentation`** and
   **`PagePresentationReason`** give the phases a page hears as it is shown and
@@ -318,7 +318,7 @@ toolkit's calls:
 - **`TabSelection`** is which tab a tabbed view shows: a tab the tree asks for
   anew is selected, and the user's selection stands.
   ([Tabs](../design/host/pages.md#tabs))
-- **`SidebarAdaptation`** decides once, on a split view's first room, whether
+- **`SidebarAdaptation`** decides once, on a sidebar view's first room, whether
   its sidebar shows; the breakpoint is the platform's, which the host hands
   it.
   ([A sidebar on the first room](../design/host/pages.md#a-sidebar-on-the-first-room))

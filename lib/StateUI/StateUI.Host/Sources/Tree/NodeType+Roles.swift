@@ -6,8 +6,8 @@
 /// What part an element plays in what a host shows, the same on every host.
 /// Design: docs/design/host/tree.md#the-native-half
 @_spi(Host) extension NodeType {
-    /// The arrangements of pages a window shows: a page, a stack of them, tabs, a split view.
-    public static let pageTypes: Set<NodeType> = [.page, .navigationStack, .tabView, .splitView]
+    /// The arrangements of pages a window shows: a page, a stack of them, tabs, a sidebar view.
+    public static let pageTypes: Set<NodeType> = [.page, .navigationStack, .tabView, .sidebarView]
 
     /// The views that take the room they are given rather than asking one: a list, a motion layout, a map, a web
     /// view - a sheet holding one stands at its platform's standard size (`SheetSizeArithmetic`).

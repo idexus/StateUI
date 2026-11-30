@@ -1040,7 +1040,7 @@ final class CatalogTests: XCTestCase {
 
     /// The gallery is a menu over a stack, and both halves are pages.
     ///
-    /// Every structural claim the rest of this app rests on: the split view holds
+    /// Every structural claim the rest of this app rests on: the sidebar view holds
     /// two children wearing the identity of their halves, its bars clear
     /// until the Appearance sample chooses otherwise, the pane has a native
     /// title, and the detail is a stack that opens on its root alone.
@@ -1052,7 +1052,7 @@ final class CatalogTests: XCTestCase {
 
         let split = try XCTUnwrap(window.children.first)
 
-        XCTAssertEqual(split.type, "SplitView")
+        XCTAssertEqual(split.type, "SidebarView")
         XCTAssertEqual(split.properties["showsSidebar"], .bool(false))
         XCTAssertEqual(split.properties["barBackground"], Color.transparent.memberValue,
                        "both panes' bars clear, what stands behind them showing")
@@ -1113,7 +1113,7 @@ final class CatalogTests: XCTestCase {
         let split = try XCTUnwrap(quiet.children.first)
         let menu = try XCTUnwrap(split.children.first)
 
-        XCTAssertEqual(split.type, .splitView)
+        XCTAssertEqual(split.type, .sidebarView)
         XCTAssertEqual(menu.type, .page)
         XCTAssertEqual(property(menu, PageElementContract.title.token), .string("StateUI"))
         XCTAssertEqual(property(menu, .icon), .string("stateui_mark.png"))
@@ -1125,7 +1125,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertTrue(actions(on: declaring).contains("Surprise me"))
     }
 
-    /// And what is presented over all of it: a sheet the split view
+    /// And what is presented over all of it: a sheet the sidebar view
     /// declares, holding nothing until the state says so.
     func testTheWindowPresentsAPageOverItAll() throws {
         let shown = firstPatch(mainPage(Place().nav))

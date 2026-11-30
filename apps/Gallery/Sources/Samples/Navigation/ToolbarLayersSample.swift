@@ -46,7 +46,7 @@ struct ToolbarLayersSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Every page declares its own actions where their state lives; the gallery's "
-                + "split view declares Inspector and Home once, over every page of its detail.")
+                + "sidebar view declares Inspector and Home once, over every page of its detail.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

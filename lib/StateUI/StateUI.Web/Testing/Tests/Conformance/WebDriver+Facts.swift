@@ -283,7 +283,7 @@ extension WebDriver {
         guard edge == .top else { return try toolbar(of: page) }
         guard let bar = runtime?.roster.controllers.first?.window.bar else { throw DriverCannot("read the bar of \(page.type.name)") }
         let groups = { (edge: String) throws -> [[String]] in try Self.groups(edge, on: bar.node, buttons: Array(bar.buttons.values)) }
-        // A split view's page reads its part: the sidebar's over the sidebar, the detail's beside it.
+        // A sidebar view's page reads its part: the sidebar's over the sidebar, the detail's beside it.
         guard page.splitBarPane?.pane == .sidebar else {
             let leading = try groups(".stateui-bar-start > .stateui-bar-actions")
             let trailing = try groups(":scope > .stateui-bar-actions")

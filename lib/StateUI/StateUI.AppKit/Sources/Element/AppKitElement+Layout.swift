@@ -53,7 +53,7 @@ extension AppKitElement {
             return
         }
 
-        if let split = view as? AppKitSplitView {
+        if let split = view as? AppKitSidebarView {
             split.setItems(items)
             split.setColumns(sidebar: element.arrangedChildren.first, detail: element.arrangedChildren.dropFirst().first)
             return

@@ -50,7 +50,7 @@ final class GTKWindowController {
             window.setBackground(traits.background.painted)
             // The surfaces over the page stand on it too: the sheets, and the sidebars over the detail.
             for (page, sheet) in sheets { sheet.stand(on: page.overlaidGround) }
-            for split in element.splitViews { (split.native as? GTKElement)?.groundSidebar() }
+            for split in element.sidebarViews { (split.native as? GTKElement)?.groundSidebar() }
         }
         if let frame = changes.frame { window.request(frame) }
         if let sizeLimits = changes.sizeLimits { window.bound(sizeLimits) }

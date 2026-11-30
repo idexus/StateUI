@@ -6,7 +6,7 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Pages and their arrangements on AppKit: a tabbed view's tabs and a split view's sidebar kept with the tree, the
+/// Pages and their arrangements on AppKit: a tabbed view's tabs and a sidebar view's sidebar kept with the tree, the
 /// user's choices on them handed to the host layer, which tells the pages and the states, and menus built from the
 /// host layer's walk.
 /// Design: docs/design/host/pages.md
@@ -16,9 +16,9 @@ extension AppKitElement {
         (view as? AppKitTabView)?.selection.selected
     }
 
-    /// Whether a split view's sidebar shows on screen.
+    /// Whether a sidebar view's sidebar shows on screen.
     var showsSidebar: Bool? {
-        (view as? AppKitSplitView)?.isEffectivelyPresented
+        (view as? AppKitSidebarView)?.isEffectivelyPresented
     }
 
     /// The window's arrangement of pages among its children.

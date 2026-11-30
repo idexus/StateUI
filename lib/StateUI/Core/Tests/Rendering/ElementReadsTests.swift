@@ -45,14 +45,14 @@ private struct Tabs: View {
     }
 }
 
-/// A split view standing as the page, the same way.
+/// A sidebar view standing as the page, the same way.
 private struct Split: View {
     let builds: Builds
     let shows: Binding<Bool>
 
     var body: some View {
         builds.count += 1
-        return SplitView { Text("s") } detail: { Text("d") }.showsSidebar(shows)
+        return SidebarView { Text("s") } detail: { Text("d") }.showsSidebar(shows)
     }
 }
 
@@ -108,9 +108,9 @@ final class ElementReadsTests: XCTestCase {
                               write: { tab.wrappedValue = 3 })
     }
 
-    func testASplitViewReadsItsSidebar() {
+    func testASidebarViewReadsItsSidebar() {
         let shows = State(wrappedValue: true)
-        assertTheElementReads("SplitView", type: "SplitView", prop: "showsSidebar", becomes: .bool(false),
+        assertTheElementReads("SidebarView", type: "SidebarView", prop: "showsSidebar", becomes: .bool(false),
                               root: { Split(builds: $0, shows: shows.projectedValue) },
                               write: { shows.wrappedValue = false })
     }

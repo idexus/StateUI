@@ -82,9 +82,9 @@ final class WinUIElement: NativeElement {
         if !changed.isDisjoint(with: MountedElement.sidebarMaterials) { groundSidebar() }
     }
 
-    /// Stands a split view's sidebar on its materials, beside the detail and over it.
+    /// Stands a sidebar view's sidebar on its materials, beside the detail and over it.
     func groundSidebar() {
-        guard let split = view as? WinUISplitView else { return }
+        guard let split = view as? WinUISidebarView else { return }
         split.grounds = (element.sidebarMaterial(over: false), element.sidebarMaterial(over: true))
     }
 

@@ -173,7 +173,7 @@ enum AppKitRealization {
         // A page is no `VisualElement`: it wears `PageElement` alone, so the
         // tier's record about a background does not reach it.
         .complete(BackgroundElementContract.background, on: PageElementContract.self),
-        .complete(BackgroundElementContract.background, on: SplitViewContract.self),
+        .complete(BackgroundElementContract.background, on: SidebarViewContract.self),
         .complete(OpenedLinkElementContract.linkOpened),
         .complete(IconElementContract.icon, on: PageContract.self),
         .complete(PageContract.navigatedFrom),
@@ -197,10 +197,10 @@ enum AppKitRealization {
         .complete(TextColorElementContract.textColor, on: TextSpanContract.self),
         .complete(TextDecorationsElementContract.textDecorations, on: TextSpanContract.self),
         .complete(LetterSpacingElementContract.letterSpacing, on: TextSpanContract.self),
-        .complete(SplitViewContract.showsSidebarChanged),
-        .complete(SplitViewContract.showsSidebarToggle),
-        .complete(SplitViewContract.sidebarOverlays),
-        .notPlanned(SplitViewContract.sidebarOverlayBackground,
+        .complete(SidebarViewContract.showsSidebarChanged),
+        .complete(SidebarViewContract.showsSidebarToggle),
+        .complete(SidebarViewContract.sidebarOverlays),
+        .notPlanned(SidebarViewContract.sidebarOverlayBackground,
             reason: "A Mac sidebar always stands beside the detail: a window too narrow for both hides it."),
         .complete(AutomationElementContract.accessibilityIdentifier, on: TabViewContract.self),
         .complete(TabViewContract.selectedTab),

@@ -84,16 +84,16 @@ extension WebDriver {
         case (.icon, is WebButtonView), (.iconSide, is WebButtonView), (.iconSpacing, is WebButtonView),
              (.contentMode, is WebButtonView), (.lineBreak, is WebButtonView):
             return try buttonHolds(property, e)
-        case (.showsSidebar, is WebSplitView): return try WebBrowser.truth("e.dataset.sidebar === 'shown'", on: e).memberValue
-        case (.showsSidebarToggle, is WebSplitView):
+        case (.showsSidebar, is WebSidebarView): return try WebBrowser.truth("e.dataset.sidebar === 'shown'", on: e).memberValue
+        case (.showsSidebarToggle, is WebSidebarView):
             // The bar's sidebar button, standing in no hidden part of it.
             let shown = "!!e.querySelector('button:has(> [data-glyph=sidebar]):not([hidden] *, [hidden])')"
             return try WebBrowser.truth(shown, on: try bar(over: element)).memberValue
-        case (.sidebarOverlays, is WebSplitView):
+        case (.sidebarOverlays, is WebSidebarView):
             // The sidebar out of the split's columns, over the detail, as the style sheet stands it.
             let over = "getComputedStyle(e.querySelector(':scope > .stateui-sidebar')).position === 'absolute'"
             return try WebBrowser.truth(over, on: e).memberValue
-        case (.sidebarBackground, is WebSplitView), (.sidebarOverlayBackground, is WebSplitView):
+        case (.sidebarBackground, is WebSidebarView), (.sidebarOverlayBackground, is WebSidebarView):
             // The variable the style sheet reads in that place.
             let place = property == .sidebarBackground ? "sidebar" : "sidebar-overlay"
             let painted = "getComputedStyle(e).getPropertyValue('--stateui-\(place)-ground').trim() || null"

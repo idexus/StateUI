@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// The split view: two pages, and whether the sidebar shows is a Bool the
+// The sidebar view: two pages, and whether the sidebar shows is a Bool the
 // author holds, written back when the user shows or hides it.
-// Design: docs/design/views/pages.md#split-view
+// Design: docs/design/views/pages.md#sidebar-view
 
 /// Two pages: a sidebar at the side and the page beside it - a view that stands
 /// where a page stands.
@@ -15,7 +15,7 @@
 ///         @State private var menu = false
 ///
 ///         var body: some View {
-///             SplitView {
+///             SidebarView {
 ///                 MenuPage(section: $section, menu: $menu)
 ///             } detail: {
 ///                 switch section {
@@ -52,10 +52,10 @@
 /// an edge swipe, a tap on the dimmed page - are written into the binding, and
 /// a host with room for both pages may open with the sidebar showing. The
 /// sidebar page's title names the sidebar's bar; a sidebar page with none
-/// shows the application's name there. A split view stands at a window's or a
+/// shows the application's name there. A sidebar view stands at a window's or a
 /// sheet's root and has no title or icon of its own: its pages have theirs, and
 /// `pageTitle` or `pageIcon` written on it is said once and says nothing.
-public struct SplitView: ElementView, Arrangement, BarElement, AutomationElement {
+public struct SidebarView: ElementView, Arrangement, BarElement, AutomationElement {
     /// The node this page describes.
     public var node: Node
 
@@ -70,25 +70,25 @@ public struct SplitView: ElementView, Arrangement, BarElement, AutomationElement
         @ViewBuilder detail: () -> Detail
     ) {
         node = Node(
-            contract: SplitViewContract.self,
+            contract: SidebarViewContract.self,
             children: [
                 Self.identified(Node.page(sidebar()), as: Self.sidebarIdentity),
                 Self.identified(Node.page(detail()), as: Self.detailIdentity),
             ])
     }
 
-    /// Whether the sidebar shows, both ways: the split view reads the state as it is described, and the user's own
+    /// Whether the sidebar shows, both ways: the sidebar view reads the state as it is described, and the user's own
     /// ways in and out - the platform's sidebar button, a swipe, a tap outside - land on it. Without it the
     /// platform shows and hides the sidebar itself.
     ///
-    ///     SplitView { MenuPage() } detail: { NotesPage() }
+    ///     SidebarView { MenuPage() } detail: { NotesPage() }
     ///         .showsSidebar($showsMenu)
     public func showsSidebar(_ state: Binding<Bool>) -> Modified {
         modified { node in
-            node.readsWhenDescribed { $0.write(SplitViewContract.showsSidebar, state.wrappedValue) }
+            node.readsWhenDescribed { $0.write(SidebarViewContract.showsSidebar, state.wrappedValue) }
 
             // The user's ways in and out, once finished, written only when moved.
-            node.addHandler(SplitViewContract.showsSidebarChanged.token) {
+            node.addHandler(SidebarViewContract.showsSidebarChanged.token) {
                 guard let visible = EventBuffer.current.value()?.bool, visible != state.wrappedValue else { return }
 
                 state.wrappedValue = visible
@@ -109,12 +109,12 @@ public struct SplitView: ElementView, Arrangement, BarElement, AutomationElement
     }
 }
 
-extension SplitView {
-    /// Whether the split view's bar offers the toggle that shows and hides
+extension SidebarView {
+    /// Whether the sidebar view's bar offers the toggle that shows and hides
     /// the sidebar - offered unless this says not. A value from a state keeps
     /// it to some pages, as to the root of the detail's stack:
     ///
-    ///     SplitView { MenuPage() } detail: {
+    ///     SidebarView { MenuPage() } detail: {
     ///         NavigationStack($path) { InboxPage() } destination: { MailPage(id: $0) }
     ///     }
     ///     .showsSidebar($menu)
@@ -123,18 +123,18 @@ extension SplitView {
     /// With no toggle the sidebar shows and hides by the binding, and by an
     /// edge swipe where the platform has one.
     public func showsSidebarToggle(_ value: Bool) -> Modified {
-        setValue(SplitViewContract.showsSidebarToggle, value)
+        setValue(SidebarViewContract.showsSidebarToggle, value)
     }
 
     /// `showsSidebarToggle` from a state, `$x`: the host shows or hides the
     /// toggle as the state changes, and no view is rebuilt for it.
     public func showsSidebarToggle(_ state: Binding<Bool>) -> Modified {
-        twin(SplitViewContract.showsSidebarToggle, by: state)
+        twin(SidebarViewContract.showsSidebarToggle, by: state)
     }
 
     /// What the sidebar stands on while it stands beside the detail.
     ///
-    ///     SplitView { MenuPage() } detail: { NotesPage() }
+    ///     SidebarView { MenuPage() } detail: { NotesPage() }
     ///         .showsSidebar($showsMenu)
     ///         .sidebarBackground(.blur(.thin))
     ///         .sidebarOverlayBackground(.blur(.thick))
@@ -142,7 +142,7 @@ extension SplitView {
     /// Leave it unwritten for the platform's own: on the desktop the window
     /// shows through a sidebar.
     public func sidebarBackground(_ value: Material) -> Modified {
-        setValue(SplitViewContract.sidebarBackground, value)
+        setValue(SidebarViewContract.sidebarBackground, value)
     }
 
     /// The sidebar in one color.
@@ -160,7 +160,7 @@ extension SplitView {
     /// window's background laid over the platform's own surface there, which
     /// never lets the detail through.
     public func sidebarOverlayBackground(_ value: Material) -> Modified {
-        setValue(SplitViewContract.sidebarOverlayBackground, value)
+        setValue(SidebarViewContract.sidebarOverlayBackground, value)
     }
 
     /// The overlaying sidebar in one color.
@@ -182,7 +182,7 @@ extension SplitView {
     ///     @State private var menu = false
     ///     @State private var menuOverlays = false
     ///
-    ///     SplitView { MenuPage(menu: $menu, overlays: $menuOverlays) } detail: { NotesPage() }
+    ///     SidebarView { MenuPage(menu: $menu, overlays: $menuOverlays) } detail: { NotesPage() }
     ///         .showsSidebar($menu)
     ///         .sidebarOverlays(into: $menuOverlays)
     ///
@@ -191,30 +191,30 @@ extension SplitView {
     ///     if overlays { menu = false }
     ///
     /// - Parameter state: the state the sidebar's place is written into.
-    /// - Returns: the split view, reporting its sidebar's place there.
+    /// - Returns: the sidebar view, reporting its sidebar's place there.
     public func sidebarOverlays(into state: Binding<Bool>) -> Modified {
-        plain(SplitViewContract.sidebarOverlays.token, by: state, direction: .in)
+        plain(SidebarViewContract.sidebarOverlays.token, by: state, direction: .in)
     }
 
     /// `sidebarBackground` from a state, `$x`: the host shows each new material
     /// as it stands, and no view is rebuilt for it.
     public func sidebarBackground(_ state: Binding<Material>) -> Modified {
-        twin(SplitViewContract.sidebarBackground, by: state)
+        twin(SidebarViewContract.sidebarBackground, by: state)
     }
 
     /// The sidebar's color from a state, `$x`: the host animates it to each new value.
     public func sidebarBackground(_ state: Binding<Color>) -> Modified {
-        twin(SplitViewContract.sidebarBackground, carrying: state)
+        twin(SidebarViewContract.sidebarBackground, carrying: state)
     }
 
     /// `sidebarOverlayBackground` from a state, `$x`: the host shows each new material
     /// as it stands, and no view is rebuilt for it.
     public func sidebarOverlayBackground(_ state: Binding<Material>) -> Modified {
-        twin(SplitViewContract.sidebarOverlayBackground, by: state)
+        twin(SidebarViewContract.sidebarOverlayBackground, by: state)
     }
 
     /// The overlaying sidebar's color from a state, `$x`: the host animates it to each new value.
     public func sidebarOverlayBackground(_ state: Binding<Color>) -> Modified {
-        twin(SplitViewContract.sidebarOverlayBackground, carrying: state)
+        twin(SidebarViewContract.sidebarOverlayBackground, carrying: state)
     }
 }

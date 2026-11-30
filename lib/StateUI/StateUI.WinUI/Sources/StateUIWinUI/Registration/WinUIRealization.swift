@@ -185,7 +185,7 @@ enum WinUIRealization {
     private static let pageRecords: [HostRecord] = [
         .complete(PageContract.appearing),
         .complete(BackgroundElementContract.background, on: PageElementContract.self),
-        .complete(BackgroundElementContract.background, on: SplitViewContract.self),
+        .complete(BackgroundElementContract.background, on: SidebarViewContract.self),
         .complete(OpenedLinkElementContract.linkOpened),
         .complete(PageContract.disappearing),
         .complete(PageContract.showsBackButton),
@@ -218,12 +218,12 @@ enum WinUIRealization {
         .complete(TextualElementContract.textCase, on: TextSpanContract.self),
         .complete(TextColorElementContract.textColor, on: TextSpanContract.self),
         .complete(TextDecorationsElementContract.textDecorations, on: TextSpanContract.self),
-        .complete(SplitViewContract.showsSidebar),
-        .complete(SplitViewContract.showsSidebarChanged),
-        .complete(SplitViewContract.showsSidebarToggle),
-        .partial(SplitViewContract.sidebarBackground, missing: Self.paneHasNoGlass),
-        .partial(SplitViewContract.sidebarOverlayBackground, missing: Self.paneHasNoGlass),
-        .complete(SplitViewContract.sidebarOverlays),
+        .complete(SidebarViewContract.showsSidebar),
+        .complete(SidebarViewContract.showsSidebarChanged),
+        .complete(SidebarViewContract.showsSidebarToggle),
+        .partial(SidebarViewContract.sidebarBackground, missing: Self.paneHasNoGlass),
+        .partial(SidebarViewContract.sidebarOverlayBackground, missing: Self.paneHasNoGlass),
+        .complete(SidebarViewContract.sidebarOverlays),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
         .partial(TextFieldContract.isPassword, missing: "A PasswordBox has no read-only state, alignment, case, caret "
@@ -288,7 +288,7 @@ enum WinUIRealization {
         .complete(WindowContract.y),
     ]
 
-    /// What a split view's pane leaves out of a material.
+    /// What a sidebar view's pane leaves out of a material.
     static let paneHasNoGlass = "WinUI has no glass: a pane of glass shows the in-app acrylic at its fallback thickness."
 
     /// Why a figure takes no background on WinUI.

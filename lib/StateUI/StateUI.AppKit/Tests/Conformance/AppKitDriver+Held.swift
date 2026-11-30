@@ -57,8 +57,8 @@ extension AppKitDriver {
         }
     }
 
-    /// What a split view's sidebar pane stands on: its blur or glass, else its layer's color.
-    static func ground(of split: AppKitSplitView) -> MemberValue? {
+    /// What a sidebar view's sidebar pane stands on: its blur or glass, else its layer's color.
+    static func ground(of split: AppKitSidebarView) -> MemberValue? {
         if let surface = split.sidebarGroundForTesting.surface { return material(surface)?.memberValue }
         return split.sidebarLayerColorForTesting.flatMap { NSColor(cgColor: $0) }.map { Material.color(color($0)).memberValue }
     }

@@ -73,7 +73,7 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
 
     /**
      * The bar stands at least its style's height - the theme's bar height - under what it reaches beneath, actions
-     * or none, so a split view's two bars stand as one: the toolbar counts that least height with its padding, and
+     * or none, so a sidebar view's two bars stand as one: the toolbar counts that least height with its padding, and
      * aligns its title within it.
      */
     @Override

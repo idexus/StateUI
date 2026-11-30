@@ -10,7 +10,7 @@ import StateUI
 /// itself. It is declared here rather than in the library because there is
 /// nothing general about it: it knows this app's state and this app's icon.
 extension ToolbarButton {
-    /// Back to the home page, in the gallery's group `MainPage`'s split view
+    /// Back to the home page, in the gallery's group `MainPage`'s sidebar view
     /// declares over every page of its detail.
     ///
     /// A sample that declares actions of its own keeps this one beside them -

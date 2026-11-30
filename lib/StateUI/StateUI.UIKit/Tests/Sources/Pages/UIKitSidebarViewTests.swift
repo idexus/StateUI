@@ -7,20 +7,20 @@ import UIKit
 @testable import StateUIUIKit
 import XCTest
 
-/// A split view's columns as UIKit shows them: the sidebar over the detail in a narrow room, as on a phone, and
+/// A sidebar view's columns as UIKit shows them: the sidebar over the detail in a narrow room, as on a phone, and
 /// beside it in a wide one, as on an iPad.
 @MainActor
-final class UIKitSplitViewTests: XCTestCase {
-    /// In a narrow room the split view stays two columns - the sidebar sliding over the detail, never one column
+final class UIKitSidebarViewTests: XCTestCase {
+    /// In a narrow room the sidebar view stays two columns - the sidebar sliding over the detail, never one column
     /// standing in for the other - and each column is as narrow as the room: its tabs and sheets are a phone's.
     @MainActor
     func testTheSidebarSlidesOverTheDetailInANarrowRoom() throws {
         let menuOpen = State(wrappedValue: false)
         let host = UIKitRuntime.running(reducesMotion: true) {
-            SplitView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(menuOpen.projectedValue)
+            SidebarView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(menuOpen.projectedValue)
         }
         defer { host.finish() }
-        let split = try XCTUnwrap(Self.controller(of: .splitView, in: host) as? UISplitViewController)
+        let split = try XCTUnwrap(Self.controller(of: .sidebarView, in: host) as? UISplitViewController)
         host.settle { split.view.window != nil }
         let room = try XCTUnwrap(split.view.window?.windowScene?.traitCollection.horizontalSizeClass)
 
@@ -45,13 +45,13 @@ final class UIKitSplitViewTests: XCTestCase {
     @MainActor
     func testADetailRunningUnderItsBarsStandsBesideTheSidebar() throws {
         let host = UIKitRuntime.running(reducesMotion: true) {
-            SplitView { Text("Sidebar") } detail: {
+            SidebarView { Text("Sidebar") } detail: {
                 ZStack {}.ignoresSafeArea(.all).id("content")
             }
             .showsSidebar(State(wrappedValue: true).projectedValue)
         }
         defer { host.finish() }
-        let split = try XCTUnwrap(Self.controller(of: .splitView, in: host) as? UISplitViewController)
+        let split = try XCTUnwrap(Self.controller(of: .sidebarView, in: host) as? UISplitViewController)
         host.settle { split.view.window != nil && split.displayMode != .secondaryOnly }
         guard split.displayMode == .oneBesideSecondary else { throw XCTSkip("a phone's sidebar slides over the detail") }
         let content = { (host.runtime.tree.root?.first(id: .named("content"))?.native as? UIKitElement)?.view }
@@ -73,10 +73,10 @@ final class UIKitSplitViewTests: XCTestCase {
         // The tests' host reports no application; one does as it starts.
         HostBoundary.setApplicationInfo(HostApplicationInfo(name: "Notes", packageName: "", version: "", build: ""))
         let host = UIKitRuntime.running(reducesMotion: true) {
-            SplitView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
+            SidebarView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
         }
         defer { host.finish() }
-        let split = try XCTUnwrap(host.runtime.tree.root?.first(type: .splitView))
+        let split = try XCTUnwrap(host.runtime.tree.root?.first(type: .sidebarView))
         let name = host.runtime.core.applicationName
 
         XCTAssertFalse(name.isEmpty, "the host reported the application's name")
@@ -93,15 +93,15 @@ final class UIKitSplitViewTests: XCTestCase {
         let painted = State(wrappedValue: true)
         let host = UIKitRuntime.running(reducesMotion: true) {
             if painted.wrappedValue {
-                SplitView { Text("Sidebar") } detail: { Text("Detail") }
+                SidebarView { Text("Sidebar") } detail: { Text("Detail") }
                     .showsSidebar(State(wrappedValue: true).projectedValue)
                     .sidebarBackground(.color(Color(hex: 0x251E4C)))
             } else {
-                SplitView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
+                SidebarView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
             }
         }
         defer { host.finish() }
-        let split = { Self.controller(of: .splitView, in: host) as? UIKitSplitViewController }
+        let split = { Self.controller(of: .sidebarView, in: host) as? UIKitSidebarViewController }
         host.settle { split()?.view.window != nil }
         XCTAssertEqual(split()?.primaryBackgroundStyle, .sidebar, "UIKit's sidebar material, its columns sliding together")
         let sidebar = try XCTUnwrap(split()?.viewController(for: .primary)?.view)
@@ -119,13 +119,13 @@ final class UIKitSplitViewTests: XCTestCase {
     @MainActor
     func testASidebarOnGlassStandsOnUIKitsEffect() throws {
         let host = UIKitRuntime.running(reducesMotion: true) {
-            SplitView { Text("Sidebar") } detail: { Text("Detail") }
+            SidebarView { Text("Sidebar") } detail: { Text("Detail") }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
                 .sidebarBackground(.glass(.regular))
                 .sidebarOverlayBackground(.glass(.regular))
         }
         defer { host.finish() }
-        let split = { Self.controller(of: .splitView, in: host) as? UISplitViewController }
+        let split = { Self.controller(of: .sidebarView, in: host) as? UISplitViewController }
         func grounds(in view: UIView?) -> [UIKitBackdropView] {
             guard let view else { return [] }
             return (view as? UIKitBackdropView).map { [$0] } ?? view.subviews.flatMap { grounds(in: $0) }
@@ -157,13 +157,13 @@ final class UIKitSplitViewTests: XCTestCase {
         let path = State(wrappedValue: before)
         let menuOpen = State(wrappedValue: true)
         let host = UIKitRuntime.running {
-            SplitView { Text("Sidebar") } detail: {
+            SidebarView { Text("Sidebar") } detail: {
                 NavigationStack(path.projectedValue) { Text("Home") } destination: { number in Text("Group \(number)") }
             }
             .showsSidebar(menuOpen.projectedValue)
         }
         defer { host.finish() }
-        let split = try XCTUnwrap(Self.controller(of: .splitView, in: host) as? UISplitViewController)
+        let split = try XCTUnwrap(Self.controller(of: .sidebarView, in: host) as? UISplitViewController)
         let stack = try XCTUnwrap(Self.controller(of: .navigationStack, in: host) as? UINavigationController)
         host.settle {
             split.view.window != nil && split.displayMode != .secondaryOnly && stack.transitionCoordinator == nil
@@ -209,7 +209,7 @@ final class UIKitSplitViewTests: XCTestCase {
         let path = State(wrappedValue: [1, 2])
         let menuOpen = State(wrappedValue: true)
         let host = UIKitRuntime.running(reducesMotion: true) {
-            SplitView { Text("Sidebar") } detail: {
+            SidebarView { Text("Sidebar") } detail: {
                 if tabbed.wrappedValue {
                     TabView([0, 1]) { tab in Text("Tab \(tab)") }
                 } else {
@@ -244,7 +244,7 @@ final class UIKitSplitViewTests: XCTestCase {
     func testTabsOfStacksStandUnderOneBar() throws {
         let menuOpen = State(wrappedValue: true)
         let host = UIKitRuntime.running(reducesMotion: true) {
-            SplitView { Text("Sidebar") } detail: {
+            SidebarView { Text("Sidebar") } detail: {
                 TabView([0, 1]) { tab in
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Tab \(tab)") }
                         destination: { number in Text("Pushed \(number)") }
@@ -262,7 +262,7 @@ final class UIKitSplitViewTests: XCTestCase {
         XCTAssertNotNil(tabs.view.window)
         XCTAssertNotEqual(tabs.navigationController?.isNavigationBarHidden, false, "no bar laid over the tabs")
 
-        let sidebar = try XCTUnwrap((Self.controller(of: .splitView, in: host) as? UISplitViewController)?
+        let sidebar = try XCTUnwrap((Self.controller(of: .sidebarView, in: host) as? UISplitViewController)?
             .viewController(for: .primary))
         menuOpen.wrappedValue = true
         host.runtime.pump.turn()

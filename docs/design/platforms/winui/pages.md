@@ -1,7 +1,7 @@
 # Pages on WinUI
 
 How the WinUI host presents a window's arrangement of pages - a navigation
-stack, a split view, a set of tabs - as a Windows desktop application
+stack, a sidebar view, a set of tabs - as a Windows desktop application
 presents its own: one chrome across the top of the window, WinUI's own
 navigation pane, and the way back the mouse and the keyboard offer. StateUI
 keeps every page, the path and the selection; WinUI is given no second
@@ -22,7 +22,7 @@ for - a tab selected, the sidebar shown:
   else by the page beneath ([the window's chrome](../../host/pages.md#the-windows-chrome));
 - the way back is the chrome's own back button, while the visible stack's
   top page can go back;
-- a split view adds the chrome's pane toggle, which shows and hides its
+- a sidebar view adds the chrome's pane toggle, which shows and hides its
   sidebar, unless it offers none (`showsSidebarToggle`);
 - the groups of actions the visible page declares
   ([a page's actions](../../host/pages.md#a-pages-actions)) stand
@@ -44,13 +44,13 @@ for - a tab selected, the sidebar shown:
   words and leaves the application's own picture as drawn;
 - the page's title view stands at the chrome's center, where an application
   puts its search;
-- the title area a split view's sidebar page names the application with -
+- the title area a sidebar view's sidebar page names the application with -
   its title, else the application's name, and its picture as the mark ([a
   page's title area](../../host/pages.md#a-pages-title-area)) - stands in the
   chrome's title and icon, as WinUI 3 Gallery names
   itself on its title bar, while the visible page's title still names the
   window to the system - the taskbar, Alt+Tab; its picture is read from the
-  application's pictures by its address. With no split view the chrome's
+  application's pictures by its address. With no sidebar view the chrome's
   title is the page's title; and
   the bars' material paints the chrome - a color, a gradient over its box as
   WinUI's gradient brushes take one, in fractions of the box - a point's an
@@ -143,7 +143,7 @@ publicly:
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on a row
 of WinUI's command bars beneath the page - its leading groups on one at its
-start, the rest and "more" on one at its end, as a split view's pane's head
+start, the rest and "more" on one at its end, as a sidebar view's pane's head
 holds them - drawn as the title bar's buttons are, each group on its capsule.
 It stands under the page's bottom view (`.bottomView`), beside the content as
 Windows' bars stand, the line along their top shown while rows go on past
@@ -165,7 +165,7 @@ layer says the path changed
 
 ## A page's heading
 
-Where the window's chrome names the application - over a split view's
+Where the window's chrome names the application - over a sidebar view's
 sidebar - the page that would name the window is headed by its own title, as
 Windows' own applications head a page under a title bar naming the
 application: a row across the top of the page's room in WinUI's title style,
@@ -195,12 +195,12 @@ it pops the visible stack's top page. The window's content holds those keys,
 and Escape, with their tip hidden: WinUI would otherwise say them under the
 pointer over everything the window shows.
 
-## A split view
+## A sidebar view
 
-A split view's sidebar stands in WinUI's `SplitView` pane, the detail in its
+A sidebar view's sidebar stands in WinUI's `SplitView` pane, the detail in its
 content: beside the detail from 1008 DIPs, where a Windows application's
 navigation pane expands (`Inline`), over it below, closed by a click beside
-it (`Overlay`). `SplitView` places by no width of itself, so the host places
+it (`Overlay`). `SidebarView` places by no width of itself, so the host places
 it by the host layer's rule (`SidebarAdaptation.place`), and a sidebar beside
 the detail closes as the window narrows it over, as WinUI's own navigation
 panes do. The pane holds the sidebar page at its whole height, so a sidebar's
@@ -251,7 +251,7 @@ a pane over the detail it runs along the top alone.
 
 The pane stands on a ground of its own for each place ([a sidebar's
 material](../../host/pages.md#a-sidebars-material)), its `PaneBackground`:
-the split view's material for that place - a color, or a blur as WinUI's
+the sidebar view's material for that place - a color, or a blur as WinUI's
 in-app acrylic in its color, its luminosity and tint by its thickness as the
 window's acrylic ([a window's backdrop](runtime.md#a-windows-backdrop)) -
 else the sidebar page's background, else the brush WinUI's theme gives a
@@ -259,20 +259,20 @@ navigation pane there (`NavigationViewExpandedPaneBackground` beside,
 `NavigationViewDefaultPaneBackground` over), in the theme the split stands
 in and again as it turns. Over the detail a color the detail would show
 through - a clear or tinted window's, which the pane stands on where the
-split view says nothing - is the in-app acrylic WinUI lays there, tinted in
+sidebar view says nothing - is the in-app acrylic WinUI lays there, tinted in
 it as far as it is opaque. WinUI has no glass: glass is the acrylic at its
 fallback thickness.
 
 ## A native arrangement
 
-WinUI's split view lays its pages out in the room it is arranged in, and a
+WinUI's sidebar view lays its pages out in the room it is arranged in, and a
 page it places is measured by it at that room. So the host measures the
-split view at the size it last arranged it at - in the first pass at the room
+sidebar view at the size it last arranged it at - in the first pass at the room
 offered - and a new room measures it again at the new size before it is
 arranged there; the second pass then asks for what the first gave, and the
 layout settles ([no room asked](layout.md#no-room-asked)).
 
-The split view answers WinUI with what WinUI's view asked and never measures
+The sidebar view answers WinUI with what WinUI's view asked and never measures
 its pages itself. WinUI arranges an element at no less than it was last
 measured, so a detail page measured at the split's whole width would keep
 that width beside an open pane and run past the window's edge by the pane's
@@ -281,9 +281,9 @@ width.
 ## Tabs
 
 A tabbed view's tabs are a `SelectorBar`. The first tabbed view down the
-visible page path - through stacks and split views' details - gives its tabs
+visible page path - through stacks and sidebar views' details - gives its tabs
 to the window: they stand across the window beneath its chrome, or across a
-split view's detail, beside the sidebar and never over it. Any other tabbed
+sidebar view's detail, beside the sidebar and never over it. Any other tabbed
 view - in a sidebar, in a tab of another, inside content - shows its tabs in a
 row of its own above its page. Each tab says the title of the page it
 presents and shows that page's picture before it, as the `SelectorBarItem`'s
@@ -300,7 +300,7 @@ the chrome follows at once.
 
 A page hears its phases as the host layer tells them ([a page's
 phases](../../host/pages.md#a-pages-phases)); WinUI supplies the tab the user
-chose and whether the split view's pane shows, which the layer reads to
+chose and whether the sidebar view's pane shows, which the layer reads to
 know what an arrangement shows.
 
 ## Sheets

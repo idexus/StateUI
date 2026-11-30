@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What a container shows as a screen: a window's page, a stack's root and
-/// destinations, a tab, either half of a split view, a sheet.
+/// destinations, a tab, either half of a sidebar view, a sheet.
 public enum PageContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "Page"

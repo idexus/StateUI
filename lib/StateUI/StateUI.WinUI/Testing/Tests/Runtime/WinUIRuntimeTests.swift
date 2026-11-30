@@ -49,7 +49,7 @@ final class WinUIRuntimeTests: XCTestCase {
     }
 
     /// A test's window stands in the tests' room whatever the screen: Windows gives a window three quarters of it,
-    /// and a runner's screen of 1024 x 768 stood the split view's sidebar over its detail.
+    /// and a runner's screen of 1024 x 768 stood the sidebar view's sidebar over its detail.
     func testATestsWindowStandsInItsRoomWhateverTheScreen() throws {
         try onUIThread {
             let host = WinUIRuntime.running { CounterPage() }

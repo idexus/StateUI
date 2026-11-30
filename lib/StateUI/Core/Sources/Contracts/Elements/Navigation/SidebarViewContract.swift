@@ -2,15 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// A page holding two: a sidebar at the side and the page beside it.
-public enum SplitViewContract: ElementContract {
+public enum SidebarViewContract: ElementContract {
     /// The node type the contract declares.
-    public static let nodeType: NodeType = "SplitView"
+    public static let nodeType: NodeType = "SidebarView"
 
     /// Every base host presents it by its platform's conventions, keeping
     /// StateUI's state contract.
     public static let layer: ElementLayer = .adaptive
 
-    /// A split view declares the bar over what it shows, the ground of its
+    /// A sidebar view declares the bar over what it shows, the ground of its
     /// pages and the links its window is given, and automation finds it by
     /// its name. It stands only at a window's or a sheet's root, where nothing
     /// presents it as an item, so it has no title or icon of its own: its
@@ -23,7 +23,7 @@ public enum SplitViewContract: ElementContract {
     /// Whether the sidebar is showing.
     public static let showsSidebar = ElementProperty<Self, Bool>("showsSidebar", layer: .native)
 
-    /// Whether the split view's bar offers the user its toggle, showing and hiding the sidebar; offered where
+    /// Whether the sidebar view's bar offers the user its toggle, showing and hiding the sidebar; offered where
     /// unwritten.
     public static let showsSidebarToggle = ElementProperty<Self, Bool>("showsSidebarToggle", layer: .adaptive)
 

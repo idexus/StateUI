@@ -92,10 +92,10 @@
             },
             ConformanceCase("aHeadedTabViewIsSelectedOnItsOwn", proves: [
                 VerdictSubject(TabViewContract.selectedTab), VerdictSubject(TabViewContract.selectedTabChanged),
-            ], needs: [VerdictSubject(SplitViewContract.self)]) { s in
+            ], needs: [VerdictSubject(SidebarViewContract.self)]) { s in
                 let tab = State(wrappedValue: 0)
                 s.start {
-                    SplitView { Text("Sidebar") } detail: {
+                    SidebarView { Text("Sidebar") } detail: {
                         TabView([0, 1]) { Text("Tab \($0)") }.selection(tab.projectedValue).pageTitle("Library")
                     }
                 }

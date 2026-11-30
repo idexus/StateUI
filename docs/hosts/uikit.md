@@ -110,8 +110,8 @@ before in front of them. On an iPhone one scene stands, and a second window
 has none to stand in.
 
 A window's pages are UIKit's own controllers - a navigation controller for a
-`NavigationStack`, a tab bar controller for a `TabView`, a split view
-controller for a `SplitView` - and its sheets are presented over it, the user's
+`NavigationStack`, a tab bar controller for a `TabView`, a sidebar view
+controller for a `SidebarView` - and its sheets are presented over it, the user's
 swipe down taking the top one away. The menus the page the user sees declares
 with `.menuBar` stand in the iPad's main menu.
 

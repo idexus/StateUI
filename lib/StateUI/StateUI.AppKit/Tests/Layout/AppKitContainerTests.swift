@@ -56,10 +56,10 @@ final class AppKitContainerTests: XCTestCase {
         let scrolled = NSView()
         containers.append(("scroller", scroll, { scroll.setItems([item(scrolled)]) }))
 
-        let split = AppKitSplitView(frame: room)
+        let split = AppKitSidebarView(frame: room)
         let sidebar = NSView()
         let detail = NSView()
-        containers.append(("split view", split, { split.setItems([item(sidebar), item(detail)]) }))
+        containers.append(("sidebar view", split, { split.setItems([item(sidebar), item(detail)]) }))
 
         let tabs = AppKitTabView(frame: room)
         let tab = NSView()

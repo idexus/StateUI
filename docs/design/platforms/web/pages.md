@@ -10,7 +10,7 @@ beneath it. What the bar shows is the host layer's `WindowChrome`
 The bar is a `<header>` with the role of a toolbar, over the window's room -
 none where the page the user sees stands with no bar (`showsNavigationBar`),
 the room then the window's whole height. It
-leads with the split view's toggle where the window shows a split view that
+leads with the sidebar view's toggle where the window shows a sidebar view that
 offers it (`showsSidebarToggle`), the
 way back where the visible stack offers it, and the leading actions the
 visible page's path declares; the page's title stands in its middle - or the
@@ -55,8 +55,8 @@ motion. Over a drawer the part is as wide as what it
 holds, under the drawer while it is open. With the sidebar hidden, or over
 the detail as a drawer, the name stands in the sidebar alone, and the title
 is centered over the whole bar; a page's title the same as the name is not
-said twice. Without a split view the bar names the page alone. The parts follow
-from the split view's `data-sidebar`, which the bar repeats, and the page's
+said twice. Without a sidebar view the bar names the page alone. The parts follow
+from the sidebar view's `data-sidebar`, which the bar repeats, and the page's
 width, so no measuring moves them.
 
 The bar shows the application's mark where its title area has one - the
@@ -108,7 +108,7 @@ as wide as what they hold (`data-crowded`), its words in the middle of it; one
 left less than a few letters' room - 72 pixels - stands hidden
 (`data-squeezed`), as an ellipsis alone says nothing. The bar stands its groups
 again as the window's width changes, and as the part before the title moves
-with a split view's sidebar.
+with a sidebar view's sidebar.
 
 A standing tried is measured as it stands at once, so nothing it changes
 moves: a bar whose columns moved to a standing would be measured on its way
@@ -324,9 +324,9 @@ can be cancelled, and dismisses an alert. The dialog is held by the acts' part o
 the page until it is answered: its buttons hold it no more than weakly, and
 a question nobody held would never answer.
 
-## A split view
+## A sidebar view
 
-A split view stands its sidebar in an `<aside>` beside the detail, apart from
+A sidebar view stands its sidebar in an `<aside>` beside the detail, apart from
 it by a divider down its edge - from the bar's top, whose part over the
 sidebar carries the same line, to the window's foot - and over it: the detail
 holds its children's z-index to itself (`isolation`), so what a page draws
@@ -340,8 +340,8 @@ tree's, else the user's, and the user's choice is heard by the host layer
 view is given decides once (`SidebarAdaptation`): at least the breakpoint
 wide, the sidebar shows, as the user's.
 
-The sidebar stands on the split view's material for each place ([a sidebar's
-material](../../host/pages.md#a-sidebars-material)): the split view sets a
+The sidebar stands on the sidebar view's material for each place ([a sidebar's
+material](../../host/pages.md#a-sidebars-material)): the sidebar view sets a
 variable for each - `--stateui-sidebar-ground` and `-filter` beside the
 detail, `--stateui-sidebar-overlay-ground` and `-filter` over it - which the style
 sheet reads in that place, so a page turning narrow moves the sidebar to the
@@ -352,7 +352,7 @@ opaque. None is the page's own: beside the detail the window shows through,
 a breath darker - lighter in the light theme - as a desktop sidebar lets it
 through; over the detail the page's raised surface. The
 window's bar, over a sidebar shown beside the page, stands its part over the
-sidebar on the same ground - the window hands the bar the split view's
+sidebar on the same ground - the window hands the bar the sidebar view's
 variables as it writes its chrome - so the sidebar and the bar over it read
 as one column, the bar's title part over the detail on the window's.
 
@@ -363,7 +363,7 @@ middle, the name fading - the widths of its first and last columns stated in
 pixels in both states and registered as lengths, so the browser moves them
 between the two, the columns between following. The first room's decision, and
 the tree's first word, stand at once, the bar's parts with them: what the user
-first sees is the page itself (`data-moves`, the split view's and the bar's).
+first sees is the page itself (`data-moves`, the sidebar view's and the bar's).
 Where the user asks for less motion nothing moves.
 
 ## Tabs

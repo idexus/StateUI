@@ -101,7 +101,7 @@ order makes the window's children the same list in every run.
 
 ```text
   Window
-   ├── SplitView     the window's page, here a split view
+   ├── SidebarView     the window's page, here a sidebar view
    │    ├── Page         its sidebar and its detail
    │    └── Sheet        what a view in it presents, holding its page
    └── Overlay       the library's: a docked inspector's panel
@@ -170,7 +170,7 @@ view hears; a host raises a phase for which the page carries a handler.
 
 The place decides, not the type, since any view may stand on a page. An
 arrangement standing where a page stands is the page. A `NavigationStack`, a
-`TabView` or a `SplitView` takes the title and the icon itself, for where it is
+`TabView` or a `SidebarView` takes the title and the icon itself, for where it is
 shown as an item of something else, such as a tab, and the background, the
 ground of its pages that say none; anything else said of a page there is said
 once (`complain`) and left out.
@@ -185,7 +185,7 @@ title. A link is what moves a window's navigation, which a page and an
 arrangement own; a view that is no page's says nothing of it.
 ## An arrangement is a view
 
-`NavigationStack`, `TabView` and `SplitView` are views
+`NavigationStack`, `TabView` and `SidebarView` are views
 (`ElementView`), so a view's `body` may be one. An arrangement stands where a
 page stands - a window's view, a page of another arrangement - as the page
 itself, with no page element around it. Whether a view builds one is told by
@@ -201,11 +201,11 @@ the anchor stands where the page stands, and so does what it holds.
 
 Anywhere else an arrangement is left out of what is described and said once
 (`complain`): inside a layout, and inside a page, where a view's branch chose
-one. A split view stands only as the root of a window or of a sheet - the
+one. A sidebar view stands only as the root of a window or of a sheet - the
 element standing it where a page stands, through any anchor between
 (`pagePlacer`), is one of the two - so on a stack's page, in a tab or in
-another split view's detail it is left out and said once: UIKit refuses to
-push a split view controller, and a sidebar reaching under a window's title
+another sidebar view's detail it is left out and said once: UIKit refuses to
+push a sidebar view controller, and a sidebar reaching under a window's title
 bar belongs to the window on every desktop. No type refuses an arrangement in a `VStack`, since a composed view may
 hide one in its `body`; the hosts show one only where a page stands. An
 arrangement fills where it stands, so it keeps what its contract declares - its
@@ -224,7 +224,7 @@ an item, so it wears no title or icon (`PageElement`) - only the ground of its
 pages and the links its window is given (`OpenedLinkElement`); `pageTitle` and
 `pageIcon` written on one, or on a view whose body is one, are said once and
 left out. They are modifiers of every view - what a view says of its page - so
-no type refuses them on a split view alone: an overload of its own marked
+no type refuses them on a sidebar view alone: an overload of its own marked
 unavailable loses to the one every view has, and the call compiles.
 
 ## The stack is the state
@@ -257,7 +257,7 @@ mechanism; an `.id()` written on the view stays on the view the page shows.
   NavigationStack   the root              "root"
                     a pushed page         "<depth>/<route>"
   TabView           a tab's page          "<tab>"
-  SplitView         the two pages         "sidebar", "detail"
+  SidebarView         the two pages         "sidebar", "detail"
 ```
 
 On a stack neither half of the key is enough. Depth alone would hand the page
@@ -315,9 +315,9 @@ nobody asked for. The host guards the same from its side, and the pair keeps a
 tab switch to exactly one render. A binding of a type the tabs are not names
 nothing rather than trapping.
 
-## Split view
+## Sidebar view
 
-A split view is two pages: a sidebar beside the page the user is looking at.
+A sidebar view is two pages: a sidebar beside the page the user is looking at.
 Whether the sidebar shows is a `Bool` the author holds, borrowed two-way.
 
 The sidebar is an ordinary page. Its rows are whatever views the author writes,
@@ -369,23 +369,23 @@ bar offers the sheet's close button unless the page it shows says not
 - No builder of tab pages: a builder hands back an anonymous list whose only
   identity is position.
 - A toolbar on a stack or tabs stands over every page they show, as a split
-  view's stands over the pages of the part it names ([a split view's
-  bar](#a-split-views-bar)): each page of a stack or of tabs its own beside it,
+  view's stands over the pages of the part it names ([a sidebar view's
+  bar](#a-sidebar-views-bar)): each page of a stack or of tabs its own beside it,
   a pushed page none of the page under it.
 - No sidebar item type, template, header or footer: the sidebar is a page, and
-  a header is a view at its top. No way to keep a split view with its sidebar
+  a header is a view at its top. No way to keep a sidebar view with its sidebar
   turned off for good: an application with nothing for a sidebar does not use
   one. No shared overlay or split policy: that belongs to a platform's own
   container, and the host adapts its presentation.
 
-## A split view's bar
+## A sidebar view's bar
 
-A split view stands under one bar in two parts - over its sidebar and over its
-detail. A page's actions stand in its own column's part, and a split view's own
+A sidebar view stands under one bar in two parts - over its sidebar and over its
+detail. A page's actions stand in its own column's part, and a sidebar view's own
 over every page of the part each names. Where an action stands, it says
 itself: `.placement(part, at:, order:)`, each only where said - the part
 unsaid being its declarer's (a sidebar page's the sidebar's, a detail page's
-and the split view's the detail's), the position the bar's end. The
+and the sidebar view's the detail's), the position the bar's end. The
 `ToolbarButton` keeps what it says of where it stands beside its node (`alone`)
 and stands in a group of its own built from it; in a `ToolbarGroup` the group
 says it, and an item's own is left out and said once. So a host meets the

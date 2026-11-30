@@ -32,7 +32,7 @@ extension WebElement {
             // A page arriving moves on the browser's own animation, which nothing else tells has ended.
             stack.listen("animationend") { [weak self] in self?.host?.runtime.frames.laidOut() }
             return stack
-        case .splitView: return WebSplitView()
+        case .sidebarView: return WebSidebarView()
         case .tabView: return WebTabView()
         case .overlay:
             let layer = WebLayoutView(arrangement: .single)

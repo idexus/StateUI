@@ -5,18 +5,18 @@ import XCTest
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 
-/// Where a split view's sidebar stands, said onto the application's state the same on every host.
+/// Where a sidebar view's sidebar stands, said onto the application's state the same on every host.
 @MainActor
 final class SidebarPlaceTests: XCTestCase {
     /// A SPLIT VIEW SAYS WHERE ITS SIDEBAR STANDS onto the state its place drives, each change once: a host saying
     /// the same place again, as it stands the split again, writes nothing.
-    func testASplitViewSaysWhereItsSidebarStands() throws {
+    func testASidebarViewSaysWhereItsSidebarStands() throws {
         seen = []
         PlaceApplication.register()
         let runtime = HostRuntime.still()
         runtime.connectWindow()
         runtime.pump.turn()
-        let split = try XCTUnwrap(runtime.tree.root?.first(type: .splitView))
+        let split = try XCTUnwrap(runtime.tree.root?.first(type: .sidebarView))
         XCTAssertEqual(seen, [false])
         XCTAssertTrue(split.readsOwnFrame, "said with its frame, once laid out")
 
@@ -43,7 +43,7 @@ private struct PlacePage: View {
 
     var body: some View {
         seen.append(over)
-        return SplitView {
+        return SidebarView {
             Text("Menu")
         } detail: {
             Text(over ? "Over" : "Beside")

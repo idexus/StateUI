@@ -83,7 +83,7 @@
             aspect: aspect)
     }
 
-    /// A page where `element` wears `worn` around a bar every host draws - a split view's detail, a tabbed view's
+    /// A page where `element` wears `worn` around a bar every host draws - a sidebar view's detail, a tabbed view's
     /// first tab are a stack of one page - `beside` the page's words, its title standing on
     /// the bar in the bar's colors.
     @MainActor
@@ -105,8 +105,8 @@
         switch element {
         case "NavigationStack":
             return dressing.wear(stack())
-        case "SplitView":
-            return dressing.wear(SplitView {
+        case "SidebarView":
+            return dressing.wear(SidebarView {
                 Text("Sidebar")
             } detail: { stack() }
             .showsSidebar(State(wrappedValue: true).projectedValue))

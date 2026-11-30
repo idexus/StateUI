@@ -22,7 +22,7 @@ extension AndroidDriver {
             if Ability(ability).element == "Window" { return "the host told the activity's phase, no activity moved" }
         case "pressKeys":
             return "the key event no view took handed to the host as the application's activity hands it"
-        case "toggle" where Ability(ability).element == "SplitView":
+        case "toggle" where Ability(ability).element == "SidebarView":
             return "the host's own entry the scrim's tap and the bar's button call"
         case "dragAndDrop":
             return "the views' drag listeners' reports told by the driver, no drag started"
@@ -41,9 +41,9 @@ extension AndroidDriver {
             return "the host's own range; the SeekBar holds only steps"
         case "read value of Stepper": return "the host's own number; Android's stepper is two buttons, which hold none"
         case "read role of Button": return "the host's own record; Android has no role on a button"
-        case "read showsSidebar of SplitView": return "the split's own flag; the drawer slides on it"
-        case "read sidebarOverlays of SplitView": return "the split's own place for the room; the drawer stands by it"
-        case "read sidebarBackground of SplitView":
+        case "read showsSidebar of SidebarView": return "the split's own flag; the drawer slides on it"
+        case "read sidebarOverlays of SidebarView": return "the split's own place for the room; the drawer stands by it"
+        case "read sidebarBackground of SidebarView":
             return "the color the split keeps for its sidebar beside the detail, which a phone's room never shows"
         case "read a question": return "what the relay keeps of the dialog it showed"
         case "read what the screen reader said": return "the host's own list of what it handed Android to announce"

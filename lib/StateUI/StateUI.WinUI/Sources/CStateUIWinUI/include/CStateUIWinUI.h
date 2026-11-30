@@ -227,7 +227,7 @@ typedef enum STATEUI_CLOSED_ENUM {
     StateUIFigureKindAuthored,
 } StateUIFigureKind;
 
-/// A ground - a split view's pane's, a sheet's card's: WinUI's own, a color, the in-app acrylic in a color.
+/// A ground - a sidebar view's pane's, a sheet's card's: WinUI's own, a color, the in-app acrylic in a color.
 typedef enum STATEUI_CLOSED_ENUM { StateUIGroundOwn, StateUIGroundColor, StateUIGroundAcrylic } StateUIGround;
 
 /// Whether assistive technology meets an element: as the control is of itself, met, skipped, or skipped with every
@@ -355,7 +355,7 @@ typedef struct {
     /// (-2) or Escape (-3); a tab; a picker's choice.
     void (*chosen)(int64_t view, int32_t index);
 
-    /// What a view presents opened or closed of WinUI's accord: a split view's sidebar, a picker's list, a calendar.
+    /// What a view presents opened or closed of WinUI's accord: a sidebar view's sidebar, a picker's list, a calendar.
     void (*presented)(int64_t view, bool open);
 
     /// Something the environment reports changed: the theme, the power, the network, a screen, a window moved onto
@@ -1319,20 +1319,20 @@ void stateui_winui_title_bar_caption_room(StateUIObjectRef bar, double *kept, do
 /// Stands `view` in the title bar's middle, in the title's place; null takes it away.
 void stateui_winui_title_bar_set_title_view(StateUIObjectRef bar, StateUIObjectRef view);
 
-/// A split view: WinUI's SplitView, the sidebar in its pane as wide as WinUI opens it - `beside` the detail, else
+/// A sidebar view: WinUI's SplitView, the sidebar in its pane as wide as WinUI opens it - `beside` the detail, else
 /// over it and closed by a click beside it - the detail on a card; `row` stands across the top of the detail.
 StateUIObjectRef stateui_winui_split_make(int64_t view);
 void stateui_winui_split_set(StateUIObjectRef split, StateUIObjectRef pane, StateUIObjectRef content,
                              StateUIObjectRef row, bool open, bool beside);
 
-/// The whole width of a split view's pane, in DIPs: the theme's, as WinUI's style opens it.
+/// The whole width of a sidebar view's pane, in DIPs: the theme's, as WinUI's style opens it.
 double stateui_winui_split_pane_width(StateUIObjectRef split);
 
-/// A split view's pane `pane` DIPs wide on its way in or out, its sidebar standing at its whole `width`, its trailing
+/// A sidebar view's pane `pane` DIPs wide on its way in or out, its sidebar standing at its whole `width`, its trailing
 /// edge at the pane's.
 void stateui_winui_split_slide(StateUIObjectRef split, double pane, double width);
 
-/// The actions of the sidebar's part of a split view's bar on the head of its pane - at its leading edge, at its
+/// The actions of the sidebar's part of a sidebar view's bar on the head of its pane - at its leading edge, at its
 /// trailing edge and behind "more" - and an action's menu, as the title bar's are
 /// (`stateui_winui_title_bar_set_actions`, `stateui_winui_title_bar_set_action_menu`), a press chosen on the split
 /// view by its place.
@@ -1369,11 +1369,11 @@ void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t 
 int32_t stateui_winui_bottom_toolbar_action_menu(StateUIObjectRef bar, int32_t place, char *utf8, int32_t capacity);
 void stateui_winui_bottom_toolbar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
 
-/// Asks WinUI to measure a split view's pane and everything in it again, as its height changes: WinUI applies an
+/// Asks WinUI to measure a sidebar view's pane and everything in it again, as its height changes: WinUI applies an
 /// arrange inside the pane only to what it measured in that pass.
 void stateui_winui_split_measure_pane_again(StateUIObjectRef split);
 
-/// Stands a split view's pane on a ground for each place: beside the detail and over it - a color `argb`, or the
+/// Stands a sidebar view's pane on a ground for each place: beside the detail and over it - a color `argb`, or the
 /// in-app acrylic in it, its luminosity hiding `opacity` of what is behind it and its tint `tintOpacity`.
 void stateui_winui_split_set_pane_grounds(StateUIObjectRef split, StateUIGround besideKind, uint32_t besideArgb,
                                           float besideOpacity, float besideTintOpacity, StateUIGround overKind,

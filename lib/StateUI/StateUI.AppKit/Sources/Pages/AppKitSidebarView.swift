@@ -6,10 +6,10 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// AppKit's presentation of a split view: the sidebar page in a native
+/// AppKit's presentation of a sidebar view: the sidebar page in a native
 /// sidebar, the detail page beside it.
 ///
-/// The split view spans the whole window, under the title bar and toolbar, so
+/// The sidebar view spans the whole window, under the title bar and toolbar, so
 /// the sidebar runs the window's full height as a Mac sidebar does; each pane
 /// keeps its page out of the part the title bar covers. The window's toolbar
 /// carries the system sidebar toggle and a separator that tracks the divider.
@@ -17,7 +17,7 @@ import AppKit
 /// is that a window wide enough for both panes opens with it shown; after
 /// that, the user and the application decide.
 @MainActor
-final class AppKitSplitView: AppKitPanelView {
+final class AppKitSidebarView: AppKitPanelView {
     var onPresentationChanged: ((Bool) -> Void)?
 
     /// What the window does as the shown sidebar takes another width: its bar's part over it fits itself again.
@@ -26,7 +26,7 @@ final class AppKitSplitView: AppKitPanelView {
     /// The shown sidebar's width as last laid out.
     private var sidebarWidth: CGFloat = 0
 
-    /// The native split view controller the window's toolbar toggles.
+    /// The native sidebar view controller the window's toolbar toggles.
     let splitController = NSSplitViewController()
 
     /// The width at which a window opens with both panes shown.
@@ -68,14 +68,14 @@ final class AppKitSplitView: AppKitPanelView {
         }
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(splitViewResized(_:)),
+            selector: #selector(sidebarViewResized(_:)),
             name: NSSplitView.didResizeSubviewsNotification,
             object: splitController.splitView)
     }
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
-        fatalError("AppKitSplitView is created in code")
+        fatalError("AppKitSidebarView is created in code")
     }
 
     override var isFlipped: Bool { true }
@@ -110,7 +110,7 @@ final class AppKitSplitView: AppKitPanelView {
         detailSurface.barBrush = brush
     }
 
-    /// Stands the sidebar on the material its split view says for it beside the detail; nil for the system's
+    /// Stands the sidebar on the material its sidebar view says for it beside the detail; nil for the system's
     /// sidebar.
     /// Design: docs/design/host/pages.md#a-sidebars-material
     func setSidebarGround(_ background: MemberValue?) {
@@ -181,9 +181,9 @@ final class AppKitSplitView: AppKitPanelView {
         splitController.view.layoutSubtreeIfNeeded()
 
         // A detached NSSplitViewController has no parent view controller to
-        // constrain its split view. AppKit otherwise keeps the panes at their
+        // constrain its sidebar view. AppKit otherwise keeps the panes at their
         // fitting height, allowing a tall document to escape above this host
-        // surface. The native split view owns pane layout within these bounds.
+        // surface. The native sidebar view owns pane layout within these bounds.
         splitController.splitView.frame = splitController.view.bounds
         splitController.splitView.needsLayout = true
         splitController.splitView.layoutSubtreeIfNeeded()
@@ -215,7 +215,7 @@ final class AppKitSplitView: AppKitPanelView {
         }
     }
 
-    @objc private func splitViewResized(_ notification: Notification) {
+    @objc private func sidebarViewResized(_ notification: Notification) {
         guard !ProgramWrite.isWriting else { return }
         let width = splitController.splitView.subviews.first?.frame.width ?? 0
         if !sidebarItem.isCollapsed, width != sidebarWidth {
@@ -232,7 +232,7 @@ final class AppKitSplitView: AppKitPanelView {
     var isEffectivelyPresented: Bool { !sidebarItem.isCollapsed }
     var isEffectivelyPresentedForTesting: Bool { isEffectivelyPresented }
 
-    /// Whether the sidebar's pane lies over the detail's: their frames in the split view meet.
+    /// Whether the sidebar's pane lies over the detail's: their frames in the sidebar view meet.
     var sidebarOverlaysForTesting: Bool {
         let split = splitController.splitView
         return sidebarSurface.convert(sidebarSurface.bounds, to: split)

@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 
-/// Split views' sidebars sliding in and out on the runtime's frames, the same on every host that slides one itself:
+/// Sidebar views' sidebars sliding in and out on the runtime's frames, the same on every host that slides one itself:
 /// how far each has come - 0 hidden, 1 shown - so its pane stands that wide each frame, the detail beside it taking
 /// every width between, and its page at its whole width, the pane's trailing edge at the page's.
 /// Design: docs/design/host/motion.md#a-sidebar-sliding

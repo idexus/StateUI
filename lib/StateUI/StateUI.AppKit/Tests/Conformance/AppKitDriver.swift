@@ -325,11 +325,11 @@ final class AppKitDriver: HostDriver {
         case (.color, let picker as AppKitColorPickerView): return Self.color(picker.color).memberValue
         case (.choosesOpacity, let picker as AppKitColorPickerView): return picker.supportsAlpha.memberValue
         case (.selectedTab, let tabs as AppKitTabView): return tabs.selectedIndexForTesting.memberValue
-        case (.showsSidebar, let split as AppKitSplitView): return split.isEffectivelyPresentedForTesting.memberValue
-        case (.showsSidebarToggle, let split as AppKitSplitView):
+        case (.showsSidebar, let split as AppKitSidebarView): return split.isEffectivelyPresentedForTesting.memberValue
+        case (.showsSidebarToggle, let split as AppKitSidebarView):
             return (split.window?.toolbar?.items.contains { $0.itemIdentifier == .toggleSidebar } == true).memberValue
-        case (.sidebarBackground, let split as AppKitSplitView): return Self.ground(of: split)
-        case (.sidebarOverlays, let split as AppKitSplitView): return split.sidebarOverlaysForTesting.memberValue
+        case (.sidebarBackground, let split as AppKitSidebarView): return Self.ground(of: split)
+        case (.sidebarOverlays, let split as AppKitSidebarView): return split.sidebarOverlaysForTesting.memberValue
         // Shown: in a window, and neither it nor any view it stands in hidden.
         case (.isVisible, let view?): return (view.window != nil && !view.isHiddenOrHasHiddenAncestor).memberValue
         case (.opacity, let view?): return Double(view.alphaValue).memberValue

@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Pages and their arrangements on WinUI: a tabbed view's row and a split view's pane kept with the tree, and the
+/// Pages and their arrangements on WinUI: a tabbed view's row and a sidebar view's pane kept with the tree, and the
 /// user's choices on them handed to the host layer, which tells the pages and the states.
 /// Design: docs/design/platforms/winui/pages.md
 extension WinUIElement {
@@ -13,12 +13,12 @@ extension WinUIElement {
         (view as? WinUITabView)?.selection.selected
     }
 
-    /// Whether a split view's sidebar shows on screen.
+    /// Whether a sidebar view's sidebar shows on screen.
     var showsSidebar: Bool? {
-        (view as? WinUISplitView)?.isPresented
+        (view as? WinUISidebarView)?.isPresented
     }
 
-    /// Keeps an arrangement's own parts with the tree: a tabbed view's row, a split view's sidebar.
+    /// Keeps an arrangement's own parts with the tree: a tabbed view's row, a sidebar view's sidebar.
     func arrangePages(changed: Set<PropertyKey>) {
         switch type {
         case .tabView:
@@ -26,8 +26,8 @@ extension WinUIElement {
             tabs.tabsShownByWindow = element.tabsStandInWindow
             tabs.show(arranged.map { WinUITab(of: $0.element) }, requested: element.whole(.selectedTab))
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
-        case .splitView:
-            guard let split = view as? WinUISplitView else { return }
+        case .sidebarView:
+            guard let split = view as? WinUISidebarView else { return }
             if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
             // The split's first room is decided inside a layout pass, and said once the pass is over.
             split.onPresentationChanged = { [weak self] presented in
@@ -45,9 +45,9 @@ extension WinUIElement {
         host?.runtime.tabSelected(element, from: previous, to: selected)
     }
 
-    /// The user showed or hid a split view's sidebar through the window's chrome.
+    /// The user showed or hid a sidebar view's sidebar through the window's chrome.
     func changeSidebarVisibility(to presented: Bool) {
-        guard type == .splitView, let split = view as? WinUISplitView, split.isPresented != presented else { return }
+        guard type == .sidebarView, let split = view as? WinUISidebarView, split.isPresented != presented else { return }
 
         split.present(presented)
         sidebarShown(presented)

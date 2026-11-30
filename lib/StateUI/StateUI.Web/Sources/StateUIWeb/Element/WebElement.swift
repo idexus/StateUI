@@ -108,7 +108,7 @@ final class WebElement: NativeElement {
     func presentFrame(_ changed: Set<PropertyKey>) {
         applyProperties(changed: changed)
         if changed.contains(.isPresented) { configurePopover() }
-        if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = view as? WebSplitView {
+        if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = view as? WebSidebarView {
             split.ground(beside: element.sidebarMaterial(over: false), over: element.sidebarMaterial(over: true))
             host?.refreshChrome()
         }

@@ -25,7 +25,7 @@ extension GTKElement {
         }
         let arranged = element.arrangedChildren.map(\.gtk)
         (view as? GTKNavigationStackView)?.titles = arranged.map { $0.element.visiblePage?.value(PageElementContract.title.token)?.string ?? "" }
-        (view as? GTKSplitView)?.framedPanes = arranged.map { Self.framedTypes.contains($0.type) }
+        (view as? GTKSidebarView)?.framedPanes = arranged.map { Self.framedTypes.contains($0.type) }
         let layout = view as? GTKLayoutView
         layout?.direction = element.layoutDirection
         if keepsExits {

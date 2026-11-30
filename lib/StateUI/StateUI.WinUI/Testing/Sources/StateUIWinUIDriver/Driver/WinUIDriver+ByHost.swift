@@ -27,7 +27,7 @@ extension WinUIDriver {
         case "longPress": return "the relay's report of the long press handed to the host, no pointer sent"
         case "pan": return "the relay's report of the press dragged handed to the host, no pointer sent"
         case "goBack": return "the title bar's way back chosen as the relay reports it, no button pressed"
-        case "toggle" where Ability(ability).element == "SplitView":
+        case "toggle" where Ability(ability).element == "SidebarView":
             return "the title bar's sidebar toggle chosen as the relay reports it, no button pressed"
         case "close" where Ability(ability).element == "Page":
             return "the sheet's close chosen as the relay reports it, no button pressed"

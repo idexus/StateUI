@@ -151,7 +151,7 @@ final class WinUIDriver: HostDriver {
             // WinUI's own `ShowAt`, as the element's context request opens its menu.
             guard stateui_winui_menu_open(view.handle) else { throw DriverCannot(act, on: element) }
         case (.toggle, let toggle as WinUIToggleView): toggle.toggle()
-        case (.toggle, _) where element.type == .splitView: try window(of: element).titleBar.chose(-2)
+        case (.toggle, _) where element.type == .sidebarView: try window(of: element).titleBar.chose(-2)
         case (.slide(let value), let slider as WinUISliderView): slider.move(to: value)
         case (.step(let up), let stepper as WinUIStepperView): stateui_winui_stepper_step_as_user(stepper.handle, up)
         case (.enterWords(let words), let stepper as WinUIStepperView):

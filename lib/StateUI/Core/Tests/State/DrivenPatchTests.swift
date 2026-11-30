@@ -551,7 +551,7 @@ final class DrivenPatchTests: XCTestCase {
         let day = State(wrappedValue: CalendarDate(year: 2026, month: 1, day: 1))
         let look = State(wrappedValue: BarButtonStyle.plain)
         let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
-        let split = SplitView { Text("x") } detail: { Text("y") }
+        let split = SidebarView { Text("x") } detail: { Text("y") }
         let driven: [(Node, PropertyKey, String)] = [
             (Map().kind(State(wrappedValue: MapKind.satellite).projectedValue).node, MapContract.kind.token, "type"),
             (Map().isScrollEnabled(flag.projectedValue).node, MapContract.isScrollEnabled.token, "isScrollEnabled"),

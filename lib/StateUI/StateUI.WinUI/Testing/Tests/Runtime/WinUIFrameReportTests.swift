@@ -60,13 +60,13 @@ final class WinUIFrameReportTests: XCTestCase {
         }
     }
 
-    /// A room WinUI alone narrowed - a split view's pane widened, as its slide widens it - places its layout in the
+    /// A room WinUI alone narrowed - a sidebar view's pane widened, as its slide widens it - places its layout in the
     /// pass that measured it: what reads a frame says where it stands as the layout ends, and what that moves is laid
     /// out again before it is drawn.
     func testARoomWinUINarrowedPlacesItsLayoutBeforeItIsDrawn() throws {
         try onUIThread {
             let host = WinUIRuntime.running(room: WinUITestHost.wideRoom) {
-                SplitView {
+                SidebarView {
                     Text("Menu").pageTitle("Menu")
                 } detail: {
                     MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
@@ -79,7 +79,7 @@ final class WinUIFrameReportTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
             let window = try XCTUnwrap(host.window)
-            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
             let width = { host.views(WinUIZStackView.self).first?.frame.2 ?? 0 }
             let middle = { host.views(WinUIGridView.self).first.map { $0.frame.0 + $0.frame.2 / 2 } ?? 0 }
             for _ in 0..<60 { host.step() }

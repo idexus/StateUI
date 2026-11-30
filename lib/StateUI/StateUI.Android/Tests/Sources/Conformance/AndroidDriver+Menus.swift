@@ -171,20 +171,20 @@ extension AndroidDriver {
     /// The bars of every stack under `root`, and of every page's foot.
     private static func bars(in root: MountedElement) -> [AndroidBarView] {
         let view = (root.native as? AndroidElement)?.view
-        let split = (view as? AndroidSplitView).map { [$0.drawer.bar] + ($0.framesDetail ? [$0.detailColumn.bar] : []) }
+        let split = (view as? AndroidSidebarView).map { [$0.drawer.bar] + ($0.framesDetail ? [$0.detailColumn.bar] : []) }
         let foot = (view as? AndroidPageView)?.toolbar.map { [$0] }
         let own = (view as? AndroidNavigationStackView).map { [$0.bar] } ?? split ?? foot ?? []
         return own + (root.children + root.slots).flatMap(bars(in:))
     }
 
-    /// The bar over `page`: its stack's, else its split view's column's - the sidebar's, or the detail's own; nil for
+    /// The bar over `page`: its stack's, else its sidebar view's column's - the sidebar's, or the detail's own; nil for
     /// none.
     private static func bar(over page: MountedElement) -> AndroidBarView? {
         var (child, each) = (page, page.parent)
         while let found = each {
             let view = (found.native as? AndroidElement)?.view
             if let stack = view as? AndroidNavigationStackView { return stack.bar }
-            if let split = view as? AndroidSplitView {
+            if let split = view as? AndroidSidebarView {
                 if found.arrangedChildren.first === child { return split.drawer.bar }
                 return split.framesDetail ? split.detailColumn.bar : nil
             }

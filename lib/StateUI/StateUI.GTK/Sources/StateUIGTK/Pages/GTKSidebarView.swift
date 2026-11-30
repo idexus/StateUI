@@ -5,13 +5,13 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A SplitView: libadwaita's `AdwOverlaySplitView` - the sidebar beside the detail where the window is wide, over
+/// A SidebarView: libadwaita's `AdwOverlaySplitView` - the sidebar beside the detail where the window is wide, over
 /// it where it is narrow - each pane a page in a frame with its own header bar, or an arrangement carrying its own.
 /// Whether the sidebar shows is StateUI's binding, which the detail's toggle changes and which follows what GTK
 /// shows. A window wide enough for both panes opens with the sidebar shown.
-/// Design: docs/design/platforms/gtk/pages.md#a-split-view
+/// Design: docs/design/platforms/gtk/pages.md#a-sidebar-view
 @MainActor
-final class GTKSplitView: GTKLayoutView {
+final class GTKSidebarView: GTKLayoutView {
     /// Whether the sidebar shows.
     private(set) var isPresented = false
 
@@ -29,7 +29,7 @@ final class GTKSplitView: GTKLayoutView {
     private(set) var sidebarBars: GTKPageBars?
     private(set) var detailBars: GTKPageBars?
 
-    /// The colors the sidebar stands on beside the detail and over it, as the split view says them; nil for
+    /// The colors the sidebar stands on beside the detail and over it, as the sidebar view says them; nil for
     /// libadwaita's own sidebar.
     var grounds: (beside: GdkRGBA?, over: GdkRGBA?) = (nil, nil) {
         didSet { ground() }
@@ -61,10 +61,10 @@ final class GTKSplitView: GTKLayoutView {
         collapseWhenNarrow()
         setChildren([bin])
         connectNotify(UnsafeMutableRawPointer(split.widget), "show-sidebar", number: number) { _, _, data in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSplitView)?.sidebarMoved() }
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSidebarView)?.sidebarMoved() }
         }
         connectNotify(UnsafeMutableRawPointer(split.widget), "collapsed", number: number) { _, _, data in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSplitView)?.ground() }
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSidebarView)?.ground() }
         }
     }
 
@@ -89,7 +89,7 @@ final class GTKSplitView: GTKLayoutView {
         return true
     }
 
-    /// Stands the sidebar on the split view's color for its place - over the detail where the split is collapsed,
+    /// Stands the sidebar on the sidebar view's color for its place - over the detail where the split is collapsed,
     /// beside it otherwise - or on libadwaita's own sidebar.
     /// Design: docs/design/host/pages.md#a-sidebars-material
     private func ground() {
@@ -115,7 +115,7 @@ final class GTKSplitView: GTKLayoutView {
 
     /// A closed sidebar takes no focus and is read by nobody: libadwaita slides it past the split's edge and keeps it
     /// shown there, where Tab and a screen reader would still reach what it holds.
-    /// Design: docs/design/platforms/gtk/pages.md#a-split-view
+    /// Design: docs/design/platforms/gtk/pages.md#a-sidebar-view
     private func keepTheClosedSidebarOutOfReach() {
         guard let sidebar = adw_overlay_split_view_get_sidebar(native) else { return }
         let shows = adw_overlay_split_view_get_show_sidebar(native) != 0
@@ -151,7 +151,7 @@ final class GTKSplitView: GTKLayoutView {
 
     /// Collapses the split in a room narrower than 400sp, as GNOME's applications do - a breakpoint of the bin it
     /// stands in, which measures the split's own room.
-    /// Design: docs/design/platforms/gtk/pages.md#a-split-view
+    /// Design: docs/design/platforms/gtk/pages.md#a-sidebar-view
     private func collapseWhenNarrow() {
         let breakpoint = adw_breakpoint_new(adw_breakpoint_condition_parse("max-width: \(Int(Self.collapsesAt))sp"))!
         var collapsed = GValue()

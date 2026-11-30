@@ -89,7 +89,7 @@ file dialog's to the host, a scene's phases to the runtime, a web view's end
 of content to its delegate, an ItemsView's selection and opening to its
 collection's delegate, and a marker's callout to the map's delegate. A few
 reads are the host's own too: a check's and a picker's state, the menu bar's
-entries, a split view's sidebar material, a layout's blur or glass as given,
+entries, a sidebar view's sidebar material, a layout's blur or glass as given,
 a question's captions, the document picker it presented, what it announced
 and launched, and a transform checked against the layer it composed. The
 driver names each (`byHost`), and a member a case proves only through them is

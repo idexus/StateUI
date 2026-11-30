@@ -7,9 +7,9 @@ import CStateUIWinUI
 
 /// WinUI's `SplitView`: the sidebar page in its pane - beside the detail page or over it, as the split places it -
 /// under a head holding the sidebar's part of the bar, and the detail on a card, a row across its top.
-/// Design: docs/design/platforms/winui/pages.md#a-split-view
+/// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
 @MainActor
-final class WinUISplitPaneView: WinUIView {
+final class WinUISidebarContentView: WinUIView {
     /// The width from which the pane stands beside the detail, in DIPs: where a Windows application's navigation
     /// pane expands.
     static let expandsAt = 1008.0
@@ -42,7 +42,7 @@ final class WinUISplitPaneView: WinUIView {
 
     /// Asks WinUI to measure the pane and everything in it again: it applies an arrange inside the pane only to what
     /// it measured in that pass, so the sidebar's page follows a new height only measured again.
-    /// Design: docs/design/platforms/winui/pages.md#a-split-view
+    /// Design: docs/design/platforms/winui/pages.md#a-sidebar-view
     func measurePaneAgain() {
         stateui_winui_split_measure_pane_again(handle)
     }

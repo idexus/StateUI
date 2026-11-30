@@ -10,21 +10,21 @@ import StateUIConformance
 import XCTest
 
 @MainActor
-final class GTKSplitViewTests: XCTestCase {
+final class GTKSidebarViewTests: XCTestCase {
     /// Each pane is a page in a frame of its own; a window wide enough for both opens with the sidebar shown, and
     /// the binding hears it.
     func testAWideWindowOpensWithItsSidebarBesideTheDetail() throws {
         try onUIThread {
             let open = State(wrappedValue: false)
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TitledPage(title: "Detail")
                 }
                 .showsSidebar(open.projectedValue)
             }
-            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
             XCTAssertEqual(split.sidebarBars?.chrome.title, "Menu")
             XCTAssertEqual(split.detailBars?.chrome.title, "Detail")
             XCTAssertEqual(host.windowTitle, "Detail")
@@ -36,19 +36,19 @@ final class GTKSplitViewTests: XCTestCase {
         }
     }
 
-    /// A split view the window shows in another's place is let go of with its collapsing: the breakpoint stands with
+    /// A sidebar view the window shows in another's place is let go of with its collapsing: the breakpoint stands with
     /// the split, not with the window, which would gather one for every split it ever showed.
-    func testASplitViewShownInAnothersPlaceIsLetGoOf() throws {
+    func testASidebarViewShownInAnothersPlaceIsLetGoOf() throws {
         try onUIThread {
             let first = State(wrappedValue: true)
             let host = GTKRuntime.running {
                 if first.wrappedValue {
-                    SplitView {
+                    SidebarView {
                         TitledPage(title: "Menu")
                     } detail: { TitledPage(title: "First") }
                     .showsSidebar(State(wrappedValue: true).projectedValue)
                 } else {
-                    SplitView {
+                    SidebarView {
                         TitledPage(title: "Menu")
                     } detail: { TitledPage(title: "Second") }
                     .showsSidebar(State(wrappedValue: true).projectedValue)
@@ -57,7 +57,7 @@ final class GTKSplitViewTests: XCTestCase {
             host.layOut()
             let watched = UnsafeMutablePointer<gpointer?>.allocate(capacity: 1)
             defer { watched.deallocate() }
-            let breakpoint = try XCTUnwrap(host.views(GTKSplitView.self).first?.breakpointForTesting)
+            let breakpoint = try XCTUnwrap(host.views(GTKSidebarView.self).first?.breakpointForTesting)
             watched.pointee = UnsafeMutableRawPointer(breakpoint)
             g_object_add_weak_pointer(UnsafeMutablePointer<GObject>(breakpoint), watched)
 
@@ -73,7 +73,7 @@ final class GTKSplitViewTests: XCTestCase {
     func testTheChromesButtonsSayTheLibrarysWords() throws {
         try onUIThread {
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TitledPage(title: "Detail").menuBar { Menu("File") { MenuItem("Open") } }
@@ -81,7 +81,7 @@ final class GTKSplitViewTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
             host.layOut()
-            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
             let words = CoreLink().chromeWords
             let toggle = try XCTUnwrap(split.detailBars?.sidebarToggle)
             XCTAssertEqual(gtk_widget_get_tooltip_text(toggle.widget).map { String(cString: $0) }, words.sidebar)
@@ -96,9 +96,9 @@ final class GTKSplitViewTests: XCTestCase {
             // A test process names no application; one does, as GLib gives it.
             if g_get_application_name() == nil { g_set_application_name("Notes") }
             let host = GTKRuntime.running {
-                SplitView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
+                SidebarView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
             }
-            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
             let name = host.runtime.core.applicationName
 
             XCTAssertFalse(name.isEmpty, "the host reported the application's name")
@@ -107,13 +107,13 @@ final class GTKSplitViewTests: XCTestCase {
         }
     }
 
-    /// A sidebar beside the detail lets the window through its pane, shaded a breath where the split view says no
+    /// A sidebar beside the detail lets the window through its pane, shaded a breath where the sidebar view says no
     /// material; under a material of its own the pane is clear.
     func testASidebarBesideTheDetailLetsTheWindowThrough() throws {
         try onUIThread {
             let material = State(wrappedValue: Material(light: nil, dark: nil))
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TitledPage(title: "Detail")
@@ -121,7 +121,7 @@ final class GTKSplitViewTests: XCTestCase {
                 .showsSidebar(State(wrappedValue: true).projectedValue)
                 .sidebarBackground(material.projectedValue)
             }
-            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
             XCTAssertFalse(split.isCollapsed)
             XCTAssertNotEqual(gtk_widget_has_css_class(split.splitWidgetForTesting, "stateui-sidebar-shaded"), 0)
 
@@ -131,11 +131,11 @@ final class GTKSplitViewTests: XCTestCase {
         }
     }
 
-    /// A split view's bar colors paint both panes' header bars, the sidebar's as the detail's.
-    func testBothPanesHeaderBarsWearTheSplitViewsColors() throws {
+    /// A sidebar view's bar colors paint both panes' header bars, the sidebar's as the detail's.
+    func testBothPanesHeaderBarsWearTheSidebarViewsColors() throws {
         try onUIThread {
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TitledPage(title: "Detail")
@@ -144,7 +144,7 @@ final class GTKSplitViewTests: XCTestCase {
                 .barBackground(Color(hex: 0xFF0000))
                 .barForegroundColor(Color(hex: 0xFFFFFF))
             }
-            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
             let sidebar = try XCTUnwrap(split.sidebarBars)
             let detail = try XCTUnwrap(split.detailBars)
             host.layOut()
@@ -160,14 +160,14 @@ final class GTKSplitViewTests: XCTestCase {
         try onUIThread {
             let open = State(wrappedValue: true)
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     VStack { Button("Sign out") }
                 } detail: {
                     VStack { TextField(State(wrappedValue: "").projectedValue) }
                 }
                 .showsSidebar(open.projectedValue)
             }
-            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
             let leave = try XCTUnwrap(host.views(GTKButtonView.self).first { $0.text == "Sign out" })
             let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
             host.settle { split.isPresented }
@@ -199,14 +199,14 @@ final class GTKSplitViewTests: XCTestCase {
         try onUIThread {
             let open = State(wrappedValue: true)
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     TitledPage(title: "Detail")
                 }
                 .showsSidebar(open.projectedValue)
             }
-            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
             let toggle = try XCTUnwrap(split.detailBars?.sidebarToggle)
             XCTAssertEqual(gtk_toggle_button_get_active(toggle.widget.of(GtkToggleButton.self)), 1)
 
@@ -226,7 +226,7 @@ final class GTKSplitViewTests: XCTestCase {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
             let host = GTKRuntime.running {
-                SplitView {
+                SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
                     NavigationStack(path.projectedValue) {
@@ -237,7 +237,7 @@ final class GTKSplitViewTests: XCTestCase {
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }
-            let split = try XCTUnwrap(host.views(GTKSplitView.self).first)
+            let split = try XCTUnwrap(host.views(GTKSidebarView.self).first)
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             XCTAssertNil(split.detailBars, "the stack carries its pages' frames")
             XCTAssertNotNil(navigation.pageBars.last?.sidebarToggle)

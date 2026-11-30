@@ -4,11 +4,6 @@ NavigationStack.barButtonStyle: – The header bar's buttons keep libadwaita's o
 NavigationStack.barForegroundColor: ✅
 NavigationStack.barItemSpacing: – A header bar's buttons stand in libadwaita's own look.
 NavigationStack.barScrollEdge: ☑️ No edge: GNOME's flat header bar shows its shadow while the content scrolls.
-SplitView.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
-SplitView.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
-SplitView.barForegroundColor: ✅
-SplitView.barItemSpacing: – A header bar's buttons stand in libadwaita's own look.
-SplitView.barScrollEdge: ☑️ No edge: GNOME's flat header bar shows its shadow while the content scrolls.
 TabView.barBackground: ☑️ GNOME blurs nothing inside a window: a blur or glass shows its color. A gradient across a corner or out from a point keeps the header bar's proportions as it was painted, not as the window resizes.
 TabView.barButtonStyle: – The header bar's buttons keep libadwaita's own look.
 TabView.barForegroundColor: ✅

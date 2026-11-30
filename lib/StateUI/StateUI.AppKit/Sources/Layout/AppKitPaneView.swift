@@ -6,8 +6,8 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// One pane of a split view, a room: its column's content stands against the safe area as a window's page does,
-/// the bars' brush paints the part they cover, and a sidebar's pane stands on its split view's material.
+/// One pane of a sidebar view, a room: its column's content stands against the safe area as a window's page does,
+/// the bars' brush paints the part they cover, and a sidebar's pane stands on its sidebar view's material.
 /// Design: docs/design/platforms/appkit/views.md#a-sidebars-material
 @MainActor
 final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
@@ -19,7 +19,7 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
     /// What the pane stands on - a color, a gradient, a blur or glass - drawn as a layout draws its box.
     let ground = AppKitBox()
 
-    /// Stands the pane on `background`, the split view's material; nil leaves the system's own.
+    /// Stands the pane on `background`, the sidebar view's material; nil leaves the system's own.
     func showGround(_ background: MemberValue?) {
         ground.apply(background: background, stroke: nil, lineWidth: nil, shape: nil, clips: false, to: self)
     }

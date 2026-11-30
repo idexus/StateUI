@@ -44,7 +44,7 @@ final class AnchorsTests: XCTestCase {
     func testAnArrangementAnAnchorHoldsIsTheWindows() throws {
         let (runtime, window) = try mounted(node("window", .window, [
             node("anchor", .anchor, [
-                node("split", .splitView, [node("sidebar", .page), node("detail", .page, [], [PageElementContract.title.token: .string("Inbox")])]),
+                node("split", .sidebarView, [node("sidebar", .page), node("detail", .page, [], [PageElementContract.title.token: .string("Inbox")])]),
             ]),
         ]))
 
@@ -52,7 +52,7 @@ final class AnchorsTests: XCTestCase {
         XCTAssertEqual(shown.arrangement?.shown?.id, .named("split"))
         let chrome = WindowChrome(window: window, arrangement: shown.arrangement?.shown)
         XCTAssertEqual(chrome.title, "Inbox")
-        XCTAssertEqual(chrome.splitView?.id, .named("split"))
+        XCTAssertEqual(chrome.sidebarView?.id, .named("split"))
         XCTAssertTrue(chrome.showsSidebarToggle)
     }
 
@@ -73,7 +73,7 @@ final class AnchorsTests: XCTestCase {
     /// Tabs an anchor holds are among the tabs an arrangement shows.
     func testTabsAnAnchorHoldsAreShown() throws {
         let (_, window) = try mounted(node("window", .window, [
-            node("split", .splitView, [
+            node("split", .sidebarView, [
                 node("sidebar", .page), node("anchor", .anchor, [node("tabs", .tabView, [node("first", .page)])]),
             ]),
         ]))
@@ -84,7 +84,7 @@ final class AnchorsTests: XCTestCase {
     /// A sidebar an anchor holds is the sidebar: its bar is the sidebar's part.
     func testASidebarAnAnchorHoldsIsTheSidebar() throws {
         let (_, window) = try mounted(node("window", .window, [
-            node("split", .splitView, [node("anchor", .anchor, [node("sidebar", .page)]), node("detail", .page)]),
+            node("split", .sidebarView, [node("anchor", .anchor, [node("sidebar", .page)]), node("detail", .page)]),
         ]))
 
         XCTAssertEqual(try XCTUnwrap(window.first(id: .named("sidebar"))).splitBarPane?.pane, .sidebar)

@@ -140,7 +140,7 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcuts.repeated(under: root), [], "one in sight, one beneath it")
     }
 
-    /// A split view's sidebar is out of sight while the split shows none: its shortcuts reach nothing then, and
+    /// A sidebar view's sidebar is out of sight while the split shows none: its shortcuts reach nothing then, and
     /// reach it again once it shows.
     func testAHiddenSidebarIsOutOfSight() throws {
         func tree(_ sidebarShown: Bool) -> HostPatch {
@@ -148,7 +148,7 @@ final class KeyboardShortcutsTests: XCTestCase {
             sidebar.children = .arranged([element("listed", .button, save)])
             var detail = HostPatch(id: .named("detail"), type: .page)
             detail.children = .arranged([element("detailed", .button, save)])
-            var split = HostPatch(id: .named("split"), type: .splitView)
+            var split = HostPatch(id: .named("split"), type: .sidebarView)
             split.properties[.showsSidebar] = .bool(sidebarShown)
             split.children = .arranged([sidebar, detail])
             return split

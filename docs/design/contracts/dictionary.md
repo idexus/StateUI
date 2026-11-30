@@ -104,7 +104,7 @@ a host writes by hand and what its runtime registers - and by the case:
                                    ·: the host's platform holds nothing the case
                                    reads, and why - beside any other case's word,
                                    that word stands
-  SplitView: waits on <member>     ⏸: realized, its case stopped by a member
+  SidebarView: waits on <member>     ⏸: realized, its case stopped by a member
                                    the host does not realize yet
   Switch.toggled: ❌ <failure>      a case proving it failed, its first failure
   Text.lineBreak: ◐ <why>         one case proved it, another could not run or read

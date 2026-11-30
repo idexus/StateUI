@@ -7,7 +7,7 @@ import StateUI
 @_spi(Host) public enum DriverAction: Equatable, Sendable, CustomStringConvertible {
     /// A button's click, a menu's or a toolbar's item chosen.
     case activate
-    /// A switch's, a check box's or a radio button's turn; a split view's sidebar shown or hidden.
+    /// A switch's, a check box's or a radio button's turn; a sidebar view's sidebar shown or hidden.
     case toggle
     /// A slider's thumb moved to a value.
     case slide(to: Double)

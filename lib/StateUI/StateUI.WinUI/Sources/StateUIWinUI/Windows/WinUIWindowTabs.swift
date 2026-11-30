@@ -8,5 +8,5 @@ struct WinUIWindowTabs {
     let tabs: [WinUITab]
     let selected: Int
     let select: (Int) -> Void
-    weak var split: WinUISplitView?
+    weak var split: WinUISidebarView?
 }

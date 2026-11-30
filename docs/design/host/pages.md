@@ -10,23 +10,23 @@ view shows its sidebar on screen (`NativeElement.selectedTabIndex`, `showsSideba
 ## The page path
 
 An arrangement shows one page at a time on its path: a stack its top page, a
-tabbed view its selected tab, a split view its detail - and, while it shows,
+tabbed view its selected tab, a sidebar view its detail - and, while it shows,
 its sidebar beside it (`MountedElement.shownChildren`). The visible page is
 found down that path, and so are the stack and the tabbed view around it.
 Whatever asks whether an element stands where the user meets it asks each
 arrangement around it whether it shows the branch holding it (`shows`): a
 shortcut, the next field, a key and a page's bottom view alike, so a hidden
-sidebar takes no shortcut and a split view gives both its pages their bars, a
+sidebar takes no shortcut and a sidebar view gives both its pages their bars, a
 stack in its detail its top page's alone. The
 tab shown is the one the user selected, else the one the tree says, kept within
 the tabs; the sidebar shows as it stands on screen, else as the tree says.
 
 A tabbed view's tabs stand in its window's row where it is the first tabbed
-view down the window's stacks and split view details - the page the window
+view down the window's stacks and sidebar view details - the page the window
 shows under its sheets (`tabsStandInWindow`): one in a
 sidebar, in a tab of another, in a sheet or inside content keeps a row of its
 own. It is read from where the tabbed view stands, each time, so a view moved
-elsewhere keeps no word it once had. A split view's sidebar and a modal
+elsewhere keeps no word it once had. A sidebar view's sidebar and a modal
 stack's root are their first children as the patch writes them, so the answer
 is already right while the tree that holds the tabbed view is still being
 made.
@@ -82,7 +82,7 @@ selected one while it is there, else the last there is (`shown(among:)`).
 
 ## A sidebar on the first room
 
-A split view's one adaptation (`SidebarAdaptation`): the first room it is
+A sidebar view's one adaptation (`SidebarAdaptation`): the first room it is
 given wider than nothing decides once whether its sidebar shows - it does,
 said as the user's, where the room is at least the platform's own breakpoint
 and it was hidden. After that the user and the application decide - and a
@@ -99,11 +99,11 @@ shows none.
 
 ## A sidebar's material
 
-A split view says two materials for its sidebar: what it stands on beside the
+A sidebar view says two materials for its sidebar: what it stands on beside the
 detail (`sidebarBackground`) and what it stands on while it slides over the
 detail (`sidebarOverlayBackground`). A host whose sidebar can stand over the detail
 knows which place it stands in - a drawer, an overlay pane, a collapsed
-split - and asks the split view for that place's material
+split - and asks the sidebar view for that place's material
 (`sidebarMaterial(over:)`); a Mac sidebar stands beside the detail alone. An
 empty material is the platform's own there. Beside the detail the platform's
 own lets the window through, as a desktop sidebar does; over the detail it is
@@ -111,7 +111,7 @@ the window's background laid over the platform's drawer or overlay surface
 ([a page's ground](#a-pages-ground)), the platform's surface alone where the
 window says none - so a clear window still leaves a sidebar over the page
 something under its words. The sidebar page's own
-background still paints the page on top. A split view saying either material
+background still paints the page on top. A sidebar view saying either material
 gives its sidebar to the application to paint (`paintsSidebar`): a host whose
 platform draws a sidebar's material of its own leaves it out then.
 
@@ -121,7 +121,7 @@ The place a host stands a sidebar in for the room - over the detail or
 beside it, by the platform's own breakpoint - is the application's to hear
 (`sidebarOverlays`): a sidebar row closes a sidebar over the page once the
 user has chosen and leaves one beside it open. The place is a layout's
-answer, as a frame is, so a split view driving it is followed as an element
+answer, as a frame is, so a sidebar view driving it is followed as an element
 whose frame is read (`readsOwnFrame`), and the host says its place with the
 frame once laid out (`reportSidebarOverlays(_:in:)`) - on the display's
 frame after a layout, never while a patch applies. The host layer writes
@@ -175,7 +175,7 @@ its dialog, its drawer - so a clear or tinted window still leaves the surface
 opaque under its words; a blur stands where the platform blurs inside a
 window, else as its color. A window saying no background leaves the
 platform's own surface alone. A window whose background changes grounds its
-sheets and its split views (`splitViews`) again.
+sheets and its sidebar views (`sidebarViews`) again.
 
 ## Sheets
 
@@ -195,7 +195,7 @@ the same native page - and presents and dismisses as its toolkit does.
 On a wide screen a sheet stands as large as its page asks (`SheetSizeArithmetic`): the
 page's natural size for the most width the platform gives a sheet, held
 between the least and the most of that room (`SheetRoom`) - a page taller than
-the most scrolls inside it. A stack, tabs and a split view ask nothing, as
+the most scrolls inside it. A stack, tabs and a sidebar view ask nothing, as
 their pages come and go and a sheet resizing with each would jump; nor does a
 page holding a view that takes the room it is given - a list, a motion layout,
 a map, a web view (`NodeType.roomTakingTypes`). Those stand at the room's
@@ -211,7 +211,7 @@ holds stands in its place. A layout places the anchor's view among its own
 children (`arrangedChildren`), so its layout values, its drawing and its
 replacement are that view's; the element placing it is the one around the
 anchor (`placingParent`). The same list is an arrangement's pages, so a
-window, a stack, a tab or a split view holding an anchor shows the
+window, a stack, a tab or a sidebar view holding an anchor shows the
 arrangement or page it holds, and every walk down the page path goes through
 it. A walk up the path steps through an anchor as through a stack: the page
 an arrangement shows is the anchor's child, while the arrangement's own child
@@ -256,14 +256,14 @@ stood: nothing is restored, because nothing was overwritten.
 A page's bar holds the groups its own tree declares (`declarations`) - a page
 pushed onto a stack carries none of the page under it - and those the stacks
 and tabs around it declare for every page they show (`arrangementsGroups`),
-further out than its own, the outermost at the edge. Under a split view the page stands under one part of the split view's one
-bar (`splitBarPane`), which holds the split view's groups naming that pane, the
+further out than its own, the outermost at the edge. Under a sidebar view the page stands under one part of the sidebar view's one
+bar (`splitBarPane`), which holds the sidebar view's groups naming that pane, the
 page's own and those the other column's shown page names for it; a group's part
 unsaid is its declarer's - a sidebar page's the sidebar's, a detail page's and
-the split view's the detail's. While the sidebar is not shown, its part's
+the sidebar view's the detail's. While the sidebar is not shown, its part's
 groups stand at the start of the detail's - behind its overflow those that
 stood behind the sidebar's - or are gone where they hide with it
-(`hidesWithSidebar`); a part said off any split view changes nothing.
+(`hidesWithSidebar`); a part said off any sidebar view changes nothing.
 
 A window's one chrome carries both parts (`WindowChrome`): the detail's from
 the visible page (`actions`), the sidebar's from the sidebar's page
@@ -279,7 +279,7 @@ One group is one background where the platform groups a bar's actions; an item
 standing alone is a group of one. At each position - the start, the end, the
 overflow - the groups stand by their `order`, then the outer at the edge -
 first at the start and in the overflow, last at the end - by how far out their
-declarer stands, the split view's furthest, a page's by its depth in the page's
+declarer stands, the sidebar view's furthest, a page's by its depth in the page's
 tree (`ChromeActions`), then as declared. Each group behind the overflow is a
 section of it (`overflowSections`), as is each group that left the bar for want
 of room (`BarFit.groupsBehind`): a line stands between two - AppKit's separator
@@ -397,10 +397,10 @@ declaration: each value of a page's bar is the nearest on its path, its own
 arrangement included (`barValue`), so a stack further in paints its own bar.
 What the bar says is each page's own ([a page's title
 area](#a-pages-title-area)). The
-path is the declarations' (`arrangementsAround`), but for a split view's
-sidebar, which wears its own split view's bar - a split view's bar is both its
+path is the declarations' (`arrangementsAround`), but for a sidebar view's
+sidebar, which wears its own sidebar view's bar - a sidebar view's bar is both its
 panes', so its colors paint a sidebar's own bar where a platform draws one
-(`barArrangements`) - and nothing from around the split view. The look
+(`barArrangements`) - and nothing from around the sidebar view. The look
 crosses a sheet, which has no bar of its own: a stack in it brings one,
 in the look of the bar over the view presenting the sheet unless the stack
 declares its own, as the sheet's content is that view's; what the bar says
@@ -411,12 +411,12 @@ material itself is `barMaterial`, for a host whose bars blur.
 ## A page's title area
 
 A page says what its bar says of it, and nothing climbs the path: its title
-and its picture. A split view's sidebar's page names the application
+and its picture. A sidebar view's sidebar's page names the application
 (`titleArea(applicationName:)`): its title, else the application's name ([a
 sidebar's title](#a-sidebars-title)), and its picture as the application's
 mark. A host shows that title area where its platform's chrome names the
 application over the sidebar - a desktop's title bar, the sidebar's own bar
-(`WindowChrome.titleArea`, none where the window shows no split view).
+(`WindowChrome.titleArea`, none where the window shows no sidebar view).
 
 A tabbed view's row wears the colors of the bar on its path too, and those
 move on an element above it - a stack, a theme resolved again - that the
@@ -486,16 +486,16 @@ title's place (`chromeTitleView`); the title area its sidebar's page names
 the application with ([a page's title area](#a-pages-title-area)); the bars' colors the path declares ([the bar a
 path declares](#the-bar-a-path-declares)); the menus
 its path declares
-(`chromeMenus`); and the split view the window shows (`splitView`), with its
-sidebar's toggle unless the split view offers none (`showsSidebarToggle`) - a
-bar in two parts stands over the split view either way. A host lays these out
+(`chromeMenus`); and the sidebar view the window shows (`sidebarView`), with its
+sidebar's toggle unless the sidebar view offers none (`showsSidebarToggle`) - a
+bar in two parts stands over the sidebar view either way. A host lays these out
 in its own chrome. A page saying it shows no title (`showsTitle`) still names the window to the system and
 the way back from the page above it; the chrome shows none for it. A host whose pages each stand under a header bar of their
 own takes the same parts page by page: a page's actions (`chromeActions`),
 its title view (`chromeTitleView`) and its bar's colors.
 
 A stack shows its bar over what stands on it once (`showsTheStacksBar`): over
-a page that keeps its bar, and over tabs or a split view only where the page
+a page that keeps its bar, and over tabs or a sidebar view only where the page
 they show stands in no stack of their own - that stack's bar is the one, so
 tabs of stacks never stand under two bars.
 
@@ -521,7 +521,7 @@ mounting a list's rows walks no path.
 
 What a host does after every render whatever it touched stays outside the
 answer: the scenes it keeps, the Web's reading of what moved on the page and
-its split view's first room, GTK's facts of the display once its window is
+its sidebar view's first room, GTK's facts of the display once its window is
 realized, UIKit's windows told the phase they stand in.
 
 ## Menus

@@ -72,7 +72,7 @@ runs on the UI thread among WinUI's own work. The host gives the core that
 post at its start (`CoreLink.postTurns`), and the core makes it from any
 thread: on the UI thread for work it made - a state written, an act sent - and
 on the thread that queued a job, a handler's resume or a post among them. No
-thread of the host's waits. What a layout pass decides - a split view's first
+thread of the host's waits. What a layout pass decides - a sidebar view's first
 room - waits in the host layer's queue (`HostRuntime.afterLayout`), which asks
 the relay to post a turn; the queue runs as that turn begins, once the pass is
 over ([after a layout pass](../../host/runtime.md#after-a-layout-pass)).
@@ -152,7 +152,7 @@ the color a window is painted does. Glass is the acrylic at its fallback
 thickness: WinUI has no glass.
 
 A background the application writes shows behind the detail as it does
-beside the sidebar and under the bars: the card a split view's detail stands
+beside the sidebar and under the bars: the card a sidebar view's detail stands
 on - WinUI's layer fill, which turns a written color gray - is clear
 (`NavigationViewContentBackground`, written into the window root's
 resources, which every such card in the window reads on its way up),

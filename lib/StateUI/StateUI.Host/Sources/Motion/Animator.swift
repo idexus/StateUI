@@ -14,7 +14,7 @@
     /// The place a layout gave the mounted element with this key.
     case placed(UInt64)
 
-    /// How far the sidebar of the split view mounted with this key has slid in.
+    /// How far the sidebar of the sidebar view mounted with this key has slid in.
     case slide(UInt64)
 
     /// States first, then described properties, then places, then slides; each in key order.

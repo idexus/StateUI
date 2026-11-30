@@ -10,13 +10,13 @@ import StateUIConformance
 import XCTest
 
 final class WinUIPageHeadingTests: XCTestCase {
-    /// Where the window's chrome names the application - over a split view's sidebar - the page that names the window
+    /// Where the window's chrome names the application - over a sidebar view's sidebar - the page that names the window
     /// is headed by its title, its content under the heading; the page pushed over it takes the heading.
     func testAPageIsHeadedByItsTitleWhereTheChromeNamesTheApplication() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
             let host = WinUIRuntime.running {
-                SplitView {
+                SidebarView {
                     Text("Menu").pageTitle("StateUI")
                 } detail: {
                     NavigationStack(path.projectedValue) {
@@ -49,7 +49,7 @@ final class WinUIPageHeadingTests: XCTestCase {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
             let host = WinUIRuntime.running {
-                SplitView {
+                SidebarView {
                     Text("Menu").pageTitle("StateUI")
                 } detail: {
                     NavigationStack(path.projectedValue) {
@@ -81,7 +81,7 @@ final class WinUIPageHeadingTests: XCTestCase {
     func testAPageShowingNoTitleIsHeadedByNothing() {
         onUIThread {
             let host = WinUIRuntime.running {
-                SplitView {
+                SidebarView {
                     Text("Menu").pageTitle("StateUI")
                 } detail: {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {

@@ -33,7 +33,7 @@ struct ViewFrameReaders: Equatable {
 /// Design: docs/design/host/runtime.md#where-a-view-stands
 extension MountedElement {
     /// Whether the tree reads where this element itself stands: a handler of its frame's changes, a reading of its
-    /// frame by key, a layout's program or a hand's unit worked out of its room, or - a split view - the state its
+    /// frame by key, a layout's program or a hand's unit worked out of its room, or - a sidebar view - the state its
     /// sidebar's place drives (`reportSidebarOverlays(_:in:)`), said with it once laid out.
     public var readsOwnFrame: Bool {
         viewFrameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength

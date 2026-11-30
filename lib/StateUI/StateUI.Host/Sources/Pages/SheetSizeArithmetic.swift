@@ -26,7 +26,7 @@
 /// Design: docs/design/host/pages.md#a-sheets-size
 @_spi(Host) @MainActor public enum SheetSizeArithmetic {
     /// Whether `page`, the page a sheet presents, asks a size of its own: a page does, but for one holding a view
-    /// that takes the room it is given (`NodeType.roomTakingTypes`); a stack, tabs and a split view never, as their
+    /// that takes the room it is given (`NodeType.roomTakingTypes`); a stack, tabs and a sidebar view never, as their
     /// pages come and go.
     public static func asks(_ page: MountedElement) -> Bool {
         var shown = page

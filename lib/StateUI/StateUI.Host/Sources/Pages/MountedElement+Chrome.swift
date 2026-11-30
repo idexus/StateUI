@@ -7,8 +7,8 @@
 /// its own: its actions, its title view, its menus, and its bar's colors and title area.
 /// Design: docs/design/host/pages.md#the-windows-chrome
 extension MountedElement {
-    /// This page's actions for its chrome: its own groups, and under a split view its part of the split view's one
-    /// bar - the split view's groups and the other column's page's standing there; none where the page hides its bar.
+    /// This page's actions for its chrome: its own groups, and under a sidebar view its part of the sidebar view's one
+    /// bar - the sidebar view's groups and the other column's page's standing there; none where the page hides its bar.
     /// Design: docs/design/host/pages.md#a-pages-actions
     public var chromeActions: ChromeActions {
         guard value(.showsNavigationBar)?.bool != false else { return ChromeActions() }
@@ -44,7 +44,7 @@ extension MountedElement {
     /// The groups the stacks and tabs around this page declare for every page they show, their pane unsaid being
     /// `pane`: further out than the page's own, the outermost at the edge.
     /// Design: docs/design/host/pages.md#a-pages-actions
-    private func arrangementsGroups(as pane: SplitPane) -> [ChromeActions.Declared] {
+    private func arrangementsGroups(as pane: SidebarViewPart) -> [ChromeActions.Declared] {
         let arrangements = arrangementsAround.filter { $0.type == .navigationStack || $0.type == .tabView }
         return arrangements.enumerated().flatMap { index, arrangement in
             arrangement.slots.filter { $0.type == .toolbarGroup }.map {
@@ -54,16 +54,16 @@ extension MountedElement {
     }
 
     /// The groups this page's own tree declares, their pane unsaid being `pane`.
-    private func ownGroups(as pane: SplitPane) -> [ChromeActions.Declared] {
+    private func ownGroups(as pane: SidebarViewPart) -> [ChromeActions.Declared] {
         declarations(.toolbarGroup).map { ChromeActions.Declared($0.element, depth: $0.depth, declarersPane: pane) }
     }
 
-    /// The split view whose bar this page stands under, and its pane: the nearest around it up to its window or
+    /// The sidebar view whose bar this page stands under, and its pane: the nearest around it up to its window or
     /// sheet, the sidebar's pane for a page of its sidebar; nil where none stands around it.
-    public var splitBarPane: (split: MountedElement, pane: SplitPane)? {
+    public var splitBarPane: (split: MountedElement, pane: SidebarViewPart)? {
         var (child, each) = (self, parent)
         while let element = each, element.type != .window, element.type != .sheet {
-            if element.type == .splitView {
+            if element.type == .sidebarView {
                 return (element, element.children.first === child ? .sidebar : .detail)
             }
             (child, each) = (element, element.parent)
@@ -169,7 +169,7 @@ extension MountedElement {
     }
 
     /// `member` of the bar: this element's own where it declares one, else the nearest arrangement's whose bar it
-    /// wears - around it, and a sidebar's own split view; where a movement carrying it lands, `atRest`.
+    /// wears - around it, and a sidebar's own sidebar view; where a movement carrying it lands, `atRest`.
     public func barValue(_ member: PropertyKey, atRest: Bool = false) -> MemberValue? {
         ([self] + barArrangements.reversed()).lazy.compactMap { element in
             (atRest ? element.destination(member) : nil) ?? element.value(member)

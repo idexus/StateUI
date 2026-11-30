@@ -105,11 +105,11 @@ final class GTKDriver: HostDriver {
         "close on Popover": "the popover popped down as a click beside it pops it down, no click sent",
         "read the ground of Sheet": "the class of the host's style sheet the dialog wears: GTK reads back no background",
         "read barBackground of NavigationStack": headerClass,
-        "read barBackground of SplitView": headerClass,
+        "read barBackground of SidebarView": headerClass,
         "read barBackground of TabView": headerClass,
-        "read sidebarBackground of SplitView":
+        "read sidebarBackground of SidebarView":
             "the class of the host's style sheet the sidebar wears: GTK reads back no background",
-        "read sidebarOverlayBackground of SplitView":
+        "read sidebarOverlayBackground of SidebarView":
             "the color the split keeps for its sidebar over the detail, which a wide window never shows",
         "read source of Image": "the file the host's own panel draws: GTK's snapshot holds no picture's name",
         "read icon of Button": "the file the host's own panel draws: GTK's snapshot holds no picture's name",
@@ -286,7 +286,7 @@ final class GTKDriver: HostDriver {
         // Orca's press: the action a panel offers assistive technology.
         case (.accessibilityPress, let view?): gtk_widget_activate_action_variant(view.widget, GTKPanel.pressAction, nil)
         case (.choose(let place), let tabs as GTKTabView): try tabs.choose(place, on: element)
-        case (.toggle, let split as GTKSplitView): split.toggleAsUser()
+        case (.toggle, let split as GTKSidebarView): split.toggleAsUser()
         case (.choose(let place), let picker as any GTKChoosing): picker.choose(place)
         case (.scroll(let offset), let items as GTKItemsView): try scroll(items, to: offset, on: element, act)
         case (.scroll(let offset), let scrollView as GTKScrollView): try scroll(scrollView, to: offset, on: element, act)
@@ -366,11 +366,11 @@ final class GTKDriver: HostDriver {
         case (.text, let check as GTKCheckBoxView): return check.text.memberValue
         case (.text, let link as GTKLinkView): return link.text.memberValue
         case (.text, let toggle as GTKSwitchView): return toggle.text.memberValue
-        case (.showsSidebar, let split as GTKSplitView): return split.showsSidebar.memberValue
+        case (.showsSidebar, let split as GTKSidebarView): return split.showsSidebar.memberValue
         // The toggle at the start of the bar over a detail standing in no stack of its own.
-        case (.showsSidebarToggle, let split as GTKSplitView): return (split.detailBars?.sidebarToggle != nil).memberValue
-        case (.sidebarOverlays, let split as GTKSplitView): return split.isCollapsed.memberValue
-        case (.sidebarBackground, let split as GTKSplitView), (.sidebarOverlayBackground, let split as GTKSplitView):
+        case (.showsSidebarToggle, let split as GTKSidebarView): return (split.detailBars?.sidebarToggle != nil).memberValue
+        case (.sidebarOverlays, let split as GTKSidebarView): return split.isCollapsed.memberValue
+        case (.sidebarBackground, let split as GTKSidebarView), (.sidebarOverlayBackground, let split as GTKSidebarView):
             // The sidebar's class in the place it stands; the other place's color as the split keeps it.
             guard split.isCollapsed == (property == .sidebarOverlayBackground) else {
                 return (property == .sidebarOverlayBackground ? split.grounds.over : split.grounds.beside)

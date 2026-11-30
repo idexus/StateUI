@@ -338,7 +338,7 @@ final class AndroidRuntime {
             for page in window.pages { (page.native as? AndroidElement)?.paintBackground() }
             // The surfaces over the page stand on it too: the sheets, and the sidebars over the detail.
             sheets.ground()
-            for split in window.splitViews { (split.native as? AndroidElement)?.groundSidebar() }
+            for split in window.sidebarViews { (split.native as? AndroidElement)?.groundSidebar() }
         }
         if let (_, arrangement) = changes.arrangement {
             // The arrangement shown before leaves alone; the new one stands under the overlays and the sheets.

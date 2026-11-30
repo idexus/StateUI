@@ -77,7 +77,7 @@ final class AppKitViewDrawingTests: XCTestCase {
     @MainActor
     func testEveryControlKeepsAppKitsLayerAndItsDrawing() throws {
         let appKitLayer = String(describing: type(of: NSView().makeBackingLayer()))
-        let pages: Set<NodeType> = [.page, .navigationStack, .tabView, .splitView]
+        let pages: Set<NodeType> = [.page, .navigationStack, .tabView, .sidebarView]
         let drawn = LibraryContracts.elements
             .filter { $0.layer != .structure && $0.layer != .provider }
             .map { $0.nodeType }

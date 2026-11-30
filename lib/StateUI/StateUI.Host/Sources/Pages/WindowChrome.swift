@@ -5,7 +5,7 @@
 
 /// The one chrome a window composes from what it shows, the same on every host: its title and the line under it, the
 /// way back, and what its visible path declares - the actions, what stands in the title's place, the bars' colors,
-/// the menus - with the split view it stands over, its sidebar's toggle and the title area its sidebar's page names
+/// the menus - with the sidebar view it stands over, its sidebar's toggle and the title area its sidebar's page names
 /// the application with: elements and values a host turns into its toolkit's chrome.
 /// Design: docs/design/host/pages.md#the-windows-chrome
 @_spi(Host) @MainActor public struct WindowChrome {
@@ -20,18 +20,18 @@
     /// The stack whose top page the way back takes, and the way back's words.
     public var back: (stack: MountedElement, title: String)?
 
-    /// The actions the visible page declares, composed: under a split view, its bar's detail pane.
+    /// The actions the visible page declares, composed: under a sidebar view, its bar's detail pane.
     public var actions = ChromeActions()
 
-    /// The actions in the sidebar's pane of the split view's bar, from the sidebar's page; none while the sidebar is
-    /// not shown, its pane's then standing among `actions`, or where the window shows no split view.
+    /// The actions in the sidebar's pane of the sidebar view's bar, from the sidebar's page; none while the sidebar is
+    /// not shown, its pane's then standing among `actions`, or where the window shows no sidebar view.
     public var sidebarActions = ChromeActions()
 
     /// What stands in the title's place: the title view the visible page's path declares.
     public var center: MountedElement?
 
-    /// What names the application over the split view's sidebar - its page's title area; nil where the window
-    /// shows no split view.
+    /// What names the application over the sidebar view's sidebar - its page's title area; nil where the window
+    /// shows no sidebar view.
     public var titleArea: TitleArea?
 
     /// The bars' color - their material as a host that blurs nothing paints it: the nearest declared on the visible
@@ -56,10 +56,10 @@
     /// The menus the visible page's path declares, composed.
     public var menus = ChromeMenus()
 
-    /// The split view the window shows, whose bar the chrome is: its sidebar's part beside the detail's.
-    public var splitView: MountedElement?
+    /// The sidebar view the window shows, whose bar the chrome is: its sidebar's part beside the detail's.
+    public var sidebarView: MountedElement?
 
-    /// Whether the chrome offers the toggle showing and hiding the split view's sidebar: where the window shows one
+    /// Whether the chrome offers the toggle showing and hiding the sidebar view's sidebar: where the window shows one
     /// that does not say it offers none.
     public var showsSidebarToggle = false
 
@@ -84,8 +84,8 @@
         barItemSpacing = page?.barItemSpacing
         barScrollEdge = page?.barScrollEdge ?? .automatic
         if let page { menus = page.chromeMenus }
-        splitView = arrangement?.type == .splitView ? arrangement : nil
-        showsSidebarToggle = splitView?.offersSidebarToggle ?? false
+        sidebarView = arrangement?.type == .sidebarView ? arrangement : nil
+        showsSidebarToggle = sidebarView?.offersSidebarToggle ?? false
     }
 
     /// What names the application in the chrome: a title and a picture by name.
@@ -112,7 +112,7 @@
         followed.contains(type) || type == .page && !changed.isDisjoint(with: pageValues)
     }
 
-    private static let followed: Set<NodeType> = [.window, .navigationStack, .tabView, .splitView]
+    private static let followed: Set<NodeType> = [.window, .navigationStack, .tabView, .sidebarView]
 
     /// What of a page the chrome shows - its title and its picture, its way back, its bar and the back button's
     /// words: a change to one shows the chrome again, from a state too.

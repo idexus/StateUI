@@ -6,7 +6,7 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A page's bottom view in its room - a window's, a sheet's, a split view's pane: the view at the room's foot
+/// A page's bottom view in its room - a window's, a sheet's, a sidebar view's pane: the view at the room's foot
 /// over the page, above the page's bar at its foot (`.toolbar(.bottom)`), the two as tall as they lay out across the
 /// safe area (`BottomViewPlace`); on the page while nothing stands under them, and at its edge (`ScrollEdgeTreatment`)
 /// while the page's rows pass under them - AppKit drawing none for a view of its own, a blur in the page's hue down to

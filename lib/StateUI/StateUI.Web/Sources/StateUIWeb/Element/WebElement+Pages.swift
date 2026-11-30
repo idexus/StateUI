@@ -4,13 +4,13 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Pages and their arrangements on the Web: a stack's pages in their cell, a split view's panes, and the user's
+/// Pages and their arrangements on the Web: a stack's pages in their cell, a sidebar view's panes, and the user's
 /// choices handed to the host layer, which tells the pages and the states.
 /// Design: docs/design/platforms/web/pages.md
 extension WebElement {
-    /// Whether a split view's sidebar shows on screen.
+    /// Whether a sidebar view's sidebar shows on screen.
     var showsSidebar: Bool? {
-        (view as? WebSplitView)?.isPresented
+        (view as? WebSidebarView)?.isPresented
     }
 
     /// The tab the user selected on a tabbed view, which the tree may not say yet.
@@ -18,7 +18,7 @@ extension WebElement {
         (view as? WebTabView)?.selection.selected
     }
 
-    /// Stands an arrangement's pages where they go: a stack's one over another, a split view's in its panes.
+    /// Stands an arrangement's pages where they go: a stack's one over another, a sidebar view's in its panes.
     func arrangePages() -> Bool {
         let arranged = element.arrangedChildren.compactMap(\.web.placedElement).map { item in
             (view: item.view!, values: { [weak item] in item?.element.layoutValues ?? LayoutValues() })
@@ -26,7 +26,7 @@ extension WebElement {
         switch view {
         case let stack as WebNavigationStackView:
             stack.show(arranged.map(\.0))
-        case let split as WebSplitView:
+        case let split as WebSidebarView:
             split.sidebar.setItems(Array(arranged.prefix(1)))
             split.detail.setItems(Array(arranged.dropFirst().prefix(1)))
         case let tabs as WebTabView:
@@ -43,7 +43,7 @@ extension WebElement {
         (view as? WebTabView)?.showColors(background: element.barColors.background, foreground: element.barColors.foreground)
     }
 
-    /// Keeps a tabbed view and a split view with the tree: the tabs named and the one the tree asks for shown, the
+    /// Keeps a tabbed view and a sidebar view with the tree: the tabs named and the one the tree asks for shown, the
     /// sidebar as the tree says - at once the first time - and what the user chooses heard.
     func followPages(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if let tabs = view as? WebTabView {
@@ -52,7 +52,7 @@ extension WebElement {
                       requested: element.whole(.selectedTab))
             tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         }
-        guard let split = view as? WebSplitView else { return }
+        guard let split = view as? WebSidebarView else { return }
         split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
         if changed.contains(.showsSidebar) {
             split.present(element.value(.showsSidebar)?.bool == true, moves: wasDescribed)

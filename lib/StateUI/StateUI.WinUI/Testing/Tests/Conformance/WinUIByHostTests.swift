@@ -13,7 +13,7 @@ import XCTest
 final class WinUIByHostTests: XCTestCase {
     /// The acts the driver tells the host as the relay's reports, each on an element it is done on.
     static let told: [(act: String, element: String)] = [
-        ("toggle", "SplitView"), ("goBack", "NavigationStack"), ("goBack", "Window"), ("close", "Page"),
+        ("toggle", "SidebarView"), ("goBack", "NavigationStack"), ("goBack", "Window"), ("close", "Page"),
         ("close", "Popover"), ("activate", "ToolbarButton"), ("activate", "ToolbarToggle"),
         ("minimize", "Window"), ("restore", "Window"), ("switchAway", "Window"), ("switchBack", "Window"),
         ("bringToFront", "Window"), ("openLink", "Link"), ("dragAndDrop", "Text"), ("dropFiles", "VStack"),

@@ -1,8 +1,0 @@
-# revision 10.1
-SplitView: ✅
-SplitView.showsSidebar: ✅
-SplitView.showsSidebarChanged: ✅
-SplitView.showsSidebarToggle: ✅
-SplitView.sidebarBackground: ☑️ GTK blurs nothing inside a window: a blur or glass shows its color.
-SplitView.sidebarOverlayBackground: ☑️ GTK blurs nothing inside a window: a blur or glass shows its color.
-SplitView.sidebarOverlays: ✅

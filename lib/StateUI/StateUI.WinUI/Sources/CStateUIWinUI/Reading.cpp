@@ -648,7 +648,7 @@ namespace {
             auto own = ownBrush(bar.Resources(), L"MenuBarItemForeground");
             return own ? color(own) : std::string();
         }
-        // The card over a split view's detail - its fill, its edge - as the window's root writes it in the theme
+        // The card over a sidebar view's detail - its fill, its edge - as the window's root writes it in the theme
         // the root shows; empty for WinUI's own. The theme's divider, as the application's theme gives it.
         if (auto window = object.try_as<xaml::Window>(); window && (what == "detailCard" || what == "detailEdge")) {
             auto root = window.Content().try_as<xaml::FrameworkElement>();

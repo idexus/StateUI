@@ -7,17 +7,17 @@ import AppKit
 @_spi(Host) import StateUIHost
 
 extension AppKitRegistrations {
-    /// The presentation elements whose VIEWS THE HOST MAKES: a split view is
+    /// The presentation elements whose VIEWS THE HOST MAKES: a sidebar view is
     /// woven through its page machinery - its report walks into its first
     /// child's page lifetime, which no contract describes - so a registration
     /// takes its values alone, and both the making and the arranging of its
     /// children stay the host's.
     static func presentation(_ registry: Registry<NSView>) {
-        registry.add(SplitViewContract.self, madeByHost: AppKitSplitView.self) { split in
-            split.property(SplitViewContract.showsSidebar) { view, visible in
+        registry.add(SidebarViewContract.self, madeByHost: AppKitSidebarView.self) { split in
+            split.property(SidebarViewContract.showsSidebar) { view, visible in
                 view.apply(presented: visible ?? false)
             }
-            split.property(SplitViewContract.sidebarBackground) { view, material in
+            split.property(SidebarViewContract.sidebarBackground) { view, material in
                 view.setSidebarGround(material?.memberValue)
             }
         }

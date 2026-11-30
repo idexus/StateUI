@@ -137,8 +137,8 @@
             return dressing.wear(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { Beside([Text("Root")] + others) }
             } destination: { _ in Text("Pushed") })
-        case "SplitView":
-            return dressing.wear(SplitView {
+        case "SidebarView":
+            return dressing.wear(SidebarView {
                 Text("Sidebar")
             } detail: { VStack { Beside([Text("Detail")] + others) } }
             .showsSidebar(State(wrappedValue: true).projectedValue))

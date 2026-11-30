@@ -233,7 +233,7 @@ enum PatchDump {
         case PropertyKey.position.name:
             return spelled(member, as: ToolbarPosition.self)
         case PropertyKey.pane.name:
-            return spelled(member, as: SplitPane.self)
+            return spelled(member, as: SidebarViewPart.self)
         case PropertyKey.barEdge.name:
             return spelled(member, as: ToolbarEdge.self)
 

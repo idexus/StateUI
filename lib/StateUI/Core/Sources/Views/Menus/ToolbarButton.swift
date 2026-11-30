@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// An action on its page's bar - or, declared on a split view, on the part of its bar it names - a menu it opens,
+/// An action on its page's bar - or, declared on a sidebar view, on the part of its bar it names - a menu it opens,
 /// or both.
 ///
 ///     struct NotesPage: View {
@@ -67,26 +67,26 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
     }
 
     /// Where the item stands, each part of it only where said: the pane of
-    /// its split view it stands over - by default its declarer's - the edge of
+    /// its sidebar view it stands over - by default its declarer's - the edge of
     /// the bar or its overflow, and its order among the others there, lower earlier.
     ///
     ///     ToolbarButton("Add folder").placement(.sidebar, at: .start, order: 1)
     ///
     /// - Parameters:
-    ///   - pane: over the sidebar or over the detail; off any split view it
+    ///   - pane: over the sidebar or over the detail; off any sidebar view it
     ///     changes nothing.
     ///   - position: at the bar's start, its end - unsaid - or behind its
     ///     overflow menu.
     ///   - order: where it stands among the others at its position.
     public func placement(
-        _ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SidebarViewPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Modified {
         var copy = self
         copy.alone.place(pane, at: position, order: order)
         return copy
     }
 
-    /// Whether it hides with its split view's sidebar rather than move to the
+    /// Whether it hides with its sidebar view's sidebar rather than move to the
     /// start of the detail's part while the sidebar is not shown.
     public func hidesWithSidebar(_ value: Bool) -> Modified {
         var copy = self
@@ -98,7 +98,7 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
 
 extension Node {
     /// Writes where a group of actions stands, each part only where said.
-    mutating func place(_ pane: SplitPane?, at position: ToolbarPosition?, order: Int?) {
+    mutating func place(_ pane: SidebarViewPart?, at position: ToolbarPosition?, order: Int?) {
         if let pane { write(ToolbarGroupContract.pane, pane) }
         if let position { write(ToolbarGroupContract.position, position) }
         if let order { write(ToolbarGroupContract.order, order) }

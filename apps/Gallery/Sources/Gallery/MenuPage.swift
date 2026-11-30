@@ -38,7 +38,7 @@ struct MenuPage: View {
     /// `WindowPhaseLog` this page holds, as the window's phase moves.
     let log: WindowLog
 
-    /// Whether the row that is hidden by default is listed - the Split view sample
+    /// Whether the row that is hidden by default is listed - the Sidebar view sample
     /// writes it, and here it is an `if` around the row.
     let listsHiddenRow: Bool
 

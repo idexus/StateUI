@@ -36,7 +36,7 @@ the items', each after the view it stood after
 
 The trap is the early return of an arrangement of the same items: an exit
 ending changes no item, so a change of the kept alone holds the children
-again. There is one `setItems`: a scroller, a split view and a stack of
+again. There is one `setItems`: a scroller, a sidebar view and a stack of
 pages set their own, and a second way past them would hold their children
 in the wrong group.
 

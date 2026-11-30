@@ -47,17 +47,17 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
     }
 
     /// Where the group stands, each part of it only where said: the pane of
-    /// its split view it stands over - by default its declarer's - the edge of
+    /// its sidebar view it stands over - by default its declarer's - the edge of
     /// the bar or its overflow, and its order among the others there, lower earlier.
     public func placement(
-        _ pane: SplitPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+        _ pane: SidebarViewPart? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
     ) -> Self {
         var copy = self
         copy.node.place(pane, at: position, order: order)
         return copy
     }
 
-    /// Whether it hides with its split view's sidebar rather than move to the
+    /// Whether it hides with its sidebar view's sidebar rather than move to the
     /// start of the detail's part while the sidebar is not shown.
     public func hidesWithSidebar(_ value: Bool) -> Self {
         var copy = self
