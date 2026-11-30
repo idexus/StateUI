@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 56.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.area: ✅
 Button.dismissed: ✅
@@ -1160,6 +1160,49 @@ SplitView.transition: ✅
 SplitView.transitionID: ✅
 SplitView.transitionScope: ✅
 SplitView.verticalAlignment: ✅
+SplitWorkspace.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitWorkspace.area: ✅
+SplitWorkspace.dismissed: ✅
+SplitWorkspace.dragEnded: ✓ dragAndDrop on SplitWorkspace: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitWorkspace.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitWorkspace.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitWorkspace.dragStarting: ✓ dragAndDrop on SplitWorkspace: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitWorkspace.dragText: ✓ dragAndDrop on SplitWorkspace: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitWorkspace.droppedFileTypes: ✓ dropFiles on SplitWorkspace: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+SplitWorkspace.filesDropped: ✓ dropFiles on SplitWorkspace: the DOM's drag events dispatched by the driver with its files, no drag the browser began
+SplitWorkspace.gridColumn: ✅
+SplitWorkspace.gridColumnSpan: ✅
+SplitWorkspace.gridRow: ✅
+SplitWorkspace.gridRowSpan: ✅
+SplitWorkspace.heldChanged: ✅
+SplitWorkspace.horizontalAlignment: ✅
+SplitWorkspace.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
+SplitWorkspace.isDraggable: ✓ dragAndDrop on SplitWorkspace: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitWorkspace.layoutBody: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.longPressDuration: ✓ read longPressDuration of SplitWorkspace: the relay's own wait: a page hears no long press of the browser's
+SplitWorkspace.longPressed: ✅
+SplitWorkspace.margin: ✅
+SplitWorkspace.panTouchCount: ✅
+SplitWorkspace.panUpdated: ✅
+SplitWorkspace.pinchUpdated: ✅
+SplitWorkspace.pointerMoved: ✅
+SplitWorkspace.pointerPressed: ✅
+SplitWorkspace.pointerReleased: ✅
+SplitWorkspace.presentationFrameChanged: ✅
+SplitWorkspace.presentationSample: ❌ what the case waited for never came
+SplitWorkspace.rotationUpdated: ✅
+SplitWorkspace.splitLength: ✅
+SplitWorkspace.swipeDirections: ✅
+SplitWorkspace.swipeThreshold: ✅
+SplitWorkspace.swiped: ✅
+SplitWorkspace.tapCount: ✅
+SplitWorkspace.tapped: ✅
+SplitWorkspace.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
+SplitWorkspace.transition: ✅
+SplitWorkspace.transitionID: ✅
+SplitWorkspace.transitionScope: ✅
+SplitWorkspace.verticalAlignment: ✅
 Stack.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Stack.area: ✅
 Stack.dismissed: ✅

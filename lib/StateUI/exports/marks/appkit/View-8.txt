@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 56.1
 Button.dismissed: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.gridColumnSpan: ✅
 Button.gridRowSpan: ✅
@@ -74,7 +74,6 @@ Map.presentationSample: ✅
 MotionLayout.gridColumn: ✅
 MotionLayout.gridRow: ✅
 MotionLayout.heldChanged: ✓ pressDown on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
-MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.layoutBody: ✅
 MotionLayout.layoutFrameChanged: ✅
 Path.layoutFrameChanged: ✅
@@ -135,15 +134,21 @@ Spacer.presentationSample: ✅
 Spinner.layoutFrameChanged: ✅
 Spinner.splitLength: ✅
 Spinner.tapped: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.dismissed: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.gridColumnSpan: ✅
+SplitView.gridRowSpan: ✅
 SplitView.layoutFrameChanged: ✅
-SplitView.splitLength: ✅
-SplitView.tapped: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-Stack.dismissed: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
-Stack.gridColumnSpan: ✅
-Stack.gridRowSpan: ✅
+SplitView.transition: ✅
+SplitView.transitionID: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.splitLength: ✅
+SplitWorkspace.tapped: ✓ pressDown on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+Stack.gridColumn: ✅
+Stack.gridRow: ✅
+Stack.heldChanged: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.layoutBody: ✅
 Stack.layoutFrameChanged: ✅
-Stack.transition: ✅
-Stack.transitionID: ✅
+Stack.tapped: ✅
 Stepper.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Stepper.panUpdated: ✓ pan on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.pointerMoved: ✓ hover on Stepper: handed to the host's recognizer or handler, no NSEvent sent
@@ -175,14 +180,17 @@ TimePicker.interaction: ✓ pressDown on TimePicker: handed to the host's recogn
 TimePicker.tapCount: ✓ tap on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.tapped: ✓ tap on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.transition: ✅
-WebView.gridColumn: ✅
-WebView.gridRow: ✅
-WebView.heldChanged: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.layoutBody: ✅
+WebView.area: ✅
+WebView.droppedFileTypes: ✓ dropFiles on WebView: the window's drop routing told the driver's files, no dragging session
+WebView.filesDropped: ✓ dropFiles on WebView: the window's drop routing told the driver's files, no dragging session
+WebView.interaction: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.layoutFrameChanged: ✅
-ZStack.area: ✅
-ZStack.droppedFileTypes: ✓ dropFiles on ZStack: the window's drop routing told the driver's files, no dragging session
-ZStack.filesDropped: ✓ dropFiles on ZStack: the window's drop routing told the driver's files, no dragging session
+ZStack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.horizontalAlignment: ✅
 ZStack.interaction: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.layoutFrameChanged: ✅
+ZStack.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 ZStack.transitionID: ✅
+ZStack.verticalAlignment: ✅

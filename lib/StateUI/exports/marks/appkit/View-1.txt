@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 56.1
 Button.longPressed: ✓ longPress on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pinchUpdated: ✓ pinch on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.transitionID: ✅
@@ -58,7 +58,7 @@ Map.gridColumnSpan: ✅
 Map.gridRowSpan: ✅
 Map.layoutFrameChanged: ✅
 Map.transition: ✅
-MotionLayout.interaction: ✓ sweep on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
+MotionLayout.interaction: ✓ notch on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.swipeDirections: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.swipeThreshold: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
 MotionLayout.swiped: ✓ pan on MotionLayout: handed to the host's recognizer or handler, no NSEvent sent
@@ -126,13 +126,19 @@ Spinner.longPressDuration: ✅
 Spinner.margin: ✅
 Spinner.rotationUpdated: ✓ rotate on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.transitionScope: ✅
-SplitView.layoutFrameChanged: ✅
-SplitView.longPressDuration: ✅
-SplitView.margin: ✅
-SplitView.rotationUpdated: ✓ rotate on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.transitionScope: ✅
-Stack.longPressed: ✓ longPress on Stack: handed to the host's recognizer or handler, no NSEvent sent
-Stack.pinchUpdated: ✓ pinch on Stack: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.longPressed: ✓ longPress on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.pinchUpdated: ✓ pinch on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.transitionID: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.longPressDuration: ✅
+SplitWorkspace.margin: ✅
+SplitWorkspace.rotationUpdated: ✓ rotate on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.transitionScope: ✅
+Stack.swipeDirections: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.swipeThreshold: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.swiped: ✓ pan on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.tapped: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.transition: ✅
 Stack.transitionID: ✅
 Stepper.gridColumn: ✅
 Stepper.gridRow: ✅
@@ -175,12 +181,10 @@ TimePicker.pointerMoved: ✓ hover on TimePicker: handed to the host's recognize
 TimePicker.pointerPressed: ✓ hover on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.pointerReleased: ✓ hover on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.presentationFrameChanged: ✅
-WebView.swipeDirections: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.swipeThreshold: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.swiped: ✓ pan on WebView: handed to the host's recognizer or handler, no NSEvent sent
-WebView.tapped: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.interaction: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.tapCount: ✓ tap on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.tapped: ✓ tap on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.transition: ✅
-ZStack.interaction: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.tapCount: ✓ tap on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.tapped: ✓ tap on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.transition: ✅
+ZStack.layoutFrameChanged: ✅
+ZStack.splitLength: ✅
+ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent

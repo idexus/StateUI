@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 56.1
 Button.gridColumn: ✅
 Button.gridRow: ✅
 Button.heldChanged: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -135,16 +135,21 @@ Spinner.gridColumnSpan: ✅
 Spinner.gridRowSpan: ✅
 Spinner.layoutFrameChanged: ✅
 Spinner.transition: ✅
-SplitView.dismissed: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
-SplitView.gridColumnSpan: ✅
-SplitView.gridRowSpan: ✅
+SplitView.gridColumn: ✅
+SplitView.gridRow: ✅
+SplitView.heldChanged: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.layoutBody: ✅
 SplitView.layoutFrameChanged: ✅
-SplitView.transition: ✅
 SplitView.transitionID: ✅
-Stack.gridColumn: ✅
-Stack.gridRow: ✅
-Stack.heldChanged: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
-Stack.layoutBody: ✅
+SplitWorkspace.dismissed: ✓ pressDown on SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.gridColumnSpan: ✅
+SplitWorkspace.gridRowSpan: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.transition: ✅
+Stack.area: ✅
+Stack.droppedFileTypes: ✓ dropFiles on Stack: the window's drop routing told the driver's files, no dragging session
+Stack.filesDropped: ✓ dropFiles on Stack: the window's drop routing told the driver's files, no dragging session
+Stack.interaction: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stack.layoutFrameChanged: ✅
 Stepper.layoutFrameChanged: ✅
 Stepper.longPressDuration: ✅
@@ -176,17 +181,19 @@ TextField.transition: ✅
 TimePicker.layoutFrameChanged: ✅
 TimePicker.splitLength: ✅
 TimePicker.tapped: ✓ pressDown on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
-WebView.area: ✅
-WebView.droppedFileTypes: ✓ dropFiles on WebView: the window's drop routing told the driver's files, no dragging session
-WebView.filesDropped: ✓ dropFiles on WebView: the window's drop routing told the driver's files, no dragging session
+WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+WebView.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+WebView.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+WebView.horizontalAlignment: ✅
 WebView.interaction: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.layoutFrameChanged: ✅
-ZStack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
-ZStack.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
-ZStack.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
-ZStack.horizontalAlignment: ✅
-ZStack.interaction: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
-ZStack.layoutFrameChanged: ✅
-ZStack.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+WebView.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+WebView.verticalAlignment: ✅
+ZStack.dragEnded: ✓ dragAndDrop on ZStack: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.dragStarting: ✓ dragAndDrop on ZStack: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.dragText: ✓ dragAndDrop on ZStack: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.interaction: ✓ sweep on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.isDraggable: ✓ dragAndDrop on ZStack: the drag source and the window's drop routing told by the driver, no dragging session
+ZStack.presentationSample: ✅
+ZStack.tapped: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.transitionID: ✅
-ZStack.verticalAlignment: ✅

@@ -1,4 +1,4 @@
-# revision 36.1
+# revision 37.1
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.minimumHeight: ✅
@@ -39,9 +39,10 @@ Slider.accessibilityActionPerformed: ✅
 Slider.accessibilityActions: ✅
 Spacer.presentationFrame: ✅
 Spinner.accessibilityLabel: ✅
-SplitView.accessibilityValue: ✅
-Stack.layoutFrame: ✅
-Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.layoutFrame: ✅
+SplitView.translationY: ✓ read translationY of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityValue: ✅
+Stack.rotation: ✓ read rotation of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.isVisible: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.height: ✅
@@ -56,5 +57,5 @@ TextField.minimumHeight: ✅
 TextField.minimumWidth: ✅
 TextField.scaleX: ✓ read scaleX of TextField: the host's own transform, checked against the layer it composed itself
 TimePicker.layoutDirection: ✅
-WebView.pivotY: ✓ read pivotY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityAdjusted: ✅
+WebView.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+ZStack.zIndex: ✅

@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 56.1
 Button.swipeDirections: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
 Button.swipeThreshold: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
 Button.swiped: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
@@ -40,6 +40,7 @@ Grid.pointerMoved: ✓ hover on Grid: the view's listening handed the recognizer
 Grid.pointerPressed: ✓ hover on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.pointerReleased: ✓ hover on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.presentationFrameChanged: ✅
+Grid.transitionID: ✅
 Image.layoutFrameChanged: ✅
 Image.longPressDuration: ✅
 Image.margin: ✅
@@ -94,7 +95,6 @@ Polyline.transitionScope: ✅
 ProgressBar.longPressed: ✓ longPress on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.pinchUpdated: ✓ pinch on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.transitionID: ✅
-Rectangle.layoutFrameChanged: ✅
 Rectangle.swipeDirections: ✓ pan on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.swipeThreshold: ✓ pan on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.swiped: ✓ pan on Rectangle: the view's listening handed the recognizer's states, no touch sent
@@ -125,13 +125,17 @@ Spacer.layoutFrameChanged: ✅
 Spinner.longPressed: ✓ longPress on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.pinchUpdated: ✓ pinch on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transitionID: ✅
-SplitView.longPressed: ✓ longPress on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pinchUpdated: ✓ pinch on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.transitionID: ✅
-Stack.swipeDirections: ✓ pan on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.swipeThreshold: ✓ pan on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.swiped: ✓ pan on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.tapped: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+SplitView.swipeDirections: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.swipeThreshold: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.swiped: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.tapped: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.transition: ✅
+SplitWorkspace.longPressed: ✓ longPress on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.pinchUpdated: ✓ pinch on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.transitionID: ✅
+Stack.interaction: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.tapCount: ✓ tap on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.tapped: ✓ tap on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.transition: ✅
 Stack.transitionID: ✅
 Stepper.area: ✅
@@ -175,10 +179,11 @@ TimePicker.longPressDuration: ✅
 TimePicker.margin: ✅
 TimePicker.rotationUpdated: ✓ rotate on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.transitionScope: ✅
-WebView.interaction: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.tapCount: ✓ tap on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.tapped: ✓ tap on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.transition: ✅
+WebView.layoutFrameChanged: ✅
+WebView.splitLength: ✅
+WebView.tapped: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
+ZStack.dismissed: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.gridColumnSpan: ✅
+ZStack.gridRowSpan: ✅
 ZStack.layoutFrameChanged: ✅
-ZStack.splitLength: ✅
-ZStack.tapped: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.transition: ✅

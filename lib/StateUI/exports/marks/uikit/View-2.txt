@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 56.1
 Button.layoutFrameChanged: ✅
 Button.longPressDuration: ✅
 Button.margin: ✅
@@ -61,7 +61,7 @@ Link.transition: ✅
 Map.layoutFrameChanged: ✅
 Map.splitLength: ✅
 Map.tapped: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
-MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
+MotionLayout.interaction: ✓ pressDown on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.longPressed: ✓ longPress on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.pinchUpdated: ✓ pinch on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.transitionID: ✅
@@ -98,7 +98,6 @@ ProgressBar.presentationFrameChanged: ✅
 Rectangle.layoutFrameChanged: ✅
 Rectangle.longPressDuration: ✅
 Rectangle.margin: ✅
-Rectangle.presentationFrameChanged: ✅
 Rectangle.rotationUpdated: ✓ rotate on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.transitionScope: ✅
 ScrollView.longPressed: ✓ longPress on ScrollView: the view's listening handed the recognizer's states, no touch sent
@@ -127,19 +126,20 @@ Spinner.pointerMoved: ✓ hover on Spinner: the view's listening handed the reco
 Spinner.pointerPressed: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.pointerReleased: ✓ hover on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.presentationFrameChanged: ✅
-SplitView.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-SplitView.panUpdated: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerMoved: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerPressed: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerReleased: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.presentationFrameChanged: ✅
-SplitView.transitionID: ✅
-Stack.layoutFrameChanged: ✅
-Stack.longPressDuration: ✅
-Stack.margin: ✅
-Stack.rotationUpdated: ✓ rotate on Stack: the view's listening handed the recognizer's states, no touch sent
+SplitView.layoutFrameChanged: ✅
+SplitView.longPressDuration: ✅
+SplitView.margin: ✅
+SplitView.rotationUpdated: ✓ rotate on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.transitionScope: ✅
+SplitWorkspace.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+SplitWorkspace.panUpdated: ✓ pan on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.pointerMoved: ✓ hover on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.pointerPressed: ✓ hover on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.pointerReleased: ✓ hover on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.presentationFrameChanged: ✅
+Stack.longPressed: ✓ longPress on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.pinchUpdated: ✓ pinch on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.transitionID: ✅
-Stack.transitionScope: ✅
 Stepper.dismissed: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.gridColumnSpan: ✅
 Stepper.gridRowSpan: ✅
@@ -179,11 +179,12 @@ TimePicker.dragText: ✓ dragAndDrop on TimePicker: the drag and drop interactio
 TimePicker.interaction: ✓ sweep on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the drag and drop interactions' handlers called, no drag session
 TimePicker.presentationSample: ✅
-WebView.longPressed: ✓ longPress on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.pinchUpdated: ✓ pinch on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.transitionID: ✅
-ZStack.swipeDirections: ✓ pan on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.swipeThreshold: ✓ pan on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.swiped: ✓ pan on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.tapped: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+WebView.swipeDirections: ✓ pan on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.swipeThreshold: ✓ pan on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.swiped: ✓ pan on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.tapped: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.transition: ✅
+ZStack.interaction: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.tapCount: ✓ tap on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.tapped: ✓ tap on ZStack: the view's listening handed the recognizer's states, no touch sent
 ZStack.transition: ✅

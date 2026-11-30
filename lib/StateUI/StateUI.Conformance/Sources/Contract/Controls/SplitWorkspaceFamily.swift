@@ -1,0 +1,80 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+
+/// A workspace's groups stand side by side in its panels; a divider gives one neighbor the other's room and the layout
+/// records it once.
+@_spi(Host) public enum SplitWorkspaceFamily: ConformanceFamily {
+    public static let name = "SplitWorkspace"
+
+    public static var cases: [ConformanceCase] {
+        [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag]
+    }
+
+    /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
+    @MainActor
+    private static func workspace(_ layout: State<SplitLayout<WorkspaceSpecimen>>,
+                                  frames: [WorkspaceSpecimen: Received<[Double]>]) -> some View {
+        VStack {
+            SplitWorkspace(layout.projectedValue) { tab in
+                SplitTab(tab.item.rawValue) {
+                    Rectangle().onEvent(ViewContract.presentationFrameChanged) { frames[tab.item]?.values.append($0) }
+                }
+            }
+            .dividerThickness(8)
+            .width(316).height(200)
+        }
+    }
+
+    @MainActor
+    private static var arrangesTheGroups: ConformanceCase {
+        ConformanceCase("theGroupsStandSideBySideInTheirPanels", proves: [
+            VerdictSubject(SplitWorkspaceContract.self), VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self)]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.columns(.group([.one]), .group([.two]))))
+            let frames: [WorkspaceSpecimen: Received<[Double]>] = [.one: Received(), .two: Received()]
+            s.start { workspace(layout, frames: frames) }
+            let reads = {
+                (frames[.one]?.values.last.map(ViewFrameReport.inWindow), frames[.two]?.values.last.map(ViewFrameReport.inWindow),
+                 frames[.one]?.values.last.map(ViewFrameReport.size), frames[.two]?.values.last.map(ViewFrameReport.size))
+            }
+            let apart = { () -> Double? in
+                guard let first = reads().0, let second = reads().1 else { return nil }
+                return second[0] - first[0]
+            }
+            s.settle { apart() == 162 && reads().2?.first == 152 }
+            s.expect(apart(), 162, "the second panel's content stands a panel and a divider after the first's")
+            s.expect(reads().2?.first, 152, "each content fills its panel inside the outline")
+            s.expect(reads().3?.first, 152, "and so does the other")
+        }
+    }
+
+    @MainActor
+    private static var recordsTheDrag: ConformanceCase {
+        ConformanceCase("aDividerTradesRoomAndTheLayoutRecordsItOnce", proves: [
+            VerdictSubject(SplitWorkspaceContract.branchResized),
+        ], needs: [
+            VerdictSubject(SplitDividerContract.self), VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self),
+        ]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.columns(.group([.one]), .group([.two]))))
+            let frames: [WorkspaceSpecimen: Received<[Double]>] = [.one: Received(), .two: Received()]
+            s.start(clock: DriverClock()) { workspace(layout, frames: frames) }
+            let widths = { [frames[.one], frames[.two]].map { $0?.values.last.map(ViewFrameReport.size)?.first } }
+            s.settle { widths() == [152, 152] }
+            s.expect(widths(), [152, 152], "two equal panels")
+            let revision = layout.wrappedValue.revision
+            let divider = try s.element(ofType: .splitDivider)
+            try s.perform(.pan(by: Point(x: 24, y: 0)), on: divider)
+            s.settle { widths() == [176, 128] }
+            s.expect(widths(), [176, 128], "the first panel took the room the second gave")
+            s.expect(layout.wrappedValue.revision, revision + 1, "one write records the adjustment")
+        }
+    }
+}
+
+/// The items a workspace specimen opens.
+@_spi(Host) public enum WorkspaceSpecimen: String, SplitItem {
+    case one, two
+}

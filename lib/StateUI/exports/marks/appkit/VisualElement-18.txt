@@ -1,4 +1,4 @@
-# revision 36.1
+# revision 37.1
 Button.accessibilityLabel: ✅
 Canvas.maximumHeight: ✅
 Canvas.maximumWidth: ✅
@@ -39,8 +39,10 @@ Slider.pivotX: ✓ read pivotX of Slider: the host's own transform, checked agai
 Spacer.accessibilityActionPerformed: ✅
 Spacer.accessibilityActions: ✅
 Spinner.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-SplitView.layoutDirection: ✅
-Stack.accessibilityValue: ✅
+SplitView.accessibilityValue: ✅
+SplitWorkspace.layoutDirection: ✅
+Stack.layoutFrame: ✅
+Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.presentationFrame: ✅
 Surface.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Switch.isVisible: ✅
@@ -55,6 +57,5 @@ TimePicker.maximumWidth: ✅
 TimePicker.minimumHeight: ✅
 TimePicker.minimumWidth: ✅
 TimePicker.scaleX: ✓ read scaleX of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.ignoresInput: ✅
-WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform, checked against the layer it composed itself
+WebView.pivotY: ✓ read pivotY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityAdjusted: ✅

@@ -50,6 +50,9 @@
         case "TextField": return dressing.dress(Bare(contract: TextFieldContract.self))
         case "TimePicker": return dressing.dress(Bare(contract: TimePickerContract.self))
         case "SplitView": return dressing.dress(SplitView(.horizontal))
+        case "SplitWorkspace":
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
+            return dressing.dress(AnyView(SplitWorkspace(layout.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text("One") } }))
         case "Stack": return dressing.dress(VStack())
         case "WebView": return dressing.dress(Bare(contract: WebViewContract.self))
         case "ZStack": return dressing.dress(ZStack())
@@ -73,6 +76,10 @@
         case "Grid": dressing.dress(Grid { child })
         case "ScrollView": dressing.dress(ScrollView { child })
         case "SplitView": dressing.dress(SplitView(.horizontal) { child })
+        case "SplitWorkspace":
+            dressing.dress(AnyView(SplitWorkspace(State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one]))).projectedValue) { _ in
+                SplitTab("One") { child }
+            }))
         case "Stack": dressing.dress(VStack { child })
         case "ZStack": dressing.dress(ZStack { child })
         case "MotionLayout": dressing.dress(AnyView(Specimens.motionLayout(holding: child)))

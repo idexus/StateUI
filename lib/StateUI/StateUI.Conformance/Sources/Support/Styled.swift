@@ -50,6 +50,7 @@ enum Styled {
             dimmed(TextField.self)
             dimmed(TimePicker.self)
             dimmed(SplitView.self)
+            dimmed(SplitWorkspace<WorkspaceSpecimen, Text>.self)
             dimmed(Stack.self)
             dimmed(WebView.self)
             dimmed(ZStack.self)

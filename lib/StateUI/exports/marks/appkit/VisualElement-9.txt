@@ -1,4 +1,4 @@
-# revision 36.1
+# revision 37.1
 Button.opacity: ✅
 Button.rotationY: ✓ read rotationY of Button: the host's own transform, checked against the layer it composed itself
 Canvas.accessibilityPresence: ✅
@@ -44,10 +44,11 @@ Slider.accessibilityRole: ✅
 Spacer.ignoresInput: ✅
 Spacer.translationX: ✓ read translationX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.zIndex: ✅
-SplitView.accessibilityHint: ✅
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.scaleY: ✓ read scaleY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.scaleY: ✓ read scaleY of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityHint: ✅
+Stack.pivotX: ✓ read pivotX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.pivotY: ✓ read pivotY of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.isVisible: ✅
 Surface.rotationX: ✓ read rotationX of Surface: the host's own transform, checked against the layer it composed itself
@@ -57,5 +58,6 @@ TextEditor.zIndex: ✅
 TextField.opacity: ✅
 TextField.rotationY: ✓ read rotationY of TextField: the host's own transform, checked against the layer it composed itself
 TimePicker.accessibilityPresence: ✅
-WebView.layoutDirection: ✅
-ZStack.accessibilityValue: ✅
+WebView.accessibilityValue: ✅
+ZStack.layoutFrame: ✅
+ZStack.translationY: ✓ read translationY of ZStack: the host's own transform, checked against the layer it composed itself

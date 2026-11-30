@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 56.1
 Button.layoutFrameChanged: ✅
 Button.splitLength: ✅
 Button.tapped: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
@@ -73,7 +73,6 @@ MotionLayout.gridRowSpan: ✅
 MotionLayout.interaction: ✓ sweep on MotionLayout: the view's listening handed the recognizer's states, no touch sent
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.transition: ✅
-MotionLayout.transitionID: ✅
 Path.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Path.panUpdated: ✓ pan on Path: the view's listening handed the recognizer's states, no touch sent
 Path.pointerMoved: ✓ hover on Path: the view's listening handed the recognizer's states, no touch sent
@@ -133,14 +132,19 @@ Spinner.interaction: ✓ pressDown on Spinner: the view's listening handed the r
 Spinner.tapCount: ✓ tap on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.tapped: ✓ tap on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.transition: ✅
-SplitView.interaction: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.tapCount: ✓ tap on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.tapped: ✓ tap on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.transition: ✅
+SplitView.layoutFrameChanged: ✅
+SplitView.splitLength: ✅
+SplitView.tapped: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.transitionID: ✅
+SplitWorkspace.interaction: ✓ pressDown on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.tapCount: ✓ tap on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.tapped: ✓ tap on SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.transition: ✅
+Stack.dismissed: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.gridColumnSpan: ✅
+Stack.gridRowSpan: ✅
 Stack.layoutFrameChanged: ✅
-Stack.splitLength: ✅
-Stack.tapped: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.transitionID: ✅
+Stack.transition: ✅
 Stepper.dragEnded: ✓ dragAndDrop on Stepper: the drag and drop interactions' handlers called, no drag session
 Stepper.dragStarting: ✓ dragAndDrop on Stepper: the drag and drop interactions' handlers called, no drag session
 Stepper.dragText: ✓ dragAndDrop on Stepper: the drag and drop interactions' handlers called, no drag session
@@ -174,13 +178,14 @@ TimePicker.swipeThreshold: ✓ pan on TimePicker: the view's listening handed th
 TimePicker.swiped: ✓ pan on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.tapped: ✓ pressDown on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.transition: ✅
-WebView.dismissed: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.gridColumnSpan: ✅
-WebView.gridRowSpan: ✅
+WebView.gridColumn: ✅
+WebView.gridRow: ✅
+WebView.heldChanged: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
+WebView.layoutBody: ✅
 WebView.layoutFrameChanged: ✅
-WebView.transition: ✅
-ZStack.gridColumn: ✅
-ZStack.gridRow: ✅
-ZStack.heldChanged: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.layoutBody: ✅
+ZStack.area: ✅
+ZStack.droppedFileTypes: ✓ dropFiles on ZStack: the drop interaction's handler told the driver's files, no drag session
+ZStack.filesDropped: ✓ dropFiles on ZStack: the drop interaction's handler told the driver's files, no drag session
+ZStack.interaction: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
 ZStack.layoutFrameChanged: ✅
+ZStack.transitionID: ✅

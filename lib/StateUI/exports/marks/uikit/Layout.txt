@@ -1,4 +1,4 @@
-# revision 13.1
+# revision 14.1
 Grid.clipsContent: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
@@ -11,6 +11,10 @@ SplitView.clipsContent: ✅
 SplitView.ignoresSafeArea: ✅
 SplitView.layoutBodies: ✅
 SplitView.letsInputThrough: ◐ cannot read letsInputThrough of SplitView - UIKit's driver has no path for it yet
+SplitWorkspace.clipsContent: ✅
+SplitWorkspace.ignoresSafeArea: ✅
+SplitWorkspace.layoutBodies: ✅
+SplitWorkspace.letsInputThrough: ◐ cannot read letsInputThrough of SplitWorkspace - UIKit's driver has no path for it yet
 Stack.clipsContent: ✅
 Stack.ignoresSafeArea: ✅
 Stack.layoutBodies: ✅

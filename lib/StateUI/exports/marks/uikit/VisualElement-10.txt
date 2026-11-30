@@ -1,4 +1,4 @@
-# revision 36.1
+# revision 37.1
 Button.height: ✅
 Button.scale: ✓ read scale of Button: the host's own transform, checked against the layer it composed itself
 Button.width: ✅
@@ -40,9 +40,10 @@ Slider.accessibilityValue: ✅
 Spacer.layoutFrame: ✅
 Spacer.translationY: ✓ read translationY of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-SplitView.accessibilityRole: ✅
-Stack.ignoresInput: ✅
-Stack.translationX: ✓ read translationX of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.ignoresInput: ✅
+SplitView.translationX: ✓ read translationX of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityRole: ✅
+Stack.pivotY: ✓ read pivotY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.rotation: ✓ read rotation of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.opacity: ✅
 Surface.rotationY: ✓ read rotationY of Surface: the host's own transform, checked against the layer it composed itself
@@ -53,6 +54,7 @@ TextField.height: ✅
 TextField.scale: ✓ read scale of TextField: the host's own transform, checked against the layer it composed itself
 TextField.width: ✅
 TimePicker.accessibilityPresence: ✅
-WebView.pivotX: ✓ read pivotX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityActionPerformed: ✅
-ZStack.accessibilityActions: ✅
+WebView.accessibilityActionPerformed: ✅
+WebView.accessibilityActions: ✅
+ZStack.layoutDirection: ✅
+ZStack.presentationFrame: ✅

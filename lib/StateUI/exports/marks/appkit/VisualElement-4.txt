@@ -1,4 +1,4 @@
-# revision 36.1
+# revision 37.1
 Button.layoutDirection: ✅
 Canvas.accessibilityValue: ✅
 Capsule.layoutFrame: ✅
@@ -41,9 +41,10 @@ Spinner.maximumWidth: ✅
 Spinner.minimumHeight: ✅
 Spinner.minimumWidth: ✅
 Spinner.scaleX: ✓ read scaleX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.layoutFrame: ✅
-SplitView.translationY: ✓ read translationY of SplitView: the host's own transform, checked against the layer it composed itself
-Stack.rotation: ✓ read rotation of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.rotation: ✓ read rotation of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.layoutFrame: ✅
+SplitWorkspace.translationY: ✓ read translationY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.tooltip: ✅
 Stepper.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Surface.accessibilityPresence: ✅
 Switch.accessibilityLabel: ✅
@@ -56,5 +57,6 @@ TextEditor.minimumWidth: ✅
 TextEditor.scaleX: ✓ read scaleX of TextEditor: the host's own transform, checked against the layer it composed itself
 TextField.layoutDirection: ✅
 TimePicker.accessibilityValue: – AppKit's date picker says its own time to assistive technology, over any value given.
-WebView.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-ZStack.zIndex: ✅
+WebView.zIndex: ✅
+ZStack.opacity: ✅
+ZStack.rotationY: ✓ read rotationY of ZStack: the host's own transform, checked against the layer it composed itself

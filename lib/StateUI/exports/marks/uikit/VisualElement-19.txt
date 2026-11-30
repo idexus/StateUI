@@ -1,4 +1,4 @@
-# revision 36.1
+# revision 37.1
 Button.accessibilityHint: ✅
 Canvas.maximumHeight: ✅
 Canvas.maximumWidth: ✅
@@ -41,9 +41,11 @@ Separator.accessibilityHeading: does not apply - read a heading's level - UIKit 
 Slider.pivotY: ✓ read pivotY of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.accessibilityAdjusted: ✅
 Spinner.accessibilityPresence: ✅
-SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityActionPerformed: ✅
-Stack.accessibilityActions: ✅
+SplitView.accessibilityActionPerformed: ✅
+SplitView.accessibilityActions: ✅
+SplitWorkspace.pivotX: ✓ read pivotX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.layoutDirection: ✅
+Stack.presentationFrame: ✅
 Stepper.zIndex: ✅
 Surface.accessibilityLabel: ✅
 Switch.opacity: ✅
@@ -55,6 +57,5 @@ TextField.accessibilityHint: ✅
 TimePicker.maximumHeight: ✅
 TimePicker.maximumWidth: ✅
 TimePicker.scaleY: ✓ read scaleY of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.layoutFrame: ✅
-WebView.translationY: ✓ read translationY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.rotation: ✓ read rotation of ZStack: the host's own transform, checked against the layer it composed itself
+WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.

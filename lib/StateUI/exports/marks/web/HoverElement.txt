@@ -1,4 +1,4 @@
-# revision 4.1
+# revision 5.1
 Button.pointerEntered: ✅
 Button.pointerExited: ✅
 Canvas.pointerEntered: ✅
@@ -53,6 +53,8 @@ Spinner.pointerEntered: ✅
 Spinner.pointerExited: ✅
 SplitView.pointerEntered: ✅
 SplitView.pointerExited: ✅
+SplitWorkspace.pointerEntered: ✅
+SplitWorkspace.pointerExited: ✅
 Stack.pointerEntered: ✅
 Stack.pointerExited: ✅
 Stepper.pointerEntered: ✅

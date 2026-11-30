@@ -1,9 +1,10 @@
-# revision 6.1
+# revision 7.1
 Button.padding: ✅
 Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
 ScrollView.padding: ✅
 SplitView.padding: ✅
+SplitWorkspace.padding: ✅
 Stack.padding: ✅
 Text.padding: ✅
 ToolbarButton.padding: ✅
