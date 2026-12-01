@@ -45,9 +45,10 @@ final class WinUISplitPane: WinUILayoutView {
             alignment = nil
         }
         guard let scroller, placement.offset != alignment else { return }
+        let target = placement.offset(following: scroller.standing.offset, from: alignment)
         alignment = placement.offset
         scroller.apply(orientations: .all, padding: Insets(0), verticalBar: .automatic,
-                       horizontalBar: .automatic, offset: placement.offset)
+                       horizontalBar: .automatic, offset: target)
     }
 
     override func contentSize(width: Double?, height: Double? = nil) -> Size { document.contentSize(width: width, height: height) }

@@ -15,6 +15,15 @@ final class SplitArithmeticTests: XCTestCase {
         XCTAssertEqual(pane.offset, Point(x: 20, y: 0))
     }
 
+    /// A pane the user scrolled keeps its position as its aligned offset moves: scrolled to 40 while the offset
+    /// moves from 100 to 110, it stands at 50; a pane aligned for the first time stands at its offset.
+    func testAScrolledPaneMovesByTheChangeOfItsAlignedOffset() {
+        let pane = SplitPanePlacement(slot: Rect(x: 110, y: 0, width: 50, height: 60), child: Rect(x: 0, y: 0, width: 160, height: 60))
+        XCTAssertEqual(pane.offset, Point(x: 110, y: 0))
+        XCTAssertEqual(pane.offset(following: Point(x: 40, y: 0), from: Point(x: 100, y: 0)), Point(x: 50, y: 0))
+        XCTAssertEqual(pane.offset(following: Point(x: 40, y: 0), from: nil), Point(x: 110, y: 0))
+    }
+
     func testPaneAndDividerFramesMirrorInsidePaddedBounds() {
         let items = [Child(ideal: Size(width: 5, height: 5)), Child(ideal: .zero, isShown: false),
                      Child(ideal: Size(width: 10, height: 6))]

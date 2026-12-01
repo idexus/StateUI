@@ -29,4 +29,13 @@
         offset = Point(x: slot.x - x, y: slot.y - y)
         overflows = extent.width > slot.width || extent.height > slot.height
     }
+
+    /// Where a pane scrolled to `standing` goes once its aligned offset moves from `previous` to this placement's:
+    /// the user's position, moved by the change, which the toolkit keeps within its document; this placement's
+    /// offset where nothing was aligned before.
+    /// Design: docs/design/host/layout.md#resizable-splits
+    public func offset(following standing: Point, from previous: Point?) -> Point {
+        guard let previous else { return offset }
+        return Point(x: standing.x + offset.x - previous.x, y: standing.y + offset.y - previous.y)
+    }
 }

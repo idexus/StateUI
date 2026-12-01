@@ -29,9 +29,10 @@ final class GTKSplitPane {
         guard let placement else { return }
         document.present(placement)
         guard placement.offset != alignment else { return }
+        let target = placement.offset(following: viewport.standing.offset, from: alignment)
         alignment = placement.offset
         viewport.apply(orientations: .all, padding: Insets(0), verticalBar: .automatic,
-                       horizontalBar: .automatic, offset: placement.offset)
+                       horizontalBar: .automatic, offset: target)
     }
 }
 

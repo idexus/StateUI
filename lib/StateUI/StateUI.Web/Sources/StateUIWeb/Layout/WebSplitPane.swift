@@ -9,7 +9,7 @@
 final class WebSplitPane: WebDOMView {
     private let document = WebDOMView(tag: "div")
     private(set) weak var child: WebDOMView?
-    private var previousOffset = Point.zero
+    private var previousOffset: Point?
     private(set) var frame: Rect?
     private(set) var contentFrame = Rect.zero
     var name: String { "stateui-split-pane-\(serial)" }
@@ -39,8 +39,7 @@ final class WebSplitPane: WebDOMView {
         document.style("height", WebCSS.signedPixels(pane.extent.height))
         child?.placeDOMFrame(pane.content)
         if let current = oldScroll {
-            WebRelay.scroll(node, to: Point(x: current.x + pane.offset.x - previousOffset.x,
-                                            y: current.y + pane.offset.y - previousOffset.y))
+            WebRelay.scroll(node, to: pane.offset(following: current, from: previousOffset))
             previousOffset = pane.offset
         }
     }

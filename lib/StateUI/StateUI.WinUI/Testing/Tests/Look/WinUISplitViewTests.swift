@@ -30,6 +30,38 @@ final class WinUISplitViewTests: XCTestCase {
         }
     }
 
+    /// A right-to-left pane the user scrolled keeps their position as its slot narrows: its aligned offset moves by
+    /// ten points, and so does the scroller, from where the user left it.
+    func testAScrolledPaneKeepsTheUsersPositionAsItsSlotNarrows() throws {
+        try onUIThread {
+            let width = State(wrappedValue: GridLength.fixed(100))
+            let host = WinUIRuntime.running(reducesMotion: true) {
+                SplitView(.horizontal) {
+                    Text("Wide").minimumWidth(260).splitLength(width.projectedValue)
+                    Text("Neighbor")
+                }
+                .dividerThickness(10)
+                .layoutDirection(.rightToLeft)
+            }
+            host.layOut()
+            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let pane = try XCTUnwrap(split.panes.items.first?.view as? WinUISplitPane)
+            let scroller = try XCTUnwrap(pane.scroller)
+            host.settle { abs(pane.standingOffset.x - 160) < 1 }
+            XCTAssertEqual(pane.standingOffset.x, 160, accuracy: 1, "aligned to its reading start")
+            scroller.apply(orientations: .all, padding: Insets(0), verticalBar: .automatic, horizontalBar: .automatic,
+                           offset: Point(x: 40, y: 0))
+            host.settle { abs(pane.standingOffset.x - 40) < 1 }
+            width.wrappedValue = .fixed(90)
+            host.settle {
+                host.layOut()
+                return abs(pane.placedFrame.width - 90) < 1
+            }
+            host.settle { abs(pane.standingOffset.x - 50) < 1 }
+            XCTAssertEqual(pane.standingOffset.x, 50, accuracy: 1, "the user's position, moved by ten")
+        }
+    }
+
     func testAdjustingTheDividerKeepsTheSameNativePanes() throws {
         try onUIThread {
             let host = WinUIRuntime.running(reducesMotion: true) {

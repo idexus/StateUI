@@ -119,7 +119,7 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
                 pane.resizeDocument(to: local.extent)
                 if let placed = item.placed { placed.placedFrame = local.content }
                 else { item.view.frame = NSRect(placed: local.content) }
-                pane.followOrigin(local.offset, from: oldOffset)
+                pane.follow(local, from: oldOffset)
             }
         }
     }
@@ -134,7 +134,7 @@ private final class AppKitSplitViewport: NSScrollView, PlacedView {
             if oldValue != isLeaving { setAccessibilityChildren(isLeaving ? [] : nil) }
         }
     }
-    private var alignmentOffset = Point.zero
+    private var alignmentOffset: Point?
     var offset: Point { Point(x: contentView.bounds.minX, y: contentView.bounds.minY) }
     var placedFrame: Rect {
         get { frame.placed }
@@ -165,14 +165,14 @@ private final class AppKitSplitViewport: NSScrollView, PlacedView {
         if content.frame.size != needed { content.setFrameSize(needed) }
     }
 
-    func followOrigin(_ offset: Point, from origin: Point) {
-        guard alignmentOffset != offset else { return }
+    func follow(_ placement: SplitPanePlacement, from origin: Point) {
+        guard alignmentOffset != placement.offset else { return }
+        let target = placement.offset(following: origin, from: alignmentOffset)
         var requested = contentView.bounds
-        requested.origin = NSPoint(x: origin.x + offset.x - alignmentOffset.x,
-                                   y: origin.y + offset.y - alignmentOffset.y)
+        requested.origin = NSPoint(x: target.x, y: target.y)
         contentView.scroll(to: contentView.constrainBoundsRect(requested).origin)
         reflectScrolledClipView(contentView)
-        alignmentOffset = offset
+        alignmentOffset = placement.offset
     }
 
     override func scrollWheel(with event: NSEvent) {

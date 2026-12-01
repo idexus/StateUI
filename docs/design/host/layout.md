@@ -283,7 +283,11 @@ Proportional slots share the rest by weight, redistributing room from shares
 that reach a limit. An unbounded offer uses natural lengths. A pane that
 cannot fit in a fixed slot scrolls locally. The split scrolls when the slots
 themselves need more room. Each viewport belongs to the mounted pane through
-resizing and axis changes.
+resizing and axis changes. A pane the user scrolled keeps their position as
+its aligned offset moves - a right-to-left pane narrowed by ten points moves
+ten from where the user left it - on every host by one rule
+(`SplitPanePlacement.offset(following:from:)`); the toolkit keeps the result
+within its document.
 
 `SplitPresentation` owns one interaction across the hosts. A drag previews a
 delta against the allocation at pointer down. Only adjacent panes exchange

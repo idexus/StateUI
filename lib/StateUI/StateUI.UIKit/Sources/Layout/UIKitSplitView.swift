@@ -141,7 +141,7 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
                 pane.clipsToBounds = pane.isScrollEnabled
                 if let placed = item.placed { placed.placedFrame = local.content }
                 else { item.view.frame = local.content.splitCG }
-                pane.followOrigin(local.offset, from: oldOffset)
+                pane.follow(local, from: oldOffset)
             }
         }
     }
@@ -149,7 +149,7 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
 
 @MainActor
 private final class UIKitSplitViewport: UIScrollView, PlacedView {
-    private var alignmentOffset = Point.zero
+    private var alignmentOffset: Point?
     var placedFrame: Rect {
         get { Rect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height) }
         set { frame = newValue.splitCG }
@@ -171,13 +171,12 @@ private final class UIKitSplitViewport: UIScrollView, PlacedView {
 
     private lazy var partDrops = UIKitWorkspacePartDrops(surface: self)
 
-    func followOrigin(_ offset: Point, from origin: CGPoint) {
-        guard alignmentOffset != offset else { return }
-        let x = origin.x + offset.x - alignmentOffset.x
-        let y = origin.y + offset.y - alignmentOffset.y
-        contentOffset = CGPoint(x: max(0, min(x, contentSize.width - bounds.width)),
-                                y: max(0, min(y, contentSize.height - bounds.height)))
-        alignmentOffset = offset
+    func follow(_ placement: SplitPanePlacement, from origin: CGPoint) {
+        guard alignmentOffset != placement.offset else { return }
+        let target = placement.offset(following: Point(x: origin.x, y: origin.y), from: alignmentOffset)
+        contentOffset = CGPoint(x: max(0, min(target.x, contentSize.width - bounds.width)),
+                                y: max(0, min(target.y, contentSize.height - bounds.height)))
+        alignmentOffset = placement.offset
     }
 }
 
