@@ -230,14 +230,14 @@ struct Studio: View {
     @State private var layout = SplitLayout<Part>(
         openings: [.init("note", .note), .init("clock", .clock), .init("alerts", .alerts)],
         landscape: .columns(
-            .region("notes", title: "Notes", accepting: .document, content: .group("notes", tabs: ["note"])),
-            .region("tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["clock", "alerts"]))
+            .region("notes", title: "Notes", accepting: .document, content: .group(["note"])),
+            .region("tools", title: "Tools", accepting: .tool, content: .group(["clock", "alerts"]))
                 .size(.automatic, minimum: 160, maximum: 280)
                 .maximizationScope()
         ),
         portrait: .rows(
-            .region("notes", title: "Notes", accepting: .document, content: .group("notes", tabs: ["note"])),
-            .region("tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["alerts"]))
+            .region("notes", title: "Notes", accepting: .document, content: .group(["note"])),
+            .region("tools", title: "Tools", accepting: .tool, content: .group(["alerts"]))
                 .maximizationScope()
         )
     )

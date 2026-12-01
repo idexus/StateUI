@@ -32,17 +32,17 @@ final class SplitLayoutArchiveTests: XCTestCase {
     private static func studio(notes: Bool = false, tools length: GridLength = .automatic) -> Layout {
         let editors = SplitArrangement<Note.Kind>.region(
             "editors", title: "Editors", accepting: .document,
-            content: .group("documents", tabs: notes ? ["readme"] : ["readme", "todo"]))
+            content: .group(notes ? ["readme"] : ["readme", "todo"]))
         let tools = SplitArrangement<Note.Kind>.region(
-            "tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["files", "tasks", "alerts", "clock"]))
+            "tools", title: "Tools", accepting: .tool, content: .group(["files", "tasks", "alerts", "clock"]))
             .size(length, minimum: 120, maximum: 300)
         let landscape: SplitArrangement<Note.Kind> = notes
             ? .columns(editors, tools, .region("notes", title: "Notes", accepting: .document,
-                                               content: .group("notes", tabs: ["todo"])))
+                                               content: .group(["todo"])))
             : .columns(editors, tools)
         return Layout(openings: openings, landscape: landscape, portrait: .rows(
-            .region("editors", title: "Editors", accepting: .document, content: .group("documents", tabs: ["readme"])),
-            .region("tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["tasks"]))))
+            .region("editors", title: "Editors", accepting: .document, content: .group(["readme"])),
+            .region("tools", title: "Tools", accepting: .tool, content: .group(["tasks"]))))
     }
 
     private func tab(_ item: Note, in layout: Layout) throws -> SplitTabID {
@@ -240,15 +240,15 @@ final class SplitLayoutArchiveTests: XCTestCase {
     /// The editors and the tools beside a region a newer declaration puts before them both.
     private static func withNotesFirst() -> Layout {
         let notes = SplitArrangement<Note.Kind>.region(
-            "notes", title: "Notes", accepting: .document, content: .group("notes", tabs: ["todo"]))
+            "notes", title: "Notes", accepting: .document, content: .group(["todo"]))
         let editors = SplitArrangement<Note.Kind>.region(
-            "editors", title: "Editors", accepting: .document, content: .group("documents", tabs: ["readme"]))
+            "editors", title: "Editors", accepting: .document, content: .group(["readme"]))
         let tools = SplitArrangement<Note.Kind>.region(
-            "tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["files", "tasks", "alerts", "clock"]))
+            "tools", title: "Tools", accepting: .tool, content: .group(["files", "tasks", "alerts", "clock"]))
             .size(.automatic, minimum: 120, maximum: 300)
         return Layout(openings: openings, landscape: .columns(notes, editors, tools), portrait: .rows(
-            .region("editors", title: "Editors", accepting: .document, content: .group("documents", tabs: ["readme"])),
-            .region("tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["tasks"]))))
+            .region("editors", title: "Editors", accepting: .document, content: .group(["readme"])),
+            .region("tools", title: "Tools", accepting: .tool, content: .group(["tasks"]))))
     }
 
     /// An archive a later edit could not stand on is refused whole: a branch's child keeping no size, a last number
@@ -311,11 +311,11 @@ final class SplitLayoutArchiveTests: XCTestCase {
         try layout.unplace(try tab(.tool(1), in: layout))
         let kept = layout.archive()
         let notes = SplitArrangement<Note.Kind>.region(
-            "notes", title: "Notes", accepting: .document, content: .group("notes", tabs: ["files"]))
+            "notes", title: "Notes", accepting: .document, content: .group(["files"]))
         let editors = SplitArrangement<Note.Kind>.region(
-            "editors", title: "Editors", accepting: .document, content: .group("documents", tabs: ["readme", "todo"]))
+            "editors", title: "Editors", accepting: .document, content: .group(["readme", "todo"]))
         let tools = SplitArrangement<Note.Kind>.region(
-            "tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["tasks", "alerts", "clock"]))
+            "tools", title: "Tools", accepting: .tool, content: .group(["tasks", "alerts", "clock"]))
         var newer = Layout(openings: Self.openings.filter { $0.key != "files" } + [.init("files", .document(30))],
                            landscape: .columns(editors, tools, notes), portrait: .rows(editors, tools))
         let before = newer

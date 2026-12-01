@@ -64,14 +64,14 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
             openings: [.init("d1", .document(1)), .init("d2", .document(2)), .init("t1", .tool(1)), .init("t2", .tool(2)),
                        .init("t3", .tool(3))],
             landscape: .columns(
-                .region("docs", title: "Documents", accepting: .document, content: .group("docs", tabs: ["d1", "d2"])),
+                .region("docs", title: "Documents", accepting: .document, content: .group(["d1", "d2"])),
                 .rows(
-                    .region("bottom", title: "Bottom", accepting: .tool, content: .group("bottom", tabs: ["t1", "t2"]))
+                    .region("bottom", title: "Bottom", accepting: .tool, content: .group(["t1", "t2"]))
                         .maximizationScope(),
-                    .region("side", title: "Side", accepting: .tool, content: .group("side", tabs: ["t3"])))),
+                    .region("side", title: "Side", accepting: .tool, content: .group(["t3"])))),
             portrait: .rows(
-                .region("docs", title: "Documents", accepting: .document, content: .group("docs", tabs: ["d1", "d2"])),
-                .region("bottom", title: "Bottom", accepting: .tool, content: .group("bottom", tabs: ["t1", "t2"]))))
+                .region("docs", title: "Documents", accepting: .document, content: .group(["d1", "d2"])),
+                .region("bottom", title: "Bottom", accepting: .tool, content: .group(["t1", "t2"]))))
     }
 
     private func running(_ layout: State<SplitLayout<Note>>, texts: State<[String]>, enabled: State<Bool>? = nil,

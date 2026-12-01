@@ -116,9 +116,9 @@ extension SplitWorkspaceFamily {
         ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self)]) { s in
             let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(
                 openings: [.init("one", .one), .init("two", .two)],
-                landscape: .columns(.region("a", title: "A", accepting: .content, content: .group("first", tabs: ["one"])),
-                                    .region("b", title: "B", accepting: .content, content: .group("second", tabs: ["two"]))),
-                portrait: .region("a", title: "A", accepting: .content, content: .group("both", tabs: ["one", "two"], selected: "two"))))
+                landscape: .columns(.region("a", title: "A", accepting: .content, content: .group(["one"])),
+                                    .region("b", title: "B", accepting: .content, content: .group(["two"]))),
+                portrait: .region("a", title: "A", accepting: .content, content: .group(["one", "two"], selected: "two"))))
             let frames: [WorkspaceSpecimen: Received<[Double]>] = [.one: Received(), .two: Received()]
             s.start {
                 VStack {

@@ -13974,7 +13974,7 @@ swift.type.method SceneBuilder.buildOptional(_:): @MainActor static func buildOp
 swift.type.method SceneBuilder.buildPartialBlock(accumulated:next:): @MainActor static func buildPartialBlock(accumulated: SceneBuilder.Declared, next: SceneBuilder.Declared) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildPartialBlock(first:): @MainActor static func buildPartialBlock(first: SceneBuilder.Declared) -> SceneBuilder.Declared
 swift.type.method SplitArrangement.columns(_:_:_:): static func columns(_ first: SplitArrangement<Domain>, _ second: SplitArrangement<Domain>, _ rest: SplitArrangement<Domain>...) -> SplitArrangement<Domain>
-swift.type.method SplitArrangement.group(_:tabs:selected:): static func group(_ key: String, tabs: [String], selected: String? = nil) -> SplitArrangement<Domain>
+swift.type.method SplitArrangement.group(_:selected:): static func group(_ tabs: [String], selected: String? = nil) -> SplitArrangement<Domain>
 swift.type.method SplitArrangement.region(_:title:accepting:content:): static func region(_ key: String, title: String, accepting domain: Domain, content: SplitArrangement<Domain>) -> SplitArrangement<Domain>
 swift.type.method SplitArrangement.rows(_:_:_:): static func rows(_ first: SplitArrangement<Domain>, _ second: SplitArrangement<Domain>, _ rest: SplitArrangement<Domain>...) -> SplitArrangement<Domain>
 swift.type.method SplitGroups.columns(_:_:_:): static func columns(_ first: SplitGroups<Item>, _ second: SplitGroups<Item>, _ rest: SplitGroups<Item>...) -> SplitGroups<Item>

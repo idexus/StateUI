@@ -5,14 +5,14 @@
 /// the openings they show by key. A layout can hold one arrangement for landscape and another for portrait.
 ///
 ///     .columns(
-///         .region("left", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["files"])),
+///         .region("left", title: "Tools", accepting: .tool, content: .group(["files"])),
 ///         .region("editors", title: "Editors", accepting: .document,
-///                 content: .group("documents", tabs: ["readme", "todo"], selected: "readme"))
+///                 content: .group(["readme", "todo"], selected: "readme"))
 ///     )
 public struct SplitArrangement<Domain: Hashable> {
     indirect enum Part {
         case region(key: String, title: String, domain: Domain, content: SplitArrangement)
-        case group(key: String, tabs: [String], selected: String?)
+        case group(tabs: [String], selected: String?)
         case branch(Orientation, [SplitArrangement])
     }
 
@@ -20,9 +20,10 @@ public struct SplitArrangement<Domain: Hashable> {
     var size = SplitLayoutSize()
     var scope = false
 
-    /// A group showing the openings named by `tabs`, in order, with `selected` shown, or else the first.
-    public static func group(_ key: String, tabs: [String], selected: String? = nil) -> Self {
-        Self(part: .group(key: key, tabs: tabs, selected: selected))
+    /// A group showing the openings named by `tabs`, in order, with `selected` shown, or else the first. A group
+    /// belongs to its arrangement alone and is named by the openings it shows.
+    public static func group(_ tabs: [String], selected: String? = nil) -> Self {
+        Self(part: .group(tabs: tabs, selected: selected))
     }
 
     /// A region accepting one domain. A key standing in both arrangements names the same region.

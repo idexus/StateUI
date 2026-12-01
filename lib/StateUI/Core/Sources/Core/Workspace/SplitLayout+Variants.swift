@@ -13,11 +13,11 @@ extension SplitLayout {
     ///     let layout = SplitLayout<Part>(
     ///         openings: [.init("readme", .readme), .init("files", .files)],
     ///         landscape: .columns(.region("tools", title: "Tools", accepting: .tool,
-    ///                                     content: .group("tools", tabs: ["files"])),
+    ///                                     content: .group(["files"])),
     ///                             .region("editors", title: "Editors", accepting: .document,
-    ///                                     content: .group("documents", tabs: ["readme"]))),
+    ///                                     content: .group(["readme"]))),
     ///         portrait: .region("editors", title: "Editors", accepting: .document,
-    ///                           content: .group("documents", tabs: ["readme"])))
+    ///                           content: .group(["readme"])))
     public init(openings: [SplitInitialTab<Item>], landscape: SplitArrangement<Item.Domain>,
                 portrait: SplitArrangement<Item.Domain>) {
         var keys: [String: SplitTabID] = [:]
@@ -57,7 +57,7 @@ extension SplitLayout {
             sizes[id] = part.size
             if part.scope { scopes.insert(id) }
             switch part.part {
-            case let .group(_, names, selected):
+            case let .group(names, selected):
                 let tabs = names.enumerated().map { index, name -> SplitTabID in
                     guard let tab = keys[name] else { preconditionFailure("\(path).tabs[\(index)]: no opening named '\(name)'.") }
                     precondition(items[tab]?.splitDomain == domain, "\(path).tabs[\(index)]: '\(name)' belongs to a different domain.")

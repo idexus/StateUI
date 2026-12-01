@@ -13178,25 +13178,25 @@ enum Listings {
                 ],
                 landscape: .columns(
                     .region("left", title: "Left panel", accepting: .tool,
-                            content: .group("leftTabs", tabs: ["files", "search"], selected: "files"))
+                            content: .group(["files", "search"], selected: "files"))
                         .size(.automatic, minimum: 128, maximum: 260),
                     .rows(
                         .region("editors", title: "Editors", accepting: .document,
-                                content: .group("documentTabs", tabs: ["readme", "todo"], selected: "readme")),
+                                content: .group(["readme", "todo"], selected: "readme")),
                         .region("bottom", title: "Bottom panel", accepting: .tool,
-                                content: .group("bottomTabs", tabs: ["tasks", "alerts"], selected: "tasks"))
+                                content: .group(["tasks", "alerts"], selected: "tasks"))
                             .size(.automatic, minimum: 96, maximum: 240)
                             .maximizationScope()
                     ),
                     .region("side", title: "Right panel", accepting: .tool,
-                            content: .group("sideTabs", tabs: ["calendar", "clock"], selected: "calendar"))
+                            content: .group(["calendar", "clock"], selected: "calendar"))
                         .size(.automatic, minimum: 128, maximum: 260)
                 ),
                 portrait: .rows(
                     .region("editors", title: "Editors", accepting: .document,
-                            content: .group("documentTabs", tabs: ["readme", "todo"], selected: "readme")),
+                            content: .group(["readme", "todo"], selected: "readme")),
                     .region("bottom", title: "Bottom panel", accepting: .tool,
-                            content: .group("bottomTabs", tabs: ["files", "tasks", "alerts"], selected: "tasks"))
+                            content: .group(["files", "tasks", "alerts"], selected: "tasks"))
                         .size(.automatic, minimum: 96, maximum: 240)
                         .maximizationScope()
                 )
