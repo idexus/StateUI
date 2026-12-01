@@ -6,9 +6,9 @@ struct StudioWindowPage: View {
     @State private var layout: SplitLayout<StudioDomainSample.StudioItem>
 
     init(address: String) {
-        let notes = StudioDomainSample.StudioLink.notes(in: address) ?? []
+        let notes = StudioDomainSample.StudioLink.items(in: address) ?? []
         _layout = State(wrappedValue: SplitLayout(regions: .region(
-            "notes", title: "Notes", accepting: .document, content: .group(notes.map { .source($0) }))))
+            "notes", title: "Notes", accepting: .document, content: .group(notes))))
     }
 
     var body: some View {

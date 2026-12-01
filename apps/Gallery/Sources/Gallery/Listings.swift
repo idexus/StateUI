@@ -8171,9 +8171,10 @@ enum Listings {
         // gallery window moves on its own.
         .onLinkOpened(policy: .waitForPrevious) { address in
             // Notes opened on their own: a window of their own, else this window's notes page shows them.
-            if let notes = StudioDomainSample.StudioLink.notes(in: address) {
+            if let notes = StudioDomainSample.StudioLink.items(in: address) {
                 do {
-                    try await application.openWindow(.studioNotes, value: GalleryLink.studio(notes.map { "s-\($0)" }))
+                    try await application.openWindow(
+                        .studioNotes, value: GalleryLink.studio(notes.compactMap(StudioDomainSample.StudioLink.key)))
                 } catch WindowError.unsupported {
                     StudioDomainSample.StudioDocuments.shared.linked = notes
                     nav.follow(link: GalleryLink.sample(StudioDomainSample.id), in: catalog)
@@ -12980,13 +12981,13 @@ enum Listings {
             }
         }
 
-        /// What one tab opens: a note's source or a tool.
+        /// What one tab opens: a note's source, its read-only preview, or a tool.
         enum StudioItem: Hashable, SplitItem, Codable {
-            case source(Int), tool(StudioTool)
+            case source(Int), preview(Int), tool(StudioTool)
 
             var splitDomain: StudioDomain {
                 switch self {
-                case .source: .document
+                case .source, .preview: .document
                 case .tool: .tool
                 }
             }
@@ -12994,6 +12995,7 @@ enum Listings {
             var title: String {
                 switch self {
                 case .source(let id): StudioFile(rawValue: id)?.title ?? "Document \(id)"
+                case .preview(let id): (StudioFile(rawValue: id)?.title ?? "Document \(id)") + " preview"
                 case .tool(let tool): tool.rawValue
                 }
             }
@@ -13022,7 +13024,7 @@ enum Listings {
             static let shared = StudioDocuments()
 
             /// The notes a link asked a window to show where no window opens beside it.
-            @State var linked: [Int] = []
+            @State var linked: [StudioItem] = []
 
             private let files: [StudioFile: StudioDocument] = [
                 .readme: StudioDocument("# Studio\nNotes for the panel layout."),
@@ -13034,16 +13036,17 @@ enum Listings {
             }
         }
 
-        /// A tab's content: an editor for a note, the tool's icon for a tool.
+        /// A tab's content: an editor for a note - read-only for its preview - the tool's icon for a tool.
         struct StudioTabBody: View {
             let item: StudioItem
             let documents: StudioDocuments
 
             var body: some View {
                 switch item {
-                case .source(let id):
+                case .source(let id), .preview(let id):
                     if let document = documents[id] {
                         TextEditor(document.$text)
+                            .isReadOnly(item == .preview(id))
                     } else {
                         Text("No document \(id).")
                     }
@@ -13061,21 +13064,30 @@ enum Listings {
             }
         }
 
-        /// The link that opens notes on their own - `s-17` for README.md - and the notes a link names.
+        /// The link that opens notes on their own - `s-17` for README.md, `p-17` for its preview - and what a link names.
         enum StudioLink {
-            static func address(of selection: SplitSelection<StudioItem>) -> String? {
-                let keys = selection.tabs.compactMap { tab -> String? in
-                    if case .source(let id) = tab.item { return "s-\(id)" }
-                    return nil
+            static func key(of item: StudioItem) -> String? {
+                switch item {
+                case .source(let id): "s-\(id)"
+                case .preview(let id): "p-\(id)"
+                case .tool: nil
                 }
+            }
+
+            static func address(of selection: SplitSelection<StudioItem>) -> String? {
+                let keys = selection.tabs.compactMap { key(of: $0.item) }
                 // A tool has no address: a selection holding one opens nothing elsewhere.
                 return keys.count == selection.tabs.count ? GalleryLink.studio(keys) : nil
             }
 
-            static func notes(in address: String) -> [Int]? {
+            /// The notes a link names, in its order; nil where it names a file the editor does not know, or a tool.
+            static func items(in address: String) -> [StudioItem]? {
                 guard let keys = GalleryLink.studioKeys(in: address) else { return nil }
-                let ids = keys.compactMap { key in key.hasPrefix("s-") ? Int(key.dropFirst(2)) : nil }
-                return ids.count == keys.count && ids.allSatisfy({ StudioFile(rawValue: $0) != nil }) ? ids : nil
+                let items = keys.compactMap { key -> StudioItem? in
+                    guard let id = Int(key.dropFirst(2)), StudioFile(rawValue: id) != nil else { return nil }
+                    return key.hasPrefix("s-") ? .source(id) : key.hasPrefix("p-") ? .preview(id) : nil
+                }
+                return items.count == keys.count ? items : nil
             }
         }
 
@@ -13135,7 +13147,7 @@ enum Listings {
         @State private var documents = StudioDocuments.shared
         @State private var layout = Self.studioLayout()
         @State private var narrow = false
-        @State private var shownLink: [Int] = []
+        @State private var shownLink: [StudioItem] = []
         @State private var kept: SplitLayoutArchive<StudioItem>?
 
         var body: some View {
@@ -13173,11 +13185,10 @@ enum Listings {
 
         /// Shows the notes a link names in this window: an opening the editors show is chosen, one placed elsewhere or
         /// nowhere joins the editors, and a note open nowhere opens there.
-        private func show(_ notes: [Int]) {
+        private func show(_ notes: [StudioItem]) {
             guard let editors = layout.region(named: "editors"), let group = layout.activeGroup(for: .document)
                 ?? layout.groups(in: editors).first else { return }
-            for note in notes {
-                let item = StudioItem.source(note)
+            for item in notes {
                 if let shown = layout.groups(in: editors).flatMap({ layout.tabs(in: $0) }).first(where: { $0.item == item }) {
                     try? layout.select(shown.id)
                 } else if let opened = layout.openTabs.first(where: { $0.item == item }) {
@@ -13206,6 +13217,12 @@ enum Listings {
                         .onClicked { documents[file]?.save() }
                     Button("Open beside").icon(.platform(.add)).showsText(false).style(.platform).id("beside")
                         .onClicked { try layout.open(.source(file), at: .edge(of: group.id, .end)) }
+                    Button("Open preview").icon(.platform(.info)).showsText(false).style(.platform).id("preview")
+                        .onClicked { try layout.open(.preview(file), at: .edge(of: group.id, .end)) }
+                }
+                if case .preview(let file)? = group.selected?.item {
+                    Button("Open source").icon(.platform(.edit)).showsText(false).style(.platform).id("source")
+                        .onClicked { show([.source(file)]) }
                 }
                 if group.domain == .tool {
                     Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).style(.platform).id("addTasks")
@@ -13230,6 +13247,7 @@ enum Listings {
             .externalAddress { StudioLink.address(of: $0) }
             .onCloseRequested { request in
                 // A note with words not saved stays open; Save, and it closes.
+                // A preview shows the same words: it closes whatever they hold.
                 request.items.allSatisfy { item in
                     guard case .source(let id) = item else { return true }
                     return documents[id]?.isDirty != true

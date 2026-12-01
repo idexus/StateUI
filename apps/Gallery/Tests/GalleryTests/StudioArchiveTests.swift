@@ -27,3 +27,22 @@ final class StudioArchiveTests: XCTestCase {
         XCTAssertEqual(read.closedKeys, ["tasks"])
     }
 }
+
+/// What a studio link names: a note's source by `s-`, its preview by `p-`, nothing for a file the editor does not know
+/// or for a tool.
+@MainActor
+final class StudioLinkTests: XCTestCase {
+    private typealias Link = StudioDomainSample.StudioLink
+
+    func testALinkNamesSourcesAndPreviewsInItsOrder() {
+        XCTAssertEqual(Link.items(in: GalleryLink.studio(["s-17", "p-17"])), [.source(17), .preview(17)])
+        XCTAssertEqual(Link.items(in: GalleryLink.studio(["p-18"])), [.preview(18)])
+    }
+
+    func testALinkToAFileTheEditorDoesNotKnowOrToAToolNamesNothing() {
+        XCTAssertNil(Link.items(in: GalleryLink.studio(["s-99"])), "an unknown file")
+        XCTAssertNil(Link.items(in: GalleryLink.studio(["s-17", "t-1"])), "a link holding a tool")
+        XCTAssertNil(Link.key(of: .tool(.tasks)), "a tool has no key")
+        XCTAssertEqual(Link.key(of: .preview(17)), "p-17")
+    }
+}
