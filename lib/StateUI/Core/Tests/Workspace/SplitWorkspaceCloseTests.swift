@@ -168,6 +168,32 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         XCTAssertEqual(writes, grown, "a panel holding another tab since asked about closes nothing")
     }
 
+    /// A turn of the device while the answer waits shows the other arrangement; the tab and the panel asked about
+    /// still stand in the arrangement they were asked in, and the yes closes them.
+    func testAYesAfterATurnClosesWhatWasAskedAbout() async throws {
+        for entry in ["Close tab", "Close panel"] {
+            for tool in [false, true] {
+                let state = State(F.twoArrangements())
+                let answer = Answer()
+                let layout = state.wrappedValue
+                let group = try XCTUnwrap(layout.allGroups.first { group in
+                    layout.tabs(in: group).contains { tab in
+                        if case .tool = tab.item { return tool } else { return !tool }
+                    }
+                })
+                let asked = layout.tabIDs(in: group)
+                XCTAssertTrue(try choose(entry, of: group, state, answer: answer))
+                await settle()
+                state.wrappedValue.variant = .portrait
+                answer.give(true)
+                await settle()
+                let closed = entry == "Close tab" ? [asked[layout.tabs(in: group).firstIndex { $0.id == layout.selected(in: group) } ?? 0]] : asked
+                XCTAssertTrue(closed.allSatisfy { tab in !state.wrappedValue.openTabs.contains { $0.id == tab } },
+                              "\(entry) of a \(tool ? "tool" : "note") panel, turned while asked")
+            }
+        }
+    }
+
     /// The groups the workspace shows now - a maximized panel alone, or every one - as its arrangement places them.
     private func shownGroups(_ state: State<F.Layout>) throws -> [SplitNodeID] {
         let arrangement = try XCTUnwrap(holder(state).properties[.arrangement].flatMap(SplitWorkspaceArrangement.init(memberValue:)))
