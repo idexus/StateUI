@@ -50,6 +50,11 @@ struct GuestPreparation: Sendable {
         let bin = places.join(places.root, "bin")
         let path = await commands.loginPath()
         let swift = { (arguments: [String]) in path.map { ("env", ["PATH=\($0)", "swift"] + arguments) } ?? ("swift", arguments) }
+        let git = path.map { ("env", ["PATH=\($0)", "git", "--version"]) } ?? ("git", ["--version"])
+        if let status = await commands.status(git.0, git.1).status, status != 0 {
+            let install = windows ? "winget install --id Git.Git" : "sudo apt install git, on Ubuntu"
+            throw ToolingError(.missingToolchain, "\(guest.name) has no git, which SwiftPM fetches the tool's packages with: install it there (\(install)).")
+        }
 
         reporter.progress("copying the tool's sources into \(guest.name)")
         if !windows { _ = await commands.run("mkdir", ["-p", copy]) }

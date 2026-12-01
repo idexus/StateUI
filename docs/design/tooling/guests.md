@@ -75,8 +75,13 @@ the guest's system: the checkout's `tools/StateUI.CLI` copied from the shared
 folder into `stateui-guest/tool` - `rsync` on Linux, `robocopy` on Windows,
 `.build` and `.swiftpm` left out - built for release by the guest's Swift, and
 its program laid in `stateui-guest/bin` (on Windows with the libraries beside
-it). The Mac's tool works with the guest's at the same API version. The tool
-laid is the `stateui` of the guest's terminals: on Linux `~/.local/bin/stateui`
+it). The Mac's tool works with the guest's at the same API version. Before
+anything is copied the guest's git answers, on the login shell's search path
+the build runs with: SwiftPM fetches the tool's packages with it, and a guest
+with none is told to install it rather than left with SwiftPM's failed
+clones.
+
+The tool laid is the `stateui` of the guest's terminals: on Linux `~/.local/bin/stateui`
 links to it, on Windows its folder stands first in the user's search path,
 which each new terminal reads. A service laid in the guest is started again
 on the tool laid (`stateui service restart`): on Windows laying it ended the
