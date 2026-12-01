@@ -72,8 +72,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
 
         func save() { savedText = text }
 
-        /// Leaves the words as they were last saved.
-        func revert() { text = savedText }
     }
 
     /// The notes the editor knows, by key - one set the gallery's windows share, so a note opened on its own edits
@@ -107,7 +105,8 @@ struct StudioDomainSample: SampleContent, ExampleContent {
 
         /// Whether a close the user asked for goes on: at once where it closes no note's last tab holding words not
         /// saved - another tab of the note keeps them - else as the user answers over `window`: save them, close
-        /// without them, or keep the note open.
+        /// leaving them unsaved with the note - which every window showing it still shows - or keep the note open.
+        /// No answer loses words, whether or not the close it answers still comes to pass.
         func closes(
             _ request: SplitCloseRequest<StudioItem>, in layout: SplitLayout<StudioItem>, asking window: WindowSession
         ) async -> Bool {
@@ -116,11 +115,10 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             guard !unsaved.isEmpty else { return true }
             let names = unsaved.map(\.title).joined(separator: ", ")
             let choice = try? await window.chooseAction(
-                "Save the changes to \(names)?", among: [UnsavedChoice.save, .discard], caption: \.title,
-                destructive: .discard)
+                "Save the changes to \(names)?", among: [UnsavedChoice.save, .closeUnsaved], caption: \.title)
             switch choice {
             case .save?: unsaved.forEach { $0.note.save() }
-            case .discard?: unsaved.forEach { $0.note.revert() }
+            case .closeUnsaved?: break
             case nil: return false
             }
             return true
@@ -129,9 +127,9 @@ struct StudioDomainSample: SampleContent, ExampleContent {
 
     /// What the user does with words not saved in a note they close.
     enum UnsavedChoice: Equatable {
-        case save, discard
+        case save, closeUnsaved
 
-        var title: String { self == .save ? "Save" : "Don't Save" }
+        var title: String { self == .save ? "Save" : "Close Without Saving" }
     }
 
     /// A tab's content: an editor for a note - read-only for its preview - the tool's icon for a tool.
