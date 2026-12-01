@@ -72,6 +72,14 @@ final class SplitLayoutArchiveTests: XCTestCase {
         try layout.move(.tab(clock), to: .group(layout.groups(in: try XCTUnwrap(layout.region(named: "tools")))[0]))
         layout.show(.landscape)
 
+        // What the user's hand made of the sizes: a slot between regions, a slot within a region's groups.
+        let toolsBranch = try XCTUnwrap(layout.nodes.first { if case .branch = $0.value { true } else { false } }?.key)
+        let regionSlot = try XCTUnwrap(layout.skeleton.first { if case .region(tools) = $0.value { true } else { false } }?.key)
+        layout.sizes[regionSlot]?.adjusted = .fixed(222)
+        layout.sizes[layout.nodes.keys.first { if case .group = layout.nodes[$0] { layout.region(of: $0) == tools } else { false } }!]?.adjusted = .proportional(2)
+        layout.slack[toolsBranch] = 0.5
+        layout.scopes.insert(toolsBranch)
+
         let kept = layout.archive()
         XCTAssertEqual(kept.arrangements.map(\.variant), ["landscape", "portrait"])
         var restored = Self.studio()
@@ -83,6 +91,9 @@ final class SplitLayoutArchiveTests: XCTestCase {
         XCTAssertEqual(restored.openTabs.map(\.item), layout.openTabs.map(\.item))
         XCTAssertEqual(seen(restored), seen(layout), "the wide arrangement")
         XCTAssertTrue(restored.maximized.isEmpty, "a maximization is this session's")
+        XCTAssertEqual(restored.sizes, layout.sizes, "every slot as the hand left it")
+        XCTAssertEqual(restored.slack, layout.slack)
+        XCTAssertEqual(restored.scopes, layout.scopes, "a branch marked a maximization scope stays marked")
         restored.show(.portrait)
         layout.show(.portrait)
         XCTAssertEqual(seen(restored), seen(layout), "and the tall one")

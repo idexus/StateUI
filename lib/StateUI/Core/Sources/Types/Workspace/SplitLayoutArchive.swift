@@ -72,6 +72,10 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         public var children: [SplitNodeID]?
         /// The slot it stands in, where it has its own.
         public var size: Length?
+        /// A branch's share of the room its adjusted slots leave; nil where it keeps none.
+        public var slack: Double?
+        /// Whether a maximization of a group under it fills it rather than the whole workspace.
+        public var maximizationScope: Bool?
     }
 
     /// A user's adjustment of a slot between regions, where the declaration has the same branch.

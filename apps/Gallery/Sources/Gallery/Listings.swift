@@ -12956,7 +12956,7 @@ enum Listings {
         enum StudioDomain: Hashable { case document, tool }
 
         /// A tool tab, named as its Home screen icon.
-        enum StudioTool: String, CaseIterable, Hashable {
+        enum StudioTool: String, CaseIterable, Hashable, Codable {
             case files = "Files", search = "Search", calendar = "Calendar"
             case clock = "Clock", tasks = "Tasks", alerts = "Alerts"
 
@@ -12981,7 +12981,7 @@ enum Listings {
         }
 
         /// What one tab opens: a note's source or a tool.
-        enum StudioItem: Hashable, SplitItem {
+        enum StudioItem: Hashable, SplitItem, Codable {
             case source(Int), tool(StudioTool)
 
             var splitDomain: StudioDomain {
@@ -13136,10 +13136,17 @@ enum Listings {
         @State private var layout = Self.studioLayout()
         @State private var narrow = false
         @State private var shownLink: [Int] = []
+        @State private var kept: SplitLayoutArchive<StudioItem>?
 
         var body: some View {
             Grid {
-                Switch("Narrow room", isOn: $narrow)
+                HStack {
+                    Switch("Narrow room", isOn: $narrow)
+                    Button("Keep layout").onClicked { kept = layout.archive() }
+                    Button("Restore layout").isEnabled(kept != nil).onClicked {
+                        if let kept { try layout.restore(from: kept) }
+                    }
+                }
                 workspace
                     .maximumWidth(narrow ? 260 : 100_000)
                     .maximumHeight(narrow ? 220 : 100_000)

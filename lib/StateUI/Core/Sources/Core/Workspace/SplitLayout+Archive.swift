@@ -37,11 +37,14 @@ extension SplitLayout where Item: Codable {
         }
         let nodes = layout.nodes.keys.sorted { $0.rawValue < $1.rawValue }.compactMap { id -> SplitLayoutArchive<Item>.Node? in
             let size = layout.sizes[id].map(Self.length)
+            let slack = layout.slack[id], scope: Bool? = layout.scopes.contains(id) ? true : nil
             switch layout.nodes[id] {
             case let .group(tabs, selected)?:
-                return .init(id: id, tabs: tabs, selected: selected, axis: nil, children: nil, size: size)
+                return .init(id: id, tabs: tabs, selected: selected, axis: nil, children: nil, size: size, slack: nil,
+                             maximizationScope: scope)
             case let .branch(axis, children)?:
-                return .init(id: id, tabs: nil, selected: nil, axis: axis.archived, children: children, size: size)
+                return .init(id: id, tabs: nil, selected: nil, axis: axis.archived, children: children, size: size,
+                             slack: slack, maximizationScope: scope)
             case nil:
                 return nil
             }
@@ -151,6 +154,7 @@ extension SplitLayout where Item: Codable {
         }
         var placed = Set<SplitTabID>(), reached = Set<SplitNodeID>()
         var newNodes: [SplitNodeID: SplitLayoutNode] = [:], newSizes: [SplitNodeID: SplitLayoutSize] = [:]
+        var newSlack: [SplitNodeID: Double] = [:], newScopes = Set<SplitNodeID>()
         var renamed: [SplitNodeID: SplitNodeID] = [:]
         func fresh(_ id: SplitNodeID) -> SplitNodeID {
             if let known = renamed[id] { return known }
@@ -167,6 +171,11 @@ extension SplitLayout where Item: Codable {
             guard depth < 64, let node = byID[id], reached.insert(id).inserted else { throw SplitEditError.invalidArchive }
             let mine = fresh(id)
             if let size = node.size { newSizes[mine] = try Self.size(size) }
+            if let share = node.slack {
+                guard share.isFinite, share >= 0, node.axis != nil else { throw SplitEditError.invalidArchive }
+                newSlack[mine] = share
+            }
+            if node.maximizationScope == true { newScopes.insert(mine) }
             if let tabs = node.tabs, node.axis == nil, node.children == nil {
                 for tab in tabs {
                     guard let opening = pool[tab], opening.item.splitDomain == domain, placed.insert(tab).inserted else {
@@ -190,6 +199,8 @@ extension SplitLayout where Item: Codable {
                 for id in nodeIDs(under: declaredRoot) {
                     nodes.removeValue(forKey: id)
                     sizes.removeValue(forKey: id)
+                    slack.removeValue(forKey: id)
+                    scopes.remove(id)
                 }
             }
             roots[region] = try take(root, domain: domain, depth: 0)
@@ -209,6 +220,8 @@ extension SplitLayout where Item: Codable {
         guard reached.count == byID.count else { throw SplitEditError.invalidArchive }
         nodes.merge(newNodes) { _, archived in archived }
         sizes.merge(newSizes) { _, archived in archived }
+        slack.merge(newSlack) { _, archived in archived }
+        scopes.formUnion(newScopes)
         for slot in arrangement?.regionSlots ?? [] {
             var id = skeletonRoot
             for index in slot.path {

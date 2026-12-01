@@ -13,7 +13,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     enum StudioDomain: Hashable { case document, tool }
 
     /// A tool tab, named as its Home screen icon.
-    enum StudioTool: String, CaseIterable, Hashable {
+    enum StudioTool: String, CaseIterable, Hashable, Codable {
         case files = "Files", search = "Search", calendar = "Calendar"
         case clock = "Clock", tasks = "Tasks", alerts = "Alerts"
 
@@ -38,7 +38,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     }
 
     /// What one tab opens: a note's source or a tool.
-    enum StudioItem: Hashable, SplitItem {
+    enum StudioItem: Hashable, SplitItem, Codable {
         case source(Int), tool(StudioTool)
 
         var splitDomain: StudioDomain {
@@ -195,10 +195,18 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     @State private var layout = Self.studioLayout()
     @State private var narrow = false
     @State private var shownLink: [Int] = []
+    @State private var kept: SplitLayoutArchive<StudioItem>?
 
     var body: some View {
         Grid {
-            Switch("Narrow room", isOn: $narrow)
+            HStack {
+                Switch("Narrow room", isOn: $narrow)
+                Button("Keep layout").onClicked { kept = layout.archive() }
+                Button("Restore layout").isEnabled(kept != nil).onClicked {
+                    if let kept { try layout.restore(from: kept) }
+                }
+            }
+            .spacing(12)
             workspace
                 .maximumWidth(narrow ? 260 : 100_000)
                 .maximumHeight(narrow ? 220 : 100_000)
@@ -293,6 +301,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. A note with words not yet saved does not close until you save it. Open separately opens a note in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows it here.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. A note with words not yet saved does not close until you save it. Open separately opens a note in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows it here. Keep layout remembers the panels, tabs and sizes; Restore layout brings them back, tabs closed since staying closed.")
     }
 }

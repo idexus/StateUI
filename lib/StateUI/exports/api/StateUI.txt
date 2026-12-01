@@ -13555,8 +13555,10 @@ swift.property SplitLayoutArchive.Length.value: var value: Double
 swift.property SplitLayoutArchive.Node.axis: var axis: String?
 swift.property SplitLayoutArchive.Node.children: var children: [SplitNodeID]?
 swift.property SplitLayoutArchive.Node.id: var id: SplitNodeID
+swift.property SplitLayoutArchive.Node.maximizationScope: var maximizationScope: Bool?
 swift.property SplitLayoutArchive.Node.selected: var selected: SplitTabID?
 swift.property SplitLayoutArchive.Node.size: var size: SplitLayoutArchive<Item>.Length?
+swift.property SplitLayoutArchive.Node.slack: var slack: Double?
 swift.property SplitLayoutArchive.Node.tabs: var tabs: [SplitTabID]?
 swift.property SplitLayoutArchive.Opening.id: var id: SplitTabID
 swift.property SplitLayoutArchive.Opening.item: var item: Item
