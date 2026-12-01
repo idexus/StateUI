@@ -57,7 +57,9 @@ one write; the view holding the keyboard keeps it.
 The layout says what fills which scope; the host projects it. It lays out
 the tree for the current room first, then stands each target in its scope's
 rectangle and hides what that covers, so a restore returns to the slot the
-current room gives, never to a remembered rectangle.
+current room gives, never to a remembered rectangle. A scope is wherever it
+stands: the root, a region's slot or the tree in it; a sole region's slot,
+which the tree the host gets leaves out, is named by its tree's top.
 
 ## Two arrangements
 

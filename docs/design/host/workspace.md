@@ -50,7 +50,9 @@ input and no part in measurement.
 height and its panel's insets; a branch needs the sum of its children's
 minimums along its axis, its dividers included, and the largest across it.
 An automatic slot asks for its subtree's natural size: a group's header and
-content, a branch's children. Each branch then divides its rectangle with the
+content, a branch's children. A fixed slot asks for its length, whatever its
+content's, as the sizing gives it - one slot (`SplitSlot`) read alike in
+measuring and placing. Each branch then divides its rectangle with the
 same `SplitSizing` a split view uses, and each group stands its header,
 measured at the panel's width, over its content. Right-to-left reading
 mirrors each row within its own rectangle. Where the minimums of several
@@ -66,11 +68,12 @@ host and writes nothing. Letting go sends one `SplitBranchAdjustment`: the
 branch, its children as they stood, and each adjusted slot with the length
 it was declared with. The workspace applies it to the layout with one edit,
 which writes the binding once; a branch whose children or declarations have
-changed refuses it and writes nothing. The host takes the committed sizing
-from the arrangement only when the arrangement changes, so the panels stay
-where the hand left them while the write is on its way. Inside the host
-layer a slot's sizing key is its node; at the boundary it is always a
-`SplitNodeID`.
+changed refuses it and writes nothing. The host shows the committed sizing
+while the write is on its way and takes the arrangement's again once it is
+sent: the commit's own where the layout took it, the one standing before
+where the binding's owner refused it. Inside the host layer a slot's sizing
+key is its node's whole number, which a 32-bit `Int` could not hold; at the
+boundary it is always a `SplitNodeID`.
 
 ## Carrying a tab
 
@@ -99,9 +102,12 @@ the start and end edges.
 
 The host tells the workspace only a change of destination. The workspace runs
 `move` on a copy of its layout, the same edit a drop makes, and answers with
-the tree that edit would leave and the group that would hold the carried
-content. The host lays that tree out with the same arithmetic and stands the
-preview place on that group's panel, so the preview is the outcome. A
+the tree that edit would leave, the group that would hold the carried
+content - the active one after the drop - and the maximizations that would
+stand. The host lays that tree out with the same arithmetic, a narrow room
+and a maximized group included, and stands the preview place on that group's
+panel, so the preview is the outcome. A divider the drop would insert at is
+told it is the drop target (`SplitDividerContext.isDropTarget`). A
 destination the layout refuses, such as a tool over the editors, or one that
 would change nothing, has no preview. Letting go sends the destination once;
 the workspace makes the edit with one write, or none where it is refused. The

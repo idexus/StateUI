@@ -90,15 +90,39 @@ final class SplitViewTests: XCTestCase {
             SplitElementAdjustment(element: .named("b"), declared: .fill, value: .proportional(0.5)),
         ], slackWeight: 0)
         let event = try XCTUnwrap(first.events?[.resized])
-        XCTAssertTrue(renders.fire(event, with: [change.memberValue]))
+        XCTAssertTrue(renders.fire(event, with: [SplitViewAdjustment(panels: [.named("a"), .named("b")], adjustment: change).memberValue]))
         XCTAssertEqual(renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys)).properties[.adjustments], [change].memberValue)
         XCTAssertNil(renders.render(split(["a", "b"])).properties[.adjustments])
 
         let pruned = try XCTUnwrap(renders.render(split(["a"])).properties[.adjustments])
         XCTAssertEqual([SplitAdjustment](memberValue: pruned)?.first?.sizes.map(\.element), [.named("a")])
         let stale = SplitAdjustment(orientation: .horizontal, sizes: change.sizes, slackWeight: 4)
-        XCTAssertTrue(renders.fire(event, with: [stale.memberValue]))
+        XCTAssertTrue(renders.fire(event, with: [SplitViewAdjustment(panels: [.named("a"), .named("b")], adjustment: stale).memberValue]))
         XCTAssertNil(renders.render(split(["a"])).properties[.adjustments])
+    }
+
+    /// A resize made against panels that stand otherwise now - another order, a panel between the pair - records
+    /// nothing; one made against the panels as they stand records.
+    func testAResizeMadeAgainstPanelsStandingOtherwiseNowRecordsNothing() throws {
+        func split(_ ids: [String]) -> Node { SplitView(.horizontal) { ForEach(ids) { Text($0) } }.node }
+        let change = SplitAdjustment(orientation: .horizontal, sizes: [
+            SplitElementAdjustment(element: .named("a"), declared: .fill, value: .proportional(1.5)),
+            SplitElementAdjustment(element: .named("b"), declared: .fill, value: .proportional(0.5)),
+        ], slackWeight: 0)
+        let made = SplitViewAdjustment(panels: [.named("a"), .named("b"), .named("c")], adjustment: change)
+        for standing in [["a", "c", "b"], ["a", "x", "b", "c"]] {
+            let renders = Renders()
+            let event = try XCTUnwrap(renders.render(split(["a", "b", "c"])).events?[.resized])
+            _ = renders.render(split(standing))
+            XCTAssertTrue(renders.fire(event, with: [made.memberValue]))
+            XCTAssertNil(renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys)).properties[.adjustments],
+                         "made against a, b, c; standing \(standing)")
+        }
+        let renders = Renders()
+        let event = try XCTUnwrap(renders.render(split(["a", "b", "c"])).events?[.resized])
+        XCTAssertTrue(renders.fire(event, with: [made.memberValue]))
+        XCTAssertEqual(renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys)).properties[.adjustments],
+                       [change].memberValue, "made against the panels as they stand")
     }
 
     func testAChildChangingItsOwnLengthClearsOnlyItsAdjustment() throws {
@@ -112,7 +136,8 @@ final class SplitViewTests: XCTestCase {
             SplitElementAdjustment(element: .named("a"), declared: .fill, value: .proportional(1.5)),
             SplitElementAdjustment(element: .named("b"), declared: .fill, value: .proportional(0.5)),
         ], slackWeight: 0)
-        XCTAssertTrue(renders.fire(try XCTUnwrap(first.events?[.resized]), with: [change.memberValue]))
+        let made = SplitViewAdjustment(panels: [.named("a"), .named("b")], adjustment: change)
+        XCTAssertTrue(renders.fire(try XCTUnwrap(first.events?[.resized]), with: [made.memberValue]))
         _ = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
         length.wrappedValue = .automatic
         let update = renders.revisit(changed: [ObjectIdentifier(length.storage)])

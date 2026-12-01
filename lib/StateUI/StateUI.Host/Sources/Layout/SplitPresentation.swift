@@ -24,8 +24,8 @@
     var idle: Task<Void, Never>?
     var queued = false
     var sent: [UInt64: SplitDividerContext] = [:]
-    private var lastRecord: MemberValue?
-    private var lastArrangement: SplitWorkspaceArrangement?
+    var lastRecord: MemberValue?
+    var lastArrangement: SplitWorkspaceArrangement?
 
     /// Repositions the existing native children after a preview changes.
     public var invalidate: (() -> Void)?

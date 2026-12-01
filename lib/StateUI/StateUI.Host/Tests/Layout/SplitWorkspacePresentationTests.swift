@@ -1,0 +1,152 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+
+private enum Sheet: SplitItem, Hashable {
+    case a, b, c
+}
+
+/// A workspace laid out from its layout to its frames: what the model says stands where the host places it.
+@MainActor
+final class SplitWorkspacePresentationTests: XCTestCase {
+    private var runtime: HostRuntime!
+    private var holder: MountedElement!
+
+    /// Renders a workspace of `layout`, its dividers drawn by the application, and answers its presentation.
+    private func presentation(_ layout: State<SplitLayout<Sheet>>) throws -> SplitPresentation {
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Rectangle() } }
+                .divider { _ in Rectangle() }
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        return try XCTUnwrap(holder.splitPresentation)
+    }
+
+    private var arrangement: SplitWorkspaceArrangement? {
+        holder.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
+    }
+
+    private func element(_ id: ElementID?) throws -> MountedElement {
+        try XCTUnwrap(holder.children.first { $0.id == id })
+    }
+
+    /// A sole region marked as a scope holds its maximized group across the whole room, though no slot shows it.
+    func testAMaximizedGroupFillsTheSoleRegionMarkedAsItsScope() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(regions: .region(
+            "only", title: "Only", accepting: .content, content: .columns(.group([.a]), .group([.b]))).maximizationScope()))
+        let split = try presentation(layout)
+        let second = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[1]
+        try layout.wrappedValue.maximize(second)
+        runtime.pump.turn()
+        let room = Rect(x: 0, y: 0, width: 600, height: 400)
+        _ = split.places(in: room)
+        XCTAssertEqual(split.surface?.groups[second], room, "the whole room")
+        XCTAssertEqual(split.surface?.groups.count, 1, "and the other group stands nowhere")
+    }
+
+    /// The preview stands where the drop leaves the carried tab: in a narrow room the active group shown alone, in a
+    /// maximized group its whole room.
+    func testAPreviewStandsWhereTheDropLeavesTheCarriedTab() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b, .c]))))
+        let split = try presentation(layout)
+        let second = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[1]
+        let tabs = layout.wrappedValue.tabIDs(in: second)
+        try layout.wrappedValue.activate(second)
+        runtime.pump.turn()
+        func preview(in room: Rect) throws -> Rect? {
+            let drop = SplitDrop(source: .tab(tabs[1]), target: .group(second, before: tabs[0]))
+            let place = try XCTUnwrap(arrangement?.group(second)?.tabs.last)
+            let tab = try element(place)
+            split.carrying = SplitPresentation.Carry(source: drop.source, mount: tab.mount, from: .zero, target: drop.target)
+            holder.send(SplitWorkspaceContract.dropTargetChanged.token, [drop.memberValue], in: runtime)
+            let frames = split.places(in: room)
+            let index = try XCTUnwrap(holder.arrangedChildren.firstIndex { $0.id == arrangement?.preview })
+            split.carrying = nil
+            holder.send(SplitWorkspaceContract.dropTargetChanged.token, [.nothing], in: runtime)
+            return frames[index]
+        }
+        func landed(in room: Rect) throws -> Rect? {
+            var after = layout.wrappedValue
+            try after.move(.tab(tabs[1]), to: .group(second, before: tabs[0]))
+            let kept = layout.wrappedValue
+            layout.wrappedValue = after
+            runtime.pump.turn()
+            _ = split.places(in: room)
+            let frame = split.surface?.groups[second]
+            XCTAssertEqual(split.surface?.isNarrow, room.width < 100, "a room as narrow as asked")
+            layout.wrappedValue = kept
+            runtime.pump.turn()
+            return frame
+        }
+        let narrow = Rect(x: 0, y: 0, width: 4, height: 300)
+        XCTAssertNotNil(try landed(in: narrow))
+        XCTAssertEqual(try preview(in: narrow), try landed(in: narrow), "the active group alone in a narrow room")
+        try layout.wrappedValue.maximize(second)
+        runtime.pump.turn()
+        let wide = Rect(x: 0, y: 0, width: 600, height: 300)
+        XCTAssertEqual(try landed(in: wide), wide)
+        XCTAssertEqual(try preview(in: wide), wide, "a maximized group's whole room")
+    }
+
+    /// A resize the layout's owner refuses takes the panels back to where the layout keeps them.
+    func testAResizeTheOwnerRefusesTakesThePanelsBack() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        let split = try presentation(layout)
+        layout.storage.refuses = { _ in "Kept as it is." }
+        let room = Rect(x: 0, y: 0, width: 608, height: 300)
+        _ = split.places(in: room)
+        let first = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0]
+        let before = try XCTUnwrap(split.surface?.groups[first])
+        let divider = try XCTUnwrap(holder.children.first { $0.type == SplitDividerContract.nodeType })
+        XCTAssertTrue(split.hear(.drag(.began, x: 0, y: 0, from: .zero), on: divider, in: runtime))
+        XCTAssertTrue(split.hear(.drag(.ended, x: 40, y: 0, from: .zero), on: divider, in: runtime))
+        XCTAssertEqual(layout.wrappedValue.revision, 0, "refused")
+        _ = split.places(in: room)
+        XCTAssertEqual(split.surface?.groups[first], before, "and the panel stands where the layout keeps it")
+    }
+
+    /// The divider a carried tab would be inserted at, where the workspace takes it, is the drop target, and no other.
+    func testTheDividerACarriedTabWouldEnterAtIsTheDropTarget() async throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]), .group([.c]))))
+        let split = try presentation(layout)
+        let room = Rect(x: 0, y: 0, width: 616, height: 300)
+        let dividers = holder.children.filter { $0.type == SplitDividerContract.nodeType }
+        XCTAssertEqual(dividers.count, 2)
+        func targets() -> [ElementID] { dividers.filter { split.sent[$0.mount]?.isDropTarget == true }.map(\.id) }
+        _ = split.places(in: room)
+        let groups = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])
+        let branch = try XCTUnwrap(layout.wrappedValue.parent(of: groups[0]))
+        let c = try XCTUnwrap(layout.wrappedValue.tabIDs(in: groups[2]).first)
+        let drop = SplitDrop(source: .tab(c), target: .between(split: branch, first: groups[0], second: groups[1]))
+        let tab = try element(arrangement?.group(groups[2])?.tabs.first)
+        split.carrying = SplitPresentation.Carry(source: drop.source, mount: tab.mount, from: .zero, target: drop.target)
+        holder.send(SplitWorkspaceContract.dropTargetChanged.token, [drop.memberValue], in: runtime)
+        _ = split.places(in: room)
+        await Task.yield()
+        let entered = try XCTUnwrap(split.surface?.dividers.first { $0.value.branch == branch && $0.value.index == 0 }?.key)
+        XCTAssertEqual(targets(), [entered], "the divider it would enter at, and no other")
+        split.carrying = nil
+        holder.send(SplitWorkspaceContract.dropTargetChanged.token, [.nothing], in: runtime)
+        _ = split.places(in: room)
+        await Task.yield()
+        XCTAssertEqual(targets(), [], "let go, none")
+    }
+}
+
+private extension SplitWorkspaceArrangement {
+    func group(_ id: SplitNodeID) -> SplitWorkspaceGroup? {
+        func find(_ node: SplitWorkspaceNode) -> SplitWorkspaceGroup? {
+            switch node {
+            case .group(let group): group.node == id ? group : nil
+            case .branch(let branch): branch.children.lazy.compactMap { find($0.content) }.first
+            }
+        }
+        return find(root)
+    }
+}

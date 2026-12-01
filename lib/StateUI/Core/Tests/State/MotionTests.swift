@@ -236,7 +236,8 @@ final class MotionTests: XCTestCase {
                 SplitElementAdjustment(element: .named("one"), declared: .fill, value: .proportional(weight)),
                 SplitElementAdjustment(element: .named("two"), declared: .fill, value: .proportional(2 - weight)),
             ], slackWeight: 0)
-            XCTAssertTrue(renders.fire(resized, with: [adjustment.memberValue]))
+            let made = SplitViewAdjustment(panels: [.named("one"), .named("two")], adjustment: adjustment)
+            XCTAssertTrue(renders.fire(resized, with: [made.memberValue]))
             let patch = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
             let written = try XCTUnwrap(patch.properties[SplitViewContract.adjustments.token])
             XCTAssertEqual([SplitAdjustment](memberValue: written), [adjustment])

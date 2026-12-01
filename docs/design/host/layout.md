@@ -289,7 +289,11 @@ resizing and axis changes.
 delta against the allocation at pointer down. Only adjacent panes exchange
 length. Physical movement is converted to logical movement once, including
 in a horizontal right-to-left layout. The native views follow the hand
-directly. Release commits a single adjustment to the renderer. Cancellation
+directly. Release commits a single adjustment to the renderer, naming the
+panes in the order they stood when it began (`SplitViewAdjustment`); one made
+against panes standing otherwise now - another order, a pane between the
+pair - records nothing. Once the commit is sent the host takes the record the
+renderer answers with, so a refused commit puts the panes back. Cancellation
 restores the committed allocation. The renderer remembers adjustments by pane
 identity and axis. Programmatic placement uses the layout's regular motion.
 
@@ -298,7 +302,9 @@ derives its wider hit area within the neighboring slots and the rectangle of
 the native rule. A custom decoration is centered, clipped and hidden from
 accessibility inside the same handle. The handle keeps focus and exposes the
 allowed range. Each custom drawing receives discrete changes in hover, focus,
-drag and reveal, so animating its color does not require rebuilding the panels.
+drag, reveal and docking, so animating its color does not require rebuilding
+the panels. A workspace's divider is the drop target while a carried tab would
+be inserted at it and the workspace takes that destination.
 
 ## Grids
 

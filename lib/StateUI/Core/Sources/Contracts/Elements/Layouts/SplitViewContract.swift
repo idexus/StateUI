@@ -18,7 +18,7 @@ public enum SplitViewContract: ElementContract {
     /// The committed sizing for each axis of this split.
     @_spi(Host) public static let adjustments = ElementProperty<Self, [SplitAdjustment]>("adjustments", layer: .structure, travels: false)
     /// The user completed an adjustment along one axis.
-    @_spi(Host) public static let resized = ElementEvent<Self, SplitAdjustment>("resized", layer: .stateUI)
+    @_spi(Host) public static let resized = ElementEvent<Self, SplitViewAdjustment>("resized", layer: .stateUI)
     /// The split's own members.
     public static let members: [any ContractMember] = [adjustments, dividerThickness, orientation, resized]
 }

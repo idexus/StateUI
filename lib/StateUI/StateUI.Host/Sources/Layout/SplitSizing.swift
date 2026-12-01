@@ -25,6 +25,9 @@
         }
     }
 
+    /// The children the sizing last divided, in their order.
+    public var children: [ElementID] { inputs.map(\.id) }
+
     /// The adjustment record to commit for an axis after the user moves a divider.
     public func adjustment(for orientation: Orientation) -> SplitAdjustment {
         let axis = orientation == .horizontal ? horizontal : vertical

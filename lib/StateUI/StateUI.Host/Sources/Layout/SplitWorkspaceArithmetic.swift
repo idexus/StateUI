@@ -47,15 +47,16 @@
         }
         let canvas = Rect(x: room.x, y: room.y, width: max(room.width, least.width), height: max(room.height, least.height))
         // A maximization of the whole workspace lays its target out in the whole room; the rest stand nowhere.
-        let root = tree.targets[nil].flatMap { Tree.find($0, in: arrangement.root) } ?? arrangement.root
+        let root = tree.targets[nil].flatMap { Tree.find($0, in: arrangement.root) } ?? tree.filled(arrangement.root)
         tree.place(root, in: canvas, direction: direction, sizings: &sizings, preview: preview, into: &result)
         result.extent = Size(width: max(bounds.width, canvas.width + padding.start + padding.end),
                              height: max(bounds.height, canvas.height + padding.top + padding.bottom))
         return result
     }
 
-    /// The sizing key of a child: its node, never a renderer identity.
-    static func key(_ node: SplitNodeID) -> ElementID { .numbered(Int(truncatingIfNeeded: node.rawValue)) }
+    /// The sizing key of a child: its node's whole number, which a platform's `Int` may be too narrow to hold, never a
+    /// renderer identity.
+    static func key(_ node: SplitNodeID) -> ElementID { .named(String(node.rawValue)) }
 
     /// Gives each branch's sizing the adjustments its arrangement committed, forgetting branches that left. Returns
     /// the branches present.
@@ -129,6 +130,22 @@
                 ([group.tools, group.menu, picker] + group.tabs.map { $0 }).map { natural($0).height }.max() ?? 0)
         }
 
+        /// What a node stands as: the target a maximization of its own scope fills it with, else itself.
+        func filled(_ node: SplitWorkspaceNode, slot: SplitNodeID? = nil) -> SplitWorkspaceNode {
+            let own: SplitNodeID
+            switch node {
+            case .group(let group): own = group.node
+            case .branch(let branch): own = branch.node
+            }
+            return (slot.flatMap { targets[$0] } ?? targets[own]).flatMap { Tree.find($0, in: node) } ?? node
+        }
+
+        /// A child's slot along its branch, read by the rule its branch's sizing reads it; `ideal` its content's.
+        func slot(_ child: SplitWorkspaceChild, _ axis: Orientation, ideal: Double = 0) -> SplitSlot {
+            SplitSlot(id: SplitWorkspaceArithmetic.key(child.node), length: child.length,
+                      minimum: max(child.minimum, minimum(child.content, axis)), maximum: child.maximum, ideal: ideal)
+        }
+
         func minimum(_ node: SplitWorkspaceNode, _ axis: Orientation) -> Double {
             switch node {
             case .group(let group):
@@ -136,7 +153,7 @@
             case .branch(let branch):
                 // A child's bounds are lengths along its branch; across it, only the content's minimum counts.
                 guard axis == branch.orientation else { return branch.children.map { minimum($0.content, axis) }.max() ?? 0 }
-                let sizes = branch.children.map { max($0.minimum, minimum($0.content, axis)) }
+                let sizes = branch.children.map { slot($0, axis).lower }
                 return sizes.reduce(0, +) + Double(max(0, sizes.count - 1)) * gap
             }
         }
@@ -153,9 +170,7 @@
                 guard axis == branch.orientation else {
                     return branch.children.map { max(minimum($0.content, axis), ideal($0.content, axis)) }.max() ?? 0
                 }
-                let sizes = branch.children.map { child in
-                    min(child.maximum ?? .infinity, max(child.minimum, minimum(child.content, axis), ideal(child.content, axis)))
-                }
+                let sizes = branch.children.map { slot($0, axis, ideal: ideal($0.content, axis)).preferred }
                 return sizes.reduce(0, +) + Double(max(0, sizes.count - 1)) * gap
             }
         }
@@ -210,9 +225,7 @@
             case .branch(let branch):
                 let axis = branch.orientation, horizontal = axis == .horizontal
                 let slots = branch.children.map { child in
-                    SplitSlot(id: SplitWorkspaceArithmetic.key(child.node), length: child.length,
-                              minimum: max(child.minimum, minimum(child.content, axis)), maximum: child.maximum,
-                              ideal: child.length == .automatic ? ideal(child.content, axis) : 0)
+                    slot(child, axis, ideal: child.length == .automatic ? ideal(child.content, axis) : 0)
                 }
                 var sizing = sizings[branch.node] ?? SplitSizing()
                 let available = horizontal ? rect.width : rect.height
@@ -229,11 +242,9 @@
                         : Rect(x: rect.x, y: rect.y + offset, width: rect.width, height: length)
                     return direction.places(local, in: rect)
                 }
-                let maximized = targets
                 for (index, child) in branch.children.enumerated() where allocation.lengths.indices.contains(index) {
-                    // A scope a maximization fills holds its target alone, in the scope's whole room.
-                    let content = maximized[child.node].flatMap { Tree.find($0, in: child.content) } ?? child.content
-                    place(content, in: frame(allocation.origins[index], allocation.lengths[index]),
+                    // A scope a maximization fills - the slot or the tree standing in it - holds its target alone.
+                    place(filled(child.content, slot: child.node), in: frame(allocation.origins[index], allocation.lengths[index]),
                           direction: direction, sizings: &sizings, preview: preview, into: &result)
                 }
                 for (index, divider) in branch.dividers.enumerated() where allocation.dividerOrigins.indices.contains(index) {

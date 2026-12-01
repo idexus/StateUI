@@ -25,6 +25,18 @@ extension SplitLayout {
         return result
     }
 
+    /// The maximizations a host lays the tree out by, each scope one the tree shows: a sole region's slot, which the
+    /// tree leaves out, stands for the region's own tree.
+    var workspaceMaximized: [SplitWorkspaceMaximized] {
+        maximized.compactMap { entry in
+            node(of: entry.target).map { target in
+                var scope = entry.scope
+                if let id = scope, id == skeletonRoot, case .region(let region)? = skeleton[id] { scope = roots[region] }
+                return SplitWorkspaceMaximized(scope: scope, target: target)
+            }
+        }
+    }
+
     /// The tree a workspace element lays out, naming each place by the element `place` finds for it. A preview's tree
     /// may hold groups with no places yet.
     func workspaceTree(_ place: (SplitPlace) -> ElementID?, previewing: Bool = false) -> SplitWorkspaceNode {

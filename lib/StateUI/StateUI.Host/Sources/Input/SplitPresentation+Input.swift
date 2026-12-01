@@ -102,11 +102,16 @@ extension SplitPresentation {
         invalidate?()
     }
 
+    /// Shows `adjusted` while the commit is on its way, then takes the sizing the core answers with: the commit's
+    /// own where it took it, the one standing before where its owner refused it.
+    /// Design: docs/design/host/workspace.md#adjusting-a-branch
     private func commit(_ adjusted: SplitSizing, of branch: SplitNodeID?, axis: Orientation, in runtime: HostRuntime) {
         let record = adjusted.adjustment(for: axis)
         guard let branch else {
             sizing = adjusted
-            owner?.send(SplitViewContract.resized.token, [record.memberValue], in: runtime)
+            let made = SplitViewAdjustment(panels: adjusted.children, adjustment: record)
+            owner?.send(SplitViewContract.resized.token, [made.memberValue], in: runtime)
+            lastRecord = nil
             return
         }
         sizings[branch] = adjusted
@@ -117,5 +122,6 @@ extension SplitPresentation {
         }
         let change = SplitBranchAdjustment(branch: branch, children: children, sizes: sizes, slackWeight: record.slackWeight)
         owner?.send(SplitWorkspaceContract.branchResized.token, [change.memberValue], in: runtime)
+        lastArrangement = nil
     }
 }

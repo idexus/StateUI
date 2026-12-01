@@ -102,12 +102,15 @@ final class ContractPayloadTests: XCTestCase {
         check(RangeElementContract.valueChanged, [.number(0.5)])
         check(SidebarViewContract.showsSidebarChanged, [.bool(false)])
         check(SplitViewContract.resized, [.values([
-            Orientation.horizontal.memberValue,
+            .values([.string("editor"), .number(7)]),
             .values([
-                .values([.string("editor"), GridLength.automatic.memberValue, GridLength.fixed(112).memberValue]),
-                .values([.number(7), GridLength.fill.memberValue, GridLength.proportional(0.75).memberValue]),
+                Orientation.horizontal.memberValue,
+                .values([
+                    .values([.string("editor"), GridLength.automatic.memberValue, GridLength.fixed(112).memberValue]),
+                    .values([.number(7), GridLength.fill.memberValue, GridLength.proportional(0.75).memberValue]),
+                ]),
+                .number(0),
             ]),
-            .number(0),
         ])])
         check(SplitWorkspaceContract.branchResized, [.values([
             .numbers([0, 4]),

@@ -6,22 +6,26 @@
 @_spi(Host) public struct SplitWorkspacePreview: Equatable, Sendable, HostRepresentable {
     /// The whole tree after the drop; a group the drop would make has no places yet.
     public let root: SplitWorkspaceNode
-    /// The group the carried content would stand in.
+    /// The group the carried content would stand in, the active one after the drop.
     public let focus: SplitNodeID
+    /// The maximizations standing after the drop.
+    public let maximized: [SplitWorkspaceMaximized]
 
     /// Creates the outcome of one drop.
-    public init(root: SplitWorkspaceNode, focus: SplitNodeID) {
+    public init(root: SplitWorkspaceNode, focus: SplitNodeID, maximized: [SplitWorkspaceMaximized] = []) {
         self.root = root
         self.focus = focus
+        self.maximized = maximized
     }
 
-    /// The tree, then the group.
-    public var memberValue: MemberValue { .values([root.memberValue, focus.memberValue]) }
+    /// The tree, the group, then the maximizations.
+    public var memberValue: MemberValue { .values([root.memberValue, focus.memberValue, maximized.memberValue]) }
 
-    /// Reads a tree and its focus.
+    /// Reads a tree, its focus and its maximizations.
     public init?(memberValue: MemberValue) {
-        guard let parts = memberValue.values, parts.count == 2, let root = SplitWorkspaceNode(memberValue: parts[0]),
-              let focus = SplitNodeID(memberValue: parts[1]) else { return nil }
-        self.init(root: root, focus: focus)
+        guard let parts = memberValue.values, parts.count == 3, let root = SplitWorkspaceNode(memberValue: parts[0]),
+              let focus = SplitNodeID(memberValue: parts[1]),
+              let maximized = [SplitWorkspaceMaximized](memberValue: parts[2]) else { return nil }
+        self.init(root: root, focus: focus, maximized: maximized)
     }
 }

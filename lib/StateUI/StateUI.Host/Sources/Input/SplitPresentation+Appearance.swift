@@ -50,6 +50,7 @@ extension SplitPresentation {
         queued = false
         guard let owner, owner.lifecycle == .active, let tree = owner.tree else { return }
         let handles = owner.children.filter { $0.type == SplitDividerContract.nodeType && $0.lifecycle == .active }
+        let docking = dropDivider
         let alive = Set(handles.map(\.mount))
         sent = sent.filter { alive.contains($0.key) }
         for handle in handles {
@@ -61,7 +62,7 @@ extension SplitPresentation {
             let state = SplitDividerContext(orientation: line,
                 isHovered: over, isFocused: focus, isResizing: resizing,
                 isRevealed: valid && (touchInput || revealing || over || focus || resizing),
-                isDropTarget: false, isAdjustable: dividers[handle.id]?.isAdjustable == true)
+                isDropTarget: valid && handle.id == docking, isAdjustable: dividers[handle.id]?.isAdjustable == true)
             if sent[handle.mount] != state {
                 sent[handle.mount] = state
                 tree.raise(handler, [state.memberValue])

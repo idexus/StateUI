@@ -53,6 +53,28 @@ final class WebSplitWorkspaceTests: XCTestCase {
         XCTAssertGreaterThan(try XCTUnwrap(WebBrowser.number(width, on: tools)), 0, "and the tools beside it")
     }
 
+    /// Two panels whose numbers differ only above their lowest 32 bits are two panels where an integer has 32 bits.
+    func testPanelsWhoseNumbersDifferAboveThirtyTwoBitsAreTwo() throws {
+        let low = try XCTUnwrap(SplitNodeID(memberValue: .numbers([0, 5])))
+        let high = try XCTUnwrap(SplitNodeID(memberValue: .numbers([1, 5])))
+        func panel(_ id: SplitNodeID) -> SplitWorkspaceChild {
+            SplitWorkspaceChild(node: id, length: .fill, minimum: 0, maximum: nil, adjusted: nil, content: .group(
+                SplitWorkspaceGroup(node: id, frame: nil, header: nil, tools: nil, menu: nil, tabIDs: [], tabs: [],
+                                    selected: nil, content: nil)))
+        }
+        let branch = try XCTUnwrap(SplitNodeID(memberValue: .numbers([0, 9])))
+        let root = SplitWorkspaceNode.branch(SplitWorkspaceBranch(node: branch, orientation: .horizontal,
+                                                                  children: [panel(low), panel(high)], dividers: [nil],
+                                                                  slackWeight: 0))
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let placed = SplitWorkspaceArithmetic.places(
+            of: SplitWorkspaceArrangement(root: root, dividerThickness: 0, inset: 0, preview: .named("preview")),
+            in: Rect(x: 0, y: 0, width: 200, height: 100), padding: Insets(0), direction: .leftToRight,
+            sizings: &sizings, measure: { _, _, _ in .zero })
+        XCTAssertEqual(placed.groups[low]?.width, 100)
+        XCTAssertEqual(placed.groups[high]?.width, 100)
+    }
+
     /// A view is measured to the browser's fraction of a pixel, so one placed at its measure shows its words whole.
     func testAViewIsMeasuredToTheBrowsersFractionOfAPixel() throws {
         let host = WebRuntime.running(reducesMotion: true) {

@@ -8,14 +8,18 @@ final class SplitSizeRecord {
     private(set) var adjustments: [SplitAdjustment] = []
     private var orientation: Orientation = .horizontal
     private var panels: [ElementID: GridLength] = [:]
+    private var order: [ElementID] = []
 
     func listen(on node: inout Node) {
         node.readsWhenDescribed { [self] node in
             _ = revision
             node.describe(SplitViewContract.adjustments, adjustments.isEmpty ? nil : adjustments)
         }
-        node.addHandler(SplitViewContract.resized) { [self] change in
-            guard change.orientation == orientation, change.sizes.allSatisfy({ panels[$0.element] == $0.declared }) else { return }
+        // A change made against panels standing otherwise now - another order, another panel - records nothing.
+        node.addHandler(SplitViewContract.resized) { [self] made in
+            let change = made.adjustment
+            guard made.panels == order, change.orientation == orientation,
+                  change.sizes.allSatisfy({ panels[$0.element] == $0.declared }) else { return }
             let next = adjustments.filter { $0.orientation != change.orientation } + [change]
             let ordered = next.sorted { $0.orientation.rawValue < $1.orientation.rawValue }
             if ordered != adjustments { adjustments = ordered; revision += 1 }
@@ -29,6 +33,7 @@ final class SplitSizeRecord {
         let previous = panels
         let previousAxis = self.orientation
         panels = next
+        order = children.map(\.id)
         self.orientation = orientation
         guard previous != next || previousAxis != orientation else { return }
         let changedPanels = previous.keys != next.keys

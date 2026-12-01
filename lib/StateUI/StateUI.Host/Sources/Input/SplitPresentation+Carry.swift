@@ -75,18 +75,31 @@ extension SplitPresentation {
         return true
     }
 
-    /// Where the drop under way would leave the carried content: the preview's tree laid out by the same arithmetic.
+    /// Where the drop under way would leave the carried content: the preview's tree, its active group and its
+    /// maximizations laid out by the same arithmetic.
     func previewFrame(of arrangement: SplitWorkspaceArrangement, in room: Rect,
                       measure: @escaping SplitWorkspaceArithmetic.Measure) -> Rect? {
         guard carrying != nil, let value = owner?.value(SplitWorkspaceContract.preview.token),
               let preview = SplitWorkspacePreview(memberValue: value) else { return nil }
         let candidate = SplitWorkspaceArrangement(root: preview.root, dividerThickness: arrangement.dividerThickness,
-                                                  inset: arrangement.inset, preview: arrangement.preview)
+                                                  inset: arrangement.inset, preview: arrangement.preview,
+                                                  maximized: preview.maximized, active: preview.focus,
+                                                  picker: arrangement.picker)
         var scratch = sizings
         SplitWorkspaceArithmetic.commit(candidate, into: &scratch)
         let laid = SplitWorkspaceArithmetic.places(of: candidate, in: room, padding: owner?.insets(.padding) ?? Insets(0),
                                                    direction: direction, sizings: &scratch, measure: measure)
         return laid.groups[preview.focus]
+    }
+}
+
+extension SplitPresentation {
+    /// The divider a carried tab would be inserted at, where the workspace takes that destination.
+    var dropDivider: ElementID? {
+        guard case let .between(branch, first, _)? = carrying?.target,
+              owner?.value(SplitWorkspaceContract.preview.token).flatMap(SplitWorkspacePreview.init(memberValue:)) != nil,
+              let index = surface?.children[branch]?.firstIndex(of: first) else { return nil }
+        return surface?.dividers.first { $0.value.branch == branch && $0.value.index == index }?.key
     }
 }
 

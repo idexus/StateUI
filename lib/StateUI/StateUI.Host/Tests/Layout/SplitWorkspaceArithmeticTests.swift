@@ -134,6 +134,47 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(size, Size(width: 300, height: 92), "two headers and their insets are the least height")
     }
 
+    /// A fixed panel asks its length of the room as its sizing gives it: two fixed columns need their sum and the
+    /// divider, offered less or nothing, and nested across a branch alike; a room short of it is narrow.
+    func testFixedPanelsAskTheRoomForTheLengthsTheyAreGiven() {
+        let columns = branch(10, .horizontal, [child(1, length: .fixed(300), group(1)), child(2, length: .fixed(300), group(2))])
+        func size(_ root: SplitWorkspaceNode, width: Double?) -> Size {
+            SplitWorkspaceArithmetic.size(
+                of: SplitWorkspaceArrangement(root: root, dividerThickness: 8, inset: 0, preview: .named("preview")),
+                padding: Insets(0), width: width, height: 100, measure: measure)
+        }
+        XCTAssertEqual(size(columns, width: 400).width, 608, "offered less")
+        XCTAssertEqual(size(columns, width: nil).width, 608, "offered nothing")
+        let nested = branch(11, .vertical, [child(3, group(3)), child(12, columns)])
+        XCTAssertEqual(size(nested, width: 400).width, 608, "nested across a branch")
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        XCTAssertTrue(place(columns, width: 607, sizings: &sizings).isNarrow)
+        XCTAssertEqual(widths(place(columns, width: 608, sizings: &sizings), [1, 2]), [300, 300])
+    }
+
+    /// A maximization fills the scope it names wherever the scope stands: the root itself, or a region's own tree
+    /// standing in the region's slot.
+    func testAMaximizationFillsAScopeAtTheRootOrARegionsOwnTree() {
+        let editors = group(1), tasks = group(2), alerts = group(3)
+        let bottom = branch(11, .horizontal, [child(2, tasks), child(3, alerts)])
+        let root = branch(10, .vertical, [child(1, editors), child(20, bottom)])
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        func placed(_ scope: UInt64, _ target: UInt64) -> SplitWorkspacePlacement {
+            SplitWorkspaceArithmetic.places(
+                of: SplitWorkspaceArrangement(root: root, dividerThickness: 0, inset: 0, preview: .named("preview"),
+                                              maximized: [SplitWorkspaceMaximized(scope: node(scope), target: node(target))]),
+                in: Rect(x: 0, y: 0, width: 800, height: 600), padding: Insets(0), direction: .leftToRight,
+                sizings: &sizings, measure: measure)
+        }
+        let atRoot = placed(10, 3)
+        XCTAssertEqual(atRoot.groups[node(3)], Rect(x: 0, y: 0, width: 800, height: 600), "the root's whole room")
+        XCTAssertEqual(atRoot.groups.count, 1)
+        let inRegion = placed(11, 3)
+        XCTAssertEqual(inRegion.groups[node(3)], Rect(x: 0, y: 300, width: 800, height: 300), "the region's whole room")
+        XCTAssertNil(inRegion.groups[node(2)])
+        XCTAssertEqual(inRegion.groups[node(1)], Rect(x: 0, y: 0, width: 800, height: 300))
+    }
+
     func testRightToLeftMirrorsTheColumnsAndAPairOfFixedSlotsHasNoRange() throws {
         let root = branch(10, .horizontal, [child(1, length: .fixed(100), group(1)), child(2, length: .fixed(150), group(2)), child(3, group(3))])
         var sizings: [SplitNodeID: SplitSizing] = [:]
