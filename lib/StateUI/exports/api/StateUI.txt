@@ -13592,10 +13592,10 @@ swift.property SplitSize.kind: var kind: String
 swift.property SplitSize.maximum: var maximum: Double?
 swift.property SplitSize.minimum: var minimum: Double
 swift.property SplitSize.value: var value: Double
-swift.property SplitTabContext.groupID: let groupID: SplitNodeID?
+swift.property SplitTabContext.group: let group: SplitNodeID?
 swift.property SplitTabContext.id: let id: SplitTabID
 swift.property SplitTabContext.item: let item: Item
-swift.property SplitTabContext.regionID: let regionID: SplitRegionID?
+swift.property SplitTabContext.region: let region: SplitRegionID?
 swift.property SplitView.body: @MainActor var body: Never { get }
 swift.property SplitWorkspace.body: @MainActor var body: some View { get }
 swift.property Stack.body: @MainActor var body: Never { get }

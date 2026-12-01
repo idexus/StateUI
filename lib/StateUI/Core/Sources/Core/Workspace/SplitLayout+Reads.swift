@@ -56,7 +56,7 @@ extension SplitLayout {
 
     private func context(_ tab: SplitTabID, group: SplitNodeID?, region: SplitRegionID?) -> SplitTabContext<Item> {
         guard let item = items[tab] else { preconditionFailure("Workspace tree refers to an unknown tab.") }
-        return SplitTabContext(id: tab, item: item, groupID: group, regionID: region)
+        return SplitTabContext(id: tab, item: item, group: group, region: region)
     }
 
     /// The selected tab in a group, or nil if it is empty or unknown.

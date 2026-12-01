@@ -10,8 +10,8 @@ public struct SplitTabContext<Item: SplitItem>: Equatable {
     public let item: Item
 
     /// The group holding this opening, when assigned.
-    public let groupID: SplitNodeID?
+    public let group: SplitNodeID?
 
     /// The region holding this opening, when assigned.
-    public let regionID: SplitRegionID?
+    public let region: SplitRegionID?
 }
