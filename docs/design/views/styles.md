@@ -62,11 +62,13 @@ style and its states alike.
   style; two controls' keys spelled alike are two, since the sheet files a
   keyed style by its control's type and its key's name.
 - A key the library's own controls ask by - a workspace panel's `…` menu
-  (`.panelMenu`), its picker (`.panelPicker`) - falls through to the
-  platform's own look instead: a control the library composes is plain until
-  the application files a style under its key, and the style every button of
-  the application wears never reaches it. `StyleSheet.libraryKeys` lists
-  them, once.
+  (`.panelMenu`), its picker (`.panelPicker`), a tool of its header asking for
+  no look of its own (`.panelTool`) - falls through to the library's own style
+  instead (`LibraryStyles`): plain on every host - no background at rest, a
+  faint one under the pointer, a little more while pressed - until the
+  application files a style under its key; the style every button of the
+  application wears never reaches it. `StyleSheet.libraryKeys` lists them,
+  once.
 - Two styles under one key, or two implicit ones for one target, are one: the
   last wins, as a second assignment to one dictionary key does.
 - `basedOn` is flattened when the sheet is built, against what was written -

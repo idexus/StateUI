@@ -80,8 +80,12 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             if let tools, let context = context(group) {
                 toolNodes[group] = tools(context)
                 row.node.children = (toolNodes[group] ?? []).map { node in
-                    guard let identity = node.identity else { return node }
                     var scoped = node
+                    // A button asking for no look of its own wears the panel's tools' plain one.
+                    if scoped.type == ButtonContract.nodeType, scoped.properties[StyledElementContract.style.token] == nil {
+                        scoped.properties[StyledElementContract.style.token] = .name(StyleKey<Button>.panelTool.name)
+                    }
+                    guard let identity = node.identity else { return scoped }
                     scoped.identify(SplitToolIdentity(group: group, value: identity.value))
                     return scoped
                 }

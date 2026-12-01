@@ -573,18 +573,22 @@ final class StyleTests: XCTestCase {
         XCTAssertNil(stack.properties["opacity"])
     }
 
-    /// A key the library's own controls ask by wears the platform's own look until a style is filed under it - never
-    /// the one every control of its type wears.
-    func testALibraryKeyWithNothingFiledWearsThePlatformsLook() {
+    /// A key the library's own controls ask by wears the library's plain look until a style is filed under it -
+    /// never the one every control of its type wears.
+    func testALibraryKeyWithNothingFiledWearsTheLibrarysPlainLook() {
         let implicit = StyleSheet { Style<Button>().fontSize(14) }
-        XCTAssertNil(implicit.style(for: Button("…").style(.panelMenu).node))
-        XCTAssertNil(implicit.style(for: Button("Panels").style(.panelPicker).node))
+        for key in [StyleKey<Button>.panelMenu, .panelPicker, .panelTool] {
+            let style = implicit.style(for: Button("…").style(key).node)
+            XCTAssertEqual(style?.properties["background"], Color.transparent.memberValue, key.name)
+            XCTAssertNil(style?.properties["fontSize"], "\(key.name): nothing of the implicit style")
+            XCTAssertEqual(style?.states.map(\.key.name).sorted(), ["Hovered", "Pressed"], "\(key.name): lit under the pointer")
+        }
         let filed = StyleSheet {
             Style<Button>().fontSize(14)
             Style<Button>(.panelMenu).fontSize(20)
         }
         XCTAssertEqual(filed.style(for: Button("…").style(.panelMenu).node)?.properties["fontSize"], .number(20))
-        XCTAssertEqual(StyleSheet.libraryKeys, ["PanelMenu", "PanelPicker"], "every key the library asks by, once")
+        XCTAssertEqual(StyleSheet.libraryKeys, ["PanelMenu", "PanelPicker", "PanelTool"], "every key the library asks by, once")
     }
 
     /// No key wears the implicit style, as a control chooses between them while it is built, and takes back a key

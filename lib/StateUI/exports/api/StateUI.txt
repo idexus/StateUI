@@ -14431,6 +14431,7 @@ swift.type.property StepperContract.name: static var name: String { get }
 swift.type.property StepperContract.step: static let step: ElementProperty<StepperContract, Double>
 swift.type.property StyleKey.panelMenu: static var panelMenu: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.panelPicker: static var panelPicker: StyleKey<Button> { get } in extension where Target == Button
+swift.type.property StyleKey.panelTool: static var panelTool: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.platform: static var platform: StyleKey<Target> { get }
 swift.type.property StyledElementContract.name: static let name: String
 swift.type.property StyledElementContract.style: static let style: ElementProperty<StyledElementContract, Name>

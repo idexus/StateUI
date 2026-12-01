@@ -319,29 +319,41 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(try arrangement(of: surface(in: renders.render(workspace(state.projectedValue)))).active, side)
     }
 
-    /// A panel's `…` and the picker are plain buttons: the style every button of the application wears does not
-    /// reach them, and the one it files under `.panelMenu` or `.panelPicker` does.
-    func testThePanelsOwnButtonsWearOnlyTheStylesFiledForThem() throws {
+    /// A panel's `…`, the picker and a tool asking for no look of its own are plain - no background at rest, one
+    /// under the pointer: the style every button of the application wears does not reach them, the one it files
+    /// under `.panelMenu`, `.panelPicker` or `.panelTool` does, and a tool asking for the platform's look keeps it.
+    func testThePanelsOwnButtonsArePlainUntilAStyleIsFiledForThem() throws {
         let state = State(F.studio())
-        func buttons(_ sheet: StyleSheet) throws -> (menu: HostPatch, picker: HostPatch) {
-            let holder = try surface(in: Renders().render(workspace(state.projectedValue), styles: sheet))
+        func buttons(_ sheet: StyleSheet) throws -> (menu: HostPatch, picker: HostPatch, tool: HostPatch, native: HostPatch) {
+            let shown = ZStack {
+                SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+                    .panelToolbar { _ in
+                        Button("Save").id("save")
+                        Button("Share").style(.platform).id("share")
+                    }
+            }.node
+            let holder = try surface(in: Renders().render(shown, styles: sheet))
             let button = { (words: String) in
                 holder.subtree.first { $0.type == ButtonContract.nodeType && $0.properties[.text] == .string(words) }
             }
-            return (try XCTUnwrap(button("Panel menu")), try XCTUnwrap(button("Panels")))
+            return (try XCTUnwrap(button("Panel menu")), try XCTUnwrap(button("Panels")),
+                    try XCTUnwrap(button("Save")), try XCTUnwrap(button("Share")))
         }
-        let everyButton = StyleSheet { Style<Button>().background(.purple) }
-        var shown = try buttons(everyButton)
-        XCTAssertNil(shown.menu.properties["background"], "the application's buttons' style stays off the menu")
-        XCTAssertNil(shown.picker.properties["background"], "and off the picker")
+        var shown = try buttons(StyleSheet { Style<Button>().background(.purple) })
+        for (name, patch) in [("menu", shown.menu), ("picker", shown.picker), ("tool", shown.tool)] {
+            XCTAssertEqual(patch.properties["background"], Color.transparent.memberValue, "the \(name) is plain at rest")
+        }
+        XCTAssertNil(shown.native.properties["background"], "a tool asking for the platform's look keeps it")
 
         shown = try buttons(StyleSheet {
             Style<Button>().background(.purple)
             Style<Button>(.panelMenu).background(.red)
             Style<Button>(.panelPicker).background(.green)
+            Style<Button>(.panelTool).background(.blue)
         })
         XCTAssertEqual(shown.menu.properties["background"], Color.red.memberValue, "the menu's own style")
         XCTAssertEqual(shown.picker.properties["background"], Color.green.memberValue, "the picker's own style")
+        XCTAssertEqual(shown.tool.properties["background"], Color.blue.memberValue, "the tools' own style")
     }
 
     func testATabTellsAScreenReaderItsPlaceAndAHeaderNamesItsPanel() throws {

@@ -300,24 +300,24 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         .divider { grip in StudioGrip(grip: grip) }
         .panelToolbar { group in
             if case .source(let file)? = group.selected?.item {
-                Button("Save").icon(.platform(.download)).showsText(false).style(.platform).id("save")
+                Button("Save").icon(.platform(.download)).showsText(false).id("save")
                     .onClicked { documents[file]?.save() }
-                Button("Open beside").icon(.platform(.add)).showsText(false).style(.platform).id("beside")
+                Button("Open beside").icon(.platform(.add)).showsText(false).id("beside")
                     .onClicked { try layout.open(.source(file), at: .edge(of: group.id, .end)) }
-                Button("Open preview").icon(.platform(.info)).showsText(false).style(.platform).id("preview")
+                Button("Open preview").icon(.platform(.info)).showsText(false).id("preview")
                     .onClicked { try layout.open(.preview(file), at: .edge(of: group.id, .end)) }
             }
             if case .preview(let file)? = group.selected?.item {
-                Button("Open source").icon(.platform(.edit)).showsText(false).style(.platform).id("source")
+                Button("Open source").icon(.platform(.edit)).showsText(false).id("source")
                     .onClicked { show([.source(file)]) }
             }
             if group.domain == .tool {
-                Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).style(.platform).id("addTasks")
+                Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).id("addTasks")
                     .onClicked { try layout.open(.tool(.tasks), at: .group(group.id)) }
             }
             if let tab = group.selected {
                 let maximized = layout.isMaximized(tab.id)
-                Button(maximized ? "Restore" : "Maximize").icon(.platform(maximized ? .down : .up)).showsText(false).style(.platform)
+                Button(maximized ? "Restore" : "Maximize").icon(.platform(maximized ? .down : .up)).showsText(false)
                     .id("maximize")
                     .onClicked {
                         if layout.isMaximized(tab.id) { try layout.restore(tab.id) } else { try layout.maximize(tab.id) }
