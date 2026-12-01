@@ -79,6 +79,28 @@ workspace in both. A node's maximization has no counterpart in another tree
 and ends, as does one whose tab the other tree leaves out or does not select.
 Ending a maximization closes nothing.
 
+## An archive
+
+`archive()` keeps what makes the window come back as itself: the openings in
+the order they were opened, each with its item and the key its declaration
+gave it, the keys of declared openings since closed, and each arrangement's
+groups, selections and sizes, its regions named by their keys. It keeps no
+maximization and not the arrangement shown, which are this session's and the
+room's. `restore(from:)` checks everything before it installs anything: the
+version, every reference, each opening placed at most once in an arrangement,
+every item in a region of its domain, every length a length, every group and
+branch reached from a region once. An archive that does not fit throws and
+changes nothing.
+
+It installs onto the layout's own declaration. A region the archive names gets
+the archived groups, with their numbers unless another tree holds a number
+already; a region the archive does not name - one a newer declaration added -
+keeps its declared groups, holding only the openings the archive still has
+under their keys. A key the archive closed stays closed however the
+declaration names it, and a new default opening is the application's to make.
+The allocators continue past every number the archive gave, so no tab or group
+number comes back.
+
 ## Publishing the result
 
 The binding operation edits a local value and writes only when the revision

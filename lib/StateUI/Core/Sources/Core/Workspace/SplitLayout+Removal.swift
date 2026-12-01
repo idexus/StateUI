@@ -51,6 +51,8 @@ extension SplitLayout {
     }
 
     mutating func remove(_ source: SplitSource) throws -> Bool {
+        let open = Set(items.keys)
+        defer { retireKeys(of: open.subtracting(items.keys)) }
         let index = self.index
         if case .tab(let tab) = source, index.groups[tab] == nil {
             // An opening the tree shown leaves out still closes, in both arrangements.
@@ -110,5 +112,14 @@ extension SplitLayout {
         guard let replacement = nearest?.element ?? groups(in: region).first else { return }
         activeGroups[domain] = replacement
         if active == previousActive { active = replacement }
+    }
+}
+
+extension SplitLayout {
+    /// Keeps the declared keys of `closed` openings among the keys a newer declaration does not open again.
+    mutating func retireKeys(of closed: Set<SplitTabID>) {
+        for tab in closed {
+            if let key = seeds.removeValue(forKey: tab) { closedKeys.insert(key) }
+        }
     }
 }

@@ -130,6 +130,7 @@ final class KeyGuardTests: XCTestCase {
         "ItemsSource.swift": identity,
         "SplitLayout.swift": "the region keys an application declares in its workspace preset",
         "SplitLayout+Variants.swift": "the opening keys an application declares for its two arrangements",
+        "SplitLayout+Archive.swift": "the opening keys an application declared, as its archive keeps them",
         "ItemHolders.swift": identity, "AppKitItemsView.swift": identity, "WebItemsView.swift": identity,
         "OpenScene.swift": identity + ", and " + file,
         // Files.

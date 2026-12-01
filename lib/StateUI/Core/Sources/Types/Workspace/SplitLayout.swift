@@ -33,8 +33,11 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     var other: SplitVariantTree<Item.Domain>?
     var tabOrder: [SplitTabID] = []
     var items: [SplitTabID: Item] = [:]
-    private var lastNode: UInt64 = 0
-    private var lastTab: UInt64 = 0
+    /// The key each declared opening was declared under, and the keys of declared openings since closed.
+    var seeds: [SplitTabID: String] = [:]
+    var closedKeys: Set<String> = []
+    var lastNode: UInt64 = 0
+    var lastTab: UInt64 = 0
     var lastRegion: UInt64 = 0
 
     /// Opens the given groups in one region accepting the default domain.

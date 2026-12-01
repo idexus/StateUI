@@ -250,6 +250,27 @@ no animation to declare: a maximized panel grows out of its place, a docked
 tab travels from its old panel to its new one. A tab shown again appears
 where it now stands.
 
+## Keep a layout
+
+`archive()` gives a value the application can keep - a `SplitLayoutArchive`,
+`Codable` where the item is - and `restore(from:)` takes it back onto a layout
+made from today's declaration. The window comes back with the same openings
+under the same numbers, the same groups, selections and sizes in each
+arrangement. An opening declared under a key and since closed stays closed,
+even where a newer declaration names it again. An archive that does not fit
+throws `SplitEditError.invalidArchive` and leaves the layout as it was.
+
+```swift
+enum Page: String, SplitItem, Codable { case intro, guide }
+
+@MainActor
+func reopened(from kept: SplitLayoutArchive<Page>) -> SplitLayout<Page> {
+    var layout = SplitLayout<Page>(.columns(.group([.intro]), .group([.guide])))
+    try? layout.restore(from: kept)
+    return layout
+}
+```
+
 ## Address and edit
 
 | Address | What it identifies |

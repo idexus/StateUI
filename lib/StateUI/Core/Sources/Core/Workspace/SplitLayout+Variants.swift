@@ -26,6 +26,7 @@ extension SplitLayout {
             let tab = allocateTab()
             keys[opening.key] = tab
             items[tab] = opening.item
+            seeds[tab] = opening.key
             tabOrder.append(tab)
         }
         build(portrait, keys: keys, at: "portrait")
