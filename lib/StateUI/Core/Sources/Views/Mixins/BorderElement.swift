@@ -27,7 +27,7 @@ extension BorderElement {
     }
 
     /// How wide the outline is, in device units; one where none is said. Nought draws none, the frame a platform
-    /// draws around a button neither.
+    /// draws around a button or a text field neither.
     public func lineWidth(_ value: Double) -> Modified {
         setValue(BorderElementContract.lineWidth, value)
     }

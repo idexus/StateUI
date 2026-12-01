@@ -756,7 +756,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
-- **An outline nought wide is no frame on every platform.** `.lineWidth(0)` on a `Button`, a `TextField`, a `TextEditor` or a `SearchField` takes away the frame the platform draws around it too - a bezel, a field's own border, a theme's underline or a template's border; one nothing outlines keeps the platform's own.
+- **An outline nought wide is no frame on every platform.** `.lineWidth(0)` on a `Button` or a `TextField` takes away the frame the platform draws around it too - a bezel, a field's own border, a theme's underline or a template's border; one nothing outlines keeps the platform's own.
 - **The Web measures a view whole.** A view's size is the browser's to a fraction of a pixel, so words placed at their measure are no longer cut short by a fraction, and a view under a hidden holder is measured at its own size - a workspace's tab or tools a narrow room hid stand again once it widens.
 - **A control in a branch its bound state disables takes no click, and is not left pressed.** A branch disabled
   through `.isEnabled($enabled)` showed its controls disabled but never told their native views, so a native button

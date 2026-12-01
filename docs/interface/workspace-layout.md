@@ -361,10 +361,29 @@ made from today's declaration. The window comes back with the same openings
 under the same numbers, the same groups, selections and sizes in each
 arrangement. An opening declared under a key and since closed stays closed,
 even where a newer declaration names it again. An archive that does not fit
-throws `SplitEditError.invalidArchive` and leaves the layout as it was. A state
-keeps one across launches on every host as it keeps any `Codable` value -
-`@State(persistentKey:)` for the application, `@State(sceneKey:)` for each
-window - so the archive needs no text of its own.
+throws `SplitEditError.invalidArchive` and leaves the layout as it was. A
+window keeps one across launches on every host as it keeps any `Codable`
+state - `@State(sceneKey:)`, handed back with the window - so the archive needs
+no text of its own; `@State(persistentKey:)` holds plain values only.
+
+```swift
+enum Panel: String, SplitItem, Codable { case intro, guide }
+
+extension SceneKey where Value == SplitLayoutArchive<Panel>? {
+    static var desk: Self { Self("desk") }
+}
+
+struct Desk: View {
+    @State(sceneKey: .desk) private var kept: SplitLayoutArchive<Panel>? = nil
+    @State private var layout = SplitLayout<Panel>(.columns(.group([.intro]), .group([.guide])))
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Text("…") } }
+            .onAppearing { if let kept { try? layout.unarchive(kept) } }
+            .onChanged(layout) { kept = layout.archive() }
+    }
+}
+```
 
 ```swift
 enum Page: String, SplitItem, Codable { case intro, guide }
