@@ -30,7 +30,7 @@ struct StudioWindowPage: View {
         .panelShape(.roundedRectangle(12))
         .onCloseRequested { request in
             // The words are the gallery's: a note not saved asks here too.
-            await StudioDomainSample.StudioDocuments.shared.closes(request, asking: window)
+            await StudioDomainSample.StudioDocuments.shared.closes(request, in: layout, asking: window)
         }
     }
 }

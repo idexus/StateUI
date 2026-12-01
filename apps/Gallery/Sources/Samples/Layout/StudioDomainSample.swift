@@ -94,13 +94,25 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             StudioFile(rawValue: id).flatMap { files[$0] }
         }
 
-        /// Whether a close the user asked for goes on: at once where it closes no note with words not saved, else as
-        /// the user answers over `window` - save them, close without them, or keep the note open.
-        func closes(_ request: SplitCloseRequest<StudioItem>, asking window: WindowSession) async -> Bool {
-            let unsaved = request.items.compactMap { item -> (title: String, note: StudioDocument)? in
-                guard case .source(let id) = item, let note = self[id], note.isDirty else { return nil }
+        /// The notes closing `items` takes the last tab of, of those holding words not saved: none where a tab of
+        /// the note stays among `staying`, nor for a preview, which shows the words it does not hold.
+        func unsaved(closing items: [StudioItem], staying: [StudioItem]) -> [(title: String, note: StudioDocument)] {
+            items.compactMap { item in
+                guard case .source(let id) = item, !staying.contains(item), let note = self[id], note.isDirty else {
+                    return nil
+                }
                 return (item.title, note)
             }
+        }
+
+        /// Whether a close the user asked for goes on: at once where it closes no note's last tab holding words not
+        /// saved - another tab of the note keeps them - else as the user answers over `window`: save them, close
+        /// without them, or keep the note open.
+        func closes(
+            _ request: SplitCloseRequest<StudioItem>, in layout: SplitLayout<StudioItem>, asking window: WindowSession
+        ) async -> Bool {
+            let staying = layout.openTabs.filter { !request.tabs.contains($0.id) }.map(\.item)
+            let unsaved = unsaved(closing: request.items, staying: staying)
             guard !unsaved.isEmpty else { return true }
             let names = unsaved.map(\.title).joined(separator: ", ")
             let choice = try? await window.chooseAction(
@@ -366,7 +378,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         .onCloseRequested { request in
             // A note with words not saved asks first: save them, close without them, or keep it open.
             // A preview shows the same words: it closes whatever they hold.
-            await documents.closes(request, asking: window)
+            await documents.closes(request, in: layout, asking: window)
         }
         .accessibilityIdentifier("studio.workspace")
     }
