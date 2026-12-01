@@ -27,12 +27,14 @@ tree edits.
 ```
 
 Each child is identified by a `SplitPlace` value, so the differ matches it
-under the same parent whatever the tree does. Their order is fixed by
-identity, not by the tree: frames by group ID, contents in opening order,
-headers by group ID, then dividers by branch and the child before them. A
-move, a new group or another selected tab changes the `arrangement`, never
-the list of children, so the native control in a content place keeps its
-parent. The arrangement is structural: it names the tree's nodes, each slot's
+under the same parent whatever the tree does - a tab's content by its opening
+and its item, so another item under the same number, in a layout made anew,
+is other content and inherits nothing. Their order is fixed by identity, not
+by the tree: frames by group ID, contents in opening order, headers by group
+ID, then dividers by branch and the child before them. A move or another
+selected tab changes the `arrangement` and not the list; a new group adds its
+frame and header, and a tab's first selection its content, around the places
+that stand - the native control in a standing content place keeps its parent. The arrangement is structural: it names the tree's nodes, each slot's
 declared length, bounds and adjustment, and the element IDs of each group's
 places and each branch's dividers. Node IDs cross the boundary as two 32-bit
 halves.

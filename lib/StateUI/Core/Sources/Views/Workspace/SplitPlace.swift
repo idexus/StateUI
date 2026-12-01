@@ -7,7 +7,9 @@
 enum SplitPlace: Hashable {
     case frame(SplitNodeID)
     case header(SplitNodeID)
-    case content(SplitTabID)
+    /// An opening's content, known by its item too: another item under the same number in a layout made anew is
+    /// other content, and hands it nothing of its own.
+    case content(SplitTabID, item: AnyHashable)
     case empty(SplitNodeID)
     case tab(SplitTabID)
     case tools(SplitNodeID)

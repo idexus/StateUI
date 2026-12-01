@@ -49,8 +49,8 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             places.append(SplitPanel(shape: shape).node.identified(.frame(group)))
         }
         for opening in model.tabOrder where shown.contains(opening) {
-            guard let made = descriptor(opening) else { continue }
-            places.append(ZStack { made.content() }.clipsContent(true).node.identified(.content(opening)))
+            guard let made = descriptor(opening), let item = model.items[opening] else { continue }
+            places.append(ZStack { made.content() }.clipsContent(true).node.identified(.content(opening, item: AnyHashable(item))))
         }
         for group in groups where model.tabIDs(in: group).isEmpty {
             guard let empty, let context = context(group) else { continue }

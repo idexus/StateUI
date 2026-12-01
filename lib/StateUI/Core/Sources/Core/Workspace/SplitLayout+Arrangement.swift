@@ -47,7 +47,8 @@ extension SplitLayout {
             precondition(previewing || (frame != nil && header != nil && tools != nil && menu != nil),
                          "Workspace group has no place on its element.")
             let placed = tabs.compactMap { tab in place(.tab(tab)).map { (tab, $0) } }
-            let content = selected.flatMap { place(.content($0)) } ?? (tabs.isEmpty ? place(.empty(id)) : nil)
+            let content = selected.flatMap { tab in items[tab].flatMap { place(.content(tab, item: AnyHashable($0))) } }
+                ?? (tabs.isEmpty ? place(.empty(id)) : nil)
             return .group(SplitWorkspaceGroup(node: id, frame: frame, header: header, tools: tools, menu: menu,
                                               tabIDs: placed.map(\.0), tabs: placed.map(\.1),
                                               selected: selected.flatMap { chosen in placed.firstIndex { $0.0 == chosen } },

@@ -160,6 +160,17 @@ final class Renders {
         return result.patch
     }
 
+    /// The words every element of the standing tree says, in the tree's order: what a sparse patch leaves out.
+    func words() -> [String] {
+        var said: [String] = []
+        func walk(_ node: RenderedNode) {
+            if let text = node.properties[TextElementContract.text.token]?.string { said.append(text) }
+            node.children.forEach(walk)
+        }
+        rendered.map(walk)
+        return said
+    }
+
     /// The id the standing element `id` returns as, as a render hands it to the host; nil where its own says it.
     func returnsAs(_ id: ElementID) -> ElementID? { differ.departures.returned[id] }
 

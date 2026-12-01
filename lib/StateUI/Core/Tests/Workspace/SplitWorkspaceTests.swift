@@ -205,6 +205,34 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(saved.last, state.wrappedValue.allGroups.last, "the menu's Save acts for its own group")
     }
 
+    /// A layout made anew in place of another gives a tab whose number another item had there fresh content: no
+    /// view of the item gone hands its own state to the item come; the same item keeps its own.
+    func testATabNumberTakenByAnotherItemGetsFreshContent() throws {
+        let state = State(F.documents(.group([.document(1)])))
+        let renders = Renders()
+        let page = {
+            ZStack {
+                SplitWorkspace(state.projectedValue) { tab in SplitTab("\(tab.item)") { Tally() } }
+            }.node
+        }
+        var patch = renders.render(page())
+        let press = { (patch: HostPatch) throws -> Bool in
+            let button = try XCTUnwrap(patch.subtree.first { $0.type == ButtonContract.nodeType && $0.properties[.text] == .string("Count") })
+            return renders.fire(try XCTUnwrap(button.events?[ClickElementContract.clicked.token]))
+        }
+        XCTAssertTrue(try press(patch))
+        patch = renders.render(page(), changed: Renderer.shared.pendingChanges)
+        let count = { renders.words().first { $0.hasPrefix("Counted") } }
+        XCTAssertEqual(count(), "Counted 1", "the tab's own state")
+
+        state.wrappedValue = F.documents(.group([.document(1)]))
+        renders.render(page())
+        XCTAssertEqual(count(), "Counted 1", "the same item in a layout made again keeps its own")
+        state.wrappedValue = F.documents(.group([.document(2)]))
+        renders.render(page())
+        XCTAssertEqual(count(), "Counted 0", "another item under the same number starts fresh")
+    }
+
     /// A panel's tool the application disables stands disabled in the panel's menu too, given at once or by a state:
     /// the menu offers no act the tool refuses.
     func testADisabledToolIsDisabledInThePanelsMenuToo() throws {
@@ -471,6 +499,18 @@ private extension SplitLayoutFixture.Item {
         switch self {
         case .document(let number): "Document \(number)"
         case .tool(let number): "Tool \(number)"
+        }
+    }
+}
+
+/// A view counting presses of its own button in its own state.
+private struct Tally: View {
+    @State private var count = 0
+
+    var body: some View {
+        VStack {
+            Text("Counted \(count)")
+            Button("Count").onClicked { count += 1 }
         }
     }
 }
