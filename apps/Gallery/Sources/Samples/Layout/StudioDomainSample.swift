@@ -194,6 +194,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     @State private var documents = StudioDocuments.shared
     @State private var layout = Self.studioLayout()
     @State private var narrow = false
+    @State private var shownLink: [Int] = []
 
     var body: some View {
         Grid {
@@ -205,12 +206,22 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
         .rows(.automatic, .fill)
         .rowSpacing(8)
-        // A link the window could not open beside this one: its notes show here.
-        .onChanged(documents.linked) {
-            guard !documents.linked.isEmpty else { return }
-            show(documents.linked)
-            documents.linked = []
+        // A link the window could not open beside this one: its notes show here - one that came before this page
+        // stood, as it is made, and one that comes while it stands. Each arrangement keeps its own selection, so the
+        // first turn - a tall room measured after the page was made - shows the linked notes in the other one too.
+        .onCreated { takeLinked() }
+        .onChanged(documents.linked) { takeLinked() }
+        .onChanged(layout.variant) {
+            show(shownLink)
+            shownLink = []
         }
+    }
+
+    private func takeLinked() {
+        guard !documents.linked.isEmpty else { return }
+        shownLink = documents.linked
+        show(documents.linked)
+        documents.linked = []
     }
 
     /// Shows the notes a link names in this window: an opening the editors show is chosen, one placed elsewhere or
