@@ -5,7 +5,8 @@
 public protocol SplitViewProperties: PropertyContainer {}
 
 extension SplitViewProperties {
-    /// The space taken by each divider in logical units, including a divider whose appearance is clear.
+    /// The space taken by each divider in logical units, including a divider whose appearance is clear; 6 unless a
+    /// split or its style sets it.
     public func dividerThickness(_ value: Double) -> Modified {
         precondition(value.isFinite && value >= 0, "A divider's thickness must be finite and nonnegative.")
         return setValue(SplitViewContract.dividerThickness, value)
@@ -54,7 +55,8 @@ public struct SplitView: Layout, SplitViewProperties {
         modified { $0.split = SplitDescription(dividerDrawing: { appearance($0).nodes }, arrangement: $0.split?.arrangement) }
     }
 
-    /// The space each divider takes from a state. The host follows its value as it moves.
+    /// The space each divider takes from a state. The host follows its value as it moves, and no panel is
+    /// described again for it.
     public func dividerThickness(_ state: Binding<Double>) -> Modified {
         twin(SplitViewContract.dividerThickness, by: state)
     }

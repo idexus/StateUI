@@ -77,8 +77,9 @@ edit that would nest a region's groups more than 64 levels deep throws
 along the top and the selected tab's content below them. Its closure
 describes each opening as a `SplitTab`: the title on the tab and the content
 it presents. `panelShape` sets every panel's outline, `dividerThickness` the
-room between neighboring panels, and `divider` the drawing inside each
-divider, as on a `SplitView`.
+room between neighboring panels - 8 unless set, the workspace's own setting,
+which no style sets - and `divider` the drawing inside each divider, as on a
+`SplitView`.
 
 ```swift
 enum Note: String, SplitItem { case readme, todo }

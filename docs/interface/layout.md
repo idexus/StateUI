@@ -358,7 +358,8 @@ scroller that offers an unbounded length, the split measures at the panels'
 natural sizes.
 
 `SplitViewProperties` supplies `.dividerThickness` on a split and on a
-`Style<SplitView>`. It sets the space between panels. The host provides the
+`Style<SplitView>`. It sets the space between panels, 6 unless set; from a
+state the host follows its value as it moves. The host provides the
 standard line and a larger target for the pointer, touch and accessibility.
 Use `.divider { … }` to draw the appearance inside that space. The context's
 `orientation` describes the line itself.

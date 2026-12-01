@@ -52,7 +52,8 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         return copy
     }
 
-    /// The space between neighboring panels in logical units, which the dividers take.
+    /// The space between neighboring panels in logical units, which the dividers take; 8 unless set. It is the
+    /// workspace's own setting, which no style sets.
     public func dividerThickness(_ value: Double) -> Self {
         precondition(value.isFinite && value >= 0, "A divider's thickness must be finite and nonnegative.")
         var copy = self
@@ -60,7 +61,8 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         return copy
     }
 
-    /// The space between neighboring panels from a state; a change lays the panels out again.
+    /// The space between neighboring panels from a state; a change describes the workspace again and lays its
+    /// panels out anew, with no movement of its own.
     public func dividerThickness(_ state: Binding<Double>) -> Self {
         var copy = self
         copy.thickness = {
