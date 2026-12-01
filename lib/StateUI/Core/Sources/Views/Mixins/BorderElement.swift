@@ -26,7 +26,8 @@ extension BorderElement {
         stroke(.solidColor(value))
     }
 
-    /// How wide the outline is, in device units; one where none is said.
+    /// How wide the outline is, in device units; one where none is said. Nought draws none, the frame a platform
+    /// draws around a button neither.
     public func lineWidth(_ value: Double) -> Modified {
         setValue(BorderElementContract.lineWidth, value)
     }
