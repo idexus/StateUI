@@ -370,7 +370,12 @@ stays closed, even where a newer declaration names it again. An archive that doe
 throws `SplitEditError.invalidArchive` and leaves the layout as it was. A
 window keeps one across launches on every host as it keeps any `Codable`
 state - `@State(sceneKey:)`, handed back with the window - so the archive needs
-no text of its own; `@State(persistentKey:)` holds plain values only.
+no text of its own; `@State(persistentKey:)` holds plain values only. A scene
+key holds one value for every window of its scene, so the desk below is the
+one window of its scene (`Window(.desk)`); a scene of many windows keeps one
+archive per window, by the window's value. The desk takes its archive back
+once, when it first appears - a page coming back on screen keeps what the
+user did since.
 
 ```swift
 enum Panel: String, SplitItem, Codable { case intro, guide }
@@ -382,10 +387,15 @@ extension SceneKey where Value == SplitLayoutArchive<Panel>? {
 struct Desk: View {
     @State(sceneKey: .desk) private var kept: SplitLayoutArchive<Panel>? = nil
     @State private var layout = SplitLayout<Panel>(.columns(.group([.intro]), .group([.guide])))
+    @State private var restored = false
 
     var body: some View {
         SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Text("…") } }
-            .onAppearing { if let kept { try? layout.unarchive(kept) } }
+            .onAppearing {
+                guard !restored else { return }
+                restored = true
+                if let kept { try? layout.unarchive(kept) }
+            }
             .onChanged(layout) { kept = layout.archive() }
     }
 }

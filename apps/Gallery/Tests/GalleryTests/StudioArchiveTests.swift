@@ -26,4 +26,20 @@ final class StudioArchiveTests: XCTestCase {
         XCTAssertFalse(unarchived.openTabs.contains { $0.item == .tool(.tasks) }, "a closed tool stays closed")
         XCTAssertEqual(read.closedKeys, ["tasks"])
     }
+
+    /// Restore layout brings back what Keep layout remembered: a tab closed after keeping comes back, one closed
+    /// before stays closed.
+    func testRestoreBringsBackWhatKeepRemembered() throws {
+        var layout = StudioDomainSample.studioLayout()
+        func tasks() -> SplitTabID? { layout.openTabs.first { $0.item == .tool(.tasks) }?.id }
+        let keptBeforeClosing = layout.archive()
+        try layout.close(.tab(try XCTUnwrap(tasks())))
+        try layout.unarchive(keptBeforeClosing)
+        XCTAssertNotNil(tasks(), "closed after keeping, it comes back")
+
+        try layout.close(.tab(try XCTUnwrap(tasks())))
+        let keptAfterClosing = layout.archive()
+        try layout.unarchive(keptAfterClosing)
+        XCTAssertNil(tasks(), "closed before keeping, it stays closed")
+    }
 }

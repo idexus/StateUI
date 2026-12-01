@@ -2,12 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What a tab, a group or groups hold, written to open them in another window: each group's resources in their order
-/// and the one it shows, and the axes and sizes between groups. It names resources by the application's keys and
-/// holds no tab or group number; the window opening it gives fresh ones. Every bookmark names at least one resource,
-/// and one read from a coding is checked as it is read.
+/// and the one it shows, and the axes, sizes and shares between groups. It names resources by the application's keys
+/// and holds no tab or group number; the window opening it gives fresh ones. Every bookmark names at least one
+/// resource, and one read from a coding is checked as it is read.
 ///
-///     let mark = selection.bookmark { "\($0.number)" }
-///     try layout.open(mark, in: notes) { Note(key: $0) }
+///     if let mark = selection.bookmark(mapping: { "\($0.number)" }) {
+///         try layout.open(mark, in: notes) { Note(key: $0) }
+///     }
 public struct SplitBookmark<Resource: Codable & Hashable>: Codable, Hashable {
     let root: Part
 
