@@ -18,7 +18,18 @@ final class WinUISplitPane: WinUILayoutView {
         setChildren([document])
     }
 
-    func present(_ placement: SplitPanePlacement) {
+    /// Whether its element stands shown; the pane shows while the arrangement places it too.
+    var isElementShown = true {
+        didSet { setShown(isElementShown && isPlaced) }
+    }
+    private var isPlaced = true
+
+    func present(_ placement: SplitPanePlacement?) {
+        if isPlaced != (placement != nil) {
+            isPlaced = placement != nil
+            setShown(isElementShown && isPlaced)
+        }
+        guard let placement else { return }
         document.present(placement)
         if placement.overflows, scroller == nil {
             let scroll = WinUIScrollView()
