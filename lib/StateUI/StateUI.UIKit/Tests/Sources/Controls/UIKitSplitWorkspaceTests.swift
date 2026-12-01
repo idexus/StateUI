@@ -68,4 +68,51 @@ final class UIKitSplitWorkspaceTests: XCTestCase {
         XCTAssertFalse(one.isHidden || one.superview?.isHidden == true)
         XCTAssertEqual(one.windowMoves, moves, "never out of its window")
     }
+
+    /// A tab is dragged as UIKit's own drag and drop: no pan of its own, a drag carrying nothing another view takes,
+    /// over a surface taking its own parts. Taken away, the drag writes nothing; let go where the workspace takes it,
+    /// it moves the tab with one write.
+    func testATabIsDraggedAsUIKitsOwnDragAndDropAndOneTakenAwayWritesNothing() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one, .two]), .group([.three]))))
+        var writes = 0
+        layout.storage.keep = { _ in writes += 1 }
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Rectangle() } }.id("workspace")
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        host.layOut()
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let surface = try XCTUnwrap((owner.native as? UIKitElement)?.view)
+        XCTAssertTrue(surface.interactions.contains { $0 is UIDropInteraction }, "the surface takes its parts")
+        let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token)
+            .flatMap(SplitWorkspaceArrangement.init(memberValue:)))
+        guard case .branch(let columns) = arrangement.root, case .group(let left) = columns.children[0].content,
+              case .group(let right) = columns.children[1].content else { return XCTFail("two groups side by side") }
+        let tab = try XCTUnwrap(owner.children.first { $0.id == left.tabs.first })
+        let native = try XCTUnwrap(tab.native as? UIKitElement)
+        XCTAssertFalse(native.listening?.hearing.contains(.drags) ?? false, "no pan of its own")
+        let source = try XCTUnwrap(native.dragAndDrop)
+        XCTAssertTrue(source.carriesPart)
+
+        let plan = try XCTUnwrap(owner.splitPresentation?.surface)
+        let place = try XCTUnwrap(plan.places[tab.id]), panel = try XCTUnwrap(plan.groups[right.node])
+        let tabView = try XCTUnwrap(native.view)
+        let start = tabView.convert(CGPoint(x: 8, y: 8), to: nil)
+        let over = CGPoint(x: start.x + panel.x + panel.width / 2 - (place.x + 8), y: start.y + panel.y + panel.height / 2 - (place.y + 8))
+        let first = layout.wrappedValue.tabs(in: left.node).first?.id
+        source.partBegan(at: start)
+        source.partMoved(to: over)
+        source.partEnded(taken: false)
+        host.runtime.pump.turn()
+        XCTAssertEqual(writes, 0, "taken away, the drag writes nothing")
+        XCTAssertEqual(layout.wrappedValue.tabs(in: left.node).first?.id, first, "and the tab stands where it stood")
+
+        source.partBegan(at: start)
+        source.partMoved(to: over)
+        source.partEnded(taken: true)
+        host.runtime.pump.turn()
+        XCTAssertEqual(writes, 1, "let go where the workspace takes it, one write")
+        XCTAssertEqual(layout.wrappedValue.tabs(in: right.node).map(\.item), [.three, .one])
+    }
 }

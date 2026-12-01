@@ -68,6 +68,9 @@ final class UIKitDriver: HostDriver {
     /// The press a finger holds down between the acts that put it down, drag it and lift it.
     var press: (pan: DrivenPan, dragging: Bool)?
 
+    /// A part its workspace carries, held by the driver: its mount and where the press began.
+    var heldPart: (mount: UInt64, start: Point)?
+
     var register: HostRegister { UIKitRealization.register }
 
     func start(
@@ -418,6 +421,21 @@ final class UIKitDriver: HostDriver {
             try touch(element) { listening, view in Self.pinch(listening, on: view, by: scale, at: share) }
         case (.rotate(let degrees, _), _):
             try touch(element) { listening, view in Self.rotate(listening, on: view, by: degrees) }
+        // A part its workspace carries: its drag and drop's way, told as the session tells it, step by step.
+        case (.pressDown(let point), _) where (element.native as? UIKitElement)?.dragAndDrop?.carriesPart == true:
+            heldPart = (element.mount, point)
+            (element.native as? UIKitElement)?.dragAndDrop?.dragged(.began, x: 0, y: 0, from: point)
+        case (.drag(let point), _) where heldPart?.mount == element.mount:
+            let start = heldPart?.start ?? .zero
+            (element.native as? UIKitElement)?.dragAndDrop?.dragged(.changed, x: point.x - start.x, y: point.y - start.y, from: start)
+        case (.lift(let point), _) where heldPart?.mount == element.mount:
+            let start = heldPart?.start ?? .zero
+            heldPart = nil
+            (element.native as? UIKitElement)?.dragAndDrop?.dragged(.ended, x: point.x - start.x, y: point.y - start.y, from: start)
+        case (.cancelPress, _) where heldPart?.mount == element.mount:
+            let start = heldPart?.start ?? .zero
+            heldPart = nil
+            (element.native as? UIKitElement)?.dragAndDrop?.dragged(.cancelled, x: 0, y: 0, from: start)
         case (.pressDown(let point), _): try touch(element) { listening, view in pressDown(listening, on: view, at: point) }
         case (.drag(let point), _): try touch(element) { listening, _ in drag(listening, to: point) }
         case (.lift(let point), _): try touch(element) { listening, _ in lift(listening, at: point) }

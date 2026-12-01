@@ -22,7 +22,7 @@ extension UIKitRegistrations {
         // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
         // places its panes.
         // Design: docs/design/host/workspace.md#one-element-many-places
-        registry.add(SplitWorkspaceContract.self, create: { _ in UIKitSplitView() }) { surface in
+        registry.add(SplitWorkspaceContract.self, create: { _ in UIKitSplitView(takingParts: ()) }) { surface in
             surface.applies(LayoutMembers.workspaceMembers) { view, _ in
                 view.forgetMeasurements()
                 view.setNeedsLayout()

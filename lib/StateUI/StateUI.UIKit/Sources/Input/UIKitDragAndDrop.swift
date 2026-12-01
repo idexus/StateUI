@@ -10,7 +10,8 @@ import UniformTypeIdentifiers
 /// One view's drags, as UIKit's own interactions: a drag interaction - turned on, as an iPhone leaves it off - carrying
 /// the view's words as a string, and a drop interaction taking a drag of words, or of files from the system, copied
 /// where the application keeps them. Each tells the host layer what it heard (`HeardInput`), which tells the element
-/// by its rules.
+/// by its rules. A part its workspace carries is dragged the same way, carrying nothing another view takes, its way
+/// told as a press dragged.
 /// Design: docs/design/platforms/uikit/input.md#a-drag-between-views
 @MainActor
 final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInteractionDelegate {
@@ -22,21 +23,30 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     /// What a drag of the view carries and whether it takes drops, as it stands.
     private(set) var offered = DragAndDropOffer.none
 
+    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    private(set) var carriesPart = false
+
+    /// Where the drag of a part began, in the window and in the view, and where it stands now, in the window.
+    private var began: (window: CGPoint, view: Point)?
+    private var now = CGPoint.zero
+
     init(view: UIView, heard: @escaping (HeardInput) -> Void) {
         self.view = view
         self.heard = heard
     }
 
     /// Puts on the view the interactions `offered` asks for, and takes away those it no longer does.
-    func offer(_ offered: DragAndDropOffer) {
+    func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false) {
         guard let view else { return }
         self.offered = offered
-        if offered.words != nil, drag == nil {
+        self.carriesPart = carriesPart
+        let drags = offered.words != nil || carriesPart
+        if drags, drag == nil {
             let interaction = UIDragInteraction(delegate: self)
             interaction.isEnabled = true
             view.addInteraction(interaction)
             drag = interaction
-        } else if offered.words == nil, let interaction = drag {
+        } else if !drags, let interaction = drag {
             view.removeInteraction(interaction)
             drag = nil
         }
@@ -55,6 +65,9 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
         offer(.none)
     }
 
+    /// The kind a part's drag carries: nothing another view takes, the drag's own in this process.
+    static let partKind = "org.stateui.workspace-part"
+
     /// What the view hears of a drag, told as UIKit's interactions tell it.
     func hearForTesting(_ input: HeardInput) {
         heard(input)
@@ -63,16 +76,60 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     // MARK: - The drag of the view
 
     func dragInteraction(_ interaction: UIDragInteraction, itemsForBeginning session: any UIDragSession) -> [UIDragItem] {
+        if carriesPart {
+            let item = UIDragItem(itemProvider: NSItemProvider())
+            item.localObject = Self.partKind
+            session.localContext = view
+            return [item]
+        }
         guard let words = offered.words else { return [] }
         return [UIDragItem(itemProvider: NSItemProvider(object: words as NSString))]
     }
 
     func dragInteraction(_ interaction: UIDragInteraction, sessionWillBegin session: any UIDragSession) {
-        heard(.dragStarted)
+        guard carriesPart else { return heard(.dragStarted) }
+        guard let window = view?.window else { return }
+        partBegan(at: session.location(in: window))
+    }
+
+    func dragInteraction(_ interaction: UIDragInteraction, sessionDidMove session: any UIDragSession) {
+        guard carriesPart, let window = view?.window else { return }
+        partMoved(to: session.location(in: window))
     }
 
     func dragInteraction(_ interaction: UIDragInteraction, session: any UIDragSession, didEndWith operation: UIDropOperation) {
-        heard(.dragEnded)
+        guard carriesPart else { return heard(.dragEnded) }
+        partEnded(taken: operation == .move)
+    }
+
+    /// A part's drag began at `start`, in the window.
+    func partBegan(at start: CGPoint) {
+        guard let view else { return }
+        let local = view.convert(start, from: nil)
+        began = (start, Point(x: Double(local.x), y: Double(local.y)))
+        now = start
+        dragged(.began, x: 0, y: 0, from: began?.view ?? .zero)
+    }
+
+    /// A part's drag stands at `point`, in the window.
+    func partMoved(to point: CGPoint) {
+        guard let began else { return }
+        now = point
+        dragged(.changed, x: Double(point.x - began.window.x), y: Double(point.y - began.window.y), from: began.view)
+    }
+
+    /// A part let go where it stands: where its workspace took it, the drag ends there; anywhere else, or taken away,
+    /// it is cancelled.
+    func partEnded(taken: Bool) {
+        guard let began else { return }
+        self.began = nil
+        dragged(taken ? .ended : .cancelled, x: Double(now.x - began.window.x), y: Double(now.y - began.window.y),
+                from: began.view)
+    }
+
+    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
+    func dragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
+        heard(.drag(phase, x: x, y: y, from: from))
     }
 
     // MARK: - A drag over the view
