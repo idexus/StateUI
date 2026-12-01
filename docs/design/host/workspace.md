@@ -75,7 +75,21 @@ layer a slot's sizing key is its node; at the boundary it is always a
 The hand carries a tab from its place in a header, or a whole group from the
 header's strip. The tab's own view asks for the drag; the host hands the drag
 to the workspace's presentation, which knows the tab and its group from the
-arrangement. `SplitWorkspaceDrop` names the destination under the hand: a
+arrangement.
+
+The drag is the platform's own drag and drop, so the tab's picture follows the
+pointer or the finger - on a touch screen after a long press, as every drag
+between views starts there. `MountedElement.isCarriedByWorkspace` names the
+parts it applies to: a workspace's child that hears drags, but for a divider,
+which resizes. A host gives such a part no drag of its own press; its native
+session carries the part's kind alone - nothing an editor it passes over could
+take - and only the part's own workspace surface takes it, in the same window.
+The host tells the session's way as a press dragged - begun where the part was
+pressed, how far it has come in the window, let go where the surface took it or
+cancelled anywhere else - so the carry below reads one road on every host. A
+source that hears its own movement (AppKit, UIKit) tells it; elsewhere the
+surface's target tells where the part stands over it (GTK, WinUI, Android, the
+Web). Design of each: the platform's input note, a drag between views. `SplitWorkspaceDrop` names the destination under the hand: a
 divider between two panels, a position before a tab over a header, a panel's
 edge within a quarter of its size, or its middle. Right-to-left reading swaps
 the start and end edges.

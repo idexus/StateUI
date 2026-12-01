@@ -173,7 +173,9 @@ struct Studio: View {
 }
 ```
 
-The hand can carry a tab to another panel: over a header it goes before the
+The hand can carry a tab to another panel, by the platform's own drag and
+drop: the tab's picture follows the pointer or the finger - on a touch screen
+after a long press. Over a header it goes before the
 tab under it, over a panel's middle it joins that panel, near a panel's edge
 it splits the panel there, and over a divider it stands between the two
 panels beside it. A carried group header takes the whole group. While the
