@@ -16,6 +16,25 @@ extension GTKDriver {
         if let button = view as? GTKButtonView, case .pressDown = act { pressButton(button, act) }
         if let button = view as? GTKButtonView, case .lift = act { pressButton(button, act) }
         if let button = view as? GTKButtonView, case .cancelPress = act { pressButton(button, act) }
+        // A part its workspace carries: its drag and drop's way, told as the target tells it, step by step.
+        if let part = view.dragAndDrop, part.carriesPart {
+            switch act {
+            case .pressDown(let point):
+                pressed.at = point
+                part.dragged(.began, x: 0, y: 0, from: point)
+                return true
+            case .drag(let point):
+                part.dragged(.changed, x: point.x - pressed.at.x, y: point.y - pressed.at.y, from: pressed.at)
+                return true
+            case .lift(let point):
+                part.dragged(.ended, x: point.x - pressed.at.x, y: point.y - pressed.at.y, from: pressed.at)
+                return true
+            case .cancelPress:
+                part.dragged(.cancelled, x: 0, y: 0, from: pressed.at)
+                return true
+            default: break
+            }
+        }
         // A view that hears no hand - an axis of keyframes alone - holds no drag of the host's: a sweep reaches nothing.
         if case .sweep = act, !view.hearing.contains(.hand) { return true }
         guard let listening = view.listening else { return view is GTKButtonView && ["pressDown", "lift",

@@ -7,7 +7,9 @@ import CStateUIGTK
 
 /// One view's drags, as GTK's own controllers: a drag source carrying the view's words as UTF-8 text, and a drop
 /// target taking a string - and a list of files where the view takes files - each telling the host layer what it
-/// heard (`HeardInput`) by the view's number.
+/// heard (`HeardInput`) by the view's number. A part its workspace carries is dragged the same way, its picture the
+/// widget as it shows, carrying nothing another view takes: the workspace's own target tells its way, as a press
+/// dragged.
 /// Design: docs/design/platforms/gtk/input.md#a-drag-between-views
 @MainActor
 final class GTKDragAndDrop {
@@ -19,6 +21,20 @@ final class GTKDragAndDrop {
     /// What a drag of the view carries and what it takes, as it stands.
     private(set) var offered = DragAndDropOffer.none
 
+    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    private(set) var carriesPart = false
+
+    /// The kind a part's drag carries: nothing another view takes, the drag's own in this process.
+    nonisolated static let partFormat = "application/x-stateui-workspace-part"
+
+    /// The part whose drag is under way, its workspace's target telling its way.
+    private(set) static var carried: GTKDragAndDrop?
+
+    /// Where the part's drag began, in its widget and in its workspace's, and where it stands, in its workspace's.
+    private var from = Point.zero
+    private var start: Point?
+    private var at = Point.zero
+
     /// What hears what the view heard of a drag.
     var heard: ((HeardInput) -> Void)?
 
@@ -28,16 +44,17 @@ final class GTKDragAndDrop {
     }
 
     /// Puts on the view the controllers `offered` asks for, and takes away those it no longer does.
-    func offer(_ offered: DragAndDropOffer) {
-        let before = self.offered
+    func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false) {
+        let before = self.offered, turned = carriesPart != self.carriesPart
         self.offered = offered
-        if (offered.words != nil) != (source != nil) {
+        self.carriesPart = carriesPart
+        let drags = offered.words != nil || carriesPart
+        if drags != (source != nil) || (drags && turned) {
             if let source {
                 GTKControllers.takeOff(source, from: widget)
                 self.source = nil
-            } else {
-                source = makeSource()
             }
+            if drags { source = makeSource() }
         }
         guard offered.takesWords != before.takesWords || offered.takesFiles != before.takesFiles else { return }
         if let target {
@@ -54,10 +71,20 @@ final class GTKDragAndDrop {
     /// The drag source: what it carries asked as it prepares, its start and its end told.
     private func makeSource() -> OpaquePointer {
         let source = gtk_drag_source_new()!
-        gtk_drag_source_set_actions(source, GDK_ACTION_COPY)
+        gtk_drag_source_set_actions(source, carriesPart ? GDK_ACTION_MOVE : GDK_ACTION_COPY)
         let prepare: @convention(c) (UnsafeMutableRawPointer?, Double, Double, gpointer?) -> UnsafeMutablePointer<GdkContentProvider>? = {
-            _, _, _, data in
-            let words = MainActor.assumeIsolated { GTKView.find(viewNumber(data))?.dragAndDrop?.offered.words }
+            source, x, y, data in
+            let sourceAddress = Int(bitPattern: source)
+            let (part, words) = MainActor.assumeIsolated { () -> (Bool, String?) in
+                guard let drags = GTKView.find(viewNumber(data))?.dragAndDrop else { return (false, nil) }
+                if drags.carriesPart { drags.preparePart(OpaquePointer(bitPattern: sourceAddress), at: Point(x: x, y: y)) }
+                return (drags.carriesPart, drags.offered.words)
+            }
+            if part {
+                let bytes = g_bytes_new(nil, 0)
+                defer { g_bytes_unref(bytes) }
+                return gdk_content_provider_new_for_bytes(GTKDragAndDrop.partFormat, bytes)
+            }
             guard let words else { return nil }
             let bytes = Array(words.utf8).withUnsafeBytes { g_bytes_new($0.baseAddress, gsize($0.count)) }
             defer { g_bytes_unref(bytes) }
@@ -68,17 +95,78 @@ final class GTKDragAndDrop {
             UnsafeMutableRawPointer(bitPattern: Int(number)), nil, GConnectFlags(rawValue: 0))
         connectSignal(UnsafeMutableRawPointer(source), "drag-begin", number: number) {
             (_: UnsafeMutableRawPointer?, _: UnsafeMutableRawPointer?, data) in
-            MainActor.assumeIsolated { GTKView.find(viewNumber(data))?.dragAndDrop?.heard?(.dragStarted) }
+            MainActor.assumeIsolated {
+                guard let drags = GTKView.find(viewNumber(data))?.dragAndDrop else { return }
+                if drags.carriesPart { drags.dragged(.began, x: 0, y: 0, from: drags.from) } else { drags.heard?(.dragStarted) }
+            }
         }
         let ended: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Int32, gpointer?) -> Void = {
             _, _, _, data in
-            MainActor.assumeIsolated { GTKView.find(viewNumber(data))?.dragAndDrop?.heard?(.dragEnded) }
+            MainActor.assumeIsolated {
+                guard let drags = GTKView.find(viewNumber(data))?.dragAndDrop else { return }
+                // A part no target took - let go anywhere else, or taken away - is cancelled.
+                if drags.carriesPart { drags.partEnded(taken: false) } else { drags.heard?(.dragEnded) }
+            }
         }
         g_signal_connect_data(
             UnsafeMutableRawPointer(source), "drag-end", unsafeBitCast(ended, to: GCallback.self),
             UnsafeMutableRawPointer(bitPattern: Int(number)), nil, GConnectFlags(rawValue: 0))
         gtk_widget_add_controller(widget, source)
         return source
+    }
+
+    /// A part's drag prepared at `point` of its widget: the drag under way, its picture the widget as it shows, held
+    /// where the press is.
+    func preparePart(_ source: OpaquePointer?, at point: Point) {
+        from = point
+        start = nil
+        at = .zero
+        Self.carried = self
+        guard let source, let picture = gtk_widget_paintable_new(widget) else { return }
+        gtk_drag_source_set_icon(source, picture, Int32(point.x), Int32(point.y))
+        g_object_unref(UnsafeMutableRawPointer(picture))
+    }
+
+    /// Whether the part stands in `workspace`, whose target takes it.
+    func belongs(to workspace: GTKWidget) -> Bool {
+        gtk_widget_is_ancestor(widget, workspace) != 0
+    }
+
+    /// The part's drag stands at `point` of `workspace`'s widget.
+    func partMoved(to point: Point, over workspace: GTKWidget) {
+        let start = start ?? located(from, in: workspace)
+        self.start = start
+        at = point
+        dragged(.changed, x: point.x - start.x, y: point.y - start.y, from: from)
+    }
+
+    /// The part's drag left its workspace: it stands over no place it could land.
+    func partLeft() {
+        guard let start else { return }
+        at = Point(x: start.x - 100_000, y: start.y - 100_000)
+        dragged(.changed, x: at.x - start.x, y: at.y - start.y, from: from)
+    }
+
+    /// The part let go where it stands: taken by its workspace, the drag ends there; anywhere else, or taken away,
+    /// it is cancelled. Told once.
+    func partEnded(taken: Bool) {
+        guard Self.carried === self else { return }
+        Self.carried = nil
+        let start = start ?? at
+        self.start = nil
+        dragged(taken ? .ended : .cancelled, x: at.x - start.x, y: at.y - start.y, from: from)
+    }
+
+    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
+    func dragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
+        heard?(.drag(phase, x: x, y: y, from: from))
+    }
+
+    /// `point` of the part's widget, in `workspace`'s.
+    private func located(_ point: Point, in workspace: GTKWidget) -> Point {
+        var mine = graphene_point_t(x: Float(point.x), y: Float(point.y)), theirs = graphene_point_t()
+        guard gtk_widget_compute_point(widget, workspace, &mine, &theirs) != 0 else { return point }
+        return Point(x: Double(theirs.x), y: Double(theirs.y))
     }
 
     /// The drop target: a string where the view takes words, a list of files where it takes files.

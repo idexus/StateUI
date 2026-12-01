@@ -14,8 +14,11 @@ extension GTKElement {
             return element.hear(heard, in: host.runtime)
         }
         view.handSpace = { [weak self] in (self?.element.handSpace?.native as? GTKElement)?.view?.widget }
+        // A part its workspace carries is dragged as GTK's own drag and drop, the widget's picture under the pointer.
+        let carried = element.isCarriedByWorkspace
         view.hear(
-            element.hearing, longPressAfter: element.longPressDuration, countingRuns: (element.number(.tapCount) ?? 1) > 1, heard)
-        view.offer(element.dragAndDropOffer) { _ = heard($0) }
+            carried ? element.hearing.subtracting([.drags]) : element.hearing, longPressAfter: element.longPressDuration,
+            countingRuns: (element.number(.tapCount) ?? 1) > 1, heard)
+        view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
     }
 }
