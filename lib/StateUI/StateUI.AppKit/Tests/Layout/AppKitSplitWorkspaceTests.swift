@@ -307,7 +307,8 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
     }
 
     func testTheEditorKeepsItsViewThroughARotationAMaximizationAndARestore() throws {
-        let layout = State(wrappedValue: Self.studioVariants()), texts = State(wrappedValue: ["A", "B"])
+        let note = String(repeating: "A line of the note\n", count: 200)
+        let layout = State(wrappedValue: Self.studioVariants()), texts = State(wrappedValue: [note, "B"])
         var writes = 0
         layout.storage.keep = { _ in writes += 1 }
         let host = running(layout, texts: texts, reducesMotion: false, fills: true)
@@ -315,7 +316,21 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         host.runtime.pump.turn()
         XCTAssertNotNil(host.viewForTesting(id: .named("workspace")) as? AppKitSplitView)
         settle(host, size: NSSize(width: 1000, height: 600))
-        let editor = try XCTUnwrap(host.viewForTesting(id: .named("editor-1")))
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("editor-1")) as? AppKitTextEditorView)
+        let window = try XCTUnwrap(editor.window)
+        let selection = NSRange(location: 40, length: 5)
+        func focus() {
+            XCTAssertTrue(window.makeFirstResponder(editor.textView))
+            editor.textView.setSelectedRange(selection)
+            editor.scrollView.contentView.scroll(to: NSPoint(x: 0, y: 120))
+            editor.scrollView.reflectScrolledClipView(editor.scrollView.contentView)
+        }
+        func holds(_ step: String) {
+            XCTAssertIdentical(window.firstResponder, editor.textView, "\(step): the editor keeps the focus")
+            XCTAssertEqual(editor.textView.selectedRange(), selection, "\(step): and its selection")
+            XCTAssertEqual(editor.scrollView.contentView.bounds.origin.y, 120, accuracy: 0.5, "\(step): and its scroll")
+        }
+        focus()
         let probe = try XCTUnwrap(host.viewForTesting(id: .named("probe-doc1")) as? WorkspaceProbeView)
         let side = try XCTUnwrap(host.viewForTesting(id: .named("probe-tool3")) as? WorkspaceProbeView)
         let moves = (probe.windowMoves, side.windowMoves)
@@ -323,6 +338,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
 
         settle(host, size: NSSize(width: 600, height: 1000))
         XCTAssertEqual(layout.wrappedValue.variant, .portrait)
+        holds("turned tall")
         XCTAssertEqual(writes, 1, "one write for the crossing")
         XCTAssertEqual(layout.wrappedValue.revision, revision, "and no edit")
         settle(host, size: NSSize(width: 600, height: 1000))
@@ -334,16 +350,54 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         settle(host, size: NSSize(width: 1000, height: 600))
         XCTAssertEqual(layout.wrappedValue.variant, .landscape)
         XCTAssertFalse(side.isHiddenOrHasHiddenAncestor, "and shows again where the wide tree places it")
+        holds("turned wide")
         let d1 = try XCTUnwrap(layout.wrappedValue.openTabs.first { $0.item == .document(1) }?.id)
         try layout.wrappedValue.maximize(d1)
         settle(host, size: NSSize(width: 1000, height: 600))
         XCTAssertTrue(side.isHiddenOrHasHiddenAncestor, "a maximized editor covers the whole workspace")
+        holds("maximized")
         try layout.wrappedValue.restore(d1)
         settle(host, size: NSSize(width: 1000, height: 600))
         XCTAssertFalse(side.isHiddenOrHasHiddenAncestor)
+        holds("restored")
+
+        let t3 = try XCTUnwrap(layout.wrappedValue.openTabs.first { $0.item == .tool(3) }?.id)
+        try layout.wrappedValue.maximize(t3)
+        settle(host, size: NSSize(width: 1000, height: 600))
+        XCTAssertTrue(editor.isHiddenOrHasHiddenAncestor, "a tool filling the workspace covers the editor")
+        XCTAssertNotIdentical(window.firstResponder, editor.textView, "a covered editor gives up the focus")
+        try layout.wrappedValue.restore(t3)
+        settle(host, size: NSSize(width: 1000, height: 600))
         XCTAssertIdentical(host.viewForTesting(id: .named("editor-1")), editor, "one editor through it all")
         XCTAssertEqual(probe.windowMoves, moves.0, "never out of its window")
         XCTAssertEqual(side.windowMoves, moves.1)
+    }
+
+    func testAClosedTabReleasesItsContent() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        let host = running(layout, texts: texts)
+        defer { host.finish() }
+        weak var editor: NSView?, probe: NSView?
+        let second = try autoreleasepool { () throws -> SplitTabID in
+            _ = try arrange(host)
+            let docs = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0]
+            let second = layout.wrappedValue.tabs(in: docs)[1].id
+            try layout.wrappedValue.select(second)
+            _ = try arrange(host)
+            editor = host.viewForTesting(id: .named("editor-2"))
+            probe = host.viewForTesting(id: .named("probe-doc2"))
+            return second
+        }
+        XCTAssertNotNil(editor)
+        XCTAssertNotNil(probe)
+
+        try autoreleasepool {
+            try layout.wrappedValue.close(.tab(second))
+            _ = try arrange(host)
+            host.runtime.pump.turn()
+        }
+        XCTAssertNil(editor, "a closed tab's editor is released")
+        XCTAssertNil(probe, "and every view of its content")
     }
 
     func testShownContentKeepsItsNativeViewThroughEditsSelectionAndANewGroup() throws {
