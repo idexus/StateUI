@@ -15,6 +15,33 @@ final class WebLeaveTests: XCTestCase {
         WebTestLoop.started
     }
 
+    /// A child leaving its layout moves none of the children after it: each stays the DOM element it was, where it
+    /// was - an element moved is taken out and put back, which reloads a frame and drops what was selected in it.
+    func testAChildLeavingMovesNoneOfTheChildrenAfterIt() throws {
+        WebRuntime.shared?.finish()
+        let shows = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            VStack {
+                if shows.wrappedValue { Text("leaving").id("leaving") }
+                Text("staying").id("staying")
+                Text("last").id("last")
+            }
+        }
+        defer { host.finish() }
+        host.step()
+        let staying = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("staying"))?.native as? WebElement)?.view)
+        try WebBrowser.run("""
+            window.stateuiMoves = 0; const watched = e;
+            new MutationObserver((records) => { for (const record of records) for (const gone of record.removedNodes)
+              if (gone === watched || gone.contains(watched)) window.stateuiMoves += 1; })
+              .observe(watched.parentNode, { childList: true });
+            """, on: staying.node)
+        shows.wrappedValue = false
+        for _ in 0..<5 { host.step() }
+        XCTAssertNil(host.runtime.tree.root?.first(id: .named("leaving")), "the child left")
+        XCTAssertEqual(try WebBrowser.number("window.stateuiMoves", on: staying.node), 0, "the child after it never moved")
+    }
+
     /// Every element shown and taken away twice leaves the host holding as many views as the first time.
     func testEveryElementsViewIsLetGoOfEachTimeItLeaves() throws {
         XCTAssertEqual(try LeavingWalk.outlived(on: WebDriver()), [])
