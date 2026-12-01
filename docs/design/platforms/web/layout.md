@@ -40,6 +40,12 @@ beyond the available room. Frames inside those viewports are physical. The
 child retains its reading direction and the right-to-left viewport opens at
 its aligned edge.
 
+A pane the arrangement has no place for stands `hidden`, which takes its
+boxes away, and a view under it would measure nothing - a tab or a panel's
+tools hidden for want of room would never stand again. A view's own size is
+read with every hidden holder above it shown for the read alone, as each
+toolkit measures a view whatever its holder shows.
+
 An adjustable divider participates in the page's keyboard focus order. Its
 DOM element has the separator role, names the pane it controls, and exposes
 its orientation, value and limits to assistive technology. A custom drawing
