@@ -13,6 +13,7 @@ final class AndroidSplitWorkspaceTests: XCTestCase {
     static var allTests: [(String, (AndroidSplitWorkspaceTests) -> () throws -> Void)] {
         [
             ("testATabIsDraggedAsAndroidsOwnDragAndDropAndOneTakenAwayWritesNothing", testATabIsDraggedAsAndroidsOwnDragAndDropAndOneTakenAwayWritesNothing),
+            ("testAFieldInATabIsTheKindThatRefusesAPartsDrag", testAFieldInATabIsTheKindThatRefusesAPartsDrag),
         ]
     }
 
@@ -61,6 +62,23 @@ final class AndroidSplitWorkspaceTests: XCTestCase {
             host.layOut()
             XCTAssertEqual(layout.wrappedValue.revision, revision + 1, "let go where the workspace takes it, one write")
             XCTAssertEqual(layout.wrappedValue.tabs(in: right.node).map(\.item), [.three, .one], "the tab joins the other")
+        }
+    }
+
+    /// A field in a tab is the host's own kind, which refuses a part's drag: carried over a note, a tab lands where
+    /// its workspace shows, never as words in the note. Android makes no drag event a test could hand the field.
+    func testAFieldInATabIsTheKindThatRefusesAPartsDrag() throws {
+        try onMainActor {
+            let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one]), .group([.two]))))
+            let words = State(wrappedValue: "# Studio")
+            let host = AndroidRuntime.running {
+                SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { TextEditor(words.projectedValue) } }
+            }
+            host.layOut()
+            let field = try XCTUnwrap(host.runtime.tree.root?.first(type: TextEditorContract.nodeType))
+            let view = try XCTUnwrap((field.native as? AndroidElement)?.view)
+            let refusing = Java.findClass("stateui/android/StateUITextInput")
+            XCTAssertTrue(Java.frame { Java.jni.IsInstanceOf(Java.env, view.reference, refusing) != 0 })
         }
     }
 }

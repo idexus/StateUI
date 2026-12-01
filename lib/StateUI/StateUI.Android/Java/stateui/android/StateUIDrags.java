@@ -81,10 +81,8 @@ final class StateUIDrags {
             View part = carriedView.get();
             boolean mine = carried != 0 && part != null && within(part, surface);
             switch (event.getAction()) {
-                case DragEvent.ACTION_DRAG_STARTED: {
-                    ClipDescription kind = event.getClipDescription();
-                    return mine && kind != null && kind.hasMimeType(PART);
-                }
+                case DragEvent.ACTION_DRAG_STARTED:
+                    return mine && carriesPart(event.getClipDescription());
                 case DragEvent.ACTION_DRAG_LOCATION:
                 case DragEvent.ACTION_DROP: {
                     if (!mine) return false;
@@ -113,9 +111,14 @@ final class StateUIDrags {
         return view.startDragAndDrop(carried, new View.DragShadowBuilder(view), number, 0);
     }
 
-    /** Whether a drag holds documents: anything but plain text. */
+    /** Whether a drag carries a part of a workspace, which only its workspace takes. */
+    static boolean carriesPart(ClipDescription carried) {
+        return carried != null && carried.hasMimeType(PART);
+    }
+
+    /** Whether a drag holds documents: anything but plain text or a part. */
     private static boolean documents(ClipDescription carried) {
-        if (carried == null) return false;
+        if (carried == null || carriesPart(carried)) return false;
         for (int index = 0; index < carried.getMimeTypeCount(); index++) {
             if (!ClipDescription.MIMETYPE_TEXT_PLAIN.equals(carried.getMimeType(index))) return true;
         }

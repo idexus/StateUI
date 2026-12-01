@@ -63,7 +63,7 @@ final class AndroidTextInputView: AndroidTextualView {
 
     init(_ kind: Kind = .field) {
         self.kind = kind
-        super.init { _ in Java.new(JavaAPI.editText, JavaAPI.newEditText, .object(AndroidRuntime.context)) }
+        super.init { _ in Java.new(JavaAPI.textInput, JavaAPI.newTextInput, .object(AndroidRuntime.context)) }
         applyInputType()
         switch kind {
         case .field, .search:

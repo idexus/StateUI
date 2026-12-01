@@ -82,8 +82,9 @@ pointer or the finger - on a touch screen after a long press, as every drag
 between views starts there. `MountedElement.isCarriedByWorkspace` names the
 parts it applies to: a workspace's child that hears drags, but for a divider,
 which resizes. A host gives such a part no drag of its own press; its native
-session carries the part's kind alone - nothing an editor it passes over could
-take - and only the part's own workspace surface takes it, in the same window.
+session carries the part's kind alone - nothing an editor it passes over takes,
+and a field that takes every drag refuses that kind (Android's) - and only the
+part's own workspace surface takes it, in the same window.
 The host tells the session's way as a press dragged - begun where the part was
 pressed, how far it has come in the window, let go where the surface took it or
 cancelled anywhere else - so the carry below reads one road on every host. A

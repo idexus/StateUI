@@ -181,7 +181,8 @@ enum JavaAPI {
     static let newButton = Java.method(button, "<init>", "(Landroid/content/Context;)V")
 
     static let editText = Java.findClass("android/widget/EditText")
-    static let newEditText = Java.method(editText, "<init>", "(Landroid/content/Context;)V")
+    static let textInput = Java.findClass("stateui/android/StateUITextInput")
+    static let newTextInput = Java.method(textInput, "<init>", "(Landroid/content/Context;)V")
     static let setSelection = Java.method(editText, "setSelection", "(II)V")
     static let getTextLayout = Java.method(textView, "getLayout", "()Landroid/text/Layout;")
     static let textLayout = Java.findClass("android/text/Layout")
