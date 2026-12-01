@@ -330,8 +330,10 @@ STATEUI_WEB(launch_address) void stateui_web_launch_address(const char *address,
 /// words, 5 dropped files - the words, or the files as `file_words` says them, read by `drag_words`, their length,
 /// then `copy_read`.
 STATEUI_WEB(offer_drag) void stateui_web_offer_drag(
-    int32_t element, const char *words, int32_t length, int32_t draggable, int32_t takes, int32_t files,
+    int32_t element, const char *words, int32_t length, int32_t draggable, int32_t takes, int32_t files, int32_t part,
     int32_t listener);
+/// The element, a workspace's surface, takes a part of its own dragged over it: `offer_drag`'s part, told its way.
+STATEUI_WEB(take_parts) void stateui_web_take_parts(int32_t element);
 STATEUI_WEB(drag_words) int32_t stateui_web_drag_words(void);
 
 /// The local day and time of day into `into`: year, month, day, hour, minute, second, millisecond.

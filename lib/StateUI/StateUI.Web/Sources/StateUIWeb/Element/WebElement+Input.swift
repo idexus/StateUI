@@ -11,7 +11,8 @@ extension WebElement {
     /// Listens for what the element asks to hear, once for each kind; a kind it stops asking for is heard and let go.
     func listenForTheUser() {
         guard let view else { return }
-        let hearing = element.hearing
+        // A part its workspace carries is dragged as the browser's own drag and drop, its picture under the pointer.
+        let hearing = element.isCarriedByWorkspace ? element.hearing.subtracting([.drags]) : element.hearing
         if hearing.contains(.taps), !listening.contains(.taps) {
             listening.insert(.taps)
             view.hearPress { [weak self] phase, at, size, byFinger in
@@ -69,7 +70,7 @@ extension WebElement {
             : hearing.isDisjoint(with: Self.presses) ? nil : "none"
         view.style("-webkit-touch-callout", hearing.contains(.hand) ? "none" : nil)
         view.isTapped = hearing.contains(.taps) && !view.isControl
-        view.offerDrag(element.dragAndDropOffer) { [weak self] heard in
+        view.offerDrag(element.dragAndDropOffer, carriesPart: element.isCarriedByWorkspace) { [weak self] heard in
             guard let self, let host else { return }
             element.hear(heard, in: host.runtime)
         }
@@ -267,7 +268,7 @@ extension WebElement {
     }
 
     private func heard(_ kind: Hearing, _ input: HeardInput) {
-        guard let host, element.hearing.contains(kind) else { return }
+        guard let host, element.hearing.contains(kind), kind != .drags || !element.isCarriedByWorkspace else { return }
         element.hear(input, in: host.runtime)
     }
 }

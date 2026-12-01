@@ -20,7 +20,7 @@ extension WebRegistrations {
         // A workspace surface places its groups' panels, headers, contents and dividers by its arrangement, as a split
         // places its panes.
         // Design: docs/design/host/workspace.md#one-element-many-places
-        registry.add(SplitWorkspaceContract.self, create: { _ in WebSplitView() }) { surface in
+        registry.add(SplitWorkspaceContract.self, create: { _ in WebSplitView(takingParts: ()) }) { surface in
             surface.applies(LayoutMembers.workspaceMembers) { view, values in
                 view.setPadding(values[PaddingElementContract.padding])
                 view.arrange()

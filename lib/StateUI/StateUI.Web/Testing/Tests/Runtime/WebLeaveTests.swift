@@ -501,7 +501,7 @@ final class WebLeaveTests: XCTestCase {
         let view = WebDOMView(tag: "div")
         defer { view.release() }
         let drag = WebRelay.listener {}
-        WebRelay.offerDrag(view.node, DragAndDropOffer(words: "note", takesWords: true), drag)
+        WebRelay.offerDrag(view.node, DragAndDropOffer(words: "note", takesWords: true), part: false, drag)
         let over = """
             const over = new DragEvent('dragover', { cancelable: true, dataTransfer: new DataTransfer() });
             over.dataTransfer.setData('text/plain', 'x');

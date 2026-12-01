@@ -78,6 +78,9 @@ final class WebDriver: HostDriver {
 
     var runtime: WebRuntime?
 
+    /// Where the press on a part its workspace carries began, while the driver holds it.
+    var heldPart: Point?
+
     /// What the host writes to its log, as the driver hears it.
     let written = WebLogLines()
 

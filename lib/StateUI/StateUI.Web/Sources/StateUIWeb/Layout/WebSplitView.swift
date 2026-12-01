@@ -16,6 +16,13 @@ final class WebSplitView: WebLayoutView {
     private var arranging = false
     private var alignmentOffset = 0.0
 
+    /// A workspace's surface: it takes its own tabs and group headers dragged over it, telling each where it stands,
+    /// and nothing else of a drag.
+    convenience init(takingParts: Void) {
+        self.init()
+        WebRelay.takeParts(node)
+    }
+
     init() {
         super.init(arrangement: .layers)
         attribute("class", "stateui-split-view")

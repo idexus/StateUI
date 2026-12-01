@@ -8,14 +8,19 @@ import CStateUIWeb
 /// A drag between views, in Swift's words: what an element offers and takes, and what its drag listener heard.
 /// Design: docs/design/platforms/web/input.md#a-drag-between-views
 extension WebRelay {
-    /// The element `element`'s drag carries `offered`'s words, and it takes drops as `offered` says; `listener`
-    /// hears it.
-    static func offerDrag(_ element: Int32, _ offered: DragAndDropOffer, _ listener: Int32) {
+    /// The element `element`'s drag carries `offered`'s words - its kind alone where it is a part its workspace
+    /// carries, `part` - and it takes drops as `offered` says; `listener` hears it.
+    static func offerDrag(_ element: Int32, _ offered: DragAndDropOffer, part: Bool, _ listener: Int32) {
         utf8(offered.words ?? "") {
             stateui_web_offer_drag(
                 element, $0, $1, offered.words == nil ? 0 : 1, offered.takesWords ? 1 : 0, offered.takesFiles ? 1 : 0,
-                listener)
+                part ? 1 : 0, listener)
         }
+    }
+
+    /// The element `element`, a workspace's surface, takes a part of its own dragged over it.
+    static func takeParts(_ element: Int32) {
+        stateui_web_take_parts(element)
     }
 
     /// What the drag listener being heard heard.
@@ -29,6 +34,10 @@ extension WebRelay {
         case 5: .filesDropped(files(in: copyRead(length: stateui_web_drag_words())).map {
             ChosenFile(address: String($0.number), name: $0.name)
         })
+        case 6...9:
+            .drag([6: GesturePhase.began, 7: .changed, 8: .ended, 9: .cancelled][Int(stateui_web_event_number(0))] ?? .cancelled,
+                  x: stateui_web_event_number(1), y: stateui_web_event_number(2),
+                  from: Point(x: stateui_web_event_number(3), y: stateui_web_event_number(4)))
         default: nil
         }
     }

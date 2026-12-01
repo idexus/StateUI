@@ -30,6 +30,17 @@ class WebDOMView {
     private var offered = DragAndDropOffer.none
     private var dragListener: Int32?
 
+    /// Whether the element is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    private(set) var carriesPart = false
+
+    /// What hears a part's drag: the browser's own, or a driver telling its way.
+    private var partHeard: (@MainActor (HeardInput) -> Void)?
+
+    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
+    func partDragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
+        partHeard?(.drag(phase, x: x, y: y, from: from))
+    }
+
     /// What runs as the element's size changes, every one, by the number it is followed under: its box drawn again,
     /// its drawing, its frame read, a scroller's waiting offset moved to, a bar's edge.
     private var sizeFollowers: [(number: Int, action: @MainActor () -> Void)] = []
@@ -142,9 +153,12 @@ class WebDOMView {
 
     /// What the element's drag carries and whether it takes drops, as last told; `action` hears each drag.
     /// Design: docs/design/platforms/web/input.md#a-drag-between-views
-    func offerDrag(_ offered: DragAndDropOffer, _ action: @escaping @MainActor (HeardInput) -> Void) {
-        guard offered != self.offered else { return }
+    func offerDrag(_ offered: DragAndDropOffer, carriesPart: Bool = false,
+                   _ action: @escaping @MainActor (HeardInput) -> Void) {
+        guard offered != self.offered || carriesPart != self.carriesPart else { return }
         self.offered = offered
+        self.carriesPart = carriesPart
+        partHeard = carriesPart ? action : nil
         if let told = dragListener {
             WebRelay.forget(told)
             listeners.removeAll { $0 == told }
@@ -152,7 +166,7 @@ class WebDOMView {
         let listener = WebRelay.listener { if let heard = WebRelay.dragHeard { action(heard) } }
         dragListener = listener
         listeners.append(listener)
-        WebRelay.offerDrag(node, offered, listener)
+        WebRelay.offerDrag(node, offered, part: carriesPart, listener)
     }
 
     /// Runs `action` whenever the element's size changes, until `stopFollowingSize` with the number it answers: one
