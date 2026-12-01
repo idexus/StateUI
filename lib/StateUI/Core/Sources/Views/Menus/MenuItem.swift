@@ -34,5 +34,9 @@ extension MenuItem {
         else { return nil }
         self.init(title)
         node.addHandlers(ClickElementContract.clicked.token, button.events[ClickElementContract.clicked.token] ?? [])
+        // Enabled as the button is, given at once or by a state: the item offers no act the button refuses.
+        let enabled = EnabledElementContract.isEnabled.token
+        node.properties[enabled] = button.properties[enabled]
+        node.driven[enabled] = button.driven[enabled]
     }
 }

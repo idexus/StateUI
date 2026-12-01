@@ -205,6 +205,29 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(saved.last, state.wrappedValue.allGroups.last, "the menu's Save acts for its own group")
     }
 
+    /// A panel's tool the application disables stands disabled in the panel's menu too, given at once or by a state:
+    /// the menu offers no act the tool refuses.
+    func testADisabledToolIsDisabledInThePanelsMenuToo() throws {
+        let state = State(F.studio())
+        let enabled = State(wrappedValue: false)
+        let patch = Renders().render(ZStack {
+            SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+                .panelToolbar { _ in
+                    Button("Save").id("save").isEnabled(false)
+                    Button("Share").id("share").isEnabled(enabled.projectedValue)
+                }
+        }.node)
+        let holder = try surface(in: patch)
+        var menus: [ElementID] = []
+        walk(try arrangement(of: holder).root) { if let menu = $0.menu { menus.append(menu) } }
+        let menu = try XCTUnwrap(holder.subtree.first { $0.id == menus.last })
+        let item = { (words: String) in
+            menu.subtree.first { $0.type == MenuItemContract.nodeType && $0.properties[.text] == .string(words) }
+        }
+        XCTAssertEqual(try XCTUnwrap(item("Save")).properties[.isEnabled], .bool(false), "a tool disabled at once")
+        XCTAssertNotNil(try XCTUnwrap(item("Share")).driven?.attachments[.isEnabled], "and one enabled by a state, its state carried")
+    }
+
     func testAnEmptyGroupShowsWhatTheWorkspaceGivesItAndTheMenuSplitsWithOneWrite() throws {
         var layout = F.studio()
         let side = layout.groups(in: layout.regions[2])[0]
