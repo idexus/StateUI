@@ -46,8 +46,21 @@ stateui doctor --host gtk --device Ubuntu
 It checks Parallels' `prlctl`, the guest and its system, Parallels Tools, the
 StateUI checkout shared with it, its user's desktop session, the guest's own
 `stateui`, and then what that `stateui` finds inside: Swift, GTK, a desktop
-session - each finding under the guest's name. The guest's `stateui` is laid
-by the first build that needs it; to lay it at once:
+session - each finding under the guest's name.
+
+An Ubuntu guest takes what the tool and the GTK host build with from its
+packages - Git, which fetches Swift packages, the libraries Swift links, and
+GTK's with their headers. In a terminal of the guest, its package lists are
+updated first, as a new guest's may be months old and name packages gone from
+the archive:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git gnupg2 libcurl4-openssl-dev libpython3-dev libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev
+```
+
+The guest's `stateui` is laid by the first build that needs it; to lay it at
+once:
 
 ```bash
 stateui guest prepare --device Ubuntu
