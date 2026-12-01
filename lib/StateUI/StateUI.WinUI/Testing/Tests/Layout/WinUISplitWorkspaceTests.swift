@@ -25,7 +25,10 @@ final class WinUISplitWorkspaceTests: XCTestCase {
             }
             let change = try XCTUnwrap(tree.root?.first(id: .named("change")))
             try driver.perform(.activate, on: change)
-            for _ in 0..<150 where count.value == 0 { driver.step() }
+            for _ in 0..<150 {
+                guard count.value == 0 else { break }
+                driver.step()
+            }
             return count.value
         }
         XCTAssertEqual(pressed, 1, "the button beside the workspace takes the press")
