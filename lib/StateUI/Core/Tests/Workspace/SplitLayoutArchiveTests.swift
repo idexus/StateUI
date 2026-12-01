@@ -212,4 +212,22 @@ final class SplitLayoutArchiveTests: XCTestCase {
         try unarchived.unarchive(wide)
         XCTAssertEqual(unarchived.variant, .portrait, "a unarchived layout shows what its room asks for")
     }
+
+    /// Which layout a value is reaches nothing outside it: two layouts declared alike are two layouts, yet equal, and
+    /// keep the same archive, the same bookmark and the same arrangement in the patch.
+    func testWhichLayoutAValueIsReachesNoArchiveBookmarkOrPatch() throws {
+        let first = Self.studio(notes: true), second = Self.studio(notes: true)
+        XCTAssertNotEqual(first.instance.number, second.instance.number, "two layouts")
+        XCTAssertEqual(first, second, "equal values")
+        XCTAssertEqual(first.archive(), second.archive(), "one archive")
+        let group = try XCTUnwrap(first.allGroups.first)
+        let mark = { (layout: Layout) in layout.selection(of: .node(group))?.bookmark(mapping: { "\($0)" }) }
+        XCTAssertEqual(mark(first), mark(second), "one bookmark")
+        let arranged = { (layout: Layout) throws -> MemberValue? in
+            let shown = ZStack { SplitWorkspace(State(wrappedValue: layout).projectedValue) { tab in SplitTab("\(tab.item)") { Text("") } } }.node
+            return try XCTUnwrap(Renders().render(shown).children.first { $0.type == SplitWorkspaceContract.nodeType })
+                .properties[.arrangement]
+        }
+        XCTAssertEqual(try arranged(first), try arranged(second), "one arrangement in the patch")
+    }
 }
