@@ -13,6 +13,52 @@ private enum Sheet: SplitItem, Hashable { case one, two, three }
 /// A tab is dragged as GTK's own drag and drop, its workspace's target telling its way.
 @MainActor
 final class GTKSplitWorkspaceTests: XCTestCase {
+    /// A tab's editor stays one native editor, its selection where the user left it, through another tab selected, a
+    /// move to another panel, a maximization and a restore.
+    func testATabsEditorStaysOneNativeEditorThroughEveryEdit() throws {
+        try onUIThread {
+            let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one, .two]), .group([.three]))))
+            let words = State(wrappedValue: "Words kept where they stand")
+            let host = GTKRuntime.running(reducesMotion: true) {
+                SplitWorkspace(layout.projectedValue) { tab in
+                    SplitTab("\(tab.item)") { TextEditor(words.projectedValue).id("editor-\(tab.item)") }
+                }
+            }
+            host.layOut()
+            @MainActor func editor() -> GTKTextEditorView? {
+                (host.runtime.tree.root?.first(id: .named("editor-one"))?.native as? GTKElement)?.view as? GTKTextEditorView
+            }
+            @MainActor func selection(_ editor: GTKTextEditorView) -> [Int32] {
+                guard let found = GTKTestHost.descendants(of: editor.widget).first(where: {
+                    GTKTestHost.holds($0, gtk_text_view_get_type())
+                }), let buffer = gtk_text_view_get_buffer(found.of(GtkTextView.self)) else { return [] }
+                var (start, end) = (GtkTextIter(), GtkTextIter())
+                _ = gtk_text_buffer_get_selection_bounds(buffer, &start, &end)
+                return [gtk_text_iter_get_offset(&start), gtk_text_iter_get_offset(&end)]
+            }
+            let one = try XCTUnwrap(editor())
+            let widget = one.widget.opaque
+            one.select(start: 6, length: 4)
+            let model = layout.wrappedValue
+            let groups = model.regions.flatMap { model.groups(in: $0) }
+            let first = model.tabs(in: groups[0])[0].id, second = model.tabs(in: groups[0])[1].id
+            @MainActor func settle(_ edit: () throws -> Void) rethrows {
+                try edit()
+                for _ in 0..<3 {
+                    host.runtime.pump.turn()
+                    host.layOut()
+                }
+            }
+            try settle { try layout.wrappedValue.select(second) }
+            try settle { try layout.wrappedValue.move(.tab(first), to: .group(groups[1])) }
+            try settle { try layout.wrappedValue.maximize(first) }
+            try settle { try layout.wrappedValue.restore(first) }
+            XCTAssertTrue(editor() === one, "one editor through it all")
+            XCTAssertEqual(one.widget.opaque, widget, "on one widget")
+            XCTAssertEqual(selection(one), [6, 10], "its selection where it was")
+        }
+    }
+
     /// No drag gesture of its own, a drag carrying nothing another view takes: taken away, it writes nothing; let go
     /// where the workspace takes it, it moves the tab with one write.
     func testATabIsDraggedAsGTKsOwnDragAndDropAndOneTakenAwayWritesNothing() throws {

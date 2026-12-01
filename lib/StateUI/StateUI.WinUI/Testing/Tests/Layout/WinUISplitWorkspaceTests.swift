@@ -4,6 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 @_spi(Host) import StateUIConformance
+import CStateUIWinUI
 import XCTest
 @testable import StateUIWinUI
 @testable import StateUIWinUIDriver
@@ -35,6 +36,49 @@ final class WinUISplitWorkspaceTests: XCTestCase {
             return count.value
         }
         XCTAssertEqual(pressed, 1, "the button beside the workspace takes the press")
+    }
+
+    /// A tab's editor stays one native editor, its selection where the user left it, through another tab selected, a
+    /// move to another panel, a maximization and a restore.
+    func testATabsEditorStaysOneNativeEditorThroughEveryEdit() throws {
+        try onUIThread {
+            let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one, .two]), .group([.three]))))
+            let words = State(wrappedValue: "Words kept where they stand")
+            let host = WinUIRuntime.running(reducesMotion: true) {
+                SplitWorkspace(layout.projectedValue) { tab in
+                    SplitTab("\(tab.item)") { TextEditor(words.projectedValue).id("editor-\(tab.item)") }
+                }
+            }
+            host.layOut()
+            @MainActor func editor() -> WinUITextEditorView? {
+                (host.runtime.tree.root?.first(id: .named("editor-one"))?.native as? WinUIElement)?.view as? WinUITextEditorView
+            }
+            @MainActor func selection(_ editor: WinUITextEditorView) -> [Int32] {
+                var facts = [Int32](repeating: 0, count: 9)
+                stateui_winui_field_facts(editor.handle, &facts)
+                return [facts[5], facts[5] + facts[6]]
+            }
+            let one = try XCTUnwrap(editor())
+            let handle = one.handle
+            one.select(start: 6, length: 4)
+            let model = layout.wrappedValue
+            let groups = model.regions.flatMap { model.groups(in: $0) }
+            let first = model.tabs(in: groups[0])[0].id, second = model.tabs(in: groups[0])[1].id
+            @MainActor func settle(_ edit: () throws -> Void) rethrows {
+                try edit()
+                for _ in 0..<3 {
+                    host.runtime.pump.turn()
+                    host.layOut()
+                }
+            }
+            try settle { try layout.wrappedValue.select(second) }
+            try settle { try layout.wrappedValue.move(.tab(first), to: .group(groups[1])) }
+            try settle { try layout.wrappedValue.maximize(first) }
+            try settle { try layout.wrappedValue.restore(first) }
+            XCTAssertTrue(editor() === one, "one editor through it all")
+            XCTAssertEqual(one.handle, handle, "on one TextBox")
+            XCTAssertEqual(selection(one), [6, 10], "its selection where it was")
+        }
     }
 
     /// A tab is dragged as WinUI's own drag and drop: no drag of its own press, carried in a drag the relay tells its

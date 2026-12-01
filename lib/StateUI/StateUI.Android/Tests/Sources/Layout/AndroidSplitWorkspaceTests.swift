@@ -14,7 +14,45 @@ final class AndroidSplitWorkspaceTests: XCTestCase {
         [
             ("testATabIsDraggedAsAndroidsOwnDragAndDropAndOneTakenAwayWritesNothing", testATabIsDraggedAsAndroidsOwnDragAndDropAndOneTakenAwayWritesNothing),
             ("testAFieldInATabIsTheKindThatRefusesAPartsDrag", testAFieldInATabIsTheKindThatRefusesAPartsDrag),
+            ("testATabsEditorStaysOneNativeEditorThroughEveryEdit", testATabsEditorStaysOneNativeEditorThroughEveryEdit),
         ]
+    }
+
+    /// A tab's editor stays one native editor, its selection where the user left it, through another tab selected, a
+    /// move to another panel, a maximization and a restore.
+    func testATabsEditorStaysOneNativeEditorThroughEveryEdit() throws {
+        try onMainActor {
+            let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one, .two]), .group([.three]))))
+            let words = State(wrappedValue: "Words kept where they stand")
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                SplitWorkspace(layout.projectedValue) { tab in
+                    SplitTab("\(tab.item)") { TextEditor(words.projectedValue).id("editor-\(tab.item)") }
+                }
+            }
+            host.layOut()
+            @MainActor func editor() -> AndroidTextInputView? {
+                (host.runtime.tree.root?.first(id: .named("editor-one"))?.native as? AndroidElement)?.view as? AndroidTextInputView
+            }
+            let one = try XCTUnwrap(editor())
+            one.select(from: 6, length: 4)
+            let model = layout.wrappedValue
+            let groups = model.regions.flatMap { model.groups(in: $0) }
+            let first = model.tabs(in: groups[0])[0].id, second = model.tabs(in: groups[0])[1].id
+            @MainActor func settle(_ edit: () throws -> Void) rethrows {
+                try edit()
+                for _ in 0..<3 {
+                    host.runtime.pump.turn()
+                    host.layOut()
+                }
+            }
+            try settle { try layout.wrappedValue.select(second) }
+            try settle { try layout.wrappedValue.move(.tab(first), to: .group(groups[1])) }
+            try settle { try layout.wrappedValue.maximize(first) }
+            try settle { try layout.wrappedValue.restore(first) }
+            XCTAssertTrue(editor() === one, "one native editor through it all")
+            XCTAssertEqual(Java.callInt(one.reference, JavaAPI.getSelectionStart), 6, "its selection where it was")
+            XCTAssertEqual(Java.callInt(one.reference, JavaAPI.getSelectionEnd), 10)
+        }
     }
 
     /// No drag of its own press, a long press starting a drag the listener tells: taken away, it writes nothing; let
