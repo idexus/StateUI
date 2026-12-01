@@ -110,7 +110,7 @@ final class AndroidSplitDocument: AndroidTravelingLayout {
             guard !(item.view is AndroidSplitDividerView) else { return item }
             let pane = viewports.pane(for: item.mount, make: AndroidSplitPane.init)
             pane.document.setItems([item])
-            pane.viewport.setShown(item.isShown)
+            pane.isElementShown = item.isShown
             return AndroidLayoutChild(view: pane.viewport, values: item.values, isShown: item.isShown,
                                        mount: item.mount, enter: item.enter)
         }
@@ -128,8 +128,6 @@ final class AndroidSplitDocument: AndroidTravelingLayout {
 
     override func arrange(in bounds: Rect) {
         places.begin(width: bounds.width, height: bounds.height, underHand: viewports.underHand)
-        for (item, frame) in zip(items, viewports.frames) {
-            if let frame { place(item, at: frame) }
-        }
+        viewports.arrange(mounts: items.map(\.mount), in: places) { place(items[$0], at: $1) }
     }
 }

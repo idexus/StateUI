@@ -101,7 +101,10 @@ final class WebSplitView: WebLayoutView {
         for child in owner.arrangedChildren { namedPanes[child.id] = panes[child.mount]?.name }
         for (index, child) in owner.arrangedChildren.enumerated() {
             guard let frame = frames[index] else {
-                panes[child.mount]?.setShown(false)
+                if let pane = panes[child.mount] {
+                    pane.setShown(false)
+                    places.hide(mount: child.mount)
+                }
                 continue
             }
             if let handle = child.web.view as? WebSplitDivider {

@@ -34,16 +34,20 @@
         panes = panes.filter { held.contains($0.key) }
     }
 
-    /// Splits a panel's frame into a clipped viewport and scrollable content. A divider receives its hit frame.
-    /// Returns whether the document needs to be placed again.
+    /// Splits a panel's frame into a clipped viewport and scrollable content; a pane the arrangement leaves out is
+    /// handed nil and stands hidden. A divider receives its hit frame. Returns whether the document needs to be placed
+    /// again.
     public func present(
         frames: [Rect?], from split: SplitPresentation, mounts: [UInt64],
-        pane: (Pane, SplitPanePlacement) -> Void, divider: (Int) -> Void
+        pane: (Pane, SplitPanePlacement?) -> Void, divider: (Int) -> Void
     ) -> Bool {
         var places = frames
         for (index, mount) in mounts.enumerated() where frames.indices.contains(index) {
             if let viewport = panes[mount] {
-                guard let frame = frames[index], let slot = split.slots[index] else { continue }
+                guard let frame = frames[index], let slot = split.slots[index] else {
+                    pane(viewport, nil)
+                    continue
+                }
                 let visible = SplitPanePlacement.viewport(in: slot, showing: frame)
                 pane(viewport, SplitPanePlacement(slot: visible, child: frame))
                 places[index] = visible
@@ -56,5 +60,14 @@
         extent = split.extent
         underHand = split.isResizing
         return true
+    }
+
+    /// Stands each pane and divider where the last `present` put it, by its index in `mounts`, through `place`; the
+    /// place of a pane it left out stops, and takes its next place at once.
+    /// Design: docs/design/host/workspace.md#places-on-the-way
+    public func arrange(mounts: [UInt64], in places: TravelingPlaces, place: (Int, Rect) -> Void) {
+        for (index, mount) in mounts.enumerated() where frames.indices.contains(index) {
+            if let frame = frames[index] { place(index, frame) } else { places.hide(mount: mount) }
+        }
     }
 }

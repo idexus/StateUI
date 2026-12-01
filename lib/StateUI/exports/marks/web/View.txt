@@ -1190,14 +1190,14 @@ SplitWorkspace.pointerMoved: ✅
 SplitWorkspace.pointerPressed: ✅
 SplitWorkspace.pointerReleased: ✅
 SplitWorkspace.presentationFrameChanged: ✅
-SplitWorkspace.presentationSample: ❌ what the case waited for never came
+SplitWorkspace.presentationSample: ✅
 SplitWorkspace.rotationUpdated: ✅
 SplitWorkspace.splitLength: ✅
 SplitWorkspace.swipeDirections: ✅
 SplitWorkspace.swipeThreshold: ✅
 SplitWorkspace.swiped: ✅
 SplitWorkspace.tapCount: ✅
-SplitWorkspace.tapped: ✅
+SplitWorkspace.tapped: ❌ what the case waited for never came
 SplitWorkspace.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 SplitWorkspace.transition: ✅
 SplitWorkspace.transitionID: ✅
