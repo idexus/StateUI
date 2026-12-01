@@ -51,7 +51,7 @@ public struct SplitView: Layout, SplitViewProperties {
     public func divider<Content: Views>(
         @ViewBuilder _ appearance: @escaping @MainActor (SplitDividerContext) -> Content
     ) -> Modified {
-        modified { $0.splitAppearance = { appearance($0).nodes } }
+        modified { $0.split = SplitDescription(dividerDrawing: { appearance($0).nodes }, arrangement: $0.split?.arrangement) }
     }
 
     /// The space each divider takes from a state. The host follows its value as it moves.

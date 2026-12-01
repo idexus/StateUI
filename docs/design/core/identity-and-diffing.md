@@ -166,6 +166,15 @@ desktop's - overflows some fifteen levels down a WebAssembly Gallery, before
 its first frame (`RangeError: Maximum call stack size exceeded`).
 `DifferStackTests` holds a level under eight kilobytes.
 
+### A node stays small
+
+A `Node` is copied several times on every level of the walk, so each byte it
+gains costs a level that byte many times over: a sixteen-byte closure added
+to it once cost a debug level 176 bytes and put Windows over its budget. A
+field only a few elements carry stands behind one reference - a split view's
+divider drawing and a workspace's arrangement are one `SplitDescription` -
+and a new field asks whether every node needs it.
+
 The element walk and expansion live in `Differ+Element.swift`; preparation
 and final assembly live in `Differ+Prepare.swift` and `Differ+Finish.swift`.
 `ElementWork.swift` owns their shared working values: authored inputs, the

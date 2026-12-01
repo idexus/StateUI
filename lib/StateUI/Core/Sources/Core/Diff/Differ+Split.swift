@@ -32,7 +32,7 @@ extension Differ {
             orderedPatches.append(patch)
             guard child.id != panels.last?.id && !NodeType.slotTypes.contains(child.type) else { continue }
             let view = SplitDivider(after: child.id, direction: direction, thickness: thickness,
-                                    drivenThickness: split.driven[.dividerThickness], appearance: split.splitAppearance)
+                                    drivenThickness: split.driven[.dividerThickness], appearance: split.split?.dividerDrawing)
             var divider = view.node
             divider.identify(SplitBoundary(after: child.id))
             let next = identified(divider, at: 0, by: matching, under: parent)

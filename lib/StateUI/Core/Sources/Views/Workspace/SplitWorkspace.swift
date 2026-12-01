@@ -169,7 +169,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
             })
         var element = WorkspaceElement()
         element.node.children = places.nodes()
-        element.node.workspaceArrangement = places.arrangement
+        element.node.split = SplitDescription(dividerDrawing: element.node.split?.dividerDrawing, arrangement: places.arrangement)
         element.node.addHandler(SplitWorkspaceContract.branchResized) { change in
             _ = try? binding.editSplitLayout(origin: .user) { try $0.adjust(change) }
         }
