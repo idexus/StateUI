@@ -132,7 +132,11 @@ extension AppKitElement {
             AppKitLongPressRecognizer(onHeard: heard)
         }
         longPressRecognizer?.wait(element.longPressDuration)
-        panRecognizer = installed(panRecognizer, hearing.contains(.drags), on: view) { AppKitPanRecognizer(onHeard: heard) }
+        // A part its workspace carries is dragged as AppKit's own drag and drop, its picture following the hand.
+        let carried = element.isCarriedByWorkspace
+        panRecognizer = installed(panRecognizer, hearing.contains(.drags) && !carried, on: view) {
+            AppKitPanRecognizer(onHeard: heard)
+        }
         pinchRecognizer = installed(pinchRecognizer, hearing.contains(.pinches), on: view) {
             AppKitPinchRecognizer(onHeard: heard)
         }
@@ -145,8 +149,9 @@ extension AppKitElement {
         configureHand(hearing.contains(.hand), on: view, heard: heard)
 
         let offered = element.dragAndDropOffer
-        dragSource = installed(dragSource, offered.words != nil, on: view) { AppKitDragSource(onHeard: heard) }
+        dragSource = installed(dragSource, offered.words != nil || carried, on: view) { AppKitDragSource(onHeard: heard) }
         dragSource?.words = offered.words ?? ""
+        dragSource?.carriesPart = carried
 
         if hearing.contains(.pointer) {
             let recognizer = pointerRecognizer ?? AppKitPointerRecognizer(onHeard: heard)

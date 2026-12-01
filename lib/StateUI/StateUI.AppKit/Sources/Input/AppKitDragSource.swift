@@ -6,14 +6,26 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
+extension NSPasteboard.PasteboardType {
+    /// What a drag of a workspace's tab or group header carries: nothing another view takes, in this process alone.
+    static let workspacePart = NSPasteboard.PasteboardType("org.stateui.workspace-part")
+}
+
 /// A view's drag between views, as AppKit's own dragging session: once a press has moved past AppKit's distance, a
 /// session carrying the view's words as a string, its picture the view as it shows - its source told as it starts
-/// and as it ends, wherever it ended.
+/// and as it ends, wherever it ended. A part its workspace carries goes the same way, carrying nothing another view
+/// takes, its way told as a press dragged.
 /// Design: docs/design/platforms/appkit/input.md#a-drag-between-views
 @MainActor
 final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     /// The words a drag of the view carries.
     var words = ""
+
+    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    var carriesPart = false
+
+    /// Where the drag of a part began, in the window, and in the view from its top left.
+    private var began: (window: NSPoint, view: Point)?
 
     private let onHeard: (HeardInput) -> Void
 
@@ -31,7 +43,14 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
 
     @objc private func recognized() {
         guard state == .began, let view, let event = NSApp.currentEvent else { return }
-        let item = NSDraggingItem(pasteboardWriter: words as NSString)
+        let item: NSDraggingItem
+        if carriesPart {
+            item = NSDraggingItem(pasteboardWriter: Self.carriedPart())
+            let now = location(in: nil), moved = translation(in: nil)
+            partBegan(at: NSPoint(x: now.x - moved.x, y: now.y - moved.y))
+        } else {
+            item = NSDraggingItem(pasteboardWriter: words as NSString)
+        }
         item.setDraggingFrame(view.bounds, contents: Self.picture(of: view))
         view.beginDraggingSession(with: [item], event: event, source: self)
         // The session follows the press from here.
@@ -49,15 +68,57 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
 
     func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext)
         -> NSDragOperation {
-        .copy
+        guard carriesPart else { return .copy }
+        return context == .withinApplication ? .move : []
     }
 
     func draggingSession(_ session: NSDraggingSession, willBeginAt screenPoint: NSPoint) {
-        started()
+        if !carriesPart { started() }
+    }
+
+    func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) {
+        guard carriesPart, let window = view?.window else { return }
+        partMoved(to: window.convertPoint(fromScreen: screenPoint))
     }
 
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
-        ended()
+        guard carriesPart else { return ended() }
+        guard let window = view?.window else { return }
+        partEnded(at: window.convertPoint(fromScreen: screenPoint), taken: !operation.isEmpty)
+    }
+
+    /// What a part's drag carries: its kind alone, which no other view takes.
+    static func carriedPart() -> NSPasteboardItem {
+        let carried = NSPasteboardItem()
+        carried.setString("", forType: .workspacePart)
+        return carried
+    }
+
+    /// A part's drag began at `start`, in the window.
+    func partBegan(at start: NSPoint) {
+        guard let view else { return }
+        began = (start, view.topLeft(view.convert(start, from: nil)))
+        dragged(.began, x: 0, y: 0, from: began?.view ?? .zero)
+    }
+
+    /// A part's drag stands at `now`, in the window.
+    func partMoved(to now: NSPoint) {
+        guard let began else { return }
+        dragged(.changed, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y), from: began.view)
+    }
+
+    /// A part let go at `now`, in the window: where its workspace took it, the drag ends there; let go anywhere
+    /// else, or taken away, it is cancelled.
+    func partEnded(at now: NSPoint, taken: Bool) {
+        guard let began else { return }
+        self.began = nil
+        dragged(taken ? .ended : .cancelled, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y),
+                from: began.view)
+    }
+
+    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
+    func dragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
+        onHeard(.drag(phase, x: x, y: y, from: from))
     }
 
     /// The drag of the view started.

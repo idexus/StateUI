@@ -232,6 +232,56 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
                              "the content stands in the new group to the right")
     }
 
+    /// A tab is dragged as AppKit's own drag and drop: no pan of its own, a drag carrying its kind alone - no words
+    /// an editor it passes over could take - over a surface taking it. Taken away, the drag writes nothing; let go
+    /// where the workspace takes it, it moves the tab with one write.
+    func testATabIsDraggedAsAppKitsOwnDragAndDropAndOneTakenAwayWritesNothing() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        var writes = 0
+        layout.storage.keep = { _ in writes += 1 }
+        let host = running(layout, texts: texts)
+        defer { host.finish() }
+        let surface = try arrange(host)
+        XCTAssertTrue(surface.registeredDraggedTypes.contains(.workspacePart), "the surface takes its parts")
+        let carried = AppKitDragSource.carriedPart()
+        XCTAssertEqual(carried.types, [.workspacePart], "a drag of a part carries its kind alone")
+        XCTAssertNil(carried.string(forType: .string), "and no words")
+
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        let docs = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0]
+        let first = try XCTUnwrap(layout.wrappedValue.tabs(in: docs).first?.id)
+        let group = try groupPlaces(host, docs)
+        let tab = try XCTUnwrap(owner.children.first { $0.id == group.tabs.first })
+        let native = try XCTUnwrap(tab.native as? AppKitElement)
+        XCTAssertNil(native.panRecognizer, "no pan of its own")
+        let source = try XCTUnwrap(native.dragSource)
+        XCTAssertTrue(source.carriesPart)
+
+        let plan = try XCTUnwrap(owner.splitPresentation?.surface)
+        let panel = try XCTUnwrap(plan.groups[docs]), place = try XCTUnwrap(plan.places[tab.id])
+        let tabView = try XCTUnwrap(native.view)
+        let start = tabView.convert(NSPoint(x: 8, y: tabView.isFlipped ? 8 : tabView.bounds.height - 8), to: nil)
+        // Toward the panel's right edge, in the window, whose y grows up.
+        let across = panel.x + panel.width - 20 - (place.x + 8), down = panel.y + panel.height / 2 - (place.y + 8)
+        let over = NSPoint(x: start.x + across, y: start.y - down)
+        source.partBegan(at: start)
+        source.partMoved(to: over)
+        _ = try arrange(host)
+        XCTAssertNotNil(owner.value(SplitWorkspaceContract.preview.token), "the landing shows while the hand carries")
+        source.partEnded(at: over, taken: false)
+        _ = try arrange(host)
+        XCTAssertEqual(writes, 0, "taken away, the drag writes nothing")
+        XCTAssertNil(owner.value(SplitWorkspaceContract.preview.token).flatMap(SplitWorkspacePreview.init(memberValue:)))
+        XCTAssertEqual(layout.wrappedValue.tabs(in: docs).first?.id, first, "and the tab stands where it stood")
+
+        source.partBegan(at: start)
+        source.partMoved(to: over)
+        source.partEnded(at: over, taken: true)
+        _ = try arrange(host)
+        XCTAssertEqual(writes, 1, "let go where the workspace takes it, one write")
+        XCTAssertEqual(layout.wrappedValue.groups(in: layout.wrappedValue.regions[0]).count, 2)
+    }
+
     func testACarryThatLosesItsTabEndsWithNoWriteAndNoPreview() throws {
         let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"]), enabled = State(wrappedValue: true)
         var writes = 0

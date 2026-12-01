@@ -58,6 +58,24 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
 
     override var intrinsicContentSize: NSSize { fittingContentSize(width: nil) }
 
+    /// A workspace's surface: it takes its own tabs and group headers dragged over it, and nothing else of a drag.
+    convenience init(takingParts: Void) {
+        self.init(frame: .zero)
+        registerForDraggedTypes([.workspacePart])
+    }
+
+    override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation { takes(sender) }
+
+    override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation { takes(sender) }
+
+    override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool { !takes(sender).isEmpty }
+
+    /// A part of this workspace is moved within it; a part of another workspace is no drop here.
+    private func takes(_ sender: any NSDraggingInfo) -> NSDragOperation {
+        guard let source = (sender.draggingSource as? AppKitDragSource)?.view, source.isDescendant(of: self) else { return [] }
+        return .move
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard let hit = super.hitTest(point) else { return nil }
         if passesBesideChildren, let pane = (hit as? AppKitSplitViewport) ?? (hit.enclosingScrollView as? AppKitSplitViewport),

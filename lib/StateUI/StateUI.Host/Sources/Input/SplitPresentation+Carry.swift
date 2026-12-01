@@ -89,3 +89,13 @@ extension SplitPresentation {
         return laid.groups[preview.focus]
     }
 }
+
+extension MountedElement {
+    /// Whether the element is a part its workspace carries - a tab or a group's header: a child of a workspace that
+    /// hears drags, but for a divider, which resizes. A host hears its drag as the platform's own drag and drop, the
+    /// part's picture following the hand, and tells it as a press dragged: the carry above decides what it does.
+    /// Design: docs/design/host/workspace.md#carrying-a-tab
+    public var isCarriedByWorkspace: Bool {
+        parent?.type == SplitWorkspaceContract.nodeType && type != SplitDividerContract.nodeType && hearing.contains(.drags)
+    }
+}
