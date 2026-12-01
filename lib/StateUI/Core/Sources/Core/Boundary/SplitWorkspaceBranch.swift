@@ -13,34 +13,40 @@
     public let dividers: [ElementID?]
     /// The share left at the end after a user dragged constrained children.
     public let slackWeight: Double
+    /// Whether the branch stands between regions, where no drop inserts a panel.
+    public let isBetweenRegions: Bool
 
     /// Creates a branch; it has one divider fewer than children.
-    public init(node: SplitNodeID, orientation: Orientation, children: [SplitWorkspaceChild], dividers: [ElementID?], slackWeight: Double) {
+    public init(node: SplitNodeID, orientation: Orientation, children: [SplitWorkspaceChild], dividers: [ElementID?],
+                slackWeight: Double, isBetweenRegions: Bool = false) {
         self.node = node
         self.orientation = orientation
         self.children = children
         self.dividers = dividers
         self.slackWeight = slackWeight
+        self.isBetweenRegions = isBetweenRegions
     }
 
-    /// The identity, the axis, the children, the dividers and the trailing share.
+    /// The identity, the axis, the children, the dividers, the trailing share and whether it stands between regions.
     public var memberValue: MemberValue {
         .values([node.memberValue, orientation.memberValue, children.memberValue, .values(dividers.map { $0?.memberValue ?? .nothing }),
-                 .number(slackWeight)])
+                 .number(slackWeight), .bool(isBetweenRegions)])
     }
 
     /// Reads a branch with at least two children and a divider between each pair.
     public init?(memberValue: MemberValue) {
-        guard let parts = memberValue.values, parts.count == 5, let node = SplitNodeID(memberValue: parts[0]),
+        guard let parts = memberValue.values, parts.count == 6, let node = SplitNodeID(memberValue: parts[0]),
               let axis = Orientation(memberValue: parts[1]), let children = [SplitWorkspaceChild](memberValue: parts[2]),
               children.count >= 2, let words = parts[3].values, words.count == children.count - 1,
-              case .number(let slack) = parts[4], slack.isFinite && slack >= 0 else { return nil }
+              case .number(let slack) = parts[4], slack.isFinite && slack >= 0, let between = parts[5].bool
+        else { return nil }
         var dividers: [ElementID?] = []
         for word in words {
             if word == .nothing { dividers.append(nil); continue }
             guard let id = ElementID(memberValue: word) else { return nil }
             dividers.append(id)
         }
-        self.init(node: node, orientation: axis, children: children, dividers: dividers, slackWeight: slack)
+        self.init(node: node, orientation: axis, children: children, dividers: dividers, slackWeight: slack,
+                  isBetweenRegions: between)
     }
 }

@@ -35,9 +35,11 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         SplitWorkspaceChild(node: node(raw), length: length, minimum: min, maximum: max, adjusted: adjusted, content: content)
     }
 
-    private func branch(_ raw: UInt64, _ axis: Orientation, slack: Double = 0, _ children: [SplitWorkspaceChild]) -> SplitWorkspaceNode {
+    private func branch(_ raw: UInt64, _ axis: Orientation, slack: Double = 0, betweenRegions: Bool = false,
+                        _ children: [SplitWorkspaceChild]) -> SplitWorkspaceNode {
         .branch(SplitWorkspaceBranch(node: node(raw), orientation: axis, children: children,
-                                   dividers: children.dropFirst().map { _ in element() }, slackWeight: slack))
+                                   dividers: children.dropFirst().map { _ in element() }, slackWeight: slack,
+                                   isBetweenRegions: betweenRegions))
     }
 
     private var measure: SplitWorkspaceArithmetic.Measure {
@@ -280,6 +282,22 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(target(190, 110, .rightToLeft), .edge(of: node(1), .start), "the right edge starts a right-to-left row")
         XCTAssertEqual(target(203, 110), .between(split: node(10), first: node(1), second: node(2)), "over the divider")
         XCTAssertNil(target(500, 110))
+    }
+
+    /// A divider between two regions takes no drop, so the panel edges beside it do: over it, near a panel, the
+    /// hand stands at that panel's edge.
+    func testADividerBetweenRegionsLeavesItsNeighborsEdgesTheDrop() throws {
+        let root = branch(10, .horizontal, betweenRegions: true, [child(1, group(1)), child(2, group(2))])
+        let arrangement = SplitWorkspaceArrangement(root: root, dividerThickness: 8, inset: 0, preview: element())
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let plan = SplitWorkspaceArithmetic.places(of: arrangement, in: Rect(x: 0, y: 0, width: 408, height: 200),
+                                                   padding: Insets(0), direction: .leftToRight, sizings: &sizings, measure: measure)
+        func target(_ x: Double) -> SplitTarget? {
+            SplitWorkspaceDrop.target(at: Point(x: x, y: 110), in: plan, arrangement: arrangement, direction: .leftToRight)
+        }
+        XCTAssertEqual(target(198), .edge(of: node(1), .end), "near the first panel's edge")
+        XCTAssertEqual(target(210), .edge(of: node(2), .start), "near the second's")
+        XCTAssertNil(target(204), "on the divider itself, nothing")
     }
 
     /// A room short of the panels' minimums shows the active group alone over the whole room, its picker before its

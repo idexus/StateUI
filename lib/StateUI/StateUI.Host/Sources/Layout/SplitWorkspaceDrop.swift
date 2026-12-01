@@ -3,9 +3,9 @@
 
 @_spi(Host) import StateUI
 
-/// The destination a carried tab or group has where the hand stands: between two panels over their divider, before
-/// a tab over a header, at a panel's edge near it, or in the panel's middle. Whether the layout accepts it is the
-/// layout's to say.
+/// The destination a carried tab or group has where the hand stands: between two panels of a region over their
+/// divider, before a tab over a header, at a panel's edge near it, or in the panel's middle. Whether the layout
+/// accepts it is the layout's to say.
 /// Design: docs/design/host/workspace.md#carrying-a-tab
 @_spi(Host) public enum SplitWorkspaceDrop {
     /// The share of a panel's width or height, from each edge, in which a drop splits the panel.
@@ -14,7 +14,11 @@
     /// The destination under `point`, nil where there is none.
     public static func target(at point: Point, in plan: SplitWorkspacePlacement, arrangement: SplitWorkspaceArrangement,
                               direction: LayoutDirection) -> SplitTarget? {
-        for divider in plan.dividers.values.sorted(by: { ($0.branch.rawValue, $0.index) < ($1.branch.rawValue, $1.index) }) {
+        // A divider between regions takes no drop; the panel edges beside it do.
+        var betweenRegions = Set<SplitNodeID>()
+        visit(arrangement.root, branch: { if $0.isBetweenRegions { betweenRegions.insert($0.node) } }) { _ in }
+        for divider in plan.dividers.values.sorted(by: { ($0.branch.rawValue, $0.index) < ($1.branch.rawValue, $1.index) })
+        where !betweenRegions.contains(divider.branch) {
             var zone = divider.slot
             if divider.allocation.orientation == .horizontal { zone.x -= 6; zone.width += 12 } else { zone.y -= 6; zone.height += 12 }
             guard zone.contains(point), let children = plan.children[divider.branch],
@@ -48,10 +52,13 @@
         return nearest.1
     }
 
-    private static func visit(_ node: SplitWorkspaceNode, _ each: (SplitWorkspaceGroup) -> Void) {
+    private static func visit(_ node: SplitWorkspaceNode, branch: (SplitWorkspaceBranch) -> Void = { _ in },
+                              _ each: (SplitWorkspaceGroup) -> Void) {
         switch node {
         case .group(let group): each(group)
-        case .branch(let branch): branch.children.forEach { visit($0.content, each) }
+        case .branch(let shown):
+            branch(shown)
+            shown.children.forEach { visit($0.content, branch: branch, each) }
         }
     }
 }

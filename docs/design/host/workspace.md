@@ -96,9 +96,10 @@ cancelled anywhere else - so the carry below reads one road on every host. A
 source that hears its own movement (AppKit, UIKit) tells it; elsewhere the
 surface's target tells where the part stands over it (GTK, WinUI, Android, the
 Web). Design of each: the platform's input note, a drag between views. `SplitWorkspaceDrop` names the destination under the hand: a
-divider between two panels, a position before a tab over a header, a panel's
-edge within a quarter of its size, or its middle. Right-to-left reading swaps
-the start and end edges.
+divider between two panels of a region, a position before a tab over a header, a panel's
+edge within a quarter of its size, or its middle. A divider between regions
+(`SplitWorkspaceBranch.isBetweenRegions`) takes no drop, so it never hides the
+panel edges beside it. Right-to-left reading swaps the start and end edges.
 
 The host tells the workspace only a change of destination. The workspace runs
 `move` on a copy of its layout, the same edit a drop makes, and answers with

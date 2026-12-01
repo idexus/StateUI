@@ -86,6 +86,7 @@ extension SplitLayout {
             }
             return divider
         }
-        return .branch(SplitWorkspaceBranch(node: id, orientation: axis, children: shown, dividers: dividers, slackWeight: slack[id] ?? 0))
+        return .branch(SplitWorkspaceBranch(node: id, orientation: axis, children: shown, dividers: dividers,
+                                            slackWeight: slack[id] ?? 0, isBetweenRegions: skeleton[id] != nil))
     }
 }
