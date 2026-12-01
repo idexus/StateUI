@@ -130,6 +130,31 @@ address keeps its tabs local. Choosing it hands the address to the platform
 already open - the source layout, its numbers and its unsaved words stay as
 they are. The receiving window makes openings of its own.
 
+## A bookmark
+
+An address names a resource the application owns; `SplitBookmark` is how a
+panel or panels travel in one. A selection's `bookmark(mapping:)` names each
+tab by the application's resource for its item and keeps the shape: each
+panel's resources in their order and the position of the one it shows, the
+axes and slots between panels. It holds no tab or group number, no focus and
+no item; a selection holding no tab, or a tab given no resource, has none. A
+bookmark of one panel holding one tab is `singleResource`, so an application
+can spell that address as the bare key.
+
+Its coding is checked as it is read - the version, each panel showing one of
+its resources or none when it holds none, each branch an axis and at least
+two parts, every slot a length, at least one resource - so a bookmark that
+exists can stand in a layout. `json` writes it with its members in one order,
+equal bookmarks one text, and `init?(json:)` reads any spelling, so two
+spellings of a link are one value; reading needs no Foundation, and text
+nested past any value reads as nothing.
+
+`open(_:in:resolving:)` resolves every resource and checks every item against
+the region's domain before it changes anything; a resource with no item or an
+item of another domain throws, and the layout stays as it was. Then one write
+makes a new tab for each resource with the window's own numbers, in place of
+the region's one empty panel or beside the panels it holds, toward their end.
+
 ## Publishing the result
 
 The binding operation edits a local value and writes only when the revision

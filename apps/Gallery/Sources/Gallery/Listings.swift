@@ -5001,20 +5001,21 @@ enum Listings {
                 return id.isEmpty ? nil : String(id)
             }
 
-            /// The link opening the notes `keys` - `s-17` - on their own: the Gallery's scheme, or a fragment on the Web.
-            static func studio(_ keys: [String]) -> String {
+            /// The link opening the notes `resource` names - `s-17`, or a panel's `g-` bookmark - on their own: the Gallery's
+            /// scheme, or a fragment on the Web.
+            static func studio(_ resource: String) -> String {
                 #if WEB
-                "#studio/" + keys.joined(separator: ",")
+                "#studio/" + resource
                 #else
-                "stateui-gallery://studio/" + keys.joined(separator: ",")
+                "stateui-gallery://studio/" + resource
                 #endif
             }
 
-            /// The note keys a studio link names, in its order; nil for a link of anything else.
-            static func studioKeys(in address: String) -> [String]? {
+            /// What a studio link names; nil for a link of anything else.
+            static func studioResource(in address: String) -> String? {
                 guard let range = address.firstRange(of: "studio/") else { return nil }
-                let keys = address[range.upperBound...].prefix { $0 != "?" && $0 != "#" }.split(separator: ",").map(String.init)
-                return keys.isEmpty ? nil : keys
+                let named = address[range.upperBound...].prefix { $0 != "?" && $0 != "#" }
+                return named.isEmpty ? nil : String(named)
             }
 
             /// The link to the sample `id`: the Gallery's own scheme, or a fragment of the page on the Web.
@@ -8171,10 +8172,10 @@ enum Listings {
         // gallery window moves on its own.
         .onLinkOpened(policy: .waitForPrevious) { address in
             // Notes opened on their own: a window of their own, else this window's notes page shows them.
-            if let notes = StudioDomainSample.StudioLink.items(in: address) {
+            if let notes = StudioDomainSample.StudioLink.bookmark(in: address),
+               let canonical = StudioDomainSample.StudioLink.address(of: notes) {
                 do {
-                    try await application.openWindow(
-                        .studioNotes, value: GalleryLink.studio(notes.compactMap(StudioDomainSample.StudioLink.key)))
+                    try await application.openWindow(.studioNotes, value: canonical)
                 } catch WindowError.unsupported {
                     StudioDomainSample.StudioDocuments.shared.linked = notes
                     nav.follow(link: GalleryLink.sample(StudioDomainSample.id), in: catalog)
@@ -13024,7 +13025,7 @@ enum Listings {
             static let shared = StudioDocuments()
 
             /// The notes a link asked a window to show where no window opens beside it.
-            @State var linked: [StudioItem] = []
+            @State var linked: SplitBookmark<String>?
 
             private let files: [StudioFile: StudioDocument] = [
                 .readme: StudioDocument("# Studio\nNotes for the panel layout."),
@@ -13064,9 +13065,10 @@ enum Listings {
             }
         }
 
-        /// The link that opens notes on their own - `s-17` for README.md, `p-17` for its preview - and what a link names.
+        /// The link that opens notes on their own: `s-17` for README.md, `p-17` for its preview, and `g-` with the
+        /// bookmark's coding for a panel - its notes in their order and the one it shows. A tool has no link.
         enum StudioLink {
-            static func key(of item: StudioItem) -> String? {
+            static func resource(of item: StudioItem) -> String? {
                 switch item {
                 case .source(let id): "s-\(id)"
                 case .preview(let id): "p-\(id)"
@@ -13074,21 +13076,38 @@ enum Listings {
                 }
             }
 
-            static func address(of selection: SplitSelection<StudioItem>) -> String? {
-                let keys = selection.tabs.compactMap { key(of: $0.item) }
-                // A tool has no address: a selection holding one opens nothing elsewhere.
-                return keys.count == selection.tabs.count ? GalleryLink.studio(keys) : nil
+            /// The note `resource` names; nil for a file the editor does not know.
+            static func item(_ resource: String) -> StudioItem? {
+                let kind = resource.prefix(2), number = resource.dropFirst(2)
+                guard let id = Int(number), String(id) == number, StudioFile(rawValue: id) != nil else { return nil }
+                return kind == "s-" ? .source(id) : kind == "p-" ? .preview(id) : nil
             }
 
-            /// The notes a link names, in its order; nil where it names a file the editor does not know, or a tool.
-            static func items(in address: String) -> [StudioItem]? {
-                guard let keys = GalleryLink.studioKeys(in: address) else { return nil }
-                let items = keys.compactMap { key -> StudioItem? in
-                    guard let id = Int(key.dropFirst(2)), StudioFile(rawValue: id) != nil else { return nil }
-                    return key.hasPrefix("s-") ? .source(id) : key.hasPrefix("p-") ? .preview(id) : nil
-                }
-                return items.count == keys.count ? items : nil
+            static func address(of selection: SplitSelection<StudioItem>) -> String? {
+                selection.bookmark(mapping: resource).flatMap(address(of:))
             }
+
+            /// One spelling for each bookmark - its JSON text in the base64 a link carries - and none past what a link
+            /// is read with.
+            static func address(of mark: SplitBookmark<String>) -> String? {
+                if let single = mark.singleResource { return GalleryLink.studio(single) }
+                guard let json = try? mark.json else { return nil }
+                let named = "g-" + Base64URL.encode(json)
+                return named.utf8.count <= longest ? GalleryLink.studio(named) : nil
+            }
+
+            /// The bookmark a link carries, in any spelling of its JSON; nil where it names a file the editor does not
+            /// know, or no bookmark.
+            static func bookmark(in address: String) -> SplitBookmark<String>? {
+                guard let named = GalleryLink.studioResource(in: address), named.utf8.count <= longest else { return nil }
+                let mark = named.hasPrefix("g-")
+                    ? Base64URL.decode(named.dropFirst(2)).flatMap { SplitBookmark(json: $0) }
+                    : SplitBookmark(single: named)
+                guard let mark, mark.resources.allSatisfy({ item($0) != nil }) else { return nil }
+                return mark
+            }
+
+            private static let longest = 2048
         }
 
         /// The divider's capsule: light green while dragged, gray at rest.
@@ -13147,7 +13166,7 @@ enum Listings {
         @State private var documents = StudioDocuments.shared
         @State private var layout = Self.studioLayout()
         @State private var narrow = false
-        @State private var shownLink: [StudioItem] = []
+        @State private var shownLink: SplitBookmark<String>?
         @State private var kept: SplitLayoutArchive<StudioItem>?
 
         var body: some View {
@@ -13171,16 +13190,22 @@ enum Listings {
             .onCreated { takeLinked() }
             .onChanged(documents.linked) { takeLinked() }
             .onChanged(layout.variant) {
-                show(shownLink)
-                shownLink = []
+                if let shownLink { show(shownLink) }
+                shownLink = nil
             }
         }
 
         private func takeLinked() {
-            guard !documents.linked.isEmpty else { return }
-            shownLink = documents.linked
-            show(documents.linked)
-            documents.linked = []
+            guard let linked = documents.linked else { return }
+            shownLink = linked
+            show(linked)
+            documents.linked = nil
+        }
+
+        /// Shows a link's notes in their order, then the one its panel showed.
+        private func show(_ link: SplitBookmark<String>) {
+            show(link.resources.compactMap(StudioLink.item))
+            show(link.selectedResources.compactMap(StudioLink.item))
         }
 
         /// Shows the notes a link names in this window: an opening the editors show is chosen, one placed elsewhere or

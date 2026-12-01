@@ -16,6 +16,16 @@ public struct SplitSelection<Item: SplitItem> {
 
     /// The one item of a selection of one tab; nil for several.
     public var single: Item? { tabs.count == 1 ? tabs[0].item : nil }
+
+    /// Its panels' tabs, each panel's selection and the slots between them, by tab.
+    let shape: SplitBookmark<SplitTabID>?
+
+    /// The bookmark naming each tab by the resource `resource` gives for its item: the panels' order and selections,
+    /// and the slots between them. Nil for a selection holding no tab, or one holding a tab given no resource.
+    public func bookmark<Resource>(mapping resource: (Item) -> Resource?) -> SplitBookmark<Resource>? {
+        let items = Dictionary(tabs.map { ($0.id, $0.item) }, uniquingKeysWith: { first, _ in first })
+        return shape?.map { items[$0].flatMap(resource) }
+    }
 }
 
 extension SplitLayout {
@@ -23,6 +33,6 @@ extension SplitLayout {
     func selection(of source: SplitSource) -> SplitSelection<Item>? {
         guard let ticket = closeTicket(for: source) else { return nil }
         let contexts = Dictionary(uniqueKeysWithValues: openTabs.map { ($0.id, $0) })
-        return SplitSelection(source: source, tabs: ticket.tabs.compactMap { contexts[$0] })
+        return SplitSelection(source: source, tabs: ticket.tabs.compactMap { contexts[$0] }, shape: bookmark(of: source))
     }
 }

@@ -119,10 +119,10 @@ struct MainPage: View {
         // gallery window moves on its own.
         .onLinkOpened(policy: .waitForPrevious) { address in
             // Notes opened on their own: a window of their own, else this window's notes page shows them.
-            if let notes = StudioDomainSample.StudioLink.items(in: address) {
+            if let notes = StudioDomainSample.StudioLink.bookmark(in: address),
+               let canonical = StudioDomainSample.StudioLink.address(of: notes) {
                 do {
-                    try await application.openWindow(
-                        .studioNotes, value: GalleryLink.studio(notes.compactMap(StudioDomainSample.StudioLink.key)))
+                    try await application.openWindow(.studioNotes, value: canonical)
                 } catch WindowError.unsupported {
                     StudioDomainSample.StudioDocuments.shared.linked = notes
                     nav.follow(link: GalleryLink.sample(StudioDomainSample.id), in: catalog)

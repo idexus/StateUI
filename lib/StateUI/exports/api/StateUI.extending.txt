@@ -1669,11 +1669,10 @@ swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
 swift.init SidebarViewPane.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)
+swift.init SplitBookmark.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitDefaultDomain.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitDividerContext.init(memberValue:): init?(memberValue: MemberValue)
-swift.init SplitLayoutArchive.AdjustedLength.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Arrangement.init(from:): init(from decoder: any Decoder) throws
-swift.init SplitLayoutArchive.Length.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Node.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Opening.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Region.init(from:): init(from decoder: any Decoder) throws
@@ -1681,6 +1680,8 @@ swift.init SplitLayoutArchive.RegionSlot.init(from:): init(from decoder: any Dec
 swift.init SplitLayoutArchive.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitNodeID.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitRegionID.init(from:): init(from decoder: any Decoder) throws
+swift.init SplitSlotLength.Adjusted.init(from:): init(from decoder: any Decoder) throws
+swift.init SplitSlotLength.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitTabID.init(from:): init(from decoder: any Decoder) throws
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(carried:): init?(carried: CarriedForm)
@@ -2161,6 +2162,7 @@ swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Spinner.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
+swift.method SplitBookmark.encode(to:): func encode(to encoder: any Encoder) throws
 swift.method SplitView.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method SplitView.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method SplitView.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable

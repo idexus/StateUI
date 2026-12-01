@@ -6,9 +6,18 @@ struct StudioWindowPage: View {
     @State private var layout: SplitLayout<StudioDomainSample.StudioItem>
 
     init(address: String) {
-        let notes = StudioDomainSample.StudioLink.items(in: address) ?? []
-        _layout = State(wrappedValue: SplitLayout(regions: .region(
-            "notes", title: "Notes", accepting: .document, content: .group(notes))))
+        _layout = State(wrappedValue: Self.layout(opening: address))
+    }
+
+    /// The notes `address` names, each a new tab, in their panels as the link carries them; an empty panel for a link
+    /// to a file the editor does not know.
+    static func layout(opening address: String) -> SplitLayout<StudioDomainSample.StudioItem> {
+        var layout = SplitLayout<StudioDomainSample.StudioItem>(regions: .region(
+            "notes", title: "Notes", accepting: .document, content: .group([])))
+        if let notes = layout.region(named: "notes"), let mark = StudioDomainSample.StudioLink.bookmark(in: address) {
+            _ = try? layout.open(mark, in: notes, resolving: StudioDomainSample.StudioLink.item)
+        }
+        return layout
     }
 
     var body: some View {

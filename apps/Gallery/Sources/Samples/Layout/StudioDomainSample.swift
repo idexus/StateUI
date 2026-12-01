@@ -80,7 +80,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         static let shared = StudioDocuments()
 
         /// The notes a link asked a window to show where no window opens beside it.
-        @State var linked: [StudioItem] = []
+        @State var linked: SplitBookmark<String>?
 
         private let files: [StudioFile: StudioDocument] = [
             .readme: StudioDocument("# Studio\nNotes for the panel layout."),
@@ -122,9 +122,10 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
     }
 
-    /// The link that opens notes on their own - `s-17` for README.md, `p-17` for its preview - and what a link names.
+    /// The link that opens notes on their own: `s-17` for README.md, `p-17` for its preview, and `g-` with the
+    /// bookmark's coding for a panel - its notes in their order and the one it shows. A tool has no link.
     enum StudioLink {
-        static func key(of item: StudioItem) -> String? {
+        static func resource(of item: StudioItem) -> String? {
             switch item {
             case .source(let id): "s-\(id)"
             case .preview(let id): "p-\(id)"
@@ -132,21 +133,38 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             }
         }
 
-        static func address(of selection: SplitSelection<StudioItem>) -> String? {
-            let keys = selection.tabs.compactMap { key(of: $0.item) }
-            // A tool has no address: a selection holding one opens nothing elsewhere.
-            return keys.count == selection.tabs.count ? GalleryLink.studio(keys) : nil
+        /// The note `resource` names; nil for a file the editor does not know.
+        static func item(_ resource: String) -> StudioItem? {
+            let kind = resource.prefix(2), number = resource.dropFirst(2)
+            guard let id = Int(number), String(id) == number, StudioFile(rawValue: id) != nil else { return nil }
+            return kind == "s-" ? .source(id) : kind == "p-" ? .preview(id) : nil
         }
 
-        /// The notes a link names, in its order; nil where it names a file the editor does not know, or a tool.
-        static func items(in address: String) -> [StudioItem]? {
-            guard let keys = GalleryLink.studioKeys(in: address) else { return nil }
-            let items = keys.compactMap { key -> StudioItem? in
-                guard let id = Int(key.dropFirst(2)), StudioFile(rawValue: id) != nil else { return nil }
-                return key.hasPrefix("s-") ? .source(id) : key.hasPrefix("p-") ? .preview(id) : nil
-            }
-            return items.count == keys.count ? items : nil
+        static func address(of selection: SplitSelection<StudioItem>) -> String? {
+            selection.bookmark(mapping: resource).flatMap(address(of:))
         }
+
+        /// One spelling for each bookmark - its JSON text in the base64 a link carries - and none past what a link
+        /// is read with.
+        static func address(of mark: SplitBookmark<String>) -> String? {
+            if let single = mark.singleResource { return GalleryLink.studio(single) }
+            guard let json = try? mark.json else { return nil }
+            let named = "g-" + Base64URL.encode(json)
+            return named.utf8.count <= longest ? GalleryLink.studio(named) : nil
+        }
+
+        /// The bookmark a link carries, in any spelling of its JSON; nil where it names a file the editor does not
+        /// know, or no bookmark.
+        static func bookmark(in address: String) -> SplitBookmark<String>? {
+            guard let named = GalleryLink.studioResource(in: address), named.utf8.count <= longest else { return nil }
+            let mark = named.hasPrefix("g-")
+                ? Base64URL.decode(named.dropFirst(2)).flatMap { SplitBookmark(json: $0) }
+                : SplitBookmark(single: named)
+            guard let mark, mark.resources.allSatisfy({ item($0) != nil }) else { return nil }
+            return mark
+        }
+
+        private static let longest = 2048
     }
 
     /// The divider's capsule: light green while dragged, gray at rest.
@@ -205,7 +223,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     @State private var documents = StudioDocuments.shared
     @State private var layout = Self.studioLayout()
     @State private var narrow = false
-    @State private var shownLink: [StudioItem] = []
+    @State private var shownLink: SplitBookmark<String>?
     @State private var kept: SplitLayoutArchive<StudioItem>?
 
     var body: some View {
@@ -231,16 +249,22 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         .onCreated { takeLinked() }
         .onChanged(documents.linked) { takeLinked() }
         .onChanged(layout.variant) {
-            show(shownLink)
-            shownLink = []
+            if let shownLink { show(shownLink) }
+            shownLink = nil
         }
     }
 
     private func takeLinked() {
-        guard !documents.linked.isEmpty else { return }
-        shownLink = documents.linked
-        show(documents.linked)
-        documents.linked = []
+        guard let linked = documents.linked else { return }
+        shownLink = linked
+        show(linked)
+        documents.linked = nil
+    }
+
+    /// Shows a link's notes in their order, then the one its panel showed.
+    private func show(_ link: SplitBookmark<String>) {
+        show(link.resources.compactMap(StudioLink.item))
+        show(link.selectedResources.compactMap(StudioLink.item))
     }
 
     /// Shows the notes a link names in this window: an opening the editors show is chosen, one placed elsewhere or
@@ -318,6 +342,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. A note with words not yet saved does not close until you save it. Open separately opens a note in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows it here. Keep layout remembers the panels, tabs and sizes; Restore layout brings them back, tabs closed since staying closed.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. A note with words not yet saved does not close until you save it. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them here. Keep layout remembers the panels, tabs and sizes; Restore layout brings them back, tabs closed since staying closed.")
     }
 }

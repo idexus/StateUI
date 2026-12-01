@@ -71,7 +71,7 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         /// A branch's children in their order; nil for a group.
         public var children: [SplitNodeID]?
         /// The slot it stands in, where it has its own.
-        public var size: Length?
+        public var size: SplitSlotLength?
         /// A branch's share of the room its adjusted slots leave; nil where it keeps none.
         public var slack: Double?
         /// Whether a maximization of a group under it fills it rather than the whole workspace.
@@ -83,30 +83,7 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         /// The slot's place: each child's position from the region arrangement's root.
         public var path: [Int]
         /// Its length, as declared and as adjusted.
-        public var length: Length
-    }
-
-    /// A slot's length as declared: `fixed`, `automatic` or `proportional` with its value, its bounds, and what the
-    /// user made of it.
-    public struct Length: Codable, Equatable {
-        /// `fixed`, `automatic` or `proportional`.
-        public var kind: String
-        /// The points of a fixed length, the share of a proportional one.
-        public var value: Double
-        /// The least the slot takes.
-        public var minimum: Double
-        /// The most it takes; nil for no bound.
-        public var maximum: Double?
-        /// What the user made of it; nil where they left it.
-        public var adjusted: AdjustedLength?
-    }
-
-    /// The length the user adjusted a slot to.
-    public struct AdjustedLength: Codable, Equatable {
-        /// `fixed`, `automatic` or `proportional`.
-        public var kind: String
-        /// The points of a fixed length, the share of a proportional one.
-        public var value: Double
+        public var length: SplitSlotLength
     }
 }
 
@@ -116,5 +93,3 @@ extension SplitLayoutArchive.Arrangement: Sendable {}
 extension SplitLayoutArchive.Region: Sendable {}
 extension SplitLayoutArchive.Node: Sendable {}
 extension SplitLayoutArchive.RegionSlot: Sendable {}
-extension SplitLayoutArchive.Length: Sendable {}
-extension SplitLayoutArchive.AdjustedLength: Sendable {}

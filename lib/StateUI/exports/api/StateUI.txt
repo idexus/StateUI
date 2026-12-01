@@ -829,6 +829,11 @@ swift.conformance Spinner: StateUI.Views
 swift.conformance Spinner: Swift.Sendable
 swift.conformance SpinnerContract: StateUI.WornContract
 swift.conformance SpinnerContract: Swift.Sendable
+swift.conformance SplitBookmark: Swift.Decodable
+swift.conformance SplitBookmark: Swift.Encodable
+swift.conformance SplitBookmark: Swift.Equatable
+swift.conformance SplitBookmark: Swift.Hashable
+swift.conformance SplitBookmark: Swift.Sendable where Resource : Decodable, Resource : Encodable, Resource : Hashable, Resource : Sendable
 swift.conformance SplitDefaultDomain: Swift.Decodable
 swift.conformance SplitDefaultDomain: Swift.Encodable
 swift.conformance SplitDefaultDomain: Swift.Equatable
@@ -849,18 +854,10 @@ swift.conformance SplitGroupContext: Swift.Equatable
 swift.conformance SplitItem: Swift.Equatable
 swift.conformance SplitItem: Swift.Hashable
 swift.conformance SplitLayout: Swift.Equatable
-swift.conformance SplitLayoutArchive.AdjustedLength: Swift.Decodable
-swift.conformance SplitLayoutArchive.AdjustedLength: Swift.Encodable
-swift.conformance SplitLayoutArchive.AdjustedLength: Swift.Equatable
-swift.conformance SplitLayoutArchive.AdjustedLength: Swift.Sendable where Item : Decodable, Item : Encodable, Item : SplitItem
 swift.conformance SplitLayoutArchive.Arrangement: Swift.Decodable
 swift.conformance SplitLayoutArchive.Arrangement: Swift.Encodable
 swift.conformance SplitLayoutArchive.Arrangement: Swift.Equatable
 swift.conformance SplitLayoutArchive.Arrangement: Swift.Sendable where Item : Decodable, Item : Encodable, Item : SplitItem
-swift.conformance SplitLayoutArchive.Length: Swift.Decodable
-swift.conformance SplitLayoutArchive.Length: Swift.Encodable
-swift.conformance SplitLayoutArchive.Length: Swift.Equatable
-swift.conformance SplitLayoutArchive.Length: Swift.Sendable where Item : Decodable, Item : Encodable, Item : SplitItem
 swift.conformance SplitLayoutArchive.Node: Swift.Decodable
 swift.conformance SplitLayoutArchive.Node: Swift.Encodable
 swift.conformance SplitLayoutArchive.Node: Swift.Equatable
@@ -891,6 +888,16 @@ swift.conformance SplitRegionID: Swift.Encodable
 swift.conformance SplitRegionID: Swift.Equatable
 swift.conformance SplitRegionID: Swift.Hashable
 swift.conformance SplitRegionID: Swift.Sendable
+swift.conformance SplitSlotLength.Adjusted: Swift.Decodable
+swift.conformance SplitSlotLength.Adjusted: Swift.Encodable
+swift.conformance SplitSlotLength.Adjusted: Swift.Equatable
+swift.conformance SplitSlotLength.Adjusted: Swift.Hashable
+swift.conformance SplitSlotLength.Adjusted: Swift.Sendable
+swift.conformance SplitSlotLength: Swift.Decodable
+swift.conformance SplitSlotLength: Swift.Encodable
+swift.conformance SplitSlotLength: Swift.Equatable
+swift.conformance SplitSlotLength: Swift.Hashable
+swift.conformance SplitSlotLength: Swift.Sendable
 swift.conformance SplitSource: Swift.Equatable
 swift.conformance SplitSource: Swift.Sendable
 swift.conformance SplitTabContext: Swift.Equatable
@@ -1667,6 +1674,7 @@ swift.enum.case SplitEditError.invalidArchive: case invalidArchive
 swift.enum.case SplitEditError.missingSource: case missingSource
 swift.enum.case SplitEditError.missingTarget: case missingTarget
 swift.enum.case SplitEditError.staleTarget: case staleTarget
+swift.enum.case SplitEditError.unknownResource: case unknownResource
 swift.enum.case SplitEditError.unsupportedTarget: case unsupportedTarget
 swift.enum.case SplitSource.node(_:): case node(SplitNodeID)
 swift.enum.case SplitSource.tab(_:): case tab(SplitTabID)
@@ -1886,6 +1894,8 @@ swift.init Slider.init(_:): @MainActor init(_ value: Double)
 swift.init Spacer.init(): @MainActor init()
 swift.init Spinner.init(_:): @MainActor init(_ isAnimating: Bool)
 swift.init Spinner.init(_:): @MainActor init(_ state: Binding<Bool>)
+swift.init SplitBookmark.init(json:): init?(json: String)
+swift.init SplitBookmark.init(single:): init(single resource: Resource)
 swift.init SplitInitialTab.init(_:_:): init(_ key: String, _ item: Item)
 swift.init SplitLayout.init(_:): init(_ groups: SplitGroups<Item>) where Item.Domain == SplitDefaultDomain
 swift.init SplitLayout.init(openings:landscape:portrait:): init(openings: [SplitInitialTab<Item>], landscape: SplitArrangement<Item.Domain>, portrait: SplitArrangement<Item.Domain>)
@@ -9940,6 +9950,7 @@ swift.method SplitLayout.maximize(_:): mutating func maximize(_ node: SplitNodeI
 swift.method SplitLayout.maximize(_:): mutating func maximize(_ tab: SplitTabID) throws
 swift.method SplitLayout.move(_:to:): mutating func move(_ source: SplitSource, to target: SplitTarget) throws
 swift.method SplitLayout.open(_:at:): @discardableResult mutating func open(_ item: Item, at target: SplitTarget) throws -> SplitTabID
+swift.method SplitLayout.open(_:in:resolving:): @discardableResult mutating func open<Resource>(_ bookmark: SplitBookmark<Resource>, in region: SplitRegionID, resolving item: (Resource) -> Item?) throws -> [SplitTabID] where Resource : Decodable, Resource : Encodable, Resource : Hashable
 swift.method SplitLayout.region(named:): func region(named key: String) -> SplitRegionID?
 swift.method SplitLayout.resetSize(_:): mutating func resetSize(_ split: SplitNodeID) throws
 swift.method SplitLayout.restore(_:): mutating func restore(_ node: SplitNodeID) throws
@@ -9953,6 +9964,7 @@ swift.method SplitLayout.tree(in:): func tree(in region: SplitRegionID) -> Split
 swift.method SplitLayout.unplace(_:): mutating func unplace(_ tab: SplitTabID) throws
 swift.method SplitRegions.maximizationScope(): func maximizationScope() -> SplitRegions<Item>
 swift.method SplitRegions.size(_:minimum:maximum:): func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> SplitRegions<Item>
+swift.method SplitSelection.bookmark(mapping:): func bookmark<Resource>(mapping resource: (Item) -> Resource?) -> SplitBookmark<Resource>? where Resource : Decodable, Resource : Encodable, Resource : Hashable
 swift.method SplitTab.icon(_:): func icon(_ source: ImageSource) -> SplitTab<Content>
 swift.method SplitView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method SplitView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
@@ -13520,6 +13532,10 @@ swift.property Size.width: var width: Double
 swift.property Slider.body: @MainActor var body: Never { get }
 swift.property Spacer.body: @MainActor var body: Never { get }
 swift.property Spinner.body: @MainActor var body: Never { get }
+swift.property SplitBookmark.json: var json: String { get throws }
+swift.property SplitBookmark.resources: var resources: [Resource] { get }
+swift.property SplitBookmark.selectedResources: var selectedResources: [Resource] { get }
+swift.property SplitBookmark.singleResource: var singleResource: Resource? { get }
 swift.property SplitCloseRequest.items: let items: [Item]
 swift.property SplitCloseRequest.source: let source: SplitSource
 swift.property SplitCloseRequest.tabs: let tabs: [SplitTabID]
@@ -13540,24 +13556,17 @@ swift.property SplitLayout.openTabs: var openTabs: [SplitTabContext<Item>] { get
 swift.property SplitLayout.regions: var regions: [SplitRegionID] { get }
 swift.property SplitLayout.revision: var revision: UInt64 { get }
 swift.property SplitLayout.variant: var variant: SplitVariant { get }
-swift.property SplitLayoutArchive.AdjustedLength.kind: var kind: String
-swift.property SplitLayoutArchive.AdjustedLength.value: var value: Double
 swift.property SplitLayoutArchive.Arrangement.active: var active: SplitNodeID?
 swift.property SplitLayoutArchive.Arrangement.nodes: var nodes: [SplitLayoutArchive<Item>.Node]
 swift.property SplitLayoutArchive.Arrangement.regionSlots: var regionSlots: [SplitLayoutArchive<Item>.RegionSlot]
 swift.property SplitLayoutArchive.Arrangement.regions: var regions: [SplitLayoutArchive<Item>.Region]
 swift.property SplitLayoutArchive.Arrangement.variant: var variant: String
-swift.property SplitLayoutArchive.Length.adjusted: var adjusted: SplitLayoutArchive<Item>.AdjustedLength?
-swift.property SplitLayoutArchive.Length.kind: var kind: String
-swift.property SplitLayoutArchive.Length.maximum: var maximum: Double?
-swift.property SplitLayoutArchive.Length.minimum: var minimum: Double
-swift.property SplitLayoutArchive.Length.value: var value: Double
 swift.property SplitLayoutArchive.Node.axis: var axis: String?
 swift.property SplitLayoutArchive.Node.children: var children: [SplitNodeID]?
 swift.property SplitLayoutArchive.Node.id: var id: SplitNodeID
 swift.property SplitLayoutArchive.Node.maximizationScope: var maximizationScope: Bool?
 swift.property SplitLayoutArchive.Node.selected: var selected: SplitTabID?
-swift.property SplitLayoutArchive.Node.size: var size: SplitLayoutArchive<Item>.Length?
+swift.property SplitLayoutArchive.Node.size: var size: SplitSlotLength?
 swift.property SplitLayoutArchive.Node.slack: var slack: Double?
 swift.property SplitLayoutArchive.Node.tabs: var tabs: [SplitTabID]?
 swift.property SplitLayoutArchive.Opening.id: var id: SplitTabID
@@ -13565,7 +13574,7 @@ swift.property SplitLayoutArchive.Opening.item: var item: Item
 swift.property SplitLayoutArchive.Opening.key: var key: String?
 swift.property SplitLayoutArchive.Region.key: var key: String?
 swift.property SplitLayoutArchive.Region.root: var root: SplitNodeID
-swift.property SplitLayoutArchive.RegionSlot.length: var length: SplitLayoutArchive<Item>.Length
+swift.property SplitLayoutArchive.RegionSlot.length: var length: SplitSlotLength
 swift.property SplitLayoutArchive.RegionSlot.path: var path: [Int]
 swift.property SplitLayoutArchive.arrangements: var arrangements: [SplitLayoutArchive<Item>.Arrangement]
 swift.property SplitLayoutArchive.closedKeys: var closedKeys: [String]
@@ -13576,6 +13585,13 @@ swift.property SplitLayoutArchive.version: var version: Int
 swift.property SplitSelection.single: var single: Item? { get }
 swift.property SplitSelection.source: let source: SplitSource
 swift.property SplitSelection.tabs: let tabs: [SplitTabContext<Item>]
+swift.property SplitSlotLength.Adjusted.kind: var kind: String
+swift.property SplitSlotLength.Adjusted.value: var value: Double
+swift.property SplitSlotLength.adjusted: var adjusted: SplitSlotLength.Adjusted?
+swift.property SplitSlotLength.kind: var kind: String
+swift.property SplitSlotLength.maximum: var maximum: Double?
+swift.property SplitSlotLength.minimum: var minimum: Double
+swift.property SplitSlotLength.value: var value: Double
 swift.property SplitTabContext.groupID: let groupID: SplitNodeID?
 swift.property SplitTabContext.id: let id: SplitTabID
 swift.property SplitTabContext.item: let item: Item
@@ -13793,15 +13809,14 @@ swift.struct Slider: @MainActor struct Slider
 swift.struct Spacer: @MainActor struct Spacer
 swift.struct Spinner: @MainActor struct Spinner
 swift.struct SplitArrangement: struct SplitArrangement<Domain> where Domain : Hashable
+swift.struct SplitBookmark: struct SplitBookmark<Resource> where Resource : Decodable, Resource : Encodable, Resource : Hashable
 swift.struct SplitCloseRequest: struct SplitCloseRequest<Item> where Item : SplitItem
 swift.struct SplitDividerContext: struct SplitDividerContext
 swift.struct SplitGroupContext: struct SplitGroupContext<Item> where Item : SplitItem
 swift.struct SplitGroups: struct SplitGroups<Item> where Item : SplitItem
 swift.struct SplitInitialTab: struct SplitInitialTab<Item> where Item : SplitItem
 swift.struct SplitLayout: struct SplitLayout<Item> where Item : SplitItem
-swift.struct SplitLayoutArchive.AdjustedLength: struct AdjustedLength
 swift.struct SplitLayoutArchive.Arrangement: struct Arrangement
-swift.struct SplitLayoutArchive.Length: struct Length
 swift.struct SplitLayoutArchive.Node: struct Node
 swift.struct SplitLayoutArchive.Opening: struct Opening
 swift.struct SplitLayoutArchive.Region: struct Region
@@ -13811,6 +13826,8 @@ swift.struct SplitNodeID: struct SplitNodeID
 swift.struct SplitRegionID: struct SplitRegionID
 swift.struct SplitRegions: struct SplitRegions<Item> where Item : SplitItem
 swift.struct SplitSelection: struct SplitSelection<Item> where Item : SplitItem
+swift.struct SplitSlotLength.Adjusted: struct Adjusted
+swift.struct SplitSlotLength: struct SplitSlotLength
 swift.struct SplitTab: struct SplitTab<Content> where Content : Views
 swift.struct SplitTabContext: struct SplitTabContext<Item> where Item : SplitItem
 swift.struct SplitTabID: struct SplitTabID

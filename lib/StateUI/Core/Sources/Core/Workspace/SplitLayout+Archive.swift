@@ -36,7 +36,7 @@ extension SplitLayout where Item: Codable {
             layout.roots[region].map { SplitLayoutArchive<Item>.Region(key: keys[region], root: $0) }
         }
         let nodes = layout.nodes.keys.sorted { $0.rawValue < $1.rawValue }.compactMap { id -> SplitLayoutArchive<Item>.Node? in
-            let size = layout.sizes[id].map(Self.length)
+            let size = layout.sizes[id].map(SplitSlotLength.init)
             let slack = layout.slack[id], scope: Bool? = layout.scopes.contains(id) ? true : nil
             switch layout.nodes[id] {
             case let .group(tabs, selected)?:
@@ -51,7 +51,7 @@ extension SplitLayout where Item: Codable {
         }
         var slots: [SplitLayoutArchive<Item>.RegionSlot] = []
         func walk(_ id: SplitNodeID, _ path: [Int]) {
-            if let size = layout.sizes[id], size.adjusted != nil { slots.append(.init(path: path, length: Self.length(size))) }
+            if let size = layout.sizes[id], size.adjusted != nil { slots.append(.init(path: path, length: SplitSlotLength(size))) }
             if case let .branch(_, children)? = layout.skeleton[id] {
                 for (index, child) in children.enumerated() { walk(child, path + [index]) }
             }
@@ -59,12 +59,6 @@ extension SplitLayout where Item: Codable {
         walk(layout.skeletonRoot, [])
         return .init(variant: layout.variant == .landscape ? "landscape" : "portrait", regions: regions, nodes: nodes,
                      active: layout.active, regionSlots: slots)
-    }
-
-    private static func length(_ size: SplitLayoutSize) -> SplitLayoutArchive<Item>.Length {
-        let declared = size.length.archived
-        return .init(kind: declared.kind, value: declared.value, minimum: size.minimum, maximum: size.maximum,
-                     adjusted: size.adjusted.map { .init(kind: $0.archived.kind, value: $0.archived.value) })
     }
 }
 
@@ -170,7 +164,10 @@ extension SplitLayout where Item: Codable {
         func take(_ id: SplitNodeID, domain: Item.Domain, depth: Int) throws -> SplitNodeID {
             guard depth < 64, let node = byID[id], reached.insert(id).inserted else { throw SplitEditError.invalidArchive }
             let mine = fresh(id)
-            if let size = node.size { newSizes[mine] = try Self.size(size) }
+            if let size = node.size {
+                guard let taken = size.size else { throw SplitEditError.invalidArchive }
+                newSizes[mine] = taken
+            }
             if let share = node.slack {
                 guard share.isFinite, share >= 0, node.axis != nil else { throw SplitEditError.invalidArchive }
                 newSlack[mine] = share
@@ -229,7 +226,8 @@ extension SplitLayout where Item: Codable {
                 id = children[index]
             }
             guard sizes[id] != nil else { continue }
-            sizes[id]?.adjusted = try Self.size(slot.length).adjusted
+            guard let taken = slot.length.size else { throw SplitEditError.invalidArchive }
+            sizes[id]?.adjusted = taken.adjusted
         }
         let groups = allGroups
         active = arrangement?.active.flatMap { renamed[$0] }.flatMap { groups.contains($0) ? $0 : nil } ?? groups.first
@@ -239,48 +237,5 @@ extension SplitLayout where Item: Codable {
             if activeGroups[domain] == nil { activeGroups[domain] = first }
         }
         if let active, let region = index.regions[active], let domain = regionDomains[region] { activeGroups[domain] = active }
-    }
-
-    private static func size(_ length: SplitLayoutArchive<Item>.Length) throws -> SplitLayoutSize {
-        guard let declared = GridLength(archived: length.kind, length.value), length.minimum.isFinite, length.minimum >= 0,
-              length.maximum.map({ $0.isFinite && $0 >= length.minimum }) ?? true else { throw SplitEditError.invalidArchive }
-        var size = SplitLayoutSize(length: declared, minimum: length.minimum, maximum: length.maximum)
-        if let adjusted = length.adjusted {
-            guard let value = GridLength(archived: adjusted.kind, adjusted.value) else { throw SplitEditError.invalidArchive }
-            size.adjusted = value
-        }
-        return size
-    }
-}
-
-private extension GridLength {
-    var archived: (kind: String, value: Double) {
-        switch self {
-        case .automatic: ("automatic", 0)
-        case .proportional(let share): ("proportional", share)
-        case .fixed(let points): ("fixed", points)
-        }
-    }
-
-    init?(archived kind: String, _ value: Double) {
-        guard value.isFinite, value >= 0 else { return nil }
-        switch kind {
-        case "automatic": self = .automatic
-        case "proportional" where value > 0: self = .proportional(value)
-        case "fixed": self = .fixed(value)
-        default: return nil
-        }
-    }
-}
-
-private extension Orientation {
-    var archived: String { self == .horizontal ? "horizontal" : "vertical" }
-
-    init?(archived: String) {
-        switch archived {
-        case "horizontal": self = .horizontal
-        case "vertical": self = .vertical
-        default: return nil
-        }
     }
 }
