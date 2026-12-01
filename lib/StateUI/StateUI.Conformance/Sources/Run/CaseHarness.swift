@@ -147,6 +147,11 @@
         } else {
             note("\(act) on \(element.type.name)", element: element.type.name)
         }
+        if element.parent?.type == SplitWorkspaceContract.nodeType {
+            // A tab, a header or a divider is the workspace's input as well as the part's; a tab or a header is carried.
+            let part = element.isCarriedByWorkspace ? "a part SplitWorkspace carries" : "a part of SplitWorkspace"
+            note("\(act) on \(part)", element: SplitWorkspaceContract.nodeType.name)
+        }
         try driven { try driver.perform(act, on: element) }
     }
 

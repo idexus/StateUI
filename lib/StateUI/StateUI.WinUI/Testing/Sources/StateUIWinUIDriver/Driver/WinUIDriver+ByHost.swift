@@ -12,6 +12,9 @@ extension WinUIDriver {
             return "the direction the host lays it out in: in WinUI it stands left to right, where a layout told right "
                 + "to left would mirror its places again and a drawing would be turned"
         }
+        if Ability(ability).element == "a part SplitWorkspace carries", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
+            return "the relay's drag reports told by the driver, no drag WinUI began"
+        }
         switch Ability(ability).act {
         case "close" where Ability(ability).element == "Popover":
             return "the flyout hidden as a click beside it hides it, no click sent"

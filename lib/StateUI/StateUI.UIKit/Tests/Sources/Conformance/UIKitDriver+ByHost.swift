@@ -10,6 +10,9 @@
 extension UIKitDriver {
     func byHost(_ ability: String) -> String? {
         let taken = Ability(ability)
+        if taken.element == "a part SplitWorkspace carries", ["pressDown", "drag", "lift", "cancelPress"].contains(taken.act) {
+            return "the drag interaction's phases told by the driver, no drag session"
+        }
         switch taken.act {
         case "tap", "longPress", "pan", "sweep", "notch", "pinch", "rotate", "hover", "leave", "drag", "pressDown", "lift",
              "cancelPress":

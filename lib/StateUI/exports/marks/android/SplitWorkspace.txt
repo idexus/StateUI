@@ -1,8 +1,8 @@
-# revision 4.1
+# revision 5.1
 SplitWorkspace: ✅
 SplitWorkspace.arrangement: ✅
 SplitWorkspace.branchResized: ✅
-SplitWorkspace.dropTargetChanged: ✅
-SplitWorkspace.dropped: ✅
-SplitWorkspace.preview: ✅
+SplitWorkspace.dropTargetChanged: ✓ pressDown on a part SplitWorkspace carries: the drag listener's reports told by the driver, no drag started
+SplitWorkspace.dropped: ✓ pressDown on a part SplitWorkspace carries: the drag listener's reports told by the driver, no drag started
+SplitWorkspace.preview: ✓ pressDown on a part SplitWorkspace carries: the drag listener's reports told by the driver, no drag started
 SplitWorkspace.variantChanged: ✅

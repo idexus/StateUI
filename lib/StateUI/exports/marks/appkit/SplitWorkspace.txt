@@ -1,8 +1,8 @@
-# revision 4.1
+# revision 5.1
 SplitWorkspace: ✅
 SplitWorkspace.arrangement: ✅
-SplitWorkspace.branchResized: ✅
-SplitWorkspace.dropTargetChanged: ✅
-SplitWorkspace.dropped: ✅
-SplitWorkspace.preview: ✅
+SplitWorkspace.branchResized: ✓ pan on a part of SplitWorkspace: handed to the host's recognizer or handler, no NSEvent sent
+SplitWorkspace.dropTargetChanged: ✓ pressDown on a part SplitWorkspace carries: the drag source's phases told by the driver, no dragging session
+SplitWorkspace.dropped: ✓ pressDown on a part SplitWorkspace carries: the drag source's phases told by the driver, no dragging session
+SplitWorkspace.preview: ✓ pressDown on a part SplitWorkspace carries: the drag source's phases told by the driver, no dragging session
 SplitWorkspace.variantChanged: ✅

@@ -1,8 +1,8 @@
-# revision 4.1
+# revision 5.1
 SplitWorkspace: ✅
 SplitWorkspace.arrangement: ✅
-SplitWorkspace.branchResized: ✅
-SplitWorkspace.dropTargetChanged: ✅
-SplitWorkspace.dropped: ✅
-SplitWorkspace.preview: ✅
+SplitWorkspace.branchResized: ✓ pan on a part of SplitWorkspace: the view's listening handed the recognizer's states, no touch sent
+SplitWorkspace.dropTargetChanged: ✓ pressDown on a part SplitWorkspace carries: the drag interaction's phases told by the driver, no drag session
+SplitWorkspace.dropped: ✓ pressDown on a part SplitWorkspace carries: the drag interaction's phases told by the driver, no drag session
+SplitWorkspace.preview: ✓ pressDown on a part SplitWorkspace carries: the drag interaction's phases told by the driver, no drag session
 SplitWorkspace.variantChanged: ✅
