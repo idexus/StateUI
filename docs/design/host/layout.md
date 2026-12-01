@@ -296,8 +296,10 @@ in a horizontal right-to-left layout. The native views follow the hand
 directly. Release commits a single adjustment to the renderer, naming the
 panes in the order they stood when it began (`SplitViewAdjustment`); one made
 against panes standing otherwise now - another order, a pane between the
-pair - records nothing. Once the commit is sent the host takes the record the
-renderer answers with, so a refused commit puts the panes back. Cancellation
+pair - records nothing. Once the commit's handler has run the host takes the
+record the renderer answers with - at once where nothing is left to render,
+else from the patch the render applies - so a refused commit puts the panes
+back and an accepted one never steps back on its way. Cancellation
 restores the committed allocation. The renderer remembers adjustments by pane
 identity and axis. Programmatic placement uses the layout's regular motion.
 

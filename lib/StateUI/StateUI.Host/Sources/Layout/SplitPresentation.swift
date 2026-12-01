@@ -24,8 +24,13 @@
     var idle: Task<Void, Never>?
     var queued = false
     var sent: [UInt64: SplitDividerContext] = [:]
-    var lastRecord: MemberValue?
-    var lastArrangement: SplitWorkspaceArrangement?
+    private var lastRecord: MemberValue?
+    private var lastArrangement: SplitWorkspaceArrangement?
+    /// Whether the committed state is taken again on the next pass, though it did not change: a commit refused.
+    var retakes = false
+    /// The patch generation applied when a commit's handler answered with a render owed, and the intake counting
+    /// them: once a later one stands applied, the answer has landed.
+    var answering: (after: Int32, intake: PatchIntake)?
 
     /// Repositions the existing native children after a preview changes.
     public var invalidate: (() -> Void)?
@@ -79,15 +84,23 @@
     }
 
     private func takeCommittedState() {
+        if let (after, intake) = answering, intake.baseline != after {
+            answering = nil
+            retakes = true
+        }
         if let arrangement {
-            guard arrangement != lastArrangement else { return }
+            guard arrangement != lastArrangement || retakes else { return }
+            retakes = false
+            answering = nil
             lastArrangement = arrangement
             let branches = SplitWorkspaceArithmetic.commit(arrangement, into: &sizings)
             if let held = drag, let branch = held.branch, !branches.contains(branch) { drag = nil }
             return
         }
         let record = owner?.value(SplitViewContract.adjustments.token)
-        guard record != lastRecord else { return }
+        guard record != lastRecord || retakes else { return }
+        retakes = false
+        answering = nil
         lastRecord = record
         sizing.apply(record.flatMap([SplitAdjustment].init(memberValue:)) ?? [])
         drag = nil

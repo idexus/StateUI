@@ -42,4 +42,30 @@ final class SplitGrabTests: XCTestCase {
         _ = split.places(in: room)
         XCTAssertEqual(split.slots[0]?.width, 72)
     }
+
+    /// A resize made against panes standing otherwise when it lands is refused, and the panes stand as the record
+    /// keeps them, not where the hand left them.
+    func testAResizeRefusedForPanesStandingOtherwisePutsThePanesBack() async throws {
+        let order = State(wrappedValue: ["a", "b"])
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitView(.horizontal) { ForEach(order.wrappedValue) { Text($0).id($0) } }.dividerThickness(8)
+        })
+        let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let node = try XCTUnwrap(runtime.tree.root?.first(type: .splitView))
+        let divider = try XCTUnwrap(node.first(type: .splitDivider))
+        let split = try XCTUnwrap(node.splitPresentation)
+        let room = Rect(x: 0, y: 0, width: 208, height: 60)
+        _ = split.places(in: room)
+        XCTAssertEqual(split.slots[0]?.width, 100)
+        XCTAssertTrue(split.hear(.drag(.began, x: 0, y: 0, from: .zero), on: divider, in: runtime))
+        order.wrappedValue = ["b", "a"]
+        runtime.pump.turn()
+        XCTAssertTrue(split.hear(.drag(.ended, x: 30, y: 0, from: .zero), on: divider, in: runtime))
+        XCTAssertNil(node.value(SplitViewContract.adjustments.token), "refused: no record")
+        for _ in 0..<3 { await Task.yield() }
+        _ = split.places(in: room)
+        XCTAssertEqual(split.slots.compactMap { $0?.width }, [100, 100], "the panes as the record keeps them")
+    }
 }

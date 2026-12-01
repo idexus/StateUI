@@ -69,9 +69,11 @@ branch, its children as they stood, and each adjusted slot with the length
 it was declared with. The workspace applies it to the layout with one edit,
 which writes the binding once; a branch whose children or declarations have
 changed refuses it and writes nothing. The host shows the committed sizing
-while the write is on its way and takes the arrangement's again once it is
-sent: the commit's own where the layout took it, the one standing before
-where the binding's owner refused it. Inside the host layer a slot's sizing
+while the write is on its way and takes the arrangement's again once the
+commit's handler has run (`dispatch(_:payload:ended:)`): at once where it left
+no render owed - a refusal, by the layout or the binding's owner - else from
+the patch that render applies, so a write the user's transaction holds never
+steps back before it lands. Inside the host layer a slot's sizing
 key is its node's whole number, which a 32-bit `Int` could not hold; at the
 boundary it is always a `SplitNodeID`.
 

@@ -95,7 +95,7 @@ final class SplitWorkspacePresentationTests: XCTestCase {
     }
 
     /// A resize the layout's owner refuses takes the panels back to where the layout keeps them.
-    func testAResizeTheOwnerRefusesTakesThePanelsBack() throws {
+    func testAResizeTheOwnerRefusesTakesThePanelsBack() async throws {
         let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
         let split = try presentation(layout)
         layout.storage.refuses = { _ in "Kept as it is." }
@@ -107,8 +107,32 @@ final class SplitWorkspacePresentationTests: XCTestCase {
         XCTAssertTrue(split.hear(.drag(.began, x: 0, y: 0, from: .zero), on: divider, in: runtime))
         XCTAssertTrue(split.hear(.drag(.ended, x: 40, y: 0, from: .zero), on: divider, in: runtime))
         XCTAssertEqual(layout.wrappedValue.revision, 0, "refused")
+        for _ in 0..<3 { await Task.yield() }
         _ = split.places(in: room)
         XCTAssertEqual(split.surface?.groups[first], before, "and the panel stands where the layout keeps it")
+    }
+
+    /// A resize the layout takes while the user's transaction holds its handler stands where the hand left it, with
+    /// no step back before the write lands.
+    func testAResizeTakenInTheUsersTransactionStandsWhereTheHandLeftIt() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        let split = try presentation(layout)
+        let room = Rect(x: 0, y: 0, width: 608, height: 300)
+        _ = split.places(in: room)
+        let first = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0]
+        let before = try XCTUnwrap(split.surface?.groups[first]?.width)
+        let divider = try XCTUnwrap(holder.children.first { $0.type == SplitDividerContract.nodeType })
+        XCTAssertTrue(split.hear(.drag(.began, x: 0, y: 0, from: .zero), on: divider, in: runtime))
+        var during: Double?
+        runtime.performUserTransaction {
+            XCTAssertTrue(split.hear(.drag(.ended, x: 40, y: 0, from: .zero), on: divider, in: runtime))
+            _ = split.places(in: room)
+            during = split.surface?.groups[first]?.width
+        }
+        XCTAssertEqual(during, before + 40, "while the write is on its way")
+        _ = split.places(in: room)
+        XCTAssertEqual(split.surface?.groups[first]?.width, before + 40, "and once it landed")
+        XCTAssertEqual(layout.wrappedValue.revision, 1, "one write")
     }
 
     /// The divider a carried tab would be inserted at, where the workspace takes it, is the drop target, and no other.

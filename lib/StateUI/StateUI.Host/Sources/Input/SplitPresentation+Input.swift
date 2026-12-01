@@ -103,15 +103,14 @@ extension SplitPresentation {
     }
 
     /// Shows `adjusted` while the commit is on its way, then takes the sizing the core answers with: the commit's
-    /// own where it took it, the one standing before where its owner refused it.
+    /// own where it took it, the one standing before where it refused it.
     /// Design: docs/design/host/workspace.md#adjusting-a-branch
     private func commit(_ adjusted: SplitSizing, of branch: SplitNodeID?, axis: Orientation, in runtime: HostRuntime) {
         let record = adjusted.adjustment(for: axis)
         guard let branch else {
             sizing = adjusted
             let made = SplitViewAdjustment(panels: adjusted.children, adjustment: record)
-            owner?.send(SplitViewContract.resized.token, [made.memberValue], in: runtime)
-            lastRecord = nil
+            tell(SplitViewContract.resized.token, made.memberValue, in: runtime)
             return
         }
         sizings[branch] = adjusted
@@ -121,7 +120,22 @@ extension SplitPresentation {
             nodes[size.element].map { SplitNodeAdjustment(node: $0, declared: size.declared, value: size.value) }
         }
         let change = SplitBranchAdjustment(branch: branch, children: children, sizes: sizes, slackWeight: record.slackWeight)
-        owner?.send(SplitWorkspaceContract.branchResized.token, [change.memberValue], in: runtime)
-        lastArrangement = nil
+        tell(SplitWorkspaceContract.branchResized.token, change.memberValue, in: runtime)
+    }
+
+    /// Tells the owner a commit and waits for its answer: once its handler has run, a commit that left no render owed
+    /// was refused and the committed state is taken again at once; one with a render owed is taken from the patch
+    /// that render applies.
+    private func tell(_ event: EventKey, _ value: MemberValue, in runtime: HostRuntime) {
+        guard let owner, owner.lifecycle == .active, let handler = owner.handler(event) else { return }
+        runtime.dispatch(handler, payload: [value]) { [weak self, weak runtime] in
+            guard let self, let runtime else { return }
+            if runtime.core.needsRender {
+                self.answering = (runtime.intake.baseline, runtime.intake)
+            } else {
+                self.retakes = true
+                self.invalidate?()
+            }
+        }
     }
 }
