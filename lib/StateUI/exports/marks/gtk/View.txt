@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 56.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.area: ✅
 Button.dismissed: ✅
@@ -1160,6 +1160,49 @@ SplitView.transition: ✅
 SplitView.transitionID: ✅
 SplitView.transitionScope: ✅
 SplitView.verticalAlignment: ✅
+SplitWorkspace.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitWorkspace.area: ✅
+SplitWorkspace.dismissed: ✅
+SplitWorkspace.dragEnded: ✓ dragAndDrop on SplitWorkspace: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitWorkspace.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitWorkspace.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitWorkspace.dragStarting: ✓ dragAndDrop on SplitWorkspace: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitWorkspace.dragText: ✓ dragAndDrop on SplitWorkspace: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitWorkspace.droppedFileTypes: ✓ dropFiles on SplitWorkspace: the drop target's signal told the driver's files, no drag GTK began
+SplitWorkspace.filesDropped: ✓ dropFiles on SplitWorkspace: the drop target's signal told the driver's files, no drag GTK began
+SplitWorkspace.gridColumn: ✅
+SplitWorkspace.gridColumnSpan: ✅
+SplitWorkspace.gridRow: ✅
+SplitWorkspace.gridRowSpan: ✅
+SplitWorkspace.heldChanged: ✅
+SplitWorkspace.horizontalAlignment: ✅
+SplitWorkspace.interaction: ✅
+SplitWorkspace.isDraggable: ✓ dragAndDrop on SplitWorkspace: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitWorkspace.layoutBody: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+SplitWorkspace.longPressed: ✅
+SplitWorkspace.margin: ✅
+SplitWorkspace.panTouchCount: ✅
+SplitWorkspace.panUpdated: ✅
+SplitWorkspace.pinchUpdated: ✓ pinch on SplitWorkspace: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+SplitWorkspace.pointerMoved: ✅
+SplitWorkspace.pointerPressed: ✅
+SplitWorkspace.pointerReleased: ✅
+SplitWorkspace.presentationFrameChanged: ✅
+SplitWorkspace.presentationSample: ✅
+SplitWorkspace.rotationUpdated: ✓ rotate on SplitWorkspace: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+SplitWorkspace.splitLength: ✅
+SplitWorkspace.swipeDirections: ✅
+SplitWorkspace.swipeThreshold: ✅
+SplitWorkspace.swiped: ✅
+SplitWorkspace.tapCount: ✅
+SplitWorkspace.tapped: ✅
+SplitWorkspace.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+SplitWorkspace.transition: ✅
+SplitWorkspace.transitionID: ✅
+SplitWorkspace.transitionScope: ✅
+SplitWorkspace.verticalAlignment: ✅
 Stack.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stack.area: ✅
 Stack.dismissed: ✅

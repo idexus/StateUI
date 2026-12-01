@@ -44,7 +44,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>4 ✅ · 3 ✓</td><td>adjustable UIKit view</td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>5 ✅</td><td>adjustable Android view</td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>4 ✅ · 1 ✓</td><td>adjustable WinUI control</td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>5 ✅</td><td>adjustable GTK widget</td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>5 ✅ · 2 ✓</td><td>adjustable GTK widget</td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>7 ✅</td><td>ARIA separator</td></tr></tbody>
 </table>
 
@@ -65,10 +65,10 @@ An element that can hold the keyboard - a control taking the focus, or a layout 
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>keyPressed</code></td><td>event</td><td><code>(Key, KeyModifiers)</code></td><td>native</td><td align="center">✅</td><td align="center">✓</td><td align="center">⌛</td><td align="center">⌛</td><td align="center">⌛</td><td align="center">✅</td></tr>
-<tr><td colspan="9">UIKit: only through the host's own: pressKeys on SplitDivider: the window's or the main menu's key command performed, no key pressed</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>keysTaken</code></td><td>property</td><td><code>[Key]</code></td><td>structure</td><td align="center">✅</td><td align="center">✓</td><td align="center">⌛</td><td align="center">⌛</td><td align="center">⌛</td><td align="center">✅</td></tr>
-<tr><td colspan="9">UIKit: only through the host's own: pressKeys on SplitDivider: the window's or the main menu's key command performed, no key pressed</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>keyPressed</code></td><td>event</td><td><code>(Key, KeyModifiers)</code></td><td>native</td><td align="center">✅</td><td align="center">✓</td><td align="center">⌛</td><td align="center">⌛</td><td align="center">✓</td><td align="center">✅</td></tr>
+<tr><td colspan="9">UIKit: only through the host's own: pressKeys on SplitDivider: the window's or the main menu's key command performed, no key pressed<br>GTK 4: only through the host's own: pressKeys on SplitDivider: the shortcut controller's action run, no key event</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>keysTaken</code></td><td>property</td><td><code>[Key]</code></td><td>structure</td><td align="center">✅</td><td align="center">✓</td><td align="center">⌛</td><td align="center">⌛</td><td align="center">✓</td><td align="center">✅</td></tr>
+<tr><td colspan="9">UIKit: only through the host's own: pressKeys on SplitDivider: the window's or the main menu's key command performed, no key pressed<br>GTK 4: only through the host's own: pressKeys on SplitDivider: the shortcut controller's action run, no key event</td></tr></tbody>
 </table>
 
 ## From [FocusElement](tiers/FocusElement.md)

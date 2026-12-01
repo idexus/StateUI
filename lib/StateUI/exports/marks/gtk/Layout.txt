@@ -1,4 +1,4 @@
-# revision 13.2
+# revision 14.3
 Grid.clipsContent: ✅
 Grid.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
 Grid.layoutBodies: ✅
@@ -11,6 +11,10 @@ SplitView.clipsContent: ✅
 SplitView.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
 SplitView.layoutBodies: ✅
 SplitView.letsInputThrough: ✅
+SplitWorkspace.clipsContent: ✅
+SplitWorkspace.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
+SplitWorkspace.layoutBodies: ✅
+SplitWorkspace.letsInputThrough: ✅
 Stack.clipsContent: ✅
 Stack.ignoresSafeArea: – A GNOME window keeps no area of its content clear: its header bar stands above the content, over none of it.
 Stack.layoutBodies: ✅
