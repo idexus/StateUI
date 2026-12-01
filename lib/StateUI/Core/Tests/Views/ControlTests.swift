@@ -101,6 +101,11 @@ final class ControlTests: XCTestCase {
         let turn = State(wrappedValue: 0.0)
         let dial = State(wrappedValue: ControlDial())
         let workspace = State(wrappedValue: SplitLayout<ControlNote>(.columns(.group([.one]), .group([.two]))))
+        let maximized = State(wrappedValue: {
+            var layout = SplitLayout<ControlNote>(.columns(.group([.one]), .group([.two])))
+            try? layout.maximize(layout.groups(in: layout.regions[0])[0])
+            return layout
+        }())
         let panel = State(wrappedValue: BoxShape.roundedRectangle(12))
         let gap = State(wrappedValue: 8.0)
 
@@ -300,6 +305,10 @@ final class ControlTests: XCTestCase {
                 SplitWorkspace(workspace.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
                     .panelShape(panel.projectedValue)
                     .dividerThickness(gap.projectedValue)),
+            ControlCase("SplitWorkspace", source: "SplitWorkspace.swift",
+                SplitWorkspace(maximized.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
+                    .externalAddress { _ in "notes://one" }
+                    .onCloseRequested { _ in true }),
             ControlCase("SplitDivider", source: "SplitDivider.swift",
                 SplitDivider(after: .named("one"), direction: .vertical, thickness: 8,
                              drivenThickness: nil, appearance: nil).body),
