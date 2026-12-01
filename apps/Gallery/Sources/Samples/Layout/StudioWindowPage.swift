@@ -18,5 +18,12 @@ struct StudioWindowPage: View {
             }
         }
         .panelShape(.roundedRectangle(12))
+        .onCloseRequested { request in
+            // The words are the gallery's: a note not saved stays open here too.
+            request.items.allSatisfy { item in
+                guard case .source(let id) = item else { return true }
+                return StudioDomainSample.StudioDocuments.shared[id]?.isDirty != true
+            }
+        }
     }
 }
