@@ -26,19 +26,23 @@ private final class Answer {
 final class SplitWorkspaceCloseTests: XCTestCase {
     private typealias F = SplitLayoutFixture
 
-    private func workspace(_ binding: Binding<F.Layout>, _ answer: Answer?) -> Node {
+    private typealias Policy = @MainActor (SplitCloseRequest<F.Item>) async -> Bool
+
+    private func workspace(_ binding: Binding<F.Layout>, _ policy: Policy?) -> Node {
         let shown = SplitWorkspace(binding) { tab in SplitTab("\(tab.item)") { Text("\(tab.item)") } }
-        guard let answer else { return ZStack { shown }.node }
-        return ZStack { shown.onCloseRequested { await answer.policy($0) } }.node
+        guard let policy else { return ZStack { shown }.node }
+        return ZStack { shown.onCloseRequested(policy) }.node
     }
 
-    /// Chooses the `…` menu entry `words` of the group `group`, as the workspace stands now.
-    @discardableResult
-    private func choose(_ words: String, of group: SplitNodeID, _ state: State<F.Layout>, answer: Answer?) throws -> Bool {
-        let renders = Renders()
-        let holder = try XCTUnwrap(renders.render(workspace(state.projectedValue, answer)).children.first {
+    /// The workspace's element as it renders now.
+    private func holder(_ state: State<F.Layout>, _ policy: Policy? = nil, _ renders: Renders = Renders()) throws -> HostPatch {
+        try XCTUnwrap(renders.render(workspace(state.projectedValue, policy)).children.first {
             $0.type == SplitWorkspaceContract.nodeType
         })
+    }
+
+    /// The `…` menu of the group `group` in `holder`.
+    private func menu(of group: SplitNodeID, in holder: HostPatch) throws -> HostPatch {
         let arrangement = try XCTUnwrap(holder.properties[.arrangement].flatMap(SplitWorkspaceArrangement.init(memberValue:)))
         var menu: ElementID?
         func walk(_ node: SplitWorkspaceNode) {
@@ -48,7 +52,22 @@ final class SplitWorkspaceCloseTests: XCTestCase {
             }
         }
         walk(arrangement.root)
-        let panel = try XCTUnwrap(holder.subtree.first { $0.id == menu })
+        return try XCTUnwrap(holder.subtree.first { $0.id == menu })
+    }
+
+    /// Chooses the `…` menu entry `words` of the group `group`, as the workspace stands now.
+    @discardableResult
+    private func choose(_ words: String, of group: SplitNodeID, _ state: State<F.Layout>, answer: Answer?) throws -> Bool {
+        guard let answer else { return try choose(words, of: group, state, policy: nil) }
+        let policy: Policy = { await answer.policy($0) }
+        return try choose(words, of: group, state, policy: policy)
+    }
+
+    /// Chooses the `…` menu entry `words` of the group `group` of a workspace answering closes by `policy`.
+    @discardableResult
+    private func choose(_ words: String, of group: SplitNodeID, _ state: State<F.Layout>, policy: Policy?) throws -> Bool {
+        let renders = Renders()
+        let panel = try menu(of: group, in: holder(state, policy, renders))
         let entry = try XCTUnwrap(panel.subtree.first { $0.properties[.text] == .string(words) })
         return renders.fire(try XCTUnwrap(entry.events?[ClickElementContract.clicked.token]))
     }
@@ -147,5 +166,100 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         answer.give(true)
         await settle()
         XCTAssertEqual(writes, grown, "a panel holding another tab since asked about closes nothing")
+    }
+
+    /// The groups the workspace shows now - a maximized panel alone, or every one - as its arrangement places them.
+    private func shownGroups(_ state: State<F.Layout>) throws -> [SplitNodeID] {
+        let arrangement = try XCTUnwrap(holder(state).properties[.arrangement].flatMap(SplitWorkspaceArrangement.init(memberValue:)))
+        var shown: [SplitNodeID] = []
+        func walk(_ node: SplitWorkspaceNode) {
+            switch node {
+            case .group(let group): shown.append(group.node)
+            case .branch(let branch): branch.children.forEach { walk($0.content) }
+            }
+        }
+        walk(arrangement.root)
+        return shown
+    }
+
+    /// One edit a user could make before choosing a close: a tab moved, a panel split or maximized, the other
+    /// arrangement shown, a tab closed. One the layout refuses changes nothing.
+    private func edit(_ layout: inout F.Layout, _ random: inout SplitMix) {
+        let groups = layout.allGroups
+        guard let group = groups.randomElement(using: &random) else { return }
+        let tabs = layout.tabIDs(in: group)
+        switch Int.random(in: 0..<5, using: &random) {
+        case 0:
+            guard let tab = tabs.randomElement(using: &random), let other = groups.randomElement(using: &random) else { return }
+            try? layout.move(.tab(tab), to: .group(other))
+        case 1: _ = try? layout.split(group, toward: Bool.random(using: &random) ? .end : .bottom)
+        case 2: try? layout.maximize(group)
+        case 3: layout.variant = layout.variant == .landscape ? .portrait : .landscape
+        default:
+            guard let tab = tabs.randomElement(using: &random) else { return }
+            try? layout.close(.tab(tab))
+        }
+    }
+
+    /// Every close the `…` menu offers changes the layout with one write, whatever came before it - moves, splits,
+    /// a maximized panel, the other arrangement, tabs closed: an entry that does nothing is a promise broken.
+    func testEveryCloseTheMenuOffersClosesWhateverCameBefore() throws {
+        var random = SplitMix(seed: 0x5157_0001)
+        var tried = 0
+        for round in 0..<60 {
+            let state = State(F.twoArrangements())
+            for _ in 0..<Int.random(in: 0...8, using: &random) { edit(&state.wrappedValue, &random) }
+            let layout = state.wrappedValue
+            let shown = try shownGroups(state).filter { !layout.tabIDs(in: $0).isEmpty }
+            guard let group = shown.randomElement(using: &random) else { continue }
+            let entry = Bool.random(using: &random) ? "Close tab" : "Close panel"
+            let words = try menu(of: group, in: holder(state)).subtree.compactMap { $0.properties[.text]?.string }
+            XCTAssertTrue(words.contains(entry), "round \(round): \(entry) is offered")
+            var writes = 0
+            state.storage.keep = { _ in writes += 1 }
+            XCTAssertTrue(try choose(entry, of: group, state, policy: nil))
+            XCTAssertEqual(writes, 1, "round \(round): \(entry) of a panel of \(layout.tabIDs(in: group).count) tabs, "
+                + "\(layout.variant), \(layout.allGroups.count) panels")
+            tried += 1
+        }
+        XCTAssertGreaterThan(tried, 40, "the rounds reached a close")
+    }
+
+    /// A panel whose last tab closed offers no close: it would close nothing.
+    func testAnEmptyPanelOffersNoClose() throws {
+        let state = State(F.studio())
+        let side = state.wrappedValue.groups(in: state.wrappedValue.regions[2])[0]
+        XCTAssertTrue(try choose("Close tab", of: side, state, answer: nil))
+        XCTAssertTrue(state.wrappedValue.tabIDs(in: side).isEmpty, "the region keeps its panel, empty")
+        let words = try menu(of: side, in: holder(state)).subtree.compactMap { $0.properties[.text]?.string }
+        XCTAssertFalse(words.contains("Close tab") || words.contains("Close panel"), "\(words)")
+    }
+
+    /// An answer written at once in its closure, as an application answering from what it knows writes it, closes
+    /// as soon as the close it answers runs.
+    func testAnAnswerGivenAtOnceCloses() async throws {
+        let state = State(F.studio())
+        var writes = 0
+        state.storage.keep = { _ in writes += 1 }
+        let bottom = state.wrappedValue.groups(in: state.wrappedValue.regions[1])[0]
+        XCTAssertTrue(try choose("Close panel", of: bottom, state, policy: { request in !request.tabs.isEmpty }))
+        await settle()
+        XCTAssertEqual(writes, 1)
+        XCTAssertTrue(state.wrappedValue.tabIDs(in: bottom).isEmpty)
+    }
+}
+
+/// A generator whose numbers a seed decides: the same rounds on every run.
+private struct SplitMix: RandomNumberGenerator {
+    var state: UInt64
+
+    init(seed: UInt64) { state = seed }
+
+    mutating func next() -> UInt64 {
+        state &+= 0x9E37_79B9_7F4A_7C15
+        var mixed = state
+        mixed = (mixed ^ (mixed >> 30)) &* 0xBF58_476D_1CE4_E5B9
+        mixed = (mixed ^ (mixed >> 27)) &* 0x94D0_49BB_1331_11EB
+        return mixed ^ (mixed >> 31)
     }
 }

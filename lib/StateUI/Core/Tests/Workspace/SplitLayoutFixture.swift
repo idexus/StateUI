@@ -34,6 +34,41 @@ enum SplitLayoutFixture {
         ))
     }
 
+    /// Eight openings in two arrangements: four regions side by side, and the editors over the tools when tall.
+    static func twoArrangements() -> Layout {
+        Layout(
+            openings: [
+                .init("readme", .document(17)), .init("todo", .document(18)),
+                .init("files", .tool(1)), .init("search", .tool(2)), .init("calendar", .tool(3)),
+                .init("clock", .tool(4)), .init("tasks", .tool(5)), .init("alerts", .tool(6)),
+            ],
+            landscape: .columns(
+                .region("left", title: "Left", accepting: .tool,
+                        content: .group("leftTabs", tabs: ["files", "search"], selected: "files"))
+                    .size(.automatic, minimum: 128, maximum: 260),
+                .rows(
+                    .region("editors", title: "Editors", accepting: .document,
+                            content: .group("documentTabs", tabs: ["readme", "todo"], selected: "readme")),
+                    .region("bottom", title: "Bottom", accepting: .tool,
+                            content: .group("bottomTabs", tabs: ["tasks", "alerts"], selected: "tasks"))
+                        .size(.automatic, minimum: 96, maximum: 240)
+                        .maximizationScope()
+                ),
+                .region("side", title: "Side", accepting: .tool,
+                        content: .group("sideTabs", tabs: ["calendar", "clock"], selected: "calendar"))
+                    .size(.automatic, minimum: 128, maximum: 260)
+            ),
+            portrait: .rows(
+                .region("editors", title: "Editors", accepting: .document,
+                        content: .group("documentTabs", tabs: ["readme", "todo"], selected: "readme")),
+                .region("bottom", title: "Bottom", accepting: .tool,
+                        content: .group("bottomTabs", tabs: ["files", "tasks", "alerts"], selected: "tasks"))
+                    .size(.automatic, minimum: 96, maximum: 240)
+                    .maximizationScope()
+            )
+        )
+    }
+
     static func nodeID(_ tree: SplitTreeView) -> SplitNodeID {
         switch tree {
         case .branch(let id, _, _), .group(let id): id

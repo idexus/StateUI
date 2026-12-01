@@ -9,46 +9,12 @@ final class SplitLayoutVariantTests: XCTestCase {
     private typealias F = SplitLayoutFixture
 
     /// The studio of the plan: eight openings, four groups across and two down.
-    private static func studio() -> F.Layout {
-        F.Layout(
-            openings: [
-                .init("readme", .document(17)), .init("todo", .document(18)),
-                .init("files", .tool(1)), .init("search", .tool(2)), .init("calendar", .tool(3)),
-                .init("clock", .tool(4)), .init("tasks", .tool(5)), .init("alerts", .tool(6)),
-            ],
-            landscape: .columns(
-                .region("left", title: "Left", accepting: .tool,
-                        content: .group("leftTabs", tabs: ["files", "search"], selected: "files"))
-                    .size(.automatic, minimum: 128, maximum: 260),
-                .rows(
-                    .region("editors", title: "Editors", accepting: .document,
-                            content: .group("documentTabs", tabs: ["readme", "todo"], selected: "readme")),
-                    .region("bottom", title: "Bottom", accepting: .tool,
-                            content: .group("bottomTabs", tabs: ["tasks", "alerts"], selected: "tasks"))
-                        .size(.automatic, minimum: 96, maximum: 240)
-                        .maximizationScope()
-                ),
-                .region("side", title: "Side", accepting: .tool,
-                        content: .group("sideTabs", tabs: ["calendar", "clock"], selected: "calendar"))
-                    .size(.automatic, minimum: 128, maximum: 260)
-            ),
-            portrait: .rows(
-                .region("editors", title: "Editors", accepting: .document,
-                        content: .group("documentTabs", tabs: ["readme", "todo"], selected: "readme")),
-                .region("bottom", title: "Bottom", accepting: .tool,
-                        content: .group("bottomTabs", tabs: ["files", "tasks", "alerts"], selected: "tasks"))
-                    .size(.automatic, minimum: 96, maximum: 240)
-                    .maximizationScope()
-            )
-        )
-    }
-
     private func assigned(_ layout: F.Layout) -> [SplitTabID] {
         layout.allGroups.flatMap { layout.tabs(in: $0).map(\.id) }
     }
 
     func testOneSetOfOpeningsStandsInTwoArrangements() throws {
-        var layout = Self.studio()
+        var layout = F.twoArrangements()
         XCTAssertEqual(layout.variant, .landscape)
         XCTAssertEqual(layout.openTabs.count, 8)
         XCTAssertEqual(layout.allGroups.count, 4)
@@ -75,7 +41,7 @@ final class SplitLayoutVariantTests: XCTestCase {
     }
 
     func testClosingAnOpeningTakesItFromBothArrangementsInOneRevision() throws {
-        var layout = Self.studio()
+        var layout = F.twoArrangements()
         let tasks = try XCTUnwrap(layout.openTabs.first { $0.item == .tool(5) }?.id)
         let revision = layout.revision
         try layout.close(.tab(tasks))
@@ -94,7 +60,7 @@ final class SplitLayoutVariantTests: XCTestCase {
     }
 
     func testUnplacingKeepsTheOpeningAndAMovePlacesItAgain() throws {
-        var layout = Self.studio()
+        var layout = F.twoArrangements()
         layout.show(.portrait)
         let todo = try XCTUnwrap(layout.openTabs.first { $0.item == .document(18) }?.id)
         try layout.unplace(todo)
@@ -110,7 +76,7 @@ final class SplitLayoutVariantTests: XCTestCase {
     }
 
     func testAGrandchildMaximizesWithinItsMarkedRegionAndRestores() throws {
-        var layout = Self.studio()
+        var layout = F.twoArrangements()
         let bottom = try XCTUnwrap(layout.region(named: "bottom")), side = try XCTUnwrap(layout.region(named: "side"))
         let bottomGroup = layout.groups(in: bottom)[0]
         let alerts = try XCTUnwrap(layout.tabs(in: bottomGroup).last?.id)
@@ -137,7 +103,7 @@ final class SplitLayoutVariantTests: XCTestCase {
     }
 
     func testATabsMaximizationCrossesToTheOtherArrangementWhereItStandsSelectedInTheCorrespondingScope() throws {
-        var layout = Self.studio()
+        var layout = F.twoArrangements()
         func tab(_ item: F.Item) throws -> SplitTabID { try XCTUnwrap(layout.openTabs.first { $0.item == item }?.id) }
         let readme = try tab(.document(17)), clock = try tab(.tool(4)), tasks = try tab(.tool(5)), alerts = try tab(.tool(6))
         try layout.maximize(tasks)
@@ -173,7 +139,7 @@ final class SplitLayoutVariantTests: XCTestCase {
     }
 
     func testScopesThatDoNotOverlapKeepOneMaximizationEachAndAnActivatedGroupIsRevealed() throws {
-        var layout = Self.studio()
+        var layout = F.twoArrangements()
         let editors = try XCTUnwrap(layout.region(named: "editors")), bottom = try XCTUnwrap(layout.region(named: "bottom"))
         let side = try XCTUnwrap(layout.region(named: "side"))
         let documents = layout.groups(in: editors)[0], tools = layout.groups(in: bottom)[0]
