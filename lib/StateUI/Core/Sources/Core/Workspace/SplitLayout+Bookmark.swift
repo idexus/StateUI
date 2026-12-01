@@ -3,10 +3,10 @@
 
 extension SplitLayout {
     /// Opens what `bookmark` names in `region`, each resource as a new tab of the item `resolving` gives for it: in
-    /// place of the region's one empty panel, else beside the panels it holds, toward their end. Every resource is
+    /// place of the region's one empty group, else beside the groups it holds, toward their end. Every resource is
     /// resolved and checked against the region's domain before anything opens; one given no item throws
     /// `SplitEditError.unknownResource`, one of another domain `.incompatibleDomain`, and the layout stays as it was.
-    /// Answers the new tabs, panel after panel.
+    /// Answers the new tabs, group after group.
     /// Design: docs/design/core/workspace.md#a-bookmark
     @discardableResult
     public mutating func open<Resource>(_ bookmark: SplitBookmark<Resource>, in region: SplitRegionID,
@@ -24,7 +24,7 @@ extension SplitLayout {
         }
     }
 
-    /// Makes the panels and branches of `part`, a new tab for each of its resources taking the next of `items`, and
+    /// Makes the groups and branches of `part`, a new tab for each of its resources taking the next of `items`, and
     /// answers its top node.
     private mutating func build<Resource>(_ part: SplitBookmark<Resource>.Part, items: inout ArraySlice<Item>,
                                           opened: inout [SplitTabID], groups: inout [SplitNodeID]) -> SplitNodeID {
@@ -49,7 +49,7 @@ extension SplitLayout {
         return node
     }
 
-    /// The bookmark of what `source` holds by tab: a tab alone, or a panel or branch with its slots; nil for one
+    /// The bookmark of what `source` holds by tab: a tab alone, or a group or branch with its sizes; nil for one
     /// holding no tab.
     func bookmark(of source: SplitSource) -> SplitBookmark<SplitTabID>? {
         func part(_ node: SplitNodeID, sized: Bool) -> SplitBookmark<SplitTabID>.Part? {

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What a close asked of one layout covers, kept while the application answers: the layout's instance, the source,
-/// the panel a tab stood in and the tabs it would close. An answer closes only what still stands so.
+/// the group a tab stood in and the tabs it would close. An answer closes only what still stands so.
 /// Design: docs/design/core/workspace.md#a-close-asked
 struct SplitCloseTicket: Equatable {
     let instance: UInt64
@@ -25,8 +25,8 @@ extension SplitLayout {
         }
     }
 
-    /// Closes what `ticket` covers where it still stands as it did: the same layout, the tab in the same panel, the
-    /// panel holding the same tabs. Anything else changes nothing.
+    /// Closes what `ticket` covers where it still stands as it did: the same layout, the tab in the same group, the
+    /// group holding the same tabs. Anything else changes nothing.
     mutating func close(_ ticket: SplitCloseTicket) throws {
         guard ticket.instance == instance.number, closeTicket(for: ticket.source) == ticket else { return }
         try close(ticket.source)

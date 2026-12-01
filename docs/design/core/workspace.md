@@ -105,12 +105,12 @@ number comes back.
 
 Every close the user asks for - a tab or a panel from its `…` menu - goes
 through one door: the workspace takes a ticket of what the close covers now
-(the layout's instance, the source, the panel a tab stands in, the tabs it
+(the layout's instance, the source, the group a tab stands in, the tabs it
 would close) and, where the application answers closes, asks it with a
 `SplitCloseRequest` and waits. Nothing closes while it waits. A yes closes
 only what still stands as the ticket says - the same layout instance, the tab
-in the same panel, the panel holding the same tabs - with one write; a tab
-moved, a panel grown or a layout made again or restored meanwhile closes
+in the same group, the group holding the same tabs - with one write; a tab
+moved, a group grown or a layout made again or restored meanwhile closes
 nothing, and a no keeps everything. With no answer given, the user's close
 closes at once. A program's own `close` is a decision already taken and asks
 nothing.
@@ -133,17 +133,17 @@ they are. The receiving window makes openings of its own.
 ## A bookmark
 
 An address names a resource the application owns; `SplitBookmark` is how a
-panel or panels travel in one. A selection's `bookmark(mapping:)` names each
+group or groups travel in one. A selection's `bookmark(mapping:)` names each
 tab by the application's resource for its item and keeps the shape: each
-panel's resources in their order and the position of the one it shows, the
-axes and slots between panels. It holds no tab or group number, no focus and
+group's resources in their order and the position of the one it shows, the
+axes between groups and each one's size along its branch. It holds no tab or group number, no focus and
 no item; a selection holding no tab, or a tab given no resource, has none. A
-bookmark of one panel holding one tab is `singleResource`, so an application
+bookmark of one group holding one tab is `singleResource`, so an application
 can spell that address as the bare key.
 
-Its coding is checked as it is read - the version, each panel showing one of
+Its coding is checked as it is read - the version, each group showing one of
 its resources or none when it holds none, each branch an axis and at least
-two parts, every slot a length, at least one resource - so a bookmark that
+two parts, every size a length, at least one resource - so a bookmark that
 exists can stand in a layout. `json` writes it with its members in one order,
 equal bookmarks one text, and `init?(json:)` reads any spelling, so two
 spellings of a link are one value; reading needs no Foundation, and text
@@ -153,7 +153,7 @@ nested past any value reads as nothing.
 the region's domain before it changes anything; a resource with no item or an
 item of another domain throws, and the layout stays as it was. Then one write
 makes a new tab for each resource with the window's own numbers, in place of
-the region's one empty panel or beside the panels it holds, toward their end.
+the region's one empty group or beside the groups it holds, toward their end.
 
 ## Publishing the result
 

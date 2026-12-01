@@ -303,16 +303,16 @@ struct Studio: View {
 `SplitSelection` names the tab or panel pointed at and its tabs in their order;
 `single` is the item of a selection of one tab.
 
-A panel travels as a `SplitBookmark`. `selection.bookmark(mapping:)` names each
-tab by the application's own key for its item and keeps each panel's order,
-the tab it shows and the slots between panels, never a tab's number.
-`singleResource` is the key of a bookmark of one tab, an address of its own;
-`json` writes the bookmark as text - equal bookmarks one text - for the
-application to carry in its address as its scheme spells it, and
+A group travels as a `SplitBookmark`. `selection.bookmark(mapping:)` names each
+tab by the application's own key for its item and keeps each group's order,
+the tab it shows and the size of each group along its branch, never a tab's
+number. `singleResource` is the key of a bookmark of one tab, an address of
+its own; `json` writes the bookmark as text - equal bookmarks one text - for
+the application to carry in its address as its scheme spells it, and
 `init?(json:)` reads it back from any spelling. The window the address opens
 takes it with `open(_:in:resolving:)`: every key is resolved and checked
-against the region first, then new tabs stand in place of an empty panel or
-beside the panels there. A key with no item throws
+against the region first, then new tabs stand in place of an empty group or
+beside the groups there. A key with no item throws
 `SplitEditError.unknownResource`, an item of another domain
 `.incompatibleDomain`, and nothing opens.
 
@@ -332,7 +332,7 @@ func notesWindow(opening json: String) -> SplitLayout<Note> {
 ## Keep a layout
 
 `archive()` gives a value the application can keep - a `SplitLayoutArchive`,
-`Codable` where the item is, each slot's length a `SplitSlotLength` - and
+`Codable` where the item is, each size a `SplitSlotLength` - and
 `restore(from:)` takes it back onto a layout
 made from today's declaration. The window comes back with the same openings
 under the same numbers, the same groups, selections and sizes in each

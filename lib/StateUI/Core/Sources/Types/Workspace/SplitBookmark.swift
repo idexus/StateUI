@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a tab, a panel or panels hold, written to open them in another window: each panel's resources in their order
-/// and the one it shows, and the axes and slots between panels. It names resources by the application's keys and
-/// holds no tab or panel number; the window opening it gives fresh ones. Every bookmark names at least one resource,
+/// What a tab, a group or groups hold, written to open them in another window: each group's resources in their order
+/// and the one it shows, and the axes and sizes between groups. It names resources by the application's keys and
+/// holds no tab or group number; the window opening it gives fresh ones. Every bookmark names at least one resource,
 /// and one read from a coding is checked as it is read.
 ///
 ///     let mark = selection.bookmark { "\($0.number)" }
@@ -11,7 +11,7 @@
 public struct SplitBookmark<Resource: Codable & Hashable>: Codable, Hashable {
     let root: Part
 
-    /// One panel holding one tab, the bookmark of a single resource.
+    /// One group holding one tab, the bookmark of a single resource.
     public init(single resource: Resource) {
         root = Part(tabs: [resource], selected: 0)
     }
@@ -21,20 +21,20 @@ public struct SplitBookmark<Resource: Codable & Hashable>: Codable, Hashable {
         self.root = root
     }
 
-    /// The one resource of a bookmark of one panel holding one tab; nil for any other.
+    /// The one resource of a bookmark of one group holding one tab; nil for any other.
     public var singleResource: Resource? {
         guard let resources = root.tabs, resources.count == 1 else { return nil }
         return resources[0]
     }
 
-    /// Every resource, panel after panel in the order they stand.
+    /// Every resource, group after group in the order they stand.
     public var resources: [Resource] { root.resources }
 
-    /// The resource each panel shows, panel after panel in the order they stand.
+    /// The resource each group shows, group after group in the order they stand.
     public var selectedResources: [Resource] { root.shown }
 
-    /// A panel with its resources and the position of the one it shows, or a branch with its axis and parts; and the
-    /// slot it stands in.
+    /// A group with its resources and the position of the one it shows, or a branch with its axis and parts; and the
+    /// size it takes along its parent.
     struct Part: Codable, Hashable {
         var tabs: [Resource]?
         var selected: Int?
@@ -92,8 +92,8 @@ extension SplitBookmark.Part {
         return (children ?? []).flatMap(\.shown)
     }
 
-    /// Whether a layout can stand the part `depth` levels down: a panel showing one of its resources, or none when it
-    /// holds none; a branch of an axis and at least two parts; every slot a length.
+    /// Whether a layout can stand the part `depth` levels down: a group showing one of its resources, or none when it
+    /// holds none; a branch of an axis and at least two parts; every size a length.
     func isValid(depth: Int = 0) -> Bool {
         guard depth < 64, size.map({ $0.size != nil }) ?? true else { return false }
         if let tabs, axis == nil, children == nil {
