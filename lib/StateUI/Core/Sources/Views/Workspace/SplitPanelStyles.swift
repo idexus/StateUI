@@ -25,12 +25,12 @@ extension StyleKey where Target == Button {
 @MainActor
 enum LibraryStyles {
     static let sheet = StyleSheet {
-        plain(.panelMenu)
-        plain(.panelPicker)
-        plain(.panelTool)
+        plainStyle(for: .panelMenu)
+        plainStyle(for: .panelPicker)
+        plainStyle(for: .panelTool)
     }
 
-    private static func plain(_ key: StyleKey<Button>) -> Style<Button> {
+    private static func plainStyle(for key: StyleKey<Button>) -> Style<Button> {
         Style<Button>(key)
             .background(.transparent)
             .lineWidth(0)

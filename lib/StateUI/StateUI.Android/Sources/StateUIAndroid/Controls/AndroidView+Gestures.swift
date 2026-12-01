@@ -135,19 +135,20 @@ extension AndroidView {
     /// end, which ends where it stood last.
     func heardPart(_ phase: Int32, x: Double, y: Double) {
         let at = Point(x: x / density, y: y / density)
+        guard let phase = AndroidPartDrag(rawValue: phase) else { return }
         switch phase {
-        case 0:
+        case .began:
             partBegan = at
             partAt = at
             partDragged(.began, x: 0, y: 0, from: partFrom)
-        case 1:
+        case .moved:
             guard let partBegan else { return }
             partAt = at
             partDragged(.changed, x: at.x - partBegan.x, y: at.y - partBegan.y, from: partFrom)
-        default:
+        case .ended, .cancelled:
             guard let began = partBegan else { return }
             partBegan = nil
-            partDragged(phase == 2 ? .ended : .cancelled, x: partAt.x - began.x, y: partAt.y - began.y, from: partFrom)
+            partDragged(phase == .ended ? .ended : .cancelled, x: partAt.x - began.x, y: partAt.y - began.y, from: partFrom)
         }
     }
 

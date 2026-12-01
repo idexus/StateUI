@@ -230,6 +230,8 @@ final class CompleteContractTests: XCTestCase {
         "VisualElement.swift": ["View"],
         "ItemElement.swift": ["MenuItem", "MenuToggle", "ToolbarButton", "ToolbarToggle"],
         "BarItemElement.swift": ["ToolbarButton", "ToolbarToggle", "ToolbarGroup"],
+        // A panel's tool asking for no look of its own is named the library's plain one.
+        "SplitWorkspacePlaces.swift": ["Button"],
     ]
 
     /// The contracts a source names by its protocols and extensions -

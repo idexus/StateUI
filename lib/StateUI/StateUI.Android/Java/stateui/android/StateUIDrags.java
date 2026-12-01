@@ -28,8 +28,11 @@ final class StateUIDrags {
     // Swift: AndroidDragEvent
     static final int STARTED = 0, ENDED = 1, OVER = 2, LEFT = 3, DROPPED = 4;
 
-    // Swift: AndroidView.heardPart - a part's drag began, moved, let go where its workspace took it, cancelled.
-    static final int PART_BEGAN = 0, PART_MOVED = 1, PART_ENDED = 2, PART_CANCELLED = 3;
+    /** How far a part's drag has come: begun, moved, let go where its workspace took it, cancelled. */
+    static final class Part {
+        // Swift: AndroidPartDrag
+        static final int BEGAN = 0, MOVED = 1, ENDED = 2, CANCELLED = 3;
+    }
 
     /** What a part's drag carries: its kind alone, which no other view takes. */
     static final String PART = "application/x-stateui-workspace-part";
@@ -71,7 +74,7 @@ final class StateUIDrags {
         }
         int[] at = new int[2];
         view.getLocationInWindow(at);
-        StateUIHost.partDragged(number, PART_BEGAN, at[0] + x, at[1] + y);
+        StateUIHost.partDragged(number, Part.BEGAN, at[0] + x, at[1] + y);
         return true;
     }
 
@@ -88,7 +91,7 @@ final class StateUIDrags {
                     if (!mine) return false;
                     int[] at = new int[2];
                     surface.getLocationInWindow(at);
-                    StateUIHost.partDragged(carried, PART_MOVED, at[0] + event.getX(), at[1] + event.getY());
+                    StateUIHost.partDragged(carried, Part.MOVED, at[0] + event.getX(), at[1] + event.getY());
                     return true;
                 }
                 default:
@@ -161,7 +164,7 @@ final class StateUIDrags {
                     // Taken by its workspace, the drag ends; let go anywhere else, or taken away, it is cancelled.
                     if (carried == number) {
                         carried = 0;
-                        StateUIHost.partDragged(number, event.getResult() ? PART_ENDED : PART_CANCELLED, Float.NaN, Float.NaN);
+                        StateUIHost.partDragged(number, event.getResult() ? Part.ENDED : Part.CANCELLED, Float.NaN, Float.NaN);
                     }
                     return true;
                 }
