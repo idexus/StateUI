@@ -33,14 +33,15 @@ public struct SplitBookmark<Resource: Codable & Hashable>: Codable, Hashable {
     /// The resource each group shows, group after group in the order they stand.
     public var selectedResources: [Resource] { root.shown }
 
-    /// A group with its resources and the position of the one it shows, or a branch with its axis and parts; and the
-    /// size it takes along its parent.
+    /// A group with its resources and the position of the one it shows, or a branch with its axis, parts and the
+    /// share of the room its adjusted parts leave; and the size it takes along its parent.
     struct Part: Codable, Hashable {
         var tabs: [Resource]?
         var selected: Int?
         var axis: String?
         var children: [Part]?
         var size: SplitSize?
+        var slack: Double?
     }
 
     private enum CodingKeys: CodingKey { case version, root }
@@ -93,13 +94,15 @@ extension SplitBookmark.Part {
     }
 
     /// Whether a layout can stand the part `depth` levels down: a group showing one of its resources, or none when it
-    /// holds none; a branch of an axis and at least two parts; every size a length.
+    /// holds none; a branch of an axis, at least two parts and a share no less than nothing; every size one a
+    /// declaration and a divider can make.
     func isValid(depth: Int = 0) -> Bool {
         guard depth < 64, size.map({ SplitLayoutSize(archived: $0) != nil }) ?? true else { return false }
-        if let tabs, axis == nil, children == nil {
+        if let tabs, axis == nil, children == nil, slack == nil {
             return selected.map(tabs.indices.contains) ?? tabs.isEmpty
         }
-        guard let axis, Orientation(archived: axis) != nil, let children, children.count >= 2, selected == nil
+        guard let axis, Orientation(archived: axis) != nil, let children, children.count >= 2, selected == nil,
+              slack.map({ $0.isFinite && $0 >= 0 }) ?? true
         else { return false }
         return children.allSatisfy { $0.isValid(depth: depth + 1) }
     }
@@ -114,7 +117,7 @@ extension SplitBookmark.Part {
             guard let part = child.map(resource) else { return nil }
             parts.append(part)
         }
-        return .init(axis: axis, children: parts, size: size)
+        return .init(axis: axis, children: parts, size: size, slack: slack)
     }
 }
 

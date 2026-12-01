@@ -36,8 +36,21 @@ extension SplitLayout {
         nodes[group] = .group(order, selected: selection)
     }
 
+    /// The levels a region's tree of groups holds at most, so an archive keeps every tree an edit makes.
+    static var deepest: Int { 64 }
+
     mutating func insertNode(_ node: SplitNodeID, at target: SplitTarget) throws {
         let region = try destinationRegion(for: target)
+        try place(node, at: target, in: region)
+        guard let root = roots[region], levels(under: root) <= Self.deepest else { throw SplitEditError.tooDeep }
+    }
+
+    private func levels(under node: SplitNodeID) -> Int {
+        guard case let .branch(_, children)? = nodes[node] else { return 1 }
+        return 1 + (children.map(levels(under:)).max() ?? 0)
+    }
+
+    private mutating func place(_ node: SplitNodeID, at target: SplitTarget, in region: SplitRegionID) throws {
         switch target {
         case .group:
             throw SplitEditError.unsupportedTarget

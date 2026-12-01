@@ -21,8 +21,12 @@ public enum SplitEditError: Error, Equatable, Sendable {
     /// The operation cannot use this kind of node or destination.
     case unsupportedTarget
 
+    /// The edit would nest groups and branches more than 64 levels deep in a region, more than an archive keeps.
+    case tooDeep
+
     /// An archive this layout cannot unarchive: another version, a reference to nothing, an opening placed twice, an
-    /// item in a region of another domain, or a length that is no length. The layout stays as it was.
+    /// item in a region of another domain, a size no declaration and divider can make, a branch's child with no size,
+    /// a tree more than 64 levels deep, or a number past `Int64.max`. The layout stays as it was.
     case invalidArchive
 
     /// A bookmark names a resource for which the application gives no item.

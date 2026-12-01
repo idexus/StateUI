@@ -3,7 +3,7 @@
 
 extension SplitLayout where Item: Codable {
     /// The layout as it can come back: its openings, the keys of declared openings since closed, and every
-    /// arrangement's groups, selections and sizes. No maximization and no arrangement shown go into it.
+    /// arrangement's groups, selections, sizes and active groups. No maximization and no arrangement shown go into it.
     /// Design: docs/design/core/workspace.md#an-archive
     public func archive() -> SplitLayoutArchive<Item> {
         var aside = self
@@ -49,16 +49,14 @@ extension SplitLayout where Item: Codable {
                 return nil
             }
         }
-        var regionSizes: [SplitLayoutArchive<Item>.RegionSize] = []
-        func walk(_ id: SplitNodeID, _ path: [Int]) {
-            if let size = layout.sizes[id], size.adjusted != nil { regionSizes.append(.init(path: path, size: SplitSize(size))) }
-            if case let .branch(_, children)? = layout.skeleton[id] {
-                for (index, child) in children.enumerated() { walk(child, path + [index]) }
-            }
+        let regionSizes = layout.skeletonKeys().compactMap { id, keys -> SplitLayoutArchive<Item>.RegionSize? in
+            let size = layout.sizes[id].flatMap { $0.adjusted == nil ? nil : SplitSize($0) }
+            guard size != nil || layout.slack[id] != nil else { return nil }
+            return .init(regions: keys, size: size, slack: layout.slack[id])
         }
-        walk(layout.skeletonRoot, [])
         return .init(variant: layout.variant == .landscape ? "landscape" : "portrait", regions: regions, nodes: nodes,
-                     active: layout.active, regionSizes: regionSizes)
+                     active: layout.active, activeGroups: layout.activeGroups.values.sorted { $0.rawValue < $1.rawValue },
+                     regionSizes: regionSizes)
     }
 }
 
@@ -66,6 +64,10 @@ extension SplitLayout where Item: Codable {
     /// Installs `archive` onto this layout's declaration, or throws having changed nothing a caller keeps.
     private mutating func install(_ archive: SplitLayoutArchive<Item>) throws {
         guard archive.version == 1 else { throw SplitEditError.invalidArchive }
+        let limit = UInt64(Int64.max)
+        guard archive.lastNode <= limit, archive.lastTab <= limit, archive.openings.allSatisfy({ $0.id.rawValue <= limit }),
+              archive.arrangements.allSatisfy({ $0.nodes.allSatisfy { $0.id.rawValue <= limit } })
+        else { throw SplitEditError.invalidArchive }
         var pool: [SplitTabID: SplitLayoutArchive<Item>.Opening] = [:]
         var keyed: [String: SplitTabID] = [:]
         for opening in archive.openings {
@@ -161,8 +163,10 @@ extension SplitLayout where Item: Codable {
             renamed[id] = chosen
             return chosen
         }
+        // A branch's child keeps a size, as every edit finds one there.
         func take(_ id: SplitNodeID, domain: Item.Domain, depth: Int) throws -> SplitNodeID {
-            guard depth < 64, let node = byID[id], reached.insert(id).inserted else { throw SplitEditError.invalidArchive }
+            guard depth < Self.deepest, let node = byID[id], reached.insert(id).inserted, depth == 0 || node.size != nil
+            else { throw SplitEditError.invalidArchive }
             let mine = fresh(id)
             if let size = node.size {
                 guard let taken = SplitLayoutSize(archived: size) else { throw SplitEditError.invalidArchive }
@@ -170,7 +174,7 @@ extension SplitLayout where Item: Codable {
             }
             if let share = node.slack {
                 guard share.isFinite, share >= 0, node.axis != nil else { throw SplitEditError.invalidArchive }
-                newSlack[mine] = share
+                if share > 0 { newSlack[mine] = share }
             }
             if node.maximizationScope == true { newScopes.insert(mine) }
             if let tabs = node.tabs, node.axis == nil, node.children == nil {
@@ -208,6 +212,9 @@ extension SplitLayout where Item: Codable {
                 for id in nodeIDs(under: root) {
                     if case let .group(tabs, selected) = nodes[id] {
                         let kept = tabs.compactMap { declared[$0] }.filter { placed.insert($0).inserted }
+                        guard kept.allSatisfy({ pool[$0]?.item.splitDomain == regionDomains[region] }) else {
+                            throw SplitEditError.invalidArchive
+                        }
                         let shown = selected.flatMap { declared[$0] }.flatMap { kept.contains($0) ? $0 : nil } ?? kept.first
                         nodes[id] = .group(kept, selected: shown)
                     }
@@ -219,23 +226,82 @@ extension SplitLayout where Item: Codable {
         sizes.merge(newSizes) { _, archived in archived }
         slack.merge(newSlack) { _, archived in archived }
         scopes.formUnion(newScopes)
-        for kept in arrangement?.regionSizes ?? [] {
-            var id = skeletonRoot
-            for index in kept.path {
-                guard case let .branch(_, children)? = skeleton[id], children.indices.contains(index) else { id = SplitNodeID(rawValue: 0); break }
-                id = children[index]
-            }
-            guard sizes[id] != nil else { continue }
-            guard let taken = SplitLayoutSize(archived: kept.size) else { throw SplitEditError.invalidArchive }
-            sizes[id]?.adjusted = taken.adjusted
+        try installRegionSizes(arrangement?.regionSizes ?? [])
+        try installActive(arrangement, renamed: renamed)
+    }
+
+    /// Sets the regions and the branches between them as `kept` names them, each over its declared length, and
+    /// drops every other adjustment of theirs.
+    private mutating func installRegionSizes(_ kept: [SplitLayoutArchive<Item>.RegionSize]) throws {
+        for id in skeleton.keys {
+            sizes[id]?.adjusted = nil
+            slack[id] = nil
         }
-        let groups = allGroups
-        active = arrangement?.active.flatMap { renamed[$0] }.flatMap { groups.contains($0) ? $0 : nil } ?? groups.first
+        let byKeys = Dictionary(skeletonKeys().map { ($0.keys, $0.id) }, uniquingKeysWith: { first, _ in first })
+        var named = Set<[String]>()
+        for entry in kept {
+            guard named.insert(entry.regions).inserted, !entry.regions.isEmpty else { throw SplitEditError.invalidArchive }
+            var size: SplitLayoutSize?
+            if let archived = entry.size {
+                guard let taken = SplitLayoutSize(archived: archived) else { throw SplitEditError.invalidArchive }
+                size = taken
+            }
+            if let share = entry.slack {
+                guard share.isFinite, share >= 0, entry.regions.count > 1 else { throw SplitEditError.invalidArchive }
+            }
+            guard let id = byKeys[entry.regions] else { continue }
+            if let size, sizes[id]?.length == size.length { sizes[id]?.adjusted = size.adjusted }
+            if let share = entry.slack, share > 0 { slack[id] = share }
+        }
+    }
+
+    /// Takes back the group the user worked in last and the last one of each domain; a domain the arrangement names
+    /// none of takes its first group.
+    private mutating func installActive(_ arrangement: SplitLayoutArchive<Item>.Arrangement?,
+                                        renamed: [SplitNodeID: SplitNodeID]) throws {
+        func group(_ id: SplitNodeID) throws -> (SplitNodeID, Item.Domain) {
+            guard let mine = renamed[id], case .group? = nodes[mine], let region = region(of: mine),
+                  let domain = regionDomains[region] else { throw SplitEditError.invalidArchive }
+            return (mine, domain)
+        }
         activeGroups = [:]
+        for id in arrangement?.activeGroups ?? [] {
+            let (mine, domain) = try group(id)
+            guard activeGroups.updateValue(mine, forKey: domain) == nil else { throw SplitEditError.invalidArchive }
+        }
         for region in regions {
-            guard let domain = regionDomains[region], let first = self.groups(in: region).first else { continue }
+            guard let domain = regionDomains[region], let first = groups(in: region).first else { continue }
             if activeGroups[domain] == nil { activeGroups[domain] = first }
         }
-        if let active, let region = index.regions[active], let domain = regionDomains[region] { activeGroups[domain] = active }
+        active = allGroups.first
+        if let id = arrangement?.active {
+            let (mine, domain) = try group(id)
+            active = mine
+            activeGroups[domain] = mine
+        }
+    }
+
+    /// Every node of the region arrangement held by named regions alone, with the keys of the regions it holds in
+    /// their order, from the root down.
+    func skeletonKeys() -> [(id: SplitNodeID, keys: [String])] {
+        let names = Dictionary(regionNames.map { ($0.value, $0.key) }, uniquingKeysWith: { first, _ in first })
+        var found: [(id: SplitNodeID, keys: [String])] = []
+        func keys(under id: SplitNodeID) -> [String]? {
+            let slot = found.count
+            let held: [String]?
+            switch skeleton[id] {
+            case .region(let region)?:
+                held = names[region].map { [$0] }
+            case let .branch(_, children)?:
+                let each = children.map(keys(under:))
+                held = each.contains { $0 == nil } ? nil : each.flatMap { $0 ?? [] }
+            case nil:
+                held = nil
+            }
+            if let held { found.insert((id, held), at: slot) }
+            return held
+        }
+        _ = keys(under: skeletonRoot)
+        return found
     }
 }

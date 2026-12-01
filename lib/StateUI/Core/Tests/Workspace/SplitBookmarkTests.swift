@@ -178,4 +178,20 @@ final class SplitBookmarkTests: XCTestCase {
         }
         XCTAssertNoThrow(try decoded(#"{"version":1,"root":{"axis":"vertical","children":[{"tabs":[1],"selected":0},{"tabs":[]}]}}"#))
     }
+
+    /// A branch bookmarked keeps the share it leaves unused: it reopens at the proportions it stood at.
+    func testABranchBookmarkedKeepsTheShareItLeavesUnused() throws {
+        var source = F.documents(.group([.document(17)]))
+        let docs = source.groups(in: source.regions[0])[0]
+        let empty = try source.split(docs, toward: .end)
+        _ = try source.open(.document(18), at: .group(empty))
+        let branch = try XCTUnwrap(source.parent(of: docs))
+        source.slack[branch] = 0.4
+        let mark = try XCTUnwrap(source.selection(of: .node(branch))?.bookmark(mapping: resource))
+        var target = F.documents(.group([]))
+        let opened = try target.open(mark, in: target.regions[0], resolving: item)
+        let group = try XCTUnwrap(target.group(of: opened[0]))
+        let reopened = try XCTUnwrap(target.parent(of: group))
+        XCTAssertEqual(target.slack[reopened], 0.4)
+    }
 }

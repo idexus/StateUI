@@ -67,7 +67,9 @@ func organizeStudio() throws -> SplitLayout<StudioItem> {
 
 Moving Tasks into the side group appends the existing tab and selects it. The
 bottom region retains an empty group. Moving Tasks into the editors region
-throws `SplitEditError.incompatibleDomain` and preserves the entire layout.
+throws `SplitEditError.incompatibleDomain` and preserves the entire layout. An
+edit that would nest a region's groups more than 64 levels deep throws
+`.tooDeep`, so every layout the edits make can be kept and taken back.
 
 ## Present a layout
 
@@ -328,8 +330,8 @@ struct Studio: View {
 
 A group travels as a `SplitBookmark`. `selection.bookmark(mapping:)` names each
 tab by the application's own key for its item and keeps each group's order,
-the tab it shows and the size of each group along its branch, never a tab's
-number. `singleResource` is the key of a bookmark of one tab, an address of
+the tab it shows, the size of each group along its branch and the share each
+branch leaves unused, never a tab's number. `singleResource` is the key of a bookmark of one tab, an address of
 its own; `json` writes the bookmark as text - equal bookmarks one text - for
 the application to carry in its address as its scheme spells it, and
 `init?(json:)` reads it back from any spelling. The window the address opens
@@ -337,7 +339,8 @@ takes it with `open(_:in:resolving:)`: every key is resolved and checked
 against the region first, then new tabs stand in place of an empty group or
 beside the groups there. A key with no item throws
 `SplitEditError.unknownResource`, an item of another domain
-`.incompatibleDomain`, and nothing opens.
+`.incompatibleDomain`, a region it would nest too deep `.tooDeep`, and nothing
+opens.
 
 ```swift
 enum Note: String, SplitItem, Codable { case readme, todo }
@@ -359,8 +362,10 @@ func notesWindow(opening json: String) -> SplitLayout<Note> {
 `unarchive(_:)` takes it back onto a layout
 made from today's declaration. The window comes back with the same openings
 under the same numbers, the same groups, selections and sizes in each
-arrangement. An opening declared under a key and since closed stays closed,
-even where a newer declaration names it again. An archive that does not fit
+arrangement, and the group last worked in of each kind of item. A size the
+user gave a region comes back where today's declaration holds that region at
+the length it declared then. An opening declared under a key and since closed
+stays closed, even where a newer declaration names it again. An archive that does not fit
 throws `SplitEditError.invalidArchive` and leaves the layout as it was. A
 window keeps one across launches on every host as it keeps any `Codable`
 state - `@State(sceneKey:)`, handed back with the window - so the archive needs

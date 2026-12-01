@@ -21,9 +21,11 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
     /// Each arrangement the layout keeps: one, or the landscape and the portrait one.
     public var arrangements: [Arrangement]
 
-    /// The highest group and branch number the layout has given, which an unarchived layout never gives again.
+    /// The highest group and branch number the layout has given, which an unarchived layout never gives again; at
+    /// most `Int64.max`, as every number the archive holds.
     public var lastNode: UInt64
-    /// The highest tab number the layout has given, which an unarchived layout never gives again.
+    /// The highest tab number the layout has given, which an unarchived layout never gives again; at most
+    /// `Int64.max`, as every number the archive holds.
     public var lastTab: UInt64
 
     /// One opening: its identity, its item, and the key its declaration gave it.
@@ -36,7 +38,7 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         public var key: String?
     }
 
-    /// One arrangement: its regions' groups by region key, every group and branch, and the active group.
+    /// One arrangement: its regions' groups by region key, every group and branch, and the active groups.
     public struct Arrangement: Codable, Equatable {
         /// `landscape` or `portrait`.
         public var variant: String
@@ -46,8 +48,9 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         public var nodes: [Node]
         /// The group the user worked in last.
         public var active: SplitNodeID?
-        /// The sizes the user gave the regions and branches between them, each by its place: child positions from
-        /// the root.
+        /// The group the user worked in last in each domain, in the order of their numbers.
+        public var activeGroups: [SplitNodeID]
+        /// The sizes the user gave the regions and the branches between them.
         public var regionSizes: [RegionSize]
     }
 
@@ -79,12 +82,15 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         public var maximizationScope: Bool?
     }
 
-    /// The size a user gave a region or a branch between regions, where the declaration has the same branch.
+    /// The size a user gave a region or a branch between regions, named by the regions it holds. It comes back where
+    /// the declaration holds the same regions in the same order at the same declared length.
     public struct RegionSize: Codable, Equatable {
-        /// Its place: each child's position from the region arrangement's root.
-        public var path: [Int]
-        /// Its size, as declared and as adjusted.
-        public var size: SplitSize
+        /// The keys of the regions it holds in their order: a region's own key, or every key under a branch.
+        public var regions: [String]
+        /// Its size as declared and as adjusted; nil where it keeps only a share.
+        public var size: SplitSize?
+        /// A branch's share of the room its adjusted children leave; nil where it keeps none.
+        public var slack: Double?
     }
 }
 

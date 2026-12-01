@@ -5,7 +5,8 @@ extension SplitLayout {
     /// Opens what `bookmark` names in `region`, each resource as a new tab of the item `resolving` gives for it: in
     /// place of the region's one empty group, else beside the groups it holds, toward their end. Every resource is
     /// resolved and checked against the region's domain before anything opens; one given no item throws
-    /// `SplitEditError.unknownResource`, one of another domain `.incompatibleDomain`, and the layout stays as it was.
+    /// `SplitEditError.unknownResource`, one of another domain `.incompatibleDomain`, a region nested more than 64
+    /// levels deep by it `.tooDeep`, and the layout stays as it was.
     /// Answers the new tabs, group after group.
     /// Design: docs/design/core/workspace.md#a-bookmark
     @discardableResult
@@ -45,6 +46,7 @@ extension SplitLayout {
             let children = (part.children ?? []).map { build($0, items: &items, opened: &opened, groups: &groups) }
             node = allocateNode()
             nodes[node] = .branch(part.axis.flatMap(Orientation.init(archived:)) ?? .horizontal, children)
+            if let share = part.slack, share > 0 { slack[node] = share }
         }
         sizes[node] = part.size.flatMap(SplitLayoutSize.init(archived:)) ?? SplitLayoutSize()
         return node
@@ -60,7 +62,7 @@ extension SplitLayout {
                 return .init(tabs: tabs, selected: selected.flatMap(tabs.firstIndex), size: size)
             case let .branch(axis, children)?:
                 let parts = children.compactMap { part($0, sized: true) }
-                return .init(axis: axis.archived, children: parts, size: size)
+                return .init(axis: axis.archived, children: parts, size: size, slack: slack[node])
             case nil:
                 return nil
             }

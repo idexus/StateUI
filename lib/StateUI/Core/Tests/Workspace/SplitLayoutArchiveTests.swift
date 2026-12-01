@@ -28,14 +28,14 @@ final class SplitLayoutArchiveTests: XCTestCase {
     ]
 
     /// Documents beside tools across a wide room, the documents over the tools down a tall one; `notes` adds a
-    /// region a newer declaration brings, holding `todo`.
-    private static func studio(notes: Bool = false) -> Layout {
+    /// region a newer declaration brings, holding `todo`, and `tools` is the length the tools are declared at.
+    private static func studio(notes: Bool = false, tools length: GridLength = .automatic) -> Layout {
         let editors = SplitArrangement<Note.Kind>.region(
             "editors", title: "Editors", accepting: .document,
             content: .group("documents", tabs: notes ? ["readme"] : ["readme", "todo"]))
         let tools = SplitArrangement<Note.Kind>.region(
             "tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["files", "tasks", "alerts", "clock"]))
-            .size(.automatic, minimum: 120, maximum: 300)
+            .size(length, minimum: 120, maximum: 300)
         let landscape: SplitArrangement<Note.Kind> = notes
             ? .columns(editors, tools, .region("notes", title: "Notes", accepting: .document,
                                                content: .group("notes", tabs: ["todo"])))
@@ -229,5 +229,199 @@ final class SplitLayoutArchiveTests: XCTestCase {
                 .properties[.arrangement]
         }
         XCTAssertEqual(try arranged(first), try arranged(second), "one arrangement in the patch")
+    }
+
+    /// The skeleton node standing for the region named `key`.
+    private func regionNode(_ key: String, in layout: Layout) throws -> SplitNodeID {
+        let region = try XCTUnwrap(layout.region(named: key))
+        return try XCTUnwrap(layout.skeleton.first { $0.value == .region(region) }?.key)
+    }
+
+    /// The editors and the tools beside a region a newer declaration puts before them both.
+    private static func withNotesFirst() -> Layout {
+        let notes = SplitArrangement<Note.Kind>.region(
+            "notes", title: "Notes", accepting: .document, content: .group("notes", tabs: ["todo"]))
+        let editors = SplitArrangement<Note.Kind>.region(
+            "editors", title: "Editors", accepting: .document, content: .group("documents", tabs: ["readme"]))
+        let tools = SplitArrangement<Note.Kind>.region(
+            "tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["files", "tasks", "alerts", "clock"]))
+            .size(.automatic, minimum: 120, maximum: 300)
+        return Layout(openings: openings, landscape: .columns(notes, editors, tools), portrait: .rows(
+            .region("editors", title: "Editors", accepting: .document, content: .group("documents", tabs: ["readme"])),
+            .region("tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["tasks"]))))
+    }
+
+    /// An archive a later edit could not stand on is refused whole: a branch's child keeping no size, a last number
+    /// past which no layout could give another; one that fits leaves every edit standing.
+    func testAnArchiveALaterEditCouldNotStandOnIsRefused() throws {
+        var layout = Self.studio()
+        let documents = layout.groups(in: try XCTUnwrap(layout.region(named: "editors")))[0]
+        _ = try layout.split(documents, toward: .end)
+        let kept = layout.archive()
+        var unsized = kept
+        let index = try XCTUnwrap(unsized.arrangements.firstIndex { $0.variant == "landscape" })
+        let child = try XCTUnwrap(unsized.arrangements[index].nodes.first { $0.children != nil }?.children?.first)
+        let at = try XCTUnwrap(unsized.arrangements[index].nodes.firstIndex { $0.id == child })
+        unsized.arrangements[index].nodes[at].size = nil
+        var fresh = Self.studio()
+        XCTAssertThrowsError(try fresh.unarchive(unsized), "a branch's child keeping no size")
+        var lastTab = kept
+        lastTab.lastTab = .max
+        XCTAssertThrowsError(try fresh.unarchive(lastTab), "no tab number past the last")
+        var lastNode = kept
+        lastNode.lastNode = .max
+        XCTAssertThrowsError(try fresh.unarchive(lastNode), "no node number past the last")
+        try fresh.unarchive(kept)
+        let branch = try XCTUnwrap(fresh.nodes.first { if case .branch = $0.value { true } else { false } }?.key)
+        XCTAssertNoThrow(try fresh.equalize(branch), "an edit stands on what fits")
+        XCTAssertNoThrow(try fresh.open(.document(40), at: .group(documents)), "and a new opening")
+    }
+
+    /// Restoring takes the regions back as they were kept: a divider between regions moved since stands as kept, and
+    /// the share a branch of regions leaves unused comes back.
+    func testRestoringTakesTheRegionsBackAsKept() throws {
+        var layout = Self.studio()
+        let kept = layout.archive()
+        let tools = try regionNode("tools", in: layout)
+        layout.sizes[tools]?.adjusted = .fixed(250)
+        try layout.unarchive(kept)
+        XCTAssertNil(layout.sizes[tools]?.adjusted, "a divider between regions moved since stands as kept")
+
+        var slackened = Self.studio()
+        slackened.slack[slackened.skeletonRoot] = 0.5
+        var fresh = Self.studio()
+        try fresh.unarchive(slackened.archive())
+        XCTAssertEqual(fresh.slack[fresh.skeletonRoot], 0.5, "the share a branch of regions leaves unused")
+    }
+
+    /// A kept region size lands on its own region in a newer declaration, whatever region stands before it now.
+    func testAKeptRegionSizeLandsOnItsOwnRegion() throws {
+        var layout = Self.studio()
+        layout.sizes[try regionNode("tools", in: layout)]?.adjusted = .fixed(250)
+        var newer = Self.withNotesFirst()
+        try newer.unarchive(layout.archive())
+        XCTAssertEqual(newer.sizes[try regionNode("tools", in: newer)]?.adjusted, .fixed(250), "on the tools")
+        XCTAssertNil(newer.sizes[try regionNode("editors", in: newer)]?.adjusted, "not on what stands at its old place")
+    }
+
+    /// An opening kept unplaced takes no region of another domain under a newer declaration naming its key there:
+    /// the archive is refused whole.
+    func testAnOpeningKeptUnplacedTakesNoRegionOfAnotherDomain() throws {
+        var layout = Self.studio()
+        try layout.unplace(try tab(.tool(1), in: layout))
+        let kept = layout.archive()
+        let notes = SplitArrangement<Note.Kind>.region(
+            "notes", title: "Notes", accepting: .document, content: .group("notes", tabs: ["files"]))
+        let editors = SplitArrangement<Note.Kind>.region(
+            "editors", title: "Editors", accepting: .document, content: .group("documents", tabs: ["readme", "todo"]))
+        let tools = SplitArrangement<Note.Kind>.region(
+            "tools", title: "Tools", accepting: .tool, content: .group("tools", tabs: ["tasks", "alerts", "clock"]))
+        var newer = Layout(openings: Self.openings.filter { $0.key != "files" } + [.init("files", .document(30))],
+                           landscape: .columns(editors, tools, notes), portrait: .rows(editors, tools))
+        let before = newer
+        XCTAssertThrowsError(try newer.unarchive(kept))
+        XCTAssertEqual(newer, before, "nothing installed")
+    }
+
+    /// A size kept is read by the rule a live one is: a share adjusted to nothing comes back; a share over a fixed
+    /// length, which no divider records, does not.
+    func testASizeKeptIsReadByTheRuleALiveOneIs() {
+        let nothing = SplitSize(kind: "proportional", value: 1, minimum: 0, maximum: nil,
+                                adjusted: .init(kind: "proportional", value: 0))
+        XCTAssertNotNil(SplitLayoutSize(archived: nothing), "a share adjusted to nothing")
+        let shareOverFixed = SplitSize(kind: "fixed", value: 100, minimum: 0, maximum: nil,
+                                       adjusted: .init(kind: "proportional", value: 1))
+        XCTAssertNil(SplitLayoutSize(archived: shareOverFixed), "a share over a fixed length")
+    }
+
+    /// Every layout edits make comes back from its archive: an edit nesting past the deepest an archive keeps - a
+    /// split, an opening, a move or a bookmark at the region's edge - is refused whole.
+    func testEveryLayoutEditsMakeComesBackFromItsArchive() throws {
+        var layout = Self.studio()
+        let editors = try XCTUnwrap(layout.region(named: "editors"))
+        var group = layout.groups(in: editors)[0]
+        var refused = 0
+        for step in 0..<80 {
+            do { group = try layout.split(group, toward: step.isMultiple(of: 2) ? .end : .bottom) } catch { refused += 1 }
+        }
+        XCTAssertGreaterThan(refused, 0, "a split past the deepest is refused")
+        let deepest = layout
+        let readme = try tab(.document(17), in: layout)
+        let mark = try XCTUnwrap(layout.selection(of: .tab(readme))?.bookmark(mapping: { $0 }))
+        XCTAssertThrowsError(try layout.open(.document(40), at: .regionEdge(editors, .start))) {
+            XCTAssertEqual($0 as? SplitEditError, .tooDeep)
+        }
+        XCTAssertThrowsError(try layout.move(.tab(try tab(.document(18), in: layout)), to: .regionEdge(editors, .end)))
+        XCTAssertThrowsError(try layout.open(mark, in: editors, resolving: { $0 }))
+        XCTAssertEqual(layout, deepest, "each refused whole")
+        var fresh = Self.studio()
+        XCTAssertNoThrow(try fresh.unarchive(layout.archive()), "and what the edits made comes back")
+    }
+
+    /// A region size kept over a length the newer declaration no longer declares stays behind; the share of the
+    /// branch around it comes back.
+    func testARegionSizeKeptOverAnotherDeclaredLengthStaysBehind() throws {
+        var layout = Self.studio()
+        layout.sizes[try regionNode("tools", in: layout)]?.adjusted = .fixed(250)
+        layout.slack[layout.skeletonRoot] = 0.5
+        var newer = Self.studio(tools: .fill)
+        try newer.unarchive(layout.archive())
+        XCTAssertNil(newer.sizes[try regionNode("tools", in: newer)]?.adjusted, "a length declared otherwise now")
+        XCTAssertEqual(newer.slack[newer.skeletonRoot], 0.5, "the branch around it keeps its share")
+    }
+
+    /// An archive naming what cannot stand is refused whole: a region size twice, a region keeping a share, an active
+    /// group that is a branch or nothing, two last groups of one domain, a number past `Int64.max`. A last number at
+    /// `Int64.max` still leaves a layout every edit.
+    func testAnArchiveNamingWhatCannotStandIsRefused() throws {
+        var layout = Self.studio()
+        let documents = layout.groups(in: try XCTUnwrap(layout.region(named: "editors")))[0]
+        _ = try layout.split(documents, toward: .end)
+        layout.sizes[try regionNode("tools", in: layout)]?.adjusted = .fixed(250)
+        let kept = layout.archive()
+        let at = try XCTUnwrap(kept.arrangements.firstIndex { $0.variant == "landscape" })
+        var cases: [(String, SplitLayoutArchive<Note>)] = []
+        func with(_ name: String, _ change: (inout SplitLayoutArchive<Note>) -> Void) {
+            var archive = kept
+            change(&archive)
+            cases.append((name, archive))
+        }
+        with("a region size twice") { $0.arrangements[at].regionSizes += $0.arrangements[at].regionSizes }
+        with("a region keeping a share") { $0.arrangements[at].regionSizes[0].slack = 0.2 }
+        with("an active group that is a branch") {
+            $0.arrangements[at].active = $0.arrangements[at].nodes.first { $0.children != nil }?.id
+        }
+        with("an active group that is nothing") { $0.arrangements[at].active = SplitNodeID(rawValue: 999) }
+        with("two last groups of one domain") {
+            $0.arrangements[at].activeGroups = $0.arrangements[at].nodes.filter { $0.tabs != nil }.map(\.id)
+        }
+        with("a number past Int64.max") { $0.lastTab = UInt64(Int64.max) + 1 }
+        for (name, archive) in cases {
+            var fresh = Self.studio()
+            let before = fresh
+            XCTAssertThrowsError(try fresh.unarchive(archive), name)
+            XCTAssertEqual(fresh, before, name)
+        }
+        var last = kept
+        last.lastTab = UInt64(Int64.max)
+        var fresh = Self.studio()
+        try fresh.unarchive(last)
+        XCTAssertEqual(try fresh.open(.document(40), at: .group(fresh.groups(in: try XCTUnwrap(fresh.region(named: "editors")))[0])).rawValue,
+                       UInt64(Int64.max) + 1, "the next number")
+    }
+
+    /// Restoring keeps the group last active in every domain, not the first of a domain the user had left.
+    func testRestoringKeepsTheLastActiveGroupOfEveryDomain() throws {
+        var layout = Self.studio()
+        let editors = try XCTUnwrap(layout.region(named: "editors"))
+        let second = try layout.split(layout.groups(in: editors)[0], toward: .end)
+        let todo = try tab(.document(18), in: layout)
+        try layout.move(.tab(todo), to: .group(second))
+        try layout.select(try tab(.tool(5), in: layout))
+        XCTAssertEqual(layout.tabIDs(in: try XCTUnwrap(layout.activeGroup(for: .document))), [todo])
+        var fresh = Self.studio()
+        try fresh.unarchive(layout.archive())
+        XCTAssertEqual(fresh.tabIDs(in: try XCTUnwrap(fresh.activeGroup(for: .document))), [todo],
+                       "the documents' last active group")
     }
 }

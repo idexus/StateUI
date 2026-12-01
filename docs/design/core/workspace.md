@@ -87,22 +87,36 @@ Ending a maximization closes nothing.
 `archive()` keeps what makes the window come back as itself: the openings in
 the order they were opened, each with its item and the key its declaration
 gave it, the keys of declared openings since closed, and each arrangement's
-groups, selections and sizes, its regions named by their keys. It keeps no
-maximization and not the arrangement shown, which are this session's and the
-room's. `unarchive(_:)` checks everything before it installs anything: the
-version, every reference, each opening placed at most once in an arrangement,
-every item in a region of its domain, every length a length, every group and
-branch reached from a region once. An archive that does not fit throws and
-changes nothing.
+groups, selections, sizes and shares, the group the user worked in last and
+the last one of each domain. Its regions are named by their keys, and a size
+the user gave a region or a branch between regions by the keys of the regions
+it holds, in their order. It keeps no maximization and not the arrangement
+shown, which are this session's and the room's.
+
+`unarchive(_:)` checks everything before it installs anything: the version,
+every reference, each opening placed at most once in an arrangement, every
+item in a region of its domain, every size one a declaration and a divider
+can make (`SplitLayoutSize.flaw`, the rule a declaration traps on), a size on
+every child of a branch, at most 64 levels in a tree, and every number at
+most `Int64.max`, so a later edit always stands on what it installed. An
+archive that does not fit throws and changes nothing.
 
 It installs onto the layout's own declaration. A region the archive names gets
 the archived groups, with their numbers unless another tree holds a number
 already; a region the archive does not name - one a newer declaration added -
 keeps its declared groups, holding only the openings the archive still has
-under their keys. A key the archive closed stays closed however the
-declaration names it, and a new default opening is the application's to make.
-The allocators continue past every number the archive gave, so no tab or group
-number comes back.
+under their keys, each in a region of its domain. The regions and the
+branches between them drop every adjustment and take the archived ones where
+the declaration holds the same regions in the same order at the same declared
+length; a length declared otherwise since keeps no adjustment made for the
+old one. A key the archive closed stays closed however the declaration names
+it, and a new default opening is the application's to make. The allocators
+continue past every number the archive gave, so no tab or group number comes
+back.
+
+No edit nests a region's tree more than 64 levels deep: a split, an opening,
+a move or a bookmark that would throws `tooDeep` and changes nothing, so
+every layout an edit makes comes back from its archive.
 
 ## A close asked
 
@@ -143,15 +157,17 @@ An address names a resource the application owns; `SplitBookmark` is how a
 group or groups travel in one. A selection's `bookmark(mapping:)` names each
 tab by the application's resource for its item and keeps the shape: each
 group's resources in their order and the position of the one it shows, the
-axes between groups and each one's size along its branch. It holds no tab or group number, no focus and
+axes between groups, each one's size along its branch and each branch's share
+of the room its adjusted parts leave. It holds no tab or group number, no focus and
 no item; a selection holding no tab, or a tab given no resource, has none. A
 bookmark of one group holding one tab is `singleResource`, so an application
 can spell that address as the bare key.
 
 Its coding is checked as it is read - the version, each group showing one of
-its resources or none when it holds none, each branch an axis and at least
-two parts, every size a length, at least one resource - so a bookmark that
-exists can stand in a layout. `json` writes it with its members in one order,
+its resources or none when it holds none, each branch an axis, at least two
+parts and a share no less than nothing, every size one a declaration and a
+divider can make, at most 64 levels, at least one resource - so a bookmark
+that exists can stand in a layout. `json` writes it with its members in one order,
 equal bookmarks one text, and `init?(json:)` reads any spelling, so two
 spellings of a link are one value; reading needs no Foundation, and text
 nested past any value reads as nothing.

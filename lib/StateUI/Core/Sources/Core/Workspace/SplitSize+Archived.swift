@@ -11,16 +11,15 @@ extension SplitSize {
 }
 
 extension SplitLayoutSize {
-    /// The size `archived` keeps, or nil for one that is no size.
+    /// The size `archived` keeps, or nil for one no declaration and divider can make.
     init?(archived: SplitSize) {
-        guard let declared = GridLength(archived: archived.kind, archived.value), archived.minimum.isFinite,
-              archived.minimum >= 0, archived.maximum.map({ $0.isFinite && $0 >= archived.minimum }) ?? true
-        else { return nil }
+        guard let declared = GridLength(archived: archived.kind, archived.value) else { return nil }
         self.init(length: declared, minimum: archived.minimum, maximum: archived.maximum)
         if let adjusted = archived.adjusted {
             guard let value = GridLength(archived: adjusted.kind, adjusted.value) else { return nil }
             self.adjusted = value
         }
+        guard flaw == nil else { return nil }
     }
 }
 
@@ -33,11 +32,12 @@ extension GridLength {
         }
     }
 
+    /// The length `kind` and `value` name, or nil; whether it may stand where it is, its size's `flaw` says.
     init?(archived kind: String, _ value: Double) {
         guard value.isFinite, value >= 0 else { return nil }
         switch kind {
         case "automatic": self = .automatic
-        case "proportional" where value > 0: self = .proportional(value)
+        case "proportional": self = .proportional(value)
         case "fixed": self = .fixed(value)
         default: return nil
         }
