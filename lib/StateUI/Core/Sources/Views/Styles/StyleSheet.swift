@@ -92,21 +92,27 @@ public struct StyleSheet {
     }
 
     /// The style a node wears: none where it asks for the platform's own look,
-    /// the keyed one it asks for where that is for its type, the one for a value
-    /// it holds - a button's role, a picker's presentation - or else the one
-    /// every control of its type gets.
+    /// the keyed one it asks for where that is for its type, none where it asks
+    /// by a key of the library's own controls with nothing filed under it, the
+    /// one for a value it holds - a button's role, a picker's presentation - or
+    /// else the one every control of its type gets.
     func style(for node: Node) -> AnyStyle? {
         let key = node.properties[StyledElementContract.style.token]?.name
         if key == platformStyle.name { return nil }
         if let key, let at = keyed[Filed(target: node.type, name: key)] {
             return written[at]
         }
+        if let key, Self.libraryKeys.contains(key) { return nil }
         if let at = variants.first(where: { $0.variant.worn(by: node) })?.at {
             return written[at]
         }
 
         return implicit[node.type].map { written[$0] }
     }
+
+    /// The keys the library's own controls ask for their look by: each the
+    /// platform's own until the application files a style under it.
+    static let libraryKeys: Set<String> = [StyleKey<Button>.panelMenu.name, StyleKey<Button>.panelPicker.name]
 
     /// Whether two sheets say the same thing - read once per render, to decide
     /// whether a composed view may still be carried.

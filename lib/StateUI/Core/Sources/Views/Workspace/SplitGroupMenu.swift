@@ -34,7 +34,7 @@ struct SplitGroupMenu: View {
         return Button(words.panelMenu)
             .icon(.platform(.more))
             .showsText(false)
-            .style(.platform)
+            .style(.panelMenu)
             .menu {
                 shown
                 MenuSeparator()

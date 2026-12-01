@@ -17,7 +17,7 @@ struct SplitGroupPicker: View {
         return Button(LibraryWords.inSystemLanguage.workspace.groups)
             .icon(.platform(.menu))
             .showsText(false)
-            .style(.platform)
+            .style(.panelPicker)
             .menu { items }
     }
 }

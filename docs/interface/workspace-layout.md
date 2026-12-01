@@ -111,7 +111,19 @@ A control acts on the panel where it stands, and its `.id` is its own within
 that panel. `emptyGroup` describes what a panel with no tabs shows. The `…`
 menu lists every tab of the panel, so a tab that finds no room in a narrow
 header is still one choice away, and offers splitting the panel and closing
-its tab.
+its tab. The `…` button and the picker of a narrow room are plain buttons of
+the platform: the style every button of the application wears does not reach
+them, and a style filed under `.panelMenu` or `.panelPicker` does.
+
+```swift
+@MainActor
+func panelButtons() -> StyleSheet {
+    StyleSheet {
+        Style<Button>(.panelMenu).textColor(.white).background(.purple)
+        Style<Button>(.panelPicker).textColor(.white).background(.purple)
+    }
+}
+```
 
 ```swift
 enum Pane: Hashable { case document, tool }

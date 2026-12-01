@@ -319,6 +319,31 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(try arrangement(of: surface(in: renders.render(workspace(state.projectedValue)))).active, side)
     }
 
+    /// A panel's `…` and the picker are plain buttons: the style every button of the application wears does not
+    /// reach them, and the one it files under `.panelMenu` or `.panelPicker` does.
+    func testThePanelsOwnButtonsWearOnlyTheStylesFiledForThem() throws {
+        let state = State(F.studio())
+        func buttons(_ sheet: StyleSheet) throws -> (menu: HostPatch, picker: HostPatch) {
+            let holder = try surface(in: Renders().render(workspace(state.projectedValue), styles: sheet))
+            let button = { (words: String) in
+                holder.subtree.first { $0.type == ButtonContract.nodeType && $0.properties[.text] == .string(words) }
+            }
+            return (try XCTUnwrap(button("Panel menu")), try XCTUnwrap(button("Panels")))
+        }
+        let everyButton = StyleSheet { Style<Button>().background(.purple) }
+        var shown = try buttons(everyButton)
+        XCTAssertNil(shown.menu.properties["background"], "the application's buttons' style stays off the menu")
+        XCTAssertNil(shown.picker.properties["background"], "and off the picker")
+
+        shown = try buttons(StyleSheet {
+            Style<Button>().background(.purple)
+            Style<Button>(.panelMenu).background(.red)
+            Style<Button>(.panelPicker).background(.green)
+        })
+        XCTAssertEqual(shown.menu.properties["background"], Color.red.memberValue, "the menu's own style")
+        XCTAssertEqual(shown.picker.properties["background"], Color.green.memberValue, "the picker's own style")
+    }
+
     func testATabTellsAScreenReaderItsPlaceAndAHeaderNamesItsPanel() throws {
         let state = State(F.studio())
         let renders = Renders()
