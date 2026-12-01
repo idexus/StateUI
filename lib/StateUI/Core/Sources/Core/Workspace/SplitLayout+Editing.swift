@@ -103,15 +103,15 @@ extension SplitLayout {
             guard let (_, children) = draft.branch(change.branch) else { throw SplitEditError.missingSource }
             guard children == change.children else { throw SplitEditError.staleTarget }
             guard change.slackWeight.isFinite && change.slackWeight >= 0 else { throw SplitEditError.unsupportedTarget }
-            let values = Dictionary(uniqueKeysWithValues: change.slots.map { ($0.node, $0) })
-            for slot in change.slots {
-                guard let size = draft.sizes[slot.node], children.contains(slot.node), size.length == slot.declared
+            let values = Dictionary(uniqueKeysWithValues: change.sizes.map { ($0.node, $0) })
+            for adjusted in change.sizes {
+                guard let size = draft.sizes[adjusted.node], children.contains(adjusted.node), size.length == adjusted.declared
                 else { throw SplitEditError.staleTarget }
-                guard slot.value.adjusts(slot.declared) else { throw SplitEditError.unsupportedTarget }
+                guard adjusted.value.adjusts(adjusted.declared) else { throw SplitEditError.unsupportedTarget }
             }
             var changed = false
             for child in children {
-                guard var size = draft.sizes[child] else { preconditionFailure("Workspace child has no slot.") }
+                guard var size = draft.sizes[child] else { preconditionFailure("Workspace child has no size.") }
                 let value = values[child]?.value
                 let adjustment = value == size.length ? nil : value
                 if size.adjusted != adjustment {
@@ -141,7 +141,7 @@ extension SplitLayout {
         guard let (_, children) = branch(split) else { throw SplitEditError.unsupportedTarget }
         var changed = slack.removeValue(forKey: split) != nil
         for child in children {
-            guard var size = sizes[child] else { preconditionFailure("Workspace child has no slot.") }
+            guard var size = sizes[child] else { preconditionFailure("Workspace child has no size.") }
             if case .fixed = size.length { continue }
             let adjustment: GridLength? = equalizing && size.length != .fill ? .fill : nil
             if size.adjusted != adjustment {

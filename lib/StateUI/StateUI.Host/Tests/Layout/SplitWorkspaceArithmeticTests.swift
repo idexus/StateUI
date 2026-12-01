@@ -30,14 +30,14 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
                                           tabIDs: [], tabs: [], selected: nil, content: body))
     }
 
-    private func slot(_ raw: UInt64, length: GridLength = .fill, min: Double = 0, max: Double? = nil,
-                      adjusted: GridLength? = nil, _ content: SplitWorkspaceNode) -> SplitWorkspaceSlot {
-        SplitWorkspaceSlot(node: node(raw), length: length, minimum: min, maximum: max, adjusted: adjusted, content: content)
+    private func child(_ raw: UInt64, length: GridLength = .fill, min: Double = 0, max: Double? = nil,
+                      adjusted: GridLength? = nil, _ content: SplitWorkspaceNode) -> SplitWorkspaceChild {
+        SplitWorkspaceChild(node: node(raw), length: length, minimum: min, maximum: max, adjusted: adjusted, content: content)
     }
 
-    private func branch(_ raw: UInt64, _ axis: Orientation, slack: Double = 0, _ slots: [SplitWorkspaceSlot]) -> SplitWorkspaceNode {
-        .branch(SplitWorkspaceBranch(node: node(raw), orientation: axis, slots: slots,
-                                   dividers: slots.dropFirst().map { _ in element() }, slackWeight: slack))
+    private func branch(_ raw: UInt64, _ axis: Orientation, slack: Double = 0, _ children: [SplitWorkspaceChild]) -> SplitWorkspaceNode {
+        .branch(SplitWorkspaceBranch(node: node(raw), orientation: axis, children: children,
+                                   dividers: children.dropFirst().map { _ in element() }, slackWeight: slack))
     }
 
     private var measure: SplitWorkspaceArithmetic.Measure {
@@ -57,7 +57,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
     }
 
     func testTheFirstDividerTradesRoomWithItsNeighborAloneAndTheModelReproducesTheResult() throws {
-        let root = branch(10, .horizontal, [slot(1, group(1)), slot(2, group(2)), slot(3, group(3))])
+        let root = branch(10, .horizontal, [child(1, group(1)), child(2, group(2)), child(3, group(3))])
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let before = place(root, width: 916, sizings: &sizings)
         XCTAssertEqual(widths(before, [1, 2, 3]), [300, 300, 300])
@@ -67,9 +67,9 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
 
         // The committed record, read back by a surface that never saw the gesture, gives the same panels.
         let record = sizings[node(10)]!.adjustment(for: .horizontal)
-        let values = Dictionary(uniqueKeysWithValues: record.slots.map { ($0.element, $0.value) })
+        let values = Dictionary(uniqueKeysWithValues: record.sizes.map { ($0.element, $0.value) })
         let committed = branch(10, .horizontal, slack: record.slackWeight, (1...3).map { raw in
-            slot(raw, adjusted: values[SplitWorkspaceArithmetic.key(node(raw))], group(raw))
+            child(raw, adjusted: values[SplitWorkspaceArithmetic.key(node(raw))], group(raw))
         })
         var fresh: [SplitNodeID: SplitSizing] = [:]
         SplitWorkspaceArithmetic.commit(SplitWorkspaceArrangement(root: committed, dividerThickness: 8, inset: 0, preview: .named("preview")), into: &fresh)
@@ -78,10 +78,10 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
 
     func testSharesRespectAMinimumAndAnAutomaticSidebarKeepsItsWidthAsTheWindowGrows() {
         var sizings: [SplitNodeID: SplitSizing] = [:]
-        let weighted = branch(10, .horizontal, [slot(1, length: .proportional(2), group(1)), slot(2, min: 380, group(2))])
+        let weighted = branch(10, .horizontal, [child(1, length: .proportional(2), group(1)), child(2, min: 380, group(2))])
         XCTAssertEqual(widths(place(weighted, width: 1000, sizings: &sizings), [1, 2]), [612, 380])
 
-        let sidebar = branch(11, .horizontal, [slot(1, length: .automatic, group(1, headerWidth: 260)), slot(2, group(2))])
+        let sidebar = branch(11, .horizontal, [child(1, length: .automatic, group(1, headerWidth: 260)), child(2, group(2))])
         XCTAssertEqual(widths(place(sidebar, width: 1000, sizings: &sizings), [1, 2]), [260, 732])
         XCTAssertEqual(widths(place(sidebar, width: 1200, sizings: &sizings), [1, 2]), [260, 932])
     }
@@ -90,9 +90,9 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         let editors = group(1, header: 30, headerWidth: 300, content: Size(width: 400, height: 300))
         let bottom = group(2, header: 30, headerWidth: 80, content: Size(width: 60, height: 50))
         let root = branch(10, .horizontal, [
-            slot(5, length: .automatic, min: 128, max: 260, group(3, header: 30, headerWidth: 80, content: Size(width: 60, height: 60))),
-            slot(6, branch(11, .vertical, [slot(7, editors), slot(8, length: .automatic, min: 96, max: 240, bottom)])),
-            slot(9, length: .automatic, min: 128, max: 260, group(4, header: 30, headerWidth: 400, content: Size(width: 60, height: 60))),
+            child(5, length: .automatic, min: 128, max: 260, group(3, header: 30, headerWidth: 80, content: Size(width: 60, height: 60))),
+            child(6, branch(11, .vertical, [child(7, editors), child(8, length: .automatic, min: 96, max: 240, bottom)])),
+            child(9, length: .automatic, min: 128, max: 260, group(4, header: 30, headerWidth: 400, content: Size(width: 60, height: 60))),
         ])
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let placed = place(root, width: 1000, height: 700, inset: 6, sizings: &sizings)
@@ -114,7 +114,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         headers[top] = { width in Size(width: 150, height: (width ?? .infinity) < 150 ? 40 : 20) }
         let narrow = SplitWorkspaceNode.group(SplitWorkspaceGroup(node: node(1), frame: element(), header: top, tools: element(),
                                                                   menu: element(), tabIDs: [], tabs: [], selected: nil, content: nil))
-        let root = branch(10, .horizontal, [slot(1, length: .fixed(100), narrow), slot(2, group(2))])
+        let root = branch(10, .horizontal, [child(1, length: .fixed(100), narrow), child(2, group(2))])
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let placed = place(root, width: 400, inset: 4, sizings: &sizings)
         XCTAssertEqual(placed.places[top]?.height, 40)
@@ -122,20 +122,20 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
     }
 
     func testPanelsOneUnitShortOfTheirMinimumsTurnTheRoomNarrowAndStandAtTheirSum() {
-        let root = branch(10, .horizontal, [slot(1, min: 300, group(1)), slot(2, min: 300, group(2))])
+        let root = branch(10, .horizontal, [child(1, min: 300, group(1)), child(2, min: 300, group(2))])
         var sizings: [SplitNodeID: SplitSizing] = [:]
         XCTAssertTrue(place(root, width: 607, sizings: &sizings).isNarrow)
         XCTAssertFalse(place(root, width: 608, sizings: &sizings).isNarrow)
         XCTAssertEqual(widths(place(root, width: 608, sizings: &sizings), [1, 2]), [300, 300])
         let size = SplitWorkspaceArithmetic.size(
-            of: SplitWorkspaceArrangement(root: branch(11, .vertical, [slot(1, group(1, header: 30)), slot(2, group(2, header: 30))]),
+            of: SplitWorkspaceArrangement(root: branch(11, .vertical, [child(1, group(1, header: 30)), child(2, group(2, header: 30))]),
                                         dividerThickness: 8, inset: 6, preview: .named("preview")),
             padding: Insets(0), width: 300, height: 10, measure: measure)
         XCTAssertEqual(size, Size(width: 300, height: 92), "two headers and their insets are the least height")
     }
 
     func testRightToLeftMirrorsTheColumnsAndAPairOfFixedSlotsHasNoRange() throws {
-        let root = branch(10, .horizontal, [slot(1, length: .fixed(100), group(1)), slot(2, length: .fixed(150), group(2)), slot(3, group(3))])
+        let root = branch(10, .horizontal, [child(1, length: .fixed(100), group(1)), child(2, length: .fixed(150), group(2)), child(3, group(3))])
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let placed = place(root, width: 400, direction: .rightToLeft, sizings: &sizings)
         XCTAssertEqual(placed.groups[node(1)]?.x, 300)
@@ -146,7 +146,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
     }
 
     func testPanelsAndDividersMeetOnTheSamePixelAtTwoDensities() throws {
-        let root = branch(10, .horizontal, [slot(1, group(1)), slot(2, length: .proportional(1.3), group(2)), slot(3, group(3))])
+        let root = branch(10, .horizontal, [child(1, group(1)), child(2, length: .proportional(1.3), group(2)), child(3, group(3))])
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let placed = place(root, width: 917.5, thickness: 7.25, sizings: &sizings)
         let dividers = placed.dividers.values.sorted { $0.slot.x < $1.slot.x }
@@ -222,7 +222,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
             return .group(SplitWorkspaceGroup(node: node(raw), frame: element(), header: header, tools: element(), menu: element(),
                                               tabIDs: tabs.map(tab), tabs: places, selected: 0, content: nil))
         }
-        let root = branch(10, .horizontal, [slot(1, strip(1, [11, 12])), slot(2, strip(2, [21]))])
+        let root = branch(10, .horizontal, [child(1, strip(1, [11, 12])), child(2, strip(2, [21]))])
         let arrangement = SplitWorkspaceArrangement(root: root, dividerThickness: 8, inset: 0, preview: element())
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let plan = SplitWorkspaceArithmetic.places(of: arrangement, in: Rect(x: 0, y: 0, width: 408, height: 200),
@@ -245,7 +245,7 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
     /// tabs; a room that fits them shows every panel again and the picker nowhere. One group keeps its minimums.
     func testARoomShortOfThePanelsMinimumsShowsTheActiveGroupAloneWithItsPicker() throws {
         let second = group(2, header: 20)
-        let root = branch(10, .horizontal, [slot(1, min: 120, group(1, header: 20)), slot(2, min: 120, second)])
+        let root = branch(10, .horizontal, [child(1, min: 120, group(1, header: 20)), child(2, min: 120, second)])
         let picker = element()
         contents[picker] = Size(width: 30, height: 20)
         guard case .group(let shown) = second else { return XCTFail("a group") }
@@ -276,15 +276,15 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertFalse(unmeasured.isNarrow, "a room not measured yet is no narrow room")
         XCTAssertNotNil(unmeasured.dividers.first, "and keeps its dividers for a hand that comes before the next pass")
 
-        let alone = placed(branch(11, .horizontal, [slot(3, min: 250, group(3, header: 20))]), width: 200, active: 3)
+        let alone = placed(branch(11, .horizontal, [child(3, min: 250, group(3, header: 20))]), width: 200, active: 3)
         XCTAssertFalse(alone.isNarrow, "one group has nothing to choose between")
         XCTAssertEqual(alone.extent.width, 250, "and keeps its minimum past the room")
     }
 
     func testAMaximizedGrandchildFillsItsScopeAndTheRestOfTheScopeStandsNowhere() {
         let editors = group(1), tasks = group(2), alerts = group(3), clock = group(4)
-        let bottom = branch(11, .horizontal, [slot(2, tasks), slot(12, branch(12, .vertical, [slot(3, alerts), slot(4, clock)]))])
-        let root = branch(10, .vertical, [slot(1, editors), slot(20, bottom)])
+        let bottom = branch(11, .horizontal, [child(2, tasks), child(12, branch(12, .vertical, [child(3, alerts), child(4, clock)]))])
+        let root = branch(10, .vertical, [child(1, editors), child(20, bottom)])
         var sizings: [SplitNodeID: SplitSizing] = [:]
         func placed(_ maximized: [SplitWorkspaceMaximized]) -> SplitWorkspacePlacement {
             SplitWorkspaceArithmetic.places(

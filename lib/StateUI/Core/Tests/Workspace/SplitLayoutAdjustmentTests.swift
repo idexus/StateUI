@@ -36,7 +36,7 @@ final class SplitLayoutAdjustmentTests: XCTestCase {
         var layout = F.studio()
         let root = layout.skeletonRoot
         guard case let .branch(_, children)? = layout.skeleton[root] else { return XCTFail("Expected a skeleton branch") }
-        let change = SplitBranchAdjustment(branch: root, children: children, slots: [
+        let change = SplitBranchAdjustment(branch: root, children: children, sizes: [
             SplitNodeAdjustment(node: children[0], declared: .fill, value: .proportional(1.4)),
             SplitNodeAdjustment(node: children[1], declared: .fill, value: .proportional(0.6)),
         ], slackWeight: 0)
@@ -61,18 +61,18 @@ final class SplitLayoutAdjustmentTests: XCTestCase {
             XCTAssertEqual(layout, original, line: line)
         }
         let value = SplitNodeAdjustment(node: children[0], declared: .fill, value: .proportional(2))
-        rejects(SplitBranchAdjustment(branch: node(99), children: children, slots: [value], slackWeight: 0), with: .missingSource)
-        rejects(SplitBranchAdjustment(branch: root, children: children.reversed(), slots: [value], slackWeight: 0), with: .staleTarget)
-        rejects(SplitBranchAdjustment(branch: root, children: children, slots: [
+        rejects(SplitBranchAdjustment(branch: node(99), children: children, sizes: [value], slackWeight: 0), with: .missingSource)
+        rejects(SplitBranchAdjustment(branch: root, children: children.reversed(), sizes: [value], slackWeight: 0), with: .staleTarget)
+        rejects(SplitBranchAdjustment(branch: root, children: children, sizes: [
             SplitNodeAdjustment(node: children[0], declared: .automatic, value: .fixed(200)),
         ], slackWeight: 0), with: .staleTarget)
-        rejects(SplitBranchAdjustment(branch: root, children: children, slots: [
+        rejects(SplitBranchAdjustment(branch: root, children: children, sizes: [
             SplitNodeAdjustment(node: node(99), declared: .fill, value: .proportional(2)),
         ], slackWeight: 0), with: .staleTarget)
-        rejects(SplitBranchAdjustment(branch: root, children: children, slots: [
+        rejects(SplitBranchAdjustment(branch: root, children: children, sizes: [
             SplitNodeAdjustment(node: children[0], declared: .fill, value: .fixed(200)),
         ], slackWeight: 0), with: .unsupportedTarget)
-        rejects(SplitBranchAdjustment(branch: root, children: children, slots: [value], slackWeight: -1), with: .unsupportedTarget)
+        rejects(SplitBranchAdjustment(branch: root, children: children, sizes: [value], slackWeight: -1), with: .unsupportedTarget)
     }
 
     func testAGroupBranchAdjustmentKeepsAnAutomaticPreferenceAndTheSlackUntilReset() throws {
@@ -81,7 +81,7 @@ final class SplitLayoutAdjustmentTests: XCTestCase {
         let branch = try F.branch(layout.tree(in: layout.regions[0]))
         let ids = branch.children.map(F.nodeID)
         let declared = layout.sizes
-        try layout.adjust(SplitBranchAdjustment(branch: branch.id, children: ids, slots: [
+        try layout.adjust(SplitBranchAdjustment(branch: branch.id, children: ids, sizes: [
             SplitNodeAdjustment(node: ids[0], declared: .automatic, value: .fixed(240)),
             SplitNodeAdjustment(node: ids[1], declared: .fill, value: .proportional(1)),
         ], slackWeight: 0.5))
@@ -117,11 +117,11 @@ final class SplitLayoutAdjustmentTests: XCTestCase {
         state.storage.keep = { writes.append($0) }
         let root = initial.skeletonRoot
         guard case let .branch(_, children)? = initial.skeleton[root] else { return XCTFail("Expected a skeleton branch") }
-        let change = SplitBranchAdjustment(branch: root, children: children, slots: [
+        let change = SplitBranchAdjustment(branch: root, children: children, sizes: [
             SplitNodeAdjustment(node: children[0], declared: .fill, value: .proportional(1.2)),
         ], slackWeight: 0)
         XCTAssertThrowsError(try state.projectedValue.editSplitLayout(origin: .user) {
-            try $0.adjust(SplitBranchAdjustment(branch: root, children: children.reversed(), slots: [], slackWeight: 0))
+            try $0.adjust(SplitBranchAdjustment(branch: root, children: children.reversed(), sizes: [], slackWeight: 0))
         })
         XCTAssertTrue(writes.isEmpty)
         XCTAssertTrue(try state.projectedValue.editSplitLayout(origin: .user) { try $0.adjust(change) })

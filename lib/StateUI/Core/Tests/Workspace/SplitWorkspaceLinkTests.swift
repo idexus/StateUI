@@ -20,7 +20,7 @@ final class SplitWorkspaceLinkTests: XCTestCase {
         func walk(_ node: SplitWorkspaceNode) {
             switch node {
             case .group(let shown): if shown.node == group { found = shown.menu }
-            case .branch(let branch): branch.slots.forEach { walk($0.content) }
+            case .branch(let branch): branch.children.forEach { walk($0.content) }
             }
         }
         walk(arrangement.root)

@@ -112,10 +112,10 @@ extension SplitPresentation {
         sizings[branch] = adjusted
         guard let children = surface?.children[branch] else { return }
         let nodes = Dictionary(uniqueKeysWithValues: children.map { (SplitWorkspaceArithmetic.key($0), $0) })
-        let slots = record.slots.compactMap { slot in
-            nodes[slot.element].map { SplitNodeAdjustment(node: $0, declared: slot.declared, value: slot.value) }
+        let sizes = record.sizes.compactMap { size in
+            nodes[size.element].map { SplitNodeAdjustment(node: $0, declared: size.declared, value: size.value) }
         }
-        let change = SplitBranchAdjustment(branch: branch, children: children, slots: slots, slackWeight: record.slackWeight)
+        let change = SplitBranchAdjustment(branch: branch, children: children, sizes: sizes, slackWeight: record.slackWeight)
         owner?.send(SplitWorkspaceContract.branchResized.token, [change.memberValue], in: runtime)
     }
 }

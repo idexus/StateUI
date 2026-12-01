@@ -34,14 +34,14 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(arrangement.inset, 5)
         XCTAssertEqual(arrangement.dividerThickness, 8)
         guard case .branch(let root) = arrangement.root else { return XCTFail("Expected the region columns") }
-        XCTAssertEqual(root.slots.count, 2)
+        XCTAssertEqual(root.children.count, 2)
         var groups: [SplitWorkspaceGroup] = [], dividers: [ElementID] = []
         func walk(_ node: SplitWorkspaceNode) {
             switch node {
             case .group(let group): groups.append(group)
             case .branch(let branch):
                 dividers += branch.dividers.compactMap { $0 }
-                branch.slots.forEach { walk($0.content) }
+                branch.children.forEach { walk($0.content) }
             }
         }
         walk(arrangement.root)
@@ -116,22 +116,22 @@ final class SplitWorkspaceTests: XCTestCase {
         let holder = try surface(in: renders.render(workspace(state.projectedValue)))
         let handler = try XCTUnwrap(holder.events?[SplitWorkspaceContract.branchResized.token])
         guard case .branch(let root) = try arrangement(of: holder).root else { return XCTFail("Expected a branch") }
-        let children = root.slots.map(\.node)
-        let change = SplitBranchAdjustment(branch: root.node, children: children, slots: [
+        let children = root.children.map(\.node)
+        let change = SplitBranchAdjustment(branch: root.node, children: children, sizes: [
             SplitNodeAdjustment(node: children[0], declared: .fill, value: .proportional(1.5)),
         ], slackWeight: 0)
         XCTAssertTrue(renders.fire(handler, with: [change.memberValue]))
         XCTAssertEqual(writes.count, 1)
         XCTAssertEqual(state.wrappedValue.sizes[children[0]]?.adjusted, .proportional(1.5))
 
-        let stale = SplitBranchAdjustment(branch: root.node, children: children.reversed(), slots: [], slackWeight: 0)
+        let stale = SplitBranchAdjustment(branch: root.node, children: children.reversed(), sizes: [], slackWeight: 0)
         XCTAssertTrue(renders.fire(handler, with: [stale.memberValue]))
         XCTAssertTrue(renders.fire(handler, with: [change.memberValue]))
         XCTAssertEqual(writes.count, 1, "a stale or unchanged adjustment writes nothing")
 
         let again = try arrangement(of: surface(in: renders.render(workspace(state.projectedValue))))
         guard case .branch(let adjusted) = again.root else { return XCTFail("Expected a branch") }
-        XCTAssertEqual(adjusted.slots[0].adjusted, .proportional(1.5))
+        XCTAssertEqual(adjusted.children[0].adjusted, .proportional(1.5))
     }
 
     func testSelectingAnotherTabKeepsTheContentAlreadyShownOnTheSurface() throws {
@@ -141,11 +141,11 @@ final class SplitWorkspaceTests: XCTestCase {
         let docs = state.wrappedValue.groups(in: state.wrappedValue.regions[0])[0]
         let tabs = state.wrappedValue.tabs(in: docs).map(\.id)
         guard case .branch(let root) = try arrangement(of: first).root,
-              case .group(let group) = root.slots[0].content, let shown = group.content else { return XCTFail("Expected the docs group") }
+              case .group(let group) = root.children[0].content, let shown = group.content else { return XCTFail("Expected the docs group") }
         try state.wrappedValue.select(tabs[1])
         let second = try surface(in: renders.render(workspace(state.projectedValue)))
         guard case .branch(let next) = try arrangement(of: second).root,
-              case .group(let selected) = next.slots[0].content else { return XCTFail("Expected the docs group") }
+              case .group(let selected) = next.children[0].content else { return XCTFail("Expected the docs group") }
         XCTAssertNotEqual(selected.content, shown)
         XCTAssertFalse(second.children.contains { $0.id == shown && $0.replace }, "the first tab's content stays mounted")
         if case .arranged(let patches) = second.children { XCTAssertTrue(patches.map(\.id).contains(shown)) }
@@ -154,7 +154,7 @@ final class SplitWorkspaceTests: XCTestCase {
     private func walk(_ node: SplitWorkspaceNode, _ visit: (SplitWorkspaceGroup) -> Void) {
         switch node {
         case .group(let group): visit(group)
-        case .branch(let branch): branch.slots.forEach { walk($0.content, visit) }
+        case .branch(let branch): branch.children.forEach { walk($0.content, visit) }
         }
     }
 

@@ -51,7 +51,7 @@
     private static func visit(_ node: SplitWorkspaceNode, _ each: (SplitWorkspaceGroup) -> Void) {
         switch node {
         case .group(let group): each(group)
-        case .branch(let branch): branch.slots.forEach { visit($0.content, each) }
+        case .branch(let branch): branch.children.forEach { visit($0.content, each) }
         }
     }
 }

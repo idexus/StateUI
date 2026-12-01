@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// A panel's declared length and the length chosen by its divider.
-@_spi(Host) public struct SplitSlotAdjustment: Equatable, Sendable, HostRepresentable {
+@_spi(Host) public struct SplitElementAdjustment: Equatable, Sendable, HostRepresentable {
     /// The panel's renderer identity.
     public let element: ElementID
     /// The authored length at the time of the adjustment.

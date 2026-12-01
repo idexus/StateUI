@@ -232,9 +232,9 @@ final class MotionTests: XCTestCase {
         let first = renders.render(SplitView(.horizontal) { Text("One").id("one"); Text("Two").id("two") }.node)
         let resized = try XCTUnwrap(first.events?[SplitViewContract.resized.token])
         for weight in [1.25, 1.75] {
-            let adjustment = SplitAdjustment(orientation: .horizontal, slots: [
-                SplitSlotAdjustment(element: .named("one"), declared: .fill, value: .proportional(weight)),
-                SplitSlotAdjustment(element: .named("two"), declared: .fill, value: .proportional(2 - weight)),
+            let adjustment = SplitAdjustment(orientation: .horizontal, sizes: [
+                SplitElementAdjustment(element: .named("one"), declared: .fill, value: .proportional(weight)),
+                SplitElementAdjustment(element: .named("two"), declared: .fill, value: .proportional(2 - weight)),
             ], slackWeight: 0)
             XCTAssertTrue(renders.fire(resized, with: [adjustment.memberValue]))
             let patch = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))

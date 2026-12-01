@@ -61,7 +61,7 @@ final class SplitViewportsTests: XCTestCase {
             func walk(_ part: SplitWorkspaceNode) {
                 switch part {
                 case .group(let group): if group.selected.map({ group.tabIDs[$0] }) == tab { found = group.content }
-                case .branch(let branch): branch.slots.forEach { walk($0.content) }
+                case .branch(let branch): branch.children.forEach { walk($0.content) }
                 }
             }
             walk(arrangement.root)

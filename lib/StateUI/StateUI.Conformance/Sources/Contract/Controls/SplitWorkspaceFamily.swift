@@ -89,8 +89,8 @@ extension SplitWorkspaceFamily {
             s.settle { widths() == [152, 152] }
             let holder = try s.element(ofType: SplitWorkspaceContract.nodeType)
             let arrangement = holder.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
-            guard case .branch(let columns)? = arrangement?.root, case .group(let first) = columns.slots[0].content,
-                  case .group(let second) = columns.slots[1].content, let place = first.tabs.first,
+            guard case .branch(let columns)? = arrangement?.root, case .group(let first) = columns.children[0].content,
+                  case .group(let second) = columns.children[1].content, let place = first.tabs.first,
                   let tab = holder.children.first(where: { $0.id == place }) else { throw CaseHarness.Missing(id: "the first group's tab") }
             let revision = layout.wrappedValue.revision
             try s.perform(.pressDown(at: Point(x: 8, y: 8)), on: tab)
@@ -216,7 +216,7 @@ extension SplitWorkspaceFamily {
 
             let holder = try s.element(ofType: SplitWorkspaceContract.nodeType)
             let arrangement = holder.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
-            guard case .branch(let columns)? = arrangement?.root, case .group(let first) = columns.slots[0].content,
+            guard case .branch(let columns)? = arrangement?.root, case .group(let first) = columns.children[0].content,
                   let submenu = entry(MenuContract.nodeType, "", under: holder.children.first { $0.id == first.menu }),
                   let target = entry(MenuItemContract.nodeType, "", under: submenu) else {
                 throw CaseHarness.Missing(id: "the first panel's menu of moves")

@@ -40,7 +40,7 @@ public struct SplitBookmark<Resource: Codable & Hashable>: Codable, Hashable {
         var selected: Int?
         var axis: String?
         var children: [Part]?
-        var size: SplitSlotLength?
+        var size: SplitSize?
     }
 
     private enum CodingKeys: CodingKey { case version, root }
@@ -95,7 +95,7 @@ extension SplitBookmark.Part {
     /// Whether a layout can stand the part `depth` levels down: a group showing one of its resources, or none when it
     /// holds none; a branch of an axis and at least two parts; every size a length.
     func isValid(depth: Int = 0) -> Bool {
-        guard depth < 64, size.map({ $0.size != nil }) ?? true else { return false }
+        guard depth < 64, size.map({ SplitLayoutSize(archived: $0) != nil }) ?? true else { return false }
         if let tabs, axis == nil, children == nil {
             return selected.map(tabs.indices.contains) ?? tabs.isEmpty
         }

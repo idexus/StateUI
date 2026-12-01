@@ -36,7 +36,7 @@ extension SplitLayout where Item: Codable {
             layout.roots[region].map { SplitLayoutArchive<Item>.Region(key: keys[region], root: $0) }
         }
         let nodes = layout.nodes.keys.sorted { $0.rawValue < $1.rawValue }.compactMap { id -> SplitLayoutArchive<Item>.Node? in
-            let size = layout.sizes[id].map(SplitSlotLength.init)
+            let size = layout.sizes[id].map(SplitSize.init)
             let slack = layout.slack[id], scope: Bool? = layout.scopes.contains(id) ? true : nil
             switch layout.nodes[id] {
             case let .group(tabs, selected)?:
@@ -49,16 +49,16 @@ extension SplitLayout where Item: Codable {
                 return nil
             }
         }
-        var slots: [SplitLayoutArchive<Item>.RegionSlot] = []
+        var regionSizes: [SplitLayoutArchive<Item>.RegionSize] = []
         func walk(_ id: SplitNodeID, _ path: [Int]) {
-            if let size = layout.sizes[id], size.adjusted != nil { slots.append(.init(path: path, length: SplitSlotLength(size))) }
+            if let size = layout.sizes[id], size.adjusted != nil { regionSizes.append(.init(path: path, size: SplitSize(size))) }
             if case let .branch(_, children)? = layout.skeleton[id] {
                 for (index, child) in children.enumerated() { walk(child, path + [index]) }
             }
         }
         walk(layout.skeletonRoot, [])
         return .init(variant: layout.variant == .landscape ? "landscape" : "portrait", regions: regions, nodes: nodes,
-                     active: layout.active, regionSlots: slots)
+                     active: layout.active, regionSizes: regionSizes)
     }
 }
 
@@ -165,7 +165,7 @@ extension SplitLayout where Item: Codable {
             guard depth < 64, let node = byID[id], reached.insert(id).inserted else { throw SplitEditError.invalidArchive }
             let mine = fresh(id)
             if let size = node.size {
-                guard let taken = size.size else { throw SplitEditError.invalidArchive }
+                guard let taken = SplitLayoutSize(archived: size) else { throw SplitEditError.invalidArchive }
                 newSizes[mine] = taken
             }
             if let share = node.slack {
@@ -219,14 +219,14 @@ extension SplitLayout where Item: Codable {
         sizes.merge(newSizes) { _, archived in archived }
         slack.merge(newSlack) { _, archived in archived }
         scopes.formUnion(newScopes)
-        for slot in arrangement?.regionSlots ?? [] {
+        for kept in arrangement?.regionSizes ?? [] {
             var id = skeletonRoot
-            for index in slot.path {
+            for index in kept.path {
                 guard case let .branch(_, children)? = skeleton[id], children.indices.contains(index) else { id = SplitNodeID(rawValue: 0); break }
                 id = children[index]
             }
             guard sizes[id] != nil else { continue }
-            guard let taken = slot.length.size else { throw SplitEditError.invalidArchive }
+            guard let taken = SplitLayoutSize(archived: kept.size) else { throw SplitEditError.invalidArchive }
             sizes[id]?.adjusted = taken.adjusted
         }
         let groups = allGroups

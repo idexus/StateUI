@@ -54,7 +54,7 @@
         return result
     }
 
-    /// The sizing key of a slot: its node, never a renderer identity.
+    /// The sizing key of a child: its node, never a renderer identity.
     static func key(_ node: SplitNodeID) -> ElementID { .numbered(Int(truncatingIfNeeded: node.rawValue)) }
 
     /// Gives each branch's sizing the adjustments its arrangement committed, forgetting branches that left. Returns
@@ -65,13 +65,13 @@
         func collect(_ node: SplitWorkspaceNode) {
             guard case .branch(let branch) = node else { return }
             branches[branch.node] = branch
-            for slot in branch.slots { collect(slot.content) }
+            for child in branch.children { collect(child.content) }
         }
         collect(arrangement.root)
         sizings = sizings.filter { branches[$0.key] != nil }
         for (id, branch) in branches {
-            let committed = SplitAdjustment(orientation: branch.orientation, slots: branch.slots.compactMap { slot in
-                slot.adjusted.map { SplitSlotAdjustment(element: key(slot.node), declared: slot.length, value: $0) }
+            let committed = SplitAdjustment(orientation: branch.orientation, sizes: branch.children.compactMap { child in
+                child.adjusted.map { SplitElementAdjustment(element: key(child.node), declared: child.length, value: $0) }
             }, slackWeight: branch.slackWeight)
             sizings[id, default: SplitSizing()].apply([committed])
         }
@@ -96,7 +96,7 @@
             func groups(_ node: SplitWorkspaceNode) -> [SplitWorkspaceNode] {
                 switch node {
                 case .group: return [node]
-                case .branch(let branch): return branch.slots.flatMap { groups($0.content) }
+                case .branch(let branch): return branch.children.flatMap { groups($0.content) }
                 }
             }
             let all = groups(arrangement.root)
@@ -112,7 +112,7 @@
             case .group(let group): return group.node == id ? node : nil
             case .branch(let branch):
                 if branch.node == id { return node }
-                return branch.slots.lazy.compactMap { find(id, in: $0.content) }.first
+                return branch.children.lazy.compactMap { find(id, in: $0.content) }.first
             }
         }
         var inset: Double { arrangement.inset }
@@ -134,9 +134,9 @@
             case .group(let group):
                 return axis == .horizontal ? 2 * inset + natural(group.menu).width : 2 * inset + strip(group)
             case .branch(let branch):
-                // A slot's bounds are lengths along its branch; across it, only the content's minimum counts.
-                guard axis == branch.orientation else { return branch.slots.map { minimum($0.content, axis) }.max() ?? 0 }
-                let sizes = branch.slots.map { max($0.minimum, minimum($0.content, axis)) }
+                // A child's bounds are lengths along its branch; across it, only the content's minimum counts.
+                guard axis == branch.orientation else { return branch.children.map { minimum($0.content, axis) }.max() ?? 0 }
+                let sizes = branch.children.map { max($0.minimum, minimum($0.content, axis)) }
                 return sizes.reduce(0, +) + Double(max(0, sizes.count - 1)) * gap
             }
         }
@@ -151,10 +151,10 @@
                 return axis == .horizontal ? max(across, content.width) + 2 * inset : strip(group) + content.height + 2 * inset
             case .branch(let branch):
                 guard axis == branch.orientation else {
-                    return branch.slots.map { max(minimum($0.content, axis), ideal($0.content, axis)) }.max() ?? 0
+                    return branch.children.map { max(minimum($0.content, axis), ideal($0.content, axis)) }.max() ?? 0
                 }
-                let sizes = branch.slots.map { slot in
-                    min(slot.maximum ?? .infinity, max(slot.minimum, minimum(slot.content, axis), ideal(slot.content, axis)))
+                let sizes = branch.children.map { child in
+                    min(child.maximum ?? .infinity, max(child.minimum, minimum(child.content, axis), ideal(child.content, axis)))
                 }
                 return sizes.reduce(0, +) + Double(max(0, sizes.count - 1)) * gap
             }
@@ -209,17 +209,17 @@
                 result.groups[group.node] = rect
             case .branch(let branch):
                 let axis = branch.orientation, horizontal = axis == .horizontal
-                let slots = branch.slots.map { slot in
-                    SplitSlot(id: SplitWorkspaceArithmetic.key(slot.node), length: slot.length,
-                              minimum: max(slot.minimum, minimum(slot.content, axis)), maximum: slot.maximum,
-                              ideal: slot.length == .automatic ? ideal(slot.content, axis) : 0)
+                let slots = branch.children.map { child in
+                    SplitSlot(id: SplitWorkspaceArithmetic.key(child.node), length: child.length,
+                              minimum: max(child.minimum, minimum(child.content, axis)), maximum: child.maximum,
+                              ideal: child.length == .automatic ? ideal(child.content, axis) : 0)
                 }
                 var sizing = sizings[branch.node] ?? SplitSizing()
                 let available = horizontal ? rect.width : rect.height
                 var allocation = sizing.allocation(slots, orientation: axis, available: available, divider: gap)
                 sizings[branch.node] = sizing
                 result.allocations[branch.node] = allocation
-                result.children[branch.node] = branch.slots.map(\.node)
+                result.children[branch.node] = branch.children.map(\.node)
                 if let preview, preview.branch == branch.node {
                     var moving = preview.sizing
                     allocation = moving.allocation(slots, orientation: axis, available: available, divider: gap)
@@ -230,9 +230,9 @@
                     return direction.places(local, in: rect)
                 }
                 let maximized = targets
-                for (index, slot) in branch.slots.enumerated() where allocation.lengths.indices.contains(index) {
+                for (index, child) in branch.children.enumerated() where allocation.lengths.indices.contains(index) {
                     // A scope a maximization fills holds its target alone, in the scope's whole room.
-                    let content = maximized[slot.node].flatMap { Tree.find($0, in: slot.content) } ?? slot.content
+                    let content = maximized[child.node].flatMap { Tree.find($0, in: child.content) } ?? child.content
                     place(content, in: frame(allocation.origins[index], allocation.lengths[index]),
                           direction: direction, sizings: &sizings, preview: preview, into: &result)
                 }

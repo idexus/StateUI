@@ -46,8 +46,9 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         public var nodes: [Node]
         /// The group the user worked in last.
         public var active: SplitNodeID?
-        /// The sizes the user gave the slots between regions, by the slot's place: child positions from the root.
-        public var regionSlots: [RegionSlot]
+        /// The sizes the user gave the regions and branches between them, each by its place: child positions from
+        /// the root.
+        public var regionSizes: [RegionSize]
     }
 
     /// A region's tree of groups, the region named by its key; nil names the one region of a single-domain layout.
@@ -58,7 +59,7 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         public var root: SplitNodeID
     }
 
-    /// A group with its tabs and the one it shows, or a branch with its axis and children; and the slot it stands in.
+    /// A group with its tabs and the one it shows, or a branch with its axis and children; and the size it takes.
     public struct Node: Codable, Equatable {
         /// The group's or branch's number.
         public var id: SplitNodeID
@@ -70,20 +71,20 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
         public var axis: String?
         /// A branch's children in their order; nil for a group.
         public var children: [SplitNodeID]?
-        /// The slot it stands in, where it has its own.
-        public var size: SplitSlotLength?
-        /// A branch's share of the room its adjusted slots leave; nil where it keeps none.
+        /// The size it takes along its parent's axis, where it has its own.
+        public var size: SplitSize?
+        /// A branch's share of the room its adjusted children leave; nil where it keeps none.
         public var slack: Double?
         /// Whether a maximization of a group under it fills it rather than the whole workspace.
         public var maximizationScope: Bool?
     }
 
-    /// A user's adjustment of a slot between regions, where the declaration has the same branch.
-    public struct RegionSlot: Codable, Equatable {
-        /// The slot's place: each child's position from the region arrangement's root.
+    /// The size a user gave a region or a branch between regions, where the declaration has the same branch.
+    public struct RegionSize: Codable, Equatable {
+        /// Its place: each child's position from the region arrangement's root.
         public var path: [Int]
-        /// Its length, as declared and as adjusted.
-        public var length: SplitSlotLength
+        /// Its size, as declared and as adjusted.
+        public var size: SplitSize
     }
 }
 
@@ -92,4 +93,4 @@ extension SplitLayoutArchive: Sendable where Item: Sendable {}
 extension SplitLayoutArchive.Arrangement: Sendable {}
 extension SplitLayoutArchive.Region: Sendable {}
 extension SplitLayoutArchive.Node: Sendable {}
-extension SplitLayoutArchive.RegionSlot: Sendable {}
+extension SplitLayoutArchive.RegionSize: Sendable {}

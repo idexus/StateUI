@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One slot of a workspace branch: its declared length and bounds, a user's adjustment, and what it holds.
-@_spi(Host) public struct SplitWorkspaceSlot: Equatable, Sendable, HostRepresentable {
-    /// The slot's identity, which a divider adjustment names.
+/// One child of a workspace branch: its declared length and bounds, a user's adjustment, and the group or branch it is.
+@_spi(Host) public struct SplitWorkspaceChild: Equatable, Sendable, HostRepresentable {
+    /// The child's identity, which a divider adjustment names.
     public let node: SplitNodeID
     /// The declared length along the branch's axis.
     public let length: GridLength
@@ -13,10 +13,10 @@
     public let maximum: Double?
     /// The length a divider chose, if any.
     public let adjusted: GridLength?
-    /// The group or branch the slot holds.
+    /// The group or branch it is.
     public let content: SplitWorkspaceNode
 
-    /// Creates a slot.
+    /// Creates a child.
     public init(node: SplitNodeID, length: GridLength, minimum: Double, maximum: Double?, adjusted: GridLength?,
                 content: SplitWorkspaceNode) {
         self.node = node
@@ -33,7 +33,7 @@
                  adjusted?.memberValue ?? .nothing, content.memberValue])
     }
 
-    /// Reads a slot with consistent bounds and an adjustment its declaration admits.
+    /// Reads a child with consistent bounds and an adjustment its declaration admits.
     public init?(memberValue: MemberValue) {
         guard let parts = memberValue.values, parts.count == 6, let node = SplitNodeID(memberValue: parts[0]),
               let length = GridLength(memberValue: parts[1]), case .number(let minimum) = parts[2],

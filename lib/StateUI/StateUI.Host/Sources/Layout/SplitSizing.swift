@@ -28,7 +28,7 @@
     /// The adjustment record to commit for an axis after the user moves a divider.
     public func adjustment(for orientation: Orientation) -> SplitAdjustment {
         let axis = orientation == .horizontal ? horizontal : vertical
-        return SplitAdjustment(orientation: orientation, slots: axis.order.compactMap { axis.overrides[$0] }, slackWeight: axis.slack)
+        return SplitAdjustment(orientation: orientation, sizes: axis.order.compactMap { axis.overrides[$0] }, slackWeight: axis.slack)
     }
 
     /// Forgets removed children on both axes and superseded declarations on the current axis.
@@ -116,16 +116,16 @@
 
     private struct Axis {
         var declarations: [ElementID: GridLength] = [:]
-        var overrides: [ElementID: SplitSlotAdjustment] = [:]
+        var overrides: [ElementID: SplitElementAdjustment] = [:]
         var order: [ElementID] = []
         var slack = 0.0
 
         mutating func apply(_ record: SplitAdjustment?) -> Bool {
-            let updates = Dictionary((record?.slots ?? []).map { ($0.element, $0) }, uniquingKeysWith: { _, last in last })
+            let updates = Dictionary((record?.sizes ?? []).map { ($0.element, $0) }, uniquingKeysWith: { _, last in last })
             let end = record?.slackWeight ?? 0
             if overrides == updates && slack == end { return false }
             overrides = updates
-            order = record?.slots.map(\.element) ?? []
+            order = record?.sizes.map(\.element) ?? []
             slack = end
             return true
         }
@@ -168,7 +168,7 @@
                     value = .proportional(weights.weight(for: target[i]))
                 default: continue
                 }
-                overrides[slot.id] = SplitSlotAdjustment(element: slot.id, declared: declared, value: value)
+                overrides[slot.id] = SplitElementAdjustment(element: slot.id, declared: declared, value: value)
             }
             slack = weights.weight(for: allocation.slack)
         }

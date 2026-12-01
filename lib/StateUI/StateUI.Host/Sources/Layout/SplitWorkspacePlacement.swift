@@ -13,7 +13,7 @@
     public internal(set) var groups: [SplitNodeID: Rect] = [:]
     /// Each branch's allocation before any preview, the base a divider gesture starts from.
     public internal(set) var allocations: [SplitNodeID: SplitAllocation] = [:]
-    /// Each branch's slots in logical order.
+    /// Each branch's children in logical order.
     public internal(set) var children: [SplitNodeID: [SplitNodeID]] = [:]
     /// The full size of the arrangement, including room past the bounds where minimums do not fit.
     public internal(set) var extent = Size.zero
@@ -21,11 +21,11 @@
     public internal(set) var isNarrow = false
 }
 
-/// A divider between two slots of one workspace branch.
+/// A divider between two children of one workspace branch.
 @_spi(Host) public struct SplitWorkspaceDivider: Equatable {
     /// The branch the divider adjusts.
     public let branch: SplitNodeID
-    /// The index of the slot before the divider.
+    /// The index of the child before the divider.
     public let index: Int
     /// The divider's visible slot.
     public let slot: Rect

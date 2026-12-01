@@ -15,7 +15,7 @@ final class SplitSizeRecord {
             node.describe(SplitViewContract.adjustments, adjustments.isEmpty ? nil : adjustments)
         }
         node.addHandler(SplitViewContract.resized) { [self] change in
-            guard change.orientation == orientation, change.slots.allSatisfy({ panels[$0.element] == $0.declared }) else { return }
+            guard change.orientation == orientation, change.sizes.allSatisfy({ panels[$0.element] == $0.declared }) else { return }
             let next = adjustments.filter { $0.orientation != change.orientation } + [change]
             let ordered = next.sorted { $0.orientation.rawValue < $1.orientation.rawValue }
             if ordered != adjustments { adjustments = ordered; revision += 1 }
@@ -31,15 +31,15 @@ final class SplitSizeRecord {
         panels = next
         self.orientation = orientation
         guard previous != next || previousAxis != orientation else { return }
-        let changedSlots = previous.keys != next.keys
+        let changedPanels = previous.keys != next.keys
         adjustments = adjustments.compactMap { adjustment in
-            let slots = adjustment.slots.filter { slot in
-                guard let declared = next[slot.element] else { return false }
-                return adjustment.orientation != orientation || declared == slot.declared
+            let sizes = adjustment.sizes.filter { size in
+                guard let declared = next[size.element] else { return false }
+                return adjustment.orientation != orientation || declared == size.declared
             }
             let declarationsChanged = adjustment.orientation == orientation && previousAxis == orientation && previous != next
-            let slack = changedSlots || declarationsChanged || slots.count != adjustment.slots.count ? 0 : adjustment.slackWeight
-            return slots.isEmpty && slack == 0 ? nil : SplitAdjustment(orientation: adjustment.orientation, slots: slots, slackWeight: slack)
+            let slack = changedPanels || declarationsChanged || sizes.count != adjustment.sizes.count ? 0 : adjustment.slackWeight
+            return sizes.isEmpty && slack == 0 ? nil : SplitAdjustment(orientation: adjustment.orientation, sizes: sizes, slackWeight: slack)
         }
     }
 

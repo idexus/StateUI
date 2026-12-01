@@ -203,7 +203,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         func walk(_ node: SplitWorkspaceNode) {
             switch node {
             case .group(let group): if group.node == docs { places = group.tabs }
-            case .branch(let branch): branch.slots.forEach { walk($0.content) }
+            case .branch(let branch): branch.children.forEach { walk($0.content) }
             }
         }
         walk(arrangement.root)
@@ -242,7 +242,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
         let split = try XCTUnwrap(owner.splitPresentation)
         let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:)))
-        guard case .branch(let columns) = arrangement.root, case .group(let docs) = columns.slots[0].content else { return XCTFail("Expected the documents group") }
+        guard case .branch(let columns) = arrangement.root, case .group(let docs) = columns.children[0].content else { return XCTFail("Expected the documents group") }
         let tab = try XCTUnwrap(owner.children.first { $0.id == docs.tabs.first })
         let panel = try XCTUnwrap(split.surface?.groups[docs.node])
         let from = Point(x: 8, y: 8)
@@ -277,7 +277,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         func walk(_ node: SplitWorkspaceNode) {
             switch node {
             case .group(let group): if group.node == bottom { header = group.header }
-            case .branch(let branch): branch.slots.forEach { walk($0.content) }
+            case .branch(let branch): branch.children.forEach { walk($0.content) }
             }
         }
         walk(arrangement.root)
@@ -388,7 +388,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         func walk(_ part: SplitWorkspaceNode) {
             switch part {
             case .group(let group): if group.node == node { found = group }
-            case .branch(let branch): branch.slots.forEach { walk($0.content) }
+            case .branch(let branch): branch.children.forEach { walk($0.content) }
             }
         }
         walk(arrangement.root)

@@ -8,32 +8,32 @@
     /// The branch's children, in order, when the adjustment began.
     public let children: [SplitNodeID]
     /// The adjusted children; a child left out keeps its declared length.
-    public let slots: [SplitNodeAdjustment]
+    public let sizes: [SplitNodeAdjustment]
     /// The share left at the end after dragging constrained children.
     public let slackWeight: Double
 
     /// Creates the result of a completed divider adjustment.
-    public init(branch: SplitNodeID, children: [SplitNodeID], slots: [SplitNodeAdjustment], slackWeight: Double) {
+    public init(branch: SplitNodeID, children: [SplitNodeID], sizes: [SplitNodeAdjustment], slackWeight: Double) {
         self.branch = branch
         self.children = children
-        self.slots = slots
+        self.sizes = sizes
         self.slackWeight = slackWeight
     }
 
-    /// The branch, its children, the adjusted slots and the trailing share.
+    /// The branch, its children, the adjusted sizes and the trailing share.
     public var memberValue: MemberValue {
-        .values([branch.memberValue, .values(children.map(\.memberValue)), slots.memberValue, .number(slackWeight)])
+        .values([branch.memberValue, .values(children.map(\.memberValue)), sizes.memberValue, .number(slackWeight)])
     }
 
-    /// Reads one adjustment; a repeated child or a slot outside the children is refused.
+    /// Reads one adjustment; a repeated child or a size outside the children is refused.
     public init?(memberValue: MemberValue) {
         guard let parts = memberValue.values, parts.count == 4, let branch = SplitNodeID(memberValue: parts[0]),
               let words = parts[1].values else { return nil }
         let children = words.compactMap(SplitNodeID.init(memberValue:))
         guard children.count == words.count, Set(children).count == children.count,
-              let slots = [SplitNodeAdjustment](memberValue: parts[2]),
-              Set(slots.map(\.node)).count == slots.count, slots.allSatisfy({ children.contains($0.node) }),
+              let sizes = [SplitNodeAdjustment](memberValue: parts[2]),
+              Set(sizes.map(\.node)).count == sizes.count, sizes.allSatisfy({ children.contains($0.node) }),
               case .number(let slack) = parts[3], slack.isFinite && slack >= 0 else { return nil }
-        self.init(branch: branch, children: children, slots: slots, slackWeight: slack)
+        self.init(branch: branch, children: children, sizes: sizes, slackWeight: slack)
     }
 }

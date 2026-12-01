@@ -45,7 +45,7 @@ extension SplitLayout {
             node = allocateNode()
             nodes[node] = .branch(part.axis.flatMap(Orientation.init(archived:)) ?? .horizontal, children)
         }
-        sizes[node] = part.size?.size ?? SplitLayoutSize()
+        sizes[node] = part.size.flatMap(SplitLayoutSize.init(archived:)) ?? SplitLayoutSize()
         return node
     }
 
@@ -53,7 +53,7 @@ extension SplitLayout {
     /// holding no tab.
     func bookmark(of source: SplitSource) -> SplitBookmark<SplitTabID>? {
         func part(_ node: SplitNodeID, sized: Bool) -> SplitBookmark<SplitTabID>.Part? {
-            let size = sized ? sizes[node].map(SplitSlotLength.init) : nil
+            let size = sized ? sizes[node].map(SplitSize.init) : nil
             switch nodes[node] {
             case let .group(tabs, selected)?:
                 return .init(tabs: tabs, selected: selected.flatMap(tabs.firstIndex), size: size)

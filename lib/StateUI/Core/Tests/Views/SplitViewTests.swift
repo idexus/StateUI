@@ -85,9 +85,9 @@ final class SplitViewTests: XCTestCase {
         func split(_ ids: [String]) -> Node { SplitView(.horizontal) { ForEach(ids) { Text($0) } }.node }
         let renders = Renders()
         let first = renders.render(split(["a", "b"]))
-        let change = SplitAdjustment(orientation: .horizontal, slots: [
-            SplitSlotAdjustment(element: .named("a"), declared: .fill, value: .proportional(1.5)),
-            SplitSlotAdjustment(element: .named("b"), declared: .fill, value: .proportional(0.5)),
+        let change = SplitAdjustment(orientation: .horizontal, sizes: [
+            SplitElementAdjustment(element: .named("a"), declared: .fill, value: .proportional(1.5)),
+            SplitElementAdjustment(element: .named("b"), declared: .fill, value: .proportional(0.5)),
         ], slackWeight: 0)
         let event = try XCTUnwrap(first.events?[.resized])
         XCTAssertTrue(renders.fire(event, with: [change.memberValue]))
@@ -95,8 +95,8 @@ final class SplitViewTests: XCTestCase {
         XCTAssertNil(renders.render(split(["a", "b"])).properties[.adjustments])
 
         let pruned = try XCTUnwrap(renders.render(split(["a"])).properties[.adjustments])
-        XCTAssertEqual([SplitAdjustment](memberValue: pruned)?.first?.slots.map(\.element), [.named("a")])
-        let stale = SplitAdjustment(orientation: .horizontal, slots: change.slots, slackWeight: 4)
+        XCTAssertEqual([SplitAdjustment](memberValue: pruned)?.first?.sizes.map(\.element), [.named("a")])
+        let stale = SplitAdjustment(orientation: .horizontal, sizes: change.sizes, slackWeight: 4)
         XCTAssertTrue(renders.fire(event, with: [stale.memberValue]))
         XCTAssertNil(renders.render(split(["a"])).properties[.adjustments])
     }
@@ -108,9 +108,9 @@ final class SplitViewTests: XCTestCase {
             SizedPane(length: length.projectedValue).id("a")
             Text("B").id("b")
         }.node)
-        let change = SplitAdjustment(orientation: .horizontal, slots: [
-            SplitSlotAdjustment(element: .named("a"), declared: .fill, value: .proportional(1.5)),
-            SplitSlotAdjustment(element: .named("b"), declared: .fill, value: .proportional(0.5)),
+        let change = SplitAdjustment(orientation: .horizontal, sizes: [
+            SplitElementAdjustment(element: .named("a"), declared: .fill, value: .proportional(1.5)),
+            SplitElementAdjustment(element: .named("b"), declared: .fill, value: .proportional(0.5)),
         ], slackWeight: 0)
         XCTAssertTrue(renders.fire(try XCTUnwrap(first.events?[.resized]), with: [change.memberValue]))
         _ = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
@@ -118,7 +118,7 @@ final class SplitViewTests: XCTestCase {
         let update = renders.revisit(changed: [ObjectIdentifier(length.storage)])
         XCTAssertEqual(update.child("a")?.properties[.splitLength], GridLength.automatic.memberValue)
         let value = try XCTUnwrap(update.properties[.adjustments])
-        XCTAssertEqual([SplitAdjustment](memberValue: value)?.first?.slots.map(\.element), [.named("b")])
+        XCTAssertEqual([SplitAdjustment](memberValue: value)?.first?.sizes.map(\.element), [.named("b")])
     }
 
     func testAReportedPanelIdentityKeepsEveryBitAndItsNamespace() {

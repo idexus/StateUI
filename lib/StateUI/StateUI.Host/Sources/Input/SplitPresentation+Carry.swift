@@ -24,7 +24,7 @@ extension SplitPresentation {
             if let index = group.tabs.firstIndex(of: id) { return .tab(group.tabIDs[index]) }
             return group.header == id ? .node(group.node) : nil
         case .branch(let branch):
-            return branch.slots.lazy.compactMap { self.source(of: id, in: $0.content) }.first
+            return branch.children.lazy.compactMap { self.source(of: id, in: $0.content) }.first
         }
     }
 

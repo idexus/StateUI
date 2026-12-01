@@ -1,23 +1,26 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-extension SplitSlotLength {
+extension SplitSize {
     init(_ size: SplitLayoutSize) {
         let declared = size.length.archived
         self.init(kind: declared.kind, value: declared.value, minimum: size.minimum, maximum: size.maximum,
                   adjusted: size.adjusted.map { Adjusted(kind: $0.archived.kind, value: $0.archived.value) })
     }
 
-    /// The slot's size, or nil for a length that is no length.
-    var size: SplitLayoutSize? {
-        guard let declared = GridLength(archived: kind, value), minimum.isFinite, minimum >= 0,
-              maximum.map({ $0.isFinite && $0 >= minimum }) ?? true else { return nil }
-        var size = SplitLayoutSize(length: declared, minimum: minimum, maximum: maximum)
-        if let adjusted {
+}
+
+extension SplitLayoutSize {
+    /// The size `archived` keeps, or nil for one that is no size.
+    init?(archived: SplitSize) {
+        guard let declared = GridLength(archived: archived.kind, archived.value), archived.minimum.isFinite,
+              archived.minimum >= 0, archived.maximum.map({ $0.isFinite && $0 >= archived.minimum }) ?? true
+        else { return nil }
+        self.init(length: declared, minimum: archived.minimum, maximum: archived.maximum)
+        if let adjusted = archived.adjusted {
             guard let value = GridLength(archived: adjusted.kind, adjusted.value) else { return nil }
-            size.adjusted = value
+            self.adjusted = value
         }
-        return size
     }
 }
 

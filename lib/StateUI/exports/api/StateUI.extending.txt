@@ -1676,12 +1676,12 @@ swift.init SplitLayoutArchive.Arrangement.init(from:): init(from decoder: any De
 swift.init SplitLayoutArchive.Node.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Opening.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Region.init(from:): init(from decoder: any Decoder) throws
-swift.init SplitLayoutArchive.RegionSlot.init(from:): init(from decoder: any Decoder) throws
+swift.init SplitLayoutArchive.RegionSize.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitNodeID.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitRegionID.init(from:): init(from decoder: any Decoder) throws
-swift.init SplitSlotLength.Adjusted.init(from:): init(from decoder: any Decoder) throws
-swift.init SplitSlotLength.init(from:): init(from decoder: any Decoder) throws
+swift.init SplitSize.Adjusted.init(from:): init(from decoder: any Decoder) throws
+swift.init SplitSize.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitTabID.init(from:): init(from decoder: any Decoder) throws
 swift.init StateChoice.init(carried:): init?(carried: CarriedForm)
 swift.init SubmitLabel.init(carried:): init?(carried: CarriedForm)

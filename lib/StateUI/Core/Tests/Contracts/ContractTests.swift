@@ -177,22 +177,22 @@ final class ContractTests: XCTestCase {
         }
 
         let adjustedAxes = [
-            SplitAdjustment(orientation: .horizontal, slots: [
-                SplitSlotAdjustment(element: .named("editor"), declared: .automatic, value: .fixed(112)),
-                SplitSlotAdjustment(element: .numbered(7), declared: .fill, value: .proportional(0.75)),
+            SplitAdjustment(orientation: .horizontal, sizes: [
+                SplitElementAdjustment(element: .named("editor"), declared: .automatic, value: .fixed(112)),
+                SplitElementAdjustment(element: .numbered(7), declared: .fill, value: .proportional(0.75)),
             ], slackWeight: 0),
-            SplitAdjustment(orientation: .vertical, slots: [
-                SplitSlotAdjustment(element: .numbered(7), declared: .proportional(2), value: .proportional(1.5)),
+            SplitAdjustment(orientation: .vertical, sizes: [
+                SplitElementAdjustment(element: .numbered(7), declared: .proportional(2), value: .proportional(1.5)),
             ], slackWeight: 0.5),
         ]
         let surface = SplitWorkspaceArrangement(root: .branch(SplitWorkspaceBranch(
-            node: SplitNodeID(rawValue: 1 << 40), orientation: .horizontal, slots: [
-                SplitWorkspaceSlot(node: SplitNodeID(rawValue: 1), length: .automatic, minimum: 128, maximum: 260,
+            node: SplitNodeID(rawValue: 1 << 40), orientation: .horizontal, children: [
+                SplitWorkspaceChild(node: SplitNodeID(rawValue: 1), length: .automatic, minimum: 128, maximum: 260,
                                  adjusted: .fixed(200), content: .group(SplitWorkspaceGroup(
                                     node: SplitNodeID(rawValue: 1), frame: .numbered(10), header: .numbered(11), tools: .numbered(16),
                                     menu: .numbered(17), tabIDs: [SplitTabID(rawValue: 3), SplitTabID(rawValue: 1 << 33)],
                                     tabs: [.numbered(18), .named("tab")], selected: 1, content: .numbered(12)))),
-                SplitWorkspaceSlot(node: SplitNodeID(rawValue: 2), length: .fill, minimum: 0, maximum: nil, adjusted: nil,
+                SplitWorkspaceChild(node: SplitNodeID(rawValue: 2), length: .fill, minimum: 0, maximum: nil, adjusted: nil,
                                  content: .group(SplitWorkspaceGroup(
                                     node: SplitNodeID(rawValue: 2), frame: nil, header: nil, tools: nil,
                                     menu: nil, tabIDs: [], tabs: [], selected: nil, content: nil))),

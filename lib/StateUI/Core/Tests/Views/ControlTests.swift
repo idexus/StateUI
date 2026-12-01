@@ -290,7 +290,7 @@ final class ControlTests: XCTestCase {
             ControlCase("SplitView", source: "SplitView.swift",
                 SplitView(.horizontal) { Text("One").splitLength(.automatic); Text("Two") }
                     .dividerThickness(8)
-                    .setValue(SplitViewContract.adjustments, [SplitAdjustment(orientation: .horizontal, slots: [], slackWeight: 1)])
+                    .setValue(SplitViewContract.adjustments, [SplitAdjustment(orientation: .horizontal, sizes: [], slackWeight: 1)])
                     .divider { _ in Capsule().fill(Color.gray) }),
             ControlCase("SplitWorkspace", sources: ["SplitWorkspace.swift", "SplitTab.swift"],
                 SplitWorkspace(workspace.projectedValue) { tab in

@@ -1,23 +1,23 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A workspace slot's declared length and the length chosen by its divider.
+/// A workspace child's declared length and the length chosen by its divider.
 @_spi(Host) public struct SplitNodeAdjustment: Equatable, Sendable, HostRepresentable {
-    /// The group, branch or region slot being sized.
+    /// The group, branch or region being sized.
     public let node: SplitNodeID
-    /// The slot's declared length when the adjustment began.
+    /// Its declared length when the adjustment began.
     public let declared: GridLength
-    /// A point preference for an automatic slot, or a working share.
+    /// A point preference for an automatic length, or a working share.
     public let value: GridLength
 
-    /// Creates a slot's adjustment.
+    /// Creates a child's adjustment.
     public init(node: SplitNodeID, declared: GridLength, value: GridLength) {
         self.node = node
         self.declared = declared
         self.value = value
     }
 
-    /// The slot identity followed by the two lengths.
+    /// The child's identity followed by the two lengths.
     public var memberValue: MemberValue {
         .values([node.memberValue, declared.memberValue, value.memberValue])
     }
@@ -32,7 +32,7 @@
 }
 
 extension GridLength {
-    /// Whether a divider can record this length for a slot declared as `declared`.
+    /// Whether a divider can record this length for a child declared as `declared`.
     func adjusts(_ declared: GridLength) -> Bool {
         switch (declared, self) {
         case (.automatic, .fixed(let amount)): amount.isFinite && amount >= 0

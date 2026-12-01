@@ -344,7 +344,7 @@ func notesWindow(opening json: String) -> SplitLayout<Note> {
 ## Keep a layout
 
 `archive()` gives a value the application can keep - a `SplitLayoutArchive`,
-`Codable` where the item is, each size a `SplitSlotLength` - and
+`Codable` where the item is, each size a `SplitSize` - and
 `unarchive(_:)` takes it back onto a layout
 made from today's declaration. The window comes back with the same openings
 under the same numbers, the same groups, selections and sizes in each

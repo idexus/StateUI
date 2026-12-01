@@ -61,9 +61,9 @@ extension SplitLayout {
 
     private func workspaceBranch(_ id: SplitNodeID, _ axis: Orientation, _ children: [SplitNodeID],
                                  _ place: (SplitPlace) -> ElementID?, _ previewing: Bool) -> SplitWorkspaceNode {
-        let slots = children.map { child in
+        let shown = children.map { child in
             let size = sizes[child] ?? SplitLayoutSize()
-            return SplitWorkspaceSlot(node: child, length: size.length, minimum: size.minimum, maximum: size.maximum,
+            return SplitWorkspaceChild(node: child, length: size.length, minimum: size.minimum, maximum: size.maximum,
                                     adjusted: size.adjusted, content: workspaceNode(child, place, previewing))
         }
         let dividers = children.dropLast().map { child -> ElementID? in
@@ -73,6 +73,6 @@ extension SplitLayout {
             }
             return divider
         }
-        return .branch(SplitWorkspaceBranch(node: id, orientation: axis, slots: slots, dividers: dividers, slackWeight: slack[id] ?? 0))
+        return .branch(SplitWorkspaceBranch(node: id, orientation: axis, children: shown, dividers: dividers, slackWeight: slack[id] ?? 0))
     }
 }
