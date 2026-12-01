@@ -53,6 +53,15 @@ The host builds on Linux, on arm64 or x64:
   runs, and the host's own tests register it to prove the web view;
 - a desktop session to show the windows in, the test suite's included.
 
+On Ubuntu one command installs the packages of that list, with Git, which
+fetches Swift packages, and the libraries Swift links - the package lists
+updated first, as a new system's may name packages gone from the archive:
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git gnupg2 libcurl4-openssl-dev libpython3-dev libxml2-dev libncurses-dev libz3-dev pkg-config zlib1g-dev libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev
+```
+
 ## The head
 
 An application's GTK head is an executable. Its `main` names the application
