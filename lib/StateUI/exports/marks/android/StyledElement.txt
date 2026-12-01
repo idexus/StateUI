@@ -1,4 +1,4 @@
-# revision 4.1
+# revision 5.1
 Button.style: ✅
 Canvas.style: ✅
 Capsule.style: ✅
@@ -26,6 +26,7 @@ Slider.style: ✅
 Spacer.style: ✅
 Spinner.style: ✅
 SplitView.style: ✅
+SplitWorkspace.style: ✅
 Stack.style: ✅
 Stepper.style: ✅
 Surface.style: ✅

@@ -1,4 +1,4 @@
-# revision 55.1
+# revision 58.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Button.area: ✅
 Button.dismissed: ✅
@@ -1160,6 +1160,49 @@ SplitView.transition: ✅
 SplitView.transitionID: ✅
 SplitView.transitionScope: ✅
 SplitView.verticalAlignment: ✅
+SplitWorkspace.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+SplitWorkspace.area: ✅
+SplitWorkspace.dismissed: ✅
+SplitWorkspace.dragEnded: ✓ dragAndDrop on SplitWorkspace: the views' drag listeners' reports told by the driver, no drag started
+SplitWorkspace.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+SplitWorkspace.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+SplitWorkspace.dragStarting: ✓ dragAndDrop on SplitWorkspace: the views' drag listeners' reports told by the driver, no drag started
+SplitWorkspace.dragText: ✓ dragAndDrop on SplitWorkspace: the views' drag listeners' reports told by the driver, no drag started
+SplitWorkspace.droppedFileTypes: ✓ dropFiles on SplitWorkspace: the view's drag listener's report told the driver's documents, no drag started
+SplitWorkspace.filesDropped: ✓ dropFiles on SplitWorkspace: the view's drag listener's report told the driver's documents, no drag started
+SplitWorkspace.gridColumn: ✅
+SplitWorkspace.gridColumnSpan: ✅
+SplitWorkspace.gridRow: ✅
+SplitWorkspace.gridRowSpan: ✅
+SplitWorkspace.heldChanged: ✅
+SplitWorkspace.horizontalAlignment: ✅
+SplitWorkspace.interaction: ✅
+SplitWorkspace.isDraggable: ✓ dragAndDrop on SplitWorkspace: the views' drag listeners' reports told by the driver, no drag started
+SplitWorkspace.layoutBody: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
+SplitWorkspace.longPressed: ✅
+SplitWorkspace.margin: ✅
+SplitWorkspace.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+SplitWorkspace.panUpdated: ✅
+SplitWorkspace.pinchUpdated: ✅
+SplitWorkspace.pointerMoved: ✅
+SplitWorkspace.pointerPressed: ✅
+SplitWorkspace.pointerReleased: ✅
+SplitWorkspace.presentationFrameChanged: ✅
+SplitWorkspace.presentationSample: ✅
+SplitWorkspace.rotationUpdated: ✅
+SplitWorkspace.splitLength: ✅
+SplitWorkspace.swipeDirections: ✅
+SplitWorkspace.swipeThreshold: ✅
+SplitWorkspace.swiped: ✅
+SplitWorkspace.tapCount: ✅
+SplitWorkspace.tapped: ✅
+SplitWorkspace.textDropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+SplitWorkspace.transition: ✅
+SplitWorkspace.transitionID: ✅
+SplitWorkspace.transitionScope: ✅
+SplitWorkspace.verticalAlignment: ✅
 Stack.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Stack.area: ✅
 Stack.dismissed: ✅

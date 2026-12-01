@@ -46,7 +46,7 @@ See [the dictionary](README.md) for how a mark is given.
 <thead><tr><th>Host</th><th>Created</th><th>Members (22)</th><th>Realization</th></tr></thead>
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>14 ✅ · 2 ☑️ · 5 ✓</td><td><code>NSWindow</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>3 ✅ · 1 ☑️ · 4 ✓ · 8 –</td><td><code>UIWindow</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>2 ✅ · 4 ✓ · 12 –</td><td><code>Activity</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>2 ✅ · 2 ☑️ · 4 ✓ · 12 –</td><td><code>Activity</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>16 ✅ · 1 ☑️ · 5 ✓</td><td><code>Window</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>8 ✅ · 3 ☑️ · 4 ✓ · 7 –</td><td><code>AdwApplicationWindow</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>3 ✅ · 1 ☑️ · 4 ✓ · 14 –</td><td>fixed <code>&lt;div&gt;</code> over the browser window</td></tr></tbody>
@@ -98,8 +98,8 @@ What an element is painted on: a view's, a page's, a window's, a bar item's and 
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>background</code></td><td>property</td><td><code>Material</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">⌛</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td></tr>
-<tr><td colspan="9">AppKit: A window's glass is drawn as the blur as clear as it is.<br>UIKit: iPadOS draws an application's window opaque: a blur or glass shows its color.<br>WinUI 3: WinUI has no glass: a window of glass shows the desktop acrylic at the glass's fallback thickness.<br>GTK 4: GNOME draws its windows opaque: a blur or glass shows its color.<br>Web: A page draws its window opaque: a blur or glass shows its color.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>background</code></td><td>property</td><td><code>Material</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td></tr>
+<tr><td colspan="9">AppKit: A window's glass is drawn as the blur as clear as it is.<br>UIKit: iPadOS draws an application's window opaque: a blur or glass shows its color.<br>Android Views: An activity is opaque by the theme it starts in: a blur or glass shows its color.<br>WinUI 3: WinUI has no glass: a window of glass shows the desktop acrylic at the glass's fallback thickness.<br>GTK 4: GNOME draws its windows opaque: a blur or glass shows its color.<br>Web: A page draws its window opaque: a blur or glass shows its color.</td></tr></tbody>
 </table>
 
 ## From [SessionElement](tiers/SessionElement.md)
@@ -122,6 +122,6 @@ The language a branch of the interface is written in: the one a screen reader sp
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>language</code></td><td>property</td><td><code>LanguageTag</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">✅</td><td align="center">⌛</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: A text's words carry it for VoiceOver; AppKit gives no other view a language of its own.<br>GTK 4: Pango sets a text's words by it - their breaks, hyphens and the typeface a script falls back to; GTK gives no other widget a language of its own.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>language</code></td><td>property</td><td><code>LanguageTag</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: A text's words carry it for VoiceOver; AppKit gives no other view a language of its own.<br>Android Views: Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.<br>GTK 4: Pango sets a text's words by it - their breaks, hyphens and the typeface a script falls back to; GTK gives no other widget a language of its own.</td></tr></tbody>
 </table>

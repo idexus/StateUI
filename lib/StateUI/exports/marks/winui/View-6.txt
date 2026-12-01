@@ -1,4 +1,4 @@
-# revision 56.3
+# revision 58.3
 Button.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Button.transition: ✅
 Canvas.dismissed: ✓ pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent

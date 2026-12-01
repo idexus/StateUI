@@ -1,4 +1,4 @@
-# revision 56.1
+# revision 58.1
 Button.longPressed: ✓ longPress on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pinchUpdated: ✓ pinch on Button: the view's listening handed the recognizer's states, no touch sent
 Button.transitionID: ✅

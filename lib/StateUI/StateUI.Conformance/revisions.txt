@@ -47,7 +47,7 @@ Page 10
 PageElement 7
 IconElement 2
 BackgroundElement 7
-View 56
+View 58
 RefreshElement 2
 EnabledElement 7
 VisualElement 37
@@ -76,7 +76,7 @@ SearchField 6
 Polyline 4
 FilledShape 4
 AutomationElement 13
-Layout 14
+Layout 16
 PaddingElement 7
 MotionLayout 29
 FocusElement 7
@@ -115,7 +115,7 @@ Menu 3
 ToolbarLabel 3
 ContentModeElement 2
 RangeElement 9
-HoverElement 5
+HoverElement 7
 PresentedElement 2
 Anchor 2
 CorneredShape 2

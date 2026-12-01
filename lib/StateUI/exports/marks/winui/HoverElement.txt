@@ -1,4 +1,4 @@
-# revision 5.3
+# revision 7.3
 Button.pointerEntered: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Button.pointerExited: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Canvas.pointerEntered: ✓ hover on Canvas: the relay's report of the pointer handed to the host, no pointer sent

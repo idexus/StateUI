@@ -1,4 +1,4 @@
-# revision 13.1
+# revision 16.1
 Grid.clipsContent: ✅
 Grid.ignoresSafeArea: ✅
 Grid.layoutBodies: ✅
@@ -11,6 +11,10 @@ SplitView.clipsContent: ✅
 SplitView.ignoresSafeArea: ✅
 SplitView.layoutBodies: ✅
 SplitView.letsInputThrough: ✅
+SplitWorkspace.clipsContent: ✅
+SplitWorkspace.ignoresSafeArea: ✅
+SplitWorkspace.layoutBodies: ✅
+SplitWorkspace.letsInputThrough: ◐ cannot read letsInputThrough of SplitWorkspace - a workspace's panels stand over all of it: no press in it lands where it holds nothing
 Stack.clipsContent: ✅
 Stack.ignoresSafeArea: ✅
 Stack.layoutBodies: ✅

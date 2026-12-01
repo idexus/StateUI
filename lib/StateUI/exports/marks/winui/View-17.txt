@@ -1,4 +1,4 @@
-# revision 56.3
+# revision 58.3
 Button.presentationSample: ✅
 Button.rotationUpdated: ✓ rotate on Button: the relay's report of the manipulation handed to the host, no touch sent
 Canvas.tapCount: ✓ tap on Canvas: the relay's report of the tap handed to the host, no pointer sent

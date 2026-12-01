@@ -11,6 +11,22 @@
 /// Design: docs/design/host/conformance.md#a-tiers-cases
 @MainActor
 @_spi(Host) public enum Specimens {
+    /// How much larger than a case's own sizes a specimen of `element` stands where the case hands it input - a
+    /// press, a pan, the pointer: a workspace's own controls, its tabs and its `…`, cover a small one, and take the
+    /// press there as a platform's button takes one from its holder. One four times larger has a surface of its own,
+    /// its content's, where a user's press on a workspace lands.
+    public static func inputScale(_ element: String) -> Double {
+        element == "SplitWorkspace" ? 4 : 1
+    }
+
+    /// Where a case pressing `point` of its own room presses a specimen of `element` standing larger for input: the
+    /// same point, or scaled and below the band its own controls take at its top - a workspace's header, at most 64
+    /// points on every platform - on its own surface.
+    public static func inputPoint(_ element: String, _ point: Point) -> Point {
+        let scale = inputScale(element)
+        return scale == 1 ? point : Point(x: point.x * scale, y: point.y * scale + 64)
+    }
+
     /// The control a specimen stands for, by its node type's name, dressed; nil for an element that stands
     /// nowhere in a stack.
     public static func make(_ element: String, _ dressing: Dressing) -> (any View)? {
