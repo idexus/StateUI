@@ -108,7 +108,7 @@ beside a tab's title; the title stays its name to assistive technology.
 `panelToolbar` describes the controls a panel shows, given its
 `SplitGroupContext`: the group, its region and domain, and its selected tab.
 A control acts on the panel where it stands, and its `.id` is its own within
-that panel. `emptyGroup` describes what a panel with no tabs shows. The `…`
+that panel. `emptyPanel` describes what a panel with no tabs shows. The `…`
 menu lists every tab of the panel, so a tab that finds no room in a narrow
 header is still one choice away, and offers splitting the panel and closing
 its tab. The `…` button and the picker of a narrow room are plain buttons of
@@ -162,7 +162,7 @@ struct Studio: View {
                 Button("Add Clock").onClicked { try layout.open(.clock, at: .group(group.id)) }
             }
         }
-        .emptyGroup { group in
+        .emptyPanel { group in
             Text(group.domain == .document ? "No notes open" : "No tools open")
         }
     }

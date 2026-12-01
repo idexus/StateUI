@@ -79,12 +79,12 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         return copy
     }
 
-    /// What an empty group shows below its header, such as a button opening content its region accepts.
+    /// What the panel of an empty group shows below its header, such as a button opening content its region accepts.
     ///
-    ///     .emptyGroup { group in
+    ///     .emptyPanel { group in
     ///         Button("Open README.md").onClicked { try layout.open(.readme, at: .group(group.id)) }
     ///     }
-    public func emptyGroup<Shown: Views>(@ViewBuilder _ content: @escaping @MainActor (SplitGroupContext<Item>) -> Shown) -> Self {
+    public func emptyPanel<Shown: Views>(@ViewBuilder _ content: @escaping @MainActor (SplitGroupContext<Item>) -> Shown) -> Self {
         var copy = self
         copy.empty = { content($0).nodes }
         return copy

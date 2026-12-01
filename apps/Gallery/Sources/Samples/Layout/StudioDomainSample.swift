@@ -324,7 +324,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                     }
             }
         }
-        .emptyGroup { group in
+        .emptyPanel { group in
             if group.domain == .document {
                 Button("Open README.md").onClicked { try layout.open(.source(17), at: .group(group.id)) }
             } else {

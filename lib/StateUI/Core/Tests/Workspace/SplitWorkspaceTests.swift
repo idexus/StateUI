@@ -215,7 +215,7 @@ final class SplitWorkspaceTests: XCTestCase {
         let renders = Renders()
         let holder = try surface(in: renders.render(ZStack {
             SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
-                .emptyGroup { group in Text("Nothing in \(group.id.rawValue)") }
+                .emptyPanel { group in Text("Nothing in \(group.id.rawValue)") }
         }.node))
         var empty: SplitWorkspaceGroup?
         walk(try arrangement(of: holder).root) { if $0.node == side { empty = $0 } }

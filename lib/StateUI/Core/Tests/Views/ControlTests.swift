@@ -299,7 +299,7 @@ final class ControlTests: XCTestCase {
                     .panelShape(.roundedRectangle(12))
                     .dividerThickness(8)
                     .divider { _ in Capsule().fill(Color.gray) }
-                    .emptyGroup { _ in Text("Empty") }
+                    .emptyPanel { _ in Text("Empty") }
                     .panelToolbar { _ in Button("Save").id("save") }),
             ControlCase("SplitWorkspace", source: "SplitWorkspace.swift",
                 SplitWorkspace(workspace.projectedValue) { tab in SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) } }
