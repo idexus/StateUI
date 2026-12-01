@@ -13176,7 +13176,7 @@ enum Listings {
                     Switch("Narrow room", isOn: $narrow)
                     Button("Keep layout").onClicked { kept = layout.archive() }
                     Button("Restore layout").isEnabled(kept != nil).onClicked {
-                        if let kept { try layout.restore(from: kept) }
+                        if let kept { try layout.unarchive(kept) }
                     }
                 }
                 .wraps(true)

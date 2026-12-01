@@ -268,7 +268,7 @@ Each panel's `…` menu closes its tab, or the panel with every tab it holds.
 `onCloseRequested` answers each such close - a `SplitCloseRequest` naming the
 tab or panel, the tabs it would close and their items - before anything
 closes: true closes, false keeps. The answer may wait for the user; one that comes after the tab
-moved to another panel, the panel's tabs changed or the layout was restored
+moved to another panel, the panel's tabs changed or the layout was unarchived
 closes nothing.
 
 ```swift
@@ -345,7 +345,7 @@ func notesWindow(opening json: String) -> SplitLayout<Note> {
 
 `archive()` gives a value the application can keep - a `SplitLayoutArchive`,
 `Codable` where the item is, each size a `SplitSlotLength` - and
-`restore(from:)` takes it back onto a layout
+`unarchive(_:)` takes it back onto a layout
 made from today's declaration. The window comes back with the same openings
 under the same numbers, the same groups, selections and sizes in each
 arrangement. An opening declared under a key and since closed stays closed,
@@ -358,7 +358,7 @@ enum Page: String, SplitItem, Codable { case intro, guide }
 @MainActor
 func reopened(from kept: SplitLayoutArchive<Page>) -> SplitLayout<Page> {
     var layout = SplitLayout<Page>(.columns(.group([.intro]), .group([.guide])))
-    try? layout.restore(from: kept)
+    try? layout.unarchive(kept)
     return layout
 }
 ```

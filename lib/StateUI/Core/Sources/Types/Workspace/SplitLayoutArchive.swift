@@ -6,10 +6,10 @@
 /// by region key. It holds no view, no handler, no focus and no maximization; which arrangement shows is the room's.
 ///
 ///     let kept = layout.archive()
-///     var restored = SplitLayout<Note>(regions: notesPreset)
-///     try restored.restore(from: kept)
+///     var reopened = SplitLayout<Note>(regions: notesPreset)
+///     try reopened.unarchive(kept)
 public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable {
-    /// The form this archive is written in; a layout restores only the one it writes.
+    /// The form this archive is written in; a layout unarchives only the one it writes.
     public var version: Int
 
     /// Every opening, in the order it was opened.
@@ -21,9 +21,9 @@ public struct SplitLayoutArchive<Item: SplitItem & Codable>: Codable, Equatable 
     /// Each arrangement the layout keeps: one, or the landscape and the portrait one.
     public var arrangements: [Arrangement]
 
-    /// The highest group and branch number the layout has given, which a restored layout never gives again.
+    /// The highest group and branch number the layout has given, which an unarchived layout never gives again.
     public var lastNode: UInt64
-    /// The highest tab number the layout has given, which a restored layout never gives again.
+    /// The highest tab number the layout has given, which an unarchived layout never gives again.
     public var lastTab: UInt64
 
     /// One opening: its identity, its item, and the key its declaration gave it.

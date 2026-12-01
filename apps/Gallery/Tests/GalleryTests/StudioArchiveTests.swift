@@ -17,13 +17,13 @@ final class StudioArchiveTests: XCTestCase {
 
         let data = try JSONEncoder().encode(layout.archive())
         let read = try JSONDecoder().decode(SplitLayoutArchive<StudioDomainSample.StudioItem>.self, from: data)
-        var restored = StudioDomainSample.studioLayout()
-        try restored.restore(from: read)
+        var unarchived = StudioDomainSample.studioLayout()
+        try unarchived.unarchive(read)
 
-        XCTAssertEqual(restored.openTabs.map(\.id), layout.openTabs.map(\.id))
-        XCTAssertEqual(restored.groups(in: editors).map { restored.tabs(in: $0).map(\.item) },
+        XCTAssertEqual(unarchived.openTabs.map(\.id), layout.openTabs.map(\.id))
+        XCTAssertEqual(unarchived.groups(in: editors).map { unarchived.tabs(in: $0).map(\.item) },
                        layout.groups(in: editors).map { layout.tabs(in: $0).map(\.item) })
-        XCTAssertFalse(restored.openTabs.contains { $0.item == .tool(.tasks) }, "a closed tool stays closed")
+        XCTAssertFalse(unarchived.openTabs.contains { $0.item == .tool(.tasks) }, "a closed tool stays closed")
         XCTAssertEqual(read.closedKeys, ["tasks"])
     }
 }

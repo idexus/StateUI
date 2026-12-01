@@ -20,9 +20,9 @@ extension SplitLayout where Item: Codable {
     /// Takes back what `archive` kept, onto this layout's declaration: each region the archive names gets its groups,
     /// a region it does not name keeps the declared one with the openings it still holds by their keys, and an
     /// opening declared under a key the archive closed stays closed. An archive that does not fit throws
-    /// `SplitEditError.invalidArchive` and changes nothing; a restored layout never gives a number it gave before.
+    /// `SplitEditError.invalidArchive` and changes nothing; an unarchived layout never gives a number it gave before.
     /// Design: docs/design/core/workspace.md#an-archive
-    public mutating func restore(from archive: SplitLayoutArchive<Item>) throws {
+    public mutating func unarchive(_ archive: SplitLayoutArchive<Item>) throws {
         var draft = self
         try draft.install(archive)
         draft.revision = revision + 1

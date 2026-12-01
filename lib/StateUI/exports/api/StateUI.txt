@@ -9955,12 +9955,12 @@ swift.method SplitLayout.region(named:): func region(named key: String) -> Split
 swift.method SplitLayout.resetSize(_:): mutating func resetSize(_ split: SplitNodeID) throws
 swift.method SplitLayout.restore(_:): mutating func restore(_ node: SplitNodeID) throws
 swift.method SplitLayout.restore(_:): mutating func restore(_ tab: SplitTabID) throws
-swift.method SplitLayout.restore(from:): mutating func restore(from archive: SplitLayoutArchive<Item>) throws in extension where Item : Decodable, Item : Encodable
 swift.method SplitLayout.select(_:): mutating func select(_ tab: SplitTabID) throws
 swift.method SplitLayout.selected(in:): func selected(in group: SplitNodeID) -> SplitTabID?
 swift.method SplitLayout.split(_:toward:): @discardableResult mutating func split(_ group: SplitNodeID, toward edge: SplitEdge) throws -> SplitNodeID
 swift.method SplitLayout.tabs(in:): func tabs(in group: SplitNodeID) -> [SplitTabContext<Item>]
 swift.method SplitLayout.tree(in:): func tree(in region: SplitRegionID) -> SplitTreeView?
+swift.method SplitLayout.unarchive(_:): mutating func unarchive(_ archive: SplitLayoutArchive<Item>) throws in extension where Item : Decodable, Item : Encodable
 swift.method SplitLayout.unplace(_:): mutating func unplace(_ tab: SplitTabID) throws
 swift.method SplitRegions.maximizationScope(): func maximizationScope() -> SplitRegions<Item>
 swift.method SplitRegions.size(_:minimum:maximum:): func size(_ length: GridLength = .fill, minimum: Double = 0, maximum: Double? = nil) -> SplitRegions<Item>

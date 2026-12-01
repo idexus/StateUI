@@ -3,7 +3,7 @@
 
 /// What the user asks to close in a workspace, before anything closes: a tab, or a group with every tab it holds, and
 /// the items they open. A workspace's `onCloseRequested` answers it; an answer that comes after the tab moved to
-/// another group, the group's tabs changed or the layout was restored closes nothing.
+/// another group, the group's tabs changed or the layout was unarchived closes nothing.
 ///
 ///     .onCloseRequested { request in
 ///         request.items.allSatisfy { !documents.isDirty($0) }

@@ -82,22 +82,22 @@ final class SplitLayoutArchiveTests: XCTestCase {
 
         let kept = layout.archive()
         XCTAssertEqual(kept.arrangements.map(\.variant), ["landscape", "portrait"])
-        var restored = Self.studio()
-        let revision = restored.revision
-        try restored.restore(from: kept)
+        var unarchived = Self.studio()
+        let revision = unarchived.revision
+        try unarchived.unarchive(kept)
 
-        XCTAssertEqual(restored.revision, revision + 1, "one write")
-        XCTAssertEqual(restored.openTabs.map(\.id), layout.openTabs.map(\.id), "the same openings, by the same numbers")
-        XCTAssertEqual(restored.openTabs.map(\.item), layout.openTabs.map(\.item))
-        XCTAssertEqual(seen(restored), seen(layout), "the wide arrangement")
-        XCTAssertTrue(restored.maximized.isEmpty, "a maximization is this session's")
-        XCTAssertEqual(restored.sizes, layout.sizes, "every slot as the hand left it")
-        XCTAssertEqual(restored.slack, layout.slack)
-        XCTAssertEqual(restored.scopes, layout.scopes, "a branch marked a maximization scope stays marked")
-        restored.show(.portrait)
+        XCTAssertEqual(unarchived.revision, revision + 1, "one write")
+        XCTAssertEqual(unarchived.openTabs.map(\.id), layout.openTabs.map(\.id), "the same openings, by the same numbers")
+        XCTAssertEqual(unarchived.openTabs.map(\.item), layout.openTabs.map(\.item))
+        XCTAssertEqual(seen(unarchived), seen(layout), "the wide arrangement")
+        XCTAssertTrue(unarchived.maximized.isEmpty, "a maximization is this session's")
+        XCTAssertEqual(unarchived.sizes, layout.sizes, "every slot as the hand left it")
+        XCTAssertEqual(unarchived.slack, layout.slack)
+        XCTAssertEqual(unarchived.scopes, layout.scopes, "a branch marked a maximization scope stays marked")
+        unarchived.show(.portrait)
         layout.show(.portrait)
-        XCTAssertEqual(seen(restored), seen(layout), "and the tall one")
-        XCTAssertEqual(restored.archive().openings, kept.openings)
+        XCTAssertEqual(seen(unarchived), seen(layout), "and the tall one")
+        XCTAssertEqual(unarchived.archive().openings, kept.openings)
     }
 
     func testAnArchiveThatDoesNotFitChangesNothing() throws {
@@ -165,25 +165,25 @@ final class SplitLayoutArchiveTests: XCTestCase {
         XCTAssertEqual(cases.count, 15)
         for (name, archive) in cases {
             var copy = layout
-            XCTAssertThrowsError(try copy.restore(from: archive), name) {
+            XCTAssertThrowsError(try copy.unarchive(archive), name) {
                 XCTAssertEqual($0 as? SplitEditError, .invalidArchive, name)
             }
             XCTAssertEqual(copy, layout, "\(name): the layout stays as it was")
         }
     }
 
-    func testARestoredLayoutNeverGivesANumberItGaveBefore() throws {
+    func testAnUnarchivedLayoutNeverGivesANumberItGaveBefore() throws {
         var layout = Self.studio()
         let editors = try XCTUnwrap(layout.region(named: "editors"))
         let opened = try layout.open(.document(30), at: .group(layout.groups(in: editors)[0]))
         try layout.close(.tab(opened))
         let split = try layout.split(layout.groups(in: editors)[0], toward: .end)
         try layout.close(.node(split))
-        var restored = Self.studio()
-        try restored.restore(from: layout.archive())
-        let again = try restored.open(.document(31), at: .group(restored.groups(in: editors)[0]))
+        var unarchived = Self.studio()
+        try unarchived.unarchive(layout.archive())
+        let again = try unarchived.open(.document(31), at: .group(unarchived.groups(in: editors)[0]))
         XCTAssertGreaterThan(again.rawValue, opened.rawValue, "a tab number once given stays given")
-        let group = try restored.split(restored.groups(in: editors)[0], toward: .end)
+        let group = try unarchived.split(unarchived.groups(in: editors)[0], toward: .end)
         XCTAssertGreaterThan(group.rawValue, split.rawValue, "and a group number")
     }
 
@@ -194,7 +194,7 @@ final class SplitLayoutArchiveTests: XCTestCase {
         XCTAssertEqual(kept.closedKeys, ["todo"])
 
         var newer = Self.studio(notes: true)
-        try newer.restore(from: kept)
+        try newer.unarchive(kept)
         XCTAssertEqual(newer.openTabs.count, 5, "the closed note does not open again")
         XCTAssertFalse(newer.openTabs.contains { $0.item == .document(18) })
         let notes = try XCTUnwrap(newer.region(named: "notes"))
@@ -207,9 +207,9 @@ final class SplitLayoutArchiveTests: XCTestCase {
         let wide = layout.archive()
         layout.show(.portrait)
         XCTAssertEqual(layout.archive(), wide, "showing the other arrangement edits nothing kept")
-        var restored = Self.studio()
-        restored.show(.portrait)
-        try restored.restore(from: wide)
-        XCTAssertEqual(restored.variant, .portrait, "a restored layout shows what its room asks for")
+        var unarchived = Self.studio()
+        unarchived.show(.portrait)
+        try unarchived.unarchive(wide)
+        XCTAssertEqual(unarchived.variant, .portrait, "a unarchived layout shows what its room asks for")
     }
 }

@@ -33,7 +33,7 @@ extension SplitLayout {
     }
 }
 
-/// Which layout a value is: given as a declaration makes one or a restore takes an archive back, kept by every copy an
+/// Which layout a value is: given as a declaration makes one or `unarchive` takes an archive back, kept by every copy an
 /// edit works on. Two layouts are equal whatever instance each is; a late answer compares the numbers.
 struct SplitLayoutInstance: Equatable {
     let number = UInt64.random(in: 1...UInt64.max)

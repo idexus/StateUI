@@ -86,7 +86,7 @@ the order they were opened, each with its item and the key its declaration
 gave it, the keys of declared openings since closed, and each arrangement's
 groups, selections and sizes, its regions named by their keys. It keeps no
 maximization and not the arrangement shown, which are this session's and the
-room's. `restore(from:)` checks everything before it installs anything: the
+room's. `unarchive(_:)` checks everything before it installs anything: the
 version, every reference, each opening placed at most once in an arrangement,
 every item in a region of its domain, every length a length, every group and
 branch reached from a region once. An archive that does not fit throws and
@@ -110,12 +110,12 @@ would close) and, where the application answers closes, asks it with a
 `SplitCloseRequest` and waits. Nothing closes while it waits. A yes closes
 only what still stands as the ticket says - the same layout instance, the tab
 in the same group, the group holding the same tabs - with one write; a tab
-moved, a group grown or a layout made again or restored meanwhile closes
+moved, a group grown or a layout made again or unarchived meanwhile closes
 nothing, and a no keeps everything. With no answer given, the user's close
 closes at once. A program's own `close` is a decision already taken and asks
 nothing.
 
-A layout's instance is given as a declaration makes it or a restore takes an
+A layout's instance is given as a declaration makes it or `unarchive` takes an
 archive back, and every copy an edit works on keeps it. It is no part of the
 layout's value: two layouts are equal whatever instance each is.
 
