@@ -24,6 +24,9 @@ public enum SplitEditError: Error, Equatable, Sendable {
     /// The edit would nest groups and branches more than 64 levels deep in a region, more than an archive keeps.
     case tooDeep
 
+    /// The edit would give a tab or group number past `Int64.max`, the highest a layout gives and an archive keeps.
+    case exhausted
+
     /// An archive this layout cannot unarchive: another version, a reference to nothing, an opening placed twice, an
     /// item in a region of another domain, a size no declaration and divider can make, a branch's child with no size,
     /// a tree more than 64 levels deep, or a number past `Int64.max`. The layout stays as it was.

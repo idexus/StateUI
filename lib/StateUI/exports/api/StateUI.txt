@@ -1669,6 +1669,7 @@ swift.enum.case SplitEdge.end: case end
 swift.enum.case SplitEdge.start: case start
 swift.enum.case SplitEdge.top: case top
 swift.enum.case SplitEditError.cycle: case cycle
+swift.enum.case SplitEditError.exhausted: case exhausted
 swift.enum.case SplitEditError.incompatibleDomain: case incompatibleDomain
 swift.enum.case SplitEditError.invalidArchive: case invalidArchive
 swift.enum.case SplitEditError.missingSource: case missingSource

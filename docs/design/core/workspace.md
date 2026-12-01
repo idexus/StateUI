@@ -116,9 +116,11 @@ it, and a new default opening is the application's to make. The allocators
 continue past every number the archive gave, so no tab or group number comes
 back.
 
-No edit nests a region's tree more than 64 levels deep: a split, an opening,
-a move or a bookmark that would throws `tooDeep` and changes nothing, so
-every layout an edit makes comes back from its archive.
+No edit nests a region's tree more than 64 levels deep - a split, an opening,
+a move or a bookmark that would throws `tooDeep` - and none gives a tab or
+group number past `Int64.max`, which throws `exhausted`; neither changes
+anything, so every layout an edit makes comes back from its archive as
+itself, which a seeded run of edits of every kind holds after each one.
 
 ## A close asked
 

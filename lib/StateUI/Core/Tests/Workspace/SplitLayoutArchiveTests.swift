@@ -371,8 +371,8 @@ final class SplitLayoutArchiveTests: XCTestCase {
     }
 
     /// An archive naming what cannot stand is refused whole: a region size twice, a region keeping a share, an active
-    /// group that is a branch or nothing, two last groups of one domain, a number past `Int64.max`. A last number at
-    /// `Int64.max` still leaves a layout every edit.
+    /// group that is a branch or nothing, two last groups of one domain, a number past `Int64.max`. A layout gives
+    /// numbers up to `Int64.max`, its archive coming back, and refuses an edit that would give one past it.
     func testAnArchiveNamingWhatCannotStandIsRefused() throws {
         var layout = Self.studio()
         let documents = layout.groups(in: try XCTUnwrap(layout.region(named: "editors")))[0]
@@ -403,11 +403,108 @@ final class SplitLayoutArchiveTests: XCTestCase {
             XCTAssertEqual(fresh, before, name)
         }
         var last = kept
-        last.lastTab = UInt64(Int64.max)
+        last.lastTab = UInt64(Int64.max) - 1
         var fresh = Self.studio()
         try fresh.unarchive(last)
-        XCTAssertEqual(try fresh.open(.document(40), at: .group(fresh.groups(in: try XCTUnwrap(fresh.region(named: "editors")))[0])).rawValue,
-                       UInt64(Int64.max) + 1, "the next number")
+        let editors = fresh.groups(in: try XCTUnwrap(fresh.region(named: "editors")))[0]
+        XCTAssertEqual(try fresh.open(.document(40), at: .group(editors)).rawValue, UInt64(Int64.max), "the last number")
+        var again = Self.studio()
+        XCTAssertNoThrow(try again.unarchive(fresh.archive()), "and the layout given it comes back")
+        let full = fresh
+        XCTAssertThrowsError(try fresh.open(.document(41), at: .group(editors))) {
+            XCTAssertEqual($0 as? SplitEditError, .exhausted)
+        }
+        XCTAssertEqual(fresh, full, "no number past the last, and nothing changed")
+    }
+
+    /// One edit a user or a program could make: an opening, a close, a move, a split, a maximization or a restore,
+    /// the other arrangement shown, a divider moved, equalized or reset, a tab selected, a group activated, a tab
+    /// placed nowhere. One the layout refuses changes nothing.
+    private func edit(_ layout: inout Layout, _ random: inout SplitMix) -> String {
+        let groups = layout.allGroups
+        guard let group = groups.randomElement(using: &random) else { return "none" }
+        let tabs = layout.tabIDs(in: group), tab = tabs.randomElement(using: &random)
+        let other = groups.randomElement(using: &random) ?? group
+        let branches = (layout.nodes.filter { if case .branch = $0.value { true } else { false } }.map(\.key)
+            + layout.skeleton.filter { if case .branch = $0.value { true } else { false } }.map(\.key))
+            .sorted { $0.rawValue < $1.rawValue }
+        let branch = branches.randomElement(using: &random)
+        switch Int.random(in: 0..<14, using: &random) {
+        case 0:
+            let item: Note = Bool.random(using: &random) ? .document(Int.random(in: 40...90, using: &random)) : .tool(Int.random(in: 40...90, using: &random))
+            _ = try? layout.open(item, at: .group(group, before: nil))
+            return "open"
+        case 1:
+            if let tab { try? layout.close(.tab(tab)) }
+            return "close a tab"
+        case 2:
+            try? layout.close(.node(group))
+            return "close a panel"
+        case 3:
+            if let tab { try? layout.move(.tab(tab), to: .group(other, before: nil)) }
+            return "move to a panel"
+        case 4:
+            if let tab { try? layout.move(.tab(tab), to: .edge(of: other, [.start, .end, .top, .bottom].randomElement(using: &random)!)) }
+            return "move to an edge"
+        case 5:
+            _ = try? layout.split(group, toward: Bool.random(using: &random) ? .end : .bottom)
+            return "split"
+        case 6:
+            try? layout.maximize(tab.map { _ in group } ?? group)
+            return "maximize"
+        case 7:
+            try? layout.restore(group)
+            return "restore"
+        case 8:
+            layout.show(layout.variant == .landscape ? .portrait : .landscape)
+            return "turn"
+        case 9:
+            guard let branch, let (_, children) = layout.branch(branch) else { return "no branch" }
+            let sizes = children.compactMap { child -> SplitNodeAdjustment? in
+                guard let declared = layout.sizes[child]?.length else { return nil }
+                switch declared {
+                case .automatic: return SplitNodeAdjustment(node: child, declared: declared, value: .fixed(Double(Int.random(in: 0...400, using: &random))))
+                case .proportional: return SplitNodeAdjustment(node: child, declared: declared, value: .proportional(Double(Int.random(in: 0...30, using: &random)) / 10))
+                case .fixed: return nil
+                }
+            }
+            try? layout.adjust(SplitBranchAdjustment(branch: branch, children: children, sizes: sizes,
+                                                     slackWeight: Double(Int.random(in: 0...3, using: &random)) / 2))
+            return "adjust"
+        case 10:
+            if let branch { try? layout.equalize(branch) }
+            return "equalize"
+        case 11:
+            if let branch { try? layout.resetSize(branch) }
+            return "reset"
+        case 12:
+            if let tab { try? layout.select(tab) }
+            try? layout.activate(other)
+            return "select and activate"
+        default:
+            if let tab { try? layout.unplace(tab) }
+            return "place nowhere"
+        }
+    }
+
+    /// Every layout the edits make comes back from its archive as itself, after every edit: its own archive is never
+    /// refused, and a layout restored from it keeps that same archive.
+    func testEveryLayoutTheEditsMakeComesBackAsItself() throws {
+        var random = SplitMix(seed: 0x4152_4348)
+        var written: UInt64 = 0
+        for round in 0..<40 {
+            var layout = Self.studio()
+            defer { written += layout.revision }
+            var done: [String] = []
+            for _ in 0..<Int.random(in: 1...24, using: &random) {
+                done.append(edit(&layout, &random))
+                let kept = layout.archive()
+                var fresh = Self.studio()
+                XCTAssertNoThrow(try fresh.unarchive(kept), "round \(round) after \(done)")
+                XCTAssertEqual(fresh.archive(), kept, "round \(round) after \(done)")
+            }
+        }
+        XCTAssertGreaterThan(written, 150, "the rounds edited")
     }
 
     /// Restoring keeps the group last active in every domain, not the first of a domain the user had left.

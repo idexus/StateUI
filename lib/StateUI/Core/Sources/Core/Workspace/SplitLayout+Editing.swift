@@ -2,11 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 extension SplitLayout {
+    /// The highest tab or group number a layout gives, the highest an archive keeps.
+    static var lastNumber: UInt64 { UInt64(Int64.max) }
+
     // The allocator, selection and topology commit together. Design: docs/design/core/workspace.md#an-atomic-edit
-    mutating func apply<Result>(revealing: Bool = true, _ edit: (inout Self) throws -> (Result, Bool)) rethrows -> Result {
+    mutating func apply<Result>(revealing: Bool = true, _ edit: (inout Self) throws -> (Result, Bool)) throws -> Result {
         var next = self
         let (result, changed) = try edit(&next)
         if changed {
+            guard next.lastTab <= Self.lastNumber, next.lastNode <= Self.lastNumber else { throw SplitEditError.exhausted }
             next.normalizeMaximized(revealing: revealing && next.active != active ? next.active : nil)
             next.revision += 1
             self = next
@@ -14,7 +18,7 @@ extension SplitLayout {
         return result
     }
 
-    mutating func apply(revealing: Bool = true, _ edit: (inout Self) throws -> Bool) rethrows {
+    mutating func apply(revealing: Bool = true, _ edit: (inout Self) throws -> Bool) throws {
         try apply(revealing: revealing) { draft in ((), try edit(&draft)) }
     }
 
