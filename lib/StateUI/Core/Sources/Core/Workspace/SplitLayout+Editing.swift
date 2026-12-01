@@ -36,6 +36,7 @@ extension SplitLayout {
             draft.items[tab] = item
             draft.tabOrder.append(tab)
             draft.setActiveGroup(group, in: region)
+            draft.placeAside([tab], selected: tab, in: region)
             return (tab, true)
         }
     }

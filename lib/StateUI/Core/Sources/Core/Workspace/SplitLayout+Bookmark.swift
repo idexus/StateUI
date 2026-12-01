@@ -20,6 +20,7 @@ extension SplitLayout {
             let root = draft.build(bookmark.root, items: &items, opened: &opened, groups: &groups)
             try draft.insertNode(root, at: .regionEdge(region, .end))
             if let first = groups.first { draft.setActiveGroup(first, in: region) }
+            draft.placeAside(opened, selected: groups.first.flatMap(draft.selected(in:)) ?? opened.first, in: region)
             return (opened, true)
         }
     }

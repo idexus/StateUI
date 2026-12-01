@@ -169,4 +169,21 @@ final class SplitLayoutVariantTests: XCTestCase {
         try layout.close(.tab(tasks))
         XCTAssertFalse(layout.maximized.contains { $0.target == .node(tools) }, "a maximized group that left takes its maximization")
     }
+
+    /// An opening made in the tree shown stands in the other tree's same region too, selected in its active group: a
+    /// turn of the device shows what was just opened, and turning back shows it where it was opened.
+    func testAnOpeningMadeInOneArrangementStandsInTheOther() throws {
+        var layout = F.twoArrangements()
+        let readme = try XCTUnwrap(layout.seeds.first { $0.value == "readme" }?.key)
+        layout.show(.portrait)
+        try layout.close(.tab(readme))
+        let docs = try XCTUnwrap(layout.allGroups.first { layout.tabs(in: $0).contains { $0.item == .document(18) } })
+        let opened = try layout.open(.document(17), at: .group(docs))
+        layout.show(.landscape)
+        let placed = layout.allGroups.filter { layout.tabIDs(in: $0).contains(opened) }
+        XCTAssertEqual(placed.count, 1, "it stands in the other arrangement")
+        XCTAssertEqual(placed.first.flatMap(layout.selected(in:)), opened, "selected there")
+        layout.show(.portrait)
+        XCTAssertEqual(layout.group(of: opened), docs, "and where it was opened when turned back")
+    }
 }

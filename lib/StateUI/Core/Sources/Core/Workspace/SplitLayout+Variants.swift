@@ -103,6 +103,20 @@ extension SplitLayout {
         skeletonRoot = skeletonNode(arrangement, at: path)
     }
 
+    /// Places `tabs`, opened in the tree shown, in the other tree too - in its same region's active group of their
+    /// domain, or its first group, `selected` selected - so a turn of the device shows what was just opened. Where the
+    /// other tree has no such region they stay aside there, as an opening it leaves out does.
+    /// Design: docs/design/core/workspace.md#two-arrangements
+    mutating func placeAside(_ tabs: [SplitTabID], selected: SplitTabID?, in region: SplitRegionID) {
+        guard other != nil, !tabs.isEmpty else { return }
+        swapVariant()
+        defer { swapVariant() }
+        guard roots[region] != nil, let domain = regionDomains[region] else { return }
+        let active = activeGroups[domain].flatMap { self.region(of: $0) == region ? $0 : nil }
+        guard let group = active ?? groups(in: region).first else { return }
+        try? insertTabs(tabs, selected: selected, in: group, before: nil)
+    }
+
     /// Exchanges the tree shown with the one kept aside.
     mutating func swapVariant() {
         guard var kept = other else { return }

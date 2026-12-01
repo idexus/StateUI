@@ -71,7 +71,10 @@ records it is a measurement.
 
 An opening belongs to the pool. Closing it removes its place in both trees
 in one edit; `unplace` takes it out of the tree shown only, and `move` places
-it again. Every other edit works on the tree shown.
+it again. An opening made in the tree shown - `open`, a bookmark's - stands in
+the other tree's same region too, selected in that region's active group, so
+a turn of the device shows what was just opened; where the other tree has no
+such region it stays aside there. Every other edit works on the tree shown.
 
 A tab's maximization goes along to the other tree where the tab stands
 selected there under the corresponding scope - the same region, or the whole
