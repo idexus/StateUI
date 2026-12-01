@@ -30,6 +30,18 @@ final class ProcessRunnerTests: XCTestCase {
         XCTAssertEqual(read, written)
     }
 
+    /// A captured program reads the request's input as written, then its end; with none, its end at once.
+    func testAProgramReadsTheRequestsInputThenItsEnd() async throws {
+        let written = "zażółć\ntwo words \"quoted\" $HOME\n"
+        var request = Probe.request("input")
+        request.input = written
+        let (_, lines) = try await Probe.run(request)
+        XCTAssertEqual(try JSONDecoder().decode(String.self, from: Data(lines.of(.standardOutput).joined().utf8)), written)
+
+        let (_, none) = try await Probe.run(Probe.request("input"))
+        XCTAssertEqual(try JSONDecoder().decode(String.self, from: Data(none.of(.standardOutput).joined().utf8)), "")
+    }
+
     /// An empty argument reaches the program as one; on Windows, whose command line would lose it, the run is
     /// refused rather than the program given fewer arguments than written.
     func testAnEmptyArgumentReachesTheProgramOrTheRunIsRefused() async throws {

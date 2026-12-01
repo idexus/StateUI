@@ -76,16 +76,11 @@ public struct ProcessRunner: Sendable {
                 let status: TerminationStatus
                 do {
                     status = try await withTaskCancellationHandler {
-                        try await Subprocess.run(
-                            configuration, input: .none, output: .sequence, error: .sequence
-                        ) { execution in
-                            session.started(Int(execution.processIdentifier.value))
-                            async let standardOutput: Void = Self.drain(
-                                execution.standardOutput, as: .standardOutput, to: output)
-                            async let standardError: Void = Self.drain(
-                                execution.standardError, as: .standardError, to: output)
-                            _ = await (standardOutput, standardError)
-                        }.terminationStatus
+                        if let input = request.input {
+                            try await Self.captured(configuration, input: .string(input), session: session, output: output)
+                        } else {
+                            try await Self.captured(configuration, input: .none, session: session, output: output)
+                        }
                     } onCancel: {
                         session.stop()
                     }
@@ -107,6 +102,19 @@ public struct ProcessRunner: Sendable {
         } catch let error as SubprocessError {
             throw ProcessFailure(error)
         }
+    }
+
+    /// Runs a captured program reading `input`, its two streams drained into `output` as they come.
+    private static func captured(
+        _ configuration: Configuration, input: some InputProtocol, session: ProcessSession,
+        output: @escaping @Sendable (ProcessOutput) -> Void
+    ) async throws -> TerminationStatus {
+        try await Subprocess.run(configuration, input: input, output: .sequence, error: .sequence) { execution in
+            session.started(Int(execution.processIdentifier.value))
+            async let standardOutput: Void = Self.drain(execution.standardOutput, as: .standardOutput, to: output)
+            async let standardError: Void = Self.drain(execution.standardError, as: .standardError, to: output)
+            _ = await (standardOutput, standardError)
+        }.terminationStatus
     }
 
     /// Design: docs/design/tooling/processes.md#a-program-and-everything-it-started

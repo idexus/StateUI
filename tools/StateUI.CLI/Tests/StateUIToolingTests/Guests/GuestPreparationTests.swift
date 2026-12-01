@@ -46,5 +46,33 @@ final class GuestPreparationTests: XCTestCase {
         }
         XCTAssertFalse(FileManager.default.fileExists(atPath: root.appendingPathComponent("home/stateui-guest/tool").path))
     }
+
+    /// The laid tool is the stateui of a Linux guest's terminals: `~/.local/bin/stateui` links to it, for a login
+    /// shell, and the rc file of the user's shell, bash's or zsh's, puts its folder first on each new terminal's
+    /// search path - once, after whatever the file held, a last line with no line break included; it is made where
+    /// it is not. Another shell is given no line.
+    func testALinuxGuestsTerminalsFindTheLaidTool() async throws {
+        let root = try folder()
+        let home = root.appendingPathComponent("home")
+        let places = WorkPlaces(home: home.path, windows: false)
+        let lines = "\n# The stateui laid by stateui guest prepare.\nexport PATH=\"\(home.path)/stateui-guest/bin:$PATH\"\n"
+        let bashrc = home.appendingPathComponent(".bashrc")
+        try "alias ll='ls -l'".write(to: bashrc, atomically: true, encoding: .utf8)
+
+        let bash = try guest(in: root)
+        let first = try await bash.linkTerminals(places)
+        let again = try await bash.linkTerminals(places)
+        XCTAssertEqual([first, again], [bashrc.path, bashrc.path])
+        XCTAssertEqual(try String(contentsOf: bashrc, encoding: .utf8), "alias ll='ls -l'" + lines)
+        XCTAssertEqual(
+            try FileManager.default.destinationOfSymbolicLink(atPath: home.appendingPathComponent(".local/bin/stateui").path),
+            places.tool)
+
+        let zsh = try await guest(in: root, shell: "/usr/bin/zsh").linkTerminals(places)
+        XCTAssertEqual(zsh, home.appendingPathComponent(".zshrc").path)
+        XCTAssertEqual(try String(contentsOf: home.appendingPathComponent(".zshrc"), encoding: .utf8), lines)
+        let fish = try await guest(in: root, shell: "/usr/bin/fish").linkTerminals(places)
+        XCTAssertNil(fish)
+    }
 }
 #endif

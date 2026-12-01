@@ -41,6 +41,8 @@ case "environment":
     say(json(Dictionary(uniqueKeysWithValues: rest.map { ($0, environment[$0]) })))
 case "directory":
     say(FileManager.default.currentDirectoryPath)
+case "input":
+    say(json(String(decoding: FileHandle.standardInput.readDataToEndOfFile(), as: UTF8.self)))
 case "flood":
     let filler = String(repeating: "x", count: 100)
     for index in 0..<Int(rest[0])! {

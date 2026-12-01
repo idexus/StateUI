@@ -81,12 +81,19 @@ the build runs with: SwiftPM fetches the tool's packages with it, and a guest
 with none is told to install it rather than left with SwiftPM's failed
 clones.
 
-The tool laid is the `stateui` of the guest's terminals: on Linux `~/.local/bin/stateui`
-links to it, on Windows its folder stands first in the user's search path,
-which each new terminal reads. A service laid in the guest is started again
-on the tool laid (`stateui service restart`): on Windows laying it ended the
-service, whose file was held, and on Linux the service ran the tool laid
-before.
+The tool laid is the `stateui` of the guest's terminals. On Windows its folder
+stands first in the user's search path, which each new terminal reads. On
+Linux `~/.local/bin/stateui` links to it, for a login shell - its profile puts
+that folder on the search path where it stood when the user logged in - and
+the rc file of the user's shell, `.bashrc` or `.zshrc`, puts `stateui-guest/bin`
+first on the search path of each new terminal, an interactive shell that reads
+that file and no profile: two lines, a comment and an `export`, written once.
+The lines travel to `tee -a` as its input, since `prlctl exec` hands a shell
+the words of its command, which would read `$PATH`. A user of another shell is
+told to put the folder on its search path. A service laid in the guest is
+started again on the tool laid (`stateui service restart`): on Windows laying
+it ended the service, whose file was held, and on Linux the service ran the
+tool laid before.
 
 A guest's stateui is laid again by the next work that needs it wherever it
 does not answer, answers as another release, lacks a method the work asks, or

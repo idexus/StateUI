@@ -23,6 +23,11 @@ the ones it sets - an operation hands a program exactly the environment it
 decided, and a variable this tool inherited reaches no program that was not
 meant to see it.
 
+A captured program reads the request's input, `ProcessRequest.input`, then
+its end; a request with none gives it its end at once. Text that a shell
+between the tool and the program would read - a line with `$PATH` sent
+through `prlctl exec` - travels as input, never as an argument.
+
 ## A program and everything it started
 
 A captured program starts as the leader of a session of its own; on Windows,

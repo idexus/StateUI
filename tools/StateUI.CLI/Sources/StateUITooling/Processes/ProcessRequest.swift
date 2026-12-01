@@ -18,6 +18,8 @@ public struct ProcessRequest: Sendable {
     public var gracePeriod: Duration
     /// Where the program's standard streams go.
     public var streams: ProcessStreams
+    /// What a captured program reads on its standard input, then its end; its end at once where `nil`.
+    public var input: String?
 
     /// A request to run `executable` with `arguments`.
     public init(
@@ -27,7 +29,8 @@ public struct ProcessRequest: Sendable {
         workingDirectory: String? = nil,
         timeout: Duration? = nil,
         gracePeriod: Duration = .seconds(5),
-        streams: ProcessStreams = .captured
+        streams: ProcessStreams = .captured,
+        input: String? = nil
     ) {
         self.executable = executable
         self.arguments = arguments
@@ -36,5 +39,6 @@ public struct ProcessRequest: Sendable {
         self.timeout = timeout
         self.gracePeriod = gracePeriod
         self.streams = streams
+        self.input = input
     }
 }

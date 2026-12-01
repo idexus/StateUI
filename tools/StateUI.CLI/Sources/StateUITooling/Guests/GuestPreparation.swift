@@ -86,12 +86,13 @@ struct GuestPreparation: Sendable {
             throw ToolingError(.toolFailed, "The tool was not laid in \(guest.name):\n\(Self.last(laid.output))")
         }
         reporter.progress("linking it as the stateui of \(guest.name)'s terminals")
-        if !windows { _ = await commands.run("mkdir", ["-p", places.join(places.home, ".local", "bin")]) }
-        let linked = windows
-            ? await commands.run("powershell", ["-NoProfile", "-EncodedCommand", ServiceAutostart.encoded(Self.pathScript(bin: bin))])
-            : await commands.run("ln", ["-sfn", places.tool, places.join(places.home, ".local", "bin", "stateui")])
-        guard linked.succeeded else {
-            throw ToolingError(.toolFailed, "The tool was not linked as \(guest.name)'s stateui:\n\(Self.last(linked.output))")
+        if windows {
+            let linked = await commands.run("powershell", ["-NoProfile", "-EncodedCommand", ServiceAutostart.encoded(Self.pathScript(bin: bin))])
+            guard linked.succeeded else {
+                throw ToolingError(.toolFailed, "The tool was not linked as \(guest.name)'s stateui:\n\(Self.last(linked.output))")
+            }
+        } else if try await linkTerminals(places) == nil {
+            reporter.progress("\(guest.name)'s shell reads no line the tool writes: put \(bin) on its terminals' search path")
         }
         // A service laid in the guest runs the tool laid now: Windows ended it to lay the file, Linux runs the old one.
         let session = await commands.sessionEnvironment()
@@ -100,6 +101,32 @@ struct GuestPreparation: Sendable {
         try? FileManager.default.createDirectory(at: stamps, withIntermediateDirectories: true)
         try? laidFrom.write(to: stamps.appendingPathComponent("\(guest.id).tool"), atomically: true, encoding: .utf8)
         return places.tool
+    }
+
+    /// Makes the tool laid at `places` the stateui of a Linux guest's terminals: `~/.local/bin/stateui` links to it,
+    /// for a login shell, and the rc file of the user's shell puts its folder first on a new terminal's search path,
+    /// written once; that rc file, nil where the shell is neither bash nor zsh.
+    func linkTerminals(_ places: WorkPlaces) async throws -> String? {
+        let guest = commands.guest
+        let local = places.join(places.home, ".local", "bin")
+        _ = await commands.run("mkdir", ["-p", local])
+        let linked = await commands.run("ln", ["-sfn", places.tool, places.join(local, "stateui")])
+        guard linked.succeeded else {
+            throw ToolingError(.toolFailed, "The tool was not linked as \(guest.name)'s stateui:\n\(Self.last(linked.output))")
+        }
+        let shell = await commands.run("printenv", ["SHELL"]).output.split(separator: "/").last
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) } ?? ""
+        guard let file = ["bash": ".bashrc", "zsh": ".zshrc"][shell] else { return nil }
+        let rc = places.join(places.home, file)
+        let bin = places.join(places.root, "bin")
+        // The lines travel as the program's input: `prlctl exec` hands a shell the words, which would read `$PATH`.
+        if await commands.run("grep", ["-q", "-F", bin + ":", rc]).succeeded { return rc }
+        let lines = "\n# The stateui laid by stateui guest prepare.\nexport PATH=\"\(bin):$PATH\"\n"
+        let written = await commands.status("tee", ["-a", rc], input: lines)
+        guard written.status == 0 else {
+            throw ToolingError(.toolFailed, "\(rc) was not written in \(guest.name):\n\(Self.last(written.output))")
+        }
+        return rc
     }
 
     /// The PowerShell that puts `bin` first in the user's search path on Windows - each new terminal told - so `stateui`
