@@ -17,6 +17,8 @@
     public internal(set) var children: [SplitNodeID: [SplitNodeID]] = [:]
     /// The full size of the arrangement, including room past the bounds where minimums do not fit.
     public internal(set) var extent = Size.zero
+    /// Whether the room shows the active group alone, its picker before its tabs.
+    public internal(set) var isNarrow = false
 }
 
 /// A divider between two slots of one workspace branch.

@@ -15,7 +15,18 @@ final class GTKSplitPane {
         viewport.setItems([GTKLayoutChild(view: document)])
     }
 
-    func present(_ placement: SplitPanePlacement) {
+    /// Whether its element stands shown; the pane shows while the arrangement places it too.
+    var isElementShown = true {
+        didSet { viewport.setShown(isElementShown && isPlaced) }
+    }
+    private var isPlaced = true
+
+    func present(_ placement: SplitPanePlacement?) {
+        if isPlaced != (placement != nil) {
+            isPlaced = placement != nil
+            viewport.setShown(isElementShown && isPlaced)
+        }
+        guard let placement else { return }
         document.present(placement)
         guard placement.offset != alignment else { return }
         alignment = placement.offset

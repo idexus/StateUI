@@ -10,7 +10,8 @@
     public static let name = "SplitWorkspace"
 
     public static var cases: [ConformanceCase] {
-        [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement]
+        [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
+         movesByTheMenu]
     }
 
     /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
@@ -141,4 +142,89 @@ extension SplitWorkspaceFamily {
 /// The items a workspace specimen opens.
 @_spi(Host) public enum WorkspaceSpecimen: String, SplitItem {
     case one, two
+}
+
+extension SplitWorkspaceFamily {
+    /// The element of `kind` under `holder` whose words begin with `words`.
+    @MainActor
+    private static func entry(_ kind: NodeType, _ words: String, under holder: MountedElement?) -> MountedElement? {
+        func find(_ element: MountedElement) -> MountedElement? {
+            if element.type == kind, case .string(let text)? = element.value(TextElementContract.text.token), text.hasPrefix(words) {
+                return element
+            }
+            return element.children.lazy.compactMap(find).first
+        }
+        return holder.flatMap(find)
+    }
+
+    @MainActor
+    private static var narrowsTheRoom: ConformanceCase {
+        ConformanceCase("aNarrowRoomShowsTheActivePanelAndChoosesAnother", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [
+            VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self),
+            VerdictSubject(ClickElementContract.clicked, on: "MenuItem"),
+        ]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.columns(
+                .group([.one]).size(.fill, minimum: 150), .group([.two]).size(.fill, minimum: 150))))
+            let frames: [WorkspaceSpecimen: Received<[Double]>] = [.one: Received(), .two: Received()]
+            s.start {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) {
+                            Rectangle().onEvent(ViewContract.presentationFrameChanged) { frames[tab.item]?.values.append($0) }
+                        }
+                    }
+                    .width(200).height(200)
+                }
+            }
+            let width = { (item: WorkspaceSpecimen) in frames[item]?.values.last.map(ViewFrameReport.size)?.first }
+            s.settle { width(.one) == 198 }
+            s.expect(width(.one), 198, "short of two panels' minimums, the active panel takes the room")
+            s.expect(layout.wrappedValue.revision, 0, "a narrow room edits nothing")
+
+            let holder = try s.element(ofType: SplitWorkspaceContract.nodeType)
+            let arrangement = holder.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
+            let picker = holder.children.first { $0.id == arrangement?.picker }
+            guard let other = entry(MenuItemContract.nodeType, "two", under: picker) else {
+                throw CaseHarness.Missing(id: "the picker's entry for the second panel")
+            }
+            try s.perform(.activate, on: other)
+            s.settle { width(.two) == 198 }
+            s.expect(width(.two), 198, "the panel chosen takes the room")
+            s.expect(layout.wrappedValue.revision, 1, "one write chose it")
+        }
+    }
+
+    @MainActor
+    private static var movesByTheMenu: ConformanceCase {
+        ConformanceCase("aPanelsMenuMovesItsTabAsADropDoes", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [
+            VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self),
+            VerdictSubject(ClickElementContract.clicked, on: "MenuItem"),
+        ]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.columns(.group([.one]), .group([.two]))))
+            let frames: [WorkspaceSpecimen: Received<[Double]>] = [.one: Received(), .two: Received()]
+            s.start { workspace(layout, frames: frames) }
+            let widths = { [frames[.one], frames[.two]].map { $0?.values.last.map(ViewFrameReport.size)?.first } }
+            s.settle { widths() == [152, 152] }
+            var expected = layout.wrappedValue
+            let groups = expected.regions.flatMap { expected.groups(in: $0) }
+            guard let one = expected.tabs(in: groups[0]).first?.id else { throw CaseHarness.Missing(id: "the first tab") }
+            try expected.move(.tab(one), to: .group(groups[1]))
+
+            let holder = try s.element(ofType: SplitWorkspaceContract.nodeType)
+            let arrangement = holder.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
+            guard case .branch(let columns)? = arrangement?.root, case .group(let first) = columns.slots[0].content,
+                  let submenu = entry(MenuContract.nodeType, "", under: holder.children.first { $0.id == first.menu }),
+                  let target = entry(MenuItemContract.nodeType, "", under: submenu) else {
+                throw CaseHarness.Missing(id: "the first panel's menu of moves")
+            }
+            try s.perform(.activate, on: target)
+            s.settle { widths().first == 314 }
+            s.expect(widths().first, 314, "the tab's content stands in the other panel, the one left")
+            s.expect(layout.wrappedValue, expected, "the layout a drop on that panel's middle leaves")
+        }
+    }
 }

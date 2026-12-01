@@ -14,4 +14,5 @@ enum SplitPlace: Hashable {
     case menu(SplitNodeID)
     case divider(SplitNodeID, after: SplitNodeID)
     case preview
+    case picker
 }

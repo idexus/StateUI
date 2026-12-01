@@ -13075,8 +13075,21 @@ enum Listings {
 
         @State private var documents = StudioDocuments()
         @State private var layout = Self.studioLayout()
+        @State private var narrow = false
 
         var body: some View {
+            Grid {
+                Switch("Narrow room", isOn: $narrow)
+                workspace
+                    .maximumWidth(narrow ? 260 : 100_000)
+                    .maximumHeight(narrow ? 220 : 100_000)
+                    .gridRow(1)
+            }
+            .rows(.automatic, .fill)
+        }
+
+        /// The editor's panels, with a tool and a choice for each panel's header.
+        private var workspace: some View {
             SplitWorkspace($layout) { tab in
                 let described = SplitTab(tab.item.title) {
                     StudioTabBody(item: tab.item, documents: documents)

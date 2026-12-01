@@ -232,6 +232,14 @@ struct Studio: View {
 }
 ```
 
+A workspace too narrow for every panel's minimum shows the active panel alone
+and puts a panel choice before its tabs, naming every panel by its region and
+the tab it shows; choosing one shows it, empty or not. A wider room shows
+every panel again: a narrow room is a way of showing the layout, never an
+edit. Each panel's `…` menu can also move its shown tab, or all its tabs, into
+another panel of its domain - the same edit as dropping it on that panel's
+middle.
+
 An edit moves the panels from where they stand to where it puts them, with
 no animation to declare: a maximized panel grows out of its place, a docked
 tab travels from its old panel to its new one. A tab shown again appears

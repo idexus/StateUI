@@ -121,10 +121,11 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(placed.places[top]?.width, 88, "the strip's place ends a spacing before the menu")
     }
 
-    func testMinimumsFromTheLeavesOverflowByOneUnitAndFitAtTheirSum() {
+    func testPanelsOneUnitShortOfTheirMinimumsTurnTheRoomNarrowAndStandAtTheirSum() {
         let root = branch(10, .horizontal, [slot(1, min: 300, group(1)), slot(2, min: 300, group(2))])
         var sizings: [SplitNodeID: SplitSizing] = [:]
-        XCTAssertEqual(place(root, width: 607, sizings: &sizings).extent.width, 608)
+        XCTAssertTrue(place(root, width: 607, sizings: &sizings).isNarrow)
+        XCTAssertFalse(place(root, width: 608, sizings: &sizings).isNarrow)
         XCTAssertEqual(widths(place(root, width: 608, sizings: &sizings), [1, 2]), [300, 300])
         let size = SplitWorkspaceArithmetic.size(
             of: SplitWorkspaceArrangement(root: branch(11, .vertical, [slot(1, group(1, header: 30)), slot(2, group(2, header: 30))]),
@@ -238,6 +239,46 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         XCTAssertEqual(target(190, 110, .rightToLeft), .edge(of: node(1), .start), "the right edge starts a right-to-left row")
         XCTAssertEqual(target(203, 110), .between(split: node(10), first: node(1), second: node(2)), "over the divider")
         XCTAssertNil(target(500, 110))
+    }
+
+    /// A room short of the panels' minimums shows the active group alone over the whole room, its picker before its
+    /// tabs; a room that fits them shows every panel again and the picker nowhere. One group keeps its minimums.
+    func testARoomShortOfThePanelsMinimumsShowsTheActiveGroupAloneWithItsPicker() throws {
+        let second = group(2, header: 20)
+        let root = branch(10, .horizontal, [slot(1, min: 120, group(1, header: 20)), slot(2, min: 120, second)])
+        let picker = element()
+        contents[picker] = Size(width: 30, height: 20)
+        guard case .group(let shown) = second else { return XCTFail("a group") }
+        func placed(_ root: SplitWorkspaceNode, width: Double, active: UInt64?) -> SplitWorkspacePlacement {
+            var sizings: [SplitNodeID: SplitSizing] = [:]
+            let arrangement = SplitWorkspaceArrangement(root: root, dividerThickness: 8, inset: 0, preview: .named("preview"),
+                                                        active: active.map { node($0) }, picker: picker)
+            return SplitWorkspaceArithmetic.places(of: arrangement, in: Rect(x: 0, y: 0, width: width, height: width == 0 ? 0 : 100),
+                                                   padding: Insets(0), direction: .leftToRight, sizings: &sizings, measure: measure)
+        }
+        let narrow = placed(root, width: 200, active: 2)
+        XCTAssertTrue(narrow.isNarrow)
+        XCTAssertEqual(narrow.groups[node(2)], Rect(x: 0, y: 0, width: 200, height: 100), "the active group takes the room")
+        XCTAssertNil(narrow.groups[node(1)], "the other stands nowhere")
+        XCTAssertTrue(narrow.dividers.isEmpty)
+        XCTAssertEqual(narrow.places[picker], Rect(x: 0, y: 0, width: 30, height: 20), "the picker first in the strip")
+        XCTAssertEqual(try XCTUnwrap(shown.header.flatMap { narrow.places[$0] }).x, 34, "the tabs after it")
+        XCTAssertEqual(narrow.extent, Size(width: 200, height: 100), "nothing past the room")
+        XCTAssertNotNil(placed(root, width: 200, active: nil).groups[node(1)], "none active: the first")
+
+        let wide = placed(root, width: 300, active: 2)
+        XCTAssertFalse(wide.isNarrow)
+        XCTAssertNil(wide.places[picker], "a room fitting every panel shows no picker")
+        XCTAssertNotNil(wide.groups[node(1)])
+        XCTAssertNotNil(wide.groups[node(2)])
+
+        let unmeasured = placed(root, width: 0, active: 2)
+        XCTAssertFalse(unmeasured.isNarrow, "a room not measured yet is no narrow room")
+        XCTAssertNotNil(unmeasured.dividers.first, "and keeps its dividers for a hand that comes before the next pass")
+
+        let alone = placed(branch(11, .horizontal, [slot(3, min: 250, group(3, header: 20))]), width: 200, active: 3)
+        XCTAssertFalse(alone.isNarrow, "one group has nothing to choose between")
+        XCTAssertEqual(alone.extent.width, 250, "and keeps its minimum past the room")
     }
 
     func testAMaximizedGrandchildFillsItsScopeAndTheRestOfTheScopeStandsNowhere() {

@@ -51,8 +51,11 @@ An automatic slot asks for its subtree's natural size: a group's header and
 content, a branch's children. Each branch then divides its rectangle with the
 same `SplitSizing` a split view uses, and each group stands its header,
 measured at the panel's width, over its content. Right-to-left reading
-mirrors each row within its own rectangle. Where the minimums exceed the room,
-the arrangement keeps them and reports the larger extent.
+mirrors each row within its own rectangle. Where the minimums of several
+groups exceed the room, the room is narrow ([a narrow room](#a-narrow-room));
+a single group keeps its minimums and reports the larger extent. A slot's
+bounds are lengths along its branch: across the branch only its content's
+minimum counts.
 
 ## Adjusting a branch
 
@@ -111,3 +114,16 @@ way of its own; the places follow the room. A place the arrangement hides
 stops where it stood and takes the place it is shown at next at once: a tab
 selected again, or shown in another panel, appears there instead of flying
 from where it was last seen.
+
+## A narrow room
+
+A room short of the minimums of its groups shows one group alone: the active
+one, else the first, across the whole room. The other places stand nowhere,
+with no divider, and the picker stands at the start of the shown group's
+header strip, its tabs after it; it names every group by its region and the
+tab it shows, empty groups too, and choosing one activates it with one write.
+The decision is the host's, taken from the room on each pass after the
+arrangement for the room's proportion is chosen and before any maximization:
+the layout is not edited, so a room that widens again shows every group as
+the tree places them. A tree of one group has nothing to choose between and is
+never narrow, and a room not measured yet - no width or no height - is none.

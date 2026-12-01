@@ -113,7 +113,7 @@ final class GTKSplitDocument: GTKTravelingLayout {
             guard !(item.view is GTKSplitDividerView) else { return item }
             let pane = viewports.pane(for: item.mount, make: GTKSplitPane.init)
             pane.document.setItems([item])
-            pane.viewport.setShown(item.isShown)
+            pane.isElementShown = item.isShown
             return GTKLayoutChild(view: pane.viewport, values: item.values, isShown: item.isShown,
                                        mount: item.mount, enter: item.enter)
         }
@@ -131,8 +131,6 @@ final class GTKSplitDocument: GTKTravelingLayout {
 
     override func arrange(in bounds: Rect) {
         places.begin(width: bounds.width, height: bounds.height, underHand: viewports.underHand)
-        for (item, frame) in zip(items, viewports.frames) {
-            if let frame { place(item, at: frame) }
-        }
+        viewports.arrange(mounts: items.map(\.mount), in: places) { place(items[$0], at: $1) }
     }
 }

@@ -31,10 +31,20 @@
                               direction: LayoutDirection, sizings: inout [SplitNodeID: SplitSizing],
                               preview: (branch: SplitNodeID, sizing: SplitSizing)? = nil,
                               measure: @escaping Measure) -> SplitWorkspacePlacement {
-        let tree = Tree(arrangement: arrangement, measure: measure)
+        var tree = Tree(arrangement: arrangement, measure: measure)
         var result = SplitWorkspacePlacement()
         let room = bounds.inset(padding)
         let least = Size(width: tree.minimum(arrangement.root, .horizontal), height: tree.minimum(arrangement.root, .vertical))
+        // A room short of the panels' minimums shows the active group alone, its picker before its tabs; a room not
+        // measured yet is none. Design: docs/design/host/workspace.md#a-narrow-room
+        if room.width > 0, room.height > 0, least.width > room.width + 0.5 || least.height > room.height + 0.5,
+           let group = tree.shownAlone() {
+            tree.picker = arrangement.picker
+            tree.place(group, in: room, direction: direction, sizings: &sizings, preview: preview, into: &result)
+            result.extent = Size(width: bounds.width, height: bounds.height)
+            result.isNarrow = true
+            return result
+        }
         let canvas = Rect(x: room.x, y: room.y, width: max(room.width, least.width), height: max(room.height, least.height))
         // A maximization of the whole workspace lays its target out in the whole room; the rest stand nowhere.
         let root = tree.targets[nil].flatMap { Tree.find($0, in: arrangement.root) } ?? arrangement.root
@@ -72,6 +82,27 @@
     private struct Tree {
         let arrangement: SplitWorkspaceArrangement
         let measure: Measure
+        /// The picker standing before a header's tabs, in a room that shows one group alone.
+        var picker: ElementID?
+
+        init(arrangement: SplitWorkspaceArrangement, measure: @escaping Measure) {
+            self.arrangement = arrangement
+            self.measure = measure
+        }
+
+        /// The group a narrow room shows: the active one, else the first; nil for a tree of one group, which has
+        /// nothing to choose between.
+        func shownAlone() -> SplitWorkspaceNode? {
+            func groups(_ node: SplitWorkspaceNode) -> [SplitWorkspaceNode] {
+                switch node {
+                case .group: return [node]
+                case .branch(let branch): return branch.slots.flatMap { groups($0.content) }
+                }
+            }
+            let all = groups(arrangement.root)
+            guard all.count > 1 else { return nil }
+            return arrangement.active.flatMap { Self.find($0, in: arrangement.root) } ?? all.first
+        }
         var targets: [SplitNodeID?: SplitNodeID] {
             Dictionary(arrangement.maximized.map { ($0.scope, $0.target) }, uniquingKeysWith: { _, last in last })
         }
@@ -95,7 +126,7 @@
         /// strip's width.
         func strip(_ group: SplitWorkspaceGroup, width: Double? = nil) -> Double {
             max(group.header.map { measure($0, width, nil).height } ?? 0,
-                ([group.tools, group.menu] + group.tabs.map { $0 }).map { natural($0).height }.max() ?? 0)
+                ([group.tools, group.menu, picker] + group.tabs.map { $0 }).map { natural($0).height }.max() ?? 0)
         }
 
         func minimum(_ node: SplitWorkspaceNode, _ axis: Orientation) -> Double {
@@ -103,8 +134,9 @@
             case .group(let group):
                 return axis == .horizontal ? 2 * inset + natural(group.menu).width : 2 * inset + strip(group)
             case .branch(let branch):
+                // A slot's bounds are lengths along its branch; across it, only the content's minimum counts.
+                guard axis == branch.orientation else { return branch.slots.map { minimum($0.content, axis) }.max() ?? 0 }
                 let sizes = branch.slots.map { max($0.minimum, minimum($0.content, axis)) }
-                guard axis == branch.orientation else { return sizes.max() ?? 0 }
                 return sizes.reduce(0, +) + Double(max(0, sizes.count - 1)) * gap
             }
         }
@@ -118,10 +150,12 @@
                 let across = max(natural(group.header).width, parts.reduce(0, +) + Self.spacing * Double(max(0, parts.count - 1)))
                 return axis == .horizontal ? max(across, content.width) + 2 * inset : strip(group) + content.height + 2 * inset
             case .branch(let branch):
+                guard axis == branch.orientation else {
+                    return branch.slots.map { max(minimum($0.content, axis), ideal($0.content, axis)) }.max() ?? 0
+                }
                 let sizes = branch.slots.map { slot in
                     min(slot.maximum ?? .infinity, max(slot.minimum, minimum(slot.content, axis), ideal(slot.content, axis)))
                 }
-                guard axis == branch.orientation else { return sizes.max() ?? 0 }
                 return sizes.reduce(0, +) + Double(max(0, sizes.count - 1)) * gap
             }
         }
@@ -137,8 +171,14 @@
             if let place = group.menu { result.places[place] = at(max(0, strip.width - menu), min(menu, strip.width)) }
             let widths = group.tabs.map { natural($0).width }
             let room = max(0, strip.width - menu - Self.spacing)
-            let shown = SplitTabStrip.fit(widths, selected: group.selected, room: room, spacing: Self.spacing)
-            var x = 0.0
+            var start = 0.0
+            if let picker {
+                let width = min(natural(picker).width, room)
+                result.places[picker] = at(0, width)
+                start = min(room, width + Self.spacing)
+            }
+            let shown = SplitTabStrip.fit(widths, selected: group.selected, room: room - start, spacing: Self.spacing)
+            var x = start
             for (index, tab) in group.tabs.enumerated() where shown[index] {
                 result.places[tab] = at(x, min(widths[index], max(0, room - x)))
                 x += widths[index] + Self.spacing
@@ -149,7 +189,7 @@
                 words = room - tools - Self.spacing
             }
             // The strip's own place is where its tabs stand, under them; the tools and the menu stand beside it.
-            if let header = group.header { result.places[header] = at(0, max(0, words)) }
+            if let header = group.header { result.places[header] = at(start, max(0, words - start)) }
         }
 
         func place(_ node: SplitWorkspaceNode, in rect: Rect, direction: LayoutDirection,

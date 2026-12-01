@@ -33,6 +33,16 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             guard let region = locations.regions[group], let domain = model.regionDomains[region] else { return nil }
             return SplitGroupContext(id: group, region: region, domain: domain, selected: model.selected(in: group).flatMap { contexts[$0] })
         }
+        let words = LibraryWords.inSystemLanguage.workspace
+        // A group by its region and the tab it shows, as the menus and the picker name it.
+        func name(_ group: SplitNodeID, _ index: Int) -> String {
+            let region = locations.regions[group].flatMap { model.regionTitles[$0] } ?? ""
+            let shown = model.selected(in: group).flatMap { descriptor($0)?.title } ?? ""
+            let named = [region, shown].filter { !$0.isEmpty }.joined(separator: " · ")
+            return named.isEmpty ? "\(words.panel) \(index + 1)" : named
+        }
+        let names = Dictionary(uniqueKeysWithValues: groups.enumerated().map { ($1, name($1, $0)) })
+        func domain(_ group: SplitNodeID) -> Item.Domain? { locations.regions[group].flatMap { model.regionDomains[$0] } }
         var places: [Node] = []
         for group in groups {
             places.append(SplitPanel(shape: shape).node.identified(.frame(group)))
@@ -43,9 +53,11 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
         }
         for group in groups where model.tabIDs(in: group).isEmpty {
             guard let empty, let context = context(group) else { continue }
-            var holder = ZStack()
-            holder.node.children = empty(context)
-            places.append(holder.clipsContent(true).node.identified(.empty(group)))
+            // What an empty panel shows stands in its middle at its own size.
+            var column = Stack(.vertical)
+            column.node.children = empty(context)
+            let shown = column.spacing(8).horizontalAlignment(.center).verticalAlignment(.center)
+            places.append(ZStack { shown }.clipsContent(true).node.identified(.empty(group)))
         }
         for group in groups {
             let title = model.tabIDs(in: group).isEmpty ? locations.regions[group].flatMap { model.regionTitles[$0] } ?? "" : ""
@@ -73,7 +85,6 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             places.append(row.spacing(6).verticalAlignment(.center).node.identified(.tools(group)))
         }
         for group in groups {
-            let words = LibraryWords.inSystemLanguage.workspace
             let entries = model.tabIDs(in: group).compactMap { id in
                 descriptor(id).map { (title: $0.title, selected: model.selected(in: group) == id, id: id) }
             }
@@ -81,10 +92,21 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
                 (words.splitRight, .split(group, toward: .end)), (words.splitDown, .split(group, toward: .bottom)),
             ]
             if let selected = model.selected(in: group) { commands.append((words.closeTab, .close(selected))) }
-            let menu = SplitGroupMenu(tabs: entries, commands: commands, tools: toolNodes[group] ?? [], perform: perform)
+            // The other panels of its domain: the moves a drop on their middle makes.
+            let others = groups.filter { $0 != group && domain($0) == domain(group) }
+            let tabMoves = model.selected(in: group).map { tab in
+                others.map { (title: names[$0] ?? "", action: SplitWorkspaceAction.move(.tab(tab), to: .group($0))) }
+            } ?? []
+            let panelMoves = model.tabIDs(in: group).isEmpty ? [] : others.map {
+                (title: names[$0] ?? "", action: SplitWorkspaceAction.move(.node(group), to: .group($0)))
+            }
+            let menu = SplitGroupMenu(tabs: entries, commands: commands, tools: toolNodes[group] ?? [], tabMoves: tabMoves,
+                                      panelMoves: panelMoves, perform: perform)
             places.append(menu.node.identified(.menu(group)))
         }
         places.append(SplitDropPreview(shape: shape).node.identified(.preview))
+        let choices = groups.map { (title: names[$0] ?? "", active: $0 == model.active, id: $0) }
+        places.append(SplitGroupPicker(groups: choices, perform: perform).node.identified(.picker))
         for (branch, after, direction) in model.boundaries.sorted(by: { ($0.0.rawValue, $0.1.rawValue) < ($1.0.rawValue, $1.1.rawValue) }) {
             let divider = SplitDivider(after: nil, direction: direction, thickness: thickness, drivenThickness: nil,
                                        appearance: appearance)
@@ -102,7 +124,8 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
         }
         let arrangement = SplitWorkspaceArrangement(root: model.workspaceTree(place), dividerThickness: thickness,
                                                     inset: shape.panelInset, preview: preview, maximized: maximized,
-                                                    variant: model.other == nil ? nil : model.variant)
+                                                    variant: model.other == nil ? nil : model.variant, active: model.active,
+                                                    picker: place(.picker))
         guard let dropping else { return (arrangement, nil) }
         var candidate = model
         guard (try? candidate.move(dropping.source, to: dropping.target)) != nil, candidate.revision != model.revision,

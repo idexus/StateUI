@@ -75,7 +75,8 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
     }
 
     private func running(_ layout: State<SplitLayout<Note>>, texts: State<[String]>, enabled: State<Bool>? = nil,
-                         reducesMotion: Bool = true, clock: (() -> Double)? = nil, fills: Bool = false) -> AppKitRuntime {
+                         reducesMotion: Bool = true, clock: (() -> Double)? = nil, fills: Bool = false,
+                         direction: LayoutDirection = .leftToRight) -> AppKitRuntime {
         StateUIControls.add(WorkspaceProbeContract.self, create: { _ in WorkspaceProbeView() })
         return AppKitRuntime.running(reducesMotion: reducesMotion, clock: clock) {
             let workspace = SplitWorkspace(layout.projectedValue) { tab in
@@ -92,6 +93,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
             .panelShape(.roundedRectangle(12))
             .dividerThickness(8)
             .isEnabled(enabled?.wrappedValue ?? true)
+            .layoutDirection(direction)
             if fills {
                 workspace.id("workspace")
             } else {
@@ -371,6 +373,84 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         XCTAssertIdentical(host.viewForTesting(id: .named("editor-1")), editor, "one editor through it all")
         XCTAssertEqual(probe.windowMoves, moves.0, "never out of its window")
         XCTAssertEqual(side.windowMoves, moves.1)
+    }
+
+    /// The view standing at the place `id` of the workspace.
+    private func placed(_ id: ElementID?, in host: AppKitRuntime, to surface: NSView) throws -> NSView {
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        return try XCTUnwrap(owner.children.first { $0.id == id }.flatMap { $0.native as? AppKitElement }?.view)
+    }
+
+    private func groupPlaces(_ host: AppKitRuntime, _ node: SplitNodeID) throws -> SplitWorkspaceGroup {
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:)))
+        var found: SplitWorkspaceGroup?
+        func walk(_ part: SplitWorkspaceNode) {
+            switch part {
+            case .group(let group): if group.node == node { found = group }
+            case .branch(let branch): branch.slots.forEach { walk($0.content) }
+            }
+        }
+        walk(arrangement.root)
+        return try XCTUnwrap(found)
+    }
+
+    func testANarrowRoomShowsTheActivePanelAloneWithItsPickerAndResizingWritesNothing() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        var writes = 0
+        layout.storage.keep = { _ in writes += 1 }
+        let host = running(layout, texts: texts)
+        defer { host.finish() }
+        let surface = try arrange(host)
+        func lay(_ width: CGFloat) {
+            host.runtime.pump.turn()
+            surface.frame = NSRect(x: 0, y: 0, width: width, height: 600)
+            surface.layoutSubtreeIfNeeded()
+        }
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:)))
+        let picker = try placed(arrangement.picker, in: host, to: surface)
+        let docs = try XCTUnwrap(host.viewForTesting(id: .named("fill-doc1"))), side = try XCTUnwrap(host.viewForTesting(id: .named("fill-tool3")))
+        for width in [607.0, 1000.0] {
+            lay(width)
+            XCTAssertTrue(picker.isHiddenOrHasHiddenAncestor, "\(width): every panel fits, no picker")
+            XCTAssertFalse(side.isHiddenOrHasHiddenAncestor)
+        }
+
+        lay(80)
+        XCTAssertFalse(docs.isHiddenOrHasHiddenAncestor, "the active panel alone")
+        XCTAssertTrue(side.isHiddenOrHasHiddenAncestor)
+        XCTAssertFalse(picker.isHiddenOrHasHiddenAncestor)
+        let active = try XCTUnwrap(layout.wrappedValue.active)
+        let tab = try placed(try groupPlaces(host, active).tabs.first, in: host, to: surface)
+        XCTAssertLessThan(picker.convert(picker.bounds, to: surface).maxX, tab.convert(tab.bounds, to: surface).minX + 0.5,
+                          "the picker before the tabs")
+        XCTAssertEqual(writes, 0, "a narrow room is a way of showing, no edit")
+
+        let sideGroup = layout.wrappedValue.groups(in: layout.wrappedValue.regions[2])[0]
+        try layout.wrappedValue.activate(sideGroup)
+        lay(80)
+        XCTAssertFalse(side.isHiddenOrHasHiddenAncestor, "the chosen panel shows")
+        XCTAssertTrue(docs.isHiddenOrHasHiddenAncestor)
+        lay(1000)
+        XCTAssertFalse(docs.isHiddenOrHasHiddenAncestor, "a wide room shows every panel again")
+        XCTAssertTrue(picker.isHiddenOrHasHiddenAncestor)
+        XCTAssertEqual(writes, 1, "the choice alone wrote")
+    }
+
+    func testRightToLeftTheMenuStandsAtTheHeadersLogicalEnd() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        let host = running(layout, texts: texts, direction: .rightToLeft)
+        defer { host.finish() }
+        let surface = try arrange(host)
+        let docs = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0]
+        let places = try groupPlaces(host, docs)
+        let menuFrame = try placed(places.menu, in: host, to: surface)
+        let first = try placed(places.tabs.first, in: host, to: surface)
+        XCTAssertLessThan(menuFrame.convert(menuFrame.bounds, to: surface).maxX, first.convert(first.bounds, to: surface).minX,
+                          "the menu at the left, where a right-to-left header ends")
+        let fill = try frame(of: "fill-doc1", in: host, to: surface)
+        XCTAssertGreaterThan(fill.minX, 400, "the documents' column stands at the right")
     }
 
     func testAClosedTabReleasesItsContent() throws {

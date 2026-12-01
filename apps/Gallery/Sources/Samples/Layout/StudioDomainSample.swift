@@ -4,7 +4,7 @@ import StateUI
 struct StudioDomainSample: SampleContent, ExampleContent {
     static let id = "studioDomain"
     static let title = "SplitWorkspace"
-    static let summary = "Panels of tabs around two notes. Drag a tab to another panel or a divider to resize panels."
+    static let summary = "Panels of tabs around two notes. Drag a tab to another panel; a narrow room shows one."
     static let scrolls = false
     static let fills = true
 
@@ -169,8 +169,22 @@ struct StudioDomainSample: SampleContent, ExampleContent {
 
     @State private var documents = StudioDocuments()
     @State private var layout = Self.studioLayout()
+    @State private var narrow = false
 
     var body: some View {
+        Grid {
+            Switch("Narrow room", isOn: $narrow)
+            workspace
+                .maximumWidth(narrow ? 260 : 100_000)
+                .maximumHeight(narrow ? 220 : 100_000)
+                .gridRow(1)
+        }
+        .rows(.automatic, .fill)
+        .rowSpacing(8)
+    }
+
+    /// The editor's panels, with a tool and a choice for each panel's header.
+    private var workspace: some View {
         SplitWorkspace($layout) { tab in
             let described = SplitTab(tab.item.title) {
                 StudioTabBody(item: tab.item, documents: documents)
@@ -213,6 +227,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs.")
     }
 }

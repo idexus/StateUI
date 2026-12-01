@@ -156,6 +156,18 @@ struct WorkspaceWords: Equatable, Sendable {
 
     /// Closing the tab the panel shows.
     let closeTab: String
+
+    /// Moving the tab the panel shows into another panel.
+    let moveTabTo: String
+
+    /// Moving every tab of the panel into another panel.
+    let movePanelTo: String
+
+    /// The choice of the panel a narrow workspace shows.
+    let groups: String
+
+    /// A panel that has no region title and shows no tab, followed by its number.
+    let panel: String
 }
 
 /// What a file a host names itself is called, where the application names it nothing - a save written to a file

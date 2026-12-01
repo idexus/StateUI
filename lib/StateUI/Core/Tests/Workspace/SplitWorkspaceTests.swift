@@ -47,7 +47,9 @@ final class SplitWorkspaceTests: XCTestCase {
         walk(arrangement.root)
         XCTAssertEqual(groups.map(\.node), state.wrappedValue.allGroups)
         XCTAssertEqual(dividers.count, 2)
-        var placed: [ElementID] = dividers + [arrangement.preview]
+        var placed: [ElementID] = dividers + [arrangement.preview] + [arrangement.picker].compactMap { $0 }
+        XCTAssertNotNil(arrangement.picker, "a workspace always has its picker for a narrow room")
+        XCTAssertEqual(arrangement.active, state.wrappedValue.active)
         for group in groups {
             let parts: [ElementID?] = [group.frame, group.header, group.tools, group.menu, group.content]
             placed += parts.compactMap { $0 } + group.tabs
@@ -220,6 +222,9 @@ final class SplitWorkspaceTests: XCTestCase {
         let shown = try XCTUnwrap(empty?.content)
         XCTAssertNil(empty?.selected)
         XCTAssertTrue(holder.subtree.first { $0.id == shown }?.subtree.contains { $0.properties[.text] == .string("Nothing in \(side.rawValue)") } == true)
+        let column = holder.subtree.first { $0.id == shown }?.subtree.first { $0.type == StackContract.nodeType }
+        XCTAssertEqual(column?.properties[.horizontalAlignment], .enumeration(Alignment.center.rawValue), "in the panel's middle")
+        XCTAssertEqual(column?.properties[.verticalAlignment], .enumeration(Alignment.center.rawValue), "at its own size")
 
         let menu = try XCTUnwrap(holder.subtree.first { $0.id == empty?.menu })
         let split = try XCTUnwrap(menu.subtree.first { $0.properties[.text] == .string("Split right") })
@@ -252,6 +257,66 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(writes, [expected], "the drop is the command's edit, revision and all")
         let landed = renders.render(workspace(state.projectedValue))
         XCTAssertTrue(landed.subtree.contains { $0.clearedProperties.contains(.preview) }, "the preview goes when the hand lets go")
+    }
+
+    private static func text(_ patch: HostPatch) -> String? {
+        if case .string(let words)? = patch.properties[.text] { return words }
+        return nil
+    }
+
+    func testThePanelMenuMovesATabOrAPanelAsADropOnAnotherPanelsMiddleDoes() throws {
+        let initial = F.studio()
+        let bottom = initial.groups(in: initial.regions[1])[0], side = initial.groups(in: initial.regions[2])[0]
+        let tasks = try XCTUnwrap(initial.selected(in: bottom))
+        func moved(by pick: (HostPatch, Renders) throws -> Void) throws -> [F.Layout] {
+            let state = State(initial)
+            var writes: [F.Layout] = []
+            state.storage.keep = { writes.append($0) }
+            let renders = Renders()
+            try pick(try surface(in: renders.render(workspace(state.projectedValue))), renders)
+            return writes
+        }
+        func item(_ submenu: String, in holder: HostPatch) throws -> [HostPatch] {
+            var menu: SplitWorkspaceGroup?
+            walk(try arrangement(of: holder).root) { if $0.node == bottom { menu = $0 } }
+            let panel = try XCTUnwrap(holder.subtree.first { $0.id == menu?.menu })
+            let sub = try XCTUnwrap(panel.subtree.first { $0.type == MenuContract.nodeType && $0.properties[.text] == .string(submenu) })
+            return sub.subtree.filter { $0.type == MenuItemContract.nodeType }
+        }
+        for (submenu, source) in [("Move tab to", SplitSource.tab(tasks)), ("Move panel to", .node(bottom))] {
+            let byMenu = try moved { holder, renders in
+                let targets = try item(submenu, in: holder)
+                XCTAssertEqual(targets.count, 1, "the one other panel of tools; the documents take none")
+                XCTAssertTrue(targets.first.flatMap(Self.text)?.hasPrefix("Side") == true, "named by its region")
+                XCTAssertTrue(renders.fire(try XCTUnwrap(targets.first?.events?[ClickElementContract.clicked.token])))
+            }
+            let byDrop = try moved { holder, renders in
+                XCTAssertTrue(renders.fire(try XCTUnwrap(holder.events?[SplitWorkspaceContract.dropped.token]),
+                                           with: [SplitDrop(source: source, target: .group(side)).memberValue]))
+            }
+            XCTAssertEqual(byMenu.count, 1, "\(submenu): one write")
+            XCTAssertEqual(byMenu, byDrop, "\(submenu) leaves the layout a drop on the panel's middle leaves")
+        }
+    }
+
+    func testThePickerNamesEveryPanelAndShowsAnEmptyOneWithOneWrite() throws {
+        var layout = F.studio()
+        let side = layout.groups(in: layout.regions[2])[0]
+        try layout.close(.tab(try XCTUnwrap(layout.selected(in: side))))
+        let state = State(layout)
+        var writes = 0
+        state.storage.keep = { _ in writes += 1 }
+        let renders = Renders()
+        let holder = try surface(in: renders.render(workspace(state.projectedValue)))
+        let picker = try XCTUnwrap(holder.subtree.first { $0.id == (try? arrangement(of: holder))?.picker })
+        let choices = picker.subtree.filter { $0.type == MenuItemContract.nodeType }
+        XCTAssertEqual(choices.count, 3, "every panel, the empty one too")
+        XCTAssertEqual(choices.filter { Self.text($0)?.hasPrefix("✓ ") == true }.count, 1, "the active one checked")
+        let empty = try XCTUnwrap(choices.first { $0.properties[.text] == .string("Side") }, "an empty panel by its region alone")
+        XCTAssertTrue(renders.fire(try XCTUnwrap(empty.events?[ClickElementContract.clicked.token])))
+        XCTAssertEqual(writes, 1)
+        XCTAssertEqual(state.wrappedValue.active, side, "the empty panel is the one shown")
+        XCTAssertEqual(try arrangement(of: surface(in: renders.render(workspace(state.projectedValue)))).active, side)
     }
 
     func testARefusedDestinationShowsNoPreviewAndWritesNothing() throws {
