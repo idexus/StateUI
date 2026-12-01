@@ -168,29 +168,34 @@ final class SplitWorkspaceCloseTests: XCTestCase {
         XCTAssertEqual(writes, grown, "a panel holding another tab since asked about closes nothing")
     }
 
-    /// A turn of the device while the answer waits shows the other arrangement; the tab and the panel asked about
-    /// still stand in the arrangement they were asked in, and the yes closes them.
+    /// A turn of the device while the answer waits shows the other arrangement, by the binding's own road; the yes
+    /// closes what was asked about - a note, a panel holding a tab the other arrangement leaves out, a tool - in
+    /// both arrangements, with one write, and turning back shows it closed too.
     func testAYesAfterATurnClosesWhatWasAskedAbout() async throws {
-        for entry in ["Close tab", "Close panel"] {
-            for tool in [false, true] {
-                let state = State(F.twoArrangements())
-                let answer = Answer()
-                let layout = state.wrappedValue
-                let group = try XCTUnwrap(layout.allGroups.first { group in
-                    layout.tabs(in: group).contains { tab in
-                        if case .tool = tab.item { return tool } else { return !tool }
-                    }
-                })
-                let asked = layout.tabIDs(in: group)
-                XCTAssertTrue(try choose(entry, of: group, state, answer: answer))
-                await settle()
-                state.wrappedValue.variant = .portrait
-                answer.give(true)
-                await settle()
-                let closed = entry == "Close tab" ? [asked[layout.tabs(in: group).firstIndex { $0.id == layout.selected(in: group) } ?? 0]] : asked
-                XCTAssertTrue(closed.allSatisfy { tab in !state.wrappedValue.openTabs.contains { $0.id == tab } },
-                              "\(entry) of a \(tool ? "tool" : "note") panel, turned while asked")
-            }
+        let cases: [(entry: String, name: String, closes: [String])] = [
+            ("Close tab", "the editors", ["readme"]),
+            ("Close panel", "the left panel", ["files", "search"]),
+            ("Close tab", "the bottom", ["tasks"]),
+        ]
+        for (entry, name, closes) in cases {
+            let state = State(F.twoArrangements())
+            let answer = Answer()
+            let layout = state.wrappedValue
+            let asked = closes.compactMap { key in layout.seeds.first { $0.value == key }?.key }
+            let group = try XCTUnwrap(asked.first.flatMap(layout.group(of:)), name)
+            XCTAssertEqual(asked.count, closes.count, "\(name): the openings asked about")
+            XCTAssertTrue(try choose(entry, of: group, state, answer: answer))
+            await settle()
+            XCTAssertTrue(state.projectedValue.showSplitVariant(.portrait), "\(name): turned")
+            var writes = 0
+            state.storage.keep = { _ in writes += 1 }
+            answer.give(true)
+            await settle()
+            XCTAssertEqual(writes, 1, "\(entry) of \(name), turned while asked: one write")
+            XCTAssertTrue(asked.allSatisfy { tab in !state.wrappedValue.openTabs.contains { $0.id == tab } }, "\(name): closed")
+            XCTAssertTrue(state.projectedValue.showSplitVariant(.landscape), "\(name): turned back")
+            XCTAssertTrue(asked.allSatisfy { tab in !state.wrappedValue.allGroups.contains { state.wrappedValue.tabIDs(in: $0).contains(tab) } },
+                          "\(name): closed in the arrangement it was asked in too")
         }
     }
 
@@ -220,7 +225,7 @@ final class SplitWorkspaceCloseTests: XCTestCase {
             try? layout.move(.tab(tab), to: .group(other))
         case 1: _ = try? layout.split(group, toward: Bool.random(using: &random) ? .end : .bottom)
         case 2: try? layout.maximize(group)
-        case 3: layout.variant = layout.variant == .landscape ? .portrait : .landscape
+        case 3: layout.show(layout.variant == .landscape ? .portrait : .landscape)
         default:
             guard let tab = tabs.randomElement(using: &random) else { return }
             try? layout.close(.tab(tab))

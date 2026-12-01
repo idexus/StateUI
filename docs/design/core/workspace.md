@@ -105,11 +105,13 @@ number comes back.
 
 Every close the user asks for - a tab or a panel from its `…` menu - goes
 through one door: the workspace takes a ticket of what the close covers now
-(the layout's instance, the source, the group a tab stands in, the tabs it
-would close) and, where the application answers closes, asks it with a
-`SplitCloseRequest` and waits. Nothing closes while it waits. A yes closes
-only what still stands as the ticket says - the same layout instance, the tab
-in the same group, the group holding the same tabs - with one write; a tab
+(the layout's instance, the arrangement shown, the source, the group a tab
+stands in, the tabs it would close) and, where the application answers closes,
+asks it with a `SplitCloseRequest` and waits. Nothing closes while it waits. A
+yes closes only what still stands as the ticket says - the same layout
+instance, the tab in the same group, the group holding the same tabs - in the
+arrangement it was asked in, with one write: a turn of the device meanwhile
+shows the other arrangement, which stays shown, and closes the same tabs. A tab
 moved, a group grown or a layout made again or unarchived meanwhile closes
 nothing, and a no keeps everything. With no answer given, the user's close
 closes at once. A program's own `close` is a decision already taken and asks
