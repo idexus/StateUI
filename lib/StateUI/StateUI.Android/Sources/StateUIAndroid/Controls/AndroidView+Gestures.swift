@@ -117,20 +117,54 @@ extension AndroidView {
 
     /// Tells the view's drag listener what a drag of it carries and whether it takes drops, `heard` hearing them.
     /// Design: docs/design/platforms/android/controls.md#a-drag-between-views
-    func offer(_ offered: DragAndDropOffer, _ heard: @escaping (HeardInput) -> Void) {
-        onDragHeard = offered == .none ? nil : heard
-        guard offered != self.offered else { return }
+    func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false, _ heard: @escaping (HeardInput) -> Void) {
+        onDragHeard = offered == .none && !carriesPart ? nil : heard
+        guard offered != self.offered || carriesPart != self.carriesPart else { return }
         self.offered = offered
+        self.carriesPart = carriesPart
         Java.frame {
             Java.callStatic(
                 JavaAPI.drags, JavaAPI.offerDrag, .object(reference), .long(number),
-                .object(offered.words.flatMap(Java.string)), .bool(offered.takesWords), .bool(offered.takesFiles))
+                .object(offered.words.flatMap(Java.string)), .bool(offered.takesWords), .bool(offered.takesFiles),
+                .bool(carriesPart))
         }
         longPressChanged()
     }
 
+    /// What the relay says of a part's drag, by `StateUIDrags`' phase, at (x, y) pixels of the window - none for its
+    /// end, which ends where it stood last.
+    func heardPart(_ phase: Int32, x: Double, y: Double) {
+        let at = Point(x: x / density, y: y / density)
+        switch phase {
+        case 0:
+            partBegan = at
+            partAt = at
+            partDragged(.began, x: 0, y: 0, from: partFrom)
+        case 1:
+            guard let partBegan else { return }
+            partAt = at
+            partDragged(.changed, x: at.x - partBegan.x, y: at.y - partBegan.y, from: partFrom)
+        default:
+            guard let began = partBegan else { return }
+            partBegan = nil
+            partDragged(phase == 2 ? .ended : .cancelled, x: partAt.x - began.x, y: partAt.y - began.y, from: partFrom)
+        }
+    }
+
+    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
+    func partDragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
+        onDragHeard?(.drag(phase, x: x, y: y, from: from))
+    }
+
     /// Starts the view's drag, where it can be dragged: whether it started.
     func startDrag() -> Bool {
+        if carriesPart {
+            partFrom = lastDown ?? Point(x: placedFrame.width / 2, y: placedFrame.height / 2)
+            return Java.frame {
+                Java.callStaticBool(JavaAPI.drags, JavaAPI.startPart, .object(reference), .long(number),
+                                    .float(Float(partFrom.x * density)), .float(Float(partFrom.y * density)))
+            }
+        }
         guard let words = offered.words else { return false }
         let started = Java.frame {
             Java.callStaticBool(JavaAPI.drags, JavaAPI.startDrag, .object(reference), .long(number), .object(Java.string(words)))
@@ -162,7 +196,9 @@ extension AndroidView {
     /// Design: docs/design/platforms/android/controls.md#gestures
     func heardPress(phase: Int32, at point: Point, inView: Point) -> Bool {
         switch AndroidPressPhase(rawValue: phase) {
-        case .down: press.pressed(at: point, inView: inView)
+        case .down:
+            lastDown = inView
+            press.pressed(at: point, inView: inView)
         case .move: press.moved(to: point).forEach { _ = onHeard?($0) }
         case .letGo, .taken, nil:
             if let end = press.ended(letGo: phase == AndroidPressPhase.letGo.rawValue) { _ = onHeard?(end) }

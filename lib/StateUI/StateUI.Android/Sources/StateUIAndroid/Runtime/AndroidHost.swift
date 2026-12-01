@@ -310,6 +310,9 @@ enum AndroidCallbacks {
             nonisolated(unsafe) let words = words
             MainActor.assumeIsolated { AndroidView.find(number)?.heardDrag(kind: kind, words: words.map { Java.text($0) }) }
         }
+        let partDragged: @convention(c) (Environment, jclass?, jlong, jint, jfloat, jfloat) -> Void = { _, _, number, phase, x, y in
+            MainActor.assumeIsolated { AndroidView.find(number)?.heardPart(phase, x: Double(x), y: Double(y)) }
+        }
         let filesDragged: @convention(c) (Environment, jclass?, jlong, jobjectArray?, jobjectArray?) -> Void = {
             _, _, number, addresses, names in
             nonisolated(unsafe) let (addresses, names) = (addresses, names)
@@ -466,6 +469,7 @@ enum AndroidCallbacks {
             ("pictureRead", "(JLandroid/graphics/Bitmap;)V", unsafeBitCast(pictureRead, to: UnsafeMutableRawPointer.self)),
             ("launched", "(JZ)V", unsafeBitCast(launched, to: UnsafeMutableRawPointer.self)),
             ("dragHeard", "(JILjava/lang/String;)V", unsafeBitCast(dragHeard, to: UnsafeMutableRawPointer.self)),
+            ("partDragged", "(JIFF)V", unsafeBitCast(partDragged, to: UnsafeMutableRawPointer.self)),
             ("filesDragged", "(J[Ljava/lang/String;[Ljava/lang/String;)V",
              unsafeBitCast(filesDragged, to: UnsafeMutableRawPointer.self)),
             ("webNavigating", "(JLjava/lang/String;)V", unsafeBitCast(webNavigating, to: UnsafeMutableRawPointer.self)),

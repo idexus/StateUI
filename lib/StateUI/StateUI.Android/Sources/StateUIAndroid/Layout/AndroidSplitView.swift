@@ -29,6 +29,13 @@ final class AndroidSplitView: AndroidLayoutView {
         }
     }
 
+    /// A workspace's surface: it takes its own tabs and group headers dragged over it, telling each where it stands,
+    /// and nothing else of a drag.
+    convenience init(takingParts: Void) {
+        self.init()
+        Java.frame { Java.callStatic(JavaAPI.drags, JavaAPI.takeParts, .object(reference)) }
+    }
+
     override init() {
         super.init()
         panes.setLetsInputThrough(true)

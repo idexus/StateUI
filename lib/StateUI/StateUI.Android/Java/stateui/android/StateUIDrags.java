@@ -8,10 +8,12 @@ import android.content.ClipData;
 import android.content.ClipDescription;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.graphics.Point;
 import android.net.Uri;
 import android.view.DragAndDropPermissions;
 import android.view.DragEvent;
 import android.view.View;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 
 /**
@@ -26,6 +28,16 @@ final class StateUIDrags {
     // Swift: AndroidDragEvent
     static final int STARTED = 0, ENDED = 1, OVER = 2, LEFT = 3, DROPPED = 4;
 
+    // Swift: AndroidView.heardPart - a part's drag began, moved, let go where its workspace took it, cancelled.
+    static final int PART_BEGAN = 0, PART_MOVED = 1, PART_ENDED = 2, PART_CANCELLED = 3;
+
+    /** What a part's drag carries: its kind alone, which no other view takes. */
+    static final String PART = "application/x-stateui-workspace-part";
+
+    /** The part whose drag is under way: its view's number, 0 for none, and its view. */
+    private static long carried = 0;
+    private static WeakReference<View> carriedView = new WeakReference<>(null);
+
     /** The leave to read the documents dropped, kept while the application runs. */
     private static final ArrayList<DragAndDropPermissions> granted = new ArrayList<>();
 
@@ -33,10 +45,66 @@ final class StateUIDrags {
      * The view's drag carries `words` - null where it cannot be dragged - and it takes words dropped where `takesWords`,
      * documents where `takesFiles`. A drag starts as the host decides a long press starts one (`start`).
      */
-    static void offer(View view, long number, String words, boolean takesWords, boolean takesFiles) {
-        boolean source = words != null;
+    static void offer(View view, long number, String words, boolean takesWords, boolean takesFiles, boolean part) {
+        boolean source = words != null || part;
         view.setOnDragListener(!source && !takesWords && !takesFiles ? null
-            : (target, event) -> heard(target, number, source, takesWords, takesFiles, event));
+            : (target, event) -> heard(target, number, source, part, takesWords, takesFiles, event));
+    }
+
+    /**
+     * Starts the drag of a part its workspace carries, pressed at (x, y) pixels of its view, its shadow the view held
+     * there, carrying its kind alone: whether it started. Its way goes to the host as pixels of the window.
+     */
+    static boolean startPart(View view, long number, float x, float y) {
+        ClipData kind = new ClipData("StateUI", new String[] { PART }, new ClipData.Item(""));
+        View.DragShadowBuilder shadow = new View.DragShadowBuilder(view) {
+            @Override public void onProvideShadowMetrics(Point size, Point touch) {
+                super.onProvideShadowMetrics(size, touch);
+                touch.set(Math.round(x), Math.round(y));
+            }
+        };
+        carried = number;
+        carriedView = new WeakReference<>(view);
+        if (!view.startDragAndDrop(kind, shadow, number, 0)) {
+            carried = 0;
+            return false;
+        }
+        int[] at = new int[2];
+        view.getLocationInWindow(at);
+        StateUIHost.partDragged(number, PART_BEGAN, at[0] + x, at[1] + y);
+        return true;
+    }
+
+    /** The view, a workspace's surface, takes a part of its own dragged over it, telling the part where it stands. */
+    static void takeParts(View surface) {
+        surface.setOnDragListener((target, event) -> {
+            View part = carriedView.get();
+            boolean mine = carried != 0 && part != null && within(part, surface);
+            switch (event.getAction()) {
+                case DragEvent.ACTION_DRAG_STARTED: {
+                    ClipDescription kind = event.getClipDescription();
+                    return mine && kind != null && kind.hasMimeType(PART);
+                }
+                case DragEvent.ACTION_DRAG_LOCATION:
+                case DragEvent.ACTION_DROP: {
+                    if (!mine) return false;
+                    int[] at = new int[2];
+                    surface.getLocationInWindow(at);
+                    StateUIHost.partDragged(carried, PART_MOVED, at[0] + event.getX(), at[1] + event.getY());
+                    return true;
+                }
+                default:
+                    return mine;
+            }
+        });
+    }
+
+    /** Whether `part` stands within `surface`. */
+    private static boolean within(View part, View surface) {
+        for (Object node = part; node instanceof View; node = ((View) node).getParent()) {
+            if (node == surface) return true;
+        }
+        return false;
     }
 
     /** Starts the view's drag, carrying `words`, its shadow the view: whether it started. */
@@ -54,8 +122,8 @@ final class StateUIDrags {
         return false;
     }
 
-    private static boolean heard(View view, long number, boolean source, boolean takesWords, boolean takesFiles,
-                                 DragEvent event) {
+    private static boolean heard(View view, long number, boolean source, boolean part, boolean takesWords,
+                                 boolean takesFiles, DragEvent event) {
         boolean takes = takesWords || takesFiles;
         boolean own = event.getLocalState() instanceof Long && (Long) event.getLocalState() == number;
         switch (event.getAction()) {
@@ -86,6 +154,14 @@ final class StateUIDrags {
                 return true;
             }
             case DragEvent.ACTION_DRAG_ENDED:
+                if (part && own) {
+                    // Taken by its workspace, the drag ends; let go anywhere else, or taken away, it is cancelled.
+                    if (carried == number) {
+                        carried = 0;
+                        StateUIHost.partDragged(number, event.getResult() ? PART_ENDED : PART_CANCELLED, Float.NaN, Float.NaN);
+                    }
+                    return true;
+                }
                 if (source && own) StateUIHost.dragHeard(number, ENDED, null);
                 return true;
             default:

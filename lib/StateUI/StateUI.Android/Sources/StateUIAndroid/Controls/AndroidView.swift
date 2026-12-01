@@ -111,6 +111,17 @@ class AndroidView {
     /// What hears a drag between views the view heard.
     var onDragHeard: ((HeardInput) -> Void)?
 
+    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    var carriesPart = false
+
+    /// Where the last press went down, in the view: where a part's drag holds it.
+    var lastDown: Point?
+
+    /// Where a part's drag began and stands, in the window, and where it was pressed, in the view.
+    var partBegan: Point?
+    var partAt = Point.zero
+    var partFrom = Point.zero
+
     /// What the view does when it takes the keyboard's focus or loses it; nil where nothing listens.
     private(set) var onFocusChanged: ((Bool) -> Void)?
     private var listensForFocus = false
@@ -350,7 +361,7 @@ class AndroidView {
     /// Whether a long press is the view's to decide: it hears one, it can be dragged, or - a button's menu - holds its
     /// own.
     var takesLongPress: Bool {
-        listening.hearing.contains(.longPresses) || offered.words != nil
+        listening.hearing.contains(.longPresses) || offered.words != nil || carriesPart
     }
 
     /// Hands the view's one long-press listener on, or takes it back, as `takesLongPress` now says - a view that took

@@ -133,6 +133,9 @@ final class StateUIHost {
     /** A drag between views told the view: `StateUIDrags`'s kind, and the words a drop carried. */
     static native void dragHeard(long view, int kind, String words);
 
+    /** A part its workspace carries dragged: its phase (StateUIDrags), where it stands in pixels of the window. */
+    static native void partDragged(long view, int phase, float x, float y);
+
     /** Documents another application dragged here were let go over the view, by their addresses and names. */
     static native void filesDragged(long view, String[] addresses, String[] names);
 
