@@ -23,6 +23,8 @@ final class AndroidTextInputViewTests: XCTestCase {
     static var allTests: [(String, (AndroidTextInputViewTests) -> () throws -> Void)] {
         [
             ("testEachKeystrokeReachesTheStateAndStaysTyped", testEachKeystrokeReachesTheStateAndStaysTyped),
+            ("testAnEditorPlacedTallerKeepsNoScrollItsWordsDoNotLeave", testAnEditorPlacedTallerKeepsNoScrollItsWordsDoNotLeave),
+            ("testAnEditorThatDoesNotGrowShowsEveryLineItsRoomHolds", testAnEditorThatDoesNotGrowShowsEveryLineItsRoomHolds),
             ("testAnEditInTheMiddleKeepsTheUsersCaret", testAnEditInTheMiddleKeepsTheUsersCaret),
             ("testTypingStopsAtTheMaximumLength", testTypingStopsAtTheMaximumLength),
             ("testWordsStillComposedAreCutOnceCommitted", testWordsStillComposedAreCutOnceCommitted),
@@ -242,6 +244,39 @@ final class AndroidTextInputViewTests: XCTestCase {
     }
 
     /// A hardware Return in an editor starts a new line, as the keyboard's does.
+    /// An editor that scrolled while it stood short - Android scrolls a short box to its caret - and is then placed
+    /// tall enough for every line keeps no scroll its words do not leave: its first line shows again.
+    func testAnEditorPlacedTallerKeepsNoScrollItsWordsDoNotLeave() throws {
+        try onMainActor {
+            let draft = State(wrappedValue: "first\nsecond\nthird")
+            let host = AndroidRuntime.running { TextEditor(draft.projectedValue) }
+            host.layOut()
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            editor.layout(Rect(x: 0, y: 0, width: 200, height: 20))
+            Java.call(editor.reference, JavaAPI.scrollTo, .int(0), .int(40))
+            XCTAssertEqual(Java.callInt(editor.reference, JavaAPI.getScrollY), 40)
+
+            editor.layout(Rect(x: 0, y: 0, width: 200, height: 600))
+            XCTAssertEqual(Java.callInt(editor.reference, JavaAPI.getScrollY), 0, "three lines fit: nothing left to scroll")
+        }
+    }
+
+    /// An editor that does not grow stands a line tall where nothing gives it room; given a taller room it shows
+    /// every line the room holds, holding none back.
+    func testAnEditorThatDoesNotGrowShowsEveryLineItsRoomHolds() throws {
+        try onMainActor {
+            let draft = State(wrappedValue: "first\nsecond\nthird")
+            let host = AndroidRuntime.running { TextEditor(draft.projectedValue).height(300) }
+            host.layOut()
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            let held = Java.callInt(editor.reference, TestJava.getExtendedPaddingTop)
+                + Java.callInt(editor.reference, TestJava.getExtendedPaddingBottom)
+            let own = Java.callInt(editor.reference, JavaAPI.getCompoundPaddingTop)
+                + Java.callInt(editor.reference, JavaAPI.getCompoundPaddingBottom)
+            XCTAssertEqual(held, own, "no room is kept from its lines")
+        }
+    }
+
     func testAHardwareReturnStartsANewLineInAnEditor() throws {
         try onMainActor {
             let draft = State(wrappedValue: "")

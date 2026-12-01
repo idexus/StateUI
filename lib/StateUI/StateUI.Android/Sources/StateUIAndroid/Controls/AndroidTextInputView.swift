@@ -121,6 +121,21 @@ final class AndroidTextInputView: AndroidTextualView {
 
     override func sized(width: Int32, height: Int32) {
         drawnBox?.fit(width: width, height: height)
+        keepScroll(within: height)
+    }
+
+    /// An editor placed taller keeps no more scroll than its words leave: Android keeps the scroll a shorter box
+    /// took to show the caret, and the first lines would stay above the top with nothing left to scroll.
+    private func keepScroll(within height: Int32) {
+        let scrolled = Java.callInt(reference, JavaAPI.getScrollY)
+        guard scrolled > 0, let layout = Java.callObject(reference, JavaAPI.getTextLayout) else { return }
+        let lines = Java.callInt(layout, JavaAPI.textLayoutHeight)
+        Java.release(local: layout)
+        let top = Java.callInt(reference, JavaAPI.getCompoundPaddingTop)
+        let words = lines + top + Java.callInt(reference, JavaAPI.getCompoundPaddingBottom)
+        let most = max(0, words - height)
+        guard scrolled > most else { return }
+        Java.call(reference, JavaAPI.scrollTo, .int(Java.callInt(reference, JavaAPI.getScrollX)), .int(most))
     }
 
     /// The outline and the shape its box is drawn with, while it draws one; nil while the theme's look shows.
@@ -156,10 +171,10 @@ final class AndroidTextInputView: AndroidTextualView {
     }
 
     /// Whether an editor grows as its words do: one that does not is exactly a line tall where nothing gives it
-    /// room, whatever its words, and scrolls within the room it is given.
+    /// room, whatever its words (`measure`), and shows and scrolls every line within the room it is given - no
+    /// `maxLines`, which would hold a taller room's lines back.
     func setGrows(_ grows: Bool) {
         self.grows = grows
-        Java.call(reference, JavaAPI.setMaxLines, .int(grows ? Int32.max : 1))
     }
 
     /// Whether the editor grows as its words do.
