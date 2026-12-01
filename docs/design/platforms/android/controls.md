@@ -150,7 +150,11 @@ of several lines stands lower than a line laid out alone: an editor limited to
 one line would shrink as a second line arrives. The host measures such an
 editor at a line alone - the font's full height, its padding included where
 the view includes it, and the view's own padding - and a height the tree
-states still wins.
+states still wins. The view holds no `maxLines`: a text view limited to one
+line keeps a taller room's other lines back and shows only the caret's line,
+so the measure alone makes the editor a line tall, and a taller room shows
+every line it holds. Placed taller, the editor keeps no more scroll than its
+words leave: Android keeps the scroll a shorter box took to show the caret.
 
 ## Return, once
 
