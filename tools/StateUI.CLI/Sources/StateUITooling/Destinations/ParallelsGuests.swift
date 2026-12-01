@@ -26,42 +26,55 @@ public struct ParallelsGuests: Sendable {
         /// Parallels' word for its state: `running`, `suspended`, `stopped`.
         public var state: String
         public var architecture: Architecture?
+        /// What a guest shares of the Mac as a whole, beside the folders it shares by name.
+        public enum MacShare: Equatable, Sendable {
+            /// Nothing but its folders shared by name.
+            case none
+            /// The Mac's home folder, which the guest names `Home`.
+            case home
+            /// Every disk of the Mac, which the guest names `AllFiles`.
+            case everyDisk
+        }
+
         /// The Mac's folders it shares by name, enabled ones alone: a name and the Mac's path.
         public var shares: [String: String]
-        /// Whether it shares every disk of the Mac.
-        public var sharesAllDisks: Bool
+        /// What it shares of the Mac as a whole.
+        public var macShare: MacShare
         /// Whether Parallels Tools stand in it, which `prlctl exec` and the shared folders need.
         public var hasTools: Bool
         /// Its addresses on its networks, IPv4 first, as Parallels Tools report them.
         public var addresses: [String] = []
 
-        /// What the Mac's folder `folder` is reached through in the guest: the name of a folder it shares holding it,
-        /// `every disk` where it shares them all; nil where it reaches it not. `home` is the Mac's, which `~` names.
+        /// The name in the guest of the share the Mac's folder `folder` is reached through - the nearest holding it of
+        /// the folders shared by name, the Mac's home (`Home`) and every disk (`AllFiles`); nil where it reaches it
+        /// not. `home` is the Mac's, which `~` names.
         public func share(of folder: URL, home: String = NSHomeDirectory()) -> String? {
-            let wanted = folder.standardizedFileURL.path
-            let holding = shares.filter { _, path in
-                let shared = path == "~" || path.hasPrefix("~/") ? home + path.dropFirst() : path
-                return wanted == shared || wanted.hasPrefix(shared.hasSuffix("/") ? shared : shared + "/")
-            }
-            if let name = holding.max(by: { $0.value.count < $1.value.count })?.key { return name }
-            return sharesAllDisks ? "every disk" : nil
+            mount(of: folder, home: home)?.name
         }
 
-        /// The path the guest reaches the Mac's folder `folder` by: a shared folder's - `/media/psf/<name>/…` on
-        /// Linux, `\\Mac\<name>\…` on Windows - else every disk's, `AllFiles`; nil where it reaches it not.
+        /// The path the guest reaches the Mac's folder `folder` by, through its share's: `/media/psf/<name>/…` on
+        /// Linux, `\\Mac\<name>\…` on Windows; nil where it reaches it not.
         public func path(of folder: URL, home: String = NSHomeDirectory()) -> String? {
-            guard let share = share(of: folder, home: home) else { return nil }
-            let wanted = folder.standardizedFileURL.path
-            let rest: String
-            let root: String
-            if share == "every disk" {
-                (root, rest) = ("AllFiles", String(wanted.drop { $0 == "/" }))
-            } else {
-                let shared = shares[share]!.hasPrefix("~") ? home + shares[share]!.dropFirst() : shares[share]!
-                (root, rest) = (share, String(wanted.dropFirst(shared.count).drop { $0 == "/" }))
-            }
-            let parts = [root] + rest.split(separator: "/").map(String.init)
+            guard let (name, shared) = mount(of: folder, home: home) else { return nil }
+            let parts = [name] + folder.standardizedFileURL.path.dropFirst(shared.count).split(separator: "/").map(String.init)
             return system == .windows ? "\\\\Mac\\" + parts.joined(separator: "\\") : "/media/psf/" + parts.joined(separator: "/")
+        }
+
+        /// The share holding `folder` with the longest path on the Mac - a folder shared by name before the whole Mac's
+        /// of the same path - as its name in the guest and that path.
+        private func mount(of folder: URL, home: String) -> (name: String, path: String)? {
+            let wanted = folder.standardizedFileURL.path
+            var mounts = shares.sorted { $0.key < $1.key }.map { name, path in
+                (name: name, path: path == "~" || path.hasPrefix("~/") ? home + path.dropFirst() : path)
+            }
+            switch macShare {
+            case .none: break
+            case .home: mounts.append((name: "Home", path: home))
+            case .everyDisk: mounts.append((name: "AllFiles", path: "/"))
+            }
+            return mounts
+                .filter { wanted == $0.path || wanted.hasPrefix($0.path.hasSuffix("/") ? $0.path : $0.path + "/") }
+                .max { $0.path.count < $1.path.count }
         }
     }
 
@@ -100,9 +113,19 @@ public struct ParallelsGuests: Sendable {
             return Guest(
                 id: id, name: name, os: os, system: Self.system(of: os), state: entry["State"] as? String ?? "",
                 architecture: (cpu?["type"] as? String).map { $0 == "arm" ? .arm64 : .x86_64 }, shares: shares,
-                sharesAllDisks: entry["Host defined sharing"] as? String == "All host disks",
+                macShare: Self.macShare(of: entry["Host defined sharing"] as? String),
                 hasTools: (entry["GuestTools"] as? [String: Any])?["state"] as? String == "installed",
                 addresses: Self.addresses(of: entry))
+        }
+    }
+
+    /// What a guest shares of the Mac as a whole, by Parallels' words for it: `All host disks`, `User home directory`;
+    /// anything else, `Unknown` among them, is its named folders alone.
+    static func macShare(of sharing: String?) -> Guest.MacShare {
+        switch sharing {
+        case "All host disks": .everyDisk
+        case "User home directory": .home
+        default: .none
         }
     }
 

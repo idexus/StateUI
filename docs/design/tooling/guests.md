@@ -18,9 +18,10 @@ anything else serves no host. Where Parallels is not installed, or its
 edition has no `prlctl`, the list is empty.
 
 What a guest shares of the Mac is read with it: each enabled shared folder by
-name and the Mac's path it shares, and whether it shares every disk - the
-folder the StateUI checkout is reached through as the guest's own stateui is
-laid from it. Whether Parallels Tools stand in it is read too, as `prlctl
+name and the Mac's path it shares, and what it shares of the Mac as a whole -
+nothing more, the Mac's home folder (Parallels' `User home directory`) or
+every disk (`All host disks`) - the folder the StateUI checkout is reached
+through as the guest's own stateui is laid from it. Whether Parallels Tools stand in it is read too, as `prlctl
 exec` and the shared folders need them.
 
 ## The guest's own tool
@@ -59,10 +60,12 @@ runtime folder and session type, read from `systemctl --user
 show-environment`.
 
 What the tool lays in a guest stands under its user's home, `stateui-guest`
-(`WorkPlaces`), as on any machine another one works on. A folder of the Mac is reached in the guest through the
-nearest shared folder holding it - `/media/psf/<name>/…` on Linux,
-`\\Mac\<name>\…` on Windows - else through every disk where the guest
-shares them all, `AllFiles`.
+(`WorkPlaces`), as on any machine another one works on. A folder of the Mac
+is reached in the guest through the nearest share holding it -
+`/media/psf/<name>/…` on Linux, `\\Mac\<name>\…` on Windows: a folder shared
+by name, the Mac's home where the guest shares it, `Home`, or every disk
+where it shares them all, `AllFiles`. Of a folder shared by name and the
+whole Mac's share of the same path, the folder shared by name is taken.
 
 ## Laying the guest's tool
 

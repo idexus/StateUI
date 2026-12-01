@@ -10,7 +10,7 @@ final class RemoteWorkTests: XCTestCase {
     private func guest(_ os: String) -> ParallelsGuests.Guest {
         ParallelsGuests.Guest(
             id: "id", name: "Guest", os: os, system: ParallelsGuests.system(of: os), state: "running", architecture: .arm64,
-            shares: [:], sharesAllDisks: true, hasTools: true)
+            shares: [:], macShare: .everyDisk, hasTools: true)
     }
 
     /// A machine's path is named to its stateui as a file URI of its own system, and its work folder - as a guest's

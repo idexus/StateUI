@@ -49,7 +49,7 @@ struct GuestDoctor: Sendable {
             let share = guest.share(of: folder)
             findings.append(finding(
                 "\(folder.lastPathComponent) shared", "laying the guest's stateui", share.map { "\(folder.path), through \($0)" },
-                "Share \(folder.path) with \(device) - its Configuration ▸ Options ▸ Sharing - or every disk.", device))
+                "Share \(folder.path) with \(device) - its Configuration ▸ Options ▸ Sharing - or the home folder holding it, or every disk.", device))
         }
         guard guest.state == "running" else {
             findings.append(ToolFinding(

@@ -24,15 +24,15 @@ final class ParallelsGuestsTests: XCTestCase {
         """#
 
     /// Each guest is read with its system, state, architecture, the folders it shares - enabled ones alone - and
-    /// whether it shares every disk; a guest of another system serves no host.
+    /// what it shares of the Mac as a whole; a guest of another system serves no host.
     func testAGuestIsReadWithItsSystemAndWhatItShares() {
         let guests = ParallelsGuests.guests(fromJSON: Data(listed.utf8))
         XCTAssertEqual(guests.map(\.name), ["Ubuntu 26", "Windows 11", "macOS"])
         XCTAssertEqual(guests.map(\.system), [.linux, .windows, .other])
         XCTAssertEqual(guests[0].shares, ["stateui": "/Users/me/Projects/StateUI"])
-        XCTAssertEqual(guests[0].sharesAllDisks, false)
+        XCTAssertEqual(guests[0].macShare, .none)
         XCTAssertEqual(guests[1].shares, [:])
-        XCTAssertEqual(guests[1].sharesAllDisks, true)
+        XCTAssertEqual(guests[1].macShare, .everyDisk)
         XCTAssertEqual(guests.map(\.state), ["running", "suspended", "stopped"])
         XCTAssertEqual(guests[0].architecture, .arm64)
         XCTAssertEqual(guests.map(\.hasTools), [true, true, false])
@@ -50,11 +50,37 @@ final class ParallelsGuestsTests: XCTestCase {
         XCTAssertEqual(linux.path(of: application, home: "/Users/me"), "/media/psf/stateui/apps/Notes")
         XCTAssertEqual(linux.path(of: URL(fileURLWithPath: "/Users/me/Projects/StateUI"), home: "/Users/me"), "/media/psf/stateui")
         XCTAssertNil(linux.share(of: URL(fileURLWithPath: "/Users/me/Projects/StateUIOther"), home: "/Users/me"))
-        XCTAssertEqual(windows.share(of: application, home: "/Users/me"), "every disk")
+        XCTAssertEqual(windows.share(of: application, home: "/Users/me"), "AllFiles")
         XCTAssertEqual(windows.path(of: application, home: "/Users/me"), #"\\Mac\AllFiles\Users\me\Projects\StateUI\apps\Notes"#)
         var named = windows
         named.shares = ["projects": "~/Projects"]
         XCTAssertEqual(named.path(of: application, home: "/Users/me"), #"\\Mac\projects\StateUI\apps\Notes"#)
+    }
+
+    /// A guest sharing the Mac's home folder alone - Parallels 27's `User home directory`, no folder named - reaches
+    /// what stands in that home through `Home`, and nothing outside it; a folder it shares by name still comes first.
+    func testAMacFolderInTheHomeIsReachedThroughHomeWhereTheGuestSharesIt() {
+        let listed = #"""
+            [{"ID": "65842213-1f2b-4d26-8e8c-162c6351d684", "Name": "Ubuntu 26.04 ARM64", "State": "running",
+              "OS": "ubuntu", "Host Shared Folders": {"enabled": true}, "Host defined sharing": "User home directory",
+              "GuestTools": {"state": "installed", "version": "27.1.0-58756"}, "Hardware": {"cpu": {"type": "arm"}}},
+             {"ID": "b2", "Name": "Windows 11", "State": "running", "OS": "win-11", "Host Shared Folders": {"enabled": true},
+              "Host defined sharing": "User home directory", "GuestTools": {"state": "installed"}}]
+            """#
+        let guests = ParallelsGuests.guests(fromJSON: Data(listed.utf8))
+        let (linux, windows) = (guests[0], guests[1])
+        let tool = URL(fileURLWithPath: "/Users/me/Projects/StateUI/tools/StateUI.CLI")
+        XCTAssertEqual(linux.share(of: tool, home: "/Users/me"), "Home")
+        XCTAssertEqual(linux.path(of: tool, home: "/Users/me"), "/media/psf/Home/Projects/StateUI/tools/StateUI.CLI")
+        XCTAssertEqual(linux.path(of: URL(fileURLWithPath: "/Users/me"), home: "/Users/me"), "/media/psf/Home")
+        XCTAssertEqual(windows.path(of: tool, home: "/Users/me"), #"\\Mac\Home\Projects\StateUI\tools\StateUI.CLI"#)
+        XCTAssertNil(linux.path(of: URL(fileURLWithPath: "/Users/meOther/StateUI"), home: "/Users/me"))
+        XCTAssertNil(linux.path(of: URL(fileURLWithPath: "/Volumes/Work/StateUI"), home: "/Users/me"))
+        var named = linux
+        named.shares = ["stateui": "/Users/me/Projects/StateUI"]
+        XCTAssertEqual(named.path(of: tool, home: "/Users/me"), "/media/psf/stateui/tools/StateUI.CLI")
+        named.shares = ["mine": "~"]
+        XCTAssertEqual(named.path(of: tool, home: "/Users/me"), "/media/psf/mine/Projects/StateUI/tools/StateUI.CLI")
     }
 
     /// What the tool lays in a guest stands under its user's home, `stateui-guest`, the tool in its `bin`.
