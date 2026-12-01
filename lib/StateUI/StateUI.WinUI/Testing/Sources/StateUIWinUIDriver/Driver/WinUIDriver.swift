@@ -24,7 +24,7 @@ final class WinUIDriver: HostDriver {
         "WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it"
 
     let host = "WinUI 3"
-    let cannot: [String: String] = [:]
+    let cannot = ["read padding of SplitWorkspace": "WinUI's driver has no path for it yet"]
     let platformHasNone = [
         "notch on MotionLayout":
             "A wheel reaches the layout as WinUI's own scroller takes it, its tracker's: the tracker tells no notch",
@@ -40,6 +40,7 @@ final class WinUIDriver: HostDriver {
         "read isEnabled of Surface": WinUIDriver.noEnabledState,
         "read isEnabled of Grid": WinUIDriver.noEnabledState,
         "read isEnabled of SplitView": WinUIDriver.noEnabledState,
+        "read isEnabled of SplitWorkspace": WinUIDriver.noEnabledState,
         "read isEnabled of Stack": WinUIDriver.noEnabledState,
         "read isEnabled of Image": WinUIDriver.noEnabledState,
         "read isEnabled of Line": WinUIDriver.noEnabledState,

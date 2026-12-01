@@ -4,7 +4,7 @@ Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
 ScrollView.padding: ✅
 SplitView.padding: ✅
-SplitWorkspace.padding: ❌ the driver cannot read padding of SplitWorkspace, and says nothing of why
+SplitWorkspace.padding: cannot read padding of SplitWorkspace - WinUI's driver has no path for it yet
 Stack.padding: ✅
 Text.padding: ✅
 ToolbarButton.padding: – The title bar's commands stand in WinUI's own look.

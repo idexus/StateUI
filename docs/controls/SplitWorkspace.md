@@ -40,7 +40,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>54 ✅ · 2 ☑️ · 37 ✓ · 1 –</td><td>the split view's scrollable <code>NSView</code> layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>53 ✅ · 3 ☑️ · 39 ✓ · 1 –</td><td>the split view's scrollable <code>UIView</code> layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>6 ✅</td><td>the split view's scrollable <code>ViewGroup</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>58 ✅ · 3 ☑️ · 28 ✓ · 7 –</td><td>the split view's scrollable <code>Panel</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>59 ✅ · 3 ☑️ · 28 ✓ · 7 –</td><td>the split view's scrollable <code>Panel</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>59 ✅ · 3 ☑️ · 24 ✓ · 8 –</td><td>the split view's scrollable GTK layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>72 ✅ · 2 ☑️ · 21 ✓ · 3 –</td><td>the split view's scrollable DOM layout</td></tr></tbody>
 </table>
@@ -245,8 +245,7 @@ Whether the user's hand reaches an element: a view, a menu, an entry in one, a t
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>isEnabled</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center">❌</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">WinUI 3: false expected, true came - made taking no input</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>isEnabled</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center"></td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [HoverElement](tiers/HoverElement.md)
@@ -267,8 +266,8 @@ The space kept inside an element, around what it holds.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>padding</code></td><td>property</td><td><code>Insets</code></td><td>native</td><td align="center">·</td><td align="center">·</td><td align="center"></td><td align="center">❌</td><td align="center">·</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: cannot read padding of SplitWorkspace - AppKit's driver has no path for it yet<br>UIKit: cannot read padding of SplitWorkspace - UIKit's driver has no path for it yet<br>WinUI 3: the driver cannot read padding of SplitWorkspace, and says nothing of why<br>GTK 4: cannot read padding of SplitWorkspace - GTK's driver has no path for it yet</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>padding</code></td><td>property</td><td><code>Insets</code></td><td>native</td><td align="center">·</td><td align="center">·</td><td align="center"></td><td align="center">·</td><td align="center">·</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: cannot read padding of SplitWorkspace - AppKit's driver has no path for it yet<br>UIKit: cannot read padding of SplitWorkspace - UIKit's driver has no path for it yet<br>WinUI 3: cannot read padding of SplitWorkspace - WinUI's driver has no path for it yet<br>GTK 4: cannot read padding of SplitWorkspace - GTK's driver has no path for it yet</td></tr></tbody>
 </table>
 
 ## From [BorderElement](tiers/BorderElement.md)
