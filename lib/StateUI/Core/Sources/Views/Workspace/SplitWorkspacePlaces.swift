@@ -61,13 +61,16 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
         }
         for group in groups {
             let title = model.tabIDs(in: group).isEmpty ? locations.regions[group].flatMap { model.regionTitles[$0] } ?? "" : ""
-            places.append(SplitGroupHeader(placeholder: title).node.identified(.header(group)))
+            places.append(SplitGroupHeader(placeholder: title, name: names[group] ?? title).node.identified(.header(group)))
         }
         // Every opening has its tab, placed or not, so a tab keeps its life when a layout leaves it out.
         for opening in model.tabOrder {
             guard let made = descriptor(opening) else { continue }
             let selected = locations.groups[opening].map { model.selected(in: $0) == opening } ?? false
-            let button = SplitTabButton(title: made.title, icon: made.icon, selected: selected, tab: opening, perform: perform)
+            let siblings = locations.groups[opening].map { model.tabIDs(in: $0) } ?? []
+            let position = (siblings.firstIndex(of: opening) ?? -1) + 1
+            let button = SplitTabButton(title: made.title, icon: made.icon, selected: selected, position: position,
+                                        count: position > 0 ? siblings.count : 0, tab: opening, perform: perform)
             places.append(button.node.identified(.tab(opening)))
         }
         var toolNodes: [SplitNodeID: [Node]] = [:]

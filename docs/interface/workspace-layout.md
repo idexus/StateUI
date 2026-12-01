@@ -183,7 +183,12 @@ arrangements.
 Everything outside that scope stays as it is. `restore` returns the panel to
 its place, and `isMaximized` says which state a panel or its selected tab is
 in. A maximized tab stays maximized through a turn where the other
-arrangement selects it under the same scope.
+arrangement selects it under the same scope. While a panel is maximized,
+Escape returns it - the one holding the active panel first - and the view
+holding the keyboard keeps it; with nothing maximized, Escape stays the
+fields'. A screen reader hears each tab's title, whether it is the one shown
+and its place among its panel's tabs, and each header's panel by its region
+and the tab it shows.
 
 ```swift
 enum Pane: Hashable { case document, tool }

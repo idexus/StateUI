@@ -5,10 +5,13 @@
 /// The hand carries the whole group from here.
 struct SplitGroupHeader: View {
     let placeholder: String
+    /// The group's name - its region and the tab it shows - as a screen reader says it.
+    let name: String
 
     var body: some View {
         var row = Stack(.horizontal)
         if !placeholder.isEmpty { row.node.children = [Text(placeholder).maximumLines(1).opacity(0.6).node] }
         return row.padding(horizontal: 10, vertical: 5).verticalAlignment(.center).onPanUpdated { _ in }
+            .accessibilityLabel(name)
     }
 }

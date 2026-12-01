@@ -50,6 +50,10 @@ an entry covering that group ends, while one in a scope apart stays. A tab
 entry follows its tab, so a successor chosen when a tab leaves never
 inherits the maximization.
 
+Escape is the workspace's key only while something is maximized: it returns
+the maximization holding the active group, else the last one asked for, with
+one write; the view holding the keyboard keeps it.
+
 The layout says what fills which scope; the host projects it. It lays out
 the tree for the current room first, then stands each target in its scope's
 rectangle and hides what that covers, so a restore returns to the slot the

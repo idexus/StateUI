@@ -168,6 +168,14 @@ struct WorkspaceWords: Equatable, Sendable {
 
     /// A panel that has no region title and shows no tab, followed by its number.
     let panel: String
+
+    /// A tab's place among its panel's tabs, `{position}` and `{count}` standing for the numbers.
+    let tabPosition: String
+
+    /// The words for the tab at `position` of `count`.
+    func tab(_ position: Int, of count: Int) -> String {
+        tabPosition.replacing("{position}", with: String(position)).replacing("{count}", with: String(count))
+    }
 }
 
 /// What a file a host names itself is called, where the application names it nothing - a save written to a file

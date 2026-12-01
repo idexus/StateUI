@@ -33,7 +33,8 @@ extension LibraryWords {
             bringAllToFront: "Bring All to Front", quit: "Quit"),
         file: FileWords(untitled: "Untitled"),
         workspace: WorkspaceWords(panelMenu: "Panel menu", selected: "Selected", splitRight: "Split right", splitDown: "Split down", closeTab: "Close tab",
-                                  moveTabTo: "Move tab to", movePanelTo: "Move panel to", groups: "Panels", panel: "Panel"))
+                                  moveTabTo: "Move tab to", movePanelTo: "Move panel to", groups: "Panels", panel: "Panel",
+                                  tabPosition: "{position} of {count}"))
 }
 
 extension RegionConventions {

@@ -7,8 +7,18 @@ struct SplitTabButton: View {
     let title: String
     let icon: ImageSource?
     let selected: Bool
+    /// Its place among its panel's tabs, from one, and how many they are; nought for a tab no panel holds.
+    let position: Int
+    let count: Int
     let tab: SplitTabID
     let perform: @MainActor (SplitWorkspaceAction) -> Void
+
+    /// What a screen reader says of it beside its title: chosen or not, and its place among its panel's tabs.
+    private var spoken: String {
+        let words = LibraryWords.inSystemLanguage.workspace
+        return [selected ? words.selected : "", count > 0 ? words.tab(position, of: count) : ""]
+            .filter { !$0.isEmpty }.joined(separator: ", ")
+    }
 
     var body: some View {
         var row = Stack(.horizontal)
@@ -26,6 +36,6 @@ struct SplitTabButton: View {
             .onPanUpdated { _ in }
             .accessibilityRole(.button)
             .accessibilityLabel(title)
-            .accessibilityValue(selected ? LibraryWords.inSystemLanguage.workspace.selected : "")
+            .accessibilityValue(spoken)
     }
 }

@@ -123,6 +123,16 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         element.node.addHandler(SplitWorkspaceContract.dropTargetChanged) { drop in
             if carried.wrappedValue != drop { carried.wrappedValue = drop }
         }
+        // Escape returns the maximization holding the active group, else the last one; with none it is no key of the
+        // workspace's. Design: docs/design/core/workspace.md#maximizing
+        if let restored = model.maximizationToRestore() {
+            let taken = element.node.properties[KeyboardElementContract.keysTaken.token].flatMap([Key].init(memberValue:)) ?? []
+            element.node.write(KeyboardElementContract.keysTaken, Key.ordered(taken + [.escape]))
+            element.node.addHandler(KeyboardElementContract.keyPressed) { key, _ in
+                guard key == .escape else { return }
+                _ = try? binding.editSplitLayout(origin: .user) { try $0.restore(restored) }
+            }
+        }
         element.node.addHandler(SplitWorkspaceContract.dropped) { drop in
             if carried.wrappedValue != nil { carried.wrappedValue = nil }
             _ = try? binding.editSplitLayout(origin: .user) { try $0.move(drop.source, to: drop.target) }

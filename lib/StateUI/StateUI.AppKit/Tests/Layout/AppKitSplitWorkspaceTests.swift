@@ -438,6 +438,27 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(writes, 1, "the choice alone wrote")
     }
 
+    func testEscapeReturnsTheMaximizationWhileTheEditorKeepsTheKeyboard() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        let host = running(layout, texts: texts)
+        defer { host.finish() }
+        _ = try arrange(host)
+        let d1 = try XCTUnwrap(layout.wrappedValue.openTabs.first { $0.item == .document(1) }?.id)
+        try layout.wrappedValue.maximize(d1)
+        _ = try arrange(host)
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("editor-1")) as? AppKitTextEditorView)
+        let window = try XCTUnwrap(editor.window)
+        XCTAssertTrue(window.makeFirstResponder(editor.textView))
+        let escape = try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+            context: nil, characters: "\u{1B}", charactersIgnoringModifiers: "\u{1B}", isARepeat: false, keyCode: 53))
+        XCTAssertNil(AppKitWindow.offered(escape), "the workspace takes Escape from the editor holding the keyboard")
+        _ = try arrange(host)
+        XCTAssertFalse(layout.wrappedValue.isMaximized(d1), "and returns the maximization")
+        XCTAssertIdentical(window.firstResponder, editor.textView, "the editor keeps the keyboard")
+        XCTAssertNotNil(AppKitWindow.offered(escape), "with nothing maximized, Escape goes on as before")
+    }
+
     func testRightToLeftTheMenuStandsAtTheHeadersLogicalEnd() throws {
         let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
         let host = running(layout, texts: texts, direction: .rightToLeft)

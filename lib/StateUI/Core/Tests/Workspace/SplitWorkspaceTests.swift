@@ -319,6 +319,39 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(try arrangement(of: surface(in: renders.render(workspace(state.projectedValue)))).active, side)
     }
 
+    func testATabTellsAScreenReaderItsPlaceAndAHeaderNamesItsPanel() throws {
+        let state = State(F.studio())
+        let renders = Renders()
+        let holder = try surface(in: renders.render(workspace(state.projectedValue)))
+        let docs = state.wrappedValue.groups(in: state.wrappedValue.regions[0])[0]
+        var places: SplitWorkspaceGroup?
+        walk(try arrangement(of: holder).root) { if $0.node == docs { places = $0 } }
+        let tabs = try XCTUnwrap(places?.tabs).compactMap { id in holder.subtree.first { $0.id == id } }
+        XCTAssertEqual(tabs.map { $0.properties[.accessibilityValue] }, [.string("Selected, 1 of 2"), .string("2 of 2")])
+        let header = try XCTUnwrap(holder.subtree.first { $0.id == places?.header })
+        XCTAssertEqual(header.properties[.accessibilityLabel], .string("Documents · Document 1"), "its region and the tab it shows")
+    }
+
+    func testEscapeReturnsTheMaximizationTheUserWorksInAndIsNoKeyOtherwise() throws {
+        var layout = F.studio()
+        let calm = try surface(in: Renders().render(workspace(State(layout).projectedValue)))
+        XCTAssertFalse([Key](memberValue: calm.properties[.keysTaken] ?? .nothing)?.contains(.escape) == true,
+                       "nothing maximized: Escape stays the fields'")
+
+        let docs = layout.groups(in: layout.regions[0])[0]
+        try layout.maximize(docs)
+        let state = State(layout)
+        var writes = 0
+        state.storage.keep = { _ in writes += 1 }
+        let renders = Renders()
+        let holder = try surface(in: renders.render(workspace(state.projectedValue)))
+        XCTAssertEqual([Key](memberValue: holder.properties[.keysTaken] ?? .nothing), [.escape])
+        XCTAssertTrue(renders.fire(try XCTUnwrap(holder.events?[KeyboardElementContract.keyPressed.token]),
+                                   with: [Key.escape.memberValue, KeyModifiers().memberValue]))
+        XCTAssertEqual(writes, 1)
+        XCTAssertFalse(state.wrappedValue.isMaximized(docs), "Escape returned it")
+    }
+
     func testARefusedDestinationShowsNoPreviewAndWritesNothing() throws {
         let initial = F.studio(), state = State(initial)
         var writes = 0

@@ -56,6 +56,13 @@ extension SplitLayout {
         return isMaximized(group)
     }
 
+    /// The group or branch Escape returns: the maximization holding the active group, else the last asked for.
+    func maximizationToRestore() -> SplitNodeID? {
+        let targets = maximized.compactMap { node(of: $0.target) }
+        guard let active else { return targets.last }
+        return targets.last { $0 == active || ancestors(of: active).contains($0) } ?? targets.last
+    }
+
     /// The group or branch a maximization fills its scope with.
     func node(of target: SplitMaximization.Target) -> SplitNodeID? {
         switch target {
