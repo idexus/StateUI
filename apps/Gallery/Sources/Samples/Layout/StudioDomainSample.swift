@@ -71,6 +71,9 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
 
         func save() { savedText = text }
+
+        /// Leaves the words as they were last saved.
+        func revert() { text = savedText }
     }
 
     /// The notes the editor knows, by key - one set the gallery's windows share, so a note opened on its own edits
@@ -90,6 +93,33 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         subscript(id: Int) -> StudioDocument? {
             StudioFile(rawValue: id).flatMap { files[$0] }
         }
+
+        /// Whether a close the user asked for goes on: at once where it closes no note with words not saved, else as
+        /// the user answers over `window` - save them, close without them, or keep the note open.
+        func closes(_ request: SplitCloseRequest<StudioItem>, asking window: WindowSession) async -> Bool {
+            let unsaved = request.items.compactMap { item -> (title: String, note: StudioDocument)? in
+                guard case .source(let id) = item, let note = self[id], note.isDirty else { return nil }
+                return (item.title, note)
+            }
+            guard !unsaved.isEmpty else { return true }
+            let names = unsaved.map(\.title).joined(separator: ", ")
+            let choice = try? await window.chooseAction(
+                "Save the changes to \(names)?", among: [UnsavedChoice.save, .discard], caption: \.title,
+                destructive: .discard)
+            switch choice {
+            case .save?: unsaved.forEach { $0.note.save() }
+            case .discard?: unsaved.forEach { $0.note.revert() }
+            case nil: return false
+            }
+            return true
+        }
+    }
+
+    /// What the user does with words not saved in a note they close.
+    enum UnsavedChoice: Equatable {
+        case save, discard
+
+        var title: String { self == .save ? "Save" : "Don't Save" }
     }
 
     /// A tab's content: an editor for a note - read-only for its preview - the tool's icon for a tool.
@@ -221,6 +251,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     }
 
     @State private var documents = StudioDocuments.shared
+    @Environment(\.window) private var window
     @State private var layout = Self.studioLayout()
     @State private var narrow = false
     @State private var shownLink: SplitBookmark<String>?
@@ -333,18 +364,15 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
         .externalAddress { StudioLink.address(of: $0) }
         .onCloseRequested { request in
-            // A note with words not saved stays open; Save, and it closes.
+            // A note with words not saved asks first: save them, close without them, or keep it open.
             // A preview shows the same words: it closes whatever they hold.
-            request.items.allSatisfy { item in
-                guard case .source(let id) = item else { return true }
-                return documents[id]?.isDirty != true
-            }
+            await documents.closes(request, asking: window)
         }
         .accessibilityIdentifier("studio.workspace")
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. A note with words not yet saved does not close until you save it. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them here. Keep layout remembers the panels, tabs and sizes; Restore layout brings them back, tabs closed since staying closed.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. Closing a note with words not yet saved asks whether to save them. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them here. Keep layout remembers the panels, tabs and sizes; Restore layout brings them back, tabs closed since staying closed.")
     }
 }

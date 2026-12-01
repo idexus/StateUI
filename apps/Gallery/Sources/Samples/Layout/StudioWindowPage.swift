@@ -4,6 +4,7 @@ import StateUI
 /// notes the gallery shares, so its words are the same as in the window it was opened from.
 struct StudioWindowPage: View {
     @State private var layout: SplitLayout<StudioDomainSample.StudioItem>
+    @Environment(\.window) private var window
 
     init(address: String) {
         _layout = State(wrappedValue: Self.layout(opening: address))
@@ -28,11 +29,8 @@ struct StudioWindowPage: View {
         }
         .panelShape(.roundedRectangle(12))
         .onCloseRequested { request in
-            // The words are the gallery's: a note not saved stays open here too.
-            request.items.allSatisfy { item in
-                guard case .source(let id) = item else { return true }
-                return StudioDomainSample.StudioDocuments.shared[id]?.isDirty != true
-            }
+            // The words are the gallery's: a note not saved asks here too.
+            await StudioDomainSample.StudioDocuments.shared.closes(request, asking: window)
         }
     }
 }

@@ -273,14 +273,16 @@ where it now stands.
 Each panel's `…` menu closes its tab, or the panel with every tab it holds.
 `onCloseRequested` answers each such close - a `SplitCloseRequest` naming the
 tab or panel, the tabs it would close and their items - before anything
-closes: true closes, false keeps. The answer may wait for the user; one that comes after the tab
-moved to another panel, the panel's tabs changed or the layout was unarchived
-closes nothing.
+closes: true closes, false keeps. The answer may wait for the user - ask, as an
+editor asks of unsaved words: a close kept without a word reads as one that does
+nothing. An answer that comes after the tab moved to another panel, the panel's
+tabs changed or the layout was unarchived closes nothing.
 
 ```swift
 enum Sheet: SplitItem { case draft, notes }
 
 struct Desk: View {
+    @Environment(\.window) private var window
     @State private var layout = SplitLayout<Sheet>(.columns(.group([.draft]), .group([.notes])))
     @State private var unsaved: Set<Sheet> = [.draft]
 
@@ -289,7 +291,10 @@ struct Desk: View {
             SplitTab(tab.item == .draft ? "Draft" : "Notes") { Text("…") }
         }
         .onCloseRequested { request in
-            request.items.allSatisfy { !unsaved.contains($0) }
+            guard request.items.contains(where: unsaved.contains) else { return true }
+            let close = try? await window.confirm(
+                "Close without saving?", message: "The changes are lost.", accept: "Close")
+            return close == true
         }
     }
 }
