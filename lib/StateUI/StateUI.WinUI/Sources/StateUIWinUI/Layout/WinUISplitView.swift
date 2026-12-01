@@ -3,6 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
+import CStateUIWinUI
 
 @MainActor
 final class WinUISplitView: WinUILayoutView {
@@ -22,6 +23,13 @@ final class WinUISplitView: WinUILayoutView {
             }
             invalidateMeasurements()
         }
+    }
+
+    /// A workspace's surface: it takes its own tabs and group headers dragged over it, telling each its way, and
+    /// nothing else of a drag.
+    convenience init(takingParts: Void) {
+        self.init()
+        stateui_winui_take_parts(handle)
     }
 
     override init() {

@@ -87,6 +87,9 @@ final class WinUIDriver: HostDriver {
     /// The host the driver started last.
     var runtime: WinUIRuntime?
 
+    /// Where the press on a part its workspace carries began, while the driver holds it.
+    var heldPart: Point?
+
     /// What the host wrote to its log since the driver started it.
     let written = WinUILogLines()
 
@@ -201,6 +204,21 @@ final class WinUIDriver: HostDriver {
         case (.cancelPress, let view?) where view.hearing.contains(.hand):
             _ = view.heardFinger(
                 phase: Int32(StateUIPressPhase.takenAway.rawValue), pointer: 1, at: .zero, inView: .zero, time: nil)
+        // A part its workspace carries: its drag and drop's way, told as the relay tells it, step by step.
+        case (.pressDown(let point), let view?) where view.carriesPart:
+            heldPart = point
+            view.partDragged(.began, x: 0, y: 0, from: point)
+        case (.drag(let point), let view?) where view.carriesPart:
+            let start = heldPart ?? point
+            view.partDragged(.changed, x: point.x - start.x, y: point.y - start.y, from: start)
+        case (.lift(let point), let view?) where view.carriesPart:
+            let start = heldPart ?? point
+            heldPart = nil
+            view.partDragged(.ended, x: point.x - start.x, y: point.y - start.y, from: start)
+        case (.cancelPress, let view?) where view.carriesPart:
+            let start = heldPart ?? .zero
+            heldPart = nil
+            view.partDragged(.cancelled, x: 0, y: 0, from: start)
         // A press on a view that hears a drag is the press the relay tells, at its point of the window's content and of
         // the view, which the host layer's rule makes a tap or a drag - ✓.
         case (.pressDown(let point), let view?) where view.hearing.contains(.drags):

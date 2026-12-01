@@ -92,7 +92,9 @@ class WinUIView {
         stateui_winui_set_z_index(handle, writtenZIndex)
         stateui_winui_set_flow_direction(handle, writtenRightToLeft)
         if let language { stateui_winui_set_language(handle, language.identifier) }
-        if offered != .none { stateui_winui_offer_drag(handle, number, offered.words, offered.takesWords, offered.takesFiles) }
+        if offered != .none || carriesPart {
+            stateui_winui_offer_drag(handle, number, offered.words, offered.takesWords, offered.takesFiles, carriesPart)
+        }
         writtenTip = nil
         writeTransform()
         let frame = placedFrame
@@ -447,6 +449,13 @@ class WinUIView {
     private(set) var offered = DragAndDropOffer.none
     private var onDragHeard: ((HeardInput) -> Void)?
 
+    /// Whether the view is a part its workspace carries (`MountedElement.isCarriedByWorkspace`).
+    private(set) var carriesPart = false
+
+    /// Where a part's drag began, in the window's content and in the view, and where it stands, in the window's.
+    private var partBegan: (window: Point, view: Point)?
+    private var partAt = Point.zero
+
     /// The press the view heard, on its way to a drag by the host layer's rule.
     private var press = DragRecognition(distance: WinUIView.dragDistance)
 
@@ -576,11 +585,36 @@ class WinUIView {
 
     /// Offers and takes what `offered` says of a drag, `heard` hearing it; the relay is told only a change.
     /// Design: docs/design/platforms/winui/input.md#a-drag-between-views
-    func offer(_ offered: DragAndDropOffer, _ heard: @escaping (HeardInput) -> Void) {
-        onDragHeard = offered == .none ? nil : heard
-        guard offered != self.offered else { return }
+    func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false, _ heard: @escaping (HeardInput) -> Void) {
+        onDragHeard = offered == .none && !carriesPart ? nil : heard
+        guard offered != self.offered || carriesPart != self.carriesPart else { return }
         self.offered = offered
-        stateui_winui_offer_drag(handle, number, offered.words, offered.takesWords, offered.takesFiles)
+        self.carriesPart = carriesPart
+        stateui_winui_offer_drag(handle, number, offered.words, offered.takesWords, offered.takesFiles, carriesPart)
+    }
+
+    /// What the relay says of a part's drag: begun at `at` of the window's content, pressed at `from` of the view;
+    /// standing at `at`; ended or cancelled where it stood last - an end says no place of its own.
+    func heardPart(_ phase: GesturePhase, at: Point, from: Point) {
+        switch phase {
+        case .began:
+            partBegan = (at, from)
+            partAt = at
+            partDragged(.began, x: 0, y: 0, from: from)
+        case .changed:
+            guard let partBegan else { return }
+            partAt = at
+            partDragged(.changed, x: at.x - partBegan.window.x, y: at.y - partBegan.window.y, from: partBegan.view)
+        case .ended, .cancelled:
+            guard let began = partBegan else { return }
+            partBegan = nil
+            partDragged(phase, x: partAt.x - began.window.x, y: partAt.y - began.window.y, from: began.view)
+        }
+    }
+
+    /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
+    func partDragged(_ phase: GesturePhase, x: Double, y: Double, from: Point) {
+        onDragHeard?(.drag(phase, x: x, y: y, from: from))
     }
 
     /// What the relay says the view heard of a drag, a drop with its words.
