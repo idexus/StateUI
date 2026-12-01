@@ -26,6 +26,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     private var appearance: (@MainActor (SplitDividerContext) -> [Node])?
     private var empty: (@MainActor (SplitGroupContext<Item>) -> [Node])?
     private var tools: (@MainActor (SplitGroupContext<Item>) -> [Node])?
+    private var closePolicy: (@MainActor (SplitCloseRequest<Item>) async -> Bool)?
 
     /// A workspace presenting the layout in `state`, which describes each opening's tab and content with `tab`.
     public init(_ state: Binding<SplitLayout<Item>>,
@@ -101,6 +102,38 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         return copy
     }
 
+    /// Answers each close the user asks for - a tab, or a panel with all its tabs - before anything closes: true
+    /// closes, false keeps. The answer may wait for the user; one that comes after the tab moved to another panel, the
+    /// panel's tabs changed or the layout was restored closes nothing. With none, a close the user asks for closes.
+    ///
+    ///     .onCloseRequested { request in
+    ///         request.items.allSatisfy { !documents.isDirty($0) }
+    ///     }
+    ///
+    /// A program's own `layout.close` is a decision already taken and asks nothing.
+    public func onCloseRequested(_ policy: @escaping @MainActor (SplitCloseRequest<Item>) async -> Bool) -> Self {
+        var copy = self
+        copy.closePolicy = policy
+        return copy
+    }
+
+    /// Asks `policy` before the user's close of `source` takes `binding`'s layout; the answer closes only what still
+    /// stands as it was asked about. Design: docs/design/core/workspace.md#a-close-asked
+    private static func requestClose(_ source: SplitSource, in binding: Binding<SplitLayout<Item>>,
+                                     policy: (@MainActor (SplitCloseRequest<Item>) async -> Bool)?) {
+        let model = binding.wrappedValue
+        guard let ticket = model.closeTicket(for: source) else { return }
+        guard let policy else {
+            _ = try? binding.editSplitLayout(origin: .user) { try $0.close(ticket) }
+            return
+        }
+        let request = SplitCloseRequest(source: source, tabs: ticket.tabs, items: ticket.tabs.compactMap { model.items[$0] })
+        Task { @MainActor in
+            guard await policy(request) else { return }
+            _ = try? binding.editSplitLayout(origin: .user) { try $0.close(ticket) }
+        }
+    }
+
     /// The element holding every place of the layout.
     public var body: some View {
         let model = layout.wrappedValue
@@ -109,7 +142,13 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         let places = SplitWorkspacePlaces(
             model: model, tab: tab, shape: shape(), thickness: thickness(), appearance: appearance, empty: empty,
             tools: tools, shown: memory.shown, dropping: dropping,
-            perform: { action in _ = try? binding.editSplitLayout(origin: .user) { try action.apply(to: &$0) } })
+            perform: { [closePolicy] action in
+                if case .close(let source) = action {
+                    Self.requestClose(source, in: binding, policy: closePolicy)
+                } else {
+                    _ = try? binding.editSplitLayout(origin: .user) { try action.apply(to: &$0) }
+                }
+            })
         var element = WorkspaceElement()
         element.node.children = places.nodes()
         element.node.workspaceArrangement = places.arrangement

@@ -222,11 +222,18 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 Button("Open Files").onClicked { try layout.open(.tool(.files), at: .group(group.id)) }
             }
         }
+        .onCloseRequested { request in
+            // A note with words not saved stays open; Save, and it closes.
+            request.items.allSatisfy { item in
+                guard case .source(let id) = item else { return true }
+                return documents[id]?.isDirty != true
+            }
+        }
         .accessibilityIdentifier("studio.workspace")
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. A note with words not yet saved does not close until you save it.")
     }
 }

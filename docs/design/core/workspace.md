@@ -101,6 +101,24 @@ declaration names it, and a new default opening is the application's to make.
 The allocators continue past every number the archive gave, so no tab or group
 number comes back.
 
+## A close asked
+
+Every close the user asks for - a tab or a panel from its `…` menu - goes
+through one door: the workspace takes a ticket of what the close covers now
+(the layout's instance, the source, the panel a tab stands in, the tabs it
+would close) and, where the application answers closes, asks it with a
+`SplitCloseRequest` and waits. Nothing closes while it waits. A yes closes
+only what still stands as the ticket says - the same layout instance, the tab
+in the same panel, the panel holding the same tabs - with one write; a tab
+moved, a panel grown or a layout made again or restored meanwhile closes
+nothing, and a no keeps everything. With no answer given, the user's close
+closes at once. A program's own `close` is a decision already taken and asks
+nothing.
+
+A layout's instance is given as a declaration makes it or a restore takes an
+archive back, and every copy an edit works on keeps it. It is no part of the
+layout's value: two layouts are equal whatever instance each is.
+
 ## Publishing the result
 
 The binding operation edits a local value and writes only when the revision

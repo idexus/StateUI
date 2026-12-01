@@ -26,6 +26,7 @@ extension SplitLayout where Item: Codable {
         var draft = self
         try draft.install(archive)
         draft.revision = revision + 1
+        draft.instance = SplitLayoutInstance()
         self = draft
     }
 

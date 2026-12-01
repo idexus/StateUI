@@ -250,6 +250,33 @@ no animation to declare: a maximized panel grows out of its place, a docked
 tab travels from its old panel to its new one. A tab shown again appears
 where it now stands.
 
+## Close what may close
+
+Each panel's `…` menu closes its tab, or the panel with every tab it holds.
+`onCloseRequested` answers each such close - a `SplitCloseRequest` naming the
+tab or panel, the tabs it would close and their items - before anything
+closes: true closes, false keeps. The answer may wait for the user; one that comes after the tab
+moved to another panel, the panel's tabs changed or the layout was restored
+closes nothing.
+
+```swift
+enum Sheet: SplitItem { case draft, notes }
+
+struct Desk: View {
+    @State private var layout = SplitLayout<Sheet>(.columns(.group([.draft]), .group([.notes])))
+    @State private var unsaved: Set<Sheet> = [.draft]
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in
+            SplitTab(tab.item == .draft ? "Draft" : "Notes") { Text("…") }
+        }
+        .onCloseRequested { request in
+            request.items.allSatisfy { !unsaved.contains($0) }
+        }
+    }
+}
+```
+
 ## Keep a layout
 
 `archive()` gives a value the application can keep - a `SplitLayoutArchive`,

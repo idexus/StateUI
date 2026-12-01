@@ -13127,6 +13127,13 @@ enum Listings {
                     Button("Open Files").onClicked { try layout.open(.tool(.files), at: .group(group.id)) }
                 }
             }
+            .onCloseRequested { request in
+                // A note with words not saved stays open; Save, and it closes.
+                request.items.allSatisfy { item in
+                    guard case .source(let id) = item else { return true }
+                    return documents[id]?.isDirty != true
+                }
+            }
         }
         """#,
         "StyleSample": #"""

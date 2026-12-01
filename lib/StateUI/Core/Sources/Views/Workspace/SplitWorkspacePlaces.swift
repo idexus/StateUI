@@ -94,7 +94,10 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             var commands: [(title: String, action: SplitWorkspaceAction)] = [
                 (words.splitRight, .split(group, toward: .end)), (words.splitDown, .split(group, toward: .bottom)),
             ]
-            if let selected = model.selected(in: group) { commands.append((words.closeTab, .close(selected))) }
+            if let selected = model.selected(in: group) {
+                commands.append((words.closeTab, .close(.tab(selected))))
+                commands.append((words.closePanel, .close(.node(group))))
+            }
             // The other panels of its domain: the moves a drop on their middle makes.
             let others = groups.filter { $0 != group && domain($0) == domain(group) }
             let tabMoves = model.selected(in: group).map { tab in

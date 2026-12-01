@@ -10235,6 +10235,7 @@ swift.method SplitWorkspace.onChanged(_:gate:_:): @MainActor func onChanged<Valu
 swift.method SplitWorkspace.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
 swift.method SplitWorkspace.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
 swift.method SplitWorkspace.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method SplitWorkspace.onCloseRequested(_:): @MainActor func onCloseRequested(_ policy: @escaping @MainActor @Sendable (SplitCloseRequest<Item>) async -> Bool) -> SplitWorkspace<Item, Content>
 swift.method SplitWorkspace.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
 swift.method SplitWorkspace.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
 swift.method SplitWorkspace.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
@@ -13518,6 +13519,9 @@ swift.property Size.width: var width: Double
 swift.property Slider.body: @MainActor var body: Never { get }
 swift.property Spacer.body: @MainActor var body: Never { get }
 swift.property Spinner.body: @MainActor var body: Never { get }
+swift.property SplitCloseRequest.items: let items: [Item]
+swift.property SplitCloseRequest.source: let source: SplitSource
+swift.property SplitCloseRequest.tabs: let tabs: [SplitTabID]
 swift.property SplitDividerContext.isAdjustable: let isAdjustable: Bool
 swift.property SplitDividerContext.isDropTarget: let isDropTarget: Bool
 swift.property SplitDividerContext.isFocused: let isFocused: Bool
@@ -13783,6 +13787,7 @@ swift.struct Slider: @MainActor struct Slider
 swift.struct Spacer: @MainActor struct Spacer
 swift.struct Spinner: @MainActor struct Spinner
 swift.struct SplitArrangement: struct SplitArrangement<Domain> where Domain : Hashable
+swift.struct SplitCloseRequest: struct SplitCloseRequest<Item> where Item : SplitItem
 swift.struct SplitDividerContext: struct SplitDividerContext
 swift.struct SplitGroupContext: struct SplitGroupContext<Item> where Item : SplitItem
 swift.struct SplitGroups: struct SplitGroups<Item> where Item : SplitItem

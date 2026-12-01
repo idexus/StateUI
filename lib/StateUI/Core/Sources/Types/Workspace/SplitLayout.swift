@@ -38,6 +38,7 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     var closedKeys: Set<String> = []
     var lastNode: UInt64 = 0
     var lastTab: UInt64 = 0
+    var instance = SplitLayoutInstance()
     var lastRegion: UInt64 = 0
 
     /// Opens the given groups in one region accepting the default domain.

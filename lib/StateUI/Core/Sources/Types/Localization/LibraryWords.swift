@@ -157,6 +157,9 @@ struct WorkspaceWords: Equatable, Sendable {
     /// Closing the tab the panel shows.
     let closeTab: String
 
+    /// Closing the panel with every tab it holds.
+    let closePanel: String
+
     /// Moving the tab the panel shows into another panel.
     let moveTabTo: String
 
