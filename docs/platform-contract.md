@@ -137,7 +137,7 @@ of its members each meets, and why a cell is empty.
 | [Spinner](controls/Spinner.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitDivider](controls/SplitDivider.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SplitView](controls/SplitView.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [SplitWorkspace](controls/SplitWorkspace.md) | stateUI | ✅ | ✅ |  |  |  | ✅ |
+| [SplitWorkspace](controls/SplitWorkspace.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stack](controls/Stack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stepper](controls/Stepper.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Surface](controls/Surface.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -510,7 +510,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Spacer](controls/Spacer.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – |  |  |  | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Spinner](controls/Spinner.md) | 85 | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 2 ✅ | 2 ✅ | 2 ✅ | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [SplitView](controls/SplitView.md) | 97 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 4 ✅ | 4 ✅ | 4 ✅ | 71 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [SplitWorkspace](controls/SplitWorkspace.md) | 99 | 54 ✅ · 2 ☑️ · 37 ✓ · 1 – | 53 ✅ · 3 ☑️ · 39 ✓ · 1 – |  |  |  | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [SplitWorkspace](controls/SplitWorkspace.md) | 99 | 54 ✅ · 2 ☑️ · 37 ✓ · 1 – | 53 ✅ · 3 ☑️ · 39 ✓ · 1 – | 6 ✅ | 6 ✅ | 6 ✅ | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stack](controls/Stack.md) | 98 | 58 ✅ · 2 ☑️ · 36 ✓ · 1 – | 55 ✅ · 3 ☑️ · 38 ✓ · 1 – | 5 ✅ | 5 ✅ | 5 ✅ | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stepper](controls/Stepper.md) | 93 | 51 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 5 – | 5 ✅ · 3 – | 8 ✅ | 8 ✅ | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Surface](controls/Surface.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – |  |  |  | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -521,10 +521,10 @@ Every control, and every part an application, its windows and its pages are made
 | [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 11 ✅ · 1 ✓ · 3 – | 12 ✅ | 14 ✅ · 1 ✓ | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 11 ✅ · 3 – | 14 ✅ | 14 ✅ | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – |  |  |  | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1990 | 1932 | 285 | 329 | 320 | 2537 |
+| ✅ |  | 1990 | 1932 | 291 | 335 | 326 | 2537 |
 | ✓ |  | 1417 | 1463 | 8 | 3 | 11 | 776 |
 | – |  | 94 | 107 | 43 | 8 | 15 | 147 |
-| **Met** | 3646 | **3501** | **3502** | **336** | **340** | **346** | **3460** |
+| **Met** | 3646 | **3501** | **3502** | **342** | **346** | **352** | **3460** |
 | 🧩 |  | 0 | 0 | 8 | 8 | 8 | 91 |
 
 ### Application structure
@@ -660,7 +660,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Spinner](controls/Spinner.md) | `isAnimating` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SplitDivider](controls/SplitDivider.md) | `after`, `contextChanged` | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ |
 | [SplitView](controls/SplitView.md) | `adjustments`, `dividerThickness`, `orientation`, `resized` | 4 | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ |
-| [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized`, `dropTargetChanged`, `dropped`, `preview`, `variantChanged` | 6 | 6 ✅ | 6 ✅ |  |  |  | 6 ✅ |
+| [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized`, `dropTargetChanged`, `dropped`, `preview`, `variantChanged` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
 | [Stack](controls/Stack.md) | `orientation` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Stepper](controls/Stepper.md) | `step` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [TabView](controls/TabView.md) | `selectedTab`, `selectedTabChanged` | 2 | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |

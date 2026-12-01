@@ -98,20 +98,22 @@ extension GTKDriver {
             let presses = [controllers(.pointer).last, press].compactMap { $0 }
             guard !presses.isEmpty else { return view is GTKButtonView }
             for press in presses { GTKTestHost.emit(press, "cancel") }
-        // A press goes down, moves and lifts through the pointer's own press and the press a tap is made of, as GTK
-        // emits them.
+        // A press goes down, moves and lifts through the pointer's own press, the press a tap is made of and the drag
+        // of a view that also hears one, as GTK emits them to each gesture it holds.
         case .pressDown(let point):
-            let presses = [controllers(.pointer).last, press].compactMap { $0 }
+            let presses = [controllers(.pointer).last, press, controllers(.drags).first].compactMap { $0 }
             guard !presses.isEmpty else { return view is GTKButtonView }
             pressed.at = point
             for press in presses { GTKTestHost.emit(press, "drag-begin", [point.x, point.y]) }
         case .drag(let point):
-            let motion = controllers(.pointer).first
-            guard motion != nil || press != nil else { return false }
+            let motion = controllers(.pointer).first, drag = controllers(.drags).first
+            guard motion != nil || press != nil || drag != nil else { return false }
             if let motion { GTKTestHost.emit(motion, "motion", [point.x, point.y]) }
-            if let press { GTKTestHost.emit(press, "drag-update", [point.x - pressed.at.x, point.y - pressed.at.y]) }
+            for moved in [press, drag].compactMap({ $0 }) {
+                GTKTestHost.emit(moved, "drag-update", [point.x - pressed.at.x, point.y - pressed.at.y])
+            }
         case .lift(let point):
-            let presses = [controllers(.pointer).last, press].compactMap { $0 }
+            let presses = [controllers(.pointer).last, press, controllers(.drags).first].compactMap { $0 }
             guard !presses.isEmpty else { return view is GTKButtonView }
             for press in presses { GTKTestHost.emit(press, "drag-end", [point.x - pressed.at.x, point.y - pressed.at.y]) }
         default: return false

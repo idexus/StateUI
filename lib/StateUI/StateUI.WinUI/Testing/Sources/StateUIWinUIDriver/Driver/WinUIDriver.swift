@@ -200,6 +200,14 @@ final class WinUIDriver: HostDriver {
         case (.cancelPress, let view?) where view.hearing.contains(.hand):
             _ = view.heardFinger(
                 phase: Int32(StateUIPressPhase.takenAway.rawValue), pointer: 1, at: .zero, inView: .zero, time: nil)
+        // A press on a view that hears a drag is the press the relay tells, at its point of the window's content and of
+        // the view, which the host layer's rule makes a tap or a drag - ✓.
+        case (.pressDown(let point), let view?) where view.hearing.contains(.drags):
+            view.heardPress(.down, at: windowPoint(point, of: view, element), inView: point)
+        case (.drag(let point), let view?) where view.hearing.contains(.drags):
+            view.heardPress(.moved, at: windowPoint(point, of: view, element), inView: point)
+        case (.lift(let point), let view?) where view.hearing.contains(.drags):
+            view.heardPress(.letGo, at: windowPoint(point, of: view, element), inView: point)
         case (.cancelPress, let view?): try takeAway(view, element)
         case (.pressDown(let point), let view?): try press(view, down: true, at: point, element)
         case (.lift(let point), let view?): try press(view, down: false, at: point, element)
@@ -418,6 +426,12 @@ final class WinUIDriver: HostDriver {
 
     /// A pointer pressed down or let go: a button held, a slider's thumb taken, and a view that hears the pointer
     /// told.
+    /// `point` of `view` as a point of its window's content, where the relay tells a press.
+    private func windowPoint(_ point: Point, of view: WinUIView, _ element: MountedElement) -> Point {
+        let corner = (element.native as? WinUIElement)?.windowCorner ?? view.origin
+        return Point(x: corner.x + point.x, y: corner.y + point.y)
+    }
+
     private func press(_ view: WinUIView, down: Bool, at point: Point, _ element: MountedElement) throws {
         var done = false
         if Self.hearsPresses(view) {

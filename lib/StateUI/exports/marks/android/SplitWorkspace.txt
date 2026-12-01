@@ -1,0 +1,8 @@
+# revision 4.1
+SplitWorkspace: ✅
+SplitWorkspace.arrangement: ✅
+SplitWorkspace.branchResized: ✅
+SplitWorkspace.dropTargetChanged: ✅
+SplitWorkspace.dropped: ✅
+SplitWorkspace.preview: ✅
+SplitWorkspace.variantChanged: ✅
