@@ -119,6 +119,17 @@ A layout's instance is given as a declaration makes it or a restore takes an
 archive back, and every copy an edit works on keeps it. It is no part of the
 layout's value: two layouts are equal whatever instance each is.
 
+## Opening elsewhere
+
+A layout is the boundary of `move`; past it, an address opens what a tab or a
+panel shows, a copy of the presentation, never the tab itself. The address is
+made as the `…` menu is, from the selection as it stands, and the menu offers
+Open separately only where one exists - a selection the application gives no
+address keeps its tabs local. Choosing it hands the address to the platform
+(`ApplicationSession.launch`); whatever the platform answers - opened, refused,
+already open - the source layout, its numbers and its unsaved words stay as
+they are. The receiving window makes openings of its own.
+
 ## Publishing the result
 
 The binding operation edits a local value and writes only when the revision

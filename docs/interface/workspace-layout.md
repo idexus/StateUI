@@ -277,6 +277,32 @@ struct Desk: View {
 }
 ```
 
+## Open separately
+
+`externalAddress` makes the address that opens a tab's or a panel's items
+elsewhere - another window of the application, or another application. Each
+panel's `…` menu offers it as Open separately while the address exists. Opening
+it leaves the source as it stands: the tab, its number and its unsaved words
+stay; what the address opens makes openings of its own. The application hears
+the address as any link of its scheme (`onLinkOpened`) and opens a window for
+it, or, where no window opens beside the one it has, shows the items there.
+
+```swift
+enum Doc: SplitItem { case readme }
+
+struct Studio: View {
+    @State private var layout = SplitLayout<Doc>(.group([.readme]))
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in SplitTab("README.md") { Text("# Studio") } }
+            .externalAddress { selection in selection.single.map { _ in "studio://notes/readme" } }
+    }
+}
+```
+
+`SplitSelection` names the tab or panel pointed at and its tabs in their order;
+`single` is the item of a selection of one tab.
+
 ## Keep a layout
 
 `archive()` gives a value the application can keep - a `SplitLayoutArchive`,

@@ -8,6 +8,7 @@ enum SplitWorkspaceAction: Sendable {
     case split(SplitNodeID, toward: SplitEdge)
     case move(SplitSource, to: SplitTarget)
     case close(SplitSource)
+    case openSeparately(String)
 
     func apply<Item: SplitItem>(to layout: inout SplitLayout<Item>) throws {
         switch self {
@@ -16,6 +17,7 @@ enum SplitWorkspaceAction: Sendable {
         case let .split(group, edge): _ = try layout.split(group, toward: edge)
         case let .move(source, target): try layout.move(source, to: target)
         case .close(let source): try layout.close(source)
+        case .openSeparately: break
         }
     }
 }

@@ -160,6 +160,12 @@ struct WorkspaceWords: Equatable, Sendable {
     /// Closing the panel with every tab it holds.
     let closePanel: String
 
+    /// Opening what the tab shows elsewhere, by its address, leaving the tab where it stands.
+    let openSeparately: String
+
+    /// Opening the panel's tabs elsewhere, by their address.
+    let openPanelSeparately: String
+
     /// Moving the tab the panel shows into another panel.
     let moveTabTo: String
 

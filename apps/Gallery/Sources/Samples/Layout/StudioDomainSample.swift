@@ -72,9 +72,15 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         func save() { savedText = text }
     }
 
-    /// The notes the editor knows, by key.
+    /// The notes the editor knows, by key - one set the gallery's windows share, so a note opened on its own edits
+    /// the same words.
     @MainActor
     final class StudioDocuments {
+        static let shared = StudioDocuments()
+
+        /// The notes a link asked a window to show where no window opens beside it.
+        @State var linked: [Int] = []
+
         private let files: [StudioFile: StudioDocument] = [
             .readme: StudioDocument("# Studio\nNotes for the panel layout."),
             .todo: StudioDocument("- Check the panel layout"),
@@ -111,6 +117,24 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 .spacing(6)
                 .verticalAlignment(.center)
             }
+        }
+    }
+
+    /// The link that opens notes on their own - `s-17` for README.md - and the notes a link names.
+    enum StudioLink {
+        static func address(of selection: SplitSelection<StudioItem>) -> String? {
+            let keys = selection.tabs.compactMap { tab -> String? in
+                if case .source(let id) = tab.item { return "s-\(id)" }
+                return nil
+            }
+            // A tool has no address: a selection holding one opens nothing elsewhere.
+            return keys.count == selection.tabs.count ? GalleryLink.studio(keys) : nil
+        }
+
+        static func notes(in address: String) -> [Int]? {
+            guard let keys = GalleryLink.studioKeys(in: address) else { return nil }
+            let ids = keys.compactMap { key in key.hasPrefix("s-") ? Int(key.dropFirst(2)) : nil }
+            return ids.count == keys.count && ids.allSatisfy({ StudioFile(rawValue: $0) != nil }) ? ids : nil
         }
     }
 
@@ -167,7 +191,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         )
     }
 
-    @State private var documents = StudioDocuments()
+    @State private var documents = StudioDocuments.shared
     @State private var layout = Self.studioLayout()
     @State private var narrow = false
 
@@ -181,6 +205,29 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
         .rows(.automatic, .fill)
         .rowSpacing(8)
+        // A link the window could not open beside this one: its notes show here.
+        .onChanged(documents.linked) {
+            guard !documents.linked.isEmpty else { return }
+            show(documents.linked)
+            documents.linked = []
+        }
+    }
+
+    /// Shows the notes a link names in this window: an opening the editors show is chosen, one placed elsewhere or
+    /// nowhere joins the editors, and a note open nowhere opens there.
+    private func show(_ notes: [Int]) {
+        guard let editors = layout.region(named: "editors"), let group = layout.activeGroup(for: .document)
+            ?? layout.groups(in: editors).first else { return }
+        for note in notes {
+            let item = StudioItem.source(note)
+            if let shown = layout.groups(in: editors).flatMap({ layout.tabs(in: $0) }).first(where: { $0.item == item }) {
+                try? layout.select(shown.id)
+            } else if let opened = layout.openTabs.first(where: { $0.item == item }) {
+                try? layout.move(.tab(opened.id), to: .group(group))
+            } else {
+                _ = try? layout.open(item, at: .group(group))
+            }
+        }
     }
 
     /// The editor's panels, with a tool and a choice for each panel's header.
@@ -222,6 +269,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 Button("Open Files").onClicked { try layout.open(.tool(.files), at: .group(group.id)) }
             }
         }
+        .externalAddress { StudioLink.address(of: $0) }
         .onCloseRequested { request in
             // A note with words not saved stays open; Save, and it closes.
             request.items.allSatisfy { item in
@@ -234,6 +282,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. A note with words not yet saved does not close until you save it.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. A note with words not yet saved does not close until you save it. Open separately opens a note in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows it here.")
     }
 }

@@ -4614,6 +4614,11 @@ enum Listings {
             static let colors = WindowKind("gallery.colors")
         }
 
+        extension WindowKind where Value == String {
+            /// A window of notes opened on their own, by the canonical link naming them.
+            static let studioNotes = WindowKind("gallery.studio")
+        }
+
         extension WindowKind where Value == Int {
             /// A window per swatch number - one kind, a window for each value.
             static let swatch = WindowKind("gallery.swatch")
@@ -4996,6 +5001,22 @@ enum Listings {
                 return id.isEmpty ? nil : String(id)
             }
 
+            /// The link opening the notes `keys` - `s-17` - on their own: the Gallery's scheme, or a fragment on the Web.
+            static func studio(_ keys: [String]) -> String {
+                #if WEB
+                "#studio/" + keys.joined(separator: ",")
+                #else
+                "stateui-gallery://studio/" + keys.joined(separator: ",")
+                #endif
+            }
+
+            /// The note keys a studio link names, in its order; nil for a link of anything else.
+            static func studioKeys(in address: String) -> [String]? {
+                guard let range = address.firstRange(of: "studio/") else { return nil }
+                let keys = address[range.upperBound...].prefix { $0 != "?" && $0 != "#" }.split(separator: ",").map(String.init)
+                return keys.isEmpty ? nil : keys
+            }
+
             /// The link to the sample `id`: the Gallery's own scheme, or a fragment of the page on the Web.
             static func sample(_ id: String) -> String {
                 #if WEB
@@ -5044,6 +5065,8 @@ enum Listings {
                 Window(.debugInspector) { DebugInspector() }
 
                 WindowGroup(.swatch) { number in SwatchPage(number: number) }
+
+                WindowGroup(.studioNotes) { address in StudioWindowPage(address: address.wrappedValue) }
             }
         }
         """#,
@@ -8146,7 +8169,19 @@ enum Listings {
         // A link the application is asked to open, given to this window: the
         // window shows the sample it names - its own navigation, as every
         // gallery window moves on its own.
-        .onLinkOpened { nav.follow(link: $0, in: catalog) }
+        .onLinkOpened(policy: .waitForPrevious) { address in
+            // Notes opened on their own: a window of their own, else this window's notes page shows them.
+            if let notes = StudioDomainSample.StudioLink.notes(in: address) {
+                do {
+                    try await application.openWindow(.studioNotes, value: GalleryLink.studio(notes.map { "s-\($0)" }))
+                } catch WindowError.unsupported {
+                    StudioDomainSample.StudioDocuments.shared.linked = notes
+                    nav.follow(link: GalleryLink.sample(StudioDomainSample.id), in: catalog)
+                } catch {}
+                return
+            }
+            nav.follow(link: address, in: catalog)
+        }
         """#,
         "MainPage.look": #"""
         // Sources/Gallery/MainPage.swift
@@ -12980,9 +13015,15 @@ enum Listings {
             func save() { savedText = text }
         }
 
-        /// The notes the editor knows, by key.
+        /// The notes the editor knows, by key - one set the gallery's windows share, so a note opened on its own edits
+        /// the same words.
         @MainActor
         final class StudioDocuments {
+            static let shared = StudioDocuments()
+
+            /// The notes a link asked a window to show where no window opens beside it.
+            @State var linked: [Int] = []
+
             private let files: [StudioFile: StudioDocument] = [
                 .readme: StudioDocument("# Studio\nNotes for the panel layout."),
                 .todo: StudioDocument("- Check the panel layout"),
@@ -13017,6 +13058,24 @@ enum Listings {
                     }
                     .verticalAlignment(.center)
                 }
+            }
+        }
+
+        /// The link that opens notes on their own - `s-17` for README.md - and the notes a link names.
+        enum StudioLink {
+            static func address(of selection: SplitSelection<StudioItem>) -> String? {
+                let keys = selection.tabs.compactMap { tab -> String? in
+                    if case .source(let id) = tab.item { return "s-\(id)" }
+                    return nil
+                }
+                // A tool has no address: a selection holding one opens nothing elsewhere.
+                return keys.count == selection.tabs.count ? GalleryLink.studio(keys) : nil
+            }
+
+            static func notes(in address: String) -> [Int]? {
+                guard let keys = GalleryLink.studioKeys(in: address) else { return nil }
+                let ids = keys.compactMap { key in key.hasPrefix("s-") ? Int(key.dropFirst(2)) : nil }
+                return ids.count == keys.count && ids.allSatisfy({ StudioFile(rawValue: $0) != nil }) ? ids : nil
             }
         }
 
@@ -13073,7 +13132,7 @@ enum Listings {
             )
         }
 
-        @State private var documents = StudioDocuments()
+        @State private var documents = StudioDocuments.shared
         @State private var layout = Self.studioLayout()
         @State private var narrow = false
 
@@ -13086,6 +13145,29 @@ enum Listings {
                     .gridRow(1)
             }
             .rows(.automatic, .fill)
+            // A link the window could not open beside this one: its notes show here.
+            .onChanged(documents.linked) {
+                guard !documents.linked.isEmpty else { return }
+                show(documents.linked)
+                documents.linked = []
+            }
+        }
+
+        /// Shows the notes a link names in this window: an opening the editors show is chosen, one placed elsewhere or
+        /// nowhere joins the editors, and a note open nowhere opens there.
+        private func show(_ notes: [Int]) {
+            guard let editors = layout.region(named: "editors"), let group = layout.activeGroup(for: .document)
+                ?? layout.groups(in: editors).first else { return }
+            for note in notes {
+                let item = StudioItem.source(note)
+                if let shown = layout.groups(in: editors).flatMap({ layout.tabs(in: $0) }).first(where: { $0.item == item }) {
+                    try? layout.select(shown.id)
+                } else if let opened = layout.openTabs.first(where: { $0.item == item }) {
+                    try? layout.move(.tab(opened.id), to: .group(group))
+                } else {
+                    _ = try? layout.open(item, at: .group(group))
+                }
+            }
         }
 
         /// The editor's panels, with a tool and a choice for each panel's header.
@@ -13127,6 +13209,7 @@ enum Listings {
                     Button("Open Files").onClicked { try layout.open(.tool(.files), at: .group(group.id)) }
                 }
             }
+            .externalAddress { StudioLink.address(of: $0) }
             .onCloseRequested { request in
                 // A note with words not saved stays open; Save, and it closes.
                 request.items.allSatisfy { item in

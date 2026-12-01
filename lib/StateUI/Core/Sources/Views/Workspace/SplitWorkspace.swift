@@ -19,6 +19,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     // State first. Design: docs/design/views/composition.md#state-declared-first
     @State private var memory = SplitWorkspaceMemory()
     @State private var dropping: SplitDrop?
+    @Environment(\.application) private var application
     private let layout: Binding<SplitLayout<Item>>
     private let tab: @MainActor (SplitTabContext<Item>) -> SplitTab<Content>
     private var shape: @MainActor () -> BoxShape = { .rectangle }
@@ -27,6 +28,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     private var empty: (@MainActor (SplitGroupContext<Item>) -> [Node])?
     private var tools: (@MainActor (SplitGroupContext<Item>) -> [Node])?
     private var closePolicy: (@MainActor (SplitCloseRequest<Item>) async -> Bool)?
+    private var address: (@MainActor (SplitSelection<Item>) -> String?)?
 
     /// A workspace presenting the layout in `state`, which describes each opening's tab and content with `tab`.
     public init(_ state: Binding<SplitLayout<Item>>,
@@ -117,6 +119,19 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         return copy
     }
 
+    /// The address that opens a tab's or a panel's items elsewhere - another window, another application - which
+    /// each panel's `…` menu offers as Open separately; nil where a selection has none. Opening it leaves the tab, its
+    /// identity and its unsaved words where they are: what the address opens makes openings of its own.
+    ///
+    ///     .externalAddress { selection in
+    ///         selection.single.map { "notes://note/\($0.number)" }
+    ///     }
+    public func externalAddress(_ make: @escaping @MainActor (SplitSelection<Item>) -> String?) -> Self {
+        var copy = self
+        copy.address = make
+        return copy
+    }
+
     /// Asks `policy` before the user's close of `source` takes `binding`'s layout; the answer closes only what still
     /// stands as it was asked about. Design: docs/design/core/workspace.md#a-close-asked
     private static func requestClose(_ source: SplitSource, in binding: Binding<SplitLayout<Item>>,
@@ -141,10 +156,13 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         memory.show(model.allGroups.compactMap { model.selected(in: $0) }, open: Set(model.tabOrder))
         let places = SplitWorkspacePlaces(
             model: model, tab: tab, shape: shape(), thickness: thickness(), appearance: appearance, empty: empty,
-            tools: tools, shown: memory.shown, dropping: dropping,
-            perform: { [closePolicy] action in
+            tools: tools, address: address, shown: memory.shown, dropping: dropping,
+            perform: { [closePolicy, application] action in
                 if case .close(let source) = action {
                     Self.requestClose(source, in: binding, policy: closePolicy)
+                } else if case .openSeparately(let address) = action {
+                    // The platform opens it; whatever it answers, the source stands as it was.
+                    Task { @MainActor in _ = try? await application.launch(address) }
                 } else {
                     _ = try? binding.editSplitLayout(origin: .user) { try action.apply(to: &$0) }
                 }

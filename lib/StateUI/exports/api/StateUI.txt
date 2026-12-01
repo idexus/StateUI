@@ -10197,6 +10197,7 @@ swift.method SplitWorkspace.engine(following:_:priority:_:): @MainActor func eng
 swift.method SplitWorkspace.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
 swift.method SplitWorkspace.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
 swift.method SplitWorkspace.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method SplitWorkspace.externalAddress(_:): @MainActor func externalAddress(_ make: @escaping @MainActor @Sendable (SplitSelection<Item>) -> String?) -> SplitWorkspace<Item, Content>
 swift.method SplitWorkspace.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitWorkspace.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitWorkspace.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -13570,6 +13571,9 @@ swift.property SplitLayoutArchive.lastNode: var lastNode: UInt64
 swift.property SplitLayoutArchive.lastTab: var lastTab: UInt64
 swift.property SplitLayoutArchive.openings: var openings: [SplitLayoutArchive<Item>.Opening]
 swift.property SplitLayoutArchive.version: var version: Int
+swift.property SplitSelection.single: var single: Item? { get }
+swift.property SplitSelection.source: let source: SplitSource
+swift.property SplitSelection.tabs: let tabs: [SplitTabContext<Item>]
 swift.property SplitTabContext.groupID: let groupID: SplitNodeID?
 swift.property SplitTabContext.id: let id: SplitTabID
 swift.property SplitTabContext.item: let item: Item
@@ -13804,6 +13808,7 @@ swift.struct SplitLayoutArchive: struct SplitLayoutArchive<Item> where Item : Sp
 swift.struct SplitNodeID: struct SplitNodeID
 swift.struct SplitRegionID: struct SplitRegionID
 swift.struct SplitRegions: struct SplitRegions<Item> where Item : SplitItem
+swift.struct SplitSelection: struct SplitSelection<Item> where Item : SplitItem
 swift.struct SplitTab: struct SplitTab<Content> where Content : Views
 swift.struct SplitTabContext: struct SplitTabContext<Item> where Item : SplitItem
 swift.struct SplitTabID: struct SplitTabID

@@ -117,7 +117,19 @@ struct MainPage: View {
         // A link the application is asked to open, given to this window: the
         // window shows the sample it names - its own navigation, as every
         // gallery window moves on its own.
-        .onLinkOpened { nav.follow(link: $0, in: catalog) }
+        .onLinkOpened(policy: .waitForPrevious) { address in
+            // Notes opened on their own: a window of their own, else this window's notes page shows them.
+            if let notes = StudioDomainSample.StudioLink.notes(in: address) {
+                do {
+                    try await application.openWindow(.studioNotes, value: GalleryLink.studio(notes.map { "s-\($0)" }))
+                } catch WindowError.unsupported {
+                    StudioDomainSample.StudioDocuments.shared.linked = notes
+                    nav.follow(link: GalleryLink.sample(StudioDomainSample.id), in: catalog)
+                } catch {}
+                return
+            }
+            nav.follow(link: address, in: catalog)
+        }
         // listing: end
         // listing: MainPage.overlays
         // The window's notice, over every page while the gallery says so.

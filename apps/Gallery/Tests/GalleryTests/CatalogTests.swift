@@ -1210,15 +1210,15 @@ final class CatalogTests: XCTestCase {
 
     /// The galleries are a SCENE: gallery windows, as many as are opened - what
     /// launch and *File ▸ New Window* open - and beside them the Fonts and
-    /// Colors windows and the inspector, one of each, and a swatch window per
-    /// number.
+    /// Colors windows and the inspector, one of each, a swatch window per
+    /// number and a window per set of notes opened on their own.
     func testTheGalleriesAreASceneWithTheirToolsBeside() {
         let windows = GalleryScene().declaredWindows.declared
 
         let (fonts, colors, inspector) = (WindowKind.fonts.key, WindowKind.colors.key, WindowKind.debugInspector.key)
-        XCTAssertEqual(windows.map(\.kind), [nil, fonts, colors, inspector, WindowKind.swatch.key])
+        XCTAssertEqual(windows.map(\.kind), [nil, fonts, colors, inspector, WindowKind.swatch.key, WindowKind.studioNotes.key])
         XCTAssertEqual(windows.filter(\.single).compactMap(\.kind), [fonts, colors, inspector])
-        XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.kind), [WindowKind.swatch.key])
+        XCTAssertEqual(windows.filter { $0.valueType != nil }.compactMap(\.kind), [WindowKind.swatch.key, WindowKind.studioNotes.key])
         XCTAssertEqual(windows.first?.page(nil, nil).composed?.viewType.name, String(reflecting: GalleryWindow.self))
     }
 

@@ -13,6 +13,7 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
     let appearance: (@MainActor (SplitDividerContext) -> [Node])?
     let empty: (@MainActor (SplitGroupContext<Item>) -> [Node])?
     let tools: (@MainActor (SplitGroupContext<Item>) -> [Node])?
+    let address: (@MainActor (SplitSelection<Item>) -> String?)?
     let shown: Set<SplitTabID>
     let dropping: SplitDrop?
     let perform: @MainActor (SplitWorkspaceAction) -> Void
@@ -94,6 +95,15 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             var commands: [(title: String, action: SplitWorkspaceAction)] = [
                 (words.splitRight, .split(group, toward: .end)), (words.splitDown, .split(group, toward: .bottom)),
             ]
+            // An address is made as the menu is: where none is, the tab only stays.
+            if let address, let selected = model.selected(in: group) {
+                if let made = model.selection(of: .tab(selected)).flatMap(address) {
+                    commands.append((words.openSeparately, .openSeparately(made)))
+                }
+                if model.tabIDs(in: group).count > 1, let made = model.selection(of: .node(group)).flatMap(address) {
+                    commands.append((words.openPanelSeparately, .openSeparately(made)))
+                }
+            }
             if let selected = model.selected(in: group) {
                 commands.append((words.closeTab, .close(.tab(selected))))
                 commands.append((words.closePanel, .close(.node(group))))

@@ -32,7 +32,8 @@ extension LibraryWords {
             file: "File", newWindow: "New Window", edit: "Edit", window: "Window", minimize: "Minimize",
             bringAllToFront: "Bring All to Front", quit: "Quit"),
         file: FileWords(untitled: "Untitled"),
-        workspace: WorkspaceWords(panelMenu: "Panel menu", selected: "Selected", splitRight: "Split right", splitDown: "Split down", closeTab: "Close tab", closePanel: "Close panel",
+        workspace: WorkspaceWords(panelMenu: "Panel menu", selected: "Selected", splitRight: "Split right", splitDown: "Split down", closeTab: "Close tab", closePanel: "Close panel", openSeparately: "Open separately",
+                                  openPanelSeparately: "Open panel separately",
                                   moveTabTo: "Move tab to", movePanelTo: "Move panel to", groups: "Panels", panel: "Panel",
                                   tabPosition: "{position} of {count}"))
 }
