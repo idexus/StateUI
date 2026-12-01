@@ -23,6 +23,7 @@ final class AndroidTextInputViewTests: XCTestCase {
     static var allTests: [(String, (AndroidTextInputViewTests) -> () throws -> Void)] {
         [
             ("testEachKeystrokeReachesTheStateAndStaysTyped", testEachKeystrokeReachesTheStateAndStaysTyped),
+            ("testAnOutlineNoughtWideTakesTheThemesFrameAway", testAnOutlineNoughtWideTakesTheThemesFrameAway),
             ("testAnEditorPlacedTallerKeepsNoScrollItsWordsDoNotLeave", testAnEditorPlacedTallerKeepsNoScrollItsWordsDoNotLeave),
             ("testAnEditorThatDoesNotGrowShowsEveryLineItsRoomHolds", testAnEditorThatDoesNotGrowShowsEveryLineItsRoomHolds),
             ("testAnEditInTheMiddleKeepsTheUsersCaret", testAnEditInTheMiddleKeepsTheUsersCaret),
@@ -414,6 +415,24 @@ final class AndroidTextInputViewTests: XCTestCase {
             // InputType: TEXT 0x1, NUMBER 0x2; EMAIL 0x20, PASSWORD 0x80; CAP_SENTENCES 0x4000, AUTO_CORRECT 0x8000,
             // NO_SUGGESTIONS 0x80000; a number's DECIMAL 0x2000.
             XCTAssertEqual(types.map { String($0, radix: 16) }, ["80001", "8021", "c001", "2002", "81"])
+        }
+    }
+
+    /// An outline nought wide is none at all: a shape of the host's own, with no outline, stands in place of the
+    /// theme's frame; a field nothing outlines keeps the theme's.
+    func testAnOutlineNoughtWideTakesTheThemesFrameAway() throws {
+        try onMainActor {
+            let words = State(wrappedValue: "")
+            let host = AndroidRuntime.running {
+                VStack {
+                    TextField(words.projectedValue)
+                    TextField(words.projectedValue).lineWidth(0)
+                }
+            }
+            let fields = host.views(AndroidTextInputView.self)
+            XCTAssertEqual(fields.count, 2)
+            XCTAssertNil(fields.first?.drawnOutline, "the theme's own")
+            XCTAssertEqual(fields.last?.drawnOutline?.width, 0, "a shape with no outline in its place")
         }
     }
 }

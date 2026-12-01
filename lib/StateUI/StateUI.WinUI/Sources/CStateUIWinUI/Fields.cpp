@@ -346,6 +346,11 @@ extern "C" void stateui_winui_field_set_outline(
         if (outline) {
             control.BorderBrush(outline);
             control.BorderThickness({lineWidth, lineWidth, lineWidth, lineWidth});
+        } else if (lineWidth >= 0) {
+            // An outline nought wide is none, the template's neither: in every state, a focused field's thicker one too.
+            outline = xaml::Media::SolidColorBrush(winrt::Windows::UI::Color{0, 0, 0, 0});
+            control.BorderBrush(outline);
+            control.BorderThickness({0, 0, 0, 0});
         } else {
             control.ClearValue(controls::Control::BorderBrushProperty());
             control.ClearValue(controls::Control::BorderThicknessProperty());

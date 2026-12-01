@@ -40,7 +40,8 @@ class WinUITextInputView: WinUIView {
     func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let outlined = shape.map(BoxArithmetic.outline)
         let outline = WinUIBrush(stroke)
-        let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
+        let width = BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
+            ? -1 : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         let rounds = outlined.map { $0 != .rectangle } ?? false
         paint(.look, followsSize: outline.followsSize || rounds) { [weak self] size in
             guard let handle = self?.handle else { return }

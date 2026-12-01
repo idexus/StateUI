@@ -14,14 +14,16 @@ final class AppKitFieldOutline {
     private(set) var stroke: NSColor?
     private(set) var width: CGFloat = 0
     private(set) var shape: BoxShape?
+    private var noFrame = false
 
-    /// Whether the tree outlines or shapes the field, its bezel stepping aside.
-    var isDrawn: Bool { stroke != nil || shape != nil }
+    /// Whether the tree outlines or shapes the field, or says it has no outline at all, its bezel stepping aside.
+    var isDrawn: Bool { stroke != nil || shape != nil || noFrame }
 
     /// Takes what the tree says of the outline, by the host layer's reading of it (`BoxArithmetic`).
     func set(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         self.stroke = HostBrush(stroke).firstColor.flatMap(nsColor)
         width = CGFloat(BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth))
+        noFrame = !BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
         self.shape = shape.map(BoxArithmetic.outline)
     }
 

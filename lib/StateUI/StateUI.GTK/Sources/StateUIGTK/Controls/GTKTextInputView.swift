@@ -73,7 +73,8 @@ extension GTKTextInputView {
     func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let drawn = GTKStyleSheet.box(
             fill: nil, stroke: stroke.flatMap { GTKBrush($0).firstColor },
-            lineWidth: stroke == nil ? nil : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth),
+            lineWidth: BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
+                ? nil : BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth),
             shape: shape.map(BoxArithmetic.outline))
         swapClass(&outlineClass, to: drawn)
     }

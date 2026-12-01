@@ -312,6 +312,17 @@ final class AppKitTextFieldViewTests: XCTestCase {
             selectionLength: nil,
             writeSelection: false)
     }
+
+    /// An outline nought wide is none at all: the bezel steps aside, as for an outline drawn; a field nothing
+    /// outlines keeps it.
+    @MainActor
+    func testAnOutlineNoughtWideTakesTheBezelAway() {
+        let plain = AppKitTextFieldView(), own = AppKitTextFieldView()
+        plain.setOutline(stroke: nil, lineWidth: 0, shape: nil)
+        own.setOutline(stroke: nil, lineWidth: nil, shape: nil)
+        XCTAssertFalse(plain.textField.isBezeled, "no frame")
+        XCTAssertTrue(own.textField.isBezeled, "the platform's own")
+    }
 }
 
 #endif

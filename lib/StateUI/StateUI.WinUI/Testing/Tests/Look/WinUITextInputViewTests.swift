@@ -98,4 +98,22 @@ final class WinUITextInputViewTests: XCTestCase {
         guard let first = drawn.min(), let last = drawn.max() else { return nil }
         return first...last
     }
+
+    /// An outline nought wide is none at all, the template's frame neither; a field nothing outlines keeps WinUI's.
+    func testAnOutlineNoughtWideTakesWinUIsOwnFrameAway() {
+        onUIThread {
+            let words = State(wrappedValue: "")
+            let host = WinUIRuntime.running {
+                VStack {
+                    TextField(words.projectedValue).width(120).horizontalAlignment(.start)
+                    TextField(words.projectedValue).lineWidth(0).width(120).horizontalAlignment(.start)
+                }
+            }
+            let fields = host.views(WinUITextFieldView.self)
+            let thickness = { (view: WinUIView) in WinUIStrings.read { stateui_winui_read(view.handle, "borderThickness", $0, $1) } }
+            host.settle { fields.count == 2 && thickness(fields[1]).hasPrefix("0") }
+            XCTAssertTrue(thickness(fields[1]).hasPrefix("0"), "no frame: \(thickness(fields[1]))")
+            XCTAssertFalse(thickness(fields[0]).hasPrefix("0"), "WinUI's own: \(thickness(fields[0]))")
+        }
+    }
 }

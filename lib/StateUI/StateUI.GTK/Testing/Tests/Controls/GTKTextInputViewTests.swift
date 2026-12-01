@@ -337,6 +337,23 @@ final class GTKTextInputViewTests: XCTestCase {
         }
     }
 
+
+    /// An outline nought wide is none at all, the theme's border neither; a field nothing outlines keeps the theme's.
+    func testAnOutlineNoughtWideTakesTheThemesBorderAway() throws {
+        try onUIThread {
+            let words = State(wrappedValue: "")
+            let host = GTKRuntime.running {
+                VStack {
+                    TextField(words.projectedValue)
+                    TextField(words.projectedValue).lineWidth(0)
+                }
+            }
+            let fields = host.views(GTKTextFieldView.self)
+            XCTAssertEqual(fields.count, 2)
+            XCTAssertEqual(gtk_widget_has_css_class(fields[0].widget, "stateui-box-w0"), 0, "the theme's own")
+            XCTAssertNotEqual(gtk_widget_has_css_class(fields[1].widget, "stateui-box-w0"), 0, "no border")
+        }
+    }
 }
 
 private extension GTKTextFieldView {

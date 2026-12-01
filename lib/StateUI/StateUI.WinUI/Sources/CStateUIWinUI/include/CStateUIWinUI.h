@@ -1084,8 +1084,8 @@ void stateui_winui_search_set_box(StateUIObjectRef search, bool readOnly, int32_
 /// A search box's placeholder in `argb` where `colored`, else the theme's.
 void stateui_winui_search_set_placeholder_color(StateUIObjectRef search, uint32_t argb, bool colored);
 
-/// A field's outline `lineWidth` DIPs wide in every state of its own - the theme's for none - and its corners'
-/// radius, less than 0 for the theme's.
+/// A field's outline `lineWidth` DIPs wide in every state of its own - none at 0, the theme's below it - and its
+/// corners' radius, less than 0 for the theme's.
 void stateui_winui_field_set_outline(StateUIObjectRef field, StateUIBrush stroke, double lineWidth,
                                      double cornerRadius);
 

@@ -106,7 +106,8 @@ final class AndroidTextInputView: AndroidTextualView {
     }
 
     private func drawBox() {
-        guard box.stroke != nil || box.shape != .rectangle else {
+        let ownFrame = BoxArithmetic.keepsPlatformOutline(stroke: box.stroke, width: box.width)
+        guard !ownFrame || box.stroke != nil || box.shape != .rectangle else {
             drawnBox = nil
             return super.setBackground(box.fill)
         }

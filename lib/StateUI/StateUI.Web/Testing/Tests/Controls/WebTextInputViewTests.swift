@@ -18,4 +18,14 @@ final class WebTextInputViewTests: XCTestCase {
         XCTAssertEqual(WebPage.attribute(of: field.node, "size"), "33", "the words typed")
         XCTAssertEqual(WebPage.attribute(of: field.node, "class"), "stateui-field", "sized by its content where it can be")
     }
+
+    /// An outline nought wide is none at all, the page's own frame neither; a field nothing outlines keeps it.
+    func testAnOutlineNoughtWideTakesThePagesFrameAway() {
+        let plain = WebTextInputView(.field), own = WebTextInputView(.field)
+        defer { plain.release(); own.release() }
+        plain.setOutline(stroke: nil, lineWidth: 0, shape: nil)
+        own.setOutline(stroke: nil, lineWidth: nil, shape: nil)
+        XCTAssertEqual(WebPage.style(of: plain.node, "border"), "none", "no frame")
+        XCTAssertEqual(WebPage.style(of: own.node, "border"), "", "the page's own")
+    }
 }

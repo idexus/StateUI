@@ -64,7 +64,8 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     func setOutline(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         let width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
         let color = WebCSS.color(HostBrush(stroke).firstColor) ?? "currentColor"
-        style("border", stroke == nil ? nil : width > 0 ? "\(WebCSS.pixels(width)!) solid \(color)" : "none")
+        let own = BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
+        style("border", own ? nil : width > 0 ? "\(WebCSS.pixels(width)!) solid \(color)" : "none")
         style("border-radius", shape == nil ? nil : WebCSS.corners(BoxArithmetic.outline(shape)) ?? "0")
     }
 

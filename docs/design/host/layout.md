@@ -706,9 +706,9 @@ a circle is one, half its side round - which a toolkit shaping a view by its
 corners alone, as glass is, cannot draw; and the
 outline is drawn one wide where the tree gives it a color and no width, and
 not at all without a color. A control's own outline - the frame a theme draws
-around a button - stands where the tree says neither a color nor a width of
-nought (`BoxArithmetic.keepsPlatformOutline`); a width of nought takes it
-away too, so a plain button stands without a frame on every host. A fill is read as the tree
+around a button or a field - stands where the tree says neither a color nor a
+width of nought (`BoxArithmetic.keepsPlatformOutline`); a width of nought takes
+it away too, so a plain button or field stands without a frame on every host. A fill is read as the tree
 sends it (`HostBrush`): a bare color is one color, a gradient's stops stand
 between 0 and 1, a gradient given no geometry runs top to bottom, or from
 the middle to the edge, and a gradient of one stop is its color, of none

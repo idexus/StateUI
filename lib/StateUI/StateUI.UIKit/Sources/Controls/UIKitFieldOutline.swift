@@ -18,13 +18,15 @@ final class UIKitFieldOutline {
     /// The frame a field on one line drew of its own before the tree outlined it, given back where it no longer does.
     private var ownBorder: UITextField.BorderStyle?
 
-    /// Whether the tree outlines or shapes the field, its own frame stepping aside.
-    var isDrawn: Bool { stroke != nil || shape != nil }
+    /// Whether the tree outlines or shapes the field, or says it has no outline at all, its own frame stepping aside.
+    var isDrawn: Bool { stroke != nil || shape != nil || noFrame }
+    private var noFrame = false
 
     /// Takes what the tree says of the outline, by the host layer's reading of it (`BoxArithmetic`).
     func set(stroke: MemberValue?, lineWidth: Double?, shape: MemberValue?) {
         self.stroke = stroke
         width = BoxArithmetic.outlineWidth(stroke: stroke, width: lineWidth)
+        noFrame = !BoxArithmetic.keepsPlatformOutline(stroke: stroke, width: lineWidth)
         self.shape = shape.map(BoxArithmetic.outline)
     }
 
