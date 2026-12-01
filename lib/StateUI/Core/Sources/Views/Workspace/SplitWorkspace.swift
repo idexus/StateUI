@@ -29,6 +29,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     private var tools: (@MainActor (SplitGroupContext<Item>) -> [Node])?
     private var closePolicy: (@MainActor (SplitCloseRequest<Item>) async -> Bool)?
     private var address: (@MainActor (SplitSelection<Item>) -> String?)?
+    private var written = WrittenOnView()
 
     /// A workspace presenting the layout in `state`, which describes each opening's tab and content with `tab`.
     public init(_ state: Binding<SplitLayout<Item>>,
@@ -198,5 +199,24 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
 
     private struct WorkspaceElement: ElementView, KeyboardElement {
         var node = Node(contract: SplitWorkspaceContract.self)
+    }
+}
+
+extension SplitWorkspace {
+    /// What every view's modifiers give back: the workspace itself, so its own modifiers come after any of theirs.
+    public typealias Modified = Self
+
+    /// The placeholder its body is built under, with what every view's modifiers wrote on it. Assigning to it does
+    /// nothing.
+    public var node: Node {
+        get { written.node(of: self) }
+        set {}
+    }
+
+    /// A copy with one more modifier written on it.
+    public func modified(_ change: (inout Node) -> Void) -> Self {
+        var copy = self
+        copy.written.write(change, on: Self.self)
+        return copy
     }
 }

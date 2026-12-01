@@ -14630,6 +14630,7 @@ swift.typealias MotionLayout.Modified: typealias Modified = MotionLayout<Items, 
 swift.typealias Point.Velocity: typealias Velocity = Point
 swift.typealias PositionDots.Modified: typealias Modified = PositionDots
 swift.typealias Rect.Velocity: typealias Velocity = Rect
+swift.typealias SplitWorkspace.Modified: typealias Modified = SplitWorkspace<Item, Content>
 swift.typealias Style: typealias Style<Target> = Styling<Target, StyleScope.Whole> where Target : StyleTarget
 swift.typealias Styling.Modified: typealias Modified = Styling<Target, Scope>
 swift.typealias Ticker.Tick: typealias Tick = @MainActor @Sendable () async -> Void

@@ -62,6 +62,23 @@ final class SplitWorkspaceTests: XCTestCase {
                        dividers.sorted { "\($0)" < "\($1)" })
     }
 
+    /// The workspace's own modifiers and every view's come in either order, as a control's do.
+    func testItsOwnModifiersAndEveryViewsComeInEitherOrder() throws {
+        let state = State(F.studio())
+        let tab: @MainActor (SplitTabContext<F.Item>) -> SplitTab<Text> = { context in
+            SplitTab("\(context.item)") { Text("\(context.item)") }
+        }
+        let after = SplitWorkspace(state.projectedValue, tab: tab).dividerThickness(4).panelToolbar { _ in Text("Tools") }
+            .height(300)
+        let before = SplitWorkspace(state.projectedValue, tab: tab).height(300).dividerThickness(4)
+            .panelToolbar { _ in Text("Tools") }.divider { _ in Rectangle() }
+        for view in [AnyView(after), AnyView(before)] {
+            let surface = try surface(in: Renders().render(VStack { view }.node))
+            XCTAssertEqual(try arrangement(of: surface).dividerThickness, 4)
+            XCTAssertEqual(surface.properties[VisualElementContract.height.token], .number(300))
+        }
+    }
+
     func testDescribingTheWorkspaceAgainWithTheSameLayoutNeitherClearsNorResendsItsArrangement() throws {
         let state = State(F.studio())
         let renders = Renders()
