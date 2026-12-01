@@ -64,7 +64,8 @@ style and its states alike.
 - A key the library's own controls ask by - a workspace panel's `…` menu
   (`.panelMenu`), its picker (`.panelPicker`), a tool of its header asking for
   no look of its own (`.panelTool`) - falls through to the library's own style
-  instead (`LibraryStyles`): plain on every host - no background at rest, a
+  instead (`LibraryStyles`): plain on every host - no frame (its line width
+  nought, whatever border the native button draws), no background at rest, a
   faint one under the pointer, a little more while pressed - until the
   application files a style under its key; the style every button of the
   application wears never reaches it. `StyleSheet.libraryKeys` lists them,

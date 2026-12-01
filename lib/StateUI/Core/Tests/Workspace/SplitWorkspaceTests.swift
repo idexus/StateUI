@@ -342,8 +342,10 @@ final class SplitWorkspaceTests: XCTestCase {
         var shown = try buttons(StyleSheet { Style<Button>().background(.purple) })
         for (name, patch) in [("menu", shown.menu), ("picker", shown.picker), ("tool", shown.tool)] {
             XCTAssertEqual(patch.properties["background"], Color.transparent.memberValue, "the \(name) is plain at rest")
+            XCTAssertEqual(patch.properties["BorderElement.lineWidth"], .number(0), "the \(name) has no frame on any platform")
         }
         XCTAssertNil(shown.native.properties["background"], "a tool asking for the platform's look keeps it")
+        XCTAssertNil(shown.native.properties["BorderElement.lineWidth"], "and its frame")
 
         shown = try buttons(StyleSheet {
             Style<Button>().background(.purple)
