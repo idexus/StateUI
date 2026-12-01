@@ -785,8 +785,8 @@ void stateui_winui_button_set_menu(StateUIObjectRef button, int64_t view, int32_
                                    int32_t const *modifiers, bool const *givesWay, int32_t count);
 
 /// A button's look: what fills it - the platform's for none, kept `underPointer` and `pressed` of its opacity under
-/// the pointer and pressed - its outline `lineWidth` DIPs wide, and its corners' radius, less than 0 for the
-/// platform's; or, `drawsOval`, an oval `width` by `height` DIPs holding its fill and its outline.
+/// the pointer and pressed - its outline `lineWidth` DIPs wide, none at 0 and the platform's below it, and its
+/// corners' radius, less than 0 for the platform's; or, `drawsOval`, an oval `width` by `height` DIPs holding its fill and its outline.
 void stateui_winui_button_set_look(StateUIObjectRef button, StateUIBrush background, StateUIBrush stroke,
                                    double lineWidth, double cornerRadius, bool drawsOval, double width,
                                    double height, double underPointer, double pressed);

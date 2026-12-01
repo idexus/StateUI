@@ -73,4 +73,10 @@
         let width = width ?? 1
         return width.isFinite ? max(0, width) : 0
     }
+
+    /// Whether the platform's own outline stands - a theme's frame around a button: where the tree says neither a
+    /// color nor a width of nought for one. A width of nought draws no outline at all, the platform's own neither.
+    public static func keepsPlatformOutline(stroke: MemberValue?, width: Double?) -> Bool {
+        stroke == nil && (width.map { $0.isFinite && $0 > 0 } ?? true)
+    }
 }

@@ -164,7 +164,7 @@ extern "C" void stateui_winui_button_set_look(
         // Under the pointer and pressed, the fill is drawn a little fainter each time, as WinUI's own buttons draw it.
         // An oval, which the button's corners cannot draw, is a brush of its own holding the outline too.
         auto faded = [&](double opacity) -> xaml::Media::Brush {
-            if (drawsOval) return oval(background, stroke, lineWidth, opacity, width, height);
+            if (drawsOval) return oval(background, stroke, std::max(0.0, lineWidth), opacity, width, height);
             auto made = brush(background);
             if (made) made.Opacity(opacity);
             return made;
@@ -183,7 +183,8 @@ extern "C" void stateui_winui_button_set_look(
         if (outline) {
             button.BorderBrush(outline);
             button.BorderThickness({lineWidth, lineWidth, lineWidth, lineWidth});
-        } else if (drawsOval) {
+        } else if (drawsOval || lineWidth >= 0) {
+            // An outline nought wide is none at all, WinUI's own neither; below nothing, the platform's own stands.
             button.BorderThickness({0, 0, 0, 0});
         } else {
             button.ClearValue(controls::Control::BorderBrushProperty());

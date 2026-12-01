@@ -213,6 +213,18 @@ final class DrawingRulesTests: XCTestCase {
         XCTAssertEqual(BoxArithmetic.outlineWidth(stroke: red, width: -2), 0)
     }
 
+    /// The platform's own outline - a theme's frame around a button - stands where the tree says neither a color nor
+    /// a width of nought for one; a width of nought draws none at all, the platform's own neither.
+    func testANoughtWidthTakesThePlatformsOwnOutlineAway() {
+        let red = Color.red.memberValue
+        XCTAssertTrue(BoxArithmetic.keepsPlatformOutline(stroke: nil, width: nil), "nothing said: the platform's own")
+        XCTAssertTrue(BoxArithmetic.keepsPlatformOutline(stroke: nil, width: 3), "a width with no color: the platform's own")
+        XCTAssertFalse(BoxArithmetic.keepsPlatformOutline(stroke: nil, width: 0), "a width of nought: none at all")
+        XCTAssertFalse(BoxArithmetic.keepsPlatformOutline(stroke: nil, width: -1), "nor one below nothing")
+        XCTAssertFalse(BoxArithmetic.keepsPlatformOutline(stroke: red, width: nil), "a color: the tree's own")
+        XCTAssertEqual(BoxArithmetic.outlineWidth(stroke: nil, width: 0), 0, "and it is drawn nought wide")
+    }
+
     /// Points are joined by lines, closed where the shape is, a point that is no number left out; dashes are
     /// stroke widths long.
     func testAShapesLinesAreItsPointsJoined() {

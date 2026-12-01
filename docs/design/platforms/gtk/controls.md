@@ -47,7 +47,8 @@ host's style sheet drawing them - the fill as its background, the outline as
 its border, the shape as its corners' radius - a capsule's wider than the
 button, which GTK cuts down to half its shorter side, an oval's half of each
 side - and
-what the tree says nothing of stays the theme's. The sheet stands above the
+what the tree says nothing of stays the theme's; an outline nought wide is
+`border: none`, whatever border a theme draws. The sheet stands above the
 theme, so its fill would stand under the pointer and pressed too: the class
 draws the fill a little fainter under the pointer and fainter again pressed,
 as the theme's own buttons answer.

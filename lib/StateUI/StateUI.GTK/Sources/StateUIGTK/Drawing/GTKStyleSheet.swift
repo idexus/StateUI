@@ -124,7 +124,7 @@ enum GTKStyleSheet {
     /// which the theme's own states would otherwise lose under it - its outline and its shape; nil where nothing is
     /// given.
     static func box(fill: GdkRGBA?, stroke: GdkRGBA?, lineWidth: Double?, shape: BoxShape?) -> String? {
-        guard fill != nil || stroke != nil || shape != nil else { return nil }
+        guard fill != nil || stroke != nil || lineWidth != nil || shape != nil else { return nil }
         var name = "stateui-box"
         var face = ""
         var corners: String?
@@ -135,6 +135,9 @@ enum GTKStyleSheet {
         if let stroke, let lineWidth {
             name += "-s" + hex(stroke) + "-w" + named(lineWidth)
             face += "border: \(css(lineWidth))px solid \(css(stroke)); "
+        } else if let lineWidth {
+            name += "-w" + named(lineWidth)
+            face += "border: none; "
         }
         if let shape {
             let part: String

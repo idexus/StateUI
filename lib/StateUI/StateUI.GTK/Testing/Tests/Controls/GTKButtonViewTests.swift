@@ -118,6 +118,23 @@ final class GTKButtonViewTests: XCTestCase {
         }
     }
 
+    /// An outline nought wide is none at all, the theme's neither; a button nothing outlines keeps the theme's.
+    func testAnOutlineNoughtWideTakesTheThemesBorderAway() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Button("Own").background(.transparent)
+                    Button("Plain").background(.transparent).lineWidth(0)
+                }
+            }
+            let buttons = host.views(GTKButtonView.self)
+            XCTAssertEqual(buttons.count, 2)
+            let (own, plain) = (try XCTUnwrap(buttons.first), try XCTUnwrap(buttons.last))
+            XCTAssertNotEqual(gtk_widget_has_css_class(plain.widget, "stateui-box-fFFFFFF00-w0"), 0, "no border")
+            XCTAssertNotEqual(gtk_widget_has_css_class(own.widget, "stateui-box-fFFFFFF00"), 0, "the theme's")
+        }
+    }
+
     /// A button opening a menu and a split button wear their box as one face: the fill from edge to edge, no button
     /// of the theme's standing inside it.
     func testAMenuButtonsBoxIsOneFace() {

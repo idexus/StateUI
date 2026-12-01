@@ -177,6 +177,23 @@ final class WinUIButtonViewTests: XCTestCase {
         }
     }
 
+    /// An outline nought wide is none at all, WinUI's own frame neither; a button nothing outlines keeps WinUI's.
+    func testAnOutlineNoughtWideTakesWinUIsOwnFrameAway() {
+        onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Button("Own").background(.transparent).width(120).height(40).horizontalAlignment(.start)
+                    Button("Plain").background(.transparent).lineWidth(0).width(120).height(40).horizontalAlignment(.start)
+                }
+            }
+            let buttons = host.views(WinUIButtonView.self)
+            let (own, plain) = (buttons[0], buttons[1])
+            host.settle { Self.read(plain, "borderThickness").hasPrefix("0") }
+            XCTAssertTrue(Self.read(plain, "borderThickness").hasPrefix("0"), Self.read(plain, "borderThickness"))
+            XCTAssertFalse(Self.read(own, "borderThickness").hasPrefix("0"), "WinUI's own: \(Self.read(own, "borderThickness"))")
+        }
+    }
+
     @MainActor private static func read(_ view: WinUIView, _ what: String) -> String {
         WinUIStrings.read { stateui_winui_read(view.handle, what, $0, $1) }
     }

@@ -72,7 +72,9 @@ accent is ([a control's accent](#a-controls-accent)): its template reads
 them as it is applied, so a color that comes or goes has its theme read
 again, and a button whose style leaves - the colors, the outline, the room -
 stands as one that never wore it. The room the tree says nothing of is the
-template's own padding, not none.
+template's own padding, not none. An outline the tree says nothing of is the
+template's own border too; an outline nought wide is none, its
+`BorderThickness` nought over the template's.
 
 A role draws where the tree draws nothing of its own ([a button's
 role](../../host/layout.md#a-buttons-role)): the main action wears WinUI's
