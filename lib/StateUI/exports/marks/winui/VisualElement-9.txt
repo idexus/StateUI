@@ -1,4 +1,4 @@
-# revision 36.4
+# revision 37.5
 Button.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Canvas.accessibilityPresence: ✅
 Canvas.isVisible: ✅
@@ -55,10 +55,11 @@ Spacer.accessibilityHint: ✅
 Spacer.translationX: ✅
 Spinner.scale: ✅
 Spinner.zIndex: ✅
-SplitView.ignoresInput: ✅
-SplitView.rotation: ✅
-Stack.accessibilityLabel: ✅
-Stack.scaleY: ✅
+SplitView.accessibilityLabel: ✅
+SplitView.scaleY: ✅
+SplitWorkspace.ignoresInput: ✅
+SplitWorkspace.rotation: ✅
+Stack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Stepper.tooltip: ✅
 Surface.accessibilityRole: ✅
 Surface.translationY: ✅
@@ -73,7 +74,7 @@ TextEditor.zIndex: ✅
 TextField.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 TimePicker.isVisible: ✅
-WebView.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-WebView.accessibilityActions: – UI Automation offers no action of an application's own words.
-ZStack.accessibilityPresence: ✅
-ZStack.opacity: ✅
+WebView.accessibilityPresence: ✅
+WebView.opacity: ✅
+ZStack.layoutFrame: ✅
+ZStack.rotationX: ✓ read rotationX of ZStack: the host's own tip, checked against the projection it laid on the element

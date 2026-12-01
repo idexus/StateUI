@@ -1,4 +1,4 @@
-# revision 36.4
+# revision 37.5
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.pivotY: ✅
@@ -48,10 +48,12 @@ Spacer.height: ✅
 Spacer.layoutDirection: ✓ read layoutDirection of Spacer: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Spacer.width: ✅
 Spinner.accessibilityHeading: ✅
-SplitView.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-SplitView.accessibilityActions: – UI Automation offers no action of an application's own words.
-Stack.accessibilityPresence: ✅
-Stack.opacity: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.opacity: ✅
+SplitWorkspace.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+SplitWorkspace.accessibilityActions: – UI Automation offers no action of an application's own words.
+Stack.layoutFrame: ✅
+Stack.rotationX: ✓ read rotationX of Stack: the host's own tip, checked against the projection it laid on the element
 Stepper.presentationFrame: ✅
 Stepper.rotationY: ✓ read rotationY of Stepper: the host's own tip, checked against the projection it laid on the element
 Surface.maximumHeight: ✅
@@ -70,7 +72,6 @@ TextField.maximumWidth: ✅
 TextField.pivotY: ✅
 TimePicker.accessibilityHeading: ✅
 TimePicker.scaleX: ✅
-WebView.ignoresInput: ✅
-WebView.rotation: ✅
-ZStack.accessibilityLabel: ✅
-ZStack.scaleY: ✅
+WebView.accessibilityLabel: ✅
+WebView.scaleY: ✅
+ZStack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.

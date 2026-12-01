@@ -1,4 +1,4 @@
-# revision 10.1
+# revision 11.1
 Button.keyPressed: ✅
 Button.keysTaken: ✅
 CheckBox.keyPressed: ✅
@@ -27,6 +27,8 @@ SplitDivider.keyPressed: ✅
 SplitDivider.keysTaken: ✅
 SplitView.keyPressed: ✅
 SplitView.keysTaken: ✅
+SplitWorkspace.keyPressed: ✅
+SplitWorkspace.keysTaken: ✅
 Stack.keyPressed: ✅
 Stack.keysTaken: ✅
 Stepper.keyPressed: ✅

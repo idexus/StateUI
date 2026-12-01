@@ -1,4 +1,4 @@
-# revision 55.2
+# revision 56.3
 Button.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Button.transition: ✅
 Canvas.dismissed: ✓ pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent
@@ -35,7 +35,6 @@ MotionLayout.layoutFrameChanged: ✅
 MotionLayout.pointerMoved: ✓ hover on MotionLayout: the relay's report of the pointer handed to the host, no pointer sent
 MotionLayout.pointerPressed: ✓ hover on MotionLayout: the relay's report of the pointer handed to the host, no pointer sent
 MotionLayout.pointerReleased: ✓ hover on MotionLayout: the relay's report of the pointer handed to the host, no pointer sent
-MotionLayout.transitionID: ✅
 MotionLayout.verticalAlignment: ✅
 Path.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Path.transitionScope: ✅
@@ -72,14 +71,16 @@ Spinner.gridColumn: ✅
 Spinner.gridRow: ✅
 Spinner.layoutFrameChanged: ✅
 Spinner.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-SplitView.horizontalAlignment: ✅
 SplitView.layoutFrameChanged: ✅
-SplitView.pointerMoved: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
-SplitView.pointerPressed: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
-SplitView.pointerReleased: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
-SplitView.verticalAlignment: ✅
-Stack.layoutFrameChanged: ✅
-Stack.tapped: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
+SplitView.tapped: ✓ pressDown on SplitView: the relay's report of the press handed to the host, no pointer sent
+SplitView.transitionID: ✅
+SplitWorkspace.horizontalAlignment: ✅
+SplitWorkspace.layoutFrameChanged: ✅
+SplitWorkspace.pointerMoved: ✓ hover on SplitWorkspace: the relay's report of the pointer handed to the host, no pointer sent
+SplitWorkspace.pointerPressed: ✓ hover on SplitWorkspace: the relay's report of the pointer handed to the host, no pointer sent
+SplitWorkspace.pointerReleased: ✓ hover on SplitWorkspace: the relay's report of the pointer handed to the host, no pointer sent
+SplitWorkspace.verticalAlignment: ✅
+Stack.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Stepper.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Stepper.transitionScope: ✅
 Surface.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
@@ -96,6 +97,8 @@ TextEditor.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports t
 TextField.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 TextField.transition: ✅
 TimePicker.dismissed: ✓ pressDown on TimePicker: the relay's report of the press handed to the host, no pointer sent
-WebView.interaction: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
-ZStack.pinchUpdated: ✓ pinch on ZStack: the relay's report of the manipulation handed to the host, no touch sent
-ZStack.presentationFrameChanged: ✅
+WebView.pinchUpdated: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
+WebView.presentationFrameChanged: ✅
+ZStack.layoutBody: ✅
+ZStack.splitLength: ✅
+ZStack.tapped: ✓ pressDown on ZStack: the relay's report of the press handed to the host, no pointer sent

@@ -1,4 +1,4 @@
-# revision 36.4
+# revision 37.5
 Button.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Canvas.height: ✅
 Canvas.layoutDirection: ✓ read layoutDirection of Canvas: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
@@ -54,10 +54,11 @@ Slider.zIndex: ✅
 Spacer.accessibilityValue: ✅
 Spinner.accessibilityLabel: ✅
 Spinner.scaleY: ✅
-SplitView.presentationFrame: ✅
-SplitView.rotationY: ✓ read rotationY of SplitView: the host's own tip, checked against the projection it laid on the element
-Stack.accessibilityRole: ✅
-Stack.translationY: ✅
+SplitView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+SplitView.translationY: ✅
+SplitWorkspace.presentationFrame: ✅
+SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own tip, checked against the projection it laid on the element
+Stack.accessibilityHeading: ✅
 Stepper.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Stepper.isVisible: ✅
 Surface.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
@@ -71,9 +72,10 @@ TextField.accessibilityAdjusted: – UI Automation steps a range by its numbers,
 TimePicker.height: ✅
 TimePicker.layoutDirection: ✅
 TimePicker.width: ✅
-WebView.tooltip: ✅
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.minimumHeight: ✅
-ZStack.minimumWidth: ✅
-ZStack.pivotX: ✅
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.minimumHeight: ✅
+WebView.minimumWidth: ✅
+WebView.pivotX: ✅
+ZStack.scale: ✅
+ZStack.zIndex: ✅

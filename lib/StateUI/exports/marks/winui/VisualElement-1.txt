@@ -1,4 +1,4 @@
-# revision 36.4
+# revision 37.5
 Button.ignoresInput: ✅
 Button.rotation: ✅
 Canvas.accessibilityLabel: ✅
@@ -52,10 +52,12 @@ Spacer.minimumWidth: ✅
 Spacer.pivotX: ✅
 Spinner.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Spinner.isVisible: ✅
-SplitView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Stack.height: ✅
-Stack.layoutDirection: ✓ read layoutDirection of Stack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-Stack.width: ✅
+SplitView.height: ✅
+SplitView.layoutDirection: ✅
+SplitView.width: ✅
+SplitWorkspace.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Stack.presentationFrame: ✅
+Stack.rotationY: ✓ read rotationY of Stack: the host's own tip, checked against the projection it laid on the element
 Stepper.scale: ✅
 Stepper.zIndex: ✅
 Surface.maximumHeight: ✅
@@ -70,7 +72,6 @@ TextField.ignoresInput: ✅
 TextField.rotation: ✅
 TimePicker.accessibilityLabel: ✅
 TimePicker.scaleY: ✅
-WebView.layoutFrame: ✅
-WebView.rotationX: ✓ read rotationX of WebView: the host's own tip, checked against the projection it laid on the element
-ZStack.accessibilityHint: ✅
-ZStack.translationX: ✅
+WebView.accessibilityHint: ✅
+WebView.translationX: ✅
+ZStack.tooltip: ✅
