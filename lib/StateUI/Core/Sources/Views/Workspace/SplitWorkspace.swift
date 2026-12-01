@@ -133,9 +133,11 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     }
 
     /// Asks `policy` before the user's close of `source` takes `binding`'s layout; the answer closes only what still
-    /// stands as it was asked about. Design: docs/design/core/workspace.md#a-close-asked
+    /// stands as it was asked about, while the workspace whose `memory` asked stands.
+    /// Design: docs/design/core/workspace.md#a-close-asked
     private static func requestClose(_ source: SplitSource, in binding: Binding<SplitLayout<Item>>,
-                                     policy: (@MainActor (SplitCloseRequest<Item>) async -> Bool)?) {
+                                     policy: (@MainActor (SplitCloseRequest<Item>) async -> Bool)?,
+                                     asker memory: SplitWorkspaceMemory) {
         let model = binding.wrappedValue
         guard let ticket = model.closeTicket(for: source) else { return }
         guard let policy else {
@@ -143,8 +145,8 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
             return
         }
         let request = SplitCloseRequest(source: source, tabs: ticket.tabs, items: ticket.tabs.compactMap { model.items[$0] })
-        Task { @MainActor in
-            guard await policy(request) else { return }
+        Task { @MainActor [weak memory] in
+            guard await policy(request), memory != nil else { return }
             _ = try? binding.editSplitLayout(origin: .user) { try $0.close(ticket) }
         }
     }
@@ -157,9 +159,9 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         let places = SplitWorkspacePlaces(
             model: model, tab: tab, shape: shape(), thickness: thickness(), appearance: appearance, empty: empty,
             tools: tools, address: address, shown: memory.shown, dropping: dropping,
-            perform: { [closePolicy, application] action in
+            perform: { [closePolicy, application, memory] action in
                 if case .close(let source) = action {
-                    Self.requestClose(source, in: binding, policy: closePolicy)
+                    Self.requestClose(source, in: binding, policy: closePolicy, asker: memory)
                 } else if case .openSeparately(let address) = action {
                     // The platform opens it; whatever it answers, the source stands as it was.
                     Task { @MainActor in _ = try? await application.launch(address) }

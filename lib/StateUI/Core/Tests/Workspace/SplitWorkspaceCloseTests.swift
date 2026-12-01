@@ -26,6 +26,9 @@ private final class Answer {
 final class SplitWorkspaceCloseTests: XCTestCase {
     private typealias F = SplitLayoutFixture
 
+    /// The workspaces a test chose in, standing while it runs: a workspace taken away closes nothing.
+    private var standing: [Renders] = []
+
     private typealias Policy = @MainActor (SplitCloseRequest<F.Item>) async -> Bool
 
     private func workspace(_ binding: Binding<F.Layout>, _ policy: Policy?) -> Node {
@@ -67,6 +70,7 @@ final class SplitWorkspaceCloseTests: XCTestCase {
     @discardableResult
     private func choose(_ words: String, of group: SplitNodeID, _ state: State<F.Layout>, policy: Policy?) throws -> Bool {
         let renders = Renders()
+        standing.append(renders)
         let panel = try menu(of: group, in: holder(state, policy, renders))
         let entry = try XCTUnwrap(panel.subtree.first { $0.properties[.text] == .string(words) })
         return renders.fire(try XCTUnwrap(entry.events?[ClickElementContract.clicked.token]))
@@ -197,6 +201,25 @@ final class SplitWorkspaceCloseTests: XCTestCase {
             XCTAssertTrue(asked.allSatisfy { tab in !state.wrappedValue.allGroups.contains { state.wrappedValue.tabIDs(in: $0).contains(tab) } },
                           "\(name): closed in the arrangement it was asked in too")
         }
+    }
+
+    /// A workspace taken away while its answer waits closes nothing when the yes comes: what it asked went with it.
+    func testAYesAfterTheWorkspaceLeftClosesNothing() async throws {
+        let state = State(F.studio())
+        let answer = Answer()
+        let bottom = state.wrappedValue.groups(in: state.wrappedValue.regions[1])[0]
+        let renders = Renders()
+        let shown = try holder(state, { await answer.policy($0) }, renders)
+        let entry = try XCTUnwrap(menu(of: bottom, in: shown).subtree.first { $0.properties[.text] == .string("Close tab") })
+        XCTAssertTrue(renders.fire(try XCTUnwrap(entry.events?[ClickElementContract.clicked.token])))
+        await settle()
+        XCTAssertEqual(answer.asked.count, 1, "asked")
+        renders.render(ZStack { Text("Elsewhere") }.node)
+        var writes = 0
+        state.storage.keep = { _ in writes += 1 }
+        answer.give(true)
+        await settle()
+        XCTAssertEqual(writes, 0, "the workspace left: its close went with it")
     }
 
     /// The groups the workspace shows now - a maximized panel alone, or every one - as its arrangement places them.

@@ -111,7 +111,9 @@ asks it with a `SplitCloseRequest` and waits. Nothing closes while it waits. A
 yes closes only what still stands as the ticket says - the same layout
 instance, the tab in the same group, the group holding the same tabs - in the
 arrangement it was asked in, with one write: a turn of the device meanwhile
-shows the other arrangement, which stays shown, and closes the same tabs. A tab
+shows the other arrangement, which stays shown, and closes the same tabs; a
+workspace taken away meanwhile takes its close with it, as removal revokes
+what an element began. A tab
 moved, a group grown or a layout made again or unarchived meanwhile closes
 nothing, and a no keeps everything. With no answer given, the user's close
 closes at once. A program's own `close` is a decision already taken and asks
