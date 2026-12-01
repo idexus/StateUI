@@ -112,6 +112,28 @@ final class JSONTextTests: XCTestCase {
         XCTAssertNil(JSONText.read(String.self, from: #""\u+041""#), "four hex digits after a \\u")
         XCTAssertNil(JSONText.read(String.self, from: #""\u-041""#))
         XCTAssertEqual(JSONText.read(String.self, from: #""\u0041""#), "A")
+        XCTAssertNil(JSONText.read(Int.self, from: "1234567890123456789012345"), "past what an Int holds")
+    }
+
+    /// Text nested deeper than any value a window keeps reads as nothing, open or closed, and stops nothing: a link
+    /// anyone writes is read by it.
+    func testTextNestedPastAnyValueReadsAsNothing() {
+        let deep = 100_000
+        XCTAssertNil(JSONText.read([Int].self, from: String(repeating: "[", count: deep)))
+        XCTAssertNil(JSONText.read([Int].self, from: String(repeating: "[", count: deep) + String(repeating: "]", count: deep)))
+        XCTAssertNil(JSONText.read(Inner.self, from: String(repeating: #"{"a":"#, count: deep) + "1" + String(repeating: "}", count: deep)))
+        func nested(_ depth: Int) -> String { String(repeating: "[", count: depth) + String(repeating: "]", count: depth) }
+        XCTAssertNotNil(JSONText.read(Nested.self, from: nested(256)), "a value nested as deep as a value goes reads whole")
+        XCTAssertNil(JSONText.read(Nested.self, from: nested(257)))
+    }
+}
+
+/// Lists in lists, as deep as a text holds them.
+private indirect enum Nested: Decodable {
+    case list([Nested])
+
+    init(from decoder: any Decoder) throws {
+        self = .list(try [Nested](from: decoder))
     }
 }
 

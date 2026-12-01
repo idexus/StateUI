@@ -19,6 +19,13 @@ extension JSONText {
     struct Parser {
         let bytes: [UInt8]
         var at = 0
+        /// How many lists and objects stand open around the value read: past `deepest`, the text is no value.
+        private var depth = 0
+        private static let deepest = 256
+
+        init(bytes: [UInt8]) {
+            self.bytes = bytes
+        }
 
         /// The one value the text holds, and nothing after it.
         mutating func document() -> Tree? {
@@ -181,6 +188,10 @@ extension JSONText {
         }
 
         private mutating func array() -> Tree? {
+            depth += 1
+            defer { depth -= 1 }
+            guard depth <= Self.deepest else { return nil }
+
             at += 1
             var items: [Tree] = []
 
@@ -211,6 +222,10 @@ extension JSONText {
         }
 
         private mutating func object() -> Tree? {
+            depth += 1
+            defer { depth -= 1 }
+            guard depth <= Self.deepest else { return nil }
+
             at += 1
             var members: [(key: String, value: Tree)] = []
 

@@ -116,7 +116,9 @@ pairs as a list - hand theirs over in that order too; each element is written
 apart and the list is sorted by the elements' text (the key's, for a pair).
 It reads only what JSON writes - a number in JSON's grammar, words with no raw
 control - and a number its type cannot hold, which `write` refuses, reads as
-nothing, so a value read back can always be written again.
+nothing, so a value read back can always be written again. Text nested past
+256 lists and objects reads as nothing: a reader recursing as deep as text
+anyone writes - a link - would run out of stack first.
 
 ## A window for a value
 
