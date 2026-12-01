@@ -13171,6 +13171,7 @@ enum Listings {
 
         var body: some View {
             Grid {
+                // On a phone the buttons go on onto a second line.
                 HStack {
                     Switch("Narrow room", isOn: $narrow)
                     Button("Keep layout").onClicked { kept = layout.archive() }
@@ -13178,6 +13179,8 @@ enum Listings {
                         if let kept { try layout.restore(from: kept) }
                     }
                 }
+                .wraps(true)
+                .lineSpacing(8)
                 workspace
                     .maximumWidth(narrow ? 260 : 100_000)
                     .maximumHeight(narrow ? 220 : 100_000)

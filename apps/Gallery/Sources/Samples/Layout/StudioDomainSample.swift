@@ -228,6 +228,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
 
     var body: some View {
         Grid {
+            // On a phone the buttons go on onto a second line.
             HStack {
                 Switch("Narrow room", isOn: $narrow)
                 Button("Keep layout").onClicked { kept = layout.archive() }
@@ -236,6 +237,8 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(12)
+            .wraps(true)
+            .lineSpacing(8)
             workspace
                 .maximumWidth(narrow ? 260 : 100_000)
                 .maximumHeight(narrow ? 220 : 100_000)
