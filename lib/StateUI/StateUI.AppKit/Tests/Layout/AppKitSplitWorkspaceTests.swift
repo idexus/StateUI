@@ -471,9 +471,13 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         XCTAssertFalse(docs.isHiddenOrHasHiddenAncestor, "the active panel alone")
         XCTAssertTrue(side.isHiddenOrHasHiddenAncestor)
         XCTAssertFalse(picker.isHiddenOrHasHiddenAncestor)
+        // Before what shows the tabs in the room left: the tabs, their button, or the `…` listing them.
         let active = try XCTUnwrap(layout.wrappedValue.active)
-        let tab = try placed(try groupPlaces(host, active).tabs.first, in: host, to: surface)
-        XCTAssertLessThan(picker.convert(picker.bounds, to: surface).maxX, tab.convert(tab.bounds, to: surface).minX + 0.5,
+        let group = try groupPlaces(host, active)
+        let tabs = try [group.tabs.first, group.tabPicker, group.menuWithTabs].compactMap { $0 }
+            .map { try placed($0, in: host, to: surface) }.first { !$0.isHiddenOrHasHiddenAncestor }
+        let shown = try XCTUnwrap(tabs, "the tabs, their button or the menu listing them stands")
+        XCTAssertLessThan(picker.convert(picker.bounds, to: surface).maxX, shown.convert(shown.bounds, to: surface).minX + 0.5,
                           "the picker before the tabs")
         XCTAssertEqual(writes, 0, "a narrow room is a way of showing, no edit")
 
