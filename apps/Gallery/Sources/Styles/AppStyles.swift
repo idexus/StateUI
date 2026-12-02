@@ -155,8 +155,9 @@ enum AppStyles {
             // ground the page shows through, with its edge; the tab a panel
             // shows in `tabShape` on what the bar's buttons stand on - the
             // platform's glass, or the gallery's own box where it draws them -
-            // in the platform's words color, every other tab plain in the same
-            // shape; every tab's words and picture a little smaller.
+            // edged by a hairline, so the light theme's glass on a light panel
+            // still reads, in the platform's words color; every other tab plain
+            // in the same shape; every tab's words and picture a little smaller.
             Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
             Style<Stack>(.panelTab)
                 .padding(horizontal: 10, vertical: 4)
@@ -165,8 +166,8 @@ enum AppStyles {
             Style<Stack>(.panelSelectedTab)
                 .padding(horizontal: 10, vertical: 4)
                 .background(barsInOwnLook ? Material.color(Palette.barItem) : Material.glass(.regular))
-                .stroke(Palette.barItemEdge)
-                .lineWidth(barsInOwnLook ? 1 : 0)
+                .stroke(barsInOwnLook ? Palette.barItemEdge : Palette.edge)
+                .lineWidth(1)
                 .shape(Self.tabShape)
             Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
             Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold)
