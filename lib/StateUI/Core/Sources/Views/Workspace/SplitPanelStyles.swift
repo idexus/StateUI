@@ -3,59 +3,59 @@
 
 extension StyleKey where Target == Button {
     /// The look of a workspace panel's `…` menu button: plain - no frame on any platform, no background at rest,
-    /// one under the pointer - until the application files a style under this key. The style every button of the application wears does not
-    /// reach it.
+    /// one under the pointer, its glyph in the platform's words color. A style filed under this key stands over that
+    /// look member by member; the style every button of the application wears does not reach it.
     ///
     ///     Style<Button>(.panelMenu).textColor(.white).background(.purple)
     public static var panelMenu: Self { Self("PanelMenu") }
 
-    /// The look of the button choosing the panel a narrow workspace shows: plain until the application files a style
-    /// under this key. The style every button of the application wears does not reach it.
+    /// The look of the button choosing the panel a narrow workspace shows: plain, a style filed under this key
+    /// standing over it. The style every button of the application wears does not reach it.
     public static var panelPicker: Self { Self("PanelPicker") }
 
-    /// The look of a button `panelToolbar` puts in a panel's header that asks for no style of its own: plain until
-    /// the application files a style under this key. The style every button of the application wears does not reach
+    /// The look of a button `panelToolbar` puts in a panel's header that asks for no style of its own: plain, a
+    /// style filed under this key standing over it. The style every button of the application wears does not reach
     /// it.
     public static var panelTool: Self { Self("PanelTool") }
 
-    /// The look of the button standing for a panel's tabs where they do not fit its header: plain until the
-    /// application files a style under this key.
+    /// The look of the button standing for a panel's tabs where they do not fit its header: plain, its words in
+    /// the font of the shown tab's title (`panelSelectedTabTitle`), a style filed under this key standing over both.
     ///
     ///     Style<Button>(.panelTabPicker).textColor(Palette.accent)
     public static var panelTabPicker: Self { Self("PanelTabPicker") }
 }
 
 extension StyleKey where Target == Surface {
-    /// The ground and outline of every workspace panel: a quiet gray with a hairline until the application files a
-    /// style under this key. The panel's shape is the workspace's `panelShape`.
+    /// The ground and outline of every workspace panel: a quiet gray with a hairline - a style filed under this key
+    /// standing over it. The panel's shape is the workspace's `panelShape`.
     ///
     ///     Style<Surface>(.panel).background(.white).stroke(.lightGray)
     public static var panel: Self { Self("WorkspacePanel") }
 }
 
 extension StyleKey where Target == Stack {
-    /// The box of a tab a panel does not show: its padding, ground and shape - clear until the application files
-    /// a style under this key.
+    /// The box of a tab a panel does not show: its padding, ground and shape - clear - a style filed under this
+    /// key standing over it.
     public static var panelTab: Self { Self("WorkspaceTab") }
 
-    /// The box of the tab a panel shows: a faint rounded ground until the application files a style under this key.
+    /// The box of the tab a panel shows: a faint rounded ground, a style filed under this key standing over it.
     ///
     ///     Style<Stack>(.panelSelectedTab).background(.accent).shape(.capsule)
     public static var panelSelectedTab: Self { Self("WorkspaceSelectedTab") }
 }
 
 extension StyleKey where Target == Text {
-    /// The words of a tab a panel does not show: dimmed until the application files a style under this key.
+    /// The words of a tab a panel does not show: dimmed, a style filed under this key standing over it.
     public static var panelTabTitle: Self { Self("WorkspaceTabTitle") }
 
-    /// The words of the tab a panel shows: semibold until the application files a style under this key.
+    /// The words of the tab a panel shows: semibold, a style filed under this key standing over it.
     ///
     ///     Style<Text>(.panelSelectedTabTitle).textColor(.white).fontSize(13)
     public static var panelSelectedTabTitle: Self { Self("WorkspaceSelectedTabTitle") }
 }
 
 extension StyleKey where Target == Image {
-    /// The picture beside a tab's words: 16 points square until the application files a style under this key.
+    /// The picture beside a tab's words: 16 points square, a style filed under this key standing over it.
     public static var panelTabIcon: Self { Self("WorkspaceTabIcon") }
 }
 
@@ -93,6 +93,7 @@ enum LibraryStyles {
 
     private static func plainStyle(for key: StyleKey<Button>) -> Style<Button> {
         Style<Button>(key)
+            .textColor(.text)
             .background(.transparent)
             .lineWidth(0)
             .shape(.roundedRectangle(5))

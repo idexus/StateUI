@@ -61,15 +61,21 @@ style and its states alike.
 - A key naming no style of its own control falls through to the implicit
   style; two controls' keys spelled alike are two, since the sheet files a
   keyed style by its control's type and its key's name.
-- A key the library's own views ask by falls through to the library's own
-  style instead (`LibraryStyles`) until the application files a style under
-  it; the application's implicit style for that type never reaches it.
-  `StyleSheet.libraryKeys` lists them, once. A workspace panel's buttons - its
-  `…` menu (`.panelMenu`), its picker (`.panelPicker`), the button of its tabs
+- A key the library's own views ask by wears the library's own style
+  (`LibraryStyles`), and a style the application files under it stands over
+  that one member by member, as a variant's stands over the implicit one:
+  what it writes wins, what it leaves is the library's. The application's
+  implicit style for that type never reaches it. `StyleSheet.libraryKeys`
+  lists them, once. A workspace panel's buttons - its `…` menu
+  (`.panelMenu`), its picker (`.panelPicker`), the button of its tabs
   (`.panelTabPicker`), a tool of its header asking for no look of its own
   (`.panelTool`) - are plain on every host: no frame (its line width nought,
   whatever border the native button draws), no background at rest, a faint
-  one under the pointer, a little more while pressed. The panel's ground
+  one under the pointer, a little more while pressed, their words and glyphs
+  in the platform's words color (`Color.text`) rather than a tint. The button
+  of a panel's tabs stands for the shown tab, so its words take that tab's
+  font - the font members of `.panelSelectedTabTitle`, the library's or the
+  application's - beneath its own style. The panel's ground
   (`Surface`, `.panel`), each tab's box (`Stack`, `.panelTab` and
   `.panelSelectedTab`), its title (`Text`, `.panelTabTitle` and
   `.panelSelectedTabTitle`) and its picture (`Image`, `.panelTabIcon`) wear

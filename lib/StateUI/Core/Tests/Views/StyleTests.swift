@@ -593,6 +593,40 @@ final class StyleTests: XCTestCase {
                                                 "WorkspaceSelectedTabTitle", "WorkspaceTabIcon"], "every key the library asks by, once")
     }
 
+    /// A style filed under a library key stands over the library's own look, member by member: what it writes
+    /// wins, what it leaves is the library's - the panel's buttons stay plain, in the platform's words color.
+    func testAStyleUnderALibraryKeyStandsOverTheLibrarysLook() {
+        let sheet = StyleSheet { Style<Button>(.panelTool).fontSize(20).background(.red) }
+        let style = sheet.style(for: Button("Save").style(.panelTool).node)
+        XCTAssertEqual(style?.properties["fontSize"], .number(20), "its own")
+        XCTAssertEqual(style?.properties["background"], Color.red.memberValue, "its own over the library's")
+        XCTAssertEqual(style?.properties["BorderElement.lineWidth"], .number(0), "the library's, unwritten")
+        XCTAssertEqual(style?.properties["textColor"], Color.text.memberValue, "the platform's words color")
+        XCTAssertEqual(style?.states.map(\.key.name).sorted(), ["Hovered", "Pressed"], "lit as the library lights it")
+    }
+
+    /// The button standing for a panel's tabs writes its words in the shown tab's font - the library's, or the
+    /// one the application files for the shown tab's title - unless its own style writes one.
+    func testATabPickerWearsTheShownTabsFont() {
+        let picker = Button("README.md").style(.panelTabPicker).node
+        let library = StyleSheet.empty.style(for: picker)
+        XCTAssertEqual(library?.properties["fontWeight"], FontWeight.semibold.memberValue, "the library's shown tab")
+
+        let tabs = StyleSheet { Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.bold).fontFamily("Inter") }
+        let shown = tabs.style(for: picker)
+        XCTAssertEqual(shown?.properties["fontSize"], .number(13))
+        XCTAssertEqual(shown?.properties["fontWeight"], FontWeight.bold.memberValue)
+        XCTAssertEqual(shown?.properties["fontFamily"], Name("Inter").memberValue)
+        XCTAssertEqual(shown?.properties["background"], Color.transparent.memberValue, "still plain")
+
+        let own = StyleSheet {
+            Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.bold)
+            Style<Button>(.panelTabPicker).fontSize(17)
+        }.style(for: picker)
+        XCTAssertEqual(own?.properties["fontSize"], .number(17), "its own size")
+        XCTAssertEqual(own?.properties["fontWeight"], FontWeight.bold.memberValue, "the tab's weight beneath it")
+    }
+
     /// No key wears the implicit style, as a control chooses between them while it is built, and takes back a key
     /// written before it.
     func testNoKeyWearsTheImplicitStyle() {
@@ -769,13 +803,13 @@ final class StyleTests: XCTestCase {
     }
 
     /// A view that changes the key it asks by takes the new style whole: what only the first style set is cleared, so a
-    /// tab shown, then left, loses the capsule and the ground its shown style gave it.
+    /// card shown, then left, loses the capsule and the ground its shown style gave it.
     func testAViewChangingItsKeyLosesWhatOnlyTheFirstStyleSet() throws {
         let sheet = StyleSheet {
-            Style<Stack>(.panelSelectedTab).background(.purple).shape(.capsule)
-            Style<Stack>(.panelTab).background(.transparent)
+            Style<Stack>(.shownCard).background(.purple).shape(.capsule)
+            Style<Stack>(.card).background(.transparent)
         }
-        func tab(_ selected: Bool) -> Node { VStack { HStack { Text("Tab") }.style(selected ? .panelSelectedTab : .panelTab) }.node }
+        func tab(_ selected: Bool) -> Node { VStack { HStack { Text("Tab") }.style(selected ? .shownCard : .card) }.node }
         let renders = Renders()
         let shown = try XCTUnwrap(renders.render(tab(true), styles: sheet).children.first)
         XCTAssertEqual(shown.properties[BorderElementContract.shape.token], BoxShape.capsule.memberValue)
@@ -787,8 +821,8 @@ final class StyleTests: XCTestCase {
     /// And when a state it reads moves the key, the view described again in place.
     func testAViewMovedToAnotherKeyByAStateLosesWhatOnlyTheFirstStyleSet() throws {
         let sheet = StyleSheet {
-            Style<Stack>(.panelSelectedTab).background(.purple).shape(.capsule)
-            Style<Stack>(.panelTab).background(.transparent)
+            Style<Stack>(.shownCard).background(.purple).shape(.capsule)
+            Style<Stack>(.card).background(.transparent)
         }
         let selected = State(wrappedValue: true)
         let renders = Renders()
@@ -971,6 +1005,12 @@ private struct KeyedTab: View {
     let selected: State<Bool>
 
     var body: some View {
-        HStack { Text("Tab") }.style(selected.wrappedValue ? .panelSelectedTab : .panelTab)
+        HStack { Text("Tab") }.style(selected.wrappedValue ? .shownCard : .card)
     }
+}
+
+extension StyleKey where Target == Stack {
+    /// A card's box, and the one shown: keys of the test's own.
+    fileprivate static var card: Self { Self("Card") }
+    fileprivate static var shownCard: Self { Self("ShownCard") }
 }

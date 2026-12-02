@@ -92,9 +92,9 @@ public struct StyleSheet {
     }
 
     /// The style a node wears: none where it asks for the platform's own look,
-    /// the keyed one it asks for where that is for its type, the library's own
-    /// where it asks by a key of the library's controls with nothing filed
-    /// under it, the one for a value it holds - a button's role, a picker's
+    /// the library's own where it asks by a key of the library's controls, a
+    /// style filed under that key standing over it, the keyed one it asks for
+    /// where that is for its type, the one for a value it holds - a button's role, a picker's
     /// presentation - or else the one every control of its type gets.
     /// A sheet filing nothing: what the library's own keys ask for alone.
     @MainActor static let empty = StyleSheet {}
@@ -103,10 +103,10 @@ public struct StyleSheet {
     func style(for node: Node) -> AnyStyle? {
         let key = node.properties[StyledElementContract.style.token]?.name
         if key == platformStyle.name { return nil }
+        if let key, Self.libraryKeys.contains(key) { return libraryStyle(named: key, for: node.type) }
         if let key, let at = keyed[Filed(target: node.type, name: key)] {
             return written[at]
         }
-        if let key, Self.libraryKeys.contains(key) { return LibraryStyles.sheet.keyed[Filed(target: node.type, name: key)].map { LibraryStyles.sheet.written[$0] } }
         if let at = variants.first(where: { $0.variant.worn(by: node) })?.at {
             return written[at]
         }
@@ -114,9 +114,41 @@ public struct StyleSheet {
         return implicit[node.type].map { written[$0] }
     }
 
+    /// A library key's look: the library's own (`LibraryStyles`), the style the application files under the key
+    /// standing over it member by member; beneath a tab picker's, the font of the shown tab's title.
+    /// Design: docs/design/views/styles.md#precedence
+    @MainActor
+    private func libraryStyle(named key: String, for target: NodeType) -> AnyStyle? {
+        let filed = Filed(target: target, name: key)
+        let style = Self.layered(
+            keyed[filed].map { written[$0] }, over: LibraryStyles.sheet.keyed[filed].map { LibraryStyles.sheet.written[$0] })
+        guard key == StyleKey<Button>.panelTabPicker.name,
+              var font = libraryStyle(named: StyleKey<Text>.panelSelectedTabTitle.name, for: TextContract.nodeType)
+        else { return style }
+        font.properties = font.properties.filter { Self.fontMembers.contains($0.key) }
+        font.states = []
+        return style.flatMap { Self.layered($0, over: font) }
+    }
+
+    /// `top` standing over `base`: what `top` writes wins, the rest is `base`'s; either alone where the other is none.
+    private static func layered(_ top: AnyStyle?, over base: AnyStyle?) -> AnyStyle? {
+        guard var top else { return base }
+        guard let base else { return top }
+        top.properties = base.properties.merging(top.properties) { _, mine in mine }
+        top.states = merged(base.states, with: top.states)
+        return top
+    }
+
+    /// The members of a font, which a tab picker's words take from the shown tab's title.
+    private static let fontMembers: Set<PropertyKey> = [
+        FontElementContract.fontAttributes.token, FontElementContract.fontWeight.token, FontElementContract.textRole.token,
+        FontElementContract.isFontAutoScalingEnabled.token, FontElementContract.fontFamily.token,
+        FontElementContract.fontSize.token,
+    ]
+
     /// The keys the library's own controls ask for their look by: each the
-    /// library's own (`LibraryStyles`) until the application files a style
-    /// under it.
+    /// library's own (`LibraryStyles`), a style the application files under
+    /// it standing over it.
     static let libraryKeys: Set<String> = [
         StyleKey<Button>.panelMenu.name, StyleKey<Button>.panelPicker.name, StyleKey<Button>.panelTool.name,
         StyleKey<Button>.panelTabPicker.name, StyleKey<Surface>.panel.name, StyleKey<Stack>.panelTab.name,
