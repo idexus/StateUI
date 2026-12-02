@@ -312,6 +312,32 @@ drag, reveal and docking, so animating its color does not require rebuilding
 the panels. A workspace's divider is the drop target while a carried tab would
 be inserted at it and the workspace takes that destination.
 
+### The standard looks
+
+What draws inside a split view's or a workspace's dividers is chosen once, as
+the differ lays them: the element's own drawing (`divider { }`), else its
+standard look (`DividedElementContract.dividerStyle`), else nothing - and a
+divider with nothing drawn keeps the platform's own rule, on every host. A
+look is StateUI composition over the same context a custom drawing reads, so
+no host knows the looks:
+
+```text
+  look      at rest                          lit: hovered, dragged, a drop's destination
+  .line     the platform's rule (no drawing) a 2-point line in the accent
+  .capsule  a quiet 3 x 24 capsule           the capsule in the accent, 48 long as a destination
+  .dots     three quiet 2-point dots         the dots in the accent
+```
+
+Dots take a narrower divider of their own, 4 points where no thickness is
+written (`DividedElementContract.defaultThickness`, read alike by the differ
+and every host), against a split view's 6 and a workspace's 8.
+
+A capsule and the dots stand on every divider while the reveal holds - the
+pointer moving over the element, a touch adjusting - and go transparent after
+it; a drawing kept transparent keeps the platform's rule away. A drawing that
+draws nothing is the rule's: a line at rest is the platform's, not a copy of
+it in a guessed color.
+
 ## Grids
 
 A grid has as many rows and columns as it defines, or as its children reach,

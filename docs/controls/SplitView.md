@@ -33,13 +33,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (97)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>52 ✅ · 2 ☑️ · 37 ✓ · 1 –</td><td>scrollable <code>NSView</code> layout</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>51 ✅ · 3 ☑️ · 39 ✓ · 1 –</td><td>scrollable <code>UIView</code> layout</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>75 ✅ · 5 ☑️ · 12 ✓ · 2 –</td><td>scrollable <code>ViewGroup</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>57 ✅ · 3 ☑️ · 29 ✓ · 7 –</td><td>scrollable <code>Panel</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>58 ✅ · 3 ☑️ · 24 ✓ · 8 –</td><td>scrollable GTK layout</td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>71 ✅ · 2 ☑️ · 21 ✓ · 3 –</td><td>scrollable DOM layout</td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (98)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>53 ✅ · 2 ☑️ · 37 ✓ · 1 –</td><td>scrollable <code>NSView</code> layout</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>52 ✅ · 3 ☑️ · 39 ✓ · 1 –</td><td>scrollable <code>UIView</code> layout</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>76 ✅ · 5 ☑️ · 12 ✓ · 2 –</td><td>scrollable <code>ViewGroup</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>58 ✅ · 3 ☑️ · 29 ✓ · 7 –</td><td>scrollable <code>Panel</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>59 ✅ · 3 ☑️ · 24 ✓ · 8 –</td><td>scrollable GTK layout</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>72 ✅ · 2 ☑️ · 21 ✓ · 3 –</td><td>scrollable DOM layout</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SplitViewContract.swift`.
@@ -286,6 +286,7 @@ What divides its room into panels the user resizes: the room each divider takes 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td><code>dividerThickness</code></td><td>property</td><td><code>Double</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>dividerStyle</code></td><td>property</td><td><code>SplitDividerStyle</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [LanguageElement](tiers/LanguageElement.md)

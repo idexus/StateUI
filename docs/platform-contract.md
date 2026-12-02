@@ -509,8 +509,8 @@ Every control, and every part an application, its windows and its pages are made
 | [Slider](controls/Slider.md) | 95 | 50 ✅ · 3 ☑️ · 37 ✓ · 3 – | 46 ✅ · 3 ☑️ · 41 ✓ · 5 – | 71 ✅ · 5 ☑️ · 12 ✓ · 6 – | 56 ✅ · 3 ☑️ · 28 ✓ · 6 – | 57 ✅ · 4 ☑️ · 25 ✓ · 9 – | 69 ✅ · 1 ☑️ · 21 ✓ · 4 – |
 | [Spacer](controls/Spacer.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Spinner](controls/Spinner.md) | 85 | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 45 ✅ · 3 ☑️ · 29 ✓ · 7 – | 52 ✅ · 4 ☑️ · 22 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [SplitView](controls/SplitView.md) | 97 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 75 ✅ · 5 ☑️ · 12 ✓ · 2 – | 57 ✅ · 3 ☑️ · 29 ✓ · 7 – | 58 ✅ · 3 ☑️ · 24 ✓ · 8 – | 71 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [SplitWorkspace](controls/SplitWorkspace.md) | 102 | 53 ✅ · 2 ☑️ · 41 ✓ · 1 – | 52 ✅ · 3 ☑️ · 43 ✓ · 1 – | 75 ✅ · 5 ☑️ · 15 ✓ · 2 – | 57 ✅ · 3 ☑️ · 33 ✓ · 7 – | 59 ✅ · 3 ☑️ · 27 ✓ · 8 – | 73 ✅ · 2 ☑️ · 24 ✓ · 3 – |
+| [SplitView](controls/SplitView.md) | 98 | 53 ✅ · 2 ☑️ · 37 ✓ · 1 – | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 76 ✅ · 5 ☑️ · 12 ✓ · 2 – | 58 ✅ · 3 ☑️ · 29 ✓ · 7 – | 59 ✅ · 3 ☑️ · 24 ✓ · 8 – | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [SplitWorkspace](controls/SplitWorkspace.md) | 103 | 54 ✅ · 2 ☑️ · 41 ✓ · 1 – | 53 ✅ · 3 ☑️ · 43 ✓ · 1 – | 76 ✅ · 5 ☑️ · 15 ✓ · 2 – | 58 ✅ · 3 ☑️ · 33 ✓ · 7 – | 60 ✅ · 3 ☑️ · 27 ✓ · 8 – | 74 ✅ · 2 ☑️ · 24 ✓ · 3 – |
 | [Stack](controls/Stack.md) | 98 | 58 ✅ · 2 ☑️ · 36 ✓ · 1 – | 55 ✅ · 3 ☑️ · 38 ✓ · 1 – | 80 ✅ · 5 ☑️ · 11 ✓ · 2 – | 62 ✅ · 3 ☑️ · 27 ✓ · 5 – | 64 ✅ · 3 ☑️ · 23 ✓ · 8 – | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stepper](controls/Stepper.md) | 93 | 51 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 5 – | 69 ✅ · 5 ☑️ · 12 ✓ · 6 – | 55 ✅ · 4 ☑️ · 28 ✓ · 6 – | 58 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Surface](controls/Surface.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -521,10 +521,10 @@ Every control, and every part an application, its windows and its pages are made
 | [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 76 ✅ · 6 ☑️ · 13 ✓ · 4 – | 59 ✅ · 4 ☑️ · 28 ✓ · 6 – | 64 ✅ · 4 ☑️ · 25 ✓ · 7 – | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 64 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 58 ✅ · 3 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1989 | 1931 | 2694 | 2113 | 2228 | 2538 |
+| ✅ |  | 1991 | 1933 | 2696 | 2115 | 2230 | 2540 |
 | ✓ |  | 1421 | 1467 | 412 | 1053 | 880 | 779 |
 | – |  | 94 | 107 | 197 | 254 | 281 | 147 |
-| **Met** | 3649 | **3504** | **3505** | **3303** | **3420** | **3389** | **3464** |
+| **Met** | 3651 | **3506** | **3507** | **3305** | **3422** | **3391** | **3466** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 
 ### Application structure
@@ -617,7 +617,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [TextDecorationsElement](controls/tiers/TextDecorationsElement.md) | `textDecorations` | 1 |
 | [PaddingElement](controls/tiers/PaddingElement.md) | `padding` | 1 |
 | [BorderElement](controls/tiers/BorderElement.md) | `shape`, `stroke`, `lineWidth` | 3 |
-| [DividedElement](controls/tiers/DividedElement.md) | `dividerThickness` | 1 |
+| [DividedElement](controls/tiers/DividedElement.md) | `dividerThickness`, `dividerStyle` | 2 |
 | [ContentModeElement](controls/tiers/ContentModeElement.md) | `contentMode` | 1 |
 | [TintElement](controls/tiers/TintElement.md) | `tint` | 1 |
 | [LanguageElement](controls/tiers/LanguageElement.md) | `language` | 1 |
@@ -711,33 +711,34 @@ realizes the element and each of its members.
 `barBackground`, `barButtonStyle`, `barEdge`, `barForegroundColor`,
 `barItemSpacing`, `barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`,
 `columns`, `columnSpacing`, `contentMode`, `cornerRadius`, `cursorPosition`,
-`dash`, `dashPhase`, `data`, `date`, `dividerThickness`, `dragText`, `drawing`,
-`droppedFileTypes`, `endReachedWithin`, `fill`, `fillRule`, `floatsOnTop`,
-`fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`, `format`, `from`,
-`geometryTransform`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`,
-`growsWithText`, `headerSpacing`, `height`, `hidesWhenInactive`,
-`hidesWithSidebar`, `horizontalAlignment`, `horizontalScrollIndicator`,
-`horizontalTextAlignment`, `icon`, `iconSide`, `iconSpacing`, `ignoresInput`,
-`ignoresSafeArea`, `inputPurpose`, `isAnimating`, `isDraggable`, `isEnabled`,
-`isFontAutoScalingEnabled`, `isMaximizable`, `isMinimizable`, `isOn`, `isOpen`,
-`isPassword`, `isPresented`, `isReadOnly`, `isRefreshEnabled`, `isRefreshing`,
-`isScrollEnabled`, `isSelectable`, `isSpellCheckEnabled`,
-`isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`, `items`, `itemsLayout`,
-`keyboardShortcut`, `keysTaken`, `kind`, `language`, `layoutBodies`,
-`layoutBody`, `layoutDirection`, `layoutFrame`, `letsInputThrough`,
-`letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`, `lineHeight`,
-`lineJoin`, `lineSpacing`, `lineWidth`, `location`, `longPressDuration`,
-`margin`, `maximum`, `maximumHeight`, `maximumLength`, `maximumLines`,
-`maximumWidth`, `menuOpening`, `minimum`, `minimumHeight`, `minimumWidth`,
-`mirrorsRightToLeft`, `miterLimit`, `onIcon`, `opacity`, `options`, `order`,
-`orientation`, `orientations`, `padding`, `pane`, `panTouchCount`, `parameters`,
-`pivotX`, `pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
-`presentationFrame`, `preview`, `progress`, `region`, `role`, `rotation`,
-`rotationX`, `rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`,
-`scrollEdge`, `scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`,
-`selectionLength`, `selectionMode`, `shape`, `showsBackButton`,
-`showsClearButton`, `showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`,
-`showsSidebar`, `showsSidebarToggle`, `showsText`, `showsTitle`, `showsTraffic`,
+`dash`, `dashPhase`, `data`, `date`, `dividerStyle`, `dividerThickness`,
+`dragText`, `drawing`, `droppedFileTypes`, `endReachedWithin`, `fill`,
+`fillRule`, `floatsOnTop`, `fontAttributes`, `fontFamily`, `fontSize`,
+`fontWeight`, `format`, `from`, `geometryTransform`, `gridColumn`,
+`gridColumnSpan`, `gridRow`, `gridRowSpan`, `growsWithText`, `headerSpacing`,
+`height`, `hidesWhenInactive`, `hidesWithSidebar`, `horizontalAlignment`,
+`horizontalScrollIndicator`, `horizontalTextAlignment`, `icon`, `iconSide`,
+`iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `inputPurpose`, `isAnimating`,
+`isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
+`isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
+`isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`, `isSelectable`,
+`isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`,
+`items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`, `kind`, `language`,
+`layoutBodies`, `layoutBody`, `layoutDirection`, `layoutFrame`,
+`letsInputThrough`, `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`,
+`lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`, `location`,
+`longPressDuration`, `margin`, `maximum`, `maximumHeight`, `maximumLength`,
+`maximumLines`, `maximumWidth`, `menuOpening`, `minimum`, `minimumHeight`,
+`minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `onIcon`, `opacity`,
+`options`, `order`, `orientation`, `orientations`, `padding`, `pane`,
+`panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
+`placeholderColor`, `points`, `position`, `presentationFrame`, `preview`,
+`progress`, `region`, `role`, `rotation`, `rotationX`, `rotationY`, `rows`,
+`rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,
+`selectedIndex`, `selectedItems`, `selectedTab`, `selectionLength`,
+`selectionMode`, `shape`, `showsBackButton`, `showsClearButton`,
+`showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`, `showsSidebar`,
+`showsSidebarToggle`, `showsText`, `showsTitle`, `showsTraffic`,
 `showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
 `sidebarOverlays`, `source`, `spacing`, `splitLength`, `standsAlone`, `step`,
 `stroke`, `style`, `submitLabel`, `subtitle`, `swipeDirections`,

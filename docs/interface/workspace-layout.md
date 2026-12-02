@@ -81,8 +81,9 @@ room between neighboring panels - 8 unless set, a style's for every workspace,
 or a binding's the host follows, as on a `SplitView` (`DividedElement`) -
 `headerSpacing` the room between each panel's header and
 its content - none unless set, a style's for every workspace, or a binding's,
-which the host follows without describing a panel again - and `divider` the
-drawing inside each divider, as on a `SplitView`. `SplitWorkspaceProperties`
+which the host follows without describing a panel again - `dividerStyle` a
+standard look of the dividers and `divider` a drawing of your own inside each,
+as on a `SplitView`. `SplitWorkspaceProperties`
 holds what a style of a workspace may set: its header spacing.
 
 ```swift

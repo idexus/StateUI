@@ -12541,6 +12541,12 @@ enum Listings {
         // Sources/Samples/Layout/SplitViewSample.swift
         @State private var vertical = false
         @State private var draft = "let value = 2"
+        @State private var look = Look.dots
+
+        /// A standard look of the dividers, or a drawing of the sample's own.
+        enum Look: CaseIterable, Equatable {
+            case line, capsule, dots, own
+        }
 
         var body: some View {
             VStack {
@@ -12553,21 +12559,31 @@ enum Listings {
                 Switch("Place working copy below", isOn: $vertical)
 
                 // Drag the first handle: the third panel keeps its width.
-                SplitView(.horizontal) {
-                    Surface(.teal).minimumWidth(32)
-                    Surface(.indigo).minimumWidth(32).splitLength(.proportional(2))
-                    Surface(.orange).minimumWidth(32)
-                }
-                .dividerThickness(10)
-                .divider { divider in
-                    let resting: Color = divider.isHovered ? .lightGray : .gray
+                panels
+                    .height(100)
+
+                Picker(Look.allCases, selection: $look) { "\($0)".titled }
+            }
+        }
+
+        private var panels: SplitView {
+            let panels = SplitView(.horizontal) {
+                Surface(.teal).minimumWidth(32)
+                Surface(.indigo).minimumWidth(32).splitLength(.proportional(2))
+                Surface(.orange).minimumWidth(32)
+            }
+            switch look {
+            case .line: return panels.dividerStyle(.line)
+            case .capsule: return panels.dividerStyle(.capsule)
+            case .dots: return panels.dividerStyle(.dots)
+            case .own:
+                return panels.divider { divider in
                     Capsule()
-                        .fill(divider.isResizing ? Color(hex: 0x90EE90) : resting)
-                        .width(3)
-                        .height(24)
+                        .fill(divider.isResizing ? Color.green : divider.isHovered ? .orange : .gray)
+                        .width(6)
+                        .height(40)
                         .opacity(divider.isRevealed ? 1 : 0)
                 }
-                .height(100)
             }
         }
         """#,
@@ -13169,23 +13185,6 @@ enum Listings {
             private static let longest = 2048
         }
 
-        /// The divider's capsule in the gallery's colors: the accent while dragged, quiet at rest, long and in the accent
-        /// where a carried tab would stand between its panels.
-        struct StudioGrip: View {
-            let grip: SplitDividerContext
-
-            var body: some View {
-                let vertical = grip.orientation == .vertical
-                let resting: Color = grip.isHovered ? Palette.subtle : Palette.outline
-                let length: Double = grip.isDropTarget ? 64 : 24
-                Capsule()
-                    .fill(grip.isDropTarget || grip.isResizing ? Palette.accent : resting)
-                    .width(vertical ? 3 : length)
-                    .height(vertical ? length : 3)
-                    .opacity(grip.isRevealed || grip.isDropTarget ? 1 : 0)
-            }
-        }
-
         /// Eight openings in two arrangements: four panels across a wide window - Files and Search, the editors, Tasks
         /// and Alerts below them, Calendar and Clock - and two down a tall one, Files joining Tasks and Alerts below.
         @MainActor
@@ -13271,8 +13270,7 @@ enum Listings {
             }
             .panelShape(.roundedRectangle(12))
             .headerSpacing(4)
-            .dividerThickness(10)
-            .divider { grip in StudioGrip(grip: grip) }
+            .dividerStyle(.dots)
             .panelToolbar { group in
                 if case .source(let file)? = group.selected?.item {
                     Button("Save").icon(.platform(.download)).showsText(false).id("save")

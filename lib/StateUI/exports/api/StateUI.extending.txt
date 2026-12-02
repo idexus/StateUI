@@ -945,6 +945,10 @@ swift.conformance SpinnerContract: StateUI.ElementContract
 swift.conformance SplitDividerContext: StateUI.HostRepresentable
 swift.conformance SplitDividerContract: StateUI.Contract
 swift.conformance SplitDividerContract: StateUI.ElementContract
+swift.conformance SplitDividerStyle: StateUI.CarriedValue
+swift.conformance SplitDividerStyle: StateUI.HostRepresentable
+swift.conformance SplitDividerStyle: StateUI.LaneValue
+swift.conformance SplitDividerStyle: StateUI.StateChoice
 swift.conformance SplitNodeID: StateUI.HostRepresentable
 swift.conformance SplitTabID: StateUI.HostRepresentable
 swift.conformance SplitVariant: StateUI.HostRepresentable
@@ -1678,6 +1682,9 @@ swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)
 swift.init SplitBookmark.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitDefaultDomain.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitDividerContext.init(memberValue:): init?(memberValue: MemberValue)
+swift.init SplitDividerStyle.init(carried:): init?(carried: CarriedForm)
+swift.init SplitDividerStyle.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init SplitDividerStyle.init(rawValue:): init?(rawValue: Int32)
 swift.init SplitLayoutArchive.Arrangement.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Node.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Opening.init(from:): init(from decoder: any Decoder) throws
@@ -2575,6 +2582,8 @@ swift.property Spacer.nodes: @MainActor var nodes: [Node] { get }
 swift.property Spinner.node: @MainActor var node: Node
 swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
 swift.property SplitDividerContext.memberValue: var memberValue: MemberValue { get }
+swift.property SplitDividerStyle.carried: var carried: CarriedForm { get }
+swift.property SplitDividerStyle.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property SplitNodeID.rawValue: let rawValue: UInt64
 swift.property SplitRegionID.rawValue: let rawValue: UInt64
 swift.property SplitTabID.rawValue: let rawValue: UInt64
@@ -2900,6 +2909,8 @@ swift.type.method SidebarViewPane.list(from:): static func list(from value: Memb
 swift.type.method SidebarViewPane.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SplitDividerContext.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SplitDividerContext.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method SplitDividerStyle.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method SplitDividerStyle.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SplitNodeID.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method SplitNodeID.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method SplitTabID.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3414,6 +3425,9 @@ swift.type.property SplitDividerContract.members: static let members: [any Contr
 swift.type.property SplitDividerContract.nodeType: static let nodeType: NodeType
 swift.type.property SplitDividerContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property SplitDividerContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property SplitDividerStyle.laneKind: static var laneKind: LaneKind { get }
+swift.type.property SplitDividerStyle.lanes: static var lanes: Int { get }
+swift.type.property SplitDividerStyle.moving: static var moving: MotionValues { get }
 swift.type.property SplitView.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property SplitViewContract.layer: static let layer: ElementLayer
 swift.type.property SplitViewContract.layer: static var layer: ElementLayer { get }

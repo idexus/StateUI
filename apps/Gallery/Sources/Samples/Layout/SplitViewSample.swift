@@ -9,6 +9,12 @@ struct SplitViewSample: SampleContent, ExampleContent {
     // listing: SplitViewSample
     @State private var vertical = false
     @State private var draft = "let value = 2"
+    @State private var look = Look.dots
+
+    /// A standard look of the dividers, or a drawing of the sample's own.
+    enum Look: CaseIterable, Equatable {
+        case line, capsule, dots, own
+    }
 
     var body: some View {
         VStack {
@@ -27,28 +33,39 @@ struct SplitViewSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("splitview.vertical")
 
             // Drag the first handle: the third panel keeps its width.
-            SplitView(.horizontal) {
-                Surface(.teal).minimumWidth(32)
-                Surface(.indigo).minimumWidth(32).splitLength(.proportional(2))
-                Surface(.orange).minimumWidth(32)
-            }
-            .dividerThickness(10)
-            .divider { divider in
-                let resting: Color = divider.isHovered ? .lightGray : .gray
-                Capsule()
-                    .fill(divider.isResizing ? Color(hex: 0x90EE90) : resting)
-                    .width(3)
-                    .height(24)
-                    .opacity(divider.isRevealed ? 1 : 0)
-            }
-            .height(100)
-            .accessibilityIdentifier("splitview.panels")
+            panels
+                .height(100)
+                .accessibilityIdentifier("splitview.panels")
+
+            Picker(Look.allCases, selection: $look) { "\($0)".titled }
+                .accessibilityIdentifier("splitview.look")
         }
         .spacing(12)
+    }
+
+    private var panels: SplitView {
+        let panels = SplitView(.horizontal) {
+            Surface(.teal).minimumWidth(32)
+            Surface(.indigo).minimumWidth(32).splitLength(.proportional(2))
+            Surface(.orange).minimumWidth(32)
+        }
+        switch look {
+        case .line: return panels.dividerStyle(.line)
+        case .capsule: return panels.dividerStyle(.capsule)
+        case .dots: return panels.dividerStyle(.dots)
+        case .own:
+            return panels.divider { divider in
+                Capsule()
+                    .fill(divider.isResizing ? Color.green : divider.isHovered ? .orange : .gray)
+                    .width(6)
+                    .height(40)
+                    .opacity(divider.isRevealed ? 1 : 0)
+            }
+        }
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Each axis remembers its divider positions. The capsule turns light green while you drag it and returns to gray when you release it.")
+        Text("Each axis remembers its divider positions. Move the pointer over the panels to show the capsule or the dots on every divider - the dots in a narrower divider of their own; each turns the accent under the pointer and while you drag it, and a line always stands. Own draws a capsule of the sample's own: orange under the pointer, green while you drag it.")
     }
 }

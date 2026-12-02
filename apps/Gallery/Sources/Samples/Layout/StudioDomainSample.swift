@@ -210,23 +210,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         private static let longest = 2048
     }
 
-    /// The divider's capsule in the gallery's colors: the accent while dragged, quiet at rest, long and in the accent
-    /// where a carried tab would stand between its panels.
-    struct StudioGrip: View {
-        let grip: SplitDividerContext
-
-        var body: some View {
-            let vertical = grip.orientation == .vertical
-            let resting: Color = grip.isHovered ? Palette.subtle : Palette.outline
-            let length: Double = grip.isDropTarget ? 64 : 24
-            Capsule()
-                .fill(grip.isDropTarget || grip.isResizing ? Palette.accent : resting)
-                .width(vertical ? 3 : length)
-                .height(vertical ? length : 3)
-                .opacity(grip.isRevealed || grip.isDropTarget ? 1 : 0)
-        }
-    }
-
     /// Eight openings in two arrangements: four panels across a wide window - Files and Search, the editors, Tasks
     /// and Alerts below them, Calendar and Clock - and two down a tall one, Files joining Tasks and Alerts below.
     @MainActor
@@ -314,8 +297,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         }
         .panelShape(.roundedRectangle(12))
         .headerSpacing(4)
-        .dividerThickness(10)
-        .divider { grip in StudioGrip(grip: grip) }
+        .dividerStyle(.dots)
         .panelToolbar { group in
             if case .source(let file)? = group.selected?.item {
                 Button("Save").icon(.platform(.download)).showsText(false).id("save")

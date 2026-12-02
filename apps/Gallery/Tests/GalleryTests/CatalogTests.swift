@@ -970,6 +970,7 @@ final class CatalogTests: XCTestCase {
     }
 
     func testSplitViewHighlightsOnlyTheDragAndClearsItWhileTheDividerKeepsFocus() throws {
+        let accent = Renders().render(Rectangle().fill(Color.accent).node).properties[FilledShapeContract.fill.token]
         let renders = Renders()
         let initial = renders.render(SplitViewSample().node)
         let handler = try XCTUnwrap(eventId(SplitDividerContract.contextChanged.token, in: initial))
@@ -982,9 +983,9 @@ final class CatalogTests: XCTestCase {
             XCTAssertTrue(renders.fire(handler, with: [context.memberValue]))
             return fill(in: renders.revisit(changed: Renderer.shared.pendingChanges))
         }
-        XCTAssertEqual(report(resizing: true), Material.color(Color(hex: 0x90EE90)).memberValue)
-        XCTAssertEqual(report(resizing: false), Material.color(.gray).memberValue)
-        XCTAssertEqual(report(resizing: false, hovered: true), Material.color(.lightGray).memberValue)
+        XCTAssertEqual(report(resizing: true), accent, "the dots in the accent while dragged")
+        XCTAssertNotEqual(report(resizing: false), accent, "quiet once let go, the focus kept")
+        XCTAssertEqual(report(resizing: false, hovered: true), accent, "the accent under the pointer")
     }
 
     func testEveryStudioToolNamesExactlyOneHomeScreenIcon() {

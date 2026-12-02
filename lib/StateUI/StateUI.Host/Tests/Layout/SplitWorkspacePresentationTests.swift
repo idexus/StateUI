@@ -292,6 +292,27 @@ extension SplitWorkspacePresentationTests {
         XCTAssertEqual(self.arrangement, arrangement, "with no panel described again")
     }
 
+    /// Dots take a narrower room of their own where no thickness is written; a written one stands over it.
+    func testTheDotsTakeANarrowerRoomOfTheirOwn() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        let thickness = State(wrappedValue: Double?.none)
+        Renderer.shared.setApplication(OneWindowApplication {
+            let dotted = SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Rectangle() } }
+                .dividerStyle(.dots)
+            if let written = thickness.wrappedValue { dotted.dividerThickness(written) } else { dotted }
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let split = try XCTUnwrap(holder.splitPresentation)
+        XCTAssertEqual(split.thickness, 4, "the dots' own")
+        thickness.wrappedValue = 10
+        runtime.pump.turn()
+        let written = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType)?.splitPresentation)
+        XCTAssertEqual(written.thickness, 10, "a written one over it")
+    }
+
     /// The focus coming into a group's content activates that group with one write, so the group typed in is the one
     /// a narrow room shows. Only a change of the group holding it counts: the same holder told again undoes no
     /// choice made since, and the focus leaving, or standing in the active group, writes nothing.

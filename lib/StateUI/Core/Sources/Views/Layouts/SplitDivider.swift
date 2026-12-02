@@ -28,8 +28,10 @@ struct SplitDivider: View {
             let current = reported.flatMap { $0.orientation == direction ? $0 : nil } ??
                 SplitDividerContext(orientation: direction, isHovered: false, isFocused: false, isResizing: false,
                                     isRevealed: true, isDropTarget: false, isAdjustable: false)
+            // A drawing of nothing leaves the platform's line standing, as no drawing does.
+            let drawn = appearance(current)
             var drawing = ZStack()
-            drawing.node.children = appearance(current)
+            drawing.node.children = drawn
             let decoration = drawing
                 .clipsContent(true)
                 .ignoresInput(true)
@@ -40,7 +42,7 @@ struct SplitDivider: View {
             if let drivenThickness {
                 clipped.node.driven[direction == .vertical ? VisualElementContract.width.token : VisualElementContract.height.token] = drivenThickness
             }
-            holder.node.children = [clipped.node]
+            holder.node.children = drawn.isEmpty ? [] : [clipped.node]
             holder = holder.onEvent(SplitDividerContract.contextChanged) { context in
                 if context.orientation == direction && reported != context { reported = context }
             }

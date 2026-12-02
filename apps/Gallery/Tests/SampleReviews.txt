@@ -128,12 +128,12 @@ SidebarViewSample.swift 5bbd8bd6c82765c5
 SizingSample.swift 57d44e7bb9407782
 SliderSample.swift 33cd84bb7da6ef2e
 SpinnerSample.swift aa8dfb307e3ef91f
-SplitViewSample.swift 3166d5b2434dc6f9
+SplitViewSample.swift 51637c62ef45ac86
 StackLayoutSample.swift 5afc6300dd4e3c8a
 StateClassSample.swift 52406ceca1527b7b
 StateSample.swift 5f1b0502aeb5737a
 StepperSample.swift a1eb96147d1526c6
-StudioDomainSample.swift af74cff711f97663
+StudioDomainSample.swift 548440bb96df6d57
 StyleSample.swift e21e7aec42bf7271
 SurfaceSample.swift b49b7a5cce432d25
 SwipeSample.swift a47e2a0994f2b8f9

@@ -402,6 +402,15 @@ final class SplitWorkspaceTests: XCTestCase {
             XCTAssertFalse(drawings.isEmpty, "the studio has dividers")
             XCTAssertTrue(drawings.allSatisfy { $0 == MemberValue.number(room) }, "every drawing in \(room): \(drawings)")
         }
+
+        // Its standard look draws on the same road, each divider the same three dots.
+        let dotted = try surface(in: Renders().render(ZStack {
+            SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }.dividerStyle(.dots)
+        }.node))
+        let dots = dotted.children.filter { $0.type == SplitDividerContract.nodeType }
+            .map { $0.subtree.filter { $0.type == EllipseContract.nodeType }.count }
+        XCTAssertFalse(dots.isEmpty)
+        XCTAssertEqual(Set(dots), [3], "three dots in every divider")
     }
 
     func testAnEmptyGroupShowsWhatTheWorkspaceGivesItAndTheMenuSplitsWithOneWrite() throws {

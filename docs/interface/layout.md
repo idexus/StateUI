@@ -361,10 +361,29 @@ natural sizes.
 on their styles. It sets the space between panels - a split's 6 and a
 workspace's 8 unless set; from a state the host follows its value as it
 moves, and no panel is described again for it. The member it writes is
-`DividedElementContract.dividerThickness`, the tier both elements wear. The host provides the
-standard line and a larger target for the pointer, touch and accessibility.
-Use `.divider { … }` to draw the appearance inside that space. The context's
-`orientation` describes the line itself.
+`DividedElementContract.dividerThickness`, the tier both elements wear. The
+host provides the standard line and a larger target for the pointer, touch
+and accessibility.
+
+`.dividerStyle(_:)` chooses a standard look, a `SplitDividerStyle`, for every divider, from the same
+tier, so a style sets it too. `.line` keeps the platform's line and draws it in
+the accent under the pointer, while the user drags it and where a carried
+tab would land; the focus a divider keeps after a drag lights nothing. `.capsule` and `.dots` show a short
+capsule or three small dots on every divider while the pointer moves over the
+element and fade after it, each in the accent when lit; on a touch screen they
+stand while a divider is adjusted. The dots take a narrower divider, 4 points
+where no thickness is written. Without a look the platform's line stands.
+
+```swift
+SplitView(.horizontal) {
+    Text("Source")
+    Text("Preview")
+}
+.dividerStyle(.dots)
+```
+
+Use `.divider { … }` to draw the appearance inside that space yourself; it
+stands over any look. The context's `orientation` describes the line itself.
 
 ```swift
 SplitView(.horizontal) {

@@ -21,3 +21,4 @@ How each of them realizes these members is on its own page.
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
 | `dividerThickness` | property | `Double` | stateUI |
+| `dividerStyle` | property | `SplitDividerStyle` | stateUI |

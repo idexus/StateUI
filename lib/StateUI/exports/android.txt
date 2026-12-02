@@ -248,6 +248,7 @@ SplitDivider
 SplitView
   adjustments
   clipsContent
+  dividerStyle
   dividerThickness
   ignoresInput
   letsInputThrough
@@ -260,6 +261,7 @@ SplitView
 SplitWorkspace
   arrangement
   clipsContent
+  dividerStyle
   dividerThickness
   headerSpacing
   ignoresInput

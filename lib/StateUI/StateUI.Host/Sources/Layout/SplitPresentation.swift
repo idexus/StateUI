@@ -81,11 +81,11 @@
         return owner?.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:))
     }
 
-    /// The room each divider takes: the owner's own, else its kind's - a workspace's 8, a split view's 6.
+    /// The room each divider takes: the owner's own, else the default of its kind and look.
     var thickness: Double {
-        owner?.number(DividedElementContract.dividerThickness.token)
-            ?? (owner?.type == SplitWorkspaceContract.nodeType
-                ? SplitWorkspaceContract.defaultDividerThickness : SplitViewContract.defaultDividerThickness)
+        DividedElementContract.thickness(written: owner?.number(DividedElementContract.dividerThickness.token),
+                                         of: owner?.type ?? SplitViewContract.nodeType,
+                                         style: owner?.value(DividedElementContract.dividerStyle.token))
     }
     private var padding: Insets { owner?.insets(.padding) ?? Insets(0) }
 

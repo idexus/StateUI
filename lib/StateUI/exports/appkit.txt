@@ -234,12 +234,14 @@ SplitDivider
   contextChanged()
 SplitView
   adjustments
+  dividerStyle
   dividerThickness
   orientation
   padding
   resized()
 SplitWorkspace
   arrangement
+  dividerStyle
   dividerThickness
   headerSpacing
   padding

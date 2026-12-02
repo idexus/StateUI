@@ -846,6 +846,11 @@ swift.conformance SplitDividerContext: Swift.Equatable
 swift.conformance SplitDividerContext: Swift.Sendable
 swift.conformance SplitDividerContract: StateUI.WornContract
 swift.conformance SplitDividerContract: Swift.Sendable
+swift.conformance SplitDividerStyle: Swift.CaseIterable
+swift.conformance SplitDividerStyle: Swift.Equatable
+swift.conformance SplitDividerStyle: Swift.Hashable
+swift.conformance SplitDividerStyle: Swift.RawRepresentable
+swift.conformance SplitDividerStyle: Swift.Sendable
 swift.conformance SplitEdge: Swift.Equatable
 swift.conformance SplitEdge: Swift.Hashable
 swift.conformance SplitEdge: Swift.Sendable
@@ -1329,6 +1334,7 @@ swift.enum SpacerContract: enum SpacerContract
 swift.enum SpinnerContract: enum SpinnerContract
 swift.enum SplitDefaultDomain: enum SplitDefaultDomain
 swift.enum SplitDividerContract: enum SplitDividerContract
+swift.enum SplitDividerStyle: enum SplitDividerStyle
 swift.enum SplitEdge: enum SplitEdge
 swift.enum SplitEditError: enum SplitEditError
 swift.enum SplitSource: enum SplitSource
@@ -1668,6 +1674,9 @@ swift.enum.case SessionPhase.inactive: case inactive
 swift.enum.case SidebarViewPane.detail: case detail
 swift.enum.case SidebarViewPane.sidebar: case sidebar
 swift.enum.case SplitDefaultDomain.content: case content
+swift.enum.case SplitDividerStyle.capsule: case capsule
+swift.enum.case SplitDividerStyle.dots: case dots
+swift.enum.case SplitDividerStyle.line: case line
 swift.enum.case SplitEdge.bottom: case bottom
 swift.enum.case SplitEdge.end: case end
 swift.enum.case SplitEdge.start: case start
@@ -4039,6 +4048,7 @@ swift.method Device.honors(_:): @MainActor func honors<Owner, Payload>(_ event: 
 swift.method Device.honors(_:): @MainActor func honors<Owner, Value>(_ member: ElementProperty<Owner, Value>) -> Bool where Owner : Contract, Value : HostRepresentable
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Payload, Element>(_ event: ElementEvent<Owner, Payload>, on element: Element.Type) -> Bool where Owner : Tier, Element : ElementContract
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Value, Element>(_ member: ElementProperty<Owner, Value>, on element: Element.Type) -> Bool where Owner : Tier, Value : HostRepresentable, Element : ElementContract
+swift.method DividedElement.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified
 swift.method DividedElement.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method DividedElement.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
 swift.method Either.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
@@ -10000,6 +10010,7 @@ swift.method SplitView.controlState(_:): @MainActor func controlState(_ state: C
 swift.method SplitView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method SplitView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method SplitView.divider(_:): @MainActor func divider<Content>(@ViewBuilder _ appearance: @escaping @MainActor @Sendable (SplitDividerContext) -> Content) -> SplitView.Modified where Content : Views
+swift.method SplitView.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified
 swift.method SplitView.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method SplitView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method SplitView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -10206,6 +10217,7 @@ swift.method SplitWorkspace.controlState(_:): @MainActor func controlState(_ sta
 swift.method SplitWorkspace.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method SplitWorkspace.debugInfo(): @MainActor func debugInfo() -> String
 swift.method SplitWorkspace.divider(_:): @MainActor func divider<Drawing>(@ViewBuilder _ appearance: @escaping @MainActor @Sendable (SplitDividerContext) -> Drawing) -> SplitWorkspace<Item, Content> where Drawing : Views
+swift.method SplitWorkspace.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified
 swift.method SplitWorkspace.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method SplitWorkspace.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method SplitWorkspace.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
@@ -10831,6 +10843,7 @@ swift.method Styling.cornerRadius(_:): @MainActor func cornerRadius(_ value: Dou
 swift.method Styling.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
 swift.method Styling.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Styling.dashPhase(_:): @MainActor func dashPhase(_ value: Double) -> Self.Modified
+swift.method Styling.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified
 swift.method Styling.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
 swift.method Styling.fill(_:): @MainActor func fill(_ value: Brush) -> Self.Modified
 swift.method Styling.fill(_:): @MainActor func fill(_ value: Color) -> Self.Modified
@@ -14144,6 +14157,7 @@ swift.type.property DatePickerContract.format: static let format: ElementPropert
 swift.type.property DatePickerContract.maximum: static let maximum: ElementProperty<DatePickerContract, CalendarDate>
 swift.type.property DatePickerContract.minimum: static let minimum: ElementProperty<DatePickerContract, CalendarDate>
 swift.type.property DatePickerContract.name: static var name: String { get }
+swift.type.property DividedElementContract.dividerStyle: static let dividerStyle: ElementProperty<DividedElementContract, SplitDividerStyle>
 swift.type.property DividedElementContract.dividerThickness: static let dividerThickness: ElementProperty<DividedElementContract, Double>
 swift.type.property DividedElementContract.name: static let name: String
 swift.type.property EllipseContract.name: static var name: String { get }

@@ -19,6 +19,14 @@ extension DividedElement {
     }
 }
 
+extension DividedElement {
+    /// The standard look drawn inside each divider: the platform's line, a capsule or three dots, each in the accent
+    /// under the pointer and while dragged. A drawing given by `divider` stands over it; the platform's line unless set.
+    public func dividerStyle(_ value: SplitDividerStyle) -> Modified {
+        setValue(DividedElementContract.dividerStyle, value)
+    }
+}
+
 extension DividedElement where Self: VisualElement {
     /// The room each divider takes from a state: the host follows its value as it moves, and no panel is described
     /// again for it.

@@ -241,6 +241,7 @@ SplitDivider
 SplitView
   adjustments
   clipsContent
+  dividerStyle
   dividerThickness
   lineWidth
   orientation
@@ -251,6 +252,7 @@ SplitView
 SplitWorkspace
   arrangement
   clipsContent
+  dividerStyle
   dividerThickness
   headerSpacing
   lineWidth

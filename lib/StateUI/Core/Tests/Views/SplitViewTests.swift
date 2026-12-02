@@ -81,6 +81,78 @@ final class SplitViewTests: XCTestCase {
         XCTAssertFalse(update.subtree.contains(where: \.replace))
     }
 
+    /// A standard look draws as the library's: `.dots` three dots and `.capsule` one capsule, shown while the dividers
+    /// are revealed and in the accent under the pointer, while dragged or as a drop's destination; `.line` the
+    /// platform's own line at rest - no drawing - and an accent line when lit; a drawing of the split's own over any
+    /// look, and the platform's line where nothing is said.
+    func testADividerStyleDrawsTheStandardLook() throws {
+        let accent = Renders().render(Rectangle().fill(Color.accent).node).properties[FilledShapeContract.fill.token]
+        func context(hovered: Bool = false, focused: Bool = false, resizing: Bool = false, revealed: Bool) -> SplitDividerContext {
+            SplitDividerContext(orientation: .vertical, isHovered: hovered, isFocused: focused, isResizing: resizing,
+                                isRevealed: revealed, isDropTarget: false, isAdjustable: true)
+        }
+        func look(_ style: SplitDividerStyle, _ told: SplitDividerContext) -> HostPatch {
+            var stack = ZStack()
+            stack.node.children = style.drawing(told)
+            return Renders().render(stack.node)
+        }
+        func shapes(_ drawing: HostPatch?, _ type: NodeType) -> [HostPatch] { drawing?.subtree.filter { $0.type == type } ?? [] }
+        func fills(_ drawing: HostPatch?, _ type: NodeType) -> [MemberValue?] {
+            shapes(drawing, type).map { $0.properties[FilledShapeContract.fill.token] }
+        }
+
+        XCTAssertEqual(shapes(look(.dots, context(revealed: true)), EllipseContract.nodeType).count, 3, "three dots")
+        XCTAssertEqual(shapes(look(.dots, context(revealed: true)), EllipseContract.nodeType)
+            .map { $0.properties[VisualElementContract.width.token] }, Array(repeating: .number(2), count: 3), "two points each")
+        XCTAssertFalse(fills(look(.dots, context(revealed: true)), EllipseContract.nodeType).contains(accent), "quiet at rest")
+        XCTAssertEqual(Set(fills(look(.dots, context(hovered: true, revealed: true)), EllipseContract.nodeType).map { $0 == accent }),
+                       [true], "the accent under the pointer")
+        XCTAssertTrue(look(.dots, context(revealed: false)).subtree.contains { $0.properties[.opacity] == .number(0) },
+                      "gone till revealed")
+        XCTAssertFalse(fills(look(.dots, context(focused: true, revealed: true)), EllipseContract.nodeType).contains(accent),
+                       "a divider keeping the focus after a drag is quiet again")
+        XCTAssertEqual(fills(look(.capsule, context(resizing: true, revealed: false)), CapsuleContract.nodeType), [accent],
+                       "one capsule, in the accent while dragged")
+        XCTAssertTrue(look(.line, context(revealed: true)).children.isEmpty, "the platform's line at rest")
+        XCTAssertEqual(fills(look(.line, context(hovered: true, revealed: false)), RectangleContract.nodeType), [accent],
+                       "an accent line under the pointer")
+        XCTAssertEqual(shapes(look(.line, context(hovered: true, revealed: false)), RectangleContract.nodeType)
+            .map { $0.properties[.verticalAlignment] }, [Alignment.fill.memberValue], "the divider's whole length")
+
+        func drawn(_ split: SplitView) -> HostPatch? {
+            Renders().render(split.node).children.first { $0.type == .splitDivider }?.children.first
+        }
+        let two = SplitView(.horizontal) { Text("First"); Text("Second") }
+        XCTAssertEqual(shapes(drawn(two.dividerStyle(.dots)), EllipseContract.nodeType).count, 3, "the split draws its look")
+        XCTAssertEqual(drawn(two.dividerStyle(.dots))?.properties[VisualElementContract.width.token], .number(4),
+                       "in the dots' own narrower room where none is written")
+        XCTAssertEqual(drawn(two.dividerStyle(.dots).dividerThickness(10))?.properties[VisualElementContract.width.token],
+                       .number(10), "and in the room written")
+        XCTAssertEqual(drawn(two.dividerStyle(.capsule))?.properties[VisualElementContract.width.token], .number(6),
+                       "a capsule in a split's own 6")
+        XCTAssertNil(drawn(two.dividerStyle(.line)), "the platform's line where the look draws nothing")
+        let own = drawn(two.dividerStyle(.dots).divider { _ in Text("Own") })
+        XCTAssertTrue(own?.subtree.contains { $0.properties[.text] == .string("Own") } == true, "the split's own drawing")
+        XCTAssertTrue(shapes(own, EllipseContract.nodeType).isEmpty, "over any look")
+        XCTAssertNil(drawn(two), "the platform's line where nothing is said")
+    }
+
+    /// A line at rest draws nothing - the platform's line stands - and still hears the pointer: hovered, it draws the
+    /// accent line, and left, nothing again.
+    func testALineAtRestHearsThePointerAndLightsUp() throws {
+        let renders = Renders()
+        let split = SplitView(.horizontal) { Text("First"); Text("Second") }.dividerStyle(.line)
+        let first = renders.render(split.node)
+        let divider = try XCTUnwrap(first.children.first { $0.type == .splitDivider })
+        XCTAssertTrue(divider.children.isEmpty, "the platform's line at rest")
+        let event = try XCTUnwrap(divider.events?[.contextChanged], "a line at rest still hears the pointer")
+        let hovered = SplitDividerContext(orientation: .vertical, isHovered: true, isFocused: false, isResizing: false,
+                                          isRevealed: true, isDropTarget: false, isAdjustable: true)
+        XCTAssertTrue(renders.fire(event, with: [hovered.memberValue]))
+        let update = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
+        XCTAssertTrue(update.subtree.contains { $0.type == RectangleContract.nodeType }, "the accent line under the pointer")
+    }
+
     func testACommittedSizeSurvivesARedescriptionAndIsForgottenWhenItsPanelLeaves() throws {
         func split(_ ids: [String]) -> Node { SplitView(.horizontal) { ForEach(ids) { Text($0) } }.node }
         let renders = Renders()

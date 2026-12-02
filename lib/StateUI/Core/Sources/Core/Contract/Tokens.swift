@@ -95,6 +95,7 @@ extension NodeType {
     static let preview = SplitWorkspaceContract.preview.token
     static let after = SplitDividerContract.after.token
     static let dividerThickness = DividedElementContract.dividerThickness.token
+    static let dividerStyle = DividedElementContract.dividerStyle.token
     static let headerSpacing = SplitWorkspaceContract.headerSpacing.token
     static let splitLength = ViewContract.splitLength.token
     static let accessibilityActions = VisualElementContract.accessibilityActions.token

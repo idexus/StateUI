@@ -227,7 +227,7 @@ final class ContractTests: XCTestCase {
             GridLength.fixed(112), ElementID.named("editor"), ElementID.numbered(7), adjustedAxes,
             [Draw.fillColor(.gold)] as [DrawCommand],
             FontAttributes.italic, FontWeight.semibold, TextRole.title, PickerKind.radio,
-            ButtonMenuOpening.longPress, BarButtonStyle.rounded,
+            ButtonMenuOpening.longPress, BarButtonStyle.rounded, SplitDividerStyle.dots,
             TextDecorations(rawValue: 1),
             KeyboardShortcut("s"), KeyboardShortcut(.f5, modifiers: [.primary, .shift, .alt]),
             Area.absolute(Rect(x: 0, y: 0, width: 120, height: 40)),
