@@ -12,12 +12,12 @@ struct StudioWorkspacePage: View {
     @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
 
     var body: some View {
-        // The workspace fills the page, its edge no farther from the page's than its dividers are wide; WinUI's
-        // page names nothing above it.
+        // The workspace fills the page, its edge no farther from the page's than its dividers are wide; a page on
+        // Windows names nothing above it.
         Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
             .rows(.fill)
             .padding(4)
-            #if !WINUI
+            #if APPKIT || UIKIT || ANDROID || GTK || WEB
             .galleryPage("Workspace")
             #endif
             .toolbar {

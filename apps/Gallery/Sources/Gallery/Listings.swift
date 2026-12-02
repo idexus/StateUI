@@ -826,9 +826,8 @@ enum Listings {
 
         // A workspace's panels and tabs in the gallery's colors: each panel a
         // ground the page shows through, with its edge; the tab a panel
-        // shows on violet glass - a capsule, GNOME's rounded rectangle on
-        // GTK - every other tab plain, in the same shape; every tab's words
-        // and picture a little smaller.
+        // shows on violet glass in `tabShape`, every other tab plain in the
+        // same shape; every tab's words and picture a little smaller.
         Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
         Style<Stack>(.panelTab)
             .padding(horizontal: 10, vertical: 4)
@@ -13329,11 +13328,11 @@ enum Listings {
             @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
 
             var body: some View {
-                // The workspace fills the page, its edge no farther from the page's than its dividers are wide; WinUI's
-                // page names nothing above it.
+                // The workspace fills the page, its edge no farther from the page's than its dividers are wide; a page on
+                // Windows names nothing above it.
                 Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
                     .rows(.fill)
-                    #if !WINUI
+                    #if APPKIT || UIKIT || ANDROID || GTK || WEB
                     .galleryPage("Workspace")
                     #endif
                     .toolbar {

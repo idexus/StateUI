@@ -63,7 +63,7 @@ enum AppStyles {
     /// control with its values already on it.
     static var sheet: StyleSheet { sheet(barsInOwnLook: false) }
 
-    /// A workspace tab's shape: a capsule, GNOME's rounded rectangle on GTK.
+    /// A workspace tab's shape: a capsule, or GNOME's rounded rectangle.
     static var tabShape: BoxShape {
         #if GTK
         .roundedRectangle(10)
@@ -153,9 +153,8 @@ enum AppStyles {
 
             // A workspace's panels and tabs in the gallery's colors: each panel a
             // ground the page shows through, with its edge; the tab a panel
-            // shows on violet glass - a capsule, GNOME's rounded rectangle on
-            // GTK - every other tab plain, in the same shape; every tab's words
-            // and picture a little smaller.
+            // shows on violet glass in `tabShape`, every other tab plain in the
+            // same shape; every tab's words and picture a little smaller.
             Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
             Style<Stack>(.panelTab)
                 .padding(horizontal: 10, vertical: 4)
