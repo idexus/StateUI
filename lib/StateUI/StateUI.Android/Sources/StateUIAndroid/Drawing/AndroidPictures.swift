@@ -20,6 +20,11 @@ enum AndroidPictures {
     /// An icon's side, in points: Android's icon size.
     private static let iconSide = 24.0
 
+    /// The share of an icon's side its drawing keeps to: Material Symbols keep the middle 20 of their 24, which a
+    /// square written for one holds (`PictureArithmetic.canvas`).
+    /// Design: docs/design/platforms/android/drawing.md#icons
+    static let iconLiveArea = 20.0 / 24.0
+
     /// A file's path in the assets, the density it was drawn at, and its own size in pixels.
     private struct Asset {
         let path: String

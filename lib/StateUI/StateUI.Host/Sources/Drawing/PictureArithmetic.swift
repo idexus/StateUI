@@ -43,6 +43,17 @@ import StateUIFoundation
         written.map { Size(width: $0, height: $0) }
     }
 
+    /// Where an icon's whole canvas is drawn so the middle part its glyphs keep to - `live` of each side - fills
+    /// `square`: larger by `1 / live`, about the square's middle. A share outside 0-1 draws the canvas in the square.
+    /// Design: docs/design/host/layout.md#an-icon
+    public static func canvas(filling square: Rect, live: Double) -> Rect {
+        guard live > 0, live < 1 else { return square }
+        let (width, height) = (square.width / live, square.height / live)
+        return Rect(
+            x: square.x - (width - square.width) / 2, y: square.y - (height - square.height) / 2,
+            width: width, height: height)
+    }
+
     /// How many steps of a vector picture's drawing make it twice as large either way: four, each some fifth larger.
     public static let drawingSteps = 4.0
 

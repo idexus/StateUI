@@ -935,6 +935,12 @@ role's, the tree's own; in a bar, the bar's. Where nothing gives it room, it
 stands at the platform's own icon size. Bytes are a picture encoded whole - a
 PNG, a JPEG - read where they are given, at one pixel a point.
 
+Where a button's icon size is written, the icon stands in that square
+(`PictureArithmetic.iconRoom`). A platform whose icons keep their drawing to
+the middle of their canvas - Android's Material Symbols, 20 of 24 - says the
+share, and the canvas is drawn larger about the square's middle so that
+middle fills it (`PictureArithmetic.canvas`).
+
 ## A shape's own geometry
 
 A line, a path, a polygon and a polyline draw a geometry of their own

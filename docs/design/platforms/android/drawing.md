@@ -134,6 +134,16 @@ in the theme's color for controls' icons (`colorControlNormal`); a button in
 its words' color, again whenever they change. The bitmap kept holds no color, so a
 change of theme leaves none behind.
 
+Material Symbols keep their drawing to the middle 20 of their 24 points, a
+margin of 2 round it that a few reach into (a warning's triangle, a lock).
+A square the tree writes for a button's icon (`iconSize`) holds that middle:
+the glyph is drawn larger by 24/20 about the square's middle
+(`PictureArithmetic.canvas`, `AndroidPictures.iconLiveArea`), its margin past
+the square on every side, by an inset drawable whose inset is negative - so
+nothing is cut, and a glyph stands as large in its square as an SF Symbol in
+the same square on Apple's platforms. The button measures by the square and
+its padding, not by the icon's own 24 points.
+
 A picture's bytes are read as a file is, at one pixel a point, their size
 from their header; nothing keeps them once no view shows them.
 

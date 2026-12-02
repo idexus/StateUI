@@ -15,6 +15,7 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.os.Build;
@@ -333,15 +334,18 @@ final class StateUIViews {
     /**
      * Puts `picture` beside the view's words - 0 before them, 1 after, 2 above, 3 below - `gap` pixels
      * away, or the platform's gap for -1, at its own size; with no words, alone in the middle of the view
-     * at `width` by `height` pixels, `room` pixels kept on its right. A null picture takes it away. A button
+     * at `width` by `height` pixels, `room` pixels kept on its right; drawn `outset` pixels past that box on
+     * each side, the box holding what the picture keeps its drawing to. A null picture takes it away. A button
      * holding a menu shows the drawable `arrow` names `side` pixels square, `arrowRight` pixels from its right
      * edge, in its words' colors: a mark after its words (`splits` false), or a split button's arrow, a line
      * `lineHeight` pixels high `lineRight` pixels from that edge setting it apart. A null `arrow` shows none.
      */
-    static void setIcon(TextView view, Bitmap picture, int position, int gap, int width, int height, int room,
-                        String arrow, boolean splits, int side, int arrowRight, int lineRight, int lineHeight) {
+    static void setIcon(TextView view, Bitmap picture, int position, int gap, int width, int height, int outset,
+                        int room, String arrow, boolean splits, int side, int arrowRight, int lineRight,
+                        int lineHeight) {
         Drawable icon = picture == null ? null : new BitmapDrawable(view.getResources(), picture);
         if (icon != null && isMask(picture)) icon.setTintList(view.getTextColors());
+        if (icon != null && outset > 0) icon = new InsetDrawable(icon, -outset);
         boolean alone = view.getText().length() == 0;
         Drawable beside = alone ? null : icon;
 

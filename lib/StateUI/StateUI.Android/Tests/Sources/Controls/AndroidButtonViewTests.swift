@@ -29,6 +29,8 @@ final class AndroidButtonViewTests: XCTestCase {
             ("testASplitButtonsArrowIsNotItsClick", testASplitButtonsArrowIsNotItsClick),
             ("testWhatAButtonShowsStandsInTheMiddleBesideItsArrow", testWhatAButtonShowsStandsInTheMiddleBesideItsArrow),
             ("testADestructiveButtonsWordsStandInTheThemesErrorColor", testADestructiveButtonsWordsStandInTheThemesErrorColor),
+            ("testASizedIconsLiveAreaFillsItsSquare", testASizedIconsLiveAreaFillsItsSquare),
+            ("testAnIconSizeWrittenAndTakenAwayShowsItsPicture", testAnIconSizeWrittenAndTakenAwayShowsItsPicture),
         ]
     }
 
@@ -531,5 +533,84 @@ final class AndroidButtonViewTests: XCTestCase {
             }
             XCTAssertEqual(try padding("changing"), try padding("twin"))
         }
+    }
+
+    /// A platform icon in the square `.iconSize` writes stands by its live area - the 20 of Material's 24 its glyphs
+    /// keep to fills the square, its margin past it: the info circle, which spans the live area, fills it; a plus
+    /// keeps its 14 of the 20. The button is the square and its padding. Unsized, the same icon is its whole canvas.
+    func testASizedIconsLiveAreaFillsItsSquare() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(15).textColor(Color(hex: 0xFF0000))
+                    Button("Add").icon(.platform(.add)).showsText(false).iconSize(15).textColor(Color(hex: 0xFF0000))
+                    Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0xFF0000))
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            host.layOut()
+            let buttons = host.views(AndroidButtonView.self)
+            XCTAssertEqual(buttons.count, 3)
+            let shares = try buttons.map { try XCTUnwrap(Self.inkShare(of: $0)) }
+            let square = try XCTUnwrap(Self.layerSize(of: buttons[0]))
+            let across = Java.callInt(buttons[0].reference, JavaAPI.getPaddingLeft)
+                + Java.callInt(buttons[0].reference, JavaAPI.getPaddingRight)
+            XCTAssertEqual(buttons[0].measure(width: 0, height: 0).width, square.0 + across,
+                           "the button is its square and its padding")
+            XCTAssertGreaterThan(shares[0], 0.95, "the info circle spans the live area: \(shares)")
+            XCTAssertEqual(shares[1], 14.0 / 20.0, accuracy: 0.06, "a plus keeps its share of the live area: \(shares)")
+            XCTAssertEqual(shares[2], 20.0 / 24.0, accuracy: 0.05, "unsized, its whole canvas: \(shares)")
+        }
+    }
+
+    /// A size written on a button that stays, then taken away, shows the picture each says: the live area in the
+    /// square, then the whole canvas again.
+    func testAnIconSizeWrittenAndTakenAwayShowsItsPicture() throws {
+        try onMainActor {
+            let sized = State(wrappedValue: false)
+            let host = AndroidRuntime.running {
+                VStack {
+                    if sized.wrappedValue {
+                        Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0xFF0000))
+                            .iconSize(15).id("changing")
+                    } else {
+                        Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0xFF0000))
+                            .id("changing")
+                    }
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            var shares: [Double] = []
+            for given in [false, true, false] {
+                sized.wrappedValue = given
+                host.runtime.pump.turn()
+                host.layOut()
+                let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+                shares.append(try XCTUnwrap(Self.inkShare(of: button)))
+            }
+            XCTAssertEqual(shares[0], 20.0 / 24.0, accuracy: 0.05, "\(shares)")
+            XCTAssertGreaterThan(shares[1], 0.95, "\(shares)")
+            XCTAssertEqual(shares[2], 20.0 / 24.0, accuracy: 0.05, "\(shares)")
+        }
+    }
+
+    /// How much of its picture's side, the larger way, the button's red ink spans - its icon drawn in its words'
+    /// red over the layer the picture is laid out in.
+    @MainActor
+    private static func inkShare(of button: AndroidButtonView) -> Double? {
+        guard let layer = layerSize(of: button), max(layer.0, layer.1) > 0 else { return nil }
+        let (_, _, width, height) = button.frame
+        var points: [(x: Int32, y: Int32)] = []
+        for y in 0..<height { for x in 0..<width { points.append((x, y)) } }
+        var (left, top, right, bottom) = (Int32.max, Int32.max, Int32.min, Int32.min)
+        for (point, pixel) in zip(points, button.pixels(at: points))
+        where pixel >> 24 > 0x80 && (pixel >> 16) & 0xFF > 0xC0 && (pixel >> 8) & 0xFF < 0x60 {
+            (left, top) = (min(left, point.x), min(top, point.y))
+            (right, bottom) = (max(right, point.x), max(bottom, point.y))
+        }
+        guard right >= left else { return nil }
+        return Double(max(right - left + 1, bottom - top + 1)) / Double(max(layer.0, layer.1))
     }
 }

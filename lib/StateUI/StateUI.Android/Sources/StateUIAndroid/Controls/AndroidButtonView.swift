@@ -312,7 +312,7 @@ final class AndroidButtonView: AndroidTextualView {
         } else {
             measured = super.measure(width: width, height: height)
         }
-        guard !hasWords, let size = icon.size else { return measured }
+        guard !hasWords, let size = iconSizeWritten() ?? icon.size else { return measured }
 
         func holding(_ spec: Int32, _ measured: Int32, _ least: Int32) -> Int32 {
             switch AndroidViewConstants.mode(spec) {
@@ -394,12 +394,19 @@ final class AndroidButtonView: AndroidTextualView {
     }
 
     /// Puts the icon on the button when what shows changed: beside its words at its own size, or alone,
-    /// sized to the room inside the padding as its aspect says.
+    /// sized to the room inside the padding as its aspect says; in a written square, a platform icon's drawing
+    /// fills it and its margin stands past it (`AndroidPictures.iconLiveArea`).
     private func showIcon(room: (width: Int32, height: Int32)?) {
-        let alone = iconSizeWritten() ?? (hasWords ? (width: Int32(0), height: Int32(0)) : iconSizeAlone(in: room))
+        let written = iconSizeWritten()
+        let alone = written ?? (hasWords ? (width: Int32(0), height: Int32(0)) : iconSizeAlone(in: room))
+        var outset: Int32 = 0
+        if let written, case .icon? = icon.source {
+            let box = Rect(x: 0, y: 0, width: Double(written.width), height: Double(written.height))
+            outset = AndroidPixels.size(-PictureArithmetic.canvas(filling: box, live: AndroidPictures.iconLiveArea).x)
+        }
         let shown = Icon.Shown(
             source: icon.source, side: icon.side, spacing: icon.spacing, words: hasWords,
-            width: alone.width, height: alone.height, arrow: showsArrow || opening == .arrow)
+            width: alone.width, height: alone.height, outset: outset, arrow: showsArrow || opening == .arrow)
         guard shown != shownIcon else { return }
         shownIcon = shown
 
@@ -418,7 +425,7 @@ final class AndroidButtonView: AndroidTextualView {
             Java.callStatic(
                 JavaAPI.views, JavaAPI.setIcon, .object(reference), .object(icon.picture?.reference),
                 .int(position), .int(icon.spacing.map(pixels) ?? -1), .int(alone.width), .int(alone.height),
-                .int(rightRoom), .object(arrow), .bool(splits), .int(pixels(Self.arrowSide)),
+                .int(outset), .int(rightRoom), .object(arrow), .bool(splits), .int(pixels(Self.arrowSide)),
                 .int(arrowRight),
                 .int(pixels(Self.arrowWidth)), .int(pixels(Self.lineHeight)))
         }
@@ -490,6 +497,7 @@ final class AndroidButtonView: AndroidTextualView {
             let words: Bool
             let width: Int32
             let height: Int32
+            let outset: Int32
             let arrow: Bool
         }
     }

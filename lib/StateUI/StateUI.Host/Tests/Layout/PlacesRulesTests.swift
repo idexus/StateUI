@@ -33,6 +33,19 @@ final class PlacesRulesTests: XCTestCase {
             Rect(x: 50, y: 50, width: 0, height: 0))
     }
 
+    /// An icon whose glyphs keep to the middle of its canvas - Material's 20 of 24 - is drawn larger about the
+    /// square's middle, so that middle fills the square; a whole canvas, or a share that is none, stands in it.
+    func testAnIconsLiveAreaFillsItsSquare() {
+        let square = Rect(x: 10, y: 20, width: 30, height: 30)
+        XCTAssertEqual(PictureArithmetic.canvas(filling: square, live: 0.75), Rect(x: 5, y: 15, width: 40, height: 40))
+        let material = PictureArithmetic.canvas(filling: square, live: 20.0 / 24.0)
+        XCTAssertEqual(material.x, 7, accuracy: 1e-9)
+        XCTAssertEqual(material.width, 36, accuracy: 1e-9)
+        for whole in [1.0, 0, -1, .nan, 2] {
+            XCTAssertEqual(PictureArithmetic.canvas(filling: square, live: whole), square, "\(whole)")
+        }
+    }
+
     /// A vector picture is drawn at the size it shows at, in the display's pixels - the room's where it is
     /// stretched, sharp both ways - taken up to the next of four steps doubling its own size, then rounded up; at a
     /// step it is drawn at exactly that.
