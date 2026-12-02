@@ -8,7 +8,44 @@
 @_spi(Host) public enum SplitDividerFamily: ConformanceFamily {
     public static let name = "SplitDivider"
 
-    public static var cases: [ConformanceCase] { [changesNeighbors, decoratesFocus, announcedToTheReader] }
+    public static var cases: [ConformanceCase] { [changesNeighbors, decoratesFocus, announcedToTheReader, leavesTheKeyboard] }
+
+    /// A hand dragging a divider leaves the keyboard in the field holding it, as a platform's own split view does.
+    @MainActor
+    private static var leavesTheKeyboard: ConformanceCase {
+        ConformanceCase("aDragLeavesTheKeyboardWhereItStood", proves: [VerdictSubject(SplitDividerContract.self)], needs: [
+            VerdictSubject(SplitViewContract.self), VerdictSubject(TextFieldContract.self),
+            VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+        ]) { s in
+            let words = State(wrappedValue: "")
+            let frames = Received<[Double]>()
+            let clock = DriverClock()
+            s.start(clock: clock) {
+                VStack {
+                    TextField(words.projectedValue).id("field")
+                    SplitView(.horizontal) {
+                        Rectangle()
+                        Rectangle().onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                    }
+                    .dividerThickness(8).width(208).height(80)
+                }
+            }
+            let field = try s.element("field")
+            try s.perform(.focus, on: field)
+            s.settle { (try? s.focused(field)) == true }
+            s.expect(try s.focused(field), true, "the field holds the keyboard")
+            let place = { frames.values.last.map(ViewFrameReport.place)?.first }
+            s.settle { place() == 108 }
+            s.frames(of: clock, until: 250)
+            let handle = try s.element(ofType: .splitDivider)
+            // Farther than any platform's touch slop: a drag, not a press, on every device.
+            try s.perform(.pan(by: Point(x: 24, y: 0)), on: handle)
+            s.settle { place() == 132 }
+            s.expect(place(), 132, "the divider moved")
+            s.expect(try s.focused(field), true, "the keyboard stays in the field")
+            s.expect(try s.focused(handle), false, "the divider took no focus from the hand")
+        }
+    }
 
     @MainActor
     private static var announcedToTheReader: ConformanceCase {

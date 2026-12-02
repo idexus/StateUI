@@ -151,5 +151,5 @@ LanguageElement 5
 StyledElement 5
 SplitView 12
 DividedElement 2
-SplitDivider 3
+SplitDivider 4
 SplitWorkspace 10
