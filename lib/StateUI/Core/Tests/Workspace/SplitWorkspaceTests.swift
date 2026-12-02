@@ -346,7 +346,8 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertNotEqual(plain.shown.properties["background"], Color.red.memberValue, "no implicit Stack style")
         XCTAssertEqual(plain.other.properties["background"], Color.transparent.memberValue, "a tab not shown is clear")
         XCTAssertNil(words(plain.shown)?.properties["fontSize"], "no implicit Text style")
-        XCTAssertEqual(words(plain.other)?.properties["opacity"], .number(0.65), "its words dimmed")
+        XCTAssertEqual(words(plain.other)?.properties["textColor"], Color.text.opacity(0.65).memberValue.resolvingTheme(),
+                       "its words dimmed")
 
         let filed = try parts(StyleSheet {
             Style<Surface>(.panel).background(.white).lineWidth(2)

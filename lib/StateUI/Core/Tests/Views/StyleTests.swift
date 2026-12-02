@@ -605,6 +605,17 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(style?.states.map(\.key.name).sorted(), ["Hovered", "Pressed"], "lit as the library lights it")
     }
 
+    /// A tab's title the application colors stands in that color alone: the library dims a title by its color, so a
+    /// color written over it leaves nothing of the library's dimming.
+    func testATabTitleColoredByTheApplicationIsNotDimmedAgain() {
+        let title = Text("TODO.md").style(.panelTabTitle).node
+        let library = StyleSheet.empty.style(for: title)
+        XCTAssertEqual(library?.properties["textColor"], Color.text.opacity(0.65).memberValue, "dimmed by its color")
+        let colored = StyleSheet { Style<Text>(.panelTabTitle).textColor(.red).fontSize(13) }.style(for: title)
+        XCTAssertEqual(colored?.properties["textColor"], Color.red.memberValue)
+        XCTAssertNil(colored?.properties["opacity"], "no dimming over the application's color")
+    }
+
     /// The button standing for a panel's tabs writes its words in the shown tab's font - the library's, or the
     /// one the application files for the shown tab's title - unless its own style writes one.
     func testATabPickerWearsTheShownTabsFont() {
