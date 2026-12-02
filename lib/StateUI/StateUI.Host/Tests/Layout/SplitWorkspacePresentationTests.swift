@@ -15,6 +15,14 @@ final class SplitWorkspacePresentationTests: XCTestCase {
     private var runtime: HostRuntime!
     private var holder: MountedElement!
 
+    // A test case outlives its run: its runtime and the desk's keeps go with the test.
+    override func tearDown() async throws {
+        runtime = nil
+        holder = nil
+        Desk.seed = nil
+        Desk.keeps = []
+    }
+
     /// Renders a workspace of `layout`, its dividers drawn by the application, and answers its presentation.
     private func presentation(_ layout: State<SplitLayout<Sheet>>) throws -> SplitPresentation {
         Renderer.shared.setApplication(OneWindowApplication {
@@ -107,7 +115,10 @@ final class SplitWorkspacePresentationTests: XCTestCase {
         XCTAssertTrue(split.hear(.drag(.began, x: 0, y: 0, from: .zero), on: divider, in: runtime))
         XCTAssertTrue(split.hear(.drag(.ended, x: 40, y: 0, from: .zero), on: divider, in: runtime))
         XCTAssertEqual(layout.wrappedValue.revision, 0, "refused")
-        for _ in 0..<3 { await Task.yield() }
+        for _ in 0..<5 {
+            runtime.pump.turn()
+            await Task.yield()
+        }
         _ = split.places(in: room)
         XCTAssertEqual(split.surface?.groups[first], before, "and the panel stands where the layout keeps it")
     }
@@ -152,13 +163,19 @@ final class SplitWorkspacePresentationTests: XCTestCase {
         split.carrying = SplitPresentation.Carry(source: drop.source, mount: tab.mount, from: .zero, target: drop.target)
         holder.send(SplitWorkspaceContract.dropTargetChanged.token, [drop.memberValue], in: runtime)
         _ = split.places(in: room)
-        await Task.yield()
+        for _ in 0..<5 {
+            runtime.pump.turn()
+            await Task.yield()
+        }
         let entered = try XCTUnwrap(split.surface?.dividers.first { $0.value.branch == branch && $0.value.index == 0 }?.key)
         XCTAssertEqual(targets(), [entered], "the divider it would enter at, and no other")
         split.carrying = nil
         holder.send(SplitWorkspaceContract.dropTargetChanged.token, [.nothing], in: runtime)
         _ = split.places(in: room)
-        await Task.yield()
+        for _ in 0..<5 {
+            runtime.pump.turn()
+            await Task.yield()
+        }
         XCTAssertEqual(targets(), [], "let go, none")
     }
 }

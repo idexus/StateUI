@@ -64,7 +64,10 @@ final class SplitGrabTests: XCTestCase {
         runtime.pump.turn()
         XCTAssertTrue(split.hear(.drag(.ended, x: 30, y: 0, from: .zero), on: divider, in: runtime))
         XCTAssertNil(node.value(SplitViewContract.adjustments.token), "refused: no record")
-        for _ in 0..<3 { await Task.yield() }
+        for _ in 0..<5 {
+            runtime.pump.turn()
+            await Task.yield()
+        }
         _ = split.places(in: room)
         XCTAssertEqual(split.slots.compactMap { $0?.width }, [100, 100], "the panes as the record keeps them")
     }

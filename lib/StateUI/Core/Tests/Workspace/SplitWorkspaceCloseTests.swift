@@ -29,6 +29,11 @@ final class SplitWorkspaceCloseTests: XCTestCase {
     /// The workspaces a test chose in, standing while it runs: a workspace taken away closes nothing.
     private var standing: [Renders] = []
 
+    // A test case outlives its run: what it keeps standing goes with the test, so no later test meets its readers.
+    override func tearDown() async throws {
+        standing = []
+    }
+
     private typealias Policy = @MainActor (SplitCloseRequest<F.Item>) async -> Bool
 
     private func workspace(_ binding: Binding<F.Layout>, _ policy: Policy?) -> Node {
