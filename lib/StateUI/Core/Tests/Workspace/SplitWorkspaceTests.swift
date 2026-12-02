@@ -418,6 +418,37 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(Set(dots), [3], "three dots in every divider")
     }
 
+    /// Where a host states the room its platform leaves around a floating panel, a workspace's dividers take that room
+    /// in every look where nothing is written; a split view keeps its own, a written room still wins, and a host
+    /// stating none leaves the workspace's 8 and the dots' 4.
+    func testAStatedPanelInsetIsAWorkspacesRoomInEveryLook() throws {
+        let workspace = SplitWorkspaceContract.nodeType, split = SplitViewContract.nodeType
+        let state = State(F.studio())
+        func dotted() throws -> [MemberValue?] {
+            let holder = try surface(in: Renders().render(ZStack {
+                SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }.dividerStyle(.dots)
+            }.node))
+            return holder.children.filter { $0.type == SplitDividerContract.nodeType }
+                .map { $0.children.first?.properties[VisualElementContract.width.token] ?? $0.children.first?.properties[VisualElementContract.height.token] }
+        }
+        HostBoundary.setPanelInset(10)
+        defer { HostBoundary.setPanelInset(nil) }
+        for style in [nil, SplitDividerStyle.line, .capsule, .dots] {
+            XCTAssertEqual(DividedElementContract.defaultThickness(of: workspace, style: style), 10, "\(String(describing: style))")
+            XCTAssertEqual(DividedElementContract.defaultThickness(of: split, style: style), style == .dots ? 4 : 6)
+        }
+        XCTAssertEqual(DividedElementContract.thickness(written: 3, of: workspace, style: nil), 3, "a written room wins")
+        let stated = try dotted()
+        XCTAssertFalse(stated.isEmpty)
+        XCTAssertTrue(stated.allSatisfy { $0 == .number(10) }, "the differ draws the dots in the stated room: \(stated)")
+
+        HostBoundary.setPanelInset(nil)
+        XCTAssertEqual(DividedElementContract.defaultThickness(of: workspace, style: nil), 8)
+        XCTAssertEqual(DividedElementContract.defaultThickness(of: workspace, style: .dots), 4)
+        let unstated = try dotted()
+        XCTAssertTrue(unstated.allSatisfy { $0 == .number(4) }, "\(unstated)")
+    }
+
     func testAnEmptyGroupShowsWhatTheWorkspaceGivesItAndTheMenuSplitsWithOneWrite() throws {
         var layout = F.studio()
         let side = layout.groups(in: layout.regions[2])[0]

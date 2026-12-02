@@ -26,6 +26,22 @@ final class AppKitContainerTests: XCTestCase {
     /// view that laid out its panes on each one - every scroll report of a
     /// label reading the offset - held every scroll event of the Gallery
     /// ~110 ms.
+    /// The room the host states around a floating panel is where macOS stands its sidebar from the window's edges.
+    /// Design: docs/design/platforms/appkit/views.md#the-room-around-a-floating-panel
+    @MainActor
+    func testTheStatedPanelInsetIsWhereMacOSFloatsItsSidebar() throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1000, height: 700),
+                              styleMask: [.titled, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
+        let split = AppKitSidebarView(frame: NSRect(x: 0, y: 0, width: 1000, height: 700))
+        window.contentView = split
+        split.setItems([AppKitLayoutChild(view: NSView()), AppKitLayoutChild(view: NSView())])
+        split.layoutSubtreeIfNeeded()
+        let sidebar = try XCTUnwrap(split.splitController.splitViewItems.first?.viewController.view)
+        let placed = sidebar.convert(sidebar.bounds, to: nil)
+        XCTAssertEqual(placed.minX, AppKitSidebarView.floatingInset, "from the window's leading edge")
+        XCTAssertEqual(placed.minY, AppKitSidebarView.floatingInset, "from its bottom edge")
+    }
+
     @MainActor
     func testAContainerHandedTheArrangementItHasAsksNothing() {
         func item(_ view: NSView) -> AppKitLayoutChild { AppKitLayoutChild(view: view) }

@@ -32,6 +32,11 @@ final class AppKitSidebarView: AppKitPanelView {
     /// The width at which a window opens with both panes shown.
     private static let sidebarRoom: Double = 720
 
+    /// How far macOS's floating sidebar stands from the window's edges: the room the platform leaves around a
+    /// floating panel, which the host states as it starts.
+    /// Design: docs/design/platforms/appkit/views.md#the-room-around-a-floating-panel
+    static let floatingInset: Double = 8
+
     private let sidebarController = NSViewController()
     private let detailController = NSViewController()
     private let sidebarSurface = AppKitPaneView()

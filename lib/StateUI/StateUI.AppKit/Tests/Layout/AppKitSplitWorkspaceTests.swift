@@ -115,6 +115,23 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         return view.convert(view.bounds, to: surface)
     }
 
+    /// Where nothing sets the room, a workspace's panels stand as far apart as macOS's floating sidebar stands from
+    /// the window's edge - the dots' too, which elsewhere take a narrower divider.
+    func testAWorkspaceKeepsTheSidebarsInsetBetweenItsPanelsInEveryLook() throws {
+        let layout = State(wrappedValue: Self.studio())
+        let host = AppKitRuntime.running {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab(tab.item.name) { Surface().id("fill-\(tab.item.name)") } }
+                .dividerStyle(.dots)
+                .width(1000).height(600).id("workspace")
+        }
+        defer { host.finish() }
+        let surface = try arrange(host)
+        let docs = try frame(of: "fill-doc1", in: host, to: surface)
+        let side = try frame(of: "fill-tool3", in: host, to: surface)
+        XCTAssertEqual(side.minX - docs.maxX - 2 * docs.minX, AppKitSidebarView.floatingInset, accuracy: 0.5,
+                       "the room between the columns, less each panel's own inset")
+    }
+
     func testTheSurfacePlacesEveryPanelAndADividerMovesItsNeighborsWithOneWrite() throws {
         let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
         var writes = 0

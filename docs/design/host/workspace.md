@@ -50,8 +50,12 @@ input and no part in measurement.
 height, the workspace's header spacing (`SplitWorkspaceContract.headerSpacing`,
 none unless set) and its panel's insets; a branch needs the sum of its children's
 minimums along its axis, its dividers included - each the workspace's
-`DividedElementContract.dividerThickness`, 8 unless set, read from the owner
-as a split view's is - and the largest across it. The dividers themselves are
+`DividedElementContract.dividerThickness`, read from the owner as a split
+view's is - and the largest across it. Unless set, a workspace's room is the
+one its host states its platform leaves around a floating panel
+(`HostBoundary.setPanelInset`, AppKit's 8 from macOS's sidebar) in every look,
+else 8, or the dots' 4: `DividedElementContract.defaultThickness` answers the
+differ and the host layer alike, so neither keeps a default of its own. The dividers themselves are
 not places of the workspace's description: the differ lays them after its
 places, as it lays a split view's, with the thickness its own value or its
 style gives and the state driving it, so each divider's drawing is clipped to

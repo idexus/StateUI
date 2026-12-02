@@ -359,8 +359,9 @@ natural sizes.
 
 `DividedElement` supplies `.dividerThickness` on a split, on a workspace and
 on their styles. It sets the space between panels - a split's 6 and a
-workspace's 8 unless set; from a state the host follows its value as it
-moves, and no panel is described again for it. The member it writes is
+workspace's 8 unless set; on macOS a workspace's is the room the system leaves
+around its floating sidebar, 8, in every look. From a state the host follows
+its value as it moves, and no panel is described again for it. The member it writes is
 `DividedElementContract.dividerThickness`, the tier both elements wear. The
 host provides the standard line and a larger target for the pointer, touch
 and accessibility.
@@ -372,7 +373,8 @@ tab would land; the focus a divider keeps after a drag lights nothing. `.capsule
 capsule or three small dots on every divider while the pointer moves over the
 element and fade after it, each in the accent when lit; on a touch screen they
 stand while a divider is adjusted. The dots take a narrower divider, 4 points
-where no thickness is written. Without a look the platform's line stands.
+where no thickness is written, but in a workspace on macOS. Without a look the
+platform's line stands.
 
 ```swift
 SplitView(.horizontal) {

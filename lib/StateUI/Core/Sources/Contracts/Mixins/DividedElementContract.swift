@@ -18,16 +18,19 @@ public enum DividedElementContract: Tier {
 }
 
 extension DividedElementContract {
-    /// The room each divider of an element of `type` takes where none is written: the dots' own 4, else a workspace's
-    /// 8 and a split view's 6 - one answer the differ and every host read alike.
-    @_spi(Host) public static func defaultThickness(of type: NodeType, style: SplitDividerStyle?) -> Double {
+    /// The room each divider of an element of `type` takes where none is written: a workspace's the room the platform
+    /// leaves around a floating panel where the host states one, else the dots' own 4, else a workspace's 8 and a split
+    /// view's 6 - one answer the differ and every host read alike.
+    /// Design: docs/design/host/workspace.md#measuring-the-tree
+    @MainActor @_spi(Host) public static func defaultThickness(of type: NodeType, style: SplitDividerStyle?) -> Double {
+        if type == SplitWorkspaceContract.nodeType, let inset = HostBoundary.panelInset { return inset }
         if style == .dots { return 4 }
         return type == SplitWorkspaceContract.nodeType
             ? SplitWorkspaceContract.defaultDividerThickness : SplitViewContract.defaultDividerThickness
     }
 
     /// The room `element`'s dividers take: its own, else the default for its kind and look.
-    @_spi(Host) public static func thickness(written: Double?, of type: NodeType, style: MemberValue?) -> Double {
+    @MainActor @_spi(Host) public static func thickness(written: Double?, of type: NodeType, style: MemberValue?) -> Double {
         written ?? defaultThickness(of: type, style: style.flatMap(SplitDividerStyle.init(memberValue:)))
     }
 }

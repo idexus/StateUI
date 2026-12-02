@@ -22,6 +22,13 @@
         update(StandardEnvironment.application.info, \.accentColor, color)
     }
 
+    /// The room the platform leaves around a floating panel, between it and the window's edge, as the host stated it;
+    /// nil where the platform floats none.
+    public private(set) static var panelInset: Double?
+
+    /// States the room the platform leaves around a floating panel, or nil where it floats none.
+    public static func setPanelInset(_ inset: Double?) { panelInset = inset }
+
     /// Replaces the standard device report used by application builds.
     public static func setDeviceInfo(_ info: HostDeviceInfo) {
         let device = StandardEnvironment.device.info

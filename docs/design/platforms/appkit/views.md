@@ -97,6 +97,17 @@ box again changes nothing and marks nothing for display
 (`AppKitBox.apply`): cut and displayed again on every frame of a run,
 it would be work for nothing.
 
+## The room around a floating panel
+
+macOS stands a window's sidebar on glass that floats 8 points from the
+window's leading, top and bottom edges; the system lays the glass, so the
+sidebar's view stands at that inset in the window. The host states that room
+as it starts (`AppKitSidebarView.floatingInset`, through
+`CoreLink.setPanelInset`), and a workspace whose dividers set no room of their
+own keeps it between its panels in every look, so its panels stand apart as
+the sidebar stands from the edge. `AppKitContainerTests` holds the stated room
+to the sidebar's place in a window.
+
 ## A box that stops drawing
 
 A view whose `wantsUpdateLayer` answers otherwise as its values change - a
