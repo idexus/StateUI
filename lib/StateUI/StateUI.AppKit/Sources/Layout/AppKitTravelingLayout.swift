@@ -56,6 +56,9 @@ class AppKitTravelingLayout: AppKitPanelView, AppKitDirectedLayout {
     override var wantsUpdateLayer: Bool { !box.draws }
 
     override func updateLayer() {
+        // A box drawn before leaves its picture in the layer, over the color; none is drawn now.
+        // Design: docs/design/platforms/appkit/views.md#a-box-that-stops-drawing
+        layer?.contents = nil
         layer?.backgroundColor = box.layerColor
     }
 

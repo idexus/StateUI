@@ -97,6 +97,16 @@ box again changes nothing and marks nothing for display
 (`AppKitBox.apply`): cut and displayed again on every frame of a run,
 it would be work for nothing.
 
+## A box that stops drawing
+
+A view whose `wantsUpdateLayer` answers otherwise as its values change - a
+layout's box that loses its shape or outline, a page that loses its gradient -
+keeps the picture `draw(_:)` left in its layer: AppKit does not empty a backing
+store it no longer uses, and that picture stands over the layer's color. A tab
+left for another kept the capsule its shown style drew. `updateLayer()` empties
+`layer.contents` before it paints the color, so a view that stops drawing shows
+only what it now says.
+
 ## A figure made of a material
 
 A shape whose fill is a blur or glass (`HostMaterial`) stands AppKit's own

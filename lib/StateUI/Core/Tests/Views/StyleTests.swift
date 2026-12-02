@@ -768,6 +768,39 @@ final class StyleTests: XCTestCase {
         for (named, made) in named { XCTAssertEqual(named, made) }
     }
 
+    /// A view that changes the key it asks by takes the new style whole: what only the first style set is cleared, so a
+    /// tab shown, then left, loses the capsule and the ground its shown style gave it.
+    func testAViewChangingItsKeyLosesWhatOnlyTheFirstStyleSet() throws {
+        let sheet = StyleSheet {
+            Style<Stack>(.panelSelectedTab).background(.purple).shape(.capsule)
+            Style<Stack>(.panelTab).background(.transparent)
+        }
+        func tab(_ selected: Bool) -> Node { VStack { HStack { Text("Tab") }.style(selected ? .panelSelectedTab : .panelTab) }.node }
+        let renders = Renders()
+        let shown = try XCTUnwrap(renders.render(tab(true), styles: sheet).children.first)
+        XCTAssertEqual(shown.properties[BorderElementContract.shape.token], BoxShape.capsule.memberValue)
+        let left = try XCTUnwrap(renders.render(tab(false), styles: sheet).children.first)
+        XCTAssertEqual(left.properties[.background], Color.transparent.memberValue, "the ground of the style left for")
+        XCTAssertTrue(left.clearedProperties.contains(BorderElementContract.shape.token), "and no capsule")
+    }
+
+    /// And when a state it reads moves the key, the view described again in place.
+    func testAViewMovedToAnotherKeyByAStateLosesWhatOnlyTheFirstStyleSet() throws {
+        let sheet = StyleSheet {
+            Style<Stack>(.panelSelectedTab).background(.purple).shape(.capsule)
+            Style<Stack>(.panelTab).background(.transparent)
+        }
+        let selected = State(wrappedValue: true)
+        let renders = Renders()
+        _ = renders.render(VStack { KeyedTab(selected: selected) }.node, styles: sheet)
+        selected.wrappedValue = false
+        let update = renders.revisit(changed: Set(Renderer.shared.pendingWrites.keys))
+        let tab = try XCTUnwrap(update.subtree.first { $0.type == StackContract.nodeType && $0.properties[.background] != nil
+            || $0.clearedProperties.contains(BorderElementContract.shape.token) })
+        XCTAssertEqual(tab.properties[.background], Color.transparent.memberValue, "the ground of the style left for")
+        XCTAssertTrue(tab.clearedProperties.contains(BorderElementContract.shape.token), "and no capsule")
+    }
+
     /// A list is styled as any control is: an ItemsView of any identities wears the style of its kind.
     func testAListWearsTheStyleOfItsKind() {
         let sheet = StyleSheet { Style<ItemsView<String>>().opacity(0.5) }
@@ -930,5 +963,14 @@ final class StyleTests: XCTestCase {
         XCTAssertFalse(
             stack.subtree.contains { $0.properties.keys.contains("style") },
             "no style name reaches the host")
+    }
+}
+
+/// A row asking by the shown tab's key or the plain one as `selected` says.
+private struct KeyedTab: View {
+    let selected: State<Bool>
+
+    var body: some View {
+        HStack { Text("Tab") }.style(selected.wrappedValue ? .panelSelectedTab : .panelTab)
     }
 }

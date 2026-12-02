@@ -84,6 +84,36 @@ final class AppKitContainerTests: XCTestCase {
     }
 
     @MainActor
+    /// A tab asking by another key loses the capsule and the ground its first key's style gave it: nothing of the
+    /// capsule drawn before stays in the layer once the box paints only its color.
+    /// Design: docs/design/platforms/appkit/views.md#a-box-that-stops-drawing
+    func testALayoutChangingItsStyleKeyStandsInTheNewStyleAlone() throws {
+        let selected = State(wrappedValue: true)
+        let sheet = StyleSheet {
+            Style<Stack>(.panelSelectedTab).background(.purple).shape(.capsule)
+            Style<Stack>(.panelTab).background(.transparent)
+        }
+        let host = AppKitRuntime.running { StyledTab(sheet: sheet, selected: selected) }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let tab = try XCTUnwrap(host.nativeViews(AppKitStackView.self).last)
+        tab.frame = NSRect(x: 0, y: 0, width: 80, height: 24)
+        tab.display()
+        XCTAssertTrue(tab.box.draws, "a capsule drawn")
+        XCTAssertNotNil(tab.layer?.contents, "into the layer's own picture")
+
+        selected.wrappedValue = false
+        for _ in 0..<60 {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            host.runtime.pump.turn()
+            host.displayFrameForTesting()
+            tab.displayIfNeeded()
+        }
+        XCTAssertFalse(tab.box.draws, "no capsule")
+        XCTAssertEqual(tab.box.layerColor?.alpha ?? 0, 0, "no ground")
+        XCTAssertNil(tab.layer?.contents, "and nothing left of the capsule drawn before")
+    }
+
     func testAStackPlacesChildrenInStableSourceOrder() {
         let first = NSView()
         let second = NSView()
@@ -898,3 +928,17 @@ final class AppKitContainerTests: XCTestCase {
 }
 
 #endif
+
+/// A tab asking by the shown tab's key or the plain one, under the application's styles.
+private struct StyledTab: View {
+    @Environment(\.application) private var application
+    let sheet: StyleSheet
+    let selected: State<Bool>
+
+    var body: some View {
+        HStack { Text("Tab") }
+            .style(selected.wrappedValue ? .panelSelectedTab : .panelTab)
+            .id("tab")
+            .onCreated { application.styles = sheet }
+    }
+}
