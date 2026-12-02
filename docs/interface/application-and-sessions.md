@@ -760,7 +760,10 @@ stack in a sheet takes the look of the bar over the view presenting the sheet.
 What stands on the bar is
 declared the same way: actions with `.toolbar`, each saying where it stands
 with `.placement`, and a view in the title's place with `.titleView`
-([Toolbars](navigation-and-presentation.md#toolbars)).
+([Toolbars](navigation-and-presentation.md#toolbars)). A Mac window in full
+screen keeps its toolbar standing in the system's own full-screen bar: macOS
+draws that bar itself, and neither `barBackground` nor the window's background
+reaches it.
 
 A sidebar view's sidebar page names the application where the platform's chrome
 does: its title - the application's name where it says none - and its picture

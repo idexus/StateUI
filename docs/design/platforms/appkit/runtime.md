@@ -130,6 +130,18 @@ pane paints its part of the same band, its gradient laid across the window's
 width, so the band under a floating sidebar's glass and the detail's run on
 into one another.
 
+## Full screen
+
+In full screen AppKit moves the toolbar into a window of its own across the
+screen's top, which the system draws on its full-screen ground. The bars'
+band, the window's material and tint, and an opaque window background stay in
+the window below it, so a bar painted in a window stands in the system's gray
+there (measured on macOS 26: 30,30,30 in the dark theme). No public AppKit API
+colors that bar while it stands: a `.top` title-bar accessory paints it but
+covers the toolbar's items, a `.bottom` one adds a row below it, and
+`.autoHideToolbar` hides the bar - so the host keeps the system's full-screen
+bar, items and all.
+
 ## The toolbar
 
 A window's toolbar holds the chrome its arrangement composes - over a split
