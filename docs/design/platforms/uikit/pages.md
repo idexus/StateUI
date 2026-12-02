@@ -45,6 +45,20 @@ with the scene's keyboard tracking for as long as the scene stands, past the
 window leaving it, and a system guide cannot be taken off its view: every
 window a scene ever showed would stay alive.
 
+## A field shown nowhere
+
+UIKit leaves the keyboard with a field or an editor hidden while it holds it
+- its own visibility taken away, its tab replaced, its workspace pane shown
+nowhere - so the keyboard stays up over nothing to type in and nothing to
+take it down. The host remembers the field UIKit said the user began typing
+in, and after each pass of the main run loop, once Core Animation's commit
+has laid the pass out (`RunLoopTurns`' `laidOut`), a field standing hidden
+in its view or a view above it gives the keyboard up. Deciding after the
+layout matters: the keyboard lays its followers out inside its own
+notification, ahead of the turn, so a pass may hide a field before the change
+that shows it again has landed - the later layout of the same pass shows it,
+and it keeps the keyboard. A field fading out keeps it until it lands hidden.
+
 ## The bar
 
 A page's bar is its navigation item: its title - a sidebar's page that says

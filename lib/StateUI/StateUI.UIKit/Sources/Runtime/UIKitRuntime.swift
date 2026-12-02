@@ -87,15 +87,42 @@ final class UIKitRuntime {
             UITextField.textDidBeginEditingNotification, UITextField.textDidEndEditingNotification,
             UITextView.textDidBeginEditingNotification, UITextView.textDidEndEditingNotification,
         ] {
-            NotificationCenter.default.addObserver(self, selector: #selector(focusMoved), name: name, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(typingChanged), name: name, object: nil)
         }
+    }
+
+    /// The field or editor the user types in, as UIKit said it began; nil once it ended.
+    private weak var typing: UIView?
+
+    /// A field or an editor began or ended its typing: the focus moved with it.
+    @objc func typingChanged(_ note: Notification) {
+        if note.name == UITextField.textDidBeginEditingNotification || note.name == UITextView.textDidBeginEditingNotification {
+            typing = note.object as? UIView
+        } else if typing === note.object as AnyObject {
+            typing = nil
+        }
+        focusMoved()
     }
 
     /// The focus moved: every element following it hears where it is - on iOS a field or an editor holds it, or a
     /// view in it does.
-    @objc func focusMoved() {
+    func focusMoved() {
         runtime.tree.root?.reportFocus(in: runtime) { element in
             (element.native as? UIKitElement)?.view.map(UIKitElement.holdsFocus)
+        }
+    }
+
+    /// A field standing hidden once a pass is laid out gives up the keyboard, which UIKit leaves in a hidden view.
+    /// Design: docs/design/platforms/uikit/pages.md#a-field-shown-nowhere
+    func letHiddenFieldGo() {
+        guard let field = typing, field.isFirstResponder else { return }
+        var view: UIView? = field
+        while let current = view {
+            if current.isHidden {
+                field.resignFirstResponder()
+                return
+            }
+            view = current.superview
         }
     }
 
@@ -120,7 +147,7 @@ final class UIKitRuntime {
     /// Design: docs/design/host/runtime.md#the-turn-on-apple
     func startTurns() {
         guard turns == nil else { return }
-        turns = RunLoopTurns(runtime.pump)
+        turns = RunLoopTurns(runtime.pump, laidOut: { [weak self] in self?.letHiddenFieldGo() })
     }
 
     /// Asks iOS for a scene for a window the tree holds and no scene stands for - on an iPad another window.
