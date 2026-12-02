@@ -19,14 +19,24 @@ public enum DividedElementContract: Tier {
 
 extension DividedElementContract {
     /// The room each divider of an element of `type` takes where none is written: a workspace's the room the platform
-    /// leaves around a floating panel where the host states one, else the dots' own 4, else a workspace's 8 and a split
-    /// view's 6 - one answer the differ and every host read alike.
+    /// leaves around a floating panel where the host states one, else the dots' own 4 (6 on a phone or a tablet), else
+    /// a workspace's 8 and a split view's 6 - one answer the differ and every host read alike.
     /// Design: docs/design/host/workspace.md#measuring-the-tree
     @MainActor @_spi(Host) public static func defaultThickness(of type: NodeType, style: SplitDividerStyle?) -> Double {
         if type == SplitWorkspaceContract.nodeType, let inset = HostBoundary.panelInset { return inset }
-        if style == .dots { return 4 }
+        if style == .dots { return 4 * lookScale }
         return type == SplitWorkspaceContract.nodeType
             ? SplitWorkspaceContract.defaultDividerThickness : SplitViewContract.defaultDividerThickness
+    }
+
+    /// How large the dots and the capsule stand against a desktop's: half as large again on a phone or a tablet,
+    /// where a finger adjusts the divider - each mark, the room between the dots and their divider's room alike.
+    /// Design: docs/design/host/layout.md#the-standard-looks
+    @MainActor static var lookScale: Double {
+        switch StandardEnvironment.device.info.formFactor {
+        case .phone, .tablet: 1.5
+        default: 1
+        }
     }
 
     /// The room `element`'s dividers take: its own, else the default for its kind and look.

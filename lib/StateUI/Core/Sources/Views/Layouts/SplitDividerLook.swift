@@ -23,12 +23,14 @@ extension SplitDividerStyle {
                 ? line.width(2).horizontalAlignment(.center).verticalAlignment(.fill).node
                 : line.height(2).horizontalAlignment(.fill).verticalAlignment(.center).node]
         case .capsule:
-            let length: Double = context.isDropTarget ? 48 : 24
-            return [Capsule().fill(color).width(across ? 3 : length).height(across ? length : 3).opacity(opacity)
+            let scale = DividedElementContract.lookScale
+            let length = (context.isDropTarget ? 48 : 24) * scale, breadth = 3 * scale
+            return [Capsule().fill(color).width(across ? breadth : length).height(across ? length : breadth).opacity(opacity)
                 .horizontalAlignment(.center).verticalAlignment(.center).node]
         case .dots:
-            let dots = (0..<3).map { _ in Ellipse().fill(color).width(2).height(2).node }
-            var stack = across ? VStack().spacing(2) : HStack().spacing(2)
+            let size = 2 * DividedElementContract.lookScale
+            let dots = (0..<3).map { _ in Ellipse().fill(color).width(size).height(size).node }
+            var stack = across ? VStack().spacing(size) : HStack().spacing(size)
             stack.node.children = dots
             return [stack.opacity(opacity).horizontalAlignment(.center).verticalAlignment(.center).node]
         }

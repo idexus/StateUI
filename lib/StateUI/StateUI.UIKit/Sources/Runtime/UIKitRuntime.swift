@@ -268,16 +268,21 @@ final class UIKitRuntime {
     }
 
     private func reportEnvironment() {
+        runtime.core.setDeviceInfo(Self.deviceReport)
+        runtime.core.setApplicationInfo(SystemFacts.application)
+    }
+
+    /// The device the application runs on, as the host reports it before the first render: a tablet or a phone.
+    static var deviceReport: HostDeviceInfo {
         let device = UIDevice.current
         #if targetEnvironment(simulator)
         let isVirtual = true
         #else
         let isVirtual = false
         #endif
-        runtime.core.setDeviceInfo(HostDeviceInfo(
+        return HostDeviceInfo(
             formFactor: device.userInterfaceIdiom == .pad ? .tablet : .phone, platform: "iOS", model: device.model,
-            manufacturer: "Apple", name: device.name, platformVersion: device.systemVersion, isVirtual: isVirtual))
-        runtime.core.setApplicationInfo(SystemFacts.application)
+            manufacturer: "Apple", name: device.name, platformVersion: device.systemVersion, isVirtual: isVirtual)
     }
 
     /// Shows every StateUI window in a window scene of its own, the first waiting one; a window the tree no longer

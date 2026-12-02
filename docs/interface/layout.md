@@ -373,8 +373,10 @@ tab would land; the focus a divider keeps after a drag lights nothing. `.capsule
 capsule or three small dots on every divider while the pointer moves over the
 element and fade after it, each in the accent when lit; on a touch screen they
 stand while a divider is adjusted. The dots take a narrower divider, 4 points
-where no thickness is written, but in a workspace on macOS. Without a look the
-platform's line stands.
+where no thickness is written, but in a workspace on macOS; on a phone or a
+tablet, where a finger adjusts it, the dots and their divider - 6 points - and
+the capsule stand half as large again. Without a look the platform's line
+stands.
 
 ```swift
 SplitView(.horizontal) {

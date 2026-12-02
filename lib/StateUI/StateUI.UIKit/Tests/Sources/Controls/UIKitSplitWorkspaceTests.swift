@@ -31,6 +31,31 @@ private enum Sheet: SplitItem, Hashable { case one, two, three }
 /// A workspace keeps each tab's content the native view it was made as, in its window, through every edit.
 @MainActor
 final class UIKitSplitWorkspaceTests: XCTestCase {
+    /// On the phone or the tablet the host reports, a dotted workspace with no room written stands its panels half as
+    /// far again apart as a desktop's 4 points, for the finger that adjusts them.
+    func testADottedWorkspaceStandsItsPanelsApartForAFinger() throws {
+        let device = StandardEnvironment.device.info
+        let standing = HostDeviceInfo(formFactor: device.formFactor, platform: device.platform, model: device.model,
+                                      manufacturer: device.manufacturer, name: device.name,
+                                      platformVersion: device.platformVersion, isVirtual: device.isVirtual)
+        defer { HostBoundary.setDeviceInfo(standing) }
+        HostBoundary.setDeviceInfo(UIKitRuntime.deviceReport)
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one]), .group([.two]))))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Surface().id("fill-\(tab.item)") } }
+                .dividerStyle(.dots)
+                .width(400).height(300).id("workspace")
+        }
+        defer { host.finish() }
+        func view(_ id: String) throws -> UIView {
+            try XCTUnwrap((host.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement)?.view)
+        }
+        let surface = try view("workspace")
+        func frame(_ id: String) throws -> CGRect { let shown = try view(id); return shown.convert(shown.bounds, to: surface) }
+        let one = try frame("fill-one"), two = try frame("fill-two")
+        XCTAssertEqual(two.minX - one.maxX - 2 * one.minX, 6, accuracy: 0.5, "the room between the panels, less each one's inset")
+    }
+
     func testShownContentKeepsItsViewThroughSelectionAMoveAMaximizationAndARestore() throws {
         StateUIControls.add(WorkspaceProbeContract.self, create: { _ in WorkspaceProbeView() })
         let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one, .two]), .group([.three]))))

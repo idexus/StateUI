@@ -326,11 +326,17 @@ no host knows the looks:
   .line     the platform's rule (no drawing) a 2-point line in the accent
   .capsule  a quiet 3 x 24 capsule           the capsule in the accent, 48 long as a destination
   .dots     three quiet 2-point dots         the dots in the accent
+            (the capsule and the dots half as large again on a phone or a tablet)
 ```
 
 Dots take a narrower divider of their own, 4 points where no thickness is
 written (`DividedElementContract.defaultThickness`, read alike by the differ
-and every host), against a split view's 6 and a workspace's 8.
+and every host), against a split view's 6 and a workspace's 8. On a phone or
+a tablet - the device's form factor, which every host reports before the
+first render - a finger adjusts the divider, so the dots, the room between
+them, their divider's room and the capsule stand half as large again, from
+one factor (`DividedElementContract.lookScale`) the room and the drawing both
+read; the lit line keeps its 2 points.
 
 A capsule and the dots stand on every divider while the reveal holds - the
 pointer moving over the element, a touch adjusting - and go transparent after

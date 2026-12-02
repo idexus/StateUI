@@ -85,6 +85,59 @@ final class SplitViewTests: XCTestCase {
     /// are revealed and in the accent under the pointer, while dragged or as a drop's destination; `.line` the
     /// platform's own line at rest - no drawing - and an accent line when lit; a drawing of the split's own over any
     /// look, and the platform's line where nothing is said.
+    /// On a phone or a tablet, where a finger adjusts a divider, the dots and the capsule stand half as large again -
+    /// each dot, the room between them, the dots' divider room where none is written, the capsule - and a desktop
+    /// keeps 2, 2, 4 and 3 x 24; the lit line keeps its 2 points on both.
+    func testOnAPhoneOrATabletTheMarksStandHalfAsLargeAgain() throws {
+        let device = StandardEnvironment.device.info
+        let standing = HostDeviceInfo(formFactor: device.formFactor, platform: device.platform, model: device.model,
+                                      manufacturer: device.manufacturer, name: device.name,
+                                      platformVersion: device.platformVersion, isVirtual: device.isVirtual)
+        defer { HostBoundary.setDeviceInfo(standing) }
+        func dots(on formFactor: FormFactor) -> (room: Double, workspace: Double, dot: [MemberValue?], spacing: MemberValue?) {
+            HostBoundary.setDeviceInfo(HostDeviceInfo(formFactor: formFactor, platform: "", model: "", manufacturer: "",
+                                                      name: "", platformVersion: "", isVirtual: nil))
+            var stack = ZStack()
+            stack.node.children = SplitDividerStyle.dots.drawing(SplitDividerContext(
+                orientation: .vertical, isHovered: false, isFocused: false, isResizing: false, isRevealed: true,
+                isDropTarget: false, isAdjustable: true))
+            let drawing = Renders().render(stack.node)
+            let row = drawing.subtree.first { $0.children.contains { $0.type == EllipseContract.nodeType } }
+            return (DividedElementContract.defaultThickness(of: SplitViewContract.nodeType, style: .dots),
+                    DividedElementContract.defaultThickness(of: SplitWorkspaceContract.nodeType, style: .dots),
+                    drawing.subtree.filter { $0.type == EllipseContract.nodeType }.map { $0.properties[VisualElementContract.width.token] },
+                    row?.properties[StackElementContract.spacing.token])
+        }
+        func mark(_ style: SplitDividerStyle, _ type: NodeType, lit: Bool = false) -> [MemberValue?] {
+            var stack = ZStack()
+            stack.node.children = style.drawing(SplitDividerContext(
+                orientation: .vertical, isHovered: lit, isFocused: false, isResizing: false, isRevealed: true,
+                isDropTarget: false, isAdjustable: true))
+            let shape = Renders().render(stack.node).subtree.first { $0.type == type }
+            return [shape?.properties[VisualElementContract.width.token], shape?.properties[VisualElementContract.height.token]]
+        }
+        for formFactor in [FormFactor.phone, .tablet] {
+            let touched = dots(on: formFactor)
+            XCTAssertEqual(mark(.capsule, CapsuleContract.nodeType), [.number(4.5), .number(36)], "\(formFactor)")
+            XCTAssertEqual(mark(.line, RectangleContract.nodeType, lit: true).first, .number(2), "\(formFactor)")
+            XCTAssertEqual(touched.room, 6, "\(formFactor)")
+            XCTAssertEqual(touched.workspace, 6, "\(formFactor)")
+            XCTAssertEqual(touched.dot, Array(repeating: .number(3), count: 3), "\(formFactor)")
+            XCTAssertEqual(touched.spacing, .number(3), "\(formFactor)")
+            HostBoundary.setPanelInset(10)
+            XCTAssertEqual(DividedElementContract.defaultThickness(of: SplitWorkspaceContract.nodeType, style: .dots), 10,
+                           "\(formFactor): a stated panel inset still comes first in a workspace")
+            HostBoundary.setPanelInset(nil)
+        }
+        for formFactor in [FormFactor.desktop, .unknown] {
+            let pointed = dots(on: formFactor)
+            XCTAssertEqual(mark(.capsule, CapsuleContract.nodeType), [.number(3), .number(24)], "\(formFactor)")
+            XCTAssertEqual(pointed.room, 4, "\(formFactor)")
+            XCTAssertEqual(pointed.dot, Array(repeating: .number(2), count: 3), "\(formFactor)")
+            XCTAssertEqual(pointed.spacing, .number(2), "\(formFactor)")
+        }
+    }
+
     func testADividerStyleDrawsTheStandardLook() throws {
         let accent = Renders().render(Rectangle().fill(Color.accent).node).properties[FilledShapeContract.fill.token]
         func context(hovered: Bool = false, focused: Bool = false, resizing: Bool = false, revealed: Bool) -> SplitDividerContext {
