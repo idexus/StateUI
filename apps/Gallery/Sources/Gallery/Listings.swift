@@ -824,6 +824,24 @@ enum Listings {
                 .background(Palette.outline)
             }
 
+        // A workspace's panels and tabs in the gallery's colors: each panel a
+        // raised ground with its edge, the tab a panel shows its button -
+        // violet, a capsule where the gallery's buttons are one - and every
+        // tab's words and picture a little smaller.
+        Style<Surface>(.panel).background(Palette.raised).stroke(Palette.edge).lineWidth(1)
+        Style<Stack>(.panelTab).padding(horizontal: 10, vertical: 4).background(.transparent)
+        Style<Stack>(.panelSelectedTab)
+            .padding(horizontal: 10, vertical: 4)
+            .background(Palette.accent)
+            #if APPKIT || UIKIT || WEB
+            .shape(.capsule)
+            #else
+            .shape(.roundedRectangle(10))
+            #endif
+        Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
+        Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold).textColor(Palette.onAccent)
+        Style<Image>(.panelTabIcon).width(14).height(14)
+
         // A button's role chooses a style over the one above: it says
         // only what the role changes. The main action keeps the violet;
         // the way out steps back, and what destroys something is red -
@@ -13096,7 +13114,7 @@ enum Listings {
                     let icon = tool.homeIcon
                     VStack {
                         Image(.platform(icon.glyph))
-                            .width(26).height(26)
+                            .width(20).height(20)
                             .horizontalAlignment(.center)
                             .verticalAlignment(.center)
                         Text(icon.name).horizontalAlignment(.center)
@@ -13151,17 +13169,17 @@ enum Listings {
             private static let longest = 2048
         }
 
-        /// The divider's capsule: light green while dragged, gray at rest, long and in the accent color where a carried
-        /// tab would stand between its panels.
+        /// The divider's capsule in the gallery's colors: the accent while dragged, quiet at rest, long and in the accent
+        /// where a carried tab would stand between its panels.
         struct StudioGrip: View {
             let grip: SplitDividerContext
 
             var body: some View {
                 let vertical = grip.orientation == .vertical
-                let resting: Color = grip.isHovered ? .lightGray : .gray
+                let resting: Color = grip.isHovered ? Palette.subtle : Palette.outline
                 let length: Double = grip.isDropTarget ? 64 : 24
                 Capsule()
-                    .fill(grip.isDropTarget ? .accent : grip.isResizing ? Color(hex: 0x90EE90) : resting)
+                    .fill(grip.isDropTarget || grip.isResizing ? Palette.accent : resting)
                     .width(vertical ? 3 : length)
                     .height(vertical ? length : 3)
                     .opacity(grip.isRevealed || grip.isDropTarget ? 1 : 0)
@@ -13252,6 +13270,7 @@ enum Listings {
                 return described
             }
             .panelShape(.roundedRectangle(12))
+            .headerSpacing(4)
             .dividerThickness(10)
             .divider { grip in StudioGrip(grip: grip) }
             .panelToolbar { group in
@@ -13301,54 +13320,53 @@ enum Listings {
         """#,
         "StudioWorkspacePage": #"""
         // Sources/Samples/Layout/StudioWorkspacePage.swift
-        @State private var documents = StudioDomainSample.StudioDocuments.shared
-        @Environment(\.window) private var window
-        @State private var layout = StudioDomainSample.studioLayout()
-        @State private var shownLink: SplitBookmark<String>?
-        @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
+        /// The Studio's whole workspace on a page of its own, pushed from its sample: its own layout over the notes the
+        /// gallery shares, the notes a link names, and Keep and Restore layout on the page's bar. A drag of an editor's words
+        /// takes a phone's keyboard down.
+        struct StudioWorkspacePage: View {
+            @State private var documents = StudioDomainSample.StudioDocuments.shared
+            @Environment(\.window) private var window
+            @State private var layout = StudioDomainSample.studioLayout()
+            @State private var shownLink: SplitBookmark<String>?
+            @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
 
-        var body: some View {
-            Grid {
-                // On a phone the buttons go on onto a second line.
-                HStack {
-                    Button("Keep layout").onClicked { kept = layout.archive() }
-                    Button("Restore layout").isEnabled(kept != nil).onClicked {
-                        if let kept { try layout.unarchive(kept) }
+            var body: some View {
+                // The workspace fills the page.
+                Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
+                    .rows(.fill)
+                    .galleryPage("Workspace")
+                    .toolbar {
+                        ToolbarGroup {
+                            ToolbarButton("Keep layout").onClicked { kept = layout.archive() }
+                            ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
+                                if let kept { try layout.unarchive(kept) }
+                            }
+                        }
                     }
-                    // An editor's Return starts a new line and nothing here scrolls: on a phone the keyboard goes down
-                    // by this.
-                    Button("Done").onClicked(policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
-                }
-                .wraps(true)
-                .lineSpacing(8)
-                StudioDomainSample.workspace($layout, documents: documents, window: window)
-                    .gridRow(1)
+                    // A link the window could not open beside this one: its notes show here - one that came before this page
+                    // stood, as it is made, and one that comes while it stands. Each arrangement keeps its own selection, so
+                    // the first turn - a tall room measured after the page was made - shows the linked notes in the other one.
+                    .onCreated { takeLinked() }
+                    .onChanged(documents.linked) { takeLinked() }
+                    .onChanged(layout.variant) {
+                        if let shownLink { show(shownLink) }
+                        shownLink = nil
+                    }
             }
-            .rows(.automatic, .fill)
-            .galleryPage("Workspace")
-            // A link the window could not open beside this one: its notes show here - one that came before this page
-            // stood, as it is made, and one that comes while it stands. Each arrangement keeps its own selection, so the
-            // first turn - a tall room measured after the page was made - shows the linked notes in the other one too.
-            .onCreated { takeLinked() }
-            .onChanged(documents.linked) { takeLinked() }
-            .onChanged(layout.variant) {
-                if let shownLink { show(shownLink) }
-                shownLink = nil
+
+            private func takeLinked() {
+                guard let linked = documents.linked else { return }
+                shownLink = linked
+                show(linked)
+                documents.linked = nil
             }
-        }
 
-        private func takeLinked() {
-            guard let linked = documents.linked else { return }
-            shownLink = linked
-            show(linked)
-            documents.linked = nil
-        }
-
-        /// Shows a link's notes in their order, then the one its panel showed.
-        private func show(_ link: SplitBookmark<String>) {
-            let notes = $layout
-            StudioDomainSample.show(link.resources.compactMap(StudioDomainSample.StudioLink.item), in: notes)
-            StudioDomainSample.show(link.selectedResources.compactMap(StudioDomainSample.StudioLink.item), in: notes)
+            /// Shows a link's notes in their order, then the one its panel showed.
+            private func show(_ link: SplitBookmark<String>) {
+                let notes = $layout
+                StudioDomainSample.show(link.resources.compactMap(StudioDomainSample.StudioLink.item), in: notes)
+                StudioDomainSample.show(link.selectedResources.compactMap(StudioDomainSample.StudioLink.item), in: notes)
+            }
         }
         """#,
         "StyleSample": #"""

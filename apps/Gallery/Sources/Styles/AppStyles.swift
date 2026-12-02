@@ -142,6 +142,24 @@ enum AppStyles {
                     .background(Palette.outline)
                 }
 
+            // A workspace's panels and tabs in the gallery's colors: each panel a
+            // raised ground with its edge, the tab a panel shows its button -
+            // violet, a capsule where the gallery's buttons are one - and every
+            // tab's words and picture a little smaller.
+            Style<Surface>(.panel).background(Palette.raised).stroke(Palette.edge).lineWidth(1)
+            Style<Stack>(.panelTab).padding(horizontal: 10, vertical: 4).background(.transparent)
+            Style<Stack>(.panelSelectedTab)
+                .padding(horizontal: 10, vertical: 4)
+                .background(Palette.accent)
+                #if APPKIT || UIKIT || WEB
+                .shape(.capsule)
+                #else
+                .shape(.roundedRectangle(10))
+                #endif
+            Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
+            Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold).textColor(Palette.onAccent)
+            Style<Image>(.panelTabIcon).width(14).height(14)
+
             // A button's role chooses a style over the one above: it says
             // only what the role changes. The main action keeps the violet;
             // the way out steps back, and what destroys something is red -

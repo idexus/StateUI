@@ -145,6 +145,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 if let document = documents[id] {
                     TextEditor(document.$text)
                         .isReadOnly(item == .preview(id))
+                        .background(Palette.field)
                         .accessibilityLabel(item.title)
                 } else {
                     Text("No document \(id).")
@@ -153,7 +154,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 let icon = tool.homeIcon
                 VStack {
                     Image(.platform(icon.glyph))
-                        .width(26).height(26)
+                        .width(20).height(20)
                         .horizontalAlignment(.center)
                         .verticalAlignment(.center)
                     Text(icon.name).horizontalAlignment(.center)
@@ -209,17 +210,17 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         private static let longest = 2048
     }
 
-    /// The divider's capsule: light green while dragged, gray at rest, long and in the accent color where a carried
-    /// tab would stand between its panels.
+    /// The divider's capsule in the gallery's colors: the accent while dragged, quiet at rest, long and in the accent
+    /// where a carried tab would stand between its panels.
     struct StudioGrip: View {
         let grip: SplitDividerContext
 
         var body: some View {
             let vertical = grip.orientation == .vertical
-            let resting: Color = grip.isHovered ? .lightGray : .gray
+            let resting: Color = grip.isHovered ? Palette.subtle : Palette.outline
             let length: Double = grip.isDropTarget ? 64 : 24
             Capsule()
-                .fill(grip.isDropTarget ? .accent : grip.isResizing ? Color(hex: 0x90EE90) : resting)
+                .fill(grip.isDropTarget || grip.isResizing ? Palette.accent : resting)
                 .width(vertical ? 3 : length)
                 .height(vertical ? length : 3)
                 .opacity(grip.isRevealed || grip.isDropTarget ? 1 : 0)
@@ -312,6 +313,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             return described
         }
         .panelShape(.roundedRectangle(12))
+        .headerSpacing(4)
         .dividerThickness(10)
         .divider { grip in StudioGrip(grip: grip) }
         .panelToolbar { group in
@@ -362,6 +364,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up, and so does a divider it would stand at. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs - this page's example stands in such a room; Open workspace shows the whole workspace on a page of its own. Typing in a panel makes it the one a narrow room shows. Closing a note with words not yet saved asks whether to save them. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them on the workspace's page. There Keep layout remembers the panels, tabs and sizes; Restore layout brings them back as kept, a tab closed since included; Done takes a phone's keyboard down.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up, and so does a divider it would stand at. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs - this page's example stands in such a room; Open workspace shows the whole workspace on a page of its own. Typing in a panel makes it the one a narrow room shows. Closing a note with words not yet saved asks whether to save them. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them on the workspace's page. There the page's bar holds Keep layout, which remembers the panels, tabs and sizes, and Restore layout, which brings them back as kept, a tab closed since included; a drag of a note's words takes a phone's keyboard down.")
     }
 }
