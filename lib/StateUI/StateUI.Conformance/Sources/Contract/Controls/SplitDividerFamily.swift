@@ -50,9 +50,10 @@
             s.settle { position() == [108, 0, 216] }
             s.expect(position(), [108, 0, 216], "panel one now precedes panel three")
             s.frames(of: clock, until: 250)
-            try s.perform(.pan(by: Point(x: 12, y: 0)), on: afterOne)
-            s.settle { position() == [108, 0, 228] }
-            s.expect(position(), [108, 0, 228], "the very same divider changes panel one and its new neighbor")
+            // Farther than any platform's touch slop: a drag, not a press, on every device.
+            try s.perform(.pan(by: Point(x: 24, y: 0)), on: afterOne)
+            s.settle { position() == [108, 0, 240] }
+            s.expect(position(), [108, 0, 240], "the very same divider changes panel one and its new neighbor")
         }
     }
 
