@@ -106,6 +106,10 @@ enum JavaAPI {
         viewTreeObserver, "addOnGlobalLayoutListener", "(Landroid/view/ViewTreeObserver$OnGlobalLayoutListener;)V")
     static let addOnScrollChangedListener = Java.method(
         viewTreeObserver, "addOnScrollChangedListener", "(Landroid/view/ViewTreeObserver$OnScrollChangedListener;)V")
+    static let addOnGlobalFocusChangeListener = Java.method(
+        viewTreeObserver, "addOnGlobalFocusChangeListener", "(Landroid/view/ViewTreeObserver$OnGlobalFocusChangeListener;)V")
+    static let removeOnGlobalFocusChangeListener = Java.method(
+        viewTreeObserver, "removeOnGlobalFocusChangeListener", "(Landroid/view/ViewTreeObserver$OnGlobalFocusChangeListener;)V")
 
     // MARK: - android.widget
 

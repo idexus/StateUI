@@ -168,6 +168,9 @@ enum AndroidCallbacks {
                 AndroidView.find(number)?.onFocusChanged?(focused != 0)
             }
         }
+        let focusMoved: @convention(c) (Environment, jclass?) -> Void = { _, _ in
+            MainActor.assumeIsolated { AndroidRuntime.shared?.focusMoved() }
+        }
         let destroying: @convention(c) (Environment, jclass?) -> Void = { _, _ in
             MainActor.assumeIsolated { AndroidRuntime.shared?.destroying() }
         }
@@ -440,6 +443,7 @@ enum AndroidCallbacks {
             ("fingers", "(JIFFFF)V", unsafeBitCast(fingers, to: UnsafeMutableRawPointer.self)),
             ("notched", "(JFF)Z", unsafeBitCast(notched, to: UnsafeMutableRawPointer.self)),
             ("focusChanged", "(JZ)V", unsafeBitCast(focusChanged, to: UnsafeMutableRawPointer.self)),
+            ("focusMoved", "()V", unsafeBitCast(focusMoved, to: UnsafeMutableRawPointer.self)),
             ("destroying", "()V", unsafeBitCast(destroying, to: UnsafeMutableRawPointer.self)),
             ("linkOpened", "(Ljava/lang/String;)V", unsafeBitCast(linkOpened, to: UnsafeMutableRawPointer.self)),
             ("environmentChanged", "()V", unsafeBitCast(environmentChanged, to: UnsafeMutableRawPointer.self)),

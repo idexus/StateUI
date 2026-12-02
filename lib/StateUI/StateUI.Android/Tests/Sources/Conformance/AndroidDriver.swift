@@ -119,6 +119,7 @@ final class AndroidDriver: HostDriver {
         runtime.actToolkit.announcedForTesting = []
         runtime.actToolkit.holdsShareForTesting = true
         Java.call(window.reference, Self.setContentView, .object(root.reference))
+        runtime.watchFocus()
         Java.callStatic(Self.testPixels, Self.paintNothing, .object(window.reference))
         AndroidKeptValues.writeScenes("", context: window.reference)  // no scenes an earlier case kept
         Java.callStatic(Self.files, Self.holdForTesting)

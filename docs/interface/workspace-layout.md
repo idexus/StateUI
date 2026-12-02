@@ -437,7 +437,8 @@ equal shares to the adjustable children of one branch. `resetSize(_:)`
 restores their declarations.
 
 `select(_:)` activates the selected tab's group. `activate(_:)` also accepts
-empty groups. `activeGroup(for:)` remembers the last active group in each
+empty groups. The keyboard's focus coming into a panel's content activates
+its group too, so a narrow room shows the panel being typed in. `activeGroup(for:)` remembers the last active group in each
 domain. Closing the selected tab selects its successor, or its predecessor
 when it was last. Closing a subtree closes its openings together. A branch
 with one surviving child gives that child its slot and preserves its ID.

@@ -124,6 +124,7 @@ final class GTKWindow {
         connectNotify(window, "focus-widget", number: number) { _, _, data in
             MainActor.assumeIsolated {
                 GTKRuntime.shared?.windows.first { $0.window.number == viewNumber(data) }?.window.noteTyping()
+                GTKRuntime.shared?.focusMoved(number: viewNumber(data))
             }
         }
         connectSignal(window, "realize", number: number) { window, data in

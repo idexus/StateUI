@@ -288,6 +288,7 @@ extension NodeType {
     static let branchResized = SplitWorkspaceContract.branchResized.token
     static let dropTargetChanged = SplitWorkspaceContract.dropTargetChanged.token
     static let dropped = SplitWorkspaceContract.dropped.token
+    static let focusEntered = SplitWorkspaceContract.focusEntered.token
     static let variantChanged = SplitWorkspaceContract.variantChanged.token
     static let accessibilityActionPerformed = VisualElementContract.accessibilityActionPerformed.token
     static let accessibilityAdjusted = VisualElementContract.accessibilityAdjusted.token

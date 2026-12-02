@@ -39,7 +39,18 @@ extension MountedElement {
             reportedFocus = focused
             send(.isFocusedChanged, [.bool(focused)], in: runtime)
         }
+        splitPresentation?.focusMoved(holds: holds)
         for child in held { child.reportFocus(in: runtime, holds: holds) }
+    }
+
+    /// Tells every workspace this element holds - the sheet an arrangement keeps apart from its pages included -
+    /// where the focus now is: what a toolkit telling each view of its own focus asks as the focus moves anywhere in
+    /// a window, `holds` saying whether it stands in an element's view.
+    /// Design: docs/design/host/workspace.md#the-group-worked-in
+    public func tellWorkspacesTheFocusMoved(holds: (MountedElement) -> Bool?) {
+        guard lifecycle == .active else { return }
+        splitPresentation?.focusMoved(holds: holds)
+        for child in held { child.tellWorkspacesTheFocusMoved(holds: holds) }
     }
 
     /// A value the user changed: onto the state carrying it, then the event with it. What the program writes reports

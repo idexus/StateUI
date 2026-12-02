@@ -413,6 +413,9 @@ typedef struct {
     /// The keyboard came into a view - to it or to what stands in it - or left it.
     void (*focused)(int64_t view, bool focused);
 
+    /// The keyboard's focus moved somewhere on the UI thread - in any window, a popup's included.
+    void (*focusMoved)(void);
+
     /// The window `window` names was activated or deactivated, or went to the background or came back - minimized
     /// or hidden: whether it stands in the background, and whether it is activated.
     void (*windowStateChanged)(int64_t window, bool inBackground, bool activated);

@@ -246,6 +246,7 @@ extension AndroidRuntime {
     /// Ends the host: what it asked is dismissed, the keyboard and the focus let go, no presenter answers for it,
     /// its tree leaves and its frames stop being held.
     func finish() {
+        stopWatchingFocus()
         Java.callStatic(AndroidDriver.dialogs, AndroidDriver.dismissAll)
         AndroidRuntime.endActs()
         _ = Java.callStaticBool(JavaAPI.environment, JavaAPI.hideKeyboard, .object(root.reference))

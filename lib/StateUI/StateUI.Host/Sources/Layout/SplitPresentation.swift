@@ -19,6 +19,8 @@
     var drag: Drag?
     var hovered: ElementID?
     var focused: ElementID?
+    /// The group whose content the focus stood in when last told; nil where it stood in none.
+    var focusGroup: SplitNodeID?
     var revealing = false
     var lastMotion = ContinuousClock.now
     var idle: Task<Void, Never>?

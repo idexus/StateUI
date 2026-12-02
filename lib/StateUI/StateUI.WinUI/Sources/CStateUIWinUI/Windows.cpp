@@ -118,6 +118,17 @@ namespace {
         accelerate(VirtualKey::Left, VirtualKeyModifiers::Menu);
         accelerate(VirtualKey::GoBack, VirtualKeyModifiers::None);
 
+        // Every move of the keyboard's focus on the thread, a popup's included, heard once for every window.
+        // Design: docs/design/host/workspace.md#the-group-worked-in
+        static bool hearsFocus = false;
+        if (!hearsFocus) {
+            hearsFocus = true;
+            xaml::Input::FocusManager::GotFocus(guarded("handling FocusManager.GotFocus",
+                [](IInspectable const &, xaml::Input::FocusManagerGotFocusEventArgs const &) {
+                if (callbacks.focusMoved) callbacks.focusMoved();
+            }));
+        }
+
         // A key a view takes reaches it before the element holding the focus has it: the host decides.
         grid.PreviewKeyDown(guarded("handling PreviewKeyDown",
             [chrome](IInspectable const &, xaml::Input::KeyRoutedEventArgs const &args) {

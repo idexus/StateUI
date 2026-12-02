@@ -95,6 +95,14 @@ final class WebRuntime {
         pageListeners += [shortcuts, keys]
         WebRelay.hear(WebRelay.body, .shortcut, shortcuts)
         WebRelay.hear(WebRelay.body, .key, keys)
+        // Every workspace hears where the focus stands as it moves. Design: docs/design/host/workspace.md#the-group-worked-in
+        let focus = WebRelay.listener { [weak self] in
+            self?.runtime.tree.root?.tellWorkspacesTheFocusMoved { held in
+                (held.native as? WebElement)?.view.map { WebRelay.holdsFocus($0.node) }
+            }
+        }
+        pageListeners.append(focus)
+        WebRelay.listenToFocus(focus)
         // A link into the application is the page's address with a fragment, as it starts and as the fragment moves.
         // Design: docs/design/platforms/web/runtime.md#a-link-opened
         let links = WebRelay.listener { [weak self] in

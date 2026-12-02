@@ -11,7 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         movesByTheMenu]
+         followsTheFocus, movesByTheMenu]
     }
 
     /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
@@ -193,6 +193,45 @@ extension SplitWorkspaceFamily {
             s.settle { width(.two) == 198 }
             s.expect(width(.two), 198, "the panel chosen takes the room")
             s.expect(layout.wrappedValue.revision, 1, "one write chose it")
+        }
+    }
+
+    /// The keyboard's focus coming into a field of one panel activates that panel, and moving to the other panel's
+    /// field activates that one: the host hears the focus move between two panels of one workspace, both ways.
+    @MainActor
+    private static var followsTheFocus: ConformanceCase {
+        ConformanceCase("theFocusComingIntoAPanelActivatesIt", proves: [
+            VerdictSubject(SplitWorkspaceContract.focusEntered),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(FocusElementContract.focus, on: "TextField"),
+        ]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.columns(.group([.one]), .group([.two]))))
+            let aims: [WorkspaceSpecimen: FocusAim] = [.one: FocusAim(), .two: FocusAim()]
+            let typed: [WorkspaceSpecimen: State<String>] = [.one: State(wrappedValue: ""), .two: State(wrappedValue: "")]
+            s.start {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) {
+                            ViewDressing.aimed(TextField(typed[tab.item]!.projectedValue).placeholder(tab.item.rawValue),
+                                               by: aims[tab.item]!)
+                        }
+                    }
+                    .width(316).height(200)
+                    // A button a step, so no run still waiting on its act keeps the next press out.
+                    ForEach([("two", WorkspaceSpecimen.two), ("one", .one), ("again", .two)], id: \.0) { step in
+                        Button("Focus \(step.0)").onClicked(policy: .ignoreWhileRunning) { _ = try await aims[step.1]!.focus() }
+                            .id(step.0)
+                    }
+                }
+            }
+            let groups = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])
+            s.expect(layout.wrappedValue.activeGroup(for: .content), groups[0], "the first panel stands active")
+            for (button, group) in [("two", groups[1]), ("one", groups[0]), ("again", groups[1])] {
+                try s.perform(.activate, on: s.element(button))
+                s.settle { layout.wrappedValue.activeGroup(for: .content) == group }
+                s.expect(layout.wrappedValue.activeGroup(for: .content), group, "the panel the focus came into is the active one")
+            }
+            s.expect(layout.wrappedValue.revision, 3, "one write each time")
         }
     }
 

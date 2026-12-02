@@ -1,8 +1,9 @@
-# revision 5.1
+# revision 6.1
 SplitWorkspace: ✅
 SplitWorkspace.arrangement: ✅
 SplitWorkspace.branchResized: ✅
 SplitWorkspace.dropTargetChanged: ✓ pressDown on a part SplitWorkspace carries: the DOM's drag events told by the driver, no drag the browser began
 SplitWorkspace.dropped: ✓ pressDown on a part SplitWorkspace carries: the DOM's drag events told by the driver, no drag the browser began
+SplitWorkspace.focusEntered: ✅
 SplitWorkspace.preview: ✓ pressDown on a part SplitWorkspace carries: the DOM's drag events told by the driver, no drag the browser began
 SplitWorkspace.variantChanged: ✅

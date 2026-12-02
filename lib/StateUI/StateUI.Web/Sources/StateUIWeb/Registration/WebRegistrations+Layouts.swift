@@ -30,6 +30,7 @@ extension WebRegistrations {
             surface.declares(SplitWorkspaceContract.branchResized)
             surface.declares(SplitWorkspaceContract.dropTargetChanged)
             surface.declares(SplitWorkspaceContract.dropped)
+            surface.declares(SplitWorkspaceContract.focusEntered)
             surface.declares(SplitWorkspaceContract.variantChanged)
         }
         registry.add(SplitDividerContract.self, create: { _ in WebSplitDivider() }) { divider in

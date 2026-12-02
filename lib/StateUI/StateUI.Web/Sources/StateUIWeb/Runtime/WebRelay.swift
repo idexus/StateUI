@@ -305,6 +305,11 @@ enum WebRelay {
         stateui_web_listen_links(listener)
     }
 
+    /// Calls `listener` each time the focus comes into an element of the page.
+    static func listenToFocus(_ listener: Int32) {
+        stateui_web_listen_focus(listener)
+    }
+
     /// The page's address where it carries a fragment - a link into the application; empty otherwise.
     /// The application's `stateui.json` beside the page; empty where none stands there.
     static var applicationFile: [UInt8] {

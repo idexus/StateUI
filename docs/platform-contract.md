@@ -510,7 +510,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Spacer](controls/Spacer.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Spinner](controls/Spinner.md) | 85 | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 45 ✅ · 3 ☑️ · 29 ✓ · 7 – | 52 ✅ · 4 ☑️ · 22 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [SplitView](controls/SplitView.md) | 97 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 75 ✅ · 5 ☑️ · 12 ✓ · 2 – | 57 ✅ · 3 ☑️ · 29 ✓ · 7 – | 58 ✅ · 3 ☑️ · 24 ✓ · 8 – | 71 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [SplitWorkspace](controls/SplitWorkspace.md) | 99 | 50 ✅ · 2 ☑️ · 41 ✓ · 1 – | 49 ✅ · 3 ☑️ · 43 ✓ · 1 – | 72 ✅ · 5 ☑️ · 15 ✓ · 2 – | 54 ✅ · 3 ☑️ · 33 ✓ · 7 – | 56 ✅ · 3 ☑️ · 27 ✓ · 8 – | 70 ✅ · 2 ☑️ · 24 ✓ · 3 – |
+| [SplitWorkspace](controls/SplitWorkspace.md) | 100 | 51 ✅ · 2 ☑️ · 41 ✓ · 1 – | 50 ✅ · 3 ☑️ · 43 ✓ · 1 – | 73 ✅ · 5 ☑️ · 15 ✓ · 2 – | 55 ✅ · 3 ☑️ · 33 ✓ · 7 – | 57 ✅ · 3 ☑️ · 27 ✓ · 8 – | 71 ✅ · 2 ☑️ · 24 ✓ · 3 – |
 | [Stack](controls/Stack.md) | 98 | 58 ✅ · 2 ☑️ · 36 ✓ · 1 – | 55 ✅ · 3 ☑️ · 38 ✓ · 1 – | 80 ✅ · 5 ☑️ · 11 ✓ · 2 – | 62 ✅ · 3 ☑️ · 27 ✓ · 5 – | 64 ✅ · 3 ☑️ · 23 ✓ · 8 – | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stepper](controls/Stepper.md) | 93 | 51 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 5 – | 69 ✅ · 5 ☑️ · 12 ✓ · 6 – | 55 ✅ · 4 ☑️ · 28 ✓ · 6 – | 58 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Surface](controls/Surface.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -521,10 +521,10 @@ Every control, and every part an application, its windows and its pages are made
 | [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 76 ✅ · 6 ☑️ · 13 ✓ · 4 – | 59 ✅ · 4 ☑️ · 28 ✓ · 6 – | 64 ✅ · 4 ☑️ · 25 ✓ · 7 – | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 64 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 58 ✅ · 3 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1986 | 1928 | 2691 | 2110 | 2225 | 2535 |
+| ✅ |  | 1987 | 1929 | 2692 | 2111 | 2226 | 2536 |
 | ✓ |  | 1421 | 1467 | 412 | 1053 | 880 | 779 |
 | – |  | 94 | 107 | 197 | 254 | 281 | 147 |
-| **Met** | 3646 | **3501** | **3502** | **3300** | **3417** | **3386** | **3461** |
+| **Met** | 3647 | **3502** | **3503** | **3301** | **3418** | **3387** | **3462** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 
 ### Application structure
@@ -660,7 +660,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Spinner](controls/Spinner.md) | `isAnimating` | 1 | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SplitDivider](controls/SplitDivider.md) | `after`, `contextChanged` | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ |
 | [SplitView](controls/SplitView.md) | `adjustments`, `dividerThickness`, `orientation`, `resized` | 4 | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ | 4 ✅ |
-| [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized`, `dropTargetChanged`, `dropped`, `preview`, `variantChanged` | 6 | 2 ✅ · 4 ✓ | 2 ✅ · 4 ✓ | 3 ✅ · 3 ✓ | 2 ✅ · 4 ✓ | 3 ✅ · 3 ✓ | 3 ✅ · 3 ✓ |
+| [SplitWorkspace](controls/SplitWorkspace.md) | `arrangement`, `branchResized`, `dropTargetChanged`, `dropped`, `focusEntered`, `preview`, `variantChanged` | 7 | 3 ✅ · 4 ✓ | 3 ✅ · 4 ✓ | 4 ✅ · 3 ✓ | 3 ✅ · 4 ✓ | 4 ✅ · 3 ✓ | 4 ✅ · 3 ✓ |
 | [Stack](controls/Stack.md) | `orientation` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Stepper](controls/Stepper.md) | `step` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [TabView](controls/TabView.md) | `selectedTab`, `selectedTabChanged` | 2 | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
@@ -754,18 +754,19 @@ realizes the element and each of its members.
 `clicked`, `closed`, `colorChanged`, `contextChanged`, `created`, `dateChanged`,
 `deactivated`, `destroying`, `detailsClicked`, `disappearing`, `dismissed`,
 `dragEnded`, `dragEntered`, `dragExited`, `dragStarting`, `dropped`,
-`dropTargetChanged`, `endReached`, `filesDropped`, `heldChanged`,
-`isFocusedChanged`, `isPresentedChanged`, `itemActivated`, `itemDismissed`,
-`itemDragUpdated`, `itemsReachChanged`, `keyPressed`, `layoutFrameChanged`,
-`linkOpened`, `locationTapped`, `longPressed`, `navigated`, `navigatedFrom`,
-`navigatedTo`, `navigating`, `navigatingFrom`, `opened`, `panUpdated`,
-`pinchUpdated`, `pointerEntered`, `pointerExited`, `pointerMoved`,
-`pointerPressed`, `pointerReleased`, `popped`, `presentationFrameChanged`,
-`pressed`, `processTerminated`, `refreshRequested`, `released`, `resized`,
-`rotationUpdated`, `scrollStopped`, `selected`, `selectedIndexChanged`,
-`selectedItemsChanged`, `selectedTabChanged`, `settled`, `showsSidebarChanged`,
-`stopped`, `submitted`, `swiped`, `tapped`, `textChanged`, `textDropped`,
-`timeChanged`, `toggled`, `valueChanged`, `variantChanged`, `windowClosed`.
+`dropTargetChanged`, `endReached`, `filesDropped`, `focusEntered`,
+`heldChanged`, `isFocusedChanged`, `isPresentedChanged`, `itemActivated`,
+`itemDismissed`, `itemDragUpdated`, `itemsReachChanged`, `keyPressed`,
+`layoutFrameChanged`, `linkOpened`, `locationTapped`, `longPressed`,
+`navigated`, `navigatedFrom`, `navigatedTo`, `navigating`, `navigatingFrom`,
+`opened`, `panUpdated`, `pinchUpdated`, `pointerEntered`, `pointerExited`,
+`pointerMoved`, `pointerPressed`, `pointerReleased`, `popped`,
+`presentationFrameChanged`, `pressed`, `processTerminated`, `refreshRequested`,
+`released`, `resized`, `rotationUpdated`, `scrollStopped`, `selected`,
+`selectedIndexChanged`, `selectedItemsChanged`, `selectedTabChanged`, `settled`,
+`showsSidebarChanged`, `stopped`, `submitted`, `swiped`, `tapped`,
+`textChanged`, `textDropped`, `timeChanged`, `toggled`, `valueChanged`,
+`variantChanged`, `windowClosed`.
 
 ### Acts
 

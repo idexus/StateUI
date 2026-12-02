@@ -215,6 +215,56 @@ private struct Desk: View {
 }
 
 extension SplitWorkspacePresentationTests {
+    /// The focus coming into a group's content activates that group with one write, so the group typed in is the one
+    /// a narrow room shows. Only a change of the group holding it counts: the same holder told again undoes no
+    /// choice made since, and the focus leaving, or standing in the active group, writes nothing.
+    func testTheFocusComingIntoAGroupsContentActivatesIt() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        let split = try presentation(layout)
+        let groups = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])
+        try layout.wrappedValue.activate(groups[0])
+        runtime.pump.turn()
+        func focus(in group: SplitNodeID?) throws {
+            let holder = try group.map { try XCTUnwrap(arrangement?.group($0)?.content) }
+            split.focusMoved { $0.id == holder }
+            runtime.pump.turn()
+        }
+        let revision = layout.wrappedValue.revision
+        try focus(in: groups[0])
+        XCTAssertEqual(layout.wrappedValue.revision, revision, "the active group's own content writes nothing")
+        try focus(in: groups[1])
+        XCTAssertEqual(layout.wrappedValue.active, groups[1], "the focus activates the group it came into")
+        XCTAssertEqual(layout.wrappedValue.revision, revision + 1, "with one write")
+        try layout.wrappedValue.activate(groups[0])
+        runtime.pump.turn()
+        try focus(in: groups[1])
+        XCTAssertEqual(layout.wrappedValue.active, groups[0], "the same holder told again undoes no choice")
+        try focus(in: nil)
+        XCTAssertEqual(layout.wrappedValue.revision, revision + 2, "the focus leaving writes nothing")
+        try focus(in: groups[1])
+        XCTAssertEqual(layout.wrappedValue.active, groups[1], "coming back activates again")
+    }
+
+    /// The focus coming into a maximized group's own content ends no maximization.
+    func testTheFocusInAMaximizedGroupKeepsItMaximized() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(regions: .columns(
+            .region("one", title: "One", accepting: .content, content: .group([.a])),
+            .region("two", title: "Two", accepting: .content, content: .columns(.group([.b]), .group([.c])))
+                .maximizationScope())))
+        let split = try presentation(layout)
+        let one = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0]
+        let maximized = layout.wrappedValue.groups(in: layout.wrappedValue.regions[1])[0]
+        try layout.wrappedValue.maximize(maximized)
+        try layout.wrappedValue.activate(one)
+        runtime.pump.turn()
+        XCTAssertTrue(layout.wrappedValue.isMaximized(maximized), "a group in a region apart stands beside it")
+        let holder = try XCTUnwrap(arrangement?.group(maximized)?.content)
+        split.focusMoved { $0.id == holder }
+        runtime.pump.turn()
+        XCTAssertEqual(layout.wrappedValue.active, maximized)
+        XCTAssertTrue(layout.wrappedValue.isMaximized(maximized), "its own content's focus ends nothing")
+    }
+
     /// An on-screen keyboard is no part of the room's proportion: a room it leaves wider than tall keeps the
     /// arrangement shown, and once it goes the room picks again.
     func testTheArrangementStaysWhileAnOnScreenKeyboardStands() async throws {

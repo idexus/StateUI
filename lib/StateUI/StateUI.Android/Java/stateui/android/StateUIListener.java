@@ -23,7 +23,8 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
         SeekBar.OnSeekBarChangeListener, TextWatcher, TextView.OnEditorActionListener,
         View.OnScrollChangeListener, View.OnTouchListener, View.OnHoverListener, View.OnCreateContextMenuListener,
         View.OnFocusChangeListener, View.OnGenericMotionListener,
-        ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnScrollChangedListener {
+        ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnScrollChangedListener,
+        ViewTreeObserver.OnGlobalFocusChangeListener {
     private final long view;
 
     /** Whether a finger holds the view, as its touches last said. */
@@ -177,6 +178,11 @@ final class StateUIListener implements View.OnClickListener, View.OnLongClickLis
     @Override
     public void onFocusChange(View focused, boolean hasFocus) {
         StateUIHost.focusChanged(view, hasFocus);
+    }
+
+    @Override
+    public void onGlobalFocusChanged(View before, View after) {
+        StateUIHost.focusMoved();
     }
 
     @Override

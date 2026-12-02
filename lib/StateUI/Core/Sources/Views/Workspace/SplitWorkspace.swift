@@ -178,6 +178,9 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         element.node.addHandler(SplitWorkspaceContract.branchResized) { change in
             _ = try? binding.editSplitLayout(origin: .user) { try $0.adjust(change) }
         }
+        element.node.addHandler(SplitWorkspaceContract.focusEntered) { group in
+            _ = try? binding.editSplitLayout(origin: .user) { try $0.activate(group) }
+        }
         element.node.addHandler(SplitWorkspaceContract.variantChanged) { wanted in
             binding.showSplitVariant(wanted)
         }

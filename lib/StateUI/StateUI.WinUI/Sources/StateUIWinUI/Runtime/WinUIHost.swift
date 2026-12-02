@@ -196,6 +196,9 @@ enum WinUICallbacks {
             focused: { view, focused in
                 MainActor.assumeIsolated { WinUIView.find(view)?.focusChanged(focused) }
             },
+            focusMoved: {
+                MainActor.assumeIsolated { WinUIRuntime.shared?.focusMoved() }
+            },
             windowStateChanged: { window, inBackground, activated in
                 MainActor.assumeIsolated {
                     WinUIRuntime.shared?.windowStateChanged(number: window, inBackground: inBackground, activated: activated)

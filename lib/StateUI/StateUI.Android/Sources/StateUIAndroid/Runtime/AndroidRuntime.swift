@@ -120,6 +120,7 @@ final class AndroidRuntime {
         // The same root - a new density - is watched already.
         if previous.map({ Java.jni.IsSameObject(Java.env, $0.root.reference, root.reference) == 0 }) ?? true {
             host.watchLayout()
+            host.watchFocus()
         }
         if let previous { host.scenes = previous.scenes }
         host.start(restoringKept: previous == nil, restoringScenes: !sceneStands, turns: AndroidDoorbell.install)
@@ -387,6 +388,39 @@ final class AndroidRuntime {
 
     /// Whether the on-screen keyboard stands over the root.
     private(set) var keyboardStands = false
+
+    /// What hears the focus move in the root's window, while the runtime watches it.
+    private var focusWatch: JavaObject?
+
+    /// Hears every move of the focus in the root's window - the window's own listener, which a view's own focus
+    /// listener does not reach as the focus moves between the views a layout holds.
+    /// Design: docs/design/host/workspace.md#the-group-worked-in
+    func watchFocus() {
+        guard focusWatch == nil else { return }
+        let listener = Java.new(JavaAPI.listener, JavaAPI.newListener, .long(0))
+        let observer = Java.callObject(root.reference, JavaAPI.getViewTreeObserver)!
+        Java.call(observer, JavaAPI.addOnGlobalFocusChangeListener, .object(listener.reference))
+        Java.release(local: observer)
+        focusWatch = listener
+    }
+
+    /// Stops hearing the focus move, as the root leaves its window.
+    func stopWatchingFocus() {
+        guard let listener = focusWatch else { return }
+        let observer = Java.callObject(root.reference, JavaAPI.getViewTreeObserver)!
+        Java.call(observer, JavaAPI.removeOnGlobalFocusChangeListener, .object(listener.reference))
+        Java.release(local: observer)
+        focusWatch = nil
+    }
+
+    /// The focus moved somewhere in the root's window: every workspace hears where it stands, a view holding it where
+    /// it or a view in it has it.
+    /// Design: docs/design/host/workspace.md#the-group-worked-in
+    func focusMoved() {
+        runtime.tree.root?.tellWorkspacesTheFocusMoved { element in
+            (element.native as? AndroidElement)?.view.map { Java.callBool($0.outermost, JavaAPI.hasFocus) }
+        }
+    }
 
     /// Android told what stands over the root now, in pixels: every arrangement it shows stands under it again.
     func insetsChanged(left: Int32, top: Int32, right: Int32, bottom: Int32, keyboard: Int32) {

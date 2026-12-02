@@ -160,3 +160,23 @@ arrangement for the room's proportion is chosen and before any maximization:
 the layout is not edited, so a room that widens again shows every group as
 the tree places them. A tree of one group has nothing to choose between and is
 never narrow, and a room not measured yet - no width or no height - is none.
+
+## The group worked in
+
+The keyboard's focus coming into a group's content - its shown tab's, or
+what an empty group shows - activates that group with one write, as
+selecting its tab does: the user works there, so a narrow room shows the
+panel being typed in. The rule is the presentation's
+(`SplitPresentation.focusMoved`); a host says only that the focus moved
+somewhere and whether a view holds it, itself or a view in it. UIKit and
+AppKit tell it in the pass that reports focus to every element; Android from
+the window's global focus change, GTK from the window's focus widget, WinUI
+from the thread's `FocusManager`, the browser from the page's `focusin`.
+
+Only a change of the group holding the focus counts: the focus told again
+where it stood - a window coming back to the front - undoes no choice the
+user or the program made since, and the focus leaving, or standing in the
+active group, writes nothing. The workspace hears it at once, not on a later
+turn, so a layout pass the keyboard forces before the turn is followed by one
+that shows the group in the same frame. The activation reveals the group, as
+any does; a maximization of the group itself stays.

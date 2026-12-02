@@ -150,6 +150,9 @@ STATEUI_WEB(listen_page) void stateui_web_listen_page(int32_t changed, int32_t l
 /// otherwise.
 STATEUI_WEB(listen_links) void stateui_web_listen_links(int32_t listener);
 STATEUI_WEB(page_link) int32_t stateui_web_page_link(void);
+
+/// `listen_focus` calls `listener` each time the focus comes into an element of the page.
+STATEUI_WEB(listen_focus) void stateui_web_listen_focus(int32_t listener);
 /// The application's `stateui.json` beside the page, its length answered and its bytes read by `copy_read`.
 STATEUI_WEB(application_file) int32_t stateui_web_application_file(void);
 
