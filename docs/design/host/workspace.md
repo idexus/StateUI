@@ -115,9 +115,10 @@ boundary it is always a `SplitNodeID`.
 ## Carrying a tab
 
 The hand carries a tab from its place in a header, or a whole group from the
-header's strip. The tab's own view asks for the drag; the host hands the drag
-to the workspace's presentation, which knows the tab and its group from the
-arrangement.
+header's strip; where a group's tabs do not fit and one button stands for
+them, that button carries the tab it shows. The tab's own view asks for the
+drag; the host hands the drag to the workspace's presentation, which knows the
+tab and its group from the arrangement.
 
 The drag is the platform's own drag and drop, so the tab's picture follows the
 pointer or the finger - on a touch screen after a long press, as every drag

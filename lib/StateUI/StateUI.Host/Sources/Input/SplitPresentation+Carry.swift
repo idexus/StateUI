@@ -12,7 +12,7 @@ extension SplitPresentation {
         var target: SplitTarget?
     }
 
-    /// Whether `element` is a workspace tab or group header the hand can carry.
+    /// Whether `element` is a workspace tab, group header or button of tabs the hand can carry.
     func carries(_ element: MountedElement) -> Bool {
         guard let arrangement else { return false }
         return source(of: element.id, in: arrangement.root) != nil
@@ -22,6 +22,10 @@ extension SplitPresentation {
         switch node {
         case .group(let group):
             if let index = group.tabs.firstIndex(of: id) { return .tab(group.tabIDs[index]) }
+            // The button standing for the tabs carries the one it shows.
+            if group.tabPicker == id, let selected = group.selected, group.tabIDs.indices.contains(selected) {
+                return .tab(group.tabIDs[selected])
+            }
             return group.header == id ? .node(group.node) : nil
         case .branch(let branch):
             return branch.children.lazy.compactMap { self.source(of: id, in: $0.content) }.first
@@ -105,9 +109,10 @@ extension SplitPresentation {
 }
 
 extension MountedElement {
-    /// Whether the element is a part its workspace carries - a tab or a group's header: a child of a workspace that
-    /// hears drags, but for a divider, which resizes. A host hears its drag as the platform's own drag and drop, the
-    /// part's picture following the hand, and tells it as a press dragged: the carry above decides what it does.
+    /// Whether the element is a part its workspace carries - a tab, a group's header or the button standing for its
+    /// tabs: a child of a workspace that hears drags, but for a divider, which resizes. A host hears its drag as the
+    /// platform's own drag and drop, the part's picture following the hand, and tells it as a press dragged: the
+    /// carry above decides what it does.
     /// Design: docs/design/host/workspace.md#carrying-a-tab
     public var isCarriedByWorkspace: Bool {
         parent?.type == SplitWorkspaceContract.nodeType && type != SplitDividerContract.nodeType && hearing.contains(.drags)

@@ -223,7 +223,8 @@ after a long press. Over a header it goes before the
 tab under it, over a panel's middle it joins that panel, near a panel's edge
 it splits the panel there, and over a divider between two panels of one
 region it stands between them; a divider between regions takes no drop, and
-the panel edges beside it do. A carried group header takes the whole group. While the
+the panel edges beside it do. A carried group header takes the whole group;
+where one button stands for a panel's tabs, it carries the tab it shows. While the
 hand carries, the panel the tab would stand in is lit; the workspace works
 it out with the same `move` the drop makes, so a destination its region
 refuses, such as a tool over the notes, lights nothing and changes nothing.

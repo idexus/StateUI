@@ -9,8 +9,9 @@ private enum Sheet: SplitItem, Hashable {
     case first, second
 }
 
-/// The parts a workspace carries are its tabs and groups' headers alone: what a tab shows, a panel's frame and a
-/// divider - which hears drags of its own, to resize - are not, nor a view inside a tab hearing drags.
+/// The parts a workspace carries are its tabs, groups' headers and the buttons standing for a group's tabs - which
+/// carry the tab they show - alone: what a tab shows, a panel's frame and a divider - which hears drags of its own,
+/// to resize - are not, nor a view inside a tab hearing drags.
 @MainActor
 final class WorkspaceCarryTests: XCTestCase {
     func testOnlyAWorkspacesTabsAndHeadersAreCarriedByIt() throws {
@@ -26,19 +27,31 @@ final class WorkspaceCarryTests: XCTestCase {
         let node = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
         let arrangement = try XCTUnwrap(node.value(SplitWorkspaceContract.arrangement.token)
             .flatMap(SplitWorkspaceArrangement.init(memberValue:)))
-        var tabs: [ElementID] = [], headers: [ElementID] = [], frames: [ElementID] = []
-        func walk(_ shown: SplitWorkspaceNode) {
-            switch shown {
+        var tabs: [ElementID] = [], headers: [ElementID] = [], frames: [ElementID] = [], pickers: [ElementID] = []
+        var shown: [ElementID: SplitTabID] = [:]
+        func walk(_ node: SplitWorkspaceNode) {
+            switch node {
             case .group(let group):
                 tabs += group.tabs
                 headers += [group.header].compactMap { $0 }
                 frames += [group.frame].compactMap { $0 }
+                pickers += [group.tabPicker].compactMap { $0 }
+                if let picker = group.tabPicker, let selected = group.selected { shown[picker] = group.tabIDs[selected] }
             case .branch(let branch): branch.children.forEach { walk($0.content) }
             }
         }
         walk(arrangement.root)
         let carried = Set(node.children.filter(\.isCarriedByWorkspace).map(\.id))
-        XCTAssertEqual(carried, Set(tabs + headers), "every tab and header, and nothing else of the workspace")
+        XCTAssertEqual(carried, Set(tabs + headers + pickers),
+                       "every tab, header and button of tabs, and nothing else of the workspace")
+        // The button standing for a group's tabs carries the tab it shows.
+        let split = try XCTUnwrap(node.splitPresentation)
+        _ = split.places(in: Rect(x: 0, y: 0, width: 600, height: 400))
+        let picker = try XCTUnwrap(pickers.first.flatMap { id in node.children.first { $0.id == id } })
+        split.surface?.places[picker.id] = Rect(x: 0, y: 0, width: 80, height: 24)
+        XCTAssertTrue(split.carry(.drag(.began, x: 0, y: 0, from: .zero), on: picker, in: runtime))
+        XCTAssertEqual(split.carrying?.source, shown[picker.id].map { .tab($0) }, "the tab the button shows")
+        split.carrying = nil
         XCTAssertTrue(Set(frames).isDisjoint(with: carried), "a panel's frame is no part the hand carries")
         let canvas = try XCTUnwrap(runtime.tree.root?.first(id: .named("canvas-first")))
         XCTAssertFalse(canvas.isCarriedByWorkspace, "a view in a tab hearing drags of its own is the tab's")
