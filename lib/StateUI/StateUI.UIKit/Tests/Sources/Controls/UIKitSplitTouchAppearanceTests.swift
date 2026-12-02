@@ -42,10 +42,13 @@ final class UIKitSplitTouchAppearanceTests: XCTestCase {
         XCTAssertEqual(left.alpha, 1)
         XCTAssertEqual(right.alpha, 1)
 
-        // Give UIKit's queued context and the resulting native patch their turns before reading the drawing.
+        // Give UIKit's queued context, the handler it raises and the resulting native patch their turns before
+        // reading the drawing.
         func drain() {
-            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.03))
-            host.runtime.pump.turn()
+            for _ in 0..<2 {
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.03))
+                host.runtime.pump.turn()
+            }
             host.layOut()
         }
         func press(_ handle: MountedElement, _ phase: UIGestureRecognizer.State) throws {

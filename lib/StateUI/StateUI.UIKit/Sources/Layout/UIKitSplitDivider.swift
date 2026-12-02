@@ -48,11 +48,6 @@ final class UIKitSplitDivider: UIKitZStackView {
         return self
     }
 
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        becomeFirstResponder()
-        super.touchesBegan(touches, with: event)
-    }
-
     override func accessibilityIncrement() { adjust(8) }
     override func accessibilityDecrement() { adjust(-8) }
 

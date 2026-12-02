@@ -9,6 +9,26 @@ import XCTest
 
 @MainActor
 final class UIKitSplitViewTests: XCTestCase {
+    /// A finger on a divider leaves the keyboard with the field holding it, as a platform's own split view does: the
+    /// keyboard stays up and the words typed next land in the field.
+    func testAFingerOnADividerLeavesTheKeyboardWhereItStood() throws {
+        let words = State(wrappedValue: "")
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                TextField(words.projectedValue).id("field")
+                SplitView(.horizontal) { Rectangle(); Rectangle() }.dividerThickness(8).height(80)
+            }
+        }
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.views(UITextField.self).first)
+        XCTAssertTrue(field.becomeFirstResponder())
+        let handle = try XCTUnwrap(host.views(UIKitSplitDivider.self).first)
+        handle.touchesBegan([], with: nil)
+        handle.touchesEnded([], with: nil)
+        XCTAssertTrue(field.isFirstResponder, "the field keeps the keyboard")
+        XCTAssertFalse(handle.isFirstResponder)
+    }
+
     func testDraggingADividerTakesPriorityOverItsEnclosingScrollViews() throws {
         let host = UIKitRuntime.running(reducesMotion: true) {
             ScrollView {
