@@ -306,8 +306,13 @@ identity and axis. Programmatic placement uses the layout's regular motion.
 The visible divider occupies the declared thickness. `SplitDividerInfo`
 derives its wider hit area within the neighboring slots and the rectangle of
 the native rule. A custom decoration is centered, clipped and hidden from
-accessibility inside the same handle. The handle keeps focus and exposes the
-allowed range. Each custom drawing receives discrete changes in hover, focus,
+accessibility inside the same handle. A hand moving the handle leaves the
+keyboard where it stands, as a platform's own split view does: no host and no
+shared rule focuses a divider on a press or a drag, and Escape still puts the
+panes back while the hand moves - `KeyPresses` sends it to the divider a hand
+holds, wherever the keyboard stands. The keyboard reaches the handle as it
+reaches any view, and the handle then exposes the allowed range and takes the
+arrow keys, Home and End. Each custom drawing receives discrete changes in hover, focus,
 drag, reveal and docking, so animating its color does not require rebuilding
 the panels. A workspace's divider is the drop target while a carried tab would
 be inserted at it and the workspace takes that destination.

@@ -319,7 +319,8 @@ For an editable tree of regions, groups and tab openings, see
 vertical divider between neighbors. `SplitView(.vertical)` places panels one
 above the next. The split keeps its children's identities when its axis changes.
 Drag a divider to give room to one neighbor and take the same amount from the
-other. A focused divider also takes the arrow keys along the split's axis.
+other; the keyboard stays where it was, so typing goes on where it went.
+A divider the keyboard reaches takes the arrow keys along the split's axis.
 Home and End move it to its limits. Escape cancels a drag.
 On a scrolling page, drag an adjustable divider to resize its panels. A swipe
 on the surrounding content still scrolls the page.
@@ -369,7 +370,7 @@ and accessibility.
 `.dividerStyle(_:)` chooses a standard look, a `SplitDividerStyle`, for every divider, from the same
 tier, so a style sets it too. `.line` keeps the platform's line and draws it in
 the accent under the pointer, while the user drags it and where a carried
-tab would land; the focus a divider keeps after a drag lights nothing. `.capsule` and `.dots` show a short
+tab would land; a divider the keyboard reaches lights nothing by its focus alone. `.capsule` and `.dots` show a short
 capsule or three small dots on every divider while the pointer moves over the
 element and fade after it, each in the accent when lit; on a touch screen they
 stand while a divider is adjusted. The dots take a narrower divider, 4 points

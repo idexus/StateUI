@@ -9,7 +9,7 @@ extension SplitDividerStyle {
     /// Design: docs/design/host/layout.md#the-standard-looks
     @MainActor
     func drawing(_ context: SplitDividerContext) -> [Node] {
-        // The focus a divider keeps after a drag lights nothing.
+        // A divider's focus alone lights nothing: the keyboard reaching it is no hand on it.
         let lit = context.isHovered || context.isResizing || context.isDropTarget
         let across = context.orientation == .vertical
         let color = lit ? Color.accent : Self.quiet

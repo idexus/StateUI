@@ -15,10 +15,29 @@
         of key: Key, modifiers: KeyModifiers, focused: MountedElement?, front: MountedElement?
     ) -> MountedElement? {
         guard modifiers.isDisjoint(with: [.primary, .alt]) else { return nil }
+        // A divider the hand moves takes Escape wherever the keyboard stands, the drag taking no focus.
+        // Design: docs/design/host/layout.md#resizable-splits
+        if key == .escape, let held = heldDivider(from: start(focused: focused, front: front)) { return held }
         var each = start(focused: focused, front: front)
         while let element = each {
             if element.takes(key), element.standsInSight, element.isEffectivelyEnabled { return element }
             each = element.parent
+        }
+        return nil
+    }
+
+    /// The divider a hand is moving in the tree `element` stands in; nil while none moves.
+    private static func heldDivider(from element: MountedElement?) -> MountedElement? {
+        var root = element
+        while let parent = root?.parent { root = parent }
+        return root.flatMap(heldDivider(under:))
+    }
+
+    private static func heldDivider(under element: MountedElement) -> MountedElement? {
+        if let handle = element.splitPresentation?.drag?.handle,
+           let divider = element.children.first(where: { $0.mount == handle }) { return divider }
+        for child in element.held {
+            if let found = heldDivider(under: child) { return found }
         }
         return nil
     }
@@ -42,7 +61,7 @@
     /// Every key a press would take, walking out from `focused` - else the content of `front` - once each, in
     /// StateUI's order: what a toolkit holding its keys on the window rather than on each view offers.
     public static func taken(focused: MountedElement?, front: MountedElement?) -> [Key] {
-        var keys: [Key] = []
+        var keys: [Key] = heldDivider(from: start(focused: focused, front: front)) == nil ? [] : [.escape]
         var each = start(focused: focused, front: front)
         while let element = each {
             if element.standsInSight, element.isEffectivelyEnabled {

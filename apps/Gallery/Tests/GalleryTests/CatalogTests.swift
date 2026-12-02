@@ -969,7 +969,7 @@ final class CatalogTests: XCTestCase {
             + "height it asks for, and a scroller asks for the whole of its content")
     }
 
-    func testSplitViewHighlightsOnlyTheDragAndClearsItWhileTheDividerKeepsFocus() throws {
+    func testSplitViewHighlightsOnlyTheDragAndAFocusedDividerStaysQuiet() throws {
         let accent = Renders().render(Rectangle().fill(Color.accent).node).properties[FilledShapeContract.fill.token]
         let renders = Renders()
         let initial = renders.render(SplitViewSample().node)
@@ -984,7 +984,7 @@ final class CatalogTests: XCTestCase {
             return fill(in: renders.revisit(changed: Renderer.shared.pendingChanges))
         }
         XCTAssertEqual(report(resizing: true), accent, "the dots in the accent while dragged")
-        XCTAssertNotEqual(report(resizing: false), accent, "quiet once let go, the focus kept")
+        XCTAssertNotEqual(report(resizing: false), accent, "quiet once let go, focused or not")
         XCTAssertEqual(report(resizing: false, hovered: true), accent, "the accent under the pointer")
     }
 

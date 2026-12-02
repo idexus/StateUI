@@ -44,7 +44,6 @@ extension SplitPresentation {
                 drag = Drag(handle: divider.mount, original: allocation, start: sizing(for: info.branch), index: info.index,
                             grabbedOffset: offset, delta: offset + allocation.logicalDelta(movement(axis), direction: direction),
                             branch: info.branch)
-                runtime.toolkit?.focus(divider)
                 invalidate?()
                 publishContexts()
             case .changed:
