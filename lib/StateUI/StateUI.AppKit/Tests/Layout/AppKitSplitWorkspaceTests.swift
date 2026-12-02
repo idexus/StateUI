@@ -489,13 +489,17 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token).flatMap(SplitWorkspaceArrangement.init(memberValue:)))
         let picker = try placed(arrangement.picker, in: host, to: surface)
         let docs = try XCTUnwrap(host.viewForTesting(id: .named("fill-doc1"))), side = try XCTUnwrap(host.viewForTesting(id: .named("fill-tool3")))
-        for width in [607.0, 1000.0] {
+        // The panels' minimums decide, whatever their headers measure: the least room the workspace asks for.
+        let least = try XCTUnwrap(owner.splitPresentation?.size(width: 0, height: 600).width)
+        for width in [least, 1000.0] {
             lay(width)
             XCTAssertTrue(picker.isHiddenOrHasHiddenAncestor, "\(width): every panel fits, no picker")
             XCTAssertFalse(side.isHiddenOrHasHiddenAncestor)
         }
+        let inset = docs.convert(docs.bounds, to: surface).minX
+        XCTAssertGreaterThan(least, 8 + 4 * inset, "every column's header takes room of its own")
 
-        lay(80)
+        lay(least - 1)
         XCTAssertFalse(docs.isHiddenOrHasHiddenAncestor, "the active panel alone")
         XCTAssertTrue(side.isHiddenOrHasHiddenAncestor)
         XCTAssertFalse(picker.isHiddenOrHasHiddenAncestor)
@@ -511,7 +515,7 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
 
         let sideGroup = layout.wrappedValue.groups(in: layout.wrappedValue.regions[2])[0]
         try layout.wrappedValue.activate(sideGroup)
-        lay(80)
+        lay(least - 1)
         XCTAssertFalse(side.isHiddenOrHasHiddenAncestor, "the chosen panel shows")
         XCTAssertTrue(docs.isHiddenOrHasHiddenAncestor)
         lay(1000)
