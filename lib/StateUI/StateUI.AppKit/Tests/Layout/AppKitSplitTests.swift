@@ -10,6 +10,51 @@ import XCTest
 
 @MainActor
 final class AppKitSplitTests: XCTestCase {
+    /// A press on a divider leaves the keyboard in the editor holding it, as AppKit's own split view does. The press
+    /// goes to the divider's own handlers: a test process is never the application in front, whose key window alone
+    /// hands a click on to a view - the walk proves the window's part.
+    func testAPressOnADividerLeavesTheKeyboardWhereItStood() throws {
+        let words = State(wrappedValue: "Words")
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            VStack {
+                TextEditor(words.projectedValue).id("editor").height(60)
+                SplitView(.horizontal) { Rectangle(); Rectangle() }.dividerThickness(8).height(80)
+            }
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("editor")) as? AppKitTextEditorView)
+        let window = try XCTUnwrap(editor.window)
+        window.contentView?.layoutSubtreeIfNeeded()
+        XCTAssertTrue(window.makeFirstResponder(editor.textView))
+        let divider = try XCTUnwrap(host.nativeViews(AppKitSplitDivider.self).first)
+        let point = divider.convert(NSPoint(x: divider.bounds.midX, y: divider.bounds.midY), to: nil)
+        func event(_ type: NSEvent.EventType) throws -> NSEvent {
+            try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+                context: nil, eventNumber: 0, clickCount: 1, pressure: 1))
+        }
+        divider.mouseDown(with: try event(.leftMouseDown))
+        divider.mouseUp(with: try event(.leftMouseUp))
+        XCTAssertIdentical(window.firstResponder, editor.textView, "the editor keeps the keyboard")
+
+        // The window focuses the view under a press that accepts the first responder, so the divider refuses it
+        // while a press is the event at hand, and takes it from the keyboard.
+        func current(_ event: NSEvent) {
+            NSApp.postEvent(event, atStart: true)
+            _ = NSApp.nextEvent(matching: .any, until: .distantPast, inMode: .default, dequeue: true)
+        }
+        current(try event(.leftMouseDown))
+        XCTAssertEqual(NSApp.currentEvent?.type, .leftMouseDown)
+        XCTAssertFalse(divider.acceptsFirstResponder, "no first responder from a press")
+        XCTAssertNotNil(divider.hitTest(divider.convert(NSPoint(x: divider.bounds.midX, y: divider.bounds.midY), to: divider.superview)),
+                        "and it still hears the press")
+        current(try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber,
+            context: nil, characters: "\t", charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: 48)))
+        XCTAssertTrue(divider.acceptsFirstResponder, "the keyboard reaches it")
+    }
+
     func testAShrinkingOverflowKeepsTheRightToLeftReadingEdge() throws {
         let minimum = State(wrappedValue: 160.0)
         let host = AppKitRuntime.running(reducesMotion: true) {

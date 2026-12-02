@@ -97,6 +97,18 @@ box again changes nothing and marks nothing for display
 (`AppKitBox.apply`): cut and displayed again on every frame of a run,
 it would be work for nothing.
 
+## A divider's focus
+
+A press or a drag on a divider leaves the keyboard where it stands, as AppKit's
+own split view does: the divider takes no first responder from the hand. The
+window makes the view under a press its first responder before the view hears
+it, wherever that view accepts one, so the divider refuses it while a mouse
+press is the event at hand (`NSApp.currentEvent`) and still hears the press.
+The keyboard reaches it as it reaches any view that accepts it, and the divider
+then wears the system's focus ring (`focusRingMaskBounds`,
+`drawFocusRingMask`) round its line - two points across - rather than round
+the wider reach the hand is given.
+
 ## The room around a floating panel
 
 macOS stands a window's sidebar on glass that floats 8 points from the
