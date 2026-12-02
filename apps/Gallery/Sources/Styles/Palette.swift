@@ -79,6 +79,14 @@ enum Palette {
     /// A workspace's panel: lighter than a card, the page showing through it.
     static let pane = Color(light: Color(hex: 0xFFFFFF, opacity: 0.3), dark: Color(hex: 0xFFFFFF, opacity: 0.06))
 
+    /// What the bar's buttons stand on where the gallery draws them itself, and
+    /// the tab a workspace shows beside them there.
+    static let barItem = Color(light: Color(hex: 0xF4F6F8), dark: Color(hex: 0x2A2F37))
+
+    /// The edge of `barItem`, and a shade darker under the pointer.
+    static let barItemEdge = Color(light: Color(hex: 0xB8BEC6), dark: Color(hex: 0x4A515C))
+    static let barItemEdgeLit = Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))
+
     /// The edge of a panel: a hairline holding it apart where the page behind
     /// is as light as the panel.
     static let edge = Color(light: Color(hex: 0x000000, opacity: 0.08), dark: Color(hex: 0xFFFFFF, opacity: 0.081))

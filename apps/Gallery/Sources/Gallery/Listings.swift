@@ -751,9 +751,9 @@ enum Listings {
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
         Style<ToolbarGroup>()
-            .stroke(Color(light: Color(hex: 0xB8BEC6), dark: Color(hex: 0x4A515C)))
+            .stroke(Palette.barItemEdge)
             .lineWidth(1)
-            .controlState(.hovered) { $0.stroke(Color(light: Color(hex: 0x8E96A0), dark: Color(hex: 0x6B7380))) }
+            .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
 
         Style<ToolbarButton>()
             .fontWeight(.semibold)
@@ -826,8 +826,10 @@ enum Listings {
 
         // A workspace's panels and tabs in the gallery's colors: each panel a
         // ground the page shows through, with its edge; the tab a panel
-        // shows on violet glass in `tabShape`, every other tab plain in the
-        // same shape; every tab's words and picture a little smaller.
+        // shows in `tabShape` on what the bar's buttons stand on - the
+        // platform's glass, or the gallery's own box where it draws them -
+        // in the platform's words color, every other tab plain in the same
+        // shape; every tab's words and picture a little smaller.
         Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
         Style<Stack>(.panelTab)
             .padding(horizontal: 10, vertical: 4)
@@ -835,10 +837,12 @@ enum Listings {
             .shape(Self.tabShape)
         Style<Stack>(.panelSelectedTab)
             .padding(horizontal: 10, vertical: 4)
-            .background(Material.glass(.regular.tint(Palette.accent)))
+            .background(barsInOwnLook ? Material.color(Palette.barItem) : Material.glass(.regular))
+            .stroke(Palette.barItemEdge)
+            .lineWidth(barsInOwnLook ? 1 : 0)
             .shape(Self.tabShape)
         Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
-        Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold).textColor(Palette.onAccent)
+        Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold)
         Style<Image>(.panelTabIcon).width(14).height(14)
 
         // A button's role chooses a style over the one above: it says
