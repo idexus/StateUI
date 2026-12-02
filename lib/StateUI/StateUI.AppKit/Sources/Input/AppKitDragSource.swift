@@ -58,8 +58,33 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         isEnabled = true
     }
 
-    private static func picture(of view: NSView) -> NSImage? {
-        guard let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
+    /// The view as its drag shows it: as it draws itself - or, where it stands on glass or a blur, which a picture
+    /// of the view cannot hold, on the window's ground in that backdrop's outline, what it holds drawn over it.
+    /// Design: docs/design/platforms/appkit/input.md#a-drag-between-views
+    static func picture(of view: NSView) -> NSImage? {
+        let bounds = view.bounds
+        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        guard let backdrop = view.subviews.first(where: { $0 is AppKitBackdrop }) else { return drawn(view) }
+        let radius = (backdrop as? NSGlassEffectView)?.cornerRadius ?? backdrop.layer?.cornerRadius ?? 0
+        let parts = view.subviews.filter { !($0 is AppKitBackdrop) && !$0.isHidden }
+            .compactMap { part in drawn(part).map { ($0, part.frame) } }
+        let appearance = view.effectiveAppearance
+        return NSImage(size: bounds.size, flipped: view.isFlipped) { _ in
+            appearance.performAsCurrentDrawingAppearance {
+                NSColor.windowBackgroundColor.setFill()
+                NSBezierPath(roundedRect: bounds, xRadius: radius, yRadius: radius).fill()
+            }
+            for (image, frame) in parts {
+                image.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+            }
+            return true
+        }
+    }
+
+    /// `view` as it draws itself, at its own size.
+    private static func drawn(_ view: NSView) -> NSImage? {
+        guard view.bounds.width > 0, view.bounds.height > 0,
+              let drawn = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { return nil }
         view.cacheDisplay(in: view.bounds, to: drawn)
         let picture = NSImage(size: view.bounds.size)
         picture.addRepresentation(drawn)

@@ -239,8 +239,11 @@ it from the last moves.
 
 A view that can be dragged holds a pan recognizer of its own: once the press
 has moved past AppKit's distance it begins AppKit's dragging session,
-carrying the view's words as a string, its picture the view as it shows,
-and lets the press go to the session; the session tells the view it started
+carrying the view's words as a string, its picture the view as it shows -
+where it stands on glass or a blur, which a picture of the view draws as
+nothing (white, its words lost on it), on the window's ground in that
+backdrop's outline, what it holds drawn over it - and lets the press go to
+the session; the session tells the view it started
 and, wherever it ended, that it ended. A view taking drops registers
 nothing itself - a layout replaces its subviews as it arranges them, and a
 control is AppKit's own class. The window's root takes every drag that
