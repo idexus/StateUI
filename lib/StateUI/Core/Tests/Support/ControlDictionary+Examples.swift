@@ -821,6 +821,14 @@ extension ControlDictionary {
             .lineWidth(1)
             """#),
 
+        (DividedElementContract.self, #"""
+            SplitView(.horizontal) {
+                Text("Source")
+                Text("Preview")
+            }
+            .dividerThickness(10)
+            """#),
+
         (ContentModeElementContract.self, #"""
             Button("Delete")
                 .icon("trash.png")

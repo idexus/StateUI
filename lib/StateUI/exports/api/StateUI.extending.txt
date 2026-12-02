@@ -258,6 +258,8 @@ swift.conformance DebugInspectorButton: StateUI.PropertyContainer
 swift.conformance DebugInspectorButton: StateUI.ViewProperties
 swift.conformance DebugInspectorButton: StateUI.VisualElement
 swift.conformance DebugInspectorButton: StateUI.VisualElementProperties
+swift.conformance DividedElement: StateUI.PropertyContainer
+swift.conformance DividedElementContract: StateUI.Contract
 swift.conformance DotShape: StateUI.CarriedValue
 swift.conformance DotShape: StateUI.HostRepresentable
 swift.conformance DotShape: StateUI.LaneValue
@@ -948,6 +950,7 @@ swift.conformance SplitTabID: StateUI.HostRepresentable
 swift.conformance SplitVariant: StateUI.HostRepresentable
 swift.conformance SplitView: StateUI.AutomationElement
 swift.conformance SplitView: StateUI.BorderElement
+swift.conformance SplitView: StateUI.DividedElement
 swift.conformance SplitView: StateUI.Element
 swift.conformance SplitView: StateUI.ElementView
 swift.conformance SplitView: StateUI.KeyboardElement
@@ -955,15 +958,14 @@ swift.conformance SplitView: StateUI.LayoutProperties
 swift.conformance SplitView: StateUI.ModifiableElement
 swift.conformance SplitView: StateUI.PaddingElement
 swift.conformance SplitView: StateUI.PropertyContainer
-swift.conformance SplitView: StateUI.SplitViewProperties
 swift.conformance SplitView: StateUI.StyleTarget
 swift.conformance SplitView: StateUI.ViewProperties
 swift.conformance SplitView: StateUI.VisualElement
 swift.conformance SplitView: StateUI.VisualElementProperties
 swift.conformance SplitViewContract: StateUI.Contract
 swift.conformance SplitViewContract: StateUI.ElementContract
-swift.conformance SplitViewProperties: StateUI.PropertyContainer
 swift.conformance SplitWorkspace: StateUI.AutomationElement
+swift.conformance SplitWorkspace: StateUI.DividedElement where Content : Views, Item : SplitItem
 swift.conformance SplitWorkspace: StateUI.Element
 swift.conformance SplitWorkspace: StateUI.ModifiableElement
 swift.conformance SplitWorkspace: StateUI.PropertyContainer
@@ -1044,6 +1046,7 @@ swift.conformance Styling: StateUI.ColorPickerProperties where Target == ColorPi
 swift.conformance Styling: StateUI.ContentModeElement where Target : ContentModeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.CorneredShapeProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.DatePickerProperties where Target == DatePicker
+swift.conformance Styling: StateUI.DividedElement where Target : DividedElement, Target : StyleTarget
 swift.conformance Styling: StateUI.FilledShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.FontElement where Target : FontElement, Target : StyleTarget
 swift.conformance Styling: StateUI.GridProperties where Target == Grid
@@ -1061,6 +1064,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : BorderElemen
 swift.conformance Styling: StateUI.PropertyContainer where Target : ButtonMenuElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : ContentModeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : CorneredShape, Target : StyleTarget
+swift.conformance Styling: StateUI.PropertyContainer where Target : DividedElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : FontElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : Layout, Target : StyleTarget
@@ -1093,7 +1097,6 @@ swift.conformance Styling: StateUI.PropertyContainer where Target == Image
 swift.conformance Styling: StateUI.PropertyContainer where Target == Map
 swift.conformance Styling: StateUI.PropertyContainer where Target == Rectangle
 swift.conformance Styling: StateUI.PropertyContainer where Target == ScrollView
-swift.conformance Styling: StateUI.PropertyContainer where Target == SplitView
 swift.conformance Styling: StateUI.PropertyContainer where Target == Stepper
 swift.conformance Styling: StateUI.PropertyContainer where Target == Text
 swift.conformance Styling: StateUI.PropertyContainer where Target == TextEditor
@@ -1107,7 +1110,6 @@ swift.conformance Styling: StateUI.ScrollViewProperties where Target == ScrollVi
 swift.conformance Styling: StateUI.ShapeProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : Shape, Target : StyleTarget
-swift.conformance Styling: StateUI.SplitViewProperties where Target == SplitView
 swift.conformance Styling: StateUI.SplitWorkspaceProperties where Target : SplitWorkspaceProperties, Target : StyleTarget
 swift.conformance Styling: StateUI.StackProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.StepperProperties where Target == Stepper
@@ -2653,6 +2655,7 @@ swift.protocol Contract: protocol Contract : Sendable
 swift.protocol ContractMember: protocol ContractMember : Sendable
 swift.protocol CorneredShapeProperties: @MainActor protocol CorneredShapeProperties : ShapeProperties
 swift.protocol DatePickerProperties: @MainActor protocol DatePickerProperties : PropertyContainer
+swift.protocol DividedElement: @MainActor protocol DividedElement : PropertyContainer
 swift.protocol Element: @MainActor protocol Element
 swift.protocol ElementContract: protocol ElementContract : WornContract
 swift.protocol ElementView: @MainActor protocol ElementView : View where Self == Self.Modified, Self.Body == Never
@@ -2682,7 +2685,6 @@ swift.protocol RefreshElement: @MainActor protocol RefreshElement : View
 swift.protocol ScrollViewProperties: @MainActor protocol ScrollViewProperties : PropertyContainer
 swift.protocol ShapeProperties: @MainActor protocol ShapeProperties : ViewProperties
 swift.protocol ShortcutElement: @MainActor protocol ShortcutElement : PropertyContainer
-swift.protocol SplitViewProperties: @MainActor protocol SplitViewProperties : PropertyContainer
 swift.protocol SplitWorkspaceProperties: @MainActor protocol SplitWorkspaceProperties : PropertyContainer
 swift.protocol StackElement: @MainActor protocol StackElement : Layout, StackProperties
 swift.protocol StackProperties: @MainActor protocol StackProperties : LayoutProperties
@@ -3071,6 +3073,8 @@ swift.type.property DatePickerContract.members: static let members: [any Contrac
 swift.type.property DatePickerContract.nodeType: static let nodeType: NodeType
 swift.type.property DatePickerContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property DatePickerContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property DividedElementContract.members: static let members: [any ContractMember]
+swift.type.property DividedElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property DotShape.laneKind: static var laneKind: LaneKind { get }
 swift.type.property DotShape.lanes: static var lanes: Int { get }
 swift.type.property DotShape.moving: static var moving: MotionValues { get }

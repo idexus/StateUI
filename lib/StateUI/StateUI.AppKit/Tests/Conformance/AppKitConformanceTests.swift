@@ -130,6 +130,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testLetterSpacingElement() { conform(LetterSpacingElementFamily.self) }
     @MainActor func testTextDecorationsElement() { conform(TextDecorationsElementFamily.self) }
     @MainActor func testPaddingElement() { conform(PaddingElementFamily.self) }
+    @MainActor func testDividedElement() { conform(DividedElementFamily.self) }
     @MainActor func testBorderElement() { conform(BorderElementFamily.self) }
     @MainActor func testContentModeElement() { conform(ContentModeElementFamily.self) }
     @MainActor func testTintElement() { conform(TintElementFamily.self) }

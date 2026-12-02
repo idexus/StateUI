@@ -9,8 +9,6 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
     let model: SplitLayout<Item>
     let tab: @MainActor (SplitTabContext<Item>) -> SplitTab<Content>
     let shape: BoxShape
-    let thickness: Double
-    let appearance: (@MainActor (SplitDividerContext) -> [Node])?
     let empty: (@MainActor (SplitGroupContext<Item>) -> [Node])?
     let tools: (@MainActor (SplitGroupContext<Item>) -> [Node])?
     let address: (@MainActor (SplitSelection<Item>) -> String?)?
@@ -135,20 +133,22 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
         places.append(SplitDropPreview(shape: shape).node.identified(.preview))
         let choices = groups.map { (title: names[$0] ?? "", active: $0 == model.active, id: $0) }
         places.append(SplitGroupPicker(groups: choices, perform: perform).node.identified(.picker))
-        for (branch, after, direction) in model.boundaries.sorted(by: { ($0.0.rawValue, $0.1.rawValue) < ($1.0.rawValue, $1.1.rawValue) }) {
-            let divider = SplitDivider(after: nil, direction: direction, thickness: thickness, drivenThickness: nil,
-                                       appearance: appearance)
-            places.append(divider.node.identified(.divider(branch, after: after)))
-        }
         return places
+    }
+
+    /// Each boundary's divider place and the direction it runs, which the differ lays after the places with the
+    /// room the workspace gives them.
+    /// Design: docs/design/host/workspace.md#measuring-the-tree
+    func dividers() -> [(place: SplitPlace, direction: Orientation)] {
+        model.boundaries.sorted { ($0.0.rawValue, $0.1.rawValue) < ($1.0.rawValue, $1.1.rawValue) }
+            .map { (place: .divider($0.0, after: $0.1), direction: $0.2) }
     }
 
     /// The tree a host lays the places out by, naming each place by the element `place` finds for it, and the tree a
     /// drop under way would leave - worked out by the same edit the drop makes, so nothing a drop would not do shows.
     func arrangement(_ place: (SplitPlace) -> ElementID?) -> (SplitWorkspaceArrangement, SplitWorkspacePreview?) {
         guard let preview = place(.preview) else { preconditionFailure("A workspace has no place for its drop preview.") }
-        let arrangement = SplitWorkspaceArrangement(root: model.workspaceTree(place), dividerThickness: thickness,
-                                                    inset: shape.panelInset, preview: preview,
+        let arrangement = SplitWorkspaceArrangement(root: model.workspaceTree(place), inset: shape.panelInset, preview: preview,
                                                     maximized: model.workspaceMaximized,
                                                     variant: model.other == nil ? nil : model.variant, active: model.active,
                                                     picker: place(.picker))

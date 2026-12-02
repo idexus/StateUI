@@ -251,6 +251,7 @@ SplitView
 SplitWorkspace
   arrangement
   clipsContent
+  dividerThickness
   headerSpacing
   lineWidth
   padding

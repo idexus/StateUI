@@ -77,8 +77,9 @@ edit that would nest a region's groups more than 64 levels deep throws
 along the top and the selected tab's content below them. Its closure
 describes each opening as a `SplitTab`: the title on the tab and the content
 it presents. `panelShape` sets every panel's outline, `dividerThickness` the
-room between neighboring panels - 8 unless set, the workspace's own setting,
-which no style sets - `headerSpacing` the room between each panel's header and
+room between neighboring panels - 8 unless set, a style's for every workspace,
+or a binding's the host follows, as on a `SplitView` (`DividedElement`) -
+`headerSpacing` the room between each panel's header and
 its content - none unless set, a style's for every workspace, or a binding's,
 which the host follows without describing a panel again - and `divider` the
 drawing inside each divider, as on a `SplitView`. `SplitWorkspaceProperties`

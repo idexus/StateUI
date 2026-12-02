@@ -10,12 +10,13 @@
     /// The size of a place's element offered a width and a height, either unbounded.
     public typealias Measure = (ElementID, Double?, Double?) -> Size
 
-    /// The least room the whole arrangement needs, and its natural size where an axis is unbounded; `headerSpacing`
-    /// stands between each panel's header and its content.
+    /// The least room the whole arrangement needs, and its natural size where an axis is unbounded; each divider
+    /// takes `dividerThickness`, and `headerSpacing` stands between each panel's header and its content.
     @MainActor
     public static func size(of arrangement: SplitWorkspaceArrangement, padding: Insets, width: Double?, height: Double?,
-                            headerSpacing: Double = 0, measure: @escaping Measure) -> Size {
-        let tree = Tree(arrangement: arrangement, headerSpacing: headerSpacing, measure: measure)
+                            dividerThickness: Double, headerSpacing: Double = 0, measure: @escaping Measure) -> Size {
+        let tree = Tree(arrangement: arrangement, dividerThickness: dividerThickness, headerSpacing: headerSpacing,
+                        measure: measure)
         let horizontal = padding.start + padding.end, vertical = padding.top + padding.bottom
         func axis(_ offered: Double?, _ orientation: Orientation, _ edges: Double) -> Double {
             let least = tree.minimum(arrangement.root, orientation) + edges
@@ -26,14 +27,15 @@
     }
 
     /// Every place's frame and every divider's slot in physical coordinates, the arrangement filling `bounds`.
-    /// `sizings` holds each branch's adjustments; `preview` stands in for one branch while its divider moves;
-    /// `headerSpacing` stands between each panel's header and its content.
+    /// `sizings` holds each branch's adjustments; `preview` stands in for one branch while its divider moves; each
+    /// divider takes `dividerThickness`, and `headerSpacing` stands between each panel's header and its content.
     @MainActor
     public static func places(of arrangement: SplitWorkspaceArrangement, in bounds: Rect, padding: Insets,
                               direction: LayoutDirection, sizings: inout [SplitNodeID: SplitSizing],
-                              preview: (branch: SplitNodeID, sizing: SplitSizing)? = nil, headerSpacing: Double = 0,
-                              measure: @escaping Measure) -> SplitWorkspacePlacement {
-        var tree = Tree(arrangement: arrangement, headerSpacing: headerSpacing, measure: measure)
+                              preview: (branch: SplitNodeID, sizing: SplitSizing)? = nil, dividerThickness: Double,
+                              headerSpacing: Double = 0, measure: @escaping Measure) -> SplitWorkspacePlacement {
+        var tree = Tree(arrangement: arrangement, dividerThickness: dividerThickness, headerSpacing: headerSpacing,
+                        measure: measure)
         var result = SplitWorkspacePlacement()
         let room = bounds.inset(padding)
         let least = Size(width: tree.minimum(arrangement.root, .horizontal), height: tree.minimum(arrangement.root, .vertical))
@@ -85,13 +87,17 @@
     private struct Tree {
         let arrangement: SplitWorkspaceArrangement
         let measure: Measure
+        /// The room each divider takes between neighboring panels.
+        let dividerThickness: Double
         /// The room between each panel's header and its content.
         let headerSpacing: Double
         /// The picker standing before a header's tabs, in a room that shows one group alone.
         var picker: ElementID?
 
-        init(arrangement: SplitWorkspaceArrangement, headerSpacing: Double, measure: @escaping Measure) {
+        init(arrangement: SplitWorkspaceArrangement, dividerThickness: Double, headerSpacing: Double,
+             measure: @escaping Measure) {
             self.arrangement = arrangement
+            self.dividerThickness = dividerThickness
             self.headerSpacing = max(0, headerSpacing)
             self.measure = measure
         }
@@ -122,7 +128,7 @@
             }
         }
         var inset: Double { arrangement.inset }
-        var gap: Double { max(0, GeometryArithmetic.distance(arrangement.dividerThickness)) }
+        var gap: Double { max(0, GeometryArithmetic.distance(dividerThickness)) }
 
         static let spacing = 4.0
 

@@ -95,6 +95,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testLetterSpacingElement", testLetterSpacingElement),
             ("testTextDecorationsElement", testTextDecorationsElement),
             ("testPaddingElement", testPaddingElement),
+            ("testDividedElement", testDividedElement),
             ("testBorderElement", testBorderElement),
             ("testContentModeElement", testContentModeElement),
             ("testTintElement", testTintElement),
@@ -213,6 +214,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testLetterSpacingElement() throws { try conform(LetterSpacingElementFamily.self) }
     func testTextDecorationsElement() throws { try conform(TextDecorationsElementFamily.self) }
     func testPaddingElement() throws { try conform(PaddingElementFamily.self) }
+    func testDividedElement() throws { try conform(DividedElementFamily.self) }
     func testBorderElement() throws { try conform(BorderElementFamily.self) }
     func testContentModeElement() throws { try conform(ContentModeElementFamily.self) }
     func testTintElement() throws { try conform(TintElementFamily.self) }

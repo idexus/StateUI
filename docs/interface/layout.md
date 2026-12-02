@@ -357,9 +357,11 @@ the dividers exceeds the available room, the split itself scrolls. Inside a
 scroller that offers an unbounded length, the split measures at the panels'
 natural sizes.
 
-`SplitViewProperties` supplies `.dividerThickness` on a split and on a
-`Style<SplitView>`. It sets the space between panels, 6 unless set; from a
-state the host follows its value as it moves. The host provides the
+`DividedElement` supplies `.dividerThickness` on a split, on a workspace and
+on their styles. It sets the space between panels - a split's 6 and a
+workspace's 8 unless set; from a state the host follows its value as it
+moves, and no panel is described again for it. The member it writes is
+`DividedElementContract.dividerThickness`, the tier both elements wear. The host provides the
 standard line and a larger target for the pointer, touch and accessibility.
 Use `.divider { … }` to draw the appearance inside that space. The context's
 `orientation` describes the line itself.

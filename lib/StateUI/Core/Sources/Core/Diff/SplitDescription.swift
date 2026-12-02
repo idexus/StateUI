@@ -10,10 +10,14 @@ final class SplitDescription {
     let dividerDrawing: (@MainActor (SplitDividerContext) -> [Node])?
     /// A workspace's arrangement and the preview of a drop under way, given the elements its children became.
     let arrangement: (@MainActor ((SplitPlace) -> ElementID?) -> (SplitWorkspaceArrangement, SplitWorkspacePreview?))?
+    /// A workspace's dividers, each its place and the direction it runs, which the differ lays after its children.
+    let workspaceDividers: [(place: SplitPlace, direction: Orientation)]
 
     init(dividerDrawing: (@MainActor (SplitDividerContext) -> [Node])? = nil,
-         arrangement: (@MainActor ((SplitPlace) -> ElementID?) -> (SplitWorkspaceArrangement, SplitWorkspacePreview?))? = nil) {
+         arrangement: (@MainActor ((SplitPlace) -> ElementID?) -> (SplitWorkspaceArrangement, SplitWorkspacePreview?))? = nil,
+         workspaceDividers: [(place: SplitPlace, direction: Orientation)] = []) {
         self.dividerDrawing = dividerDrawing
         self.arrangement = arrangement
+        self.workspaceDividers = workspaceDividers
     }
 }

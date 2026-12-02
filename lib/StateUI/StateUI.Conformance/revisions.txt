@@ -149,6 +149,6 @@ winui TextElement 2
 OpenedLinkElement 2
 LanguageElement 5
 StyledElement 5
-SplitView 11
+SplitView 12
 SplitDivider 3
-SplitWorkspace 8
+SplitWorkspace 9

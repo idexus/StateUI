@@ -44,6 +44,7 @@
         TextDecorationsElementContract.self,
         PaddingElementContract.self,
         BorderElementContract.self,
+        DividedElementContract.self,
         ContentModeElementContract.self,
         TintElementContract.self,
         LanguageElementContract.self,

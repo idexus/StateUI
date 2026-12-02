@@ -247,6 +247,7 @@ SplitView
 SplitWorkspace
   arrangement
   clipsContent
+  dividerThickness
   headerSpacing
   letsInputThrough
   lineWidth

@@ -266,6 +266,32 @@ extension SplitWorkspacePresentationTests {
         XCTAssertEqual(self.arrangement, arrangement, "with no panel described again")
     }
 
+    /// The room between panels, a workspace's 8 unless set, follows a bound state through the channel as a split
+    /// view's does: the host reads the new thickness with no panel described again.
+    func testTheDividerThicknessFollowsItsStateThroughTheChannel() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        let split = try presentation(layout)
+        XCTAssertEqual(split.thickness, 8, "a workspace's own unless set")
+
+        let thickness = State(wrappedValue: 4.0)
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Rectangle() } }
+                .dividerThickness(thickness.projectedValue)
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let bound = try XCTUnwrap(holder.splitPresentation)
+        XCTAssertEqual(bound.thickness, 4)
+        XCTAssertNotNil(holder.driven[DividedElementContract.dividerThickness.token], "a channel follows the state")
+        let arrangement = self.arrangement
+        thickness.wrappedValue = 10
+        runtime.pump.turn()
+        XCTAssertEqual(bound.thickness, 10, "the state's write reaches the host")
+        XCTAssertEqual(self.arrangement, arrangement, "with no panel described again")
+    }
+
     /// The focus coming into a group's content activates that group with one write, so the group typed in is the one
     /// a narrow room shows. Only a change of the group holding it counts: the same holder told again undoes no
     /// choice made since, and the focus leaving, or standing in the active group, writes nothing.

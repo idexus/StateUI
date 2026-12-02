@@ -8,8 +8,10 @@ public enum SplitWorkspaceContract: ElementContract {
     public static let nodeType: NodeType = "SplitWorkspace"
     /// StateUI determines every panel's and divider's geometry.
     public static let layer: ElementLayer = .stateUI
-    /// A surface is a layout.
-    public static let tiers: [any Tier.Type] = [LayoutContract.self]
+    /// A surface is a layout whose dividers take their room.
+    public static let tiers: [any Tier.Type] = [LayoutContract.self, DividedElementContract.self]
+    /// The logical thickness of a divider when the author gives none.
+    @_spi(Host) public static let defaultDividerThickness = 8.0
     /// The logical tree and the children that present it.
     @_spi(Host) public static let arrangement = ElementProperty<Self, SplitWorkspaceArrangement>(
         "arrangement", layer: .structure, travels: false)

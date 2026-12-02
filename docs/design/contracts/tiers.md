@@ -36,6 +36,7 @@ Swift protocols behind them refine each other.
   PlaceholderElement                     the words shown while an element holds nothing
   PaddingElement                         space inside an element
   BorderElement                          the shape of an element's own box, and its outline
+  DividedElement                         the room each divider takes between panels the user resizes
   BackgroundElement                      what an element is painted on
   StyledElement                          the keyed style an element wears
   ContentModeElement                     how a picture or a shape fills its room
@@ -105,6 +106,7 @@ Swift protocols behind them refine each other.
   BorderElement        Button, Surface, ScrollView, SearchField, Spacer,
                        TextEditor, TextField, ToolbarButton, ToolbarGroup,
                        ToolbarToggle, every Layout
+  DividedElement       SplitView, SplitWorkspace
   BackgroundElement    TextSpan, ToolbarButton, ToolbarGroup, ToolbarToggle,
                        Window, every PageElement, every VisualElement
   StyledElement        ToolbarButton, ToolbarGroup, ToolbarToggle, every

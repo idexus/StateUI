@@ -49,7 +49,14 @@ input and no part in measurement.
 `SplitWorkspaceArithmetic` measures from the leaves. A group needs its header's
 height, the workspace's header spacing (`SplitWorkspaceContract.headerSpacing`,
 none unless set) and its panel's insets; a branch needs the sum of its children's
-minimums along its axis, its dividers included, and the largest across it.
+minimums along its axis, its dividers included - each the workspace's
+`DividedElementContract.dividerThickness`, 8 unless set, read from the owner
+as a split view's is - and the largest across it. The dividers themselves are
+not places of the workspace's description: the differ lays them after its
+places, as it lays a split view's, with the thickness its own value or its
+style gives and the state driving it, so each divider's drawing is clipped to
+that room and a bound thickness moves the dividers with no place described
+again.
 An automatic slot asks for its subtree's natural size: a group's header and
 content, a branch's children. A fixed slot asks for its length, whatever its
 content's, as the sizing gives it - one slot (`SplitSlot`) read alike in

@@ -90,6 +90,7 @@
         LetterSpacingElementFamily.self,
         TextDecorationsElementFamily.self,
         PaddingElementFamily.self,
+        DividedElementFamily.self,
         BorderElementFamily.self,
         ContentModeElementFamily.self,
         TintElementFamily.self,

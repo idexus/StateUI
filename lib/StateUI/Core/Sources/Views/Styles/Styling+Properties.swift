@@ -12,7 +12,6 @@ extension Styling: LineBreakElement where Target: LineBreakElement {}
 extension Styling: ViewProperties where Target: View {}
 extension Styling: LayoutProperties where Target: Layout {}
 extension Styling: StackProperties where Target: StackElement {}
-extension Styling: SplitViewProperties where Target == SplitView {}
 extension Styling: SplitWorkspaceProperties where Target: SplitWorkspaceProperties {}
 extension Styling: ShapeProperties where Target: Shape {}
 extension Styling: FilledShapeProperties where Target: FilledShape {}
@@ -27,6 +26,7 @@ extension Styling: LineHeightElement where Target: LineHeightElement {}
 extension Styling: LetterSpacingElement where Target: LetterSpacingElement {}
 extension Styling: TextDecorationsElement where Target: TextDecorationsElement {}
 extension Styling: BorderElement where Target: BorderElement {}
+extension Styling: DividedElement where Target: DividedElement {}
 extension Styling: ContentModeElement where Target: ContentModeElement {}
 extension Styling: ButtonMenuElement where Target: ButtonMenuElement {}
 extension Styling: TextAndIconElement where Target: TextAndIconElement {}

@@ -135,6 +135,7 @@ final class WinUIConformanceTests: XCTestCase {
     func testLetterSpacingElement() { conform(LetterSpacingElementFamily.self) }
     func testTextDecorationsElement() { conform(TextDecorationsElementFamily.self) }
     func testPaddingElement() { conform(PaddingElementFamily.self) }
+    func testDividedElement() { conform(DividedElementFamily.self) }
     func testBorderElement() { conform(BorderElementFamily.self) }
     func testContentModeElement() { conform(ContentModeElementFamily.self) }
     func testTintElement() { conform(TintElementFamily.self) }

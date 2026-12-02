@@ -260,6 +260,7 @@ SplitView
 SplitWorkspace
   arrangement
   clipsContent
+  dividerThickness
   headerSpacing
   ignoresInput
   letsInputThrough

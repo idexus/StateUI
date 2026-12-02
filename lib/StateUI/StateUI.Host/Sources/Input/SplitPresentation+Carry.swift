@@ -81,15 +81,15 @@ extension SplitPresentation {
                       measure: @escaping SplitWorkspaceArithmetic.Measure) -> Rect? {
         guard carrying != nil, let value = owner?.value(SplitWorkspaceContract.preview.token),
               let preview = SplitWorkspacePreview(memberValue: value) else { return nil }
-        let candidate = SplitWorkspaceArrangement(root: preview.root, dividerThickness: arrangement.dividerThickness,
+        let candidate = SplitWorkspaceArrangement(root: preview.root,
                                                   inset: arrangement.inset, preview: arrangement.preview,
                                                   maximized: preview.maximized, active: preview.focus,
                                                   picker: arrangement.picker)
         var scratch = sizings
         SplitWorkspaceArithmetic.commit(candidate, into: &scratch)
         let laid = SplitWorkspaceArithmetic.places(of: candidate, in: room, padding: owner?.insets(.padding) ?? Insets(0),
-                                                   direction: direction, sizings: &scratch, headerSpacing: headerSpacing,
-                                                   measure: measure)
+                                                   direction: direction, sizings: &scratch, dividerThickness: thickness,
+                                                   headerSpacing: headerSpacing, measure: measure)
         return laid.groups[preview.focus]
     }
 }

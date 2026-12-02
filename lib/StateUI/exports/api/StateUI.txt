@@ -240,6 +240,9 @@ swift.conformance DisplayRotation: Swift.Equatable
 swift.conformance DisplayRotation: Swift.Hashable
 swift.conformance DisplayRotation: Swift.RawRepresentable
 swift.conformance DisplayRotation: Swift.Sendable
+swift.conformance DividedElementContract: StateUI.Tier
+swift.conformance DividedElementContract: StateUI.WornContract
+swift.conformance DividedElementContract: Swift.Sendable
 swift.conformance DotShape: Swift.Equatable
 swift.conformance DotShape: Swift.Hashable
 swift.conformance DotShape: Swift.RawRepresentable
@@ -1216,6 +1219,7 @@ swift.enum DatePickerContract: enum DatePickerContract
 swift.enum DebugInspector.Place: enum Place
 swift.enum DisplayOrientation: enum DisplayOrientation
 swift.enum DisplayRotation: enum DisplayRotation
+swift.enum DividedElementContract: enum DividedElementContract
 swift.enum DotShape: enum DotShape
 swift.enum DragStart: enum DragStart
 swift.enum Draw: enum Draw
@@ -4035,6 +4039,8 @@ swift.method Device.honors(_:): @MainActor func honors<Owner, Payload>(_ event: 
 swift.method Device.honors(_:): @MainActor func honors<Owner, Value>(_ member: ElementProperty<Owner, Value>) -> Bool where Owner : Contract, Value : HostRepresentable
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Payload, Element>(_ event: ElementEvent<Owner, Payload>, on element: Element.Type) -> Bool where Owner : Tier, Element : ElementContract
 swift.method Device.honors(_:on:): @MainActor func honors<Owner, Value, Element>(_ member: ElementProperty<Owner, Value>, on element: Element.Type) -> Bool where Owner : Tier, Value : HostRepresentable, Element : ElementContract
+swift.method DividedElement.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method DividedElement.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
 swift.method Either.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Either.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Either.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -9994,7 +10000,7 @@ swift.method SplitView.controlState(_:): @MainActor func controlState(_ state: C
 swift.method SplitView.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method SplitView.debugInfo(): @MainActor func debugInfo() -> String
 swift.method SplitView.divider(_:): @MainActor func divider<Content>(@ViewBuilder _ appearance: @escaping @MainActor @Sendable (SplitDividerContext) -> Content) -> SplitView.Modified where Content : Views
-swift.method SplitView.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> SplitView.Modified
+swift.method SplitView.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method SplitView.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method SplitView.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
 swift.method SplitView.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
@@ -10175,7 +10181,6 @@ swift.method SplitView.translationY(_:): @MainActor func translationY(_ state: B
 swift.method SplitView.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitView.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitView.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
-swift.method SplitViewProperties.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> Self.Modified
 swift.method SplitWorkspace.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method SplitWorkspace.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method SplitWorkspace.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -10201,8 +10206,7 @@ swift.method SplitWorkspace.controlState(_:): @MainActor func controlState(_ sta
 swift.method SplitWorkspace.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method SplitWorkspace.debugInfo(): @MainActor func debugInfo() -> String
 swift.method SplitWorkspace.divider(_:): @MainActor func divider<Drawing>(@ViewBuilder _ appearance: @escaping @MainActor @Sendable (SplitDividerContext) -> Drawing) -> SplitWorkspace<Item, Content> where Drawing : Views
-swift.method SplitWorkspace.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> SplitWorkspace<Item, Content>
-swift.method SplitWorkspace.dividerThickness(_:): @MainActor func dividerThickness(_ value: Double) -> SplitWorkspace<Item, Content>
+swift.method SplitWorkspace.dividerThickness(_:): @MainActor func dividerThickness(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method SplitWorkspace.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method SplitWorkspace.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
 swift.method SplitWorkspace.emptyPanel(_:): @MainActor func emptyPanel<Shown>(@ViewBuilder _ content: @escaping @MainActor @Sendable (SplitGroupContext<Item>) -> Shown) -> SplitWorkspace<Item, Content> where Shown : Views
@@ -14140,6 +14144,8 @@ swift.type.property DatePickerContract.format: static let format: ElementPropert
 swift.type.property DatePickerContract.maximum: static let maximum: ElementProperty<DatePickerContract, CalendarDate>
 swift.type.property DatePickerContract.minimum: static let minimum: ElementProperty<DatePickerContract, CalendarDate>
 swift.type.property DatePickerContract.name: static var name: String { get }
+swift.type.property DividedElementContract.dividerThickness: static let dividerThickness: ElementProperty<DividedElementContract, Double>
+swift.type.property DividedElementContract.name: static let name: String
 swift.type.property EllipseContract.name: static var name: String { get }
 swift.type.property EnabledElementContract.isEnabled: static let isEnabled: ElementProperty<EnabledElementContract, Bool>
 swift.type.property EnabledElementContract.name: static let name: String
@@ -14423,7 +14429,6 @@ swift.type.property SpinnerContract.isAnimating: static let isAnimating: Element
 swift.type.property SpinnerContract.name: static var name: String { get }
 swift.type.property SplitDividerContract.contextChanged: static let contextChanged: ElementEvent<SplitDividerContract, SplitDividerContext>
 swift.type.property SplitDividerContract.name: static var name: String { get }
-swift.type.property SplitViewContract.dividerThickness: static let dividerThickness: ElementProperty<SplitViewContract, Double>
 swift.type.property SplitViewContract.name: static var name: String { get }
 swift.type.property SplitViewContract.orientation: static let orientation: ElementProperty<SplitViewContract, Orientation>
 swift.type.property SplitWorkspaceContract.headerSpacing: static let headerSpacing: ElementProperty<SplitWorkspaceContract, Double>

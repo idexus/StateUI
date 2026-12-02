@@ -35,7 +35,7 @@ allowed can be written" a compiler rule rather than a convention.
       TextAlignmentElement  LetterSpacingElement           │   ├── FilledShape
       LineHeightElement  LineBreakElement                  │   └── CorneredShape
       TextDecorationsElement  PlaceholderElement           └── TextInput
-      PaddingElement  BorderElement  TintElement
+      PaddingElement  BorderElement  DividedElement  TintElement
       ContentModeElement  PointsShape  BarElement
       BarItemElement  TextAndIconElement  ButtonMenuElement
       RangeElement  SubmitElement

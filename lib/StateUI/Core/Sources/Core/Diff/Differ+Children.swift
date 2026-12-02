@@ -44,6 +44,9 @@ extension Differ {
         if let splitSizes {
             insertSplitDividers(in: node, children: &children, patches: &patches, sizes: splitSizes,
                                matching: matching, under: patch.id)
+        } else if let dividers = node.split?.workspaceDividers, !dividers.isEmpty {
+            appendWorkspaceDividers(dividers, of: node, children: &children, patches: &patches, matching: matching,
+                                    under: patch.id)
         }
         arranged(children, patches, after: matching, into: &patch)
         return children

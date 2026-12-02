@@ -14,12 +14,10 @@
 
     @MainActor
     private static var changesAxis: ConformanceCase {
-        ConformanceCase("theAxisAndDividerThicknessPlaceTheSamePanels", proves: [
+        ConformanceCase("theAxisPlacesTheSamePanels", proves: [
             VerdictSubject(SplitViewContract.self), VerdictSubject(SplitViewContract.orientation),
-            VerdictSubject(SplitViewContract.dividerThickness),
         ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self)]) { s in
             let axis = State(wrappedValue: Orientation.horizontal)
-            let gap = State(wrappedValue: 8.0)
             let frame = Received<[Double]>()
             s.start {
                 VStack {
@@ -27,7 +25,7 @@
                         Rectangle().splitLength(.fixed(50))
                         Rectangle().onEvent(ViewContract.layoutFrameChanged) { frame.values.append($0) }.id("last")
                     }
-                    .dividerThickness(gap.projectedValue)
+                    .dividerThickness(8)
                     .width(200).height(160)
                 }
             }
@@ -37,9 +35,8 @@
             let panel = try s.element("last")
             let native = panel.native
             axis.wrappedValue = .vertical
-            gap.wrappedValue = 12
-            s.settle { place() == [0, 62, 200, 98] }
-            s.expect(place(), [0, 62, 200, 98], "below the first panel, after the thicker divider")
+            s.settle { place() == [0, 58, 200, 102] }
+            s.expect(place(), [0, 58, 200, 102], "below the first panel, after its divider")
             s.expect(try s.element("last") === panel, true, "the same mounted panel")
             s.expect(try s.element("last").native === native, true, "the same native control")
         }

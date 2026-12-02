@@ -1,6 +1,5 @@
-# revision 11.1
+# revision 12.1
 SplitView: ✅
 SplitView.adjustments: ✅
-SplitView.dividerThickness: ✅
 SplitView.orientation: ✅
 SplitView.resized: ✅

@@ -68,9 +68,9 @@ final class WebSplitWorkspaceTests: XCTestCase {
                                                                   slackWeight: 0))
         var sizings: [SplitNodeID: SplitSizing] = [:]
         let placed = SplitWorkspaceArithmetic.places(
-            of: SplitWorkspaceArrangement(root: root, dividerThickness: 0, inset: 0, preview: .named("preview")),
+            of: SplitWorkspaceArrangement(root: root, inset: 0, preview: .named("preview")),
             in: Rect(x: 0, y: 0, width: 200, height: 100), padding: Insets(0), direction: .leftToRight,
-            sizings: &sizings, measure: { _, _, _ in .zero })
+            sizings: &sizings, dividerThickness: 0, measure: { _, _, _ in .zero })
         XCTAssertEqual(placed.groups[low]?.width, 100)
         XCTAssertEqual(placed.groups[high]?.width, 100)
     }

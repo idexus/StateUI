@@ -23,7 +23,6 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     private let layout: Binding<SplitLayout<Item>>
     private let tab: @MainActor (SplitTabContext<Item>) -> SplitTab<Content>
     private var shape: @MainActor () -> BoxShape = { .rectangle }
-    private var thickness: @MainActor () -> Double = { 8 }
     private var appearance: (@MainActor (SplitDividerContext) -> [Node])?
     private var empty: (@MainActor (SplitGroupContext<Item>) -> [Node])?
     private var tools: (@MainActor (SplitGroupContext<Item>) -> [Node])?
@@ -49,27 +48,6 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     public func panelShape(_ state: Binding<BoxShape>) -> Self {
         var copy = self
         copy.shape = { state.wrappedValue }
-        return copy
-    }
-
-    /// The space between neighboring panels in logical units, which the dividers take; 8 unless set. It is the
-    /// workspace's own setting, which no style sets.
-    public func dividerThickness(_ value: Double) -> Self {
-        precondition(value.isFinite && value >= 0, "A divider's thickness must be finite and nonnegative.")
-        var copy = self
-        copy.thickness = { value }
-        return copy
-    }
-
-    /// The space between neighboring panels from a state; a change describes the workspace again and lays its
-    /// panels out anew, with no movement of its own.
-    public func dividerThickness(_ state: Binding<Double>) -> Self {
-        var copy = self
-        copy.thickness = {
-            let value = state.wrappedValue
-            precondition(value.isFinite && value >= 0, "A divider's thickness must be finite and nonnegative.")
-            return value
-        }
         return copy
     }
 
@@ -160,7 +138,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         let binding = layout
         memory.show(model.allGroups.compactMap { model.selected(in: $0) }, open: Set(model.tabOrder))
         let places = SplitWorkspacePlaces(
-            model: model, tab: tab, shape: shape(), thickness: thickness(), appearance: appearance, empty: empty,
+            model: model, tab: tab, shape: shape(), empty: empty,
             tools: tools, address: address, shown: memory.shown, dropping: dropping,
             perform: { [closePolicy, application, memory] action in
                 if case .close(let source) = action {
@@ -174,7 +152,8 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
             })
         var element = WorkspaceElement()
         element.node.children = places.nodes()
-        element.node.split = SplitDescription(dividerDrawing: element.node.split?.dividerDrawing, arrangement: places.arrangement)
+        element.node.split = SplitDescription(dividerDrawing: appearance, arrangement: places.arrangement,
+                                              workspaceDividers: places.dividers())
         element.node.addHandler(SplitWorkspaceContract.branchResized) { change in
             _ = try? binding.editSplitLayout(origin: .user) { try $0.adjust(change) }
         }
@@ -206,6 +185,8 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
         var node = Node(contract: SplitWorkspaceContract.self)
     }
 }
+
+extension SplitWorkspace: DividedElement {}
 
 extension SplitWorkspace: SplitWorkspaceProperties {
     /// The room between each panel's header and its content from a state: the host follows a change, describing

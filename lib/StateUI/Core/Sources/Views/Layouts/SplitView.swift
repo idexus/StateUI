@@ -1,18 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The divider properties shared by a split view and its style.
-public protocol SplitViewProperties: PropertyContainer {}
-
-extension SplitViewProperties {
-    /// The space taken by each divider in logical units, including a divider whose appearance is clear; 6 unless a
-    /// split or its style sets it.
-    public func dividerThickness(_ value: Double) -> Modified {
-        precondition(value.isFinite && value >= 0, "A divider's thickness must be finite and nonnegative.")
-        return setValue(SplitViewContract.dividerThickness, value)
-    }
-}
-
 /// Places views along one axis with a divider the user can move between neighboring panels.
 ///
 ///     SplitView(.horizontal) {
@@ -23,7 +11,7 @@ extension SplitViewProperties {
 ///
 /// The orientation describes the order of the panels: side by side in reading order, or top to bottom.
 /// Panels share the available room equally unless their `splitLength(_:)` gives them another length.
-public struct SplitView: Layout, SplitViewProperties {
+public struct SplitView: Layout, DividedElement {
     /// The node this layout describes.
     public var node: Node
 
@@ -53,11 +41,5 @@ public struct SplitView: Layout, SplitViewProperties {
         @ViewBuilder _ appearance: @escaping @MainActor (SplitDividerContext) -> Content
     ) -> Modified {
         modified { $0.split = SplitDescription(dividerDrawing: { appearance($0).nodes }, arrangement: $0.split?.arrangement) }
-    }
-
-    /// The space each divider takes from a state. The host follows its value as it moves, and no panel is
-    /// described again for it.
-    public func dividerThickness(_ state: Binding<Double>) -> Modified {
-        twin(SplitViewContract.dividerThickness, by: state)
     }
 }

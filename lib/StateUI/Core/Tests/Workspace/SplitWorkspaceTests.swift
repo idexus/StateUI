@@ -32,7 +32,6 @@ final class SplitWorkspaceTests: XCTestCase {
         let surface = try surface(in: renders.render(workspace(state.projectedValue)))
         let arrangement = try arrangement(of: surface)
         XCTAssertEqual(arrangement.inset, 5)
-        XCTAssertEqual(arrangement.dividerThickness, 8)
         guard case .branch(let root) = arrangement.root else { return XCTFail("Expected the region columns") }
         XCTAssertEqual(root.children.count, 2)
         var groups: [SplitWorkspaceGroup] = [], dividers: [ElementID] = []
@@ -75,7 +74,7 @@ final class SplitWorkspaceTests: XCTestCase {
             .panelToolbar { _ in Text("Tools") }.divider { _ in Rectangle() }
         for view in [AnyView(after), AnyView(before)] {
             let surface = try surface(in: Renders().render(VStack { view }.node))
-            XCTAssertEqual(try arrangement(of: surface).dividerThickness, 4)
+            XCTAssertEqual(surface.properties[DividedElementContract.dividerThickness.token], .number(4))
             XCTAssertEqual(surface.properties[VisualElementContract.height.token], .number(300))
         }
     }
@@ -371,6 +370,38 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertNil(try spacing(nil, StyleSheet {}), "none unless set")
         XCTAssertEqual(try spacing(nil, styled), .number(6), "a style's")
         XCTAssertEqual(try spacing(4, styled), .number(4), "the workspace's own over the style")
+    }
+
+    /// The room between panels is the dividers' tier's, as a split view's: unwritten unless set - the host reads the
+    /// workspace's 8 - a style's for every workspace, a workspace's own over the style; and each divider's drawing is
+    /// clipped to the room the workspace was given.
+    func testTheDividerThicknessIsTheDividedTiers() throws {
+        let state = State(F.studio())
+        let token = DividedElementContract.dividerThickness.token
+        func holder(_ written: Double?, _ sheet: StyleSheet) throws -> HostPatch {
+            let workspace = SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+                .divider { _ in Rectangle() }
+            let node = written.map { value in ZStack { workspace.dividerThickness(value) }.node } ?? ZStack { workspace }.node
+            return try surface(in: Renders().render(node, styles: sheet))
+        }
+        func drawn(_ holder: HostPatch) -> [MemberValue?] {
+            holder.children.filter { $0.type == SplitDividerContract.nodeType }.map { divider in
+                divider.children.first.flatMap {
+                    $0.properties[VisualElementContract.width.token] ?? $0.properties[VisualElementContract.height.token]
+                }
+            }
+        }
+        let styled = StyleSheet { Style<SplitWorkspace<F.Item, Text>>().dividerThickness(12) }
+
+        let cases: [(written: Double?, sheet: StyleSheet, property: Double?, room: Double)] =
+            [(nil, StyleSheet {}, nil, 8), (nil, styled, 12, 12), (4, styled, 4, 4)]
+        for (written, sheet, property, room) in cases {
+            let surface = try holder(written, sheet)
+            XCTAssertEqual(surface.properties[token], property.map(MemberValue.number), "unwritten, a style's, its own")
+            let drawings = drawn(surface)
+            XCTAssertFalse(drawings.isEmpty, "the studio has dividers")
+            XCTAssertTrue(drawings.allSatisfy { $0 == MemberValue.number(room) }, "every drawing in \(room): \(drawings)")
+        }
     }
 
     func testAnEmptyGroupShowsWhatTheWorkspaceGivesItAndTheMenuSplitsWithOneWrite() throws {
