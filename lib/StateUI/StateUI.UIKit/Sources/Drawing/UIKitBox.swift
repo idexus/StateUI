@@ -38,6 +38,11 @@ final class UIKitBox {
         generation += 1
     }
 
+    /// The box's outline in `bounds`: the shape the tree gives it.
+    func outlinePath(in bounds: CGRect) -> CGPath {
+        outline.path(in: bounds)
+    }
+
     /// Paints the box on `view` for its size, where the size or the box changed since it last did.
     func paint(on view: UIView) {
         let size = view.bounds.size

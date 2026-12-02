@@ -115,6 +115,10 @@ and hands them over. The host layer's rule makes over once and no leave
 after a drop. A view taking files takes a session of items that are no plain
 words; each item's file, which UIKit lends only while it hands it over, is
 copied to a folder of the application's own under the name the user knows.
+The view lifted for its drag is the view itself, as the system lifts it,
+cut to its box's outline on nothing (`UIDragPreviewParameters`'
+`visiblePath`, a clear background): a workspace's tab rises as its capsule,
+not on the system's rectangle, which a dark theme shows black.
 
 ## The pull to refresh
 

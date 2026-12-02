@@ -94,6 +94,31 @@ final class UIKitSplitWorkspaceTests: XCTestCase {
         XCTAssertEqual(one.windowMoves, moves, "never out of its window")
     }
 
+    /// A tab lifted for its drag stands in its own outline on nothing - its rounded box, not the system's rectangle,
+    /// which a dark theme shows black.
+    func testATabLiftedStandsInItsOwnOutline() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.one, .two]), .group([.three]))))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Rectangle() } }.id("workspace")
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        host.layOut()
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let arrangement = try XCTUnwrap(owner.value(SplitWorkspaceContract.arrangement.token)
+            .flatMap(SplitWorkspaceArrangement.init(memberValue:)))
+        guard case .branch(let columns) = arrangement.root, case .group(let left) = columns.children[0].content
+        else { return XCTFail("two groups side by side") }
+        let tab = try XCTUnwrap(owner.children.first { $0.id == left.tabs.first })
+        let native = try XCTUnwrap(tab.native as? UIKitElement)
+        let preview = try XCTUnwrap(native.dragAndDrop?.liftedPreview())
+        let bounds = try XCTUnwrap(native.view).bounds
+        let outline = try XCTUnwrap(preview.parameters.visiblePath)
+        XCTAssertTrue(outline.contains(CGPoint(x: bounds.midX, y: bounds.midY)), "the tab inside")
+        XCTAssertFalse(outline.contains(CGPoint(x: 0.5, y: 0.5)), "its corner cut round")
+        XCTAssertEqual(preview.parameters.backgroundColor, .clear, "on nothing")
+    }
+
     /// A tab is dragged as UIKit's own drag and drop: no pan of its own, a drag carrying nothing another view takes,
     /// over a surface taking its own parts. Taken away, the drag writes nothing; let go where the workspace takes it,
     /// it moves the tab with one write.

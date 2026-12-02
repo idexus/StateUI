@@ -86,6 +86,25 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
         return [UIDragItem(itemProvider: NSItemProvider(object: words as NSString))]
     }
 
+    /// The view lifted as it stands, cut to its box's outline on nothing - a capsule stays one - rather than on the
+    /// system's rectangle.
+    func dragInteraction(
+        _ interaction: UIDragInteraction, previewForLifting item: UIDragItem, session: any UIDragSession
+    ) -> UITargetedDragPreview? {
+        liftedPreview()
+    }
+
+    /// What `dragInteraction(_:previewForLifting:session:)` lifts: nil where the view is gone.
+    func liftedPreview() -> UITargetedDragPreview? {
+        guard let view, view.window != nil else { return nil }
+        let parameters = UIDragPreviewParameters()
+        if let layout = view as? UIKitLayoutView {
+            parameters.visiblePath = UIBezierPath(cgPath: layout.box.outlinePath(in: view.bounds))
+            parameters.backgroundColor = .clear
+        }
+        return UITargetedDragPreview(view: view, parameters: parameters)
+    }
+
     func dragInteraction(_ interaction: UIDragInteraction, sessionWillBegin session: any UIDragSession) {
         guard carriesPart else { return heard(.dragStarted) }
         guard let window = view?.window else { return }
