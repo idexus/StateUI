@@ -276,6 +276,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             Self.workspace($layout, documents: documents, window: window)
                 .width(260)
                 .height(220)
+                .accessibilityIdentifier("studio.preview")
             Button("Open workspace").onClicked { nav.push(.workspace) }
         }
         .spacing(12)
