@@ -17,7 +17,7 @@ struct StudioWorkspacePage: View {
         // wide - on macOS the room the system leaves around its sidebar; a page on Windows names nothing above it.
         Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
             .rows(.fill)
-            .padding(start: margin, top: 0, end: margin, bottom: margin)
+            .padding(start: margin, top: topMargin, end: margin, bottom: margin)
             #if APPKIT || UIKIT || ANDROID || GTK || WEB
             .galleryPage("Workspace")
             #endif
@@ -41,13 +41,24 @@ struct StudioWorkspacePage: View {
             }
     }
 
-    /// The room between the workspace and the page's edges, the dividers' own: the dots' 4, half as much again on a
-    /// phone or a tablet.
+    /// The room between the workspace and the page's edges, the dividers' own: the room the gallery writes, else the
+    /// platform's dots' - 4, half as much again on a phone or a tablet.
     private var margin: Double {
         #if APPKIT
         8
+        #elseif GTK || WINUI || UIKIT
+        StudioDomainSample.dividerRoom
         #else
         device.info.formFactor == .phone || device.info.formFactor == .tablet ? 6 : 4
+        #endif
+    }
+
+    /// The room above the workspace: none under a bar, the margin where the page names nothing above it.
+    private var topMargin: Double {
+        #if WINUI
+        margin
+        #else
+        0
         #endif
     }
 

@@ -288,7 +288,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     static func workspace(
         _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession
     ) -> some View {
-        SplitWorkspace(layout) { tab in
+        let workspace = SplitWorkspace(layout) { tab in
             let described = SplitTab(tab.item.title) {
                 StudioTabBody(item: tab.item, documents: documents)
             }
@@ -342,7 +342,23 @@ struct StudioDomainSample: SampleContent, ExampleContent {
             await documents.closes(request, in: layout.wrappedValue, asking: window)
         }
         .accessibilityIdentifier("studio.workspace")
+        #if GTK || WINUI || UIKIT
+        return workspace.dividerThickness(dividerRoom)
+        #else
+        return workspace
+        #endif
     }
+
+    #if GTK || WINUI || UIKIT
+    /// The room between the panels, which the gallery writes here: half as wide again as the platform's dots take.
+    static var dividerRoom: Double {
+        #if UIKIT
+        9
+        #else
+        6
+        #endif
+    }
+    #endif
     // listing: end
 
     var notes: (any View)? {

@@ -13275,7 +13275,7 @@ enum Listings {
         static func workspace(
             _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession
         ) -> some View {
-            SplitWorkspace(layout) { tab in
+            let workspace = SplitWorkspace(layout) { tab in
                 let described = SplitTab(tab.item.title) {
                     StudioTabBody(item: tab.item, documents: documents)
                 }
@@ -13328,7 +13328,23 @@ enum Listings {
                 // A preview shows the same words: it closes whatever they hold.
                 await documents.closes(request, in: layout.wrappedValue, asking: window)
             }
+            #if GTK || WINUI || UIKIT
+            return workspace.dividerThickness(dividerRoom)
+            #else
+            return workspace
+            #endif
         }
+
+        #if GTK || WINUI || UIKIT
+        /// The room between the panels, which the gallery writes here: half as wide again as the platform's dots take.
+        static var dividerRoom: Double {
+            #if UIKIT
+            9
+            #else
+            6
+            #endif
+        }
+        #endif
         """#,
         "StudioWorkspacePage": #"""
         // Sources/Samples/Layout/StudioWorkspacePage.swift
@@ -13371,13 +13387,24 @@ enum Listings {
                     }
             }
 
-            /// The room between the workspace and the page's edges, the dividers' own: the dots' 4, half as much again on a
-            /// phone or a tablet.
+            /// The room between the workspace and the page's edges, the dividers' own: the room the gallery writes, else the
+            /// platform's dots' - 4, half as much again on a phone or a tablet.
             private var margin: Double {
                 #if APPKIT
                 8
+                #elseif GTK || WINUI || UIKIT
+                StudioDomainSample.dividerRoom
                 #else
                 device.info.formFactor == .phone || device.info.formFactor == .tablet ? 6 : 4
+                #endif
+            }
+
+            /// The room above the workspace: none under a bar, the margin where the page names nothing above it.
+            private var topMargin: Double {
+                #if WINUI
+                margin
+                #else
+                0
                 #endif
             }
 
