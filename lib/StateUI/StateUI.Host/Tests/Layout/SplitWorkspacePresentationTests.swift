@@ -163,6 +163,65 @@ final class SplitWorkspacePresentationTests: XCTestCase {
     }
 }
 
+private enum Panel: String, SplitItem, Codable { case intro, guide }
+
+/// The handbook's desk, its archive kept in a state standing for its scene's key.
+private struct Desk: View {
+    static var seed: SplitLayoutArchive<Panel>?
+    static var keeps: [SplitLayoutArchive<Panel>] = []
+
+    @State private var kept: SplitLayoutArchive<Panel>? = Desk.seed
+    @State private var layout = Desk.declared()
+    @State private var restored = false
+
+    static func declared() -> SplitLayout<Panel> {
+        SplitLayout(openings: [.init("intro", .intro), .init("guide", .guide)],
+                    landscape: .columns(.region("a", title: "A", accepting: .content, content: .group(["intro"])),
+                                        .region("b", title: "B", accepting: .content, content: .group(["guide"]))),
+                    portrait: .region("a", title: "A", accepting: .content, content: .group(["intro", "guide"])))
+    }
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Rectangle() } }
+            .onAppearing {
+                guard !restored else { return }
+                restored = true
+                if let kept { try? layout.unarchive(kept) }
+            }
+            .onChanged(layout) {
+                if restored {
+                    kept = layout.archive()
+                    Desk.keeps.append(layout.archive())
+                }
+            }
+    }
+}
+
+extension SplitWorkspacePresentationTests {
+    /// The handbook's desk keeps its archive through the room's first pick of an arrangement, which changes the layout
+    /// before the page appears: what it keeps is written only once it has taken its archive back.
+    func testTheHandbooksDeskKeepsItsArchiveThroughTheRoomsFirstPick() async throws {
+        var edited = Desk.declared()
+        let a = try XCTUnwrap(edited.region(named: "a"))
+        let guide = try XCTUnwrap(edited.openTabs.first { $0.item == .guide }?.id)
+        try edited.move(.tab(guide), to: .group(edited.groups(in: a)[0]))
+        Desk.seed = edited.archive()
+        Desk.keeps = []
+        Renderer.shared.setApplication(OneWindowApplication { Desk() })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let split = try XCTUnwrap(holder.splitPresentation)
+        _ = split.places(in: Rect(x: 0, y: 0, width: 300, height: 800))
+        for _ in 0..<5 {
+            await Task.yield()
+            runtime.pump.turn()
+        }
+        XCTAssertEqual(Desk.keeps, [], "the room's pick, before the desk appeared, keeps nothing")
+    }
+}
+
 private extension SplitWorkspaceArrangement {
     func group(_ id: SplitNodeID) -> SplitWorkspaceGroup? {
         func find(_ node: SplitWorkspaceNode) -> SplitWorkspaceGroup? {

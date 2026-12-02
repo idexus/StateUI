@@ -376,7 +376,8 @@ key holds one value for every window of its scene, so the desk below is the
 one window of its scene (`Window(.desk)`); a scene of many windows keeps one
 archive per window, by the window's value. The desk takes its archive back
 once, when it first appears - a page coming back on screen keeps what the
-user did since.
+user did since - and keeps the layout only after that: the room picking an
+arrangement changes the layout before the page appears.
 
 ```swift
 enum Panel: String, SplitItem, Codable { case intro, guide }
@@ -397,7 +398,7 @@ struct Desk: View {
                 restored = true
                 if let kept { try? layout.unarchive(kept) }
             }
-            .onChanged(layout) { kept = layout.archive() }
+            .onChanged(layout) { if restored { kept = layout.archive() } }
     }
 }
 ```
