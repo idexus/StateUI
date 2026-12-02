@@ -124,7 +124,9 @@ room either, the `…` menu lists the tabs. The `…` menu offers splitting the
 panel and closing its tab. The `…` button, the picker of a narrow room, the
 button of a panel's tabs and every button a panel's
 tools hold that asks for no look of its own are plain on every platform - no
-frame, no background at rest, a faint one under the pointer: the style every button of
+frame, no background at rest, a faint one under the pointer - and the `…`, the
+picker and the tools stand their glyphs in 15-point squares (`iconSize`), so a
+panel's tools are one size on every platform: the style every button of
 the application wears does not reach them, and a style filed under
 `.panelMenu`, `.panelPicker` or `.panelTool` does. A tool written
 `.style(.platform)` keeps the platform's own button; the button of a

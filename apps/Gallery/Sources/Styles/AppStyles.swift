@@ -303,6 +303,7 @@ enum AppStyles {
     private static func plainTool(_ key: StyleKey<Button>) -> Style<Button> {
         Style<Button>(key)
             .padding(horizontal: 5, vertical: 2)
+            .iconSize(15)
             .background(.transparent)
             .lineWidth(0)
             .shape(.roundedRectangle(5))

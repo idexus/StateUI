@@ -66,9 +66,9 @@ extension StyleKey where Target == Image {
 @MainActor
 enum LibraryStyles {
     static let sheet = StyleSheet {
-        plainStyle(for: .panelMenu)
-        plainStyle(for: .panelPicker)
-        plainStyle(for: .panelTool)
+        plainStyle(for: .panelMenu).iconSize(toolIconSize)
+        plainStyle(for: .panelPicker).iconSize(toolIconSize)
+        plainStyle(for: .panelTool).iconSize(toolIconSize)
         plainStyle(for: .panelTabPicker)
         Style<Surface>(.panel)
             .background(Color(light: Color(hex: 0xF5F5F7), dark: Color(hex: 0x2A2A2D)))
@@ -86,6 +86,10 @@ enum LibraryStyles {
         Style<Text>(.panelSelectedTabTitle).fontWeight(.semibold).opacity(1)
         Style<Image>(.panelTabIcon).width(16).height(16)
     }
+
+    /// The square a panel's tools, its `…` and its picker stand their glyphs in: the size macOS draws a tool's symbol
+    /// at, so every platform's tools stand alike beside the panel's tabs.
+    static let toolIconSize = 15.0
 
     private static func plainStyle(for key: StyleKey<Button>) -> Style<Button> {
         Style<Button>(key)
