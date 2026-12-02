@@ -15,6 +15,17 @@ final class AppKitBarTests: XCTestCase {
     /// A window whose pages say no title is named by the application, as the system names it in the Window menu,
     /// Mission Control and VoiceOver.
     @MainActor
+    /// In full screen the bars hide until the pointer comes to the top, so the window's ground runs to the screen's
+    /// top as it does in a window, rather than under the system's full-screen bar in its own gray.
+    func testFullScreenHidesTheBarsUntilThePointerComes() throws {
+        let host = AppKitRuntime.running { Text("Full screen") }
+        defer { host.finish() }
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
+        let window = try XCTUnwrap(controller.window)
+        let options = try XCTUnwrap(window.delegate?.window?(window, willUseFullScreenPresentationOptions: []))
+        XCTAssertTrue(options.isSuperset(of: [.fullScreen, .autoHideToolbar, .autoHideMenuBar]), "\(options)")
+    }
+
     func testAWindowSayingNoTitleIsNamedByTheApplication() throws {
         let host = AppKitRuntime.running { Text("Untitled") }
         defer { host.finish() }
