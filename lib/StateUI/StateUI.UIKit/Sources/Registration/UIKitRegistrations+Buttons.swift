@@ -78,13 +78,14 @@ extension UIKitRegistrations {
     }
 
     /// `image` standing in `room`: a picture that size, `image` placed in it as `aspect` says - a template, tinted as
-    /// the button's words are, stays one.
+    /// the button's words are, stays one; a symbol is one unless it says otherwise.
     private static func fitted(_ image: UIImage, in room: Size, _ aspect: ContentMode) -> UIImage {
         let place = PictureArithmetic.place(
             Size(width: Double(image.size.width), height: Double(image.size.height)), in: room, aspect: aspect)
+        let template = image.renderingMode == .alwaysTemplate || image.renderingMode == .automatic && image.isSymbolImage
         let sized = UIGraphicsImageRenderer(size: CGSize(width: room.width, height: room.height)).image { _ in
             image.draw(in: CGRect(x: place.x, y: place.y, width: place.width, height: place.height))
-        }.withRenderingMode(image.renderingMode)
+        }.withRenderingMode(template ? .alwaysTemplate : image.renderingMode)
         sized.accessibilityIdentifier = image.accessibilityIdentifier
         return sized
     }

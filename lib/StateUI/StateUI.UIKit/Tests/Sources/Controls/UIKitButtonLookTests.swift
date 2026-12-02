@@ -86,6 +86,59 @@ final class UIKitButtonLookTests: XCTestCase {
         XCTAssertEqual(given.radii.filter { abs($0 - whole) > 0.01 }, [], "every look given with the capsule's radius")
     }
 
+    /// A picture in the square `.iconSize` writes is drawn as it is unsized: a symbol tinted as the button's words
+    /// are, a picture of the application's in its own colors.
+    func testASizedPictureIsDrawnAsItIsUnsized() throws {
+        let dot = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).pngData { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
+        }
+        let host = UIKitRuntime.running {
+            VStack {
+                Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0x00FF00))
+                Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0x00FF00)).iconSize(15)
+                Button("Dot").icon(ImageSource(bytes: Array(dot))).showsText(false).textColor(Color(hex: 0x0000FF))
+                Button("Dot").icon(ImageSource(bytes: Array(dot))).showsText(false).textColor(Color(hex: 0x0000FF))
+                    .iconSize(15)
+            }
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let buttons = host.views(UIKitButtonView.self)
+        XCTAssertEqual(buttons.count, 4)
+
+        XCTAssertEqual(Self.ink(of: buttons[0]), [0, 255, 0], "the probe reads a symbol's tint")
+        XCTAssertEqual(Self.ink(of: buttons[1]), [0, 255, 0], "a sized symbol tinted as the words are")
+        XCTAssertEqual(Self.ink(of: buttons[2]), [255, 0, 0], "the probe reads a picture's own colors")
+        XCTAssertEqual(Self.ink(of: buttons[3]), [255, 0, 0], "a sized picture in its own colors")
+    }
+
+    /// The color most of a button's opaque pixels are drawn in, as the screen shows it: its picture where it shows
+    /// nothing else.
+    private static func ink(of button: UIView) -> [UInt8] {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(bounds: button.bounds, format: format).image { _ in
+            _ = button.drawHierarchy(in: button.bounds, afterScreenUpdates: true)
+        }
+        guard let cgImage = image.cgImage else { return [] }
+        let (width, height) = (cgImage.width, cgImage.height)
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(
+            data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return [] }
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var counts: [[UInt8]: Int] = [:]
+        for at in stride(from: 0, to: bytes.count, by: 4) where bytes[at + 3] == 255 {
+            counts[[bytes[at], bytes[at + 1], bytes[at + 2]], default: 0] += 1
+        }
+        return counts.max { $0.value < $1.value }?.key ?? []
+    }
+
     /// `layer` and every layer under it.
     private static func layers(under layer: CALayer) -> [CALayer] {
         [layer] + (layer.sublayers ?? []).flatMap { layers(under: $0) }
