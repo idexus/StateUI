@@ -4,9 +4,11 @@ import StateUI
 struct StudioDomainSample: SampleContent, ExampleContent {
     static let id = "studioDomain"
     static let title = "SplitWorkspace"
-    static let summary = "Panels of tabs around two notes. Drag a tab to another panel; a narrow room shows one."
+    static let summary = "Panels of tabs around two notes, here in a room that shows one; Open workspace shows all."
     static let scrolls = false
     static let fills = true
+
+    static var code: String { Listings.joined("StudioDomainSample", "StudioWorkspacePage") }
 
     // listing: StudioDomainSample
     /// The two kinds of content: a region accepts one.
@@ -262,76 +264,46 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         )
     }
 
+    /// Where the gallery is: Open workspace pushes the whole workspace onto its stack.
+    let nav: Navigation
     @State private var documents = StudioDocuments.shared
     @Environment(\.window) private var window
     @State private var layout = Self.studioLayout()
-    @State private var narrow = false
-    @State private var shownLink: SplitBookmark<String>?
-    @State private var kept: SplitLayoutArchive<StudioItem>?
 
     var body: some View {
-        Grid {
-            // On a phone the buttons go on onto a second line.
-            HStack {
-                Switch("Narrow room", isOn: $narrow)
-                Button("Keep layout").onClicked { kept = layout.archive() }
-                Button("Restore layout").isEnabled(kept != nil).onClicked {
-                    if let kept { try layout.unarchive(kept) }
-                }
-            }
-            .spacing(12)
-            .wraps(true)
-            .lineSpacing(8)
-            workspace
-                .maximumWidth(narrow ? 260 : 100_000)
-                .maximumHeight(narrow ? 220 : 100_000)
-                .gridRow(1)
+        VStack {
+            // A room too small for every panel shows one, with a choice of panels before its tabs.
+            Self.workspace($layout, documents: documents, window: window)
+                .width(260)
+                .height(220)
+            Button("Open workspace").onClicked { nav.push(.workspace) }
         }
-        .rows(.automatic, .fill)
-        .rowSpacing(8)
-        // A link the window could not open beside this one: its notes show here - one that came before this page
-        // stood, as it is made, and one that comes while it stands. Each arrangement keeps its own selection, so the
-        // first turn - a tall room measured after the page was made - shows the linked notes in the other one too.
-        .onCreated { takeLinked() }
-        .onChanged(documents.linked) { takeLinked() }
-        .onChanged(layout.variant) {
-            if let shownLink { show(shownLink) }
-            shownLink = nil
-        }
+        .spacing(12)
     }
 
-    private func takeLinked() {
-        guard let linked = documents.linked else { return }
-        shownLink = linked
-        show(linked)
-        documents.linked = nil
-    }
-
-    /// Shows a link's notes in their order, then the one its panel showed.
-    private func show(_ link: SplitBookmark<String>) {
-        show(link.resources.compactMap(StudioLink.item))
-        show(link.selectedResources.compactMap(StudioLink.item))
-    }
-
-    /// Shows the notes a link names in this window: an opening the editors show is chosen, one placed elsewhere or
-    /// nowhere joins the editors, and a note open nowhere opens there.
-    private func show(_ notes: [StudioItem]) {
-        guard let editors = layout.region(named: "editors"), let group = layout.activeGroup(for: .document)
-            ?? layout.groups(in: editors).first else { return }
+    /// Shows `notes` in `layout`: an opening the editors show is chosen, one placed elsewhere or nowhere joins the
+    /// editors, and a note open nowhere opens there.
+    static func show(_ notes: [StudioItem], in layout: Binding<SplitLayout<StudioItem>>) {
+        let model = layout.wrappedValue
+        guard let editors = model.region(named: "editors"),
+              let group = model.activeGroup(for: .document) ?? model.groups(in: editors).first else { return }
         for item in notes {
-            if let shown = layout.groups(in: editors).flatMap({ layout.tabs(in: $0) }).first(where: { $0.item == item }) {
-                try? layout.select(shown.id)
-            } else if let opened = layout.openTabs.first(where: { $0.item == item }) {
-                try? layout.move(.tab(opened.id), to: .group(group))
+            let placed = layout.wrappedValue.groups(in: editors).flatMap { layout.wrappedValue.tabs(in: $0) }
+            if let shown = placed.first(where: { $0.item == item }) {
+                try? layout.wrappedValue.select(shown.id)
+            } else if let opened = layout.wrappedValue.openTabs.first(where: { $0.item == item }) {
+                try? layout.wrappedValue.move(.tab(opened.id), to: .group(group))
             } else {
-                _ = try? layout.open(item, at: .group(group))
+                _ = try? layout.wrappedValue.open(item, at: .group(group))
             }
         }
     }
 
-    /// The editor's panels, with a tool and a choice for each panel's header.
-    private var workspace: some View {
-        SplitWorkspace($layout) { tab in
+    /// The editor's panels over `layout`, with a tool and a choice for each panel's header.
+    static func workspace(
+        _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession
+    ) -> some View {
+        SplitWorkspace(layout) { tab in
             let described = SplitTab(tab.item.title) {
                 StudioTabBody(item: tab.item, documents: documents)
             }
@@ -346,45 +318,49 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 Button("Save").icon(.platform(.download)).showsText(false).id("save")
                     .onClicked { documents[file]?.save() }
                 Button("Open beside").icon(.platform(.add)).showsText(false).id("beside")
-                    .onClicked { try layout.open(.source(file), at: .edge(of: group.id, .end)) }
+                    .onClicked { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }
                 Button("Open preview").icon(.platform(.info)).showsText(false).id("preview")
-                    .onClicked { try layout.open(.preview(file), at: .edge(of: group.id, .end)) }
+                    .onClicked { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }
             }
             if case .preview(let file)? = group.selected?.item {
                 Button("Open source").icon(.platform(.edit)).showsText(false).id("source")
-                    .onClicked { show([.source(file)]) }
+                    .onClicked { show([.source(file)], in: layout) }
             }
             if group.domain == .tool {
                 Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).id("addTasks")
-                    .onClicked { try layout.open(.tool(.tasks), at: .group(group.id)) }
+                    .onClicked { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }
             }
             if let tab = group.selected {
-                let maximized = layout.isMaximized(tab.id)
+                let maximized = layout.wrappedValue.isMaximized(tab.id)
                 Button(maximized ? "Restore" : "Maximize").icon(.platform(maximized ? .down : .up)).showsText(false)
                     .id("maximize")
                     .onClicked {
-                        if layout.isMaximized(tab.id) { try layout.restore(tab.id) } else { try layout.maximize(tab.id) }
+                        if layout.wrappedValue.isMaximized(tab.id) {
+                            try layout.wrappedValue.restore(tab.id)
+                        } else {
+                            try layout.wrappedValue.maximize(tab.id)
+                        }
                     }
             }
         }
         .emptyPanel { group in
             if group.domain == .document {
-                Button("Open README.md").onClicked { try layout.open(.source(17), at: .group(group.id)) }
+                Button("Open README.md").onClicked { try layout.wrappedValue.open(.source(17), at: .group(group.id)) }
             } else {
-                Button("Open Files").onClicked { try layout.open(.tool(.files), at: .group(group.id)) }
+                Button("Open Files").onClicked { try layout.wrappedValue.open(.tool(.files), at: .group(group.id)) }
             }
         }
         .externalAddress { StudioLink.address(of: $0) }
         .onCloseRequested { request in
             // A note with words not saved asks first: save them, close without them, or keep it open.
             // A preview shows the same words: it closes whatever they hold.
-            await documents.closes(request, in: layout, asking: window)
+            await documents.closes(request, in: layout.wrappedValue, asking: window)
         }
         .accessibilityIdentifier("studio.workspace")
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up, and so does a divider it would stand at. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. Closing a note with words not yet saved asks whether to save them. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them here. Keep layout remembers the panels, tabs and sizes; Restore layout brings them back as kept, a tab closed since included.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up, and so does a divider it would stand at. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs - this page's example stands in such a room; Open workspace shows the whole workspace on a page of its own. Typing in a panel makes it the one a narrow room shows. Closing a note with words not yet saved asks whether to save them. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them on the workspace's page. There Keep layout remembers the panels, tabs and sizes; Restore layout brings them back as kept, a tab closed since included; Done takes a phone's keyboard down.")
     }
 }

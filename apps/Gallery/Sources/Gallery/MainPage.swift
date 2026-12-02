@@ -118,7 +118,7 @@ struct MainPage: View {
         // window shows the sample it names - its own navigation, as every
         // gallery window moves on its own.
         .onLinkOpened(policy: .waitForPrevious) { address in
-            // Notes opened on their own: a window of their own, else this window's notes page shows them.
+            // Notes opened on their own: a window of their own, else this window's workspace page shows them.
             if let notes = StudioDomainSample.StudioLink.bookmark(in: address),
                let canonical = StudioDomainSample.StudioLink.address(of: notes) {
                 do {
@@ -126,6 +126,7 @@ struct MainPage: View {
                 } catch WindowError.unsupported {
                     StudioDomainSample.StudioDocuments.shared.linked = notes
                     nav.follow(link: GalleryLink.sample(StudioDomainSample.id), in: catalog)
+                    nav.push(.workspace)
                 } catch {}
                 return
             }
@@ -255,6 +256,9 @@ struct MainPage: View {
 
         case .layer(let depth):
             ToolbarLayerPage(depth: depth, path: path)
+
+        case .workspace:
+            StudioWorkspacePage()
         }
     }
 

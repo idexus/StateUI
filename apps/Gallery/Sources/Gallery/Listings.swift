@@ -8171,7 +8171,7 @@ enum Listings {
         // window shows the sample it names - its own navigation, as every
         // gallery window moves on its own.
         .onLinkOpened(policy: .waitForPrevious) { address in
-            // Notes opened on their own: a window of their own, else this window's notes page shows them.
+            // Notes opened on their own: a window of their own, else this window's workspace page shows them.
             if let notes = StudioDomainSample.StudioLink.bookmark(in: address),
                let canonical = StudioDomainSample.StudioLink.address(of: notes) {
                 do {
@@ -8179,6 +8179,7 @@ enum Listings {
                 } catch WindowError.unsupported {
                     StudioDomainSample.StudioDocuments.shared.linked = notes
                     nav.follow(link: GalleryLink.sample(StudioDomainSample.id), in: catalog)
+                    nav.push(.workspace)
                 } catch {}
                 return
             }
@@ -13205,31 +13206,126 @@ enum Listings {
             )
         }
 
+        /// Where the gallery is: Open workspace pushes the whole workspace onto its stack.
+        let nav: Navigation
         @State private var documents = StudioDocuments.shared
         @Environment(\.window) private var window
         @State private var layout = Self.studioLayout()
-        @State private var narrow = false
+
+        var body: some View {
+            VStack {
+                // A room too small for every panel shows one, with a choice of panels before its tabs.
+                Self.workspace($layout, documents: documents, window: window)
+                    .width(260)
+                    .height(220)
+                Button("Open workspace").onClicked { nav.push(.workspace) }
+            }
+        }
+
+        /// Shows `notes` in `layout`: an opening the editors show is chosen, one placed elsewhere or nowhere joins the
+        /// editors, and a note open nowhere opens there.
+        static func show(_ notes: [StudioItem], in layout: Binding<SplitLayout<StudioItem>>) {
+            let model = layout.wrappedValue
+            guard let editors = model.region(named: "editors"),
+                  let group = model.activeGroup(for: .document) ?? model.groups(in: editors).first else { return }
+            for item in notes {
+                let placed = layout.wrappedValue.groups(in: editors).flatMap { layout.wrappedValue.tabs(in: $0) }
+                if let shown = placed.first(where: { $0.item == item }) {
+                    try? layout.wrappedValue.select(shown.id)
+                } else if let opened = layout.wrappedValue.openTabs.first(where: { $0.item == item }) {
+                    try? layout.wrappedValue.move(.tab(opened.id), to: .group(group))
+                } else {
+                    _ = try? layout.wrappedValue.open(item, at: .group(group))
+                }
+            }
+        }
+
+        /// The editor's panels over `layout`, with a tool and a choice for each panel's header.
+        static func workspace(
+            _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession
+        ) -> some View {
+            SplitWorkspace(layout) { tab in
+                let described = SplitTab(tab.item.title) {
+                    StudioTabBody(item: tab.item, documents: documents)
+                }
+                if case .tool(let tool) = tab.item { return described.icon(.platform(tool.homeIcon.glyph)) }
+                return described
+            }
+            .panelShape(.roundedRectangle(12))
+            .dividerThickness(10)
+            .divider { grip in StudioGrip(grip: grip) }
+            .panelToolbar { group in
+                if case .source(let file)? = group.selected?.item {
+                    Button("Save").icon(.platform(.download)).showsText(false).id("save")
+                        .onClicked { documents[file]?.save() }
+                    Button("Open beside").icon(.platform(.add)).showsText(false).id("beside")
+                        .onClicked { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }
+                    Button("Open preview").icon(.platform(.info)).showsText(false).id("preview")
+                        .onClicked { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }
+                }
+                if case .preview(let file)? = group.selected?.item {
+                    Button("Open source").icon(.platform(.edit)).showsText(false).id("source")
+                        .onClicked { show([.source(file)], in: layout) }
+                }
+                if group.domain == .tool {
+                    Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).id("addTasks")
+                        .onClicked { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }
+                }
+                if let tab = group.selected {
+                    let maximized = layout.wrappedValue.isMaximized(tab.id)
+                    Button(maximized ? "Restore" : "Maximize").icon(.platform(maximized ? .down : .up)).showsText(false)
+                        .id("maximize")
+                        .onClicked {
+                            if layout.wrappedValue.isMaximized(tab.id) {
+                                try layout.wrappedValue.restore(tab.id)
+                            } else {
+                                try layout.wrappedValue.maximize(tab.id)
+                            }
+                        }
+                }
+            }
+            .emptyPanel { group in
+                if group.domain == .document {
+                    Button("Open README.md").onClicked { try layout.wrappedValue.open(.source(17), at: .group(group.id)) }
+                } else {
+                    Button("Open Files").onClicked { try layout.wrappedValue.open(.tool(.files), at: .group(group.id)) }
+                }
+            }
+            .externalAddress { StudioLink.address(of: $0) }
+            .onCloseRequested { request in
+                // A note with words not saved asks first: save them, close without them, or keep it open.
+                // A preview shows the same words: it closes whatever they hold.
+                await documents.closes(request, in: layout.wrappedValue, asking: window)
+            }
+        }
+        """#,
+        "StudioWorkspacePage": #"""
+        // Sources/Samples/Layout/StudioWorkspacePage.swift
+        @State private var documents = StudioDomainSample.StudioDocuments.shared
+        @Environment(\.window) private var window
+        @State private var layout = StudioDomainSample.studioLayout()
         @State private var shownLink: SplitBookmark<String>?
-        @State private var kept: SplitLayoutArchive<StudioItem>?
+        @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
 
         var body: some View {
             Grid {
                 // On a phone the buttons go on onto a second line.
                 HStack {
-                    Switch("Narrow room", isOn: $narrow)
                     Button("Keep layout").onClicked { kept = layout.archive() }
                     Button("Restore layout").isEnabled(kept != nil).onClicked {
                         if let kept { try layout.unarchive(kept) }
                     }
+                    // An editor's Return starts a new line and nothing here scrolls: on a phone the keyboard goes down
+                    // by this.
+                    Button("Done").onClicked(policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
                 }
                 .wraps(true)
                 .lineSpacing(8)
-                workspace
-                    .maximumWidth(narrow ? 260 : 100_000)
-                    .maximumHeight(narrow ? 220 : 100_000)
+                StudioDomainSample.workspace($layout, documents: documents, window: window)
                     .gridRow(1)
             }
             .rows(.automatic, .fill)
+            .galleryPage("Workspace")
             // A link the window could not open beside this one: its notes show here - one that came before this page
             // stood, as it is made, and one that comes while it stands. Each arrangement keeps its own selection, so the
             // first turn - a tall room measured after the page was made - shows the linked notes in the other one too.
@@ -13250,77 +13346,9 @@ enum Listings {
 
         /// Shows a link's notes in their order, then the one its panel showed.
         private func show(_ link: SplitBookmark<String>) {
-            show(link.resources.compactMap(StudioLink.item))
-            show(link.selectedResources.compactMap(StudioLink.item))
-        }
-
-        /// Shows the notes a link names in this window: an opening the editors show is chosen, one placed elsewhere or
-        /// nowhere joins the editors, and a note open nowhere opens there.
-        private func show(_ notes: [StudioItem]) {
-            guard let editors = layout.region(named: "editors"), let group = layout.activeGroup(for: .document)
-                ?? layout.groups(in: editors).first else { return }
-            for item in notes {
-                if let shown = layout.groups(in: editors).flatMap({ layout.tabs(in: $0) }).first(where: { $0.item == item }) {
-                    try? layout.select(shown.id)
-                } else if let opened = layout.openTabs.first(where: { $0.item == item }) {
-                    try? layout.move(.tab(opened.id), to: .group(group))
-                } else {
-                    _ = try? layout.open(item, at: .group(group))
-                }
-            }
-        }
-
-        /// The editor's panels, with a tool and a choice for each panel's header.
-        private var workspace: some View {
-            SplitWorkspace($layout) { tab in
-                let described = SplitTab(tab.item.title) {
-                    StudioTabBody(item: tab.item, documents: documents)
-                }
-                if case .tool(let tool) = tab.item { return described.icon(.platform(tool.homeIcon.glyph)) }
-                return described
-            }
-            .panelShape(.roundedRectangle(12))
-            .dividerThickness(10)
-            .divider { grip in StudioGrip(grip: grip) }
-            .panelToolbar { group in
-                if case .source(let file)? = group.selected?.item {
-                    Button("Save").icon(.platform(.download)).showsText(false).id("save")
-                        .onClicked { documents[file]?.save() }
-                    Button("Open beside").icon(.platform(.add)).showsText(false).id("beside")
-                        .onClicked { try layout.open(.source(file), at: .edge(of: group.id, .end)) }
-                    Button("Open preview").icon(.platform(.info)).showsText(false).id("preview")
-                        .onClicked { try layout.open(.preview(file), at: .edge(of: group.id, .end)) }
-                }
-                if case .preview(let file)? = group.selected?.item {
-                    Button("Open source").icon(.platform(.edit)).showsText(false).id("source")
-                        .onClicked { show([.source(file)]) }
-                }
-                if group.domain == .tool {
-                    Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).id("addTasks")
-                        .onClicked { try layout.open(.tool(.tasks), at: .group(group.id)) }
-                }
-                if let tab = group.selected {
-                    let maximized = layout.isMaximized(tab.id)
-                    Button(maximized ? "Restore" : "Maximize").icon(.platform(maximized ? .down : .up)).showsText(false)
-                        .id("maximize")
-                        .onClicked {
-                            if layout.isMaximized(tab.id) { try layout.restore(tab.id) } else { try layout.maximize(tab.id) }
-                        }
-                }
-            }
-            .emptyPanel { group in
-                if group.domain == .document {
-                    Button("Open README.md").onClicked { try layout.open(.source(17), at: .group(group.id)) }
-                } else {
-                    Button("Open Files").onClicked { try layout.open(.tool(.files), at: .group(group.id)) }
-                }
-            }
-            .externalAddress { StudioLink.address(of: $0) }
-            .onCloseRequested { request in
-                // A note with words not saved asks first: save them, close without them, or keep it open.
-                // A preview shows the same words: it closes whatever they hold.
-                await documents.closes(request, in: layout, asking: window)
-            }
+            let notes = $layout
+            StudioDomainSample.show(link.resources.compactMap(StudioDomainSample.StudioLink.item), in: notes)
+            StudioDomainSample.show(link.selectedResources.compactMap(StudioDomainSample.StudioLink.item), in: notes)
         }
         """#,
         "StyleSample": #"""

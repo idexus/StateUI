@@ -249,7 +249,7 @@ final class Catalog {
             samples: [
                 Sample(StackLayoutSample()),
                 Sample(SplitViewSample()),
-                Sample(StudioDomainSample()),
+                Sample(StudioDomainSample(nav: nav)),
                 Sample(SurfaceSample()),
                 Sample(GridSample()),
                 Sample(ZStackSample()),
