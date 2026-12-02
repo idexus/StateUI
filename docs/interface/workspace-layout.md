@@ -197,7 +197,8 @@ opens each item once, by the key its `SplitInitialTab` gives it, and each
 may leave an opening out; it stays open and `move` can place it there later.
 The workspace shows the arrangement its room calls for - the layout's
 `variant`, a `SplitVariant` - and keeps every tab's content, editor and
-selection through the turn. A region key names the same region in both
+selection through the turn. An on-screen keyboard is no part of the room: a
+tap into a field turns nothing. A region key names the same region in both
 arrangements.
 
 `maximize` fills a panel's scope with it: the nearest region or branch marked

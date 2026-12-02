@@ -43,6 +43,7 @@ final class WebSplitView: WebLayoutView {
         guard let split = owner.splitPresentation else { return }
         if element == nil {
             split.touchInput = WebRelay.touchScreen > 0
+            split.onScreenKeyboardStands = { [weak host = owner.web.host] in (host?.keyboard ?? 0) > 0 }
             split.invalidate = { [weak self] in self?.arrange() }
             split.viewportFrame = { [weak self] mount in self?.viewportFrame(of: mount) }
             viewport.listen("scroll") { [weak host = owner.web.host] in host?.runtime.frames.laidOut() }

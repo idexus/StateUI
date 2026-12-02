@@ -128,6 +128,13 @@ room wanting the other tree places nothing, so the first look is already the
 right one. The places of openings the new tree leaves out stay mounted and
 hidden.
 
+An on-screen keyboard is a passing cover, no part of the room's proportion:
+while one stands, the arrangement shown stays, though the room it leaves is
+wider than tall, and once it goes the room picks again. The host says only
+whether one stands (`onScreenKeyboardStands`) - UIKit's docked at the screen's
+foot, Android's input method, a phone browser's - and a desktop's never does.
+A tap into a field so keeps its panel in the tree it was tapped in.
+
 ## Places on the way
 
 The places are children of one layout, so the layout's motion moves them

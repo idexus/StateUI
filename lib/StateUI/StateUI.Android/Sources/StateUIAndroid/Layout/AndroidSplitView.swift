@@ -19,6 +19,7 @@ final class AndroidSplitView: AndroidLayoutView {
         didSet {
             guard oldValue !== split else { return }
             split?.touchInput = true
+            split?.onScreenKeyboardStands = { AndroidRuntime.shared?.keyboardStands ?? false }
             split?.invalidate = { [weak self] in self?.refresh() }
             split?.viewportFrame = { [weak self] mount in
                 guard let self, let pane = panes.viewports[mount] else { return nil }

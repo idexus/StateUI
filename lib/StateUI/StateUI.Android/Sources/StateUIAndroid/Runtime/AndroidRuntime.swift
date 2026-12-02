@@ -385,8 +385,12 @@ final class AndroidRuntime {
     /// Design: docs/design/platforms/android/pages.md#the-safe-area
     private(set) var windowInsets = Clearance.none
 
+    /// Whether the on-screen keyboard stands over the root.
+    private(set) var keyboardStands = false
+
     /// Android told what stands over the root now, in pixels: every arrangement it shows stands under it again.
     func insetsChanged(left: Int32, top: Int32, right: Int32, bottom: Int32, keyboard: Int32) {
+        keyboardStands = keyboard > 0
         let insets = Clearance(
             top: Double(top) / density, left: Double(left) / density,
             bottom: SafeAreaArithmetic.bottom(system: Double(bottom), keyboard: Double(keyboard)) / density,

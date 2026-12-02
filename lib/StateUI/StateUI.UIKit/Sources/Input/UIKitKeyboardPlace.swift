@@ -36,10 +36,15 @@ enum UIKitKeyboardPlace {
     /// How far the keyboard docked at the foot of `view`'s screen stands over `view`'s foot; nought while none does -
     /// one gone below the screen, or floating over it.
     static func height(over view: UIView) -> CGFloat {
-        guard let frame, let screen = view.window?.screen else { return 0 }
-        let foot = screen.bounds.maxY
-        guard frame.minY < foot, frame.maxY >= foot - 1 else { return 0 }
+        guard let frame, let screen = view.window?.screen, stands(on: screen) else { return 0 }
         return max(0, view.bounds.maxY - view.convert(frame, from: screen.coordinateSpace).minY)
+    }
+
+    /// Whether a keyboard stands docked at the foot of `screen`: none gone below it, none floating over it.
+    static func stands(on screen: UIScreen) -> Bool {
+        guard let frame else { return false }
+        let foot = screen.bounds.maxY
+        return frame.minY < foot && frame.maxY >= foot - 1
     }
 
     /// The keyboard goes to `end`, and every follower lays itself out within its move.

@@ -41,6 +41,9 @@
     /// Whether touch supplies the resting affordance before a pointer is used.
     public var touchInput = false
 
+    /// Whether an on-screen keyboard stands over the window now, as the host's toolkit tells it.
+    public var onScreenKeyboardStands: () -> Bool = { false }
+
     /// The size the scrollable document needs, including overflowing panes.
     public private(set) var extent = Size.zero
     /// The viewport of each pane in arranged-child order, nil for dividers and hidden panes.
@@ -179,11 +182,11 @@
 
     private func places(of arrangement: SplitWorkspaceArrangement, in room: Rect, owner: MountedElement) -> [Rect?] {
         let children = owner.arrangedChildren
-        // The room's own proportion picks the arrangement; a first look waits for the one it picks.
-        // Design: docs/design/host/workspace.md#two-arrangements
+        // The room's own proportion picks the arrangement; a first look waits for the one it picks; an on-screen
+        // keyboard's cover is no part of it. Design: docs/design/host/workspace.md#two-arrangements
         if let shown = arrangement.variant {
             let wanted: SplitVariant = room.width > room.height ? .landscape : room.height > room.width ? .portrait : shown
-            if wanted != shown {
+            if wanted != shown, !(placedOnce && onScreenKeyboardStands()) {
                 if askedVariant != wanted { ask(wanted, of: owner) }
                 if !placedOnce { return children.map { _ in nil } }
             } else {

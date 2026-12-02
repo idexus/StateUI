@@ -33,7 +33,13 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
     private lazy var partDrops = UIKitWorkspacePartDrops(surface: self)
 
     func connect(_ split: SplitPresentation) {
-        if self.split !== split { split.touchInput = true }
+        if self.split !== split {
+            split.touchInput = true
+            split.onScreenKeyboardStands = { [weak self] in
+                guard let screen = self?.window?.screen else { return false }
+                return UIKitKeyboardPlace.stands(on: screen)
+            }
+        }
         self.split = split
         split.viewportFrame = { [weak self] mount in
             guard let self, let pane = panes[mount] else { return nil }

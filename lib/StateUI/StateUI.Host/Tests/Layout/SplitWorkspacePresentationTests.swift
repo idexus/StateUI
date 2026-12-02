@@ -215,6 +215,36 @@ private struct Desk: View {
 }
 
 extension SplitWorkspacePresentationTests {
+    /// An on-screen keyboard is no part of the room's proportion: a room it leaves wider than tall keeps the
+    /// arrangement shown, and once it goes the room picks again.
+    func testTheArrangementStaysWhileAnOnScreenKeyboardStands() async throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(
+            openings: [.init("a", .a), .init("b", .b)],
+            landscape: .columns(.region("one", title: "One", accepting: .content, content: .group(["a"])),
+                                .region("two", title: "Two", accepting: .content, content: .group(["b"]))),
+            portrait: .rows(.region("one", title: "One", accepting: .content, content: .group(["a"])),
+                            .region("two", title: "Two", accepting: .content, content: .group(["b"])))))
+        let split = try presentation(layout)
+        // As a host lays the room out: once, and again after what it asked for has landed.
+        func settle(in room: Rect) async {
+            _ = split.places(in: room)
+            for _ in 0..<5 {
+                await Task.yield()
+                runtime.pump.turn()
+            }
+            _ = split.places(in: room)
+        }
+        await settle(in: Rect(x: 0, y: 0, width: 300, height: 600))
+        XCTAssertEqual(layout.wrappedValue.variant, .portrait, "a tall room picks the portrait arrangement")
+        var keyboard = true
+        split.onScreenKeyboardStands = { keyboard }
+        await settle(in: Rect(x: 0, y: 0, width: 300, height: 200))
+        XCTAssertEqual(layout.wrappedValue.variant, .portrait, "the keyboard's cover turns nothing")
+        keyboard = false
+        await settle(in: Rect(x: 0, y: 0, width: 300, height: 200))
+        XCTAssertEqual(layout.wrappedValue.variant, .landscape, "with the keyboard gone the room picks again")
+    }
+
     /// The handbook's desk keeps its archive through the room's first pick of an arrangement, which changes the layout
     /// before the page appears: what it keeps is written only once it has taken its archive back.
     func testTheHandbooksDeskKeepsItsArchiveThroughTheRoomsFirstPick() async throws {
