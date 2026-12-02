@@ -22,6 +22,9 @@ final class UIKitTextEditorView: UITextView, UIKitTextInputView {
         backgroundColor = .secondarySystemBackground
         layer.cornerRadius = 8
         delegate = typing
+        // Its return starts a new line: a drag of its words takes the keyboard down with the finger.
+        // Design: docs/design/types/keyboard.md#the-keyboard-down
+        keyboardDismissMode = .interactive
         placeholderLabel.font = font
         placeholderLabel.adjustsFontForContentSizeCategory = true
         placeholderLabel.textColor = .placeholderText

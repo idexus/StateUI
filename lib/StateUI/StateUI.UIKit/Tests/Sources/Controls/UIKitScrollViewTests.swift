@@ -78,4 +78,16 @@ final class UIKitScrollViewTests: XCTestCase {
 
         XCTAssertEqual([scroller.keyboardDismissMode, list.keyboardDismissMode], [.interactive, .interactive])
     }
+
+    /// An editor's return starts a new line: a drag of its words takes the keyboard down with the finger, as a
+    /// scroller's does, so a page whose editor stands in no scroller still has a way to take it down.
+    @MainActor
+    func testAnEditorsDragTakesTheKeyboardDownWithIt() throws {
+        let words = State(wrappedValue: "Words")
+        let host = UIKitRuntime.running { TextEditor(words.projectedValue).height(200) }
+        defer { host.finish() }
+        let editor = try XCTUnwrap(host.views(UIKitTextEditorView.self).first)
+
+        XCTAssertEqual(editor.keyboardDismissMode, .interactive)
+    }
 }

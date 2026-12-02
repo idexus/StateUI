@@ -119,14 +119,15 @@ nothing here - only StateUI's own Next hands the keyboard on. A desktop keyboard
 is no view on the screen, and Return leaves the field focused.
 
 An editor's return starts a new line, so the keyboard goes down another
-way. On iOS a drag of a scroller or a list takes it down with the finger
-(`keyboardDismissMode` `.interactive`); Android's own Back takes it down
-anywhere.
+way. On iOS a drag of a scroller, a list or an editor's own words takes it
+down with the finger (`keyboardDismissMode` `.interactive`); Android's own
+Back takes it down anywhere.
 
-The trap is a page that owns its screen. With no scroller to drag and an
-editor on it, nothing of the platform takes an iOS keyboard down: the page
-offers a button that does (`window.hideOnScreenKeyboard()`), as the
-Gallery's scratchpad does.
+The trap is a page that owns its screen with an editor that grows with its
+words, which scrolls nothing of its own: with no scroller to drag, nothing
+of the platform takes an iOS keyboard down, and the page offers a button
+that does (`window.hideOnScreenKeyboard()`), as the Gallery's scratchpad
+does.
 
 ## In a window
 
