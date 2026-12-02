@@ -64,7 +64,8 @@ extension SplitLayout {
             return .group(SplitWorkspaceGroup(node: id, frame: frame, header: header, tools: tools, menu: menu,
                                               tabIDs: placed.map(\.0), tabs: placed.map(\.1),
                                               selected: selected.flatMap { chosen in placed.firstIndex { $0.0 == chosen } },
-                                              content: content))
+                                              content: content, tabPicker: place(.tabPicker(id)),
+                                              menuWithTabs: place(.menuWithTabs(id))))
         case let .branch(axis, children):
             return workspaceBranch(id, axis, children, place, previewing)
         case nil:

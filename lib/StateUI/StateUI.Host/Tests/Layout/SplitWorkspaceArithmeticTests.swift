@@ -209,47 +209,107 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         }
     }
 
-    func testTheTabStripKeepsTheSelectedTabWhereTheRoomEnds() {
-        XCTAssertEqual(SplitTabStrip.fit([60, 60, 60], selected: 0, room: 188, spacing: 4), [true, true, true])
-        XCTAssertEqual(SplitTabStrip.fit([60, 60, 60], selected: 2, room: 130, spacing: 4), [true, false, true],
-                       "the selected tab takes the place of the last one that fit")
-        XCTAssertEqual(SplitTabStrip.fit([60, 60, 60], selected: nil, room: 130, spacing: 4), [true, true, false])
-        XCTAssertEqual(SplitTabStrip.fit([60, 200, 60], selected: 1, room: 100, spacing: 4), [false, true, false],
-                       "a selected tab wider than the room still stands")
-        XCTAssertEqual(SplitTabStrip.fit([], selected: nil, room: 100, spacing: 4), [])
+    /// Every tab stands where all fit; else their button, at its own width - a platform's button narrowed breaks its
+    /// words; else nothing, and the menu lists them.
+    func testTheTabsStandWholeElseTheirButtonElseTheMenuListsThem() {
+        XCTAssertEqual(SplitTabStrip.form([60, 60, 60], button: 80, room: 188, spacing: 4), .tabs)
+        XCTAssertEqual(SplitTabStrip.form([60, 60, 60], button: 80, room: 187, spacing: 4), .button,
+                       "one tab short of room: the button")
+        XCTAssertEqual(SplitTabStrip.form([60, 60, 60], button: 80, room: 80, spacing: 4), .button, "just its width")
+        XCTAssertEqual(SplitTabStrip.form([60, 60, 60], button: 80, room: 79, spacing: 4), .menu,
+                       "short of its own width, nothing stands: the menu lists the tabs")
+        XCTAssertEqual(SplitTabStrip.form([60, 60, 60], button: 0, room: 100, spacing: 4), .menu, "no button, the menu")
+        XCTAssertEqual(SplitTabStrip.form([], button: 0, room: 0, spacing: 4), .tabs, "no tab, nothing to list")
     }
 
-    func testAHeaderStandsItsTabsFirstAndItsToolsAndMenuAtTheEndMirroredRightToLeft() throws {
-        let sizes: [Double] = [50, 70]
-        let tabs = sizes.map { width -> ElementID in
+    /// A header of two tabs, its tools, its button of the tabs and its two menus at the widths each form takes.
+    private func header() -> (group: SplitWorkspaceNode, tabs: [ElementID], header: ElementID, tools: ElementID,
+                              menu: ElementID, listing: ElementID, button: ElementID) {
+        let tabs = [50.0, 70.0].map { width -> ElementID in
             let id = element()
             headers[id] = { _ in Size(width: width, height: 24) }
             return id
         }
-        let header = element(), tools = element(), menu = element()
+        let header = element(), tools = element(), menu = element(), listing = element(), button = element()
         headers[header] = { _ in Size(width: 0, height: 20) }
         headers[tools] = { _ in Size(width: 40, height: 22) }
         headers[menu] = { _ in Size(width: 20, height: 22) }
-        let group = SplitWorkspaceNode.group(SplitWorkspaceGroup(node: node(1), frame: element(), header: header, tools: tools,
-                                                                 menu: menu, tabIDs: tabs.map { _ in SplitTabID(memberValue: .numbers([0, 1]))! },
-                                                                 tabs: tabs, selected: 1, content: nil))
+        headers[listing] = { _ in Size(width: 20, height: 22) }
+        headers[button] = { _ in Size(width: 64, height: 22) }
+        let group = SplitWorkspaceNode.group(SplitWorkspaceGroup(
+            node: node(1), frame: element(), header: header, tools: tools, menu: menu,
+            tabIDs: tabs.map { _ in SplitTabID(memberValue: .numbers([0, 1]))! }, tabs: tabs, selected: 1, content: nil,
+            tabPicker: button, menuWithTabs: listing))
+        return (group, tabs, header, tools, menu, listing, button)
+    }
+
+    func testAHeaderStandsItsTabsFirstAndItsToolsAndMenuAtTheEndMirroredRightToLeft() throws {
+        let parts = header()
         var sizings: [SplitNodeID: SplitSizing] = [:]
-        let wide = place(group, width: 300, inset: 5, sizings: &sizings)
-        XCTAssertEqual(wide.places[tabs[0]], Rect(x: 5, y: 5, width: 50, height: 24), "the strip is its tallest part high")
-        XCTAssertEqual(wide.places[tabs[1]]?.x, 59)
-        XCTAssertEqual(wide.places[menu], Rect(x: 275, y: 5, width: 20, height: 24))
-        XCTAssertEqual(wide.places[tools]?.x, 231, "the tools stand before the menu where every tab fits")
-        XCTAssertEqual(wide.places[header], Rect(x: 5, y: 5, width: 222, height: 24), "the strip's place stops where the tools begin")
+        let wide = place(parts.group, width: 300, inset: 5, sizings: &sizings)
+        XCTAssertEqual(wide.places[parts.tabs[0]], Rect(x: 5, y: 5, width: 50, height: 24), "the strip is its tallest part high")
+        XCTAssertEqual(wide.places[parts.tabs[1]]?.x, 59)
+        XCTAssertEqual(wide.places[parts.menu], Rect(x: 275, y: 5, width: 20, height: 24))
+        XCTAssertEqual(wide.places[parts.tools]?.x, 231, "the tools stand before the menu where every tab fits")
+        XCTAssertEqual(wide.places[parts.header], Rect(x: 5, y: 5, width: 222, height: 24),
+                       "the strip's place stops where the tools begin")
+        XCTAssertNil(wide.places[parts.button], "every tab stands: no button of them")
+        XCTAssertNil(wide.places[parts.listing], "and the menu lists none")
 
-        let narrow = place(group, width: 110, inset: 5, sizings: &sizings)
-        XCTAssertNil(narrow.places[tools], "the tools give way first: the menu names them")
-        XCTAssertNil(narrow.places[tabs[0]], "and so does the first tab")
-        XCTAssertEqual(narrow.places[tabs[1]]?.x, 5)
-        XCTAssertEqual(narrow.places[menu]?.x, 85, "the menu stays")
+        let mirrored = place(parts.group, width: 300, inset: 5, direction: .rightToLeft, sizings: &sizings)
+        XCTAssertEqual(mirrored.places[parts.tabs[0]]?.x, 245, "the first tab stands at the start of a right-to-left strip")
+        XCTAssertEqual(mirrored.places[parts.menu]?.x, 5, "the menu at its end")
+    }
 
-        let mirrored = place(group, width: 300, inset: 5, direction: .rightToLeft, sizings: &sizings)
-        XCTAssertEqual(mirrored.places[tabs[0]]?.x, 245, "the first tab stands at the start of a right-to-left strip")
-        XCTAssertEqual(mirrored.places[menu]?.x, 5, "the menu at its end")
+    /// As the room narrows the header gives up its tools, then its tabs for their button, then the button for the
+    /// menu listing the tabs - in that order and never back: a narrower room shows no more than a wider one.
+    func testAHeaderGivesUpToolsThenTabsThenTheirButtonAsTheRoomNarrows() throws {
+        let parts = header()
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        // 2 inset + 20 menu + 4 spacing around the 124 the tabs take, the 40 tools and their 4 spacing.
+        let tabsAlone = place(parts.group, width: 160, inset: 5, sizings: &sizings)
+        XCTAssertNil(tabsAlone.places[parts.tools], "the tools give way first: the menu names them")
+        XCTAssertEqual(tabsAlone.places[parts.tabs.map { $0 }.last!]?.x, 59, "every tab still stands")
+
+        let button = place(parts.group, width: 150, inset: 5, sizings: &sizings)
+        XCTAssertNil(button.places[parts.tabs[0]], "a tab short of room, no tab stands")
+        XCTAssertEqual(button.places[parts.button], Rect(x: 5, y: 5, width: 64, height: 24), "their button does")
+        XCTAssertNotNil(button.places[parts.menu], "beside the menu that lists no tab")
+        XCTAssertNil(button.places[parts.listing])
+        XCTAssertNil(button.places[parts.tools], "the tools stand only beside every tab")
+        XCTAssertEqual(button.places[parts.header]?.x, 5, "the strip's place stands under the button")
+
+        let exact = place(parts.group, width: 98, inset: 5, sizings: &sizings)
+        XCTAssertEqual(exact.places[parts.button]?.width, 64, "the button where its own width is the room")
+
+        let menu = place(parts.group, width: 97, inset: 5, sizings: &sizings)
+        XCTAssertNil(menu.places[parts.button], "short of its own width the button gives way, never narrowed")
+        XCTAssertNil(menu.places[parts.menu], "and the menu stands as its twin")
+        XCTAssertEqual(menu.places[parts.listing]?.x, 72, "the one listing the tabs, at the strip's end")
+
+        func shown(_ width: Double) -> Int {
+            let plan = place(parts.group, width: width, inset: 5, sizings: &sizings)
+            let tabs = parts.tabs.allSatisfy { plan.places[$0] != nil }
+            return plan.places[parts.tools] != nil ? 3 : tabs ? 2 : plan.places[parts.button] != nil ? 1 : 0
+        }
+        var last = Int.max
+        for width in stride(from: 320.0, through: 20, by: -1) {
+            let now = shown(width)
+            XCTAssertLessThanOrEqual(now, last, "at \(width) the header shows no more than wider")
+            last = now
+        }
+    }
+
+    /// A carried tab let go over a header showing the button of its tabs lands in the group, after its tabs.
+    func testADropOverAHeadersButtonLandsAtTheGroupsEnd() throws {
+        let parts = header()
+        let arrangement = SplitWorkspaceArrangement(root: parts.group, dividerThickness: 8, inset: 5, preview: element())
+        var sizings: [SplitNodeID: SplitSizing] = [:]
+        let plan = SplitWorkspaceArithmetic.places(of: arrangement, in: Rect(x: 0, y: 0, width: 150, height: 200),
+                                                   padding: Insets(0), direction: .leftToRight, sizings: &sizings, measure: measure)
+        XCTAssertNotNil(plan.places[parts.button], "the button stands")
+        let target = SplitWorkspaceDrop.target(at: Point(x: 20, y: 10), in: plan, arrangement: arrangement, direction: .leftToRight)
+        XCTAssertEqual(target, .group(node(1), before: nil))
     }
 
     func testADropTargetsAStripPositionAPanelsMiddleOrEdgeAndADivider() throws {

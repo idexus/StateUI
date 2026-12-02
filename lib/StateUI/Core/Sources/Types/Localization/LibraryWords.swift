@@ -175,6 +175,9 @@ struct WorkspaceWords: Equatable, Sendable {
     /// The choice of the panel a narrow workspace shows.
     let groups: String
 
+    /// The choice of the tab a panel shows, where its tabs do not fit its header.
+    let tabs: String
+
     /// A panel that has no region title and shows no tab, followed by its number.
     let panel: String
 

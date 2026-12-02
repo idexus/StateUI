@@ -51,7 +51,8 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertNotNil(arrangement.picker, "a workspace always has its picker for a narrow room")
         XCTAssertEqual(arrangement.active, state.wrappedValue.active)
         for group in groups {
-            let parts: [ElementID?] = [group.frame, group.header, group.tools, group.menu, group.content]
+            let parts: [ElementID?] = [group.frame, group.header, group.tools, group.menu, group.content, group.tabPicker,
+                                       group.menuWithTabs]
             placed += parts.compactMap { $0 } + group.tabs
         }
         XCTAssertEqual(groups.map(\.tabs.count), state.wrappedValue.allGroups.map { state.wrappedValue.tabs(in: $0).count })
@@ -271,6 +272,50 @@ final class SplitWorkspaceTests: XCTestCase {
         }
         XCTAssertEqual(try XCTUnwrap(item("Save")).properties[.isEnabled], .bool(false), "a tool disabled at once")
         XCTAssertNotNil(try XCTUnwrap(item("Share")).driven?.attachments[.isEnabled], "and one enabled by a state, its state carried")
+    }
+
+    /// A group's tabs stand three ways, and each names them once: the button of its tabs shows the selected one and
+    /// chooses any; the `…` twin standing where the button does not fit lists them; the `…` that stands beside the
+    /// tabs or their button lists none. An empty group has neither the button nor the twin.
+    func testTheTabsButtonAndTheMenuListingTabsNameEveryTabAndThePlainMenuNone() throws {
+        var layout = F.studio()
+        let side = layout.groups(in: layout.regions[2])[0]
+        try layout.close(.tab(try XCTUnwrap(layout.selected(in: side))))
+        let state = State(layout)
+        var writes = 0
+        state.storage.keep = { _ in writes += 1 }
+        let renders = Renders()
+        let holder = try surface(in: renders.render(ZStack {
+            SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+        }.node))
+        var groups: [SplitWorkspaceGroup] = []
+        walk(try arrangement(of: holder).root) { groups.append($0) }
+        let full = try XCTUnwrap(groups.first { $0.tabIDs.count > 1 })
+        let titles = full.tabIDs.compactMap { id in layout.openTabs.first { $0.id == id }?.item.name }
+        let chosen = try XCTUnwrap(layout.selected(in: full.node).flatMap { id in layout.openTabs.first { $0.id == id } })
+        func items(_ place: ElementID?) throws -> [String] {
+            try XCTUnwrap(holder.subtree.first { $0.id == place }).subtree.compactMap { node -> String? in
+                guard node.type == MenuItemContract.nodeType, case .string(let words)? = node.properties[.text] else { return nil }
+                return words
+            }
+        }
+        let named = titles.map { $0 == chosen.item.name ? "✓ " + $0 : $0 }
+        XCTAssertTrue(try items(full.menu).allSatisfy { !named.contains($0) }, "the plain menu lists no tab")
+        XCTAssertEqual(Array(try items(full.menuWithTabs).prefix(titles.count)), named, "its twin lists every tab first")
+        let button = try XCTUnwrap(holder.subtree.first { $0.id == full.tabPicker })
+        XCTAssertEqual(button.properties[.text], .string(chosen.item.name), "the button shows the selected tab")
+        XCTAssertEqual(try items(full.tabPicker), named, "and chooses among every tab")
+
+        let other = try XCTUnwrap(titles.first { $0 != chosen.item.name })
+        let entry = try XCTUnwrap(button.subtree.first { $0.properties[.text] == .string(other) })
+        XCTAssertTrue(renders.fire(try XCTUnwrap(entry.events?[ClickElementContract.clicked.token])))
+        XCTAssertEqual(writes, 1, "choosing a tab is one write")
+        XCTAssertEqual(state.wrappedValue.selected(in: full.node).flatMap { id in state.wrappedValue.openTabs.first { $0.id == id }?.item.name },
+                       other)
+
+        let empty = try XCTUnwrap(groups.first { $0.node == side })
+        XCTAssertNil(empty.tabPicker, "an empty group has no button of tabs")
+        XCTAssertNil(empty.menuWithTabs, "and no menu listing them")
     }
 
     func testAnEmptyGroupShowsWhatTheWorkspaceGivesItAndTheMenuSplitsWithOneWrite() throws {

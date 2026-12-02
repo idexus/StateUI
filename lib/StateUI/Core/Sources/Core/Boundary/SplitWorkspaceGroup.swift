@@ -11,7 +11,7 @@
     public let header: ElementID?
     /// The group's own controls, at the end of the strip.
     public let tools: ElementID?
-    /// The `…` menu, after the tools.
+    /// The `…` menu, after the tools: the tools that are buttons and the group's commands.
     public let menu: ElementID?
     /// The group's tabs, in order.
     public let tabIDs: [SplitTabID]
@@ -21,10 +21,15 @@
     public let selected: Int?
     /// The selected tab's content, or what an empty group shows; nil when there is neither.
     public let content: ElementID?
+    /// The button choosing the tab the group shows, which stands where its tabs do not fit; nil where none is.
+    public let tabPicker: ElementID?
+    /// The `…` menu listing the tabs too, which stands where neither they nor their button fit; nil where none is.
+    public let menuWithTabs: ElementID?
 
     /// Names the places of one group; each tab has its place.
     public init(node: SplitNodeID, frame: ElementID?, header: ElementID?, tools: ElementID?, menu: ElementID?,
-                tabIDs: [SplitTabID], tabs: [ElementID], selected: Int?, content: ElementID?) {
+                tabIDs: [SplitTabID], tabs: [ElementID], selected: Int?, content: ElementID?,
+                tabPicker: ElementID? = nil, menuWithTabs: ElementID? = nil) {
         precondition(tabIDs.count == tabs.count, "A workspace group names a place for each of its tabs.")
         self.node = node
         self.frame = frame
@@ -35,6 +40,8 @@
         self.tabs = tabs
         self.selected = selected
         self.content = content
+        self.tabPicker = tabPicker
+        self.menuWithTabs = menuWithTabs
     }
 
     /// The group and its places.
@@ -42,15 +49,16 @@
         func place(_ id: ElementID?) -> MemberValue { id?.memberValue ?? .nothing }
         return .values([node.memberValue, place(frame), place(header), place(tools), place(menu),
                         .values(tabIDs.map(\.memberValue)), .values(tabs.map(\.memberValue)),
-                        selected.map { .number(Double($0)) } ?? .nothing, place(content)])
+                        selected.map { .number(Double($0)) } ?? .nothing, place(content), place(tabPicker),
+                        place(menuWithTabs)])
     }
 
     /// Reads a group's places; a selection must name one of its tabs.
     public init?(memberValue: MemberValue) {
-        guard let parts = memberValue.values, parts.count == 9, let node = SplitNodeID(memberValue: parts[0]),
+        guard let parts = memberValue.values, parts.count == 11, let node = SplitNodeID(memberValue: parts[0]),
               let ids = parts[5].values, let words = parts[6].values, ids.count == words.count else { return nil }
         var places: [ElementID?] = []
-        for index in [1, 2, 3, 4, 8] {
+        for index in [1, 2, 3, 4, 8, 9, 10] {
             if parts[index] == .nothing { places.append(nil); continue }
             guard let id = ElementID(memberValue: parts[index]) else { return nil }
             places.append(id)
@@ -64,6 +72,6 @@
             selected = index
         } else if parts[7] != .nothing { return nil }
         self.init(node: node, frame: places[0], header: places[1], tools: places[2], menu: places[3], tabIDs: tabIDs,
-                  tabs: tabs, selected: selected, content: places[4])
+                  tabs: tabs, selected: selected, content: places[4], tabPicker: places[5], menuWithTabs: places[6])
     }
 }

@@ -120,9 +120,17 @@ struct SplitWorkspacePlaces<Item: SplitItem, Content: Views> {
             let panelMoves = model.tabIDs(in: group).isEmpty ? [] : others.map {
                 (title: names[$0] ?? "", action: SplitWorkspaceAction.move(.node(group), to: .group($0)))
             }
-            let menu = SplitGroupMenu(tabs: entries, commands: commands, tools: toolNodes[group] ?? [], tabMoves: tabMoves,
+            let menu = SplitGroupMenu(tabs: [], commands: commands, tools: toolNodes[group] ?? [], tabMoves: tabMoves,
                                       panelMoves: panelMoves, perform: perform)
             places.append(menu.node.identified(.menu(group)))
+            // Where the tabs do not fit, their button stands; where it does not either, the `…` listing them.
+            // Design: docs/design/host/workspace.md#a-headers-tabs
+            guard !entries.isEmpty else { continue }
+            let listing = SplitGroupMenu(tabs: entries, commands: commands, tools: toolNodes[group] ?? [],
+                                         tabMoves: tabMoves, panelMoves: panelMoves, perform: perform)
+            places.append(listing.node.identified(.menuWithTabs(group)))
+            let icon = model.selected(in: group).flatMap { descriptor($0)?.icon }
+            places.append(SplitTabPicker(tabs: entries, icon: icon, perform: perform).node.identified(.tabPicker(group)))
         }
         places.append(SplitDropPreview(shape: shape).node.identified(.preview))
         let choices = groups.map { (title: names[$0] ?? "", active: $0 == model.active, id: $0) }

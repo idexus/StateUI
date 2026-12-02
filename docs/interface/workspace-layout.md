@@ -111,10 +111,12 @@ beside a tab's title; the title stays its name to assistive technology.
 `panelToolbar` describes the controls a panel shows, given its
 `SplitGroupContext`: the group, its region and domain, and its selected tab.
 A control acts on the panel where it stands, and its `.id` is its own within
-that panel. `emptyPanel` describes what a panel with no tabs shows. The `…`
-menu lists every tab of the panel, so a tab that finds no room in a narrow
-header is still one choice away, and offers splitting the panel and closing
-its tab. The `…` button, the picker of a narrow room and every button a panel's
+that panel. `emptyPanel` describes what a panel with no tabs shows. Where the
+tabs do not all fit their header, one button stands in their place, showing
+the selected tab and choosing among every tab; where that button finds no
+room either, the `…` menu lists the tabs. The `…` menu offers splitting the
+panel and closing its tab. The `…` button, the picker of a narrow room, the
+button of a panel's tabs and every button a panel's
 tools hold that asks for no look of its own are plain on every platform - no
 frame, no background at rest, a faint one under the pointer: the style every button of
 the application wears does not reach them, and a style filed under

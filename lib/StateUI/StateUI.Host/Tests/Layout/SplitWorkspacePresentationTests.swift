@@ -102,6 +102,34 @@ final class SplitWorkspacePresentationTests: XCTestCase {
         XCTAssertEqual(try preview(in: wide), wide, "a maximized group's whole room")
     }
 
+    /// The tree a carried tab's drop would leave names each group's button of tabs and its `…` listing them as the
+    /// layout's own tree does, so a header stands its tabs the same way with a preview and without.
+    func testAPreviewNamesEachGroupsChoicesOfTabsAsTheLayoutDoes() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a, .b]), .group([.c]))))
+        _ = try presentation(layout)
+        let groups = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])
+        let tab = layout.wrappedValue.tabIDs(in: groups[0])[1]
+        let drop = SplitDrop(source: .tab(tab), target: .group(groups[1], before: nil))
+        holder.send(SplitWorkspaceContract.dropTargetChanged.token, [drop.memberValue], in: runtime)
+        runtime.pump.turn()
+        let preview = try XCTUnwrap(holder.value(SplitWorkspaceContract.preview.token).flatMap(SplitWorkspacePreview.init(memberValue:)))
+        func choices(_ root: SplitWorkspaceNode?) -> [SplitNodeID: [ElementID?]] {
+            var found: [SplitNodeID: [ElementID?]] = [:]
+            func walk(_ node: SplitWorkspaceNode) {
+                switch node {
+                case .group(let group): found[group.node] = [group.tabPicker, group.menuWithTabs]
+                case .branch(let branch): branch.children.forEach { walk($0.content) }
+                }
+            }
+            root.map(walk)
+            return found
+        }
+        let shown = choices(arrangement?.root), previewed = choices(preview.root)
+        XCTAssertEqual(previewed[groups[0]], shown[groups[0]], "the group the tab leaves")
+        XCTAssertEqual(previewed[groups[1]], shown[groups[1]], "and the one it comes to")
+        XCTAssertTrue(previewed.values.allSatisfy { $0.allSatisfy { $0 != nil } }, "each holding tabs has both")
+    }
+
     /// A resize the layout's owner refuses takes the panels back to where the layout keeps them.
     func testAResizeTheOwnerRefusesTakesThePanelsBack() async throws {
         let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))

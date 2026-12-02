@@ -14,6 +14,10 @@ enum SplitPlace: Hashable {
     case tab(SplitTabID)
     case tools(SplitNodeID)
     case menu(SplitNodeID)
+    /// The `…` that lists the group's tabs too, standing where neither they nor their button fit.
+    case menuWithTabs(SplitNodeID)
+    /// The button choosing the tab a group shows, standing where its tabs do not fit.
+    case tabPicker(SplitNodeID)
     case divider(SplitNodeID, after: SplitNodeID)
     case preview
     case picker

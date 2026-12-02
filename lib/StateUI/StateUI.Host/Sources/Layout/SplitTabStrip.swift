@@ -3,26 +3,27 @@
 
 @_spi(Host) import StateUI
 
-/// Which tabs of a group's header stand in the room its tools and menu leave. The tabs keep their order; the selected
-/// tab always stands, taking the place of the last tabs that fit before it, and the menu names every tab.
+/// How a group's header shows its tabs in the room its menu leaves: every tab where all fit; else one button of
+/// them, at its own width where that fits - a platform's button narrowed breaks its words; else none - the panel's
+/// menu lists them.
+/// Design: docs/design/host/workspace.md#a-headers-tabs
 @_spi(Host) public enum SplitTabStrip {
-    /// Whether each tab of `widths` stands in `room`, with `spacing` between neighbors.
-    public static func fit(_ widths: [Double], selected: Int?, room: Double, spacing: Double) -> [Bool] {
-        var shown = Array(repeating: false, count: widths.count)
-        func used() -> Double {
-            let standing = widths.indices.filter { shown[$0] }
-            return standing.reduce(0) { $0 + widths[$1] } + Double(max(0, standing.count - 1)) * spacing
-        }
-        for index in widths.indices {
-            shown[index] = true
-            if used() > room {
-                shown[index] = false
-                break
-            }
-        }
-        guard let selected, widths.indices.contains(selected), !shown[selected] else { return shown }
-        shown[selected] = true
-        while used() > room, let last = widths.indices.last(where: { shown[$0] && $0 != selected }) { shown[last] = false }
-        return shown
+    /// What stands for a group's tabs in its header.
+    public enum Form: Equatable {
+        /// Every tab, in order.
+        case tabs
+        /// The button of the tabs, at its own width.
+        case button
+        /// Nothing: the `…` lists the tabs.
+        case menu
+    }
+
+    /// What stands for tabs `widths` wide with `spacing` between neighbors in `room`, where their button is `button`
+    /// wide.
+    public static func form(_ widths: [Double], button: Double, room: Double, spacing: Double) -> Form {
+        let every = widths.reduce(0, +) + Double(max(0, widths.count - 1)) * spacing
+        if every <= room { return .tabs }
+        if button > 0, button <= room { return .button }
+        return .menu
     }
 }

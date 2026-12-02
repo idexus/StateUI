@@ -11,7 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         followsTheFocus, movesByTheMenu]
+         followsTheFocus, choosesATab, movesByTheMenu]
     }
 
     /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
@@ -232,6 +232,58 @@ extension SplitWorkspaceFamily {
                 s.expect(layout.wrappedValue.activeGroup(for: .content), group, "the panel the focus came into is the active one")
             }
             s.expect(layout.wrappedValue.revision, 3, "one write each time")
+        }
+    }
+
+    /// A panel whose tabs do not all fit its header chooses its tab from their button, standing at a width short of
+    /// both tabs, and from the `…` that lists them at a width short of the button too: each choice is one write.
+    @MainActor
+    private static var choosesATab: ConformanceCase {
+        ConformanceCase("aPanelsTabIsChosenFromItsButtonOrItsMenu", proves: [
+            VerdictSubject(SplitWorkspaceContract.arrangement),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: "MenuItem"),
+            VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self),
+        ]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one, .two])))
+            let width = State(wrappedValue: 240.0)
+            let frames = Received<[Double]>()
+            s.start {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab("A tab named \(tab.item.rawValue)") {
+                            Rectangle().onEvent(ViewContract.presentationFrameChanged) { frames.values.append($0) }
+                        }
+                    }
+                    .width(width.projectedValue).height(200)
+                }
+            }
+            let holder = try s.element(ofType: SplitWorkspaceContract.nodeType)
+            @MainActor func group() -> SplitWorkspaceGroup? {
+                guard case .group(let group)? = holder.value(SplitWorkspaceContract.arrangement.token)
+                    .flatMap(SplitWorkspaceArrangement.init(memberValue:))?.root else { return nil }
+                return group
+            }
+            @MainActor func shown() -> WorkspaceSpecimen? {
+                layout.wrappedValue.selected(in: layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0])
+                    .flatMap { id in layout.wrappedValue.openTabs.first { $0.id == id }?.item }
+            }
+            @MainActor func room() -> Double { frames.values.last.map(ViewFrameReport.size)?.first ?? 0 }
+            s.settle { room() > 200 }
+            s.expect(shown(), .one, "the first tab shows")
+            for (wide, item) in [(240.0, WorkspaceSpecimen.two), (80.0, .one)] {
+                width.wrappedValue = wide
+                s.settle { abs(room() - (wide - 2)) < 8 }
+                let chooser = wide > 100 ? group()?.tabPicker : group()?.menuWithTabs
+                let name = "A tab named \(item.rawValue)"
+                guard let entry = entry(MenuItemContract.nodeType, name, under: holder.children.first { $0.id == chooser }) else {
+                    throw CaseHarness.Missing(id: "the entry \(name) of a panel's choice of tabs")
+                }
+                try s.perform(.activate, on: entry)
+                s.settle { shown() == item }
+                s.expect(shown(), item, "the tab chosen shows")
+            }
+            s.expect(layout.wrappedValue.revision, 2, "one write each")
         }
     }
 

@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The `…` at the end of a group's header: every tab of the group, the panel's tools that are buttons, then the
-/// group's own commands. It stays shown while the header has no room for every tab or tool.
+/// The `…` at the end of a group's header: the panel's tools that are buttons, then the group's own commands - and,
+/// in its twin that stands where neither the tabs nor their button fit, every tab first.
+/// Design: docs/design/host/workspace.md#a-headers-tabs
 struct SplitGroupMenu: View {
     let tabs: [(title: String, selected: Bool, id: SplitTabID)]
     let commands: [(title: String, action: SplitWorkspaceAction)]
@@ -37,8 +38,10 @@ struct SplitGroupMenu: View {
             .style(.panelMenu)
             .showsMenuArrow(false)
             .menu {
-                shown
-                MenuSeparator()
+                if !shown.isEmpty {
+                    shown
+                    MenuSeparator()
+                }
                 mirrored
                 acts
                 if let tabTargets { Menu(words.moveTabTo) { tabTargets } }

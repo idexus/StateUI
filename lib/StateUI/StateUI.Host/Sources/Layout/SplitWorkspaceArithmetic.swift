@@ -127,7 +127,8 @@
         /// strip's width.
         func strip(_ group: SplitWorkspaceGroup, width: Double? = nil) -> Double {
             max(group.header.map { measure($0, width, nil).height } ?? 0,
-                ([group.tools, group.menu, picker] + group.tabs.map { $0 }).map { natural($0).height }.max() ?? 0)
+                ([group.tools, group.menu, group.menuWithTabs, group.tabPicker, picker] + group.tabs.map { $0 })
+                    .map { natural($0).height }.max() ?? 0)
         }
 
         /// What a node stands as: the target a maximization of its own scope fills it with, else itself.
@@ -175,16 +176,16 @@
             }
         }
 
-        /// The tabs from the strip's start, the tools and the menu at its end. The menu always stands and names every
-        /// tab and tool; the selected tab stands next, then the other tabs, and the tools only where every tab fits.
+        /// The tabs from the strip's start, the tools and the menu at its end. The menu always stands; every tab
+        /// stands where all fit, else their button, else none and the menu stands as its twin listing them. The tools
+        /// stand only beside every tab, where they fit too: the menu names them.
+        /// Design: docs/design/host/workspace.md#a-headers-tabs
         func placeHeader(_ group: SplitWorkspaceGroup, in strip: Rect, direction: LayoutDirection,
                          into result: inout SplitWorkspacePlacement) {
             func at(_ x: Double, _ width: Double) -> Rect {
                 direction.places(Rect(x: strip.x + x, y: strip.y, width: width, height: strip.height), in: strip)
             }
             let menu = natural(group.menu).width, tools = natural(group.tools).width
-            if let place = group.menu { result.places[place] = at(max(0, strip.width - menu), min(menu, strip.width)) }
-            let widths = group.tabs.map { natural($0).width }
             let room = max(0, strip.width - menu - Self.spacing)
             var start = 0.0
             if let picker {
@@ -192,18 +193,30 @@
                 result.places[picker] = at(0, width)
                 start = min(room, width + Self.spacing)
             }
-            let shown = SplitTabStrip.fit(widths, selected: group.selected, room: room - start, spacing: Self.spacing)
+            let widths = group.tabs.map { natural($0).width }
+            let button = natural(group.tabPicker).width
+            let form = SplitTabStrip.form(widths, button: button, room: room - start, spacing: Self.spacing)
+            let shownMenu = form == .menu ? group.menuWithTabs ?? group.menu : group.menu
+            if let place = shownMenu { result.places[place] = at(max(0, strip.width - menu), min(menu, strip.width)) }
             var x = start
-            for (index, tab) in group.tabs.enumerated() where shown[index] {
-                result.places[tab] = at(x, min(widths[index], max(0, room - x)))
-                x += widths[index] + Self.spacing
+            switch form {
+            case .tabs:
+                for (index, tab) in group.tabs.enumerated() {
+                    result.places[tab] = at(x, widths[index])
+                    x += widths[index] + Self.spacing
+                }
+            case .button:
+                if let place = group.tabPicker { result.places[place] = at(start, button) }
+            case .menu:
+                break
             }
             var words = room
-            if let place = group.tools, tools > 0, !shown.contains(false), x + tools <= room {
+            if form == .tabs, let place = group.tools, tools > 0, x + tools <= room {
                 result.places[place] = at(room - tools, tools)
                 words = room - tools - Self.spacing
             }
-            // The strip's own place is where its tabs stand, under them; the tools and the menu stand beside it.
+            // The strip's own place is where its tabs or their button stand, under them; the tools and the menu stand
+            // beside it.
             if let header = group.header { result.places[header] = at(start, max(0, words - start)) }
         }
 

@@ -61,6 +61,25 @@ a single group keeps its minimums and reports the larger extent. A slot's
 bounds are lengths along its branch: across the branch only its content's
 minimum counts.
 
+## A header's tabs
+
+A header stands its tabs from its start and its `…` menu at its end. Every
+tab stands where all of them fit in the room the menu leaves; else one
+button of them stands in their place - the shown tab's name and picture,
+choosing among every tab - at its own width where that fits, never
+narrowed: a platform's button given less than its words breaks them over
+lines; else neither stands, and the menu stands as its twin that lists the
+tabs first. The plain menu lists none:
+what the header shows is never named twice. The tools stand only beside
+every tab, where they fit too, and the menu names those that are buttons.
+As the room narrows the header gives up its tools, then its tabs for their
+button, then the button for the twin - in that order, never back; the
+decision is `SplitTabStrip.form`, the host layer's, the menus and the button
+places of the core, which every host places as any other. A tab stands to
+be carried only where every tab does: beside the button, the `…` menu's
+Move tab to carries it, and the strip under the button still carries the
+whole group and takes a drop at its end.
+
 ## Adjusting a branch
 
 A divider belongs to one branch. A drag previews the branch's sizing in the
