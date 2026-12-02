@@ -60,7 +60,10 @@ for - a tab selected, the sidebar shown:
   destructive one excepted, stand
   in the color written for what stands on the bars, else white on a dark
   band and black on a light one ([words on a painted
-  band](../../host/layout.md#words-on-a-painted-band)); the chrome takes the
+  band](../../host/layout.md#words-on-a-painted-band)); an action out of
+  reach keeps the theme's dimmed words instead - a color written on its button
+  would cover the template's disabled state again at every painting of the
+  bar, which the chrome does on every pass; the chrome takes the
   dark theme on a dark band and the light one on a light band, for its
   buttons and a pointer over an action; an action behind "more" keeps the
   menu's colors on the menu's background, and the window's own caption

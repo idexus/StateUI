@@ -804,8 +804,10 @@ extern "C" void stateui_winui_split_measure_pane_again(StateUIObjectRef handle) 
 }
 
 void stateui::paintActions(ActionEdges const &edges, media::Brush const &foreground) {
+    // One that cannot be chosen keeps the theme's look of that: a color written over it would stand in its place at
+    // every painting of the bar.
     auto paint = [&](controls::Control const &control) {
-        if (foreground) control.Foreground(foreground);
+        if (foreground && control.IsEnabled()) control.Foreground(foreground);
         else control.ClearValue(controls::Control::ForegroundProperty());
     };
     for (auto const &actions : {edges.leading, edges.trailing}) {

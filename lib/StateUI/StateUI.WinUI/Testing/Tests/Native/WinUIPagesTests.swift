@@ -557,6 +557,72 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// An action that cannot be chosen fades its words on a bar the application paints, as on WinUI's own: its words
+    /// stand in another color than an action's that can be chosen - alone on the bar, or on a group's capsule.
+    func testADisabledActionsWordsFadeOnAPaintedBar() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    TitledPage(title: "Notes", actions: [ToolbarButton("Keep"), ToolbarButton("Restore").isEnabled(false)])
+                } destination: { _ in Text("Pushed") }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+            }
+            let bar = try XCTUnwrap(host.window).titleBar
+            host.settle { Self.words(bar, "actions") == "|Keep;!Restore|" }
+            let (chosen, faded) = (Self.words(bar, "action 0 wordsColor"), Self.words(bar, "action 1 wordsColor"))
+            XCTAssertFalse(chosen.isEmpty, "words read")
+            XCTAssertNotEqual(faded, chosen, "faded: \(faded) beside \(chosen)")
+
+            let grouped = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        ToolbarGroup {
+                            ToolbarButton("Keep")
+                            ToolbarButton("Restore").isEnabled(false)
+                        }
+                    }
+                } destination: { _ in Text("Pushed") }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+            }
+            let capsule = try XCTUnwrap(grouped.window).titleBar
+            grouped.settle { !Self.words(capsule, "action 1 wordsColor").isEmpty }
+            let (inGroup, fadedInGroup) = (
+                Self.words(capsule, "action 0 wordsColor"), Self.words(capsule, "action 1 wordsColor"))
+            XCTAssertEqual(Self.words(capsule, "action 1 capsule"), "on 2", "the two on one capsule")
+            XCTAssertNotEqual(fadedInGroup, inGroup, "faded on a capsule: \(fadedInGroup) beside \(inGroup)")
+            // An action that could be chosen and no longer can fades as one made so.
+            let enabled = State(wrappedValue: true)
+            let title = State(wrappedValue: "Notes")
+            let turning = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle(title.wrappedValue).toolbar {
+                        ToolbarGroup {
+                            ToolbarButton("Keep")
+                            ToolbarButton("Restore").isEnabled(enabled.wrappedValue)
+                        }
+                    }
+                } destination: { _ in Text("Pushed") }
+                    .barBackground(Material(light: nil, dark: nil))
+                    .barForegroundColor(Color(light: Color(hex: 0x1B1A22), dark: Color(hex: 0xF4F2FA)))
+            }
+            let turned = try XCTUnwrap(turning.window).titleBar
+            turning.settle { !Self.words(turned, "action 1 wordsColor").isEmpty }
+            let before = Self.words(turned, "action 1 wordsColor")
+            enabled.wrappedValue = false
+            turning.settle { Self.words(turned, "actions").contains("!Restore") }
+            turning.settle { Self.words(turned, "action 1 wordsColor") != Self.words(turned, "action 0 wordsColor") }
+            let after = (Self.words(turned, "action 0 wordsColor"), Self.words(turned, "action 1 wordsColor"))
+            XCTAssertEqual(before, after.0, "the same color while it could be chosen")
+            XCTAssertNotEqual(after.1, after.0, "faded once it cannot be: \(after.1) beside \(after.0)")
+
+            // The bar painted again with its actions as they were - its title changed - keeps the faded one faded.
+            title.wrappedValue = "Notes again"
+            for _ in 0..<30 { turning.step() }
+            let repainted = (Self.words(turned, "action 0 wordsColor"), Self.words(turned, "action 1 wordsColor"))
+            XCTAssertNotEqual(repainted.1, repainted.0, "still faded: \(repainted.1) beside \(repainted.0), was \(after)")
+        }
+    }
+
     /// An action that cannot be chosen fades its picture as its words fade: WinUI fades a glyph with the words, and
     /// leaves a picture of the application's own as drawn.
     func testADisabledActionsPictureFadesAsItsWords() throws {

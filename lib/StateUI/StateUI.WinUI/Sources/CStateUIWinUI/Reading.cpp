@@ -459,7 +459,7 @@ namespace {
             // no fill - its own themes name its rest ground -; how it stands on the bar (its own and its holder's
             // vertical alignment); its words' size; and how tall its picture is drawn.
             if (held == "capsule" || held == "hover" || held == "subtle" || held == "standing" || held == "wordsSize"
-                || held == "pictureHeight") {
+                || held == "pictureHeight" || held == "wordsColor") {
                 auto [control, holding] = composed(command);
                 if (!control) return std::nullopt;
                 if (held == "capsule") {
@@ -470,10 +470,12 @@ namespace {
                 if (held == "standing")
                     return number(static_cast<int32_t>(control.VerticalAlignment())) + ","
                         + number(static_cast<int32_t>(holding));
-                if (held == "wordsSize" || held == "pictureHeight") {
+                if (held == "wordsSize" || held == "pictureHeight" || held == "wordsColor") {
                     for (auto const &child : control.Content().as<controls::StackPanel>().Children()) {
                         auto words = child.try_as<controls::TextBlock>();
                         if (words && held == "wordsSize") return number(words.FontSize());
+                        // The color its words draw in, as its template's state leaves them.
+                        if (words && held == "wordsColor") return color(words.Foreground());
                         auto picture = child.try_as<controls::IconElement>();
                         if (picture && held == "pictureHeight") return number(picture.ActualHeight());
                     }
