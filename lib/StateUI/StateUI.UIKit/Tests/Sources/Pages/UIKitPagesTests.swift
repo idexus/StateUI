@@ -141,7 +141,15 @@ final class UIKitPagesTests: XCTestCase {
         let host = UIKitRuntime.running { Text("Words at the top") }
         defer { host.finish() }
         let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
-        host.settle { words.window != nil && words.bounds.width > 0 }
+        let page = try XCTUnwrap(
+            (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement)?.controller)
+        // UIKit tells a page standing in a window already shown its corner's safe area a pass or two after its first
+        // layout: the page is laid out again then, and that is what is read.
+        func clearance(of view: UIView) -> CGFloat { view.edgeInsets(for: .safeArea(cornerAdaptation: .vertical)).top }
+        host.settle {
+            guard let window = words.window, words.bounds.width > 0 else { return false }
+            return clearance(of: page.view) == clearance(of: window)
+        }
         let window = try XCTUnwrap(words.window)
         let clear = window.edgeInsets(for: .safeArea(cornerAdaptation: .vertical))
 
