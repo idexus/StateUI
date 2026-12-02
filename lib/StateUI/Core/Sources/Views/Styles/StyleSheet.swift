@@ -96,6 +96,9 @@ public struct StyleSheet {
     /// where it asks by a key of the library's controls with nothing filed
     /// under it, the one for a value it holds - a button's role, a picker's
     /// presentation - or else the one every control of its type gets.
+    /// A sheet filing nothing: what the library's own keys ask for alone.
+    @MainActor static let empty = StyleSheet {}
+
     @MainActor
     func style(for node: Node) -> AnyStyle? {
         let key = node.properties[StyledElementContract.style.token]?.name
@@ -147,7 +150,8 @@ public struct StyleSheet {
 /// Design: docs/design/views/styles.md#applying-a-style
 @MainActor
 func styled(_ node: Node, with sheet: StyleSheet?) -> Node {
-    let style = sheet?.style(for: node)
+    // An application that files no sheet still has the library's own for the keys its views ask by.
+    let style = (sheet ?? StyleSheet.empty).style(for: node)
 
     // Asked first: assigning nil to a missing key still copies the storage.
     guard style != nil || node.properties[StyledElementContract.style.token] != nil else { return node }

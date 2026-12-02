@@ -322,7 +322,7 @@ final class SplitWorkspaceTests: XCTestCase {
     /// the application wears does not reach them.
     func testAPanelAndItsTabsWearTheirKeysStyles() throws {
         let state = State(F.studio())
-        func parts(_ sheet: StyleSheet) throws -> (panel: HostPatch, shown: HostPatch, other: HostPatch) {
+        func parts(_ sheet: StyleSheet?) throws -> (panel: HostPatch, shown: HostPatch, other: HostPatch) {
             let holder = try surface(in: Renders().render(ZStack {
                 SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
             }.node, styles: sheet))
@@ -335,6 +335,11 @@ final class SplitWorkspaceTests: XCTestCase {
             return (try child(try XCTUnwrap(group.frame)), try child(group.tabs[selected]), try child(group.tabs[other]))
         }
         func words(_ tab: HostPatch) -> HostPatch? { tab.subtree.first { $0.type == TextContract.nodeType } }
+
+        let unstyled = try parts(nil)
+        XCTAssertEqual(unstyled.panel.properties[BorderElementContract.lineWidth.token], .number(1),
+                       "the library's panel where the application files no sheet")
+        XCTAssertEqual(unstyled.other.properties["background"], Color.transparent.memberValue, "and its tabs")
 
         let plain = try parts(StyleSheet { Style<Text>().fontSize(40); Style<Stack>().background(.red) })
         XCTAssertEqual(plain.panel.properties[BorderElementContract.lineWidth.token], .number(1), "the library's panel")

@@ -152,4 +152,4 @@ StyledElement 5
 SplitView 12
 DividedElement 2
 SplitDivider 3
-SplitWorkspace 9
+SplitWorkspace 10

@@ -445,6 +445,34 @@ final class AppKitSplitWorkspaceTests: XCTestCase {
         return try XCTUnwrap(found)
     }
 
+    /// A tab wears the library's styles where the application files no sheet, and a tab left for another loses the
+    /// ground its shown style gave it once the change has run its course.
+    func testATabLeftForAnotherLosesItsShownGround() throws {
+        let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
+        let host = running(layout, texts: texts, reducesMotion: false)
+        defer { host.finish() }
+        let surface = try arrange(host)
+        let docs = layout.wrappedValue.groups(in: layout.wrappedValue.regions[0])[0]
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("workspace")))
+        func ground(_ id: ElementID) -> Int {
+            guard case .color(_, _, _, let alpha)? = owner.children.first(where: { $0.id == id })?.value(.background)
+            else { return 0 }
+            return Int(alpha)
+        }
+        let first = try groupPlaces(host, docs).tabs[0]
+        XCTAssertGreaterThan(ground(first), 0, "the shown tab on its ground")
+
+        let second = try XCTUnwrap(layout.wrappedValue.tabs(in: docs).last?.id)
+        try layout.wrappedValue.select(second)
+        for _ in 0..<120 {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            host.runtime.pump.turn()
+            host.displayFrameForTesting()
+            surface.layoutSubtreeIfNeeded()
+        }
+        XCTAssertEqual(ground(try groupPlaces(host, docs).tabs[0]), 0, "the tab left for another stands plain")
+    }
+
     func testANarrowRoomShowsTheActivePanelAloneWithItsPickerAndResizingWritesNothing() throws {
         let layout = State(wrappedValue: Self.studio()), texts = State(wrappedValue: ["A", "B"])
         var writes = 0
