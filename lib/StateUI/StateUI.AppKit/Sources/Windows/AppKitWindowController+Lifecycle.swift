@@ -37,14 +37,6 @@ extension AppKitWindowController: NSWindowDelegate {
         state.encode(keptWindow.text as NSString, forKey: AppKitWindowRestorer.keptWindowKey)
     }
 
-    /// In full screen the bars hide until the pointer comes to the screen's top, so the window's ground runs to the top
-    /// as it does in a window rather than under the system's full-screen bar.
-    /// Design: docs/design/platforms/appkit/runtime.md#full-screen
-    func window(_ window: NSWindow, willUseFullScreenPresentationOptions proposedOptions: NSApplication.PresentationOptions = [])
-        -> NSApplication.PresentationOptions {
-        proposedOptions.union([.fullScreen, .autoHideToolbar, .autoHideMenuBar])
-    }
-
     func windowDidBecomeKey(_ notification: Notification) {
         isKey = true
         host?.windowBecameKey(self)

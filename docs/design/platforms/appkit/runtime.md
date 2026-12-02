@@ -130,17 +130,6 @@ pane paints its part of the same band, its gradient laid across the window's
 width, so the band under a floating sidebar's glass and the detail's run on
 into one another.
 
-## Full screen
-
-In full screen AppKit moves the toolbar into a window of its own across the
-screen's top, on the system's full-screen ground, under which the window's
-own ground - its color, its material and its tint, the page's band - no
-longer stands. The window's delegate therefore asks the bars to hide in full
-screen (`window(_:willUseFullScreenPresentationOptions:)`: `.fullScreen`,
-`.autoHideToolbar`, `.autoHideMenuBar`): the window's ground runs to the
-screen's top as it does in a window, and the toolbar slides in over it with
-the menu bar when the pointer comes to the top.
-
 ## The toolbar
 
 A window's toolbar holds the chrome its arrangement composes - over a split
