@@ -157,12 +157,14 @@ enum AppStyles {
             // platform's glass, or the gallery's own box where it draws them -
             // edged by a hairline, so the light theme's glass on a light panel
             // still reads, in the platform's words color; every other tab plain
-            // in the same shape; every tab's words and picture a little smaller.
+            // in the same shape, filled plainly under the pointer; every tab's
+            // words and picture a little smaller.
             Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
             Style<Stack>(.panelTab)
                 .padding(horizontal: 10, vertical: 4)
                 .background(.transparent)
                 .shape(Self.tabShape)
+                .controlState(.hovered) { $0.background(Palette.hovered) }
             Style<Stack>(.panelSelectedTab)
                 .padding(horizontal: 10, vertical: 4)
                 .background(barsInOwnLook ? Material.color(Palette.barItem) : Material.glass(.regular))
