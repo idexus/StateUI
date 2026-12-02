@@ -13150,18 +13150,20 @@ enum Listings {
             private static let longest = 2048
         }
 
-        /// The divider's capsule: light green while dragged, gray at rest.
+        /// The divider's capsule: light green while dragged, gray at rest, long and in the accent color where a carried
+        /// tab would stand between its panels.
         struct StudioGrip: View {
             let grip: SplitDividerContext
 
             var body: some View {
                 let vertical = grip.orientation == .vertical
                 let resting: Color = grip.isHovered ? .lightGray : .gray
+                let length: Double = grip.isDropTarget ? 64 : 24
                 Capsule()
-                    .fill(grip.isResizing ? Color(hex: 0x90EE90) : resting)
-                    .width(vertical ? 3 : 24)
-                    .height(vertical ? 24 : 3)
-                    .opacity(grip.isRevealed ? 1 : 0)
+                    .fill(grip.isDropTarget ? .accent : grip.isResizing ? Color(hex: 0x90EE90) : resting)
+                    .width(vertical ? 3 : length)
+                    .height(vertical ? length : 3)
+                    .opacity(grip.isRevealed || grip.isDropTarget ? 1 : 0)
             }
         }
 

@@ -207,18 +207,20 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         private static let longest = 2048
     }
 
-    /// The divider's capsule: light green while dragged, gray at rest.
+    /// The divider's capsule: light green while dragged, gray at rest, long and in the accent color where a carried
+    /// tab would stand between its panels.
     struct StudioGrip: View {
         let grip: SplitDividerContext
 
         var body: some View {
             let vertical = grip.orientation == .vertical
             let resting: Color = grip.isHovered ? .lightGray : .gray
+            let length: Double = grip.isDropTarget ? 64 : 24
             Capsule()
-                .fill(grip.isResizing ? Color(hex: 0x90EE90) : resting)
-                .width(vertical ? 3 : 24)
-                .height(vertical ? 24 : 3)
-                .opacity(grip.isRevealed ? 1 : 0)
+                .fill(grip.isDropTarget ? .accent : grip.isResizing ? Color(hex: 0x90EE90) : resting)
+                .width(vertical ? 3 : length)
+                .height(vertical ? length : 3)
+                .opacity(grip.isRevealed || grip.isDropTarget ? 1 : 0)
         }
     }
 
@@ -383,6 +385,6 @@ struct StudioDomainSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. Closing a note with words not yet saved asks whether to save them. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them here. Keep layout remembers the panels, tabs and sizes; Restore layout brings them back as kept, a tab closed since included.")
+        Text("Each panel has its own tabs and tools. A tool tab can go to any side panel but not to the editors; while you carry a tab, the panel it would land in lights up, and so does a divider it would stand at. Moving a divider resizes only the two panels beside it. A tall window shows two panels of the same eight tabs; Maximize fills the panel's region, or the whole workspace where no region is marked. A room too small for every panel shows one, with a choice of panels before its tabs. Closing a note with words not yet saved asks whether to save them. Open separately opens a note, or a panel's notes in their order, in a window of its own - its own tabs over the same words - or, where no window opens beside this one, shows them here. Keep layout remembers the panels, tabs and sizes; Restore layout brings them back as kept, a tab closed since included.")
     }
 }
