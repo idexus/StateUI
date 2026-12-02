@@ -94,23 +94,6 @@ final class SplitLayoutAdjustmentTests: XCTestCase {
         XCTAssertNil(layout.slack[branch.id])
     }
 
-    func testEqualizingARegionBranchUsesTheSameSlots() throws {
-        var layout = F.Layout(regions: .columns(
-            .region("docs", title: "Documents", accepting: .document, content: .group([.document(1)]))
-                .size(.proportional(3)),
-            .region("side", title: "Side", accepting: .tool, content: .group([.tool(1)]))
-        ))
-        let root = layout.skeletonRoot
-        guard case let .branch(_, children)? = layout.skeleton[root] else { return XCTFail("Expected a skeleton branch") }
-        let revision = layout.revision
-        try layout.equalize(root)
-        XCTAssertEqual(layout.sizes[children[0]]?.adjusted, .fill)
-        XCTAssertEqual(layout.revision, revision + 1)
-        try layout.resetSize(root)
-        XCTAssertNil(layout.sizes[children[0]]?.adjusted)
-        XCTAssertEqual(layout.revision, revision + 2)
-    }
-
     func testABindingPublishesOneUserWriteForAnAcceptedAdjustmentAndNoneOtherwise() throws {
         let initial = F.studio(), state = State(initial)
         var writes: [F.Layout] = []

@@ -53,7 +53,7 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
 
     private init(_ preset: SplitPreset<SplitRegionPreset<Item>>) {
         var seeds: [(id: SplitRegionID, region: SplitRegionPreset<Item>, path: String)] = []
-        let regionTree = preset.mapLeaves(at: "regions") { region, path in
+        let arrangement = preset.mapLeaves(at: "regions") { region, path in
             let id = SplitRegionID(rawValue: UInt64(seeds.count) + 1)
             seeds.append((id, region, path))
             return id
@@ -69,7 +69,7 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
             regionDomains[id] = region.domain
             roots[id] = materialize(region.groups, accepting: region.domain, at: region.key.map { "\(path).\($0)" } ?? path)
         }
-        skeletonRoot = materialize(regionTree)
+        skeletonRoot = materialize(arrangement)
     }
 
     /// The region declared with this key, if the tree shown holds it.

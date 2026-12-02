@@ -896,6 +896,8 @@ swift.conformance SplitRegionID: Swift.Encodable
 swift.conformance SplitRegionID: Swift.Equatable
 swift.conformance SplitRegionID: Swift.Hashable
 swift.conformance SplitRegionID: Swift.Sendable
+swift.conformance SplitRegionTreeView: Swift.Equatable
+swift.conformance SplitRegionTreeView: Swift.Sendable
 swift.conformance SplitSize.Adjusted: Swift.Decodable
 swift.conformance SplitSize.Adjusted: Swift.Encodable
 swift.conformance SplitSize.Adjusted: Swift.Equatable
@@ -1337,6 +1339,7 @@ swift.enum SplitDividerContract: enum SplitDividerContract
 swift.enum SplitDividerStyle: enum SplitDividerStyle
 swift.enum SplitEdge: enum SplitEdge
 swift.enum SplitEditError: enum SplitEditError
+swift.enum SplitRegionTreeView: indirect enum SplitRegionTreeView
 swift.enum SplitSource: enum SplitSource
 swift.enum SplitTarget: enum SplitTarget
 swift.enum SplitTreeView: indirect enum SplitTreeView
@@ -1691,6 +1694,8 @@ swift.enum.case SplitEditError.staleTarget: case staleTarget
 swift.enum.case SplitEditError.tooDeep: case tooDeep
 swift.enum.case SplitEditError.unknownResource: case unknownResource
 swift.enum.case SplitEditError.unsupportedTarget: case unsupportedTarget
+swift.enum.case SplitRegionTreeView.branch(_:_:_:): case branch(SplitNodeID, Orientation, [SplitRegionTreeView])
+swift.enum.case SplitRegionTreeView.region(_:): case region(SplitRegionID)
 swift.enum.case SplitSource.node(_:): case node(SplitNodeID)
 swift.enum.case SplitSource.tab(_:): case tab(SplitTabID)
 swift.enum.case SplitTarget.between(split:first:second:): case between(split: SplitNodeID, first: SplitNodeID, second: SplitNodeID)
@@ -13576,6 +13581,7 @@ swift.property SplitGroupContext.selected: let selected: SplitTabContext<Item>?
 swift.property SplitItem.splitDomain: var splitDomain: Self.Domain { get }
 swift.property SplitItem.splitDomain: var splitDomain: SplitDefaultDomain { get } in extension where Self.Domain == SplitDefaultDomain
 swift.property SplitLayout.openTabs: var openTabs: [SplitTabContext<Item>] { get }
+swift.property SplitLayout.regionTree: var regionTree: SplitRegionTreeView { get }
 swift.property SplitLayout.regions: var regions: [SplitRegionID] { get }
 swift.property SplitLayout.revision: var revision: UInt64 { get }
 swift.property SplitLayout.variant: var variant: SplitVariant { get }

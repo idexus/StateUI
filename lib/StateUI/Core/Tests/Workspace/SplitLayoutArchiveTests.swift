@@ -507,6 +507,53 @@ final class SplitLayoutArchiveTests: XCTestCase {
         XCTAssertGreaterThan(written, 150, "the rounds edited")
     }
 
+    /// The regions' tree is its arrangement's: no edit changes it, a turn shows the other one's, and an archive comes
+    /// back onto the same. Its regions are `regions` in their order; its branches are no region's own, and
+    /// `resetSize(_:)` takes each.
+    func testEveryEditKeepsEachArrangementsRegionTree() throws {
+        func regions(_ tree: SplitRegionTreeView) -> [SplitRegionID] {
+            switch tree {
+            case .region(let region): [region]
+            case let .branch(_, _, children): children.flatMap(regions)
+            }
+        }
+        func branches(_ tree: SplitRegionTreeView) -> [SplitNodeID] {
+            guard case let .branch(id, _, children) = tree else { return [] }
+            return [id] + children.flatMap(branches)
+        }
+        func nodes(_ tree: SplitTreeView) -> [SplitNodeID] {
+            switch tree {
+            case .group(let id): [id]
+            case let .branch(id, _, children): [id] + children.flatMap(nodes)
+            }
+        }
+        let declared = Self.studio(notes: true)
+        var turned = declared
+        turned.show(.portrait)
+        let trees = [SplitVariant.landscape: declared.regionTree, .portrait: turned.regionTree]
+        XCTAssertNotEqual(trees[.landscape], trees[.portrait])
+        var random = SplitMix(seed: 0x5245_4754)
+        for round in 0..<30 {
+            var layout = declared
+            var done: [String] = []
+            for _ in 0..<Int.random(in: 1...24, using: &random) {
+                done.append(edit(&layout, &random))
+                let tree = layout.regionTree, context = "round \(round) after \(done)"
+                XCTAssertEqual(tree, trees[layout.variant], context)
+                XCTAssertEqual(regions(tree), layout.regions, context)
+                let inRegions = Set(layout.regions.compactMap(layout.tree(in:)).flatMap(nodes))
+                for branch in branches(tree) {
+                    XCTAssertFalse(inRegions.contains(branch), context)
+                    var reset = layout
+                    XCTAssertNoThrow(try reset.resetSize(branch), context)
+                }
+                var fresh = declared
+                try fresh.unarchive(layout.archive())
+                XCTAssertEqual(fresh.regionTree, trees[fresh.variant], context)
+            }
+        }
+    }
+
     /// Restoring keeps the group last active in every domain, not the first of a domain the user had left.
     func testRestoringKeepsTheLastActiveGroupOfEveryDomain() throws {
         var layout = Self.studio()

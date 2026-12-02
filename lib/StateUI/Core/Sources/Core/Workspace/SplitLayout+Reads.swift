@@ -39,6 +39,17 @@ extension SplitLayout {
         return tree(under: root)
     }
 
+    /// The regions shown and the branches between them. No edit changes it; each arrangement has its own.
+    public var regionTree: SplitRegionTreeView { regionTree(under: skeletonRoot) }
+
+    private func regionTree(under id: SplitNodeID) -> SplitRegionTreeView {
+        switch skeleton[id] {
+        case .region(let region): return .region(region)
+        case let .branch(axis, children): return .branch(id, axis, children.map { regionTree(under: $0) })
+        case nil: preconditionFailure("Workspace region arrangement refers to an unknown slot.")
+        }
+    }
+
     private func tree(under id: SplitNodeID) -> SplitTreeView {
         switch nodes[id] {
         case .group: return .group(id)

@@ -92,12 +92,14 @@ extension SplitLayout {
         try apply { try $0.remove(source) }
     }
 
-    /// Gives the adjustable children of a branch equal shares, preserving their limits and any fixed slots.
+    /// Gives the adjustable children of a branch equal shares, preserving their limits and any fixed slots. The
+    /// branch is a region's own, from `tree(in:)`, or one between regions, from `regionTree`.
     public mutating func equalize(_ split: SplitNodeID) throws {
         try apply { try $0.adjustChildren(of: split, equalizing: true) }
     }
 
-    /// Restores the child slots of a branch to their declared lengths.
+    /// Restores the child slots of a branch to their declared lengths. The branch is a region's own, from
+    /// `tree(in:)`, or one between regions, from `regionTree`.
     public mutating func resetSize(_ split: SplitNodeID) throws {
         try apply { try $0.adjustChildren(of: split, equalizing: false) }
     }

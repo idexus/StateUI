@@ -455,7 +455,7 @@ func reopened(from kept: SplitLayoutArchive<Page>) -> SplitLayout<Page> {
 
 | Address | What it identifies |
 | --- | --- |
-| `SplitRegionID` | A fixed region in the workspace. `regions` returns regions in declaration order. |
+| `SplitRegionID` | A fixed region in the workspace. `regions` returns regions in declaration order. `regionTree` returns a `SplitRegionTreeView` snapshot of the regions shown and the branches between them. |
 | `SplitNodeID` | A group or branch. `tree(in:)` returns a `SplitTreeView` snapshot with those IDs, each branch's orientation and ordered children. |
 | `SplitTabID` | One opening. `tabs(in:)` returns its group's tabs in display order. `openTabs` returns `SplitTabContext` values in opening order. |
 | `SplitSource` | A single tab or an entire node. |
@@ -470,7 +470,31 @@ tabs into another, or dock a whole branch at an edge or boundary. A region
 edge divides the whole remaining region. A boundary must still have the
 specified neighboring children in the specified order. `equalize(_:)` assigns
 equal shares to the adjustable children of one branch. `resetSize(_:)`
-restores their declarations.
+restores their declarations. Either takes a region's own branch, from
+`tree(in:)`, or a branch between regions, from `regionTree`. No edit changes
+`regionTree`; each arrangement has its own.
+
+```swift
+@MainActor
+func resetSizes<Item: SplitItem>(of layout: inout SplitLayout<Item>) {
+    var branches: [SplitNodeID] = []
+    func betweenRegions(_ tree: SplitRegionTreeView) {
+        guard case let .branch(id, _, children) = tree else { return }
+        branches.append(id)
+        children.forEach(betweenRegions)
+    }
+    func inRegion(_ tree: SplitTreeView) {
+        guard case let .branch(id, _, children) = tree else { return }
+        branches.append(id)
+        children.forEach(inRegion)
+    }
+    betweenRegions(layout.regionTree)
+    layout.regions.compactMap(layout.tree(in:)).forEach(inRegion)
+    var edited = layout
+    for branch in branches { try? edited.resetSize(branch) }
+    if edited.revision != layout.revision { layout = edited }
+}
+```
 
 `select(_:)` activates the selected tab's group. `activate(_:)` also accepts
 empty groups. The keyboard's focus coming into a panel's content activates

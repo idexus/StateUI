@@ -8,6 +8,80 @@ import XCTest
 final class SplitLayoutTests: XCTestCase {
     private typealias F = SplitLayoutFixture
     private enum File: SplitItem { case readme, todo }
+    private enum Pane: String, SplitItem, Codable { case files, readme, log }
+
+    /// The files beside the editor over the log, the files declared three times as wide.
+    private static func panes() -> SplitLayout<Pane> {
+        SplitLayout(regions: .columns(
+            .region("files", title: "Files", accepting: .content, content: .group([.files])).size(.proportional(3)),
+            .rows(
+                .region("editor", title: "Editor", accepting: .content, content: .group([.readme])),
+                .region("log", title: "Log", accepting: .content, content: .group([.log]))
+            )
+        ))
+    }
+
+    func testTheRegionTreeNamesTheRegionsShownAndTheBranchesBetweenThem() throws {
+        let layout = Self.panes()
+        let files = try XCTUnwrap(layout.region(named: "files")), editor = try XCTUnwrap(layout.region(named: "editor"))
+        let log = try XCTUnwrap(layout.region(named: "log"))
+        guard case let .branch(outer, _, children) = layout.regionTree, children.count == 2,
+              case let .branch(inner, _, _) = children[1] else { return XCTFail("\(layout.regionTree)") }
+        XCTAssertEqual(layout.regionTree, .branch(outer, .horizontal, [
+            .region(files), .branch(inner, .vertical, [.region(editor), .region(log)]),
+        ]))
+        let single = SplitLayout<File>(.rows(.group([.readme]), .group([.todo])))
+        XCTAssertEqual(single.regionTree, .region(single.regions[0]), "one region, no branch around it")
+    }
+
+    func testTheSizeVerbsTakeABranchBetweenRegions() throws {
+        var layout = Self.panes()
+        guard case let .branch(outer, _, _) = layout.regionTree else { return XCTFail("\(layout.regionTree)") }
+        let revision = layout.revision
+        try layout.equalize(outer)
+        XCTAssertEqual(layout.revision, revision + 1)
+        XCTAssertEqual(layout.archive().arrangements[0].regionSizes.map(\.regions), [["files"]],
+                       "the files' three shares made one")
+        try layout.resetSize(outer)
+        XCTAssertEqual(layout.revision, revision + 2)
+        XCTAssertEqual(layout.archive().arrangements[0].regionSizes, [], "the declaration again")
+        try layout.resetSize(outer)
+        XCTAssertEqual(layout.revision, revision + 2, "nothing left to reset")
+    }
+
+    /// A branch between regions holds no group and no tab: every other verb refuses it and changes nothing, and
+    /// every read answers nothing of it.
+    func testEveryOtherVerbRefusesABranchBetweenRegions() throws {
+        let layout = Self.panes()
+        guard case let .branch(outer, _, children) = layout.regionTree, children.count == 2,
+              case let .branch(inner, _, _) = children[1] else { return XCTFail("\(layout.regionTree)") }
+        let editor = try XCTUnwrap(layout.region(named: "editor"))
+        let group = layout.groups(in: editor)[0], tab = layout.tabs(in: group)[0].id
+        for branch in [outer, inner] {
+            let edits: [(String, (inout SplitLayout<Pane>) throws -> Void)] = [
+                ("close it", { try $0.close(.node(branch)) }),
+                ("move it into a group", { try $0.move(.node(branch), to: .group(group)) }),
+                ("move it to a region's edge", { try $0.move(.node(branch), to: .regionEdge(editor, .end)) }),
+                ("move a tab into it", { try $0.move(.tab(tab), to: .group(branch)) }),
+                ("move a tab beside it", { try $0.move(.tab(tab), to: .edge(of: branch, .end)) }),
+                ("move a tab between its children", { try $0.move(.tab(tab), to: .between(split: branch, first: inner, second: inner)) }),
+                ("open in it", { try $0.open(.readme, at: .group(branch)) }),
+                ("open beside it", { try $0.open(.readme, at: .edge(of: branch, .start)) }),
+                ("split it", { try $0.split(branch, toward: .end) }),
+                ("activate it", { try $0.activate(branch) }),
+                ("maximize it", { try $0.maximize(branch) }),
+                ("restore it", { try $0.restore(branch) }),
+            ]
+            for (name, edit) in edits {
+                var edited = layout
+                XCTAssertThrowsError(try edit(&edited), name)
+                XCTAssertEqual(edited, layout, name)
+            }
+            XCTAssertEqual(layout.tabs(in: branch).map(\.id), [])
+            XCTAssertNil(layout.selected(in: branch))
+            XCTAssertFalse(layout.isMaximized(branch))
+        }
+    }
 
     func testHomogeneousAndNamedPresetsMaterializeIndependentIdentitiesInOrder() throws {
         let plain = SplitLayout<File>(.rows(.group([.readme, .readme]), .group([.todo])))
