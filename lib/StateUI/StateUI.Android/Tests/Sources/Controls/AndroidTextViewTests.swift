@@ -10,6 +10,7 @@ final class AndroidTextViewTests: XCTestCase {
     static var allTests: [(String, (AndroidTextViewTests) -> () throws -> Void)] {
         [
             ("testATextsSpansAreRunsOfItsWords", testATextsSpansAreRunsOfItsWords),
+            ("testWordsInTheWordsColorDrawAsWordsGivenNone", testWordsInTheWordsColorDrawAsWordsGivenNone),
             ("testALinkThatCannotBeChosenIsDimmed", testALinkThatCannotBeChosenIsDimmed),
             ("testATextShowsAsManyLinesAsItsBreakAllows", testATextShowsAsManyLinesAsItsBreakAllows),
             ("testWrappedWordsHeldToSomeLinesEndWithAnEllipsis", testWrappedWordsHeldToSomeLinesEndWithAnEllipsis),
@@ -64,6 +65,23 @@ final class AndroidTextViewTests: XCTestCase {
 
             XCTAssertEqual(alpha[0], 255)
             XCTAssertLessThan(alpha[1], 200, "the disabled one's words dimmed")
+        }
+    }
+
+    /// Words in the platform's words color (`Color.text`) draw as words no color is given for: the theme's own.
+    func testWordsInTheWordsColorDrawAsWordsGivenNone() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    Text("Plain")
+                    Text("Worded").textColor(.text)
+                }
+            }
+            host.layOut()
+            let texts = host.views(AndroidTextView.self)
+            XCTAssertEqual(texts.count, 2)
+            let colors = texts.map { UInt32(bitPattern: Java.callInt($0.reference, TestJava.getCurrentTextColor)) }
+            XCTAssertEqual(colors.count == 2 ? String(colors[1], radix: 16) : "", colors.first.map { String($0, radix: 16) })
         }
     }
 

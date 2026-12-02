@@ -46,6 +46,26 @@ final class AppKitEnvironmentTests: XCTestCase {
             blue: channel(accent.blueComponent), opacity: Double(accent.alphaComponent)))
     }
 
+    /// The words color is stated for both appearances as the theme is first told: `labelColor`, as each draws it.
+    func testTheWordsColorStatedIsTheLabelOfEitherAppearance() {
+        let info = StandardEnvironment.application.info
+        let before = (info.textColorLight, info.textColorDark)
+        defer { (info.textColorLight, info.textColorDark) = before }
+        (info.textColorLight, info.textColorDark) = (nil, nil)
+
+        AppKitEnvironment(core: CoreLink()).startTheme { $0() }
+
+        for (name, theme) in [(NSAppearance.Name.aqua, Theme.light), (.darkAqua, .dark)] {
+            var words = NSColor.black
+            NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
+                words = NSColor.labelColor.usingColorSpace(.sRGB) ?? .black
+            }
+            XCTAssertEqual(HostBoundary.statedTextColor(for: theme), Color(fractions: (
+                Double(words.redComponent), Double(words.greenComponent), Double(words.blueComponent),
+                Double(words.alphaComponent))), "\(theme)")
+        }
+    }
+
     /// The accessibility settings reported are the Mac's own: less motion, more contrast and VoiceOver as the
     /// workspace says them, and the scale of words 1, which a Mac keeps none of.
     func testTheAccessibilitySettingsReportedAreTheMacs() {

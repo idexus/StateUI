@@ -229,6 +229,9 @@
     /// Reports the accent the platform draws in: the user's, or its own where the user chooses none.
     public func setAccentColor(_ color: Color) { HostBoundary.setAccentColor(HostAccent.report(system: color)) }
 
+    /// The color the platform writes words in, in `theme`: what its own words stand in, unstyled.
+    public func setTextColor(_ color: Color, for theme: Theme) { HostBoundary.setTextColor(color, for: theme) }
+
     /// Takes the application's accent its platform took, nil for none.
     public func holdAccentColor(_ accent: Color?) { HostBoundary.setAccentColor(HostAccent.hold(accent)) }
 

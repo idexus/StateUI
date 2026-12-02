@@ -7,6 +7,8 @@
 struct ThemeInForce: Sendable, Equatable {
     var theme: Theme
     var accent: Color
+    /// The color the platform writes words in, a pair for the two themes.
+    var text: Color
 
     /// Whether the theme is the dark one.
     var isDark: Bool { theme == .dark }
@@ -15,6 +17,7 @@ struct ThemeInForce: Sendable, Equatable {
     func color(of system: Color.SystemColor) -> Color {
         switch system {
         case .accent: accent
+        case .text: text
         }
     }
 
@@ -24,7 +27,8 @@ struct ThemeInForce: Sendable, Equatable {
     }
 
     /// Where none is handed: the light half, the application's first accent.
-    static let standard = ThemeInForce(theme: .light, accent: ApplicationInfo.standardAccent)
+    static let standard = ThemeInForce(
+        theme: .light, accent: ApplicationInfo.standardAccent, text: Color(light: .black, dark: .white))
 }
 
 /// A value whose carried form follows the theme or accent.

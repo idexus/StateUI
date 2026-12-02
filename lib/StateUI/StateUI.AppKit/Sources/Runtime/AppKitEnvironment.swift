@@ -48,6 +48,7 @@ final class AppKitEnvironment {
         reportBattery()
         reportTheme()
         reportAccent()
+        reportWords()
         reportAccessibility()
         reportChange = reportingChanges
         watch()
@@ -110,18 +111,19 @@ final class AppKitEnvironment {
     func startTheme(reportingChanges: @escaping (() -> Void) -> Void) {
         reportTheme()
         reportAccent()
+        reportWords()
         reportChange = reportingChanges
         watchTheme()
     }
 
     private func watchTheme() {
         appearanceWatch = NSApplication.shared.observe(\.effectiveAppearance) { [weak self] _, _ in
-            MainActor.assumeIsolated { self?.changed { $0.reportTheme(); $0.reportAccent() } }
+            MainActor.assumeIsolated { self?.changed { $0.reportTheme(); $0.reportAccent(); $0.reportWords() } }
         }
         observers.append(NotificationCenter.default.addObserver(
             forName: NSColor.systemColorsDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.changed { $0.reportAccent() } }
+            MainActor.assumeIsolated { self?.changed { $0.reportAccent(); $0.reportWords() } }
         })
     }
 
@@ -139,6 +141,19 @@ final class AppKitEnvironment {
         core.setAccentColor(Color(fractions: (
             Double(accent.redComponent), Double(accent.greenComponent), Double(accent.blueComponent),
             Double(accent.alphaComponent))))
+    }
+
+    /// The color AppKit writes words in, `labelColor`, in the light appearance and in the dark one (`Color.text`).
+    func reportWords() {
+        for (name, theme) in [(NSAppearance.Name.aqua, Theme.light), (.darkAqua, .dark)] {
+            var words = NSColor.black
+            NSAppearance(named: name)?.performAsCurrentDrawingAppearance {
+                words = NSColor.labelColor.usingColorSpace(.sRGB) ?? .black
+            }
+            core.setTextColor(Color(fractions: (
+                Double(words.redComponent), Double(words.greenComponent), Double(words.blueComponent),
+                Double(words.alphaComponent))), for: theme)
+        }
     }
 
     /// The system's appearance: dark or light.

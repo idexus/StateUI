@@ -40,6 +40,8 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     enum SystemColor: Int32, Hashable, Sendable {
         /// The accent in force.
         case accent = 0
+        /// The color the platform writes words in.
+        case text = 1
     }
 
     /// A color from its hex number, the digits a design gives - `0xRRGGBB` - and how opaque it is, from 0,
@@ -109,6 +111,15 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     ///     Switch($on).tint(.accent)
     ///     Text("Saved").textColor(.accent.opacity(0.7))
     public static let accent = Color(.accent, alpha: 255)
+
+    /// The color the platform writes words in, in the theme in force - as
+    /// each platform draws its own words, dark on a light page and light on a
+    /// dark one - for words and glyphs that read as the platform's own where
+    /// a control would otherwise wear its tint.
+    ///
+    ///     Style<Button>(.panelTool).textColor(.text)
+    ///     Text("Draft").textColor(.text.opacity(0.6))
+    public static let text = Color(.text, alpha: 255)
 
     /// A color from its channels: red, green and blue, each 0-255, and how
     /// opaque it is, from 0, invisible, to 1, opaque - the default - as

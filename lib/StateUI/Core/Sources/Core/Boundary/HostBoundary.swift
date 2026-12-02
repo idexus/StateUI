@@ -22,6 +22,19 @@
         update(StandardEnvironment.application.info, \.accentColor, color)
     }
 
+    /// The color the platform writes words in, in `theme`, as the host stated it; nil until it is stated.
+    public static func statedTextColor(for theme: Theme) -> Color? {
+        theme == .dark ? StandardEnvironment.application.info.textColorDark : StandardEnvironment.application.info.textColorLight
+    }
+
+    /// Updates the color the platform writes words in, in `theme` (`Color.text`).
+    public static func setTextColor(_ color: Color, for theme: Theme) {
+        switch theme {
+        case .light: update(StandardEnvironment.application.info, \.textColorLight, color)
+        case .dark: update(StandardEnvironment.application.info, \.textColorDark, color)
+        }
+    }
+
     /// The room the platform leaves around a floating panel, between it and the window's edge, as the host stated it;
     /// nil where the platform floats none.
     public private(set) static var panelInset: Double?

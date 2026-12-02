@@ -256,6 +256,9 @@ STATEUI_WEB(use_theme) void stateui_web_use_theme(int32_t theme);
 STATEUI_WEB(use_accent_color) void stateui_web_use_accent_color(int32_t argb, int32_t has);
 
 STATEUI_WEB(accent_color) int32_t stateui_web_accent_color(void);
+
+/// The color the page writes words in where none is given, as ARGB.
+STATEUI_WEB(words_color) int32_t stateui_web_words_color(void);
 STATEUI_WEB(listen_appearance) void stateui_web_listen_appearance(int32_t listener);
 
 /// The user's locale as the browser has it, its words a zero byte apart (`WebEnvironment.locale`), read in two steps:

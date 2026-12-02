@@ -14130,6 +14130,7 @@ swift.type.property Color.red: static let red: Color
 swift.type.property Color.silver: static let silver: Color
 swift.type.property Color.steelBlue: static let steelBlue: Color
 swift.type.property Color.teal: static let teal: Color
+swift.type.property Color.text: static let text: Color
 swift.type.property Color.tomato: static let tomato: Color
 swift.type.property Color.transparent: static let transparent: Color
 swift.type.property Color.violet: static let violet: Color

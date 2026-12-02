@@ -62,6 +62,17 @@ struct AppearanceSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("appearance.accent")
                 .accessibilityLabel("Accent")
 
+            // A glyph in the accent, and one in the color the platform
+            // writes words in - the color a panel's tools wear.
+            SectionTitle("The words color")
+            HStack {
+                Button("In the accent").icon(.platform(.info)).textColor(.accent)
+                    .background(.transparent).lineWidth(0)
+                Button("In the words color").icon(.platform(.info)).textColor(.text)
+                    .background(.transparent).lineWidth(0)
+            }
+            .spacing(8)
+
             #if WEB
             // The bars' buttons, which the Web draws itself.
             SectionTitle("The bars' buttons")
@@ -125,6 +136,11 @@ struct AppearanceSample: SampleContent, ExampleContent {
             Text("An accent of the application's own draws the controls where the user chooses none for the "
                 + "system - the Web, the iPhone and the iPad, GNOME before 47; elsewhere the user's stands. "
                 + "The bars' buttons - on glass, plain or rounded - are the Web's own to draw.")
+                .fontSize(12)
+                .textColor(Palette.subtle)
+
+            Text("`Color.text` is the color the platform writes words in, in the theme in force: a button "
+                + "wearing it reads as the platform's own words, where it would otherwise wear the tint.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

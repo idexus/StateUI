@@ -1118,6 +1118,14 @@ enum Listings {
                     accents.first { $0.color == color }?.name ?? ""
                 }
 
+                // A glyph in the accent, and one in the color the platform
+                // writes words in - the color a panel's tools wear.
+                SectionTitle("The words color")
+                HStack {
+                    Button("In the accent").icon(.platform(.info)).textColor(.accent).lineWidth(0)
+                    Button("In the words color").icon(.platform(.info)).textColor(.text).lineWidth(0)
+                }
+
                 #if WEB
                 // The bars' buttons, which the Web draws itself.
                 SectionTitle("The bars' buttons")

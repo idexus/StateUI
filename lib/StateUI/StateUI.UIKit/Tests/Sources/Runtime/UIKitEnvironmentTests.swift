@@ -46,6 +46,22 @@ final class UIKitEnvironmentTests: XCTestCase {
         XCTAssertEqual(StandardEnvironment.application.info.theme, .light)
     }
 
+    /// The color UIKit writes words in is stated for both themes: `.label`, as the light and the dark theme draw it.
+    @MainActor
+    func testTheWordsColorIsTheLabelOfEitherTheme() throws {
+        let host = UIKitRuntime.running { Text("Words") }
+        defer { host.finish() }
+        host.settle { HostBoundary.statedTextColor(for: .dark) != nil }
+        for (style, theme) in [(UIUserInterfaceStyle.light, Theme.light), (.dark, .dark)] {
+            var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+            UIColor.label.resolvedColor(with: UITraitCollection(userInterfaceStyle: style))
+                .getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            XCTAssertEqual(
+                HostBoundary.statedTextColor(for: theme),
+                Color(fractions: (Double(red), Double(green), Double(blue), Double(alpha))), "\(theme)")
+        }
+    }
+
     /// A window the user is not in stands inactive: iPadOS keeps every window on screen active and dims those behind
     /// the one the user works in - and the window dimmed is activated again as the user comes back to it.
     @MainActor

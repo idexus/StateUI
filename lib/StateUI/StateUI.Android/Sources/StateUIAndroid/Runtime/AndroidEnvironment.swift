@@ -16,7 +16,8 @@ enum AndroidEnvironment {
     static func report(to core: CoreLink, activity: jobject) {
         reportChanging(to: core, context: activity)
         guard Java.jni.IsInstanceOf(Java.env, activity, JavaAPI.androidActivity) != 0 else {
-            return core.setTheme(.light)
+            core.setTheme(.light)
+            return reportWords(to: core, context: activity, theme: .light)
         }
 
         Java.frame {
@@ -35,10 +36,19 @@ enum AndroidEnvironment {
             core.setApplicationInfo(HostApplicationInfo(
                 name: application[0], packageName: application[1],
                 version: application[2], build: application[3]))
-            core.setTheme(display[6] == 1 ? .dark : .light)
+            let theme: Theme = display[6] == 1 ? .dark : .light
+            core.setTheme(theme)
             let accent = UInt32(bitPattern: Java.callStaticInt(JavaAPI.environment, JavaAPI.accent, .object(activity)))
             core.setAccentColor(Color(argb: accent))
+            reportWords(to: core, context: activity, theme: theme)
         }
+    }
+
+    /// The theme's primary words color, which words no color is given for wear (`Color.text`), in `theme`, the one
+    /// `context` stands in.
+    private static func reportWords(to core: CoreLink, context: jobject, theme: Theme) {
+        let words = UInt32(bitPattern: Java.callStaticInt(JavaAPI.environment, JavaAPI.words, .object(context)))
+        core.setTextColor(Color(argb: words), for: theme)
     }
 
     /// Pixels a point, as `context`'s resources stand now.

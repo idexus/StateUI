@@ -29,8 +29,10 @@ enum GTKEnvironment {
     /// locale, the power, the network and the accessibility settings.
     static func reportChanging(to core: CoreLink) {
         let style = adw_style_manager_get_default()
-        core.setTheme(adw_style_manager_get_dark(style) != 0 ? .dark : .light)
+        let theme: Theme = adw_style_manager_get_dark(style) != 0 ? .dark : .light
+        core.setTheme(theme)
         core.setAccentColor(accent)
+        core.setTextColor(words, for: theme)
         core.setUserLocale(locale)
         core.setBatteryInfo(battery)
         core.setConnectivityInfo(connectivity)
@@ -123,6 +125,16 @@ enum GTKEnvironment {
         g_object_ref_sink(probe)
         defer { g_object_unref(probe) }
         gtk_widget_add_css_class(probe, "accent")
+        var rgba = GdkRGBA()
+        gtk_widget_get_color(probe, &rgba)
+        return Color(fractions: (Double(rgba.red), Double(rgba.green), Double(rgba.blue), Double(rgba.alpha)))
+    }
+
+    /// The color the desktop writes words in, as a window colors the words standing in it (`Color.text`): a window
+    /// never shown, made for each reading, as the accent's label is.
+    static var words: Color {
+        let probe = gtk_window_new()!
+        defer { gtk_window_destroy(probe.of(GtkWindow.self)) }
         var rgba = GdkRGBA()
         gtk_widget_get_color(probe, &rgba)
         return Color(fractions: (Double(rgba.red), Double(rgba.green), Double(rgba.blue), Double(rgba.alpha)))

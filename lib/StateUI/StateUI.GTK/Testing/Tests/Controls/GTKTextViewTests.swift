@@ -77,6 +77,29 @@ final class GTKTextViewTests: XCTestCase {
         }
     }
 
+    /// Words in the desktop's words color (`Color.text`) draw as words no color is given for: the window's.
+    func testWordsInTheWordsColorDrawAsWordsGivenNone() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Text("Plain")
+                    Text("Worded").textColor(.text)
+                }
+            }
+            let labels = host.views(GTKTextView.self)
+            XCTAssertEqual(labels.count, 2)
+            var plain = GdkRGBA()
+            gtk_widget_get_color(try XCTUnwrap(labels.first).widget, &plain)
+            let byte = { (fraction: Float) in Int((fraction * 255).rounded()) }
+            let worded = try XCTUnwrap(labels.last).attributes
+            let channels = (worded[PANGO_ATTR_FOREGROUND.rawValue] ?? "").split(separator: " ")
+                .compactMap { Double($0) }.map { Int(($0 / 257).rounded()) }
+            XCTAssertEqual(channels, [byte(plain.red), byte(plain.green), byte(plain.blue)])
+            let alpha = Double(worded[PANGO_ATTR_FOREGROUND_ALPHA.rawValue] ?? "65535").map { Int(($0 / 257).rounded()) }
+            XCTAssertEqual(alpha, byte(plain.alpha))
+        }
+    }
+
     /// A label's box takes its background, and its words stand down its height where the tree says.
     func testATextsBackgroundFillsItsBoxAndItsWordsStandDownIt() {
         onUIThread {

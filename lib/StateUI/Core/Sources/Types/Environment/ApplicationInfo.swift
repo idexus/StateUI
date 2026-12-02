@@ -69,12 +69,30 @@ public final class ApplicationInfo {
     func color(of system: Color.SystemColor) -> Color {
         switch system {
         case .accent: accentColor
+        case .text: Color(light: textColorLight ?? .black, dark: textColorDark ?? .white)
         }
     }
 
+    /// The color the platform writes words in, in the light theme and in the dark one, as the host stated it;
+    /// nil until it is stated, black and white standing in.
+    var textColorLight: Color? {
+        get { _textColorLight }
+        set { _textColorLight = newValue }
+    }
+
+    var textColorDark: Color? {
+        get { _textColorDark }
+        set { _textColorDark = newValue }
+    }
+
+    @State private var _textColorLight: Color?
+    @State private var _textColorDark: Color?
+
     /// The theme as it stands, without subscribing the caller to either fact.
     var themeInForce: ThemeInForce {
-        ThemeInForce(theme: $_theme.standing, accent: $_accentColor.standing)
+        ThemeInForce(
+            theme: $_theme.standing, accent: $_accentColor.standing,
+            text: Color(light: $_textColorLight.standing ?? .black, dark: $_textColorDark.standing ?? .white))
     }
 
     /// The accent before the host says the system's.

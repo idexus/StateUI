@@ -517,6 +517,7 @@ enum JavaAPI {
     static let hideKeyboard = Java.staticMethod(environment, "hideKeyboard", "(Landroid/view/View;)Z")
     static let useNightMode = Java.staticMethod(environment, "useNightMode", "(Landroid/content/Context;I)V")
     static let accent = Java.staticMethod(environment, "accent", "(Landroid/content/Context;)I")
+    static let words = Java.staticMethod(environment, "words", "(Landroid/content/Context;)I")
     static let setWindowBackground = Java.staticMethod(
         environment, "windowBackground", "(Landroid/content/Context;IZ)V")
     static let setWindowTitle = Java.staticMethod(

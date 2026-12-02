@@ -168,3 +168,19 @@ differ resolves it as the element is built from `info.accentColor` - which
 the host reports - so the element is the accent's reader, as a pair's is the
 theme's. A host never meets it. On a carried state it crosses as the accent in
 force, the pair's way.
+
+## The words color
+
+`Color.text` crosses the same way, as the system's color 1 (a half of a
+color is its channels or one of the system's, `Color.SystemColor`, so it
+stands in a pair beside the accent too). The differ resolves it from the
+words color the host states for each theme (`HostBoundary.setTextColor(_:for:)`),
+the half for the theme in force - black and white stand in until a host
+states one. Each host states what its own words take where none is given:
+UIKit `.label` and AppKit `labelColor` in both themes, Android the theme's
+`textColorPrimary`, GTK the color a window gives the words in it, WinUI the
+controls' `TextFillColorPrimary` in both themes, the Web the color a span of
+nothing takes in the page's body - the hosts reading one theme at a time
+state it as each theme is reported, the application's held one included.
+So words in `.text` draw as words given no color, which each host's tests
+hold.

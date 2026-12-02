@@ -869,9 +869,10 @@ extension State.Storage where Value: CarriedValue {
     func wearThemedPair() {
         guard let themed, let hostRead, let hostWrite else { return }
 
-        // The reads that make this element the theme's reader, and the accent's.
+        // The reads that make this element the theme's reader, and the system's colors'.
         _ = StandardEnvironment.application.info.theme
         _ = StandardEnvironment.application.info.accentColor
+        _ = StandardEnvironment.application.info.color(of: .text)
 
         guard ImageBytes.bytes(of: themed.carried(in: .current)) != ImageBytes.bytes(of: hostRead().carried(in: .current)) else { return }
 

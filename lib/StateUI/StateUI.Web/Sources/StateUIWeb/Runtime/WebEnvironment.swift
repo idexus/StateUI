@@ -25,9 +25,16 @@ enum WebEnvironment {
         if let locale = locale(WebRelay.localeWords) { core.setUserLocale(locale) }
         core.setTheme(WebRelay.prefersDark ? .dark : .light)
         core.setAccentColor(Color(argb: WebRelay.accentColor))
+        reportWords(to: core, in: HostTheme.current)
         core.setAccessibilityInfo(HostAccessibilityInfo(
             reducesMotion: WebRelay.reducesMotion, prefersHigherContrast: WebRelay.prefersMoreContrast,
             isScreenReaderOn: false, textScale: 1))
+    }
+
+    /// The color the page writes words in where none is given (`Color.text`), in `theme`, the one the page is shown
+    /// in - the application's where it holds one.
+    static func reportWords(to core: CoreLink, in theme: Theme) {
+        core.setTextColor(Color(argb: WebRelay.wordsColor), for: theme)
     }
 
     /// Calls `changed` whenever the user's appearance turns dark or light, the user's languages change, or less

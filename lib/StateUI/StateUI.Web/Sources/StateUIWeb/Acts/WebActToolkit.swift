@@ -85,6 +85,7 @@ final class WebActToolkit: ActToolkit {
 
     func useTheme(_ theme: Theme?) {
         WebRelay.useTheme(theme)
+        WebEnvironment.reportWords(to: CoreLink(), in: theme ?? (WebRelay.prefersDark ? .dark : .light))
     }
 
     /// Draws the page's controls in `accent`, the host's own again where nil: a browser lets the user choose no

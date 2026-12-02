@@ -223,6 +223,17 @@ settings builds again exactly the views wearing it, in a style too:
 let marked = Color.accent.opacity(0.7)
 ```
 
+`Color.text` is the color the platform writes words in, in the theme in
+force - dark on a light page, light on a dark one, as each platform draws
+its own words - so words and glyphs wearing it read as the platform's own
+where a control would otherwise wear its tint. It is resolved as the accent
+is, follows the theme the application holds, and lets through what
+`opacity` asks:
+
+```swift
+let quiet = Style<Button>(.panelTool).textColor(.text.opacity(0.6))
+```
+
 An application gives an accent of its own with `application.accentColor`. It
 stands where the user chooses none for the system - the Web, iOS and iPadOS,
 GNOME before 47 - and draws the platform's controls there; on macOS, Windows,

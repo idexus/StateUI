@@ -25,6 +25,25 @@ private struct SpannedPage: View {
 }
 
 final class WinUITextViewTests: XCTestCase {
+    /// Words in the platform's words color (`Color.text`) stand in the foreground words no color is given for take,
+    /// and the words color of both themes is stated.
+    func testWordsInTheWordsColorDrawAsWordsGivenNone() {
+        onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Text("Plain")
+                    Text("Worded").textColor(.text)
+                }
+            }
+            let texts = host.views(WinUITextView.self)
+            XCTAssertEqual(texts.count, 2)
+            let colors = texts.map { text in WinUIStrings.read { stateui_winui_read(text.handle, "foreground", $0, $1) } }
+            XCTAssertEqual(colors.last, colors.first)
+            XCTAssertNotNil(HostBoundary.statedTextColor(for: .light), "the light theme's words")
+            XCTAssertNotNil(HostBoundary.statedTextColor(for: .dark), "the dark theme's words")
+        }
+    }
+
     /// Words offered their own width keep their lines at every scale: WinUI lays a TextBlock out on whole pixels,
     /// and its width read back through a 32-bit float can stand a pixel short of the words - at 125% a sentence of
     /// the Gallery broke in two there, and its layout measured it again at every pass until WinUI ended the process.

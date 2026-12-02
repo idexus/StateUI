@@ -557,6 +557,9 @@ enum WebRelay {
     /// The accent the page draws its controls in, as ARGB.
     static var accentColor: UInt32 { UInt32(bitPattern: stateui_web_accent_color()) }
 
+    /// The color the page writes words in where none is given, as ARGB (`Color.text`).
+    static var wordsColor: UInt32 { UInt32(bitPattern: stateui_web_words_color()) }
+
     /// Draws the page's controls in `argb`, the host's own accent again where nil.
     static func useAccentColor(_ argb: UInt32?) {
         stateui_web_use_accent_color(Int32(bitPattern: argb ?? 0), argb == nil ? 0 : 1)

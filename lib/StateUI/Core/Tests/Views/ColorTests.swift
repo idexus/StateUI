@@ -225,4 +225,31 @@ final class ColorTests: XCTestCase {
             XCTAssertEqual(nested.memberValue.resolvingTheme(), Color.black.memberValue, "a pair's dark half in the dark")
         }
     }
+
+    /// The words color crosses as the system's color and the differ resolves it to the one the host stated for the
+    /// theme in force - black and white until it states one; in a pair beside the accent each half is its own.
+    func testTheWordsColorIsTheOneTheHostStatesForTheTheme() {
+        let info = StandardEnvironment.application.info
+        let before = (info.textColorLight, info.textColorDark, info.accentColor)
+        defer { (info.textColorLight, info.textColorDark) = (before.0, before.1); HostBoundary.setAccentColor(before.2) }
+        (info.textColorLight, info.textColorDark) = (nil, nil)
+
+        XCTAssertEqual(Color.text.memberValue, .systemColor(1, alpha: 255))
+        XCTAssertEqual(Color(memberValue: .systemColor(1, alpha: 128)), Color.text.opacity(0.5))
+        XCTAssertEqual(Color.text.memberValue.resolvingTheme(), Color.black.memberValue, "black until stated")
+        withTheme(.dark) { XCTAssertEqual(Color.text.memberValue.resolvingTheme(), Color.white.memberValue) }
+
+        HostBoundary.setTextColor(Color(hex: 0x1C1B1F), for: .light)
+        HostBoundary.setTextColor(Color(hex: 0xE6E1E5), for: .dark)
+        XCTAssertEqual(Color.text.memberValue.resolvingTheme(), Color(hex: 0x1C1B1F).memberValue)
+        XCTAssertEqual(Color.text.opacity(0.5).memberValue.resolvingTheme(), Color(hex: 0x1C1B1F, opacity: 0.5).memberValue)
+        withTheme(.dark) { XCTAssertEqual(Color.text.memberValue.resolvingTheme(), Color(hex: 0xE6E1E5).memberValue) }
+
+        HostBoundary.setAccentColor(Color(hex: 0xFF0000))
+        let mixed = Color(light: .text, dark: .accent)
+        XCTAssertEqual(mixed.memberValue.resolvingTheme(), Color(hex: 0x1C1B1F).memberValue, "the words in the light")
+        withTheme(.dark) { XCTAssertEqual(mixed.memberValue.resolvingTheme(), Color(hex: 0xFF0000).memberValue) }
+        XCTAssertEqual(Color(memberValue: mixed.memberValue), mixed, "and back")
+        XCTAssertNil(Color(memberValue: .systemColor(9, alpha: 255)), "no such color of the system's")
+    }
 }

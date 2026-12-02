@@ -33,8 +33,12 @@ enum WinUIEnvironment {
     static func reportChanging(to core: CoreLink) {
         let theme = facts(.theme)
         core.setTheme(theme.first == "1" ? .dark : .light)
-        if theme.count == 2, let accent = UInt32(theme[1]) {
+        if theme.count == 4, let accent = UInt32(theme[1]) {
             core.setAccentColor(Color(argb: accent))
+        }
+        // The words color of each theme (`Color.text`), where the controls' resources hold it.
+        for (index, half) in [(2, Theme.light), (3, .dark)] where theme.count == 4 {
+            if let words = UInt32(theme[index]), words != 0 { core.setTextColor(Color(argb: words), for: half) }
         }
 
         if let locale = HostUserLocale(words: facts(.locale)) { core.setUserLocale(locale) }
