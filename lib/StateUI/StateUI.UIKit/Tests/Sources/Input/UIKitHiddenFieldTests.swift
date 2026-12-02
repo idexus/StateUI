@@ -17,7 +17,8 @@ private enum Note: SplitItem, Hashable {
 final class UIKitHiddenFieldTests: XCTestCase {
     /// Runs passes of the main run loop until `done`, at most two seconds.
     private func spin(until done: () -> Bool) {
-        for _ in 0..<40 where !done() {
+        for _ in 0..<40 {
+            guard !done() else { break }
             RunLoop.main.run(mode: .default, before: Date(timeIntervalSinceNow: 0.05))
         }
     }

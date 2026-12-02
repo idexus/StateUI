@@ -96,10 +96,11 @@ final class UIKitRuntime {
 
     /// A field or an editor began or ended its typing: the focus moved with it.
     @objc func typingChanged(_ note: Notification) {
-        if note.name == UITextField.textDidBeginEditingNotification || note.name == UITextView.textDidBeginEditingNotification {
+        switch note.name {
+        case UITextField.textDidBeginEditingNotification, UITextView.textDidBeginEditingNotification:
             typing = note.object as? UIView
-        } else if typing === note.object as AnyObject {
-            typing = nil
+        default:
+            if typing === note.object as AnyObject { typing = nil }
         }
         focusMoved()
     }

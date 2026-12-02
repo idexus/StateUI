@@ -930,7 +930,8 @@ final class ControlTests: XCTestCase {
         ]
         // A map's markers are rebuilt with the map, a text's runs with the text; a composed view's configuration
         // changes what it builds, which a state carried past the tree cannot - a gallery's shape, fading and its
-        // cards' body, a list's layout, a layout's drag, its mirror and its world.
+        // cards' body, a list's layout, a layout's drag, its mirror and its world, and the look the differ draws
+        // inside a split's dividers.
         let perControl = [
             "Views/Mixins/TextualElement.swift|text:String", "Views/Text/Text.swift|text:String",
             "Views/Text/Text.swift|background:Color", "Views/Text/Text.swift|background:Material",
@@ -941,6 +942,7 @@ final class ControlTests: XCTestCase {
             "Views/Collections/GalleryView.swift|itemBody:LayoutBody",
             "Views/Collections/GalleryView.swift|release:InteractionRelease", "Views/Collections/ItemsView.swift|itemsLayout:ItemsLayout",
             "Views/Layouts/MotionLayout.swift|mirrorsRightToLeft:Bool",
+            "Views/Mixins/DividedElement.swift|dividerStyle:SplitDividerStyle",
         ]
         let missing = values
             .filter { value in

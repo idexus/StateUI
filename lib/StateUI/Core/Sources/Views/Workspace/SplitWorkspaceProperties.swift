@@ -15,3 +15,11 @@ extension SplitWorkspaceProperties {
         return setValue(SplitWorkspaceContract.headerSpacing, value)
     }
 }
+
+extension SplitWorkspaceProperties where Self: VisualElement {
+    /// The room between each panel's header and its content from a state: the host follows a change, describing
+    /// no panel again.
+    public func headerSpacing(_ state: Binding<Double>) -> Modified {
+        twin(SplitWorkspaceContract.headerSpacing, by: state)
+    }
+}

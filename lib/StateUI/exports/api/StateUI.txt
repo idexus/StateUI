@@ -10232,7 +10232,7 @@ swift.method SplitWorkspace.gridColumn(_:): @MainActor func gridColumn(_ state: 
 swift.method SplitWorkspace.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitWorkspace.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitWorkspace.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
-swift.method SplitWorkspace.headerSpacing(_:): @MainActor func headerSpacing(_ state: Binding<Double>) -> SplitWorkspace<Item, Content>
+swift.method SplitWorkspace.headerSpacing(_:): @MainActor func headerSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method SplitWorkspace.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitWorkspace.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
@@ -10394,6 +10394,7 @@ swift.method SplitWorkspace.translationY(_:): @MainActor func translationY(_ sta
 swift.method SplitWorkspace.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitWorkspace.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitWorkspaceProperties.headerSpacing(_:): @MainActor func headerSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method SplitWorkspaceProperties.headerSpacing(_:): @MainActor func headerSpacing(_ value: Double) -> Self.Modified
 swift.method Stack.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Stack.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
