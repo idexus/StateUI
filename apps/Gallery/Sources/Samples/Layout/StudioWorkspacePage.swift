@@ -12,11 +12,14 @@ struct StudioWorkspacePage: View {
     @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
 
     var body: some View {
-        // The workspace fills the page.
+        // The workspace fills the page, its edge no farther from the page's than its dividers are wide; WinUI's
+        // page names nothing above it.
         Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
             .rows(.fill)
-            .padding(16)
+            .padding(4)
+            #if !WINUI
             .galleryPage("Workspace")
+            #endif
             .toolbar {
                 ToolbarGroup {
                     ToolbarButton("Keep layout").onClicked { kept = layout.archive() }

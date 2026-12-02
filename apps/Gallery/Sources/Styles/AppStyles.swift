@@ -63,6 +63,15 @@ enum AppStyles {
     /// control with its values already on it.
     static var sheet: StyleSheet { sheet(barsInOwnLook: false) }
 
+    /// A workspace tab's shape: a capsule, GNOME's rounded rectangle on GTK.
+    static var tabShape: BoxShape {
+        #if GTK
+        .roundedRectangle(10)
+        #else
+        .capsule
+        #endif
+    }
+
     /// The sheet, the bars' buttons in the gallery's own look where
     /// `barsInOwnLook` (Appearance ▸ The bars' buttons).
     static func sheet(barsInOwnLook: Bool) -> StyleSheet {
@@ -119,7 +128,7 @@ enum AppStyles {
                 .textColor(Palette.onAccent)
                 .background(Palette.accent)
                 .lineWidth(0)
-                #if APPKIT || UIKIT || WEB
+                #if APPKIT || UIKIT || WINUI || WEB
                 .shape(.capsule)
                 #else
                 .shape(.roundedRectangle(10))
@@ -143,19 +152,19 @@ enum AppStyles {
                 }
 
             // A workspace's panels and tabs in the gallery's colors: each panel a
-            // raised ground with its edge, the tab a panel shows its button -
-            // violet, a capsule where the gallery's buttons are one - and every
-            // tab's words and picture a little smaller.
-            Style<Surface>(.panel).background(Palette.raised).stroke(Palette.edge).lineWidth(1)
-            Style<Stack>(.panelTab).padding(horizontal: 10, vertical: 4).background(.transparent)
+            // ground the page shows through, with its edge; the tab a panel
+            // shows on violet glass - a capsule, GNOME's rounded rectangle on
+            // GTK - every other tab plain, in the same shape; every tab's words
+            // and picture a little smaller.
+            Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
+            Style<Stack>(.panelTab)
+                .padding(horizontal: 10, vertical: 4)
+                .background(.transparent)
+                .shape(Self.tabShape)
             Style<Stack>(.panelSelectedTab)
                 .padding(horizontal: 10, vertical: 4)
-                .background(Palette.accent)
-                #if APPKIT || UIKIT || WEB
-                .shape(.capsule)
-                #else
-                .shape(.roundedRectangle(10))
-                #endif
+                .background(Material.glass(.regular.tint(Palette.accent)))
+                .shape(Self.tabShape)
             Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
             Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold).textColor(Palette.onAccent)
             Style<Image>(.panelTabIcon).width(14).height(14)

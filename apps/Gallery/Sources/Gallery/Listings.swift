@@ -801,7 +801,7 @@ enum Listings {
             .textColor(Palette.onAccent)
             .background(Palette.accent)
             .lineWidth(0)
-            #if APPKIT || UIKIT || WEB
+            #if APPKIT || UIKIT || WINUI || WEB
             .shape(.capsule)
             #else
             .shape(.roundedRectangle(10))
@@ -825,19 +825,19 @@ enum Listings {
             }
 
         // A workspace's panels and tabs in the gallery's colors: each panel a
-        // raised ground with its edge, the tab a panel shows its button -
-        // violet, a capsule where the gallery's buttons are one - and every
-        // tab's words and picture a little smaller.
-        Style<Surface>(.panel).background(Palette.raised).stroke(Palette.edge).lineWidth(1)
-        Style<Stack>(.panelTab).padding(horizontal: 10, vertical: 4).background(.transparent)
+        // ground the page shows through, with its edge; the tab a panel
+        // shows on violet glass - a capsule, GNOME's rounded rectangle on
+        // GTK - every other tab plain, in the same shape; every tab's words
+        // and picture a little smaller.
+        Style<Surface>(.panel).background(Palette.pane).stroke(Palette.edge).lineWidth(1)
+        Style<Stack>(.panelTab)
+            .padding(horizontal: 10, vertical: 4)
+            .background(.transparent)
+            .shape(Self.tabShape)
         Style<Stack>(.panelSelectedTab)
             .padding(horizontal: 10, vertical: 4)
-            .background(Palette.accent)
-            #if APPKIT || UIKIT || WEB
-            .shape(.capsule)
-            #else
-            .shape(.roundedRectangle(10))
-            #endif
+            .background(Material.glass(.regular.tint(Palette.accent)))
+            .shape(Self.tabShape)
         Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
         Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold).textColor(Palette.onAccent)
         Style<Image>(.panelTabIcon).width(14).height(14)
@@ -13329,10 +13329,13 @@ enum Listings {
             @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
 
             var body: some View {
-                // The workspace fills the page.
+                // The workspace fills the page, its edge no farther from the page's than its dividers are wide; WinUI's
+                // page names nothing above it.
                 Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
                     .rows(.fill)
+                    #if !WINUI
                     .galleryPage("Workspace")
+                    #endif
                     .toolbar {
                         ToolbarGroup {
                             ToolbarButton("Keep layout").onClicked { kept = layout.archive() }
