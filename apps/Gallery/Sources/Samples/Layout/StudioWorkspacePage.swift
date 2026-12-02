@@ -7,6 +7,7 @@ import StateUI
 struct StudioWorkspacePage: View {
     @State private var documents = StudioDomainSample.StudioDocuments.shared
     @Environment(\.window) private var window
+    @Environment(\.device) private var device
     @State private var layout = StudioDomainSample.studioLayout()
     @State private var shownLink: SplitBookmark<String>?
     @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
@@ -16,7 +17,7 @@ struct StudioWorkspacePage: View {
         // wide - on macOS the room the system leaves around its sidebar; a page on Windows names nothing above it.
         Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
             .rows(.fill)
-            .padding(start: Self.margin, top: 0, end: Self.margin, bottom: Self.margin)
+            .padding(start: margin, top: 0, end: margin, bottom: margin)
             #if APPKIT || UIKIT || ANDROID || GTK || WEB
             .galleryPage("Workspace")
             #endif
@@ -40,12 +41,13 @@ struct StudioWorkspacePage: View {
             }
     }
 
-    /// The room between the workspace and the page's edges, the dividers' own.
-    private static var margin: Double {
+    /// The room between the workspace and the page's edges, the dividers' own: the dots' 4, half as much again on a
+    /// phone or a tablet.
+    private var margin: Double {
         #if APPKIT
         8
         #else
-        4
+        device.info.formFactor == .phone || device.info.formFactor == .tablet ? 6 : 4
         #endif
     }
 

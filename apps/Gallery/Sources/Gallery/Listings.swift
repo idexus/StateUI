@@ -13338,6 +13338,7 @@ enum Listings {
         struct StudioWorkspacePage: View {
             @State private var documents = StudioDomainSample.StudioDocuments.shared
             @Environment(\.window) private var window
+            @Environment(\.device) private var device
             @State private var layout = StudioDomainSample.studioLayout()
             @State private var shownLink: SplitBookmark<String>?
             @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
@@ -13370,12 +13371,13 @@ enum Listings {
                     }
             }
 
-            /// The room between the workspace and the page's edges, the dividers' own.
-            private static var margin: Double {
+            /// The room between the workspace and the page's edges, the dividers' own: the dots' 4, half as much again on a
+            /// phone or a tablet.
+            private var margin: Double {
                 #if APPKIT
                 8
                 #else
-                4
+                device.info.formFactor == .phone || device.info.formFactor == .tablet ? 6 : 4
                 #endif
             }
 
