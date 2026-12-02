@@ -10216,6 +10216,7 @@ swift.method SplitWorkspace.gridColumn(_:): @MainActor func gridColumn(_ state: 
 swift.method SplitWorkspace.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitWorkspace.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method SplitWorkspace.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitWorkspace.headerSpacing(_:): @MainActor func headerSpacing(_ state: Binding<Double>) -> SplitWorkspace<Item, Content>
 swift.method SplitWorkspace.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitWorkspace.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
@@ -10377,6 +10378,7 @@ swift.method SplitWorkspace.translationY(_:): @MainActor func translationY(_ sta
 swift.method SplitWorkspace.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method SplitWorkspace.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method SplitWorkspace.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
+swift.method SplitWorkspaceProperties.headerSpacing(_:): @MainActor func headerSpacing(_ value: Double) -> Self.Modified
 swift.method Stack.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Stack.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Stack.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -10842,6 +10844,7 @@ swift.method Styling.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ value:
 swift.method Styling.gridRow(_:): @MainActor func gridRow(_ value: Int) -> Self.Modified
 swift.method Styling.gridRowSpan(_:): @MainActor func gridRowSpan(_ value: Int) -> Self.Modified
 swift.method Styling.growsWithText(_:): @MainActor func growsWithText(_ value: Bool) -> Self.Modified
+swift.method Styling.headerSpacing(_:): @MainActor func headerSpacing(_ value: Double) -> Self.Modified
 swift.method Styling.height(_:): @MainActor func height(_ value: Double) -> Self.Modified
 swift.method Styling.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ value: Alignment) -> Self.Modified
 swift.method Styling.horizontalScrollIndicator(_:): @MainActor func horizontalScrollIndicator(_ value: ScrollIndicatorVisibility) -> Self.Modified
@@ -14423,6 +14426,7 @@ swift.type.property SplitDividerContract.name: static var name: String { get }
 swift.type.property SplitViewContract.dividerThickness: static let dividerThickness: ElementProperty<SplitViewContract, Double>
 swift.type.property SplitViewContract.name: static var name: String { get }
 swift.type.property SplitViewContract.orientation: static let orientation: ElementProperty<SplitViewContract, Orientation>
+swift.type.property SplitWorkspaceContract.headerSpacing: static let headerSpacing: ElementProperty<SplitWorkspaceContract, Double>
 swift.type.property SplitWorkspaceContract.name: static var name: String { get }
 swift.type.property StackContract.name: static var name: String { get }
 swift.type.property StackContract.orientation: static let orientation: ElementProperty<StackContract, Orientation>
@@ -14433,8 +14437,15 @@ swift.type.property StackElementContract.spacing: static let spacing: ElementPro
 swift.type.property StackElementContract.wraps: static let wraps: ElementProperty<StackElementContract, Bool>
 swift.type.property StepperContract.name: static var name: String { get }
 swift.type.property StepperContract.step: static let step: ElementProperty<StepperContract, Double>
+swift.type.property StyleKey.panel: static var panel: StyleKey<Surface> { get } in extension where Target == Surface
 swift.type.property StyleKey.panelMenu: static var panelMenu: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.panelPicker: static var panelPicker: StyleKey<Button> { get } in extension where Target == Button
+swift.type.property StyleKey.panelSelectedTab: static var panelSelectedTab: StyleKey<Stack> { get } in extension where Target == Stack
+swift.type.property StyleKey.panelSelectedTabTitle: static var panelSelectedTabTitle: StyleKey<Text> { get } in extension where Target == Text
+swift.type.property StyleKey.panelTab: static var panelTab: StyleKey<Stack> { get } in extension where Target == Stack
+swift.type.property StyleKey.panelTabIcon: static var panelTabIcon: StyleKey<Image> { get } in extension where Target == Image
+swift.type.property StyleKey.panelTabPicker: static var panelTabPicker: StyleKey<Button> { get } in extension where Target == Button
+swift.type.property StyleKey.panelTabTitle: static var panelTabTitle: StyleKey<Text> { get } in extension where Target == Text
 swift.type.property StyleKey.panelTool: static var panelTool: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.platform: static var platform: StyleKey<Target> { get }
 swift.type.property StyledElementContract.name: static let name: String

@@ -116,6 +116,9 @@ public struct StyleSheet {
     /// under it.
     static let libraryKeys: Set<String> = [
         StyleKey<Button>.panelMenu.name, StyleKey<Button>.panelPicker.name, StyleKey<Button>.panelTool.name,
+        StyleKey<Button>.panelTabPicker.name, StyleKey<Surface>.panel.name, StyleKey<Stack>.panelTab.name,
+        StyleKey<Stack>.panelSelectedTab.name, StyleKey<Text>.panelTabTitle.name, StyleKey<Text>.panelSelectedTabTitle.name,
+        StyleKey<Image>.panelTabIcon.name,
     ]
 
     /// Whether two sheets say the same thing - read once per render, to decide

@@ -270,6 +270,7 @@ SplitWorkspace
   arrangement
   background
   clipsContent
+  headerSpacing
   letsInputThrough
   lineWidth
   padding

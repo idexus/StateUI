@@ -18,7 +18,7 @@ struct SplitTabPicker: View {
         let shown = tabs.first { $0.selected }?.title ?? ""
         let button = Button(shown)
         return (icon.map { button.icon($0) } ?? button)
-            .style(.panelPicker)
+            .style(.panelTabPicker)
             .accessibilityLabel(LibraryWords.inSystemLanguage.workspace.tabs + ": " + shown)
             .menu { items }
     }

@@ -10,11 +10,12 @@
     /// The size of a place's element offered a width and a height, either unbounded.
     public typealias Measure = (ElementID, Double?, Double?) -> Size
 
-    /// The least room the whole arrangement needs, and its natural size where an axis is unbounded.
+    /// The least room the whole arrangement needs, and its natural size where an axis is unbounded; `headerSpacing`
+    /// stands between each panel's header and its content.
     @MainActor
     public static func size(of arrangement: SplitWorkspaceArrangement, padding: Insets, width: Double?, height: Double?,
-                            measure: @escaping Measure) -> Size {
-        let tree = Tree(arrangement: arrangement, measure: measure)
+                            headerSpacing: Double = 0, measure: @escaping Measure) -> Size {
+        let tree = Tree(arrangement: arrangement, headerSpacing: headerSpacing, measure: measure)
         let horizontal = padding.start + padding.end, vertical = padding.top + padding.bottom
         func axis(_ offered: Double?, _ orientation: Orientation, _ edges: Double) -> Double {
             let least = tree.minimum(arrangement.root, orientation) + edges
@@ -25,13 +26,14 @@
     }
 
     /// Every place's frame and every divider's slot in physical coordinates, the arrangement filling `bounds`.
-    /// `sizings` holds each branch's adjustments; `preview` stands in for one branch while its divider moves.
+    /// `sizings` holds each branch's adjustments; `preview` stands in for one branch while its divider moves;
+    /// `headerSpacing` stands between each panel's header and its content.
     @MainActor
     public static func places(of arrangement: SplitWorkspaceArrangement, in bounds: Rect, padding: Insets,
                               direction: LayoutDirection, sizings: inout [SplitNodeID: SplitSizing],
-                              preview: (branch: SplitNodeID, sizing: SplitSizing)? = nil,
+                              preview: (branch: SplitNodeID, sizing: SplitSizing)? = nil, headerSpacing: Double = 0,
                               measure: @escaping Measure) -> SplitWorkspacePlacement {
-        var tree = Tree(arrangement: arrangement, measure: measure)
+        var tree = Tree(arrangement: arrangement, headerSpacing: headerSpacing, measure: measure)
         var result = SplitWorkspacePlacement()
         let room = bounds.inset(padding)
         let least = Size(width: tree.minimum(arrangement.root, .horizontal), height: tree.minimum(arrangement.root, .vertical))
@@ -83,11 +85,14 @@
     private struct Tree {
         let arrangement: SplitWorkspaceArrangement
         let measure: Measure
+        /// The room between each panel's header and its content.
+        let headerSpacing: Double
         /// The picker standing before a header's tabs, in a room that shows one group alone.
         var picker: ElementID?
 
-        init(arrangement: SplitWorkspaceArrangement, measure: @escaping Measure) {
+        init(arrangement: SplitWorkspaceArrangement, headerSpacing: Double, measure: @escaping Measure) {
             self.arrangement = arrangement
+            self.headerSpacing = max(0, headerSpacing)
             self.measure = measure
         }
 
@@ -150,7 +155,7 @@
         func minimum(_ node: SplitWorkspaceNode, _ axis: Orientation) -> Double {
             switch node {
             case .group(let group):
-                return axis == .horizontal ? 2 * inset + natural(group.menu).width : 2 * inset + strip(group)
+                return axis == .horizontal ? 2 * inset + natural(group.menu).width : 2 * inset + strip(group) + headerSpacing
             case .branch(let branch):
                 // A child's bounds are lengths along its branch; across it, only the content's minimum counts.
                 guard axis == branch.orientation else { return branch.children.map { minimum($0.content, axis) }.max() ?? 0 }
@@ -166,7 +171,8 @@
                 // The tools yield first and the menu names them, so they ask no room of the panel.
                 let parts = (group.tabs.map { $0 } + [group.menu]).map { natural($0).width }.filter { $0 > 0 }
                 let across = max(natural(group.header).width, parts.reduce(0, +) + Self.spacing * Double(max(0, parts.count - 1)))
-                return axis == .horizontal ? max(across, content.width) + 2 * inset : strip(group) + content.height + 2 * inset
+                return axis == .horizontal ? max(across, content.width) + 2 * inset
+                    : strip(group) + headerSpacing + content.height + 2 * inset
             case .branch(let branch):
                 guard axis == branch.orientation else {
                     return branch.children.map { max(minimum($0.content, axis), ideal($0.content, axis)) }.max() ?? 0
@@ -231,8 +237,9 @@
                 let strip = Rect(x: rect.x + inset, y: rect.y + inset, width: width, height: top)
                 placeHeader(group, in: strip, direction: direction, into: &result)
                 if let content = group.content {
-                    result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top, width: width,
-                                                  height: max(0, rect.height - 2 * inset - top))
+                    let gap = min(headerSpacing, max(0, rect.height - 2 * inset - top))
+                    result.places[content] = Rect(x: rect.x + inset, y: rect.y + inset + top + gap, width: width,
+                                                  height: max(0, rect.height - 2 * inset - top - gap))
                 }
                 result.groups[group.node] = rect
             case .branch(let branch):

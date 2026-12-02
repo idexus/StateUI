@@ -243,6 +243,29 @@ private struct Desk: View {
 }
 
 extension SplitWorkspacePresentationTests {
+    /// A workspace's header spacing reaches its presentation, followed from a state through the host's channel:
+    /// a write of the state is the presentation's next value, with no body described again.
+    func testTheHeaderSpacingFollowsItsStateThroughTheChannel() throws {
+        let layout = State(wrappedValue: SplitLayout<Sheet>(.columns(.group([.a]), .group([.b]))))
+        let spacing = State(wrappedValue: 4.0)
+        Renderer.shared.setApplication(OneWindowApplication {
+            SplitWorkspace(layout.projectedValue) { tab in SplitTab("\(tab.item)") { Rectangle() } }
+                .headerSpacing(spacing.projectedValue)
+        })
+        runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
+        let split = try XCTUnwrap(holder.splitPresentation)
+        XCTAssertEqual(split.headerSpacing, 4)
+        XCTAssertNotNil(holder.driven[SplitWorkspaceContract.headerSpacing.token], "a channel follows the state")
+        let arrangement = self.arrangement
+        spacing.wrappedValue = 10
+        runtime.pump.turn()
+        XCTAssertEqual(split.headerSpacing, 10, "the state's write reaches the host")
+        XCTAssertEqual(self.arrangement, arrangement, "with no panel described again")
+    }
+
     /// The focus coming into a group's content activates that group with one write, so the group typed in is the one
     /// a narrow room shows. Only a change of the group holding it counts: the same holder told again undoes no
     /// choice made since, and the focus leaving, or standing in the active group, writes nothing.

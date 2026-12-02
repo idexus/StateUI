@@ -11,7 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         [MemberCases.standsAlone(name), arrangesTheGroups, recordsTheDrag, carriesATab, picksTheArrangement, narrowsTheRoom,
-         followsTheFocus, choosesATab, movesByTheMenu]
+         followsTheFocus, choosesATab, spacesTheHeader, movesByTheMenu]
     }
 
     /// A workspace of two groups side by side, each tab's content a rectangle reporting its frame.
@@ -284,6 +284,35 @@ extension SplitWorkspaceFamily {
                 s.expect(shown(), item, "the tab chosen shows")
             }
             s.expect(layout.wrappedValue.revision, 2, "one write each")
+        }
+    }
+
+    /// The room between a panel's header and its content, followed from a state: the content stands that much lower.
+    @MainActor
+    private static var spacesTheHeader: ConformanceCase {
+        ConformanceCase("theHeaderSpacingStandsBetweenAHeaderAndItsContent", proves: [
+            VerdictSubject(SplitWorkspaceContract.headerSpacing),
+        ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self)]) { s in
+            let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.group([.one])))
+            let spacing = State(wrappedValue: 0.0)
+            let frames = Received<[Double]>()
+            s.start {
+                VStack {
+                    SplitWorkspace(layout.projectedValue) { tab in
+                        SplitTab(tab.item.rawValue) {
+                            Rectangle().onEvent(ViewContract.presentationFrameChanged) { frames.values.append($0) }
+                        }
+                    }
+                    .headerSpacing(spacing.projectedValue)
+                    .width(240).height(200)
+                }
+            }
+            @MainActor func top() -> Double? { frames.values.last.map(ViewFrameReport.inWindow)?[1] }
+            s.settle { top() != nil }
+            let flush = top() ?? 0
+            spacing.wrappedValue = 12
+            s.settle { (top() ?? 0) >= flush + 12 - 0.5 }
+            s.expect((top() ?? 0) - flush, 12, "twelve points between the header and its content")
         }
     }
 

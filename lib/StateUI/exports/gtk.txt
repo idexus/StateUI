@@ -247,6 +247,7 @@ SplitView
 SplitWorkspace
   arrangement
   clipsContent
+  headerSpacing
   letsInputThrough
   lineWidth
   padding

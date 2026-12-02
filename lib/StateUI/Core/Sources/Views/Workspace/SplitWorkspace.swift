@@ -207,6 +207,14 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     }
 }
 
+extension SplitWorkspace: SplitWorkspaceProperties {
+    /// The room between each panel's header and its content from a state: the host follows a change, describing
+    /// no panel again.
+    public func headerSpacing(_ state: Binding<Double>) -> Self {
+        twin(SplitWorkspaceContract.headerSpacing, by: state)
+    }
+}
+
 extension SplitWorkspace {
     /// What every view's modifiers give back: the workspace itself, so its own modifiers come after any of theirs.
     public typealias Modified = Self

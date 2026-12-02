@@ -251,6 +251,7 @@ SplitView
 SplitWorkspace
   arrangement
   clipsContent
+  headerSpacing
   lineWidth
   padding
   preview

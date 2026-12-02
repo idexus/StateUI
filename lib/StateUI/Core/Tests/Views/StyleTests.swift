@@ -577,7 +577,7 @@ final class StyleTests: XCTestCase {
     /// never the one every control of its type wears.
     func testALibraryKeyWithNothingFiledWearsTheLibrarysPlainLook() {
         let implicit = StyleSheet { Style<Button>().fontSize(14) }
-        for key in [StyleKey<Button>.panelMenu, .panelPicker, .panelTool] {
+        for key in [StyleKey<Button>.panelMenu, .panelPicker, .panelTool, .panelTabPicker] {
             let style = implicit.style(for: Button("…").style(key).node)
             XCTAssertEqual(style?.properties["background"], Color.transparent.memberValue, key.name)
             XCTAssertNil(style?.properties["fontSize"], "\(key.name): nothing of the implicit style")
@@ -588,7 +588,9 @@ final class StyleTests: XCTestCase {
             Style<Button>(.panelMenu).fontSize(20)
         }
         XCTAssertEqual(filed.style(for: Button("…").style(.panelMenu).node)?.properties["fontSize"], .number(20))
-        XCTAssertEqual(StyleSheet.libraryKeys, ["PanelMenu", "PanelPicker", "PanelTool"], "every key the library asks by, once")
+        XCTAssertEqual(StyleSheet.libraryKeys, ["PanelMenu", "PanelPicker", "PanelTool", "PanelTabPicker", "WorkspacePanel",
+                                                "WorkspaceTab", "WorkspaceSelectedTab", "WorkspaceTabTitle",
+                                                "WorkspaceSelectedTabTitle", "WorkspaceTabIcon"], "every key the library asks by, once")
     }
 
     /// No key wears the implicit style, as a control chooses between them while it is built, and takes back a key
@@ -792,12 +794,15 @@ final class StyleTests: XCTestCase {
             for surface in text.occurrences(between: "public protocol ", and: ":")
             where surface.hasSuffix("Properties") {
                 let target = String(surface.dropLast("Properties".count))
+                // A generic control is no one type to name: its style wears the surface every one of it wears.
+                let generic = (try? SourceTree.text(in: "\(target).swift"))?.contains("public struct \(target)<") == true
+                let wearer = generic ? "Target: \(surface)" : "Target == \(target)"
 
                 read += 1
 
                 XCTAssertTrue(
                     declared.contains(
-                        "extension Styling: \(surface) where Target == \(target) {}"),
+                        "extension Styling: \(surface) where \(wearer) {}"),
                     """
                     \(source) declares \(surface), which Styling+Properties.swift \
                     does not hand to Styling - Style<\(target)> is missing the \

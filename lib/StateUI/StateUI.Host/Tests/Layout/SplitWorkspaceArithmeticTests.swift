@@ -58,6 +58,28 @@ final class SplitWorkspaceArithmeticTests: XCTestCase {
         groups.map { placement.groups[node($0)]?.width ?? -1 }
     }
 
+    /// The room between a panel's header and its content: the content stands that much lower and shorter, the group
+    /// asks that much more height, and none leaves every place where it stood.
+    func testTheHeaderSpacingStandsBetweenAHeaderAndItsContent() throws {
+        let root = group(1, header: 24, headerWidth: 60, content: Size(width: 100, height: 50))
+        guard case .group(let parts) = root, let content = parts.content else { return XCTFail("a group with content") }
+        let arrangement = SplitWorkspaceArrangement(root: root, dividerThickness: 8, inset: 0, preview: .named("preview"))
+        func laid(_ spacing: Double) -> SplitWorkspacePlacement {
+            var sizings: [SplitNodeID: SplitSizing] = [:]
+            return SplitWorkspaceArithmetic.places(of: arrangement, in: Rect(x: 0, y: 0, width: 300, height: 200),
+                                                   padding: Insets(0), direction: .leftToRight, sizings: &sizings,
+                                                   headerSpacing: spacing, measure: measure)
+        }
+        func size(_ spacing: Double) -> Size {
+            SplitWorkspaceArithmetic.size(of: arrangement, padding: Insets(0), width: nil, height: nil,
+                                          headerSpacing: spacing, measure: measure)
+        }
+        let flush = try XCTUnwrap(laid(0).places[content]), spaced = try XCTUnwrap(laid(6).places[content])
+        XCTAssertEqual(flush, Rect(x: 0, y: 24, width: 300, height: 176), "none: the content right under its header")
+        XCTAssertEqual(spaced, Rect(x: 0, y: 30, width: 300, height: 170), "six points lower, six shorter")
+        XCTAssertEqual(size(6).height, size(0).height + 6, "the group asks for the room too")
+    }
+
     func testTheFirstDividerTradesRoomWithItsNeighborAloneAndTheModelReproducesTheResult() throws {
         let root = branch(10, .horizontal, [child(1, group(1)), child(2, group(2)), child(3, group(3))])
         var sizings: [SplitNodeID: SplitSizing] = [:]

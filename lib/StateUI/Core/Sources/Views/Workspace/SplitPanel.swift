@@ -6,9 +6,7 @@ struct SplitPanel: View {
     let shape: BoxShape
 
     var body: some View {
-        Surface(Color(light: Color(hex: 0xF5F5F7), dark: Color(hex: 0x2A2A2D)))
-            .shape(shape)
-            .stroke(Color(light: Color(hex: 0xD1D1D6), dark: Color(hex: 0x3A3A3C)))
-            .lineWidth(1)
+        // Its ground and outline are the `.panel` style's: the library's until the application files its own.
+        Surface().style(.panel).shape(shape)
     }
 }

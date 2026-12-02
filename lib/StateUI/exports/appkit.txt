@@ -240,6 +240,7 @@ SplitView
   resized()
 SplitWorkspace
   arrangement
+  headerSpacing
   padding
   preview
   branchResized()

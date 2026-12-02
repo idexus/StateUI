@@ -61,15 +61,22 @@ style and its states alike.
 - A key naming no style of its own control falls through to the implicit
   style; two controls' keys spelled alike are two, since the sheet files a
   keyed style by its control's type and its key's name.
-- A key the library's own controls ask by - a workspace panel's `…` menu
-  (`.panelMenu`), its picker (`.panelPicker`), a tool of its header asking for
-  no look of its own (`.panelTool`) - falls through to the library's own style
-  instead (`LibraryStyles`): plain on every host - no frame (its line width
-  nought, whatever border the native button draws), no background at rest, a
-  faint one under the pointer, a little more while pressed - until the
-  application files a style under its key; the style every button of the
-  application wears never reaches it. `StyleSheet.libraryKeys` lists them,
-  once.
+- A key the library's own views ask by falls through to the library's own
+  style instead (`LibraryStyles`) until the application files a style under
+  it; the application's implicit style for that type never reaches it.
+  `StyleSheet.libraryKeys` lists them, once. A workspace panel's buttons - its
+  `…` menu (`.panelMenu`), its picker (`.panelPicker`), the button of its tabs
+  (`.panelTabPicker`), a tool of its header asking for no look of its own
+  (`.panelTool`) - are plain on every host: no frame (its line width nought,
+  whatever border the native button draws), no background at rest, a faint
+  one under the pointer, a little more while pressed. The panel's ground
+  (`Surface`, `.panel`), each tab's box (`Stack`, `.panelTab` and
+  `.panelSelectedTab`), its title (`Text`, `.panelTabTitle` and
+  `.panelSelectedTabTitle`) and its picture (`Image`, `.panelTabIcon`) wear
+  the library's quiet look, so an application's `Style<Text>()` leaves a
+  tab's title as the workspace draws it. The tab the panel shows asks by a
+  key of its own rather than a state, since a composed tab is no control a
+  state rule can reach.
 - Two styles under one key, or two implicit ones for one target, are one: the
   last wins, as a second assignment to one dictionary key does.
 - `basedOn` is flattened when the sheet is built, against what was written -

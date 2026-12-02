@@ -47,14 +47,19 @@ input and no part in measurement.
 ## Measuring the tree
 
 `SplitWorkspaceArithmetic` measures from the leaves. A group needs its header's
-height and its panel's insets; a branch needs the sum of its children's
+height, the workspace's header spacing (`SplitWorkspaceContract.headerSpacing`,
+none unless set) and its panel's insets; a branch needs the sum of its children's
 minimums along its axis, its dividers included, and the largest across it.
 An automatic slot asks for its subtree's natural size: a group's header and
 content, a branch's children. A fixed slot asks for its length, whatever its
 content's, as the sizing gives it - one slot (`SplitSlot`) read alike in
 measuring and placing. Each branch then divides its rectangle with the
 same `SplitSizing` a split view uses, and each group stands its header,
-measured at the panel's width, over its content. Right-to-left reading
+measured at the panel's width, over its content, the header spacing between
+them - given up first where the panel is shorter than its header and the
+spacing, so the content never stands above the panel's foot. The spacing is
+a channel-driven member: a binding moves every content without describing a
+panel again, and the carry's candidate arrangement is measured with it. Right-to-left reading
 mirrors each row within its own rectangle. Where the minimums of several
 groups exceed the room, the room is narrow ([a narrow room](#a-narrow-room));
 a single group keeps its minimums and reports the larger extent. A slot's

@@ -22,10 +22,12 @@ public enum SplitWorkspaceContract: ElementContract {
     @_spi(Host) public static let dropped = ElementEvent<Self, SplitDrop>("dropped", layer: .stateUI)
     /// The focus came into the content of a group other than the one it stood in, so the user works in that group.
     @_spi(Host) public static let focusEntered = ElementEvent<Self, SplitNodeID>("focusEntered", layer: .stateUI)
+    /// The room between each panel's header and its content, in logical units: nought unless set.
+    public static let headerSpacing = ElementProperty<Self, Double>("headerSpacing", layer: .stateUI, moves: .spacing)
     /// The workspace's room turned wider than tall or taller than wide, so the layout's other arrangement fits it.
     @_spi(Host) public static let variantChanged = ElementEvent<Self, SplitVariant>("variantChanged", layer: .stateUI)
     /// The user completed an adjustment of one branch.
     @_spi(Host) public static let branchResized = ElementEvent<Self, SplitBranchAdjustment>("branchResized", layer: .stateUI)
     /// The surface's own members.
-    public static let members: [any ContractMember] = [arrangement, branchResized, dropTargetChanged, dropped, focusEntered, preview, variantChanged]
+    public static let members: [any ContractMember] = [arrangement, branchResized, dropTargetChanged, dropped, focusEntered, headerSpacing, preview, variantChanged]
 }

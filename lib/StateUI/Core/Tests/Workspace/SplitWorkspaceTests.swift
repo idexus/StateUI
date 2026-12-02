@@ -318,6 +318,61 @@ final class SplitWorkspaceTests: XCTestCase {
         XCTAssertNil(empty.menuWithTabs, "and no menu listing them")
     }
 
+    /// A panel and its tabs wear the library's look until the application files its own under their keys - the
+    /// panel's ground, the shown tab's box and words apart from the others' - and the look every `Text` or `Stack` of
+    /// the application wears does not reach them.
+    func testAPanelAndItsTabsWearTheirKeysStyles() throws {
+        let state = State(F.studio())
+        func parts(_ sheet: StyleSheet) throws -> (panel: HostPatch, shown: HostPatch, other: HostPatch) {
+            let holder = try surface(in: Renders().render(ZStack {
+                SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+            }.node, styles: sheet))
+            var groups: [SplitWorkspaceGroup] = []
+            walk(try arrangement(of: holder).root) { groups.append($0) }
+            let group = try XCTUnwrap(groups.first { $0.tabs.count > 1 })
+            let selected = try XCTUnwrap(group.selected)
+            let child = { (id: ElementID) in try XCTUnwrap(holder.children.first { $0.id == id }) }
+            let other = group.tabs.indices.first { $0 != selected }!
+            return (try child(try XCTUnwrap(group.frame)), try child(group.tabs[selected]), try child(group.tabs[other]))
+        }
+        func words(_ tab: HostPatch) -> HostPatch? { tab.subtree.first { $0.type == TextContract.nodeType } }
+
+        let plain = try parts(StyleSheet { Style<Text>().fontSize(40); Style<Stack>().background(.red) })
+        XCTAssertEqual(plain.panel.properties[BorderElementContract.lineWidth.token], .number(1), "the library's panel")
+        XCTAssertNotEqual(plain.shown.properties["background"], Color.red.memberValue, "no implicit Stack style")
+        XCTAssertEqual(plain.other.properties["background"], Color.transparent.memberValue, "a tab not shown is clear")
+        XCTAssertNil(words(plain.shown)?.properties["fontSize"], "no implicit Text style")
+        XCTAssertEqual(words(plain.other)?.properties["opacity"], .number(0.65), "its words dimmed")
+
+        let filed = try parts(StyleSheet {
+            Style<Surface>(.panel).background(.white).lineWidth(2)
+            Style<Stack>(.panelSelectedTab).background(.purple).shape(.capsule)
+            Style<Text>(.panelSelectedTabTitle).textColor(.white).fontSize(13)
+        })
+        XCTAssertEqual(filed.panel.properties["background"], Color.white.memberValue)
+        XCTAssertEqual(filed.panel.properties[BorderElementContract.lineWidth.token], .number(2))
+        XCTAssertEqual(filed.shown.properties["background"], Color.purple.memberValue, "the shown tab's box")
+        XCTAssertEqual(words(filed.shown)?.properties["fontSize"], .number(13), "and its words")
+        XCTAssertEqual(filed.other.properties["background"], Color.transparent.memberValue, "the other tabs keep theirs")
+    }
+
+    /// The room between a panel's header and its content is the author's: none unless set, a style's for every
+    /// workspace, and a workspace's own written value over the style.
+    func testTheHeaderSpacingIsTheAuthorsByStyleOrByValue() throws {
+        let state = State(F.studio())
+        let token = SplitWorkspaceContract.headerSpacing.token
+        func spacing(_ written: Double?, _ sheet: StyleSheet) throws -> MemberValue? {
+            let workspace = SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+            let node = written.map { value in ZStack { workspace.headerSpacing(value) }.node } ?? ZStack { workspace }.node
+            return try surface(in: Renders().render(node, styles: sheet)).properties[token]
+        }
+        let styled = StyleSheet { Style<SplitWorkspace<F.Item, Text>>().headerSpacing(6) }
+
+        XCTAssertNil(try spacing(nil, StyleSheet {}), "none unless set")
+        XCTAssertEqual(try spacing(nil, styled), .number(6), "a style's")
+        XCTAssertEqual(try spacing(4, styled), .number(4), "the workspace's own over the style")
+    }
+
     func testAnEmptyGroupShowsWhatTheWorkspaceGivesItAndTheMenuSplitsWithOneWrite() throws {
         var layout = F.studio()
         let side = layout.groups(in: layout.regions[2])[0]

@@ -84,6 +84,9 @@
     private var thickness: Double { owner?.number(SplitViewContract.dividerThickness.token) ?? SplitViewContract.defaultDividerThickness }
     private var padding: Insets { owner?.insets(.padding) ?? Insets(0) }
 
+    /// The room between each of a workspace's panel headers and its content; nought unless set.
+    var headerSpacing: Double { owner?.number(SplitWorkspaceContract.headerSpacing.token) ?? 0 }
+
     private func panes(of children: [MountedElement]) -> [Pane] {
         children.filter { $0.type != SplitDividerContract.nodeType }.map { Pane(element: $0) }
     }
@@ -117,7 +120,8 @@
         guard let owner else { return .zero }
         if let arrangement {
             let measure = measurer(of: owner.arrangedChildren)
-            return SplitWorkspaceArithmetic.size(of: arrangement, padding: padding, width: width, height: height, measure: measure)
+            return SplitWorkspaceArithmetic.size(of: arrangement, padding: padding, width: width, height: height,
+                                                 headerSpacing: headerSpacing, measure: measure)
         }
         let items = panes(of: owner.arrangedChildren)
         return SplitArithmetic.size(of: items, ids: items.map(\.element.id), lengths: items.map(\.length),
@@ -199,14 +203,15 @@
         let measure = measurer(of: children)
         let reading = owner.layoutDirection
         var plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
-                                                 sizings: &sizings, measure: measure)
+                                                 sizings: &sizings, headerSpacing: headerSpacing, measure: measure)
         if let held = drag, let branch = held.branch {
             if plan.allocations[branch] == held.original, bounds == room, reading == direction {
                 var preview = held.start
                 if preview.resize(held.original, at: held.index, by: held.delta) {
                     var scratch = sizings
                     plan = SplitWorkspaceArithmetic.places(of: arrangement, in: room, padding: padding, direction: reading,
-                                                         sizings: &scratch, preview: (branch, preview), measure: measure)
+                                                         sizings: &scratch, preview: (branch, preview), headerSpacing: headerSpacing,
+                                                         measure: measure)
                 }
             } else { drag = nil }
         }

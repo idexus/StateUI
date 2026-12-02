@@ -13,6 +13,7 @@ extension Styling: ViewProperties where Target: View {}
 extension Styling: LayoutProperties where Target: Layout {}
 extension Styling: StackProperties where Target: StackElement {}
 extension Styling: SplitViewProperties where Target == SplitView {}
+extension Styling: SplitWorkspaceProperties where Target: SplitWorkspaceProperties {}
 extension Styling: ShapeProperties where Target: Shape {}
 extension Styling: FilledShapeProperties where Target: FilledShape {}
 extension Styling: CorneredShapeProperties where Target: CorneredShape {}

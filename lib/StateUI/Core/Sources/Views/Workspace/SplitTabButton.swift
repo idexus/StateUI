@@ -23,15 +23,14 @@ struct SplitTabButton: View {
     var body: some View {
         var row = Stack(.horizontal)
         var parts: [Node] = []
-        if let icon { parts.append(Image(icon).width(16).height(16).verticalAlignment(.center).node) }
-        parts.append(Text(title).maximumLines(1).fontWeight(selected ? .semibold : .regular).opacity(selected ? 1 : 0.65)
+        // Its look is its keys' styles - the library's until the application files its own - the shown tab's apart.
+        if let icon { parts.append(Image(icon).style(.panelTabIcon).verticalAlignment(.center).node) }
+        parts.append(Text(title).maximumLines(1).style(selected ? .panelSelectedTabTitle : .panelTabTitle)
             .verticalAlignment(.center).node)
         row.node.children = parts
         return row
+            .style(selected ? .panelSelectedTab : .panelTab)
             .spacing(6)
-            .padding(horizontal: 10, vertical: 5)
-            .background(selected ? Color(light: Color(hex: 0x000000, opacity: 0.07), dark: Color(hex: 0xFFFFFF, opacity: 0.1)) : .transparent)
-            .shape(.roundedRectangle(6))
             .onTapped { [perform, tab] in perform(.select(tab)) }
             .onPanUpdated { _ in }
             .accessibilityRole(.button)

@@ -17,10 +17,51 @@ extension StyleKey where Target == Button {
     /// the application files a style under this key. The style every button of the application wears does not reach
     /// it.
     public static var panelTool: Self { Self("PanelTool") }
+
+    /// The look of the button standing for a panel's tabs where they do not fit its header: plain until the
+    /// application files a style under this key.
+    ///
+    ///     Style<Button>(.panelTabPicker).textColor(Palette.accent)
+    public static var panelTabPicker: Self { Self("PanelTabPicker") }
 }
 
-/// The library's own look for the keys its controls ask by: plain - no frame on any platform, no background at
-/// rest, a faint one under the pointer, a little more while pressed.
+extension StyleKey where Target == Surface {
+    /// The ground and outline of every workspace panel: a quiet gray with a hairline until the application files a
+    /// style under this key. The panel's shape is the workspace's `panelShape`.
+    ///
+    ///     Style<Surface>(.panel).background(.white).stroke(.lightGray)
+    public static var panel: Self { Self("WorkspacePanel") }
+}
+
+extension StyleKey where Target == Stack {
+    /// The box of a tab a panel does not show: its padding, ground and shape - clear until the application files
+    /// a style under this key.
+    public static var panelTab: Self { Self("WorkspaceTab") }
+
+    /// The box of the tab a panel shows: a faint rounded ground until the application files a style under this key.
+    ///
+    ///     Style<Stack>(.panelSelectedTab).background(.accent).shape(.capsule)
+    public static var panelSelectedTab: Self { Self("WorkspaceSelectedTab") }
+}
+
+extension StyleKey where Target == Text {
+    /// The words of a tab a panel does not show: dimmed until the application files a style under this key.
+    public static var panelTabTitle: Self { Self("WorkspaceTabTitle") }
+
+    /// The words of the tab a panel shows: semibold until the application files a style under this key.
+    ///
+    ///     Style<Text>(.panelSelectedTabTitle).textColor(.white).fontSize(13)
+    public static var panelSelectedTabTitle: Self { Self("WorkspaceSelectedTabTitle") }
+}
+
+extension StyleKey where Target == Image {
+    /// The picture beside a tab's words: 16 points square until the application files a style under this key.
+    public static var panelTabIcon: Self { Self("WorkspaceTabIcon") }
+}
+
+/// The library's own look for the keys its controls ask by: its buttons plain - no frame on any platform, no
+/// background at rest, a faint one under the pointer, a little more while pressed - its panels a quiet gray, its
+/// tabs clear but the one shown.
 /// Design: docs/design/views/styles.md#precedence
 @MainActor
 enum LibraryStyles {
@@ -28,6 +69,22 @@ enum LibraryStyles {
         plainStyle(for: .panelMenu)
         plainStyle(for: .panelPicker)
         plainStyle(for: .panelTool)
+        plainStyle(for: .panelTabPicker)
+        Style<Surface>(.panel)
+            .background(Color(light: Color(hex: 0xF5F5F7), dark: Color(hex: 0x2A2A2D)))
+            .stroke(Color(light: Color(hex: 0xD1D1D6), dark: Color(hex: 0x3A3A3C)))
+            .lineWidth(1)
+        Style<Stack>(.panelTab)
+            .padding(horizontal: 10, vertical: 5)
+            .background(.transparent)
+            .shape(.roundedRectangle(6))
+        Style<Stack>(.panelSelectedTab)
+            .padding(horizontal: 10, vertical: 5)
+            .background(Color(light: Color(hex: 0x000000, opacity: 0.07), dark: Color(hex: 0xFFFFFF, opacity: 0.1)))
+            .shape(.roundedRectangle(6))
+        Style<Text>(.panelTabTitle).fontWeight(.regular).opacity(0.65)
+        Style<Text>(.panelSelectedTabTitle).fontWeight(.semibold).opacity(1)
+        Style<Image>(.panelTabIcon).width(16).height(16)
     }
 
     private static func plainStyle(for key: StyleKey<Button>) -> Style<Button> {

@@ -78,8 +78,11 @@ along the top and the selected tab's content below them. Its closure
 describes each opening as a `SplitTab`: the title on the tab and the content
 it presents. `panelShape` sets every panel's outline, `dividerThickness` the
 room between neighboring panels - 8 unless set, the workspace's own setting,
-which no style sets - and `divider` the drawing inside each divider, as on a
-`SplitView`.
+which no style sets - `headerSpacing` the room between each panel's header and
+its content - none unless set, a style's for every workspace, or a binding's,
+which the host follows without describing a panel again - and `divider` the
+drawing inside each divider, as on a `SplitView`. `SplitWorkspaceProperties`
+holds what a style of a workspace may set: its header spacing.
 
 ```swift
 enum Note: String, SplitItem { case readme, todo }
@@ -92,6 +95,7 @@ struct Notes: View {
             SplitTab(tab.item.rawValue) { Text(tab.item.rawValue) }
         }
         .panelShape(.roundedRectangle(12))
+        .headerSpacing(4)
         .dividerThickness(8)
     }
 }
@@ -121,7 +125,8 @@ tools hold that asks for no look of its own are plain on every platform - no
 frame, no background at rest, a faint one under the pointer: the style every button of
 the application wears does not reach them, and a style filed under
 `.panelMenu`, `.panelPicker` or `.panelTool` does. A tool written
-`.style(.platform)` keeps the platform's own button.
+`.style(.platform)` keeps the platform's own button; the button of a
+panel's tabs answers to `.panelTabPicker`.
 
 ```swift
 @MainActor
@@ -130,6 +135,33 @@ func panelButtons() -> StyleSheet {
         Style<Button>(.panelMenu).textColor(.white).background(.purple)
         Style<Button>(.panelPicker).textColor(.white).background(.purple)
         Style<Button>(.panelTool).textColor(.white).background(.purple)
+        Style<Button>(.panelTabPicker).textColor(.white).background(.purple)
+    }
+}
+```
+
+A panel and its tabs wear styles of their own keys, so the application's
+look reaches them only where it asks to: `.panel`, a `Surface`, is the panel's
+ground and edge; each tab is a `Stack` - `.panelTab`, or `.panelSelectedTab`
+for the tab its panel shows - holding its picture, an `Image` of
+`.panelTabIcon`, and its title, a `Text` of `.panelTabTitle` or
+`.panelSelectedTabTitle`. A key the application files no style under keeps
+the library's: a panel on a quiet ground of each theme with a thin edge, the shown tab on a faint
+rounded ground and its title bolder, every other title dimmed. The
+application's unkeyed `Style<Text>()` or `Style<Stack>()` never reaches a
+tab. A style filed under a key replaces the library's for it, so it says
+everything it needs.
+
+```swift
+@MainActor
+func panelLook() -> StyleSheet {
+    StyleSheet {
+        Style<Surface>(.panel).background(.white).stroke(.lightGray).lineWidth(1)
+        Style<Stack>(.panelTab).padding(horizontal: 10, vertical: 4).background(.transparent)
+        Style<Stack>(.panelSelectedTab).padding(horizontal: 10, vertical: 4).background(.purple).shape(.capsule)
+        Style<Text>(.panelTabTitle).fontSize(13).textColor(.gray)
+        Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold).textColor(.white)
+        Style<Image>(.panelTabIcon).width(14).height(14)
     }
 }
 ```

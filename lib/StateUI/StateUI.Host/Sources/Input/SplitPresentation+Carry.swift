@@ -88,7 +88,8 @@ extension SplitPresentation {
         var scratch = sizings
         SplitWorkspaceArithmetic.commit(candidate, into: &scratch)
         let laid = SplitWorkspaceArithmetic.places(of: candidate, in: room, padding: owner?.insets(.padding) ?? Insets(0),
-                                                   direction: direction, sizings: &scratch, measure: measure)
+                                                   direction: direction, sizings: &scratch, headerSpacing: headerSpacing,
+                                                   measure: measure)
         return laid.groups[preview.focus]
     }
 }

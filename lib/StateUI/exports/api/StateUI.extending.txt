@@ -968,12 +968,14 @@ swift.conformance SplitWorkspace: StateUI.Element
 swift.conformance SplitWorkspace: StateUI.ModifiableElement
 swift.conformance SplitWorkspace: StateUI.PropertyContainer
 swift.conformance SplitWorkspace: StateUI.PropertyContainer where Content : Views, Item : SplitItem
+swift.conformance SplitWorkspace: StateUI.SplitWorkspaceProperties where Content : Views, Item : SplitItem
 swift.conformance SplitWorkspace: StateUI.StyleTarget where Content : Views, Item : SplitItem
 swift.conformance SplitWorkspace: StateUI.ViewProperties
 swift.conformance SplitWorkspace: StateUI.VisualElement
 swift.conformance SplitWorkspace: StateUI.VisualElementProperties
 swift.conformance SplitWorkspaceContract: StateUI.Contract
 swift.conformance SplitWorkspaceContract: StateUI.ElementContract
+swift.conformance SplitWorkspaceProperties: StateUI.PropertyContainer
 swift.conformance Stack: StateUI.AutomationElement
 swift.conformance Stack: StateUI.BorderElement
 swift.conformance Stack: StateUI.Element
@@ -1070,6 +1072,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : PlaceholderE
 swift.conformance Styling: StateUI.PropertyContainer where Target : PointsShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : RangeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : Shape, Target : StyleTarget
+swift.conformance Styling: StateUI.PropertyContainer where Target : SplitWorkspaceProperties, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : SubmitElement
@@ -1105,6 +1108,7 @@ swift.conformance Styling: StateUI.ShapeProperties where Target : CorneredShape,
 swift.conformance Styling: StateUI.ShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : Shape, Target : StyleTarget
 swift.conformance Styling: StateUI.SplitViewProperties where Target == SplitView
+swift.conformance Styling: StateUI.SplitWorkspaceProperties where Target : SplitWorkspaceProperties, Target : StyleTarget
 swift.conformance Styling: StateUI.StackProperties where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.StepperProperties where Target == Stepper
 swift.conformance Styling: StateUI.SubmitElement where Target : StyleTarget, Target : SubmitElement
@@ -2679,6 +2683,7 @@ swift.protocol ScrollViewProperties: @MainActor protocol ScrollViewProperties : 
 swift.protocol ShapeProperties: @MainActor protocol ShapeProperties : ViewProperties
 swift.protocol ShortcutElement: @MainActor protocol ShortcutElement : PropertyContainer
 swift.protocol SplitViewProperties: @MainActor protocol SplitViewProperties : PropertyContainer
+swift.protocol SplitWorkspaceProperties: @MainActor protocol SplitWorkspaceProperties : PropertyContainer
 swift.protocol StackElement: @MainActor protocol StackElement : Layout, StackProperties
 swift.protocol StackProperties: @MainActor protocol StackProperties : LayoutProperties
 swift.protocol StateChoice: protocol StateChoice : LaneValue, RawRepresentable where Self.RawValue == Int32
