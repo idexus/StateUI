@@ -420,8 +420,8 @@ final class AndroidTextInputViewTests: XCTestCase {
 
     /// An outline nought wide is none at all: a shape of the host's own, with no outline, stands in place of the
     /// theme's frame; a field nothing outlines keeps the theme's.
-    func testAnOutlineNoughtWideTakesTheThemesFrameAway() throws {
-        try onMainActor {
+    func testAnOutlineNoughtWideTakesTheThemesFrameAway() {
+        onMainActor {
             let words = State(wrappedValue: "")
             let host = AndroidRuntime.running {
                 VStack {
