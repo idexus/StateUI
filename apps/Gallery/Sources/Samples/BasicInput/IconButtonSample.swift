@@ -10,6 +10,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
     @State private var gap = 8.0
     @State private var wide = false
     @State private var words = true
+    @State private var toolSize = 14.0
 
     static let sides: [IconSide] = [.start, .top, .end, .bottom]
     // listing: end
@@ -80,6 +81,19 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             SwitchRow("Full width", $wide)
             SwitchRow("Its words", $words)
+
+            // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
+            HStack {
+                Button("Save").icon(.platform(.download)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
+                Button("Add").icon(.platform(.add)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
+                Button("Info").icon(.platform(.info)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
+            }
+            .spacing(8)
+            .horizontalAlignment(.center)
+
+            Slider($toolSize)
+                .minimum(10)
+                .maximum(32)
         }
         .spacing(12)
     }
@@ -96,6 +110,11 @@ struct IconButtonSample: SampleContent, ExampleContent {
             Text("It is a button, not an `Image` that hears taps: a tapped image is pressed as a "
                 + "button is, lighting its `.pressed` state, but it has no button's look, outline "
                 + "or shape.")
+                .fontSize(12)
+                .textColor(Palette.subtle)
+
+            Text("The row of tools writes `.iconSize`: each glyph stands in a square that many points "
+                + "across on every platform, whatever room its button is given.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
         }

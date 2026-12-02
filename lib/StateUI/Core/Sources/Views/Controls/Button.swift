@@ -31,6 +31,15 @@ extension ButtonProperties {
     public func iconSpacing(_ value: Double) -> Modified {
         setValue(ButtonContract.iconSpacing, value)
     }
+
+    /// The side of the square the icon stands in, in points: a platform's glyph is drawn to fit it and a picture is
+    /// fitted in it as its content mode says; the platform's own size unless set.
+    ///
+    ///     Button("Save").icon(.platform(.download)).showsText(false).iconSize(14)
+    public func iconSize(_ value: Double) -> Modified {
+        precondition(value > 0 && value.isFinite, "an icon's size is a finite number of points above nought")
+        return setValue(ButtonContract.iconSize, value)
+    }
 }
 
 /// A button with a caption, and a handler for the press.
@@ -114,5 +123,10 @@ extension Button {
     /// new value, and no view is rebuilt for it.
     public func iconSpacing(_ state: Binding<Double>) -> Modified {
         twin(ButtonContract.iconSpacing, by: state)
+    }
+
+    /// `iconSize` from a state, `$x`: the host sets each new value as it stands, and no view is rebuilt for it.
+    public func iconSize(_ state: Binding<Double>) -> Modified {
+        twin(ButtonContract.iconSize, by: state)
     }
 }

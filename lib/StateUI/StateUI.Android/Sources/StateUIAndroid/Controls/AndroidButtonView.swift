@@ -235,8 +235,11 @@ final class AndroidButtonView: AndroidTextualView {
     // MARK: - Its icon
 
     /// The picture beside the words `spacing` points away - the platform's gap for nil - or alone where
-    /// there are none, filling its room as `aspect` says.
-    func setIcon(_ source: HostPicture?, side: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
+    /// there are none, filling its room as `aspect` says; in a square `size` points across where one is written.
+    func setIcon(
+        _ source: HostPicture?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
+        showsText: Bool
+    ) {
         if showsText != showsWords {
             showsWords = showsText
             showWords()
@@ -249,6 +252,7 @@ final class AndroidButtonView: AndroidTextualView {
         }
         icon.side = side
         icon.spacing = spacing
+        icon.box = size
         icon.aspect = aspect
         showIcon(room: placedSize)
     }
@@ -392,7 +396,7 @@ final class AndroidButtonView: AndroidTextualView {
     /// Puts the icon on the button when what shows changed: beside its words at its own size, or alone,
     /// sized to the room inside the padding as its aspect says.
     private func showIcon(room: (width: Int32, height: Int32)?) {
-        let alone = hasWords ? (width: Int32(0), height: Int32(0)) : iconSizeAlone(in: room)
+        let alone = iconSizeWritten() ?? (hasWords ? (width: Int32(0), height: Int32(0)) : iconSizeAlone(in: room))
         let shown = Icon.Shown(
             source: icon.source, side: icon.side, spacing: icon.spacing, words: hasWords,
             width: alone.width, height: alone.height, arrow: showsArrow || opening == .arrow)
@@ -418,6 +422,15 @@ final class AndroidButtonView: AndroidTextualView {
                 .int(arrowRight),
                 .int(pixels(Self.arrowWidth)), .int(pixels(Self.lineHeight)))
         }
+    }
+
+    /// The icon's size in the square its written size makes, placed as the aspect says; nil where none is written.
+    private func iconSizeWritten() -> (width: Int32, height: Int32)? {
+        guard let room = PictureArithmetic.iconRoom(icon.box), let size = icon.size else { return nil }
+        let square = Size(width: Double(pixels(room.width)), height: Double(pixels(room.height)))
+        let placed = PictureArithmetic.place(
+            Size(width: Double(size.width), height: Double(size.height)), in: square, aspect: icon.aspect)
+        return (AndroidPixels.size(placed.width), AndroidPixels.size(placed.height))
     }
 
     /// The icon's size shown alone: the room inside the padding, filled as the aspect says.
@@ -462,6 +475,7 @@ final class AndroidButtonView: AndroidTextualView {
         var size: (width: Int32, height: Int32)?
         var side: IconSide = .start
         var spacing: Double?
+        var box: Double?
         var aspect: ContentMode = .fit
         var held: AndroidPictures.Held?
 

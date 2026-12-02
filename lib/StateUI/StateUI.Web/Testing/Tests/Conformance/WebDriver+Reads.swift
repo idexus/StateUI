@@ -82,6 +82,7 @@ extension WebDriver {
         case (ImageContract.source.token, let image as WebImageView): return .some(try source(of: image))
         case (.contentMode, is WebImageView): return try contentMode(of: e)
         case (.icon, is WebButtonView), (.iconSide, is WebButtonView), (.iconSpacing, is WebButtonView),
+             (.iconSize, is WebButtonView),
              (.contentMode, is WebButtonView), (.lineBreak, is WebButtonView):
             return try buttonHolds(property, e)
         case (.showsSidebar, is WebSidebarView): return try WebBrowser.truth("e.dataset.sidebar === 'shown'", on: e).memberValue
@@ -505,6 +506,11 @@ extension WebDriver {
             ]
             return .some(positions[try WebBrowser.evaluate("getComputedStyle(e).flexDirection", on: e) ?? ""]?.memberValue)
         case .iconSpacing: return .some(try WebBrowser.number("parseFloat(getComputedStyle(e).gap) || 0", on: e)?.memberValue)
+        case .iconSize:
+            // The picture as the browser lays it out: its side, the larger.
+            return .some(try WebBrowser.number(
+                "((r) => r ? Math.max(r.width, r.height) : null)(e.querySelector(':scope > img')?.getBoundingClientRect())",
+                on: e)?.memberValue)
         case .contentMode:
             guard let picture = try part("img") else { return .some(nil) }
             return try contentMode(of: picture)

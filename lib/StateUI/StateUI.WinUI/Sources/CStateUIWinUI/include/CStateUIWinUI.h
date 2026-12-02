@@ -797,9 +797,11 @@ void stateui_winui_button_set_look(StateUIObjectRef button, StateUIBrush backgro
 /// What a button shows: its words - wrapped onto more lines or cut short with an ellipsis where they do not fit,
 /// else on one line - and the picture the first of the files `icons` names that the pictures hold (each ended by
 /// a line feed, empty for none): beside the words - StateUI's IconSide, `spacing` DIPs apart, a negative one
-/// WinUI Gallery's gap - at its own size, or alone, filling the room inside the padding as StateUI's ContentMode says.
+/// WinUI Gallery's gap - at its own size, or alone, filling the room inside the padding as StateUI's ContentMode says;
+/// in a square `size` DIPs across, in the middle, where `size` is positive.
 void stateui_winui_button_set_content(StateUIObjectRef button, char const *words, char const *icons,
-                                      int32_t position, double spacing, int32_t aspect, bool wraps, bool trims);
+                                      int32_t position, double spacing, int32_t aspect, double size, bool wraps,
+                                      bool trims);
 /// Bounds the picture beside a button's words to the room a button `height` DIPs tall keeps for it, inside its
 /// padding and outline; no bound for 0. WinUI arranges a button at no less than it measured, and StateUI measures
 /// it with no bound on its height: a button placed lower than its picture would show the words cut.

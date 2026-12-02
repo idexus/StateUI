@@ -17,6 +17,16 @@ final class GTKImageView: GTKPanelView {
     /// How the picture fills its room.
     private(set) var aspect = ContentMode.fit
 
+    /// The square a button's written icon size makes (`PictureArithmetic.iconRoom`), which the picture measures as in
+    /// place of its own size; nil measures its own.
+    var box: Size? {
+        didSet {
+            guard box != oldValue else { return }
+            placingLayout?.invalidateMeasurements()
+            gtk_widget_queue_resize(widget)
+        }
+    }
+
     /// The color written for the words an icon stands beside; nil draws it in the color the theme gives them.
     var wordsColor: GdkRGBA? {
         didSet { if case .icon = picture { gtk_widget_queue_draw(widget) } }
@@ -69,7 +79,8 @@ final class GTKImageView: GTKPanelView {
     /// The picture's own size, whatever room is offered.
     /// Design: docs/design/platforms/gtk/controls.md#pictures
     override func measure(across: Bool, forSize: Int32) -> Double {
-        across ? size.width : size.height
+        let measured = box ?? size
+        return across ? measured.width : measured.height
     }
 
     override func allocate(width: Double, height: Double) {

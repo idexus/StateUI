@@ -27,7 +27,8 @@ extension AppKitRegistrations {
         }, members: { button in
             button.applies(
                 TextElementContract.text, TextualElementContract.textCase, IconElementContract.icon,
-                ButtonContract.iconSide, ContentModeElementContract.contentMode, LineBreakElementContract.lineBreak,
+                ButtonContract.iconSide, ButtonContract.iconSize, ContentModeElementContract.contentMode,
+                LineBreakElementContract.lineBreak,
                 TextColorElementContract.textColor, BackgroundElementContract.background, BorderElementContract.shape,
                 BorderElementContract.stroke, BorderElementContract.lineWidth, EnabledElementContract.isEnabled,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
@@ -40,7 +41,11 @@ extension AppKitRegistrations {
                 let caption = (values[TextualElementContract.textCase] ?? .none)
                     .applied(to: values[TextElementContract.text] ?? "")
                 let source = values[IconElementContract.icon].flatMap { HostPicture($0.memberValue) }
-                let icon: NSImage? = source.flatMap { view.picture?($0) }
+                let aspect = values[ContentModeElementContract.contentMode] ?? .fit
+                let icon: NSImage? = source.flatMap { view.picture?($0) }.map { image in
+                    PictureArithmetic.iconRoom(values[ButtonContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
+                        ?? image
+                }
                 // Words left out of sight stay the title, which names the button to assistive technology.
                 let alone = caption.isEmpty || !TextAndIconArithmetic.showsText(
                     values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true)
@@ -98,6 +103,19 @@ extension AppKitRegistrations {
     }
 
     /// Where an icon sits beside its caption.
+    /// `image` standing in `room`: a picture that size, `image` placed in it as `aspect` says; a template stays one.
+    private static func fitted(_ image: NSImage, in room: Size, _ aspect: ContentMode) -> NSImage {
+        let place = PictureArithmetic.place(
+            Size(width: Double(image.size.width), height: Double(image.size.height)), in: room, aspect: aspect)
+        let sized = NSImage(size: NSSize(width: room.width, height: room.height), flipped: false) { _ in
+            image.draw(in: NSRect(x: place.x, y: place.y, width: place.width, height: place.height))
+            return true
+        }
+        sized.isTemplate = image.isTemplate
+        sized.accessibilityDescription = image.accessibilityDescription
+        return sized
+    }
+
     private static func imagePosition(_ side: IconSide) -> NSControl.ImagePosition {
         switch side {
         case .top: .imageAbove

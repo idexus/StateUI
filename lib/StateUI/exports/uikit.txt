@@ -1,11 +1,13 @@
 Button
   background
+  contentMode
   fontAttributes
   fontFamily
   fontSize
   fontWeight
   icon
   iconSide
+  iconSize
   iconSpacing
   isFontAutoScalingEnabled
   letterSpacing

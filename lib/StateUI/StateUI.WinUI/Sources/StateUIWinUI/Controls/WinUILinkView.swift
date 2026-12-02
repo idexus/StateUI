@@ -16,7 +16,7 @@ final class WinUILinkView: WinUIView, WinUIWordsView {
 
     init() {
         super.init { number in stateui_winui_button_make(number, .link) }
-        stateui_winui_button_set_content(handle, "", "", 0, -1, 0, false, false)
+        stateui_winui_button_set_content(handle, "", "", 0, -1, 0, -1, false, false)
     }
 
     func setText(_ text: String) {

@@ -86,8 +86,12 @@ final class WebButtonView: WebDOMView, WebWordsView {
     }
 
     /// The picture beside the words - before them, after, above or below, `spacing` apart, 8 where nil - or alone,
-    /// filling the button as `aspect` says, where the words show not; none shows the words alone.
-    func setIcon(_ source: ImageSource?, side: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
+    /// filling the button as `aspect` says, where the words show not; in a square `size` across where one is written;
+    /// none shows the words alone.
+    func setIcon(
+        _ source: ImageSource?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
+        showsText: Bool
+    ) {
         showsWords = showsText
         guard let source = HostPicture(source, dark: false) else {
             picture?.release()
@@ -99,6 +103,10 @@ final class WebButtonView: WebDOMView, WebWordsView {
         if picture == nil { WebRelay.insert(shown.node, into: node, at: 0) }
         picture = shown
         shown.apply(picture: source, aspect: aspect)
+        let room = PictureArithmetic.iconRoom(size)
+        shown.style("width", room.flatMap { WebCSS.pixels($0.width) })
+        shown.style("height", room.flatMap { WebCSS.pixels($0.height) })
+        shown.style("flex", room == nil ? nil : "none")
         let direction: String? = switch side {
         case .start: nil
         case .end: "row-reverse"

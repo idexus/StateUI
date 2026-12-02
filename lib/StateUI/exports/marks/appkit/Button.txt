@@ -1,5 +1,6 @@
-# revision 15.2
+# revision 16.2
 Button: ✅
 Button.iconSide: ✅
+Button.iconSize: ✅
 Button.iconSpacing: – AppKit's button stands its picture at its own gap from the words: it takes no other.
 Button.role: ✅

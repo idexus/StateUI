@@ -54,6 +54,14 @@ extension AndroidDriver {
         case (.isPresented, let popover as AndroidPopoverView): return popover.windowShows.memberValue
         case (ButtonContract.role.token, let button as AndroidButtonView): return button.role.map(\.memberValue) ?? MemberValue.nothing
         case (.showsText, let button as AndroidButtonView): return (!button.text.isEmpty).memberValue
+        case (ButtonContract.iconSize.token, let button as AndroidButtonView):
+            // The picture standing alone, as its layer is laid out: its side, the larger, in the driver's points.
+            return Java.frame { () -> MemberValue? in
+                guard let layer = Java.callObject(button.reference, TestJava.getForeground) else { return nil }
+                let side = max(Java.callInt(layer, TestJava.getLayerWidth, .int(0)),
+                               Java.callInt(layer, TestJava.getLayerHeight, .int(0)))
+                return (Double(side) / 2).memberValue
+            }
         case (.showsMenuArrow, let button as AndroidButtonView):
             return Java.callStaticBool(Self.testMenus, Self.showsMenuArrow, .object(button.reference)).memberValue
         case (.value, let slider as AndroidSliderView): return slider.value.memberValue

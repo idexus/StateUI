@@ -483,7 +483,7 @@ Every control, and every part an application, its windows and its pages are made
 
 | Control | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| [Button](controls/Button.md) | 115 | 67 ✅ · 3 ☑️ · 39 ✓ · 4 – | 66 ✅ · 2 ☑️ · 41 ✓ · 5 – | 84 ✅ · 7 ☑️ · 13 ✓ · 5 – | 76 ✅ · 3 ☑️ · 30 ✓ · 6 – | 77 ✅ · 4 ☑️ · 27 ✓ · 7 – | 89 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [Button](controls/Button.md) | 116 | 68 ✅ · 3 ☑️ · 39 ✓ · 4 – | 67 ✅ · 2 ☑️ · 41 ✓ · 5 – | 85 ✅ · 7 ☑️ · 13 ✓ · 5 – | 77 ✅ · 3 ☑️ · 30 ✓ · 6 – | 78 ✅ · 4 ☑️ · 27 ✓ · 7 – | 90 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Canvas](controls/Canvas.md) | 84 | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 65 ✅ · 5 ☑️ · 10 ✓ · 3 – | 45 ✅ · 3 ☑️ · 29 ✓ · 6 – | 51 ✅ · 4 ☑️ · 22 ✓ · 7 – | 58 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Capsule](controls/Capsule.md) | 91 | 50 ✅ · 3 ☑️ · 37 ✓ · 1 – | 49 ✅ · 4 ☑️ · 37 ✓ · 1 – | 72 ✅ · 6 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 7 – | 57 ✅ · 5 ☑️ · 22 ✓ · 7 – | 64 ✅ · 3 ☑️ · 21 ✓ · 3 – |
 | [CheckBox](controls/CheckBox.md) | 94 | 52 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 40 ✓ · 5 – | 71 ✅ · 6 ☑️ · 12 ✓ · 4 – | 57 ✅ · 3 ☑️ · 28 ✓ · 6 – | 58 ✅ · 4 ☑️ · 25 ✓ · 7 – | 68 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -521,10 +521,10 @@ Every control, and every part an application, its windows and its pages are made
 | [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 76 ✅ · 6 ☑️ · 13 ✓ · 4 – | 59 ✅ · 4 ☑️ · 28 ✓ · 6 – | 64 ✅ · 4 ☑️ · 25 ✓ · 7 – | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 64 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 58 ✅ · 3 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1991 | 1933 | 2696 | 2115 | 2230 | 2540 |
+| ✅ |  | 1992 | 1934 | 2697 | 2116 | 2231 | 2541 |
 | ✓ |  | 1421 | 1467 | 412 | 1053 | 880 | 779 |
 | – |  | 94 | 107 | 197 | 254 | 281 | 147 |
-| **Met** | 3651 | **3506** | **3507** | **3305** | **3422** | **3391** | **3466** |
+| **Met** | 3652 | **3507** | **3508** | **3306** | **3423** | **3392** | **3467** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 
 ### Application structure
@@ -636,7 +636,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | Element | Members | Count | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [BottomView](controls/BottomView.md) | `scrollEdge` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
-| [Button](controls/Button.md) | `iconSide`, `iconSpacing`, `role` | 3 | 2 ✅ · 1 – | 3 ✅ | 1 ☑️ | 3 ✅ | 3 ✅ | 3 ✅ |
+| [Button](controls/Button.md) | `iconSide`, `iconSpacing`, `iconSize`, `role` | 4 | 3 ✅ · 1 – | 4 ✅ | 1 ✅ · 1 ☑️ | 4 ✅ | 4 ✅ | 4 ✅ |
 | [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
@@ -718,19 +718,19 @@ realizes the element and each of its members.
 `gridColumnSpan`, `gridRow`, `gridRowSpan`, `growsWithText`, `headerSpacing`,
 `height`, `hidesWhenInactive`, `hidesWithSidebar`, `horizontalAlignment`,
 `horizontalScrollIndicator`, `horizontalTextAlignment`, `icon`, `iconSide`,
-`iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `inputPurpose`, `isAnimating`,
-`isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
-`isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
-`isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`, `isSelectable`,
-`isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`,
-`items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`, `kind`, `language`,
-`layoutBodies`, `layoutBody`, `layoutDirection`, `layoutFrame`,
-`letsInputThrough`, `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`,
-`lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`, `location`,
-`longPressDuration`, `margin`, `maximum`, `maximumHeight`, `maximumLength`,
-`maximumLines`, `maximumWidth`, `menuOpening`, `minimum`, `minimumHeight`,
-`minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `onIcon`, `opacity`,
-`options`, `order`, `orientation`, `orientations`, `padding`, `pane`,
+`iconSize`, `iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `inputPurpose`,
+`isAnimating`, `isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`,
+`isMaximizable`, `isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`,
+`isReadOnly`, `isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`,
+`isSelectable`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`,
+`isZoomEnabled`, `items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`,
+`kind`, `language`, `layoutBodies`, `layoutBody`, `layoutDirection`,
+`layoutFrame`, `letsInputThrough`, `letterSpacing`, `lineAlignment`,
+`lineBreak`, `lineCap`, `lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`,
+`location`, `longPressDuration`, `margin`, `maximum`, `maximumHeight`,
+`maximumLength`, `maximumLines`, `maximumWidth`, `menuOpening`, `minimum`,
+`minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `onIcon`,
+`opacity`, `options`, `order`, `orientation`, `orientations`, `padding`, `pane`,
 `panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
 `placeholderColor`, `points`, `position`, `presentationFrame`, `preview`,
 `progress`, `region`, `role`, `rotation`, `rotationX`, `rotationY`, `rows`,

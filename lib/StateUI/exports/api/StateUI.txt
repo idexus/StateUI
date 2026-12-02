@@ -2449,6 +2449,7 @@ swift.method Button.height(_:): @MainActor func height(_ state: Binding<Double>)
 swift.method Button.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method Button.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Button.Modified
+swift.method Button.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Button.Modified
 swift.method Button.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Button.Modified
 swift.method Button.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Button.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
@@ -2639,6 +2640,7 @@ swift.method ButtonMenuElement.menu(_:_:): @MainActor func menu(_ opening: Butto
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method ButtonProperties.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method ButtonProperties.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
+swift.method ButtonProperties.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Self.Modified
 swift.method ButtonProperties.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Self.Modified
 swift.method Canvas.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Canvas.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
@@ -10874,6 +10876,7 @@ swift.method Styling.horizontalScrollIndicator(_:): @MainActor func horizontalSc
 swift.method Styling.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ value: TextAlignment) -> Self.Modified
 swift.method Styling.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method Styling.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
+swift.method Styling.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Self.Modified
 swift.method Styling.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Self.Modified
 swift.method Styling.ignoresInput(_:): @MainActor func ignoresInput(_ value: Bool) -> Self.Modified
 swift.method Styling.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ edges: SafeAreaEdges) -> Self.Modified
@@ -14084,6 +14087,7 @@ swift.type.property BorderElementContract.stroke: static let stroke: ElementProp
 swift.type.property BottomViewContract.name: static var name: String { get }
 swift.type.property BottomViewContract.scrollEdge: static let scrollEdge: ElementProperty<BottomViewContract, ScrollEdgeTreatment>
 swift.type.property ButtonContract.iconSide: static let iconSide: ElementProperty<ButtonContract, IconSide>
+swift.type.property ButtonContract.iconSize: static let iconSize: ElementProperty<ButtonContract, Double>
 swift.type.property ButtonContract.iconSpacing: static let iconSpacing: ElementProperty<ButtonContract, Double>
 swift.type.property ButtonContract.name: static var name: String { get }
 swift.type.property ButtonContract.role: static let role: ElementProperty<ButtonContract, ButtonRole>

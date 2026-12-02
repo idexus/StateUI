@@ -268,7 +268,7 @@ extern "C" bool stateui_winui_button_accent(StateUIObjectRef handle) {
 
 extern "C" void stateui_winui_button_set_content(
     StateUIObjectRef handle, char const *words, char const *icons, int32_t position, double spacing, int32_t aspect,
-    bool wraps, bool trims
+    double size, bool wraps, bool trims
 ) {
     try {
         auto button = as<controls::ContentControl>(handle);
@@ -286,7 +286,11 @@ extern "C" void stateui_winui_button_set_content(
         // Words beside a picture are no content WinUI names the button by: they label it.
         if (picture && block) xaml::Automation::AutomationProperties::SetLabeledBy(button, block);
         else button.ClearValue(xaml::Automation::AutomationProperties::LabeledByProperty());
-        if (alone) {
+        if (alone && size > 0) {
+            // A size StateUI writes: the picture in its square, in the button's middle.
+            button.HorizontalContentAlignment(xaml::HorizontalAlignment::Center);
+            button.VerticalContentAlignment(xaml::VerticalAlignment::Center);
+        } else if (alone) {
             button.HorizontalContentAlignment(xaml::HorizontalAlignment::Stretch);
             button.VerticalContentAlignment(xaml::VerticalAlignment::Stretch);
         } else {
@@ -301,6 +305,10 @@ extern "C" void stateui_winui_button_set_content(
         // center. Beside words it stands at its own size, smaller where the button is.
         controls::Viewbox box;
         box.Child(picture);
+        if (size > 0) {
+            box.Width(size);
+            box.Height(size);
+        }
         if (alone) {
             box.Stretch(aspect == 1 ? xaml::Media::Stretch::UniformToFill
                         : aspect == 2 ? xaml::Media::Stretch::Fill
@@ -308,7 +316,7 @@ extern "C" void stateui_winui_button_set_content(
             button.Content(box);
             return;
         }
-        box.StretchDirection(controls::StretchDirection::DownOnly);
+        if (size <= 0) box.StretchDirection(controls::StretchDirection::DownOnly);
         // StateUI's IconSide: before the words (0), above (1), after (2), below (3), apart by the spacing given
         // or WinUI Gallery's 8.
         auto across = position == 0 || position == 2;

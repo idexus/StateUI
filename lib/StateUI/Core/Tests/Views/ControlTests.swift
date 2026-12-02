@@ -161,6 +161,7 @@ final class ControlTests: XCTestCase {
                     .icon("tab_list.png")
                     .showsText(false)
                     .contentMode(.fit)
+                    .iconSize(14)
                     .onClicked {}),
 
             ControlCase("TextField", source: "TextField.swift",

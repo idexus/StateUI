@@ -36,6 +36,13 @@ import StateUIFoundation
         return Size(width: size.width * height / size.height, height: height)
     }
 
+    /// The square a button's icon stands in where its size is written (`ButtonContract.iconSize`) - the picture
+    /// placed in it as its content mode says (`place`) - alike on every host; nil leaves the platform's own size.
+    /// Design: docs/design/host/layout.md#an-icon
+    public static func iconRoom(_ written: Double?) -> Size? {
+        written.map { Size(width: $0, height: $0) }
+    }
+
     /// How many steps of a vector picture's drawing make it twice as large either way: four, each some fifth larger.
     public static let drawingSteps = 4.0
 

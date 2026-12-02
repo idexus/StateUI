@@ -31,9 +31,13 @@ extension UIKitRegistrations {
                 view.setLook { $0.letterSpacing = spacing ?? 0 }
             }
             button.applies(
-                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing,
-                TextAndIconElementContract.showsText) { view, values in
-                let icon = HostPicture(values[IconElementContract.icon], dark: false).flatMap(UIKitRuntime.image)
+                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
+                ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
+                let aspect = values[ContentModeElementContract.contentMode] ?? .fit
+                let icon = HostPicture(values[IconElementContract.icon], dark: false).flatMap(UIKitRuntime.image).map {
+                    image in PictureArithmetic.iconRoom(values[ButtonContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
+                        ?? image
+                }
                 view.setIcon(
                     icon, side: values[ButtonContract.iconSide] ?? .start,
                     spacing: values[ButtonContract.iconSpacing],
@@ -71,6 +75,18 @@ extension UIKitRegistrations {
             button.declares(PressElementContract.pressed)
             button.declares(PressElementContract.released)
         })
+    }
+
+    /// `image` standing in `room`: a picture that size, `image` placed in it as `aspect` says - a template, tinted as
+    /// the button's words are, stays one.
+    private static func fitted(_ image: UIImage, in room: Size, _ aspect: ContentMode) -> UIImage {
+        let place = PictureArithmetic.place(
+            Size(width: Double(image.size.width), height: Double(image.size.height)), in: room, aspect: aspect)
+        let sized = UIGraphicsImageRenderer(size: CGSize(width: room.width, height: room.height)).image { _ in
+            image.draw(in: CGRect(x: place.x, y: place.y, width: place.width, height: place.height))
+        }.withRenderingMode(image.renderingMode)
+        sized.accessibilityIdentifier = image.accessibilityIdentifier
+        return sized
     }
 }
 #endif

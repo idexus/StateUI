@@ -126,6 +126,7 @@ extension UIKitDriver {
             ]
             return positions.first { $0.0 == configuration.imagePlacement }?.1.memberValue
         case .iconSpacing: return Double(configuration.imagePadding).memberValue
+        case .iconSize: return configuration.image.map { Double(max($0.size.width, $0.size.height)).memberValue }
         case .icon: return configuration.image?.accessibilityIdentifier.map { .string($0) }
         case .lineBreak: return lineBreak(configuration.titleLineBreakMode).memberValue
         case .showsMenuArrow: return button.showsMenuMark.memberValue

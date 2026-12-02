@@ -28,10 +28,14 @@ public enum ButtonContract: ElementContract {
     /// The gap between the icon and the caption, in device units.
     public static let iconSpacing = ElementProperty<Self, Double>("iconSpacing", layer: .adaptive)
 
+    /// The side of the square the icon stands in, in points: a platform's glyph drawn to fit it, a picture fitted in it
+    /// as its content mode says; the platform's own size unless set.
+    public static let iconSize = ElementProperty<Self, Double>("iconSize", layer: .adaptive)
+
     /// What the button stands for in its window - its main action, the way out, or one destroying something - drawn
     /// as each platform draws it; Return presses the main action and Escape the way out.
     public static let role = ElementProperty<Self, ButtonRole>("role", layer: .adaptive)
 
     /// The element's own members.
-    public static let members: [any ContractMember] = [iconSide, iconSpacing, role]
+    public static let members: [any ContractMember] = [iconSide, iconSpacing, iconSize, role]
 }

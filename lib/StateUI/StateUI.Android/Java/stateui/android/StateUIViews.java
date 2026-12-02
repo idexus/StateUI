@@ -346,9 +346,17 @@ final class StateUIViews {
         Drawable beside = alone ? null : icon;
 
         if (gap >= 0) view.setCompoundDrawablePadding(gap);
-        view.setCompoundDrawablesRelativeWithIntrinsicBounds(
-                position == 0 ? beside : null, position == 2 ? beside : null,
-                position == 1 ? beside : null, position == 3 ? beside : null);
+        if (beside != null && width > 0 && height > 0) {
+            // A size the tree writes: the picture beside the words in that box.
+            beside.setBounds(0, 0, width, height);
+            view.setCompoundDrawablesRelative(
+                    position == 0 ? beside : null, position == 2 ? beside : null,
+                    position == 1 ? beside : null, position == 3 ? beside : null);
+        } else {
+            view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    position == 0 ? beside : null, position == 2 ? beside : null,
+                    position == 1 ? beside : null, position == 3 ? beside : null);
+        }
 
         Context context = view.getContext();
         int found = arrow == null ? 0 : context.getResources().getIdentifier(arrow, "drawable", context.getPackageName());

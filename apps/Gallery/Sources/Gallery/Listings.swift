@@ -6255,6 +6255,7 @@ enum Listings {
         @State private var gap = 8.0
         @State private var wide = false
         @State private var words = true
+        @State private var toolSize = 14.0
 
         static let sides: [IconSide] = [.start, .top, .end, .bottom]
 
@@ -6312,6 +6313,18 @@ enum Listings {
 
                 SwitchRow("Full width", $wide)
                 SwitchRow("Its words", $words)
+
+                // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
+                HStack {
+                    Button("Save").icon(.platform(.download)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
+                    Button("Add").icon(.platform(.add)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
+                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
+                }
+                .horizontalAlignment(.center)
+
+                Slider($toolSize)
+                    .minimum(10)
+                    .maximum(32)
             }
         }
         """#,

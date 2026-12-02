@@ -153,6 +153,8 @@ namespace {
         if (what == "icon") return box && box.Child() ? winrt::to_string(shownName(box.Child())) : "";
         if (what == "stretch") return box ? number(static_cast<int32_t>(box.Stretch())) : "";
         if (what == "iconSpacing") return both ? number(both.Spacing()) : "";
+        // The picture's square as WinUI lays it out: its side, the larger.
+        if (what == "iconSize") return box ? number(std::max(box.ActualWidth(), box.ActualHeight())) : "";
         if (what == "iconSide") {
             if (!both) return std::string("0");
             auto first = both.Children().GetAt(0).try_as<controls::Viewbox>() != nullptr;

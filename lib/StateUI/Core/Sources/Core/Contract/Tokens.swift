@@ -141,6 +141,7 @@ extension NodeType {
     static let rowSpacing = GridContract.rowSpacing.token
     static let iconSide = ButtonContract.iconSide.token
     static let iconSpacing = ButtonContract.iconSpacing.token
+    static let iconSize = ButtonContract.iconSize.token
     static let cornerRadius = RectangleContract.cornerRadius.token
     static let selectedTab = TabViewContract.selectedTab.token
     static let cursorPosition = TextInputContract.cursorPosition.token

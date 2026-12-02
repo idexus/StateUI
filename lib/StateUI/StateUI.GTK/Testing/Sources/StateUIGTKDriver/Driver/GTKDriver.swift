@@ -360,6 +360,11 @@ final class GTKDriver: HostDriver {
         case (.iconSide, let button as GTKButtonView): return Self.side(in: button)?.memberValue
         case (.iconSpacing, let button as GTKButtonView):
             return button.pictureAndCaption.map { Double(gtk_box_get_spacing($0.of(GtkBox.self))).memberValue }
+        case (.iconSize, let button as GTKButtonView):
+            // The picture as GTK lays it out: its side, the larger.
+            return button.picture.map {
+                Double(max(gtk_widget_get_width($0.widget), gtk_widget_get_height($0.widget))).memberValue
+            }
         case (.lineBreak, let button as GTKButtonView): return button.captionLabel.map { Self.lineBreak(of: $0).memberValue }
         case (.contentMode, let button as GTKButtonView): return button.picture?.aspect.memberValue
         case (.tint, let spinner as GTKSpinnerView): return Self.color(of: spinner.widget).memberValue

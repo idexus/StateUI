@@ -279,7 +279,8 @@ final class GTKButtonView: GTKView {
     /// libadwaita's 6 where it is nil - or in its place where there are no words, filling the room as `aspect`
     /// says; none shows the caption alone.
     func setPicture(
-        _ source: HostPicture?, side: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool = true
+        _ source: HostPicture?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
+        showsText: Bool = true
     ) {
         showsWords = showsText
         guard let source else {
@@ -293,6 +294,11 @@ final class GTKButtonView: GTKView {
         let picture = self.picture ?? GTKImageView()
         self.picture = picture
         picture.apply(picture: source, aspect: aspect)
+        // A written size stands the picture in its square, in the button's middle, rather than filling the button.
+        picture.box = PictureArithmetic.iconRoom(size)
+        let align = picture.box == nil ? GTK_ALIGN_FILL : GTK_ALIGN_CENTER
+        gtk_widget_set_halign(picture.widget, align)
+        gtk_widget_set_valign(picture.widget, align)
         (self.side, self.spacing) = (side, spacing)
         compose()
     }

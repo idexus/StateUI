@@ -100,13 +100,16 @@ final class WinUIButtonView: WinUIView {
     private var showsWords = true
 
     /// The picture beside the caption - the files it may stand in (`PictureArithmetic.files`), none for none -
-    /// where it stands, how far from the words (nil for WinUI's own gap), how it fills the button alone, and whether
-    /// the caption stands beside it.
-    func setIcon(_ icon: [String], side: IconSide, spacing: Double?, aspect: ContentMode, showsText: Bool) {
+    /// where it stands, how far from the words (nil for WinUI's own gap), the square it stands in where a size is
+    /// written, how it fills the button alone, and whether the caption stands beside it.
+    func setIcon(
+        _ icon: [String], side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode, showsText: Bool
+    ) {
         showsWords = showsText
         look.icon = icon
         look.side = side
         look.spacing = spacing
+        look.size = PictureArithmetic.iconRoom(size)?.width
         look.aspect = aspect
         show()
     }
@@ -133,7 +136,7 @@ final class WinUIButtonView: WinUIView {
         bounded = nil
         stateui_winui_button_set_content(
             handle, inSight, WinUIStrings.lines(next.icon), next.side.rawValue, next.spacing ?? -1,
-            next.aspect.rawValue, next.lineBreak?.wraps ?? false, next.lineBreak?.truncates ?? false)
+            next.aspect.rawValue, next.size ?? -1, next.lineBreak?.wraps ?? false, next.lineBreak?.truncates ?? false)
         if breaksAnew { measureAgain() }
     }
 
@@ -163,6 +166,7 @@ final class WinUIButtonView: WinUIView {
         var icon: [String] = []
         var side = IconSide.start
         var spacing: Double?
+        var size: Double?
         var aspect = ContentMode.fit
         var lineBreak: LineBreak?
     }

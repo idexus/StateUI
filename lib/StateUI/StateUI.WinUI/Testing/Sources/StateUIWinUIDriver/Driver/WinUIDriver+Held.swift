@@ -428,6 +428,7 @@ extension WinUIDriver {
         case ("iconSide", let button as WinUIButtonView):
             return IconSide(rawValue: Int32(try read(button, "iconSide")) ?? 0)?.memberValue
         case ("iconSpacing", let button as WinUIButtonView): return Double(try read(button, "iconSpacing"))?.memberValue
+        case ("iconSize", let button as WinUIButtonView): return Double(try read(button, "iconSize"))?.memberValue
         case ("contentMode", _) where view is WinUIImageView || view is WinUIButtonView:
             let stretch = Int(try read(view, "stretch")) ?? 2
             let aspect: ContentMode = stretch == 3 ? .fill : stretch == 1 ? .stretch : stretch == 0 ? .center : .fit

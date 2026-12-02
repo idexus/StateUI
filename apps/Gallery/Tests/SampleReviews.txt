@@ -57,7 +57,7 @@ HandMovesStateSample.swift aacfa84c4c6fb94e
 HandOnViewSample.swift 2095bcfc94c3fc4c
 HomeScreenSample.swift 245a074261da99dc
 HostTimeSample.swift 45f0551e77c396a8
-IconButtonSample.swift 44cd095c44ce7d18
+IconButtonSample.swift 92ee2cfd42907e6b
 IconSample.swift 0b563d552016bab0
 IdentitySample.swift 1027b1b9006f8239
 ImageSample.swift 2b5a694263608f07

@@ -582,6 +582,20 @@ control as one with words beside it - the same outline, shape and pressed
 state - with `contentMode` for how its picture fills it. `showsText` takes a
 state too, `.showsText($wordsShown)`.
 
+`iconSize` stands the icon in a square that many points across, alone or
+beside the words: a platform's glyph is drawn to fit it and a picture is
+fitted in it as `contentMode` says, whatever room the button is given. Unset,
+each platform sizes the icon itself - a picture alone fills the button on
+some, stands at its own size on others - so a row of tools wanting one size
+on every platform writes it:
+
+```swift
+Button("Save")
+    .icon(.platform(.download))
+    .showsText(false)
+    .iconSize(14)
+```
+
 ## A place in a sequence
 
 `PositionDots` is a row of dots saying how many there are and which one

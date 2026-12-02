@@ -29,12 +29,13 @@ extension GTKRegistrations {
                     shape: values[BorderElementContract.shape]?.memberValue)
             }
             button.applies(
-                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing,
+                IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
                 ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
                 let picture = HostPicture(values[IconElementContract.icon], dark: false)
                 view.setPicture(
                     picture, side: values[ButtonContract.iconSide] ?? .start,
-                    spacing: values[ButtonContract.iconSpacing], aspect: values[ContentModeElementContract.contentMode] ?? .fit,
+                    spacing: values[ButtonContract.iconSpacing], size: values[ButtonContract.iconSize],
+                    aspect: values[ContentModeElementContract.contentMode] ?? .fit,
                     showsText: TextAndIconArithmetic.showsText(
                         values[TextAndIconElementContract.showsText], hasPicture: picture != nil, byDefault: true))
             }
