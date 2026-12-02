@@ -54,9 +54,9 @@ public enum MemberValue: Equatable, Sendable {
     /// Design: docs/design/core/identity-and-diffing.md#themes
     indirect case themed(light: MemberValue, dark: MemberValue)
 
-    /// A color of the system's - 0, the accent in force - let through to
-    /// `alpha`, resolved by the differ as the element is built. Never handed to
-    /// a host.
+    /// A color of the system's - by its number, `Color.SystemColor`: 0, the
+    /// accent in force - let through to `alpha`, resolved by the differ as the
+    /// element is built. Never handed to a host.
     /// Design: docs/design/types/color-and-theme.md#the-accent-in-force
     case systemColor(Int32, alpha: UInt8)
 
@@ -92,8 +92,11 @@ public enum MemberValue: Equatable, Sendable {
         switch self {
         case .themed(let light, let dark):
             (StandardEnvironment.application.info.theme == .dark ? dark : light).resolvingTheme()
-        case .systemColor(_, let alpha):
-            StandardEnvironment.application.info.accentColor.opacity(Double(alpha) / 255).memberValue.resolvingTheme()
+        case .systemColor(let number, let alpha):
+            Color.SystemColor(rawValue: number).map { system in
+                StandardEnvironment.application.info.color(of: system).opacity(Double(alpha) / 255).memberValue
+                    .resolvingTheme()
+            } ?? .nothing
         case .values(let values):
             .values(values.map { $0.resolvingTheme() })
         default:

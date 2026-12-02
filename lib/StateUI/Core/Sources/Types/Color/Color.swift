@@ -31,19 +31,16 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     /// Design: docs/design/types/color-and-theme.md#a-pair-for-each-theme
     let dark: Rgba?
 
-    /// The halves that are the accent in force rather than channels, each keeping only its alpha - the differ
-    /// reads the accent as the view wearing it is built.
-    let accentHalves: Halves
+    /// The color of the system's each half is rather than its channels, the half keeping only its alpha - the
+    /// differ reads it as the view wearing it is built; nil where the half is its channels.
+    let lightSystem: SystemColor?
+    let darkSystem: SystemColor?
 
-    /// The halves of a color: the light one, and the dark one of a pair.
-    struct Halves: OptionSet, Hashable, Sendable {
-        let rawValue: UInt8
-        static let light = Halves(rawValue: 1)
-        static let dark = Halves(rawValue: 2)
+    /// A color of the system's, by its number in the value a host never sees (`MemberValue.systemColor`).
+    enum SystemColor: Int32, Hashable, Sendable {
+        /// The accent in force.
+        case accent = 0
     }
-
-    /// Whether this is the accent in force, whole - no pair around it.
-    var isAccent: Bool { dark == nil && accentHalves.contains(.light) }
 
     /// A color from its hex number, the digits a design gives - `0xRRGGBB` - and how opaque it is, from 0,
     /// invisible, to 1, opaque - the default.
@@ -84,31 +81,25 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     ///
     /// Design: docs/design/types/color-and-theme.md#a-pair-for-each-theme
     public init(light: Color, dark: Color) {
-        // A pair handed as a half gives the half of that theme; the accent stays the accent.
+        // A pair handed as a half gives the half of that theme; a color of the system's stays one.
         self.light = light.light
         self.dark = dark.dark ?? dark.light
-        var halves: Halves = []
-        if light.accentHalves.contains(.light) { halves.insert(.light) }
-        if dark.accentHalves.contains(dark.dark == nil ? .light : .dark) { halves.insert(.dark) }
-        self.accentHalves = halves
+        lightSystem = light.lightSystem
+        darkSystem = dark.dark == nil ? dark.lightSystem : dark.darkSystem
     }
 
     /// The channels themselves, and the ones for dark mode when there are any.
-    init(_ light: Rgba, dark: Rgba? = nil, accentHalves: Halves = []) {
+    init(_ light: Rgba, dark: Rgba? = nil, lightSystem: SystemColor? = nil, darkSystem: SystemColor? = nil) {
         self.light = light
         self.dark = dark
-        self.accentHalves = accentHalves
+        self.lightSystem = lightSystem
+        self.darkSystem = darkSystem
     }
 
-    /// The accent in force, let through to `alpha`.
-    private init(accentAlpha alpha: UInt8) {
-        light = Color.accentHalf(alpha)
-        dark = nil
-        accentHalves = .light
+    /// The system's color `system`, let through to `alpha`: a half keeping its alpha alone.
+    private init(_ system: SystemColor, alpha: UInt8) {
+        self.init(Rgba(red: 0, green: 0, blue: 0, alpha: alpha), lightSystem: system)
     }
-
-    /// The channels an accent half keeps: its alpha alone.
-    private static func accentHalf(_ alpha: UInt8) -> Rgba { Rgba(red: 0, green: 0, blue: 0, alpha: alpha) }
 
     /// The accent in force: the one the user chose for the system - or, on a
     /// platform with none, the application's own tint - read as the view
@@ -117,7 +108,7 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     ///
     ///     Switch($on).tint(.accent)
     ///     Text("Saved").textColor(.accent.opacity(0.7))
-    public static let accent = Color(accentAlpha: 255)
+    public static let accent = Color(.accent, alpha: 255)
 
     /// A color from its channels: red, green and blue, each 0-255, and how
     /// opaque it is, from 0, invisible, to 1, opaque - the default - as
@@ -147,7 +138,7 @@ public struct Color: Hashable, Sendable, HostRepresentable {
             Rgba(red: channels.red, green: channels.green, blue: channels.blue,
                  alpha: UInt8((Double(channels.alpha) * kept).rounded()))
         }
-        return Color(scaled(light), dark: dark.map(scaled), accentHalves: accentHalves)
+        return Color(scaled(light), dark: dark.map(scaled), lightSystem: lightSystem, darkSystem: darkSystem)
     }
 
     /// A share held to 0-1, nothing for what is no number.
@@ -160,14 +151,18 @@ public struct Color: Hashable, Sendable, HostRepresentable {
         UInt8((255 * fraction(opacity)).rounded())
     }
 
-    /// Four bytes under the color kind, both halves as a themed pair, or the
-    /// accent in force as the system's color the differ resolves.
+    /// Four bytes under the color kind, both halves as a themed pair, or a
+    /// color of the system's the differ resolves.
     public var memberValue: MemberValue {
-        let lightHalf = accentHalves.contains(.light) ? .systemColor(0, alpha: light.alpha) : Color.tagged(light)
+        let lightHalf = Color.half(light, lightSystem)
         guard let dark else { return lightHalf }
 
-        let darkHalf = accentHalves.contains(.dark) ? .systemColor(0, alpha: dark.alpha) : Color.tagged(dark)
-        return .themed(light: lightHalf, dark: darkHalf)
+        return .themed(light: lightHalf, dark: Color.half(dark, darkSystem))
+    }
+
+    /// One half's value: the system's color it is, at its alpha, else its four channels.
+    private static func half(_ channels: Rgba, _ system: SystemColor?) -> MemberValue {
+        system.map { .systemColor($0.rawValue, alpha: channels.alpha) } ?? tagged(channels)
     }
 
     /// A color back: four channels, or a pair of them - nil for anything
@@ -175,8 +170,9 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     /// - Parameter memberValue: what the host sent.
     public init?(memberValue: MemberValue) {
         switch memberValue {
-        case .systemColor(0, let alpha):
-            self.init(accentAlpha: alpha)
+        case .systemColor(let number, let alpha):
+            guard let system = SystemColor(rawValue: number) else { return nil }
+            self.init(system, alpha: alpha)
         case .color(let red, let green, let blue, let alpha):
             self.init(Rgba(red: red, green: green, blue: blue, alpha: alpha))
 

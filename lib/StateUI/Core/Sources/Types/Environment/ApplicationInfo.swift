@@ -65,6 +65,13 @@ public final class ApplicationInfo {
 
     @State private var _accentColor = ApplicationInfo.standardAccent
 
+    /// The system's color `system` in force, read so the caller is its reader.
+    func color(of system: Color.SystemColor) -> Color {
+        switch system {
+        case .accent: accentColor
+        }
+    }
+
     /// The theme as it stands, without subscribing the caller to either fact.
     var themeInForce: ThemeInForce {
         ThemeInForce(theme: $_theme.standing, accent: $_accentColor.standing)

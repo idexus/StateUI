@@ -11,6 +11,13 @@ struct ThemeInForce: Sendable, Equatable {
     /// Whether the theme is the dark one.
     var isDark: Bool { theme == .dark }
 
+    /// The system's color `system` as it stands in this theme.
+    func color(of system: Color.SystemColor) -> Color {
+        switch system {
+        case .accent: accent
+        }
+    }
+
     /// The application's, as it stands - read without making anybody its reader.
     @MainActor static var current: ThemeInForce {
         StandardEnvironment.application.info.themeInForce

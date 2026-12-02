@@ -145,9 +145,10 @@ extension Color: LaneValue {
     func standingLanes(in theme: ThemeInForce) -> [Double] {
         let inDark = theme.isDark && dark != nil
         let chosen = inDark ? dark! : light
-        let accent = theme.accent.opacity(Double(chosen.alpha) / 255)
-        let half = accentHalves.contains(inDark ? .dark : .light)
-            ? (theme.isDark ? accent.dark : nil) ?? accent.light : chosen
+        let half = (inDark ? darkSystem : lightSystem).map { system in
+            let color = theme.color(of: system).opacity(Double(chosen.alpha) / 255)
+            return (theme.isDark ? color.dark : nil) ?? color.light
+        } ?? chosen
 
         return [Double(half.red) / 255, Double(half.green) / 255, Double(half.blue) / 255, Double(half.alpha) / 255]
     }
@@ -195,7 +196,7 @@ extension String: CarriedValue {
 
 extension Color: ThemedValue {
     /// A pair, or the accent.
-    var wearsTheTheme: Bool { dark != nil || !accentHalves.isEmpty }
+    var wearsTheTheme: Bool { dark != nil || lightSystem != nil || darkSystem != nil }
 
     /// The half in force, the accent in force.
     func carried(wearing theme: ThemeInForce) -> CarriedForm {
