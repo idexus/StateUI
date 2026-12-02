@@ -845,6 +845,14 @@ enum Listings {
             .lineWidth(1)
             .shape(Self.tabShape)
         Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
+        #if APPKIT
+        // On the Mac a panel's tools, its `…` and its picker keep the
+        // library's plain look with a little room round each glyph, so the
+        // ground under the pointer does not hug it.
+        plainTool(.panelTool)
+        plainTool(.panelMenu)
+        plainTool(.panelPicker)
+        #endif
         Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold)
         Style<Image>(.panelTabIcon).width(14).height(14)
 

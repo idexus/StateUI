@@ -172,6 +172,14 @@ enum AppStyles {
                 .lineWidth(1)
                 .shape(Self.tabShape)
             Style<Text>(.panelTabTitle).fontSize(13).textColor(Palette.subtle)
+            #if APPKIT
+            // On the Mac a panel's tools, its `…` and its picker keep the
+            // library's plain look with a little room round each glyph, so the
+            // ground under the pointer does not hug it.
+            plainTool(.panelTool)
+            plainTool(.panelMenu)
+            plainTool(.panelPicker)
+            #endif
             Style<Text>(.panelSelectedTabTitle).fontSize(13).fontWeight(.semibold)
             Style<Image>(.panelTabIcon).width(14).height(14)
 
@@ -288,6 +296,18 @@ enum AppStyles {
                 barStyles
             }
         }
+    }
+
+    /// A plain button in a panel's header: clear at rest, filled under the pointer and more while pressed, with a
+    /// little room round what it shows.
+    private static func plainTool(_ key: StyleKey<Button>) -> Style<Button> {
+        Style<Button>(key)
+            .padding(horizontal: 5, vertical: 2)
+            .background(.transparent)
+            .lineWidth(0)
+            .shape(.roundedRectangle(5))
+            .controlState(.hovered) { $0.background(Palette.hovered) }
+            .controlState(.pressed) { $0.background(Palette.selected) }
     }
 
     /// The bars' buttons in the gallery's own look.
