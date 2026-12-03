@@ -638,6 +638,22 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(own?.properties["fontWeight"], FontWeight.bold.memberValue, "the tab's weight beneath it")
     }
 
+    /// A tab picker's picture stands at the width of the tabs' pictures (`panelTabIcon`), unless its own look
+    /// writes a size.
+    func testATabPickersIconStandsAtTheTabsIconSize() {
+        let picker = Button("README.md").icon(.platform(.share)).style(.panelTabPicker).node
+        XCTAssertEqual(StyleSheet.empty.style(for: picker)?.properties["iconSize"], .number(16), "the library's tab")
+
+        let tabs = StyleSheet { Style<Image>(.panelTabIcon).width(14).height(14) }
+        XCTAssertEqual(tabs.style(for: picker)?.properties["iconSize"], .number(14), "the application's tab")
+
+        let own = StyleSheet {
+            Style<Image>(.panelTabIcon).width(14).height(14)
+            Style<Button>(.panelTabPicker).iconSize(20)
+        }
+        XCTAssertEqual(own.style(for: picker)?.properties["iconSize"], .number(20), "its own size")
+    }
+
     /// No key wears the implicit style, as a control chooses between them while it is built, and takes back a key
     /// written before it.
     func testNoKeyWearsTheImplicitStyle() {

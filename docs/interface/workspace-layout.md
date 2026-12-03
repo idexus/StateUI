@@ -133,7 +133,8 @@ the application wears does not reach them, and a style filed under
 changing only what it writes. A tool written `.style(.platform)` keeps the
 platform's own button; the button of a panel's tabs answers to
 `.panelTabPicker`, its words in the shown tab's font - the one
-`.panelSelectedTabTitle` gives - unless its own style writes one.
+`.panelSelectedTabTitle` gives - and its picture as wide as the tabs'
+pictures (`.panelTabIcon`), unless its own style writes them.
 
 ```swift
 @MainActor
@@ -156,8 +157,8 @@ for the tab its panel shows - holding its picture, an `Image` of
 the library's: a panel on a quiet ground of each theme with a thin edge, the shown tab on a faint
 rounded ground and its title bolder, every other title dimmed. The
 application's unkeyed `Style<Text>()` or `Style<Stack>()` never reaches a
-tab. A style filed under a key replaces the library's for it, so it says
-everything it needs.
+tab. A style filed under a key stands over the library's for it, changing
+only what it writes.
 
 ```swift
 @MainActor

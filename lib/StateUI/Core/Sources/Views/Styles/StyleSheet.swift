@@ -115,7 +115,7 @@ public struct StyleSheet {
     }
 
     /// A library key's look: the library's own (`LibraryStyles`), the style the application files under the key
-    /// standing over it member by member; beneath a tab picker's, the font of the shown tab's title.
+    /// standing over it member by member; beneath a tab picker's, the shown tab's font and its picture's width.
     /// Design: docs/design/views/styles.md#precedence
     @MainActor
     private func libraryStyle(named key: String, for target: NodeType) -> AnyStyle? {
@@ -123,11 +123,13 @@ public struct StyleSheet {
         let style = Self.layered(
             keyed[filed].map { written[$0] }, over: LibraryStyles.sheet.keyed[filed].map { LibraryStyles.sheet.written[$0] })
         guard key == StyleKey<Button>.panelTabPicker.name,
-              var font = libraryStyle(named: StyleKey<Text>.panelSelectedTabTitle.name, for: TextContract.nodeType)
+              var tab = libraryStyle(named: StyleKey<Text>.panelSelectedTabTitle.name, for: TextContract.nodeType)
         else { return style }
-        font.properties = font.properties.filter { Self.fontMembers.contains($0.key) }
-        font.states = []
-        return style.flatMap { Self.layered($0, over: font) }
+        tab.properties = tab.properties.filter { Self.fontMembers.contains($0.key) }
+        tab.properties[ButtonContract.iconSize.token] = libraryStyle(
+            named: StyleKey<Image>.panelTabIcon.name, for: ImageContract.nodeType)?.properties[VisualElementContract.width.token]
+        tab.states = []
+        return style.flatMap { Self.layered($0, over: tab) }
     }
 
     /// `top` standing over `base`: what `top` writes wins, the rest is `base`'s; either alone where the other is none.

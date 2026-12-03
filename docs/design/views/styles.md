@@ -75,7 +75,8 @@ style and its states alike.
   in the platform's words color (`Color.text`) rather than a tint. The button
   of a panel's tabs stands for the shown tab, so its words take that tab's
   font - the font members of `.panelSelectedTabTitle`, the library's or the
-  application's - beneath its own style. The library dims a tab's title by its
+  application's - and its picture the width of `.panelTabIcon` as its
+  `iconSize`, beneath its own style. The library dims a tab's title by its
   color (`Color.text` let through), not its opacity, so a color the
   application writes there replaces the dimming rather than dimming twice. The panel's ground
   (`Surface`, `.panel`), each tab's box (`Stack`, `.panelTab` and
