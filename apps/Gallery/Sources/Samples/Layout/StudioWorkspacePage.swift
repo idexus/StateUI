@@ -16,7 +16,7 @@ struct StudioWorkspacePage: View {
     var body: some View {
         // The workspace fills the page under its bar, its other edges as far from the page's as its dividers are
         // wide - on macOS the room the system leaves around its sidebar; a page on Windows names nothing above it.
-        Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
+        Grid { StudioDomainSample.workspace($layout, documents: documents, window: window, on: device.info.formFactor) }
             .rows(.fill)
             .padding(start: margin, top: topMargin, end: margin, bottom: margin)
             #if APPKIT || UIKIT || ANDROID || GTK || WEB
@@ -47,8 +47,8 @@ struct StudioWorkspacePage: View {
     private var margin: Double {
         #if APPKIT
         8
-        #elseif GTK || WINUI || UIKIT
-        StudioDomainSample.dividerRoom
+        #elseif GTK || WINUI || UIKIT || WEB
+        StudioDomainSample.dividerRoom(on: device.info.formFactor)
         #else
         device.info.formFactor == .phone || device.info.formFactor == .tablet ? 6 : 4
         #endif

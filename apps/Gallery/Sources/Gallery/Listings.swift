@@ -13269,12 +13269,13 @@ enum Listings {
         let nav: Navigation
         @State private var documents = StudioDocuments.shared
         @Environment(\.window) private var window
+        @Environment(\.device) private var device
         @State private var layout = Self.studioLayout()
 
         var body: some View {
             VStack {
                 // A room too small for every panel shows one, with a choice of panels before its tabs.
-                Self.workspace($layout, documents: documents, window: window)
+                Self.workspace($layout, documents: documents, window: window, on: device.info.formFactor)
                     .width(260)
                     .height(220)
                 Button("Open workspace").onClicked { nav.push(.workspace) }
@@ -13301,7 +13302,8 @@ enum Listings {
 
         /// The editor's panels over `layout`, with a tool and a choice for each panel's header.
         static func workspace(
-            _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession
+            _ layout: Binding<SplitLayout<StudioItem>>, documents: StudioDocuments, window: WindowSession,
+            on formFactor: FormFactor
         ) -> some View {
             let workspace = SplitWorkspace(layout) { tab in
                 let described = SplitTab(tab.item.title) {
@@ -13356,21 +13358,18 @@ enum Listings {
                 // A preview shows the same words: it closes whatever they hold.
                 await documents.closes(request, in: layout.wrappedValue, asking: window)
             }
-            #if GTK || WINUI || UIKIT
-            return workspace.dividerThickness(dividerRoom)
+            #if GTK || WINUI || UIKIT || WEB
+            return workspace.dividerThickness(dividerRoom(on: formFactor))
             #else
             return workspace
             #endif
         }
 
-        #if GTK || WINUI || UIKIT
-        /// The room between the panels, which the gallery writes here: half as wide again as the platform's dots take.
-        static var dividerRoom: Double {
-            #if UIKIT
-            9
-            #else
-            6
-            #endif
+        #if GTK || WINUI || UIKIT || WEB
+        /// The room between the panels, which the gallery writes here: half as wide again as the platform's dots take -
+        /// 4, and 6 on a phone or a tablet.
+        static func dividerRoom(on formFactor: FormFactor) -> Double {
+            (formFactor == .phone || formFactor == .tablet ? 6 : 4) * 1.5
         }
         #endif
         """#,
@@ -13391,7 +13390,7 @@ enum Listings {
             var body: some View {
                 // The workspace fills the page under its bar, its other edges as far from the page's as its dividers are
                 // wide - on macOS the room the system leaves around its sidebar; a page on Windows names nothing above it.
-                Grid { StudioDomainSample.workspace($layout, documents: documents, window: window) }
+                Grid { StudioDomainSample.workspace($layout, documents: documents, window: window, on: device.info.formFactor) }
                     .rows(.fill)
                     #if APPKIT || UIKIT || ANDROID || GTK || WEB
                     .galleryPage("Workspace")
@@ -13421,8 +13420,8 @@ enum Listings {
             private var margin: Double {
                 #if APPKIT
                 8
-                #elseif GTK || WINUI || UIKIT
-                StudioDomainSample.dividerRoom
+                #elseif GTK || WINUI || UIKIT || WEB
+                StudioDomainSample.dividerRoom(on: device.info.formFactor)
                 #else
                 device.info.formFactor == .phone || device.info.formFactor == .tablet ? 6 : 4
                 #endif
