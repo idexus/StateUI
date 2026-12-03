@@ -993,6 +993,15 @@ apart from its pages with them, once the move has settled: the
 host says only whether the focus stands in an element's view, and an element
 told already hears nothing again.
 
+A field holding the focus gives it up as it stands hidden - its own
+visibility taken away, or a view's above it - and hears it going: AppKit's
+first responder leaves a hidden view, Android clears a gone view's focus, GTK
+and WinUI move it on, the browser takes it from what it no longer draws, and
+UIKit's host gives it up after the pass that hid it
+([a field shown nowhere](../platforms/uikit/pages.md#a-field-shown-nowhere)).
+One case holds it on every host (`FocusElementFamily`, a field whose holder
+stands hidden).
+
 ## A swipe
 
 A host whose toolkit tells it a press and how far it has moved, and no swipe,

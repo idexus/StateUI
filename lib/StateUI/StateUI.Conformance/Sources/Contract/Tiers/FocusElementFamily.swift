@@ -11,6 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         Specimens.wearing(FocusElementContract.self).map { $0 == SplitDividerContract.name ? focusesTheDivider : focused($0) }
+            + [aFieldHiddenGivesUpTheKeyboard]
     }
 
     /// The keyboard put on the element is heard coming, and heard going as it is taken off. One that refuses it on a
@@ -53,6 +54,48 @@
             s.settle { heard.values == [true, false] }
             s.expect(heard.values, [true, false], "and its going")
             s.expect(try s.focused(view), false)
+        }
+    }
+
+    /// A field holding the keyboard gives it up as the view holding it stands hidden: its going heard, and the
+    /// field focused no more - on every host, whatever the toolkit does with a hidden ancestor.
+    /// Design: docs/design/host/runtime.md#the-focus
+    @MainActor
+    static var aFieldHiddenGivesUpTheKeyboard: ConformanceCase {
+        ConformanceCase("TextField.aFieldHiddenGivesUpTheKeyboard", proves: [
+            VerdictSubject(FocusElementContract.isFocusedChanged, on: TextFieldContract.name),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            VerdictSubject(FocusElementContract.focus, on: TextFieldContract.name),
+            VerdictSubject(VisualElementContract.isVisible, on: "VStack"),
+        ]) { s in
+            let aim = FocusAim()
+            let heard = Received<Bool>()
+            let took = Received<Bool>()
+            let shown = State(wrappedValue: true)
+            s.start {
+                VStack {
+                    VStack {
+                        ViewDressing.aimed(Specimens.view(TextFieldContract.name, [
+                            Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
+                        ]), by: aim)
+                    }
+                    .isVisible(shown.wrappedValue)
+                    .id("holder")
+                    Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await aim.focus()) }.id("focus")
+                    Button("Hide").onClicked { shown.wrappedValue = false }.id("hide")
+                }
+            }
+            let view = try s.element("specimen")
+            try s.perform(.activate, on: s.element("focus"))
+            s.settle { !took.values.isEmpty && heard.values == [true] }
+            s.expect(took.values, [true], "the field took the keyboard")
+            s.expect(try s.focused(view), true)
+
+            try s.perform(.activate, on: s.element("hide"))
+            s.settle { heard.values == [true, false] }
+            s.expect(heard.values, [true, false], "its going heard as its holder stands hidden")
+            s.expect(try s.focused(view), false, "and focused no more")
         }
     }
 }
