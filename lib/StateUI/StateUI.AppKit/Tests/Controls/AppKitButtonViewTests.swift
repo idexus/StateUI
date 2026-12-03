@@ -256,6 +256,40 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertEqual(width, 40, accuracy: 1.5, "as wide as the room inside the padding")
     }
 
+    /// A platform icon in a square of a written size shows as large in a button as in an image of that size.
+    @MainActor
+    func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
+        let host = AppKitRuntime.running {
+            VStack {
+                Button("Info").icon(.platform(.info)).showsText(false).iconSize(14).textColor(Color(hex: 0xFF0000))
+                Image(.platform(.info)).width(14).height(14)
+            }
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
+        defer { host.finish() }
+        host.windowsForTesting.first?.window?.contentView?.layoutSubtreeIfNeeded()
+        let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
+        let image = try XCTUnwrap(host.nativeViews(AppKitImageView.self).first)
+        let red = { (color: NSColor) in color.redComponent > 0.75 && color.greenComponent < 0.4 && color.alphaComponent > 0.5 }
+
+        let (inButton, inImage) = (try Self.inkWidth(of: button, red), try Self.inkWidth(of: image) { $0.alphaComponent > 0.5 })
+        XCTAssertGreaterThan(inImage, 10, "the probe reads the glyph")
+        XCTAssertEqual(inButton, inImage, accuracy: 1, "button \(inButton), image \(inImage)")
+    }
+
+    /// The width, in points, of the columns `view` draws `ink` in.
+    @MainActor
+    private static func inkWidth(of view: NSView, _ ink: (NSColor) -> Bool) throws -> CGFloat {
+        let drawn = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+        view.cacheDisplay(in: view.bounds, to: drawn)
+        let columns = (0..<drawn.pixelsWide).filter { x in
+            (0..<drawn.pixelsHigh).contains { y in drawn.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB).map(ink) == true }
+        }
+        let scale = CGFloat(drawn.pixelsWide) / view.bounds.width
+        return CGFloat((columns.last ?? 0) - (columns.first ?? 0) + 1) / scale
+    }
+
     /// A button standing taller than AppKit's push button stands as tall as it is placed - its bezel the flexible
     /// push button's - and one of the push button's height keeps the push button's bezel.
     @MainActor

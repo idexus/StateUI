@@ -397,6 +397,36 @@ final class WinUIButtonViewTests: XCTestCase {
         }
     }
 
+    /// A platform icon in a square of a written size shows as large in a button as in an image of that size.
+    func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                VStack {
+                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(14).textColor(Color(hex: 0xFF0000))
+                        .horizontalAlignment(.start)
+                    Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start)
+                }
+            }
+            for _ in 0..<10 { host.step() }
+            let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
+            let red = { (pixel: UInt32) in pixel >> 16 & 0xFF > 0xC0 && pixel >> 8 & 0xFF < 0x60 }
+            let (inButton, inImage) = (Self.inkWidth(of: button, red), Self.inkWidth(of: image) { _ in true })
+
+            XCTAssertGreaterThan(inImage, 10, "the probe reads the glyph")
+            XCTAssertEqual(inButton, inImage, accuracy: 1, "button \(inButton), image \(inImage)")
+        }
+    }
+
+    /// The width of the columns `view` draws opaque `ink` in, across its own 48 points.
+    @MainActor
+    private static func inkWidth(of view: WinUIView, _ ink: (UInt32) -> Bool) -> Int {
+        var points: [(Double, Double)] = []
+        for y in 0..<48 { for x in 0..<48 { points.append((Double(x), Double(y))) } }
+        let columns = zip(points, view.pixels(at: points)).filter { $1 >> 24 > 0x80 && ink($1) }.map { Int($0.0.0) }
+        return (columns.max() ?? 0) - (columns.min() ?? 0) + (columns.isEmpty ? 0 : 1)
+    }
+
     /// The color a button's words draw in, as its template's state leaves them.
     @MainActor
     private static func words(of button: WinUIButtonView) -> String {

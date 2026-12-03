@@ -276,6 +276,37 @@ final class GTKButtonViewTests: XCTestCase {
             XCTAssertFalse(GTKTestHost.classes(of: button.widget).contains { $0.hasPrefix("stateui-") })
         }
     }
+
+    /// A platform icon in a square of a written size shows as large in a button as in an image of that size.
+    func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                VStack {
+                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(14).textColor(Color(hex: 0xFF0000))
+                        .horizontalAlignment(.start)
+                    Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start)
+                }
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
+            let image = try XCTUnwrap(host.views(GTKImageView.self).first)
+            let red = { (pixel: UInt32) in pixel >> 16 & 0xFF > 0xC0 && pixel >> 8 & 0xFF < 0x60 }
+            let (inButton, inImage) = (Self.inkWidth(of: button, red), Self.inkWidth(of: image) { _ in true })
+
+            XCTAssertGreaterThan(inImage, 10, "the probe reads the glyph")
+            XCTAssertEqual(inButton, inImage, accuracy: 1, "button \(inButton), image \(inImage)")
+        }
+    }
+
+    /// The width of the columns `view` draws opaque `ink` in.
+    @MainActor
+    private static func inkWidth(of view: GTKView, _ ink: (UInt32) -> Bool) -> Int {
+        let (width, height) = (Int(gtk_widget_get_width(view.widget)), Int(gtk_widget_get_height(view.widget)))
+        var points: [(Double, Double)] = []
+        for y in 0..<height { for x in 0..<width { points.append((Double(x), Double(y))) } }
+        let columns = zip(points, view.pixels(at: points)).filter { $1 >> 24 > 0x80 && ink($1) }.map { Int($0.0.0) }
+        return (columns.max() ?? 0) - (columns.min() ?? 0) + (columns.isEmpty ? 0 : 1)
+    }
 }
 
 private extension OpaquePointer {
