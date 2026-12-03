@@ -52,6 +52,48 @@ final class TestWindowTests: XCTestCase {
         XCTAssertEqual(try field.value(TextElementContract.text), "Grace")
     }
 
+    /// Words typed into the view a handle is pinned on reach the state the field is bound to, and the view
+    /// automation knows by its identifier shows the same words: one field, found both ways.
+    func testWordsTypedThroughAHandleAreReadByTheIdentifier() async throws {
+        let text = State("")
+        let page = LookupPage(name: text.projectedValue)
+        let window = try await TestWindow(motionLaw: .none) { page }
+
+        let field = try window.element(page.nameField)
+        try await field.perform(.type("Ada"))
+
+        XCTAssertEqual(text.wrappedValue, "Ada")
+        XCTAssertEqual(try window.element("editor.name").value(TextElementContract.text), "Ada")
+        try await window.close()
+    }
+
+    /// A view found by its handle is found again each time it is used: with the handle pinned on another field,
+    /// the same element types into that one. A handle on no view, or on several, is a failure saying which.
+    func testAViewFoundByItsHandleIsTheOneWearingItNow() async throws {
+        let handle = Control<TextField>()
+        let window = try await TestWindow(motionLaw: .none) { MovingHandlePage(handle: handle) }
+        let field = try window.element(handle)
+        let move = try window.element("moving.next")
+
+        try await field.perform(.type("one"))
+        XCTAssertEqual(try window.element("moving.first").value(TextElementContract.text), "one")
+
+        try await move.perform(.activate)
+        try await field.perform(.type("two"))
+        XCTAssertEqual(try window.element("moving.second").value(TextElementContract.text), "two")
+        XCTAssertEqual(try window.element("moving.first").value(TextElementContract.text), "one")
+
+        try await move.perform(.activate)
+        XCTAssertThrowsError(try field.value(TextElementContract.text)) { error in
+            XCTAssertEqual("\(error)", "2 views are the view the handle is pinned on")
+        }
+        try await move.perform(.activate)
+        XCTAssertThrowsError(try window.element(handle)) { error in
+            XCTAssertEqual("\(error)", "no view is the view the handle is pinned on")
+        }
+        try await window.close()
+    }
+
     /// The walk every host's suite takes a window through holds with no toolkit too.
     func testTheWalkHoldsWithNoToolkit() {
         XCTAssertEqual(TestWindowWalk.failures(on: ToolkitlessDriver()), [])
@@ -265,6 +307,44 @@ private struct GuardedPage: View {
             TextField($shown).isReadOnly(true).accessibilityIdentifier("guarded.shown")
             TextField($code).textCase(.uppercase).maximumLength(1).accessibilityIdentifier("guarded.code")
             Text("\(clicks) \(shown) \(code)").accessibilityIdentifier("guarded.state")
+        }
+    }
+}
+
+/// A page keeping the handle of its field, which automation knows by an identifier too.
+private struct LookupPage: View {
+    @Binding var name: String
+    @State private var editor = Control<TextField>()
+
+    var nameField: Control<TextField> { editor }
+
+    var body: some View {
+        TextField($name)
+            .control(editor)
+            .accessibilityIdentifier("editor.name")
+    }
+}
+
+/// Two fields and the handle one of them wears, moved on by a button: the first, the second, both, neither.
+private struct MovingHandlePage: View {
+    let handle: Control<TextField>
+    @State private var step = 0
+    @State private var first = ""
+    @State private var second = ""
+
+    var body: some View {
+        VStack {
+            if step == 0 || step == 2 {
+                TextField($first).accessibilityIdentifier("moving.first").control(handle)
+            } else {
+                TextField($first).accessibilityIdentifier("moving.first")
+            }
+            if step == 1 || step == 2 {
+                TextField($second).accessibilityIdentifier("moving.second").control(handle)
+            } else {
+                TextField($second).accessibilityIdentifier("moving.second")
+            }
+            Button("Next").accessibilityIdentifier("moving.next").onClicked { step += 1 }
         }
     }
 }

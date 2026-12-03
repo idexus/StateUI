@@ -45,6 +45,7 @@ swift.method TestElement.value(_:): @MainActor func value<Owner, Value>(_ member
 swift.method TestWindow.close(): @MainActor func close() async throws
 swift.method TestWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
 swift.method TestWindow.element(_:): @MainActor func element<Target>(_ aim: Aim<Target>) throws -> TestElement
+swift.method TestWindow.element(_:): @MainActor func element<Target>(_ handle: Control<Target>) throws -> TestElement where Target : View
 swift.method TestWindow.flush(): @MainActor func flush() async throws
 swift.method TestWindow.presentation(_:): @MainActor func presentation(_ id: TestViewID) -> TestPresentation?
 swift.property TestClock.now: @MainActor var now: Duration { get }

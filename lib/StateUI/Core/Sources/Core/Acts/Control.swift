@@ -28,9 +28,9 @@ public final class Control<Target: View> {
     /// A handle pinned on nothing until `.control(_:)` puts it on a view and that view is shown.
     public nonisolated init() {}
 
-    /// Where the control the handle is pinned on stands: the keys from the root down to it; nil where it is on
-    /// none, or on several.
-    @_spi(Host) public var place: [ElementID]? { try? address.pinned.place }
+    /// Where each control the handle is pinned on stands, the keys from the root down to it: one place for a
+    /// handle an act can go through, none or several otherwise.
+    @_spi(Host) public var places: [[ElementID]] { address.pins.map(\.place) }
 
     /// Performs an act of the control's contract on the control the handle is pinned on - the control first, then
     /// the arguments the contract declares - and answers with the values it declares.

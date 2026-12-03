@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// A window an application's test shows a page in, and uses as the application's user does: it finds a view by the
-/// identifier automation knows it by, or by an aim, acts on it and reads what it holds.
+/// identifier automation knows it by, by its handle or by an aim, acts on it and reads what it holds.
 ///
 ///     @MainActor
 ///     func testClicksAreCounted() async throws {
@@ -167,6 +167,18 @@ public final class TestWindow {
     ///     let button = try window.element("main.click")
     public func element(_ identifier: String) throws -> TestElement {
         let element = TestElement(window: self, finding: .identifier(identifier))
+        _ = try element.mounted()
+        return element
+    }
+
+    /// The view `handle` is pinned on; it fails where the handle is on no view, or on several. The view is found
+    /// again each time the element is used, so a handle pinned on another view meanwhile finds that one.
+    ///
+    ///     let page = SignInPage()  // keeping `@State var name = Control<TextField>()`
+    ///     let window = try await TestWindow(motionLaw: .none) { page }
+    ///     let field = try window.element(page.name)
+    public func element<Target>(_ handle: Control<Target>) throws -> TestElement {
+        let element = TestElement(window: self, finding: .control { handle.places })
         _ = try element.mounted()
         return element
     }
