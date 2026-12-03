@@ -344,7 +344,7 @@ private final class Scrolling: FramedScroller {
 @MainActor
 private final class Model {
     var saying: Scrolling.Saying = .moves
-    let pad = Aim(Button.self)
+    let pad = Control<Button>()
     @State var opacity = 1.0
     @State var scrolled = Point(x: 0, y: 0)
     @State var tick = 0.0
@@ -426,7 +426,7 @@ private struct ScrolledPage: View {
                 Text("mirror").engine(following: model.$scrolled) { _ in model.mirror = model.scrolled.y }
             }
             Button("pad").onPressed { model.presses += 1 }
-                .opacity(model.opacity).motionLaw(.none).aim(model.pad).id("pad")
+                .opacity(model.opacity).motionLaw(.none).control(model.pad).id("pad")
             Button("ask").onClicked(policy: .ignoreWhileRunning) { _ = try await model.pad.presentationSample() }
                 .id("ask")
             // A view the scroll makes as it crosses a line.

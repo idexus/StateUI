@@ -5,9 +5,9 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// Whether the application below shows its panel whole, and the aim on that panel.
+/// Whether the application below shows its panel whole, and the handle on that panel.
 @MainActor private let panelShown = State(wrappedValue: true)
-@MainActor private let aimedPanel = Aim(Stack.self)
+@MainActor private let fadingPanel = Control<Stack>()
 
 /// A panel that fades by its own motion, beside a line that stands.
 private struct Fading: View {
@@ -16,7 +16,7 @@ private struct Fading: View {
             VStack { Text("panel") }
                 .opacity(panelShown.wrappedValue ? 1 : 0)
                 .motionLaw(.eased(.milliseconds(200), curve: .linear))
-                .aim(aimedPanel)
+                .control(fadingPanel)
             Text("beside")
         }
     }
@@ -26,17 +26,17 @@ private struct FadingApplication: Application {
     var body: some Scene { WindowGroup { Fading() } }
 }
 
-/// Two states a host carries - one moving a line in the panel, one a line beside it - and the aim on the panel.
+/// Two states a host carries - one moving a line in the panel, one a line beside it - and the handle on the panel.
 @MainActor private let panelShift = State(wrappedValue: 0.0)
 @MainActor private let besideShift = State(wrappedValue: 0.0)
-@MainActor private let slidingPanel = Aim(Stack.self)
+@MainActor private let slidingPanel = Control<Stack>()
 
 /// A panel whose line a state moves, beside a line another state moves.
 private struct Sliding: View {
     var body: some View {
         VStack {
             VStack { Text("panel").translationX(panelShift.projectedValue) }
-                .aim(slidingPanel)
+                .control(slidingPanel)
             Text("beside").translationX(besideShift.projectedValue)
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear), for: panelShift.projectedValue)
@@ -308,7 +308,7 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertTrue(bench.tree.describedMotions.isActive, "the movement beside it goes on, and was never waited for")
     }
 
-    /// THE CORE AND THE HOST LAYER TOGETHER: a change an application makes through its aim is carried by the next
+    /// THE CORE AND THE HOST LAYER TOGETHER: a change an application makes through its handle is carried by the next
     /// render, waits for the movement its write started, and is answered as that rests - and one that writes
     /// nothing still gets its turn, and is settled at once.
     func testAnApplicationsChangeIsAnsweredAsItsMovementRests() throws {
@@ -323,7 +323,7 @@ final class PresentationChangesTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
 
-        let fading = try aimedPanel.presentationChange { panelShown.wrappedValue = false }
+        let fading = try fadingPanel.presentationChange { panelShown.wrappedValue = false }
         runtime.pump.turn()
         XCTAssertEqual(fading.answered.applied, .applied)
         XCTAssertEqual(runtime.tree.changes.waitingCount, 1, "the fade is under way")
@@ -334,7 +334,7 @@ final class PresentationChangesTests: XCTestCase {
         }
         XCTAssertEqual(fading.answered.settled, .settled)
 
-        let idle = try aimedPanel.presentationChange {}
+        let idle = try fadingPanel.presentationChange {}
         runtime.pump.turn()
         XCTAssertEqual(idle.answered.settled, .settled, "a change that wrote nothing is carried all the same")
     }
@@ -407,7 +407,7 @@ final class PresentationChangesTests: XCTestCase {
     func testAChangeWaitsForTheRestOfALayoutItsWritesMoved() async throws {
         let bench = LayoutBench()
         let phase = State(wrappedValue: 0.0)
-        let aim = Aim(Stack.self)
+        let handle = Control<Stack>()
         var rested = 0
         bench.laid {
             VStack {
@@ -418,12 +418,12 @@ final class PresentationChangesTests: XCTestCase {
                 .layoutBodies(.followsLayout(response: .milliseconds(900)))
                 .onSettled { _ in rested += 1 }
             }
-            .aim(aim)
+            .control(handle)
             .motionLaw(.eased(.milliseconds(200)), for: phase.projectedValue)
             .node
         }
 
-        let change = try aim.presentationChange { phase.wrappedValue = 2 }
+        let change = try handle.presentationChange { phase.wrappedValue = 2 }
         bench.frames(20)
         await bench.settle()
         XCTAssertEqual(bench.standing?.value, [2], "the parameters arrived")

@@ -23,7 +23,11 @@ final class ActForTheViewSeenTests: XCTestCase {
         func open(link address: String) {}
         func focus(_ element: MountedElement) {}
 
+        /// What performs an act the toolkit does not itself; whether it took the act.
+        var registered: ((HostActCall) -> Bool)?
+
         func perform(_ call: HostActCall) {
+            if registered?(call) == true { return }
             guard call.act == .focus else { return }
             do {
                 reached.append(try runtime.tree.aimed(call))
@@ -170,6 +174,103 @@ final class ActForTheViewSeenTests: XCTestCase {
         XCTAssertTrue(try runtime.tree.aimed(call(seen: made)) === field)
     }
 
+    /// An application's own control's act, registered on the host: a view made again before the act is received
+    /// refuses it, and one made again after it was received and before its performer began fails it as left. The
+    /// performer ran on neither, and the next act through the handle reaches the view standing.
+    func testARegisteredActBeginsOnNoViewMadeInItsCallersPlace() async throws {
+        let page = WheelPage()
+        Renderer.shared.setApplication(OneWindowApplication { page.view })
+        let runtime = HostRuntime.still()
+        let acts = RegisteredActs<MountedElement>()
+        var spun: [MountedElement] = []
+        acts.add(SeenWheelContract.spin, control: { $0 }) { wheel in
+            spun.append(wheel)
+            return "spun"
+        }
+        let toolkit = Performing(runtime)
+        var received = 0
+        toolkit.registered = { call in
+            received += 1
+            return acts.perform(call, in: runtime.tree, core: runtime.core, view: { $0 }, log: { _ in })
+        }
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        await turn(runtime)
+        let first = try XCTUnwrap(runtime.tree.root?.first(id: .named("wheel")))
+
+        // Made again in the breath that calls: the act is received for a view its caller never saw.
+        page.spin { page.other = true }
+        await turn(runtime)
+        let second = try XCTUnwrap(runtime.tree.root?.first(id: .named("wheel")))
+        XCTAssertFalse(second === first)
+        XCTAssertEqual(received, 1)
+        XCTAssertTrue(page.answers.last?.contains("was made after") == true, "\(page.answers)")
+
+        // Received for the view standing, which is made again before the performer begins.
+        page.spin {}
+        runtime.pump.turn()
+        runtime.displayCycle.frame(now: time)
+        XCTAssertEqual(received, 2, "the act is received, its performer not begun")
+        page.other = false
+        runtime.pump.turn()
+        XCTAssertFalse(runtime.tree.root?.first(id: .named("wheel")) === second, "another view stands in its place")
+        await turn(runtime)
+        XCTAssertTrue(page.answers.last?.contains("left before its act began") == true, "\(page.answers)")
+        XCTAssertTrue(spun.isEmpty, "the performer began on no view its caller did not see")
+
+        page.spin {}
+        await turn(runtime)
+        XCTAssertEqual(spun.count, 1)
+        XCTAssertTrue(spun.first === runtime.tree.root?.first(id: .named("wheel")), "the handle reaches the view standing")
+        XCTAssertEqual(page.answers.last, "spun")
+    }
+
+    /// A sample asked through a handle while its view moves is of one moment: what the movement has got the view
+    /// to, and the rectangle drawn that far from where its layout puts it.
+    func testASampleAskedMidMovementIsOfOneMoment() async throws {
+        let page = MovingPage()
+        Renderer.shared.setApplication(OneWindowApplication { page.view })
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        let toolkit = Performing(runtime)
+        toolkit.registered = { call in
+            guard call.act == .presentationSample else { return false }
+            do {
+                let sample = try XCTUnwrap(try runtime.tree.aimed(call).presentationSample)
+                runtime.core.reply(call, [sample.memberValue])
+            } catch {
+                runtime.core.fail(call, "\(error)", log: { _ in })
+            }
+            return true
+        }
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        func frame(_ at: Double) async {
+            clock.time = at
+            runtime.pump.turn()
+            runtime.displayCycle.frame(now: at)
+            await Task.yield()
+        }
+        await frame(0)
+        let panel = try XCTUnwrap(runtime.tree.root?.first(id: .named("panel")))
+        (panel.native as? NoView)?.frame = [20, 30, 100, 40, 20, 30, 20, 30]
+
+        // Half of its two hundred milliseconds in, the sample is asked for.
+        page.shift = 100
+        await frame(16)
+        await frame(116)
+        page.ask()
+        for time in [117.0, 118, 119] { await frame(time) }
+
+        let sample = try XCTUnwrap(page.samples.first, "\(page.failures)")
+        XCTAssertGreaterThan(sample.translation.x, 0, "the movement is under way")
+        XCTAssertLessThan(sample.translation.x, 100)
+        XCTAssertEqual(sample.layoutFrame, Rect(x: 20, y: 30, width: 100, height: 40), "its layout's place stands")
+        XCTAssertEqual(
+            sample.presentationFrame.x - sample.layoutFrame.x, sample.translation.x, accuracy: 0.001,
+            "drawn as far from its place as the movement has got it")
+    }
+
     /// The order of two messages holds across the counter's wrap, which skips zero.
     func testALaterMessageIsLaterAcrossTheWrap() {
         XCTAssertTrue(PatchIntake.isLater(6, than: 5))
@@ -243,5 +344,90 @@ final class ActForTheViewSeenTests: XCTestCase {
         var body: some View {
             TextField($name).control(editor)
         }
+    }
+}
+
+/// A control of an application's own, which its host performs an act on.
+private enum SeenWheelContract: ElementContract {
+    static let nodeType: NodeType = "Seen.Wheel"
+    static let tiers: [any Tier.Type] = [ViewContract.self]
+
+    static let spin = ElementAct<Self, Void, String>("spin")
+
+    static let members: [any ContractMember] = [spin]
+}
+
+private struct SeenWheel: ElementView {
+    var node = Node(contract: SeenWheelContract.self)
+}
+
+/// A page of one wheel wearing a handle, made by one kind of view or another, and what each act answered.
+@MainActor
+private final class WheelPage {
+    @State var other = false
+    @State var wheel = Control<SeenWheel>()
+    var answers: [String] = []
+
+    /// Writes, then spins through the handle in the same breath.
+    func spin(_ write: () -> Void) {
+        write()
+        _ = Task.immediate { @MainActor in
+            do {
+                self.answers.append(try await self.wheel.call(SeenWheelContract.spin))
+            } catch {
+                self.answers.append("\(error)")
+            }
+        }
+    }
+
+    var view: any View {
+        VStack {
+            if self.other {
+                Turned(wheel: self.wheel).id("wheel")
+            } else {
+                Standing(wheel: self.wheel).id("wheel")
+            }
+        }
+    }
+
+    private struct Standing: View {
+        let wheel: Control<SeenWheel>
+
+        var body: some View { SeenWheel().control(wheel) }
+    }
+
+    private struct Turned: View {
+        let wheel: Control<SeenWheel>
+
+        var body: some View { SeenWheel().control(wheel) }
+    }
+}
+
+/// A page of one panel a state moves across, wearing a handle, and what each sample asked of it answered.
+@MainActor
+private final class MovingPage {
+    @State var shift = 0.0
+    @State var panel = Control<Rectangle>()
+    var samples: [PresentationSample] = []
+    var failures: [String] = []
+
+    func ask() {
+        _ = Task.immediate { @MainActor in
+            do {
+                self.samples.append(try await self.panel.presentationSample())
+            } catch {
+                self.failures.append("\(error)")
+            }
+        }
+    }
+
+    var view: any View {
+        VStack {
+            Rectangle()
+                .translationX(self.$shift)
+                .control(self.panel)
+                .id("panel")
+        }
+        .motionLaw(.eased(.milliseconds(200), curve: .linear), for: self.$shift)
     }
 }

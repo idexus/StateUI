@@ -279,6 +279,30 @@ final class ControlActsTests: XCTestCase {
         XCTAssertEqual(Renderer.shared.takeChanges().map(\.place), [[.named("board"), .named("two")]])
     }
 
+    /// A change names the states a host carries that its writes sent, and one made inside another's writes is the
+    /// outer one's too: each handle's change answers for what moved under its own view.
+    func testAChangeMadeInsideAnothersWritesIsTheOutersToo() throws {
+        let renders = Renders()
+        let board = Control<Stack>()
+        let card = Control<Rectangle>()
+        let fade = State(wrappedValue: 1.0)
+        let shift = State(wrappedValue: 0.0)
+        renders.render(
+            VStack { Rectangle().translationX(shift.projectedValue).id("card").control(card) }
+                .opacity(fade.projectedValue).id("board").control(board).node)
+        _ = Renderer.shared.takeChanges()
+
+        _ = try board.presentationChange {
+            fade.wrappedValue = 0.4
+            _ = try? card.presentationChange { shift.wrappedValue = 36 }
+        }
+
+        let carried = Renderer.shared.takeChanges()
+        XCTAssertEqual(carried.map(\.place), [[.named("board"), .named("card")], [.named("board")]], "the inner one first")
+        XCTAssertEqual(carried.map(\.states), [[shift.number], [fade.number, shift.number].sorted()])
+        XCTAssertNil(Renderer.shared.board.recording, "no change being made, nothing is noted")
+    }
+
     // MARK: - Support
 
     /// Starts `act`, takes what it queued and answers each call with `values`; what was queued, and what the act
