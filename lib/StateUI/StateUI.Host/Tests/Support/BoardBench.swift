@@ -35,7 +35,7 @@ private struct BoardPage: View {
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .motionLaw(.eased(.milliseconds(200), curve: .linear), for: BoardBench.lineShift.projectedValue)
         .motionLaw(.none, for: BoardBench.dealt.projectedValue)
-        .aim(BoardBench.scope)
+        .control(BoardBench.scope)
     }
 }
 
@@ -46,10 +46,10 @@ private struct BoardApplication: Application {
 /// The board over the core and the host layer on a clock wound by hand, every native half it made held weakly.
 @MainActor
 final class BoardBench {
-    /// Whether the board shows its card - its detail otherwise - how far its line is moved, and the aim on its scope.
+    /// Whether the board shows its card - its detail otherwise - how far its line is moved, and the handle on its scope.
     static let cardShown = State(wrappedValue: true)
     static let lineShift = State(wrappedValue: 0.0)
-    static let scope = Aim(Stack.self)
+    static let scope = Control<Stack>()
     static let dealt = State(wrappedValue: 0.0)
 
     /// A native half held weakly: alive only while something still keeps it.
@@ -58,10 +58,10 @@ final class BoardBench {
         init(_ view: NoView) { self.view = view }
     }
 
-    /// The board's states and its aim, for a test holding the bench: the board stands before they are used.
+    /// The board's states and its handle, for a test holding the bench: the board stands before they are used.
     var shown: State<Bool> { Self.cardShown }
     var shift: State<Double> { Self.lineShift }
-    var scope: Aim<Stack> { Self.scope }
+    var scope: Control<Stack> { Self.scope }
 
     let clock = WoundClock()
     var runtime: HostRuntime?

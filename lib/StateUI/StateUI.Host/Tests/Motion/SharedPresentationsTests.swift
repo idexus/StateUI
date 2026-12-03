@@ -7,7 +7,7 @@ import XCTest
 
 /// Whether the board below shows its detail, else its deck; the board's scope, which changes are aimed at.
 @MainActor private let detailShown = State(wrappedValue: false)
-@MainActor private let cardBoardScope = Aim(Stack.self)
+@MainActor private let cardBoardScope = Control<Stack>()
 
 /// Whether the one item of the deck below shows its large view, else its small one.
 @MainActor private let itemDetailed = State(wrappedValue: false)
@@ -26,7 +26,7 @@ private struct CardBoard: View {
                 }
             }
         }
-        .aim(cardBoardScope)
+        .control(cardBoardScope)
     }
 }
 

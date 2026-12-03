@@ -41,16 +41,16 @@ final class ActAnswersTests: XCTestCase {
     }
 
     /// An act aimed at one of two views named alike under two parents reaches that view: each has a key of its own,
-    /// its aim naming it, whatever host mounts the tree.
+    /// its handle naming it, whatever host mounts the tree.
     func testAnActAimedAtOneOfTwoViewsNamedAlikeReachesItsOwn() throws {
         TwoEditorsApplication.register()
         let runtime = HostRuntime.still()
         runtime.connectWindow()
         runtime.pump.turn()
 
-        let right = HostActCall(act: .focus, arguments: [try TwoEditors.right.target], completion: nil)
+        let right = HostActCall(act: .focus, arguments: [try TwoEditors.right.address.target], completion: nil)
         XCTAssertEqual(try runtime.tree.aimed(right).string(.text), "right")
-        let left = HostActCall(act: .focus, arguments: [try TwoEditors.left.target], completion: nil)
+        let left = HostActCall(act: .focus, arguments: [try TwoEditors.left.address.target], completion: nil)
         XCTAssertEqual(try runtime.tree.aimed(left).string(.text), "left")
     }
 
@@ -168,19 +168,19 @@ final class ActAnswersTests: XCTestCase {
     }
 }
 
-/// Two fields named alike under two parents, each with an aim of its own.
+/// Two fields named alike under two parents, each with a handle of its own.
 @MainActor
 private enum TwoEditors {
-    static let left = Aim(TextField.self)
-    static let right = Aim(TextField.self)
+    static let left = Control<TextField>()
+    static let right = Control<TextField>()
 }
 
 private struct TwoEditorsApplication: Application {
     var body: some Scene {
         WindowGroup {
             HStack {
-                VStack { TextField("left").id("editor").aim(TwoEditors.left) }
-                VStack { TextField("right").id("editor").aim(TwoEditors.right) }
+                VStack { TextField("left").id("editor").control(TwoEditors.left) }
+                VStack { TextField("right").id("editor").control(TwoEditors.right) }
             }
         }
     }
