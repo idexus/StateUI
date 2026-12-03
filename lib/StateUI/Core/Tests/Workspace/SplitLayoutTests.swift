@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Foundation
 import StateUI
 import XCTest
 
@@ -11,6 +12,13 @@ final class SplitLayoutTests: XCTestCase {
     private enum Pane: String, SplitItem, Codable { case files, readme, log }
 
     /// The files beside the editor over the log, the files declared three times as wide.
+    /// What an application keeps of `layout`: its coded form.
+    private static func kept(_ layout: SplitLayout<Pane>) throws -> Data {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        return try encoder.encode(layout)
+    }
+
     private static func panes() -> SplitLayout<Pane> {
         SplitLayout(regions: .columns(
             .region("files", title: "Files", accepting: .content, content: .group([.files])).size(.proportional(3)),
@@ -37,14 +45,13 @@ final class SplitLayoutTests: XCTestCase {
     func testTheSizeVerbsTakeABranchBetweenRegions() throws {
         var layout = Self.panes()
         guard case let .branch(outer, _, _) = layout.regionTree else { return XCTFail("\(layout.regionTree)") }
-        let revision = layout.revision
+        let revision = layout.revision, declared = try Self.kept(layout)
         try layout.equalize(outer)
         XCTAssertEqual(layout.revision, revision + 1)
-        XCTAssertEqual(layout.archive().arrangements[0].regionSizes.map(\.regions), [["files"]],
-                       "the files' three shares made one")
+        XCTAssertNotEqual(try Self.kept(layout), declared, "the files' three shares made one, kept")
         try layout.resetSize(outer)
         XCTAssertEqual(layout.revision, revision + 2)
-        XCTAssertEqual(layout.archive().arrangements[0].regionSizes, [], "the declaration again")
+        XCTAssertEqual(try Self.kept(layout), declared, "the declaration again")
         try layout.resetSize(outer)
         XCTAssertEqual(layout.revision, revision + 2, "nothing left to reset")
     }

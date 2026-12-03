@@ -15,12 +15,11 @@ final class SplitWorkspacePresentationTests: XCTestCase {
     private var runtime: HostRuntime!
     private var holder: MountedElement!
 
-    // A test case outlives its run: its runtime and the desk's keeps go with the test.
+    // A test case outlives its run: its runtime and what the desk showed go with the test.
     override func tearDown() async throws {
         runtime = nil
         holder = nil
-        Desk.seed = nil
-        Desk.keeps = []
+        Desk.shown = []
     }
 
     /// Renders a workspace of `layout`, its dividers drawn by the application, and answers its presentation.
@@ -210,14 +209,15 @@ final class SplitWorkspacePresentationTests: XCTestCase {
 
 private enum Panel: String, SplitItem, Codable { case intro, guide }
 
-/// The handbook's desk, its archive kept in a state standing for its scene's key.
-private struct Desk: View {
-    static var seed: SplitLayoutArchive<Panel>?
-    static var keeps: [SplitLayoutArchive<Panel>] = []
+extension SceneKey where Value == SplitLayout<Panel> {
+    fileprivate static var desk: Self { Self("desk") }
+}
 
-    @State private var kept: SplitLayoutArchive<Panel>? = Desk.seed
-    @State private var layout = Desk.declared()
-    @State private var restored = false
+/// The handbook's desk, its layout a state under its scene's key; what it shows, as it is made and as it changes.
+private struct Desk: View {
+    static var shown: [SplitLayout<Panel>] = []
+
+    @State(sceneKey: .desk) private var layout = Desk.declared()
 
     static func declared() -> SplitLayout<Panel> {
         SplitLayout(openings: [.init("intro", .intro), .init("guide", .guide)],
@@ -228,17 +228,8 @@ private struct Desk: View {
 
     var body: some View {
         SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Rectangle() } }
-            .onAppearing {
-                guard !restored else { return }
-                restored = true
-                if let kept { try? layout.unarchive(kept) }
-            }
-            .onChanged(layout) {
-                if restored {
-                    kept = layout.archive()
-                    Desk.keeps.append(layout.archive())
-                }
-            }
+            .onCreated { Desk.shown.append(layout) }
+            .onChanged(layout) { Desk.shown.append(layout) }
     }
 }
 
@@ -393,27 +384,33 @@ extension SplitWorkspacePresentationTests {
         XCTAssertEqual(layout.wrappedValue.variant, .landscape, "with the keyboard gone the room picks again")
     }
 
-    /// The handbook's desk keeps its archive through the room's first pick of an arrangement, which changes the layout
-    /// before the page appears: what it keeps is written only once it has taken its archive back.
-    func testTheHandbooksDeskKeepsItsArchiveThroughTheRoomsFirstPick() async throws {
+    /// The handbook's desk keeps its layout under its scene's key: the layout kept comes back laid over today's
+    /// declaration as the desk is made, and the room's first pick of an arrangement keeps the same text.
+    func testTheHandbooksDeskKeepsItsLayoutForItsScene() async throws {
         var edited = Desk.declared()
         let a = try XCTUnwrap(edited.region(named: "a"))
         let guide = try XCTUnwrap(edited.openTabs.first { $0.item == .guide }?.id)
         try edited.move(.tab(guide), to: .group(edited.groups(in: a)[0]))
-        Desk.seed = edited.archive()
-        Desk.keeps = []
+        let text = try JSONText.write(edited)
+        Desk.shown = []
+        _ = OpenScenes.shared.takeSaves()
         Renderer.shared.setApplication(OneWindowApplication { Desk() })
         runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.connectWindow()
+        runtime.connectWindow(restoring: ["desk": .string(text)])
         runtime.pump.turn()
         holder = try XCTUnwrap(runtime.tree.root?.first(type: SplitWorkspaceContract.nodeType))
         let split = try XCTUnwrap(holder.splitPresentation)
-        _ = split.places(in: Rect(x: 0, y: 0, width: 300, height: 800))
+        _ = split.places(in: Rect(x: 0, y: 0, width: 800, height: 300))
         for _ in 0..<5 {
             await Task.yield()
             runtime.pump.turn()
         }
-        XCTAssertEqual(Desk.keeps, [], "the room's pick, before the desk appeared, keeps nothing")
+
+        let first = try XCTUnwrap(Desk.shown.first)
+        let region = try XCTUnwrap(first.region(named: "a"))
+        XCTAssertEqual(first.groups(in: region).map { first.tabs(in: $0).map(\.item) }, [[.intro, .guide]], "as kept")
+        let saved = OpenScenes.shared.takeSaves().compactMap { $0.arguments.last?.string }
+        XCTAssertTrue(saved.allSatisfy { $0 == text }, "the room's pick keeps the text kept: \(saved.count)")
     }
 }
 

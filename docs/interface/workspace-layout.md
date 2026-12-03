@@ -324,7 +324,7 @@ tab or panel, the tabs it would close and their items - before anything
 closes: true closes, false keeps. The answer may wait for the user - ask, as an
 editor asks of unsaved words: a close kept without a word reads as one that does
 nothing. An answer that comes after the tab moved to another panel, the panel's
-tabs changed or the layout was unarchived closes nothing.
+tabs changed or a layout read back took its place closes nothing.
 
 ```swift
 enum Sheet: SplitItem { case draft, notes }
@@ -403,58 +403,62 @@ func notesWindow(opening json: String) -> SplitLayout<Note> {
 
 ## Keep a layout
 
-`archive()` gives a value the application can keep - a `SplitLayoutArchive`,
-`Codable` where the item is, each size a `SplitSize` - and
-`unarchive(_:)` takes it back onto a layout
-made from today's declaration. The window comes back with the same openings
-under the same numbers, the same groups, selections and sizes in each
-arrangement, and the group last worked in of each kind of item. A size the
-user gave a region comes back where today's declaration holds that region at
-the length it declared then. An opening declared under a key and since closed
-stays closed, even where a newer declaration names it again. An archive that does not fit
-throws `SplitEditError.invalidArchive` and leaves the layout as it was. A
-window keeps one across launches on every host as it keeps any `Codable`
-state - `@State(sceneKey:)`, handed back with the window - so the archive needs
-no text of its own; `@State(persistentKey:)` holds plain values only. A scene
-key holds one value for every window of its scene, so the desk below is the
-one window of its scene (`Window(.desk)`); a scene of many windows keeps one
-archive per window, by the window's value. The desk takes its archive back
-once, when it first appears - a page coming back on screen keeps what the
-user did since - and keeps the layout only after that: the room picking an
-arrangement changes the layout before the page appears.
+`SplitLayout` is `Codable` where its item is, and a state keeps it as it keeps
+any value: under `@State(sceneKey:)` it comes back with its window, under
+`@State(persistentKey:)` with the application, written down as text either
+way. Read back, it lands over the layout the state declares today: the window
+comes back with the same openings under the same numbers, the same groups,
+selections and sizes in each arrangement, and the group last worked in of
+each kind of item. A size the user gave a region comes back where today's
+declaration holds that region at the length it declared then. An opening
+declared under a key and since closed stays closed, even where a newer
+declaration names it again. Text that is no layout - broken, or written by a
+newer version - leaves the layout declared. No maximization comes back, and
+not the arrangement shown: which arrangement shows is the room's. A scene key
+holds one value for every window of its scene, so the desk below is the one
+window of its scene (`Window(.desk)`); a scene of many windows keeps one
+layout per window, by the window's value.
 
 ```swift
 enum Panel: String, SplitItem, Codable { case intro, guide }
 
-extension SceneKey where Value == SplitLayoutArchive<Panel>? {
+extension SceneKey where Value == SplitLayout<Panel> {
     static var desk: Self { Self("desk") }
 }
 
 struct Desk: View {
-    @State(sceneKey: .desk) private var kept: SplitLayoutArchive<Panel>? = nil
-    @State private var layout = SplitLayout<Panel>(.columns(.group([.intro]), .group([.guide])))
-    @State private var restored = false
+    @State(sceneKey: .desk) private var layout = SplitLayout<Panel>(.columns(.group([.intro]), .group([.guide])))
 
     var body: some View {
         SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Text("…") } }
-            .onAppearing {
-                guard !restored else { return }
-                restored = true
-                if let kept { try? layout.unarchive(kept) }
-            }
-            .onChanged(layout) { if restored { kept = layout.archive() } }
     }
 }
 ```
 
+A layout read back by the application itself - `JSONDecoder` over text it
+kept - lands the same way as it is written into the state holding the
+workspace's layout. To put a layout back as it stood, keep a copy and write
+it back whole: the copy keeps every number the standing layout gave, so a tab
+opened since and closed by the copy gives its number to no other.
+
 ```swift
 enum Page: String, SplitItem, Codable { case intro, guide }
 
-@MainActor
-func reopened(from kept: SplitLayoutArchive<Page>) -> SplitLayout<Page> {
-    var layout = SplitLayout<Page>(.columns(.group([.intro]), .group([.guide])))
-    try? layout.unarchive(kept)
-    return layout
+struct Restorable: View {
+    @State private var layout = SplitLayout<Page>(.columns(.group([.intro]), .group([.guide])))
+    @State private var kept: SplitLayout<Page>?
+
+    var body: some View {
+        SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Text("…") } }
+            .toolbar {
+                ToolbarGroup {
+                    ToolbarButton("Keep layout").onClicked { kept = layout }
+                    ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
+                        if let kept { layout = kept }
+                    }
+                }
+            }
+    }
 }
 ```
 

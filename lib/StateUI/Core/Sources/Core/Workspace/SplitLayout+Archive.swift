@@ -5,7 +5,7 @@ extension SplitLayout where Item: Codable {
     /// The layout as it can come back: its openings, the keys of declared openings since closed, and every
     /// arrangement's groups, selections, sizes and active groups. No maximization and no arrangement shown go into it.
     /// Design: docs/design/core/workspace.md#an-archive
-    public func archive() -> SplitLayoutArchive<Item> {
+    func archive() -> SplitLayoutArchive<Item> {
         var aside = self
         aside.swapVariant()
         let shown = archived(self), kept = other == nil ? [] : [archived(aside)]
@@ -22,7 +22,7 @@ extension SplitLayout where Item: Codable {
     /// opening declared under a key the archive closed stays closed. An archive that does not fit throws
     /// `SplitEditError.invalidArchive` and changes nothing; an unarchived layout never gives a number it gave before.
     /// Design: docs/design/core/workspace.md#an-archive
-    public mutating func unarchive(_ archive: SplitLayoutArchive<Item>) throws {
+    mutating func unarchive(_ archive: SplitLayoutArchive<Item>) throws {
         var draft = self
         try draft.install(archive)
         draft.revision = revision + 1

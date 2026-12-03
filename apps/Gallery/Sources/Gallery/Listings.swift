@@ -13378,7 +13378,7 @@ enum Listings {
             @Environment(\.device) private var device
             @State private var layout = StudioDomainSample.studioLayout()
             @State private var shownLink: SplitBookmark<String>?
-            @State private var kept: SplitLayoutArchive<StudioDomainSample.StudioItem>?
+            @State private var kept: SplitLayout<StudioDomainSample.StudioItem>?
 
             var body: some View {
                 // The workspace fills the page under its bar, its other edges as far from the page's as its dividers are
@@ -13390,9 +13390,9 @@ enum Listings {
                     #endif
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Keep layout").onClicked { kept = layout.archive() }
+                            ToolbarButton("Keep layout").onClicked { kept = layout }
                             ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
-                                if let kept { try layout.unarchive(kept) }
+                                if let kept { layout = kept }
                             }
                             ToolbarButton("Reset sizes").onClicked { resetSizes() }
                         }
