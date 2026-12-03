@@ -108,11 +108,11 @@ private struct TwoFields: View {
 private struct Watching: View {
     @State private var name = ""
     @State private var editing = false
-    @Aim(TextField.self) private var field
+    @State private var field = Control<TextField>()
 
     var body: some View {
         VStack {
-            TextField($name).aim(field).isFocused(into: $editing)
+            TextField($name).control(field).isFocused(into: $editing)
             Button("Focus").onClicked(policy: .ignoreWhileRunning) { try await field.focus() }
             Button("Unfocus").onClicked(policy: .ignoreWhileRunning) { try await field.unfocus() }
             Text(editing ? "editing" : "idle")

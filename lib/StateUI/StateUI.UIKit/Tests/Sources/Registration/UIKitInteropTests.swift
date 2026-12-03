@@ -34,7 +34,7 @@ private enum LampContract: ElementContract {
     /// The lamp was pulled, with how many times it has been.
     static let pulled = ElementEvent<Self, Int>("pulled")
 
-    /// Flashes the lamp this aim is on.
+    /// Flashes the lamp this handle is pinned on.
     static let flash = ElementAct<Self, Void, Void>("flash")
 
     static let members: [any ContractMember] = [lit, pulled, flash]
@@ -67,8 +67,8 @@ private struct Lamp: ElementView {
     }
 }
 
-extension Aim where Target == Lamp {
-    /// Flashes the lamp this aim is on.
+extension Control where Target == Lamp {
+    /// Flashes the lamp this handle is pinned on.
     func flash() async throws {
         try await call(LampContract.flash)
     }
@@ -79,7 +79,7 @@ private struct Calling: View {
     @Environment(\.application) private var application
     @State private var said = "-"
     @State private var heard: [HostEventSubscription] = []
-    @Aim(Lamp.self) private var lamp
+    @State private var lamp = Control<Lamp>()
 
     var body: some View {
         VStack {
@@ -107,7 +107,7 @@ private struct Calling: View {
                     said = "thrown: \(error)"
                 }
             }
-            Lamp().lit(true).onPulled { pulls in said = "pulled \(pulls)" }.aim(lamp)
+            Lamp().lit(true).onPulled { pulls in said = "pulled \(pulls)" }.control(lamp)
             Text(said)
         }
         .onCreated { heard = [HostEvents.on(InteropTestContract.spoke) { words in said = "heard \(words)" }] }

@@ -46,14 +46,14 @@ private struct AskingPage: View {
 
 /// A field a button puts the keyboard's focus on, and another takes it off.
 private struct FocusPage: View {
-    @Aim(TextField.self) private var field
+    @State private var field = Control<TextField>()
     @State private var words = ""
     @State private var said = ""
 
     var body: some View {
         VStack {
             Text(said)
-            TextField($words).aim(field)
+            TextField($words).control(field)
             Button("Focus").onClicked(policy: .ignoreWhileRunning) { said = "took \(try await field.focus())" }
             Button("Unfocus").onClicked(policy: .ignoreWhileRunning) {
                 try await field.unfocus()
@@ -148,7 +148,7 @@ final class GTKActsTests: XCTestCase {
         }
     }
 
-    /// A field aimed at takes the keyboard's focus, and lets it go when asked - GTK leaves it nowhere.
+    /// A field focused through its handle takes the keyboard, and lets it go when asked - GTK leaves it nowhere.
     func testAFieldTakesTheFocusAndLetsItGo() throws {
         try onUIThread {
             let host = GTKRuntime.running { FocusPage() }

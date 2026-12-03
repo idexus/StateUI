@@ -239,7 +239,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let field = try XCTUnwrap(host.views(AndroidTextInputView.self).last)
             let below = try XCTUnwrap(host.views(AndroidButtonView.self).first)
             XCTAssertTrue(
-                Java.callBool(field.reference, TestJava.hasFocus), "the field the page aimed at, not \(TestWindow.focused)")
+                Java.callBool(field.reference, TestJava.hasFocus), "the field the page's handle is on, not \(TestWindow.focused)")
             XCTAssertFalse(Java.callBool(below.reference, TestJava.hasFocus), "the button below it")
         }
     }
@@ -439,12 +439,12 @@ final class AndroidTextInputViewTests: XCTestCase {
 
 /// A page whose field takes the focus each time the page appears, over a button.
 private struct AimedFieldPage: View {
-    @Aim(TextField.self) private var field
+    @State private var field = Control<TextField>()
 
     var body: some View {
         let field = self.field
         return VStack {
-            TextField(State(wrappedValue: "").projectedValue).aim(field)
+            TextField(State(wrappedValue: "").projectedValue).control(field)
             Button("Below")
         }
         .onAppearing(policy: .ignoreWhileRunning) { try await field.focus() }

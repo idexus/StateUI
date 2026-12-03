@@ -20,12 +20,12 @@ final class GTKWebViewTests: XCTestCase {
     func testAStepThePageTakesIsToldItsWay() throws {
         try onUIThread {
             let second = State(wrappedValue: false)
-            let web = Aim(WebView.self)
+            let web = Control<WebView>()
             let heard = Received<String>()
             let arrived = Received<Bool>()
             let host = GTKRuntime.running {
                 VStack {
-                    WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").aim(web)
+                    WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").control(web)
                         .onNavigating { heard.values.append("\($0.kind)") }
                         .onNavigated { _ in arrived.values.append(true) }
                         .height(200)

@@ -47,7 +47,7 @@ final class AppKitActsTests: XCTestCase {
         XCTAssertEqual(SystemFacts.utcOffset(of: "Asia/Tokyo", on: CalendarDate(year: 2026, month: 11, day: 9)), 540)
     }
 
-    /// `focus` puts the keyboard on the aimed field and answers that it took
+    /// `focus` puts the keyboard on the handle's field and answers that it took
     /// it; `unfocus` takes it off; `hideOnScreenKeyboard` takes it off
     /// whatever holds it and answers whether anything did.
     @MainActor
@@ -98,16 +98,16 @@ final class AppKitActsTests: XCTestCase {
     }
 }
 
-/// A field aimed at by three buttons, and what the last act answered.
+/// A field three buttons act on through its handle, and what the last act answered.
 private struct Focusing: View {
     @Environment(\.window) private var window
     @State private var name = ""
     @State private var answer = "-"
-    @Aim(TextField.self) private var field
+    @State private var field = Control<TextField>()
 
     var body: some View {
         VStack {
-            TextField($name).aim(field)
+            TextField($name).control(field)
             Button("Focus").onClicked(policy: .ignoreWhileRunning) { answer = try await field.focus() ? "took" : "refused" }
             Button("Unfocus").onClicked(policy: .ignoreWhileRunning) {
                 try await field.unfocus()
@@ -126,11 +126,11 @@ private struct EnablingAndFocusing: View {
     @State private var name = ""
     @State private var enabled = false
     @State private var answer = "-"
-    @Aim(TextField.self) private var field
+    @State private var field = Control<TextField>()
 
     var body: some View {
         VStack {
-            TextField($name).aim(field).isEnabled(enabled)
+            TextField($name).control(field).isEnabled(enabled)
             Button("Enable and focus").onClicked(policy: .ignoreWhileRunning) {
                 enabled = true
                 answer = try await field.focus() ? "took" : "refused"

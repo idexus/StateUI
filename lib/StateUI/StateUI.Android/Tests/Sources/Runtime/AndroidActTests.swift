@@ -107,16 +107,16 @@ final class AndroidActTests: XCTestCase {
     }
 }
 
-/// A field, and a button that aims the focus at it.
+/// A field, and a button that focuses it through its handle.
 private struct FocusPage: View {
-    @Aim(TextField.self) private var field
+    @State private var field = Control<TextField>()
     let answers: Received<Bool>
 
     var body: some View {
         let answers = self.answers
         let field = self.field
         return VStack {
-            TextField("").aim(field)
+            TextField("").control(field)
             Button("Focus").onClicked(policy: .ignoreWhileRunning) { answers.values.append(try await field.focus()) }
         }
     }

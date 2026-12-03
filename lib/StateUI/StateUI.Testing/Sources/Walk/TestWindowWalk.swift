@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// What a test's window does on a host, walked through the host's own driver: a click counted, words typed and a
-/// switch turned reaching their states, a view found by its aim - so an application's test reads alike on every
+/// switch turned reaching their states, a view found by its handle - so an application's test reads alike on every
 /// host and with no toolkit.
 /// Design: docs/design/host/testing.md#the-same-test-on-every-host
 @_spi(Host) @MainActor public enum TestWindowWalk {
@@ -28,18 +28,18 @@
             expect(try form.element("form.greeting").value(TextElementContract.text), "Hello, Ada - lit",
                    "words typed and a switch turned")
 
-            let page = AimedPage()
+            let page = HandlePage()
             var disappeared = false
             var destroyed = 0
-            let aimed = TestWindow(driver: driver, motionLaw: .none) {
+            let handled = TestWindow(driver: driver, motionLaw: .none) {
                 page.onDisappearing { disappeared = true }.onDestroying { destroyed += 1 }
             }
-            let field = try aimed.element(page.name)
+            let field = try handled.element(page.name)
             try field.performNow(.type("Grace"))
-            expect(try field.value(TextElementContract.text), "Grace", "a view found by its aim")
+            expect(try field.value(TextElementContract.text), "Grace", "a view found by its handle")
 
-            try aimed.closeNow()
-            try aimed.closeNow()
+            try handled.closeNow()
+            try handled.closeNow()
             expect(disappeared, true, "the page heard its window closed")
             expect(destroyed, 1, "the page was destroyed once")
             if (try? field.value(TextElementContract.text)) != nil { failures.append("a closed window still held a view") }
@@ -77,12 +77,12 @@ struct FormPage: View {
     }
 }
 
-/// A field the page aims at.
-struct AimedPage: View {
-    @Aim(TextField.self) var name
+/// A field, and the handle of it the page keeps.
+struct HandlePage: View {
+    @State var name = Control<TextField>()
     @State private var words = ""
 
     var body: some View {
-        TextField($words).aim(name)
+        TextField($words).control(name)
     }
 }

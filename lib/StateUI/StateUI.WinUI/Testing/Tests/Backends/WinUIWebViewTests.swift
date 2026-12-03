@@ -47,11 +47,11 @@ final class WinUIWebViewTests: XCTestCase {
         try onUIThread {
             let second = State(wrappedValue: false)
             let arrived = Received<String>()
-            let web = Aim(WebView.self)
+            let web = Control<WebView>()
             let said = Received<String>()
             let host = WinUIRuntime.running {
                 VStack {
-                    WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").aim(web)
+                    WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").control(web)
                         .onNavigated { arrived.values.append("\($0.result)") }
                         .height(200)
                     Button("Back").onClicked(policy: .ignoreWhileRunning) { try await web.goBack() }.id("back")
@@ -169,13 +169,13 @@ final class WinUIWebViewTests: XCTestCase {
     @MainActor private static func asking(
         _ web: @escaping @MainActor () -> WebView, _ script: String
     ) throws -> (WinUIRuntime, Received<String>) {
-        let aim = Aim(WebView.self)
+        let handle = Control<WebView>()
         let arrived = Received<Bool>()
         let said = Received<String>()
         let host = WinUIRuntime.running {
             VStack {
-                web().aim(aim).onNavigated { _ in arrived.values.append(true) }.height(200)
-                Button("Ask").onClicked(policy: .ignoreWhileRunning) { said.values.append(try await aim.evaluateJavaScript(script)) }
+                web().control(handle).onNavigated { _ in arrived.values.append(true) }.height(200)
+                Button("Ask").onClicked(policy: .ignoreWhileRunning) { said.values.append(try await handle.evaluateJavaScript(script)) }
             }
         }
         wait(host) { !arrived.values.isEmpty }

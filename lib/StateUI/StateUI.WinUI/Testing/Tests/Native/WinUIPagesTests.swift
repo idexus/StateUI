@@ -872,7 +872,7 @@ final class WinUIPagesTests: XCTestCase {
 
             let field = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
             XCTAssertFalse(field === typed, "the sign-in has left")
-            XCTAssertTrue(stateui_winui_focused(field.handle), "the field the page aimed at holds the focus")
+            XCTAssertTrue(stateui_winui_focused(field.handle), "the field the page's handle is on holds the focus")
         }
     }
 
@@ -929,7 +929,7 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
-    /// A sign-in's field on a stack, then a sidebar view whose stack's page aims at its field.
+    /// A sign-in's field on a stack, then a sidebar view whose stack's page keeps a handle on its field.
     @ViewBuilder
     @MainActor
     private static func signIn(_ signedIn: State<Bool>) -> some View {
@@ -952,12 +952,12 @@ final class WinUIPagesTests: XCTestCase {
 
 /// A page that puts the focus in its field as it appears.
 private struct AimedFieldPage: View {
-    @Aim(TextField.self) private var field
+    @State private var field = Control<TextField>()
 
     var body: some View {
         let field = self.field
         return VStack {
-            TextField(State(wrappedValue: "").projectedValue).aim(field)
+            TextField(State(wrappedValue: "").projectedValue).control(field)
             Button("Below")
         }
         .onAppearing(policy: .ignoreWhileRunning) { try await field.focus() }

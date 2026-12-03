@@ -11,7 +11,7 @@ import AppKit
 ///
 /// An application says these once, before `AppKitHost.run(resourceDirectory:applicationIcon:)`,
 /// from its own host file. Nothing new reaches the core: an act arrives as the
-/// call the application already made through `application.call` or an `Aim`, and an
+/// call the application already made through `application.call` or a handle, and an
 /// event leaves as the raise every `HostEvents.on` already hears.
 ///
 /// The performers live here rather than on the performer itself because an
@@ -24,7 +24,7 @@ enum AppKitInterop {
 }
 
 /// The acts an application performs on this host - what its own calls,
-/// `application.call` and an `Aim`, reach.
+/// `application.call` and a control's handle, reach.
 ///
 /// Said once, from the application's AppKit head, before
 /// `AppKitHost.run(resourceDirectory:applicationIcon:)`.
@@ -59,11 +59,11 @@ public enum StateUIActs {
     }
 
     /// Performs an act AIMED at one of the application's own elements, when
-    /// the application calls it through an `Aim`.
+    /// the application calls it through the element's handle.
     ///
-    /// The aim puts the element's identity in argument 0 and this host turns
-    /// it back into the view its registration made - so the performer is
-    /// handed the view itself. An aim at nothing, or at an element no longer
+    /// The handle puts where the element stands in argument 0 and this host
+    /// turns it back into the view its registration made - so the performer
+    /// is handed the view itself. An act naming no element, or one no longer
     /// on screen, fails the call with that reason.
     ///
     ///     StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in

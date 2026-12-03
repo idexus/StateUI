@@ -20,7 +20,7 @@ private enum LampContract: ElementContract {
     /// The lamp was pulled, with how many times it has been.
     static let pulled = ElementEvent<Self, Int>("pulled")
 
-    /// Flashes the lamp this aim is on.
+    /// Flashes the lamp this handle is pinned on.
     static let flash = ElementAct<Self, Void, Void>("flash")
 
     static let members: [any ContractMember] = [lit, pulled, flash]
@@ -61,8 +61,8 @@ private struct Lamp: ElementView {
     }
 }
 
-extension Aim where Target == Lamp {
-    /// Flashes the lamp this aim is on.
+extension Control where Target == Lamp {
+    /// Flashes the lamp this handle is pinned on.
     func flash() async throws {
         try await call(LampContract.flash)
     }
@@ -72,14 +72,14 @@ extension Aim where Target == Lamp {
 private struct Pulling: View {
     @State private var said = "-"
     @State private var on = true
-    @Aim(Lamp.self) private var lamp
+    @State private var lamp = Control<Lamp>()
 
     var body: some View {
         VStack {
             Lamp()
                 .lit(on)
                 .onPulled { pulls in said = "pulled \(pulls)" }
-                .aim(lamp)
+                .control(lamp)
 
             Button("Flash")
                 .onClicked(policy: .ignoreWhileRunning) {
@@ -167,7 +167,7 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
     }
 
     /// An act AIMED at the application's own element is handed that element's
-    /// view - the identity the aim sent, turned back into what is on screen.
+    /// view - the place its handle sent, turned back into what is on screen.
     @MainActor
     func testAnAimedActIsHandedTheApplicationsOwnView() throws {
         registerLamp()

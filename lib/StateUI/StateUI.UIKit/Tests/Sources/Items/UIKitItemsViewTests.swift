@@ -52,11 +52,11 @@ private struct ManyAndOnePage: View {
 
 /// A hundred rows, scrolled to their last as the list is made.
 private struct OpeningAtTheEnd: View {
-    @Aim(ItemsView<Int>.self) private var list
+    @State private var list = Control<ItemsView<Int>>()
 
     var body: some View {
         ItemsView(0..<100) { Text("Row \($0)").fontSize(14).padding(10) }
-            .aim(list)
+            .control(list)
             .onCreated { try await list.scroll(to: 99, alignment: .end) }
             .width(300).height(400)
     }

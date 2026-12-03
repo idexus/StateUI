@@ -113,9 +113,9 @@ final class AndroidWebViewTests: XCTestCase {
     }
 }
 
-/// A web view, aimed at, with a button that loads it again and one that asks its page's title - or hears it got none.
+/// A web view and its handle, a button that loads it again and one that asks its page's title - or hears it got none.
 private struct BrowsingPage: View {
-    @Aim(WebView.self) private var browser
+    @State private var browser = Control<WebView>()
     @State private var back = false
     @State private var forward = false
     let heard: Received<String>
@@ -125,7 +125,7 @@ private struct BrowsingPage: View {
         let heard = self.heard
         return VStack {
             WebView(html: "<p>Written</p>")
-                .aim(browser)
+                .control(browser)
                 .canGoBack(into: $back)
                 .canGoForward(into: $forward)
                 .onNavigating { heard.values.append("navigating \($0.kind) \($0.address)") }

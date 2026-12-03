@@ -41,17 +41,6 @@ final class TestWindowTests: XCTestCase {
         XCTAssertEqual(try lamp.value(ToggleElementContract.isOn), true)
     }
 
-    /// A view is found by the aim put on it, as the application aims at it.
-    func testAViewIsFoundByItsAim() async throws {
-        let page = AimedPage()
-        let window = try await TestWindow(motionLaw: .none) { page }
-        let field = try window.element(page.name)
-
-        try await field.perform(.type("Grace"))
-
-        XCTAssertEqual(try field.value(TextElementContract.text), "Grace")
-    }
-
     /// Words typed into the view a handle is pinned on reach the state the field is bound to, and the view
     /// automation knows by its identifier shows the same words: one field, found both ways.
     func testWordsTypedThroughAHandleAreReadByTheIdentifier() async throws {
