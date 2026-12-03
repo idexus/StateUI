@@ -26,6 +26,13 @@ public enum StateUIError: Error, CustomStringConvertible, Equatable {
     /// An aim on two views; an aim names one.
     case aimOnTwoViews
 
+    /// A handle pinned on no view: `.control(_:)` written on none, an act called before its view was shown, or
+    /// after it left or took another handle.
+    case controlOnNoView
+
+    /// A handle pinned on several views; a handle is for one control.
+    case controlOnSeveralViews
+
     /// A list asked to scroll to an item it does not hold.
     case noItem(String)
 
@@ -43,6 +50,10 @@ public enum StateUIError: Error, CustomStringConvertible, Equatable {
             "this aim is on no view - write .aim(...) on a view, and act while it stands"
         case .aimOnTwoViews:
             "this aim is on two views - an aim names ONE; declare one for each view"
+        case .controlOnNoView:
+            "this Control is pinned on no view - write .control(...) on a view, and act while it stands"
+        case .controlOnSeveralViews:
+            "this Control is pinned on several views - a handle is for ONE control; keep one for each"
         case .noItem(let item):
             "the list holds no item \(item) to scroll to"
         case .writesWhileBuilding:

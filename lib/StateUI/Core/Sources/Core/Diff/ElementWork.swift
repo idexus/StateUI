@@ -21,6 +21,9 @@ final class ElementWork {
     let identity: AuthoredIdentity?
     let written: AimBox?
 
+    /// The handle the parent pinned on the element.
+    let pinned: ControlAddress?
+
     let authored: Node
     var node: Node
 
@@ -93,6 +96,7 @@ final class ElementWork {
         key = node.key
         identity = node.identity
         written = node.aim
+        pinned = node.control
         authored = node
         self.node = node
         placeholder = node.composed != nil || node.producer != nil ? node : nil

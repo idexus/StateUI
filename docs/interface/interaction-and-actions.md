@@ -447,6 +447,59 @@ user opened ([Files and links](#files-and-links)).
 Gesture availability and host tests are tracked in
 [Platform contract](../platform-contract.md).
 
+## A handle on a control
+
+A `Control<Target>` is a handle a view keeps for one of its controls, to call what that control can do. It is kept
+in a state and pinned on the control with `.control(_:)`:
+
+```swift
+struct NameForm: View {
+    @State private var name = ""
+    @State private var editor = Control<TextField>()
+    @State private var said = ""
+
+    var body: some View {
+        VStack {
+            TextField($name).control(editor)
+            Button("Edit").onClicked(policy: .ignoreWhileRunning) {
+                said = try await editor.focus() ? "Ready to type" : "Focus declined"
+            }
+            Text(said)
+        }
+    }
+}
+```
+
+The state keeps the handle while the view stands, so every build pins the same one. A child is handed it as a plain
+property and calls through it; a model may keep one beside its state:
+
+```swift
+struct EditButton: View {
+    let field: Control<TextField>
+
+    var body: some View {
+        Button("Edit").onClicked(policy: .ignoreWhileRunning) { _ = try await field.focus() }
+    }
+}
+```
+
+The type parameter is the control's, so a handle offers only what that control can do: `focus()` exists on the
+handle of a control that takes the keyboard - a field, a button, a list - never on a text or a stack. It answers
+`true` when the control took the focus and `false` when it refused; a refusal is an answer, not an error.
+
+A handle is for one control, and a call says plainly when it has none to reach:
+
+| The handle is pinned on | A call |
+|---|---|
+| no view - `.control(_:)` not written, the view not shown yet, gone, or given another handle | throws `StateUIError.controlOnNoView`; nothing is sent |
+| one view | is performed on that control |
+| several views | throws `StateUIError.controlOnSeveralViews`; nothing is sent. The views stay as they are, and the slip is said once as they are shown |
+
+Giving a standing control another handle moves the answer to the new one: the first is on no view from that render
+on. Two fields may show one text, each with a handle of its own - the text is shared, the handles are not. `.id(...)`
+and `.control(...)` are used together, because they answer different questions: identity says which element
+continues, the handle says where a call goes.
+
 ## Aims and control methods
 
 An `Aim<Target>` identifies one rendered control for a method call. It is not

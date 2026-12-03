@@ -73,6 +73,9 @@ final class Differ {
     /// Design: docs/design/core/channels.md#a-channels-life
     private var touched: [CarriedImage] = []
 
+    /// The handles this walk pinned or unpinned, each to say once it is done where it stands on several views.
+    var repinned: [ControlAddress] = []
+
     /// The environments in scope where the walk stands, nearest last.
     var scope: [(key: ObjectIdentifier, object: AnyObject)] = []
 
@@ -135,6 +138,7 @@ final class Differ {
 
         let walked = element(id: id, rendered: previous, node: tree)
         settleChannels()
+        settleControls()
         Renderer.shared.motionDeclarations.settle()
         Renderer.shared.transitionNumbers.prune()
         return walked
@@ -347,6 +351,7 @@ final class Differ {
         // Its aims, unless this walk put them on another view: an act on one throws as on an aim on no view.
         node.placeholder?.aim?.leave(node.id, walk: walkStamp)
         node.contentAim?.leave(node.id, walk: walkStamp)
+        unpin(node)
 
         departures.forget(node.id)
         for worn in [node.properties[.transitionID]?.int, node.properties[.transitionScope]?.int].compactMap({ $0 }) {

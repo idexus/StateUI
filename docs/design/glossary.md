@@ -142,7 +142,7 @@ and this table maps the two.
 | active, exiting, released (`ElementLifecycle`) | mounted, unmounting, unmounted | where an element stands in its life in the mounted tree: the application's; no more the application's, its view still standing; gone |
 | deactivate, release | teardown | the two steps of leaving: an element stops being the application's, then its presentation ends |
 | program write | programmatic change | a write to a control made by the program, not the user |
-| act | imperative call | a call the application makes on a control through its aim, such as `focus`, or of its application's tier, such as launching an address or sending a request |
+| act | imperative call | a call the application makes on a control through its handle or its aim, such as `focus`, or of its application's tier, such as launching an address or sending a request |
 | run | in-flight handler call | one going of a handler that awaits, or of a task through a gate, from its start to its end |
 | gate (`GatePolicy`, `Gate`) | concurrency policy | what an event or a task does while a run is under way: let go, cancel the run before it, wait, or run beside it - a handler's own, or shared by every handler and task written with it |
 | superseded run | cancelled task | a run a later event, its task's cancellation or its element leaving ended: it changes nothing more |
@@ -150,6 +150,8 @@ and this table maps the two.
 | kind of file (`FileType`) | file type filter | a caption and the extensions a dialog shows or offers |
 | launch | open with the default application | a file or an address handed to the system, which opens it in the application it gives it |
 | aim (`@Aim`) | control reference | the reference an act is called through |
+| handle (`Control<Target>`) | control reference | the object an act is called through, kept in a state and pinned on its control with `.control(_:)` |
+| pin | attachment, binding of a reference | one element wearing a handle now; a handle answers with exactly one |
 | completion id | continuation handle | the negative id an awaited act or animation is answered by |
 | declaration (`HostDeclaration`) | capability manifest | which elements and members a host realizes: presence, not ownership |
 | honors (`device.honors(member)`) | supports | whether the host the application runs on realizes a member, in full or in part, by its register: what an application asks before relying on it |

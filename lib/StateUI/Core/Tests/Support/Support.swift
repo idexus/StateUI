@@ -160,6 +160,23 @@ final class Renders {
         return result.patch
     }
 
+    /// Where each handle stands by the standing tree alone - every element wearing one, by the keys from the root
+    /// down - whatever the handle itself holds: what its pins are held to.
+    func wearing() -> [ObjectIdentifier: [[ElementID]]] {
+        var worn: [ObjectIdentifier: [[ElementID]]] = [:]
+        func walk(_ node: RenderedNode, under path: [ElementID]) {
+            let place = path + [node.id]
+            var seen = Set<ObjectIdentifier>()
+            for handle in [node.placeholder?.control, node.contentControl] {
+                guard let handle, seen.insert(ObjectIdentifier(handle)).inserted else { continue }
+                worn[ObjectIdentifier(handle), default: []].append(place)
+            }
+            node.children.forEach { walk($0, under: place) }
+        }
+        rendered.map { walk($0, under: []) }
+        return worn
+    }
+
     /// The words every element of the standing tree says, in the tree's order: what a sparse patch leaves out.
     func words() -> [String] {
         var said: [String] = []

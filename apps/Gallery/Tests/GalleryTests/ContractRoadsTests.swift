@@ -300,6 +300,14 @@ final class ContractRoadsTests: XCTestCase {
             closed: "_ = try await Aim(Text.self).focus()",
             open: "_ = try await Aim(TextField.self).focus()"),
         Road(
+            name: "a field's handle pinned on another kind of view",
+            closed: #"_ = WebView("https://example.com").control(Control<TextField>())"#,
+            open: #"_ = TextField("Name").control(Control<TextField>())"#),
+        Road(
+            name: "the keyboard put through a handle on a view that never takes it",
+            closed: "_ = try await Control<Text>().focus()",
+            open: "_ = try await Control<TextField>().focus()"),
+        Road(
             name: "a fill inside a line",
             closed: "_ = Line(from: Point(x: 0, y: 0), to: Point(x: 40, y: 0)).fill(.red)",
             open: "_ = Polyline([Point(x: 0, y: 0), Point(x: 40, y: 0)]).fill(.red)"),

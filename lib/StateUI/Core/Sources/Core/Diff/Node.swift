@@ -268,6 +268,10 @@ public struct Node {
     /// element's key. It takes no part in matching and never crosses.
     var aim: AimBox?
 
+    /// The handle pinned on this view with `.control(_:)`: where the differ pins the element. It takes no part in
+    /// matching and never crosses.
+    var control: ControlAddress?
+
     /// The readings of what the view shows asked for with `.samples(key…)`, in the order written: the host is told
     /// which properties are read, never the readings themselves (ShownReading.swift).
     var shownReadings: [ShownReadingDeclaration] = []

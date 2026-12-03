@@ -31,6 +31,10 @@ final class RenderedNode {
     /// standing attaches again, as the walk that built it did (Aim.swift).
     var contentAim: AimBox?
 
+    /// The handle pinned on the root of this element's content - its own, for a leaf: what the element wears beside
+    /// the one its parent pinned on its placeholder, unpinned as it leaves.
+    var contentControl: ControlAddress?
+
     /// Every property the host has been told about, as it was told.
     var properties: [PropertyKey: MemberValue]
 

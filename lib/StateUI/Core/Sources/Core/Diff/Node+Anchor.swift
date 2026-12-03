@@ -81,6 +81,7 @@ extension Node {
         children[0].land(written)
         // A composed view's aim names its element from its placeholder; an anchor's goes to what it holds.
         children[0].aim = written.aim ?? children[0].aim
+        children[0].control = written.control ?? children[0].control
     }
 
     /// `writing` - what is written on a view - landed on this node, the one the view builds, over what it says

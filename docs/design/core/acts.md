@@ -178,11 +178,62 @@ the one its parent holds. The walk tells the two apart by name: a wrapper's
 backing property is the declared name with a leading underscore. An aim in a
 model is the model's; the walk never enters a model.
 
+## A handle on a control
+
+A `Control<Target>` is a handle an act is performed through: an object, kept where the view keeps its state and
+pinned on the control with `.control(_:)`.
+
+```text
+  @State private var editor = Control<TextField>()     kept, typed by the control
+  TextField($draft).control(editor)                    pinned on a view
+  try await editor.focus()                             an act the control's type offers
+```
+
+The state keeps the object, so a view built again reads the same handle, and a handler captured at the first build
+acts through the handle the latest build pinned. Writing another handle into the state is an ordinary write: the
+body that read it is built again and pins the new one. A view hands its handle to a child as a plain stored
+property, and the child is compared by the object it was handed - carried while it is the same, built again with
+another. A model keeps a handle the same way, beside its state.
+
+`Node.control` holds the handle's untyped `ControlAddress`, because a node is not generic; `Control<Target>` is
+what the author holds, and its type parameter is surface alone: `focus()` exists on the handle of a control that
+takes the keyboard and on no other. The address holds the handle's pins - each an element by the runs it owns
+while it is the same element, with the keys from the root down to it and its node type. A pin is no state:
+pinning and unpinning write nothing and wake no body.
+
+An act through a handle reads its one pin and sends where that element stands as argument 0, the keys from the
+root down; the host walks them back to the control. The handle answers by how many elements wear it:
+
+| Pins | What an act does | What is said |
+|---|---|---|
+| none | throws `controlOnNoView`; nothing is sent | nothing: a handle on no view is no slip |
+| one | performed on that control; a control that refuses - a field that takes no focus now - answers `false` | nothing |
+| several | throws `controlOnSeveralViews`; nothing is sent; every view stays as it is | once, as the walk that pinned the second ends, with each place |
+
+Two handles may stand on one element - one a parent pinned on a composed view, one the view's body pinned on its
+root; each answers for it. A handle keeps neither the control nor the tree: its address holds keys and an
+identifier, never an element.
+
+## Pins follow the tree
+
+No walk restamps a handle, so every way an element starts or stops wearing one is a step of the differ:
+
+- an element described (`finish`) pins the handle its parent wrote on it and the one on its content's root, and
+  takes off those it wore the render before and wears no more - a standing field given another handle, or none;
+- a composed view carried without its body running (`carry`) does the same for the handle its parent wrote;
+- an element that leaves (`forget`) takes off its own, as its handlers are revoked;
+- an anchor hands the handle written on it to the view it holds, as it hands everything written on it.
+
+An element the walk passes untouched keeps its pins, so a second view taking a handle is a second pin wherever
+the first stands - built, carried or skipped. A walk notes each handle it moved and, once done, each says where it
+stands on several views (`Differ.settleControls`): after the whole walk, so a handle moving from one view to
+another in one render is never counted on both.
+
 ## Focus and the keyboard
 
 Focus is an act with two forms: `field.focus()` on a known view, and
 `window.hideOnScreenKeyboard()` for whatever in a window has the keyboard. The first exists only
-on the aim of an element that takes the focus itself - the `FocusElement`
+on the handle or the aim of an element that takes the focus itself - the `FocusElement`
 tier, with `.isFocused` and the `.focused` control state - so a text or a stack,
 which never can, offers none. The focused control is
 whichever one the user touched last, so the host asks its native focus system,
