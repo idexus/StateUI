@@ -39,8 +39,10 @@ standing changed - and written on the header bar of each page shown; a render
 that touched no chrome only tells the display's facts, once the first window
 is realized:
 
-- the page's title, at the middle of its bar - libadwaita's window title
-  holds it - or its title view in its place, where an application puts its search. A header
+- the page's title, at the start of its bar - after the way back and the
+  sidebar's toggle, before the leading groups - in libadwaita's window title,
+  the bar's middle left empty; or its title view in the middle in its place,
+  where an application puts its search. A header
   bar names its page - a sidebar's page that says no title, the
   application - and shows no application's mark;
 - the groups of actions its page declares, composed by the host layer

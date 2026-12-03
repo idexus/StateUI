@@ -207,6 +207,34 @@ final class GTKPagesTests: XCTestCase {
         }
     }
 
+    /// A page's title stands at the start of its header bar, after the way back and the sidebar's toggle and before
+    /// the page's leading actions - the bar's middle left empty - on every page.
+    /// Design: docs/design/platforms/gtk/pages.md#the-chrome
+    func testAPagesTitleStandsAtTheBarsStart() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes")
+                        .toolbar { ToolbarButton("Keep").placement(at: .start) }
+                        .pageTitle("Notes")
+                } destination: { _ in
+                    Text("Note")
+                }
+            }
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            let title = bars.titleWidget
+            let keep = try XCTUnwrap(bars.buttons.first)
+
+            XCTAssertNotEqual(adw_header_bar_get_title_widget(bars.header.opaque), title, "not in the middle")
+            XCTAssertEqual(gtk_widget_get_next_sibling(title), bars.leadingGroups, "just before the leading actions")
+            var from = graphene_point_t(x: 0, y: 0), at = graphene_point_t(x: 0, y: 0), keepAt = graphene_point_t(x: 0, y: 0)
+            host.layOut()
+            _ = gtk_widget_compute_point(title, bars.header, &from, &at)
+            _ = gtk_widget_compute_point(keep.widget, bars.header, &from, &keepAt)
+            XCTAssertLessThan(at.x, keepAt.x, "the title first")
+        }
+    }
+
     /// A group its author declares stands joined - one rounded ground, libadwaita's linked buttons, each lit alone
     /// under the pointer - and a button declared alone stands bare.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
