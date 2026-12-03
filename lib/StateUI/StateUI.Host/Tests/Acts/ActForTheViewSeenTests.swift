@@ -72,6 +72,24 @@ final class ActForTheViewSeenTests: XCTestCase {
         XCTAssertEqual(page.answers, ["took"])
     }
 
+    /// A field shown by a write takes the act of the handler that write's render runs: the handler saw the render
+    /// that made the field, though its message was not sent yet.
+    func testAFieldShownByAWriteTakesTheActOfThatRendersHandler() async throws {
+        let page = Page()
+        page.shown = false
+        page.focusesAsShown = true
+        let (runtime, toolkit) = await open(page)
+        XCTAssertNil(runtime.tree.root?.first(id: .named("editor")))
+
+        page.shown = true
+        await turn(runtime)
+
+        let field = try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
+        XCTAssertEqual(toolkit.refused, [])
+        XCTAssertTrue(toolkit.reached.first === field)
+        XCTAssertEqual(page.answers, ["took"])
+    }
+
     /// A field written in the breath that focuses it takes the act: the render changed it and made no other.
     func testAFieldChangedInTheSameBreathTakesTheAct() async throws {
         let page = Page()
@@ -172,6 +190,7 @@ final class ActForTheViewSeenTests: XCTestCase {
         @State var editor = Control<TextField>()
         @State var name = ""
         var focusesAsCreated = false
+        var focusesAsShown = false
         var leavesFading = false
         var answers: [String] = []
 
@@ -198,6 +217,9 @@ final class ActForTheViewSeenTests: XCTestCase {
                         First(page: self).id("editor")
                     }
                 }
+            }
+            .onChanged(self.shown, policy: .ignoreWhileRunning) {
+                if self.focusesAsShown && self.shown { await self.focus() }
             }
         }
     }
