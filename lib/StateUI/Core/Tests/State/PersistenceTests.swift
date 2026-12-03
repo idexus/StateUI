@@ -12,10 +12,12 @@ private enum Appearance: String, PersistentValue {
     case dark
 }
 
-/// Books kept on a shelf, written down as one line: a kept shelf lays itself over the one declared - its books in
-/// their kept order, those the declaration names no longer left out, the declaration's new ones after them.
+/// Books kept on a shelf, written down as one line: a shelf read back lays itself over the one standing - its books
+/// in their kept order, those the standing shelf has no longer left out, its new ones after them; a shelf the
+/// program writes stands as written.
 private struct Shelf: Equatable, PersistentValue, LaidOverDeclaration {
     var books: [String]
+    var readBack = false
 
     static var persistentKind: PersistentKind { .string }
     var persistentValue: MemberValue { .string(books.joined(separator: ",")) }
@@ -23,10 +25,12 @@ private struct Shelf: Equatable, PersistentValue, LaidOverDeclaration {
     init?(persistentValue: MemberValue) {
         guard let text = persistentValue.string else { return nil }
         books = text.split(separator: ",").map(String.init)
+        readBack = true
     }
 
-    func laid(over declared: Shelf) -> Shelf {
-        Shelf(books: books.filter(declared.books.contains) + declared.books.filter { !books.contains($0) })
+    func laid(over standing: Shelf) -> Shelf {
+        guard readBack else { return self }
+        return Shelf(books: books.filter(standing.books.contains) + standing.books.filter { !books.contains($0) })
     }
 }
 
@@ -161,6 +165,11 @@ final class PersistenceTests: XCTestCase {
         let early = Library()
         store.read()
         XCTAssertEqual(early.shelf.books, ["Borges", "Austen", "Calvino"], "landed when the reader came")
+
+        early.shelf = Shelf(books: ["Zola"])
+        XCTAssertEqual(early.shelf.books, ["Zola"], "a shelf the program writes stands as written")
+        early.shelf = Shelf(persistentValue: .string("Calvino,Zola,Eco"))!
+        XCTAssertEqual(early.shelf.books, ["Zola"], "one read back the program writes lays itself over the standing")
     }
 
     /// An enum is kept as the thing it is spelled with, which is what makes

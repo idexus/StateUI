@@ -69,8 +69,10 @@ final class APISurfaceTests: XCTestCase {
         var decodable: Set<Substring> = [], encodable: Set<Substring> = []
         for line in lines where line.hasPrefix("swift.conformance ") {
             let fields = line.split(separator: " ", maxSplits: 2)
-            if fields[2] == "Swift.Decodable" { decodable.insert(fields[1].dropLast()) }
-            if fields[2] == "Swift.Encodable" { encodable.insert(fields[1].dropLast()) }
+            // A conformance stands alone or under its condition: `Swift.Decodable where Item : Decodable, …`.
+            let protocolName = fields[2].prefix { $0 != " " }
+            if protocolName == "Swift.Decodable" { decodable.insert(fields[1].dropLast()) }
+            if protocolName == "Swift.Encodable" { encodable.insert(fields[1].dropLast()) }
         }
         for line in lines where line.hasPrefix("swift.protocol ") {
             let name = line.dropFirst("swift.protocol ".count).prefix { $0 != ":" }
@@ -97,10 +99,11 @@ final class APISurfaceTests: XCTestCase {
                 isExtending = extendingTypes.contains(owner) || protocols.contains(owner)
             } else {
                 let viewNode = kind == "swift.property" && (fields[2].contains(/\bnode: Node\b/) || fields[2].contains("nodes: [Node]"))
+                // A coding witness, a conditional conformance's too: `… throws in extension where Item : Decodable, …`.
                 let codingWitness = (kind == "swift.init" && named == "init(from:)" && decodable.contains(owner[...])
-                    && fields[2] == "init(from decoder: any Decoder) throws")
+                    && fields[2].hasPrefix("init(from decoder: any Decoder) throws"))
                     || (kind == "swift.method" && named == "encode(to:)" && encodable.contains(owner[...])
-                    && fields[2] == "func encode(to encoder: any Encoder) throws")
+                    && fields[2].hasPrefix("func encode(to encoder: any Encoder) throws"))
                 isExtending = viewNode || codingWitness || extendingTypes.contains(owner) || extendingMembers.contains(String(named))
                     || extendingMembers.contains(bare) || extendingMembers.contains("\(owner).\(bare)")
             }

@@ -122,6 +122,27 @@ group number past `Int64.max`, which throws `exhausted`; neither changes
 anything, so every layout an edit makes comes back from its archive as
 itself, which a seeded run of edits of every kind holds after each one.
 
+## A layout kept
+
+A layout is `Codable`, and its coded form is its archive: the text holds no
+declaration. Read back, it is a layout awaiting its declaration - its archive
+and nothing else - and it lands over the declaration of the state it reaches,
+on every road into a state: a store's landing as the state is made or as the
+host's reader comes, a scene's alike, and a write the program makes (the
+storage's laying, [kept state](state.md#kept-state)). There it is taken back
+as `unarchive(_:)` takes an archive: each region it names gets its groups, an
+opening declared under a key it closed stays closed; one that does not fit
+leaves the standing layout. Under `persistentKey:` a layout is kept as text;
+text of another version, or no layout at all, leaves the one declared.
+
+A copy of the standing layout written back - `layout = kept`, the layout as it
+stood before - keeps every number the standing one gave, as an archive taken
+back does: a close asked of a tab opened since, answered after the copy was
+put back, finds no other tab under its number. Any other layout written is
+itself, so each edit the workspace writes back costs nothing more. A layout
+read back and shown by a workspace with no state to land in shows nothing,
+and the library says so.
+
 ## A close asked
 
 Every close the user asks for - a tab or a panel from its `…` menu - goes

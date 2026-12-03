@@ -1685,6 +1685,8 @@ swift.init SplitDividerContext.init(memberValue:): init?(memberValue: MemberValu
 swift.init SplitDividerStyle.init(carried:): init?(carried: CarriedForm)
 swift.init SplitDividerStyle.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init SplitDividerStyle.init(rawValue:): init?(rawValue: Int32)
+swift.init SplitLayout.init(from:): init(from decoder: any Decoder) throws in extension where Item : Decodable, Item : Encodable
+swift.init SplitLayout.init(persistentValue:): init?(persistentValue: MemberValue) in extension where Item : Decodable, Item : Encodable
 swift.init SplitLayoutArchive.Arrangement.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Node.init(from:): init(from decoder: any Decoder) throws
 swift.init SplitLayoutArchive.Opening.init(from:): init(from decoder: any Decoder) throws
@@ -2176,6 +2178,7 @@ swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(
 swift.method Spinner.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Spinner.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method SplitBookmark.encode(to:): func encode(to encoder: any Encoder) throws
+swift.method SplitLayout.encode(to:): func encode(to encoder: any Encoder) throws in extension where Item : Decodable, Item : Encodable
 swift.method SplitView.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method SplitView.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method SplitView.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2584,6 +2587,7 @@ swift.property Spinner.nodes: @MainActor var nodes: [Node] { get }
 swift.property SplitDividerContext.memberValue: var memberValue: MemberValue { get }
 swift.property SplitDividerStyle.carried: var carried: CarriedForm { get }
 swift.property SplitDividerStyle.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property SplitLayout.persistentValue: var persistentValue: MemberValue { get } in extension where Item : Decodable, Item : Encodable
 swift.property SplitNodeID.rawValue: let rawValue: UInt64
 swift.property SplitRegionID.rawValue: let rawValue: UInt64
 swift.property SplitTabID.rawValue: let rawValue: UInt64
@@ -3428,6 +3432,7 @@ swift.type.property SplitDividerContract.tiers: static var tiers: [any Tier.Type
 swift.type.property SplitDividerStyle.laneKind: static var laneKind: LaneKind { get }
 swift.type.property SplitDividerStyle.lanes: static var lanes: Int { get }
 swift.type.property SplitDividerStyle.moving: static var moving: MotionValues { get }
+swift.type.property SplitLayout.persistentKind: static var persistentKind: PersistentKind { get } in extension where Item : Decodable, Item : Encodable
 swift.type.property SplitView.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property SplitViewContract.layer: static let layer: ElementLayer
 swift.type.property SplitViewContract.layer: static var layer: ElementLayer { get }

@@ -861,6 +861,9 @@ swift.conformance SplitEditError: Swift.Sendable
 swift.conformance SplitGroupContext: Swift.Equatable
 swift.conformance SplitItem: Swift.Equatable
 swift.conformance SplitItem: Swift.Hashable
+swift.conformance SplitLayout: StateUI.PersistentValue where Item : Decodable, Item : Encodable, Item : SplitItem
+swift.conformance SplitLayout: Swift.Decodable where Item : Decodable, Item : Encodable, Item : SplitItem
+swift.conformance SplitLayout: Swift.Encodable where Item : Decodable, Item : Encodable, Item : SplitItem
 swift.conformance SplitLayout: Swift.Equatable
 swift.conformance SplitLayoutArchive.Arrangement: Swift.Decodable
 swift.conformance SplitLayoutArchive.Arrangement: Swift.Encodable

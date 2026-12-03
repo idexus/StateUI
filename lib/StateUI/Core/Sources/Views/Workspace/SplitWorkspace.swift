@@ -136,6 +136,10 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     public var body: some View {
         let model = layout.wrappedValue
         let binding = layout
+        if model.awaiting != nil {
+            complain("a workspace shows a layout read back outside any state: it lands over a declaration only in the "
+                + "state holding one, so the workspace shows nothing of it")
+        }
         memory.show(model.allGroups.compactMap { model.selected(in: $0) }, open: Set(model.tabOrder))
         let places = SplitWorkspacePlaces(
             model: model, tab: tab, shape: shape(), empty: empty,

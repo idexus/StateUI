@@ -40,6 +40,14 @@ public struct SplitLayout<Item: SplitItem>: Equatable {
     var lastTab: UInt64 = 0
     var instance = SplitLayoutInstance()
     var lastRegion: UInt64 = 0
+    /// A layout decoded from its coded form: what it installs over the declaration it lands on; nil for any other.
+    var awaiting: SplitAwaitingDeclaration<Item>?
+
+    /// A layout of nothing - its tree a branch of no regions - which only a decoded one stands as until it lands
+    /// over a declaration.
+    init() {
+        skeleton[skeletonRoot] = .branch(.horizontal, [])
+    }
 
     /// Opens the given groups in one region accepting the default domain.
     public init(_ groups: SplitGroups<Item>) where Item.Domain == SplitDefaultDomain {

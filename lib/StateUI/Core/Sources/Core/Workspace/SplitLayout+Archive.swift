@@ -62,7 +62,7 @@ extension SplitLayout where Item: Codable {
 
 extension SplitLayout where Item: Codable {
     /// Installs `archive` onto this layout's declaration, or throws having changed nothing a caller keeps.
-    private mutating func install(_ archive: SplitLayoutArchive<Item>) throws {
+    mutating func install(_ archive: SplitLayoutArchive<Item>) throws {
         guard archive.version == 1 else { throw SplitEditError.invalidArchive }
         let limit = Self.lastNumber
         guard archive.lastNode <= limit, archive.lastTab <= limit, archive.openings.allSatisfy({ $0.id.rawValue <= limit }),
