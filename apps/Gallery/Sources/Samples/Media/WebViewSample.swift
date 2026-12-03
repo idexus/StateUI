@@ -21,7 +21,7 @@ struct WebViewSample: SampleContent {
 }
 
 /// The browser: a URL source, the platform's history reported into bindings,
-/// and the four acts aimed at the view with `@Aim`.
+/// and the four acts called through the view's handle.
 private struct WebBrowserPart: ExampleContent {
     // listing: WebBrowserPart
     @State private var hasBack = false
@@ -29,7 +29,7 @@ private struct WebBrowserPart: ExampleContent {
     @State private var status = "nothing has loaded yet"
     @State private var answer = ""
 
-    @Aim(WebView.self) private var browser
+    @State private var browser = Control<WebView>()
 
     var body: some View {
         Grid {
@@ -59,7 +59,7 @@ private struct WebBrowserPart: ExampleContent {
             // The browser takes the `.fill` row - as tall as the window leaves -
             // and everything around it keeps its own height.
             WebView("https://example.com")
-                .aim(browser)
+                .control(browser)
                 // What the view calls itself to the server. Left unwritten it
                 // is the platform's own browser string.
                 .userAgent("StateUI Gallery")
@@ -105,8 +105,8 @@ private struct WebBrowserPart: ExampleContent {
         VStack {
             Text("Follow the page's own link, and Back lights up: `canGoBack` and "
                 + "`canGoForward` are reported into bindings after every navigation. "
-                + "Back, Forward, Reload and the title question are acts aimed at the "
-                + "view with `@Aim`.")
+                + "Back, Forward, Reload and the title question are acts called through "
+                + "the view's handle.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

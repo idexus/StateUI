@@ -5,7 +5,7 @@ struct MapSample: SampleContent, ExampleContent {
     // listing: MapSample
     @State private var said = "tap the map, a marker, or its details"
 
-    @Aim(Map.self) private var map
+    @State private var map = Control<Map>()
     @State private var kind = MapKind.standard
     @State private var traffic = false
     @State private var showsMe = false
@@ -86,7 +86,7 @@ struct MapSample: SampleContent, ExampleContent {
             // while an act can land an instant too early and be overwritten
             // by the map's own opening view.
             Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-                .aim(map)
+                .control(map)
                 // What the map draws, and whether the user may move it.
                 .kind(kind)
                 .showsTraffic(traffic)
@@ -145,7 +145,7 @@ struct MapSample: SampleContent, ExampleContent {
             Text("Where the map opens is the initializer's: that region is kept until the "
                 + "platform's map has connected, while the same move from `.onCreated` can "
                 + "land an instant too early and be overwritten. Moving later is the act "
-                + "the buttons perform - `show(_:)` through the map's `@Aim`, with the "
+                + "the buttons perform - `show(_:)` through the map's handle, with the "
                 + "radius in meters.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

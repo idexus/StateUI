@@ -15,14 +15,19 @@ struct GalleryScene: Scene {
     /// SessionStyle.swift.
     @State private var style = SessionStyle()
 
+    /// The handle of each gallery window's editor, kept by its window. See
+    /// WindowEditors.swift.
+    @State private var editors = WindowEditors()
+
     /// The scene's windows: the gallery windows, which launch and *File ▸ New
     /// Window* open; its Fonts and Colors windows, which read the scene's
     /// look and may step aside while another scene is in front or float above
     /// the application's other windows; its inspector; and a swatch per number.
     var body: some Scene {
         let style = self.style
+        let editors = self.editors
 
-        WindowGroup { GalleryWindow(style: style) }
+        WindowGroup { GalleryWindow(style: style, editors: editors) }
 
         Window(.fonts) { FontsPage() }
             .hidesWhenInactive(style.hidesTools)

@@ -3,7 +3,6 @@
 # STATEUI_UPDATE_SAMPLES=1 records.
 AccessibilitySettingsSample.swift b3a4338417a32f56
 AdaptiveFieldsSample.swift d0dc3dc3eff136cb
-AimSample.swift 085ae26259f6c089
 AnalogClockSample.swift 0e0e0398b85bcce4
 AnimatedInputSample.swift b42cbfc3822c9d39
 AnimatedPropertySample.swift 82d6fd03c126280a
@@ -14,7 +13,7 @@ AppearanceSample.swift 83bab489b32e88f7
 ApplicationSessionSample.swift a2e58874bc9de16b
 BatterySample.swift 3195ca46ec154d68
 BindingReaderSample.swift 23fe0c06d96f5f94
-BottomViewSample.swift 7b03b721408d67c4
+BottomViewSample.swift cc51a2a4868757c6
 BoundPropertiesSample.swift 924f4f9f20c77cd3
 BrushSample.swift 05bfa1025c390d89
 BuilderSample.swift 0275d3a2df5a10da
@@ -26,13 +25,13 @@ ChangingDeckSample.swift 3a4793ebc31f39cb
 CheckBoxSample.swift 59e11010b2651d72
 ClipboardSample.swift a210a3c26540a05e
 ColorPickerSample.swift e4dfd0184c4251ec
-CommonBoardSample.swift a31f798962491bb9
+CommonBoardSample.swift 2c4a53adb2528874
 ComplaintsSample.swift 12dd4def1812d374
 ConcurrentAnimationSample.swift ab98057980c11d3f
 ConcurrentStateSample.swift ea26ba1bc9d59073
 ConnectivitySample.swift d5469d9ba6d3b6ab
 ContextMenuSample.swift 3e5f2705df54f438
-ControlSample.swift 3a12b73c019833c6
+ControlSample.swift 4713e6c21684334a
 ControlStateSample.swift 2191454b1c9eed29
 ConverterSample.swift 259aab3dc55e1bb1
 Cube3DSample.swift 54b03f106beb22c5
@@ -51,7 +50,7 @@ FilesSample.swift 2a39c84d37c9d924
 FoundationProbeSample.swift fcf69f5bc9919555
 GalleryViewSample.swift 43397df19456ea2b
 GateSample.swift ff8b54aaadb027ca
-GeometryReaderSample.swift 404f19e64ac43c3d
+GeometryReaderSample.swift 9feb09f53f2767cd
 GridSample.swift 9c95bd0181e0d392
 HTTPRequestSample.swift bf26141a6d52f7d9
 HandMovesStateSample.swift aacfa84c4c6fb94e
@@ -62,13 +61,13 @@ IconButtonSample.swift 92ee2cfd42907e6b
 IconSample.swift 0b563d552016bab0
 IdentitySample.swift 1027b1b9006f8239
 ImageSample.swift 2b5a694263608f07
-InteropActsSample.swift 2ceea4d7945e4356
+InteropActsSample.swift 9ab42bc7fc19d964
 InteropControlSample.swift 313305b3694c6ed3
 InteropEventsSample.swift 86f7318f20957c15
 ItemActionsSample.swift 6649ffcf01b831aa
-ItemsViewSample.swift 8af0f62c7209f8b9
+ItemsViewSample.swift e32ee97643d04c08
 KeyPressSample.swift ad88b26f05db34d4
-KeyboardSample.swift d5346970f434eb08
+KeyboardSample.swift 32e49ef892f421c3
 LayoutAxesSample.swift 1a2c85b4927d5b73
 LayoutDirectionSample.swift 39109bcddac88519
 LayoutKeyframesSample.swift 61d0012f2f2b4342
@@ -83,13 +82,13 @@ LoadingItemsSample.swift d2272cd7a5da23bc
 LocalizationSample.swift f37e1db407c7fda9
 LongPressSample.swift 1736a6ebe132c0ce
 MainQueueSample.swift 142b7947497fae78
-MapSample.swift bc0fe1c8265d6aa4
+MapSample.swift be1c9c083f8f1133
 MaterialsSample.swift d05bdaacd2d8367f
 MenuBarSample.swift d88594b78fedd72a
 ModalSample.swift 1a5c13a1b63fc3f9
-MotionLawSample.swift 2fb86df4bd4d0c1f
+MotionLawSample.swift b8b704c78483619d
 MotionLayoutSample.swift 924d0427b2a9425a
-MultiWindowSample.swift 85fb50f8da6b4300
+MultiWindowSample.swift 878755544197de27
 NavigationSample.swift 418bee3ac7ba8dd3
 NextFieldSample.swift b365cbd1626b4437
 OnChangedSample.swift 282992b2e32fa318
@@ -119,7 +118,7 @@ ScrollViewSample.swift 41c2034841df9919
 SearchFieldSample.swift 32903a70f555dea0
 SearchSample.swift fd737448d5b2cc94
 SelectableTextSample.swift 3b5cee010707d4ee
-SelectingItemsSample.swift e1843f389d789dc9
+SelectingItemsSample.swift 6cde86103b571fab
 SemanticsSample.swift 79158eb3f445f5bd
 ShapesSample.swift 14c007e33e00c722
 ShareSample.swift 61060e30815dd8e7
@@ -158,8 +157,9 @@ TransitionSample.swift 65c86e3972180208
 TwoFingersSample.swift 1518c5262095fb9f
 TwoLayersSample.swift 8665509f78bf08aa
 UserLocaleSample.swift 5824cbbfe851a7bf
-WebViewSample.swift ad79d847e2fd200d
+WebViewSample.swift 10184ab0e29b719f
 WindowBarSample.swift bca1158c957f5dfb
+WindowEditorsSample.swift 1a7f858bc30bb84f
 WindowOverlaySample.swift 10633ccc4d1f6e8f
 WindowPhaseSample.swift f5aeb0c8a83c4455
 WindowSample.swift 28a4136f75c35d2b

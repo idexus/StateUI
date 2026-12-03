@@ -55,7 +55,7 @@ enum Listings {
         // Sources/Samples/Collections/ItemsViewSample.swift
         static let tags = [
             "State", "Binding", "Channel", "Engine", "Motion", "Placement", "Environment", "Scene", "Window",
-            "Page", "Aim", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
+            "Page", "Handle", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
             "Persistence",
         ]
 
@@ -141,98 +141,6 @@ enum Listings {
             }
             plan.size.width = width
             return plan
-        }
-        """#,
-        "AimSample": #"""
-        // Sources/Samples/State/AimSample.swift
-        @State private var text = ""
-
-        /// What the second field holds.
-        @State private var second = ""
-
-        /// The control an act is about. `.aim` puts the element's own identity in
-        /// here as the differ walks, so nothing is named and nothing collides.
-        @Aim(TextField.self) private var field
-
-        /// A second one, to show that two of them are two controls - and that an
-        /// act aims at exactly the view it was put on.
-        @Aim(TextField.self) private var note
-
-        /// What the last act did, written by the handler that reads the aim: the
-        /// differ fills an aim as it WALKS, which is after the body that would read
-        /// it was built.
-        @State private var says = "Press a button, and it says which view it reached."
-
-        /// Whether the first aim is on the second field too - on two views, which
-        /// an act aimed through it refuses, until it is on one again.
-        @State private var both = false
-
-        var body: some View {
-            VStack {
-                // `says` is written by the handlers and read here, so this is the
-                // closure a press rebuilds. The two fields are handed a binding
-                // and an aim, neither of which reads anything.
-                DebugInfoLabel()
-
-                // The first field is a view of its own, handed the aim and the text:
-                // nothing it holds changes as this page builds again, so it is
-                // carried - and keeps the aim on its field all the same.
-                AimedField(aim: field, text: $text)
-
-                TextField($second)
-                    .placeholder("The second field")
-                    .aim(both ? field : note)
-
-                Switch("The first aim on the second field too", isOn: $both)
-
-                HStack {
-                    // Printing an aim says where it is: the element identity the
-                    // differ settled - "#12" - or the name an .id() gave it. Read
-                    // in the HANDLER, because the walk fills it after the body
-                    // that describes the view was built. On two views, the act
-                    // throws before anything is sent.
-                    Button("Focus the first")
-                        .onClicked(policy: .ignoreWhileRunning) {
-                            do {
-                                try await field.focus()
-                                says = "focused \(field)"
-                            } catch {
-                                says = "\(error)"
-                            }
-                        }
-
-                    Button("Focus the second")
-                        .onClicked(policy: .ignoreWhileRunning) {
-                            try await note.focus()
-                            says = "focused \(note)"
-                        }
-                }
-
-                // Each aim reaches its own field: letting go of both is two acts.
-                Button("Let go")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await field.unfocus()
-                        try await note.unfocus()
-                        says = "let go of \(field) and \(note)"
-                    }
-
-                Text(says)
-            }
-        }
-        """#,
-        "AimedField": #"""
-        // Sources/Samples/State/AimSample.swift
-        /// The first field: handed the page's aim and its text, so the page building
-        /// again carries it - and the aim stays on the field it was put on.
-        private struct AimedField: View {
-            let aim: Aim<TextField>
-            @Binding var text: String
-
-            var body: some View {
-                TextField($text)
-                    .placeholder("The first field")
-                    .aim(aim)
-            }
         }
         """#,
         "AnalogClockSample": #"""
@@ -1514,7 +1422,7 @@ enum Listings {
         @State private var messages = Self.talk
         @State private var draft = ""
         /// The list of messages, which opening and Send scroll.
-        @Aim(ItemsView<Int>.self) private var list
+        @State private var list = Control<ItemsView<Int>>()
         /// How tall the field stands at one line: the least it has stood at.
         @State private var oneLine = 0.0
         @State private var edge = ScrollEdgeTreatment.automatic
@@ -1562,7 +1470,7 @@ enum Listings {
                         VStack { bubble(messages[index]) }
                     }
                     .itemsLayout(.list())
-                    .aim(list)
+                    .control(list)
                     .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
                     .onChanged(messages.count, policy: .cancelPrevious) {
                         try await list.scroll(to: messages.count - 1, alignment: .end)
@@ -2035,7 +1943,7 @@ enum Listings {
         @State private var shift = 0.0
 
         // THE VIEW A CHANGE WATCHES: everything its writes move in here.
-        @Aim(Stack.self) private var panel
+        @State private var panel = Control<Stack>()
 
         var body: some View {
             VStack {
@@ -2056,7 +1964,7 @@ enum Listings {
                 }
                 .opacity(shown ? 1 : 0.15)
                 .motionLaw(.eased(.milliseconds(700)))
-                .aim(panel)
+                .control(panel)
 
                 HStack {
                     // THE WRITES RUN AT ONCE; what is awaited is what they
@@ -2469,9 +2377,9 @@ enum Listings {
         /// What was done last, and how what it started ended.
         @State private var said = "Throw the cards"
 
-        /// THE BOARD the changes are aimed at: what holds the card and its
-        /// detail.
-        @Aim(Stack.self) private var board
+        /// The handle of THE BOARD the changes are made on: what holds the card
+        /// and its detail.
+        @State private var board = Control<Stack>()
 
         var body: some View {
             VStack {
@@ -2490,7 +2398,7 @@ enum Listings {
                         deck
                     }
                 }
-                .aim(board)
+                .control(board)
                 .height(300)
 
                 // WHAT WAITS FOR A CHANGE STANDS OUTSIDE IT: a view the change
@@ -4451,9 +4359,9 @@ enum Listings {
         @State private var larger = false
         @State private var far = false
 
-        // THE SAME VIEW, ASKED ONCE through its aim: both rectangles, and how
+        // THE SAME VIEW, ASKED ONCE through its handle: both rectangles, and how
         // it is drawn at that moment.
-        @Aim(Rectangle.self) private var card
+        @State private var card = Control<Rectangle>()
         @State private var asked = "asked · -"
 
         var body: some View {
@@ -4471,7 +4379,7 @@ enum Listings {
                         // puts it, and the rectangle around what is drawn of it.
                         .samples(\.layoutFrame, into: $placed)
                         .samples(\.presentationFrame, into: $drawn)
-                        .aim(card)
+                        .control(card)
                 }
                 // Slow enough to read the numbers on the way.
                 .motionLaw(.eased(.milliseconds(1200)))
@@ -5128,14 +5036,19 @@ enum Listings {
             /// SessionStyle.swift.
             @State private var style = SessionStyle()
 
+            /// The handle of each gallery window's editor, kept by its window. See
+            /// WindowEditors.swift.
+            @State private var editors = WindowEditors()
+
             /// The scene's windows: the gallery windows, which launch and *File ▸ New
             /// Window* open; its Fonts and Colors windows, which read the scene's
             /// look and may step aside while another scene is in front or float above
             /// the application's other windows; its inspector; and a swatch per number.
             var body: some Scene {
                 let style = self.style
+                let editors = self.editors
 
-                WindowGroup { GalleryWindow(style: style) }
+                WindowGroup { GalleryWindow(style: style, editors: editors) }
 
                 Window(.fonts) { FontsPage() }
                     .hidesWhenInactive(style.hidesTools)
@@ -5386,6 +5299,10 @@ enum Listings {
             /// SessionStyle.swift.
             let style: SessionStyle
 
+            /// The editors of every gallery window - its scene's. See
+            /// WindowEditors.swift.
+            let editors: WindowEditors
+
             /// Where this window is, and every move it can make. See
             /// Gallery/Navigation.swift.
             @State private var nav = Navigation()
@@ -5407,10 +5324,11 @@ enum Listings {
                 let style = self.style
                 let bar = self.bar
                 let log = self.log
+                let editors = self.editors
 
                 return MainPage(
                     catalog: kept.catalog {
-                        Catalog(nav: nav, style: style, bar: bar, log: log)
+                        Catalog(nav: nav, style: style, bar: bar, log: log, editors: editors)
                     },
                     nav: nav,
                     style: style,
@@ -6613,7 +6531,7 @@ enum Listings {
         @State private var line = "Hello from StateUI"
         @State private var status = "nothing asked yet"
         @State private var tenStars = false
-        @Aim(RatingBar.self) private var stars
+        @State private var stars = Control<RatingBar>()
 
         var body: some View {
             VStack {
@@ -6652,14 +6570,14 @@ enum Listings {
                     .maximum(tenStars ? 10 : 5)
                     .rating(4)
                     .horizontalAlignment(.center)
-                    .aim(stars)
+                    .control(stars)
 
                 SwitchRow("Ten stars", $tenStars)
 
                 Button("Flash the bar")
                     .onClicked(policy: .ignoreWhileRunning) {
                         try await stars.flash()
-                        status = "flashed \(stars)"
+                        status = "flashed"
                     }
 
                 Text(status)
@@ -6749,7 +6667,7 @@ enum Listings {
         @State private var note = ""
         @State private var said = ""
 
-        @Aim(TextField.self) private var first
+        @State private var first = Control<TextField>()
 
         var body: some View {
             VStack {
@@ -6758,7 +6676,7 @@ enum Listings {
 
                 TextField($name)
                     .placeholder("Name")
-                    .aim(first)
+                    .control(first)
 
                 TextField($note)
                     .placeholder("Note")
@@ -8376,7 +8294,7 @@ enum Listings {
         // Sources/Samples/Media/MapSample.swift
         @State private var said = "tap the map, a marker, or its details"
 
-        @Aim(Map.self) private var map
+        @State private var map = Control<Map>()
         @State private var kind = MapKind.standard
         @State private var traffic = false
         @State private var showsMe = false
@@ -8445,7 +8363,7 @@ enum Listings {
                 // while an act can land an instant too early and be overwritten
                 // by the map's own opening view.
                 Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-                    .aim(map)
+                    .control(map)
                     // What the map draws, and whether the user may move it.
                     .kind(kind)
                     .showsTraffic(traffic)
@@ -10365,7 +10283,7 @@ enum Listings {
         "PickList": #"""
         // Sources/Samples/Collections/SelectingItemsSample.swift
         @State private var selectedRowIDs: Set<Int> = []
-        @Aim(ItemsView<Int>.self) private var list
+        @State private var list = Control<ItemsView<Int>>()
 
         var body: some View {
             Grid {
@@ -10388,7 +10306,7 @@ enum Listings {
                     Text("Row \(number)")
                 }
                 .selection($selectedRowIDs)
-                .aim(list)
+                .control(list)
                 .gridRow(1)
 
                 DebugInfoLabel()
@@ -10868,13 +10786,13 @@ enum Listings {
         """#,
         "RatingBar.flash": #"""
         // Sources/Samples/Interop/RatingBar.swift
-        /// An act of the bar's contract, aimed at one bar.
+        /// An act of the bar's contract, called on one bar through its handle.
         ///
-        /// `call` puts the control's identity in argument 0, and the host half turns
+        /// `call` puts where the bar stands in argument 0, and the host half turns
         /// it back into the control it made. Two bars on one page each answer to
-        /// their own aim.
-        extension Aim where Target == RatingBar {
-            /// Flashes the bar this aim is on.
+        /// their own handle.
+        extension Control where Target == RatingBar {
+            /// Flashes the bar this handle is pinned on.
             public func flash() async throws {
                 try await call(RatingBarContract.flash)
             }
@@ -11455,6 +11373,87 @@ enum Listings {
 
         var body: some View {
             KeptChores()
+        }
+        """#,
+        "RowsHandedTheirHandles": #"""
+        // Sources/Samples/State/ControlSample.swift
+        /// The words every row's field shows.
+        @State private var name = ""
+
+        /// The rows as the page keeps them: each with the handle of its field.
+        @State private var rows = [HandedRow.Kept(1), HandedRow.Kept(2)]
+        @State private var chosen = 1
+        @State private var says = "Choose a row, reverse the rows, edit from the bar."
+
+        var body: some View {
+            VStack {
+                ForEach(rows, id: \.number) { row in
+                    HandedRow(row: row, name: $name, chosen: $chosen)
+                }
+
+                HStack {
+                    Button("Add a row")
+                        .onClicked { rows.append(HandedRow.Kept((rows.map(\.number).max() ?? 0) + 1)) }
+                    Button("Reverse")
+                        .onClicked { rows.reverse() }
+                    Button("Remove the last")
+                        .isEnabled(rows.count > 1)
+                        .onClicked { rows.removeLast() }
+                }
+                .wraps(true)
+
+                Button("Edit the chosen row")
+                    .onClicked(policy: .ignoreWhileRunning) { await edit() }
+
+                Text(says)
+            }
+            .toolbar {
+                // The bar is the page's, and so are the handles: its button reaches the chosen row's field.
+                ToolbarButton("Edit")
+                    .onClicked(policy: .ignoreWhileRunning) { await edit() }
+            }
+        }
+
+        /// Puts the keyboard on the chosen row's field, through the handle the page keeps for it.
+        private func edit() async {
+            guard let row = rows.first(where: { $0.number == chosen }) else {
+                says = "Row \(chosen) left."
+                return
+            }
+            do {
+                says = try await row.editor.focus() ? "Row \(chosen) has the keyboard." : "Row \(chosen) declined it."
+            } catch {
+                says = "\(error)"
+            }
+        }
+
+        /// One row: handed the handle its page keeps for it, which it pins on its field.
+        private struct HandedRow: View {
+            /// A row as its page keeps it: its number and the handle of its field.
+            struct Kept {
+                let number: Int
+                let editor = Control<TextField>()
+
+                init(_ number: Int) { self.number = number }
+            }
+
+            let row: Kept
+            @Binding var name: String
+            @Binding var chosen: Int
+
+            var body: some View {
+                Grid {
+                    TextField($name)
+                        .placeholder("Row \(row.number)")
+                        .id("editor")
+                        .control(row.editor)
+
+                    Button(chosen == row.number ? "Chosen" : "Choose \(row.number)")
+                        .gridColumn(1)
+                        .onClicked { chosen = row.number }
+                }
+                .columns(.fill, .automatic)
+            }
         }
         """#,
         "SafeAreaSample": #"""
@@ -12339,6 +12338,7 @@ enum Listings {
                         .isEnabled(rows.count > 1)
                         .onClicked { rows.removeLast() }
                 }
+                .wraps(true)
 
                 Text(says)
             }
@@ -12352,7 +12352,7 @@ enum Listings {
             @State private var editor = Control<TextField>()
 
             var body: some View {
-                HStack {
+                Grid {
                     TextField($name)
                         .placeholder("Row \(row)")
                         .id("editor")
@@ -12360,10 +12360,12 @@ enum Listings {
 
                     // The handle is the row's own, so the keyboard goes to this row's field.
                     Button("Edit \(row)")
+                        .gridColumn(1)
                         .onClicked(policy: .ignoreWhileRunning) {
                             says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
                         }
                 }
+                .columns(.fill, .automatic)
             }
         }
         """#,
@@ -15182,50 +15184,6 @@ enum Listings {
             }
         }
         """#,
-        "TwoEditors": #"""
-        // Sources/Samples/State/AimSample.swift
-        /// Whether the two editors stand the other way round.
-        @State private var swapped = false
-        @State private var says = "Focus an editor, swap them, focus it again."
-
-        var body: some View {
-            VStack {
-                ForEach(swapped ? ["B", "A"] : ["A", "B"]) { name in
-                    Editor(name: name, says: $says)
-                        .id(name)
-                }
-
-                Button("Swap them")
-                    .onClicked { swapped.toggle() }
-
-                Text(says)
-            }
-        }
-
-        /// One editor: its field named `editor` inside it, as the other's is, with an
-        /// aim of its own on it.
-        private struct Editor: View {
-            let name: String
-            @Binding var says: String
-            @Aim(TextField.self) private var field
-            @State private var words = ""
-
-            var body: some View {
-                HStack {
-                    TextField($words)
-                        .placeholder("Editor \(name)")
-                        .id("editor")
-                        .aim(field)
-
-                    Button("Focus \(name)")
-                        .onClicked(policy: .ignoreWhileRunning) {
-                            try await field.focus()
-                            says = "focused editor \(name)"
-                        }
-                }
-            }
-        }
-        """#,
         "TwoFingersSample": #"""
         // Sources/Samples/MotionLayout/TwoFingersSample.swift
         import StateUIFoundation
@@ -15349,7 +15307,7 @@ enum Listings {
         @State private var status = "nothing has loaded yet"
         @State private var answer = ""
 
-        @Aim(WebView.self) private var browser
+        @State private var browser = Control<WebView>()
 
         var body: some View {
             Grid {
@@ -15377,7 +15335,7 @@ enum Listings {
                 // The browser takes the `.fill` row - as tall as the window leaves -
                 // and everything around it keeps its own height.
                 WebView("https://example.com")
-                    .aim(browser)
+                    .control(browser)
                     // What the view calls itself to the server. Left unwritten it
                     // is the platform's own browser string.
                     .userAgent("StateUI Gallery")
@@ -15426,6 +15384,85 @@ enum Listings {
 
         var body: some View {
             Switch("Surprise me on every page", isOn: bar.$showsSurprise)
+        }
+        """#,
+        "WindowEditors": #"""
+        // Sources/Samples/Windows/WindowEditors.swift
+        /// What the galleries' scene keeps for its windows' editors: the handle of each window's field, by its window.
+        @MainActor
+        final class WindowEditors {
+            enum Failure: Error { case noEditor }
+
+            private var fields: [ObjectIdentifier: Control<TextField>] = [:]
+
+            /// A window's field arrived: its handle answers for that window from now on.
+            func attach(_ field: Control<TextField>, to window: WindowSession) {
+                fields[ObjectIdentifier(window)] = field
+            }
+
+            /// A window's field left. Only the handle that left goes with it: a cleanup that comes late takes nothing of
+            /// the field standing there since.
+            func detach(_ field: Control<TextField>, from window: WindowSession) {
+                let key = ObjectIdentifier(window)
+                if fields[key] === field { fields.removeValue(forKey: key) }
+            }
+
+            /// Focuses the field of `window`, and answers whether it took the focus.
+            func focusEditor(in window: WindowSession) async throws -> Bool {
+                guard let field = fields[ObjectIdentifier(window)] else { throw Failure.noEditor }
+                return try await field.focus()
+            }
+        }
+        """#,
+        "WindowEditorsSample": #"""
+        // Sources/Samples/Windows/WindowEditorsSample.swift
+        /// The scene's: every gallery window is handed the same one.
+        let editors: WindowEditors
+
+        @Environment(\.scene) private var scene
+        @Environment(\.window) private var window
+        @Environment(\.application) private var application
+
+        @State private var draft = ""
+
+        /// This window's handle of its field: a window's state is its view's.
+        @State private var editor = Control<TextField>()
+        @State private var said = "Open another gallery window, show this page in it, and ask from here."
+
+        var body: some View {
+            VStack {
+                // The field tells the scene's model as it arrives and as it leaves.
+                TextField($draft)
+                    .placeholder("This window's editor")
+                    .control(editor)
+                    .onCreated { [editors, editor, window] in editors.attach(editor, to: window) }
+                    .onDestroying { [editors, editor, window] in editors.detach(editor, from: window) }
+
+                ForEach(Array(scene.windows.enumerated()), id: \.offset) { entry in
+                    Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)")
+                        .horizontalAlignment(.center)
+                        .onClicked(policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
+                }
+
+                Button("New gallery window")
+                    .horizontalAlignment(.center)
+                    .onClicked(policy: .ignoreWhileRunning) { try await application.openWindow() }
+
+                Text(said)
+            }
+        }
+
+        /// Asks the scene's model to edit in `window`, and says what it answered.
+        private func edit(in window: WindowSession, _ number: Int) async {
+            do {
+                said = try await editors.focusEditor(in: window)
+                    ? "Window \(number): its editor took the focus."
+                    : "Window \(number): its editor declined it."
+            } catch WindowEditors.Failure.noEditor {
+                said = "Window \(number) shows no editor."
+            } catch {
+                said = "Window \(number): \(error)"
+            }
         }
         """#,
         "WindowLog": #"""
@@ -17108,7 +17145,7 @@ extension Listings {
                     bar.declares(RatingBarContract.ratingChanged)
                 }
 
-                // An act aimed at a control is its control's: the identity the aim sent is turned back into the control
+                // An act aimed at a control is its control's: the place its handle sent is turned back into the control
                 // this host made, and the performer is handed that control.
                 StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                     // The Java view fades itself, with its own animate().
@@ -17151,7 +17188,7 @@ extension Listings {
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the identity the aim sent is turned back into the
+                        // Aimed at one bar: the place its handle sent is turned back into the
                         // view this host made, and the performer is handed that view.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                             bar.flash()
@@ -17196,7 +17233,7 @@ extension Listings {
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+                        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
                         // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
                             bar.flash()
@@ -17245,7 +17282,7 @@ extension Listings {
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the identity the aim sent is turned back into the
+                        // Aimed at one bar: the place its handle sent is turned back into the
                         // view this host made, and the performer is handed that view.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                             bar.flash()
@@ -17318,7 +17355,7 @@ extension Listings {
             element.call("flash")
         }
 
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarElement.self) { bar in
             bar.flash()
         }
@@ -17396,7 +17433,7 @@ extension Listings {
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+                        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
                             // A Storyboard in the relay fades the bar's opacity down and back, twice.
                             bar.flash()
@@ -18541,7 +18578,7 @@ extension Listings {
         }
 
         // Platforms/Android/Swift/Host/RatingBarView.swift
-        // An act aimed at a control is its control's: the identity the aim sent is turned back into the control
+        // An act aimed at a control is its control's: the place its handle sent is turned back into the control
         // this host made, and the performer is handed that control.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             // The Java view fades itself, with its own animate().
@@ -18660,7 +18697,7 @@ extension Listings {
         """#,
         "appkit.md.aimedAct": #"""
         // Platforms/AppKit/Host/RatingBarView.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the
+        // Aimed at one bar: the place its handle sent is turned back into the
         // view this host made, and the performer is handed that view.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             bar.flash()
@@ -18787,7 +18824,7 @@ extension Listings {
         }
 
         // Platforms/GTK/Host/RatingBarWidget.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
         // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
             bar.flash()
@@ -18893,7 +18930,7 @@ extension Listings {
         }
 
         // Platforms/UIKit/Host/RatingBarView.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the
+        // Aimed at one bar: the place its handle sent is turned back into the
         // view this host made, and the performer is handed that view.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             bar.flash()
@@ -19110,7 +19147,7 @@ extension Listings {
         }
 
         // Platforms/WinUI/Host/RatingBarControl.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
             // A Storyboard in the relay fades the bar's opacity down and back, twice.
             bar.flash()

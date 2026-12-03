@@ -62,7 +62,7 @@ extension RatingBarElement {
         // listing: end
 
         // listing: InteropActsSample.Web.swift
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarElement.self) { bar in
             bar.flash()
         }

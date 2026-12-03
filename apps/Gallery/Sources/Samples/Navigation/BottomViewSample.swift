@@ -9,7 +9,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
     @State private var messages = Self.talk
     @State private var draft = ""
     /// The list of messages, which opening and Send scroll.
-    @Aim(ItemsView<Int>.self) private var list
+    @State private var list = Control<ItemsView<Int>>()
     /// How tall the field stands at one line: the least it has stood at.
     @State private var oneLine = 0.0
     @State private var edge = ScrollEdgeTreatment.automatic
@@ -66,7 +66,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
                         .padding(horizontal: 16, vertical: 4)
                 }
                 .itemsLayout(.list())
-                .aim(list)
+                .control(list)
                 .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
                 .onChanged(messages.count, policy: .cancelPrevious) {
                     try await list.scroll(to: messages.count - 1, alignment: .end)

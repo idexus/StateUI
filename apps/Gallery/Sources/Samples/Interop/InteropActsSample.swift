@@ -10,7 +10,7 @@ struct InteropActsSample: SampleContent, ExampleContent {
     @State private var line = "Hello from StateUI"
     @State private var status = "nothing asked yet"
     @State private var tenStars = false
-    @Aim(RatingBar.self) private var stars
+    @State private var stars = Control<RatingBar>()
     // listing: end
 
     static let id = InteropHost.key + "Acts"
@@ -76,14 +76,14 @@ struct InteropActsSample: SampleContent, ExampleContent {
                 .maximum(tenStars ? 10 : 5)
                 .rating(4)
                 .horizontalAlignment(.center)
-                .aim(stars)
+                .control(stars)
 
             SwitchRow("Ten stars", $tenStars)
 
             Button("Flash the bar")
                 .onClicked(policy: .ignoreWhileRunning) {
                     try await stars.flash()
-                    status = "flashed \(stars)"
+                    status = "flashed"
                 }
 
             Text(status)
@@ -117,7 +117,7 @@ struct InteropActsSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("An act of a control's own is declared in the control's contract and "
-                + "called through its aim: `call` puts the control's identity in argument "
+                + "called through its handle: `call` puts where the control stands in argument "
                 + "0, and the host turns it back into the \(InteropHost.made) it made - so the performer "
                 + "is handed that \(InteropHost.made) itself.")
                 .fontSize(12)

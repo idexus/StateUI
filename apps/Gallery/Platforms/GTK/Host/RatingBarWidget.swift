@@ -127,7 +127,7 @@ extension RatingBarWidget {
 
         // listing: InteropActsSample.GTK.swift
         // listing: gtk.md.acts
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
         // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
             bar.flash()

@@ -40,9 +40,9 @@ struct CommonBoardSample: SampleContent, ExampleContent {
     /// What was done last, and how what it started ended.
     @State private var said = "Throw the cards"
 
-    /// THE BOARD the changes are aimed at: what holds the card and its
-    /// detail.
-    @Aim(Stack.self) private var board
+    /// The handle of THE BOARD the changes are made on: what holds the card
+    /// and its detail.
+    @State private var board = Control<Stack>()
     // listing: end
 
     // The cards are moved by a hand of their own, so the example is not put in
@@ -71,7 +71,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                     deck
                 }
             }
-            .aim(board)
+            .control(board)
             .height(300)
 
             // WHAT WAITS FOR A CHANGE STANDS OUTSIDE IT: a view the change

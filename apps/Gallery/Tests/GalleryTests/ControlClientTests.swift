@@ -353,13 +353,7 @@ private struct BoardPage: View {
     }
 }
 
-// MARK: - An application's own control: a rating, and one flash
-
-extension Control where Target == RatingBar {
-    fileprivate func flash() async throws {
-        try await call(RatingBarContract.flash)
-    }
-}
+// MARK: - An application's own control: a rating, and one flash (`Control<RatingBar>.flash()`, RatingBar.swift)
 
 private struct RatingPage: View {
     @State private var score = 3.0

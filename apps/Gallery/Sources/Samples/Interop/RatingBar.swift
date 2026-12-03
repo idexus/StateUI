@@ -29,8 +29,8 @@ public enum RatingBarContract: ElementContract {
     /// animated - never comes back as this event.
     public static let ratingChanged = ElementEvent<Self, Double>("ratingChanged")
 
-    /// Draws attention to one bar: the performer the aim reaches fades the
-    /// view it is aimed at.
+    /// Draws attention to one bar: the performer fades the view the handle
+    /// is pinned on.
     public static let flash = ElementAct<Self, Void, Void>("flash")
 
     public static let members: [any ContractMember] = [rating, maximum, ratingChanged, flash]
@@ -103,13 +103,13 @@ public struct RatingBar: ElementView, RatingBarProperties {
 }
 
 // listing: RatingBar.flash
-/// An act of the bar's contract, aimed at one bar.
+/// An act of the bar's contract, called on one bar through its handle.
 ///
-/// `call` puts the control's identity in argument 0, and the host half turns
+/// `call` puts where the bar stands in argument 0, and the host half turns
 /// it back into the control it made. Two bars on one page each answer to
-/// their own aim.
-extension Aim where Target == RatingBar {
-    /// Flashes the bar this aim is on.
+/// their own handle.
+extension Control where Target == RatingBar {
+    /// Flashes the bar this handle is pinned on.
     public func flash() async throws {
         try await call(RatingBarContract.flash)
     }

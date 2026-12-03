@@ -510,7 +510,7 @@ final class CatalogTests: XCTestCase {
         _ nav: Navigation = Place().nav,
         bar: WindowBarState = WindowBarState()
     ) -> Catalog {
-        Catalog(nav: nav, style: SessionStyle(), bar: bar, log: WindowLog())
+        Catalog(nav: nav, style: SessionStyle(), bar: bar, log: WindowLog(), editors: WindowEditors())
     }
 
     /// The gallery's main page over a given place - where the arrangement is
@@ -574,7 +574,7 @@ final class CatalogTests: XCTestCase {
 
         // A second window needs somewhere to put it, which a desktop and an
         // iPad have and a phone never will.
-        let notOnAPhone: Set<String> = ["multi-window", "scenes"]
+        let notOnAPhone: Set<String> = ["multi-window", "window-editors", "scenes"]
 
         for id in notOnAPhone {
             let sample = try XCTUnwrap(catalog.sample(id: id))

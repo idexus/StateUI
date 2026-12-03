@@ -75,7 +75,7 @@ extension RatingBarControl {
 
         // listing: InteropActsSample.WinUI.swift
         // listing: winui.md.acts
-        // Aimed at one bar: the identity the aim sent is turned back into the control this host made for it.
+        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
             // A Storyboard in the relay fades the bar's opacity down and back, twice.
             bar.flash()

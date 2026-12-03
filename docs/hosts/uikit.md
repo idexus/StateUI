@@ -252,7 +252,7 @@ StateUIActs.add(GalleryContract.batteryLevel) {
 }
 
 // Platforms/UIKit/Host/RatingBarView.swift
-// Aimed at one bar: the identity the aim sent is turned back into the
+// Aimed at one bar: the place its handle sent is turned back into the
 // view this host made, and the performer is handed that view.
 StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
     bar.flash()

@@ -14,7 +14,9 @@ final class GalleryLinkTests: XCTestCase {
     /// with a hyphen whole - and what follows it, a query or a fragment, is no part of it.
     @MainActor
     func testEverySamplesLinkNamesIt() {
-        let catalog = Catalog(nav: Navigation(), style: SessionStyle(), bar: WindowBarState(), log: WindowLog())
+        let catalog = Catalog(
+            nav: Navigation(), style: SessionStyle(), bar: WindowBarState(), log: WindowLog(),
+            editors: WindowEditors())
         let ids = catalog.groups.flatMap { $0.samples.map(\.id) }
         XCTAssertTrue(ids.contains("driven-reading"))
         for id in ids {
@@ -33,7 +35,8 @@ final class GalleryLinkTests: XCTestCase {
     @MainActor
     func testAWindowFollowsALinkToItsSample() {
         let nav = Navigation()
-        let catalog = Catalog(nav: nav, style: SessionStyle(), bar: WindowBarState(), log: WindowLog())
+        let catalog = Catalog(
+            nav: nav, style: SessionStyle(), bar: WindowBarState(), log: WindowLog(), editors: WindowEditors())
 
         nav.follow(link: "stateui-gallery://sample/tap", in: catalog)
         XCTAssertEqual(nav.path, [.group("gestures"), .sample("tap")])

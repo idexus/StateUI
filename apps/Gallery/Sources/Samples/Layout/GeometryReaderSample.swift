@@ -190,9 +190,9 @@ struct FrameStages: ExampleContent {
     @State private var larger = false
     @State private var far = false
 
-    // THE SAME VIEW, ASKED ONCE through its aim: both rectangles, and how
+    // THE SAME VIEW, ASKED ONCE through its handle: both rectangles, and how
     // it is drawn at that moment.
-    @Aim(Rectangle.self) private var card
+    @State private var card = Control<Rectangle>()
     @State private var asked = "asked · -"
 
     var body: some View {
@@ -211,7 +211,7 @@ struct FrameStages: ExampleContent {
                     // puts it, and the rectangle around what is drawn of it.
                     .samples(\.layoutFrame, into: $placed)
                     .samples(\.presentationFrame, into: $drawn)
-                    .aim(card)
+                    .control(card)
                     .accessibilityIdentifier("stages.card")
             }
             // Slow enough to read the numbers on the way.
@@ -258,7 +258,7 @@ struct FrameStages: ExampleContent {
     var notes: (any View)? {
         Text("Turn Larger on: the card grows and `drawn` grows with it, while `layout` stands. Turn At the far "
             + "end on: `layout` says the far end at once, and `drawn` counts the way there. Ask once reads "
-            + "the card through its aim, at the moment it is pressed.")
+            + "the card through its handle, at the moment it is pressed.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

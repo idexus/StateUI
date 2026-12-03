@@ -255,7 +255,7 @@ StateUIActs.add(GalleryContract.log) { line in
 }
 
 // Platforms/Android/Swift/Host/RatingBarView.swift
-// An act aimed at a control is its control's: the identity the aim sent is turned back into the control
+// An act aimed at a control is its control's: the place its handle sent is turned back into the control
 // this host made, and the performer is handed that control.
 StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
     // The Java view fades itself, with its own animate().

@@ -82,7 +82,7 @@ private struct AcrossList: ExampleContent {
     // listing: AcrossList
     static let tags = [
         "State", "Binding", "Channel", "Engine", "Motion", "Placement", "Environment", "Scene", "Window",
-        "Page", "Aim", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
+        "Page", "Handle", "Style", "Theme", "Gesture", "Frame", "Conversion", "Sample", "Identity", "Session",
         "Persistence",
     ]
 

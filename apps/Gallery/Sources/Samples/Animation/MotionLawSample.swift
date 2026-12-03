@@ -152,7 +152,7 @@ struct ChangeAwaited: ExampleContent {
     @State private var shift = 0.0
 
     // THE VIEW A CHANGE WATCHES: everything its writes move in here.
-    @Aim(Stack.self) private var panel
+    @State private var panel = Control<Stack>()
 
     var body: some View {
         VStack {
@@ -179,7 +179,7 @@ struct ChangeAwaited: ExampleContent {
             .background(Palette.selected)
             .opacity(shown ? 1 : 0.15)
             .motionLaw(.eased(.milliseconds(700)))
-            .aim(panel)
+            .control(panel)
 
             HStack {
                 // THE WRITES RUN AT ONCE; what is awaited is what they

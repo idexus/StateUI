@@ -22,7 +22,8 @@ import StateUI
 /// gallery building a catalog of its own: where it is (`nav` - see
 /// Gallery/Navigation.swift), what it looks like, what its window's chrome
 /// says, and its window's lifecycle log. The samples that move the gallery or
-/// change its look are handed the means to.
+/// change its look are handed the means to, and the sample of the windows'
+/// editors the model its scene keeps for them.
 @MainActor
 final class Catalog {
     let groups: [SampleGroup]
@@ -31,7 +32,8 @@ final class Catalog {
         nav: Navigation,
         style: SessionStyle,
         bar: WindowBarState,
-        log: WindowLog
+        log: WindowLog,
+        editors: WindowEditors
     ) {
         var groups: [SampleGroup] = [
             Self.fundamentalsGroup(nav: nav, style: style, bar: bar, log: log),
@@ -48,7 +50,7 @@ final class Catalog {
             Self.gesturesGroup(nav: nav, style: style, bar: bar, log: log),
             Self.mediaGroup(nav: nav, style: style, bar: bar, log: log),
             Self.navigationGroup(nav: nav, style: style, bar: bar, log: log),
-            Self.sceneGroup(nav: nav, style: style, bar: bar, log: log),
+            Self.sceneGroup(nav: nav, style: style, bar: bar, log: log, editors: editors),
             Self.environmentGroup(nav: nav, style: style, bar: bar, log: log),
             Self.dateTimeGroup(nav: nav, style: style, bar: bar, log: log),
         ]
@@ -126,15 +128,14 @@ final class Catalog {
         SampleGroup(
             route: "state",
             title: "Using state",
-            summary: "The rest of what an author holds - a control you aim an "
-                + "act at, a class, a value kept across launches, a cadence, "
+            summary: "The rest of what an author holds - the handle of a "
+                + "control, a class, a value kept across launches, a cadence, "
                 + "writes from many tasks at once, and what a press does while the "
                 + "last still runs.",
             icon: ImageSource(light: "nav_state.png", dark: "nav_state_dark.png"),
             card: "cat_state.png",
             samples: [
                 Sample(OnChangedSample()),
-                Sample(AimSample()),
                 Sample(ControlSample()),
                 Sample(StateClassSample()),
                 Sample(RecordEditingSample()),
@@ -433,7 +434,7 @@ final class Catalog {
 
     /// The group at `scene`.
     private static func sceneGroup(
-        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog
+        nav: Navigation, style: SessionStyle, bar: WindowBarState, log: WindowLog, editors: WindowEditors
     ) -> SampleGroup {
         SampleGroup(
             route: "scene",
@@ -444,7 +445,10 @@ final class Catalog {
             card: "cat_windows.png",
             samples: Self.openingWindows([Sample(WindowSample())]) + [
                 Sample(WindowBarSample(bar: bar)),
-            ] + Self.openingWindows([Sample(MultiWindowSample(style: style)), Sample(ScenesSample())]) + [
+            ] + Self.openingWindows([
+                Sample(MultiWindowSample(style: style)), Sample(WindowEditorsSample(editors: editors)),
+                Sample(ScenesSample()),
+            ]) + [
                 Sample(WindowOverlaySample(nav: nav)),
                 Sample(LifecycleSample(log: log)),
                 Sample(WindowPhaseSample()),

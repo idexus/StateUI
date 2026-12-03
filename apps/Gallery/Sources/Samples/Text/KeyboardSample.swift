@@ -8,15 +8,15 @@ struct KeyboardSample: SampleContent, ExampleContent {
     @State private var note = ""
     @State private var said = ""
 
-    @Aim(TextField.self) private var first
+    @State private var first = Control<TextField>()
     // listing: end
 
     static let id = "keyboard"
     static let title = "Keyboard"
-    static let summary = "Aim at one field, or release whichever input is focused."
+    static let summary = "Focus one field through its handle, or release whichever input is focused."
 
     var notes: (any View)? {
-        Text("`focus()` and `unfocus()` are acts aimed at one field with `@Aim`. "
+        Text("`focus()` and `unfocus()` are acts called through one field's handle. "
             + "`window.hideOnScreenKeyboard()` releases whichever input holds the focus, and answers "
             + "whether anything did.")
             .fontSize(12)
@@ -33,7 +33,7 @@ struct KeyboardSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("keyboard.name")
                 .accessibilityLabel("Name")
                 .placeholder("Name")
-                .aim(first)
+                .control(first)
 
             TextField($note)
                 .accessibilityIdentifier("keyboard.note")

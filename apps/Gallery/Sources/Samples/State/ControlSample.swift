@@ -7,7 +7,10 @@ struct ControlSample: SampleContent {
     static let summary = "Keep a handle in a state, pin it on a control, call the control through it."
 
     var examples: [Example] {
-        [Example(SharedTextRows()), Example(OneHandleTwoFields()), Example(FormKeepingItsHandle())]
+        [
+            Example(SharedTextRows()), Example(RowsHandedTheirHandles()), Example(OneHandleTwoFields()),
+            Example(FormKeepingItsHandle()),
+        ]
     }
 }
 
@@ -38,6 +41,7 @@ private struct SharedTextRows: ExampleContent {
                     .onClicked { rows.removeLast() }
             }
             .spacing(10)
+            .wraps(true)
 
             Text(says)
                 .accessibilityIdentifier("control.rows.says")
@@ -67,7 +71,7 @@ private struct SharedTextRow: View {
     @State private var editor = Control<TextField>()
 
     var body: some View {
-        HStack {
+        Grid {
             TextField($name)
                 .accessibilityIdentifier("control.row.\(row)")
                 .placeholder("Row \(row)")
@@ -77,11 +81,121 @@ private struct SharedTextRow: View {
             // The handle is the row's own, so the keyboard goes to this row's field.
             Button("Edit \(row)")
                 .accessibilityIdentifier("control.edit.\(row)")
+                .gridColumn(1)
                 .onClicked(policy: .ignoreWhileRunning) {
                     says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
                 }
         }
-        .spacing(10)
+        .columns(.fill, .automatic)
+        .columnSpacing(10)
+    }
+}
+// listing: end
+
+/// Rows handed the handles their page keeps, and the page's button and bar acting on the chosen row.
+private struct RowsHandedTheirHandles: ExampleContent {
+    // listing: RowsHandedTheirHandles
+    /// The words every row's field shows.
+    @State private var name = ""
+
+    /// The rows as the page keeps them: each with the handle of its field.
+    @State private var rows = [HandedRow.Kept(1), HandedRow.Kept(2)]
+    @State private var chosen = 1
+    @State private var says = "Choose a row, reverse the rows, edit from the bar."
+
+    var body: some View {
+        VStack {
+            ForEach(rows, id: \.number) { row in
+                HandedRow(row: row, name: $name, chosen: $chosen)
+            }
+
+            HStack {
+                Button("Add a row")
+                    .accessibilityIdentifier("control.handed.add")
+                    .onClicked { rows.append(HandedRow.Kept((rows.map(\.number).max() ?? 0) + 1)) }
+                Button("Reverse")
+                    .accessibilityIdentifier("control.handed.reverse")
+                    .onClicked { rows.reverse() }
+                Button("Remove the last")
+                    .accessibilityIdentifier("control.handed.remove")
+                    .isEnabled(rows.count > 1)
+                    .onClicked { rows.removeLast() }
+            }
+            .spacing(10)
+            .wraps(true)
+
+            Button("Edit the chosen row")
+                .accessibilityIdentifier("control.handed.edit")
+                .onClicked(policy: .ignoreWhileRunning) { await edit() }
+
+            Text(says)
+                .accessibilityIdentifier("control.handed.says")
+                .fontSize(13)
+                .textColor(Palette.subtle)
+                .horizontalTextAlignment(.center)
+        }
+        .spacing(12)
+        .toolbar {
+            // The bar is the page's, and so are the handles: its button reaches the chosen row's field.
+            ToolbarButton("Edit")
+                .accessibilityIdentifier("control.handed.bar")
+                .onClicked(policy: .ignoreWhileRunning) { await edit() }
+        }
+    }
+
+    /// Puts the keyboard on the chosen row's field, through the handle the page keeps for it.
+    private func edit() async {
+        guard let row = rows.first(where: { $0.number == chosen }) else {
+            says = "Row \(chosen) left."
+            return
+        }
+        do {
+            says = try await row.editor.focus() ? "Row \(chosen) has the keyboard." : "Row \(chosen) declined it."
+        } catch {
+            says = "\(error)"
+        }
+    }
+    // listing: end
+
+    var notes: (any View)? {
+        Text("The page keeps the handles and hands each row its own, so the page's button and the bar's reach the "
+            + "chosen row's field wherever the row stands. A row holds nothing that changes as the page says what "
+            + "happened, so it is carried - and its field keeps its handle.")
+            .fontSize(12)
+            .textColor(Palette.subtle)
+    }
+}
+
+// listing: RowsHandedTheirHandles
+/// One row: handed the handle its page keeps for it, which it pins on its field.
+private struct HandedRow: View {
+    /// A row as its page keeps it: its number and the handle of its field.
+    struct Kept {
+        let number: Int
+        let editor = Control<TextField>()
+
+        init(_ number: Int) { self.number = number }
+    }
+
+    let row: Kept
+    @Binding var name: String
+    @Binding var chosen: Int
+
+    var body: some View {
+        Grid {
+            TextField($name)
+                .accessibilityIdentifier("control.handed.row.\(row.number)")
+                .placeholder("Row \(row.number)")
+                .id("editor")
+                .control(row.editor)
+
+            Button(chosen == row.number ? "Chosen" : "Choose \(row.number)")
+                .accessibilityIdentifier("control.handed.choose.\(row.number)")
+                .gridColumn(1)
+                .onClicked { chosen = row.number }
+        }
+        .columns(.fill, .automatic)
+        .columnSpacing(10)
     }
 }
 // listing: end

@@ -109,7 +109,7 @@ public struct TrafficLight: ElementView {
 - **`Tier`** declares members many elements wear, such as a glow several of
   an application's controls share; an element lists it among its `tiers`.
   An element's own contract and its tiers are `WornContract`s: what a view
-  writes, hears and is aimed with is a member of one, and the compiler
+  writes, hears and calls is a member of one, and the compiler
   refuses a member of an `ApplicationTier` there.
 - **`HostRepresentable`** is a value that crosses to a host:
   `memberValue` and `init?(memberValue:)` turn it into a `MemberValue` and back. A
@@ -278,20 +278,20 @@ A change the user makes comes back through the host half's
 the value lands on the bound state first, and then the event is raised with
 it, so `.onRatingChanged` hears the change whether or not a state holds it.
 
-### An act aimed at it
+### An act called on it
 
 An act of the element's own is declared in its contract and called through
-an aim, which puts the element first:
+the element's handle, which puts the element first:
 
 ```swift listing RatingBar.flash
 // Sources/Samples/Interop/RatingBar.swift
-/// An act of the bar's contract, aimed at one bar.
+/// An act of the bar's contract, called on one bar through its handle.
 ///
-/// `call` puts the control's identity in argument 0, and the host half turns
+/// `call` puts where the bar stands in argument 0, and the host half turns
 /// it back into the control it made. Two bars on one page each answer to
-/// their own aim.
-extension Aim where Target == RatingBar {
-    /// Flashes the bar this aim is on.
+/// their own handle.
+extension Control where Target == RatingBar {
+    /// Flashes the bar this handle is pinned on.
     public func flash() async throws {
         try await call(RatingBarContract.flash)
     }

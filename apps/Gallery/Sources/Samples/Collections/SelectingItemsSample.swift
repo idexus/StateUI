@@ -4,7 +4,7 @@ import StateUI
 private struct PickList: ExampleContent {
     // listing: PickList
     @State private var selectedRowIDs: Set<Int> = []
-    @Aim(ItemsView<Int>.self) private var list
+    @State private var list = Control<ItemsView<Int>>()
 
     var body: some View {
         Grid {
@@ -30,7 +30,7 @@ private struct PickList: ExampleContent {
                     .padding(horizontal: 14, vertical: 10)
             }
             .selection($selectedRowIDs)
-            .aim(list)
+            .control(list)
             .gridRow(1)
 
             DebugInfoLabel()
