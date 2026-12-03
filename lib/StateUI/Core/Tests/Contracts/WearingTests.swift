@@ -47,21 +47,29 @@ final class WearingTests: XCTestCase {
         XCTAssertFalse(hasComplained("Test.Beacon was handed `Test.Beacon.flashed`"))
     }
 
-    func testAnActOfAContractTheAimedElementDoesNotWearIsSaid() async throws {
+    /// An act is refused where a property is only said: nothing of it is sent.
+    func testAnActOfAContractTheElementDoesNotWearIsRefused() async throws {
         let renders = Renders()
-        let beacon = Aim(Beacon.self)
-        renders.render(stack([Beacon().aim(beacon).node], id: "root"))
+        let beacon = Control<Beacon>()
+        renders.render(stack([Beacon().control(beacon).node], id: "root"))
         _ = drainedActs()
 
         let called = Task.immediate { @MainActor in try await beacon.call(WebViewContract.goBack) }
-        for id in drainedActs().compactMap(\.completion) {
+        let queued = drainedActs()
+        for id in queued.compactMap(\.completion) {
             ReplyBuffer.current = .finished([])
             _ = Renderer.shared.dispatch(id)
         }
         stateUIRunJobs()
-        _ = try? await called.value
 
-        XCTAssertTrue(hasComplained("Test.Beacon was handed `WebView.goBack`"))
+        XCTAssertTrue(queued.isEmpty, "nothing was sent")
+        do {
+            try await called.value
+            XCTFail("an act its control does not take must throw")
+        } catch {
+            XCTAssertEqual(error as? StateUIError, .notAnAct(act: "WebView.goBack", control: "Test.Beacon"))
+        }
+        withExtendedLifetime(renders) {}
     }
 
     func testATestReadsWhetherAnElementWearsAContract() {

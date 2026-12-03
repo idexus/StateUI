@@ -24,7 +24,7 @@ import XCTest
 /// `{ [press, action] in ... }` - holds the handler on this library's
 /// executor as well, measured against the test below.
 private struct PressCard: Element {
-    let press = Aim(Button.self)
+    let press = Control<Button>()
     let action: EventHandler
 
     var node: Node {
@@ -32,7 +32,7 @@ private struct PressCard: Element {
         let action = self.action
 
         return Button("Go")
-            .aim(press)
+            .control(press)
             .onClicked(policy: .runConcurrently) {
                 _ = try await press.focus()
                 async let restored: Bool = press.focus()
@@ -89,8 +89,8 @@ final class ConcurrencyTests: XCTestCase {
                         // Two acts in flight at once, from two pool threads -
                         // the shape the gallery's concurrent sample has, and
                         // the one that corrupted the unguarded registry.
-                        async let one: Bool = named("a", TextField.self).focus()
-                        async let two: Bool = named("b", TextField.self).focus()
+                        async let one: Bool = pinned(TextField(""), at: .named("a")).focus()
+                        async let two: Bool = pinned(TextField(""), at: .named("b")).focus()
                         _ = try await (one, two)
 
                         finished += 1
@@ -141,9 +141,9 @@ final class ConcurrencyTests: XCTestCase {
         let patch = renders.render(
             Button("Go")
                 .onClicked(policy: .runConcurrently) {
-                    _ = try await named("a", TextField.self).focus()
-                    async let restored: Bool = named("a", TextField.self).focus()
-                    _ = try await named("b", TextField.self).focus()
+                    _ = try await pinned(TextField(""), at: .named("a")).focus()
+                    async let restored: Bool = pinned(TextField(""), at: .named("a")).focus()
+                    _ = try await pinned(TextField(""), at: .named("b")).focus()
                     _ = try await restored
                     reached = true
                 }
@@ -188,7 +188,7 @@ final class ConcurrencyTests: XCTestCase {
 
         let patch = renders.render(
             PressCard(
-                action: { _ = try await named("b", TextField.self).focus() }
+                action: { _ = try await pinned(TextField(""), at: .named("b")).focus() }
             ).node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
@@ -232,9 +232,9 @@ final class ConcurrencyTests: XCTestCase {
         let patch = renders.render(
             Button("Go")
                 .onClicked(policy: .runConcurrently) {
-                    _ = try await named("a", TextField.self).focus()
-                    async let restored: Bool = named("a", TextField.self).focus()
-                    _ = try await named("b", TextField.self).focus()
+                    _ = try await pinned(TextField(""), at: .named("a")).focus()
+                    async let restored: Bool = pinned(TextField(""), at: .named("a")).focus()
+                    _ = try await pinned(TextField(""), at: .named("b")).focus()
                     _ = try await restored
                     reached = true
                 }
@@ -274,7 +274,7 @@ final class ConcurrencyTests: XCTestCase {
         let patch = renders.render(
             Button("Go")
                 .onClicked(policy: .runConcurrently) {
-                    _ = try await named("a", TextField.self).focus()
+                    _ = try await pinned(TextField(""), at: .named("a")).focus()
                     reached = true
                 }
                 .node)

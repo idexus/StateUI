@@ -631,7 +631,7 @@ extension ControlDictionary {
             """#),
 
         (WebViewContract.self, #"""
-            @Aim(WebView.self) var browser
+            @State var browser = Control<WebView>()
             @State var canGoBack = false
 
             Grid {
@@ -640,7 +640,7 @@ extension ControlDictionary {
                     .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
                 WebView("https://example.com")
                     .canGoBack(into: $canGoBack)
-                    .aim(browser)
+                    .control(browser)
                     .gridRow(1)
             }
             .rows(.automatic, .fill)

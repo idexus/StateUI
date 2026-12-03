@@ -74,11 +74,10 @@ final class HostActCallShapeTests: XCTestCase {
     }
 
     /// An act on a control carries where the control stands - the keys from the root down, a NUMBER for an element
-    /// the author never named, `ElementID.numbered`, a name's text for `.named` - as its first argument. The box is
-    /// filled by hand here because the differ's half is AimTests' business; what this pins is the act.
+    /// the author never named, `ElementID.numbered`, a name's text for `.named` - as its first argument. The handle
+    /// is pinned by hand here because the differ's half is ControlHandleTests' business; what this pins is the act.
     func testAnActByElementNumberCrossesWithItsArgumentsInPlace() async throws {
-        let field = Aim(TextField.self)
-        field.box.attach([.named("window"), .numbered(7)], walk: 1)
+        let field = pinned(TextField(""), at: .named("window"), .numbered(7))
 
         try await check("focus", [.values([.string("window"), .number(7)])]) {
             _ = try await field.focus()
@@ -170,20 +169,20 @@ final class HostActCallShapeTests: XCTestCase {
 
     func testFocusingAViewCrossesWithItsArgumentsInPlace() async throws {
         try await check("focus", [.values([.string("email")])]) {
-            _ = try await named("email", TextField.self).focus()
+            _ = try await pinned(TextField(""), at: .named("email")).focus()
         }
     }
 
     func testUnfocusingAViewCrossesWithItsArgumentsInPlace() async throws {
         try await check("unfocus", [.values([.string("email")])]) {
-            try await named("email", TextField.self).unfocus()
+            try await pinned(TextField(""), at: .named("email")).unfocus()
         }
     }
 
     /// Asking how a view stands is a view's act: the view at 0 and nothing else.
     func testAskingHowAViewStandsCrossesWithItsArgumentsInPlace() async throws {
         try await check("presentationSample", [.values([.string("card")])]) {
-            _ = try await named("card", Rectangle.self).presentationSample()
+            _ = try await pinned(Rectangle(), at: .named("card")).presentationSample()
         }
     }
 
@@ -203,19 +202,19 @@ final class HostActCallShapeTests: XCTestCase {
     /// side cannot slip past the other.
     func testGoingBackInAWebViewCrossesWithItsArgumentsInPlace() async throws {
         try await check("goBack", [.values([.string("browser")])]) {
-            try await named("browser", WebView.self).goBack()
+            try await pinned(WebView("https://example.com"), at: .named("browser")).goBack()
         }
     }
 
     func testGoingForwardInAWebViewCrossesWithItsArgumentsInPlace() async throws {
         try await check("goForward", [.values([.string("browser")])]) {
-            try await named("browser", WebView.self).goForward()
+            try await pinned(WebView("https://example.com"), at: .named("browser")).goForward()
         }
     }
 
     func testReloadingAWebViewCrossesWithItsArgumentsInPlace() async throws {
         try await check("reload", [.values([.string("browser")])]) {
-            try await named("browser", WebView.self).reload()
+            try await pinned(WebView("https://example.com"), at: .named("browser")).reload()
         }
     }
 
@@ -223,15 +222,15 @@ final class HostActCallShapeTests: XCTestCase {
     /// and an answer somebody is waiting for.
     func testRunningJavaScriptCrossesWithItsArgumentsInPlace() async throws {
         try await check("evaluateJavaScript", [.values([.string("browser")]), .string("document.title")]) {
-            _ = try await named("browser", WebView.self).evaluateJavaScript("document.title")
+            _ = try await pinned(WebView("https://example.com"), at: .named("browser")).evaluateJavaScript("document.title")
         }
     }
 
     /// A list scrolls to an item's identity and says where it stands, after the view.
     func testScrollingAListCrossesWithItsArgumentsInPlace() async throws {
-        let list = Aim(ItemsView<Int>.self)
+        let list = Control<ItemsView<Int>>()
         let renders = Renders()
-        let patch = renders.render(ItemsView(0..<1_000) { Text("\($0)") }.aim(list).id("list").node)
+        let patch = renders.render(ItemsView(0..<1_000) { Text("\($0)") }.control(list).id("list").node)
         let entries = try XCTUnwrap(patch.properties[.items].flatMap(ItemsEntries.init(memberValue:)))
         drain()
         try await check("scrollTo", [.values([.string("list")]), .string(entries.sections[0].items[500]),
@@ -243,10 +242,10 @@ final class HostActCallShapeTests: XCTestCase {
 
     /// A list of sections scrolls to an item by the identity its own source wrote for it, whatever section holds it.
     func testScrollingASectionedListFindsItsItem() async throws {
-        let list = Aim(ItemsView<String>.self)
+        let list = Control<ItemsView<String>>()
         let fruit = ItemsSection(["Apple", "Pear"]) { Text($0) }.id("Fruit")
         let renders = Renders()
-        renders.render(stack([ItemsView(sections: [fruit]).aim(list).node], id: "root"))
+        renders.render(stack([ItemsView(sections: [fruit]).control(list).node], id: "root"))
         drain()
 
         let task = Self.begin { try await list.scroll(to: "Pear") }
@@ -263,7 +262,7 @@ final class HostActCallShapeTests: XCTestCase {
     /// METERS.
     func testMovingAMapCrossesWithItsArgumentsInPlace() async throws {
         try await check("moveToRegion", [.values([.string("map")]), .numbers([52.2297, 21.0122, 3000])]) {
-            try await named("map", Map.self).show(
+            try await pinned(Map(), at: .named("map")).show(
                 MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
         }
     }

@@ -319,6 +319,47 @@ final class ControlHandleTests: XCTestCase {
         XCTAssertTrue(own.address.pins.isEmpty)
     }
 
+    /// A resync describes everything and matches everything: each handle stays one pin, where it stood.
+    func testAResyncKeepsEachPin() throws {
+        let renders = Renders()
+        let panel = Control<ZStack>()
+        let builds = Builds()
+        let inner = Control<ZStack>()
+        let tree = stack([ZStack().control(panel).node, Wearing(handle: inner, builds: builds).node], id: "root")
+
+        renders.render(tree)
+        let wore = renders.wearing()
+        renders.renderFromScratch(tree)
+
+        XCTAssertEqual(panel.address.pins.map(\.place), [[.named("root"), .numbered(1)]])
+        XCTAssertEqual(inner.address.pins.map(\.place), [[.named("root"), .numbered(2)]])
+        XCTAssertEqual(renders.wearing(), wore, "the tree wears what it wore")
+    }
+
+    /// Two instances of one composed view are two elements, and the handle each keeps in its state is pinned on its
+    /// own - a handle is an instance's, where a name is everyone's.
+    func testTwoInstancesOfAViewKeepAHandleEach() throws {
+        let renders = Renders()
+        let first = Panelled(), second = Panelled()
+
+        renders.render(stack([first.node, second.node], id: "root"))
+
+        XCTAssertFalse(first.panel === second.panel)
+        XCTAssertEqual(try first.panel.address.target, .values([.string("root"), .number(1)]))
+        XCTAssertEqual(try second.panel.address.target, .values([.string("root"), .number(2)]))
+    }
+
+    /// A model keeps a handle beside its state as a view does, and the handle is pinned on the field a view puts
+    /// it on - the walk never enters the model, which the view's `@State` keeps.
+    func testAModelsHandleIsPinnedOnTheFieldItIsPutOn() throws {
+        let renders = Renders()
+        let page = FormPage()
+
+        renders.render(stack([page.node], id: "root"))
+
+        XCTAssertEqual(try page.form.field.address.target, .values([.string("root"), .number(1)]))
+    }
+
     // MARK: - Who keeps whom
 
     /// A handle keeps no tree: what a pinned element holds is let go with the tree, the handle still held.
@@ -495,6 +536,33 @@ private struct Framed: View {
     var body: some View {
         builds.count += 1
         return own.map { AnyView(ZStack().control($0)) } ?? AnyView(ZStack())
+    }
+}
+
+/// A composed view keeping a handle of its own for its panel.
+private struct Panelled: View {
+    @State var panel = Control<ZStack>()
+
+    var body: some View {
+        ZStack().control(panel)
+    }
+}
+
+/// A model: its words, and the handle of the field that shows them.
+@MainActor
+private final class Form {
+    @State var name = ""
+    @State private var editor = Control<TextField>()
+
+    var field: Control<TextField> { editor }
+}
+
+/// A page showing its model's words in a field wearing the model's handle.
+private struct FormPage: View {
+    @State var form = Form()
+
+    var body: some View {
+        TextField(form.$name).control(form.field)
     }
 }
 

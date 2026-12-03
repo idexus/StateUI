@@ -5,7 +5,7 @@
 A view showing web content - a page fetched by URL, or HTML written here.
 
 ```swift
-@Aim(WebView.self) var browser
+@State var browser = Control<WebView>()
 @State var canGoBack = false
 
 Grid {
@@ -14,7 +14,7 @@ Grid {
         .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
     WebView("https://example.com")
         .canGoBack(into: $canGoBack)
-        .aim(browser)
+        .control(browser)
         .gridRow(1)
 }
 .rows(.automatic, .fill)

@@ -383,13 +383,13 @@ final class ContractTests: XCTestCase {
         }
     }
 
-    /// An act of an element's own goes through its aim: the element first,
+    /// An act of an element's own goes through its handle: the element first,
     /// then the arguments its contract declares.
-    func testAnAimedActPutsTheElementFirst() async throws {
+    func testAHandlesActPutsTheElementFirst() async throws {
         let renders = Renders()
-        let lamp = Aim(Lamp.self)
+        let lamp = Control<Lamp>()
 
-        renders.render(stack([Lamp().aim(lamp).node], id: "root"))
+        renders.render(stack([Lamp().control(lamp).node], id: "root"))
         _ = drainedActs()
 
         let asked = Self.begin { try await lamp.call(LampContract.flash, 3) }

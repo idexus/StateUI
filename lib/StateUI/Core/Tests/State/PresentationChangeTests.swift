@@ -14,29 +14,29 @@ final class PresentationChangeTests: XCTestCase {
         _ = Renderer.shared.takeChanges()
     }
 
-    /// A change aimed at the panel, and the record a render would carry for it.
+    /// A change on the panel, and the record a render would carry for it.
     private func made(_ update: () -> Void = {}) throws -> (change: PresentationChange, record: HostPresentationChange) {
-        let change = try named("panel", Stack.self).presentationChange(update)
+        let change = try pinned(VStack {}, at: .named("panel")).presentationChange(update)
         return (change, try XCTUnwrap(Renderer.shared.takeChanges().first))
     }
 
-    /// AN AIM THAT REACHED NO VIEW THROWS BEFORE THE WRITES: they are not run, and no render carries a change.
-    func testAnAimThatReachedNoViewThrowsBeforeTheWrites() {
+    /// A HANDLE ON NO VIEW THROWS BEFORE THE WRITES: they are not run, and no render carries a change.
+    func testAHandleOnNoViewThrowsBeforeTheWrites() {
         var ran = false
 
-        XCTAssertThrowsError(try Aim(Stack.self).presentationChange { ran = true })
+        XCTAssertThrowsError(try Control<Stack>().presentationChange { ran = true })
 
         XCTAssertFalse(ran)
         XCTAssertTrue(Renderer.shared.takeChanges().isEmpty)
     }
 
-    /// THE WRITES RUN AT ONCE AND THE NEXT RENDER CARRIES THE CHANGE, ONCE: where its aim stands and two waiters
+    /// THE WRITES RUN AT ONCE AND THE NEXT RENDER CARRIES THE CHANGE, ONCE: where its view stands and two waiters
     /// of its own - and the change asks for that render, whatever its writes ask for.
     func testTheNextRenderCarriesTheChangeOnce() throws {
         var ran = false
         XCTAssertFalse(Renderer.shared.needsRender)
 
-        _ = try named("panel", Stack.self).presentationChange { ran = true }
+        _ = try pinned(VStack {}, at: .named("panel")).presentationChange { ran = true }
 
         XCTAssertTrue(ran, "before the call returns")
         XCTAssertTrue(Renderer.shared.needsRender, "a change with no write a view reads still asks for its render")
@@ -60,7 +60,7 @@ final class PresentationChangeTests: XCTestCase {
         let numbers = [fade, shift, untouched].map(\.number)
         _ = Renderer.shared.takeChanges()
 
-        let panel = named("panel", Stack.self)
+        let panel = pinned(VStack {}, at: .named("panel"))
         _ = try panel.presentationChange {
             shift.wrappedValue = 40
             fade.wrappedValue = 0

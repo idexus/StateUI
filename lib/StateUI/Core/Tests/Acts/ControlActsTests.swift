@@ -249,6 +249,22 @@ final class ControlActsTests: XCTestCase {
         XCTAssertTrue(list.address.pins.isEmpty)
     }
 
+    /// A list's content may capture the list's own handle: the two keep one another no longer than the list stands.
+    func testAListsContentMayCaptureItsHandle() {
+        let renders = Renders()
+        weak var kept: Control<ItemsView<Int>>?
+        func list() -> Node {
+            let handle = Control<ItemsView<Int>>()
+            kept = handle
+            return ItemsView([1]) { _ in Text("pinned on \(handle.address.pins.count)") }.control(handle).node
+        }
+
+        renders.render(stack([list()], id: "kept"))
+        XCTAssertNotNil(kept, "the standing list's content holds the handle")
+        renders.render(stack([], id: "kept"))
+        XCTAssertNil(kept, "the content and the handle went with the list")
+    }
+
     // MARK: - A change of the presentation
 
     /// A presentation change through a handle on no view, or on several, throws before its writes: they are not

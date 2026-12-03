@@ -83,12 +83,12 @@ final class MenuKeyTests: XCTestCase {
         XCTAssertEqual(heard.withLock { $0.count }, 1, "the id beside the join is said")
     }
 
-    func testAnUnbuiltListAimDoesNotInventAnItemToken() async throws {
+    func testAHandleOnNoListInventsNoItemToken() async throws {
         _ = drainedActs()
         do {
-            try await Aim(ItemsView<Int>.self).scroll(to: 500)
+            try await Control<ItemsView<Int>>().scroll(to: 500)
             XCTFail("an unbuilt list has no target")
-        } catch StateUIError.aimOnNoView {
+        } catch StateUIError.controlOnNoView {
         } catch {
             XCTFail("unexpected error: \(error)")
         }

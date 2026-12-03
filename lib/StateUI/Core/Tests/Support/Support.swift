@@ -369,15 +369,14 @@ extension Differ {
     }
 }
 
-/// An aim filled BY HAND from a named element, for acts that must be sent
-/// without a render: what an act sends is where the element stands, and this
-/// is the named kind - what HostActCallShapeTests checks. The differ's own
-/// filling of one is AimTests' business.
+/// A handle pinned BY HAND on an element of `view`'s kind standing at `place`, for acts that must be sent without a
+/// render: what an act sends is where the element stands - what HostActCallShapeTests checks. The differ's own
+/// pinning is ControlHandleTests' business.
 @MainActor
-func named<Target>(_ name: String, _ type: Target.Type) -> Aim<Target> {
-    let aim = Aim(type)
-    aim.box.attach([.named(name)], walk: 1)
-    return aim
+func pinned<Target: View>(_ view: Target, at place: ElementID...) -> Control<Target> {
+    let handle = Control<Target>()
+    handle.address.pin(on: ElementRuns(), at: place, type: view.node.type, items: nil)
+    return handle
 }
 
 /// One turn of the UI thread, taken by a test that stands on it - a

@@ -6,7 +6,7 @@
 // A view hangs things outside the tree as it is described: a handler in the
 // differ's table, an engine on the board, a registration on a state's image, a
 // reading on the value it reads, a derived state on the state it is worked out
-// from, an aim pointed at the element, a watcher on the platform's frame. Every
+// from, a handle pinned on the element, a watcher on the platform's frame. Every
 // one of them is a way from something that OUTLIVES the render back to the
 // page - and one that nothing takes back is a page whose states are never
 // freed, every visit leaving another set behind for the board to walk on every
@@ -196,13 +196,13 @@ final class ElementReleaseTests: XCTestCase {
         })
     }
 
-    /// An aim the differ pointed at the element - its box, which the element wears.
-    func testAnAimGoesWithTheElement() {
+    /// A handle the differ pinned on the element - its address, which the element wears.
+    func testAHandleGoesWithTheElement() {
         XCTAssertTrue(released { renders in
-            let aim = Aim(TextField.self)
+            let handle = Control<TextField>()
 
-            renders.render(stack([TextField("").aim(aim).node], id: "root"))
-            return aim.box
+            renders.render(stack([TextField("").control(handle).node], id: "root"))
+            return handle.address
         })
     }
 

@@ -128,29 +128,29 @@ final class IdentityTests: XCTestCase {
     }
 
     /// One name under two parents is two elements - an id is distinct among siblings, no further - each keyed by
-    /// the name, and each aim names its own by where it stands: the keys from the root down, apart at the parents;
+    /// the name, and each handle names its own by where it stands: the keys from the root down, apart at the parents;
     /// both keep their places through a render, and nothing is said.
-    func testAnAimNamesItsViewByWhereItStands() throws {
+    func testAHandleNamesItsViewByWhereItStands() throws {
         let renders = Renders()
-        let left = Aim(TextField.self), right = Aim(TextField.self)
+        let left = Control<TextField>(), right = Control<TextField>()
         func page() -> Node {
             HStack {
-                VStack { TextField("left").id("editor").aim(left) }
-                VStack { TextField("right").id("editor").aim(right) }
+                VStack { TextField("left").id("editor").control(left) }
+                VStack { TextField("right").id("editor").control(right) }
             }.node
         }
 
         let fields = renders.render(page()).subtree.filter { $0.type == .textField }.map(\.id)
         XCTAssertEqual(fields, [.named("editor"), .named("editor")], "each keyed by its name")
-        let (one, other) = (try XCTUnwrap(left.place), try XCTUnwrap(right.place))
+        let (one, other) = (try XCTUnwrap(left.places.first), try XCTUnwrap(right.places.first))
         XCTAssertEqual(one.last, .named("editor"))
         XCTAssertEqual(other.last, .named("editor"))
         XCTAssertEqual(one.count, 3, "the stack, the column, the field")
         XCTAssertNotEqual(one, other, "apart at the columns")
         XCTAssertEqual(one.dropLast(2), other.dropLast(2), "under one stack")
         XCTAssertNil(renders.render(page()).arrangement, "the same elements again, in the same order")
-        XCTAssertEqual(left.place, one, "kept")
-        XCTAssertEqual(right.place, other, "kept")
+        XCTAssertEqual(left.places, [one], "kept")
+        XCTAssertEqual(right.places, [other], "kept")
         XCTAssertFalse(hasComplained("editor"), "nothing to say: the ids are distinct among their siblings")
     }
 
@@ -271,25 +271,26 @@ final class IdentityTests: XCTestCase {
         XCTAssertEqual(heard, ["card"])
     }
 
-    /// Reusing a sibling's name and aim after removal never routes a late event from its previous life to the new control.
-    func testANamedControlCanRegainItsAimWithoutRegainingItsHandler() throws {
+    /// Reusing a sibling's name and handle after removal never routes a late event from its previous life to the new
+    /// control.
+    func testANamedControlCanRegainItsHandleWithoutRegainingItsHandler() throws {
         let renders = Renders()
-        let aim = Aim(Button.self)
+        let handle = Control<Button>()
         var heard: [Int] = []
         func tree(_ generation: Int?) -> Node {
             VStack {
                 if let generation {
-                    Button("Go").id("action").aim(aim).onClicked { heard.append(generation) }
+                    Button("Go").id("action").control(handle).onClicked { heard.append(generation) }
                 }
             }.node
         }
         let first = try XCTUnwrap(renders.render(tree(1)).child("action")?.events?[.clicked])
-        let place = try XCTUnwrap(aim.place)
+        let place = try XCTUnwrap(handle.places.first)
         XCTAssertEqual(renders.render(tree(nil)).arrangement, [])
-        XCTAssertNil(aim.place, "its view gone, the aim is on none")
+        XCTAssertTrue(handle.places.isEmpty, "its view gone, the handle is on none")
         XCTAssertFalse(renders.fire(first))
         let next = try XCTUnwrap(renders.render(tree(2)).child("action")?.events?[.clicked])
-        XCTAssertEqual(aim.place, place)
+        XCTAssertEqual(handle.places, [place])
         XCTAssertFalse(renders.fire(first))
         XCTAssertTrue(renders.fire(next))
         XCTAssertEqual(heard, [2])
