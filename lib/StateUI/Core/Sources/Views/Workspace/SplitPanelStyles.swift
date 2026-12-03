@@ -19,7 +19,7 @@ extension StyleKey where Target == Button {
     public static var panelTool: Self { Self("PanelTool") }
 
     /// The look of the button standing for a panel's tabs where they do not fit its header: plain, its words in
-    /// the font of the shown tab's title (`panelSelectedTabTitle`) and its picture as wide as the tabs'
+    /// the font of the shown tab's title (`panelSelectedTabTitle`) and its picture as large as the tabs'
     /// (`panelTabIcon`), a style filed under this key standing over all of it.
     ///
     ///     Style<Button>(.panelTabPicker).textColor(Palette.accent)

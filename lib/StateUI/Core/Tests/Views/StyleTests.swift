@@ -638,14 +638,17 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(own?.properties["fontWeight"], FontWeight.bold.memberValue, "the tab's weight beneath it")
     }
 
-    /// A tab picker's picture stands at the width of the tabs' pictures (`panelTabIcon`), unless its own look
-    /// writes a size.
+    /// A tab picker's picture stands as large as the tabs' pictures (`panelTabIcon`) show - the shorter of their
+    /// sides - unless its own look writes a size.
     func testATabPickersIconStandsAtTheTabsIconSize() {
         let picker = Button("README.md").icon(.platform(.share)).style(.panelTabPicker).node
         XCTAssertEqual(StyleSheet.empty.style(for: picker)?.properties["iconSize"], .number(16), "the library's tab")
 
         let tabs = StyleSheet { Style<Image>(.panelTabIcon).width(14).height(14) }
         XCTAssertEqual(tabs.style(for: picker)?.properties["iconSize"], .number(14), "the application's tab")
+
+        let flat = StyleSheet { Style<Image>(.panelTabIcon).height(12) }
+        XCTAssertEqual(flat.style(for: picker)?.properties["iconSize"], .number(12), "a fitted picture's shorter side")
 
         let own = StyleSheet {
             Style<Image>(.panelTabIcon).width(14).height(14)

@@ -133,7 +133,7 @@ the application wears does not reach them, and a style filed under
 changing only what it writes. A tool written `.style(.platform)` keeps the
 platform's own button; the button of a panel's tabs answers to
 `.panelTabPicker`, its words in the shown tab's font - the one
-`.panelSelectedTabTitle` gives - and its picture as wide as the tabs'
+`.panelSelectedTabTitle` gives - and its picture as large as the tabs'
 pictures (`.panelTabIcon`), unless its own style writes them.
 
 ```swift

@@ -115,7 +115,7 @@ public struct StyleSheet {
     }
 
     /// A library key's look: the library's own (`LibraryStyles`), the style the application files under the key
-    /// standing over it member by member; beneath a tab picker's, the shown tab's font and its picture's width.
+    /// standing over it member by member; beneath a tab picker's, the shown tab's font and its picture's shorter side.
     /// Design: docs/design/views/styles.md#precedence
     @MainActor
     private func libraryStyle(named key: String, for target: NodeType) -> AnyStyle? {
@@ -126,8 +126,11 @@ public struct StyleSheet {
               var tab = libraryStyle(named: StyleKey<Text>.panelSelectedTabTitle.name, for: TextContract.nodeType)
         else { return style }
         tab.properties = tab.properties.filter { Self.fontMembers.contains($0.key) }
-        tab.properties[ButtonContract.iconSize.token] = libraryStyle(
-            named: StyleKey<Image>.panelTabIcon.name, for: ImageContract.nodeType)?.properties[VisualElementContract.width.token]
+        let icon = libraryStyle(named: StyleKey<Image>.panelTabIcon.name, for: ImageContract.nodeType)?.properties ?? [:]
+        let sides = [VisualElementContract.width.token, VisualElementContract.height.token].compactMap { side -> Double? in
+            if case .number(let length)? = icon[side] { length } else { nil }
+        }
+        tab.properties[ButtonContract.iconSize.token] = sides.min().map { .number($0) }
         tab.states = []
         return style.flatMap { Self.layered($0, over: tab) }
     }
