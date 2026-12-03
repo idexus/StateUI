@@ -726,20 +726,20 @@
             VerdictSubject(ViewContract.layoutFrameChanged, on: element), VerdictSubject(ViewContract.presentationFrameChanged, on: element),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
-            let aim = PresentationAim()
+            let handle = PresentationHandle()
             let placed = Received<[Double]>()
             let drawn = Received<[Double]>()
             let read = Received<PresentationSample>()
             s.start {
                 VStack {
-                    ViewDressing.aimed(reporting(element, placed, [
+                    ViewDressing.wearing(reporting(element, placed, [
                         Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                         Write(ViewContract.margin, Insets(start: 80, top: 40, end: 0, bottom: 0)),
                         Write(VisualElementContract.scale, 1.5), Write(VisualElementContract.translationX, 10),
                         Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
-                    ]), by: aim)
+                    ]), handle)
                     Button("Read").onClicked(policy: .ignoreWhileRunning) {
-                        if let sample = try await aim.presentation() { read.values.append(sample) }
+                        if let sample = try await handle.presentation() { read.values.append(sample) }
                     }
                     .id("read")
                 }
@@ -765,7 +765,7 @@
 
     /// A view its layout's motion carries to a new place: the layout's stage hears where it is going, alone and
     /// before the view is there; the presentation's hears the way - and the change that sent it, made through
-    /// the layout's aim, is settled once the presentation has said the whole way, not before.
+    /// the layout's handle, is settled once the presentation has said the whole way, not before.
     @MainActor
     static var carriedToItsPlace: ConformanceCase {
         ConformanceCase("aViewCarriedToItsPlaceSaysItsWayToThePresentationAlone", proves: [
@@ -777,10 +777,10 @@
             let placed = Received<[Double]>()
             let drawn = Received<[Double]>()
             let settled = Received<PresentationResult>()
-            let layout = Aim(Stack.self)
+            let layout = Control<Stack>()
             s.start(clock: clock) {
                 VStack {
-                    Carried(far: far.projectedValue, placed: placed, drawn: drawn, aim: layout)
+                    Carried(far: far.projectedValue, placed: placed, drawn: drawn, handle: layout)
                     Button("Move").onClicked(policy: .ignoreWhileRunning) {
                         let change = try layout.presentationChange { far.wrappedValue = true }
                         settled.values.append(try await change.settled())
@@ -1637,7 +1637,7 @@ private struct Carried: View {
     let far: Binding<Bool>
     let placed: Received<[Double]>
     let drawn: Received<[Double]>
-    let aim: Aim<Stack>
+    let handle: Control<Stack>
 
     var body: some View {
         VStack {
@@ -1654,6 +1654,6 @@ private struct Carried: View {
         .height(40)
         .horizontalAlignment(.start)
         .motionLaw(.eased(.milliseconds(600), curve: .linear))
-        .aim(aim)
+        .control(handle)
     }
 }

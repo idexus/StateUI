@@ -33,30 +33,30 @@ enum ViewDressing {
         view.interaction(.drag(.all).dismissal(directions: .up, threshold: 30))
     }
 
-    /// `view`, aimed at by `focus`.
-    static func aimed<V: View>(_ view: V, by focus: FocusAim) -> some View {
-        let aim = Aim(V.self)
-        focus.hold(aim)
-        return view.aim(aim)
+    /// `view`, wearing the handle `focus` acts through.
+    static func wearing<V: View>(_ view: V, _ focus: FocusHandle) -> some View {
+        let handle = Control<V>()
+        focus.hold(handle)
+        return view.control(handle)
     }
 }
 
 extension ViewDressing {
-    /// `view`, aimed at by `reading`.
-    static func aimed<V: View>(_ view: V, by reading: PresentationAim) -> some View {
-        let aim = Aim(V.self)
-        reading.hold(aim)
-        return view.aim(aim)
+    /// `view`, wearing the handle `reading` asks through.
+    static func wearing<V: View>(_ view: V, _ reading: PresentationHandle) -> some View {
+        let handle = Control<V>()
+        reading.hold(handle)
+        return view.control(handle)
     }
 }
 
 /// How one view stands, asked by a case's button: whatever kind the view is.
-final class PresentationAim: @unchecked Sendable {
+final class PresentationHandle: @unchecked Sendable {
     private var reading: (@MainActor () async throws -> PresentationSample)?
 
-    /// Reads the view `aim` aims at.
-    func hold<V>(_ aim: Aim<V>) {
-        reading = { try await aim.call(ViewContract.presentationSample) }
+    /// Reads the view `handle` is pinned on.
+    func hold<V: View>(_ handle: Control<V>) {
+        reading = { try await handle.call(ViewContract.presentationSample) }
     }
 
     /// How the view stands now.
@@ -66,14 +66,14 @@ final class PresentationAim: @unchecked Sendable {
 }
 
 /// The keyboard's acts on one view, which a case's buttons call: whatever kind the view is.
-final class FocusAim: @unchecked Sendable {
+final class FocusHandle: @unchecked Sendable {
     private var focusing: (@MainActor () async throws -> Bool)?
     private var unfocusing: (@MainActor () async throws -> Void)?
 
-    /// Acts on the view `aim` aims at.
-    func hold<V>(_ aim: Aim<V>) {
-        focusing = { try await aim.call(FocusElementContract.focus) }
-        unfocusing = { try await aim.call(FocusElementContract.unfocus) }
+    /// Acts on the view `handle` is pinned on.
+    func hold<V: View>(_ handle: Control<V>) {
+        focusing = { try await handle.call(FocusElementContract.focus) }
+        unfocusing = { try await handle.call(FocusElementContract.unfocus) }
     }
 
     /// Puts the keyboard on the view; whether it took it.

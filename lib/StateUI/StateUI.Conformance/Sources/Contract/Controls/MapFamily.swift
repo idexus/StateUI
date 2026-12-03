@@ -26,12 +26,12 @@
             ConformanceCase("anActMovesTheMapToARegion", proves: [
                 VerdictSubject(MapContract.moveToRegion), VerdictSubject(MapContract.region),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let map = Aim(Map.self)
+                let map = Control<Map>()
                 let moved = Received<String>()
                 s.start {
                     VStack {
                         Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
-                            radiusMeters: 5_000)).aim(map).height(300).id("map")
+                            radiusMeters: 5_000)).control(map).height(300).id("map")
                         Button("Kraków").onClicked(policy: .ignoreWhileRunning) {
                             try await map.show(MapRegion(center: MapLocation(latitude: 50.06, longitude: 19.94),
                                 radiusMeters: 2_000))

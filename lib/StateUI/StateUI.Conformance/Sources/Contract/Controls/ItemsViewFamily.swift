@@ -202,11 +202,11 @@
             ConformanceCase("theListScrollsToAnItem", proves: [
                 VerdictSubject(ItemsViewContract.scrollTo),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let aim = Aim(ItemsView<Int>.self)
+                let handle = Control<ItemsView<Int>>()
                 s.start(reducesMotion: true) {
                     VStack {
-                        Button("To 80").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 80, alignment: .start) }.id("go")
-                        numbers().aim(aim).width(300).height(300).id("list")
+                        Button("To 80").onClicked(policy: .ignoreWhileRunning) { try await handle.scroll(to: 80, alignment: .start) }.id("go")
+                        numbers().control(handle).width(300).height(300).id("list")
                     }
                 }
                 s.settle { (try? item(0, in: s)) != nil }
@@ -222,12 +222,12 @@
                 VerdictSubject(ItemsViewContract.scrollTo),
             ]) { s in
                 // Before the toolkit ever laid the list out, with motion: a conversation opening at its last message.
-                let aim = Aim(ItemsView<Int>.self)
+                let handle = Control<ItemsView<Int>>()
                 s.start {
                     VStack {
-                        numbers().aim(aim).width(300).height(300).id("list")
+                        numbers().control(handle).width(300).height(300).id("list")
                     }
-                    .onCreated { try await aim.scroll(to: 999, alignment: .end) }
+                    .onCreated { try await handle.scroll(to: 999, alignment: .end) }
                 }
                 let list = try s.place(of: s.element("list"))
                 let foot = { (try? s.place(of: item(999, in: s))).map { $0.y + $0.height } }

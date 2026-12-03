@@ -1,4 +1,4 @@
-# revision 58.3
+# revision 59.3
 Button.layoutFrameChanged: ✅
 Button.margin: ✅
 Button.swipeDirections: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent

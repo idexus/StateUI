@@ -63,7 +63,7 @@
             },
             ConformanceCase("aMenuJoinsTheOneOfItsIdDeclaredAroundIt", proves: [VerdictSubject(MenuBarContract.self)]) { s in
                 let path = State(wrappedValue: [Int]())
-                let stackAim = Aim(NavigationStack.self)
+                let stackHandle = Control<NavigationStack>()
                 s.start {
                     NavigationStack(path.projectedValue) {
                         Text("Home")
@@ -85,9 +85,9 @@
                         .id(MenuIdentity(value: "file", words: "outer file"))
                     }
                     .id(MenuIdentity(value: "stack", words: "stack"))
-                    .aim(stackAim)
+                    .control(stackHandle)
                 }
-                s.expect(try s.element(stackAim).type, NavigationStackContract.nodeType)
+                s.expect(try s.element(stackHandle).type, NavigationStackContract.nodeType)
                 let window = try s.element(ofType: WindowContract.nodeType)
                 try s.settle { try s.menu(of: window) == "File[New;!Save]" }
                 s.expect(try s.menu(of: window), "File[New;!Save]", "the stack's on its first page")

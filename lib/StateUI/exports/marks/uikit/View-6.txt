@@ -1,4 +1,4 @@
-# revision 58.1
+# revision 59.1
 Button.area: ✅
 Button.droppedFileTypes: ✓ dropFiles on Button: the drop interaction's handler told the driver's files, no drag session
 Button.filesDropped: ✓ dropFiles on Button: the drop interaction's handler told the driver's files, no drag session

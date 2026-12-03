@@ -20,7 +20,7 @@ ToolbarButton 6
 ToolbarToggle 3
 ToolbarGroup 10
 TitleView 3
-MenuBar 4
+MenuBar 5
 MenuItem 4
 Window 16
 Scene 4
@@ -47,7 +47,7 @@ Page 10
 PageElement 7
 IconElement 2
 BackgroundElement 7
-View 58
+View 59
 RefreshElement 2
 EnabledElement 7
 VisualElement 37
@@ -79,7 +79,7 @@ AutomationElement 13
 Layout 16
 PaddingElement 7
 MotionLayout 29
-FocusElement 9
+FocusElement 10
 ScrollView 9
 Slider 5
 Switch 4
@@ -88,22 +88,22 @@ Capsule 2
 CheckBox 3
 Ellipse 2
 Grid 2
-Stack 6
+Stack 7
 StackElement 2
-ItemsView 7
+ItemsView 8
 Line 3
-Map 4
+Map 5
 Path 2
 Polygon 3
 ProgressBar 3
 TabView 4
-WebView 5
+WebView 6
 ZStack 3
 Popover 6
 TextualElement 4
 Link 3
 TextAndIconElement 2
-BottomView 7
+BottomView 8
 appkit MotionLayout 2
 gtk MotionLayout 2
 web MotionLayout 2
@@ -152,5 +152,5 @@ StyledElement 5
 SplitView 12
 DividedElement 2
 SplitDivider 4
-SplitWorkspace 10
+SplitWorkspace 11
 uikit ContentModeElement 2

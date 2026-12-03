@@ -87,17 +87,17 @@
                 VerdictSubject(BottomViewContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let tall = State(wrappedValue: 40.0)
-                let aim = Aim(ItemsView<Int>.self)
+                let handle = Control<ItemsView<Int>>()
                 s.start(reducesMotion: true) {
                     Grid {
                         ItemsView(0..<60) { Text("Item \($0)").padding(12) }
-                            .aim(aim)
+                            .control(handle)
                             .id("list")
                     }
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
                     .bottomView {
-                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, alignment: .end) }
+                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await handle.scroll(to: 59, alignment: .end) }
                             .height(tall.wrappedValue)
                             .id("go")
                     }
@@ -117,17 +117,17 @@
             ConformanceCase("aListUnderItsBottomViewBringsItsLastItemClearAboveIt", proves: [
                 VerdictSubject(BottomViewContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let aim = Aim(ItemsView<Int>.self)
+                let handle = Control<ItemsView<Int>>()
                 s.start(reducesMotion: true) {
                     Grid {
                         ItemsView(0..<60) { Text("Item \($0)").padding(12) }
-                            .aim(aim)
+                            .control(handle)
                             .id("list")
                     }
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
                     .bottomView {
-                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, alignment: .end) }
+                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await handle.scroll(to: 59, alignment: .end) }
                             .id("go")
                     }
                 }
@@ -143,13 +143,13 @@
             ConformanceCase("aListThatBecomesThePagesScrollerBringsItsLastItemClearAboveIt", proves: [
                 VerdictSubject(BottomViewContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let aim = Aim(ItemsView<Int>.self)
+                let handle = Control<ItemsView<Int>>()
                 let noted = State(wrappedValue: true)
                 s.start(reducesMotion: true) {
                     Grid {
                         if noted.wrappedValue { Text("Note").id("note") }
                         ItemsView(0..<60) { Text("Item \($0)").padding(12) }
-                            .aim(aim)
+                            .control(handle)
                             .gridRow(1)
                             .id("list")
                     }
@@ -157,7 +157,7 @@
                     .ignoresSafeArea(.all)
                     .pageTitle("Foot")
                     .bottomView {
-                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await aim.scroll(to: 59, alignment: .end) }
+                        Button("To the end").onClicked(policy: .ignoreWhileRunning) { try await handle.scroll(to: 59, alignment: .end) }
                             .id("go")
                     }
                 }

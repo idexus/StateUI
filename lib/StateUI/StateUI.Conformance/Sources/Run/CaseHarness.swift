@@ -81,11 +81,12 @@
         return element
     }
 
-    /// The control an aim identifies, whatever its authored identity's type.
-    /// - Throws: where the aim names no control in the mounted tree.
-    public func element<Target>(_ aim: Aim<Target>) throws -> MountedElement {
-        guard let place = aim.place, let element = tree?.root?.element(at: place) else {
-            throw Missing(id: aim.description)
+    /// The control a handle is pinned on, whatever its authored identity's type.
+    /// - Throws: where the handle is pinned on no control in the mounted tree, or on several.
+    public func element<Target>(_ handle: Control<Target>) throws -> MountedElement {
+        let places = handle.places
+        guard places.count == 1, let element = tree?.root?.element(at: places[0]) else {
+            throw NotOneControl(pins: places.count)
         }
         return element
     }
@@ -502,5 +503,11 @@
     struct Missing: Error, CustomStringConvertible {
         let id: String
         var description: String { "no element has the id \"\(id)\"" }
+    }
+
+    /// A handle that names no one control standing in the tree.
+    struct NotOneControl: Error, CustomStringConvertible {
+        let pins: Int
+        var description: String { "the handle names no one control in the tree: it is pinned on \(pins)" }
     }
 }

@@ -46,12 +46,12 @@
             ConformanceCase("aScriptsAnswerComesBack", proves: [
                 VerdictSubject(WebViewContract.evaluateJavaScript),
             ], needs: [VerdictSubject(WebViewContract.navigated), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let web = Aim(WebView.self)
+                let web = Control<WebView>()
                 let said = Received<String>()
                 let arrived = Received<Bool>()
                 s.start {
                     VStack {
-                        WebView(html: Self.page("First")).aim(web)
+                        WebView(html: Self.page("First")).control(web)
                             .onNavigated { _ in arrived.values.append(true) }.height(200).id("web")
                         Button("Ask").onClicked(policy: .ignoreWhileRunning) { said.values.append(try await web.evaluateJavaScript("1 + 1")) }.id("ask")
                     }
@@ -65,12 +65,12 @@
             ConformanceCase("theAgentItNamesItselfByIsTheTrees", proves: [
                 VerdictSubject(WebViewContract.userAgent), VerdictSubject(WebViewContract.evaluateJavaScript),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let web = Aim(WebView.self)
+                let web = Control<WebView>()
                 let said = Received<String>()
                 let arrived = Received<Bool>()
                 s.start {
                     VStack {
-                        WebView(html: Self.page("First")).userAgent("StateUI conformance").aim(web)
+                        WebView(html: Self.page("First")).userAgent("StateUI conformance").control(web)
                             .onNavigated { _ in arrived.values.append(true) }.height(200).id("web")
                         Button("Ask").onClicked(policy: .ignoreWhileRunning) {
                             said.values.append(try await web.evaluateJavaScript("navigator.userAgent"))
@@ -88,13 +88,13 @@
                 VerdictSubject(WebViewContract.canGoBackChanged), VerdictSubject(WebViewContract.canGoForwardChanged),
                 VerdictSubject(WebViewContract.goBack), VerdictSubject(WebViewContract.goForward),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let web = Aim(WebView.self)
+                let web = Control<WebView>()
                 let second = State(wrappedValue: false)
                 let heard = Received<String>()
                 let arrived = Received<Bool>()
                 s.start {
                     VStack {
-                        WebView(html: Self.page(second.wrappedValue ? "Second" : "First")).aim(web)
+                        WebView(html: Self.page(second.wrappedValue ? "Second" : "First")).control(web)
                             .onEvent(WebViewContract.canGoBackChanged) { heard.values.append("back \($0)") }
                             .onEvent(WebViewContract.canGoForwardChanged) { heard.values.append("forward \($0)") }
                             .onNavigated { _ in arrived.values.append(true) }
@@ -129,12 +129,12 @@
             ConformanceCase("aPageLoadedAgainIsHeard", proves: [
                 VerdictSubject(WebViewContract.reload), VerdictSubject(WebViewContract.navigating),
             ], needs: [VerdictSubject(WebViewContract.navigated), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let web = Aim(WebView.self)
+                let web = Control<WebView>()
                 let heard = Received<WebNavigationKind>()
                 let arrived = Received<Bool>()
                 s.start {
                     VStack {
-                        WebView(html: Self.page("First")).aim(web)
+                        WebView(html: Self.page("First")).control(web)
                             .onNavigating { heard.values.append($0.kind) }
                             .onNavigated { _ in arrived.values.append(true) }.height(200).id("web")
                         Button("Reload").onClicked(policy: .ignoreWhileRunning) { try await web.reload() }.id("reload")
@@ -152,7 +152,7 @@
             ], needs: [
                 VerdictSubject(WebViewContract.navigated), VerdictSubject(WebViewContract.evaluateJavaScript), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             ]) { s in
-                let web = Aim(WebView.self)
+                let web = Control<WebView>()
                 let second = State(wrappedValue: false)
                 let arrived = Received<Bool>()
                 let said = Received<String>()
@@ -161,7 +161,7 @@
                         WebView(
                             html: Self.page(second.wrappedValue ? "Current" : "Previous"),
                             baseAddress: second.wrappedValue ? "https://stateui.invalid/" : nil)
-                            .aim(web).onNavigated { result in
+                            .control(web).onNavigated { result in
                                 if result.result == .success { arrived.values.append(true) }
                             }.height(200).id("web")
                         Button("Replace and reload").onClicked(policy: .ignoreWhileRunning) {
@@ -188,7 +188,7 @@
                 VerdictSubject(WebViewContract.navigating), VerdictSubject(WebViewContract.navigated),
             ], needs: [VerdictSubject(WebViewContract.source), VerdictSubject(WebViewContract.evaluateJavaScript), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 for step in [WebNavigationKind.back, .forward, .reload] {
-                    let web = Aim(WebView.self)
+                    let web = Control<WebView>()
                     let given = State(wrappedValue: false)
                     let began = Received<WebNavigationKind>()
                     let arrived = Received<WebNavigationKind>()
@@ -196,7 +196,7 @@
                     s.start {
                         VStack {
                             (given.wrappedValue ? WebView(html: Self.page("New page")) : WebView())
-                                .aim(web).onNavigating { began.values.append($0.kind) }
+                                .control(web).onNavigating { began.values.append($0.kind) }
                                 .onNavigated { result in
                                     if result.result == .success { arrived.values.append(result.kind) }
                                 }.height(200).id("web")
@@ -241,13 +241,13 @@
                 VerdictSubject(WebViewContract.navigated), VerdictSubject(WebViewContract.evaluateJavaScript),
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             ]) { s in
-                let web = Aim(WebView.self)
+                let web = Control<WebView>()
                 let given = State(wrappedValue: true)
                 let arrived = Received<Bool>()
                 let said = Received<String>()
                 s.start {
                     VStack {
-                        (given.wrappedValue ? WebView(html: Self.page("First")) : WebView()).aim(web)
+                        (given.wrappedValue ? WebView(html: Self.page("First")) : WebView()).control(web)
                             .onNavigated { _ in arrived.values.append(true) }.height(200).id("web")
                         Button("Change").onClicked(policy: .ignoreWhileRunning) {
                             said.values.append(try await web.evaluateJavaScript("document.body.innerText = 'Changed'"))

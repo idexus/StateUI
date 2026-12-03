@@ -1,4 +1,4 @@
-# revision 58.3
+# revision 59.3
 Button.panTouchCount: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Button.panUpdated: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Button.transitionID: ✅

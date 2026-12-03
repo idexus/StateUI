@@ -67,7 +67,7 @@ extension StackFamily {
             ]) { s in
                 let order = State(wrappedValue: ["a", "b", "c"])
                 let typed = Dictionary(uniqueKeysWithValues: order.wrappedValue.map { ($0, State(wrappedValue: "")) })
-                let aim = FocusAim()
+                let handle = FocusHandle()
                 let heard = Received<Bool>()
                 let took = Received<Bool>()
                 let tops = Received<(name: String, top: Double)>()
@@ -76,7 +76,7 @@ extension StackFamily {
                         VStack {
                             ForEach(order.wrappedValue) { name in
                                 if name == "a" {
-                                    ViewDressing.aimed(TextField(typed[name]!.projectedValue).placeholder(name), by: aim)
+                                    ViewDressing.wearing(TextField(typed[name]!.projectedValue).placeholder(name), handle)
                                         .onEvent(FocusElementContract.isFocusedChanged) { heard.values.append($0) }
                                         .onEvent(ViewContract.layoutFrameChanged) { tops.values.append((name, $0[1])) }
                                         .id(name)
@@ -87,7 +87,7 @@ extension StackFamily {
                                 }
                             }
                         }
-                        Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await aim.focus()) }
+                        Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }
                             .id("focus")
                         Button("Rotate").onClicked {
                             order.wrappedValue = Array(order.wrappedValue.dropFirst()) + [order.wrappedValue[0]]

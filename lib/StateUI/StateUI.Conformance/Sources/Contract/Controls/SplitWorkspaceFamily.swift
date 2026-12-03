@@ -206,20 +206,20 @@ extension SplitWorkspaceFamily {
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(FocusElementContract.focus, on: "TextField"),
         ]) { s in
             let layout = State(wrappedValue: SplitLayout<WorkspaceSpecimen>(.columns(.group([.one]), .group([.two]))))
-            let aims: [WorkspaceSpecimen: FocusAim] = [.one: FocusAim(), .two: FocusAim()]
+            let handles: [WorkspaceSpecimen: FocusHandle] = [.one: FocusHandle(), .two: FocusHandle()]
             let typed: [WorkspaceSpecimen: State<String>] = [.one: State(wrappedValue: ""), .two: State(wrappedValue: "")]
             s.start {
                 VStack {
                     SplitWorkspace(layout.projectedValue) { tab in
                         SplitTab(tab.item.rawValue) {
-                            ViewDressing.aimed(TextField(typed[tab.item]!.projectedValue).placeholder(tab.item.rawValue),
-                                               by: aims[tab.item]!)
+                            ViewDressing.wearing(TextField(typed[tab.item]!.projectedValue).placeholder(tab.item.rawValue),
+                                                 handles[tab.item]!)
                         }
                     }
                     .width(316).height(200)
                     // A button a step, so no run still waiting on its act keeps the next press out.
                     ForEach([("two", WorkspaceSpecimen.two), ("one", .one), ("again", .two)], id: \.0) { step in
-                        Button("Focus \(step.0)").onClicked(policy: .ignoreWhileRunning) { _ = try await aims[step.1]!.focus() }
+                        Button("Focus \(step.0)").onClicked(policy: .ignoreWhileRunning) { _ = try await handles[step.1]!.focus() }
                             .id(step.0)
                     }
                 }

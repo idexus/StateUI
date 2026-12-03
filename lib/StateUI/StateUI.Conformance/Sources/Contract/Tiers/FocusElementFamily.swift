@@ -22,16 +22,16 @@
             VerdictSubject(FocusElementContract.focus, on: element), VerdictSubject(FocusElementContract.unfocus, on: element),
             VerdictSubject(FocusElementContract.isFocusedChanged, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-            let aim = FocusAim()
+            let handle = FocusHandle()
             let heard = Received<Bool>()
             let took = Received<Bool>()
             s.start {
                 VStack {
-                    ViewDressing.aimed(Specimens.view(element, [
+                    ViewDressing.wearing(Specimens.view(element, [
                         Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
-                    ]), by: aim)
-                    Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await aim.focus()) }.id("focus")
-                    Button("Unfocus").onClicked(policy: .ignoreWhileRunning) { try await aim.unfocus() }.id("unfocus")
+                    ]), handle)
+                    Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }.id("focus")
+                    Button("Unfocus").onClicked(policy: .ignoreWhileRunning) { try await handle.unfocus() }.id("unfocus")
                 }
             }
             let view = try s.element("specimen")
@@ -70,7 +70,7 @@
             VerdictSubject(FocusElementContract.focus, on: TextFieldContract.name),
             VerdictSubject(VisualElementContract.isVisible, on: byItsHolder ? "VStack" : TextFieldContract.name),
         ]) { s in
-            let aim = FocusAim()
+            let handle = FocusHandle()
             let heard = Received<Bool>()
             let took = Received<Bool>()
             let shown = State(wrappedValue: true)
@@ -78,13 +78,13 @@
             s.start(reducesMotion: true) {
                 VStack {
                     VStack {
-                        ViewDressing.aimed(Specimens.view(TextFieldContract.name, [
+                        ViewDressing.wearing(Specimens.view(TextFieldContract.name, [
                             Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
-                        ]), by: aim)
+                        ]), handle)
                         .isVisible(byItsHolder || shown.wrappedValue)
                     }
                     .isVisible(!byItsHolder || shown.wrappedValue)
-                    Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await aim.focus()) }.id("focus")
+                    Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }.id("focus")
                 }
             }
             let view = try s.element("specimen")
