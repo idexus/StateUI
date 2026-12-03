@@ -115,6 +115,53 @@ final class UIKitButtonLookTests: XCTestCase {
         XCTAssertEqual(Self.ink(of: buttons[3]), [255, 0, 0], "a sized picture in its own colors")
     }
 
+    /// A platform icon in a square of a written size shows as large in a button as in an image of that size.
+    func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Button("Info").icon(.platform(.info)).showsText(false).iconSize(14)
+                Image(.platform(.info)).width(14).height(14)
+            }
+            .horizontalAlignment(.start)
+            .verticalAlignment(.start)
+        }
+        defer { host.finish() }
+        host.layOut()
+        let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
+        let image = try XCTUnwrap(host.views(UIKitImageView.self).first)
+
+        let (inButton, inImage) = (Self.inkExtent(of: button), Self.inkExtent(of: image))
+        XCTAssertEqual(inButton.width, inImage.width, accuracy: 1, "button \(inButton), image \(inImage)")
+        XCTAssertEqual(inButton.height, inImage.height, accuracy: 1, "button \(inButton), image \(inImage)")
+        XCTAssertGreaterThan(inImage.width, 10, "the probe reads the glyph")
+    }
+
+    /// The size, in points, of the box holding every pixel `view` draws.
+    private static func inkExtent(of view: UIView) -> CGSize {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { _ in
+            _ = view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
+        }
+        guard let cgImage = image.cgImage else { return .zero }
+        let (width, height) = (cgImage.width, cgImage.height)
+        var bytes = [UInt8](repeating: 0, count: width * height * 4)
+        guard let context = CGContext(
+            data: &bytes, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return .zero }
+        context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+        var (left, right, top, bottom) = (width, -1, height, -1)
+        for y in 0..<height {
+            for x in 0..<width where bytes[(y * width + x) * 4 + 3] > 127 {
+                (left, right, top, bottom) = (min(left, x), max(right, x), min(top, y), max(bottom, y))
+            }
+        }
+        guard right >= left else { return .zero }
+        return CGSize(width: Double(right - left + 1) / 3, height: Double(bottom - top + 1) / 3)
+    }
+
     /// The color most of a button's opaque pixels are drawn in, as the screen shows it: its picture where it shows
     /// nothing else.
     private static func ink(of button: UIView) -> [UInt8] {
