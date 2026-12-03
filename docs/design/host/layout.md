@@ -303,6 +303,23 @@ back and an accepted one never steps back on its way. Cancellation
 restores the committed allocation. The renderer remembers adjustments by pane
 identity and axis. Programmatic placement uses the layout's regular motion.
 
+### A split view's layout kept
+
+What the renderer remembers is a `SplitViewLayout`, the one a split is lent or
+its own (`SplitSizeRecord`): one road. A panel is named in it by its key - its
+`.id`'s own text or whole number, or the raw value of the case it is, else its
+place among the panels (`SplitPanelKey`) - never by a hash, which a process
+seeds anew, so text another launch wrote names the same panels. The layout is
+read for the panels standing now: a size whose panel is gone, or declared
+otherwise along the split's axis, is not shown, and an axis's share left at
+its end only while every panel it sized stands so. A render writes nothing
+into the layout - a lent one is the application's state - so a size that fits
+no panel now stays until the user's next completed resize of that axis, which
+writes the axis anew and drops the other axis's sizes of panels no longer
+standing; it is written as the user's (`WriteOrigin.user`). The split's
+description reads the layout, so the split alone is its reader: a resize
+rebuilds no body that only lends it.
+
 The visible divider occupies the declared thickness. `SplitDividerInfo`
 derives its wider hit area within the neighboring slots and the rectangle of
 the native rule. A custom decoration is centered, clipped and hidden from

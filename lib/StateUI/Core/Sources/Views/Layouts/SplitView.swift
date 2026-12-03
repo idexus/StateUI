@@ -27,6 +27,22 @@ public struct SplitView: Layout, DividedElement {
         node.producer = { content().nodes }
     }
 
+    /// A split holding the views the builder describes, showing the sizes `layout` holds and writing into it those
+    /// the user gives - along either axis, the other's kept for when the split turns.
+    ///
+    ///     @State private var split = SplitViewLayout()
+    ///
+    ///     SplitView(.horizontal, $split) {
+    ///         Text("Source").id("source")
+    ///         Text("Preview").id("preview")
+    ///     }
+    public init<Content: Views>(
+        _ orientation: Orientation, _ layout: Binding<SplitViewLayout>, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(orientation, content: content)
+        node.split = SplitDescription(layout: layout)
+    }
+
     /// Supplies the appearance inside each divider. The split retains the divider's input, focus and accessibility.
     ///
     ///     SplitView(.horizontal) { Text("Before"); Text("After") }
@@ -40,6 +56,9 @@ public struct SplitView: Layout, DividedElement {
     public func divider<Content: Views>(
         @ViewBuilder _ appearance: @escaping @MainActor (SplitDividerContext) -> Content
     ) -> Modified {
-        modified { $0.split = SplitDescription(dividerDrawing: { appearance($0).nodes }, arrangement: $0.split?.arrangement) }
+        modified {
+            $0.split = SplitDescription(
+                dividerDrawing: { appearance($0).nodes }, arrangement: $0.split?.arrangement, layout: $0.split?.layout)
+        }
     }
 }

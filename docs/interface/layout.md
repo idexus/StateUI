@@ -352,6 +352,37 @@ than two visible panels there is no divider to move. Each axis keeps its own
 adjustments. An explicit child `.id` associates those adjustments with the
 same panel across insertion and reordering.
 
+The sizes the user gives are a value, `SplitViewLayout`, which a state keeps
+when the split is lent it: `SplitView(.horizontal, $split) { … }` shows the
+sizes the state holds and writes into it each one the user gives, along either
+axis, the other axis's kept for when the split turns. Kept under
+`@State(sceneKey:)` the sizes come back with the window, under
+`@State(persistentKey:)` with the application, written down as text. A panel is
+named in it by its `.id` - text, a whole number, or a case spelled by one - and
+else by its place among the panels, and each size keeps the length the panel
+declared: a panel declared otherwise, or gone, stands at its declared length,
+and the size stays in the layout until the user next sizes that axis. Text that
+is no layout leaves the one declared, and `SplitViewLayout()` - every panel at
+its declared length - puts the sizes back.
+
+```swift
+extension SceneKey where Value == SplitViewLayout {
+    static var reviewSplit: Self { Self("reviewSplit") }
+}
+
+struct Review: View {
+    @State(sceneKey: .reviewSplit) private var split = SplitViewLayout()
+
+    var body: some View {
+        SplitView(.horizontal, $split) {
+            Text("Source").id("source")
+            Text("Preview").id("preview")
+        }
+        .toolbar { ToolbarButton("Reset sizes").onClicked { split = SplitViewLayout() } }
+    }
+}
+```
+
 A fixed slot keeps its declared length even when its child needs more room.
 The child scrolls within that slot. When the sum of the panels' minima and
 the dividers exceeds the available room, the split itself scrolls. Inside a

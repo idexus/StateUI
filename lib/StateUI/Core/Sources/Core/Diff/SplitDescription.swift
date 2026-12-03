@@ -12,12 +12,15 @@ final class SplitDescription {
     let arrangement: (@MainActor ((SplitPlace) -> ElementID?) -> (SplitWorkspaceArrangement, SplitWorkspacePreview?))?
     /// A workspace's dividers, each its place and the direction it runs, which the differ lays after its children.
     let workspaceDividers: [(place: SplitPlace, direction: Orientation)]
+    /// The layout a split view is lent, which it shows and the user's sizes are written into; nil for its own.
+    let layout: Binding<SplitViewLayout>?
 
     init(dividerDrawing: (@MainActor (SplitDividerContext) -> [Node])? = nil,
          arrangement: (@MainActor ((SplitPlace) -> ElementID?) -> (SplitWorkspaceArrangement, SplitWorkspacePreview?))? = nil,
-         workspaceDividers: [(place: SplitPlace, direction: Orientation)] = []) {
+         workspaceDividers: [(place: SplitPlace, direction: Orientation)] = [], layout: Binding<SplitViewLayout>? = nil) {
         self.dividerDrawing = dividerDrawing
         self.arrangement = arrangement
         self.workspaceDividers = workspaceDividers
+        self.layout = layout
     }
 }
