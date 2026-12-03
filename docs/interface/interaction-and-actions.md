@@ -530,40 +530,9 @@ on. Two fields may show one text, each with a handle of its own - the text is sh
 and `.control(...)` are used together, because they answer different questions: identity says which element
 continues, the handle says where a call goes.
 
-## Aims and control methods
-
-An `Aim<Target>` identifies one rendered control for a method call. It is not
-state and does not participate in tree identity:
-
-```swift
-struct FocusForm: View {
-    @Aim(TextField.self) private var field
-    @State private var text = ""
-
-    var body: some View {
-        VStack {
-            TextField($text).aim(field)
-            Button("Edit").onClicked(policy: .ignoreWhileRunning) { try await field.focus() }
-            Button("Done").onClicked(policy: .ignoreWhileRunning) { try await field.unfocus() }
-        }
-    }
-}
-```
-
-The differ fills the aim with the element identity after the view has rendered.
-One aim names one view. Calling through an aim that reached no view, was placed
-on two views, or refers to a view that has left fails explicitly.
-
-The type parameter limits methods to the controls that support them. `focus()`
-and `unfocus()` exist on the aim of a control that takes the focus - a field, a
-button, a list - never on a text or a stack, which cannot; specialized surfaces
-add methods such as history navigation or map movement. `.id(...)` and `.aim(...)` can be used
-together because they answer different questions: identity says which element
-continues, while the aim says where an action goes.
-
 `window.hideOnScreenKeyboard()` dismisses whichever text input in the window
 owns the on-screen keyboard when the application does not hold that control's
-aim.
+handle.
 
 ## Dialogs
 
@@ -835,8 +804,8 @@ Both halves are always needed: a declaration alone reaches nothing, and a host
 refuses by name an act nobody registered.
 
 Each host registers the performer in its head, in Swift, typed by the same
-contract the call is written against. An act aimed at a control names that
-control at argument 0, and the host turns the identity back into the view its
+contract the call is written against. An act called through a handle names its
+control at argument 0, and the host turns that back into the view its
 registration made - so the performer is handed the view itself. The Gallery's
 heads register both kinds: [AppKit](../hosts/appkit.md#an-act),
 [UIKit](../hosts/uikit.md#an-act), [Android](../hosts/android.md#an-act),

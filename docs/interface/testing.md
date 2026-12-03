@@ -38,8 +38,7 @@ A test target depends on the `StateUITesting` product of
 
 `window.element("counter.add")` finds the view whose `accessibilityIdentifier`
 is that name, a `TestElement`; `window.element(page.name)` finds the view a
-handle the page keeps - a `Control` - is pinned on, or the one a page's `@Aim`
-is put on. A view is found again each time it is used, so it
+handle the page keeps - a `Control` - is pinned on. A view is found again each time it is used, so it
 stays the same view while the page builds again. Finding no view, or two,
 fails and names the view. One window stands at a time: a new one closes the
 last, whose views are found no more.

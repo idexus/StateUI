@@ -48,9 +48,10 @@ them, which belong to the application: `ApplicationContract` is one, and no
 element lists one among the tiers it wears. An application declares one
 exactly as the library declares its contracts: its acts are called with `application.call`,
 which awaits the answer as the declared types, or with `application.tell`, which
-does not wait; its events are heard with `HostEvents.on`. None of them aims
-at a control.
+does not wait; its events are heard with `HostEvents.on`. None of them names
+a control.
 
 An act of an element's own, such as `focus` or a web view's `goBack`, is
-called through the element's aim instead: `Aim.call` puts the aimed element
-first, and the act reaches whatever wears the contract declaring it.
+called through the element's handle instead: `Control.call` puts the element
+the handle is pinned on first, and refuses an act no contract that element
+wears declares (`StateUIError.notAnAct`).

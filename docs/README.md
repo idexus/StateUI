@@ -30,7 +30,7 @@ matrix, the control dictionary and the design notes beside them.
   once, the launches, the suites, deploying, the conformance marks and project
   groups.
 - [Glossary](design/glossary.md) maps StateUI's own words - kept, worn,
-  honors, channel, aim - to the common term for each; keep it open beside
+  honors, channel, handle - to the common term for each; keep it open beside
   the rest.
 
 ## Concepts
@@ -73,7 +73,7 @@ matrix, the control dictionary and the design notes beside them.
 - [Styles and drawing](interface/styles-and-drawing.md) covers style
   resolution, themes, control states, images, brushes, shapes, and `Canvas`.
 - [Interaction and actions](interface/interaction-and-actions.md) covers
-  gestures, accessibility, `@Aim`, dialogs, and host actions.
+  gestures, accessibility, a control's handle, dialogs, and host actions.
 - [Composition and identity](interface/composition-and-identity.md) covers
   composed views, builders, identity, lifetime reactions, frame reports, and
   render diagnostics.
@@ -82,7 +82,7 @@ matrix, the control dictionary and the design notes beside them.
   the library's own controls are written with.
 - [Testing an application](interface/testing.md) shows a page in a test
   window and uses it as its user does: views found by their identifier or
-  aim, acts, and reads of contract members.
+  handle, acts, and reads of contract members.
 - [Concurrency](interface/concurrency.md) defines handler isolation on
   `MainActor`, what an awaiting handler does when its event comes again
   (`GatePolicy`, `Gate`, `Task(gate:)`), a run superseded, posting to state from other threads,

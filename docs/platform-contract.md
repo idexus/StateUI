@@ -331,8 +331,8 @@ say what each host supplies.
 An act is what the application asks a host to do rather than describes: ask
 the user a question or for a file, launch an address, read the clock or a
 zone's offset, keep a value, take a web view back or move a map. An act of the
-application's contract aims at nothing; an element's act aims at one element
-of its kind. Calendar values are
+application's contract names no element; an element's act is called through a
+handle, on the one element it is pinned on. Calendar values are
 portable StateUI values; reading the clock or a zone's offset is a host act
 because the host owns the clock and the zone database - `currentTime` is
 `application.clock.now()` and `.today()`, and `utcOffset` is

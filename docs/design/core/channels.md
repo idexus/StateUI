@@ -428,7 +428,7 @@ waits on one already answered. A waiter the application's end takes hears
 
 `MotionRun` answers for one state's movement. A write often starts more
 than one - a panel's opacity, its children's - and what an author waits for
-is all of it. `Control.presentationChange(_:)` - an aim's alike - runs the
+is all of it. `Control.presentationChange(_:)` runs the
 writes and answers a `PresentationChange`: what those writes start under the
 view the handle is pinned on is what it watches.
 
@@ -437,10 +437,10 @@ view the handle is pinned on is what it watches.
                              the writes run, at once
                              two waiters are booked, and a record queued for the next render
   the next render            carries the record beside its patch (`HostRender.changes`):
-                             where the aimed view stands, and the two waiters
+                             where the handle's view stands, and the two waiters
   the host                   answers the first once the patch is applied   -> applied()
                              answers the second once every movement that patch started
-                             under the aimed view has ended                -> settled()
+                             under the handle's view has ended             -> settled()
 ```
 
 The record names a place, and the host opens the change on the view standing
@@ -458,15 +458,15 @@ A state a host carries moves by its channel, which belongs to no one view.
 So the change notes which such states its writes sent somewhere - the board
 records each as the write lands (`CycleBoard.recording`), a change made
 inside another's writes noting for both - and the record names them
-(`HostPresentationChange.states`); the host knows which of them the aimed
+(`HostPresentationChange.states`); the host knows which of them the handle's
 view shows.
 
 ```text
   applied()   .applied            a host took the writes
-              .notPresented       nothing shows the aimed view; the writes stand
+              .notPresented       nothing shows the handle's view; the writes stand
   settled()   .settled            every movement rested where the change sent it - or it started none
               .interrupted(why)   at least one did not: each reason once, in the order declared
-              .notPresented       nothing shows the aimed view
+              .notPresented       nothing shows the handle's view
 ```
 
 The two answers are `Reply`s to booked waiters, as a movement's end is

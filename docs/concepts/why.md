@@ -244,12 +244,12 @@ leaves no state worth holding between the asking and the answer. A sheet or a
 popover the user works in is a page, and so is state
 ([Dialogs](../interface/interaction-and-actions.md#dialogs)).
 
-## A control's method goes through an aim
+## A control's method goes through a handle
 
 An action on one control - focusing a field, scrolling a list to an item,
-moving a map - goes through an `@Aim`, which identifies the control the tree
-rendered ([Aims and control methods](../interface/interaction-and-actions.md#aims-and-control-methods)).
-An aim is not state and holds no control.
+moving a map - goes through a `Control`, a handle kept in a state and pinned on the control the tree
+rendered ([A handle on a control](../interface/interaction-and-actions.md#a-handle-on-a-control)).
+A handle names the view it is pinned on and holds no control.
 
 **Deliberately rejected:** references to native controls in application code.
 A host makes, reuses and lets go of its controls; an application holding one

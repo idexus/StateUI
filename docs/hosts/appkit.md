@@ -280,7 +280,7 @@ StateUIActs.add(GalleryContract.batteryLevel) {
 ```
 
 An act AIMED at one of the application's own elements takes the view instead:
-the aim puts the element's identity in argument 0, and this host turns it back
+its handle puts the element's place in argument 0, and this host turns it back
 into the view its registration made.
 
 ```swift listing appkit.md.aimedAct
@@ -297,7 +297,7 @@ StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
 - **Its values.** The arguments and the answer are the act's own types. A call
   carrying anything else fails with the reason rather than running on a guess.
 - **Failure.** A thrown error fails the act: the awaiting Swift handler throws
-  `StateUIError.notPerformed` with the reason. An aim at nothing, or at an element no longer
+  `StateUIError.notPerformed` with the reason. An act naming no element, or one no longer
   on screen, fails the same way.
 - **Scope.** An act nobody registered fails with that reason, named.
 

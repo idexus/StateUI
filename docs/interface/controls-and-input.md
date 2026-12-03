@@ -31,7 +31,7 @@ modifier appears only on controls for which the semantic capability is honest.
 
 Common view modifiers are grouped by meaning:
 
-- identity and aiming;
+- identity and a control's handle;
 - visibility, enabled state, opacity, and hit testing;
 - size, margin, alignment, clipping, and drawing order;
 - planar transform;
@@ -365,8 +365,8 @@ VStack {
 ```
 
 Focus is not a Boolean command hidden in the description. When state needs to
-observe it, use the `isFocused` feed. When an action needs to move it, use an
-`@Aim`; see [Interaction and actions](interaction-and-actions.md). Where the
+observe it, use the `isFocused` feed. When an action needs to move it, use the
+field's handle; see [A handle on a control](interaction-and-actions.md#a-handle-on-a-control). Where the
 field holding the keyboard is not known - a Done button above a form of
 several fields - `window.hideOnScreenKeyboard()` takes the focus off whatever
 has it in the window. It answers a `Bool`: `true` when something was focused
@@ -683,11 +683,11 @@ Android holds at most 2 MB: give a larger document an address beside it.
 The web content scrolls itself, so give it room of its own - a Grid row, or a
 page without a scroller - rather than a place inside a ScrollView.
 
-What the view is told to do is an act called through its aim; whether there
+What the view is told to do is an act called through its handle; whether there
 is a page behind and ahead arrives in a binding:
 
 ```swift
-@Aim(WebView.self) var browser
+@State var browser = Control<WebView>()
 @State var canGoBack = false
 @State var title = ""
 
@@ -703,7 +703,7 @@ Grid {
     }
     WebView("https://example.com")
         .canGoBack(into: $canGoBack)
-        .aim(browser)
+        .control(browser)
         .gridRow(1)
 }
 .rows(.automatic, .fill)
@@ -789,10 +789,10 @@ its open callout where it stood; without one a marker is matched by its position
 The user pans and zooms the map as the platform lets them, and
 `isScrollEnabled` and `isZoomEnabled` say whether they may. The region in the
 initializer is where the map opens; moving it later is an act through its
-aim, which slides the map there:
+handle, which slides the map there:
 
 ```swift
-@Aim(Map.self) var map
+@State var map = Control<Map>()
 
 Button("Kraków")
     .onClicked(policy: .cancelPrevious) {
@@ -822,7 +822,7 @@ struct Contact: Hashable {
 
 struct ContactsPage: View {
     @State private var selected: String?
-    @Aim(ItemsView<String>.self) private var list
+    @State private var list = Control<ItemsView<String>>()
 
     let contacts: [Contact]
 
@@ -837,7 +837,7 @@ struct ContactsPage: View {
             }
             .selection($selected)
             .onItemActivated { name in selected = name }
-            .aim(list)
+            .control(list)
             .gridRow(0)
 
             if let first = contacts.first {
@@ -860,8 +860,8 @@ user may select - an optional for one, a `Set` for many - and the user's
 selection lands on it, while a value the application writes is shown and
 reported to nobody. `.onSelectionChanged` hears the user's selection after the
 write, and its handler reads it from the state. `.onItemActivated` hears an item opened: a tap on a
-phone, a double-click or Return on a desktop. An aim at the list,
-`Aim<ItemsView<ID>>`, scrolls it to an item by an identity of the list's
+phone, a double-click or Return on a desktop. The list's handle,
+`Control<ItemsView<ID>>`, scrolls it to an item by an identity of the list's
 own type.
 
 `.itemsLayout` lays the items `.list(spacing:)` one under another,

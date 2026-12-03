@@ -260,7 +260,7 @@ StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
 ```
 
 A performer runs on the main thread, takes the act's own types and answers
-its own. A thrown error, an aim at nothing, and an act nobody registered each
+its own. A thrown error, an act naming no element, and an act nobody registered each
 fail the call with the reason, named. The Swift half is under
 [Host-extension actions](../interface/interaction-and-actions.md#host-extension-actions).
 

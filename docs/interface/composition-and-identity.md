@@ -88,7 +88,7 @@ input:
 | value conforming to `Equatable` | value equality |
 | ordinary class | object identity |
 | `@Binding` | the state's storage being borrowed and the part of it lent - the whole, a field, a position - not its current value |
-| owned `@State` or `@Aim` | the adopted storage box |
+| owned `@State` | the adopted storage box |
 | `@Environment` | the resolved object |
 | opaque closure or value | not comparable, so the view rebuilds |
 
@@ -116,7 +116,7 @@ StateUI resolves identity in this order:
 An explicit id must be unique among siblings and stable while the element means
 the same thing. It is compared as its value: two identities that describe
 themselves alike are two elements, and one id written under two parents is
-two elements, each with its own aim and automation handle. Identify a
+two elements, each with its own handle and automation identifier. Identify a
 class instance by a stable property it owns rather than by the class value
 itself. Siblings sharing one identity are said once, naming which it is.
 
@@ -134,7 +134,7 @@ struct FileRow: View {
 ```
 
 `.id` is internal tree identity. `.accessibilityIdentifier` is a stable external handle
-for platform automation. `.aim` lets an action reach a current element. These
+for platform automation. `.control` pins the handle an action reaches the element through. These
 three names solve different problems and do not replace one another.
 
 ## Builders and conditional identity

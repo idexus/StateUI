@@ -668,7 +668,7 @@ platform's native presentation for the pages views present
 
 Page content remains compositional. An image behind content is an `Image` in
 the page tree, safe-area participation is a layout property, and input is
-released explicitly with `Aim.unfocus()` or `window.hideOnScreenKeyboard()`. A custom title,
+released explicitly with a handle's `unfocus()` or `window.hideOnScreenKeyboard()`. A custom title,
 including an image, belongs in `.titleView { }`; bar foreground color
 belongs to the containing page arrangement.
 

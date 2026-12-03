@@ -227,7 +227,7 @@ the change. So the channels tell every run's birth and end
 (`StateChannels.watching`), a group opening takes the runs of its states
 born since the render before, and one born later - a channel the render
 itself attached - is taken within the group's window. A state shown by no
-view under the aimed one is no part of the change, whoever wrote it.
+view under the handle's is no part of the change, whoever wrote it.
 
 A state that runs a layout's program moves more than itself: the views the
 program places may travel on after the state arrived
@@ -244,7 +244,7 @@ so new animations never prolong an old wait. A movement running since
 before a change opened is no member of it.
 
 The trap is finding the view after the patch. A change may remove the very
-view it aims at; the group holds its mount from before.
+view it names; the group holds its mount from before.
 
 ## What travels
 

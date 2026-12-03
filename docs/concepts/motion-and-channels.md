@@ -795,15 +795,15 @@ goes by its own `.transition(_:)`.
 ## A change and what it started
 
 One write often moves several things - a panel fades, the lines in it fade
-with it. `presentationChange` on a view's aim runs the writes and answers a
-`PresentationChange` to await: what those writes start under the aimed view
+with it. `presentationChange` on a view's handle runs the writes and answers a
+`PresentationChange` to await: what those writes start under that view
 is what it watches.
 
 ```swift
 struct Notice: View {
     @State private var shown = true
     @State private var said = "shown"
-    @Aim(Stack.self) private var panel
+    @State private var panel = Control<Stack>()
 
     var body: some View {
         VStack {
@@ -812,7 +812,7 @@ struct Notice: View {
             }
             .opacity(shown ? 1 : 0)
             .motionLaw(.eased(.milliseconds(300)))
-            .aim(panel)
+            .control(panel)
 
             Button("Hide").onClicked(policy: .ignoreWhileRunning) {
                 let hiding = try panel.presentationChange { shown = false }
@@ -840,18 +840,18 @@ until every movement they started has ended and answers a
 | `settled()` is `.interrupted([.detached])` | a view it moved left first |
 | `settled()` is `.interrupted([.unsupported])` | a view the writes dropped declares an exit that is not drawn where it stood: it went at once |
 | `settled()` is `.interrupted([.limited])` | a view's exit was cut short: too many leaving at once, or one leaving for longer than two seconds |
-| either is `.notPresented` | nothing shows the aimed view; the writes stand |
+| either is `.notPresented` | nothing shows the handle's view; the writes stand |
 
 A change watches the properties its writes move under a view's own
 `.motionLaw(_:)`, the places a layout carries its views to, the entry of a
-view the writes bring and the exit of one they drop - on the aimed view and
+view the writes bring and the exit of one they drop - on the handle's view and
 every view in it - and the states its writes send somewhere, where the
-aimed view or a view in it shows them. A motion layout such a state runs is
+handle's view or a view in it shows them. A motion layout such a state runs is
 waited for until it rests, its views at their places. It stops
 nothing and owns nothing: a movement started later is no part of it, so a
 new animation never prolongs an old wait, and a task cancelled while it
-waits stops waiting while the movements go on. An aim that reached no view
-throws before the writes are run.
+waits stops waiting while the movements go on. A handle on no view, or on
+several, throws before the writes are run.
 
 ## An engine that samples
 

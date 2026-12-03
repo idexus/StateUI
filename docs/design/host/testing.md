@@ -194,7 +194,7 @@ A window stands on a driver: with no toolkit the window's own, on a host its
 conformance driver, which acts on the toolkit's controls and reads them back.
 Each host's suite walks a window through its driver (`TestWindowWalk`) - a
 click counted, words typed and a switch turned reaching their states, a view
-found by its aim - so a test reads alike on every host and with no toolkit. A
+found by its handle - so a test reads alike on every host and with no toolkit. A
 host's suite runs its tests in its own loop, on its UI thread, so the walk
 acts and settles there: the driver's steps turn the host's loop, and the
 work an act began runs in them.

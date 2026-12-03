@@ -47,7 +47,7 @@ A member is one of three kinds, each carrying the types it holds:
 ```text
   ElementProperty<Owner, Value>          a value the element holds       Value: HostRepresentable
   ElementEvent<Owner, Payload>           a report the element raises     nothing, a value, or a tuple
-  ElementAct<Owner, Arguments, Answer>   a call a host performs          on an aimed element, or none
+  ElementAct<Owner, Arguments, Answer>   a call a host performs          on one element, or none
 ```
 
 A member's name is the name of the static member holding it, and it crosses
@@ -68,7 +68,7 @@ the list is what the dictionary shows and what a host is held to.
       +--> views           Node(contract: TextContract.self)
       |                    setValue(TextContract.maximumLines, 3)       a modifier writes a member
       |                    onEvent(DatePickerContract.dateChanged) {...}  a handler hears it typed
-      |                    Aim.call, application.call, HostEvents.on      acts and application events
+      |                    Control.call, application.call, HostEvents.on  acts and application events
       |
       +--> the differ      PropertyKey.facts, read by name from LibraryContracts:
       |                    whether a change animates, whether a lost value is

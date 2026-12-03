@@ -68,7 +68,7 @@ lib/StateUI/Core/Sources/
   Core/          the machinery
     State/ Carried/ Channel/        @State and posting, carried values, channels, laws
     Cycle/ Render/ Diff/            the board, the renderer, the differ
-    Acts/ Runs/ Scenes/             acts and aims, a handler's runs, the open scenes
+    Acts/ Runs/ Scenes/             acts and handles, a handler's runs, the open scenes
     Contract/ Realization/          what a contract is, what a host realizes
     Threads/ Diagnostics/           the UI thread and its doorbell, the inspection
     Boundary/                       HostBoundary and the values a host reads
@@ -412,12 +412,13 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   throw what a host could not do. *Application.*
   ([An act is a member](../design/core/acts.md#an-act-is-a-member);
   [host-extension actions](../interface/interaction-and-actions.md#host-extension-actions))
-- **`Aim`** is which control an act is aimed at: neither state nor a key.
-  *Application.* ([Aims](../design/core/acts.md#aims);
-  [aims and control methods](../interface/interaction-and-actions.md#aims-and-control-methods))
+- **`Control`** is the handle of one control - kept in a state, pinned with
+  `.control(_:)` - that an act is called through. *Application.*
+  ([A handle on a control](../design/core/acts.md#a-handle-on-a-control);
+  [a handle on a control](../interface/interaction-and-actions.md#a-handle-on-a-control))
 - A window's questions, file dialogs and keyboard (`WindowSession`), the
   application's launches and announcements (`ApplicationSession`) and focus
-  through an aim are the library's own acts. *Application.*
+  through a handle are the library's own acts. *Application.*
   ([A window's acts](../design/core/acts.md#a-windows-acts),
   [Dialogs](../design/core/acts.md#dialogs),
   [focus and the keyboard](../design/core/acts.md#focus-and-the-keyboard))
@@ -664,7 +665,7 @@ never against a stored copy
 | `State/` | `@State`, readers and invalidation, what a state costs (`StateCostTests`), carried state and its cost, a material on it (`MaterialChannelTests`), carried views (`CarriedViewTests`), numbers no type holds (`NumberDecodingTests`), conversions, channels and motion, the cycle and engines, the ticker, kept and model state, the environment, `.onChanged` and lifetime handlers, placed runs, driven patches |
 | `Contracts/` | the contracts and the library's list, closed vocabularies, payloads, the whole contract against every name the library uses, the registry, declarations, realizations, the register and its verdicts, and the rendered dictionary (`ControlDictionaryTests`) |
 | `Pages/` | scenes, windows, pages and their bars, the navigation stack, tabs, the sidebar view, sheets, the environment a host writes, a window's value as text (`JSONTextTests`) |
-| `Acts/` | act calls and their shape, aims, host events |
+| `Acts/` | act calls and their shape, handles, host events |
 | `Views/` | controls, styles and control states, colors and brushes, gestures, the frame reader, the gallery view, the position dots (`PositionDotsTests`), the items view (`ItemsViewTests`), context menus, drawing transforms |
 | `Threading/` | the UI thread's executor and the doorbell, the jobs kept for later (`TimetableTests`), posts, the gates a handler or a task passes through and what a superseded run changes, acts sent from child tasks, no promise the compiler cannot check, every async function on its caller's executor, and the library's four rules: no Foundation, no `DispatchQueue.main` but the one drain, no `Timer` or `RunLoop`, no `strdup` |
 | `Localization/` | language tags, messages and their plural forms, the formats each language writes, a localization's choices |
