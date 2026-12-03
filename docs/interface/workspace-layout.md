@@ -4,7 +4,9 @@
 It is a Swift value. A copy can be edited independently. The application's
 `SplitItem` identifies a resource, such as a file, and supplies its domain.
 An opening has its own `SplitTabID`, so opening the same file twice creates
-two tabs. Moving a tab preserves its ID and its application value.
+two tabs. Moving a tab preserves its ID and its application value. Every
+member, each in use, stands in
+[Split views and workspaces, member by member](split-view-and-workspace-api.md).
 
 ## Declare a tree
 

@@ -65,6 +65,8 @@ matrix, the control dictionary and the design notes beside them.
   frame readings, sizing, and the boundary for StateUI-authored layouts.
 - [Workspace layout values](interface/workspace-layout.md) covers regions, groups,
   opening identity and atomic edits to the split tree.
+- [Split views and workspaces, member by member](interface/split-view-and-workspace-api.md)
+  catalogues every type, modifier, member and event of both, each in use.
 - [Controls and input](interface/controls-and-input.md) explains control
   initializers, modifiers, two-way input, text, selection, focus, and control
   events.
