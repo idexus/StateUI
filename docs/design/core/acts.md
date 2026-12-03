@@ -283,6 +283,19 @@ the first stands - built, carried or skipped. A walk notes each handle it moved 
 stands on several views (`Differ.settleControls`): after the whole walk, so a handle moving from one view to
 another in one render is never counted on both.
 
+## A handle in each window
+
+Every window of an application stands in one tree, so a pin's place begins at the scene and the window and two
+windows showing one page hold two places, however alike the views below them are named. A page's own
+`@State private var editor = Control<TextField>()` is its window's - a window's state is its view's - and an act
+through it reaches that window's field. A handle one model lends every window is worn in each: with two windows
+open it is on several views, and it answers again once one stands.
+
+A window that closes leaves as any element does: its pins are taken off by the elements that wore them, never by a
+name or a place, so nothing the other window wears goes with it. A model that keeps each window's handle is told by
+the view (`.onCreated`, `.onDestroying`) and takes an entry off only where it still holds that very handle, so a
+window's late farewell removes nothing a newer one wrote.
+
 ## An act is for the view its caller saw
 
 A handle's pin names a place, and a place may come to hold another view: under one `.id`, a branch shows another
