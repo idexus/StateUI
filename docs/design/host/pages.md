@@ -346,7 +346,9 @@ declared alone stands bare: StateUI stands it in a group of its own, which
 says so (`ToolbarGroupContract.standsAlone`), and no host reads that from
 the group's size. None behind "more" stands on a capsule. The host draws its
 parts: WinUI's buttons ([a bar's
-buttons](../platforms/winui/pages.md#a-bars-buttons)).
+buttons](../platforms/winui/pages.md#a-bars-buttons)); GTK joins a capsule's
+buttons as libadwaita links buttons, on one rounded ground
+([the chrome](../platforms/gtk/pages.md#the-chrome)).
 
 ## A bar's items in the application's look
 

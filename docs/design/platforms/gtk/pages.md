@@ -47,9 +47,11 @@ is realized:
   ([a page's actions](../../host/pages.md#a-pages-actions)): the
   leading groups at the bar's start, after the sidebar's toggle, the
   trailing ones at its end, each group a box of its own, apart from the
-  next by twice the room between two buttons of a group - a header bar
-  draws no shared background, a setting a `GtkToggleButton` pressed in
-  while on - and the actions placed in overflow behind
+  next by twice the room between two buttons - a group its author declares
+  joined, its buttons libadwaita's linked ones on one rounded ground, each
+  lit alone under the pointer, and a lone item's own bare
+  ([a bar's capsules](../../host/pages.md#a-bars-capsules)); a setting a
+  `GtkToggleButton` pressed in while on - and the actions placed in overflow behind
   the bar's menu at its end, before the main menu, its tooltip - and its
   name to assistive technology - More, as the main menu's is its own. An action with a picture stands on the
   bar as an icon, the way a header bar's buttons stand, its title its

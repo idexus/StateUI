@@ -30,6 +30,9 @@ struct GTKToolbarAction {
     /// More.
     let isLabel: Bool
 
+    /// Whether it stands in a lone item's own group, not one its author declared (`ToolbarGroupContract.standsAlone`).
+    let standsAlone: Bool
+
     /// The action of `item` as its bar's button shows it, read as a menu's entry is (`MenuEntry`).
     init(_ item: MountedElement) {
         let entry = MenuEntry.entry(of: item)
@@ -41,6 +44,7 @@ struct GTKToolbarAction {
         isDestructive = entry.isDestructive
         isOn = item.type == .toolbarToggle ? entry.isOn == true : nil
         isLabel = item.type == .toolbarLabel
+        standsAlone = item.parent?.value(.standsAlone)?.bool == true
         let opening = ButtonMenu.opening(of: item)
         menu = opening == .none ? nil : GTKToolbarMenu(
             opening: opening, showsArrow: ButtonMenu.showsArrow(item), entries: ButtonMenu.entries(of: item),
@@ -56,7 +60,7 @@ struct GTKToolbarAction {
     func draws(like other: GTKToolbarAction) -> Bool {
         title == other.title && icon == other.icon && showsTitle == other.showsTitle && isEnabled == other.isEnabled
             && isDestructive == other.isDestructive && isOn == other.isOn && menu?.said == other.menu?.said
-            && isLabel == other.isLabel
+            && isLabel == other.isLabel && standsAlone == other.standsAlone
     }
 }
 

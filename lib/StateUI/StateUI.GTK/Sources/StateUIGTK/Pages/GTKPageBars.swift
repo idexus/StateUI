@@ -300,8 +300,8 @@ final class GTKPageBars {
     /// The rows of the bar's More menu: its buttons, and the lines between its sections.
     var overflowListForTesting: GTKWidget { overflowList }
 
-    /// The groups of actions as buttons at each edge, a group a box of its own, and the overflow behind a menu at the
-    /// bar's end.
+    /// The groups of actions as buttons at each edge, a group a box of its own (`box(of:)`), and the overflow behind a
+    /// menu at the bar's end.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
     private func showActions(
         leading: [[GTKToolbarAction]], trailing: [[GTKToolbarAction]], overflow: [[GTKToolbarAction]]
@@ -330,7 +330,7 @@ final class GTKPageBars {
         groups = []
         for (edge, edgeGroups) in [(leadingGroups, leading), (trailingGroups, trailing)] {
             for group in edgeGroups {
-                let box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6)!
+                let box = Self.box(of: group)
                 for action in group {
                     // Words stand on the bar as a label; an action as its button.
                     if action.isLabel {
@@ -352,6 +352,17 @@ final class GTKPageBars {
         fittedWidth = nil
         showOverflow()
         fit()
+    }
+
+    /// The box a bar's group stands in: one its author declared joined, its buttons libadwaita's linked ones on one
+    /// rounded ground, each lit alone under the pointer (`CapsulePlace`); a lone item's own bare.
+    /// Design: docs/design/platforms/gtk/pages.md#the-chrome
+    static func box(of group: [GTKToolbarAction]) -> GTKWidget {
+        let joined = CapsulePlace.places(count: group.count, standsAlone: group.first?.standsAlone ?? true)
+            .contains { $0 != .none }
+        let box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, joined ? 0 : 6)!
+        if joined { gtk_widget_add_css_class(box, "linked") }
+        return box
     }
 
     /// The groups that left the bar, then those placed behind More whatever the room, each apart.

@@ -6,4 +6,4 @@ ToolbarGroup.order: ✅
 ToolbarGroup.pane: ✅
 ToolbarGroup.position: ✅
 ToolbarGroup.spacing: – A header bar's buttons stand in libadwaita's own look.
-ToolbarGroup.standsAlone: – A header bar draws its buttons flat: no background stands behind a group.
+ToolbarGroup.standsAlone: ✅

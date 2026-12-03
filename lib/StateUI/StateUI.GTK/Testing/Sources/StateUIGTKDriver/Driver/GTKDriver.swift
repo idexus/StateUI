@@ -308,6 +308,13 @@ final class GTKDriver: HostDriver {
         }
         if element.type == .toolbarLabel, let held = labelHolds(property, element) { return held }
         if [.toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) { return try actionHolds(property, element) }
+        if element.type == .toolbarGroup, property.memberName == "standsAlone" {
+            // A lone item's own stands bare on the bar; a group its author declared, joined.
+            guard let first = element.children.first, let button = try actionButton(of: first),
+                  let box = gtk_widget_get_parent(button.widget)
+            else { throw DriverCannot(reading: property, of: element) }
+            return (gtk_widget_has_css_class(box, "linked") == 0).memberValue
+        }
         if element.type == .window { return try windowHolds(property, element) }
         if element.type == .sheet, property == .background {
             let page = element.children.first

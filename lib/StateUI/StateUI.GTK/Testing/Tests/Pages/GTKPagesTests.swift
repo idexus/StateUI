@@ -207,6 +207,51 @@ final class GTKPagesTests: XCTestCase {
         }
     }
 
+    /// A group its author declares stands joined - one rounded ground, libadwaita's linked buttons, each lit alone
+    /// under the pointer - and a button declared alone stands bare.
+    /// Design: docs/design/platforms/gtk/pages.md#the-chrome
+    func testAGroupsButtonsStandJoined() throws {
+        try onUIThread {
+            let host = GTKRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes")
+                        .toolbar {
+                            ToolbarGroup {
+                                ToolbarButton("Keep")
+                                ToolbarButton("Restore").isEnabled(false)
+                                ToolbarButton("Reset")
+                            }
+                            ToolbarButton("Share")
+                        }
+                        .pageTitle("Notes")
+                } destination: { _ in
+                    Text("Note")
+                }
+            }
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            XCTAssertEqual(bars.buttons.count, 4)
+            guard bars.buttons.count == 4 else { return }
+            let (group, lone) = (gtk_widget_get_parent(bars.buttons[0].widget)!, gtk_widget_get_parent(bars.buttons[3].widget)!)
+
+            XCTAssertEqual(gtk_widget_get_parent(bars.buttons[2].widget), group, "one box")
+            XCTAssertNotEqual(gtk_widget_has_css_class(group, "linked"), 0, "joined")
+            XCTAssertEqual(gtk_box_get_spacing(group.of(GtkBox.self)), 0, "touching")
+            XCTAssertEqual(gtk_widget_has_css_class(lone, "linked"), 0, "bare")
+
+            // One ground under the three: across its middle, and just under its top where two buttons meet - their
+            // corners square there - every point is drawn, none left to the bar; its outer corners stay round.
+            host.layOut()
+            let (width, height) = (Int(gtk_widget_get_width(group)), Double(gtk_widget_get_height(group)))
+            let drawn = { (y: Double, from: Int) in
+                GTKTestHost.pixels(of: group, at: (from..<(width - from)).map { (Double($0), y) }).map { $0 >> 24 }
+            }
+            XCTAssertGreaterThan(width, 60)
+            XCTAssertFalse(drawn(height / 2, 2).contains(0), "one ground across: \(drawn(height / 2, 2))")
+            XCTAssertFalse(drawn(1, 9).contains(0), "square where they meet: \(drawn(1, 9))")
+            XCTAssertEqual(GTKTestHost.pixels(of: group, at: [(0, 0)]).first.map { $0 >> 24 }, 0, "a round outer corner")
+        }
+    }
+
     /// Groups placed behind a bar's More are sections of its menu, a line between two - on the header bar and on
     /// the bar at the page's foot.
     func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {

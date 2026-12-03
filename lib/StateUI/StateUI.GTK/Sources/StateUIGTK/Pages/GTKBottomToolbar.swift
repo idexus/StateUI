@@ -63,7 +63,7 @@ final class GTKBottomToolbar {
         (buttons, labels) = ([], [])
         for (edge, groups) in [(start, next.leading), (end, next.trailing)] {
             for group in groups {
-                let box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6)!
+                let box = GTKPageBars.box(of: group)
                 for action in group {
                     if action.isLabel {
                         let label = GTKBarLabel(action)
