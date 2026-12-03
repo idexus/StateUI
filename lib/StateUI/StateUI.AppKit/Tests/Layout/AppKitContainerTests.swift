@@ -105,9 +105,10 @@ final class AppKitContainerTests: XCTestCase {
     /// Design: docs/design/platforms/appkit/views.md#a-box-that-stops-drawing
     func testALayoutChangingItsStyleKeyStandsInTheNewStyleAlone() throws {
         let selected = State(wrappedValue: true)
+        // Keys of the test's own: a style filed under a library key stands over the library's, whose tab has a shape.
         let sheet = StyleSheet {
-            Style<Stack>(.panelSelectedTab).background(.purple).shape(.capsule)
-            Style<Stack>(.panelTab).background(.transparent)
+            Style<Stack>(.shownTab).background(.purple).shape(.capsule)
+            Style<Stack>(.plainTab).background(.transparent)
         }
         let host = AppKitRuntime.running { StyledTab(sheet: sheet, selected: selected) }
         defer { host.finish() }
@@ -953,8 +954,16 @@ private struct StyledTab: View {
 
     var body: some View {
         HStack { Text("Tab") }
-            .style(selected.wrappedValue ? .panelSelectedTab : .panelTab)
+            .style(selected.wrappedValue ? .shownTab : .plainTab)
             .id("tab")
             .onCreated { application.styles = sheet }
     }
+}
+
+private extension StyleKey where Target == Stack {
+    /// The shown tab's look in these tests.
+    static var shownTab: Self { Self("ShownTab") }
+
+    /// A plain tab's look in these tests.
+    static var plainTab: Self { Self("PlainTab") }
 }
