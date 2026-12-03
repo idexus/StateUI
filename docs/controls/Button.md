@@ -374,8 +374,8 @@ How what an element draws fills the room it was given: a picture, a shape.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>contentMode</code></td><td>property</td><td><code>ContentMode</code></td><td>native</td><td align="center">·</td><td align="center"></td><td align="center">·</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: cannot read contentMode of Button - AppKit's button has no covering scale, as the register records: a fill shows fitted<br>UIKit: not realized<br>Android Views: cannot read contentMode of Button - Android's driver has no path for it yet<br>GTK 4: only through the host's own: read contentMode of Button: how the host's own panel fills its room: GTK's snapshot holds no aspect</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>contentMode</code></td><td>property</td><td><code>ContentMode</code></td><td>native</td><td align="center">·</td><td align="center">·</td><td align="center">·</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: cannot read contentMode of Button - AppKit's button has no covering scale, as the register records: a fill shows fitted<br>UIKit: cannot read contentMode of Button - UIKit's driver has no path for it yet<br>Android Views: cannot read contentMode of Button - Android's driver has no path for it yet<br>GTK 4: only through the host's own: read contentMode of Button: how the host's own panel fills its room: GTK's snapshot holds no aspect</td></tr></tbody>
 </table>
 
 ## From [LanguageElement](tiers/LanguageElement.md)

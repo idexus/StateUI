@@ -1,5 +1,5 @@
-# revision 2.1
-Button.contentMode: not realized
+# revision 2.2
+Button.contentMode: cannot read contentMode of Button - UIKit's driver has no path for it yet
 Capsule.contentMode: ✅
 Ellipse.contentMode: ✅
 Image.contentMode: ✅

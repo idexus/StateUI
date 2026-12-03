@@ -153,3 +153,4 @@ SplitView 12
 DividedElement 2
 SplitDivider 4
 SplitWorkspace 10
+uikit ContentModeElement 2
