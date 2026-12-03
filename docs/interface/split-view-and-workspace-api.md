@@ -3,7 +3,7 @@
 Every type, modifier, member and event an application or a style writes with
 `SplitView` and `SplitWorkspace`, each shown in use. [Layout](layout.md#split-views)
 tells how a split view behaves and [Workspace layout values](workspace-layout.md)
-how a workspace's tree is declared, edited and kept; this page is the catalogue.
+how a workspace's tree is declared, edited and kept; this page is the catalog.
 What a host reports of the user's hand and of the room - a resize, a carried
 tab, a focused panel - lands in the layout or the sizes by itself; those members
 stand on the [control pages](#contracts).
@@ -13,10 +13,10 @@ stand on the [control pages](#contracts).
 | Member | What it does |
 | --- | --- |
 | `SplitView(_:)` | An empty split along an `Orientation`: `.horizontal` side by side in reading order, `.vertical` one above the next. |
-| `SplitView(_:content:)` | A split of the views the builder describes; the sizes the user gives are its own. |
-| `SplitView(_:_:content:)` | The same, showing and writing the sizes a `SplitViewLayout` state holds. |
-| `.splitLength(_:)` | A panel's declared length - `.fill`, `.proportional(n)`, `.automatic`, `.fixed(points)` - or a state of one. |
-| `.dividerThickness(_:)` | The room between panels, or a state the host follows as it moves (`DividedElement`). |
+| `SplitView(_:content:)` | A split of the views the builder describes, in their logical order; the sizes the user gives are its own. |
+| `SplitView(_:_:content:)` | The same, showing the sizes a `SplitViewLayout` state holds and writing into it those the user gives. |
+| `.splitLength(_:)` | A panel's declared length - `.fill`, `.proportional(n)`, `.automatic`, `.fixed(points)` - or a state of one. A panel takes one share unless told otherwise. |
+| `.dividerThickness(_:)` | The room each divider takes, or a state the host follows as it moves, describing no panel again. |
 | `.dividerStyle(_:)` | A standard look of every divider, a `SplitDividerStyle`. |
 | `.divider(_:)` | A drawing of the split's own inside each divider, handed a `SplitDividerContext`. |
 
@@ -25,10 +25,11 @@ stand on the [control pages](#contracts).
 @State var editorLength = GridLength.proportional(2)
 @State var thickness = 8.0
 
-let empty = SplitView(.horizontal)
+let empty = SplitView(.horizontal).dividerStyle(.line)
 let comparison = SplitView(.vertical) {
     Text("Original").splitLength(.fixed(120))
     Text("Working copy").splitLength($editorLength)
+    Text("Notes").splitLength(.fill)
 }
 .dividerThickness($thickness)
 let kept = SplitView(.horizontal, $sizes) {
@@ -38,6 +39,7 @@ let kept = SplitView(.horizontal, $sizes) {
 .dividerStyle(.dots)
 ```
 
+A divider takes 6 unless set - the dots' 4, 6 on a phone or a tablet.
 `SplitDividerStyle` is `.line`, the platform's own line, always shown;
 `.capsule`, a short capsule across the divider's middle; or `.dots`, three
 small dots there - those two shown on every divider while the pointer moves over
@@ -72,8 +74,10 @@ let drawn = SplitView(.horizontal) {
 ```
 
 `SplitViewLayout()` is the layout of nothing - every panel at its declared
-length - and writing it puts the sizes back. It is `Codable` and kept as text
-under a persistent key:
+length - and writing it puts the sizes back. A panel is named in it by its
+`id(_:)` where that is text, a whole number or a case spelled by one, else by
+its place; a size stands only while its panel still declares the length it was
+given against. It is `Codable` and kept as text under a persistent key:
 
 ```swift
 extension PersistentKey where Value == SplitViewLayout {
@@ -100,10 +104,10 @@ struct Review: View {
 | Type or member | What it is |
 | --- | --- |
 | `SplitItem` | What a tab opens: `Hashable`, with the `Domain` of content a region may accept and the item's `splitDomain`. |
-| `SplitDefaultDomain.content` | The one domain of a workspace with a single kind of content. |
+| `SplitDefaultDomain` | The `Domain` of an item that declares none; its one case, `.content`. |
 | `SplitGroups` | A single region's tree: `.group(_:)` of items, `.columns`, `.rows`, `.size(_:minimum:maximum:)`, `.maximizationScope()`. |
 | `SplitRegions` | Named regions, each `.region(_:title:accepting:content:)`, laid as `.columns` and `.rows`, with `.size` and `.maximizationScope()`. |
-| `SplitArrangement` | A tree by the keys of declared openings - `.group(_:selected:)` - for each of two arrangements. |
+| `SplitArrangement` | A tree by the keys of declared openings - `.group(_:selected:)`, `.region`, `.columns`, `.rows`, `.size`, `.maximizationScope()` - for each of two arrangements. |
 | `SplitInitialTab(_:_:)` | A declared opening: its key and its item. |
 | `SplitLayout(_:)`, `SplitLayout(regions:)`, `SplitLayout(openings:landscape:portrait:)` | A layout of one region, of named regions, or of a landscape and a portrait arrangement. |
 | `SplitVariant` | `.landscape` or `.portrait`: the arrangement the room shows. |
@@ -115,6 +119,8 @@ let oneRegion = SplitLayout<Note>(.columns(
     .group([.readme, .todo]).size(.proportional(2), minimum: 200, maximum: 900),
     .rows(.group([.log]), .group([])).maximizationScope()
 ))
+let domain: SplitDefaultDomain = Note.readme.splitDomain
+print(domain == .content, oneRegion.regions.count)
 ```
 
 ```swift
@@ -145,11 +151,11 @@ let arranged = SplitLayout<Studio>(
     portrait: .rows(
         .region("editor", title: "Editor", accepting: .document, content: .group(["readme"])),
         .region("tools", title: "Tools", accepting: .tool, content: .group(["console"])).maximizationScope()))
-let shownNow: SplitVariant = arranged.variant
+switch arranged.variant {
+case .landscape: print("side by side", regions.regions.count)
+case .portrait: print("one above the next")
+}
 ```
-
-`SplitDefaultDomain` is what a `SplitItem` declaring no `Domain` takes; its one
-case, `.content`, names the single region's domain where a region is spelled.
 
 ## Reading a layout
 
@@ -157,7 +163,7 @@ case, `.content`, names the single region's domain where a region is spelled.
 | --- | --- |
 | `regions`, `region(named:)` | The regions of the tree shown, in declaration order; one by its key. |
 | `groups(in:)` | A region's groups in tree order. |
-| `tabs(in:)`, `selected(in:)` | A group's tabs, each a `SplitTabContext` (`id`, `item`, `group`, `region`), and the one it shows. |
+| `tabs(in:)`, `selected(in:)` | A group's tabs, each a `SplitTabContext` - `id`, `item`, and the `group` and `region` it stands in, nil while it stands in none - and the one it shows. |
 | `openTabs` | Every opening, in the order it was opened. |
 | `tree(in:)` | A region's `SplitTreeView`: `.group(id)` or `.branch(id, orientation, children)`. |
 | `regionTree` | The regions and the branches between them: a `SplitRegionTreeView`, `.region(id)` or `.branch(id, orientation, children)`. |
@@ -166,22 +172,40 @@ case, `.content`, names the single region's domain where a region is spelled.
 | `revision`, `variant` | A number each successful edit raises once; the arrangement shown. |
 
 ```swift
-enum Note: String, SplitItem { case readme, todo }
+enum Kind: Hashable { case document, tool }
+enum Studio: SplitItem, Hashable {
+    case file(String), console
 
-let layout = SplitLayout<Note>(.columns(.group([.readme]), .group([.todo])))
-let region = layout.regions[0]
-for group in layout.groups(in: region) {
-    let shown = layout.selected(in: group)
-    for tab in layout.tabs(in: group) {
-        print(tab.id, tab.item, tab.group == group, tab.region == region, tab.id == shown)
+    var splitDomain: Kind {
+        switch self {
+        case .file: .document
+        case .console: .tool
+        }
     }
 }
-if case let .branch(id, orientation, children)? = layout.tree(in: region) {
-    print(id, orientation, children.count)
+
+let layout = SplitLayout<Studio>(regions: .rows(
+    .region("editor", title: "Editor", accepting: .document,
+            content: .columns(.group([.file("README.md")]), .group([.file("TODO.md")]))),
+    .region("tools", title: "Tools", accepting: .tool, content: .group([.console]))))
+if case let .branch(between, orientation, children) = layout.regionTree {
+    for case let .region(region) in children { print(between, orientation, region) }
 }
-if case let .region(only) = layout.regionTree { print(only == region) }
-print(layout.openTabs.map(\.item), layout.activeGroup(for: .content) as Any, layout.revision)
-print(layout.region(named: "files") == nil, layout.isMaximized(layout.groups(in: region)[0]))
+for region in layout.regions {
+    switch layout.tree(in: region) {
+    case let .branch(id, orientation, children)?: print(id, orientation, children.count)
+    case let .group(only)?: print(only, layout.isMaximized(only))
+    case nil: break
+    }
+    for group in layout.groups(in: region) {
+        let shown = layout.selected(in: group)
+        for tab in layout.tabs(in: group) {
+            print(tab.id == shown, tab.item, tab.group == group, tab.region == region, layout.isMaximized(tab.id))
+        }
+    }
+}
+print(layout.region(named: "tools") as Any, layout.openTabs.map(\.item))
+print(layout.activeGroup(for: .document) as Any, layout.revision, layout.variant)
 ```
 
 ## Editing a layout
@@ -193,18 +217,18 @@ Each edit is one atomic change, raising `revision` once, or throws a
 | --- | --- |
 | `open(_:at:)` | Opens an item at a `SplitTarget`, answering its new `SplitTabID`. |
 | `close(_:)`, `move(_:to:)` | Closes, or moves, a `SplitSource`: `.tab(id)` or a whole `.node(id)`. |
-| `split(_:toward:)` | Splits a group toward a `SplitEdge` - `.start`, `.end`, `.top`, `.bottom` - answering the new group. |
-| `select(_:)`, `activate(_:)` | Shows a tab in its group; makes a group the one worked in. |
+| `split(_:toward:)` | Splits a group toward a `SplitEdge` - `.start`, `.end`, `.top`, `.bottom` - answering the new, empty, active group. |
+| `select(_:)`, `activate(_:)` | Shows a tab in its group; makes a group, an empty one too, the one worked in. |
 | `equalize(_:)`, `resetSize(_:)` | Gives a branch's children equal shares; takes back what the user sized. |
 | `maximize(_:)`, `restore(_:)` | Maximizes a group or a tab within its scope, and restores it. |
 | `unplace(_:)` | Takes a tab out of every group, keeping its opening. |
 
 A group that a move empties leaves the tree, unless it is its region's only
 group, and a branch left with one child gives that child its slot - so an edit
-names what stands after the one before it.
-`SplitTarget` names where: `.group(id, before: tab)`, the `.edge(of: node, _:)`
-of a group or branch, the `.regionEdge(region, _:)` of a region, or a boundary
-`.between(split:first:second:)` two neighbors.
+names what stands after the one before it. `SplitTarget` names where:
+`.group(id, before: tab)`, the `.edge(of: node, _:)` of a group or branch, the
+`.regionEdge(region, _:)` of a region, or a boundary
+`.between(split:first:second:)` two neighbors still standing in that order.
 
 ```swift
 enum Note: String, SplitItem { case readme, todo, log }
@@ -213,7 +237,9 @@ var layout = SplitLayout<Note>(.columns(.group([.readme]), .group([.todo])))
 let region = layout.regions[0]
 let left = layout.groups(in: region)[0], right = layout.groups(in: region)[1]
 do {
-    let log = try layout.open(.log, at: .group(left, before: nil))
+    let log = try layout.open(.log, at: .group(left))
+    let readme = layout.tabs(in: left)[0].id
+    try layout.move(.tab(log), to: .group(left, before: readme))
     try layout.select(log)
     if case let .branch(columns, _, _)? = layout.tree(in: region) {
         try layout.move(.tab(log), to: .between(split: columns, first: left, second: right))
@@ -225,21 +251,30 @@ do {
     try layout.activate(below)
     try layout.maximize(log)
     try layout.restore(log)
+    try layout.maximize(below)
+    try layout.restore(below)
+    try layout.move(.node(below), to: .edge(of: left, .end))
     try layout.move(.tab(log), to: .edge(of: right, .end))
+    try layout.move(.tab(log), to: .edge(of: left, .start))
     try layout.move(.tab(log), to: .regionEdge(region, .top))
     try layout.unplace(log)
     try layout.close(.node(left))
 } catch let error as SplitEditError {
-    print(error)
+    switch error {
+    case .missingSource, .missingTarget, .staleTarget: print("no longer stands", error)
+    case .unsupportedTarget, .incompatibleDomain, .cycle: print("cannot go there", error)
+    case .tooDeep, .exhausted: print("past the bounds", error)
+    case .unknownResource, .invalidArchive: print("not a layout's", error)
+    }
 }
 ```
 
 `SplitEditError` says why an edit was refused: `.missingSource`,
 `.missingTarget`, `.staleTarget`, `.unsupportedTarget`, `.incompatibleDomain`
 (a region refusing the item's domain), `.cycle` (a node moved into itself),
-`.tooDeep`, `.exhausted` (no number left to give), `.unknownResource` (a
-bookmark naming what the application cannot resolve) and `.invalidArchive` (a
-layout read back that does not fit).
+`.tooDeep` (nested past 64 levels), `.exhausted` (no number left to give),
+`.unknownResource` (a bookmark naming what the application cannot resolve) and
+`.invalidArchive` (a layout read back that does not fit).
 
 ## The workspace
 
@@ -250,9 +285,9 @@ layout read back that does not fit).
 | `.icon(_:)` | The picture beside the tab's title, wherever the workspace names the tab; the title stays its name to assistive technology. |
 | `.panelToolbar(_:)` | The controls at the end of each panel's header, acting on its group, handed a `SplitGroupContext`. A control's `.id` is its own within its group. |
 | `.emptyPanel(_:)` | What the panel of an empty group shows below its header, handed its `SplitGroupContext`. |
-| `.panelShape(_:)` | The outline of every panel - its header, tools and content - a `BoxShape` or a state of one. |
+| `.panelShape(_:)` | The outline of every panel - its header, tools and content - a `BoxShape`, square corners unless set, or a state of one. |
 | `.headerSpacing(_:)` | The room between each panel's header and its content, nought unless set; or a state the host follows, describing no panel again. |
-| `.dividerThickness(_:)`, `.dividerStyle(_:)`, `.divider(_:)` | The dividers, as a split view's; a workspace's are 8 unless set. |
+| `.dividerThickness(_:)`, `.dividerStyle(_:)`, `.divider(_:)` | The dividers, as a split view's. A workspace's take 8 unless set - the dots' 4, 6 on a phone or a tablet - and on macOS the room the system leaves around its floating sidebar. |
 | `.onCloseRequested(_:)` | Answers each close the user asks, before anything closes: true closes, false keeps. |
 | `.externalAddress(_:)` | The address that opens a tab's or a panel's items elsewhere, which each panel's `…` menu offers as Open separately; nil where a selection has none. |
 
@@ -265,19 +300,62 @@ tabs changed or the layout was read back closes nothing. With no policy, a
 close the user asks for closes; a program's own `close` asks nothing. A
 `SplitSelection` is what one source holds as the user points at it: the
 `source`, its `tabs` in the order they stand, and `single`, its one item where
-it holds one tab; `bookmark(mapping:)` writes it as a `SplitBookmark`. Opening
-the address leaves the tab, its identity and its unsaved words where they are.
+it holds one tab; `bookmark(mapping:)` writes it as a `SplitBookmark`, nil where
+an item has no resource. Opening the address leaves the tab, its identity and
+its unsaved words where they are. The application hears the address as any link
+of its scheme and opens what it names.
 
 ```swift
-enum Note: String, SplitItem, Codable { case readme, todo }
+enum Kind: Hashable { case document, tool }
+enum Studio: SplitItem, Hashable {
+    case file(String), console
+
+    var splitDomain: Kind {
+        switch self {
+        case .file: .document
+        case .console: .tool
+        }
+    }
+    var title: String {
+        switch self {
+        case .file(let name): name
+        case .console: "Console"
+        }
+    }
+}
+
+/// Text in what a link carries unchanged: letters, digits and `-._~`, every other byte as `%XX`.
+func linkSafe(_ text: String) -> String {
+    let kept = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~".utf8)
+    let digits = Array("0123456789ABCDEF".utf8)
+    var spelled: [UInt8] = []
+    for byte in text.utf8 {
+        spelled += kept.contains(byte) ? [byte] : [UInt8(ascii: "%"), digits[Int(byte >> 4)], digits[Int(byte & 15)]]
+    }
+    return String(decoding: spelled, as: UTF8.self)
+}
+
+/// One file by its name; a panel by its bookmark's JSON, spelled for a link; nothing for the console.
+func address(of selection: SplitSelection<Studio>) -> String? {
+    if case let .file(name)? = selection.single { return "example://studio/file/" + linkSafe(name) }
+    guard case .node = selection.source, selection.tabs.count <= 50,
+          let mark = selection.bookmark(mapping: { item -> String? in
+              if case let .file(name) = item { name } else { nil }
+          }),
+          let json = try? mark.json else { return nil }
+    return "example://studio/panel/" + linkSafe(json)
+}
 
 struct Desk: View {
-    @State private var layout = SplitLayout<Note>(.columns(.group([.readme]), .group([.todo])))
+    @State private var layout = SplitLayout<Studio>(regions: .columns(
+        .region("editor", title: "Editor", accepting: .document, content: .group([.file("README.md")])),
+        .region("tools", title: "Tools", accepting: .tool, content: .group([]))))
+    @State private var shape = BoxShape.roundedRectangle(10)
     @State private var spacing = 4.0
 
     var body: some View {
         SplitWorkspace($layout) { tab in
-            SplitTab(tab.item.rawValue) { Text("Contents of \(tab.item.rawValue)") }
+            SplitTab(tab.item.title) { Text("Contents of \(tab.item.title)") }
                 .icon(.platform(.edit))
         }
         .panelToolbar { group in
@@ -285,29 +363,32 @@ struct Desk: View {
                 if let shown = group.selected { try? layout.close(.tab(shown.id)) }
             }
         }
-        .emptyPanel { group in Text("Nothing open in \(group.id.rawValue)") }
-        .panelShape(.roundedRectangle(10))
+        .emptyPanel { group in
+            VStack {
+                Text(group.region == layout.region(named: "tools") ? "No tool open" : "No file open")
+                Button(group.domain == .document ? "New file" : "Open the console").onClicked {
+                    _ = try? layout.open(group.domain == .document ? .file("Untitled") : .console, at: .group(group.id))
+                }
+            }
+        }
+        .panelShape($shape)
         .headerSpacing($spacing)
         .dividerStyle(.capsule)
-        .onCloseRequested { request in request.items.allSatisfy { $0 != .readme } }
-        .externalAddress { selection in
-            (try? selection.bookmark { $0.rawValue }?.json).map { "example://desk?tabs=\($0)" }
+        .divider { divider in
+            Capsule().fill(divider.isHovered ? Color.orange : .gray).width(4).height(24)
         }
+        .onCloseRequested { request in
+            if case .node = request.source { return request.tabs.count == 1 }
+            return !request.items.contains(.console)
+        }
+        .externalAddress { selection in address(of: selection) }
     }
 }
 ```
 
-A style writes a workspace's and a split view's own members as their
-modifiers do:
-
-```swift
-enum Note: String, SplitItem { case readme }
-
-let spaced = StyleSheet {
-    Style<SplitView>().dividerThickness(4).dividerStyle(.dots)
-    Style<SplitWorkspace<Note, Text>>().headerSpacing(6).dividerThickness(12)
-}
-```
+A panel is a `.rectangle` unless `panelShape` gives another `BoxShape` -
+`.roundedRectangle(radius)`, `.capsule` or `.ellipse`; a state of one describes
+the panels again as it changes.
 
 ## Bookmarks
 
@@ -328,12 +409,15 @@ gives fresh ones.
 ```swift
 enum Note: String, SplitItem, Codable { case readme, todo }
 
-var layout = SplitLayout<Note>(.columns(.group([.readme]), .group([])))
+var layout = SplitLayout<Note>(.group([]))
 let mark = SplitBookmark(single: "todo")
-if let text = try? mark.json, let read = SplitBookmark<String>(json: text) {
+do {
+    guard let read = SplitBookmark<String>(json: try mark.json) else { return }
     print(read.resources, read.selectedResources, read.singleResource as Any)
-    let opened = try? layout.open(read, in: layout.regions[0]) { Note(rawValue: $0) }
-    print(opened ?? [])
+    let opened = try layout.open(read, in: layout.regions[0]) { Note(rawValue: $0) }
+    print(opened)
+} catch {
+    print(error)
 }
 ```
 
@@ -377,7 +461,19 @@ struct KeptDesk: View {
 }
 ```
 
-## The workspace's look
+## Styles
+
+A style writes a workspace's and a split view's own members as their
+modifiers do:
+
+```swift
+enum Note: String, SplitItem { case readme }
+
+let spaced = StyleSheet {
+    Style<SplitView>().dividerThickness(4).dividerStyle(.dots)
+    Style<SplitWorkspace<Note, Text>>().headerSpacing(6).dividerThickness(12)
+}
+```
 
 A workspace's own parts wear the library's look under keys of their own; a
 style filed under a key stands over it member by member, and the style every
@@ -420,7 +516,23 @@ what every host does with it.
 | Contract | Members an application reaches |
 | --- | --- |
 | [`SplitViewContract`](../controls/SplitView.md) | `orientation`; the tiers `LayoutContract` and `DividedElementContract`. |
-| [`SplitWorkspaceContract`](../controls/SplitWorkspace.md) | `headerSpacing` (`SplitWorkspaceProperties`); the same tiers. |
-| [`SplitDividerContract`](../controls/SplitDivider.md) | `contextChanged`, a `SplitDividerContext` each time a divider's state changes; the tier `FocusElementContract`. |
+| [`SplitWorkspaceContract`](../controls/SplitWorkspace.md) | `headerSpacing`, which `SplitWorkspaceProperties` writes; the same tiers. |
+| [`SplitDividerContract`](../controls/SplitDivider.md) | `contextChanged`, the host's report of a divider's state, which reaches the application as the `SplitDividerContext` of its `.divider` drawing; the tier `FocusElementContract`. |
 | `DividedElementContract` | `dividerThickness` and `dividerStyle`: what `DividedElement` - a split view, a workspace - and a style for one set. |
 
+A modifier writes its member; `setValue` writes the same member by its contract:
+
+```swift
+enum Note: String, SplitItem { case readme }
+@State var layout = SplitLayout<Note>(.group([.readme]))
+
+let turned = SplitView(.horizontal) {
+    Text("Source")
+    Text("Preview")
+}
+.setValue(SplitViewContract.orientation, .vertical)
+.setValue(DividedElementContract.dividerThickness, 4)
+.setValue(DividedElementContract.dividerStyle, .dots)
+let spaced = SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Text("…") } }
+    .setValue(SplitWorkspaceContract.headerSpacing, 6)
+```
