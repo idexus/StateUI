@@ -54,6 +54,15 @@ import StateUIFoundation
             width: width, height: height)
     }
 
+    /// Where a button's picture is drawn in the square its written size gives it: a platform icon's whole canvas
+    /// about the square, so the middle its glyphs keep to - `live` of each side, the host's icons' own - fills it
+    /// (`canvas`); any other picture in the square itself.
+    /// Design: docs/design/host/layout.md#an-icon
+    public static func iconCanvas(for picture: HostPicture?, in square: Rect, live: Double) -> Rect {
+        guard case .icon? = picture else { return square }
+        return canvas(filling: square, live: live)
+    }
+
     /// How many steps of a vector picture's drawing make it twice as large either way: four, each some fifth larger.
     public static let drawingSteps = 4.0
 

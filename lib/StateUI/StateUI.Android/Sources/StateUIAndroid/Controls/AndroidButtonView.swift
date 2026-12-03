@@ -399,11 +399,11 @@ final class AndroidButtonView: AndroidTextualView {
     private func showIcon(room: (width: Int32, height: Int32)?) {
         let written = iconSizeWritten()
         let alone = written ?? (hasWords ? (width: Int32(0), height: Int32(0)) : iconSizeAlone(in: room))
-        var outset: Int32 = 0
-        if let written, case .icon? = icon.source {
-            let box = Rect(x: 0, y: 0, width: Double(written.width), height: Double(written.height))
-            outset = AndroidPixels.size(-PictureArithmetic.canvas(filling: box, live: AndroidPictures.iconLiveArea).x)
-        }
+        let outset: Int32 = written.map { written in
+            let square = Rect(x: 0, y: 0, width: Double(written.width), height: Double(written.height))
+            return AndroidPixels.size(
+                -PictureArithmetic.iconCanvas(for: icon.source, in: square, live: AndroidPictures.iconLiveArea).x)
+        } ?? 0
         let shown = Icon.Shown(
             source: icon.source, side: icon.side, spacing: icon.spacing, words: hasWords,
             width: alone.width, height: alone.height, outset: outset, arrow: showsArrow || opening == .arrow)

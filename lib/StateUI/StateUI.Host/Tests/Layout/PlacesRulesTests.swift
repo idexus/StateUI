@@ -33,7 +33,7 @@ final class PlacesRulesTests: XCTestCase {
             Rect(x: 50, y: 50, width: 0, height: 0))
     }
 
-    /// An icon whose glyphs keep to the middle of its canvas - Material's 20 of 24 - is drawn larger about the
+    /// An icon whose glyphs keep to the middle of its canvas - 20 of 24 - is drawn larger about the
     /// square's middle, so that middle fills the square; a whole canvas, or a share that is none, stands in it.
     func testAnIconsLiveAreaFillsItsSquare() {
         let square = Rect(x: 10, y: 20, width: 30, height: 30)
@@ -43,6 +43,17 @@ final class PlacesRulesTests: XCTestCase {
         XCTAssertEqual(material.width, 36, accuracy: 1e-9)
         for whole in [1.0, 0, -1, .nan, 2] {
             XCTAssertEqual(PictureArithmetic.canvas(filling: square, live: whole), square, "\(whole)")
+        }
+    }
+
+    /// In a button's written square a platform icon's whole canvas stands about it, its live area filling it; any
+    /// other picture stands in the square itself.
+    func testOnlyAPlatformIconsCanvasStandsPastItsSquare() {
+        let square = Rect(x: 0, y: 0, width: 30, height: 30)
+        XCTAssertEqual(
+            PictureArithmetic.iconCanvas(for: .icon(.info), in: square, live: 0.75), Rect(x: -5, y: -5, width: 40, height: 40))
+        for other in [HostPicture.file("dot.png"), .bytes([1, 2, 3]), nil] {
+            XCTAssertEqual(PictureArithmetic.iconCanvas(for: other, in: square, live: 0.75), square, "\(String(describing: other))")
         }
     }
 

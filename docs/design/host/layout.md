@@ -937,9 +937,10 @@ PNG, a JPEG - read where they are given, at one pixel a point.
 
 Where a button's icon size is written, the icon stands in that square
 (`PictureArithmetic.iconRoom`). A platform whose icons keep their drawing to
-the middle of their canvas - Android's Material Symbols, 20 of 24 - says the
-share, and the canvas is drawn larger about the square's middle so that
-middle fills it (`PictureArithmetic.canvas`).
+the middle of their canvas - Android's Material Symbols and the Web's own
+drawings, 20 of 24 - says the share, and an icon's canvas is drawn larger
+about the square's middle so that middle fills it; any other picture stands in
+the square itself (`PictureArithmetic.iconCanvas`).
 
 ## A shape's own geometry
 

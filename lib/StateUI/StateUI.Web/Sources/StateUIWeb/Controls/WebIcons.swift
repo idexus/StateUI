@@ -14,6 +14,11 @@ enum WebIcons {
             + "stroke-linecap='round' stroke-linejoin='round'>" + drawing(icon) + "</svg>"
     }
 
+    /// The share of an icon's side its drawing keeps to: the strokes of a framed icon - a circle, a house - stand
+    /// from 2 to 22 of its 24, which a square written for one holds (`PictureArithmetic.iconCanvas`).
+    /// Design: docs/design/platforms/web/controls.md#icons
+    static let liveArea = 20.0 / 24.0
+
     /// A drawing of nothing, 24 points square: what an icon's picture stands at.
     static let room = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'/%3E"
 

@@ -585,10 +585,10 @@ state too, `.showsText($wordsShown)`.
 `iconSize` stands the icon in a square that many points across, alone or
 beside the words: a platform's glyph is drawn to fit it and a picture is
 fitted in it as `contentMode` says, whatever room the button is given; the
-button is that square and its padding. Android's glyphs keep to the middle 20
-of their 24, so there the square holds that middle and the glyph's margin
-stands past it - a glyph as large in its square as on the other platforms.
-Unset,
+button is that square and its padding. Android's and the Web's glyphs keep
+to the middle 20 of their 24, so there the square holds that middle and the
+glyph's margin stands past it - a glyph as large in its square as on the other
+platforms. Unset,
 each platform sizes the icon itself - a picture alone fills the button on
 some, stands at its own size on others - so a row of tools wanting one size
 on every platform writes it:

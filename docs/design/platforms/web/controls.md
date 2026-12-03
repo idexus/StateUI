@@ -345,6 +345,17 @@ color and the theme's. Its `<img>` shows a drawing of nothing 24 points
 square, which gives the icon its size. A picture from bytes is a `data:` URL,
 its type read from its own first bytes (`WebPictureData`).
 
+The drawings keep their strokes to the middle 20 of the 24 points - a framed
+one, a circle or a house, from 2 to 22 - and a few reach past it (a warning's
+triangle, the gear). A square the tree writes for a button's icon
+(`iconSize`) holds that middle (`WebIcons.liveArea`,
+`PictureArithmetic.iconCanvas`): the picture's box is the square, which the
+button lays out, and CSS `scale` draws the whole drawing larger about its
+middle, past the box, so nothing is cut. A box larger by the margin with
+margins below nothing would lay out the same square only to a sixty-fourth of
+a pixel, as the browser keeps lengths, and the square read back would not be
+the one written.
+
 ## The language of the words
 
 A view says the language its branch is written in as its `lang`, which a

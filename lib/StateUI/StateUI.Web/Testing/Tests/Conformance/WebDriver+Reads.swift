@@ -507,9 +507,12 @@ extension WebDriver {
             return .some(positions[try WebBrowser.evaluate("getComputedStyle(e).flexDirection", on: e) ?? ""]?.memberValue)
         case .iconSpacing: return .some(try WebBrowser.number("parseFloat(getComputedStyle(e).gap) || 0", on: e)?.memberValue)
         case .iconSize:
-            // The picture as the browser lays it out: its side, the larger.
+            // The square the browser lays the picture out in, an icon's canvas drawn larger about it left out: its
+            // side, the larger.
             return .some(try WebBrowser.number(
-                "((r) => r ? Math.max(r.width, r.height) : null)(e.querySelector(':scope > img')?.getBoundingClientRect())",
+                "((p) => !p ? null : p.getClientRects().length == 0 ? 0"
+                    + " : Math.max(parseFloat(getComputedStyle(p).width), parseFloat(getComputedStyle(p).height)))"
+                    + "(e.querySelector(':scope > img'))",
                 on: e)?.memberValue)
         case .contentMode:
             guard let picture = try part("img") else { return .some(nil) }

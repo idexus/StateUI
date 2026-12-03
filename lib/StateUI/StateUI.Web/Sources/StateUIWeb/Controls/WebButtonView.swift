@@ -86,8 +86,9 @@ final class WebButtonView: WebDOMView, WebWordsView {
     }
 
     /// The picture beside the words - before them, after, above or below, `spacing` apart, 8 where nil - or alone,
-    /// filling the button as `aspect` says, where the words show not; in a square `size` across where one is written;
-    /// none shows the words alone.
+    /// filling the button as `aspect` says, where the words show not; in a square `size` across where one is written,
+    /// a platform icon's drawing filling it and its margin standing past it (`WebIcons.liveArea`); none shows the
+    /// words alone.
     func setIcon(
         _ source: ImageSource?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
         showsText: Bool
@@ -107,6 +108,17 @@ final class WebButtonView: WebDOMView, WebWordsView {
         shown.style("width", room.flatMap { WebCSS.pixels($0.width) })
         shown.style("height", room.flatMap { WebCSS.pixels($0.height) })
         shown.style("flex", room == nil ? nil : "none")
+        // The button lays out the square; the canvas is drawn larger about its middle.
+        let canvas = room.map { room in
+            PictureArithmetic.iconCanvas(
+                for: source, in: Rect(x: 0, y: 0, width: room.width, height: room.height), live: WebIcons.liveArea)
+        }
+        let scale: Double? = if let canvas, let room, room.width > 0, canvas.width != room.width {
+            canvas.width / room.width
+        } else {
+            nil
+        }
+        shown.style("scale", scale.map(WebCSS.number))
         let direction: String? = switch side {
         case .start: nil
         case .end: "row-reverse"

@@ -20,6 +20,7 @@ struct WebSuite {
         "WebGesturePaceTests",
         "WebRequestTests",
         "WebShapeRoomTests",
+        "WebButtonIconTests",
         "WebKeyboardTests",
         "WebFrameReportTests",
         "WebWindowClosingTests",
