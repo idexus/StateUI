@@ -11,7 +11,7 @@
 
     public static var cases: [ConformanceCase] {
         Specimens.wearing(FocusElementContract.self).map { $0 == SplitDividerContract.name ? focusesTheDivider : focused($0) }
-            + [aFieldHiddenGivesUpTheKeyboard]
+            + [hiddenField(byItsHolder: true), hiddenField(byItsHolder: false)]
     }
 
     /// The keyboard put on the element is heard coming, and heard going as it is taken off. One that refuses it on a
@@ -57,33 +57,34 @@
         }
     }
 
-    /// A field holding the keyboard gives it up as the view holding it stands hidden: its going heard, and the
-    /// field focused no more - on every host, whatever the toolkit does with a hidden ancestor.
+    /// A field holding the keyboard gives it up as it stands hidden - the view holding it hidden, or its own
+    /// visibility taken away: its going heard, and the field focused no more, on every host.
     /// Design: docs/design/host/runtime.md#the-focus
     @MainActor
-    static var aFieldHiddenGivesUpTheKeyboard: ConformanceCase {
-        ConformanceCase("TextField.aFieldHiddenGivesUpTheKeyboard", proves: [
+    static func hiddenField(byItsHolder: Bool) -> ConformanceCase {
+        let name = byItsHolder ? "aFieldWhoseHolderIsHiddenGivesUpTheKeyboard" : "aFieldMadeInvisibleGivesUpTheKeyboard"
+        return ConformanceCase("TextField.\(name)", proves: [
             VerdictSubject(FocusElementContract.isFocusedChanged, on: TextFieldContract.name),
         ], needs: [
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             VerdictSubject(FocusElementContract.focus, on: TextFieldContract.name),
-            VerdictSubject(VisualElementContract.isVisible, on: "VStack"),
+            VerdictSubject(VisualElementContract.isVisible, on: byItsHolder ? "VStack" : TextFieldContract.name),
         ]) { s in
             let aim = FocusAim()
             let heard = Received<Bool>()
             let took = Received<Bool>()
             let shown = State(wrappedValue: true)
-            s.start {
+            // Hidden at once, standing in its window - the way a toolkit may leave it the keyboard.
+            s.start(reducesMotion: true) {
                 VStack {
                     VStack {
                         ViewDressing.aimed(Specimens.view(TextFieldContract.name, [
                             Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
                         ]), by: aim)
+                        .isVisible(byItsHolder || shown.wrappedValue)
                     }
-                    .isVisible(shown.wrappedValue)
-                    .id("holder")
+                    .isVisible(!byItsHolder || shown.wrappedValue)
                     Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await aim.focus()) }.id("focus")
-                    Button("Hide").onClicked { shown.wrappedValue = false }.id("hide")
                 }
             }
             let view = try s.element("specimen")
@@ -92,9 +93,10 @@
             s.expect(took.values, [true], "the field took the keyboard")
             s.expect(try s.focused(view), true)
 
-            try s.perform(.activate, on: s.element("hide"))
+            // Hidden by the program, nothing pressed: a press could move the keyboard by itself.
+            shown.wrappedValue = false
             s.settle { heard.values == [true, false] }
-            s.expect(heard.values, [true, false], "its going heard as its holder stands hidden")
+            s.expect(heard.values, [true, false], "its going heard as it stands hidden")
             s.expect(try s.focused(view), false, "and focused no more")
         }
     }

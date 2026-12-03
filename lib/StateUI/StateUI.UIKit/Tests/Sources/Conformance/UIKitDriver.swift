@@ -228,6 +228,8 @@ final class UIKitDriver: HostDriver {
             guard let runtime else { return }
             runtime.runtime.pump.turn()
             runtime.layOut()
+            // What the application's turns do once a pass is laid out (`RunLoopTurns`' `laidOut`).
+            runtime.letHiddenFieldGo()
             if runtime.frameClock.held { runtime.frame() }
         }
     }
@@ -235,6 +237,7 @@ final class UIKitDriver: HostDriver {
     func turn() {
         runtime?.runtime.pump.turn()
         runtime?.layOut()
+        runtime?.letHiddenFieldGo()
     }
 
     func frame() {
