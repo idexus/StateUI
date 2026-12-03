@@ -7,6 +7,7 @@ struct SplitViewSample: SampleContent, ExampleContent {
     static let summary = "Drag a divider to resize the panels on either side."
 
     // listing: SplitViewSample
+    @State(persistentKey: .splitComparison) private var comparison = SplitViewLayout()
     @State private var vertical = false
     @State private var draft = "let value = 2"
     @State private var look = Look.dots
@@ -18,19 +19,26 @@ struct SplitViewSample: SampleContent, ExampleContent {
 
     var body: some View {
         VStack {
-            SplitView(vertical ? .vertical : .horizontal) {
+            // Its sizes, each axis's, kept across launches.
+            SplitView(vertical ? .vertical : .horizontal, $comparison) {
                 Text("let value = 1")
                     .fontSize(15)
                     .accessibilityLabel("Original")
+                    .id("original")
                 TextEditor($draft)
                     .accessibilityLabel("Working copy")
                     .accessibilityIdentifier("splitview.draft")
+                    .id("working")
             }
             .height(160)
             .accessibilityIdentifier("splitview.comparison")
 
             Switch("Place working copy below", isOn: $vertical)
                 .accessibilityIdentifier("splitview.vertical")
+
+            Button("Reset sizes").onClicked { comparison = SplitViewLayout() }
+                .isEnabled(comparison != SplitViewLayout())
+                .accessibilityIdentifier("splitview.reset")
 
             // Drag the first handle: the third panel keeps its width.
             panels
@@ -66,6 +74,11 @@ struct SplitViewSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Each axis remembers its divider positions. Move the pointer over the panels to show the capsule or the dots on every divider - the dots in a narrower divider of their own; each turns the accent under the pointer and while you drag it, and a line always stands. Own draws a capsule of the sample's own: orange under the pointer, green while you drag it.")
+        Text("Each axis remembers its divider positions; the comparison keeps them across launches until Reset sizes. Move the pointer over the panels to show the capsule or the dots on every divider - the dots in a narrower divider of their own; each turns the accent under the pointer and while you drag it, and a line always stands. Own draws a capsule of the sample's own: orange under the pointer, green while you drag it.")
     }
+}
+
+extension PersistentKey where Value == SplitViewLayout {
+    /// The SplitView sample's comparison: the sizes the user gave it.
+    static let splitComparison = PersistentKey("dev.stateui.gallery.splitComparison")
 }

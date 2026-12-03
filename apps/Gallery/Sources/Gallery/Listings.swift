@@ -12574,6 +12574,7 @@ enum Listings {
         """#,
         "SplitViewSample": #"""
         // Sources/Samples/Layout/SplitViewSample.swift
+        @State(persistentKey: .splitComparison) private var comparison = SplitViewLayout()
         @State private var vertical = false
         @State private var draft = "let value = 2"
         @State private var look = Look.dots
@@ -12585,13 +12586,19 @@ enum Listings {
 
         var body: some View {
             VStack {
-                SplitView(vertical ? .vertical : .horizontal) {
+                // Its sizes, each axis's, kept across launches.
+                SplitView(vertical ? .vertical : .horizontal, $comparison) {
                     Text("let value = 1")
+                        .id("original")
                     TextEditor($draft)
+                        .id("working")
                 }
                 .height(160)
 
                 Switch("Place working copy below", isOn: $vertical)
+
+                Button("Reset sizes").onClicked { comparison = SplitViewLayout() }
+                    .isEnabled(comparison != SplitViewLayout())
 
                 // Drag the first handle: the third panel keeps its width.
                 panels
@@ -13369,14 +13376,15 @@ enum Listings {
         """#,
         "StudioWorkspacePage": #"""
         // Sources/Samples/Layout/StudioWorkspacePage.swift
-        /// The Studio's whole workspace on a page of its own, pushed from its sample: its own layout over the notes the
-        /// gallery shares, the notes a link names, and Keep layout, Restore layout and Reset sizes on the page's bar. A drag
+        /// The Studio's whole workspace on a page of its own, pushed from its sample: its own layout - kept across launches -
+        /// over the notes the gallery shares, the notes a link names, and Keep layout, Restore layout and Reset sizes on the page's bar. A drag
         /// of an editor's words takes a phone's keyboard down.
         struct StudioWorkspacePage: View {
             @State private var documents = StudioDomainSample.StudioDocuments.shared
             @Environment(\.window) private var window
             @Environment(\.device) private var device
-            @State private var layout = StudioDomainSample.studioLayout()
+            // Kept across launches: it comes back as the user left it.
+            @State(persistentKey: .studioWorkspace) private var layout = StudioDomainSample.studioLayout()
             @State private var shownLink: SplitBookmark<String>?
             @State private var kept: SplitLayout<StudioDomainSample.StudioItem>?
 
