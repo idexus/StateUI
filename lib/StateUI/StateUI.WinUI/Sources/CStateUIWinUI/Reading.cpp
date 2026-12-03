@@ -138,6 +138,11 @@ namespace {
             auto bottom = caption.TransformToVisual(shown).TransformPoint({0, static_cast<float>(caption.ActualHeight())});
             return number(bottom.Y);
         }
+        // The color its words draw in, as its template's state leaves them.
+        if (what == "wordsColor") {
+            auto caption = captionOf(object);
+            return caption ? color(caption.Foreground()) : std::string();
+        }
         if (what == "wrapping" || what == "trimming") {
             auto caption = captionOf(object);
             if (!caption) return std::string();

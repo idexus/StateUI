@@ -239,4 +239,126 @@ final class WinUIButtonViewTests: XCTestCase {
             XCTAssertNotEqual(button.pixels(at: [(60, 3)]), [0], "WinUI fills its own button")
         }
     }
+
+    /// A button wearing a words color fades as the platform's buttons do once it cannot be chosen - made so by a
+    /// state too, its color written again or taken away while it cannot be - and shows its color when it can again:
+    /// a panel's tools wear the platform's words color, which a theme writes anew.
+    func testAColoredButtonFadesWhileItCannotBeChosen() {
+        onUIThread {
+            let color = State(wrappedValue: Color(hex: 0xFF0000))
+            let colored = State(wrappedValue: true)
+            let enabled = State(wrappedValue: false)
+            let host = WinUIRuntime.running {
+                VStack {
+                    Button("Plain").isEnabled(false)
+                    Button("Keep").textColor(color.wrappedValue)
+                    if colored.wrappedValue {
+                        Button("Restore").textColor(color.wrappedValue).isEnabled(enabled.wrappedValue).id("restore")
+                    } else {
+                        Button("Restore").isEnabled(enabled.wrappedValue).id("restore")
+                    }
+                }
+            }
+            let buttons = host.views(WinUIButtonView.self)
+            XCTAssertEqual(buttons.count, 3)
+            guard buttons.count == 3 else { return }
+            let shown = { (faded: Self.words(of: buttons[0]), chosen: Self.words(of: buttons[1]), restore: Self.words(of: buttons[2])) }
+            @MainActor func turn(_ edit: () -> Void, until done: @escaping () -> Bool) {
+                edit()
+                host.settle(until: done)
+                for _ in 0..<30 { host.step() }
+            }
+            host.settle { !shown().restore.isEmpty }
+            XCTAssertEqual(shown().chosen, "#FFFF0000", "the color written")
+            XCTAssertEqual(shown().restore, shown().faded, "created faded: \(shown())")
+
+            turn({ color.wrappedValue = Color(hex: 0x00FF00) }, until: { shown().chosen == "#FF00FF00" })
+            XCTAssertEqual(shown().restore, shown().faded, "faded, its color written again: \(shown())")
+
+            turn({ enabled.wrappedValue = true }, until: { shown().restore != shown().faded })
+            XCTAssertEqual(shown().restore, "#FF00FF00", "its color again once it can be chosen")
+
+            turn({ enabled.wrappedValue = false }, until: { shown().restore == shown().faded })
+            XCTAssertEqual(shown().restore, shown().faded, "faded by a state: \(shown())")
+
+            turn({ colored.wrappedValue = false }, until: { true })
+            XCTAssertEqual(shown().restore, shown().faded, "faded, its color taken away: \(shown())")
+
+            turn({ colored.wrappedValue = true; color.wrappedValue = Color(hex: 0x0000FF) }, until: { shown().chosen == "#FF0000FF" })
+            XCTAssertEqual(shown().restore, shown().faded, "faded, its color given again: \(shown())")
+            turn({ enabled.wrappedValue = true }, until: { shown().restore != shown().faded })
+            XCTAssertEqual(shown().restore, "#FF0000FF", "its color given while it could not be chosen")
+        }
+    }
+
+    /// A colored button opening a menu - on its click, or on its arrow beside its own click - fades as the platform's
+    /// of its kind do, its color written again while it cannot be chosen.
+    func testAColoredMenuButtonFadesWhileItCannotBeChosen() {
+        onUIThread {
+            let color = State(wrappedValue: Color(hex: 0xFF0000))
+            let host = WinUIRuntime.running {
+                VStack {
+                    Button("More").isEnabled(false).menu { MenuItem("One") }
+                    Button("More").textColor(color.wrappedValue).isEnabled(false).menu { MenuItem("One") }
+                    Button("Save").isEnabled(false).onClicked {}.menu { MenuItem("Save as") }
+                    Button("Save").textColor(color.wrappedValue).isEnabled(false).onClicked {}.menu { MenuItem("Save as") }
+                }
+            }
+            let buttons = host.views(WinUIButtonView.self)
+            XCTAssertEqual(buttons.count, 4)
+            guard buttons.count == 4 else { return }
+            let shown = { buttons.map { Self.words(of: $0) } }
+            host.settle { !shown().contains("") }
+            XCTAssertEqual(shown()[1], shown()[0], "a menu's button created faded: \(shown())")
+            XCTAssertEqual(shown()[3], shown()[2], "a split button created faded: \(shown())")
+
+            color.wrappedValue = Color(hex: 0x00FF00)
+            for _ in 0..<30 { host.step() }
+            XCTAssertEqual(shown()[1], shown()[0], "a menu's button faded, its color written again: \(shown())")
+            XCTAssertEqual(shown()[3], shown()[2], "a split button faded, its color written again: \(shown())")
+        }
+    }
+
+    /// The window's main action wears a color written for it at rest and fades as the platform's main action does
+    /// once it cannot be chosen - its role given before its color or after.
+    func testAColoredMainActionWearsItsColorAndFades() {
+        onUIThread {
+            let main = State(wrappedValue: false)
+            let color = State(wrappedValue: Color(hex: 0xFF0000))
+            let enabled = State(wrappedValue: true)
+            let host = WinUIRuntime.running {
+                VStack {
+                    Button("Plain").role(.primary).isEnabled(false)
+                    Button("Save").textColor(color.wrappedValue).role(main.wrappedValue ? .primary : .normal)
+                        .isEnabled(enabled.wrappedValue)
+                }
+            }
+            let buttons = host.views(WinUIButtonView.self)
+            XCTAssertEqual(buttons.count, 2)
+            guard buttons.count == 2 else { return }
+            let shown = { (faded: Self.words(of: buttons[0]), save: Self.words(of: buttons[1])) }
+            host.settle { !shown().save.isEmpty }
+            XCTAssertEqual(shown().save, "#FFFF0000", "colored before its role")
+
+            main.wrappedValue = true
+            for _ in 0..<30 { host.step() }
+            XCTAssertEqual(shown().save, "#FFFF0000", "its color kept as it becomes the main action")
+            enabled.wrappedValue = false
+            host.settle { shown().save == shown().faded }
+            XCTAssertEqual(shown().save, shown().faded, "faded as the main action: \(shown())")
+
+            color.wrappedValue = Color(hex: 0x00FF00)
+            for _ in 0..<30 { host.step() }
+            XCTAssertEqual(shown().save, shown().faded, "faded, its color written again: \(shown())")
+            enabled.wrappedValue = true
+            host.settle { shown().save != shown().faded }
+            XCTAssertEqual(shown().save, "#FF00FF00", "its color written after its role")
+        }
+    }
+
+    /// The color a button's words draw in, as its template's state leaves them.
+    @MainActor
+    private static func words(of button: WinUIButtonView) -> String {
+        WinUIStrings.read { stateui_winui_read(button.handle, "wordsColor", $0, $1) }
+    }
 }

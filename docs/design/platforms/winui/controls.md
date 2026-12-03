@@ -83,6 +83,23 @@ color, as a destructive entry's ([a destructive entry](pages.md#a-destructive-en
 brushes in a merged dictionary of the button's, which a color the tree
 writes into its own resources stands over.
 
+## A button's words
+
+A button's words take a color the tree writes from the keys its style and
+its template read - `ButtonForeground` at rest, under the pointer and
+pressed, and the `AccentButtonForeground` keys the main action's style reads
+- never as the button's own `Foreground`. The template's disabled state
+draws the words in the theme's disabled color by setting its content's
+foreground, and a color written as the button's own pushes into that same
+content through the template's binding whenever it is written: a disabled
+button whose color was written again - a panel's tool in the platform's
+words color as the theme turns - stood in its color, as a disabled action
+on a painted bar did ([the window's chrome](pages.md#the-windows-chrome)).
+Written into the keys, a color written again changes the brush the keys
+hold and leaves the disabled state standing. A split button keeps its own
+`Foreground` beside the `SplitButtonForeground` keys its template reads: its
+disabled state stands either way.
+
 ## A button's menu
 
 A button is made as it opens its menu, WinUI having a control for each: a

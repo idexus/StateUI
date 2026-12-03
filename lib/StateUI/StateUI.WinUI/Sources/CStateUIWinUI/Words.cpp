@@ -125,16 +125,25 @@ extern "C" void stateui_winui_set_foreground(StateUIObjectRef handle, bool has, 
                 else block.ClearValue(controls::TextBlock::ForegroundProperty());
             },
             [&](controls::Control const &control) {
+                // A button takes its words' color from the keys its style and its template read, at rest, under the
+                // pointer and pressed - an accent button's of its own - and never as its own: its template's
+                // disabled state stands, the color written again while it cannot be chosen.
+                // Design: docs/design/platforms/winui/controls.md#a-buttons-words
+                if (control.try_as<controls::Button>()) {
+                    control.ClearValue(controls::Control::ForegroundProperty());
+                    std::vector<std::pair<std::wstring, xaml::Media::Brush>> brushes;
+                    for (std::wstring kind : {L"Button", L"AccentButton"})
+                        for (std::wstring state : {L"", L"PointerOver", L"Pressed"})
+                            brushes.emplace_back(kind + L"Foreground" + state, brush);
+                    return writeResources(control, brushes);
+                }
                 if (has) control.Foreground(brush);
                 else control.ClearValue(controls::Control::ForegroundProperty());
-                // A button's template draws its words in its own color under the pointer and pressed; a split
-                // button's reads keys of its own.
-                auto split = control.try_as<controls::SplitButton>() != nullptr;
-                if (!control.try_as<controls::Button>() && !split) return;
-                std::wstring kind = split ? L"SplitButton" : L"Button";
+                // A split button's template reads keys of its own under the pointer and pressed.
+                if (!control.try_as<controls::SplitButton>()) return;
                 std::vector<std::pair<std::wstring, xaml::Media::Brush>> brushes;
                 for (std::wstring state : {L"", L"PointerOver", L"Pressed"})
-                    brushes.emplace_back(kind + L"Foreground" + state, brush);
+                    brushes.emplace_back(L"SplitButtonForeground" + state, brush);
                 writeResources(control, brushes);
             });
     } catch (...) {
