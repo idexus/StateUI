@@ -44,8 +44,10 @@ extension Renderer {
     /// Queues an act by its token, the library's or an application's: the id its answer comes under, where a
     /// caller waits for one.
     @discardableResult
-    func send(_ act: ActKey, _ arguments: [MemberValue], completion: ((Reply) -> Void)?) -> Int? {
-        enqueue({ HostActCall(act: act, arguments: arguments, completion: $0) }, completion)
+    func send(
+        _ act: ActKey, _ arguments: [MemberValue], seen: Int32? = nil, completion: ((Reply) -> Void)?
+    ) -> Int? {
+        enqueue({ HostActCall(act: act, arguments: arguments, completion: $0, seen: seen) }, completion)
     }
 
     /// Queues a library act nobody waits on, its arguments as its member declares.
@@ -101,9 +103,10 @@ extension Renderer {
     /// Design: docs/design/core/acts.md#awaiting-an-answer
     func call(
         _ act: ActKey,
-        _ arguments: [MemberValue] = []
+        _ arguments: [MemberValue] = [],
+        seen: Int32? = nil
     ) async throws -> [MemberValue] {
-        try await answered(act.name) { self.send(act, arguments, completion: $0) }
+        try await answered(act.name) { self.send(act, arguments, seen: seen, completion: $0) }
     }
 
     /// The suspension itself: queues through `send`, waits for the reply, and

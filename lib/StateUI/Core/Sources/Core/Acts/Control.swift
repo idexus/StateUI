@@ -38,9 +38,11 @@ public final class Control<Target: View> {
         _ act: ElementAct<Owner, (repeat each Argument), (repeat each Answer)>,
         _ arguments: repeat each Argument
     ) async throws -> (repeat each Answer) {
+        // The pin and the render it stands in, read in one step: the act is for the view standing now.
         let pinned = try address.target
+        let seen = Renderer.shared.generation
         let reply = try await Renderer.shared.call(
-            act.token, [pinned] + MemberValues.encode(repeat each arguments))
+            act.token, [pinned] + MemberValues.encode(repeat each arguments), seen: seen)
         return try MemberValues.answer(reply, of: act.token.name, as: repeat (each Answer).self)
     }
 }

@@ -91,7 +91,7 @@ public final class Renderer {
     /// Which render produced `rendered`. A host quoting any other generation gets
     /// the whole tree.
     /// Design: docs/design/core/render.md#generations-and-baseline
-    private var generation: Int32 = 0
+    private(set) var generation: Int32 = 0
 
     /// How many renders in a row ended with the tree dirty again.
     private var selfDirtied = 0

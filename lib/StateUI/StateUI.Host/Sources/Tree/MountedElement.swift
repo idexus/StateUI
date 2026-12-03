@@ -15,6 +15,9 @@
     /// The element's instance number, which its animations are filed under.
     public let mount: UInt64
 
+    /// The generation of the message that made it; nil for one made outside any message.
+    public let madeIn: Int32?
+
     /// The shared measurement and input of this split, for the life of its mount.
     public private(set) lazy var splitPresentation: SplitPresentation? =
         type == SplitViewContract.nodeType || type == SplitWorkspaceContract.nodeType ? SplitPresentation(self) : nil
@@ -424,6 +427,7 @@
         self.parent = parent
         isRemade = tree.remakes
         mount = tree.allocateMount()
+        madeIn = tree.intake.generationBeingApplied
         native = nil
         tree.mounted(self)
         madeOrLeftByRender()

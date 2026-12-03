@@ -38,6 +38,14 @@ stands. The mounted tree knows which a message is from
 is complete only where it describes another root than the one standing
 (`holdsRoot(of:)`).
 
+## The order of two messages
+
+Each message carries the core's generation, a counter that goes up by one a render, wraps, and skips zero - zero is
+the host's "start over". The intake knows the generation it is applying, and an element remembers the one that made
+it (`MountedElement.madeIn`; none for an element a test's own patch made outside any message). Which of two
+messages came later is told by their wrapped distance (`PatchIntake.isLater`): right while fewer than 2^31
+messages lie between them, at the wrap and across the skipped zero alike.
+
 ## Program write
 
 While the program writes a native control - a patch applied, a display frame

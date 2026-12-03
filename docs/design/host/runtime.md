@@ -1172,6 +1172,21 @@ shown, a word to the screen reader, the theme shown, the focus and the
 on-screen keyboard, a value kept, the acts its own controls answer and those
 the application registered - and nothing more.
 
+## An act is for the view its caller saw
+
+An act sent through a handle says the generation of the last render its caller had seen (`HostActCall.seen`). A
+turn renders before it performs its acts, so between the call and the act a message may make another view in the
+same place - another kind of view under the same name, a branch flipped. `MountedTree.aimed` finds the element
+the act names and refuses it where a later message made it: the caller saw the view before. The call fails with
+that reason, and the next call through the handle the new view wears reaches it. A view the render only changed -
+enabled, given other words - is the view the caller saw, and takes the act. A view that left is no longer among
+what its parent holds, kept on screen as it leaves or not, so the act finds none. An act saying no generation -
+one no handle sent - names a place alone.
+
+One rule holds for every host and every act that names a view, the library's and an application's alike; an
+application's own act is handed its control as it begins, the element found again by its number
+([An application's own acts](#an-applications-own-acts)).
+
 ## An application's own acts
 
 An act the application performs itself on its host - one no control stands

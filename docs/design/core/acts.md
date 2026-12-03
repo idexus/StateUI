@@ -229,6 +229,18 @@ the first stands - built, carried or skipped. A walk notes each handle it moved 
 stands on several views (`Differ.settleControls`): after the whole walk, so a handle moving from one view to
 another in one render is never counted on both.
 
+## An act is for the view its caller saw
+
+A handle's pin names a place, and a place may come to hold another view: under one `.id`, a branch shows another
+kind of view; a handler writes the state that flips it and calls through the handle in the same breath. The turn
+renders before it performs its acts, so the act would land on the view made in between. It does not: the call
+reads the pin and the renderer's generation in one step, sends both (`HostActCall.seen`), and the host refuses an
+element a later message made - the caller's call fails as `notPerformed`, with that reason. The handle is pinned on
+the new view by the same render, so the next call reaches it.
+
+The core keeps no record of when the host makes a view; the host knows, and the generation orders the two. What
+the core adds is one number per act.
+
 ## Focus and the keyboard
 
 Focus is an act with two forms: `field.focus()` on a known view, and
