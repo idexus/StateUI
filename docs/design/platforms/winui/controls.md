@@ -96,7 +96,11 @@ button whose color was written again - a panel's tool in the platform's
 words color as the theme turns - stood in its color, as a disabled action
 on a painted bar did ([the window's chrome](pages.md#the-windows-chrome)).
 Written into the keys, a color written again changes the brush the keys
-hold and leaves the disabled state standing. A split button keeps its own
+hold and leaves the disabled state standing. A fill and an outline the tree
+writes stand in the keys alone too - `ButtonBackground` and
+`ButtonBorderBrush` at rest, under the pointer and pressed, the accent's and
+a split button's of their own - for a disabled button's ground and edge are
+the template's state as its words are. A split button keeps its own
 `Foreground` beside the `SplitButtonForeground` keys its template reads: its
 disabled state stands either way.
 

@@ -169,9 +169,11 @@ extern "C" void stateui_winui_button_set_look(
             if (made) made.Opacity(opacity);
             return made;
         };
+        // The fill and the outline are the keys alone, never the button's own: its template's disabled state stands,
+        // the look written again while it cannot be chosen.
+        // Design: docs/design/platforms/winui/controls.md#a-buttons-words
         auto fill = faded(1);
-        if (fill) button.Background(fill);
-        else button.ClearValue(controls::Control::BackgroundProperty());
+        button.ClearValue(controls::Control::BackgroundProperty());
         // The accent's style reads its own keys: a main action's button wears the look written for it too.
         for (std::wstring style : {L"", L"Accent"}) {
             keep(style + kind + L"Background", fill);
@@ -180,14 +182,13 @@ extern "C" void stateui_winui_button_set_look(
         }
 
         auto outline = lineWidth > 0 && !drawsOval ? brush(stroke) : xaml::Media::Brush{nullptr};
+        button.ClearValue(controls::Control::BorderBrushProperty());
         if (outline) {
-            button.BorderBrush(outline);
             button.BorderThickness({lineWidth, lineWidth, lineWidth, lineWidth});
         } else if (drawsOval || lineWidth >= 0) {
             // An outline nought wide is none at all, WinUI's own neither; below nothing, the platform's own stands.
             button.BorderThickness({0, 0, 0, 0});
         } else {
-            button.ClearValue(controls::Control::BorderBrushProperty());
             button.ClearValue(controls::Control::BorderThicknessProperty());
         }
         for (std::wstring style : {L"", L"Accent"}) {

@@ -356,6 +356,47 @@ final class WinUIButtonViewTests: XCTestCase {
         }
     }
 
+    /// A button drawn in the application's fill and outline fades as the platform's buttons do once it cannot be
+    /// chosen - its look written again while it cannot be, too - as its twin whose look was never written again.
+    func testAFilledButtonFadesWhileItCannotBeChosen() {
+        onUIThread {
+            let fill = State(wrappedValue: Color(hex: 0xFF0000))
+            let host = WinUIRuntime.running {
+                VStack {
+                    Self.everyKind(in: Color(hex: 0xFF0000))
+                    Self.everyKind(in: fill.wrappedValue)
+                }
+            }
+            let buttons = host.views(WinUIButtonView.self)
+            XCTAssertEqual(buttons.count, 8)
+            guard buttons.count == 8 else { return }
+            let look = { (button: WinUIButtonView) in button.pixels(at: [(8, 20), (1, 20)]).map { String($0, radix: 16) } }
+            for _ in 0..<30 { host.step() }
+            fill.wrappedValue = Color(hex: 0x00FF00)
+            for _ in 0..<30 { host.step() }
+            for (at, kind) in ["a button", "the main action", "a split button", "a menu's button"].enumerated() {
+                let (twin, written) = (look(buttons[at]), look(buttons[at + 4]))
+                XCTAssertEqual(written, twin, "\(kind) faded, its look written again: ground, outline")
+            }
+        }
+    }
+
+    /// A button of each kind - plain, the main action, a split one, one opening a menu - in `fill` and a blue outline,
+    /// none of them able to be chosen.
+    @MainActor
+    private static func everyKind(in fill: Color) -> some View {
+        VStack {
+            Button("Plain").background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
+                .width(120).height(40).horizontalAlignment(.start)
+            Button("Main").role(.primary).background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
+                .width(120).height(40).horizontalAlignment(.start)
+            Button("Split").background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
+                .onClicked {}.menu { MenuItem("One") }.width(120).height(40).horizontalAlignment(.start)
+            Button("Menu").background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
+                .menu { MenuItem("One") }.width(120).height(40).horizontalAlignment(.start)
+        }
+    }
+
     /// The color a button's words draw in, as its template's state leaves them.
     @MainActor
     private static func words(of button: WinUIButtonView) -> String {
