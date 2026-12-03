@@ -268,6 +268,11 @@ final class StateUIViews {
         return drawn(context, picture, android.R.attr.textColorPrimary);
     }
 
+    /** `drawable` with its edges `by` pixels past the bounds it is given on every side: an icon's canvas whose middle fills them. */
+    static Drawable outset(Drawable drawable, int by) {
+        return by > 0 ? new InsetDrawable(drawable, -by) : drawable;
+    }
+
     /** A picture to draw: an icon in the theme's color `attribute` names, any other as it is. */
     private static BitmapDrawable drawn(Context context, Bitmap picture, int attribute) {
         BitmapDrawable drawable = new BitmapDrawable(context.getResources(), picture);

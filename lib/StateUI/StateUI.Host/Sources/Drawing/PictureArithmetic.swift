@@ -63,6 +63,14 @@ import StateUIFoundation
         return canvas(filling: square, live: live)
     }
 
+    /// Where an image draws its picture's canvas in the square the picture is fitted in: where a side of the image is
+    /// written, an icon's about the square, its live area filling it (`iconCanvas`), as a button's written square
+    /// holds it; an image standing at its picture's own size, and any other picture, in the square itself.
+    /// Design: docs/design/host/layout.md#an-icon
+    public static func imageCanvas(for picture: HostPicture?, in square: Rect, sideWritten: Bool, live: Double) -> Rect {
+        sideWritten ? iconCanvas(for: picture, in: square, live: live) : square
+    }
+
     /// How many steps of a vector picture's drawing make it twice as large either way: four, each some fifth larger.
     public static let drawingSteps = 4.0
 

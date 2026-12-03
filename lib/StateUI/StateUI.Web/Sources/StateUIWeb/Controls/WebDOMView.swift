@@ -381,22 +381,35 @@ class WebDOMView {
         writeTransform()
     }
 
+    /// How much larger the view draws what it shows about its middle, inside its own transform, its place as laid
+    /// out: an icon image's canvas, its live area filling its square (`WebImageView`); 1 for none.
+    var innerScale = 1.0 {
+        didSet { if innerScale != oldValue { writeTransform() } }
+    }
+
     /// The view's drawing: moved to where a run places it and where its place travels, then as its transform says,
-    /// for its size as drawn.
+    /// for its size as drawn - what it shows scaled about its middle by `innerScale` within.
     func writeTransform(size drawn: Size? = nil) {
         let transform = ownDrawing.under(placedDrawing)
         let shifts = [placedAt.map { ($0.x, $0.y) }, travelOffset.map { ($0.x, $0.y) }].compactMap { $0 }
         let moved = shifts.isEmpty ? nil : shifts.map {
             "translate(\(WebCSS.signedPixels($0.0)), \(WebCSS.signedPixels($0.1)))"
         }.joined(separator: " ")
+        let inner = innerScale == 1 ? nil : "scale(\(WebCSS.number(innerScale)))"
         guard !transform.isIdentity else {
-            style("transform", moved)
+            // About the view's middle, the origin's own: a move written before it stays as it is.
+            let written = [moved, inner].compactMap { $0 }
+            style("transform", written.isEmpty ? nil : written.joined(separator: " "))
             return style("transform-origin", nil)
         }
         let size = drawn ?? placedSize ?? WebRelay.size(of: node)
         style("transform-origin", "0 0")
         let matrix = matrix(of: transform, width: size.width, height: size.height)
-        style("transform", moved.map { $0 + " " + matrix } ?? matrix)
+        let middle = (WebCSS.signedPixels(size.width / 2), WebCSS.signedPixels(size.height / 2))
+        let within = inner.map {
+            " translate(\(middle.0), \(middle.1)) \($0) translate(-\(middle.0), -\(middle.1))"
+        } ?? ""
+        style("transform", (moved.map { $0 + " " + matrix } ?? matrix) + within)
     }
 
     /// The matrix as CSS, written again only for another transform or size: a run moving a view on writes its move

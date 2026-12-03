@@ -8,10 +8,14 @@ extension AndroidRegistrations {
     /// A picture: a named one from the application's resources, a platform icon, or bytes in memory.
     static func pictures(_ registry: Registry<AndroidView>) {
         registry.add(ImageContract.self, create: { _ in AndroidImageView() }) { image in
-            image.applies(ImageContract.source, ContentModeElementContract.contentMode) { view, values in
+            image.applies(
+                ImageContract.source, ContentModeElementContract.contentMode, VisualElementContract.width,
+                VisualElementContract.height
+            ) { view, values in
                 view.apply(
                     picture: HostPicture(values[ImageContract.source], dark: false),
-                    aspect: values[ContentModeElementContract.contentMode] ?? .fit)
+                    aspect: values[ContentModeElementContract.contentMode] ?? .fit,
+                    sideWritten: values[VisualElementContract.width] != nil || values[VisualElementContract.height] != nil)
             }
         }
     }

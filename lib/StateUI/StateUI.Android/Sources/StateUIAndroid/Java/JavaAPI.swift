@@ -584,6 +584,8 @@ enum JavaAPI {
         views, "icon", "(Landroid/content/Context;Ljava/lang/String;I)Landroid/graphics/Bitmap;")
     static let pictureDrawable = Java.staticMethod(
         views, "picture", "(Landroid/content/Context;Landroid/graphics/Bitmap;)Landroid/graphics/drawable/BitmapDrawable;")
+    static let outsetDrawable = Java.staticMethod(
+        views, "outset", "(Landroid/graphics/drawable/Drawable;I)Landroid/graphics/drawable/Drawable;")
     static let transformView = Java.staticMethod(views, "transform", "(Landroid/view/View;FFFFFFFFF)V")
     static let slideView = Java.staticMethod(views, "slide", "(Landroid/view/View;FFJI)V")
     static let slideViewAcross = Java.staticMethod(views, "slideAcross", "(Landroid/view/View;FFJI)V")

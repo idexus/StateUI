@@ -36,8 +36,12 @@ final class WebImageView: WebDOMView {
     /// Shows `picture`, fitted as `aspect` says - a file served beside the page, an icon of the Web's own as a mask
     /// over the words' color, or bytes as a `data:` URL; the same picture again is shown anew only where the aspect
     /// turns to or from stretched.
-    func apply(picture: HostPicture?, aspect: ContentMode) {
+    func apply(picture: HostPicture?, aspect: ContentMode, sideWritten: Bool = false) {
         style("object-fit", Self.fit(aspect))
+        // An icon's live area fills the square a written side fits it in, its margin drawn past it.
+        innerScale = PictureArithmetic.imageCanvas(
+            for: picture, in: Rect(x: 0, y: 0, width: 1, height: 1), sideWritten: sideWritten, live: WebIcons.liveArea
+        ).width
         let restretched = (aspect == .stretch) != (self.aspect == .stretch)
         let refilled = (aspect == .fill) != (self.aspect == .fill)
         self.aspect = aspect

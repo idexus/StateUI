@@ -19,6 +19,8 @@ final class AndroidImageViewTests: XCTestCase {
             ("testEveryIconIsADrawableOfTheApplications", testEveryIconIsADrawableOfTheApplications),
             ("testAnIconIsDrawnInTheWordsColor", testAnIconIsDrawnInTheWordsColor),
             ("testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt", testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt),
+            ("testAnIconImageWithAWrittenSideHoldsItsLiveArea", testAnIconImageWithAWrittenSideHoldsItsLiveArea),
+            ("testAnIconImagesMarginStandsWholePastItsSquare", testAnIconImagesMarginStandsWholePastItsSquare),
         ]
     }
 
@@ -277,6 +279,90 @@ final class AndroidImageViewTests: XCTestCase {
             }
             XCTAssertEqual(ink >> 24, color >> 24, "\(String(ink, radix: 16)) for \(String(color, radix: 16))")
         }
+    }
+
+    /// An icon image with a written side holds the icon's live area in the square it is fitted in, as large as a
+    /// button's icon of that size; one at the icon's own size, and one whose size is taken away, its whole canvas.
+    /// Design: docs/design/host/layout.md#an-icon
+    func testAnIconImageWithAWrittenSideHoldsItsLiveArea() throws {
+        try onMainActor {
+            let sized = State(wrappedValue: true)
+            let side = State(wrappedValue: 14.0)
+            let host = AndroidRuntime.running {
+                VStack {
+                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(14).textColor(Color(hex: 0xFF0000))
+                        .horizontalAlignment(.start)
+                    Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start)
+                    Image(.platform(.info)).width(14).horizontalAlignment(.start)
+                    Image(.platform(.info)).horizontalAlignment(.start)
+                    Image(.platform(.info)).style(.panelTabIcon).horizontalAlignment(.start)
+                    Image(.platform(.info)).width(side.projectedValue).height(side.projectedValue).horizontalAlignment(.start)
+                    if sized.wrappedValue {
+                        Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start).id("changing")
+                    } else {
+                        Image(.platform(.info)).horizontalAlignment(.start).id("changing")
+                    }
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+            let images = host.views(AndroidImageView.self)
+            XCTAssertEqual(images.count, 6)
+            guard images.count == 6 else { return }
+            let inButton = try XCTUnwrap(Self.inkWidth(of: button) { $0 >> 16 & 0xFF > 0xC0 && $0 >> 8 & 0xFF < 0x60 })
+            let ink = { (view: AndroidView) in Self.inkWidth(of: view) { _ in true } ?? 0 }
+
+            XCTAssertEqual(Double(ink(images[0])), Double(inButton), accuracy: 2, "as large as a button's icon of its size")
+            XCTAssertEqual(Double(ink(images[1])), Double(inButton), accuracy: 2, "one side written")
+            XCTAssertEqual(Double(ink(images[2])), 40, accuracy: 2, "its own size: 20 of its 24, at two pixels a point")
+            XCTAssertEqual(Double(ink(images[3])), Double(inButton) * 16 / 14, accuracy: 2, "its sides a style's")
+            XCTAssertEqual(Double(ink(images[4])), Double(inButton), accuracy: 2, "its sides a state's")
+            XCTAssertEqual(Double(ink(images[5])), Double(inButton), accuracy: 2, "sized")
+
+            sized.wrappedValue = false
+            host.runtime.pump.turn()
+            host.layOut()
+            let taken = try XCTUnwrap(host.views(AndroidImageView.self).last)
+            XCTAssertEqual(
+                Double(ink(taken)) / Double(taken.frame.width), 20.0 / 24.0, accuracy: 0.06,
+                "its size taken away: its whole canvas again, \(taken.frame)")
+        }
+    }
+
+    /// The margin of an icon's canvas stands past an image's written square whole: a warning's triangle, which
+    /// reaches into it, is drawn past the image's frame, not cut at it.
+    func testAnIconImagesMarginStandsWholePastItsSquare() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    ZStack { Image(.platform(.warning)).width(40).height(40) }.width(80).height(80)
+                }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+            }
+            host.layOut()
+            let image = try XCTUnwrap(host.views(AndroidImageView.self).first)
+            let holder = try XCTUnwrap(host.views(AndroidLayoutView.self).first { $0.frame.width == 160 })
+            let drawn = try XCTUnwrap(Self.inkWidth(of: holder) { _ in true })
+
+            XCTAssertEqual(image.frame.width, 80, "its place, at two pixels a point")
+            XCTAssertGreaterThan(drawn, image.frame.width, "the triangle past the square, whole")
+        }
+    }
+
+    /// The pixels across of the box holding every opaque pixel `view` draws that `ink` takes.
+    @MainActor
+    private static func inkWidth(of view: AndroidView, _ ink: (UInt32) -> Bool) -> Int32? {
+        let (_, _, width, height) = view.frame
+        var points: [(x: Int32, y: Int32)] = []
+        for y in 0..<height { for x in 0..<width { points.append((x, y)) } }
+        var (left, right) = (Int32.max, Int32.min)
+        for (point, pixel) in zip(points, view.pixels(at: points)) where pixel >> 24 > 0x80 && ink(pixel) {
+            (left, right) = (min(left, point.x), max(right, point.x))
+        }
+        return right >= left ? right - left + 1 : nil
     }
 }
 

@@ -26,6 +26,10 @@ final class AndroidImageView: AndroidView {
     /// The thinning of a reading on its way to the view; 0 while none is.
     private var awaited: Int32 = 0
 
+    /// How many pixels an icon's canvas stands past the square it is fitted in, where a side of the image is
+    /// written; 0 for any other picture, or one at its own size.
+    private var outset: Int32 = 0
+
     init() {
         super.init { _ in Java.new(JavaAPI.imageView, JavaAPI.newImageView, .object(AndroidRuntime.context)) }
         Java.call(reference, JavaAPI.setCropToPadding, .bool(true))
@@ -35,7 +39,7 @@ final class AndroidImageView: AndroidView {
     var onSized: (@MainActor () -> Void)?
 
     /// Shows `picture`, filling its room as `aspect` says; it is read once the view's size is known.
-    func apply(picture: HostPicture?, aspect: ContentMode) {
+    func apply(picture: HostPicture?, aspect: ContentMode, sideWritten: Bool = false) {
         if picture != self.picture {
             letGoOfPicture()
             self.picture = picture
@@ -48,6 +52,16 @@ final class AndroidImageView: AndroidView {
             Java.call(reference, JavaAPI.requestLayout)
         }
         Java.call(reference, JavaAPI.setScaleType, .object(Self.scaleTypes[aspect]!.reference))
+        // An icon's live area fills the square a written side fits it in, its margin past it uncut where it is fitted.
+        let side = Double(pictureSize.width) * AndroidPictures.iconLiveArea
+        let canvas = PictureArithmetic.imageCanvas(
+            for: picture, in: Rect(x: 0, y: 0, width: side, height: side), sideWritten: sideWritten,
+            live: AndroidPictures.iconLiveArea)
+        let outset = AndroidPixels.size(-canvas.x)
+        Java.call(reference, JavaAPI.setCropToPadding, .bool(outset == 0 || aspect == .fill || aspect == .stretch))
+        guard outset != self.outset else { return }
+        self.outset = outset
+        if let held { show(held.bitmap) }
     }
 
     /// The picture's own size, within what each spec allows: the bitmap is read at the host's density,
@@ -99,9 +113,14 @@ final class AndroidImageView: AndroidView {
 
     /// Shows `taken`, read at one pixel in `sample`, and lets go of what the view held.
     private func hold(_ taken: AndroidPictures.Held?, at sample: Int32) {
-        let bitmap = taken?.bitmap
-        // Drawn at the host's density, as the picture was read and measured, not at the system's; an icon in the
-        // theme's color.
+        show(taken?.bitmap)
+        letGoOfPicture()
+        (held, self.sample) = (taken, sample)
+    }
+
+    /// Shows `bitmap` drawn at the host's density, as the picture was read and measured, not at the system's; an
+    /// icon in the theme's color, its canvas `outset` past the square it is fitted in.
+    private func show(_ bitmap: JavaObject?) {
         Java.frame {
             let drawable = bitmap.flatMap { bitmap in
                 Java.callStaticObject(
@@ -110,10 +129,11 @@ final class AndroidImageView: AndroidView {
             if let drawable {
                 Java.call(drawable, JavaAPI.setTargetDensity, .int(AndroidPictures.displayDensity))
             }
-            Java.call(reference, JavaAPI.setImageDrawable, .object(drawable))
+            let shown = drawable.flatMap { drawable in
+                Java.callStaticObject(JavaAPI.views, JavaAPI.outsetDrawable, .object(drawable), .int(outset))
+            }
+            Java.call(reference, JavaAPI.setImageDrawable, .object(shown))
         }
-        letGoOfPicture()
-        (held, self.sample) = (taken, sample)
     }
 
     /// Lets go of the picture the view holds, and of any reading on its way to it.

@@ -57,6 +57,18 @@ final class PlacesRulesTests: XCTestCase {
         }
     }
 
+    /// An image whose side is written draws an icon's canvas about the square the icon is fitted in, its live area
+    /// filling it, as a button's written square does; an image at its picture's own size, and any other picture, in
+    /// the square itself.
+    func testAnImageWithAWrittenSideHoldsAnIconsLiveArea() {
+        let square = Rect(x: 0, y: 5, width: 30, height: 30)
+        XCTAssertEqual(
+            PictureArithmetic.imageCanvas(for: .icon(.info), in: square, sideWritten: true, live: 0.75),
+            Rect(x: -5, y: 0, width: 40, height: 40))
+        XCTAssertEqual(PictureArithmetic.imageCanvas(for: .icon(.info), in: square, sideWritten: false, live: 0.75), square)
+        XCTAssertEqual(PictureArithmetic.imageCanvas(for: .file("dot.png"), in: square, sideWritten: true, live: 0.75), square)
+    }
+
     /// A vector picture is drawn at the size it shows at, in the display's pixels - the room's where it is
     /// stretched, sharp both ways - taken up to the next of four steps doubling its own size, then rounded up; at a
     /// step it is drawn at exactly that.

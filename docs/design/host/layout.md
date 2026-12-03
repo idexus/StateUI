@@ -940,7 +940,15 @@ Where a button's icon size is written, the icon stands in that square
 the middle of their canvas - Android's Material Symbols and the Web's own
 drawings, 20 of 24 - says the share, and an icon's canvas is drawn larger
 about the square's middle so that middle fills it; any other picture stands in
-the square itself (`PictureArithmetic.iconCanvas`).
+the square itself (`PictureArithmetic.iconCanvas`). An image of an icon does
+the same in the square the icon is fitted in where a side of the image is
+written - its width or height, the tree's, a style's or a state's - and an image
+at its icon's own size keeps the whole canvas (`PictureArithmetic.imageCanvas`).
+Its place stays as laid out: Android draws the canvas past the image's frame
+by an inset drawable whose inset is negative, its layouts clipping no child,
+and the Web scales what the image shows about its middle inside its own
+transform (`WebDOMView.innerScale`), which its box as the page reads it
+includes.
 
 ## A shape's own geometry
 

@@ -588,7 +588,10 @@ fitted in it as `contentMode` says, whatever room the button is given; the
 button is that square and its padding. Android's and the Web's glyphs keep
 to the middle 20 of their 24, so there the square holds that middle and the
 glyph's margin stands past it - a glyph as large in its square as on the other
-platforms. Unset,
+platforms. An `Image` of a platform icon with a written side holds it the
+same way, in the square the icon is fitted in, so a tab's picture and a
+button's icon of one size stand alike; an image at the icon's own size keeps
+its whole drawing. Unset,
 each platform sizes the icon itself - a picture alone fills the button on
 some, stands at its own size on others - so a row of tools wanting one size
 on every platform writes it:
