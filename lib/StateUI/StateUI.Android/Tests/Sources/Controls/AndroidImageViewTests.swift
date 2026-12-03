@@ -288,7 +288,8 @@ final class AndroidImageViewTests: XCTestCase {
         try onMainActor {
             let sized = State(wrappedValue: true)
             let side = State(wrappedValue: 14.0)
-            let host = AndroidRuntime.running {
+            // A size taken away travels back to the picture's own; with motion reduced it stands there at once.
+            let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Button("Info").icon(.platform(.info)).showsText(false).iconSize(14).textColor(Color(hex: 0xFF0000))
                         .horizontalAlignment(.start)
@@ -325,9 +326,7 @@ final class AndroidImageViewTests: XCTestCase {
             host.runtime.pump.turn()
             host.layOut()
             let taken = try XCTUnwrap(host.views(AndroidImageView.self).last)
-            XCTAssertEqual(
-                Double(ink(taken)) / Double(taken.frame.width), 20.0 / 24.0, accuracy: 0.06,
-                "its size taken away: its whole canvas again, \(taken.frame)")
+            XCTAssertEqual(Double(ink(taken)), 40, accuracy: 2, "its size taken away: its whole canvas again")
         }
     }
 
