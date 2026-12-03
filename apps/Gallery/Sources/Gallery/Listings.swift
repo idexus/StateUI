@@ -4294,6 +4294,50 @@ enum Listings {
             }
         }
         """#,
+        "FormKeepingItsHandle": #"""
+        // Sources/Samples/State/ControlSample.swift
+        @State private var form = SearchForm()
+        @State private var shown = true
+        @State private var says = "Begin editing, hide the field, begin again."
+
+        var body: some View {
+            VStack {
+                Switch("Show the field", isOn: $shown)
+
+                if shown {
+                    TextField(form.$query)
+                        .placeholder("Search")
+                        .control(form.queryField)
+                }
+
+                // The model calls through the handle it keeps; the view only pins it.
+                Button("Begin editing")
+                    .onClicked(policy: .ignoreWhileRunning) {
+                        do {
+                            says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
+                        } catch {
+                            says = "\(error)"
+                        }
+                    }
+
+                Text(says)
+            }
+        }
+
+        /// A form: its words, and the handle of the field showing them.
+        @MainActor
+        private final class SearchForm {
+            @State var query = ""
+            @State private var editor = Control<TextField>()
+
+            /// The handle the form's view pins on its field.
+            var queryField: Control<TextField> { editor }
+
+            func beginEditing() async throws -> Bool {
+                try await editor.focus()
+            }
+        }
+        """#,
         "FoundationProbeSample": #"""
         // Sources/Samples/DateTime/FoundationProbeSample.swift
         import Foundation
@@ -9826,6 +9870,48 @@ enum Listings {
             }
         }
         """#,
+        "OneHandleTwoFields": #"""
+        // Sources/Samples/State/ControlSample.swift
+        @State private var showsFirst = true
+        @State private var showsSecond = false
+        @State private var text = ""
+        @State private var says = "Show one field, both or none, and focus."
+
+        /// One handle, pinned on whichever of the two fields is shown.
+        @State private var editor = Control<TextField>()
+
+        var body: some View {
+            VStack {
+                Switch("The first field", isOn: $showsFirst)
+                Switch("The second field", isOn: $showsSecond)
+
+                if showsFirst {
+                    TextField($text)
+                        .placeholder("The first field")
+                        .id("first")
+                        .control(editor)
+                }
+                if showsSecond {
+                    TextField($text)
+                        .placeholder("The second field")
+                        .id("second")
+                        .control(editor)
+                }
+
+                // On one field the call is performed; on none or on both it throws before anything is sent.
+                Button("Focus")
+                    .onClicked(policy: .ignoreWhileRunning) {
+                        do {
+                            says = try await editor.focus() ? "Focused." : "Declined."
+                        } catch {
+                            says = "\(error)"
+                        }
+                    }
+
+                Text(says)
+            }
+        }
+        """#,
         "OutlineSample": #"""
         // Sources/Samples/Layout/OutlineSample.swift
         @State private var clips = true
@@ -12229,6 +12315,56 @@ enum Listings {
                 }
             }
             .height(150)
+        }
+        """#,
+        "SharedTextRows": #"""
+        // Sources/Samples/State/ControlSample.swift
+        /// The words every row's field shows.
+        @State private var name = ""
+        @State private var rows = [1, 2]
+        @State private var says = "Edit a row, reverse the rows, edit it again."
+
+        var body: some View {
+            VStack {
+                ForEach(rows) { row in
+                    SharedTextRow(row: row, name: $name, says: $says)
+                }
+
+                HStack {
+                    Button("Add a row")
+                        .onClicked { rows.append((rows.max() ?? 0) + 1) }
+                    Button("Reverse")
+                        .onClicked { rows.reverse() }
+                    Button("Remove the last")
+                        .isEnabled(rows.count > 1)
+                        .onClicked { rows.removeLast() }
+                }
+
+                Text(says)
+            }
+        }
+
+        /// One row: a field named `editor`, as every row's is, and the handle the row keeps for it.
+        private struct SharedTextRow: View {
+            let row: Int
+            @Binding var name: String
+            @Binding var says: String
+            @State private var editor = Control<TextField>()
+
+            var body: some View {
+                HStack {
+                    TextField($name)
+                        .placeholder("Row \(row)")
+                        .id("editor")
+                        .control(editor)
+
+                    // The handle is the row's own, so the keyboard goes to this row's field.
+                    Button("Edit \(row)")
+                        .onClicked(policy: .ignoreWhileRunning) {
+                            says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
+                        }
+                }
+            }
         }
         """#,
         "SharedTiles": #"""

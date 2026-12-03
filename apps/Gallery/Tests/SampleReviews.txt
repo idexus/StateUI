@@ -32,6 +32,7 @@ ConcurrentAnimationSample.swift ab98057980c11d3f
 ConcurrentStateSample.swift ea26ba1bc9d59073
 ConnectivitySample.swift d5469d9ba6d3b6ab
 ContextMenuSample.swift 3e5f2705df54f438
+ControlSample.swift 3a12b73c019833c6
 ControlStateSample.swift 2191454b1c9eed29
 ConverterSample.swift 259aab3dc55e1bb1
 Cube3DSample.swift 54b03f106beb22c5

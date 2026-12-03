@@ -135,6 +135,7 @@ final class Catalog {
             samples: [
                 Sample(OnChangedSample()),
                 Sample(AimSample()),
+                Sample(ControlSample()),
                 Sample(StateClassSample()),
                 Sample(RecordEditingSample()),
                 Sample(RowEditingSample()),
