@@ -26,6 +26,18 @@
         contracts[type].map { $0.wears(owner) }
     }
 
+    /// Whether the element of node type `type` takes `member`, one of `owner`'s: its contract is known, wears
+    /// `owner`, and `owner` lists the member. It says nothing - a handle asks before it sends an act, and throws.
+    static func element(_ type: NodeType, takes member: any KeyedMember, of owner: any Contract.Type) -> Bool {
+        guard let element = contracts[type], element.wears(owner) else { return false }
+        return owner.members.contains { ($0 as? any KeyedMember)?.memberKey == member.memberKey }
+    }
+
+    /// What the element of node type `type` is called: its contract's name, or its node type's where none is known.
+    static func name(of type: NodeType) -> String {
+        contracts[type]?.name ?? type.name
+    }
+
     /// Notes the declaration a node was made through.
     static func declare(_ declaration: any ElementContract.Type) {
         if contracts[declaration.nodeType] == nil { contracts[declaration.nodeType] = declaration }

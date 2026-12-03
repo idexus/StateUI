@@ -308,6 +308,18 @@ final class ContractRoadsTests: XCTestCase {
             closed: "_ = try await Control<Text>().focus()",
             open: "_ = try await Control<TextField>().focus()"),
         Road(
+            name: "a web view's act through a map's handle",
+            closed: "try await Control<Map>().reload()",
+            open: "try await Control<WebView>().reload()"),
+        Road(
+            name: "a list's item named otherwise than its items are",
+            closed: #"try await Control<ItemsView<Int>>().scroll(to: "500")"#,
+            open: "try await Control<ItemsView<Int>>().scroll(to: 500)"),
+        Road(
+            name: "an application's own act through a control's handle",
+            closed: #"_ = try await Control<Beacon>().call(NotesContract.export, "draft")"#,
+            open: #"_ = try await Environment(\.application).wrappedValue.call(NotesContract.export, "draft")"#),
+        Road(
             name: "a fill inside a line",
             closed: "_ = Line(from: Point(x: 0, y: 0), to: Point(x: 40, y: 0)).fill(.red)",
             open: "_ = Polyline([Point(x: 0, y: 0), Point(x: 40, y: 0)]).fill(.red)"),

@@ -109,3 +109,28 @@ extension Aim where Target: ViewProperties {
         return Renderer.shared.change(aimedAt: place ?? [], writing: written)
     }
 }
+
+extension Control where Target: ViewProperties {
+    /// Makes a change of the presentation and answers what to await of it: `update` writes the states, and the
+    /// change watches every movement those writes start under the view this handle is pinned on.
+    ///
+    ///     @State private var panel = Control<Stack>()
+    ///
+    ///     let opening = try panel.presentationChange { isOpen = true }
+    ///     try await opening.settled()
+    ///
+    /// - Parameter update: the writes, run at once, before this returns.
+    /// - Returns: the change, to await its application and its end.
+    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews`; `update` is not run then.
+    public func presentationChange(_ update: () -> Void) throws -> PresentationChange {
+        let place = try address.pinned.place
+        // A change made inside another's writes is that one's too.
+        let board = Renderer.shared.board
+        let outer = board.recording
+        board.recording = []
+        update()
+        let written = board.recording ?? []
+        board.recording = outer?.union(written)
+        return Renderer.shared.change(aimedAt: place, writing: written)
+    }
+}

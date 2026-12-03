@@ -1692,6 +1692,7 @@ swift.enum.case StateUIError.aimOnTwoViews: case aimOnTwoViews
 swift.enum.case StateUIError.controlOnNoView: case controlOnNoView
 swift.enum.case StateUIError.controlOnSeveralViews: case controlOnSeveralViews
 swift.enum.case StateUIError.noItem(_:): case noItem(String)
+swift.enum.case StateUIError.notAnAct(act:control:): case notAnAct(act: String, control: String)
 swift.enum.case StateUIError.notPerformed(act:reason:): case notPerformed(act: String, reason: String)
 swift.enum.case StateUIError.unreadableAnswer(act:answered:declared:): case unreadableAnswer(act: String, answered: String, declared: String)
 swift.enum.case StateUIError.writesWhileBuilding: case writesWhileBuilding
@@ -3440,7 +3441,16 @@ swift.method ColorPicker.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int
 swift.method ColorPickerProperties.choosesOpacity(_:): @MainActor func choosesOpacity(_ value: Bool) -> Self.Modified
 swift.method ContentModeElement.contentMode(_:): @MainActor func contentMode(_ state: Binding<ContentMode>) -> Self.Modified in extension where Self : VisualElement
 swift.method ContentModeElement.contentMode(_:): @MainActor func contentMode(_ value: ContentMode) -> Self.Modified
+swift.method Control.evaluateJavaScript(_:): @MainActor func evaluateJavaScript(_ script: String) async throws -> String in extension where Target == WebView
 swift.method Control.focus(): @discardableResult @MainActor func focus() async throws -> Bool in extension where Target : FocusElement
+swift.method Control.goBack(): @MainActor func goBack() async throws in extension where Target == WebView
+swift.method Control.goForward(): @MainActor func goForward() async throws in extension where Target == WebView
+swift.method Control.presentationChange(_:): @MainActor func presentationChange(_ update: () -> Void) throws -> PresentationChange
+swift.method Control.presentationSample(): @MainActor func presentationSample() async throws -> PresentationSample
+swift.method Control.reload(): @MainActor func reload() async throws in extension where Target == WebView
+swift.method Control.scroll(to:alignment:): @MainActor func scroll<ID>(to item: ID, alignment: ScrollAlignment = .nearest) async throws where Target == ItemsView<ID>, ID : Hashable
+swift.method Control.show(_:): @MainActor func show(_ region: MapRegion) async throws in extension where Target == Map
+swift.method Control.unfocus(): @MainActor func unfocus() async throws in extension where Target : FocusElement
 swift.method ConversionSources.convert(_:back:file:line:column:): @MainActor func convert<A, B>(_ transform: @escaping (A, B) -> Out, back: @escaping (Out) -> (A, B), file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, ()), A : CarriedValue, B : CarriedValue
 swift.method ConversionSources.convert(_:file:line:column:): @MainActor func convert<A, B, each More>(_ transform: @escaping (A, B, repeat each More) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, (repeat each More))
 swift.method CorneredShape.lineJoin(_:): @MainActor func lineJoin(_ state: Binding<LineJoin>) -> Self.Modified

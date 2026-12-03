@@ -428,12 +428,12 @@ waits on one already answered. A waiter the application's end takes hears
 
 `MotionRun` answers for one state's movement. A write often starts more
 than one - a panel's opacity, its children's - and what an author waits for
-is all of it. `Aim.presentationChange(_:)` runs the writes and answers a
-`PresentationChange`: what those writes start under the aimed view is what
-it watches.
+is all of it. `Control.presentationChange(_:)` - an aim's alike - runs the
+writes and answers a `PresentationChange`: what those writes start under the
+view the handle is pinned on is what it watches.
 
 ```text
-  presentationChange { … }   the aim is resolved first: one that reached no view throws, the writes not run
+  presentationChange { … }   the handle is read first: on no view, or on several, it throws, the writes not run
                              the writes run, at once
                              two waiters are booked, and a record queued for the next render
   the next render            carries the record beside its patch (`HostRender.changes`):
@@ -442,6 +442,13 @@ it watches.
                              answers the second once every movement that patch started
                              under the aimed view has ended                -> settled()
 ```
+
+The record names a place, and the host opens the change on the view standing
+there *before* it applies the render's patch (`PresentationChanges.begin`):
+the view the caller saw as it made the change. A view that same patch makes
+at the place is another view, and the change is not its; so the rule an act
+is held to ([an act is for the view its caller saw](acts.md#an-act-is-for-the-view-its-caller-saw))
+holds here by the order of the two steps, with no generation carried.
 
 The change asks for its render itself (`Renderer.setNeedsTurn`): a write no
 view reads asks for none, and one a host carries crosses as lanes and not

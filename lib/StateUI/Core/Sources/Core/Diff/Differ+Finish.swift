@@ -50,7 +50,7 @@ extension Differ {
         result.runs = work.kept
         pin(
             work.pinned, node.control, inside: work.views.dropFirst(), on: work.kept, type: node.type,
-            insteadOf: work.rendered)
+            items: node.itemIdentities, insteadOf: work.rendered)
         result.splitSizes = work.splitSizes
         result.controlState = work.controlState
         result.covered = work.covered

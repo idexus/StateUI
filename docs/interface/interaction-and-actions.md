@@ -487,6 +487,36 @@ The type parameter is the control's, so a handle offers only what that control c
 handle of a control that takes the keyboard - a field, a button, a list - never on a text or a stack. It answers
 `true` when the control took the focus and `false` when it refused; a refusal is an answer, not an error.
 
+| A handle on | Offers |
+|---|---|
+| a control that takes the keyboard | `focus()`, `unfocus()` |
+| any view | `presentationSample()` - how it stands on the page now; `presentationChange { … }` - writes, and what to await of the movement they start under it |
+| a list, `Control<ItemsView<ID>>` | `scroll(to:alignment:)` |
+| a map, `Control<Map>` | `show(_:)` |
+| a web view, `Control<WebView>` | `goBack()`, `goForward()`, `reload()`, `evaluateJavaScript(_:)` |
+| a control of the application's own | what the application writes over `call(_:_:)` |
+
+A list's handle names an item as the list's own items are named, in view or not:
+
+```swift
+struct NumberList: View {
+    @State private var list = Control<ItemsView<Int>>()
+
+    var body: some View {
+        VStack {
+            Button("Row 500").onClicked(policy: .cancelPrevious) {
+                try await list.scroll(to: 500, alignment: .start)
+            }
+            ItemsView(0..<1_000) { Text("Row \($0)") }.control(list).height(260)
+        }
+    }
+}
+```
+
+The item is looked for in the list standing now; one it does not hold throws `StateUIError.noItem`. Every one of
+these goes through `call(_:_:)`, which takes an act of the control's contract and its arguments and answers as the
+act declares; an act the pinned control does not take throws `StateUIError.notAnAct`, and nothing is sent.
+
 A handle is for one control, and a call says plainly when it has none to reach:
 
 | The handle is pinned on | A call |

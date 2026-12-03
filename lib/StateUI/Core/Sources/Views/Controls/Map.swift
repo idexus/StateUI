@@ -353,5 +353,28 @@ extension Aim where Target == Map {
     }
 }
 
+extension Control where Target == Map {
+    /// Slides the map until it shows `region`.
+    ///
+    ///     @State private var map = Control<Map>()
+    ///
+    ///     Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
+    ///         .control(map)
+    ///
+    ///     Button("Old Town").onClicked(policy: .cancelPrevious) {
+    ///         try await map.show(
+    ///             MapRegion(center: MapLocation(latitude: 52.2497, longitude: 21.0135), radiusMeters: 800))
+    ///     }
+    ///
+    /// For moving a map that is already up; where one opens is `Map(region:)`.
+    ///
+    /// - Parameter region: what the map is to show.
+    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` before anything is sent, and
+    ///   `.notPerformed` where its view left before the host performed it.
+    public func show(_ region: MapRegion) async throws {
+        try await call(MapContract.moveToRegion, region)
+    }
+}
+
 // A map's kind is a choice a property can be handed as `$x` - see StateChoice.
 extension MapKind: StateChoice {}

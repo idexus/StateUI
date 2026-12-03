@@ -214,6 +214,53 @@ Two handles may stand on one element - one a parent pinned on a composed view, o
 root; each answers for it. A handle keeps neither the control nor the tree: its address holds keys and an
 identifier, never an element.
 
+What a handle offers is its control's, each an act of the control's contract:
+
+| On the handle of | The acts |
+|---|---|
+| a control that takes the keyboard (`FocusElement`) | `focus()`, `unfocus()` |
+| any view (`ViewProperties`) | `presentationSample()`, `presentationChange(_:)` |
+| a list, `ItemsView<ID>` | `scroll(to:alignment:)` |
+| a map | `show(_:)` |
+| a web view | `goBack()`, `goForward()`, `reload()`, `evaluateJavaScript(_:)` |
+| an application's own control | what its extension of `Control` writes over `call(_:_:)` |
+
+## An act the control takes
+
+`Control.call(_:_:)` is the one road every act above goes through, public so an application's own control has
+it too. The type of the handle closes most wrong calls at compile time - `Control<Text>` has no `focus()` - but
+`call` takes any contract's act, so before it queues anything it asks the pinned element itself
+(`ControlAddress.target(taking:of:named:)`, `WornMembers.element(_:takes:of:)`):
+
+```text
+  the pin's node type ──► its contract known? ──► wears the act's contract? ──► that contract lists the act?
+          │ no                    │ no                        │ no
+          └───────────────────────┴───────────────────────────┴──► throws notAnAct(act:control:), nothing sent
+```
+
+The element is read from the pin and never from the handle's type, so the answer is about the control standing
+now: a list showing its empty view is that view, and takes no `ItemsView.scrollTo`. An element made through no
+contract takes no act - there is nothing to say it does. The judgment says nothing and decides; what a view is
+*handed* and does not wear is said once as it is described, a separate rule
+([a member the element does not wear](contracts.md#a-member-the-element-does-not-wear)). An act of the
+application itself, of no control, is `application.call`: its contract is an `ApplicationTier`, which `call` here
+does not take.
+
+## A list's handle finds its item
+
+`scroll(to:)` names an item as the list's items are named - an `Int`, a record's id - and the host knows a row by
+the token the list wrote for it. The list says how to turn one into the other: every `ItemsView` body writes
+`Node.itemIdentities`, a closure over its source, and `finish` puts it on each pin the element takes. So the
+general `.control(_:)` serves a list as it serves a field, and a handle finds an item through the pin of the list
+standing now:
+
+- a list described again says its items again; one left standing keeps what it said (`ControlAddress.pin`);
+- a handle on several lists throws that before it looks for the item (`pinned` first), and with one of them gone
+  the other's own items are found - the closure is each pin's, never the handle's;
+- an item the list does not hold throws `noItem`, and nothing is sent;
+- a pin goes as its element leaves and the closure with it, which holds its source weakly besides: a handle kept
+  after its list keeps neither the source nor what the rows' content captured.
+
 ## Pins follow the tree
 
 No walk restamps a handle, so every way an element starts or stops wearing one is a step of the differ:
@@ -263,8 +310,8 @@ navigation bar takes the whole bar while it has focus, the back button with it;
 
 ## Where a view stands, asked
 
-A view's aim answers how the view stands on the page now
-(`Aim.presentationSample()`, the act `ViewContract.presentationSample`): a
+A view's handle - or its aim - answers how the view stands on the page now
+(`Control.presentationSample()`, the act `ViewContract.presentationSample`): a
 `PresentationSample` - the rectangle its layout gives it, the one around
 what is drawn of it, and its own move, scales, turn and opacity. It crosses
 as fourteen numbers. Every host performs the act, and none decides

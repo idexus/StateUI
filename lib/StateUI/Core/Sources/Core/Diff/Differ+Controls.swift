@@ -9,11 +9,12 @@
 extension Differ {
     /// The element owning `runs`, standing where the walk is, wears the handle its parent `written` on it, those
     /// written on the views `inside` it - each the root of the view outside it - and its `own`: each is pinned on
-    /// it, and those `before` - the element as it stood - wore and it wears no more, or wore as another element,
-    /// are taken off. An element no handle touches allocates nothing.
+    /// it, with the `items` a list described now answers for, and those `before` - the element as it stood - wore
+    /// and it wears no more, or wore as another element, are taken off. An element no handle touches allocates
+    /// nothing.
     func pin(
         _ written: ControlAddress?, _ own: ControlAddress?, inside: ArraySlice<BuiltView> = [], on runs: ElementRuns,
-        type: NodeType, insteadOf before: RenderedNode?
+        type: NodeType, items: ((Any) -> [String])? = nil, insteadOf before: RenderedNode?
     ) {
         let wears = written != nil || own != nil || inside.contains { $0.placeholder.control != nil }
         guard wears || before?.wearsHandles == true else { return }
@@ -30,7 +31,7 @@ extension Differ {
             }
         }
         for handle in now {
-            handle.pin(on: runs, at: standing, type: type)
+            handle.pin(on: runs, at: standing, type: type, items: items)
             repinned.append(handle)
         }
     }

@@ -272,6 +272,10 @@ public struct Node {
     /// matching and never crosses.
     var control: ControlAddress?
 
+    /// The identities a list wrote for one of its items, in the order they show - what a handle pinned on the list
+    /// finds an item by; nil on every other element. It never crosses.
+    var itemIdentities: ((Any) -> [String])?
+
     /// The readings of what the view shows asked for with `.samples(key…)`, in the order written: the host is told
     /// which properties are read, never the readings themselves (ShownReading.swift).
     var shownReadings: [ShownReadingDeclaration] = []

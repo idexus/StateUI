@@ -84,6 +84,10 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
         element.node.write(ItemsViewContract.itemsLayout, layout)
         element.node.producer = { source.children(within: reach) }
         element.node.aim = aimed?.box
+        element.node.itemIdentities = { [weak source] item in
+            guard let source, let id = item as? ID else { return [] }
+            return source.identities(of: [id])
+        }
         aimed?.box.resolves = { [weak source] item in
             guard let source, let id = item as? ID else { return [] }
             return source.identities(of: [id])

@@ -33,6 +33,10 @@ public enum StateUIError: Error, CustomStringConvertible, Equatable {
     /// A handle pinned on several views; a handle is for one control.
     case controlOnSeveralViews
 
+    /// An act called through a handle pinned on a control that does not take it: `control`'s contract wears no
+    /// contract declaring `act`. Nothing was sent.
+    case notAnAct(act: String, control: String)
+
     /// A list asked to scroll to an item it does not hold.
     case noItem(String)
 
@@ -54,6 +58,9 @@ public enum StateUIError: Error, CustomStringConvertible, Equatable {
             "this Control is pinned on no view - write .control(...) on a view, and act while it stands"
         case .controlOnSeveralViews:
             "this Control is pinned on several views - a handle is for ONE control; keep one for each"
+        case .notAnAct(let act, let control):
+            "`\(act)` is not an act of \(control), the control this Control is pinned on - a handle performs what "
+                + "its control's contract declares"
         case .noItem(let item):
             "the list holds no item \(item) to scroll to"
         case .writesWhileBuilding:

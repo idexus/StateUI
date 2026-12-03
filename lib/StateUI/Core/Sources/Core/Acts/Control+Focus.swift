@@ -20,4 +20,17 @@ extension Control where Target: FocusElement {
     public func focus() async throws -> Bool {
         try await call(FocusElementContract.focus)
     }
+
+    /// Takes the focus off this control, which is what closes the keyboard it opened.
+    ///
+    ///     Button("Done").onClicked(policy: .ignoreWhileRunning) { try await email.unfocus() }
+    ///
+    /// For a keyboard whose control is not known here - a Done button above a form of several fields - use
+    /// `WindowSession.hideOnScreenKeyboard()`, which asks the window.
+    ///
+    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` before anything is sent, and
+    ///   `.notPerformed` where its view left before the host performed it.
+    public func unfocus() async throws {
+        try await call(FocusElementContract.unfocus)
+    }
 }

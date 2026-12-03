@@ -17,6 +17,9 @@ final class ControlAddress {
 
         /// The kind of element it is, whose contract says what acts it takes.
         var type: NodeType
+
+        /// The identities a list wrote for one of its items, in the order they show; nil on what is no list.
+        var items: ((Any) -> [String])?
     }
 
     /// The elements it is pinned on, in the order pinned.
@@ -25,14 +28,15 @@ final class ControlAddress {
     nonisolated init() {}
 
     /// Pins it on the `type` element owning `runs`, standing at `place`; an element already wearing it stays one
-    /// pin.
-    func pin(on runs: ElementRuns, at place: [ElementID], type: NodeType) {
+    /// pin. A list described anew says its `items` anew; one left standing keeps what it said.
+    func pin(on runs: ElementRuns, at place: [ElementID], type: NodeType, items: ((Any) -> [String])?) {
         let owner = ObjectIdentifier(runs)
         if let index = pins.firstIndex(where: { $0.owner == owner }) {
             pins[index].place = place
             pins[index].type = type
+            if let items { pins[index].items = items }
         } else {
-            pins.append(Pin(owner: owner, place: place, type: type))
+            pins.append(Pin(owner: owner, place: place, type: type, items: items))
         }
     }
 
@@ -42,19 +46,40 @@ final class ControlAddress {
         pins.removeAll { $0.owner == owner }
     }
 
-    /// The act argument naming the one element it is pinned on - each key from the root down, a number or the
-    /// author's name as text - or why it names none.
-    var target: MemberValue {
+    /// The one element it is pinned on, or why it is on none.
+    var pinned: Pin {
         get throws {
             guard let pin = pins.first else { throw StateUIError.controlOnNoView }
             guard pins.count == 1 else { throw StateUIError.controlOnSeveralViews }
-            return .values(pin.place.map { key in
-                switch key {
-                case .numbered(let number): .number(Double(number))
-                case .named(let name): .string(name)
-                }
-            })
+            return pin
         }
+    }
+
+    /// The act argument naming the one element it is pinned on - each key from the root down, a number or the
+    /// author's name as text - or why it names none.
+    var target: MemberValue {
+        get throws { Self.argument(try pinned.place) }
+    }
+
+    /// The same for `act`, a member of `owner`, where the element takes it: its contract is known, wears `owner`,
+    /// and `owner` declares the act. An act the element does not take is refused here, before anything is sent.
+    /// Design: docs/design/core/acts.md#an-act-the-control-takes
+    func target(taking act: any KeyedMember, of owner: any Contract.Type, named name: String) throws -> MemberValue {
+        let pin = try pinned
+        guard WornMembers.element(pin.type, takes: act, of: owner) else {
+            throw StateUIError.notAnAct(act: name, control: WornMembers.name(of: pin.type))
+        }
+        return Self.argument(pin.place)
+    }
+
+    /// A place as an act names it.
+    private static func argument(_ place: [ElementID]) -> MemberValue {
+        .values(place.map { key in
+            switch key {
+            case .numbered(let number): .number(Double(number))
+            case .named(let name): .string(name)
+            }
+        })
     }
 
     /// Says, once a walk is done, that it stands on several views - once for the views it stands on.
