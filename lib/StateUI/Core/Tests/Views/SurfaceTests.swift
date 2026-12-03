@@ -41,12 +41,12 @@ final class SurfaceTests: XCTestCase {
         XCTAssertNotNil(Renders().render(Surface(material.projectedValue).node).driven?[.background])
     }
 
-    /// A surface made of a state keeps showing it under a background stated later: the carried value wins, and the
-    /// stated one stands beneath it for where the state has none.
-    func testASurfaceOfAStateKeepsItUnderABackgroundStatedLater() {
+    /// A background stated after a surface made of a state takes the background: the later modifier wins, and the
+    /// state no longer carries it.
+    func testABackgroundStatedAfterASurfaceOfAStateTakesIt() {
         let tint = State(wrappedValue: Color.blue)
         let rendered = Renders().render(Surface(tint.projectedValue).background(.red).node)
-        XCTAssertNotNil(rendered.driven?[.background], "the state no longer carries the background")
+        XCTAssertNil(rendered.driven?[.background], "the state no longer carries the background")
         XCTAssertEqual(rendered.properties[.background], Material.color(.red).memberValue)
     }
 }

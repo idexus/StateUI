@@ -38,7 +38,7 @@ extension ElementView {
     public func setValue<Owner: WornContract, Value: HostRepresentable>(
         _ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor () -> Value
     ) -> Self {
-        modified { $0.readsWhenDescribed { $0.properties[property.token] = value().memberValue } }
+        modified { $0.readsWhenDescribed(writing: property.token) { $0.properties[property.token] = value().memberValue } }
     }
 }
 

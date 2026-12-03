@@ -51,6 +51,13 @@ gradient, a picture - where a change makes the native control anew, and for a
 button's role, which hands the window's Return and Escape to the buttons it
 shows and is said where the button is written.
 
+Of two modifiers setting one property, the later wins, a value or a state
+alike: `.width($width).width(100)` stands at 100, and a write of `width`
+moves nothing; `.splitLength($a).splitLength($b)` follows `$b` alone. A value
+written before a state stays beneath it - `.opacity(0.5).opacity($fade)` shows
+the state's value, the stated one where the state has none. What a parent
+writes on a view comes after the view's own body.
+
 **Deliberately rejected:** a modifier without an argument that sets one value
 of a property - `.bold()`, `.italic()`, `.center()`, `.leading()` and their
 like.

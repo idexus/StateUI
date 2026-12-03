@@ -88,6 +88,10 @@ extension Node {
     mutating func land(_ writing: Node) {
         guard type != .anchor else { return children[0].land(writing) }
 
+        // What the parent wrote on the view comes after its body's own: a member it states, or carries from a state.
+        for member in writing.setMembers {
+            if writing.properties[member] != nil { givesUp(member) } else { takesOver(member) }
+        }
         properties.merge(writing.properties) { _, wrote in wrote }
         driven.merge(writing.driven) { _, wrote in wrote }
         motion = MotionPlan.merged(motion, under: writing.motion)
@@ -142,7 +146,9 @@ extension Node {
             guard let old = kept.driven[key], fresh.ties(alike: old) else { return false }
         }
         return zip(motionDeclarations, kept.motionDeclarations).allSatisfy { $0.key == $1.key && $0.mover == $1.mover && $0.owner === $1.owner }
-            && zip(describedReads, kept.describedReads).allSatisfy { $0.source != nil && $0.source === $1.source }
+            && zip(describedReads, kept.describedReads).allSatisfy {
+                $0.source != nil && $0.source === $1.source && $0.property == $1.property
+            }
             && zip(watches, kept.watches).allSatisfy { $0.matches($1.value) == true }
             && zip(environments, kept.environments).allSatisfy { $0.key == $1.key && $0.object === $1.object }
     }

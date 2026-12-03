@@ -12,7 +12,7 @@ extension VisualElement {
     ) -> Modified {
         modified {
             // Read as the element is described: the element is the reader, never the body that wrote it.
-            $0.readsWhenDescribed { $0.properties[property] = .bool(read()) }
+            $0.readsWhenDescribed(writing: property) { $0.properties[property] = .bool(read()) }
             $0.addHandler(event) {
                 if let moved = EventBuffer.current.value()?.bool {
                     write(moved)
@@ -27,7 +27,7 @@ extension VisualElement {
         on event: EventKey
     ) -> Modified {
         modified {
-            $0.readsWhenDescribed { $0.properties[property] = .number(Double(read())) }
+            $0.readsWhenDescribed(writing: property) { $0.properties[property] = .number(Double(read())) }
             $0.addHandler(event) {
                 if let moved = EventBuffer.current.value()?.int {
                     write(moved)

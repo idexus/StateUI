@@ -35,7 +35,7 @@ final class SplitSizeRecord {
 
     func listen(on node: inout Node) {
         lent = node.split?.layout
-        node.readsWhenDescribed { [self] node in
+        node.readsWhenDescribed(writing: nil) { [self] node in
             let shown = adjustments
             node.describe(SplitViewContract.adjustments, shown.isEmpty ? nil : shown)
         }

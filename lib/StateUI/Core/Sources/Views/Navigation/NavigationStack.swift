@@ -82,7 +82,7 @@ public struct NavigationStack: ElementView, Arrangement, BarElement, AutomationE
 
         // The pages after the root and before the stack's bar, made as the stack is described.
         // Design: docs/design/core/invalidation.md#an-element-reads-what-it-was-handed
-        node.readsWhenDescribed { node in
+        node.readsWhenDescribed(writing: nil) { node in
             let pages = path.wrappedValue.enumerated().map { depth, route in
                 Self.identified(Node.page(destination(route)), as: Self.identity(depth: depth, route: route))
             }

@@ -102,7 +102,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
         if let selectionBinding {
             element.node.write(ItemsViewContract.selectionMode, selectionBinding.mode)
             // Read as the list is described: the list is the reader, never the body that wrote it.
-            element.node.readsWhenDescribed {
+            element.node.readsWhenDescribed(writing: ItemsViewContract.selectedItems.token) {
                 $0.write(ItemsViewContract.selectedItems, source.identities(of: selectionBinding.selected()))
             }
             element.node.addHandler(ItemsViewContract.selectedItemsChanged.token) {

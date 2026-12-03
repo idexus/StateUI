@@ -85,7 +85,7 @@ public struct SidebarView: ElementView, Arrangement, BarElement, AutomationEleme
     ///         .showsSidebar($showsMenu)
     public func showsSidebar(_ state: Binding<Bool>) -> Modified {
         modified { node in
-            node.readsWhenDescribed { $0.write(SidebarViewContract.showsSidebar, state.wrappedValue) }
+            node.readsWhenDescribed(writing: SidebarViewContract.showsSidebar.token) { $0.write(SidebarViewContract.showsSidebar, state.wrappedValue) }
 
             // The user's ways in and out, once finished, written only when moved.
             node.addHandler(SidebarViewContract.showsSidebarChanged.token) {

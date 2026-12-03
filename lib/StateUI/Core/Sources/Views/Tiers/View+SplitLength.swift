@@ -15,7 +15,7 @@ extension View {
     /// The panel's declared length from a state. A change is read when the panel itself is described.
     public func splitLength(_ state: Binding<GridLength>) -> Modified {
         modified { node in
-            node.readsWhenDescribed(of: state.storage) { $0.write(ViewContract.splitLength, state.wrappedValue.validSplitLength) }
+            node.readsWhenDescribed(of: state.storage, writing: ViewContract.splitLength.token) { $0.write(ViewContract.splitLength, state.wrappedValue.validSplitLength) }
         }
     }
 }

@@ -99,6 +99,7 @@ extension PropertyContainer {
         state.storage.wearThemedPair()
 
         return modified {
+            $0.takesOver(property)
             $0.driven[property] = StateAttachment(
                 state: image,
                 conversion: state.conversion,
@@ -161,6 +162,7 @@ extension PropertyContainer {
         driving: DrivingState
     ) -> Modified {
         modified {
+            $0.takesOver(property)
             $0.driven[property] = StateAttachment(
                 state: image,
                 conversion: conversion,
@@ -184,6 +186,7 @@ extension PropertyContainer {
         else { return nil }
 
         return modified {
+            $0.takesOver(property)
             $0.driven[property] = StateAttachment(
                 state: image,
                 direction: direction,

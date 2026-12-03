@@ -29,7 +29,7 @@ public struct MenuToggle: Element, ItemElement, ToggleElement {
     /// Design: docs/design/host/pages.md#a-checked-entry
     public init(_ text: String, isOn: Binding<Bool>) {
         self.init(text, isOn: false)
-        node.readsWhenDescribed { $0.write(ToggleElementContract.isOn, isOn.wrappedValue) }
+        node.readsWhenDescribed(writing: ToggleElementContract.isOn.token) { $0.write(ToggleElementContract.isOn, isOn.wrappedValue) }
         node.addHandler(ToggleElementContract.toggled.token) {
             if let turned = EventBuffer.current.value()?.bool { isOn.wrappedValue = turned }
         }

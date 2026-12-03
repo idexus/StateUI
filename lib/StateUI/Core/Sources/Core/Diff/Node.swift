@@ -307,9 +307,34 @@ public struct Node {
 
     /// Reads a state as the differ describes this element, never while the body writing it builds: the element is the
     /// state's reader, and a write describes the element alone again. `source` is the one object `read` reads,
-    /// where it reads nothing else.
-    mutating func readsWhenDescribed(of source: AnyObject? = nil, _ read: @escaping @MainActor (inout Node) -> Void) {
-        describedReads.append(DescribedRead(source: source, run: read))
+    /// where it reads nothing else; `property` the member an author's modifier sets by it, which takes the member
+    /// from every earlier road (`givesUp`) - nil for the library's own reading.
+    mutating func readsWhenDescribed(
+        of source: AnyObject? = nil, writing property: PropertyKey?, _ read: @escaping @MainActor (inout Node) -> Void
+    ) {
+        if let property { takesOver(property) }
+        describedReads.append(DescribedRead(source: source, property: property, run: read))
+    }
+
+    /// Gives up every road an earlier modifier set `property` by - a value, a state's attachment, a state read as
+    /// the element is described - for a value a later modifier states: the later wins, whichever road either took.
+    /// Design: docs/design/views/bindings.md#a-later-modifier-wins
+    mutating func givesUp(_ property: PropertyKey) {
+        properties[property] = nil
+        takesOver(property)
+    }
+
+    /// Gives up the states an earlier modifier carried or read `property` from, for a state a later one does; a value
+    /// stated earlier stays beneath it, shown where the state has none.
+    /// Design: docs/design/views/bindings.md#a-later-modifier-wins
+    mutating func takesOver(_ property: PropertyKey) {
+        driven[property] = nil
+        describedReads.removeAll { $0.property == property }
+    }
+
+    /// The members this node sets by any road.
+    var setMembers: Set<PropertyKey> {
+        Set(properties.keys).union(driven.keys).union(describedReads.compactMap(\.property))
     }
 
     /// Runs what the element reads when described, here and now - for a reading of the tree outside the differ.
@@ -460,5 +485,7 @@ extension Node: Element {
 /// Design: docs/design/core/identity-and-diffing.md#what-the-parent-wrote
 struct DescribedRead {
     let source: AnyObject?
+    /// The member an author's modifier sets by the read; nil for the library's own.
+    let property: PropertyKey?
     let run: @MainActor (inout Node) -> Void
 }

@@ -345,13 +345,13 @@ final class ControlStateTests: XCTestCase {
             renders.revisit(changed: Renderer.shared.pendingChanges).child("c")?.properties["background"], gray)
     }
 
-    /// A bound value wins over one stated beside it on the control for the state it decides, as the host shows the
-    /// bound one: the stated value stands only where no state is bound.
-    func testABoundValueWinsOverAStatedOneForItsState() {
+    /// A value stated after the bound one decides the control's state, as the host shows it: the later modifier
+    /// wins, and the state no longer binds the control.
+    func testAValueStatedAfterTheBoundOneDecidesItsState() {
         let on = State(wrappedValue: true)
         let stated = render(Renders(), Switch(on.projectedValue).isOn(false)
             .controlState(.on) { $0.background(.green) }.id("c").node)
-        XCTAssertEqual(stated?.properties["background"], green, "the bound value, not the stated one")
+        XCTAssertNil(stated?.properties["background"], "the stated value, off")
     }
 
     /// A control in a disabled branch is in Disabled, as the host shows it: at its arrival, and as the branch turns

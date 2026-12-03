@@ -79,7 +79,7 @@ public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, Auto
         return modified { node in
             // The current page as its index among the children, and none where the state names no tab.
             // Design: docs/design/views/pages.md#tabs-report-an-index
-            node.readsWhenDescribed { node in
+            node.readsWhenDescribed(writing: TabViewContract.selectedTab.token) { node in
                 if let index = ordered.firstIndex(of: state.wrappedValue) {
                     node.write(TabViewContract.selectedTab, index)
                 }

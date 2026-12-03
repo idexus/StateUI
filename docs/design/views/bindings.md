@@ -100,9 +100,24 @@ state's value: the animated way stands only for a value the host can animate, a 
 only for one of numbers, and words take one way or two through the one door
 they have.
 
+## A later modifier wins
+
+Of two modifiers setting one member the later wins, whichever road each took -
+a value, a state the host carries (`driven`), a state read as the element is
+described (`readsWhenDescribed(writing:)`) - one rule on the node, which every
+road calls. A value stated later gives up every earlier road
+(`Node.givesUp`): `.width($w).width(100)` stands at 100, no channel follows
+`$w` and a write of it describes nothing again. A state later takes over the
+states an earlier modifier carried or read the member from (`Node.takesOver`):
+`.splitLength($a).splitLength($b)` reads `$b` alone. What a parent writes on a
+composed view comes after the view's own body, member by member. A style's
+value stands under the control's own, so it never takes a member a state
+carries; a read the library makes for itself - a page's language, a split's
+sizes - names no member and takes none.
+
 ## A stated value beside a driven one
 
-A value and a state may stand together on one property:
+A value stated before a state on one property stays beneath it:
 `.opacity(dim).opacity($fade)`. A change of the stated value crosses as a value
 like any other and a write to the state crosses as nothing; while the state is
 carried the host shows the state's value, the stated one standing only where
