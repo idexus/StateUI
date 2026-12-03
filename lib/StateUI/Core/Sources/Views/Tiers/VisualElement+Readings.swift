@@ -38,7 +38,7 @@ extension VisualElement {
     ///
     ///     VStack { Text("Panel") }
     ///         .width(120)
-    ///         .aim(panel)
+    ///         .control(panel)
     ///         .samples(\.width, into: $shownWidth, .every(.milliseconds(100)))
     ///
     /// The state keeps the last value read; a value read again is not written again, and one read lands - a

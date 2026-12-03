@@ -20,7 +20,7 @@ hangs off them, `Styles` the styles and `Inspector` the inspector.
 | [composition.md](composition.md) | composed views as placeholders, their modifiers, container content, watchers, state and items in composed views |
 | [builders.md](builders.md) | result builders, the path key every statement records, `ForEach` keys, menus, windows and styles |
 | [tiers.md](tiers.md) | the two halves of the tier hierarchy, the mixin tiers, each control's own properties |
-| [modifiers.md](modifiers.md) | how a modifier writes, handlers, slot children, motion, keys and aims, transforms, accessibility, gestures, placement |
+| [modifiers.md](modifiers.md) | how a modifier writes, handlers, slot children, motion, keys and handles, transforms, accessibility, gestures, placement |
 | [bindings.md](bindings.md) | binding twins, carried states, modes, driven text, two-way controls, feeds, sampling |
 | [controls.md](controls.md) | the shape of a control, closed vocabularies, and each control's own rules |
 | [pages.md](pages.md) | application, scenes, windows, pages, the arrangements and their keys |
@@ -127,7 +127,7 @@ through those members, never through spelled tokens.
          ├─ Node(contract: TextContract.self)           the control's node type
          ├─ setValue(TextContract.maximumLines, 3)      a property: its token, a typed value
          ├─ onEvent(ClickElementContract.clicked) { … }        an event: a typed payload, or none
-         └─ aim.call(MapContract.moveToRegion, …)        an act, called through an aim
+         └─ map.call(MapContract.moveToRegion, …)        an act, called through a handle
          │
          ▼
     the Swift tier protocols wear the same tiers:   VisualElementContract  ↔  VisualElementProperties

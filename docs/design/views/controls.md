@@ -14,7 +14,7 @@ and acts it declares, and the binding twins of its values.
       func minimum(_:) / maximum(_:)             properties, from the RangeElement tier it wears
       func onValueChanged(_:)                    events, from the tier, through onEvent(member)
   }
-  extension Aim where Target == Map { … }       a control's acts, through call(member)
+  extension Control where Target == Map { … }   a control's acts, through call(member)
 ```
 
 What gives a control its purpose - a label's text, a picker's options, a

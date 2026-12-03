@@ -26,9 +26,6 @@ final class Differ {
     /// The next handler id, under the same rule.
     private var nextHandlerId = 1
 
-    /// Which walk this is, so an aim knows one walk from the next.
-    private(set) var walkStamp = 0
-
     /// Whether this walk describes every element in full, for a resync.
     /// Design: docs/design/core/identity-and-diffing.md#a-resync-keeps-matching
     private(set) var describeAll = false
@@ -126,7 +123,6 @@ final class Differ {
         self.changed = changed
         stylesMoved = !StyleSheet.same(styles, self.styles)
         self.styles = styles
-        walkStamp += 1
         seedScope()
 
         let previous = rendered?.identity == tree.identity ? rendered : nil
@@ -156,7 +152,6 @@ final class Differ {
         buildsEveryView = false
         self.changed = changed
         stylesMoved = false
-        walkStamp += 1
         seedScope()
 
         let walked = revisit(rendered)
@@ -226,11 +221,6 @@ final class Differ {
         // Its key on the walk's stack while it stands here, unless the caller pushed it (the carried road).
         if !standingAlready { standing.append(rendered.id) }
         defer { if !standingAlready { standing.removeLast() } }
-
-        // An element left standing attaches its aims in this walk as a built one does: the one its parent wrote on
-        // it, and the one on its content's root (Aim.swift).
-        rendered.placeholder?.aim?.attach(standing, walk: walkStamp)
-        rendered.contentAim?.attach(standing, walk: walkStamp)
 
         // A composed view walked past is written down only as the path to something
         // built below it, and not for a view just carried.
@@ -348,9 +338,6 @@ final class Differ {
         // Its conversions: the graph works them out for one wearer fewer.
         node.conversions.forEach(Renderer.shared.board.conversions.unwear)
 
-        // Its aims, unless this walk put them on another view: an act on one throws as on an aim on no view.
-        node.placeholder?.aim?.leave(node.id, walk: walkStamp)
-        node.contentAim?.leave(node.id, walk: walkStamp)
         unpin(node)
 
         departures.forget(node.id)

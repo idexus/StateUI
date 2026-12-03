@@ -81,9 +81,6 @@ extension Differ {
         let (id, rendered, forced) = (work.id, work.rendered, work.forced)
         var node = work.node
 
-        // An aim takes where this element stands (Aim.swift).
-        work.written?.attach(standing, walk: walkStamp)
-
         // What `.environment()` provided here joins the scope before anything below
         // resolves; the count is kept for the clean walk.
         work.pushed = node.environments.count

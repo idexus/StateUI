@@ -24,7 +24,7 @@ extension WebViewProperties {
 /// The web content scrolls itself, so give it room of its own - a Grid row, or
 /// a page without a scroller - rather than a place inside a ScrollView.
 ///
-/// What the view is told to do is an act called through its aim -
+/// What the view is told to do is an act called through its handle -
 /// `browser.goBack()`, `browser.reload()`,
 /// `browser.evaluateJavaScript("…")`; what it reports arrives in a binding,
 /// `.canGoBack(into: $hasBack)`.
@@ -283,59 +283,6 @@ public enum WebViewSource: Equatable, Sendable, HostRepresentable {
 }
 
 // MARK: - The acts
-
-extension Aim where Target == WebView {
-    /// Goes back a page, when there is one - `.canGoBack` says whether. On a
-    /// view with nothing behind it this does nothing.
-    ///
-    ///     @Aim(WebView.self) private var browser
-    ///     @State private var hasBack = false
-    ///
-    ///     WebView("https://example.com")
-    ///         .aim(browser)
-    ///         .canGoBack(into: $hasBack)
-    ///
-    ///     Button("Back")
-    ///         .isEnabled(hasBack)
-    ///         .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
-    ///
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
-    public func goBack() async throws {
-        try await call(WebViewContract.goBack)
-    }
-
-    /// Goes forward again, after going back.
-    ///
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
-    public func goForward() async throws {
-        try await call(WebViewContract.goForward)
-    }
-
-    /// Fetches the current page again - and puts a view back on its feet after
-    /// `onProcessTerminated`.
-    ///
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
-    public func reload() async throws {
-        try await call(WebViewContract.reload)
-    }
-
-    /// Runs JavaScript in the page and answers what it evaluated to, as text.
-    ///
-    ///     let title = try await browser.evaluateJavaScript("document.title")
-    ///
-    /// - Returns: What the script's last expression evaluated to, written as
-    ///   text by the platform - a number arrives as `"42"`, an object as its
-    ///   JSON. Empty when the page answered nothing.
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
-    public func evaluateJavaScript(_ script: String) async throws -> String {
-        let answer: String? = try await call(WebViewContract.evaluateJavaScript, script)
-        return answer ?? ""
-    }
-}
 
 extension Control where Target == WebView {
     /// Goes back a page, when there is one - `.canGoBack` says whether. On a view with nothing behind it this does

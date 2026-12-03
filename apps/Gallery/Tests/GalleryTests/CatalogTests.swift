@@ -419,8 +419,8 @@ private final class Renders {
 
     /// The closure an id refers to - the DIFFER's own, whose assigned controls
     /// the render filled. A closure walked off a freshly built tree is a
-    /// different one: every build makes new values, and an aim is
-    /// filled where the tree was rendered.
+    /// different one: every build makes new values, and a handle is
+    /// pinned where the tree was rendered.
     func handler(_ id: Int) -> EventHandlers? {
         differ.handler(id)
     }

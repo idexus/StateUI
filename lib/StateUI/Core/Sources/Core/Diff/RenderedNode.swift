@@ -27,10 +27,6 @@ final class RenderedNode {
     /// The kind of control the host made; a change of it replaces the element.
     var type: NodeType
 
-    /// The aim on the root of this element's content - its own, for a leaf - which a walk that leaves the element
-    /// standing attaches again, as the walk that built it did (Aim.swift).
-    var contentAim: AimBox?
-
     /// The handle written on the element itself, the node its views' bodies made: what it wears beside the one its
     /// parent pinned on its placeholder and those on the views inside it (`handles`), unpinned as it leaves.
     var ownControl: ControlAddress?

@@ -7,7 +7,6 @@ swift.associatedtype Scene.Body: associatedtype Body : Scene
 swift.associatedtype SplitItem.Domain: associatedtype Domain : Hashable = SplitDefaultDomain
 swift.associatedtype View.Body: associatedtype Body : View
 swift.class AccessibilitySettings: @MainActor final class AccessibilitySettings
-swift.class Aim: @MainActor @propertyWrapper final class Aim<Target>
 swift.class ApplicationInfo: @MainActor final class ApplicationInfo
 swift.class ApplicationSession: @MainActor final class ApplicationSession
 swift.class Battery: @MainActor final class Battery
@@ -63,8 +62,6 @@ swift.conformance ActionRole: Swift.Equatable
 swift.conformance ActionRole: Swift.Hashable
 swift.conformance ActionRole: Swift.RawRepresentable
 swift.conformance ActionRole: Swift.Sendable
-swift.conformance Aim: Swift.CustomStringConvertible
-swift.conformance Aim: Swift.Sendable
 swift.conformance Alignment: Swift.Equatable
 swift.conformance Alignment: Swift.Hashable
 swift.conformance Alignment: Swift.RawRepresentable
@@ -1687,8 +1684,6 @@ swift.enum.case StandardMenu.file: case file
 swift.enum.case StandardMenu.help: case help
 swift.enum.case StandardMenu.view: case view
 swift.enum.case StandardMenu.window: case window
-swift.enum.case StateUIError.aimOnNoView: case aimOnNoView
-swift.enum.case StateUIError.aimOnTwoViews: case aimOnTwoViews
 swift.enum.case StateUIError.controlOnNoView: case controlOnNoView
 swift.enum.case StateUIError.controlOnSeveralViews: case controlOnSeveralViews
 swift.enum.case StateUIError.noItem(_:): case noItem(String)
@@ -1758,7 +1753,6 @@ swift.func.op CalendarDate.<(_:_:): static func < (left: CalendarDate, right: Ca
 swift.func.op ClockTime.<(_:_:): static func < (left: ClockTime, right: ClockTime) -> Bool
 swift.init @_ConcurrencyTask.init(gate:operation:): @discardableResult @MainActor init(gate: Gate, operation: @escaping EventHandler) in extension where Failure == Never, Success == ()
 swift.init AccessibilitySettings.init(reducesMotion:prefersHigherContrast:isScreenReaderOn:textScale:): @MainActor init(reducesMotion: Bool = false, prefersHigherContrast: Bool = false, isScreenReaderOn: Bool = false, textScale: Double = 1)
-swift.init Aim.init(_:): @MainActor init(_ target: Target.Type)
 swift.init AnyView.init(_:): @MainActor init<Held>(_ view: Held) where Held : View
 swift.init Application.init(): @MainActor init()
 swift.init ApplicationInfo.init(name:packageName:version:build:theme:accentColor:): @MainActor init(name: String = "", packageName: String = "", version: String = "", build: String = "", theme: Theme = .light, accentColor: Color? = nil)
@@ -1978,7 +1972,6 @@ swift.method @SwiftNever.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method @SwiftNever.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method @SwiftNever.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method @SwiftNever.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method @SwiftNever.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method @SwiftNever.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method @SwiftNever.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method @SwiftNever.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -2157,16 +2150,6 @@ swift.method @SwiftNever.verticalAlignment(_:): @MainActor func verticalAlignmen
 swift.method @SwiftNever.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method @SwiftNever.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method ActionElement.role(_:): @MainActor func role(_ role: ActionRole) -> Self.Modified
-swift.method Aim.evaluateJavaScript(_:): @MainActor func evaluateJavaScript(_ script: String) async throws -> String in extension where Target == WebView
-swift.method Aim.focus(): @discardableResult @MainActor func focus() async throws -> Bool in extension where Target : FocusElement
-swift.method Aim.goBack(): @MainActor func goBack() async throws in extension where Target == WebView
-swift.method Aim.goForward(): @MainActor func goForward() async throws in extension where Target == WebView
-swift.method Aim.presentationChange(_:): @MainActor func presentationChange(_ update: () -> Void) throws -> PresentationChange in extension where Target : ViewProperties
-swift.method Aim.presentationSample(): @MainActor func presentationSample() async throws -> PresentationSample in extension where Target : ViewProperties
-swift.method Aim.reload(): @MainActor func reload() async throws in extension where Target == WebView
-swift.method Aim.scroll(to:alignment:): @MainActor func scroll<ID>(to item: ID, alignment: ScrollAlignment = .nearest) async throws where Target == ItemsView<ID>, ID : Hashable
-swift.method Aim.show(_:): @MainActor func show(_ region: MapRegion) async throws in extension where Target == Map
-swift.method Aim.unfocus(): @MainActor func unfocus() async throws in extension where Target : FocusElement
 swift.method AnyView.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method AnyView.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method AnyView.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -2177,7 +2160,6 @@ swift.method AnyView.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method AnyView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method AnyView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method AnyView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method AnyView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method AnyView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method AnyView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method AnyView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -2399,7 +2381,6 @@ swift.method Button.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Button.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Button.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Button.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Button.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Button.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Button.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Button.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -2637,7 +2618,6 @@ swift.method Canvas.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Canvas.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Canvas.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Canvas.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Canvas.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Canvas.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Canvas.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Canvas.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -2830,7 +2810,6 @@ swift.method Capsule.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Capsule.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Capsule.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Capsule.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Capsule.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Capsule.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Capsule.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Capsule.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3035,7 +3014,6 @@ swift.method CheckBox.accessibilityLabel(_:): @MainActor func accessibilityLabel
 swift.method CheckBox.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method CheckBox.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method CheckBox.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method CheckBox.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method CheckBox.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method CheckBox.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method CheckBox.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3247,7 +3225,6 @@ swift.method ColorPicker.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method ColorPicker.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ColorPicker.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ColorPicker.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method ColorPicker.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method ColorPicker.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ColorPicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ColorPicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3467,7 +3444,6 @@ swift.method DatePicker.accessibilityLabel(_:): @MainActor func accessibilityLab
 swift.method DatePicker.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method DatePicker.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method DatePicker.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method DatePicker.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method DatePicker.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method DatePicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method DatePicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3688,7 +3664,6 @@ swift.method DebugInspector.accessibilityLabel(_:): @MainActor func accessibilit
 swift.method DebugInspector.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method DebugInspector.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method DebugInspector.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method DebugInspector.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method DebugInspector.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method DebugInspector.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method DebugInspector.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -3875,7 +3850,6 @@ swift.method DebugInspectorButton.accessibilityLabel(_:): @MainActor func access
 swift.method DebugInspectorButton.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method DebugInspectorButton.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method DebugInspectorButton.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method DebugInspectorButton.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method DebugInspectorButton.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method DebugInspectorButton.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method DebugInspectorButton.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4077,7 +4051,6 @@ swift.method Either.accessibilityRole(_:): @MainActor func accessibilityRole(_ s
 swift.method Either.accessibilityRole(_:): @MainActor func accessibilityRole(_ value: AccessibilityRole) -> Self.Modified
 swift.method Either.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
 swift.method Either.accessibilityValue(_:): @MainActor func accessibilityValue(_ value: String) -> Self.Modified
-swift.method Either.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Either.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Either.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Either.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4296,7 +4269,6 @@ swift.method Ellipse.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Ellipse.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Ellipse.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Ellipse.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Ellipse.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Ellipse.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Ellipse.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Ellipse.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4520,7 +4492,6 @@ swift.method GalleryView.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method GalleryView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method GalleryView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method GalleryView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method GalleryView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method GalleryView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method GalleryView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method GalleryView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4722,7 +4693,6 @@ swift.method GeometryReader.accessibilityLabel(_:): @MainActor func accessibilit
 swift.method GeometryReader.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method GeometryReader.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method GeometryReader.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method GeometryReader.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method GeometryReader.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method GeometryReader.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method GeometryReader.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -4911,7 +4881,6 @@ swift.method Grid.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Grid.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Grid.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Grid.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Grid.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Grid.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Grid.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Grid.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5125,7 +5094,6 @@ swift.method Group.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ 
 swift.method Group.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Group.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Group.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Group.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Group.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Group.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Group.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5313,7 +5281,6 @@ swift.method Image.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ 
 swift.method Image.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Image.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Image.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Image.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Image.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Image.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Image.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5521,7 +5488,6 @@ swift.method ItemsView.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method ItemsView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ItemsView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ItemsView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method ItemsView.aim(_:): @MainActor func aim(_ aim: Aim<ItemsView<ID>>) -> ItemsView<ID>
 swift.method ItemsView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ItemsView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ItemsView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5759,7 +5725,6 @@ swift.method Line.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Line.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Line.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Line.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Line.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Line.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Line.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Line.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -5963,7 +5928,6 @@ swift.method Link.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Link.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Link.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Link.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Link.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Link.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Link.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Link.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -6175,7 +6139,6 @@ swift.method Map.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ st
 swift.method Map.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Map.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Map.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Map.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Map.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Map.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Map.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -6438,7 +6401,6 @@ swift.method ModifiedContent.accessibilityLabel(_:): @MainActor func accessibili
 swift.method ModifiedContent.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ModifiedContent.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ModifiedContent.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method ModifiedContent.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method ModifiedContent.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ModifiedContent.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ModifiedContent.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -6628,7 +6590,6 @@ swift.method MotionLayout.accessibilityLabel(_:): @MainActor func accessibilityL
 swift.method MotionLayout.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method MotionLayout.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method MotionLayout.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method MotionLayout.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method MotionLayout.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method MotionLayout.axis(_:range:keyframes:segments:periodic:): @MainActor func axis(_ axis: WritableKeyPath<Parameters, Double>, range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> MotionLayout<Items, ID, Parameters> where Parameters : LayoutParameters
 swift.method MotionLayout.axis(range:keyframes:segments:periodic:): @MainActor func axis(range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> MotionLayout<Items, ID, Parameters> where Parameters == Double
@@ -6844,7 +6805,6 @@ swift.method NavigationStack.accessibilityLabel(_:): @MainActor func accessibili
 swift.method NavigationStack.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method NavigationStack.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method NavigationStack.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method NavigationStack.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method NavigationStack.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method NavigationStack.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method NavigationStack.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -7048,7 +7008,6 @@ swift.method Path.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Path.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Path.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Path.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Path.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Path.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Path.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Path.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -7255,7 +7214,6 @@ swift.method Picker.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Picker.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Picker.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Picker.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Picker.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Picker.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Picker.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Picker.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -7478,7 +7436,6 @@ swift.method Polygon.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Polygon.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Polygon.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Polygon.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Polygon.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Polygon.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Polygon.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Polygon.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -7686,7 +7643,6 @@ swift.method Polyline.accessibilityLabel(_:): @MainActor func accessibilityLabel
 swift.method Polyline.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Polyline.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Polyline.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Polyline.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Polyline.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Polyline.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Polyline.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -7902,7 +7858,6 @@ swift.method PositionDots.accessibilityLabel(_:): @MainActor func accessibilityL
 swift.method PositionDots.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method PositionDots.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method PositionDots.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method PositionDots.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method PositionDots.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method PositionDots.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method PositionDots.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8113,7 +8068,6 @@ swift.method ProgressBar.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method ProgressBar.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ProgressBar.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ProgressBar.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method ProgressBar.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method ProgressBar.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ProgressBar.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ProgressBar.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8314,7 +8268,6 @@ swift.method Rectangle.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method Rectangle.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Rectangle.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Rectangle.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Rectangle.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Rectangle.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Rectangle.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Rectangle.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8535,7 +8488,6 @@ swift.method ScrollView.accessibilityLabel(_:): @MainActor func accessibilityLab
 swift.method ScrollView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ScrollView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ScrollView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method ScrollView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method ScrollView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ScrollView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ScrollView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8754,7 +8706,6 @@ swift.method SearchField.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method SearchField.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method SearchField.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method SearchField.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method SearchField.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method SearchField.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method SearchField.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SearchField.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -8981,7 +8932,6 @@ swift.method Separator.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method Separator.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Separator.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Separator.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Separator.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Separator.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Separator.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Separator.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -9186,7 +9136,6 @@ swift.method SidebarView.accessibilityLabel(_:): @MainActor func accessibilityLa
 swift.method SidebarView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method SidebarView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method SidebarView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method SidebarView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method SidebarView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method SidebarView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SidebarView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -9400,7 +9349,6 @@ swift.method Slider.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Slider.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Slider.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Slider.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Slider.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Slider.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Slider.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Slider.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -9609,7 +9557,6 @@ swift.method Spacer.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Spacer.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Spacer.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Spacer.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Spacer.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Spacer.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Spacer.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Spacer.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -9805,7 +9752,6 @@ swift.method Spinner.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Spinner.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Spinner.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Spinner.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Spinner.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Spinner.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Spinner.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Spinner.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10029,7 +9975,6 @@ swift.method SplitView.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method SplitView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method SplitView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method SplitView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method SplitView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method SplitView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method SplitView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SplitView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10238,7 +10183,6 @@ swift.method SplitWorkspace.accessibilityLabel(_:): @MainActor func accessibilit
 swift.method SplitWorkspace.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method SplitWorkspace.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method SplitWorkspace.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method SplitWorkspace.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method SplitWorkspace.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method SplitWorkspace.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method SplitWorkspace.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10443,7 +10387,6 @@ swift.method Stack.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ 
 swift.method Stack.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Stack.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Stack.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Stack.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Stack.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Stack.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Stack.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -10661,7 +10604,6 @@ swift.method Stepper.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Stepper.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Stepper.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Stepper.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Stepper.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Stepper.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Stepper.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Stepper.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11014,7 +10956,6 @@ swift.method Surface.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method Surface.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Surface.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Surface.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Surface.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Surface.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Surface.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Surface.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11210,7 +11151,6 @@ swift.method Switch.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method Switch.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Switch.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Switch.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Switch.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Switch.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Switch.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Switch.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11413,7 +11353,6 @@ swift.method TabView.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method TabView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method TabView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method TabView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method TabView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method TabView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method TabView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TabView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11614,7 +11553,6 @@ swift.method Text.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ s
 swift.method Text.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method Text.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method Text.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method Text.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method Text.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method Text.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method Text.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -11835,7 +11773,6 @@ swift.method TextEditor.accessibilityLabel(_:): @MainActor func accessibilityLab
 swift.method TextEditor.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method TextEditor.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method TextEditor.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method TextEditor.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method TextEditor.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method TextEditor.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TextEditor.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -12060,7 +11997,6 @@ swift.method TextField.accessibilityLabel(_:): @MainActor func accessibilityLabe
 swift.method TextField.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method TextField.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method TextField.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method TextField.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method TextField.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method TextField.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TextField.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -12343,7 +12279,6 @@ swift.method TimePicker.accessibilityLabel(_:): @MainActor func accessibilityLab
 swift.method TimePicker.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method TimePicker.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method TimePicker.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method TimePicker.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method TimePicker.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method TimePicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method TimePicker.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -12808,7 +12743,6 @@ swift.method VisualElement.accessibilityLabel(_:): @MainActor func accessibility
 swift.method VisualElement.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method VisualElement.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method VisualElement.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method VisualElement.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method VisualElement.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
 swift.method VisualElement.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
 swift.method VisualElement.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
@@ -12890,7 +12824,6 @@ swift.method WebView.accessibilityLabel(_:): @MainActor func accessibilityLabel(
 swift.method WebView.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method WebView.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method WebView.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method WebView.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method WebView.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method WebView.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method WebView.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -13121,7 +13054,6 @@ swift.method ZStack.accessibilityLabel(_:): @MainActor func accessibilityLabel(_
 swift.method ZStack.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
 swift.method ZStack.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
 swift.method ZStack.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
-swift.method ZStack.aim(_:): @MainActor func aim(_ aim: Aim<Self>) -> Self.Modified
 swift.method ZStack.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
 swift.method ZStack.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
 swift.method ZStack.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
@@ -13322,8 +13254,6 @@ swift.property AccessibilitySettings.isScreenReaderOn: @MainActor var isScreenRe
 swift.property AccessibilitySettings.prefersHigherContrast: @MainActor var prefersHigherContrast: Bool { get }
 swift.property AccessibilitySettings.reducesMotion: @MainActor var reducesMotion: Bool { get }
 swift.property AccessibilitySettings.textScale: @MainActor var textScale: Double { get }
-swift.property Aim.description: @MainActor var description: String { get }
-swift.property Aim.wrappedValue: @MainActor var wrappedValue: Aim<Target> { get }
 swift.property AnyView.body: @MainActor var body: Never { get }
 swift.property Application.body: @ApplicationBuilder @MainActor var body: Self.Body { get }
 swift.property ApplicationInfo.accentColor: @MainActor var accentColor: Color { get }

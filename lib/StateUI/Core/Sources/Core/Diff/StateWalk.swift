@@ -128,7 +128,7 @@ private struct StateParts {
     /// What a value of a type is to the walk, decided by the first value of it met.
     /// Design: docs/design/core/identity-and-diffing.md#a-type-learned-once
     enum Kind {
-        case aim, box, slot, borrowed, node
+        case box, slot, borrowed, node
 
         /// What every view's modifiers wrote on a library view: the differ's to compare, never an input.
         case written
@@ -154,19 +154,12 @@ private struct StateParts {
     static var names: [ObjectIdentifier: InternedName] = [:]
 
     /// Adds what `value`, at `path`, holds - each part's name spelled under `name` where one is asked.
-    mutating func walk(_ value: Any, at path: PathNumber, named name: String?, declared: Bool = false) {
+    mutating func walk(_ value: Any, at path: PathNumber, named name: String?) {
         var kind = Self.learned(value).kind
         if case .each = kind { kind = Self.kind(of: value) }
         if let name { names[path] = name }
 
         switch kind {
-        case .aim:
-            // An aim the view was handed is compared by its box and never adopted; one it
-            // declares is `@Aim`'s underscored backing property, adopted like any state.
-            guard declared else {
-                return inputs.append((path: path, input: .borrowed(ObjectIdentifier((value as! AnyAim).box), nil)))
-            }
-            mirrored(value, at: path, named: name, declaredAim: true)
         case .box:
             let box = value as! StateBox
             boxes.append((path: path, box: box))
@@ -198,7 +191,7 @@ private struct StateParts {
                 walk(part, label: label, offset: nil, under: path, named: name)
             }
         case .mirrored, .each:
-            mirrored(value, at: path, named: name, declaredAim: false)
+            mirrored(value, at: path, named: name)
         }
     }
 
@@ -214,20 +207,12 @@ private struct StateParts {
             Renderer.shared.texts += 1
             spelled = "\(name).\(label ?? String(offset ?? 0))\(stored.stored)"
         }
-        walk(part, at: next, named: spelled, declared: label?.hasPrefix("_") ?? false)
+        walk(part, at: next, named: spelled)
     }
 
     /// The parts of a value - a struct's fields, an enum's payload, a tuple's or a collection's elements - read
     /// through a mirror.
-    private mutating func mirrored(_ value: Any, at path: PathNumber, named name: String?, declaredAim: Bool) {
-        if declaredAim {
-            guard let box = value as? StateBox else {
-                return inputs.append((path: path, input: .reference(ObjectIdentifier(value as AnyObject))))
-            }
-            boxes.append((path: path, box: box))
-            return inputs.append((path: path, input: .box(box)))
-        }
-
+    private mutating func mirrored(_ value: Any, at path: PathNumber, named name: String?) {
         let mirror = Mirror(reflecting: value)
         let children = Array(mirror.children)
 
@@ -263,19 +248,17 @@ private struct StateParts {
         return learned
     }
 
-    /// Whether `value` holds a state, a binding, an environment value or an aim of its own: its author's equality
+    /// Whether `value` holds a state, a binding or an environment value of its own: its author's equality
     /// cannot pair them with its predecessor's, so a type of it is read part by part, however it compares.
     /// Design: docs/design/core/identity-and-diffing.md#a-type-learned-once
     private static func ownsState(_ value: Any) -> Bool {
         Mirror(reflecting: value).children.contains { part in
             part.value is StateBox || part.value is EnvironmentSlot || part.value is BorrowedState
-                || part.value is AnyAim
         }
     }
 
     /// What `value` is, in the order the walk asks it.
     private static func kind(of value: Any) -> Kind {
-        if value is AnyAim { return .aim }
         if value is StateBox { return .box }
         if value is EnvironmentSlot { return .slot }
         if value is BorrowedState { return .borrowed }

@@ -67,7 +67,7 @@ among siblings, no further: two parents may each hold an `editor`, a stack
 describes one declaration into each of its pages, two lists hold items `1`,
 and a scene is keyed by its record as a view is by its id - the key tells
 siblings apart, and what reaches one element among many of a name reaches it
-by where it stands ([aims](#aims-and-readings-on-an-element)).
+by where it stands ([handles](#handles-and-readings-on-an-element)).
 
 ## Menu identities
 
@@ -129,8 +129,6 @@ walks is what no walk can work out again:
 
 ```text
   the element and handler counters   never reset (ids are never reused)
-  the walk's number                  an aim put on two views in one walk
-                                     attaches once; the next walk afresh
   the style sheet                    a clean walk does not read it
   the handler registry               a carried subtree is not walked, and
                                      its handlers must go on working
@@ -310,11 +308,11 @@ initial value. The view's type is part of the path because one property can
 hold a different view each render, and naming only the property would hand the
 newcomer its predecessor's state.
 
-The walk stops at a `Binding` (the storage is its lender's), at an aim the view
-was handed (its parent's), at a `Node` (built interface), at an `Equatable`
-value that owns no state (compared whole - one that does is read part by
-part, [below](#a-type-learned-once)) and at any class (a reference keeps
-itself alive).
+The walk stops at a `Binding` (the storage is its lender's), at a `Node`
+(built interface), at an `Equatable` value that owns no state (compared
+whole - one that does is read part by part, [below](#a-type-learned-once))
+and at any class (a reference keeps itself alive - a handle the view was
+handed is one).
 
 ### A path is a number
 
@@ -348,8 +346,8 @@ its fields' types out at every reading. A view held in an optional is named
 on the optional's part (`.header.some(StateUI.Text)`), never on the optional
 itself, whose value says what it holds: the paths stand the same whatever
 value of a type the process met first. A type that is `Equatable` is compared
-whole unless a value of it holds a state, a binding, an environment value or
-an aim of its own (`ownsState`, learned with its kind): its author's equality
+whole unless a value of it holds a state, a binding or an environment value
+of its own (`ownsState`, learned with its kind): its author's equality
 cannot pair those with a predecessor's, so such a view is read part by part
 however it compares, and an author's `Equatable` only speeds up a view that
 owns none.
@@ -399,8 +397,7 @@ one way it can be:
   value       by ==, opened on the first value's type
   borrowed    a @Binding by the storage it lends and the part of it
               (PartPath), never by the value in it
-  box         a @State or declared @Aim by the storage/box held after adoption
-  aim handed  by the box it aims through, never adopted
+  box         a @State by the storage held after adoption
   slot        an @Environment by the object it resolved to
   reference   an object by identity
   parts       a container's count, so collections of different length differ
@@ -468,14 +465,14 @@ the list and not its anchor, and the anchor stands under an identity made from
 it (`AnchorIdentity`), which matches it among its siblings as they reorder; a
 branch's own identity stays the branch's. Every modifier written after it lands
 through it (`Node.writing`): what outlives a branch on the anchor, the rest -
-values, handlers, motion, the laws declared for bindings, engines, aims,
+values, handlers, motion, the laws declared for bindings, engines,
 readings, control states, a context menu, what the view says of its page - on
 what it holds, once, so a look never waits on an element of no view. A
 composed view folds what is written on it onto its body's root the same way,
 through an anchor its body stands on (`Node.land`): what an anchor keeps is
-one list (`keep(outliving:)`) and what lands is the other. An aim is the one
-road apart: a composed view's names its element from the view's own place, so
-`land` leaves it there, and an anchor hands its own to what it holds.
+one list (`keep(outliving:)`) and what lands is the other. A handle is the
+one road apart: a composed view's names its element from the view's own place,
+so `land` leaves it there, and an anchor hands its own to what it holds.
 
 An anchor is made only where the view's root may change, which its type tells
 (`Node.flips`): an `if/else`, an `AnyView`, a modifier or a composed view over
@@ -688,16 +685,16 @@ showing the state answers it - a channel is every receiver's
 with no property - its engines', its readings' - are tied the same way and
 told to the host apart (`HostPatch.consumed`).
 
-## Aims and readings on an element
+## Handles and readings on an element
 
-An aim written on a view takes where the element stands: the keys from the
+A handle pinned on a view holds where the element stands: the keys from the
 root down to it, the key the element settled on last (`Differ.standing` as
-the element is prepared). A key is distinct among siblings alone, so two
-views named alike under two parents are two aims, each reaching its own; the
-act sends the keys as its first argument and the host walks them from its
-root (`MountedTree.aimed`). The content a composed view unwraps to may carry
-an aim of its own on its root, which is the same element and takes the same
-place.
+the element is described, [pins follow the tree](acts.md#pins-follow-the-tree)).
+A key is distinct among siblings alone, so two views named alike under two
+parents are two places, each handle reaching its own; the act sends the keys
+as its first argument and the host walks them from its root
+(`MountedTree.aimed`). The content a composed view unwraps to may carry a
+handle of its own on its root, which is the same element and one more pin.
 A reading asked for with `.samples` is held by the element and keyed by its
 target, so a view described again replaces its own reading.
 

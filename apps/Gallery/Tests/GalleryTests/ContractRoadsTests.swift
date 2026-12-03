@@ -141,17 +141,13 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = HostEvents.on(EventKey("Notes.changed")) { payload in _ = payload }"#,
             open: "_ = HostEvents.on(NotesContract.changed) { online in _ = online }"),
         Road(
-            name: "an aim's identity taken to aim by hand",
-            closed: "_ = try Aim(TextField.self).target",
-            open: "try await Aim(TextField.self).call(FocusElementContract.unfocus)"),
+            name: "where a handle's control stands taken to act by hand",
+            closed: "_ = Control<TextField>().address",
+            open: "try await Control<TextField>().call(FocusElementContract.unfocus)"),
         Road(
             name: "a conversion's way back answering another type than its source's",
             closed: #"let volume = State(wrappedValue: 0.2); _ = volume.projectedValue.convert({ $0 * 100 }, back: { String($0) })"#,
             open: "let volume = State(wrappedValue: 0.2); _ = volume.projectedValue.convert({ $0 * 100 }, back: { $0 / 100 })"),
-        Road(
-            name: "a list scrolled to an identity of another type",
-            closed: #"try await Aim(ItemsView<Int>.self).scroll(to: "500")"#,
-            open: "try await Aim(ItemsView<Int>.self).scroll(to: 500)"),
         Road(
             name: "a property of an observable model nothing may write handed to a control",
             closed: """
@@ -296,10 +292,6 @@ final class ContractRoadsTests: XCTestCase {
                 _ = TextField("Name").isFocused(into: $focused)
                 """),
         Road(
-            name: "the keyboard put on a view that never takes it",
-            closed: "_ = try await Aim(Text.self).focus()",
-            open: "_ = try await Aim(TextField.self).focus()"),
-        Road(
             name: "a field's handle pinned on another kind of view",
             closed: #"_ = WebView("https://example.com").control(Control<TextField>())"#,
             open: #"_ = TextField("Name").control(Control<TextField>())"#),
@@ -399,10 +391,6 @@ final class ContractRoadsTests: XCTestCase {
             name: "an application's acts worn as a tier",
             closed: #"enum Worn: ElementContract { static let nodeType: NodeType = "Worn"; static let tiers: [any Tier.Type] = [NotesContract.self]; static let members: [any ContractMember] = [] }"#,
             open: #"enum Worn: ElementContract { static let nodeType: NodeType = "Worn"; static let tiers: [any Tier.Type] = [ViewContract.self]; static let members: [any ContractMember] = [] }"#),
-        Road(
-            name: "an application's act aimed at a control",
-            closed: #"_ = try await Aim(Beacon.self).call(NotesContract.log, "aimed")"#,
-            open: #"_ = try await Aim(Beacon.self).call(FocusElementContract.focus)"#),
         Road(
             name: "a control's words given by a style",
             closed: #"_ = Style<Button>().text("Save")"#,

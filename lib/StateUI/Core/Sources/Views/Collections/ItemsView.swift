@@ -37,7 +37,6 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
     private var selected: [GatedHandler] = []
     private var activated: [GatedValueHandler<ID>] = []
     private var endReached: (within: Int, handlers: [GatedHandler])?
-    private var aimed: Aim<Self>?
 
     /// What the list wears of the pull to refresh, in the order written.
     private var pull: [RefreshWorn] = []
@@ -83,12 +82,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
         element.node.write(ItemsViewContract.items, source.entries)
         element.node.write(ItemsViewContract.itemsLayout, layout)
         element.node.producer = { source.children(within: reach) }
-        element.node.aim = aimed?.box
         element.node.itemIdentities = { [weak source] item in
-            guard let source, let id = item as? ID else { return [] }
-            return source.identities(of: [id])
-        }
-        aimed?.box.resolves = { [weak source] item in
             guard let source, let id = item as? ID else { return [] }
             return source.identities(of: [id])
         }
@@ -311,19 +305,6 @@ extension ItemsView {
     public func emptyView<Content: View>(@ViewBuilder _ content: () -> Content) -> Self {
         var copy = self
         copy.empty = content()
-        return copy
-    }
-
-    /// Aims `aim` at this list, for `scroll(to:)` - an item named by the list's
-    /// own identity type.
-    ///
-    ///     @Aim(ItemsView<Int>.self) private var list
-    ///
-    ///     ItemsView(0..<500) { Text("Row \($0)") }.aim(list)
-    ///     Button("Top").onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
-    public func aim(_ aim: Aim<Self>) -> Self {
-        var copy = self
-        copy.aimed = aim
         return copy
     }
 }

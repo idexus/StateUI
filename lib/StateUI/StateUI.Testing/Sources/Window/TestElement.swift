@@ -4,16 +4,14 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A view of a test's window, found again each time it is used - by its identifier, its handle or its aim - so it
-/// stays the same view while the page builds again around it.
+/// A view of a test's window, found again each time it is used - by its identifier or its handle - so it stays the
+/// same view while the page builds again around it.
 @MainActor
 public struct TestElement {
     /// How the element is found.
     enum Finding {
         /// By the identifier automation knows it by.
         case identifier(String)
-        /// By the aim put on it: where the view stands, the keys from the root down.
-        case aim(@MainActor () -> [ElementID]?)
         /// By the handle pinned on it: where each view wearing it stands now, the keys from the root down.
         case control(@MainActor () -> [[ElementID]])
     }
@@ -96,8 +94,6 @@ public struct TestElement {
         let found: [MountedElement] = switch finding {
         case .identifier(let identifier):
             window.root.map { Self.all(in: $0) { $0.value(.accessibilityIdentifier)?.string == identifier } } ?? []
-        case .aim(let place):
-            place().flatMap { keys in window.root?.element(at: keys) }.map { [$0] } ?? []
         case .control(let places):
             places().compactMap { keys in window.root?.element(at: keys) }
         }
@@ -114,11 +110,10 @@ public struct TestElement {
 }
 
 extension TestElement: @MainActor CustomStringConvertible {
-    /// How a failure names the element: by its identifier, or as the view its handle or its aim is on.
+    /// How a failure names the element: by its identifier, or as the view its handle is pinned on.
     public var description: String {
         switch finding {
         case .identifier(let identifier): "the view \"\(identifier)\""
-        case .aim: "the view the aim is on"
         case .control: "the view the handle is pinned on"
         }
     }

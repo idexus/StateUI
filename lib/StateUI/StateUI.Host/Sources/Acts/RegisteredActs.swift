@@ -13,7 +13,7 @@
         /// An act of the application's, given the values it was called with.
         case application(@MainActor ([MemberValue]) async throws -> [MemberValue])
 
-        /// An act aimed at one element, given that element's view and the values after the identity the aim put
+        /// An act aimed at one element, given that element's view and the values after the identity its handle put
         /// in argument 0.
         case aimed(@MainActor (View, [MemberValue]) async throws -> [MemberValue])
     }

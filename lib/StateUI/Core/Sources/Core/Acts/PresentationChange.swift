@@ -4,13 +4,13 @@
 // What a change of the presentation started, awaited apart from the writes that made it.
 // Design: docs/design/core/channels.md#a-change-and-what-it-started
 
-/// A change of the presentation as `Aim.presentationChange(_:)` answers it: `applied()` waits until a host took
+/// A change of the presentation as `Control.presentationChange(_:)` answers it: `applied()` waits until a host took
 /// its writes, `settled()` for how the movements they started ended.
 ///
 ///     let closing = try panel.presentationChange { isOpen = false }
 ///     if try await closing.settled() == .settled { … }
 ///
-/// The change watches what its writes started under the aimed view. It stops nothing, a movement started later
+/// The change watches what its writes started under the handle's view. It stops nothing, a movement started later
 /// is no part of it, and it ends whether or not anybody waits.
 @MainActor
 public final class PresentationChange {
@@ -24,7 +24,7 @@ public final class PresentationChange {
         (delivery.ended, result.ended)
     }
 
-    /// Waits until a host took the change's writes, and answers whether anything shows the aimed view.
+    /// Waits until a host took the change's writes, and answers whether anything shows the handle's view.
     /// Answered already, it answers at once, as often as asked.
     ///
     /// - Throws: `CancellationError` where the waiting task is cancelled; the change goes on.
@@ -33,7 +33,7 @@ public final class PresentationChange {
         try await delivery.value()
     }
 
-    /// Waits until every movement the change's writes started under the aimed view has ended, and answers how.
+    /// Waits until every movement the change's writes started under the handle's view has ended, and answers how.
     /// A movement started later does not prolong the wait. Answered already, it answers at once.
     ///
     /// - Throws: `CancellationError` where the waiting task is cancelled; the change and its movements go on.
@@ -82,31 +82,6 @@ public final class PresentationChange {
             return reasons.isEmpty ? nil : .interrupted(reasons)
         default: return nil
         }
-    }
-}
-
-extension Aim where Target: ViewProperties {
-    /// Makes a change of the presentation and answers what to await of it: `update` writes the states, and the
-    /// change watches every movement those writes start under the view this aims at.
-    ///
-    ///     @Aim(Stack.self) private var panel
-    ///
-    ///     let opening = try panel.presentationChange { isOpen = true }
-    ///     try await opening.settled()
-    ///
-    /// - Parameter update: the writes, run at once, before this returns.
-    /// - Returns: the change, to await its application and its end.
-    /// - Throws: where the aim reached no view, or two; `update` is not run then.
-    public func presentationChange(_ update: () -> Void) throws -> PresentationChange {
-        _ = try target
-        // A change made inside another's writes is that one's too.
-        let board = Renderer.shared.board
-        let outer = board.recording
-        board.recording = []
-        update()
-        let written = board.recording ?? []
-        board.recording = outer?.union(written)
-        return Renderer.shared.change(aimedAt: place ?? [], writing: written)
     }
 }
 

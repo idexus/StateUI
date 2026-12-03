@@ -125,8 +125,8 @@ final class CompleteContractTests: XCTestCase {
         let document = try Self.platformContract()
         let sections = ["## Control creation", "## Host acts", "## Shared view members", "## Contract members"]
         let coreAPI: Set<String> = [
-            // Identity, aiming and reactions every element has, which no host realizes.
-            "id", "aim", "onChanged", "samples", "engine",
+            // Identity, the handle and reactions every element has, which no host realizes.
+            "id", "control", "onChanged", "samples", "engine",
             // Motion, which the differ writes beside the values it moves.
             "motion", "MotionValues", "MotionLanes",
             // The focus feed, a state the element's focus event keeps.

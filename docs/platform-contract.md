@@ -388,7 +388,7 @@ core view members are StateUI's own API, which a host serves without a member
 of its own; no case gives them a verdict of their own, so no page marks them:
 
 - identity: `id`
-- aimed control methods: `aim`
+- a control's handle, which its acts are called through: `control`
 - core reactions: `onCreated`, `onDestroying`, `onChanged`, `samples`, `engine`
 - motion selection: `motionLaw`, `MotionValues`
 - focus feed: `isFocused`

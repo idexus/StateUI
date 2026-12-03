@@ -264,10 +264,6 @@ public struct Node {
         return String(describing: identity.value.base)
     }
 
-    /// The aim put on this view with `.aim(_:)`: a box the differ fills with the
-    /// element's key. It takes no part in matching and never crosses.
-    var aim: AimBox?
-
     /// The handle pinned on this view with `.control(_:)`: where the differ pins the element. It takes no part in
     /// matching and never crosses.
     var control: ControlAddress?

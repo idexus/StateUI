@@ -3,10 +3,10 @@
 
 /// Whether a presentation change reached a host: what `PresentationChange.applied()` answers.
 public enum PresentationDelivery: Equatable, Sendable {
-    /// A host took the change's writes: every movement they started under the aimed view is known.
+    /// A host took the change's writes: every movement they started under the handle's view is known.
     case applied
 
-    /// Nothing shows the aimed view. The writes stand; nothing of them was drawn.
+    /// Nothing shows the handle's view. The writes stand; nothing of them was drawn.
     case notPresented
 }
 
@@ -19,7 +19,7 @@ public enum PresentationResult: Equatable, Sendable {
     /// `PresentationInterruption` declares them.
     case interrupted([PresentationInterruption])
 
-    /// Nothing shows the aimed view.
+    /// Nothing shows the handle's view.
     case notPresented
 }
 

@@ -46,7 +46,7 @@ value chooses is an `AnyView`, a separate type, whose type tells nothing.
 - and nothing only some views have: what is inside might be a Text or a stack,
 and `.fontSize()` on one would be a promise the library cannot keep. Because
 those modifiers return a `ModifiedContent`, a composed view's own modifiers
-come first in a chain, and an aim is written directly on the initializer's
+come first in a chain, and a handle is pinned directly on the initializer's
 result.
 
 ## What goes in the initializer

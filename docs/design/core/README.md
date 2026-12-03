@@ -20,7 +20,7 @@ The core's sources stand in one folder per topic, one element to a file, and
 | [layout-program.md](layout-program.md) | a layout's program in the patch, its slot, the room the host says and what works the arithmetic out again |
 | [channels.md](channels.md) | the channel lanes, the law on the image, moving and waiting, readings, conversions, motion laws |
 | [cycle.md](cycle.md) | the board, where a write lands, host reports, engines, state numbers, the ticker |
-| [acts.md](acts.md) | acts, completion ids, aims, focus, dialogs, host events |
+| [acts.md](acts.md) | acts, completion ids, handles, focus, dialogs, host events |
 | [runs.md](runs.md) | the runs of a handler, `GatePolicy` and `Gate`, work started from code (`Task(gate:)`), a superseded run, the library's own tasks, a write built on a value gone, what a walk runs |
 | [concurrency.md](concurrency.md) | `MainActor` on every platform, the doorbell, draining jobs, what stands behind a lock |
 | [contracts.md](contracts.md) | contracts and tiers, member facts, values that cross, tokens, realizations |
@@ -187,8 +187,8 @@ and stand in the folder of the topic they serve, usually the type's own.
   Core/Diff         the differ, Node, RenderedNode, placeholders and      identity-and-diffing
                     inputs, .onChanged, .onCreated, .onDestroying,
                     control states and their listeners, page values
-  Core/Acts         acts and replies, aims, focus, dialogs, the screen    acts
-                    reader, host events
+  Core/Acts         acts and replies, handles, focus, dialogs, the        acts
+                    screen reader, host events
   Core/Runs         a handler's runs and the gate they pass               runs
                     through, Gate, Task(gate:), the run a
                     task belongs to, a walk's runs

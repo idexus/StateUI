@@ -5,7 +5,7 @@
 
 extension MountedTree {
     /// The element an act is aimed at, which its first argument names: where it stands, the keys from the root
-    /// down - what a handle or an aim sends - or an element's own id or number alone, the first such from the root.
+    /// down - what a handle sends - or an element's own id or number alone, the first such from the root.
     /// An act that says what render its caller saw is for the view standing then: one made by a later message, in
     /// the same place, is another view.
     /// - Throws: `ActFailure` where the act names none, none such is on screen, or the one there was made since.

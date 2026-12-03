@@ -52,7 +52,7 @@ extension Differ {
             return id
         }
     }
-    /// The element's own description compared with what it last said: its aim and readings, its style, control states
+    /// The element's own description compared with what it last said: its readings, its style, control states
     /// and themed values, its engines, whether it is replaced, and the patch of its properties, motion, watches,
     /// events and driven states - everything but its children.
     @inline(never)
@@ -63,15 +63,6 @@ extension Differ {
         let (id, rendered) = (work.id, work.rendered)
         var node = work.node
         defer { work.node = node }
-
-        // An aim on the root of a composed view's content is the same element.
-        if let inner = node.aim, inner !== work.written {
-            inner.attach(standing, walk: walkStamp)
-        }
-        if let declaration = node.contract {
-            work.written?.contract = declaration
-            node.aim?.contract = declaration
-        }
 
         // What the element reads of a state it was handed - a picker's place, a tab, a stack's pages - read here, so
         // the element is that state's reader, never the body that wrote it.

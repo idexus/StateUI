@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// A window an application's test shows a page in, and uses as the application's user does: it finds a view by the
-/// identifier automation knows it by, by its handle or by an aim, acts on it and reads what it holds.
+/// identifier automation knows it by or by its handle, acts on it and reads what it holds.
 ///
 ///     @MainActor
 ///     func testClicksAreCounted() async throws {
@@ -179,17 +179,6 @@ public final class TestWindow {
     ///     let field = try window.element(page.name)
     public func element<Target>(_ handle: Control<Target>) throws -> TestElement {
         let element = TestElement(window: self, finding: .control { handle.places })
-        _ = try element.mounted()
-        return element
-    }
-
-    /// The view `aim` is put on; it fails where the aim stands on none.
-    ///
-    ///     let page = SignInPage()  // holding `@Aim(TextField.self) var name`
-    ///     let window = try await TestWindow(motionLaw: .none) { page }
-    ///     let field = try window.element(page.name)
-    public func element<Target>(_ aim: Aim<Target>) throws -> TestElement {
-        let element = TestElement(window: self, finding: .aim { aim.place })
         _ = try element.mounted()
         return element
     }

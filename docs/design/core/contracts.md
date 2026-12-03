@@ -53,7 +53,7 @@ each member with its value.
 A member's type pairs it with its value, not with who may wear it: a view is
 handed a member of any contract, and the compiler takes it. The description
 checks instead. A node made through its contract, `Node(contract:)`, keeps
-it, and a value, a state, a handler, or an act through an aim on it - each
+it, and a value, a state, a handler, or an act through a handle on it - each
 written with its member - is judged once per element, contract and member:
 the element takes a member a contract it wears declares among its `members`.
 One it does not take is said once and left out of what the host is told - its

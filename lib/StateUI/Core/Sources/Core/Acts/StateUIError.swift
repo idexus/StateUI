@@ -20,12 +20,6 @@ public enum StateUIError: Error, CustomStringConvertible, Equatable {
     /// and a runtime built from different versions.
     case unreadableAnswer(act: String, answered: String, declared: String)
 
-    /// An aim on no view: `.aim(_:)` written on none, an act called before the view rendered, or after it left.
-    case aimOnNoView
-
-    /// An aim on two views; an aim names one.
-    case aimOnTwoViews
-
     /// A handle pinned on no view: `.control(_:)` written on none, an act called before its view was shown, or
     /// after it left or took another handle.
     case controlOnNoView
@@ -50,10 +44,6 @@ public enum StateUIError: Error, CustomStringConvertible, Equatable {
             reason
         case .unreadableAnswer(let act, let answered, let declared):
             "`\(act)` answered \(answered), and its contract declares \(declared)"
-        case .aimOnNoView:
-            "this aim is on no view - write .aim(...) on a view, and act while it stands"
-        case .aimOnTwoViews:
-            "this aim is on two views - an aim names ONE; declare one for each view"
         case .controlOnNoView:
             "this Control is pinned on no view - write .control(...) on a view, and act while it stands"
         case .controlOnSeveralViews:

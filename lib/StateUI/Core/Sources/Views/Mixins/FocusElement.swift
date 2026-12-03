@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// An element that takes the keyboard focus itself - a field, a button, a list - and so holds the keyboard: what
-/// an aim's `focus()` reaches and a style's `.focused` state follows.
+/// a handle's `focus()` reaches and a style's `.focused` state follows.
 public protocol FocusElement: KeyboardElement {}
 
 extension FocusElement {

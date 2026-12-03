@@ -52,7 +52,7 @@ final class APISurfaceTests: XCTestCase {
         "onEvent", "onHostEvent", "memberValue", "setValue",
         "rawValue", "init(rawValue:)", "persistentKind", "persistentValue", "init(persistentValue:)",
         "nodeType", "layer", "tiers", "members", "velocity(lanes:)", "velocityLanes(_:)",
-        "Aim.call", "Control.call", "ApplicationSession.call", "ApplicationSession.tell", "@SwiftArray.value",
+        "Control.call", "ApplicationSession.call", "ApplicationSession.tell", "@SwiftArray.value",
         "ApplicationContract.persistValue", "ApplicationContract.persistSceneValue",
     ]
 

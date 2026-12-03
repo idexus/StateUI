@@ -19,7 +19,6 @@ final class ElementWork {
     let builds: Int
     let key: PathNumber?
     let identity: AuthoredIdentity?
-    let written: AimBox?
 
     /// The handle the parent pinned on the element.
     let pinned: ControlAddress?
@@ -95,7 +94,6 @@ final class ElementWork {
         builds = (rendered?.builds ?? 0) + 1
         key = node.key
         identity = node.identity
-        written = node.aim
         pinned = node.control
         authored = node
         self.node = node

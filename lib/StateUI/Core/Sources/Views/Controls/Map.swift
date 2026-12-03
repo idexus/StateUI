@@ -48,7 +48,7 @@ extension MapProperties {
 /// The map pans, so give it room of its own - a grid row, a page that holds
 /// still - rather than a place inside a ScrollView.
 ///
-/// Where it looks is an act: put an `@Aim(Map.self)` on it with `.aim(_:)` and
+/// Where it looks is an act: pin a `Control<Map>` on it with `.control(_:)` and
 /// call `map.show(_:)`. Where it opens
 /// is the initializer below.
 ///
@@ -326,30 +326,6 @@ extension Map {
     /// `showsUserLocation` from a state, `$x`: the host sets each new value as it stands.
     public func showsUserLocation(_ state: Binding<Bool>) -> Modified {
         twin(MapContract.showsUserLocation, by: state)
-    }
-}
-
-extension Aim where Target == Map {
-    /// Slides the map until it shows `region`.
-    ///
-    ///     @Aim(Map.self) private var map
-    ///
-    ///     Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
-    ///         .aim(map)
-    ///
-    ///     Button("Old Town").onClicked(policy: .cancelPrevious) {
-    ///         try await map.show(
-    ///             MapRegion(center: MapLocation(latitude: 52.2497, longitude: 21.0135), radiusMeters: 800))
-    ///     }
-    ///
-    /// For moving a map that is already up; where one opens is
-    /// `Map(region:)`.
-    ///
-    /// - Parameter region: what the map is to show.
-    /// - Throws: `StateUIError` when the aim is on no view or on two, or its
-    ///   view is no longer shown.
-    public func show(_ region: MapRegion) async throws {
-        try await call(MapContract.moveToRegion, region)
     }
 }
 

@@ -79,8 +79,7 @@ extension Node {
         children = [written.children[0]] + presented
         written.children = written.children.dropFirst().filter { !NodeType.presented.contains($0.type) }
         children[0].land(written)
-        // A composed view's aim names its element from its placeholder; an anchor's goes to what it holds.
-        children[0].aim = written.aim ?? children[0].aim
+        // A composed view's handle names its element from its placeholder; an anchor's goes to what it holds.
         children[0].control = written.control ?? children[0].control
     }
 

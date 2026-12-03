@@ -7,6 +7,24 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **An act goes through a control's handle.** `@Aim(TextField.self) private var field` and `.aim(field)` are
+  `@State private var field = Control<TextField>()` and `.control(field)`. The acts keep their names -
+  `field.focus()`, `browser.goBack()`, `list.scroll(to:)`, `map.show(_:)`, `panel.presentationChange { ... }`,
+  `panel.presentationSample()` - and an application's own are written in
+  `extension Control where Target == RatingBar`, where they were in `extension Aim`. A handle is an object a state
+  keeps: a view hands it to a child as a plain property, a model keeps it beside its state, and writing another handle
+  into the state pins that one. What an act answers changed with it:
+  - a handle on no view throws `StateUIError.controlOnNoView` and one on several views `.controlOnSeveralViews`, where
+    they were `.aimOnNoView` and `.aimOnTwoViews`; several views wearing one handle are said once, as they are shown;
+  - a handle whose view left is on no view, where an aim reached whatever view of the same name stood in its place
+    since;
+  - `Control.call` refuses an act the control standing there does not take, `.notAnAct(act:control:)`, before
+    anything is sent, where `Aim.call` sent it;
+  - an act is for the view its caller saw: a view a later render made in the same place fails the call as
+    `.notPerformed`.
+
+  In a test, `TestWindow.element(_:)` takes the handle. `Aim`, `.aim(_:)` and `ItemsView.aim(_:)` are gone.
+
 - **The adaptive sidebar is a `SidebarView`.** Write
   `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside
   its detail or overlay it. Existing `.showsSidebar` bindings, page bars
@@ -303,7 +321,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A spacer says what it is.** The room that pushes along a stack is a `Spacer`, where it was a `Space` - "space"
   stays the word of a coordinate space and the key: `Spacer()`, `Style<Spacer>`, its contract `SpacerContract` and its
   node type `"Spacer"`.
-- **Labels and members name what they hold.** `ItemsView`'s aim scrolls by `scroll(to:alignment:)`, where it was
+- **Labels and members name what they hold.** `ItemsView`'s handle scrolls by `scroll(to:alignment:)`, where it was
   `anchor:`; a scroller's ways are `.orientations(_:)`, where they were `.axes(_:)`; a button's icon stands at
   `.iconSide(_:)`, where it was `.iconPosition(_:)`; how a bar's buttons stand is a `BarButtonStyle`, where it was a
   `ToolbarStyle`; a battery's energy saver is `battery.energySaver`, and `Battery(energySaver:)`, where they were
@@ -642,9 +660,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   every child the layout holds, else its program asked then - and takes that run without asking for another
   pass: each child's first place is its program's, never across the layout's room.
 
-- **A change says how what it started ended.** `Aim.presentationChange { ... }`, on the aim of any view, runs the
-  writes at once and answers a `PresentationChange`: `applied()` waits until the host took them, and `settled()` until
-  every movement they started under the aimed view has ended - `.settled`, `.interrupted` with why (`.superseded` by a
+- **A change says how what it started ended.** `Control.presentationChange { ... }`, on the handle of any view, runs
+  the writes at once and answers a `PresentationChange`: `applied()` waits until the host took them, and `settled()` until
+  every movement they started under that view has ended - `.settled`, `.interrupted` with why (`.superseded` by a
   later write, `.stopped`, `.detached` as a view left, `.unsupported` for an exit not drawn where the view stood,
   `.limited` for one cut short), or `.notPresented` where nothing shows the view. It watches the properties the writes
   move under a view's own `.motionLaw(_:)`, the places a layout carries its views to, the entry of a view the writes
@@ -652,7 +670,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   such a state runs, until it rests; a movement started later is no part of it, and it stops nothing. For a host:
   nothing to write - a render carries the change beside its patch (`HostRender.changes`) and the host layer answers
   it.
-- **A view's aim says how it stands now.** `Aim.presentationSample()`, on the aim of any view, answers a
+- **A view's handle says how it stands now.** `Control.presentationSample()`, on the handle of any view, answers a
   `PresentationSample`: `layoutFrame`, where its layout puts it; `presentationFrame`, the rectangle around what is
   drawn of it; and `translation`, `scaleX`, `scaleY`, `rotation` and `opacity` as it is drawn at that moment -
   mid-movement, where the movement has got it to. One reading, following nothing; a view not yet laid out or no longer
@@ -895,10 +913,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **On the Web a listener let go leaves nothing hung.** A handler a press, a long press or an event hung in a web
   view's own document - one the page could no longer reach among them - its listening to the frame's loads, the
   reads a load hands on a turn later, and a long press still waiting stayed after their listener was let go.
-
-- **An aim whose view left aims at nothing.** A view removed revoked its handlers but not its aim, so an act on
-  the aim reached whatever view of the same name stood in its place since - a field given another aim among them;
-  it now throws `aimOnNoView` until the aim is put on a view again.
 
 - **A field of a converted result written records no read.** Writing `$converted.x` read the result as an
   application does, so a body or an engine writing it came to depend on the conversion and its sources.

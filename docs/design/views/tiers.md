@@ -23,11 +23,11 @@ allowed can be written" a compiler rule rather than a convention.
 
   PropertyContainer                        Element
   ├── VisualElementProperties              └── ModifiableElement      events, lifetime
-  │   └── ViewProperties                       └── VisualElement      key, aim, samples,
+  │   └── ViewProperties                       └── VisualElement      key, samples,
   │       ├── LayoutProperties                     │                  environment
   │       │   └── StackProperties                  ├── StyleTarget    style
   │       ├── ShapeProperties                      └── View           gestures, pan, frame,
-  │       │   ├── FilledShapeProperties                │              context menu
+  │       │   ├── FilledShapeProperties                │              context menu, handle
   │       │   └── CorneredShapeProperties              └── ElementView
   │       └── TextInputProperties                          ├── Layout
   └── the mixins, one file each:                           │   └── Stack
@@ -66,9 +66,9 @@ never a bag of values. The typed event modifiers live on this tier, so a style
 is offered none after the dot; a style keeps only its values and states
 (`AnyStyle`), so nothing else written into its node reaches a control. Menu
 items, which are not views, take `onClicked` through `ClickElement`. The
-key, the aim and the read-only bindings live on `VisualElement`, where only a
-control can reach them, and lifetime on `ModifiableElement`, where a control
-and a text run can.
+key and the read-only bindings live on `VisualElement` and the handle on
+`View`, where only a control can reach them, and lifetime on
+`ModifiableElement`, where a control and a text run can.
 
 ## The shared view tier
 

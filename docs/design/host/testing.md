@@ -72,8 +72,8 @@ picker does not offer, or offers twice, fail naming them.
 ## A view found as automation finds it
 
 A test finds a view by its `accessibilityIdentifier` - the handle automation
-finds it by, stable across renders - by the handle the page pins on it
-(`Control.places`, read at each use), or by the `@Aim` the page puts on it. A
+finds it by, stable across renders - or by the handle the page pins on it
+(`Control.places`, read at each use). A
 found view is a query, not a mounted element: it is found again each time it
 is used, so it stays the same view while the page builds again around it,
 and a view no view is - or one two views are - is a failure naming it, never

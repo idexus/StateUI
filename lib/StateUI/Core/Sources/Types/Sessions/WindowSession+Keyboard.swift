@@ -6,7 +6,7 @@
 
 extension WindowSession {
     /// Closes the on-screen keyboard over this window by taking the focus off whatever in it has it - reached
-    /// without naming the view that opened it. A known view is released with `Aim.unfocus()`.
+    /// without naming the view that opened it. A known view is released with `Control.unfocus()`.
     ///
     ///     Button("Done").onClicked(policy: .ignoreWhileRunning) { try await window.hideOnScreenKeyboard() }
     ///

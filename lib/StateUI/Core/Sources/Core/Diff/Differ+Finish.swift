@@ -35,7 +35,6 @@ extension Differ {
             node.shownReadings, kept: work.previous?.shown ?? [], driving: node.driven.mapValues(\.driving), on: node.type)
         if result.shown.map(\.property) != (work.previous?.shown ?? []).map(\.property) { readsChanged = true }
         result.conversions = work.conversions
-        result.contentAim = node.aim
         result.ownControl = node.control
         result.identity = work.identity
         result.menuKey = work.menuKey

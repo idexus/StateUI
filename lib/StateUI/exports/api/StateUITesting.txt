@@ -44,7 +44,6 @@ swift.method TestElement.send(_:): @MainActor func send(_ action: UserAction) th
 swift.method TestElement.value(_:): @MainActor func value<Owner, Value>(_ member: ElementProperty<Owner, Value>) throws -> Value? where Owner : WornContract, Value : HostRepresentable
 swift.method TestWindow.close(): @MainActor func close() async throws
 swift.method TestWindow.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
-swift.method TestWindow.element(_:): @MainActor func element<Target>(_ aim: Aim<Target>) throws -> TestElement
 swift.method TestWindow.element(_:): @MainActor func element<Target>(_ handle: Control<Target>) throws -> TestElement where Target : View
 swift.method TestWindow.flush(): @MainActor func flush() async throws
 swift.method TestWindow.presentation(_:): @MainActor func presentation(_ id: TestViewID) -> TestPresentation?

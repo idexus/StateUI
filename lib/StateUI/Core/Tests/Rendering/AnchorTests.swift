@@ -230,8 +230,7 @@ final class AnchorTests: XCTestCase {
         ]
         let kept: Set = ["environments"]
         let own: Set = [
-            "type", "contract", "identity", "aim", "control", "itemIdentities", "key", "branch", "producer", "split",
-            "composed",
+            "type", "contract", "identity", "control", "itemIdentities", "key", "branch", "producer", "split", "composed",
         ]
         let fields = Set(Mirror(reflecting: Node(contract: TextContract.self)).children.compactMap(\.label))
 

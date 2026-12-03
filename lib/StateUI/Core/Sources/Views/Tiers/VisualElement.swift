@@ -104,23 +104,6 @@ extension VisualElement {
         modified { node in node.identify(value) }
     }
 
-    /// Puts an aim on this control, which is how an act reaches it.
-    ///
-    ///     @Aim(TextField.self) private var field
-    ///
-    ///     TextField($address).aim(field)
-    ///     Button("Edit").onClicked(policy: .ignoreWhileRunning) { try await field.focus() }
-    ///
-    /// A model may declare its aims beside its state. An aim is not a key: a
-    /// view carrying only an aim is still matched by where it was written, so
-    /// rows keep wanting `.id()`, and the two compose - `.id("row-7").aim(row)`.
-    /// On a composed view, write it directly on the initializer's result.
-    ///
-    /// - Parameter aim: the aim the control answers to.
-    public func aim(_ aim: Aim<Self>) -> Modified {
-        modified { $0.aim = aim.box }
-    }
-
     /// Provides an object to this view and everything under it, resolved by
     /// type: any view below declaring `@Environment var context: MyContext`
     /// reads the nearest `MyContext` provided above it. A nearer

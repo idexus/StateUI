@@ -8,8 +8,8 @@
 ///     static let batteryLevel = ElementAct<Self, Void, (Double, Bool)>("batteryLevel")
 ///
 /// Declared in an element's contract, it is performed on one element of that
-/// kind: `Aim.call` puts the aimed element first. Declared in an
-/// `ApplicationTier`, it aims at nothing: `application.call`.
+/// kind: `Control.call` puts the handle's element first. Declared in an
+/// `ApplicationTier`, it names no element: `application.call`.
 public struct ElementAct<Owner: Contract, Arguments, Answer>: ContractMember {
     /// The act's name: what crosses the boundary.
     public let name: String

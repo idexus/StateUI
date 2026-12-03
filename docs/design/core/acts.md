@@ -26,9 +26,9 @@ describes the act and the host performs it.
 
 An act is a member of a contract - the library's are `ApplicationContract`'s and
 its elements' - whose documentation says what the host does for it. A host
-takes it as its name and the values it declares. An act of an element is aimed
-through an
-`@Aim`; an act of the application aims at nothing and is called with
+takes it as its name and the values it declares. An act of an element is called
+through the element's handle, a `Control`; an act of the application names no
+element and is called with
 `application.call` or `application.tell`. Arguments and answers are the values the
 member declares, checked on the way back: an answer of another shape throws.
 
@@ -111,77 +111,12 @@ is taken: one per key, holding the last value, sorted by name. A key written fiv
 times between two takes is one act (state.md). A handler that throws is reported
 the same way, as an ordinary act the host logs.
 
-## Aims
-
-An act aimed at a control has to say which control, and a description rebuilt
-every render has no object to point at. What survives a render is where the
-element stands - the keys from the root down to it, each distinct among its
-siblings - and an `Aim` is that place, declared where the view declares its
-state:
-
-```text
-  @Aim(WebView.self) private var browser         declared, typed by the control
-  WebView(address).aim(browser)                  put on a view
-  try await browser.goBack()                     an act the control's type offers
-
-  the differ, reaching the element, writes where it stands into the aim's box
-  the act sends it as argument 0: the keys from the root down, each a number
-  or the .id() name as text
-  the host walks them from its root back to the control
-```
-
-What an author holds is declared one way for each kind: a value with `@State`,
-which is written; a control with `@Aim`, which is called. Which member is which
-follows what the native toolkits share: a value every host can hold and set is a
-property, and something that happens is an act. Focusing, moving a map to a
-region and stepping a web view back are acts - the platforms keep that state
-read-only, or it means "again", which no value can say in a patch where an
-absent field means unchanged. A scroller's offset is state both ways instead,
-because this side has an engine to move it with.
-
-`Node.aim` holds an untyped `AimBox`, because a node is not generic; the typed
-`Aim<Target>` is what the author holds, and its type parameter is only surface:
-it offers `goBack()` on a web view's aim and nowhere else. A fresh aim adopts
-its predecessor's box by the path the walk found it at, as a fresh `@State`
-adopts storage, so a handler captured three renders ago aims where one captured
-now does. Every walk attaches the aim of every element standing in it: one
-built again through its description, one carried or left as it stands through
-what it keeps - the aim its parent wrote on it, its placeholder's, and the one
-on its content's root (`RenderedNode.contentAim`). The key is stable, so the
-writes are idempotent; and a conflict is two elements in one walk whichever of
-them was built, ending as one of them leaves.
-
-An aim takes no part in matching: a view carrying only an aim is identified by
-its builder path or position, as if nothing were written on it. A named row
-that an act can also reach is `.id("row-7").aim(row)`. The identity of a manual
-key crosses as text, exactly as an element's own manual id does: a `.string`,
-not a `.name` of the open vocabulary.
-
-An aim put on two views in one walk is a conflict; the next act reports it and
-the next walk's first attachment clears it. An act on an aim that reached no view
-throws. An aim whose view left the tree is on no view: the view's removal
-revokes it as it does the view's handlers (`AimBox.leave`), so an act on it
-throws even where another view - one of the same name - stands in its place
-since, until a walk puts the aim on a view again.
-
-An aim identifies its control without owning it. A list's resolver borrows
-the live item source weakly; the element's producer owns that source while
-the list stands. Keeping an aim after the list leaves therefore keeps no
-item content, including content that captures the aim itself.
-
-## An aim a view is handed
-
-`@Aim` declares an aim; a plain stored property holding one - a child given its
-parent's - borrows it. A borrowed aim is compared by the box it aims through and
-never adopted, or a child handed another aim in the same place would take over
-the one its parent holds. The walk tells the two apart by name: a wrapper's
-backing property is the declared name with a leading underscore. An aim in a
-model is the model's; the walk never enters a model.
-
 ## A handle on a control
 
-A `Control<Target>` is a handle an act is performed through: an object, kept where the view keeps its state and
-pinned on the control with `.control(_:)`.
+An act on a control has to say which control, and a description rebuilt every render has no object to point at.
+What survives a render is where the element stands - the keys from the root down to it, each distinct among its
+siblings. A `Control<Target>` is a handle an act is performed through: an object, kept where the view keeps its
+state and pinned on the control with `.control(_:)`, which holds that place.
 
 ```text
   @State private var editor = Control<TextField>()     kept, typed by the control
@@ -213,6 +148,17 @@ root down; the host walks them back to the control. The handle answers by how ma
 Two handles may stand on one element - one a parent pinned on a composed view, one the view's body pinned on its
 root; each answers for it. A handle keeps neither the control nor the tree: its address holds keys and an
 identifier, never an element.
+
+A handle takes no part in matching: a view carrying only a handle is identified by its builder path or position,
+as if nothing were written on it. A named row that an act can also reach is `.id("row-7").control(row)`. The
+identity of a manual key crosses as text, exactly as an element's own manual id does: a `.string`, not a `.name`
+of the open vocabulary.
+
+What an author holds is one of two kinds: a value, which is written; a control's handle, which is called. Which
+member is which follows what the native toolkits share: a value every host can hold and set is a property, and
+something that happens is an act. Focusing, moving a map to a region and stepping a web view back are acts - the
+platforms keep that state read-only, or it means "again", which no value can say in a patch where an absent field
+means unchanged. A scroller's offset is state both ways instead, because this side has an engine to move it with.
 
 What a handle offers is its control's, each an act of the control's contract:
 
@@ -312,7 +258,7 @@ the core adds is one number per act.
 
 Focus is an act with two forms: `field.focus()` on a known view, and
 `window.hideOnScreenKeyboard()` for whatever in a window has the keyboard. The first exists only
-on the handle or the aim of an element that takes the focus itself - the `FocusElement`
+on the handle of an element that takes the focus itself - the `FocusElement`
 tier, with `.isFocused` and the `.focused` control state - so a text or a stack,
 which never can, offers none. The focused control is
 whichever one the user touched last, so the host asks its native focus system,
@@ -323,7 +269,7 @@ navigation bar takes the whole bar while it has focus, the back button with it;
 
 ## Where a view stands, asked
 
-A view's handle - or its aim - answers how the view stands on the page now
+A view's handle answers how the view stands on the page now
 (`Control.presentationSample()`, the act `ViewContract.presentationSample`): a
 `PresentationSample` - the rectangle its layout gives it, the one around
 what is drawn of it, and its own move, scales, turn and opacity. It crosses
@@ -337,7 +283,7 @@ mid-movement is where the movement has got the view to, and what an event
 would say at that moment.
 
 A view that stands nowhere yet - in no window, or before a layout placed
-it - fails as any aim on a view not shown does, and so does one the tree
+it - fails as any act on a view not shown does, and so does one the tree
 dropped: a leaving view is asked nothing.
 
 The trap is using the reading to follow a view. It is one moment, asked
