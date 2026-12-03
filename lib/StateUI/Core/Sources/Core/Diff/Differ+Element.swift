@@ -497,7 +497,9 @@ extension Differ {
         rendered.runs.listen(to: rendered.hostEvents)
 
         // The handle its parent pinned on it now, in place of the one it wrote last time.
-        pin(node.control, rendered.contentControl, on: rendered.runs, type: rendered.type, insteadOf: rendered)
+        pin(
+            node.control, rendered.ownControl, inside: rendered.views.dropFirst(), on: rendered.runs,
+            type: rendered.type, insteadOf: rendered)
         rendered.placeholder = node
 
         return revisit(rendered, walking: false, standingAlready: true)

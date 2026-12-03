@@ -36,7 +36,7 @@ extension Differ {
         if result.shown.map(\.property) != (work.previous?.shown ?? []).map(\.property) { readsChanged = true }
         result.conversions = work.conversions
         result.contentAim = node.aim
-        result.contentControl = node.control
+        result.ownControl = node.control
         result.identity = work.identity
         result.menuKey = work.menuKey
         if work.patch.fresh || work.patch.replace { work.patch.menuKey = work.menuKey?.host }
@@ -48,7 +48,9 @@ extension Differ {
         result.pagePlacer = work.pagePlacer
         result.activity = work.activity
         result.runs = work.kept
-        pin(work.pinned, node.control, on: work.kept, type: node.type, insteadOf: work.rendered)
+        pin(
+            work.pinned, node.control, inside: work.views.dropFirst(), on: work.kept, type: node.type,
+            insteadOf: work.rendered)
         result.splitSizes = work.splitSizes
         result.controlState = work.controlState
         result.covered = work.covered

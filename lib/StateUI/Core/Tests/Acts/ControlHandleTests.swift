@@ -244,10 +244,19 @@ final class ControlHandleTests: XCTestCase {
         let stacks = (0..<3).map { _ in Control<ZStack>() }
         let frames = (0..<3).map { _ in Control<Framed>() }
 
+        let nests = (0..<3).map { _ in Control<Nesting>() }
+
         func slot(_ index: Int) -> Node? {
             let wears = Int.random(in: 0...3, using: &random)
-            switch Int.random(in: 0...6, using: &random) {
+            switch Int.random(in: 0...7, using: &random) {
             case 0: return nil
+            case 7:
+                // A view whose body's root is another view wearing a handle, the element inside wearing a third.
+                let inside = Int.random(in: 0...3, using: &random)
+                let own = Int.random(in: 0...3, using: &random)
+                let nesting = Nesting(
+                    inside: inside == 3 ? nil : frames[inside], own: own == 3 ? nil : stacks[own], builds: builds)
+                return wears == 3 ? nesting.id("c\(index)").node : nesting.control(nests[wears]).id("c\(index)").node
             case 1: return wears == 3 ? TextField("f").node : TextField("f").control(fields[wears]).node
             case 2: return wears == 3 ? TextField("n").id("n\(index)").node
                 : TextField("n").id("n\(index)").control(fields[wears]).node
@@ -264,12 +273,50 @@ final class ControlHandleTests: XCTestCase {
             renders.render(stack((0..<5).compactMap(slot), id: "seeded"))
 
             let worn = renders.wearing()
-            for address in fields.map(\.address) + stacks.map(\.address) + frames.map(\.address) {
+            let addresses = fields.map(\.address) + stacks.map(\.address) + frames.map(\.address) + nests.map(\.address)
+            for address in addresses {
                 let standing = (worn[ObjectIdentifier(address)] ?? []).map { "\($0)" }.sorted()
                 XCTAssertEqual(address.pins.map { "\($0.place)" }.sorted(), standing, "round \(round)")
             }
             if testRun?.failureCount ?? 0 > 0 { break }
         }
+    }
+
+    /// A view whose body's root is another view wearing a handle: the handle written between the two is pinned on
+    /// the element both make, beside the one the parent wrote and the element's own - three handles on one
+    /// control - and each follows what its own writer writes next.
+    func testAHandleOnAViewThatIsAnotherViewsRootIsPinnedOnTheirElement() throws {
+        let renders = Renders()
+        let builds = Builds()
+        let outer = Control<Nesting>()
+        let inside = (first: Control<Framed>(), second: Control<Framed>())
+        let own = Control<ZStack>()
+        func tree(_ worn: Control<Framed>?, outer: Control<Nesting>?) -> Node {
+            let nesting = Nesting(inside: worn, own: own, builds: builds)
+            return stack([outer.map { nesting.control($0).id("nest").node } ?? nesting.id("nest").node], id: "nested")
+        }
+        let place: [ElementID] = [.named("nested"), .named("nest")]
+
+        renders.render(tree(inside.first, outer: outer))
+        XCTAssertEqual(inside.first.address.pins.map(\.place), [place], "the handle between the two views")
+        XCTAssertEqual(outer.address.pins.map(\.place), [place])
+        XCTAssertEqual(own.address.pins.map(\.place), [place])
+
+        renders.render(tree(inside.second, outer: outer))
+        XCTAssertTrue(inside.first.address.pins.isEmpty, "the view inside wears another handle now")
+        XCTAssertEqual(inside.second.address.pins.map(\.place), [place])
+        XCTAssertEqual(outer.address.pins.count, 1)
+
+        renders.render(tree(inside.second, outer: nil))
+        XCTAssertTrue(outer.address.pins.isEmpty, "the parent wrote none this time")
+        XCTAssertEqual(inside.second.address.pins.map(\.place), [place], "which is nothing to the handle inside")
+
+        renders.render(tree(nil, outer: nil))
+        XCTAssertTrue(inside.second.address.pins.isEmpty)
+        XCTAssertEqual(own.address.pins.map(\.place), [place])
+
+        renders.render(stack([], id: "nested"))
+        XCTAssertTrue(own.address.pins.isEmpty)
     }
 
     // MARK: - Who keeps whom
@@ -442,11 +489,12 @@ private struct Lending: View {
 
 /// A composed view a parent pins a handle on.
 private struct Framed: View {
+    var own: Control<ZStack>?
     let builds: Builds
 
     var body: some View {
         builds.count += 1
-        return ZStack()
+        return own.map { AnyView(ZStack().control($0)) } ?? AnyView(ZStack())
     }
 }
 
@@ -458,5 +506,18 @@ private struct Wearing: View {
     var body: some View {
         builds.count += 1
         return ZStack().control(handle)
+    }
+}
+
+/// A composed view whose body's root is another composed view, wearing the handle it is handed; the element both
+/// make wears a handle of its own.
+private struct Nesting: View {
+    let inside: Control<Framed>?
+    let own: Control<ZStack>?
+    let builds: Builds
+
+    var body: some View {
+        let framed = Framed(own: own, builds: builds)
+        return inside.map { AnyView(framed.control($0)) } ?? AnyView(framed)
     }
 }

@@ -218,11 +218,18 @@ identifier, never an element.
 
 No walk restamps a handle, so every way an element starts or stops wearing one is a step of the differ:
 
-- an element described (`finish`) pins the handle its parent wrote on it and the one on its content's root, and
-  takes off those it wore the render before and wears no more - a standing field given another handle, or none;
+- an element described (`finish`) pins the handle its parent wrote on it, those written on the views inside it and
+  its own, and takes off those it wore the render before and wears no more - a standing field given another
+  handle, or none;
 - a composed view carried without its body running (`carry`) does the same for the handle its parent wrote;
 - an element that leaves (`forget`) takes off its own, as its handlers are revoked;
 - an anchor hands the handle written on it to the view it holds, as it hands everything written on it.
+
+One element may be made by several views, each the root of the body outside it - a page whose body is a form
+whose body is a field. A handle written on any of them is a handle on that element: the outermost view's is what
+its parent wrote, the element's own is on the node the innermost body made, and the ones between are read from the
+views the element keeps (`BuiltView.placeholder`), which stand as built while a walk starts from a view inside
+them. Several handles on one element are each one pin.
 
 An element the walk passes untouched keeps its pins, so a second view taking a handle is a second pin wherever
 the first stands - built, carried or skipped. A walk notes each handle it moved and, once done, each says where it

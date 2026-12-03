@@ -167,7 +167,7 @@ final class Renders {
         func walk(_ node: RenderedNode, under path: [ElementID]) {
             let place = path + [node.id]
             var seen = Set<ObjectIdentifier>()
-            for handle in [node.placeholder?.control, node.contentControl] {
+            for handle in [node.placeholder?.control, node.ownControl] + node.views.dropFirst().map(\.placeholder.control) {
                 guard let handle, seen.insert(ObjectIdentifier(handle)).inserted else { continue }
                 worn[ObjectIdentifier(handle), default: []].append(place)
             }
