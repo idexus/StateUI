@@ -432,10 +432,11 @@ extension State {
             madeParts?.follow(self, landing: landing)
         }
 
-        /// Lands what a store kept for this state: silently, as the state's first value - its parts alone follow.
+        /// Lands what a store kept for this state: silently, as the state's first value - laid over the declared one
+        /// where it lays itself over its declaration (`LaidOverDeclaration`) - its parts alone follow.
         /// Design: docs/design/core/state.md#kept-state
         func land(kept value: Value) {
-            self.value = value
+            self.value = (value as? any LaidOverDeclaration)?.laid(overAny: self.value) as? Value ?? value
             madeParts?.follow(self, landing: true)
         }
 

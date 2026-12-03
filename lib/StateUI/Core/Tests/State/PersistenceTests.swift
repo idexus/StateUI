@@ -12,6 +12,33 @@ private enum Appearance: String, PersistentValue {
     case dark
 }
 
+/// Books kept on a shelf, written down as one line: a kept shelf lays itself over the one declared - its books in
+/// their kept order, those the declaration names no longer left out, the declaration's new ones after them.
+private struct Shelf: Equatable, PersistentValue, LaidOverDeclaration {
+    var books: [String]
+
+    static var persistentKind: PersistentKind { .string }
+    var persistentValue: MemberValue { .string(books.joined(separator: ",")) }
+    init(books: [String]) { self.books = books }
+    init?(persistentValue: MemberValue) {
+        guard let text = persistentValue.string else { return nil }
+        books = text.split(separator: ",").map(String.init)
+    }
+
+    func laid(over declared: Shelf) -> Shelf {
+        Shelf(books: books.filter(declared.books.contains) + declared.books.filter { !books.contains($0) })
+    }
+}
+
+extension PersistentKey where Value == Shelf {
+    fileprivate static let shelf = PersistentKey("test.shelf")
+}
+
+@MainActor
+private struct Library {
+    @State(persistentKey: .shelf) var shelf = Shelf(books: ["Austen", "Borges", "Calvino"])
+}
+
 extension PersistentKey where Value == Int {
     fileprivate static let count = PersistentKey("test.count")
 }
@@ -118,6 +145,22 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(store.asked, [
             "test.count integer", "test.name string", "test.loud bool", "test.level number", "test.appearance string",
         ])
+    }
+
+    /// A kept value of a type that lays itself over its declaration lands laid over the value declared - read as
+    /// the state is made, or when the reader comes after it - not in its place; a second state under the key shares
+    /// the first's, laid once.
+    func testAKeptValueLaysItselfOverTheDeclaredOne() {
+        let store = Store(["test.shelf": .string("Borges,Zola,Austen")])
+        store.read()
+
+        XCTAssertEqual(Library().shelf.books, ["Borges", "Austen", "Calvino"])
+        XCTAssertEqual(Library().shelf.books, ["Borges", "Austen", "Calvino"], "the first's, laid once")
+
+        PersistentStore.shared.forgetAll()
+        let early = Library()
+        store.read()
+        XCTAssertEqual(early.shelf.books, ["Borges", "Austen", "Calvino"], "landed when the reader came")
     }
 
     /// An enum is kept as the thing it is spelled with, which is what makes

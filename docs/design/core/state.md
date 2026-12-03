@@ -535,6 +535,14 @@ claimed before the reader came - a state made before the host started - is read
 as the reader is given, still ahead of the first view. Nothing lists the keys
 in advance, so no key can be left out of a list.
 
+What a store kept lands in one place, `Storage.land(kept:)`, the persistent
+store's and a scene's alike. A value whose type lays itself over its
+declaration (`LaidOverDeclaration`) lands laid over the value declared rather
+than in its place: a workspace's layout kept by an earlier version keeps the
+openings today's declaration makes and none it no longer names. A second state
+under the key shares the first's storage, so the value is laid once, over the
+first declaration.
+
 A write lands in memory at once and marks the key, whoever makes it: the
 program, a control through the state's binding, or the host reporting what the
 user typed or moved into the control carrying the state - the key is marked by
