@@ -1,0 +1,91 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import AppKit
+@_spi(Host) import StateUI
+@testable import StateUIAppKit
+import XCTest
+
+/// Words nobody chooses on a bar as AppKit holds them: a small picture before the words, which alone say them.
+@MainActor
+final class AppKitBarLabelTests: XCTestCase {
+    /// A LABEL'S PICTURE IS SMALL WHATEVER ITS IMAGE'S OWN SIZE: two labels whose images differ in size fit alike, as
+    /// tall as a small picture.
+    func testALabelsPictureIsSmallWhateverItsImagesSize() {
+        let large = AppKitBarLabel("Saved", image: NSImage(size: NSSize(width: 50, height: 50)))
+        let small = AppKitBarLabel("Saved", image: NSImage(size: NSSize(width: 12, height: 12)))
+        XCTAssertEqual(large.fittingSize, small.fittingSize, "the image's own size does not reach the bar")
+        XCTAssertLessThanOrEqual(large.fittingSize.height, 16)
+    }
+
+    /// ON A PAGE, A LABEL WITH A LARGE PICTURE STANDS INSIDE ITS BAR: at the page's foot within the thin bar, on the
+    /// window's bar as small as there.
+    func testALabelWithALargePictureStandsInsideItsBar() throws {
+        let large = ImageSource(bytes: Self.png(side: 64))
+        let host = AppKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Files")
+                    .toolbar { Text("Synced").icon(large) }
+                    .toolbar(.bottom) { Text("Saved").icon(large) }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let controller = try XCTUnwrap(host.windowsForTesting.first)
+        let window = try XCTUnwrap(controller.window)
+        window.layoutIfNeeded()
+
+        let foot = try XCTUnwrap(window.contentView.flatMap(Self.bottomToolbar))
+        let footLabel = try XCTUnwrap(Self.label(in: foot), "the foot's label")
+        XCTAssertNotNil(footLabel.picture.image, "the picture was found")
+        let placed = footLabel.convert(footLabel.bounds, to: foot)
+        XCTAssertTrue(foot.bounds.contains(placed), "\(placed) inside the foot's \(foot.bounds)")
+
+        let barLabel = try XCTUnwrap(controller.toolbarForTesting.toolbar.items.lazy
+            .compactMap { $0.view as? AppKitBarLabel }.first, "the window bar's label")
+        XCTAssertNotNil(barLabel.picture.image, "the picture was found")
+        XCTAssertLessThanOrEqual(barLabel.fittingSize.height, 16)
+    }
+
+    /// A PLATFORM'S SYMBOL STAYS SHOWN: a label's small picture still draws a symbol whole.
+    func testAPlatformsSymbolStaysShown() {
+        let symbol = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
+        let label = AppKitBarLabel("Shared", image: symbol)
+        label.frame.size = label.fittingSize
+        label.layoutSubtreeIfNeeded()
+        XCTAssertFalse(label.picture.isHidden)
+        XCTAssertGreaterThan(label.picture.frame.width, 0)
+        XCTAssertGreaterThan(label.picture.frame.height, 0)
+    }
+
+    /// A LABEL IS SAID BY ITS WORDS ALONE: assistive technology finds its words under it, with a picture as without,
+    /// and no nameless picture beside them.
+    func testALabelIsSaidByItsWordsAlone() {
+        for image in [NSImage(size: NSSize(width: 50, height: 50)), nil] {
+            let label = AppKitBarLabel("Saved", image: image)
+            let children = NSAccessibility.unignoredChildren(from: label.accessibilityChildren() ?? [])
+            let said = children.compactMap { $0 as? NSAccessibilityProtocol }
+            XCTAssertEqual(said.map { $0.accessibilityRole() }, [NSAccessibility.Role.staticText], "its words alone")
+            XCTAssertEqual(said.first?.accessibilityValue() as? String, "Saved")
+        }
+    }
+
+    /// The bar at the foot of the window's page, where it shows anything.
+    private static func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
+        if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
+        return view.subviews.lazy.compactMap(bottomToolbar).first
+    }
+
+    /// The first label under `view`.
+    private static func label(in view: NSView) -> AppKitBarLabel? {
+        if let label = view as? AppKitBarLabel { return label }
+        return view.subviews.lazy.compactMap(label).first
+    }
+
+    /// A PNG `side` pixels square, which AppKit reads at a point a pixel.
+    private static func png(side: Int) -> [UInt8] {
+        let bitmap = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        return Array(bitmap?.representation(using: .png, properties: [:]) ?? Data())
+    }
+}
