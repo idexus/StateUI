@@ -210,7 +210,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
         hidden.wrappedValue = true
         settle(host) { holder.textField is NSSecureTextField }
         XCTAssertTrue(holder.textField is NSSecureTextField, "AppKit's secure field")
-        XCTAssertNil(search.superview, "the search field out of the holder")
+        XCTAssertTrue(search.isHidden, "the search field set aside, hidden")
         XCTAssertEqual(holder.textField.stringValue, "kot", "its words kept")
         XCTAssertTrue(AppKitFocus.holds(holder, window.firstResponder), "the keyboard kept")
 
@@ -222,6 +222,32 @@ final class AppKitSearchFieldViewTests: XCTestCase {
         XCTAssertEqual(search.stringValue, "kot")
         XCTAssertEqual(search.placeholderStringForTesting, "Look up", "what changed while hidden")
         XCTAssertTrue(AppKitFocus.holds(holder, window.firstResponder), "the keyboard kept again")
+    }
+
+    /// A SEARCH SHOWN AGAIN STANDS AS IT STOOD: the search field never leaves its holder - hidden while the secure
+    /// field stands - so it comes back drawn and placed as it was, where AppKit draws one put back otherwise.
+    @MainActor
+    func testASearchShownAgainStandsAsItStood() throws {
+        let hidden = State(wrappedValue: false)
+        let host = AppKitRuntime.running {
+            VStack { TextField("kot").kind(.search).isPassword(hidden.projectedValue).background(.white) }
+        }
+        defer { host.finish() }
+        let holder = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let search = holder.search
+        settle(host) { search.frame.width > 100 }
+        holder.window?.contentView?.layoutSubtreeIfNeeded()
+        let before = search.accessibilityFrame()
+        XCTAssertTrue(search.superview === holder)
+
+        hidden.wrappedValue = true
+        settle(host) { holder.textField is NSSecureTextField }
+        XCTAssertTrue(search.superview === holder, "the search field stays in its holder")
+        hidden.wrappedValue = false
+        settle(host) { holder.textField === search }
+        holder.window?.contentView?.layoutSubtreeIfNeeded()
+        XCTAssertEqual(search.accessibilityFrame(), before, "placed as it stood")
+        XCTAssertFalse(search.isHidden)
     }
 
     /// A FIELD THAT LEFT REPORTS NOTHING: the search field set aside, and the secure field let go after it, say no

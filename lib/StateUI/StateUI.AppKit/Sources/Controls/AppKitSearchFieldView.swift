@@ -12,7 +12,7 @@ import AppKit
 /// Design: docs/design/platforms/appkit/registrations.md#a-search-field
 @MainActor
 final class AppKitSearchFieldView: NSView {
-    /// The search field, standing in the holder, set aside while the words are hidden, or lent to a toolbar.
+    /// The search field, standing in the holder, hidden in it while the words are, or lent to a toolbar.
     let search = AppKitSearchWordsField()
 
     /// The secure field standing in the search field's place while the words are hidden; nil while they show.
@@ -148,7 +148,6 @@ final class AppKitSearchFieldView: NSView {
         }
         let words = textField.stringValue
         let focused = window.map { AppKitFocus.holds(self, $0.firstResponder) } ?? false
-        let leaving: NSView = secure ?? search
         if secureStands {
             let made = AppKitTextFieldView()
             made.textCase = search.textCase
@@ -161,13 +160,19 @@ final class AppKitSearchFieldView: NSView {
                 onSubmitted?()
             }
             secure = made
+            // The search field stays, hidden: AppKit draws one put back in a view differently from one never taken.
+            if focused { window?.makeFirstResponder(nil) }
+            search.isHidden = true
+            stand(made)
         } else {
+            secure?.removeFromSuperview()
             secure = nil
+            search.isHidden = false
         }
-        leaving.removeFromSuperview()
-        stand(secure ?? search)
         ProgramWrite.perform { textField.stringValue = words }
         if focused { window?.makeFirstResponder(textField) }
+        // What its layout measured of the field standing before goes: the parent measures the one standing now.
+        invalidateMeasurements()
     }
 
     private func sayShownInTheBar() {
