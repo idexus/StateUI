@@ -53,6 +53,7 @@ private struct SplitsOnBars: View {
 /// A page with a button holding a menu behind each bar's More, an entry of it in a submenu; choosing counts.
 private struct ExportsBehindMore: View {
     @Binding var exported: Int
+    @Binding var pinned: Bool
     @State private var path: [Int] = []
 
     var body: some View {
@@ -74,6 +75,7 @@ private struct ExportsBehindMore: View {
                 Menu("More") {
                     MenuItem("As PDF").onClicked { exported += 10 }
                 }
+                MenuToggle("Pinned", isOn: $pinned)
             }
     }
 }
@@ -165,13 +167,15 @@ final class GTKBarButtonsTests: XCTestCase {
     }
 
     /// Opens the More whose rows and buttons `more` gives, and chooses from the menu of the button behind it: once
-    /// as the bar was built, once after the page built again and the bar kept its button; the button's menu opened
-    /// and closed with nothing chosen leaves More open.
+    /// as the bar was built, once after the page built again and the bar kept its button, then a setting; the
+    /// button's menu opened and closed with nothing chosen leaves More open.
     private static func proveMoreCloses(
         _ more: (GTKPageBars) throws -> (list: GTKWidget, buttons: () -> [GTKButtonView])
     ) throws {
-        let exported = State(wrappedValue: 0)
-        let host = GTKRuntime.running { ExportsBehindMore(exported: exported.projectedValue) }
+        let (exported, pinned) = (State(wrappedValue: 0), State(wrappedValue: false))
+        let host = GTKRuntime.running {
+            ExportsBehindMore(exported: exported.projectedValue, pinned: pinned.projectedValue)
+        }
         let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
         let (list, buttons) = try more(bars)
         let popover = try XCTUnwrap(gtk_widget_get_ancestor(list, gtk_popover_get_type()))
@@ -208,6 +212,14 @@ final class GTKBarButtonsTests: XCTestCase {
         host.step()
         XCTAssertEqual(exported.wrappedValue, 11, "the submenu's entry acted")
         XCTAssertFalse(shown(popover), "an entry chosen from the bar as it was kept: More closed")
+
+        host.settle { host.views(GTKTextView.self).contains { $0.text == "Exported 11" } }
+        let kept = try XCTUnwrap(buttons().first)
+        open()
+        XCTAssertNotEqual(gtk_widget_activate_action_variant(kept.widget, menu.group + ".e2", nil), 0)
+        host.step()
+        XCTAssertTrue(pinned.wrappedValue, "the setting's entry acted")
+        XCTAssertFalse(shown(popover), "a setting chosen: More closed")
     }
 
     /// The box `button` stands in on its bar: its group's.
