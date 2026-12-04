@@ -227,6 +227,12 @@ enum WinUIRealization {
         .partial(TextFieldElementContract.isPassword, on: TextFieldContract.self,
             missing: "A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps "
             + "none of these."),
+        .partial(TextFieldElementContract.isPassword, on: SearchFieldContract.self,
+            missing: "A PasswordBox has no read-only state, alignment, case, caret or selection, and no search glyph: a "
+            + "search field hiding its words keeps none of these."),
+        .notPlanned(TextFieldElementContract.showsClearButton, on: SearchFieldContract.self,
+            reason: "WinUI's search box shows its own button that empties it while it holds words, and no property of "
+            + "it takes the button away."),
         .partial(TimePickerContract.format,
             missing: "WinUI's time picker writes hours and minutes as the user's clock does, whatever the style asks: no seconds."),
         .complete(ToolbarGroupContract.barEdge),

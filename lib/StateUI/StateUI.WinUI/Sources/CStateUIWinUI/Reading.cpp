@@ -215,6 +215,8 @@ namespace {
     std::optional<std::string> field(IInspectable const &object, std::string_view what) {
         auto box = object.try_as<controls::TextBox>();
         if (auto search = object.try_as<controls::AutoSuggestBox>()) {
+            if (what == "search") return "1";
+            if (what == "password") return "0";
             if (what == "placeholder") return narrow(search.PlaceholderText());
             // Its placeholder's color stands in its resources, under the name its text box's template reads.
             if (what == "placeholderForeground") {
@@ -224,6 +226,7 @@ namespace {
             }
             box = first<controls::TextBox>(search);
         }
+        if (what == "search") return "0";
         if (auto password = object.try_as<controls::PasswordBox>()) {
             if (what == "password") return "1";
             if (what == "placeholder") return narrow(password.PlaceholderText());

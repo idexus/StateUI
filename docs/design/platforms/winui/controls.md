@@ -396,6 +396,14 @@ state, alignment, case, caret or selection, and no spell checking or
 prediction: a password field keeps none of them, which the register records
 beside `isPassword`.
 
+A search field hiding its words stands the same `PasswordBox` in its
+`AutoSuggestBox`'s place, and the search box again once they show: WinUI's
+search box has no secure form. While the password box stands, what styles the
+search box's own text box - its read-only state, case, alignment, checking -
+waits, and its placeholder's color goes on the password box as a field's
+does; the box coming back is written every value again, so what changed
+meanwhile stands on it. A hidden search has no search glyph either.
+
 ## Return
 
 A field submits when Enter goes down in it; the key's release reaches nothing.

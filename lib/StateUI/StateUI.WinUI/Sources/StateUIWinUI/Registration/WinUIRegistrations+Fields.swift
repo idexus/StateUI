@@ -39,6 +39,7 @@ extension WinUIRegistrations {
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return search
         }, members: { search in
+            search.property(TextFieldElementContract.isPassword) { view, password in view.setPassword(password ?? false) }
             search.applies(wordMembers) { view, values in applyWords(view, values) }
             search.applies(outlineMembers) { view, values in applyOutline(view, values) }
             search.property(TextInputContract.isReadOnly) { view, readOnly in view.setReadOnly(readOnly ?? false) }
