@@ -98,6 +98,8 @@ final class AppKitBottomToolbar: NSView {
         }
         guard let menu = action.menu else { return dressed(NSButton(), as: action) }
         switch menu.opening {
+        case .none:
+            return dressed(NSButton(), as: action)
         case .click:
             let button = dressed(AppKitBarMenuButton(), as: action)
             offer(menu, in: button.offered)
@@ -110,7 +112,7 @@ final class AppKitBottomToolbar: NSView {
             let button = dressed(AppKitBarLongPressButton(), as: action)
             offer(menu, in: button.offered)
             return button
-        case .arrow, .none:
+        case .arrow:
             let split = AppKitBarSplit(button: dressed(NSButton(), as: action))
             offer(menu, in: split.arrow.offered)
             split.arrow.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)

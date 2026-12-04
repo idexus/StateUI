@@ -24,6 +24,11 @@ final class AppKitBarMenuButton: NSButton {
         .menuButton
     }
 
+    /// A press of the focused button by the keyboard, or by assistive technology, opens the menu as a click does.
+    override func performClick(_ sender: Any?) {
+        showMenu()
+    }
+
     override func accessibilityPerformPress() -> Bool {
         showMenu()
         return true

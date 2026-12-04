@@ -191,7 +191,8 @@ bare at rest - its ground drawn only under the pointer
 (`showsBorderOnlyWhileMouseInside`), a setting's while it is on - as a
 desktop's thin bar stands its buttons: a setting a push-on push-off button; a
 button whose click opens its menu one popping it under itself
-(`AppKitBarMenuButton`), a chevron after its words where it says so; a split
+(`AppKitBarMenuButton`) - by the keyboard's press too - a chevron after its
+words where it says so (a picture standing alone takes none); a split
 one a button whose click is its own and beside it a chevron button opening
 the menu (`AppKitBarSplit`), since AppKit's combo button has no form bare at
 rest and a pull-down's arrow shows only under the pointer; and one whose menu

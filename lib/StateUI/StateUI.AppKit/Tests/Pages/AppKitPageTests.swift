@@ -1152,6 +1152,14 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertEqual(save.arrow.accessibilityRole(), .menuButton, "a menu's button to assistive technology")
         XCTAssertEqual(sort.accessibilityRole(), .menuButton)
 
+        // The keyboard presses a focused button by its click: each opens its menu so.
+        let keyed = MenuWatch()
+        defer { keyed.stop() }
+        sort.performClick(nil)
+        XCTAssertEqual(keyed.opened, ["A to Z"], "Sort's menu by the keyboard")
+        save.arrow.performClick(nil)
+        XCTAssertEqual(keyed.opened, ["Save as"], "the arrow's menu by the keyboard")
+
         let pin = try XCTUnwrap(control("Pin") as? NSButton)
         XCTAssertEqual(pin.state, .on, "a setting on while it is on")
         let share = try XCTUnwrap(foot.overflowMenuForTesting.items.first { $0.title == "Share" })

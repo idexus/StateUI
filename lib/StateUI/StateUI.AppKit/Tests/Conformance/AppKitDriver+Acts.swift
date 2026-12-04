@@ -229,6 +229,8 @@ extension AppKitDriver {
                let page = element.enclosing(type: .page),
                let foot = bottomToolbar(of: page)?.controlForTesting("StateUI.action.\(element.mount)") {
                 switch foot {
+                // A button whose click opens its menu is chosen by its action, its menu left closed.
+                case let clicked as AppKitBarMenuButton: clicked.sendAction(clicked.action, to: clicked.target)
                 case let button as NSButton: button.performClick(nil)
                 case let split as AppKitBarSplit: split.button.performClick(nil)
                 case let item as NSMenuItem: bottomToolbar(of: page)?.chooseForTesting(item)
