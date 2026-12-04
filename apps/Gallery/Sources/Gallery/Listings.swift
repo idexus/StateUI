@@ -14659,7 +14659,7 @@ enum Listings {
         /// Whether Sort shows the arrow saying its click opens a menu.
         @State private var sortArrow = true
 
-        /// Whether Sort and the foot's Save each stand in a group of their own rather than alone.
+        /// Whether Sort stands in a group of its own rather than alone.
         @State private var groupOfOne = false
 
         /// Whether the branch declaring the actions is disabled.
@@ -14704,7 +14704,7 @@ enum Listings {
 
                     SectionTitle("A group of one")
 
-                    switchRow($groupOfOne, "Sort and the foot's Save, each in a group", id: "toolbar.groupOfOne")
+                    switchRow($groupOfOne, "Sort in a group of its own", id: "toolbar.groupOfOne")
 
                     SectionTitle("At the page's foot")
 
@@ -14793,9 +14793,9 @@ enum Listings {
                         .placement(at: .overflow)
                 }
                 // The bar at the page's foot, by the same rules: words nobody
-                // chooses at its start, an action at its end - alone or in a group
-                // of its own, its click its own, its menu apart, a submenu in it -
-                // and its overflow.
+                // chooses at its start, an action at its end - its click its own,
+                // its menu apart, a submenu in it - and its overflow; a desktop
+                // stands its buttons bare there.
                 .toolbar(.bottom) {
                     if atFoot {
                         // Words nobody chooses: the count, built as `recent`
@@ -14813,11 +14813,7 @@ enum Listings {
                             .id("foot.words")
                             .placement(at: .start)
 
-                        if groupOfOne {
-                            ToolbarGroup { footSave }
-                        } else {
-                            footSave
-                        }
+                        footSave
 
                         // In the bar's overflow, its menu a submenu there.
                         ToolbarButton("Export")

@@ -61,7 +61,8 @@ struct WinUIToolbarActions {
         let capsules = Dictionary(grouping: actions.indices.filter { places[$0] >= 0 }) { places[$0] }
             .reduce(into: [Int32](repeating: CapsulePlace.none.rawValue, count: actions.count)) { capsules, group in
                 let indices = group.value.sorted()
-                let standing = CapsulePlace.places(count: indices.count, standsAlone: actions[indices[0]].standsAlone)
+                let standing = CapsulePlace.places(
+                    count: indices.count, standsAlone: actions[indices[0]].standsAlone, on: bar == .foot ? .bottom : .top)
                 for (index, place) in zip(indices, standing) { capsules[index] = place.rawValue }
             }
         WinUIStrings.withCStrings(actions.map(\.title)) { titles in

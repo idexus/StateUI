@@ -101,7 +101,9 @@ beneath the holder of its bottom view (`.bottomView`): the toolbar view stands
 its bottom bars in the order they came, so the holder and the action bar are
 made together, the holder first, each shown only while it holds anything.
 Its leading groups stand at its start and the rest at its end, as the header
-bar's buttons, and a More menu button of those placed behind it ends it; the
+bar's buttons but bare - no group linked on a ground there (`CapsulePlace` at
+the foot), each button flat as the action bar stands it, lit under the
+pointer - and a More menu button of those placed behind it ends it; the
 bottom bars' edge is the bottom view's (`GTKPageBars.showEdges`). Words on a bar
 (`ToolbarLabel`), on either bar, are a label GNOME dims as a secondary one
 (`dim-label`), its picture before it; behind a More they are a flat button

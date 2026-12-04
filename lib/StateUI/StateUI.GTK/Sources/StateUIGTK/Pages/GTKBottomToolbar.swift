@@ -65,7 +65,7 @@ final class GTKBottomToolbar {
         (buttons, labels) = ([], [])
         for (edge, groups) in [(start, next.leading), (end, next.trailing)] {
             for group in groups {
-                let (box, joined) = GTKPageBars.box(of: group)
+                let (box, joined) = GTKPageBars.box(of: group, on: .bottom)
                 for action in group {
                     if action.isLabel {
                         let label = GTKBarLabel(action)

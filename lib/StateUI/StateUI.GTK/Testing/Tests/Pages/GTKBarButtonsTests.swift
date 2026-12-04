@@ -98,9 +98,9 @@ private struct Ground: CustomStringConvertible {
 
 @MainActor
 final class GTKBarButtonsTests: XCTestCase {
-    /// A split button in a group its author declares stands on the group's ground as the buttons beside it do - on
-    /// the header bar and at the foot, in both directions, in a group of one too, as the group comes and goes -
-    /// and one standing alone stays bare.
+    /// A split button in a group its author declares stands on the group's ground on the header bar as the buttons
+    /// beside it do - in both directions, in a group of one too, as the group comes and goes - and one standing
+    /// alone stays bare; AT THE FOOT EVERY BUTTON STANDS BARE, flat, on no group's ground and none of its own.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
     func testASplitButtonInAGroupStandsOnItsGround() throws {
         try onUIThread {
@@ -129,20 +129,24 @@ final class GTKBarButtonsTests: XCTestCase {
                     XCTAssertEqual(Self.x(of: halves[0]) > Self.x(of: halves[2]), rightToLeft, says)
 
                     Self.assertOneGround(Self.box(of: header[0]), "the header bar's split button and picture, \(says)")
-                    Self.assertOneGround(Self.box(of: feet[0]), "the foot's picture and split button, \(says)")
-                    Self.assertOneGround(Self.box(of: feet[2]), "the foot's two pictures, \(says)")
-                    for (split, bar) in [(header[2], "the header bar's"), (feet[4], "the foot's")] {
-                        let box = Self.box(of: split)
-                        XCTAssertEqual(Self.isLinked(box), isGrouped, "\(bar) own split button, \(says)")
-                        XCTAssertEqual(gtk_widget_has_css_class(split.widget, "raised") != 0, isGrouped,
-                                       "\(bar) own split button raised, \(says)")
-                        if isGrouped {
-                            Self.assertOneGround(box, "\(bar) split button in a group of one, \(says)")
-                        } else {
-                            let ground = Self.ground(of: box)
-                            XCTAssertEqual(ground.drawn, 0, "\(bar) split button alone is bare, \(says): \(ground)")
-                            XCTAssertEqual(Set(ground.fills), [0], "\(bar) split button alone, \(says): \(ground)")
-                        }
+                    let box = Self.box(of: header[2])
+                    XCTAssertEqual(Self.isLinked(box), isGrouped, "the header bar's own split button, \(says)")
+                    XCTAssertEqual(gtk_widget_has_css_class(header[2].widget, "raised") != 0, isGrouped,
+                                   "the header bar's own split button raised, \(says)")
+                    if isGrouped {
+                        Self.assertOneGround(box, "the header bar's split button in a group of one, \(says)")
+                    } else {
+                        let ground = Self.ground(of: box)
+                        XCTAssertEqual(ground.drawn, 0, "the header bar's split button alone is bare, \(says): \(ground)")
+                        XCTAssertEqual(Set(ground.fills), [0], "the header bar's split button alone, \(says): \(ground)")
+                    }
+                    for (index, button) in feet.enumerated() {
+                        let box = Self.box(of: button)
+                        let ground = Self.ground(of: box)
+                        XCTAssertFalse(Self.isLinked(box), "the foot's \(index) on no group's ground, \(says)")
+                        XCTAssertEqual(gtk_widget_has_css_class(button.widget, "raised"), 0, "the foot's \(index), \(says)")
+                        XCTAssertEqual(ground.drawn, 0, "the foot's \(index) bare, \(says): \(ground)")
+                        XCTAssertEqual(Set(ground.fills), [0], "the foot's \(index) bare, \(says): \(ground)")
                     }
                 }
             }

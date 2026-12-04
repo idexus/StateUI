@@ -343,7 +343,7 @@ final class GTKPageBars {
         groups = []
         for (edge, edgeGroups) in [(leadingGroups, leading), (trailingGroups, trailing)] {
             for group in edgeGroups {
-                let (box, joined) = Self.box(of: group)
+                let (box, joined) = Self.box(of: group, on: .top)
                 for action in group {
                     // Words stand on the bar as a label; an action as its button.
                     if action.isLabel {
@@ -367,11 +367,12 @@ final class GTKPageBars {
         fit()
     }
 
-    /// The box a bar's group stands in, and whether it is joined: one its author declared, its buttons libadwaita's
-    /// linked ones on one rounded ground, each lit alone under the pointer (`CapsulePlace`); a lone item's own bare.
+    /// The box a group of the bar at `edge` stands in, and whether it is joined: one its author declared, its buttons
+    /// libadwaita's linked ones on one rounded ground, each lit alone under the pointer (`CapsulePlace`); a lone item's
+    /// own bare.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
-    static func box(of group: [GTKToolbarAction]) -> (box: GTKWidget, joined: Bool) {
-        let joined = CapsulePlace.places(count: group.count, standsAlone: group.first?.standsAlone ?? true)
+    static func box(of group: [GTKToolbarAction], on edge: ToolbarEdge) -> (box: GTKWidget, joined: Bool) {
+        let joined = CapsulePlace.places(count: group.count, standsAlone: group.first?.standsAlone ?? true, on: edge)
             .contains { $0 != .none }
         let box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, joined ? 0 : 6)!
         if joined { gtk_widget_add_css_class(box, "linked") }

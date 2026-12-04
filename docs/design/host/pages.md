@@ -339,12 +339,15 @@ show, and asked of what is left over they never name the button.
 ## A bar's capsules
 
 Where a host draws a capsule behind its bar's buttons, which buttons stand on
-one is decided once (`CapsulePlace.places(of:)`): the buttons of a group its
+one is decided once (`CapsulePlace.places(of:on:)`): the buttons of a group its
 author declares stand on one capsule - its first at the start, its last at
 the end, any between in the middle, one alone on the whole of it. A button
 declared alone stands bare: StateUI stands it in a group of its own, which
 says so (`ToolbarGroupContract.standsAlone`), and no host reads that from
-the group's size. None behind "more" stands on a capsule. The host draws its
+the group's size. None behind "more" stands on a capsule, and none on the
+bar at a page's foot: a desktop's thin bar there stands its buttons bare,
+lit by the platform under the pointer, each group told by nearness alone.
+The host draws its
 parts: WinUI's buttons ([a bar's
 buttons](../platforms/winui/pages.md#a-bars-buttons)); GTK joins a capsule's
 buttons as libadwaita links buttons, on one rounded ground

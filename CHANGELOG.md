@@ -808,6 +808,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A desktop's bar at a page's foot stands its buttons bare.** On GTK and WinUI no group stands on a ground at the
+  foot - a group of one neither - its buttons clear at rest and lit under the pointer, its groups told apart by room;
+  the bar at the top keeps its groups' grounds.
+- **Words on a bar read as words.** A `Text` of runs, or one whose words come from a state after it is shown, is met
+  by VoiceOver on UIKit with its whole words, where it was left out; a bar's words with a picture on AppKit show it as
+  a glyph, no element of its own to assistive technology, where they drew it at its own size; words Android moves
+  behind a bar's More for want of room are an entry nobody can choose there; words longer than the room at an AppKit
+  page's foot end short in an ellipsis beside its actions, where they ran under them.
 - **An outline nought wide is no frame on every platform.** `.lineWidth(0)` on a `Button` or a `TextField` takes away the frame the platform draws around it too - a bezel, a field's own border, a theme's underline or a template's border; one nothing outlines keeps the platform's own.
 - **The Web measures a view whole.** A view's size is the browser's to a fraction of a pixel, so words placed at their measure are no longer cut short by a fraction, and a view under a hidden holder is measured at its own size - a workspace's tab or tools a narrow room hid stand again once it widens.
 - **A control in a branch its bound state disables takes no click, and is not left pressed.** A branch disabled

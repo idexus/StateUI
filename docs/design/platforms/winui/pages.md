@@ -147,7 +147,9 @@ publicly:
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on a row
 of WinUI's command bars beneath the page - its leading groups on one at its
 start, the rest and "more" on one at its end, as a sidebar view's pane's head
-holds them - drawn as the title bar's buttons are, each group on its capsule.
+holds them - drawn as the title bar's buttons are, but bare: no group stands
+on a capsule there (`CapsulePlace` at the foot), each button clear at rest and
+filled under the pointer, its groups told apart by room alone.
 It stands under the page's bottom view (`.bottomView`), beside the content as
 Windows' bars stand, the line along their top shown while rows go on past
 them. Words on a bar (`ToolbarLabel`), on either bar, stand as a control

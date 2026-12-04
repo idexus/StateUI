@@ -9,7 +9,7 @@
 /// room between them its own, a lone item's own group told from one its author declared; a sidebar view's stand in the pane of its bar they name
 /// over the page shown there, move to the other pane as their pane changes, and while the sidebar is not shown stand
 /// at the detail's start or hide with it; those declared for the bar at a page's foot stand there, a group's items
-/// together and a lone item's own told from one declared, as on the bar at its top.
+/// together, as on the bar at its top - every button bare there, so a lone item's own is told apart at the top alone.
 @_spi(Host) public enum ToolbarGroupFamily: ConformanceFamily {
     public static let name = "ToolbarGroup"
 
@@ -203,24 +203,6 @@
                 path.wrappedValue = [1]
                 try s.settle { try foot() == "[underline] [print]|" }
                 s.expect(try foot(), "[underline] [print]|", "a group of one, then an item standing alone")
-            },
-            ConformanceCase("aLoneItemsGroupStandsAloneAtThePagesFoot", proves: [
-                VerdictSubject(ToolbarGroupContract.standsAlone),
-            ]) { s in
-                let path = State(wrappedValue: [Int]())
-                s.start { FootGroupsPages(path: path.projectedValue) }
-                let alone = { (id: String) in
-                    try s.element(id).parent.flatMap { try s.held(ToolbarGroupContract.standsAlone, on: $0) }
-                }
-
-                try s.settle { try alone("share") == true }
-                s.expect(try alone("share"), true, "a lone item's own")
-                s.expect(try alone("bold"), false, "one its author declared, of several")
-
-                path.wrappedValue = [1]
-                s.settle { (try? alone("print")) == true }
-                s.expect(try alone("print"), true, "a lone item's own, on a pushed page")
-                s.expect(try alone("underline"), false, "one its author declared, of one too")
             },
             ConformanceCase("aSidebarViewsDetailItemsStandBesideTheDetailsOwn", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),

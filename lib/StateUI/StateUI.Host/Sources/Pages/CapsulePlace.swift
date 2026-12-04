@@ -18,16 +18,19 @@
     /// At its end: its group's last.
     case end = 4
 
-    /// Each button's place of a group of `count` on the bar: every button of a group its author declared stands on
-    /// one capsule - one alone on the whole of it - and a lone item's own group, `standsAlone`, stands bare.
-    public static func places(count: Int, standsAlone: Bool) -> [CapsulePlace] {
+    /// Each button's place of a group of `count` on the bar at `edge`: every button of a group its author declared
+    /// stands on one capsule - one alone on the whole of it - and a lone item's own group, `standsAlone`, stands bare;
+    /// at a page's foot every button stands bare, its group told by nearness alone.
+    /// Design: docs/design/host/pages.md#a-bars-capsules
+    public static func places(count: Int, standsAlone: Bool, on edge: ToolbarEdge) -> [CapsulePlace] {
+        guard edge == .top else { return Array(repeating: .none, count: count) }
         guard !standsAlone, count > 1 else { return Array(repeating: standsAlone ? .none : .whole, count: count) }
         return (0..<count).map { $0 == 0 ? .start : $0 == count - 1 ? .end : .middle }
     }
 
-    /// Each button's place of `group`, the bar's actions as they stand in one of its groups.
+    /// Each button's place of `group`, the bar's actions as they stand in one of its groups, on the bar at `edge`.
     @MainActor
-    public static func places(of group: [MountedElement]) -> [CapsulePlace] {
-        places(count: group.count, standsAlone: group.first?.parent?.value(.standsAlone)?.bool == true)
+    public static func places(of group: [MountedElement], on edge: ToolbarEdge) -> [CapsulePlace] {
+        places(count: group.count, standsAlone: group.first?.parent?.value(.standsAlone)?.bool == true, on: edge)
     }
 }

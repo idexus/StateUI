@@ -690,6 +690,41 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// AT THE PAGE'S FOOT EVERY BUTTON STANDS BARE: the groups the title bar stands on capsules - a group of one too -
+    /// stand at the foot on none, each button clear at rest and filled under the pointer, told apart by room alone.
+    func testAtThePagesFootEveryButtonStandsBare() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                Text("Notes").pageTitle("Notes")
+                    .toolbar {
+                        ToolbarGroup {
+                            ToolbarButton("Save")
+                            ToolbarButton("Add")
+                        }
+                        ToolbarGroup { ToolbarButton("Share") }
+                        ToolbarButton("Sort")
+                    }
+                    .toolbar(.bottom) {
+                        ToolbarGroup {
+                            ToolbarButton("Bold")
+                            ToolbarButton("Italic")
+                        }
+                        ToolbarGroup { ToolbarButton("Print") }
+                        ToolbarButton("Clear")
+                    }
+            }
+            let bar = try XCTUnwrap(host.window).titleBar
+            host.settle { Self.words(bar, "bar") == "|0,1 2 3|" }
+            let page = try XCTUnwrap(host.runtime.tree.root?.first(type: .page))
+            let foot = try XCTUnwrap(((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar)
+            host.settle { Self.words(foot, "bottomToolbar") == "|0,1 2 3|" }
+
+            XCTAssertEqual((0..<4).map { Self.words(bar, "action \($0) capsule") }, ["on 2", "on 2", "on 1", "bare"])
+            XCTAssertEqual((0..<4).map { Self.words(foot, "action \($0) capsule") }, ["bare", "bare", "bare", "bare"])
+            XCTAssertEqual(Self.words(foot, "bottomToolbar"), "|0,1 2 3|", "its groups still told apart")
+        }
+    }
+
     /// Groups stand apart by room alone: the bar draws no line between them, as a Windows application's toolbar.
     func testGroupsStandApartByRoomAlone() throws {
         try onUIThread {
