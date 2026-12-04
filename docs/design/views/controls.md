@@ -184,7 +184,7 @@ draws over a run's letters. Words from a state, `TextSpan($status)`, are read
 as the run is described (`readsWhenDescribed`): the run is the state's reader,
 a write describes that run alone again, and the host receives the patch a
 rebuild changing the run's words sends - the text, its runs and the one run
-with its new words. No state is carried to the host on a run.
+with its new words. `TextSpan($status)` carries no state to the host.
 
 ## Images
 
