@@ -95,7 +95,7 @@ struct MenuPage: View {
         return VStack {
             Text("Row").contextMenu {
                 MenuItem("Copy").onClicked { heard.values.append("copy") }.id("copy")
-                MenuSeparator().id("separator")
+                Separator().id("separator")
                 MenuItem("Paste").isEnabled(canPaste.wrappedValue).onClicked { heard.values.append("paste") }.id("paste")
                 Menu("Share") {
                     shares.wrappedValue.map { share in

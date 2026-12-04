@@ -34,7 +34,7 @@ final class ContextMenuTests: XCTestCase {
         }
         .contextMenu {
             MenuItem("Rename")
-            MenuSeparator()
+            Separator()
             Menu("Move") { MenuItem("Up") }
         }
         .node.built

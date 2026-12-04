@@ -234,8 +234,9 @@ VStack {
 A spacer asks for no room of its own, so a stack only as long as its children
 leaves it none; a spacer given a length along the axis - `.width(12)` in an
 `HStack` - is a gap of exactly that length, and `.minimumWidth` or
-`.maximumWidth` bound one that grows. A line between a menu's entries is a
-`MenuSeparator`.
+`.maximumWidth` bound one that grows. Among a menu's entries a `Separator` is
+the menu's own line
+([menus](navigation-and-presentation.md#menu-bars-and-context-menus)).
 
 A `Surface` takes the room it is offered: in a `ZStack`, a grid's cell or a page
 the whole room, across a stack its breadth - and along a stack only the length

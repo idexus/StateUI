@@ -58,7 +58,7 @@ private struct BarredPage: View {
                     MenuToggle("Ruler", isOn: false)
                         .id("ruler")
                         .onToggled { _ in }
-                    MenuSeparator().id("sep")
+                    Separator().id("sep")
                     Menu("Recent") {
                         MenuItem("a.txt").id("a")
                     }

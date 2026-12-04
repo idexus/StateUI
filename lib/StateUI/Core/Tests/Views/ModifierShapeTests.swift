@@ -124,7 +124,7 @@ final class ModifierShapeTests: XCTestCase {
         "SplitWorkspace": composed, "SplitTab": "a workspace tab's description, which is no view",
         "ItemsSection": "a list's group, which is no view",
         "Window": scene, "WindowGroup": scene,
-        "Menu": entry, "MenuSeparator": entry, "MapMarker": entry, "ControlGroup": entry,
+        "Menu": entry, "MapMarker": entry, "ControlGroup": entry,
     ]
 
     /// The sources under `Views`.

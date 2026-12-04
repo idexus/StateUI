@@ -17,7 +17,7 @@ BottomViewSample.swift cc51a2a4868757c6
 BoundPropertiesSample.swift 924f4f9f20c77cd3
 BrushSample.swift 05bfa1025c390d89
 BuilderSample.swift 0275d3a2df5a10da
-ButtonMenuSample.swift 696a072e17c74832
+ButtonMenuSample.swift ca5123f6090aa22d
 ButtonRoleSample.swift 3e904d0aa8e02d9c
 ButtonSample.swift 4bf410b3eb5f6336
 CanvasSample.swift b31634f0ee2057b2
@@ -30,7 +30,7 @@ ComplaintsSample.swift 12dd4def1812d374
 ConcurrentAnimationSample.swift ab98057980c11d3f
 ConcurrentStateSample.swift ea26ba1bc9d59073
 ConnectivitySample.swift d5469d9ba6d3b6ab
-ContextMenuSample.swift 3e5f2705df54f438
+ContextMenuSample.swift 15f300bc936f0173
 ControlSample.swift 4713e6c21684334a
 ControlStateSample.swift 2191454b1c9eed29
 ConverterSample.swift 259aab3dc55e1bb1
@@ -149,7 +149,7 @@ TextSpanSample.swift 9404e116091383e7
 TickerSample.swift ecca16670e47a404
 TimePickerSample.swift d379ec1a41803822
 ToolbarLayersSample.swift e0ccc2f6ea8dbe47
-ToolbarSample.swift 50254c496c504855
+ToolbarSample.swift 25288f5eb4f0cd26
 TooltipSample.swift 75b87b84ff2d3bb2
 TouchThroughSample.swift 2f49a42898ac5f63
 TransformSample.swift 42f89ce8b8c4c513

@@ -36,6 +36,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   element it is described as keeps its name, `ToolbarGroupContract`, and so does its page in the control
   dictionary. `ToolbarGroup` is gone.
 
+- **A menu's line is a `Separator`.** `MenuSeparator()` is `Separator()`, the view that draws a line across a
+  stack: among a menu's entries - in a menu, a submenu, a context menu and a button's menu - it is the menu's own
+  line. It keeps its `.id(_:)`; anything else written on it is about a stack's line and is left out of a menu,
+  which StateUI says once. A style of `Separator` reaches the lines of stacks alone. The element a menu's line is
+  described as keeps its name, `MenuSeparatorContract`, and so does its page in the control dictionary.
+  `MenuSeparator` is gone.
+
 - **The adaptive sidebar is a `SidebarView`.** Write
   `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside
   its detail or overlay it. Existing `.showsSidebar` bindings, page bars

@@ -28,7 +28,7 @@
             s.start {
                 MenuButtons.standing(element, "Share", at: place) {
                     MenuItem("Mail").onClicked { heard.values.append("mail") }.id("mail")
-                    MenuSeparator()
+                    Separator()
                     MenuItem("Link").isEnabled(false).id("link")
                 }
             }

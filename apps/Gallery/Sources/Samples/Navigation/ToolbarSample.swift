@@ -211,13 +211,16 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         }
                 }
             }
-            // The desktop File menu, declared the same way: Save, and the recent
-            // files following the state.
+            // The desktop File menu, declared the same way: Save, a line, and
+            // the recent files following the state.
             .menuBar {
                 Menu("File") {
                     MenuItem("Save")
                         .id("save")
                         .onClicked { saved += 1 }
+
+                    // The menu's own line, parting Save from what follows.
+                    Separator()
 
                     // The bar's setting again, checked as the state is.
                     MenuToggle("Favorite", isOn: $favorite)
@@ -229,6 +232,14 @@ struct ToolbarSample: SampleContent, ExampleContent {
                                 .id(file)
                                 .onClicked { recent.removeAll { $0 == file } }
                         }
+
+                        // A line with an id: the files before it come and go.
+                        Separator()
+                            .id("recent.line")
+
+                        MenuItem("Forget all")
+                            .id("recent.forgetAll")
+                            .onClicked { recent.removeAll() }
                     }
                     .id("recent")
                     .isEnabled(!recent.isEmpty)
@@ -325,9 +336,10 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("Recent files live in the desktop File menu, after Save: "
-                + "Add puts one there, choosing one removes it, and the submenu is disabled "
-                + "while it is empty.")
+            Text("Recent files live in the desktop File menu, after Save and a `Separator`, the menu's "
+                + "own line: Add puts one there, choosing one removes it, and the submenu is disabled "
+                + "while it is empty. Its own line parts the files from Forget all, and has an id, as "
+                + "the files before it come and go.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

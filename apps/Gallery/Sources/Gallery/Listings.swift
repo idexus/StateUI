@@ -1779,7 +1779,7 @@ enum Listings {
                     Button("Share").style(look).menu {
                         MenuItem("Mail").onClicked { last = "Share by mail" }
                         MenuItem("Message").onClicked { last = "Share by message" }
-                        MenuSeparator()
+                        Separator()
                         MenuItem("Copy link").onClicked { last = "Link copied" }
                     }
 
@@ -2967,7 +2967,7 @@ enum Listings {
                                 // choosing it turns the state over.
                                 MenuToggle("Large text", isOn: $large)
 
-                                MenuSeparator()
+                                Separator()
 
                                 MenuItem("Remove")
                                     .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
@@ -14779,13 +14779,16 @@ enum Listings {
                             }
                     }
                 }
-                // The desktop File menu, declared the same way: Save, and the recent
-                // files following the state.
+                // The desktop File menu, declared the same way: Save, a line, and
+                // the recent files following the state.
                 .menuBar {
                     Menu("File") {
                         MenuItem("Save")
                             .id("save")
                             .onClicked { saved += 1 }
+
+                        // The menu's own line, parting Save from what follows.
+                        Separator()
 
                         // The bar's setting again, checked as the state is.
                         MenuToggle("Favorite", isOn: $favorite)
@@ -14797,6 +14800,14 @@ enum Listings {
                                     .id(file)
                                     .onClicked { recent.removeAll { $0 == file } }
                             }
+
+                            // A line with an id: the files before it come and go.
+                            Separator()
+                                .id("recent.line")
+
+                            MenuItem("Forget all")
+                                .id("recent.forgetAll")
+                                .onClicked { recent.removeAll() }
                         }
                         .id("recent")
                         .isEnabled(!recent.isEmpty)

@@ -25,7 +25,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                 Button("Share").style(look).menu {
                     MenuItem("Mail").onClicked { last = "Share by mail" }
                     MenuItem("Message").onClicked { last = "Share by message" }
-                    MenuSeparator()
+                    Separator()
                     MenuItem("Copy link").onClicked { last = "Link copied" }
                 }
 

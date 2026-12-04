@@ -146,8 +146,8 @@ so its views are built only when the differ reaches the container.
 ## Menus collect without keys
 
 `MenuBuilder` collects `MenuEntries`, and its expressions are a menu's entries
-alone - a `MenuItem`, a `MenuToggle`, a `Menu`, a `MenuSeparator`, a list of
-items or of toggles - so a view
+alone - a `MenuItem`, a `MenuToggle`, a `Menu`, a `Separator`, a list of
+items or of toggles - so any other view
 in a menu does not compile; what it hands a menu is typed, never a list of
 `any`. A list of views written as an array is no `Views` either: a list of
 views is a `ForEach` over data, or the statements of a builder. `if` and `if/else` work in a menu, and a plain `for`
@@ -159,6 +159,25 @@ collect one type each - a `Menu`, a `TextSpan`, a `MapMarker` - and
 `ToolbarBuilder` a bar's items - a `ToolbarButton`, a `ToolbarToggle`, a
 `ToolbarLabel` - and its `ControlGroup`s, the same way, an array of them
 standing for a loop.
+
+## A separator among a menu's entries
+
+A `Separator` written in a menu is the menu's own line. `MenuBuilder` makes a
+node of `MenuSeparatorContract` for it and carries over who the separator is -
+its `.id()` - and nothing else (`Separator.menuLine`). A menu's line is drawn
+by the platform's menu and is no view, so a margin, a handler, a watch, a
+reading or a handle written on the separator has nothing to stand on; and
+because the line is a node of its own, none of it is registered - no gesture,
+no handler, no reading, no pin. `Separator().margin(12)` is still a
+`Separator`, so the compiler cannot refuse it: what was left out is said once
+(`complain`). `Node.saysOnlyWhoItIs` reads every field an author's modifier
+writes, and `SeparatorInMenuTests` holds its list against the node's fields,
+so a field a node gains is weighed.
+
+A style of `Separator` is about a stack's line and does not reach a menu's,
+which is another node type. A line takes no menu key either: the key by which
+the entries of joined menus replace one another names a command, and a line is
+none (`Differ.prepare`).
 
 ## Scenes and styles
 

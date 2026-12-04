@@ -259,9 +259,10 @@ where the platform draws one; it takes no padding.
 ## A separator in a stack
 
 A `Separator` is a view: the toolkit's own line, across its stack and as thick
-as the toolkit draws one. A line between a menu's entries is a
-`MenuSeparator`, one of the entries a menu draws itself
-(`NodeType.viewlessTypes`), so it never gets a view.
+as the toolkit draws one. A `Separator` among a menu's entries is another
+node, `MenuSeparator`, one of the entries a menu draws itself
+(`NodeType.viewlessTypes`), so it never gets a view
+([builders](../views/builders.md#a-separator-among-a-menus-entries)).
 
 Each host draws the line its toolkit offers: AppKit's separator box, a hairline
 in UIKit's separator color, the Android theme's list divider, WinUI's divider

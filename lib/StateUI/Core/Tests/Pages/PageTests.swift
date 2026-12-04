@@ -62,7 +62,7 @@ private struct EveryPropertyPage: View {
                     }
                     .isEnabled(true)
 
-                    MenuSeparator()
+                    Separator()
                 }
                 .isEnabled(true)
             }

@@ -442,14 +442,6 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = CheckBox("Small", isOn: true).stroke(.gray)"#,
             open: #"_ = Button("Small").stroke(.gray)"#),
         Road(
-            name: "a stack's line in a menu",
-            closed: #"_ = Menu("File") { MenuItem("New"); Separator() }"#,
-            open: #"_ = Menu("File") { MenuItem("New"); MenuSeparator() }"#),
-        Road(
-            name: "a menu's separator in a stack",
-            closed: "_ = VStack { MenuSeparator() }",
-            open: "_ = VStack { Separator() }"),
-        Road(
             name: "an event among the properties a view takes together",
             closed: """
                 final class Lamp {}

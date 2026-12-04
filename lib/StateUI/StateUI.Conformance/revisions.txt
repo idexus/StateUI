@@ -22,6 +22,7 @@ ToolbarGroup 11
 TitleView 3
 MenuBar 5
 MenuItem 4
+MenuSeparator 2
 Window 16
 Scene 4
 Overlay 6

@@ -317,7 +317,7 @@ extension ControlDictionary {
                 .contextMenu {
                     MenuItem("Open")
                     MenuItem("Rename")
-                    MenuSeparator()
+                    Separator()
                     MenuItem("Delete").role(.destructive)
                 }
             """#),

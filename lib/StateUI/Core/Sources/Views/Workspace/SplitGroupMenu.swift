@@ -40,7 +40,7 @@ struct SplitGroupMenu: View {
             .menu {
                 if !shown.isEmpty {
                     shown
-                    MenuSeparator()
+                    Separator()
                 }
                 mirrored
                 acts

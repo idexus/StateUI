@@ -25,7 +25,7 @@ extension ButtonMenuElement {
 
 extension ButtonMenuElement where Self: Element, Modified == Self {
     /// A menu the button opens, holding what a menu holds - `MenuItem`,
-    /// `MenuToggle`, `Menu`, `MenuSeparator` - as `opening` says. With no
+    /// `MenuToggle`, `Menu`, `Separator` - as `opening` says. With no
     /// `.onClicked` a click opens it, an arrow pointing down saying so; with
     /// one the button splits: its click is its own action, and its menu opens
     /// from an arrow of its own. `.longPress` keeps the click the button's own

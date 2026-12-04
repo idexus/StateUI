@@ -580,7 +580,6 @@ swift.conformance MenuItem: StateUI.PropertyContainer
 swift.conformance MenuItem: StateUI.ShortcutElement
 swift.conformance MenuItemContract: StateUI.Contract
 swift.conformance MenuItemContract: StateUI.ElementContract
-swift.conformance MenuSeparator: StateUI.Element
 swift.conformance MenuSeparatorContract: StateUI.Contract
 swift.conformance MenuSeparatorContract: StateUI.ElementContract
 swift.conformance MenuToggle: StateUI.AutomationElement
@@ -2504,7 +2503,6 @@ swift.property MemberValue.strings: var strings: [String]? { get }
 swift.property MemberValue.values: var values: [MemberValue]? { get }
 swift.property Menu.node: @MainActor var node: Node
 swift.property MenuItem.node: @MainActor var node: Node
-swift.property MenuSeparator.node: @MainActor var node: Node
 swift.property MenuToggle.node: @MainActor var node: Node
 swift.property ModifiedContent.node: @MainActor var node: Node
 swift.property ModifiedContent.nodes: @MainActor var nodes: [Node] { get }

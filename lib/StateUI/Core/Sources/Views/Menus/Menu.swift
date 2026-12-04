@@ -12,7 +12,7 @@
 ///                     MenuItem(file).onClicked { open(file) }
 ///                 }
 ///             }
-///             MenuSeparator()
+///             Separator()
 ///             MenuItem("Close").onClicked { close() }
 ///         }
 ///         .joins(.file)
@@ -27,7 +27,7 @@ public struct Menu: Element {
     /// A menu captioned `text`, holding whatever the closure lists.
     ///
     /// What goes inside is a `MenuItem`, a `MenuToggle`, a `Menu` or a
-    /// `MenuSeparator`, with an `if` or an array of items among them.
+    /// `Separator`, with an `if` or an array of items among them.
     ///
     /// - Parameter text: the caption - "File", "Edit", "View" on the bar, or the
     ///   row that opens it inside another menu.

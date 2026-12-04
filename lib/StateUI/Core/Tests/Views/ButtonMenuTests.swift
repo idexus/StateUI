@@ -11,7 +11,7 @@ final class ButtonMenuTests: XCTestCase {
     func testAButtonsMenuTravelsAsASlotHoldingItsEntries() {
         let node = Button("Share").menu {
             MenuItem("Mail")
-            MenuSeparator()
+            Separator()
             Menu("More") { MenuItem("Link") }
         }.node
 

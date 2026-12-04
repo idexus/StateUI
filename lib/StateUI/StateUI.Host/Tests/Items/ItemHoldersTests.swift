@@ -91,7 +91,7 @@ private struct ActionsPage: View {
             } else if item == "mail" {
                 Text(item).contextMenu {
                     MenuItem("Archive").onClicked {}
-                    MenuSeparator()
+                    Separator()
                     Menu("Move") { MenuItem("Inbox").onClicked {} }
                     MenuItem("Flag").isEnabled(false).onClicked {}
                     MenuItem("Delete").role(.destructive).onClicked {}

@@ -3,10 +3,11 @@
 
 /// Collects the entries of a menu written as consecutive statements: a
 /// `MenuItem`, a `MenuToggle`, a `Menu` opening one level down and a
-/// `MenuSeparator`.
+/// `Separator`, the line between them.
 ///
 ///     Menu("View") {
 ///         MenuItem("Zoom in").onClicked { zoom(+1) }
+///         Separator()
 ///
 ///         if canReset {
 ///             MenuItem("Actual size").onClicked { zoom(0) }
@@ -35,9 +36,10 @@ public enum MenuBuilder {
         MenuEntries([expression.node])
     }
 
-    /// A line between entries.
-    public static func buildExpression(_ expression: MenuSeparator) -> MenuEntries {
-        MenuEntries([expression.node])
+    /// A line between entries: the menu's own, which keeps the separator's `.id()` and nothing else written on
+    /// it.
+    public static func buildExpression(_ expression: Separator) -> MenuEntries {
+        MenuEntries([expression.menuLine])
     }
 
     /// Several entries, from something that already produced a list.

@@ -84,12 +84,12 @@ extension View {
     ///     Text(item.name)
     ///         .contextMenu {
     ///             MenuItem("Rename").onClicked { rename(item) }
-    ///             MenuSeparator()
+    ///             Separator()
     ///             MenuItem("Delete").role(.destructive).onClicked { remove(item) }
     ///         }
     ///
     /// The same entries a menu bar takes - `MenuItem`, `Menu`
-    /// and `MenuSeparator` - attached to a view instead of to a page.
+    /// and `Separator` - attached to a view instead of to a page.
     ///
     /// On an item of an `ItemsView` it is the item's actions: a platform that
     /// swipes a list's items - UIKit - offers its items as the item's swipe

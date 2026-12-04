@@ -29,7 +29,7 @@ final class AndroidMenusTests: XCTestCase {
                     Menu("Move") {
                         MenuItem("To the top").isEnabled(false).onClicked { heard.values.append("top") }
                     }
-                    MenuSeparator()
+                    Separator()
                     MenuItem("Remove").role(.destructive).onClicked { heard.values.append("remove") }
                     MenuItem("Erase").role(.destructive).isEnabled(false).onClicked { heard.values.append("erase") }
                 }

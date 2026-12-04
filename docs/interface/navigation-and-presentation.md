@@ -1040,7 +1040,7 @@ entries StateUI keeps - Undo, Redo, Cut, Copy, Paste, Delete and Select All,
 in the system's language, acting on the field the user typed into though the
 menu took the focus - with the page's entries after them. Android keeps no menu bar: a page's menus stand behind its stack's
 bar's overflow, each a submenu after the actions. An iPhone shows no menu
-bar. `Menu` holds only `MenuItem`, `MenuToggle`, `Menu` and `MenuSeparator`, and
+bar. `Menu` holds only `MenuItem`, `MenuToggle`, `Menu` and `Separator`, and
 a menu bar only `Menu`: anything else does not compile.
 
 A menu bar stands only while something declares a menu. On WinUI a window
@@ -1066,11 +1066,19 @@ func delete(_ document: Document) {}
 Text(document.title)
     .contextMenu {
         MenuItem("Duplicate").onClicked { duplicate(document) }
+        Separator()
         MenuItem("Delete")
             .role(.destructive)
             .onClicked { delete(document) }
     }
 ```
+
+A `Separator` between entries is the menu's own line - in a menu, a submenu,
+a context menu and a button's menu alike - parting the entries before it from
+the ones after. Like any entry it wants an `.id` where the entries before it
+come and go. Nothing else written on it reaches a menu: the platform draws a
+menu's line, so a margin or a handler has nothing to stand on, and StateUI
+says once that it was left out.
 
 A setting's entry is a `MenuToggle`: it shows the platform's check as its
 `isOn` says, and given a binding, choosing it turns the state over:

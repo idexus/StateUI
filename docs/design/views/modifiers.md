@@ -39,7 +39,7 @@ passes that by, as it never meets a `ModifiedContent`'s: what is written on
 the view is the differ's to compare, never a reason to build its body anew. What configures itself gives
 back `Self`: a composed view's own settings (a gallery's position, a list's
 selection), a list's `ItemsSection`, a scene's declaration, and an entry of a menu
-or a map that wears no tier (`Menu`, `MenuSeparator`, `MapMarker`).
+or a map that wears no tier (`Menu`, `MapMarker`).
 A state only the platform writes - the focus, a web view's history, a
 sidebar's place - is handed `into:` (`isFocused(into:)`), the one label that
 gives the direction: writing such a state moves nothing, so its spelling
