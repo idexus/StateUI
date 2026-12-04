@@ -322,7 +322,7 @@ extension WinUITextInputView {
     /// search box's through the text box its template holds, where its own words would be the program's.
     /// Design: docs/design/platforms/winui/controls.md#a-field-and-its-words
     func type(_ text: String) {
-        if let search = self as? WinUISearchFieldView, !search.isPassword {
+        if self is WinUISearchFieldView {
             stateui_winui_search_type(handle, text)
         } else {
             stateui_winui_field_set_text(handle, text)

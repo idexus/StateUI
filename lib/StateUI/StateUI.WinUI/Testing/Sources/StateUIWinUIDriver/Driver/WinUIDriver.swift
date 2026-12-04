@@ -159,7 +159,7 @@ final class WinUIDriver: HostDriver {
         case (.step(let up), let stepper as WinUIStepperView): stateui_winui_stepper_step_as_user(stepper.handle, up)
         case (.enterWords(let words), let stepper as WinUIStepperView):
             stateui_winui_stepper_enter_as_user(stepper.handle, words)
-        case (.type(let words), let search as WinUISearchFieldView) where !search.isPassword:
+        case (.type(let words), let search as WinUISearchFieldView):
             // A search box tells the words a moment after it takes them, as a key is told before the next is typed.
             guard takesTyping(search) else { break }
             search.type(words)
@@ -168,9 +168,8 @@ final class WinUIDriver: HostDriver {
                 step()
             }
         case (.type(let words), let field as WinUITextInputView): type(words, into: field)
-        case (.submit, let search as WinUISearchFieldView) where !search.isPassword:
-            stateui_winui_search_submit_as_user(search.handle)
-        case (.submit, let field as WinUITextInputView) where [.textField, .searchField].contains(element.type):
+        case (.submit, let search as WinUISearchFieldView): stateui_winui_search_submit_as_user(search.handle)
+        case (.submit, let field as WinUITextInputView) where element.type == .textField:
             // Enter as the system sends it, to the field holding the keyboard: WinUI raises a text box's KeyDown from
             // the keyboard alone.
             guard let enter = WinUIShortcuts.spelled(KeyboardShortcut(.return, modifiers: [])) else {
