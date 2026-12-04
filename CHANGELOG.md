@@ -808,9 +808,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
-- **A desktop's bar at a page's foot stands its buttons bare.** On GTK and WinUI no group stands on a ground at the
-  foot - a group of one neither - its buttons clear at rest and lit under the pointer, its groups told apart by room;
-  the bar at the top keeps its groups' grounds.
+- **A desktop's bar at a page's foot stands its buttons bare.** On every desktop - the Mac, GTK, WinUI and a desktop
+  browser - the foot's buttons are clear at rest and lit under the pointer, and no group stands on a ground there - a
+  group of one neither - its groups told apart by room; the bar at the top keeps its look. On the Mac a split button
+  at the foot is a button and an arrow beside it, each opening as before, its menu by the keyboard too. A phone's
+  foot stays its toolkit's; in a browser on a touch screen the foot's buttons now wear the bar's glass, where they
+  wore a page button's raised ground and outline.
+- **A browser's bar at a page's foot keeps its actions in reach.** Words longer than its room pushed its actions and
+  its More past the window's edge; the bar stands as wide as its room, and the words end short in an ellipsis.
 - **Words on a bar read as words.** A `Text` of runs, or one whose words come from a state after it is shown, is met
   by VoiceOver on UIKit with its whole words, where it was left out; a bar's words with a picture on AppKit show it as
   a glyph, no element of its own to assistive technology, where they drew it at its own size; words Android moves
