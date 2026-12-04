@@ -11,7 +11,7 @@ import UIKit
 /// `register()`, at the end of this file, adds it for `RatingBarContract` with
 /// its stars and its rating taken together, so the host assigns them whenever
 /// a patch carries either, a style sets them, and a state animates the rating -
-/// and performs the `flash` act aimed at one bar.
+/// and performs the `flash` act on one bar.
 /// The Swift half is Sources/Samples/Interop/RatingBar.swift.
 final class RatingBarView: UIView {
     /// The rating changed - a tap on a star. An assignment the host makes, on
@@ -87,7 +87,7 @@ final class RatingBarView: UIView {
         }
     }
 
-    /// Fades the bar and back - what the aimed act performs.
+    /// Fades the bar and back - what the act on it performs.
     func flash() {
         UIView.animate(withDuration: 0.12) {
             self.alpha = 0.25
@@ -121,8 +121,8 @@ final class RatingBarView: UIView {
 
 // listing: InteropActsSample.UIKit.swift
 extension RatingBarView {
-    /// Adds the bar for `RatingBarContract`, and performs the act aimed at
-    /// one. Said once, before the application runs.
+    /// Adds the bar for `RatingBarContract`, and performs the act on one.
+    /// Said once, before the application runs.
     @MainActor
     static func register() {
         // listing: end
@@ -153,7 +153,7 @@ extension RatingBarView {
 
         // listing: InteropActsSample.UIKit.swift
         // listing: uikit.md.acts
-        // Aimed at one bar: the place its handle sent is turned back into the
+        // An act on one bar: the place its handle sent is turned back into the
         // view this host made, and the performer is handed that view.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             bar.flash()

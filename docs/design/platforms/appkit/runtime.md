@@ -243,7 +243,7 @@ of day and the zone from the system's calendar, a zone's distance from UTC
 on the day asked - a zone the system does not know fails the act - a word to
 the screen reader as an announcement over whatever it was saying, and the
 focus through the window's first responder. An act of the application's own
-is its registered performer's (`RegisteredActs`), handed the view an aimed act
+is its registered performer's (`RegisteredActs`), handed the view an act on a control
 names; a performer may await.
 
 ## A link opened

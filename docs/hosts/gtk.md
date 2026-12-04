@@ -79,7 +79,7 @@ import StateUIWebViewGTK
 // Name the gallery to the host, then say what this host answers for it before it runs: the controls it realizes,
 // the acts it performs, and the pushes it reports - each in Host/ beside this file.
 GalleryApp.register()
-// Each control's own register(), at the end of its file: its widget, and any act aimed at it.
+// Each control's own register(), at the end of its file: its widget, and any act on it.
 GalleryControls.register()
 GalleryActs.register()
 GalleryEventSources.start()
@@ -237,7 +237,7 @@ head, and its header says what it holds.
 ### An act
 
 `StateUIActs.add` registers a function the application calls by its act, and
-`StateUIActs.add(_:on:_:)` one aimed at the application's own element, handed
+`StateUIActs.add(_:on:_:)` one on the application's own element, handed
 that element's control:
 
 ```swift listing gtk.md.acts
@@ -249,7 +249,7 @@ StateUIActs.add(GalleryContract.log) { line in
 }
 
 // Platforms/GTK/Host/RatingBarWidget.swift
-// Aimed at one bar: the place its handle sent is turned back into the control this host made.
+// An act on one bar: the place its handle sent is turned back into the control this host made.
 // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
 StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
     bar.flash()

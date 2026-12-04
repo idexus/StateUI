@@ -99,11 +99,11 @@ final class IntegerBoundsTests: XCTestCase {
         XCTAssertEqual(MountedElement.value(of: [Double(Int32.min)], as: .choice), .enumeration(Int32.min))
     }
 
-    func testAnAimedNumberOutsideIntIsRefusedAsAnInvalidTarget() throws {
+    func testAViewNumberOutsideIntIsRefusedAsAnInvalidTarget() throws {
         let runtime = HostRuntime.still()
         runtime.tree.apply(node("view", .button), complete: true)
         for number in invalid {
-            XCTAssertThrowsError(try runtime.tree.aimed(HostActCall(
+            XCTAssertThrowsError(try runtime.tree.element(for: HostActCall(
                 act: .focus, arguments: [.number(number)], completion: nil))) { error in
                 XCTAssertEqual((error as? ActFailure)?.reason, "FocusElement.focus has to say which view it is for")
             }

@@ -6,7 +6,7 @@ import GalleryUI
 import StateUI
 import StateUIWinUI
 
-/// Stars the user picks from - WinUI's own RatingControl, made by the gallery's relay - and a flash an aimed act asks
+/// Stars the user picks from - WinUI's own RatingControl, made by the gallery's relay - and a flash an act on it asks
 /// for.
 ///
 /// `register()`, at the end of this file, adds it for `RatingBarContract` and performs `flash`. The Swift half is
@@ -52,7 +52,7 @@ final class RatingBarControl: WinUIControl {
 
 // listing: InteropActsSample.WinUI.swift
 extension RatingBarControl {
-    /// Adds the bar for `RatingBarContract`, and performs its aimed `flash`. Said once, before the application runs.
+    /// Adds the bar for `RatingBarContract`, and performs the `flash` act on it. Said once, before the application runs.
     @MainActor
     static func register() {
 // listing: end
@@ -75,7 +75,7 @@ extension RatingBarControl {
 
         // listing: InteropActsSample.WinUI.swift
         // listing: winui.md.acts
-        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
             // A Storyboard in the relay fades the bar's opacity down and back, twice.
             bar.flash()

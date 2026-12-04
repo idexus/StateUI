@@ -255,7 +255,7 @@ does. Until then the host realizes no web view.
 ### An act
 
 `StateUIActs.add` registers a function the application calls by its act, and
-`StateUIActs.add(_:on:_:)` one aimed at the application's own element, handed
+`StateUIActs.add(_:on:_:)` one on the application's own element, handed
 that element's control:
 
 ```swift listing winui.md.acts
@@ -266,7 +266,7 @@ StateUIActs.add(GalleryContract.log) { line in
 }
 
 // Platforms/WinUI/Host/RatingBarControl.swift
-// Aimed at one bar: the place its handle sent is turned back into the control this host made.
+// An act on one bar: the place its handle sent is turned back into the control this host made.
 StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
     // A Storyboard in the relay fades the bar's opacity down and back, twice.
     bar.flash()

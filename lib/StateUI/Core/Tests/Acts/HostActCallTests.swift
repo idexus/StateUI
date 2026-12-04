@@ -90,9 +90,9 @@ final class HostActCallTests: XCTestCase {
         try await navigation.value
     }
 
-    /// SAYING SOMETHING OUT LOUD IS AN ACT, and it aims at no control: a
+    /// SAYING SOMETHING OUT LOUD IS AN ACT, and it is on no control: a
     /// screen reader speaks for the application, not for one view - which is
-    /// why the words are argument 0 where an aimed act keeps a view name
+    /// why the words are argument 0 where an act on a control keeps a view name
     /// there.
     func testAnnouncingQueuesTheWordsWithNoTarget() async throws {
         drain()

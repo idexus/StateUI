@@ -90,7 +90,7 @@ public enum StateUIActs {
         AndroidInterop.acts.add(act, perform)
     }
 
-    /// Performs an act AIMED at one of the application's own elements, when the application calls it through the
+    /// Performs an act ON one of the application's own elements, when the application calls it through the
     /// element's handle: the performer is handed the element's control. An act naming no element, or one no
     /// longer on screen, fails the call with that reason.
     ///

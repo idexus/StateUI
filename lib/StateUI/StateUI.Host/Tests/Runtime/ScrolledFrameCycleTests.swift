@@ -266,7 +266,7 @@ extension ScrolledFrameCycleTests {
         var answered: [Double] = []
         toolkit.onAct = { call in
             guard call.act == .presentationSample, let completion = call.completion else { return }
-            guard let sample = try? runtime.tree.aimed(call).presentationSample else {
+            guard let sample = try? runtime.tree.element(for: call).presentationSample else {
                 runtime.core.fail(completion, reason: "the pad stands nowhere")
                 return
             }
@@ -277,7 +277,7 @@ extension ScrolledFrameCycleTests {
         frame(runtime)
         XCTAssertEqual(model.scrolled.y, 10)
         XCTAssertEqual(model.opacity, 0.5)
-        XCTAssertEqual(answered, [0.5], "the host answers the aimed act on the changed view")
+        XCTAssertEqual(answered, [0.5], "the host answers the act on the changed view")
     }
 
     /// AN ACT ISSUED BETWEEN TWO FRAMES WAITS FOR NO TICK: what the frame before left for its next presentation
@@ -291,7 +291,7 @@ extension ScrolledFrameCycleTests {
         toolkit.onAct = { call in
             guard call.act == .presentationSample, let completion = call.completion else { return }
             answered += 1
-            if let sample = try? runtime.tree.aimed(call).presentationSample {
+            if let sample = try? runtime.tree.element(for: call).presentationSample {
                 runtime.core.reply(completion, with: [sample.memberValue])
             }
             // The toolkit lays out once more after the frame's walk: its reading belongs to the next presentation.

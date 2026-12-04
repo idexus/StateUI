@@ -144,7 +144,7 @@ final class AndroidInteropTests: XCTestCase {
             ("testAnEventTheApplicationRaisesReachesItsSubscriptions", testAnEventTheApplicationRaisesReachesItsSubscriptions),
             ("testTheApplicationsOwnElementIsMadeAndTakesItsProperty", testTheApplicationsOwnElementIsMadeAndTakesItsProperty),
             ("testAnEventTheApplicationsControlRaisesReachesItsHandler", testAnEventTheApplicationsControlRaisesReachesItsHandler),
-            ("testAnAimedActIsHandedTheApplicationsOwnControl", testAnAimedActIsHandedTheApplicationsOwnControl),
+            ("testAnActOnAControlIsHandedTheApplicationsOwnControl", testAnActOnAControlIsHandedTheApplicationsOwnControl),
         ]
     }
 
@@ -191,8 +191,8 @@ final class AndroidInteropTests: XCTestCase {
         }
     }
 
-    /// An act AIMED at the application's own element is handed that element's control.
-    func testAnAimedActIsHandedTheApplicationsOwnControl() throws {
+    /// An act ON the application's own element is handed that element's control.
+    func testAnActOnAControlIsHandedTheApplicationsOwnControl() throws {
         try onMainActor {
             Self.registerLamp()
             let host = AndroidRuntime.running { Pulling() }
@@ -202,7 +202,7 @@ final class AndroidInteropTests: XCTestCase {
             host.settle { host.views(AndroidTextView.self).last?.text != "-" }
 
             XCTAssertEqual(host.views(AndroidTextView.self).last?.text, "flashed")
-            XCTAssertEqual(lamp.control.flashes, 1, "the performer was handed the aimed control itself")
+            XCTAssertEqual(lamp.control.flashes, 1, "the performer was handed the control itself")
         }
     }
 

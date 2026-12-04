@@ -6,7 +6,7 @@
 import XCTest
 
 /// How every host reads the acts it performs: what a question asks and answers, one question at a time, and the
-/// element an act is aimed at.
+/// element an act is on.
 @MainActor
 final class ActAnswersTests: XCTestCase {
     /// A question's arguments stand where every host reads them; a caption the act leaves out is the standing one.
@@ -40,18 +40,18 @@ final class ActAnswersTests: XCTestCase {
         XCTAssertNil(HostQuestion(HostActCall(act: .announce, arguments: [], completion: nil)))
     }
 
-    /// An act aimed at one of two views named alike under two parents reaches that view: each has a key of its own,
+    /// An act on one of two views named alike under two parents reaches that view: each has a key of its own,
     /// its handle naming it, whatever host mounts the tree.
-    func testAnActAimedAtOneOfTwoViewsNamedAlikeReachesItsOwn() throws {
+    func testAnActOnOneOfTwoViewsNamedAlikeReachesItsOwn() throws {
         TwoEditorsApplication.register()
         let runtime = HostRuntime.still()
         runtime.connectWindow()
         runtime.pump.turn()
 
         let right = HostActCall(act: .focus, arguments: [try TwoEditors.right.address.target], completion: nil)
-        XCTAssertEqual(try runtime.tree.aimed(right).string(.text), "right")
+        XCTAssertEqual(try runtime.tree.element(for: right).string(.text), "right")
         let left = HostActCall(act: .focus, arguments: [try TwoEditors.left.address.target], completion: nil)
-        XCTAssertEqual(try runtime.tree.aimed(left).string(.text), "left")
+        XCTAssertEqual(try runtime.tree.element(for: left).string(.text), "left")
     }
 
     /// A caption the act leaves out is the library's own word in the system's language, as the platform's own
@@ -153,18 +153,18 @@ final class ActAnswersTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(queue.answered(ours.ticket)).question, "ours", "still waiting for its own")
     }
 
-    /// An act is aimed at the element its first argument names; one naming none, or one not on screen, fails with
+    /// An act is on the element its first argument names; one naming none, or one not on screen, fails with
     /// the reason.
-    func testAnActIsAimedAtTheElementItNames() {
+    func testAnActIsOnTheElementItNames() {
         let runtime = HostRuntime.still()
         var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([HostPatch(id: .named("field"), type: .textField)])
         runtime.tree.apply(root, complete: true)
 
-        XCTAssertEqual(try? runtime.tree.aimed(HostActCall(act: .focus, arguments: [.string("field")], completion: 1)).id,
+        XCTAssertEqual(try? runtime.tree.element(for: HostActCall(act: .focus, arguments: [.string("field")], completion: 1)).id,
                        .named("field"))
-        XCTAssertThrowsError(try runtime.tree.aimed(HostActCall(act: .focus, arguments: [], completion: 1)))
-        XCTAssertThrowsError(try runtime.tree.aimed(HostActCall(act: .focus, arguments: [.string("gone")], completion: 1)))
+        XCTAssertThrowsError(try runtime.tree.element(for: HostActCall(act: .focus, arguments: [], completion: 1)))
+        XCTAssertThrowsError(try runtime.tree.element(for: HostActCall(act: .focus, arguments: [.string("gone")], completion: 1)))
     }
 }
 

@@ -147,7 +147,7 @@ final class AppKitActToolkit: ActToolkit {
         guard let owner = owners[call.act] else { return false }
         let core = CoreLink()
         do {
-            let element = try runtime.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.element(for: call)
             switch (call.act, (element.native as? AppKitElement)?.view) {
             case (.scrollTo, let items as AppKitItemsView):
                 items.scroll(

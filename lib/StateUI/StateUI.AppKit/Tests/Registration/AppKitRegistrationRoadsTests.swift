@@ -54,7 +54,7 @@ final class AppKitRegistrationRoadsTests: XCTestCase {
             name: "an act of the application's",
             registry: "StateUIActs.add(NotesContract.log) { _ in }"),
         Road(
-            name: "an act aimed at a control",
+            name: "an act on a control",
             registry: "StateUIActs.add(LampContract.flash, on: LampView.self) { _ in }"),
         Road(
             name: "an event of the application's",

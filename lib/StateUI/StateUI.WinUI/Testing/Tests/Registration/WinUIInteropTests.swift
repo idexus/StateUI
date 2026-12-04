@@ -272,8 +272,8 @@ final class WinUIInteropTests: XCTestCase {
         }
     }
 
-    /// An act AIMED at the application's own element is handed that element's control.
-    func testAnAimedActIsHandedTheApplicationsOwnControl() throws {
+    /// An act ON the application's own element is handed that element's control.
+    func testAnActOnAControlIsHandedTheApplicationsOwnControl() throws {
         try onUIThread {
             Self.registerLamp()
             let host = WinUIRuntime.running { Pulling() }
@@ -284,7 +284,7 @@ final class WinUIInteropTests: XCTestCase {
             host.settle { host.said != "-" }
 
             XCTAssertEqual(host.said, "flashed")
-            XCTAssertEqual(lamp.control.flashes, 1, "the performer was handed the aimed control itself")
+            XCTAssertEqual(lamp.control.flashes, 1, "the performer was handed the control itself")
         }
     }
 }

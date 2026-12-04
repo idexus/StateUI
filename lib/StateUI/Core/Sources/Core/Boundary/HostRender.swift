@@ -18,7 +18,7 @@
     public let returnsAs: [ElementID: ElementID]
 
     /// The presentation changes made since the render before, in the order made: what this render's writes
-    /// start under each aimed view is what each waits for.
+    /// start under each change's view is what each waits for.
     /// Design: docs/design/core/channels.md#a-change-and-what-it-started
     public let changes: [HostPresentationChange]
 

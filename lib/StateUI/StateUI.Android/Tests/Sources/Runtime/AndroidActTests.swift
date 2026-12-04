@@ -11,7 +11,7 @@ final class AndroidActTests: XCTestCase {
     static var allTests: [(String, (AndroidActTests) -> () throws -> Void)] {
         [
             ("testTheClockAndTheZoneAnswerFromThePlatform", testTheClockAndTheZoneAnswerFromThePlatform),
-            ("testFocusPutsTheKeyboardOnTheAimedField", testFocusPutsTheKeyboardOnTheAimedField),
+            ("testFocusPutsTheKeyboardOnTheFieldOfItsHandle", testFocusPutsTheKeyboardOnTheFieldOfItsHandle),
             ("testAPromptsKeyboardIsAFieldsOfItsPurpose", testAPromptsKeyboardIsAFieldsOfItsPurpose),
             ("testAPromptHoldsItsBoundInCharacters", testAPromptHoldsItsBoundInCharacters),
         ]
@@ -91,7 +91,7 @@ final class AndroidActTests: XCTestCase {
     @MainActor private static let fieldInputType = Java.staticMethod(AndroidDriver.dialogs, "fieldInputType", "()I")
     @MainActor private static let getInputType = Java.method(JavaAPI.textView, "getInputType", "()I")
 
-    func testFocusPutsTheKeyboardOnTheAimedField() throws {
+    func testFocusPutsTheKeyboardOnTheFieldOfItsHandle() throws {
         try onMainActor {
             let answers = Received<Bool>()
             let host = AndroidRuntime.running { FocusPage(answers: answers) }

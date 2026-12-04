@@ -20,10 +20,10 @@ extension Renderer {
         return issued
     }
 
-    /// Books a presentation change aimed at the view standing at `place`: its two waiters, and the record the
+    /// Books a presentation change at the view standing at `place`: its two waiters, and the record the
     /// next render carries. It asks for that render - a write no view reads, or one a host carries, asks for none.
     /// Design: docs/design/core/channels.md#a-change-and-what-it-started
-    func change(aimedAt place: [ElementID], writing states: Set<Int32> = []) -> PresentationChange {
+    func change(at place: [ElementID], writing states: Set<Int32> = []) -> PresentationChange {
         let change = PresentationChange()
         let applied = book { change.land(applied: $0) }
         let settled = book { change.land(settled: $0) }

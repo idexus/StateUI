@@ -25,7 +25,7 @@ final class ControlWindowsTests: XCTestCase {
         func perform(_ call: HostActCall) {
             guard call.act == .focus else { return }
             do {
-                reached.append(try runtime.tree.aimed(call))
+                reached.append(try runtime.tree.element(for: call))
                 runtime.core.reply(call, [.bool(true)])
             } catch {
                 runtime.core.fail(call, error.reason, log: { _ in })

@@ -938,7 +938,7 @@ final class WinUIPagesTests: XCTestCase {
                 Text("Menu")
             } detail: {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                    AimedFieldPage()
+                    FieldWithHandlePage()
                 } destination: { _ in Text("Pushed") }
             }
             .showsSidebar(State(wrappedValue: false).projectedValue)
@@ -951,7 +951,7 @@ final class WinUIPagesTests: XCTestCase {
 }
 
 /// A page that puts the focus in its field as it appears.
-private struct AimedFieldPage: View {
+private struct FieldWithHandlePage: View {
     @State private var field = Control<TextField>()
 
     var body: some View {

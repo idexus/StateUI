@@ -17193,7 +17193,7 @@ extension Listings {
 
         // Platforms/Android/Swift/Host/RatingBarView.swift
         extension RatingBarView {
-            /// Adds the bar for `RatingBarContract`, and the act aimed at it. Said once, as the library loads.
+            /// Adds the bar for `RatingBarContract`, and the act on it. Said once, as the library loads.
             @MainActor
             static func register() {
                 StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView in
@@ -17211,7 +17211,7 @@ extension Listings {
                     bar.declares(RatingBarContract.ratingChanged)
                 }
 
-                // An act aimed at a control is its control's: the place its handle sent is turned back into the control
+                // An act on a control is its control's: the place its handle sent is turned back into the control
                 // this host made, and the performer is handed that control.
                 StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                     // The Java view fades itself, with its own animate().
@@ -17226,7 +17226,7 @@ extension Listings {
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
         /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that
-        /// performs them. An act aimed at a control is its view's, registered beside
+        /// performs them. An act on a control is its view's, registered beside
         /// it: `RatingBarView.register()` performs `flash`. `GalleryContract.nobody` is registered nowhere on purpose: the
         /// "Calling AppKit" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -17249,12 +17249,12 @@ extension Listings {
 
         // Platforms/AppKit/Host/RatingBarView.swift
         extension RatingBarView {
-            /// Adds the bar for `RatingBarContract`, and performs the act aimed at
-            /// one. Said once, before the application runs.
+            /// Adds the bar for `RatingBarContract`, and performs the act on one.
+            /// Said once, before the application runs.
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the place its handle sent is turned back into the
+                        // An act on one bar: the place its handle sent is turned back into the
                         // view this host made, and the performer is handed that view.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                             bar.flash()
@@ -17275,7 +17275,7 @@ extension Listings {
         /// The gallery's own acts, as this host answers them.
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
-        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act aimed at a control
+        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act on a control
         /// is its control's, registered beside it: `RatingBarWidget.register()` performs `flash`. `GalleryContract.nobody` is
         /// registered nowhere on purpose: the "Calling GTK" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -17295,11 +17295,11 @@ extension Listings {
 
         // Platforms/GTK/Host/RatingBarWidget.swift
         extension RatingBarWidget {
-            /// Adds the bar for `RatingBarContract`, and the act aimed at one bar. Said once, before the application runs.
+            /// Adds the bar for `RatingBarContract`, and the act on one bar. Said once, before the application runs.
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
+                        // An act on one bar: the place its handle sent is turned back into the control this host made.
                         // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
                             bar.flash()
@@ -17311,7 +17311,7 @@ extension Listings {
         // Name the gallery to the host, then say what this host answers for it before it runs: the controls it realizes,
         // the acts it performs, and the pushes it reports - each in Host/ beside this file.
         GalleryApp.register()
-        // Each control's own register(), at the end of its file: its widget, and any act aimed at it.
+        // Each control's own register(), at the end of its file: its widget, and any act on it.
         GalleryControls.register()
         GalleryActs.register()
         GalleryEventSources.start()
@@ -17322,7 +17322,7 @@ extension Listings {
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
         /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that
-        /// performs them. An act aimed at a control is its view's, registered beside
+        /// performs them. An act on a control is its view's, registered beside
         /// it: `RatingBarView.register()` performs `flash`. `GalleryContract.nobody` is registered nowhere on purpose: the
         /// "Calling UIKit" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -17343,12 +17343,12 @@ extension Listings {
 
         // Platforms/UIKit/Host/RatingBarView.swift
         extension RatingBarView {
-            /// Adds the bar for `RatingBarContract`, and performs the act aimed at
-            /// one. Said once, before the application runs.
+            /// Adds the bar for `RatingBarContract`, and performs the act on one.
+            /// Said once, before the application runs.
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the place its handle sent is turned back into the
+                        // An act on one bar: the place its handle sent is turned back into the
                         // view this host made, and the performer is handed that view.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
                             bar.flash()
@@ -17392,7 +17392,7 @@ extension Listings {
         /// reach the browser's console and battery.
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
-        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act aimed at a control
+        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act on a control
         /// is its control's, registered beside it: `RatingBarElement.register()` performs `flash`. `GalleryContract.nobody` is
         /// registered nowhere on purpose: the "Calling Web" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -17421,7 +17421,7 @@ extension Listings {
             element.call("flash")
         }
 
-        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarElement.self) { bar in
             bar.flash()
         }
@@ -17448,7 +17448,7 @@ extension Listings {
         """#,
         "InteropActsSample.WinUI.flash.cpp": #"""
         // Platforms/WinUI/Relay/Controls.cpp
-        // The act aimed at the bar: a Storyboard fading WinUI's RatingControl down and back, twice.
+        // The act on the bar: a Storyboard fading WinUI's RatingControl down and back, twice.
         extern "C" void gallery_rating_bar_flash(GalleryObjectRef bar) {
             try {
                 auto rating = as<controls::RatingControl>(bar);
@@ -17475,7 +17475,7 @@ extension Listings {
         /// The gallery's own acts, as this host answers them.
         ///
         /// `GalleryContract` declares each name with what it takes and answers - see
-        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act aimed at a control
+        /// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act on a control
         /// is its control's, registered beside it: `RatingBarControl.register()` performs `flash`. `GalleryContract.nobody` is
         /// registered nowhere on purpose: the "Calling WinUI" sample calls it to show what a missing registration does.
         enum GalleryActs {
@@ -17495,11 +17495,11 @@ extension Listings {
 
         // Platforms/WinUI/Host/RatingBarControl.swift
         extension RatingBarControl {
-            /// Adds the bar for `RatingBarContract`, and performs its aimed `flash`. Said once, before the application runs.
+            /// Adds the bar for `RatingBarContract`, and performs the `flash` act on it. Said once, before the application runs.
             @MainActor
             static func register() {
 
-                        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
+                        // An act on one bar: the place its handle sent is turned back into the control this host made.
                         StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
                             // A Storyboard in the relay fades the bar's opacity down and back, twice.
                             bar.flash()
@@ -18447,7 +18447,7 @@ extension Listings {
         // Name the gallery to the host, then say what this host answers for it before it runs: the controls it realizes,
         // the acts it performs, and the pushes it reports - each in Host/ beside this file.
         GalleryApp.register()
-        // Each control's own register(), at the end of its file: its widget, and any act aimed at it.
+        // Each control's own register(), at the end of its file: its widget, and any act on it.
         GalleryControls.register()
         GalleryActs.register()
         GalleryEventSources.start()
@@ -18644,7 +18644,7 @@ extension Listings {
         }
 
         // Platforms/Android/Swift/Host/RatingBarView.swift
-        // An act aimed at a control is its control's: the place its handle sent is turned back into the control
+        // An act on a control is its control's: the place its handle sent is turned back into the control
         // this host made, and the performer is handed that control.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             // The Java view fades itself, with its own animate().
@@ -18761,14 +18761,6 @@ extension Listings {
             battery()
         }
         """#,
-        "appkit.md.aimedAct": #"""
-        // Platforms/AppKit/Host/RatingBarView.swift
-        // Aimed at one bar: the place its handle sent is turned back into the
-        // view this host made, and the performer is handed that view.
-        StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
-            bar.flash()
-        }
-        """#,
         "appkit.md.applies": #"""
         // Platforms/AppKit/Host/RatingBarView.swift
         StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarView in
@@ -18815,6 +18807,14 @@ extension Listings {
                     light.declares(TrafficLightContract.lampTapped)
                 }
             }
+        }
+        """#,
+        "appkit.md.controlAct": #"""
+        // Platforms/AppKit/Host/RatingBarView.swift
+        // An act on one bar: the place its handle sent is turned back into the
+        // view this host made, and the performer is handed that view.
+        StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
+            bar.flash()
         }
         """#,
         "appkit.md.controls": #"""
@@ -18890,7 +18890,7 @@ extension Listings {
         }
 
         // Platforms/GTK/Host/RatingBarWidget.swift
-        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
             bar.flash()
@@ -18976,7 +18976,7 @@ extension Listings {
         // Name the gallery to the host, then say what this host answers for it before it runs: the controls it realizes,
         // the acts it performs, and the pushes it reports - each in Host/ beside this file.
         GalleryApp.register()
-        // Each control's own register(), at the end of its file: its widget, and any act aimed at it.
+        // Each control's own register(), at the end of its file: its widget, and any act on it.
         GalleryControls.register()
         GalleryActs.register()
         GalleryEventSources.start()
@@ -18996,7 +18996,7 @@ extension Listings {
         }
 
         // Platforms/UIKit/Host/RatingBarView.swift
-        // Aimed at one bar: the place its handle sent is turned back into the
+        // An act on one bar: the place its handle sent is turned back into the
         // view this host made, and the performer is handed that view.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             bar.flash()
@@ -19213,7 +19213,7 @@ extension Listings {
         }
 
         // Platforms/WinUI/Host/RatingBarControl.swift
-        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarControl.self) { bar in
             // A Storyboard in the relay fades the bar's opacity down and back, twice.
             bar.flash()

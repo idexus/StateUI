@@ -4,13 +4,13 @@
 @_spi(Host) import StateUI
 
 extension MountedTree {
-    /// The element an act is aimed at, which its first argument names: where it stands, the keys from the root
+    /// The element an act is on, which its first argument names: where it stands, the keys from the root
     /// down - what a handle sends - or an element's own id or number alone, the first such from the root.
     /// An act that says what render its caller saw is for the view standing then: one made by a later message, in
     /// the same place, is another view.
     /// - Throws: `ActFailure` where the act names none, none such is on screen, or the one there was made since.
     /// Design: docs/design/host/runtime.md#an-act-is-for-the-view-its-caller-saw
-    public func aimed(_ call: HostActCall) throws(ActFailure) -> MountedElement {
+    public func element(for call: HostActCall) throws(ActFailure) -> MountedElement {
         let element = try named(by: call)
         if let seen = call.seen, let made = element.madeIn, PatchIntake.isLater(made, than: seen) {
             throw ActFailure("\(element.id) was made after `\(call.act.name)` was called: an act is for the view "

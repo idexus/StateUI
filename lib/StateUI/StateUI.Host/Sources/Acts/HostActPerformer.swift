@@ -39,7 +39,7 @@
     }
 
     /// A performer for the acts called on the host whose toolkit `toolkit` is - `files` its toolkit for files and
-    /// `network` for requests, where it has them - its answers through `answers`, its aimed acts found in `tree`. A
+    /// `network` for requests, where it has them - its answers through `answers`, the elements its acts are on found in `tree`. A
     /// caller an answer resumes runs in a job of its own, which asks for its turn.
     public init(
         toolkit: any ActToolkit, files: (any FileToolkit)? = nil, network: (any NetworkToolkit)? = nil,
@@ -310,12 +310,12 @@
 
     // MARK: - The focus
 
-    /// Puts the focus on the view the act names, or takes it off (`MountedTree.aimed`).
+    /// Puts the focus on the view the act names, or takes it off (`MountedTree.element(for:)`).
     private func aim(_ call: HostActCall) {
         guard let tree = tree() else { return fail(call, "no tree is shown") }
         let element: MountedElement
         do {
-            element = try tree.aimed(call)
+            element = try tree.element(for: call)
         } catch {
             return fail(call, error.reason)
         }
@@ -327,12 +327,12 @@
         reply(call, [.bool(took)])
     }
 
-    /// Answers how the aimed view stands now; one that stands nowhere yet, or is the application's no more, fails.
+    /// Answers how the act's view stands now; one that stands nowhere yet, or is the application's no more, fails.
     /// Design: docs/design/core/acts.md#where-a-view-stands-asked
     private func sample(_ call: HostActCall) {
         guard let tree = tree() else { return fail(call, "no tree is shown") }
         do {
-            let element = try tree.aimed(call)
+            let element = try tree.element(for: call)
             guard let sample = element.presentationSample else {
                 return fail(call, "\(element.id) stands nowhere on a page yet")
             }

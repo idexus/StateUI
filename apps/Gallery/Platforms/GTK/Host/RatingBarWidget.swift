@@ -8,7 +8,7 @@ import StateUIGTK
 
 /// Stars in a row, as many lit as the rating - a `GtkBox` of labels that knows nothing of StateUI.
 ///
-/// The Swift half is Sources/Samples/Interop/RatingBar.swift; the act aimed at a bar, `flash`, is registered at the
+/// The Swift half is Sources/Samples/Interop/RatingBar.swift; the act on a bar, `flash`, is registered at the
 /// end of this file beside the control it flashes.
 @MainActor
 final class RatingBarWidget: GTKControl {
@@ -102,7 +102,7 @@ final class RatingBarWidget: GTKControl {
 
 // listing: InteropActsSample.GTK.swift
 extension RatingBarWidget {
-    /// Adds the bar for `RatingBarContract`, and the act aimed at one bar. Said once, before the application runs.
+    /// Adds the bar for `RatingBarContract`, and the act on one bar. Said once, before the application runs.
     @MainActor
     static func register() {
         // listing: end
@@ -127,7 +127,7 @@ extension RatingBarWidget {
 
         // listing: InteropActsSample.GTK.swift
         // listing: gtk.md.acts
-        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         // The performer is handed that control, and flash() dims it and brings it back with libadwaita's animation.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarWidget.self) { bar in
             bar.flash()

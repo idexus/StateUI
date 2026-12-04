@@ -48,7 +48,7 @@ private struct SlidingApplication: Application {
     var body: some Scene { WindowGroup { Sliding() } }
 }
 
-/// A presentation change on the host's side: what its render starts under the view it aims at is what it waits
+/// A presentation change on the host's side: what its render starts under the view it is made at is what it waits
 /// for, and each of its two answers is said once.
 @MainActor
 final class PresentationChangesTests: XCTestCase {
@@ -128,9 +128,9 @@ final class PresentationChangesTests: XCTestCase {
                 in: ArrangementMotion(law: law, lanes: .all, joins: true), room: nil)
         }
 
-        /// A change aimed at the panel - or at a view that stands nowhere - whose render `apply` applies.
-        func change(aimedAt name: String = "panel", applying apply: () -> Void) -> PresentationChange {
-            let change = Renderer.shared.change(aimedAt: [.named("root"), .named(name)])
+        /// A change at the panel - or at a view that stands nowhere - whose render `apply` applies.
+        func change(at name: String = "panel", applying apply: () -> Void) -> PresentationChange {
+            let change = Renderer.shared.change(at: [.named("root"), .named(name)])
             tree.changes.begin(Renderer.shared.takeChanges(), in: tree)
             apply()
             tree.changes.close()
@@ -436,7 +436,7 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertEqual(change.answered.settled, .settled)
     }
 
-    /// A CHANGE THAT STARTED NOTHING IS SETTLED AT ONCE, AND ONE AIMED AT NOTHING SHOWN IS NOT PRESENTED.
+    /// A CHANGE THAT STARTED NOTHING IS SETTLED AT ONCE, AND ONE AT NOTHING SHOWN IS NOT PRESENTED.
     func testAChangeThatStartedNothingIsSettledAtOnce() {
         let bench = Bench()
 
@@ -444,7 +444,7 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertEqual(still.answered.applied, .applied)
         XCTAssertEqual(still.answered.settled, .settled, "what moved was not under its view")
 
-        let nowhere = bench.change(aimedAt: "absent") { bench.show(panel: 0, over: 200, beside: nil) }
+        let nowhere = bench.change(at: "absent") { bench.show(panel: 0, over: 200, beside: nil) }
         XCTAssertEqual(nowhere.answered.applied, .notPresented)
         XCTAssertEqual(nowhere.answered.settled, .notPresented)
     }

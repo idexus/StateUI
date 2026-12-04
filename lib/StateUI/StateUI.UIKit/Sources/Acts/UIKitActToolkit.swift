@@ -152,7 +152,7 @@ final class UIKitActToolkit: ActToolkit {
         let core = CoreLink()
         let element: MountedElement
         do {
-            element = try runtime.runtime.tree.aimed(call)
+            element = try runtime.runtime.tree.element(for: call)
         } catch {
             core.fail(call, error.reason, log: { UIKitRuntime.log.error($0) })
             return true

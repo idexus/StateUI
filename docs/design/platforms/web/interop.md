@@ -25,7 +25,7 @@ devices.
 ## Acts and events
 
 The application's acts are the host layer's to perform (`RegisteredActs`): one
-of its own, and one aimed at its control, handed the control the host made
+of its own, and one on its control, handed the control the host made
 for the element. Its events go to the core as every host raises them. What
 only the page's JavaScript reaches, the application's scripts reach: the
 page sets up one object for them, `StateUI`, before any of them runs - its

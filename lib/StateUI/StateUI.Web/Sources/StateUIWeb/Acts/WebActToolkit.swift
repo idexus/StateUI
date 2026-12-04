@@ -138,7 +138,7 @@ final class WebActToolkit: ActToolkit {
         let core = runtime.runtime.core
         let elsewhere = "the page cannot reach into a document of another site"
         do {
-            let element = try runtime.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.element(for: call)
             switch (call.act, (element.native as? WebElement)?.view) {
             case (.scrollTo, let items as WebItemsView):
                 items.scroll(

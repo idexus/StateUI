@@ -50,7 +50,7 @@ final class RatingBarView: AndroidControl {
 
 // listing: InteropActsSample.Android.swift
 extension RatingBarView {
-    /// Adds the bar for `RatingBarContract`, and the act aimed at it. Said once, as the library loads.
+    /// Adds the bar for `RatingBarContract`, and the act on it. Said once, as the library loads.
     @MainActor
     static func register() {
         // listing: android.md.applies
@@ -71,7 +71,7 @@ extension RatingBarView {
         // listing: end
 
         // listing: android.md.acts
-        // An act aimed at a control is its control's: the place its handle sent is turned back into the control
+        // An act on a control is its control's: the place its handle sent is turned back into the control
         // this host made, and the performer is handed that control.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
             // The Java view fades itself, with its own animate().

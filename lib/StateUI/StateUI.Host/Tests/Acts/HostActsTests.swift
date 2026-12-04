@@ -53,13 +53,13 @@ final class HostActsTests: XCTestCase {
         }
     }
 
-    /// An aimed act is handed the control the host finds for the element named; an element the host shows
+    /// An act on a control is handed the control the host finds for the element named; an element the host shows
     /// otherwise, or one not on screen, fails with why, and an act nobody registered is not performed.
-    func testAnAimedActIsHandedItsElementsControl() async throws {
+    func testAnActOnAControlIsHandedItsElementsControl() async throws {
         let acts = RegisteredActs<String>()
         acts.add(InteropWheelContract.shake, control: { view in view == "wheel" ? 7 : nil }) { control in "shook \(control)" }
-        guard case .aimed(let perform)? = acts.performers[InteropWheelContract.shake.token] else {
-            return XCTFail("the act is not aimed")
+        guard case .element(let perform)? = acts.performers[InteropWheelContract.shake.token] else {
+            return XCTFail("the act is not on an element")
         }
         let shaken = try await perform("wheel", [])
         XCTAssertEqual(shaken, [.string("shook 7")])
@@ -81,9 +81,9 @@ final class HostActsTests: XCTestCase {
         XCTAssertFalse(acts.perform(unknown, in: runtime.tree, core: runtime.core, view: { _ in nil }, log: { _ in }))
     }
 
-    /// An aimed act queued before its control left the tree holds nothing of the control meanwhile and, beginning,
+    /// An act on a control queued before its control left the tree holds nothing of the control meanwhile and, beginning,
     /// fails with that rather than reach it; one whose control stands as it begins is handed the control.
-    func testAQueuedAimedActBeginsOnlyWhereItsControlStillStands() async throws {
+    func testAQueuedActOnAControlBeginsOnlyWhereItsControlStillStands() async throws {
         let runtime = HostRuntime.still()
         runtime.tree.apply(HostPatch(id: .named("wheel"), type: .stack), complete: true)
         let acts = RegisteredActs<Wheel>()
@@ -145,7 +145,7 @@ final class HostActsTests: XCTestCase {
     }
 }
 
-/// A control an aimed act is handed, counted as it goes.
+/// A control an act on it is handed, counted as it goes.
 @MainActor private final class Wheel {}
 
 /// What a log wrote.
@@ -162,7 +162,7 @@ private enum InteropTestActs: ApplicationTier {
     static let members: [any ContractMember] = [greet]
 }
 
-/// A control of an application's own, with the act aimed at it.
+/// A control of an application's own, with the act on it.
 private enum InteropWheelContract: ElementContract {
     static let nodeType: NodeType = "Interop.Wheel"
 

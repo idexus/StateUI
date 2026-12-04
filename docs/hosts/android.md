@@ -245,7 +245,7 @@ should its web process die. The head registers nothing for it.
 ### An act
 
 `StateUIActs.add` registers a function the application calls by its act, and
-`StateUIActs.add(_:on:_:)` one aimed at the application's own element, handed
+`StateUIActs.add(_:on:_:)` one on the application's own element, handed
 that element's control:
 
 ```swift listing android.md.acts
@@ -255,7 +255,7 @@ StateUIActs.add(GalleryContract.log) { line in
 }
 
 // Platforms/Android/Swift/Host/RatingBarView.swift
-// An act aimed at a control is its control's: the place its handle sent is turned back into the control
+// An act on a control is its control's: the place its handle sent is turned back into the control
 // this host made, and the performer is handed that control.
 StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
     // The Java view fades itself, with its own animate().

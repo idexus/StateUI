@@ -106,6 +106,6 @@ extension Control where Target: ViewProperties {
         update()
         let written = board.recording ?? []
         board.recording = outer?.union(written)
-        return Renderer.shared.change(aimedAt: place, writing: written)
+        return Renderer.shared.change(at: place, writing: written)
     }
 }

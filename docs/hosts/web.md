@@ -278,7 +278,7 @@ bare of its markers and layers, to the next one.
 ### Acts and events
 
 An act of the application's own is performed with `StateUIActs.add`, and an
-act aimed at one of its controls with `StateUIActs.add(_:on:_:)`, which hands
+act on one of its controls with `StateUIActs.add(_:on:_:)`, which hands
 the performer that control. An event of the application's own is declared
 with `StateUIEvents.declares` and raised with `StateUIEvents.raise`; every
 `HostEvents.on` subscription hears it.

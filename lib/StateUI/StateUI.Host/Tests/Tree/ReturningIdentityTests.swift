@@ -68,7 +68,7 @@ final class ReturningIdentityTests: XCTestCase {
         for call in runtime.core.takeActCalls() {
             XCTAssertEqual(call.act, .focus)
             do {
-                focused = try runtime.tree.aimed(call)
+                focused = try runtime.tree.element(for: call)
                 runtime.core.reply(call, [.bool(true)])
             } catch {
                 runtime.core.fail(call, error.reason, log: { _ in })

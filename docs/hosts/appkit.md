@@ -140,7 +140,7 @@ extension TrafficLightView {
 ```
 
 Everything about the control - the view, what it reports, what it takes and
-the acts aimed at it - is then read in one place, and the application's list
+the acts on it - is then read in one place, and the application's list
 of its controls is only a list:
 
 ```swift listing appkit.md.controls
@@ -279,13 +279,13 @@ StateUIActs.add(GalleryContract.batteryLevel) {
 }
 ```
 
-An act AIMED at one of the application's own elements takes the view instead:
+An act ON one of the application's own elements takes the view instead:
 its handle puts the element's place in argument 0, and this host turns it back
 into the view its registration made.
 
-```swift listing appkit.md.aimedAct
+```swift listing appkit.md.controlAct
 // Platforms/AppKit/Host/RatingBarView.swift
-// Aimed at one bar: the place its handle sent is turned back into the
+// An act on one bar: the place its handle sent is turned back into the
 // view this host made, and the performer is handed that view.
 StateUIActs.add(RatingBarContract.flash, on: RatingBarView.self) { bar in
     bar.flash()

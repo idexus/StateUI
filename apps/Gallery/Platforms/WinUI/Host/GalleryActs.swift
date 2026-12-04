@@ -11,7 +11,7 @@ import WinSDK
 /// The gallery's own acts, as this host answers them.
 ///
 /// `GalleryContract` declares each name with what it takes and answers - see
-/// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act aimed at a control
+/// Sources/Samples/Interop/GalleryContract.swift - and this is the half that performs them. An act on a control
 /// is its control's, registered beside it: `RatingBarControl.register()` performs `flash`. `GalleryContract.nobody` is
 /// registered nowhere on purpose: the "Calling WinUI" sample calls it to show what a missing registration does.
 enum GalleryActs {

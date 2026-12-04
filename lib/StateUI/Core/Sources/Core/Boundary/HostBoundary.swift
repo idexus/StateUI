@@ -338,7 +338,7 @@
     ///
     /// - Parameters:
     ///   - completion: The change's `applied` waiter.
-    ///   - application: Whether anything shows the aimed view.
+    ///   - application: Whether anything shows the act's view.
     /// - Returns: Whether a continuation still waited under that id.
     @discardableResult
     public static func answer(_ completion: Int, applied application: PresentationDelivery) -> Bool {

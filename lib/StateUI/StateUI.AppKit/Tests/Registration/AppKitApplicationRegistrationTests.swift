@@ -98,7 +98,7 @@ private struct Pulling: View {
 
 /// An element of the APPLICATION'S OWN, realized on this host by a view of the
 /// application's own: made by its registration, taking the members its
-/// contract declares, raising its events, and answering an act aimed at it.
+/// contract declares, raising its events, and answering an act on it.
 @MainActor
 final class AppKitApplicationRegistrationTests: XCTestCase {
     /// Registers the lamp - a registry keeps what it is told, so each test's
@@ -166,10 +166,10 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
         XCTAssertEqual(said(host), "pulled 1")
     }
 
-    /// An act AIMED at the application's own element is handed that element's
+    /// An act ON the application's own element is handed that element's
     /// view - the place its handle sent, turned back into what is on screen.
     @MainActor
-    func testAnAimedActIsHandedTheApplicationsOwnView() throws {
+    func testAnActOnAControlIsHandedTheApplicationsOwnView() throws {
         registerLamp()
 
         let host = AppKitRuntime.running { Pulling() }
@@ -182,7 +182,7 @@ final class AppKitApplicationRegistrationTests: XCTestCase {
         settle(host) { said(host) != "-" }
 
         XCTAssertEqual(said(host), "flashed")
-        XCTAssertEqual(lamp.flashes, 1, "the performer was handed the aimed view itself")
+        XCTAssertEqual(lamp.flashes, 1, "the performer was handed the view itself")
     }
 
     /// The application's own element is NOT part of what this host declares:

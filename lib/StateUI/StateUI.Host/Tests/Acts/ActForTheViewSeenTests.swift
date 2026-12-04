@@ -30,7 +30,7 @@ final class ActForTheViewSeenTests: XCTestCase {
             if registered?(call) == true { return }
             guard call.act == .focus else { return }
             do {
-                reached.append(try runtime.tree.aimed(call))
+                reached.append(try runtime.tree.element(for: call))
                 runtime.core.reply(call, [.bool(true)])
             } catch {
                 refused.append(error.reason)
@@ -161,17 +161,17 @@ final class ActForTheViewSeenTests: XCTestCase {
             HostActCall(act: .focus, arguments: [place], completion: nil, seen: seen)
         }
 
-        XCTAssertTrue(try runtime.tree.aimed(call(seen: made)) === field, "the message that made it is seen")
-        XCTAssertTrue(try runtime.tree.aimed(call(seen: made &+ 3)) === field, "and so is every later one")
-        XCTAssertTrue(try runtime.tree.aimed(call(seen: nil)) === field, "an act no handle sent names a place alone")
-        XCTAssertThrowsError(try runtime.tree.aimed(call(seen: made &- 1)), "its caller saw the tree before it")
+        XCTAssertTrue(try runtime.tree.element(for: call(seen: made)) === field, "the message that made it is seen")
+        XCTAssertTrue(try runtime.tree.element(for: call(seen: made &+ 3)) === field, "and so is every later one")
+        XCTAssertTrue(try runtime.tree.element(for: call(seen: nil)) === field, "an act no handle sent names a place alone")
+        XCTAssertThrowsError(try runtime.tree.element(for: call(seen: made &- 1)), "its caller saw the tree before it")
 
         let whole = runtime.core.render(baseline: 0)
         XCTAssertTrue(whole.complete)
         runtime.intake.take(whole.root, generation: whole.generation) { runtime.tree.apply($0, complete: true) }
 
         XCTAssertTrue(runtime.tree.root?.first(id: .named("editor")) === field, "a whole message makes no view anew")
-        XCTAssertTrue(try runtime.tree.aimed(call(seen: made)) === field)
+        XCTAssertTrue(try runtime.tree.element(for: call(seen: made)) === field)
     }
 
     /// An application's own control's act, registered on the host: a view made again before the act is received
@@ -236,7 +236,7 @@ final class ActForTheViewSeenTests: XCTestCase {
         toolkit.registered = { call in
             guard call.act == .presentationSample else { return false }
             do {
-                let sample = try XCTUnwrap(try runtime.tree.aimed(call).presentationSample)
+                let sample = try XCTUnwrap(try runtime.tree.element(for: call).presentationSample)
                 runtime.core.reply(call, [sample.memberValue])
             } catch {
                 runtime.core.fail(call, "\(error)", log: { _ in })

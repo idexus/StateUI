@@ -25,7 +25,7 @@ such a child has no widget of its own.
 An act the application registers is performed where no act of the library's
 answers the call, by the host layer's rule ([an application's own
 acts](../../host/runtime.md#an-applications-own-acts)): an act of its own is handed the values its contract
-declares, and an act aimed at one of its elements is handed that element's
+declares, and an act on one of its elements is handed that element's
 control, the place its handle sent turned back into what is on screen. A performer
 may await - a GTK call that answers through a callback - so it runs as a task
 on the main actor and the call is answered once it returns. What a performer

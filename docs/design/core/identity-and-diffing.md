@@ -693,7 +693,7 @@ the element is described, [pins follow the tree](acts.md#pins-follow-the-tree)).
 A key is distinct among siblings alone, so two views named alike under two
 parents are two places, each handle reaching its own; the act sends the keys
 as its first argument and the host walks them from its root
-(`MountedTree.aimed`). The content a composed view unwraps to may carry a
+(`MountedTree.element(for:)`). The content a composed view unwraps to may carry a
 handle of its own on its root, which is the same element and one more pin.
 A reading asked for with `.samples` is held by the element and keyed by its
 target, so a view described again replaces its own reading.

@@ -16,7 +16,7 @@ import AppKit
 ///
 /// The performers live here rather than on the performer itself because an
 /// application registers them before any runtime exists, and the runtime is
-/// what turns an aimed act's identity back into a view.
+/// what turns the identity an act on a control carries back into a view.
 @MainActor
 enum AppKitInterop {
     /// The application's acts, performed where no act of the library's answers the call (`RegisteredActs`).
@@ -58,7 +58,7 @@ public enum StateUIActs {
         AppKitInterop.acts.add(act, perform)
     }
 
-    /// Performs an act AIMED at one of the application's own elements, when
+    /// Performs an act ON one of the application's own elements, when
     /// the application calls it through the element's handle.
     ///
     /// The handle puts where the element stands in argument 0 and this host

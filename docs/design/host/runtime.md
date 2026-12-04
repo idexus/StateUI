@@ -1162,9 +1162,9 @@ destroyed ([a page that leaves the tree](pages.md#a-page-that-leaves-the-tree)).
 An act the application calls is answered on every host the same way: with
 a reply carrying its values, or a failure carrying the reason - a caller
 waiting on it throws that, and one nobody waits on goes to the host's log - so
-no caller waits on an act nobody performs. An act aimed at a view names it by
+no caller waits on an act nobody performs. An act on a view names it by
 its first argument, the element's own id or its number; one naming none, or
-none on screen, fails with that reason (`MountedTree.aimed`). One performer
+none on screen, fails with that reason (`MountedTree.element(for:)`). One performer
 does this for every host (`HostActPerformer`): it reads each act, keeps the
 questions in line, answers and fails; a host gives it its toolkit's part
 (`ActToolkit`) - its name and its log, the clock and the zones, a question
@@ -1176,7 +1176,7 @@ the application registered - and nothing more.
 
 An act sent through a handle says the generation of the last render its caller had seen (`HostActCall.seen`). A
 turn renders before it performs its acts, so between the call and the act a message may make another view in the
-same place - another kind of view under the same name, a branch flipped. `MountedTree.aimed` finds the element
+same place - another kind of view under the same name, a branch flipped. `MountedTree.element(for:)` finds the element
 the act names and refuses it where a later message made it: the caller saw the view before. The call fails with
 that reason, and the next call through the handle the new view wears reaches it. A view the render only changed -
 enabled, given other words - is the view the caller saw, and takes the act. A view that left is no longer among
@@ -1190,18 +1190,18 @@ application's own act is handed its control as it begins, the element found agai
 ## An application's own acts
 
 An act the application performs itself on its host - one no control stands
-behind, or one aimed at an element of its own - is registered by its member
+behind, or one on an element of its own - is registered by its member
 and performed the same way on every host (`RegisteredActs`): handed the values
-its contract declares, an aimed one also the control of the element its first
-argument names, and answered once it returns, or failed with why - a call
+its contract declares, one on an element also the control of the element its
+first argument names, and answered once it returns, or failed with why - a call
 carrying other values than its act declares, an element the host shows
-otherwise, or what the performer threw. An aimed act finds its element as
+otherwise, or what the performer threw. An act on an element finds it as
 the call arrives, so one naming nothing fails at once, and is handed its
 control as it begins - the element found again by its number, the control
 read then - so the queue holds no control meanwhile, and an element that left
 in between, or stands replaced, fails the act rather than reach a control the
 tree dropped. What a host adds is its toolkit's: the control it hands an
-aimed act.
+act on an element.
 
 ## Questions for the user
 

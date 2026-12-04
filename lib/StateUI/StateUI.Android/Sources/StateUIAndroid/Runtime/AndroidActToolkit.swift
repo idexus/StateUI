@@ -224,7 +224,7 @@ final class AndroidActToolkit: ActToolkit {
         guard [.goBack, .goForward, .reload, .evaluateJavaScript, .scrollTo].contains(call.act) else { return false }
         let element: MountedElement
         do {
-            element = try tree().aimed(call)
+            element = try tree().element(for: call)
         } catch {
             core.fail(call, error.reason, log: { AndroidRuntime.log.error($0) })
             return true

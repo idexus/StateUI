@@ -1311,7 +1311,7 @@ final class CatalogTests: XCTestCase {
     /// as a value of the route.
     ///
     /// Through a DIFFER and with the animation answered, because a card dips
-    /// before it navigates: the handle it aims at is filled while the tree is
+    /// before it navigates: the handle it acts through is filled while the tree is
     /// rendered, and the push is what happens after the dip.
     func testACardPushesTheSampleItNames() async throws {
         let place = Place()

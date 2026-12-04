@@ -35,7 +35,7 @@
     /// reports - rather than one registration.
     public var shared: DeclaredElement
 
-    /// The acts this host performs, whichever element they are aimed at; each reaches
+    /// The acts this host performs, whichever element they are on; each reaches
     /// whatever wears the contract declaring it.
     public var acts: Set<String>
 

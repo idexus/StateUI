@@ -8,7 +8,7 @@ import StateUIWeb
 /// Stars in a row, as many lit as the rating: the gallery's own element, `<gallery-rating-bar>` of
 /// Page/rating-bar.js, which knows nothing of StateUI.
 ///
-/// The Swift half is Sources/Samples/Interop/RatingBar.swift; the act aimed at a bar, `flash`, is registered at the
+/// The Swift half is Sources/Samples/Interop/RatingBar.swift; the act on a bar, `flash`, is registered at the
 /// end of this file.
 @MainActor
 final class RatingBarElement: WebControl {
@@ -40,7 +40,7 @@ final class RatingBarElement: WebControl {
 // MARK: - Registration
 
 extension RatingBarElement {
-    /// Adds the bar for `RatingBarContract`, and the act aimed at one bar. Said once, before the application runs.
+    /// Adds the bar for `RatingBarContract`, and the act on one bar. Said once, before the application runs.
     static func register() {
         // listing: web.md.applies
         StateUIControls.add(RatingBarContract.self, create: { reports -> RatingBarElement in
@@ -62,7 +62,7 @@ extension RatingBarElement {
         // listing: end
 
         // listing: InteropActsSample.Web.swift
-        // Aimed at one bar: the place its handle sent is turned back into the control this host made.
+        // An act on one bar: the place its handle sent is turned back into the control this host made.
         StateUIActs.add(RatingBarContract.flash, on: RatingBarElement.self) { bar in
             bar.flash()
         }

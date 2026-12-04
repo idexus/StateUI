@@ -151,7 +151,7 @@ final class GTKActToolkit: ActToolkit {
         guard call.act == .scrollTo else { return false }
         let core = runtime.runtime.core
         do {
-            let element = try runtime.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.element(for: call)
             guard let items = (element.native as? GTKElement)?.view as? GTKItemsView else {
                 core.fail(call, "scrollTo is an act of an ItemsView", log: log)
                 return true
@@ -166,7 +166,7 @@ final class GTKActToolkit: ActToolkit {
         return true
     }
 
-    /// An act the application registered: its own, or one aimed at its own element.
+    /// An act the application registered: its own, or one on its own element.
     func performRegistered(_ call: HostActCall) -> Bool {
         GTKInterop.acts.perform(
             call, in: runtime.runtime.tree, core: runtime.runtime.core, view: { ($0.native as? GTKElement)?.view },

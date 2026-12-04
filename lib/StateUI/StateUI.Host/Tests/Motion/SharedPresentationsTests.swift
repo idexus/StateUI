@@ -5,7 +5,7 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// Whether the board below shows its detail, else its deck; the board's scope, which changes are aimed at.
+/// Whether the board below shows its detail, else its deck; the board's scope, which changes are made at.
 @MainActor private let detailShown = State(wrappedValue: false)
 @MainActor private let cardBoardScope = Control<Stack>()
 
@@ -757,7 +757,7 @@ final class SharedPresentationsTests: XCTestCase {
         let twice = Bench()
         listed(twice, thumbnails: [Bench.keyed("thumbnail", 5), Bench.keyed("other", 5)])
         twice.stands("other", at: Point(x: 100, y: 60), size: Size(width: 40, height: 40))
-        let change = Renderer.shared.change(aimedAt: [.named("root")])
+        let change = Renderer.shared.change(at: [.named("root")])
         twice.tree.changes.begin(Renderer.shared.takeChanges(), in: twice.tree)
         paged(twice)
         twice.tree.changes.close()
@@ -838,7 +838,7 @@ final class SharedPresentationsTests: XCTestCase {
         let across = Bench()
         across.show([page("list", [Bench.keyed("thumbnail", 5)])], complete: true)
         across.stands("thumbnail", at: Point(x: 50, y: 60), size: Size(width: 40, height: 40))
-        let change = Renderer.shared.change(aimedAt: [.named("root")])
+        let change = Renderer.shared.change(at: [.named("root")])
         across.tree.changes.begin(Renderer.shared.takeChanges(), in: across.tree)
         across.show([page("shown", [Bench.keyed("detail", 5)])])
         across.stands("shown", at: Point(x: 10, y: 120), size: Size(width: 300, height: 200))

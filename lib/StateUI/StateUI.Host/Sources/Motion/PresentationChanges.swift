@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 
 /// The presentation changes a tree's renders carry. Each watches the movements its patch started under the view
-/// it aims at - as the patch is applied, and in the layout pass that places what the patch said - answers that
+/// it is made at - as the patch is applied, and in the layout pass that places what the patch said - answers that
 /// it was applied, and answers how they ended once the last has.
 /// Design: docs/design/host/motion.md#a-change-and-what-it-started
 @_spi(Host) @MainActor public final class PresentationChanges {
@@ -97,7 +97,7 @@
     /// Whether a change waits for a layout pass: the frames go on for it.
     public var wantsFrames: Bool { waiting.contains { $0.framesLeft > 0 } }
 
-    /// A render brings `changes`, before its patch is applied to `tree`: each opens on the view it aims at, and
+    /// A render brings `changes`, before its patch is applied to `tree`: each opens on the view it is made at, and
     /// one nothing shows is answered at once.
     public func begin(_ changes: [HostPresentationChange], in tree: MountedTree) {
         for change in changes {

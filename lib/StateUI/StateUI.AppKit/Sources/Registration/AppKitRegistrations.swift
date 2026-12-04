@@ -46,7 +46,7 @@ enum AppKitRegistrations {
             && $0.member == BackgroundElementContract.background.token.key }
         .map(\.element))
 
-    /// The acts this host performs, whichever element each is aimed at: every host's (`HostActs.performed`), the files
+    /// The acts this host performs, whichever element each is on: every host's (`HostActs.performed`), the files
     /// (`HostActs.files`), the requests (`HostActs.network`) and its own elements' acts. The host layer's performer
     /// (`HostActPerformer`) answers exactly these and the application's own; every other act it refuses by name.
     static let acts: [any ContractMember] =

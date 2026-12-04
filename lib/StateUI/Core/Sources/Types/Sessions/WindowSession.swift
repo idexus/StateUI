@@ -130,7 +130,7 @@ public final class WindowSession {
         try scene.closeWindow(key: key)
     }
 
-    /// The window as an act aimed at it names it: its scene's key and its own - both empty for a session of no
+    /// The window as an act on it names it: its scene's key and its own - both empty for a session of no
     /// scene, whose acts ask in the window the user is in.
     ///
     /// - Throws: `WindowError.noScene` for a window whose scene ended - whether its record still stands or is

@@ -203,7 +203,7 @@ final class WinUIActToolkit: ActToolkit {
         guard call.act == .scrollTo else { return false }
         let core = runtime.runtime.core
         do {
-            let element = try runtime.runtime.tree.aimed(call)
+            let element = try runtime.runtime.tree.element(for: call)
             guard let items = (element.native as? WinUIElement)?.view as? WinUIItemsView else {
                 core.fail(call, "scrollTo is an act of an ItemsView", log: { WinUIRuntime.log.error($0) })
                 return true
@@ -218,7 +218,7 @@ final class WinUIActToolkit: ActToolkit {
         return true
     }
 
-    /// An act the application registered: its own, or one aimed at its own element.
+    /// An act the application registered: its own, or one on its own element.
     func performRegistered(_ call: HostActCall) -> Bool {
         WinUIInterop.acts.perform(
             call, in: runtime.runtime.tree, core: runtime.runtime.core, view: { ($0.native as? WinUIElement)?.view },

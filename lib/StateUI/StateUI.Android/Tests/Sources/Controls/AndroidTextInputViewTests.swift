@@ -214,7 +214,7 @@ final class AndroidTextInputViewTests: XCTestCase {
                 NavigationStack(path.projectedValue) {
                     TextField(State(wrappedValue: "").projectedValue).onSubmitted { path.wrappedValue = [1] }
                 } destination: { _ in
-                    AimedFieldPage()
+                    FieldWithHandlePage()
                 }
             }
             defer {
@@ -438,7 +438,7 @@ final class AndroidTextInputViewTests: XCTestCase {
 }
 
 /// A page whose field takes the focus each time the page appears, over a button.
-private struct AimedFieldPage: View {
+private struct FieldWithHandlePage: View {
     @State private var field = Control<TextField>()
 
     var body: some View {

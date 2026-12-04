@@ -211,9 +211,9 @@ final class UIKitInteropTests: XCTestCase {
         XCTAssertEqual(said(host), "pulled 1")
     }
 
-    /// An act aimed at the application's own element is handed that element's view.
+    /// An act on the application's own element is handed that element's view.
     @MainActor
-    func testAnAimedActIsHandedTheApplicationsOwnView() throws {
+    func testAnActOnAControlIsHandedTheApplicationsOwnView() throws {
         let host = running()
         defer { host.finish() }
         let lamp = try XCTUnwrap(host.views(LampView.self).first)

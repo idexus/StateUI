@@ -564,8 +564,8 @@ natively (`standingValue`).
 on every host.
 
 - **`CoreLink.reply`**, **`CoreLink.fail`**, **`ActFailure`** and
-  **`MountedTree.aimed`** answer an act with its values or fail it with a
-  reason, so no caller waits on an act nobody performs; an act aimed at a view
+  **`MountedTree.element(for:)`** answer an act with its values or fail it with a
+  reason, so no caller waits on an act nobody performs; an act on a view
   names it by its first argument. ([Acts](../design/host/runtime.md#acts))
 - **`HostActs`** lists the acts every host performs itself (`performed`): the
   focus, the questions for the user, a word to a screen reader, the day, the
@@ -585,8 +585,8 @@ on every host.
   certificates, proxy and cookies, answering on the UI thread.
   ([Requests](../design/core/acts.md#requests))
 - **`RegisteredActs`** performs the acts an application registers on its host,
-  each handed the values its contract declares, an aimed one also the control
-  of the element it names.
+  each handed the values its contract declares, one on an element also the
+  control of the element it names.
   ([An application's own acts](../design/host/runtime.md#an-applications-own-acts))
 
 The host performs an act in its toolkit's terms in `RuntimeToolkit.perform`,
