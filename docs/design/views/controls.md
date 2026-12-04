@@ -176,6 +176,16 @@ matches in call to initializer", and a plain `[Span]` "reference to generic
 type 'Span' requires arguments". The node in the patch is `TextSpan` all the same,
 the vocabulary's name for a run.
 
+A run is a type of its own rather than a `Text` because it is no view: it has
+no line, no place, no id and nothing assistive technology meets, so the
+compiler refuses on a run what no host could honor - a line's height, a
+margin, a gesture, a name for automation. What it offers is what each host
+draws over a run's letters. Words from a state, `TextSpan($status)`, are read
+as the run is described (`readsWhenDescribed`): the run is the state's reader,
+a write describes that run alone again, and the host receives the patch a
+rebuild changing the run's words sends - the text, its runs and the one run
+with its new words. No state is carried to the host on a run.
+
 ## Images
 
 An image's source is a file among the application's resources, a platform's

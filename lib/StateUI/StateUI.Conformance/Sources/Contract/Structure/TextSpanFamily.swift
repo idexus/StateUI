@@ -51,6 +51,51 @@
                 try s.settle { try s.held(TextElementContract.text, on: label) == "let y" }
                 s.expect(try s.held(TextElementContract.text, on: label), "let y")
             },
+            ConformanceCase("oneOfTwoAlikeRunsChangesAndLeaves", proves: [
+                VerdictSubject(TextSpanContract.self),
+            ], needs: [
+                VerdictSubject(TextElementContract.text, on: "TextSpan"),
+                VerdictSubject(FontElementContract.fontWeight, on: "TextSpan"),
+                VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            ]) { s in
+                let second = State(wrappedValue: "📌")
+                let shows = State(wrappedValue: true)
+                s.start {
+                    VStack {
+                        Text().spans {
+                            TextSpan("📌").fontWeight(.regular)
+                            if shows.wrappedValue {
+                                TextSpan(second.projectedValue).fontWeight(.bold)
+                            }
+                            TextSpan("!").fontWeight(.regular)
+                        }.id("label")
+                        Button("Change").onClicked { second.wrappedValue = "e\u{301}📌" }.id("change")
+                        Button("Remove").onClicked { shows.wrappedValue = false }.id("remove")
+                    }
+                }
+                let label = try s.element("label")
+                // Each run's words and weight, read over the letters the host stands it on.
+                let runs = {
+                    try s.elements(ofType: TextSpanContract.nodeType).map { run -> String in
+                        let words = try s.held(TextElementContract.text, on: run) ?? "?"
+                        let weight = try s.held(FontElementContract.fontWeight, on: run)
+                        return "\(words) \(weight == .bold ? "bold" : weight == .regular ? "regular" : "\(String(describing: weight))")"
+                    }
+                }
+
+                try s.settle { try s.held(TextElementContract.text, on: label) == "📌📌!" }
+                s.expect(try runs(), ["📌 regular", "📌 bold", "! regular"], "two alike runs, each its own look")
+
+                try s.perform(.activate, on: s.element("change"))
+                try s.settle { try s.held(TextElementContract.text, on: label) == "📌e\u{301}📌!" }
+                s.expect(try s.held(TextElementContract.text, on: label), "📌e\u{301}📌!", "the second run's words alone")
+                s.expect(try runs(), ["📌 regular", "e\u{301}📌 bold", "! regular"],
+                         "each look over its own letters, an emoji and a combining mark counted as the platform counts")
+
+                try s.perform(.activate, on: s.element("remove"))
+                try s.settle { try s.held(TextElementContract.text, on: label) == "📌!" }
+                s.expect(try runs(), ["📌 regular", "! regular"], "the run gone, the next over its own letters")
+            },
         ]
     }
 }

@@ -56,7 +56,7 @@ Shape 6
 BorderElement 17
 TextInput 10
 Application 16
-TextSpan 5
+TextSpan 6
 Separator 4
 Canvas 4
 Rectangle 6

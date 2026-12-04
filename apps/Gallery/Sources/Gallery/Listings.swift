@@ -14385,6 +14385,12 @@ enum Listings {
         // Sources/Samples/Text/TextSpanSample.swift
         @State private var highlighted = 1
 
+        /// The words of the pin line's second run, which the run reads itself.
+        @State private var second = "📌"
+
+        /// Whether the pin line shows its second run.
+        @State private var showsSecond = true
+
         /// The line one word of which is colored - the word the button moves.
         private let words = ["A", "Text", "has", "one", "TextColor"]
 
@@ -14430,6 +14436,26 @@ enum Listings {
 
                 Button("Move the highlight")
                     .onClicked { highlighted = (highlighted + 1) % words.count }
+
+                // Two runs of the same words, each its own look. The second
+                // reads its words from `second` itself, so changing them builds
+                // nothing here; `showsSecond` is read here, so the switch does.
+                Text()
+                    .spans {
+                        TextSpan("📌").textColor(Palette.brand)
+                        if showsSecond {
+                            TextSpan($second)
+                                .fontWeight(.bold)
+                                .textColor(Palette.accent)
+                        }
+                        TextSpan(" pinned")
+                    }
+                    .fontSize(17)
+
+                Button("Change the second run")
+                    .onClicked { second = second == "📌" ? "e\u{301}📌" : "📌" }
+
+                Switch("The second run", isOn: $showsSecond)
 
                 // A run takes what its label wears unless it says otherwise:
                 // no decorations and no letter spacing, said, stand against the

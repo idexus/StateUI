@@ -139,10 +139,22 @@ Text()
 
 A label's runs are written as statements, which a `TextSpanBuilder` collects.
 `TextSpan` is structural text content, not a `View`: it stands among a label's
-runs and nowhere else. It can carry text, font, decoration, line-height,
+runs and nowhere else. It can carry text, font, letter spacing, decoration,
 foreground, and run background properties, but it has no independent frame,
-margin, or gesture surface. Runs made from a list go in as an array, each
-matched by where it sits:
+margin, line height, or gesture surface, so none of those compiles on a run.
+A run's words may come from a state: the run reads it as it is shown, so a
+write changes that run's words and builds no view again:
+
+```swift
+@State var status = "Saved"
+
+Text().spans {
+    TextSpan("Status: ")
+    TextSpan($status).fontWeight(.semibold)
+}
+```
+
+Runs made from a list go in as an array, each matched by where it sits:
 
 ```swift
 struct Token {

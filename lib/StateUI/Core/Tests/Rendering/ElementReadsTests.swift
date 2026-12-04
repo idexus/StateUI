@@ -160,6 +160,17 @@ final class ElementReadsTests: XCTestCase {
                               write: { caption.wrappedValue = "Saved" })
     }
 
+    func testARunReadsItsWords() {
+        let second = State(wrappedValue: "x")
+        assertTheParentStands("TextSpan", root: { Handing(builds: $0) {
+                                  AnyView(Text().spans { TextSpan("let "); TextSpan(second.projectedValue) })
+                              } },
+                              write: { second.wrappedValue = "y" }) { patch in
+            XCTAssertEqual(patch.subtree.filter { $0.type == TextSpanContract.nodeType }
+                .map { $0.properties[TextElementContract.text.token] }, [.string("y")], "TextSpan: the run read the new words")
+        }
+    }
+
     func testAStackReadsItsPath() {
         let path = State(wrappedValue: [Int]())
         assertTheParentStands("NavigationStack", root: { Stack(builds: $0, path: path.projectedValue) },

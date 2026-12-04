@@ -106,6 +106,24 @@ public struct TextSpan: ModifiableElement, TextualElement, FontElement, LetterSp
         node.write(TextElementContract.text, text)
     }
 
+    /// A run showing the words of a state, read as the run is shown: a write
+    /// changes this run's words and builds no view again.
+    ///
+    ///     @State private var status = "Saved"
+    ///
+    ///     Text().spans {
+    ///         TextSpan("Status: ")
+    ///         TextSpan($status).fontWeight(.semibold)
+    ///     }
+    ///
+    /// - Parameter state: the state the words are read from.
+    public init(_ state: Binding<String>) {
+        node = Node(contract: TextSpanContract.self)
+        node.readsWhenDescribed(writing: TextElementContract.text.token) {
+            $0.write(TextElementContract.text, state.wrappedValue)
+        }
+    }
+
     /// What is drawn behind this run - a highlight over part of a line; a blur
     /// or glass behind a run shows its color.
     public func background(_ value: Material) -> Modified {

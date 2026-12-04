@@ -572,6 +572,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A run's words from a state.** `TextSpan($status)` shows the words a state holds: the run reads them as it is
+  shown, so a write changes that run's words alone and builds no view again. Runs whose words hold an emoji or a
+  combining mark keep each run's look over its own letters on every host.
+
 - **Editable workspace layout values.** `SplitLayout` describes typed regions,
   groups and tab openings. Applications can split groups, move tabs or branches,
   and close subtrees while preserving the identities of surviving openings.
