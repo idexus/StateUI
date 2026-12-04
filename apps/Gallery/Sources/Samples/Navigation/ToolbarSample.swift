@@ -181,6 +181,11 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     .role(.destructive)
                     .isEnabled(saved > 0)
                     .onClicked { saved = 0 }
+
+                // Words behind More: an entry nobody chooses.
+                Text("Saved \(saved) time(s)")
+                    .id("savedCount")
+                    .placement(at: .overflow)
             }
             // The bar at the page's foot, by the same rules: words nobody
             // chooses at its start, an action at its end - alone or in a group
@@ -189,11 +194,13 @@ struct ToolbarSample: SampleContent, ExampleContent {
             .toolbar(.bottom) {
                 if atFoot {
                     // Words nobody chooses: the count, built as `recent`
-                    // changes, and the words typed above, which the bar reads
-                    // from their state - typing builds nothing - semibold
-                    // where the bar is drawn in the application's look.
+                    // changes, its picture before it, and the words typed
+                    // above, which the bar reads from their state - typing
+                    // builds nothing - semibold where the bar is drawn in the
+                    // application's look.
                     Text(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
                         .id("foot.files")
+                        .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                         .placement(at: .start)
 
                     Text($footWords)
@@ -317,7 +324,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Save and Add are on the page's bar. Clear is a destructive item in the "
-                + "native overflow, enabled once something is saved.")
+                + "native overflow, enabled once something is saved; the count of saves stands there too, "
+                + "a `Text` nobody chooses.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
@@ -361,11 +369,11 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("The bar at the foot is `.toolbar(.bottom)`: a phone's bottom toolbar, a desktop's thin "
-                + "status bar. A `Text` there is words nobody chooses: one counts the recent files, the other "
-                + "shows what is typed in the field, read from its state without building the page again, "
-                + "semibold where the bar is the application's own and in the platform's look elsewhere. Its "
-                + "Save saves as the top one does: a click its own, its arrow a menu holding Save as, a "
-                + "submenu. Export stands in the bar's overflow, its menu a submenu there.")
+                + "status bar. A `Text` there is words nobody chooses: one counts the recent files beside its "
+                + "picture, the other shows what is typed in the field, read from its state without building "
+                + "the page again, semibold where the bar is the application's own and in the platform's look "
+                + "elsewhere. Its Save saves as the top one does: a click its own, its arrow a menu holding "
+                + "Save as, a submenu. Export stands in the bar's overflow, its menu a submenu there.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

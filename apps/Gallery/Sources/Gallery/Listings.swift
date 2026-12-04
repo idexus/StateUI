@@ -14786,6 +14786,11 @@ enum Listings {
                         .role(.destructive)
                         .isEnabled(saved > 0)
                         .onClicked { saved = 0 }
+
+                    // Words behind More: an entry nobody chooses.
+                    Text("Saved \(saved) time(s)")
+                        .id("savedCount")
+                        .placement(at: .overflow)
                 }
                 // The bar at the page's foot, by the same rules: words nobody
                 // chooses at its start, an action at its end - alone or in a group
@@ -14794,11 +14799,13 @@ enum Listings {
                 .toolbar(.bottom) {
                     if atFoot {
                         // Words nobody chooses: the count, built as `recent`
-                        // changes, and the words typed above, which the bar reads
-                        // from their state - typing builds nothing - semibold
-                        // where the bar is drawn in the application's look.
+                        // changes, its picture before it, and the words typed
+                        // above, which the bar reads from their state - typing
+                        // builds nothing - semibold where the bar is drawn in the
+                        // application's look.
                         Text(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
                             .id("foot.files")
+                            .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                             .placement(at: .start)
 
                         Text($footWords)

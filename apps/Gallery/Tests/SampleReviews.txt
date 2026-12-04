@@ -149,7 +149,7 @@ TextSpanSample.swift df0d8cbbd732c25b
 TickerSample.swift ecca16670e47a404
 TimePickerSample.swift d379ec1a41803822
 ToolbarLayersSample.swift 7e0688720fe6bcd5
-ToolbarSample.swift 26fdef8aea820d72
+ToolbarSample.swift a8b0cbfb490d50f4
 TooltipSample.swift 75b87b84ff2d3bb2
 TouchThroughSample.swift 2f49a42898ac5f63
 TransformSample.swift 42f89ce8b8c4c513
