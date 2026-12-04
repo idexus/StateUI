@@ -725,7 +725,9 @@ VStack { … }
 
 `.toolbar(.bottom) { }` stands its items on a bar at the page's foot - a
 phone's bottom toolbar, a desktop's thin status bar - by the same rules:
-groups, positions, order and the overflow. Words nobody chooses are a
+groups, positions, order and the overflow. A desktop's foot stands its buttons
+bare, each lit under the pointer and no group on a ground, whatever
+`barButtonStyle` says of the bar at the top; a phone's are its toolkit's. Words nobody chooses are a
 `Text`, on either bar; behind the overflow it is an entry nobody can choose.
 Given a picture before its words (`.icon`), a place (`.placement`) or
 `.hidesWithSidebar`, it is a `ToolbarLabel`, which only a bar takes. A bar's
