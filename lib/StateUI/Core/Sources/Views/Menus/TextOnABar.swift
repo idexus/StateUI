@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 extension Text {
-    /// The label this text is on a bar: its words - written, or its state's read as the bar is described - and who it
-    /// is, and nothing else written on it, which is said once.
+    /// `label`, a bar's fresh label, as this text is on the bar: its words - written, or its state's read as the bar
+    /// is described - and who it is, and nothing else written on it, which is said once.
     /// Design: docs/design/views/builders.md#a-text-on-a-bar
-    var barLabel: Node {
+    func barLabel(_ fresh: Node) -> Node {
         let words = TextElementContract.text.token
         if !node.saysOnlyWhoItIs(beside: [words]) { complain(Self.leftOutOfABar) }
-        var label = Node(contract: ToolbarLabelContract.self)
+        var label = fresh
         label.identity = node.identity
         if let carried = node.driven[words] {
             if let current = carried.current {

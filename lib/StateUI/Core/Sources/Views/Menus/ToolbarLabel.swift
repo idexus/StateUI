@@ -26,7 +26,7 @@ public struct ToolbarLabel: PlacedToolbarItem, PropertyContainer {
 
     /// The label `text` is on a bar: its words and who it is.
     @_spi(Host) public init(_ text: Text) {
-        node = text.barLabel
+        node = text.barLabel(Node(contract: ToolbarLabelContract.self))
     }
 
     /// The picture before its words, resolved from the application's image
