@@ -52,7 +52,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   is described as keeps its name, `SearchFieldContract`, and so does its page in the control dictionary.
   `SearchField` is gone. Whether a field hides its words and whether it shows the button that empties it are
   `TextFieldElementContract`'s members, which both kinds wear: `TextFieldContract.isPassword` is
-  `TextFieldElementContract.isPassword`, `.showsClearButton` likewise, and both reach a search field.
+  `TextFieldElementContract.isPassword`, and `.showsClearButton` likewise.
 
 - **The adaptive sidebar is a `SidebarView`.** Write
   `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside

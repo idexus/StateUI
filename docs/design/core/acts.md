@@ -262,9 +262,9 @@ on the handle of an element that takes the focus itself - the `FocusElement`
 tier, with `.isFocused` and the `.focused` control state - so a text or a stack,
 which never can, offers none. `focus()` is adaptive: it puts the focus in the
 control's own window, and whether that window comes to the front is the
-platform's, because a platform's focus call decides it - Windows' brings the
-window forward, AppKit's, UIKit's and GTK's do not - and no act of StateUI's
-moves a window behind the user's back. The focused control is
+platform's - on Windows it comes forward with the focus, on macOS, iPadOS and
+GNOME it stays where it stands - and no act of StateUI's moves a window of
+its own accord. The focused control is
 whichever one the user touched last, so the host asks its native focus system,
 and StateUI does not mirror that identity as state. The second form lets a Done
 button close a keyboard it did not open. On iOS a search field on the

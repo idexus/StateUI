@@ -6,8 +6,7 @@
 public protocol TextFieldProperties: PropertyContainer {}
 
 extension TextFieldProperties {
-    /// Whether what is typed is hidden behind the platform's secure-entry marks. A hidden field is the platform's
-    /// secure field whatever its kind; a search field is the search field again once its words show.
+    /// Whether what is typed is hidden behind the platform's secure-entry marks.
     public func isPassword(_ value: Bool) -> Modified {
         setValue(TextFieldElementContract.isPassword, value)
     }
