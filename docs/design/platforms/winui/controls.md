@@ -386,7 +386,9 @@ and lets the old control go. What every view hangs on its control - the
 user's input it listens for, its focus heard, whether it shows, how opaque
 and where drawn - comes off the old one and goes on the new, the keyboard the
 old one held goes to the new once WinUI has laid it out, and its element
-writes the new one every value it holds, as it does a control just made.
+writes the new one every value it holds, as it does a control just made. The
+view says the keyboard came or went only as that changes, so the control
+taking the keyboard in its place says nothing heard.
 
 A `PasswordBox` reports its words from `PasswordChanging`, raised inside the
 write as a text box's `TextChanging` is, and its Enter submits. It takes the
