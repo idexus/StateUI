@@ -10,13 +10,22 @@ import UIKit
 /// look as attributes, standing across and down its room within its padding as the tree says.
 /// Design: docs/design/platforms/uikit/controls.md#a-labels-words
 @MainActor
-final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable {
+final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable, UIKitAccessibilityAuthoring {
     /// What a reader's step performs, while the element says it is adjustable.
     var stepAction: ((AccessibilityAdjustment) -> Void)?
 
     override func accessibilityIncrement() { stepAction?(.increment) }
 
     override func accessibilityDecrement() { stepAction?(.decrement) }
+
+    /// What the tree says of it for VoiceOver; unsaid, whether it is met is UIKit's rule for a label as it stands
+    /// now - met while it shows words, which may come after it is made.
+    var authored = UIKitAuthoredAccessibility()
+
+    override var isAccessibilityElement: Bool {
+        get { authored.isElement ?? super.isAccessibilityElement }
+        set { super.isAccessibilityElement = newValue }
+    }
 
     var shown = UIKitLabelWords()
 

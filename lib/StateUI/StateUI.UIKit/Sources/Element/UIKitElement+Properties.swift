@@ -182,7 +182,8 @@ extension UIKitElement {
 
 extension UIView {
     /// The element's words for assistive technology, as VoiceOver reads a view's: what the tree no longer says
-    /// falls back to the view's own - whether it is met, as it `standing`. A view `holdingNoChildren` of the tree's -
+    /// falls back to the view's own - whether it is met, as it `standing`, or, for a view answering with what the
+    /// tree says, as UIKit answers for it now. A view `holdingNoChildren` of the tree's -
     /// a picker, a spinner - is one thing to the user, so hidden it hides the parts UIKit offers VoiceOver inside it.
     /// Design: docs/design/platforms/uikit/controls.md#accessibility
     func accessibility(_ description: AccessibilityDescription, holdingNoChildren: Bool, standing: Bool) {
@@ -196,16 +197,17 @@ extension UIView {
         }
         let hidesItsElements = description.presence == .hiddenWithContents
             || (description.presence == .hidden && holdingNoChildren)
-        let isElement = description.isElement(standing: standing)
         accessibilityElementsHidden = hidesItsElements
-        isAccessibilityElement = isElement
-        if let authoring = self as? UIKitAccessibilityAuthoring {
-            authoring.authored.label = description.label
-            authoring.authored.hint = description.hint
-            authoring.authored.isHeading = description.headingLevel > 0
-            authoring.authored.isElement = isElement
-            authoring.authored.hidesItsElements = hidesItsElements
+        // A view answering with what the tree says keeps UIKit's own answer untouched beneath it.
+        guard let authoring = self as? UIKitAccessibilityAuthoring else {
+            isAccessibilityElement = description.isElement(standing: standing)
+            return
         }
+        authoring.authored.label = description.label
+        authoring.authored.hint = description.hint
+        authoring.authored.isHeading = description.headingLevel > 0
+        authoring.authored.isElement = description.presence.map { $0 == .element }
+        authoring.authored.hidesItsElements = hidesItsElements
     }
 }
 

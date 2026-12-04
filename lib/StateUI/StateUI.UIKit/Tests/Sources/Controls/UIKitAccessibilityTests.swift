@@ -48,6 +48,73 @@ final class UIKitAccessibilityTests: XCTestCase {
         XCTAssertEqual(stacks.map(\.isAccessibilityElement), [true, true, false])
     }
 
+    /// A TEXT OF RUNS IS MET WITH ITS WORDS: VoiceOver meets it, as it does a text of its own words, its label the
+    /// runs' words together - though it is made empty and its runs bring the words after it.
+    @MainActor
+    func testATextOfRunsIsMetWithItsWords() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Text().spans {
+                    TextSpan("Sold ")
+                    TextSpan("out").fontWeight(.bold)
+                }
+            }
+        }
+        defer { host.finish() }
+        let text = try XCTUnwrap(host.views(UIKitTextView.self).first)
+        XCTAssertTrue(text.isAccessibilityElement, "met")
+        XCTAssertEqual(text.accessibilityLabel, "Sold out")
+    }
+
+    /// A TEXT IS MET WHILE IT SHOWS WORDS, AS UIKIT'S LABEL IS: made empty it is met once words come, and it stops
+    /// being met when they go - UIKit's own rule, the tree saying nothing of it.
+    @MainActor
+    func testATextIsMetWhileItShowsWords() throws {
+        let words = State(wrappedValue: "")
+        let host = UIKitRuntime.running {
+            VStack { Text(words.wrappedValue).id("words") }
+        }
+        defer { host.finish() }
+        let text = try XCTUnwrap(host.views(UIKitTextView.self).first)
+        XCTAssertFalse(text.isAccessibilityElement, "empty, nothing to meet")
+
+        words.wrappedValue = "Words"
+        host.settle { text.isAccessibilityElement }
+        XCTAssertTrue(text.isAccessibilityElement, "its words came")
+        XCTAssertTrue(host.views(UIKitTextView.self).first === text, "the same view")
+
+        words.wrappedValue = ""
+        host.settle { !text.isAccessibilityElement }
+        XCTAssertFalse(text.isAccessibilityElement, "its words went")
+    }
+
+    /// A TEXT THE TREE STOPS NAMING IS MET BY ITS WORDS: given a label while empty, then words, then the label taken
+    /// back, it is met by the words it shows.
+    @MainActor
+    func testATextTheTreeStopsNamingIsMetByItsWords() throws {
+        let said = State<String?>(wrappedValue: "Status")
+        let words = State(wrappedValue: "")
+        let host = UIKitRuntime.running {
+            VStack {
+                if let label = said.wrappedValue {
+                    Text(words.wrappedValue).accessibilityLabel(label).id("words")
+                } else {
+                    Text(words.wrappedValue).id("words")
+                }
+            }
+        }
+        defer { host.finish() }
+        let text = try XCTUnwrap(host.views(UIKitTextView.self).first)
+        XCTAssertTrue(text.isAccessibilityElement, "named, met")
+
+        words.wrappedValue = "Synced"
+        said.wrappedValue = nil
+        host.settle { text.accessibilityLabel == "Synced" && text.isAccessibilityElement }
+        XCTAssertTrue(host.views(UIKitTextView.self).first === text, "the same view")
+        XCTAssertEqual(text.accessibilityLabel, "Synced")
+        XCTAssertTrue(text.isAccessibilityElement, "met by its words")
+    }
+
     /// A view whose presence the tree stops saying stands as UIKit has it again.
     @MainActor
     func testAViewTheTreeStopsSayingOfStandsAsItsOwn() {

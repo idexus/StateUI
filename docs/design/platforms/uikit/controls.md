@@ -153,6 +153,14 @@ thing to the user, though UIKit offers VoiceOver the parts inside it: hidden,
 it hides them too. A layout hidden from VoiceOver keeps its children met; only
 a layout hidden with its children hides them.
 
+A Text is a label, which UIKit meets while it shows words - and a label's
+words often come after it is made: its runs mount after it, its words from a
+state may begin empty. Whether it is met is therefore never read once and
+kept: the text view keeps what the tree says (`UIKitAuthoredAccessibility`)
+and, where the tree says nothing, answers as UIKit answers for the label now
+(`UIKitTextView`, `UIKitAccessibilityTests`). The trap: read once as it is
+made, a text of runs is empty, and stands unmet for good with its words.
+
 UIKit's accessibility bundles - loaded in an application wherever VoiceOver
 runs - answer for UIKit's own controls over what is set on them: a color
 well names itself "Color" as a button, a switch says "0" or "1". The controls
