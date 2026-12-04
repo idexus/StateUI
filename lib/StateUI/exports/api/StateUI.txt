@@ -1007,6 +1007,9 @@ swift.conformance TextField: StateUI.Views
 swift.conformance TextField: Swift.Sendable
 swift.conformance TextFieldContract: StateUI.WornContract
 swift.conformance TextFieldContract: Swift.Sendable
+swift.conformance TextFieldElementContract: StateUI.Tier
+swift.conformance TextFieldElementContract: StateUI.WornContract
+swift.conformance TextFieldElementContract: Swift.Sendable
 swift.conformance TextFieldKind: Swift.CaseIterable
 swift.conformance TextFieldKind: Swift.Equatable
 swift.conformance TextFieldKind: Swift.Hashable
@@ -1344,6 +1347,7 @@ swift.enum TextDecorationsElementContract: enum TextDecorationsElementContract
 swift.enum TextEditorContract: enum TextEditorContract
 swift.enum TextElementContract: enum TextElementContract
 swift.enum TextFieldContract: enum TextFieldContract
+swift.enum TextFieldElementContract: enum TextFieldElementContract
 swift.enum TextFieldKind: enum TextFieldKind
 swift.enum TextInputContract: enum TextInputContract
 swift.enum TextRole: enum TextRole
@@ -14207,9 +14211,10 @@ swift.type.property TextEditorContract.growsWithText: static let growsWithText: 
 swift.type.property TextEditorContract.name: static var name: String { get }
 swift.type.property TextElementContract.name: static let name: String
 swift.type.property TextElementContract.text: static let text: ElementProperty<TextElementContract, String>
-swift.type.property TextFieldContract.isPassword: static let isPassword: ElementProperty<TextFieldContract, Bool>
 swift.type.property TextFieldContract.name: static var name: String { get }
-swift.type.property TextFieldContract.showsClearButton: static let showsClearButton: ElementProperty<TextFieldContract, Bool>
+swift.type.property TextFieldElementContract.isPassword: static let isPassword: ElementProperty<TextFieldElementContract, Bool>
+swift.type.property TextFieldElementContract.name: static let name: String
+swift.type.property TextFieldElementContract.showsClearButton: static let showsClearButton: ElementProperty<TextFieldElementContract, Bool>
 swift.type.property TextInputContract.cursorPosition: static let cursorPosition: ElementProperty<TextInputContract, Int>
 swift.type.property TextInputContract.inputPurpose: static let inputPurpose: ElementProperty<TextInputContract, InputPurpose>
 swift.type.property TextInputContract.isReadOnly: static let isReadOnly: ElementProperty<TextInputContract, Bool>

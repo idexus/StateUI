@@ -50,7 +50,7 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [ProgressBar](ProgressBar.md) | 85 | 42 ✅ · 3 ☑️ · 37 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 48 ✅ · 2 ☑️ · 28 ✓ · 7 – | 51 ✅ · 4 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Rectangle](Rectangle.md) | 94 | 55 ✅ · 3 ☑️ · 35 ✓ · 1 – | 54 ✅ · 4 ☑️ · 35 ✓ · 1 – | 75 ✅ · 6 ☑️ · 10 ✓ · 2 – | 54 ✅ · 3 ☑️ · 30 ✓ · 7 – | 62 ✅ · 5 ☑️ · 20 ✓ · 7 – | 69 ✅ · 3 ☑️ · 19 ✓ · 3 – |
 | [ScrollView](ScrollView.md) | 100 | 50 ✅ · 4 ☑️ · 38 ✓ · 8 – | 52 ✅ · 3 ☑️ · 39 ✓ · 4 – | 75 ✅ · 5 ☑️ · 13 ✓ · 6 – | 60 ✅ · 3 ☑️ · 28 ✓ · 9 – | 63 ✅ · 3 ☑️ · 24 ✓ · 10 – | 68 ✅ · 2 ☑️ · 21 ✓ · 9 – |
-| [SearchField](SearchField.md) | 113 | 62 ✅ · 5 ☑️ · 37 ✓ · 6 – | 69 ✅ · 3 ☑️ · 39 ✓ · 2 – | 91 ✅ · 6 ☑️ · 12 ✓ · 2 – | 70 ✅ · 7 ☑️ · 28 ✓ · 8 – | 72 ✅ · 6 ☑️ · 28 ✓ · 7 – | 87 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [SearchField](SearchField.md) | 115 | 62 ✅ · 5 ☑️ · 37 ✓ · 6 – | 69 ✅ · 3 ☑️ · 39 ✓ · 2 – | 91 ✅ · 6 ☑️ · 12 ✓ · 2 – | 70 ✅ · 7 ☑️ · 28 ✓ · 8 – | 72 ✅ · 6 ☑️ · 28 ✓ · 7 – | 87 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Separator](Separator.md) | 83 | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 65 ✅ · 5 ☑️ · 10 ✓ · 2 – | 44 ✅ · 3 ☑️ · 29 ✓ · 6 – | 50 ✅ · 4 ☑️ · 22 ✓ · 7 – | 57 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Slider](Slider.md) | 95 | 50 ✅ · 3 ☑️ · 37 ✓ · 3 – | 46 ✅ · 3 ☑️ · 41 ✓ · 5 – | 71 ✅ · 5 ☑️ · 12 ✓ · 6 – | 56 ✅ · 3 ☑️ · 28 ✓ · 6 – | 57 ✅ · 4 ☑️ · 25 ✓ · 9 – | 69 ✅ · 1 ☑️ · 21 ✓ · 4 – |
 | [Spacer](Spacer.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -70,7 +70,7 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | ✅ |  | 1992 | 1934 | 2697 | 2116 | 2231 | 2541 |
 | ✓ |  | 1421 | 1467 | 412 | 1053 | 880 | 779 |
 | – |  | 94 | 107 | 197 | 254 | 281 | 147 |
-| **Met** | 3652 | **3507** | **3508** | **3306** | **3423** | **3392** | **3467** |
+| **Met** | 3654 | **3507** | **3508** | **3306** | **3423** | **3392** | **3467** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 <!-- controls:end -->
 
@@ -143,6 +143,7 @@ Members many elements share, declared once.
 - [ClickElement](tiers/ClickElement.md) - What a control the user chooses reports: a button, a link, a menu's entry, a toolbar's button.
 - [RangeElement](tiers/RangeElement.md) - What a control choosing a number in a range holds and reports: a slider, a stepper.
 - [SubmitElement](tiers/SubmitElement.md) - What a field the user submits holds and reports: the word its key shows, and the submission.
+- [TextFieldElement](tiers/TextFieldElement.md) - What a field of one line holds beside its words, whatever its kind: whether it hides them, and the button that empties it.
 - [SessionElement](tiers/SessionElement.md) - What a scene and a window report of the user's attention: coming to the front, leaving it, going out of sight.
 - [HoverElement](tiers/HoverElement.md) - What an element the pointer comes over and leaves reports: a view, an item on a bar.
 - [PressElement](tiers/PressElement.md) - What a control held down and let go of reports: a button, a slider, a bar's button.

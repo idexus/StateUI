@@ -112,6 +112,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testClickElement", testClickElement),
             ("testRangeElement", testRangeElement),
             ("testSubmitElement", testSubmitElement),
+            ("testTextFieldElement", testTextFieldElement),
             ("testSessionElement", testSessionElement),
             ("testHoverElement", testHoverElement),
             ("testPressElement", testPressElement),
@@ -231,6 +232,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testClickElement() throws { try conform(ClickElementFamily.self) }
     func testRangeElement() throws { try conform(RangeElementFamily.self) }
     func testSubmitElement() throws { try conform(SubmitElementFamily.self) }
+    func testTextFieldElement() throws { try conform(TextFieldElementFamily.self) }
     func testSessionElement() throws { try conform(SessionElementFamily.self) }
     func testHoverElement() throws { try conform(HoverElementFamily.self) }
     func testPressElement() throws { try conform(PressElementFamily.self) }

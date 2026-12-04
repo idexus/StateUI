@@ -133,7 +133,7 @@ extension NodeType {
     static let selectedItems = ItemsViewContract.selectedItems.token
     static let selectionMode = ItemsViewContract.selectionMode.token
     static let shape = BorderElementContract.shape.token
-    static let showsClearButton = TextFieldContract.showsClearButton.token
+    static let showsClearButton = TextFieldElementContract.showsClearButton.token
     static let showsText = TextAndIconElementContract.showsText.token
     static let address = LinkContract.address.token
     static let columns = GridContract.columns.token
@@ -185,7 +185,7 @@ extension NodeType {
     static let isMaximizable = WindowContract.isMaximizable.token
     static let isMinimizable = WindowContract.isMinimizable.token
     static let isOpen = PopupElementContract.isOpen.token
-    static let isPassword = TextFieldContract.isPassword.token
+    static let isPassword = TextFieldElementContract.isPassword.token
     static let showsSidebar = SidebarViewContract.showsSidebar.token
     static let showsSidebarToggle = SidebarViewContract.showsSidebarToggle.token
     static let sidebarBackground = SidebarViewContract.sidebarBackground.token

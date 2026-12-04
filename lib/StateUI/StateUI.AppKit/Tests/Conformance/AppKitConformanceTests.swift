@@ -147,6 +147,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testClickElement() { conform(ClickElementFamily.self) }
     @MainActor func testRangeElement() { conform(RangeElementFamily.self) }
     @MainActor func testSubmitElement() { conform(SubmitElementFamily.self) }
+    @MainActor func testTextFieldElement() { conform(TextFieldElementFamily.self) }
     @MainActor func testSessionElement() { conform(SessionElementFamily.self) }
     @MainActor func testHoverElement() { conform(HoverElementFamily.self) }
     @MainActor func testPressElement() { conform(PressElementFamily.self) }

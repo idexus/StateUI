@@ -112,6 +112,7 @@ final class WebConformanceTests: XCTestCase {
     func testClickElement() { conform(ClickElementFamily.self) }
     func testRangeElement() { conform(RangeElementFamily.self) }
     func testSubmitElement() { conform(SubmitElementFamily.self) }
+    func testTextFieldElement() { conform(TextFieldElementFamily.self) }
     func testSessionElement() { conform(SessionElementFamily.self) }
     func testHoverElement() { conform(HoverElementFamily.self) }
     func testPressElement() { conform(PressElementFamily.self) }

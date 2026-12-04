@@ -18,7 +18,7 @@ extension TextFieldKind {
     /// The contract of the element a field of this kind is: what its node is made through, and what a host
     /// realizes it by.
     /// Design: docs/design/views/controls.md#a-text-fields-kind
-    var contract: any ElementContract.Type {
+    @_spi(Host) public var contract: any ElementContract.Type {
         switch self {
         case .plain: TextFieldContract.self
         case .search: SearchFieldContract.self

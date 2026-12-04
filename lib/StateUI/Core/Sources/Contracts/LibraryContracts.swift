@@ -30,6 +30,7 @@
         ClickElementContract.self,
         RangeElementContract.self,
         SubmitElementContract.self,
+        TextFieldElementContract.self,
         SessionElementContract.self,
         HoverElementContract.self,
         PressElementContract.self,

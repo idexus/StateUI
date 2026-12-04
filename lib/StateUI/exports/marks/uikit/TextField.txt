@@ -1,4 +1,2 @@
-# revision 6.1
+# revision 7.1
 TextField: ✅
-TextField.isPassword: ✅
-TextField.showsClearButton: ✅

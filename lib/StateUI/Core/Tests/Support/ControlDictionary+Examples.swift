@@ -918,6 +918,15 @@ extension ControlDictionary {
                 .onSubmitted { print("saved") }
             """#),
 
+        (TextFieldElementContract.self, #"""
+            @State var password = ""
+            @State var hidden = true
+
+            TextField($password)
+                .isPassword($hidden)
+                .showsClearButton(false)
+            """#),
+
         (RangeElementContract.self, #"""
             @State var volume = 5.0
 

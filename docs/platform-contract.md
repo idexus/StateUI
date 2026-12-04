@@ -504,7 +504,7 @@ Every control, and every part an application, its windows and its pages are made
 | [ProgressBar](controls/ProgressBar.md) | 85 | 42 ✅ · 3 ☑️ · 37 ✓ · 3 – | 43 ✅ · 3 ☑️ · 37 ✓ · 2 – | 67 ✅ · 5 ☑️ · 10 ✓ · 2 – | 48 ✅ · 2 ☑️ · 28 ✓ · 7 – | 51 ✅ · 4 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Rectangle](controls/Rectangle.md) | 94 | 55 ✅ · 3 ☑️ · 35 ✓ · 1 – | 54 ✅ · 4 ☑️ · 35 ✓ · 1 – | 75 ✅ · 6 ☑️ · 10 ✓ · 2 – | 54 ✅ · 3 ☑️ · 30 ✓ · 7 – | 62 ✅ · 5 ☑️ · 20 ✓ · 7 – | 69 ✅ · 3 ☑️ · 19 ✓ · 3 – |
 | [ScrollView](controls/ScrollView.md) | 100 | 50 ✅ · 4 ☑️ · 38 ✓ · 8 – | 52 ✅ · 3 ☑️ · 39 ✓ · 4 – | 75 ✅ · 5 ☑️ · 13 ✓ · 6 – | 60 ✅ · 3 ☑️ · 28 ✓ · 9 – | 63 ✅ · 3 ☑️ · 24 ✓ · 10 – | 68 ✅ · 2 ☑️ · 21 ✓ · 9 – |
-| [SearchField](controls/SearchField.md) | 113 | 62 ✅ · 5 ☑️ · 37 ✓ · 6 – | 69 ✅ · 3 ☑️ · 39 ✓ · 2 – | 91 ✅ · 6 ☑️ · 12 ✓ · 2 – | 70 ✅ · 7 ☑️ · 28 ✓ · 8 – | 72 ✅ · 6 ☑️ · 28 ✓ · 7 – | 87 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [SearchField](controls/SearchField.md) | 115 | 62 ✅ · 5 ☑️ · 37 ✓ · 6 – | 69 ✅ · 3 ☑️ · 39 ✓ · 2 – | 91 ✅ · 6 ☑️ · 12 ✓ · 2 – | 70 ✅ · 7 ☑️ · 28 ✓ · 8 – | 72 ✅ · 6 ☑️ · 28 ✓ · 7 – | 87 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Separator](controls/Separator.md) | 83 | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 41 ✅ · 3 ☑️ · 37 ✓ · 2 – | 65 ✅ · 5 ☑️ · 10 ✓ · 2 – | 44 ✅ · 3 ☑️ · 29 ✓ · 6 – | 50 ✅ · 4 ☑️ · 22 ✓ · 7 – | 57 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Slider](controls/Slider.md) | 95 | 50 ✅ · 3 ☑️ · 37 ✓ · 3 – | 46 ✅ · 3 ☑️ · 41 ✓ · 5 – | 71 ✅ · 5 ☑️ · 12 ✓ · 6 – | 56 ✅ · 3 ☑️ · 28 ✓ · 6 – | 57 ✅ · 4 ☑️ · 25 ✓ · 9 – | 69 ✅ · 1 ☑️ · 21 ✓ · 4 – |
 | [Spacer](controls/Spacer.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
@@ -524,7 +524,7 @@ Every control, and every part an application, its windows and its pages are made
 | ✅ |  | 1992 | 1934 | 2697 | 2116 | 2231 | 2541 |
 | ✓ |  | 1421 | 1467 | 412 | 1053 | 880 | 779 |
 | – |  | 94 | 107 | 197 | 254 | 281 | 147 |
-| **Met** | 3652 | **3507** | **3508** | **3306** | **3423** | **3392** | **3467** |
+| **Met** | 3654 | **3507** | **3508** | **3306** | **3423** | **3392** | **3467** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 
 ### Application structure
@@ -603,6 +603,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ClickElement](controls/tiers/ClickElement.md) | `onClicked` (`clicked`) | 1 |
 | [RangeElement](controls/tiers/RangeElement.md) | `value`, `onValueChanged` (`valueChanged`), `minimum`, `maximum` | 4 |
 | [SubmitElement](controls/tiers/SubmitElement.md) | `onSubmitted` (`submitted`), `submitLabel` | 2 |
+| [TextFieldElement](controls/tiers/TextFieldElement.md) | `isPassword`, `showsClearButton` | 2 |
 | [SessionElement](controls/tiers/SessionElement.md) | `activated`, `deactivated`, `stopped` | 3 |
 | [HoverElement](controls/tiers/HoverElement.md) | `onPointerEntered` (`pointerEntered`), `onPointerExited` (`pointerExited`) | 2 |
 | [PressElement](controls/tiers/PressElement.md) | `onPressed` (`pressed`), `onReleased` (`released`) | 2 |
@@ -667,7 +668,6 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [TabView](controls/TabView.md) | `selectedTab`, `selectedTabChanged` | 2 | 1 ✅ · 1 ✓ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Text](controls/Text.md) | `maximumLines`, `verticalTextAlignment`, `isSelectable` | 3 | 2 ✅ | 2 ✅ | 3 ✅ | 3 ✅ | 3 ✅ | 3 ✅ |
 | [TextEditor](controls/TextEditor.md) | `growsWithText` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
-| [TextField](controls/TextField.md) | `isPassword`, `showsClearButton` | 2 | 1 ✅ · 1 – | 2 ✅ | 1 ✅ · 1 – | 1 ☑️ | 1 ✅ · 1 – | 1 ✅ |
 | [TimePicker](controls/TimePicker.md) | `format`, `time`, `onTimeChanged` (`timeChanged`) | 3 | 1 ✅ · 1 ✓ · 1 – | 2 ✅ | 2 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `pane`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 6 ✅ · 1 – | 6 ✅ · 1 – |
 | [ToolbarToggle](controls/ToolbarToggle.md) | `onIcon` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |

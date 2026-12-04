@@ -4,8 +4,8 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `TextFieldContract` on a host: a field greets as it is typed into, a password's words are heard as typed, Enter
-/// submits it once, and a return saying Next hands the keyboard on.
+/// `TextFieldContract` on a host: a field greets as it is typed into, Enter submits it once, and a return saying Next
+/// hands the keyboard on.
 @_spi(Host) public enum TextFieldFamily: ConformanceFamily {
     public static let name = "TextField"
 
@@ -36,20 +36,6 @@
                 s.expect(try s.held(TextElementContract.text, on: field), "Ada")
                 s.expect(try s.held(TextElementContract.text, on: s.element("greeting")), "Hello, Ada!")
             },
-            ConformanceCase("aPasswordsWordsAreHeardAsTyped", proves: [
-                VerdictSubject(TextFieldContract.isPassword),
-            ], needs: [VerdictSubject(TextElementContract.text, on: "TextField")]) { s in
-                let secret = State(wrappedValue: "")
-                s.start { VStack { TextField(secret.projectedValue).isPassword(true).id("field") } }
-                let field = try s.element("field")
-                s.expect(try s.held(TextFieldContract.isPassword, on: field), true)
-
-                try s.perform(.type("hunter2"), on: field)
-                s.settle { secret.wrappedValue == "hunter2" }
-                s.expect(secret.wrappedValue, "hunter2", "a password's words reach the state as any field's")
-            },
-            MemberCases.holds(TextFieldContract.isPassword, on: "TextField", false, then: true),
-            MemberCases.holds(TextFieldContract.showsClearButton, on: "TextField", true, then: false),
         ]
     }
 }

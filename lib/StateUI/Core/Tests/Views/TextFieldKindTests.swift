@@ -25,13 +25,15 @@ final class TextFieldKindTests: XCTestCase {
     }
 
     /// What is written on a field reaches the host whichever side of its kind it stands on: its words and their
-    /// state, its placeholder, what it hears, who it is.
+    /// state, its placeholder, whether it hides them and shows the button that empties it, what it hears, who it is.
     func testWhatIsWrittenStandsOnEitherSideOfTheKind() throws {
         for kind in TextFieldKind.allCases {
             let query = State(wrappedValue: "tea")
             let fields: [TextField] = [
-                TextField(query.projectedValue).placeholder("Find").onSubmitted {}.id("query").kind(kind),
-                TextField(query.projectedValue).kind(kind).placeholder("Find").onSubmitted {}.id("query"),
+                TextField(query.projectedValue).placeholder("Find").isPassword(true).showsClearButton(false)
+                    .onSubmitted {}.id("query").kind(kind),
+                TextField(query.projectedValue).kind(kind).placeholder("Find").isPassword(true).showsClearButton(false)
+                    .onSubmitted {}.id("query"),
             ]
             let type: NodeType = kind == .search ? .searchField : .textField
             for field in fields {
@@ -42,8 +44,42 @@ final class TextFieldKindTests: XCTestCase {
                 XCTAssertEqual(made.properties["placeholder"], .string("Find"))
                 XCTAssertEqual(made.eventNames, ["submitted"])
                 XCTAssertNotNil(made.driven?["text"], "\(kind): its words are the state's")
+                XCTAssertEqual(made.properties["isPassword"], .bool(true), "\(kind): hidden")
+                XCTAssertEqual(made.properties["showsClearButton"], .bool(false), "\(kind): no button")
             }
         }
+    }
+
+    /// Whether a field hides its words is a state's on either kind, on either side of the kind: the host sets it as
+    /// it stands, the field made once.
+    func testWhetherItHidesItsWordsFollowsAStateOnEitherKind() throws {
+        for kind in TextFieldKind.allCases {
+            let hidden = State(wrappedValue: true)
+            let fields: [TextField] = [
+                TextField("tea").kind(kind).isPassword(hidden.projectedValue).showsClearButton(hidden.projectedValue),
+                TextField("tea").isPassword(hidden.projectedValue).showsClearButton(hidden.projectedValue).kind(kind),
+            ]
+            for field in fields {
+                let patch = Renders().render(stack([field.node], id: "page"))
+                let made = try XCTUnwrap(patch.subtree.first { $0.type == (kind == .search ? .searchField : .textField) })
+
+                XCTAssertNotNil(made.driven?["isPassword"], "\(kind)")
+                XCTAssertNotNil(made.driven?["showsClearButton"], "\(kind)")
+            }
+        }
+    }
+
+    /// Every kind's element wears the same members, so nothing written on a field is lost to the kind it says.
+    func testEveryKindsElementWearsTheSameMembers() {
+        func names(_ element: any ElementContract.Type) -> [String] {
+            element.worn.flatMap { $0.members.map(\.name) }.sorted()
+        }
+        let plain = names(TextFieldKind.plain.contract)
+
+        for kind in TextFieldKind.allCases {
+            XCTAssertEqual(names(kind.contract), plain, "\(kind)")
+        }
+        XCTAssertTrue(plain.contains("isPassword"), "the members are read")
     }
 
     /// Another kind under one id is another element: the host is handed a field made anew, the one before it gone,

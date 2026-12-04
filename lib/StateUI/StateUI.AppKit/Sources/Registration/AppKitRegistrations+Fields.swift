@@ -22,7 +22,7 @@ extension AppKitRegistrations {
             entry.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return entry
         }, members: { entry in
-            entry.applies(Self.fieldMembers, TextFieldContract.isPassword) { view, values in
+            entry.applies(Self.fieldMembers, TextFieldElementContract.isPassword) { view, values in
                 let words = Self.words(values)
                 view.textCase = values[TextualElementContract.textCase]
 
@@ -40,7 +40,7 @@ extension AppKitRegistrations {
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     readOnly: values[TextInputContract.isReadOnly] ?? false,
-                    secure: values[TextFieldContract.isPassword] ?? false,
+                    secure: values[TextFieldElementContract.isPassword] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
                     cursorPosition: values[TextInputContract.cursorPosition],

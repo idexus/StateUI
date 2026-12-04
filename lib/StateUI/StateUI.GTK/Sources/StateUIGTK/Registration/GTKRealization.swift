@@ -120,7 +120,7 @@ enum GTKRealization {
         .partial(SubmitElementContract.submitLabel, on: SearchFieldContract.self,
             missing: "The return key's word: GTK gives an entry no word for the return key of a keyboard on the screen; Next "
             + "hands the keyboard on all the same."),
-        .notPlanned(TextFieldContract.showsClearButton,
+        .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
             reason: "GTK's entry has no button of its own that empties it."),
         .partial(TextInputContract.inputPurpose,
             missing: "Filling in: GNOME keeps no saved names, passwords or codes to fill a field in from; a name, a "

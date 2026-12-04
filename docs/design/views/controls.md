@@ -97,8 +97,9 @@ made through `TextFieldContract` and a search field's through
 `SearchFieldContract` (`TextFieldKind.contract`): each a node type a host
 realizes with its own control and proves member by member, so what one
 platform's search field cannot do stands in its own cells. The two wear the
-same tiers, and what is written on a field stands on either side of `.kind`:
-the node keeps it as it becomes the other element (`Node.become`).
+same tiers, `TextFieldElementContract` holding what a field of one line has
+of its own, and all that is written on a field stands on either side of
+`.kind`: the node keeps it as it becomes the other element (`Node.become`).
 
 Another kind under one id is another node type, so the field is made anew as
 another kind of view is

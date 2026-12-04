@@ -6,16 +6,17 @@
 public protocol TextFieldProperties: PropertyContainer {}
 
 extension TextFieldProperties {
-    /// Whether what is typed is hidden behind the platform's secure-entry marks.
+    /// Whether what is typed is hidden behind the platform's secure-entry marks. A hidden field is the platform's
+    /// secure field whatever its kind; a search field is the search field again once its words show.
     public func isPassword(_ value: Bool) -> Modified {
-        setValue(TextFieldContract.isPassword, value)
+        setValue(TextFieldElementContract.isPassword, value)
     }
 
     /// Whether the field shows the native button that empties it - while
     /// there is text and the field has the focus, on platforms whose ordinary
     /// text field provides one. It does unless told otherwise.
     public func showsClearButton(_ value: Bool) -> Modified {
-        setValue(TextFieldContract.showsClearButton, value)
+        setValue(TextFieldElementContract.showsClearButton, value)
     }
 }
 
@@ -76,13 +77,13 @@ extension TextField {
     /// `showsClearButton` from a state, `$x`: the host sets each new value as
     /// it stands, and no view is rebuilt for it.
     public func showsClearButton(_ state: Binding<Bool>) -> Modified {
-        twin(TextFieldContract.showsClearButton, by: state)
+        twin(TextFieldElementContract.showsClearButton, by: state)
     }
 
     /// `isPassword` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func isPassword(_ state: Binding<Bool>) -> Modified {
-        twin(TextFieldContract.isPassword, by: state)
+        twin(TextFieldElementContract.isPassword, by: state)
     }
 
     /// What the field is for: `.search` makes it the platform's search field, which draws the magnifier and the

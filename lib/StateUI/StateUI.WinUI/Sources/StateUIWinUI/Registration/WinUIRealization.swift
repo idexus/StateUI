@@ -224,8 +224,9 @@ enum WinUIRealization {
         .complete(SidebarViewContract.sidebarOverlays),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
-        .partial(TextFieldContract.isPassword, missing: "A PasswordBox has no read-only state, alignment, case, caret "
-            + "or selection: a password field keeps none of these."),
+        .partial(TextFieldElementContract.isPassword, on: TextFieldContract.self,
+            missing: "A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps "
+            + "none of these."),
         .partial(TimePickerContract.format,
             missing: "WinUI's time picker writes hours and minutes as the user's clock does, whatever the style asks: no seconds."),
         .complete(ToolbarGroupContract.barEdge),

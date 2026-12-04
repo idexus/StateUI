@@ -1261,6 +1261,7 @@ swift.conformance TextField: StateUI.VisualElement
 swift.conformance TextField: StateUI.VisualElementProperties
 swift.conformance TextFieldContract: StateUI.Contract
 swift.conformance TextFieldContract: StateUI.ElementContract
+swift.conformance TextFieldElementContract: StateUI.Contract
 swift.conformance TextFieldProperties: StateUI.PropertyContainer
 swift.conformance TextInput: StateUI.AutomationElement
 swift.conformance TextInput: StateUI.Element
@@ -3503,6 +3504,8 @@ swift.type.property TextFieldContract.members: static let members: [any Contract
 swift.type.property TextFieldContract.nodeType: static let nodeType: NodeType
 swift.type.property TextFieldContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property TextFieldContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property TextFieldElementContract.members: static let members: [any ContractMember]
+swift.type.property TextFieldElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property TextInputContract.members: static let members: [any ContractMember]
 swift.type.property TextInputContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property TextInputContract.tiers: static var tiers: [any Tier.Type] { get }

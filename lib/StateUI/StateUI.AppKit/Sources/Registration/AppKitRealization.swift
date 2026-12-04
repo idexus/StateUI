@@ -122,7 +122,7 @@ enum AppKitRealization {
         .partial(SubmitElementContract.submitLabel, on: SearchFieldContract.self,
             missing: "The return key's word: a Mac has no keyboard on the screen whose return key says anything; Next "
             + "hands the keyboard on all the same."),
-        .notPlanned(TextFieldContract.showsClearButton,
+        .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
             reason: "AppKit's text field has no button of its own that empties it."),
         .partial(ContentModeElementContract.contentMode, on: ButtonContract.self,
             missing: "AppKit's button has no covering scale: `.fill` fits the icon, as `.fit` does."),

@@ -95,7 +95,7 @@ enum AndroidRealization {
         .complete(PresentedElementContract.isPresented, on: SheetContract.self),
         .complete(PresentedElementContract.isPresentedChanged, on: SheetContract.self),
         .complete(VisualElementContract.layoutDirection),
-        .notPlanned(TextFieldContract.showsClearButton,
+        .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
             reason: "Android's text field has no button of its own that empties it."),
         .notPlanned(PageContract.backButtonTitle, reason: "Android's way back in the bar is an arrow, with no words."),
         .notPlanned(TextInputContract.isSpellCheckEnabled,

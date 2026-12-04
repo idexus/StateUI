@@ -19,11 +19,11 @@ extension UIKitRegistrations {
         }, members: { field in
             field.applies(inputMembers) { view, values in applyInput(view, values) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
-            field.property(TextFieldContract.isPassword) { view, hidden in view.isSecureTextEntry = hidden ?? false }
+            field.property(TextFieldElementContract.isPassword) { view, hidden in view.isSecureTextEntry = hidden ?? false }
             field.property(SubmitElementContract.submitLabel) { view, key in
                 view.setReturnKey(InputTraits.submitLabel(key, searching: false))
             }
-            field.property(TextFieldContract.showsClearButton) { view, shows in
+            field.property(TextFieldElementContract.showsClearButton) { view, shows in
                 view.clearButtonMode = shows == true ? .whileEditing : .never
             }
             field.declares(TextInputContract.textChanged)

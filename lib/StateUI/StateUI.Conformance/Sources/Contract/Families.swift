@@ -107,6 +107,7 @@
         ClickElementFamily.self,
         RangeElementFamily.self,
         SubmitElementFamily.self,
+        TextFieldElementFamily.self,
         SessionElementFamily.self,
         HoverElementFamily.self,
         PressElementFamily.self,

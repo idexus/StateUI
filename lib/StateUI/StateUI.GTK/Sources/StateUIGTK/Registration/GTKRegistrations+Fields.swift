@@ -16,7 +16,7 @@ extension GTKRegistrations {
             return field
         }, members: { field in
             field.applies(inputMembers) { view, values in applyInput(view, values) }
-            field.property(TextFieldContract.isPassword) { view, hidden in view.setPassword(hidden ?? false) }
+            field.property(TextFieldElementContract.isPassword) { view, hidden in view.setPassword(hidden ?? false) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
             field.declares(TextInputContract.textChanged)
             field.declares(SubmitElementContract.submitted)

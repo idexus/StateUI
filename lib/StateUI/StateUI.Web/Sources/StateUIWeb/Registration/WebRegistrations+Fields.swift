@@ -17,7 +17,7 @@ extension WebRegistrations {
         }, members: { field in
             field.applies(inputMembers) { view, values in applyInput(view, values) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
-            field.property(TextFieldContract.isPassword) { view, hidden in view.setPassword(hidden ?? false) }
+            field.property(TextFieldElementContract.isPassword) { view, hidden in view.setPassword(hidden ?? false) }
             field.property(SubmitElementContract.submitLabel) { view, label in
                 view.setSubmitLabel(InputTraits.submitLabel(label, searching: false))
             }
