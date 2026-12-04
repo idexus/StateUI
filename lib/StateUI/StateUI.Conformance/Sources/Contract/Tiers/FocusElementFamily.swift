@@ -11,7 +11,9 @@
 
     public static var cases: [ConformanceCase] {
         Specimens.wearing(FocusElementContract.self).map { $0 == SplitDividerContract.name ? focusesTheDivider : focused($0) }
-            + [hiddenField(byItsHolder: true), hiddenField(byItsHolder: false)]
+            + [TextFieldContract.name, SearchFieldContract.name].flatMap { field in
+                [hiddenField(field, byItsHolder: true), hiddenField(field, byItsHolder: false)]
+            }
     }
 
     /// The keyboard put on the element is heard coming, and heard going as it is taken off. One that refuses it on a
@@ -57,18 +59,18 @@
         }
     }
 
-    /// A field holding the keyboard gives it up as it stands hidden - the view holding it hidden, or its own
-    /// visibility taken away: its going heard, and the field focused no more, on every host.
+    /// A field of either kind holding the keyboard gives it up as it stands hidden - the view holding it hidden, or
+    /// its own visibility taken away: its going heard, and the field focused no more, on every host.
     /// Design: docs/design/host/runtime.md#the-focus
     @MainActor
-    static func hiddenField(byItsHolder: Bool) -> ConformanceCase {
+    static func hiddenField(_ field: String, byItsHolder: Bool) -> ConformanceCase {
         let name = byItsHolder ? "aFieldWhoseHolderIsHiddenGivesUpTheKeyboard" : "aFieldMadeInvisibleGivesUpTheKeyboard"
-        return ConformanceCase("TextField.\(name)", proves: [
-            VerdictSubject(FocusElementContract.isFocusedChanged, on: TextFieldContract.name),
+        return ConformanceCase("\(field).\(name)", proves: [
+            VerdictSubject(FocusElementContract.isFocusedChanged, on: field),
         ], needs: [
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
-            VerdictSubject(FocusElementContract.focus, on: TextFieldContract.name),
-            VerdictSubject(VisualElementContract.isVisible, on: byItsHolder ? "VStack" : TextFieldContract.name),
+            VerdictSubject(FocusElementContract.focus, on: field),
+            VerdictSubject(VisualElementContract.isVisible, on: byItsHolder ? "VStack" : field),
         ]) { s in
             let handle = FocusHandle()
             let heard = Received<Bool>()
@@ -78,7 +80,7 @@
             s.start(reducesMotion: true) {
                 VStack {
                     VStack {
-                        ViewDressing.wearing(Specimens.view(TextFieldContract.name, [
+                        ViewDressing.wearing(Specimens.view(field, [
                             Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
                         ]), handle)
                         .isVisible(byItsHolder || shown.wrappedValue)

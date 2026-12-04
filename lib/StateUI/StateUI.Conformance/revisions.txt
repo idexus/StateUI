@@ -75,6 +75,7 @@ gtk Layout 3
 gtk TextInput 2
 gtk Application 2
 TextField 7
+TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
@@ -82,7 +83,7 @@ AutomationElement 13
 Layout 16
 PaddingElement 7
 MotionLayout 29
-FocusElement 10
+FocusElement 11
 ScrollView 9
 Slider 5
 Switch 4
