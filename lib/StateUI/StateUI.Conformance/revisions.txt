@@ -18,7 +18,7 @@ appkit TextInput 3
 android TextInput 2
 ToolbarButton 6
 ToolbarToggle 3
-ToolbarGroup 10
+ToolbarGroup 11
 TitleView 3
 MenuBar 5
 MenuItem 4

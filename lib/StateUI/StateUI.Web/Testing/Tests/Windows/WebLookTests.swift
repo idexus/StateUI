@@ -268,6 +268,42 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(seen.count, 1, "one standing, frame after frame: \(seen)")
     }
 
+    /// Groups placed behind a bar's More are sections of its menu, a line between two - on the window's bar and on
+    /// the bar at the page's foot.
+    func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Files")
+                    .toolbar {
+                        ControlGroup {
+                            ToolbarButton("Rename")
+                            ToolbarButton("Move")
+                        }
+                        .placement(at: .overflow)
+                        ToolbarButton("Delete").placement(at: .overflow)
+                    }
+                    .toolbar(.bottom) {
+                        ToolbarButton("Share").placement(at: .overflow)
+                        ToolbarButton("Print").placement(at: .overflow)
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        let open = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
+        let said = "\(open).map((m) => [...m.children].map((c) => c.getAttribute('role') === 'separator' ? '-'"
+            + " : [...c.querySelectorAll('span')].pop()?.textContent ?? '').join(';')).join(' and ')"
+        let mores = [
+            (".stateui-window > .stateui-bar > .stateui-bar-actions > button[aria-label=More]", "Rename;Move;-;Delete"),
+            (".stateui-bottom-toolbar > .stateui-bar-actions > button[aria-label=More]", "Share;-;Print"),
+        ]
+        for (more, sections) in mores {
+            let shown = "((b) => !!b && !b.closest('[hidden]'))(document.querySelector('\(more)'))"
+            host.settle { (try? WebBrowser.truth(shown, on: 0)) == true }
+            try WebBrowser.run("document.querySelector('\(more)').click()")
+            XCTAssertEqual(try WebBrowser.evaluate(said, on: 0), sections, more)
+            try WebBrowser.run("\(open).forEach((m) => m.hidePopover())")
+        }
+    }
+
     /// A held button selects no words: a finger held on a button - the page's, the bar's, a tab's - presses it, and
     /// the browser's selection never takes its words.
     func testALongPressButtonSelectsNoWords() throws {

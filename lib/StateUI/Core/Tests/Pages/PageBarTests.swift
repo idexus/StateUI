@@ -201,6 +201,40 @@ final class PageBarTests: XCTestCase {
         XCTAssertTrue(hasComplained("A toolbar item in a ControlGroup stands where its group does"))
     }
 
+    /// A group its author declared says where it stands - its pane, its position, its order, whether it hides with
+    /// the sidebar - on itself and nothing on its items, at a page's foot as at its top; only a lone item's own group
+    /// says it stands alone.
+    func testADeclaredGroupSaysItsWholePlacementOnItself() {
+        for edge in [ToolbarEdge.top, .bottom] {
+            let page = Text("one").toolbar(edge) {
+                ControlGroup {
+                    ToolbarButton("Bold")
+                    ToolbarButton("Italic")
+                }
+                .placement(.sidebar, at: .start, order: 2)
+                .hidesWithSidebar(true)
+                ControlGroup { ToolbarButton("Underline") }
+                ToolbarButton("Share")
+            }
+            let groups = page.node.children
+            let said: MemberValue? = edge == .top ? nil : .enumeration(1)
+
+            XCTAssertEqual(groups.map(\.type), ["ToolbarGroup", "ToolbarGroup", "ToolbarGroup"], "\(edge)")
+            XCTAssertEqual(groups.map { $0.children.count }, [2, 1, 1], "\(edge)")
+            XCTAssertEqual(groups.map { $0.properties["barEdge"] }, [said, said, said], "\(edge)")
+            XCTAssertEqual(groups.map { $0.properties["standsAlone"] }, [nil, nil, .bool(true)], "\(edge)")
+            XCTAssertEqual(groups[0].properties["pane"], .enumeration(0), "SidebarViewPane.sidebar, \(edge)")
+            XCTAssertEqual(groups[0].properties["position"], .enumeration(1), "ToolbarPosition.start, \(edge)")
+            XCTAssertEqual(groups[0].properties["ToolbarGroup.order"], .number(2), "\(edge)")
+            XCTAssertEqual(groups[0].properties["hidesWithSidebar"], .bool(true), "\(edge)")
+            XCTAssertEqual(groups[1].properties.keys.map(\.name).sorted(), edge == .top ? [] : ["ToolbarGroup.barEdge"],
+                           "a declared group of one says nothing more, \(edge)")
+            for item in groups.flatMap(\.children) {
+                XCTAssertEqual(item.properties.keys.map(\.name).sorted(), ["TextElement.text"], "\(edge)")
+            }
+        }
+    }
+
     /// A sidebar view's groups hang on the sidebar view after its columns, each
     /// saying the part of its bar it names.
     func testASidebarViewsGroupsFollowItsColumns() {

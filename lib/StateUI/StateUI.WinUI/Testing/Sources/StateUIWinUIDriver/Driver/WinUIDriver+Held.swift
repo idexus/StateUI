@@ -38,9 +38,14 @@ extension WinUIDriver {
             if let held = try actionHolds(property.memberName, element) { return held }
             throw cannot
         case .toolbarGroup where property.memberName == "standsAlone":
-            // A lone item's own stands bare on the bar; a group its author declared, on a capsule.
-            guard let first = element.children.first, let place = try actionPlace(of: first) else { throw cannot }
-            return (try read(window(of: first).titleBar, "action \(place) capsule") == "bare").memberValue
+            // A lone item's own stands bare on its bar - the window's, or the one at its page's foot; a group its
+            // author declared, on a capsule.
+            guard let first = element.children.first else { throw cannot }
+            if let place = try actionPlace(of: first) {
+                return (try read(window(of: first).titleBar, "action \(place) capsule") == "bare").memberValue
+            }
+            guard let foot = footPlace(of: first) else { throw cannot }
+            return (try read(foot.bar, "action \(foot.place) capsule") == "bare").memberValue
         case .window:
             if let held = try windowHolds(property.memberName, element) { return held }
             throw cannot

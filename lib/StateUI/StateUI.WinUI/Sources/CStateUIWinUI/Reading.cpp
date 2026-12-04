@@ -298,6 +298,27 @@ namespace {
         return found;
     }
 
+    /// The capsule the action at `place` stands on among a bar's `edges`, as the bar's commands hold it: of how many
+    /// ("on <count>"), or none, alone in its container ("bare"); nothing for one behind "more".
+    std::optional<std::string> capsuleOf(ActionEdges const &edges, int32_t place) {
+        auto told = [place](IInspectable const &element) {
+            auto framework = element.try_as<xaml::FrameworkElement>();
+            return framework && winrt::unbox_value_or<int32_t>(framework.Tag(), -1) == place;
+        };
+        for (auto const &commands : {edges.leading.PrimaryCommands(), edges.trailing.PrimaryCommands()})
+            for (auto const &command : commands) {
+                auto contained = command.try_as<controls::AppBarElementContainer>();
+                if (!contained) continue;
+                if (auto row = capsuleRow(contained)) {
+                    for (auto const &child : row.Children())
+                        if (told(child)) return "on " + number(static_cast<int32_t>(row.Children().Size()));
+                } else if (told(contained)) {
+                    return std::string("bare");
+                }
+            }
+        return std::nullopt;
+    }
+
     /// An action's control on the bar - in its container standing alone (`holder`), or on a capsule, its own
     /// holder - read as a bar's button is: its words, picture, whether its words show, whether it can be chosen, its
     /// place, its colors and its shortcut.
@@ -458,19 +479,16 @@ namespace {
                 return flag(toggle.IsChecked() && toggle.IsChecked().Value());
             }
             if (held == "menuOpens") return menuOpens(own(command));
+            if (held == "capsule") return capsuleOf(actionEdges(bar), std::stoi(std::string(rest.substr(0, space))));
             if (held == "width") return number(own(command).as<xaml::FrameworkElement>().Width());
-            // A control standing for the action on the bar: on a capsule of how many ("on <count>") or alone
-            // ("bare"); the height and the corners of the fill the pointer brings ("hover"); whether it rests with
-            // no fill - its own themes name its rest ground -; how it stands on the bar (its own and its holder's
-            // vertical alignment); its words' size; and how tall its picture is drawn.
-            if (held == "capsule" || held == "hover" || held == "subtle" || held == "standing" || held == "wordsSize"
+            // A control standing for the action on the bar: the height and the corners of the fill the pointer
+            // brings ("hover"); whether it rests with no fill - its own themes name its rest ground -; how it stands
+            // on the bar (its own and its holder's vertical alignment); its words' size; and how tall its picture is
+            // drawn.
+            if (held == "hover" || held == "subtle" || held == "standing" || held == "wordsSize"
                 || held == "pictureHeight" || held == "wordsColor") {
                 auto [control, holding] = composed(command);
                 if (!control) return std::nullopt;
-                if (held == "capsule") {
-                    auto row = control.Parent().try_as<controls::StackPanel>();
-                    return row ? "on " + number(static_cast<int32_t>(row.Children().Size())) : std::string("bare");
-                }
                 if (held == "hover") return number(control.Height()) + "," + number(control.CornerRadius().TopLeft);
                 if (held == "standing")
                     return number(static_cast<int32_t>(control.VerticalAlignment())) + ","
@@ -579,6 +597,11 @@ namespace {
             return actions(footActionEdges(foot), [](auto const &button) {
                 return std::to_string(winrt::unbox_value<int32_t>(button.Tag()));
             }, " ", ",");
+        }
+        // One action of a page's bar at its foot, read as a title bar's "action <place> capsule".
+        if (auto foot = object.try_as<controls::Grid>();
+            foot && what.size() > 15 && what.starts_with("action ") && what.ends_with(" capsule")) {
+            return capsuleOf(footActionEdges(foot), std::stoi(std::string(what.substr(7, what.size() - 15))));
         }
         // The sidebar's part of the bar on the pane's head, read as a title bar's "bar".
         if (auto split = object.try_as<controls::SplitView>(); split && what == "bar") {

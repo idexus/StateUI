@@ -8,7 +8,8 @@
 /// alone - a group's items together, by their order and at their position, out of reach with a disabled group, the
 /// room between them its own, a lone item's own group told from one its author declared; a sidebar view's stand in the pane of its bar they name
 /// over the page shown there, move to the other pane as their pane changes, and while the sidebar is not shown stand
-/// at the detail's start or hide with it; those declared for the bar at a page's foot stand there.
+/// at the detail's start or hide with it; those declared for the bar at a page's foot stand there, a group's items
+/// together and a lone item's own told from one declared, as on the bar at its top.
 @_spi(Host) public enum ToolbarGroupFamily: ConformanceFamily {
     public static let name = "ToolbarGroup"
 
@@ -188,6 +189,39 @@
                 try s.settle { try foot() == "[share]|" }
                 s.expect(try foot(), "[share]|", "a pushed page's own alone")
             },
+            ConformanceCase("groupsAtThePagesFootStandAsDeclared", proves: [
+                VerdictSubject(ToolbarGroupContract.barEdge),
+            ]) { s in
+                let path = State(wrappedValue: [Int]())
+                s.start { FootGroupsPages(path: path.projectedValue) }
+                let foot = { reading(try s.bar(of: try shownPage(s), at: .bottom)) }
+
+                try s.settle { try foot() == "[bold italic] [share]|" }
+                s.expect(try foot(), "[bold italic] [share]|", "a group of several, then an item standing alone")
+                s.expect(reading(try s.bar(of: try shownPage(s))), "|", "and none on the bar at its top")
+
+                path.wrappedValue = [1]
+                try s.settle { try foot() == "[underline] [print]|" }
+                s.expect(try foot(), "[underline] [print]|", "a group of one, then an item standing alone")
+            },
+            ConformanceCase("aLoneItemsGroupStandsAloneAtThePagesFoot", proves: [
+                VerdictSubject(ToolbarGroupContract.standsAlone),
+            ]) { s in
+                let path = State(wrappedValue: [Int]())
+                s.start { FootGroupsPages(path: path.projectedValue) }
+                let alone = { (id: String) in
+                    try s.element(id).parent.flatMap { try s.held(ToolbarGroupContract.standsAlone, on: $0) }
+                }
+
+                try s.settle { try alone("share") == true }
+                s.expect(try alone("share"), true, "a lone item's own")
+                s.expect(try alone("bold"), false, "one its author declared, of several")
+
+                path.wrappedValue = [1]
+                s.settle { (try? alone("print")) == true }
+                s.expect(try alone("print"), true, "a lone item's own, on a pushed page")
+                s.expect(try alone("underline"), false, "one its author declared, of one too")
+            },
             ConformanceCase("aSidebarViewsDetailItemsStandBesideTheDetailsOwn", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),
             ]) { s in
@@ -280,6 +314,31 @@
                 s.expect(try detail(), "[add] [save]|", "the sidebar's moved to the detail's start, the hiding one gone")
             },
         ]
+    }
+}
+
+/// A stack whose pages declare groups for the bar at their foot, three items a page so that every bar has room for
+/// them: its root a group of several and an item alone, a pushed page a group of one and an item alone.
+private struct FootGroupsPages: View {
+    let path: Binding<[Int]>
+
+    var body: some View {
+        NavigationStack(path) {
+            VStack { Text("Page") }
+                .toolbar(.bottom) {
+                    ControlGroup {
+                        ToolbarButton("Bold").id("bold")
+                        ToolbarButton("Italic").id("italic")
+                    }
+                    ToolbarButton("Share").id("share")
+                }
+        } destination: { _ in
+            VStack { Text("Pushed") }
+                .toolbar(.bottom) {
+                    ControlGroup { ToolbarButton("Underline").id("underline") }
+                    ToolbarButton("Print").id("print")
+                }
+        }
     }
 }
 
