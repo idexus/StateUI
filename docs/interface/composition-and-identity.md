@@ -180,7 +180,7 @@ VStack {
 ```
 
 Its type no longer tells what it holds, so where a type can say it, it keeps
-saying it: an `if`/`else` of views is one view, and a `Group` holds one.
+saying it: an `if`/`else` of views is one view, and a `ViewScope` holds one.
 
 A plain `for` is deliberately unavailable inside `ViewBuilder`. Use `ForEach`
 so each repeated child has an item identity:
@@ -267,9 +267,9 @@ changed starts over alone, instead of matching an unrelated slot.
 A watcher belongs to the view it is written on. One written in a branch of an
 `if` is that branch's view's and starts afresh as the other branch shows; one
 written on a composed view watches while that view stands, whichever branch
-its body shows. A `Group` is such a view written in place - no view and no
-layout of its own, holding one view - so a value watched across a condition
-is watched on the group holding it:
+its body shows. A `ViewScope` is such a view written in place - no view and
+no layout of its own, holding one view - so a value watched across a
+condition is watched on the scope holding it:
 
 ```swift
 struct AccountPage: View {
@@ -277,7 +277,7 @@ struct AccountPage: View {
     @State var changes = 0
 
     var body: some View {
-        Group {
+        ViewScope {
             if signedIn {
                 Text("Signed in")
             } else {
@@ -309,8 +309,8 @@ creates a feedback loop; every such write needs a stopping condition.
 
 ## What outlives a branch
 
-A composed view, a `Group` or an `if/else` builds one view or another as its
-state moves, and the view it showed is replaced. What is written on it to
+A composed view, a `ViewScope` or an `if/else` builds one view or another as
+its state moves, and the view it showed is replaced. What is written on it to
 last as long as it stands - `.onChanged`, `.onCreated` and `.onDestroying`,
 `.onHostEvent`, `.sheet` and `.popover` - stays through the switch: a watch
 keeps watching, a sheet stays shown, and `.onDestroying` runs once the view
@@ -322,7 +322,7 @@ struct AccountPage: View {
     @State var showsHelp = false
 
     var body: some View {
-        Group {
+        ViewScope {
             if signedIn {
                 Text("Signed in")
             } else {

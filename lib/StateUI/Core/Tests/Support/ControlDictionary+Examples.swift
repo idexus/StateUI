@@ -20,7 +20,7 @@ extension ControlDictionary {
             @State var signedIn = false
             @State var showsHelp = false
 
-            Group {
+            ViewScope {
                 if signedIn {
                     Text("Welcome")
                 } else {

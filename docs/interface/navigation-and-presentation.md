@@ -382,7 +382,7 @@ A sheet presented in a sheet stands over it, and so does one presented from
 beneath while another shows: the last shown is on top. A view holds one
 sheet - written again on the same view, the second stands in place of the
 first - so two sheets stand on two views. One written on a composed view, a
-`Group` or an `if/else` stays as the view's body shows another branch
+`ViewScope` or an `if/else` stays as the view's body shows another branch
 ([What outlives a branch](composition-and-identity.md#what-outlives-a-branch)).
 Closing a window takes away every sheet in it.
 
@@ -437,8 +437,8 @@ struct Explanations: View {
 }
 ```
 
-A popover written on a composed view, a `Group` or an `if/else` stays as the
-view's body shows another branch, by the view it shows
+A popover written on a composed view, a `ViewScope` or an `if/else` stays as
+the view's body shows another branch, by the view it shows
 ([What outlives a branch](composition-and-identity.md#what-outlives-a-branch)).
 
 ## Over every page

@@ -224,6 +224,14 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarGroup { ToolbarButton("Bold") } } }"#,
             open: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarButton("Bold") } }"#),
         Road(
+            name: "a view scope taken as what a style names",
+            closed: "_ = Style<ViewScope<Text>>()",
+            open: "_ = Style<Text>()"),
+        Road(
+            name: "two views written in one view scope",
+            closed: #"_ = ViewScope { Text("One"); Text("Two") }"#,
+            open: #"_ = ViewScope { if Bool.random() { Text("One") } else { Text("Two") } }"#),
+        Road(
             name: "a run of text standing in a stack",
             closed: #"_ = VStack { TextSpan("Hi") }"#,
             open: #"_ = VStack { Text().spans { TextSpan("Hi") } }"#),

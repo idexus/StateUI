@@ -121,7 +121,7 @@ struct ArrangedBeneath: View {
 
     var body: some View {
         let signedIn = self.signedIn.wrappedValue
-        return Group {
+        return ViewScope {
             if signedIn {
                 SidebarView {
                     Text("Sections")

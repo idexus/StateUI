@@ -49,13 +49,13 @@ private struct PresentingAStack: View {
     }
 }
 
-/// A sheet written on a group holding a branch.
-private struct GroupPresenting: View {
+/// A sheet written on a view scope holding a branch.
+private struct ScopePresenting: View {
     let shows: Binding<Bool>
     let wide: Binding<Bool>
 
     var body: some View {
-        Group {
+        ViewScope {
             if wide.wrappedValue {
                 Text("Wide")
             } else {
@@ -163,7 +163,7 @@ final class SheetTests: XCTestCase {
     func testASheetOnAComposedViewStaysAsItBuildsAgain() throws {
         let (shows, wide) = (State(wrappedValue: false), State(wrappedValue: false))
         let renders = Renders()
-        let view = { GroupPresenting(shows: shows.projectedValue, wide: wide.projectedValue).node }
+        let view = { ScopePresenting(shows: shows.projectedValue, wide: wide.projectedValue).node }
         _ = renders.settled(view())
 
         shows.wrappedValue = true
@@ -178,7 +178,7 @@ final class SheetTests: XCTestCase {
         let (shows, wide) = (State(wrappedValue: false), State(wrappedValue: false))
         let session = WindowSession()
         let renders = Renders()
-        let window = { Node.window(GroupPresenting(shows: shows.projectedValue, wide: wide.projectedValue), session: session) }
+        let window = { Node.window(ScopePresenting(shows: shows.projectedValue, wide: wide.projectedValue), session: session) }
         _ = renders.settled(window())
 
         shows.wrappedValue = true

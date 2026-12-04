@@ -113,7 +113,7 @@ final class AnchorStates {
     }
 }
 
-/// A group of one branch or another between two words, presenting a sheet and watching its flag.
+/// A view scope of one branch or another between two words, presenting a sheet and watching its flag.
 struct AnchoredPage: View {
     let states: AnchorStates
 
@@ -121,7 +121,7 @@ struct AnchoredPage: View {
         let states = self.states
         return VStack {
             Text("Before").id("before")
-            Group {
+            ViewScope {
                 if states.wide.wrappedValue {
                     HStack { Text("Wide").id("wide") }.width(160).height(40)
                 } else {

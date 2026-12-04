@@ -12,7 +12,7 @@ key, but for a view written as a lone statement.
 ## A builder's label names what it builds
 
 An initializer taking a builder names it by what the closure builds -
-`content:` for views (`HStack`, `Group`, `GeometryReader`), `items:` for a
+`content:` for views (`HStack`, `ViewScope`, `GeometryReader`), `items:` for a
 menu's or a toolbar group's entries, `drawing:` for a canvas, `styles:` for a
 style sheet - one shape for the API record and the handbook, though a trailing
 closure hides it. A modifier takes its builder unnamed, after its own

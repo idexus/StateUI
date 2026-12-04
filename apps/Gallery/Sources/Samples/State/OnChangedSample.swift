@@ -77,7 +77,7 @@ struct OnChangedSample: SampleContent, ExampleContent {
     }
 }
 
-/// A watch written on a group, which goes on watching whichever branch of its `if/else` shows.
+/// A watch written on a view scope, which goes on watching whichever branch of its `if/else` shows.
 private struct ChangesAcrossBranches: ExampleContent {
     // listing: ChangesAcrossBranches
     @State private var signedIn = false
@@ -88,9 +88,9 @@ private struct ChangesAcrossBranches: ExampleContent {
             Switch("Signed in", isOn: $signedIn)
                 .accessibilityIdentifier("onChanged.signedIn")
 
-            // Written on the group holding the `if/else`: it watches whichever
-            // branch shows. The group adds no view of its own.
-            Group {
+            // Written on the scope holding the `if/else`: it watches whichever
+            // branch shows. The scope adds no view of its own.
+            ViewScope {
                 if signedIn {
                     Text("Signed in")
                         .fontWeight(.bold)
@@ -113,7 +113,7 @@ private struct ChangesAcrossBranches: ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("The watch is written on the group holding the `if/else`, so it goes on watching whichever "
+        Text("The watch is written on the `ViewScope` holding the `if/else`, so it goes on watching whichever "
             + "branch shows; one written inside a branch starts over with it.")
             .fontSize(12)
             .textColor(Palette.subtle)

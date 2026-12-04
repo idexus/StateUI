@@ -442,7 +442,7 @@ later clean walk that builds the view from it runs the newest inputs.
 
 ## A view's anchor
 
-A view that keeps no node of its own - a composed view, a `Group`, an
+A view that keeps no node of its own - a composed view, a `ViewScope`, an
 `if/else` a builder made, an `AnyView` - stands for what it builds, and what
 it builds may be one branch or another: a flip replaces that root. What is
 written on such a view to outlive a branch stands on the view's anchor
@@ -476,8 +476,8 @@ so `land` leaves it there, and an anchor hands its own to what it holds.
 
 An anchor is made only where the view's root may change, which its type tells
 (`Node.flips`): an `if/else`, an `AnyView`, a modifier or a composed view over
-one of them. A view whose body is a `VStack`, a control or a `Group` of one
-view keeps one root while it stands, and what is written on it lands on that
+one of them. A view whose body is a `VStack`, a control or a `ViewScope` of
+one view keeps one root while it stands, and what is written on it lands on that
 root - no element is added where nothing could be lost. An optional `if` and a
 `ForEach` are content alone: no modifier is written on them.
 
@@ -630,7 +630,7 @@ render; nothing about it crosses to the host. Its rules:
   a composed view's watch stays      written on the view, it stands on the
                                      view's anchor while the view stands -
                                      whichever branch its body shows; a
-                                     `Group` is such a view, in place
+                                     `ViewScope` is such a view, in place
   handlers run after the walk        a write mid-walk would be cleared
 ```
 

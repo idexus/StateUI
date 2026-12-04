@@ -7,13 +7,13 @@
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// A group of one branch or another, presenting a sheet while `shows` says so.
+/// A view scope of one branch or another, presenting a sheet while `shows` says so.
 private struct Branching: View {
     let wide: Bool
     let shows: Binding<Bool>
 
     var body: some View {
-        Group {
+        ViewScope {
             if wide {
                 HStack { Text("Wide") }
             } else {
@@ -26,14 +26,14 @@ private struct Branching: View {
     }
 }
 
-/// A group of one branch or another, saying when it comes and goes.
+/// A view scope of one branch or another, saying when it comes and goes.
 private struct Living: View {
     let wide: Bool
     let log: Binding<[String]>
 
     var body: some View {
         let log = self.log
-        return Group {
+        return ViewScope {
             if wide { HStack { Text("Wide") } } else { VStack { Text("Narrow") } }
         }
         .onCreated { log.wrappedValue.append("created") }
@@ -41,12 +41,12 @@ private struct Living: View {
     }
 }
 
-/// A group of one titled branch or another, watching a value.
+/// A view scope of one titled branch or another, watching a value.
 private struct TitledBranches: View {
     let wide: Binding<Bool>
 
     var body: some View {
-        Group {
+        ViewScope {
             if wide.wrappedValue { Text("Wide").pageTitle("Wide") } else { Text("Narrow").pageTitle("Narrow") }
         }
         .onChanged(wide.wrappedValue) {}
@@ -71,14 +71,14 @@ private struct Heading: View {
     }
 }
 
-/// A window's stack or, once `split`, its sidebar view, presenting a sheet from the group holding them.
+/// A window's stack or, once `split`, its sidebar view, presenting a sheet from the view scope holding them.
 private struct StackPresenting: View {
     let shows: Binding<Bool>
     let split: Binding<Bool>
     @State private var path: [Int] = []
 
     var body: some View {
-        Group {
+        ViewScope {
             if split.wrappedValue {
                 SidebarView { Text("Sections") } detail: { Text("Detail") }.showsSidebar(State(wrappedValue: true).projectedValue)
             } else {
@@ -94,9 +94,9 @@ private struct Plain: View {
     var body: some View { Text("Plain") }
 }
 
-/// A group of one word or another.
-@MainActor private func branches(_ wide: Bool) -> Group<Either<Text, Text>> {
-    Group {
+/// A view scope of one word or another.
+@MainActor private func branches(_ wide: Bool) -> ViewScope<Either<Text, Text>> {
+    ViewScope {
         if wide { Text("Wide") } else { Text("Narrow") }
     }
 }
@@ -122,7 +122,7 @@ final class AnchorTests: XCTestCase {
     /// made where nothing outliving a branch is written.
     func testAViewWithNothingToOutliveItsBranchesStandsAsWhatItsBodyBuilds() throws {
         let built = VStack {
-            Group { Text("Plain") }.opacity(0.5).id("plain")
+            ViewScope { Text("Plain") }.opacity(0.5).id("plain")
         }.node.built
         let shown = try XCTUnwrap(built.children.first)
 
@@ -182,7 +182,7 @@ final class AnchorTests: XCTestCase {
     func testAnAnchoredSplitKeepsItsOwnDividerAppearanceAsItsBranchIsDescribedAgain() throws {
         func page(split: Bool, label: String) -> Node {
             VStack {
-                Group {
+                ViewScope {
                     if split {
                         SplitView(.horizontal) { Text("One").id("one"); Text("Two").id("two") }
                             .divider { state in Text(state.isHovered ? "Over " + label : label) }
@@ -241,7 +241,7 @@ final class AnchorTests: XCTestCase {
     /// long as the view does.
     func testAViewWhoseRootNeverChangesTakesNoAnchor() throws {
         let built = VStack {
-            Group { Text("Plain") }.onChanged(1) {}.sheet(isPresented: State(wrappedValue: false).projectedValue) {
+            ViewScope { Text("Plain") }.onChanged(1) {}.sheet(isPresented: State(wrappedValue: false).projectedValue) {
                 Text("Sheet")
             }
         }.node.built
@@ -314,11 +314,11 @@ final class AnchorTests: XCTestCase {
         XCTAssertEqual(after.id, before.id)
         XCTAssertFalse(after.replace, "the anchor stands")
         XCTAssertEqual(after.children.first?.type, .stack)
-        XCTAssertEqual(after.children.first?.id, before.children.first?.id, "in the group's place")
+        XCTAssertEqual(after.children.first?.id, before.children.first?.id, "in the scope's place")
         XCTAssertEqual(after.children.first?.replace, true, "the view shown made anew")
     }
 
-    /// A sheet written on a group shows on as the group's branch flips: nothing presenting it left.
+    /// A sheet written on a view scope shows on as the scope's branch flips: nothing presenting it left.
     func testASheetShowsOnAsTheBranchOfItsViewFlips() throws {
         let renders = Renders()
         let shows = State(wrappedValue: true)

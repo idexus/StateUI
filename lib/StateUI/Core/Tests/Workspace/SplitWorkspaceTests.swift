@@ -99,7 +99,7 @@ final class SplitWorkspaceTests: XCTestCase {
         let state = State(F.studio())
         func page(open: Bool, label: String) -> Node {
             VStack {
-                Group {
+                ViewScope {
                     if open {
                         SplitWorkspace(state.projectedValue) { tab in SplitTab(label) { Text(label) } }
                     } else {

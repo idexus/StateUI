@@ -2007,9 +2007,9 @@ enum Listings {
             VStack {
                 Switch("Signed in", isOn: $signedIn)
 
-                // Written on the group holding the `if/else`: it watches whichever
-                // branch shows. The group adds no view of its own.
-                Group {
+                // Written on the scope holding the `if/else`: it watches whichever
+                // branch shows. The scope adds no view of its own.
+                ViewScope {
                     if signedIn {
                         Text("Signed in")
                             .fontWeight(.bold)

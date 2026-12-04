@@ -153,14 +153,14 @@ private struct Choosing: View {
     }
 }
 
-/// A view whose body is a group of an arrangement on either branch, watching what chooses between them.
+/// A view whose body is a view scope of an arrangement on either branch, watching what chooses between them.
 private struct Watched: View {
     let signedIn: Bool
     @State private var path: [Int] = []
     @State private var changes = 0
 
     var body: some View {
-        Group {
+        ViewScope {
             if signedIn {
                 NavigationStack($path) { Plain() } destination: { _ in Plain() }
             } else {
@@ -414,9 +414,9 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(Node.page(Plain()).built.type, .page)
     }
 
-    /// A view whose body is a group holding arrangements on either branch, a watch written on the group, stands as
+    /// A view whose body is a view scope holding arrangements on either branch, a watch written on the scope, stands as
     /// an arrangement its anchor holds: what a modifier gives back says by its type what it holds.
-    func testAModifiedGroupOfArrangementsStandsAsAnArrangement() {
+    func testAModifiedViewScopeOfArrangementsStandsAsAnArrangement() {
         for signedIn in [true, false] {
             let built = Node.page(Watched(signedIn: signedIn)).built
             XCTAssertEqual(built.type, .anchor)

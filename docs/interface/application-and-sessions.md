@@ -636,8 +636,8 @@ in that says them says nothing, and is told so once.
 
 An arrangement - `NavigationStack`, `TabView`, `SidebarView` - is
 a view that stands where a page stands, as the page itself: written there, or
-the `body` of the view written there - through a modifier, a `Group`, or an
-`if`/`else` whose every branch is one. A `body` whose type cannot tell - an
+the `body` of the view written there - through a modifier, a `ViewScope`, or
+an `if`/`else` whose every branch is one. A `body` whose type cannot tell - an
 `if` choosing between an arrangement and another view, an `AnyView` - stands
 on a page. Anywhere else - inside a `VStack`, inside a page's content - an
 arrangement is left out and said once. It fills where it stands, so

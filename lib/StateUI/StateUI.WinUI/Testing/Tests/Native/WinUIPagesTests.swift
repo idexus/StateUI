@@ -836,7 +836,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let signedIn = State(wrappedValue: true)
             let host = WinUIRuntime.running {
-                Group {
+                ViewScope {
                     if signedIn.wrappedValue {
                         SidebarView {
                             TitledPage(title: "Menu")

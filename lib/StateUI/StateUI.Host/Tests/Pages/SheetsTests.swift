@@ -134,10 +134,10 @@ final class SheetsTests: XCTestCase {
         XCTAssertEqual(edit()?.standsInSight, true, "no sheet over it")
     }
 
-    /// A sheet presented later from a view of a group shows on through the renders after.
+    /// A sheet presented later from a view of a view scope shows on through the renders after.
     func testASheetPresentedLaterShowsOn() throws {
         Sheets.editing = State(wrappedValue: false)
-        GroupSheetApplication.register()
+        ScopeSheetApplication.register()
         let runtime = runtime()
         XCTAssertEqual(try shown(runtime).count, 0)
 
@@ -222,16 +222,16 @@ private struct SheetsPage: View {
     }
 }
 
-private struct GroupSheetApplication: Application {
+private struct ScopeSheetApplication: Application {
     var body: some Scene {
-        WindowGroup { GroupSheetPage() }
+        WindowGroup { ScopeSheetPage() }
     }
 }
 
-/// A group of one box or another, presenting a sheet.
-private struct GroupSheetPage: View {
+/// A view scope of one box or another, presenting a sheet.
+private struct ScopeSheetPage: View {
     var body: some View {
-        Group {
+        ViewScope {
             if Sheets.picking.wrappedValue {
                 Rectangle()
                     .fill(.steelBlue)

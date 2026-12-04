@@ -157,7 +157,7 @@ final class ControlHandleTests: XCTestCase {
     func testAHandleWrittenOnAnAnchoredViewStandsOnTheViewItHolds() throws {
         let renders = Renders()
         let narrow = true
-        let watched = Group {
+        let watched = ViewScope {
             if narrow { VStack { Text("Narrow") } } else { HStack { Text("Wide") } }
         }
         .onChanged(1) {}

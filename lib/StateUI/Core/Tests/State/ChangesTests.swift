@@ -211,14 +211,14 @@ final class ChangesTests: XCTestCase {
         XCTAssertEqual(log.lines, ["user 7", "user 0"], "the value moved twice, once as the branch changed")
     }
 
-    /// A watch written on a group stands on its anchor, holding whichever branch of the `if/else` it holds shows.
-    func testAWatchOnAGroupKeepsWatchingAcrossItsBranches() {
+    /// A watch written on a view scope stands on its anchor, holding whichever branch of the `if/else` it holds shows.
+    func testAWatchOnAViewScopeKeepsWatchingAcrossItsBranches() {
         let renders = Renders()
         let log = Log()
 
         func tree(_ signedIn: Bool, _ user: Int?) -> Node {
             VStack {
-                Group {
+                ViewScope {
                     if signedIn { HStack { Text("reader") } } else { VStack { Text("sign in") } }
                 }
                 .onChanged(user) { log.lines.append("user \(user ?? 0)") }
@@ -230,7 +230,7 @@ final class ChangesTests: XCTestCase {
         renders.render(tree(true, 7))
         renders.render(tree(false, nil))
 
-        XCTAssertEqual(first.children.map(\.type), [.anchor], "the group stands as its anchor")
+        XCTAssertEqual(first.children.map(\.type), [.anchor], "the scope stands as its anchor")
         XCTAssertEqual(first.children.first?.children.map(\.type), [.stack], "holding the branch shown")
         XCTAssertEqual(log.lines, ["user 7", "user 0"], "the value moved twice, once as the branch changed")
     }

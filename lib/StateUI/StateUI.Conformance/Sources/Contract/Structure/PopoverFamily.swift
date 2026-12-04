@@ -77,7 +77,7 @@ struct TopicAnchor: View {
     }
 }
 
-/// A group of one button or another, showing a popover by the one it shows while `shown` says so.
+/// A view scope of one button or another, showing a popover by the one it shows while `shown` says so.
 struct FlippingAnchor: View {
     let wide: State<Bool>
     let shown: State<Bool>
@@ -85,7 +85,7 @@ struct FlippingAnchor: View {
     var body: some View {
         let wide = self.wide.wrappedValue
         return VStack {
-            Group {
+            ViewScope {
                 if wide {
                     Button("Wide")
                 } else {

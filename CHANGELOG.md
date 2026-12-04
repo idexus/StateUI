@@ -25,6 +25,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
   In a test, `TestWindow.element(_:)` takes the handle. `Aim`, `.aim(_:)` and `ItemsView.aim(_:)` are gone.
 
+- **A view written in place is a `ViewScope`.** `Group { ... }` is `ViewScope { ... }`: the same view with no
+  element and no layout of its own, holding one view. What is written on it to last - `.onChanged`, `.onCreated`
+  and `.onDestroying`, `.sheet`, `.popover` - stays as the `if/else` it holds shows another branch, and what is
+  about a look stands on the view shown. `Group` is gone.
+
 - **The adaptive sidebar is a `SidebarView`.** Write
   `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside
   its detail or overlay it. Existing `.showsSidebar` bindings, page bars
