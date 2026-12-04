@@ -122,6 +122,9 @@ enum GTKRealization {
             + "hands the keyboard on all the same."),
         .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
             reason: "GTK's entry has no button of its own that empties it."),
+        .notPlanned(TextFieldElementContract.showsClearButton, on: SearchFieldContract.self,
+            reason: "GTK's search entry shows its own button that empties it while it holds words, and no property "
+            + "of it takes the button away."),
         .partial(TextInputContract.inputPurpose,
             missing: "Filling in: GNOME keeps no saved names, passwords or codes to fill a field in from; a name, a "
             + "password and a code get their keys and checking all the same."),

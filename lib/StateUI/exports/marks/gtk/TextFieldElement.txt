@@ -1,5 +1,5 @@
-# revision 2.1
-SearchField.isPassword: not realized
-SearchField.showsClearButton: not realized
+# revision 2.2
+SearchField.isPassword: ✅
+SearchField.showsClearButton: – GTK's search entry shows its own button that empties it while it holds words, and no property of it takes the button away.
 TextField.isPassword: ✅
 TextField.showsClearButton: – GTK's entry has no button of its own that empties it.

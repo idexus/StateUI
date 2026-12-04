@@ -38,6 +38,7 @@ extension GTKRegistrations {
             return search
         }, members: { search in
             search.applies(inputMembers) { view, values in applyInput(view, values) }
+            search.property(TextFieldElementContract.isPassword) { view, hidden in view.setPassword(hidden ?? false) }
             search.applies(outlineMembers) { view, values in applyOutline(view, values) }
             search.declares(TextInputContract.textChanged)
             search.declares(SubmitElementContract.submitted)

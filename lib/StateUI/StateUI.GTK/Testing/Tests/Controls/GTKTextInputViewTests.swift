@@ -256,6 +256,30 @@ final class GTKTextInputViewTests: XCTestCase {
         }
     }
 
+    /// A SEARCH FIELD HIDES ITS WORDS IN ITS OWN ENTRY: GTK's search entry stands throughout, its words hidden and
+    /// kept, and shown again.
+    func testASearchFieldHidesItsWordsInItsOwnEntry() throws {
+        try onUIThread {
+            let hidden = State(wrappedValue: false)
+            let host = GTKRuntime.running {
+                VStack { TextField("kot").kind(.search).isPassword(hidden.projectedValue) }
+            }
+            let search = try XCTUnwrap(host.views(GTKSearchFieldView.self).first)
+            XCTAssertTrue(search.facts.contains("shown"))
+
+            hidden.wrappedValue = true
+            host.settle { search.facts.contains("hidden") }
+            XCTAssertTrue(search.facts.contains("hidden"), "its words hidden")
+            XCTAssertTrue(host.views(GTKSearchFieldView.self).first === search, "in the search entry itself")
+            XCTAssertEqual(search.text, "kot")
+
+            hidden.wrappedValue = false
+            host.settle { search.facts.contains("shown") }
+            XCTAssertTrue(search.facts.contains("shown"), "shown again")
+            XCTAssertEqual(search.text, "kot")
+        }
+    }
+
     /// Typed words take their font and color, and the placeholder its own color in full, where GTK dims it.
     func testTypedWordsTakeTheirFontAndColor() {
         onUIThread {
