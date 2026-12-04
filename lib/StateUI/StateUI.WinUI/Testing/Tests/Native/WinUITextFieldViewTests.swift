@@ -233,6 +233,9 @@ final class WinUITextFieldViewTests: XCTestCase {
             host.layOut()
             let search = try XCTUnwrap(host.views(WinUISearchFieldView.self).first)
             XCTAssertEqual([Self.read(search, "search"), Self.read(search, "password")], ["1", "0"], "a search box")
+            XCTAssertTrue(stateui_winui_focus(search.handle, true))
+            host.settle { stateui_winui_focused(search.handle) }
+            XCTAssertTrue(stateui_winui_focused(search.handle), "the search box holds the keyboard")
             let hung = stateui_winui_hung_handlers()
             let listening = stateui_winui_listeners()
 
@@ -241,6 +244,8 @@ final class WinUITextFieldViewTests: XCTestCase {
             XCTAssertEqual([Self.read(search, "search"), Self.read(search, "password")], ["0", "1"], "a PasswordBox")
             XCTAssertEqual(search.text, "kot", "its words kept")
             XCTAssertEqual(Self.read(search, "placeholder"), "Search")
+            host.settle { stateui_winui_focused(search.handle) }
+            XCTAssertTrue(stateui_winui_focused(search.handle), "the keyboard carried to the PasswordBox")
 
             tint.wrappedValue = .blue
             host.settle { false }
@@ -253,6 +258,8 @@ final class WinUITextFieldViewTests: XCTestCase {
             host.settle { stateui_winui_hung_handlers() == hung }
             XCTAssertEqual(stateui_winui_hung_handlers(), hung, "no handler left on a box let go")
             XCTAssertEqual(stateui_winui_listeners(), listening, "one listener, the search's")
+            host.settle { stateui_winui_focused(search.handle) }
+            XCTAssertTrue(stateui_winui_focused(search.handle), "and back to the search box")
         }
     }
 

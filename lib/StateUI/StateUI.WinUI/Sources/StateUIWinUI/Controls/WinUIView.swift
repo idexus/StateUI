@@ -74,9 +74,11 @@ class WinUIView {
     }
 
     /// Stands `replacement`, made for this view's number, in the element's place and lets the element go: what every
-    /// view holds is heard and written on it again, and its element writes it all its values (`replacedNative`).
+    /// view holds is heard and written on it again, the keyboard it held goes to it, and its element writes it all its
+    /// values (`replacedNative`).
     /// Design: docs/design/platforms/winui/controls.md#a-password
     func replaceNative(with replacement: StateUIObjectRef) {
+        let heldTheKeyboard = stateui_winui_focused(handle)
         if !hearing.isEmpty { stateui_winui_hear(handle, number, 0) }
         if hearsFocus { stateui_winui_hear_focus(handle, number, false) }
         stateui_winui_replace(handle, replacement)
@@ -101,6 +103,11 @@ class WinUIView {
         for what in paintsBySize.keys.sorted() { paintsBySize[what]?(Size(width: frame.width, height: frame.height)) }
         invalidateMeasure()
         placingLayout?.invalidateArrange()
+        if heldTheKeyboard {
+            // A control just made stands in no window until WinUI lays it out, and refuses the keyboard till then.
+            stateui_winui_update_layout(handle)
+            _ = stateui_winui_focus(handle, true)
+        }
     }
 
     /// The live view a callback names; nil once it has left.
