@@ -820,7 +820,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   by VoiceOver on UIKit with its whole words, where it was left out; a bar's words with a picture on AppKit show it as
   a glyph, no element of its own to assistive technology, where they drew it at its own size; words Android moves
   behind a bar's More for want of room are an entry nobody can choose there; words longer than the room at an AppKit
-  page's foot end short in an ellipsis beside its actions, where they ran under them.
+  page's foot end short in an ellipsis beside its actions, where they ran under them; on GTK a bar's words end short
+  too, where a long caption widened the whole page past its window.
 - **An outline nought wide is no frame on every platform.** `.lineWidth(0)` on a `Button` or a `TextField` takes away the frame the platform draws around it too - a bezel, a field's own border, a theme's underline or a template's border; one nothing outlines keeps the platform's own.
 - **The Web measures a view whole.** A view's size is the browser's to a fraction of a pixel, so words placed at their measure are no longer cut short by a fraction, and a view under a hidden holder is measured at its own size - a workspace's tab or tools a narrow room hid stand again once it widens.
 - **A control in a branch its bound state disables takes no click, and is not left pressed.** A branch disabled
