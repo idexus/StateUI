@@ -327,7 +327,8 @@ struct Toolbar: View {
             Button("Save")
                 .isEnabled(!document.saving.isBusy)
                 .onClicked(gate: document.saving) { await document.save() }
-            SearchField($query)
+            TextField($query)
+                .kind(.search)
                 .onTextChanged(policy: .cancelPrevious) { text in
                     try await Task.sleep(for: .milliseconds(250))
                     found = text

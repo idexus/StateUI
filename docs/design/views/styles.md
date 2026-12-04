@@ -111,6 +111,17 @@ wins over the variant, as it wins over the implicit style, and `.platform`
 wears neither. The sheet's sameness reads the variant, or two sheets styling
 two roles alike would be one.
 
+## A control of several kinds
+
+A control whose kind names its element - a text field's, plain or search - is
+one style target. Its styles are filed under the control's own node type and
+found for each kind's element (`StyleSheet.target(of:)`), so
+`Style<TextField>()` and a style asked for by its key reach a search field as
+they reach a plain one. `Style<TextField>(kind:)` is a variant told by the
+element alone (`StyleVariant.init(element:)`): laid over the implicit style
+as a member's variant is, worn by fields of that kind and by no other, a
+field saying no kind being a plain one.
+
 ## Control states
 
 A control state is a named state a control can be in - Normal, Disabled,

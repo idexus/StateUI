@@ -8,8 +8,8 @@ struct SearchFieldSample: SampleContent, ExampleContent {
     // listing: end
 
     static let id = "searchField"
-    static let title = "SearchField"
-    static let summary = "A TextField that says what it is for, on the page rather than in the navigation bar."
+    static let title = "Search field"
+    static let summary = "A TextField that says it searches, on the page rather than in the navigation bar."
 
     // listing: SearchFieldSample
     var body: some View {
@@ -18,9 +18,11 @@ struct SearchFieldSample: SampleContent, ExampleContent {
             // this closure; the field itself is handed the state.
             DebugInfoLabel()
 
-            // Every keystroke lands on `query`; `.onSubmitted` hears the
+            // Every keystroke lands on `query`; `.kind(.search)` makes the
+            // field the platform's search field, and `.onSubmitted` hears the
             // keyboard's search key.
-            SearchField($query)
+            TextField($query)
+                .kind(.search)
                 .accessibilityIdentifier("searchBar.query")
                 .accessibilityLabel("Search the list")
                 .placeholder("Search the list")
@@ -58,7 +60,7 @@ struct SearchFieldSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("The icons are the platform's, and a `SearchField` has no picture to put "
+            Text("The icons are the platform's, and a search field has no picture to put "
                 + "in their place.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

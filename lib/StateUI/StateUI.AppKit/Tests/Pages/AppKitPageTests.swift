@@ -924,7 +924,7 @@ final class AppKitPageTests: XCTestCase {
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Page").titleView {
-                    if searching.wrappedValue { SearchField("").id("query") } else { Text("Title") }
+                    if searching.wrappedValue { TextField("").kind(.search).id("query") } else { Text("Title") }
                 }
             } destination: { _ in Text("Pushed") }
         }

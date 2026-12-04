@@ -151,6 +151,26 @@ enum PickerStyles {
 }
 ```
 
+A text field's kind chooses one the same way: `Style<TextField>(kind:)` is
+the style every field of that kind wears - a field saying none is plain - over
+`Style<TextField>()`, which a field of either kind wears, as it wears a style
+asked for by a `StyleKey<TextField>`.
+
+```swift
+@MainActor
+enum FieldStyles {
+    static var sheet: StyleSheet {
+        StyleSheet {
+            Style<TextField>()
+                .fontSize(15)
+
+            Style<TextField>(kind: .search)
+                .fontWeight(.semibold)
+        }
+    }
+}
+```
+
 Every control also has the key `.platform`: the platform's own look, wearing
 no style of the sheet - neither the implicit one nor any other. A control
 chooses its style as it is built, and `nil` wears the implicit one, so

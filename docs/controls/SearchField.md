@@ -7,7 +7,8 @@ A text field for what to search for, shown as the platform's search field.
 ```swift
 @State var query = ""
 
-SearchField($query)
+TextField($query)
+    .kind(.search)
     .placeholder("Search notes")
     .onSubmitted {
         if query.isEmpty { query = "All notes" }

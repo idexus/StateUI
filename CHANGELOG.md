@@ -43,6 +43,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   described as keeps its name, `MenuSeparatorContract`, and so does its page in the control dictionary.
   `MenuSeparator` is gone.
 
+- **A search field is a `TextField` of the search kind.** `SearchField($query)` is
+  `TextField($query).kind(.search)`: the platform's search field as before, in a page's content and as its
+  `titleView`. A field saying no kind is `.plain`. Each kind is another native control, so another kind under one
+  id makes the field anew. A handle is a `Control<TextField>` on either kind, where a search field's was a
+  `Control<SearchField>`; `Style<SearchField>()` is `Style<TextField>(kind: .search)`, standing over
+  `Style<TextField>()`, which now reaches both kinds, as a `StyleKey<TextField>` does. The element a search field
+  is described as keeps its name, `SearchFieldContract`, and so does its page in the control dictionary.
+  `SearchField` is gone.
+
 - **The adaptive sidebar is a `SidebarView`.** Write
   `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside
   its detail or overlay it. Existing `.showsSidebar` bindings, page bars

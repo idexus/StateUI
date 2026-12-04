@@ -221,7 +221,7 @@ final class Catalog {
             route: "text",
             title: "Text & typing",
             summary: "Words shown and words typed - a Text and its spans, TextField, "
-                + "TextEditor, SearchField on the page rather than in the navigation "
+                + "TextEditor, a search field on the page rather than in the navigation "
                 + "bar, and giving the keyboard back.",
             icon: ImageSource(light: "nav_text.png", dark: "nav_text_dark.png"),
             card: "cat_text.png",

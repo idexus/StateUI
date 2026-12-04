@@ -101,7 +101,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     func testAFieldsBackgroundFillsItsShape() throws {
         let host = AppKitRuntime.running {
             VStack {
-                SearchField("Ada").background(.red)
+                TextField("Ada").kind(.search).background(.red)
                 TextField("Ada").background(.red)
             }
         }
@@ -124,7 +124,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// A search field's font family reaches its native field.
     @MainActor
     func testASearchFieldsFontFamilyComesThroughTheHost() throws {
-        let host = AppKitRuntime.running { SearchField("Ada").fontFamily("Menlo") }
+        let host = AppKitRuntime.running { TextField("Ada").kind(.search).fontFamily("Menlo") }
         defer { host.finish() }
         let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
 
@@ -139,10 +139,10 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     func testASearchFieldsEditingSettingsComeThroughTheHost() throws {
         let host = AppKitRuntime.running {
             VStack {
-                SearchField("Plain")
-                SearchField("Kept").isReadOnly(true)
-                SearchField("Checked").isSpellCheckEnabled(true)
-                SearchField("Unchecked").isSpellCheckEnabled(false).isTextPredictionEnabled(false)
+                TextField("Plain").kind(.search)
+                TextField("Kept").kind(.search).isReadOnly(true)
+                TextField("Checked").kind(.search).isSpellCheckEnabled(true)
+                TextField("Unchecked").kind(.search).isSpellCheckEnabled(false).isTextPredictionEnabled(false)
             }
         }
         defer { host.finish() }
@@ -164,7 +164,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     func testReturnInASearchFieldReachesItsSubmitHandler() throws {
         let submitted = Received<String>()
         let host = AppKitRuntime.running {
-            SearchField("Ada").onSubmitted { submitted.values.append("submitted") }
+            TextField("Ada").kind(.search).onSubmitted { submitted.values.append("submitted") }
         }
         defer { host.finish() }
         let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
@@ -180,7 +180,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     func testTypingInASearchFieldReachesItsTextHandler() throws {
         let texts = Received<String>()
         let host = AppKitRuntime.running {
-            SearchField("").onTextChanged { texts.values.append($0) }
+            TextField("").kind(.search).onTextChanged { texts.values.append($0) }
         }
         defer { host.finish() }
         let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)

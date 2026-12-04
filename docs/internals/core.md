@@ -164,7 +164,7 @@ turns the nodes into the patch.
   [composition and identity](../interface/composition-and-identity.md))
 - **The library's views** - `Controls/` (`Button`, `Slider`, `Picker`, `Map`,
   `WebView` and the rest), `Text/` (`Text`, `TextSpan`, `TextField`,
-  `TextEditor`, `SearchField`), `Layouts/` (`Stack`, `Grid`,
+  `TextEditor`), `Layouts/` (`Stack`, `Grid`,
   `ZStack`, `ScrollView`), `Shapes/` (`Rectangle`, `Path`, `Canvas` and
   their kin) and `Collections/` (`ItemsView` and its `ItemsSection`s) -
   are each a node written through its contract, most with a `…Properties`

@@ -833,25 +833,6 @@ swift.conformance ScrollView: StateUI.VisualElementProperties
 swift.conformance ScrollViewContract: StateUI.Contract
 swift.conformance ScrollViewContract: StateUI.ElementContract
 swift.conformance ScrollViewProperties: StateUI.PropertyContainer
-swift.conformance SearchField: StateUI.AutomationElement
-swift.conformance SearchField: StateUI.BorderElement
-swift.conformance SearchField: StateUI.Element
-swift.conformance SearchField: StateUI.ElementView
-swift.conformance SearchField: StateUI.FocusElement
-swift.conformance SearchField: StateUI.FontElement
-swift.conformance SearchField: StateUI.KeyboardElement
-swift.conformance SearchField: StateUI.ModifiableElement
-swift.conformance SearchField: StateUI.PlaceholderElement
-swift.conformance SearchField: StateUI.PropertyContainer
-swift.conformance SearchField: StateUI.StyleTarget
-swift.conformance SearchField: StateUI.SubmitElement
-swift.conformance SearchField: StateUI.TextAlignmentElement
-swift.conformance SearchField: StateUI.TextColorElement
-swift.conformance SearchField: StateUI.TextInputProperties
-swift.conformance SearchField: StateUI.TextualElement
-swift.conformance SearchField: StateUI.ViewProperties
-swift.conformance SearchField: StateUI.VisualElement
-swift.conformance SearchField: StateUI.VisualElementProperties
 swift.conformance SearchFieldContract: StateUI.Contract
 swift.conformance SearchFieldContract: StateUI.ElementContract
 swift.conformance SelectionMode: StateUI.HostRepresentable
@@ -2095,17 +2076,6 @@ swift.method ScrollView.setValue(_:on:as:): @MainActor func setValue<Owner, Valu
 swift.method ScrollView.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method ScrollView.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method ScrollView.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method SearchField.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
-swift.method SearchField.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method SearchField.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method SearchField.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method SearchField.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method SearchField.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method SearchField.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method SearchField.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
-swift.method SearchField.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
-swift.method SearchField.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method SearchField.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method Separator.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Separator.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Separator.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2562,8 +2532,6 @@ swift.property ScrollIndicatorVisibility.carried: var carried: CarriedForm { get
 swift.property ScrollIndicatorVisibility.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ScrollView.node: @MainActor var node: Node
 swift.property ScrollView.nodes: @MainActor var nodes: [Node] { get }
-swift.property SearchField.node: @MainActor var node: Node
-swift.property SearchField.nodes: @MainActor var nodes: [Node] { get }
 swift.property SelectionMode.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Separator.node: @MainActor var node: Node
 swift.property Separator.nodes: @MainActor var nodes: [Node] { get }
@@ -3364,7 +3332,6 @@ swift.type.property ScrollViewContract.members: static let members: [any Contrac
 swift.type.property ScrollViewContract.nodeType: static let nodeType: NodeType
 swift.type.property ScrollViewContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ScrollViewContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property SearchField.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property SearchFieldContract.layer: static let layer: ElementLayer
 swift.type.property SearchFieldContract.layer: static var layer: ElementLayer { get }
 swift.type.property SearchFieldContract.members: static let members: [any ContractMember]

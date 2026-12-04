@@ -543,7 +543,7 @@ NavigationStack($path) {
 .pageBackground(.color(paper))
 ```
 
-A view such as `SearchField` can stand in the page's title slot, declared where
+A view such as a search field can stand in the page's title slot, declared where
 the state it follows lives:
 
 ```swift
@@ -551,7 +551,8 @@ the state it follows lives:
 
 VStack { … }
     .titleView {
-        SearchField($query)
+        TextField($query)
+            .kind(.search)
             .placeholder("Search")
     }
 ```

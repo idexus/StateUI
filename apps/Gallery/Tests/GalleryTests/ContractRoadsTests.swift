@@ -435,7 +435,7 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Text("Name").letterSpacing(1)"#),
         Road(
             name: "an accent on a search field",
-            closed: #"_ = SearchField("Name").tint(.red)"#,
+            closed: #"_ = TextField("Name").kind(.search).tint(.red)"#,
             open: #"_ = CheckBox(true).tint(.red)"#),
         Road(
             name: "an outline around a check box",

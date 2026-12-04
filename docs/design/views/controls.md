@@ -88,6 +88,25 @@ anew (`remakes`), and a host makes the one the picker is made with
 segments and radio buttons `isOpen` asks for nothing, and `onOpened` and
 `onClosed` never come.
 
+## A text field's kind
+
+`.kind(.plain/.search)` says what a text field is for: a line of words, or
+what to search for - the platform's search field, with its magnifier and the
+button that empties it. The kind names the element. A plain field's node is
+made through `TextFieldContract` and a search field's through
+`SearchFieldContract` (`TextFieldKind.contract`): each a node type a host
+realizes with its own control and proves member by member, so what one
+platform's search field cannot do stands in its own cells. The two wear the
+same tiers, and what is written on a field stands on either side of `.kind`:
+the node keeps it as it becomes the other element (`Node.become`).
+
+Another kind under one id is another node type, so the field is made anew as
+another kind of view is
+([another kind of view](../core/identity-and-diffing.md#another-kind-of-view)):
+its handlers and its pin go with the old one, and the handle - a
+`Control<TextField>` on either kind - stands on the new one. The kind is said
+by value where the field is written; a style is chosen by it and gives none.
+
 ## Where a map opens
 
 Where a map opens belongs in its initializer rather than in an act from

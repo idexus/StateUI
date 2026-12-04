@@ -300,7 +300,7 @@ final class AndroidTextInputViewTests: XCTestCase {
                 VStack {
                     TextField("")
                     TextField("").submitLabel(.next)
-                    SearchField("")
+                    TextField("").kind(.search)
                 }
             }
             let fields = host.views(AndroidTextInputView.self)
@@ -318,7 +318,7 @@ final class AndroidTextInputViewTests: XCTestCase {
                 VStack {
                     TextField("").submitLabel(.go)
                     TextField("").submitLabel(.send)
-                    SearchField("")
+                    TextField("").kind(.search)
                 }
             }
             let fields = host.views(AndroidTextInputView.self)
@@ -338,7 +338,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let query = State(wrappedValue: "")
             let searched = Received<String>()
             let host = AndroidRuntime.running {
-                SearchField(query.projectedValue).onSubmitted { searched.values.append(query.wrappedValue) }
+                TextField(query.projectedValue).kind(.search).onSubmitted { searched.values.append(query.wrappedValue) }
             }
             let field = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
 
@@ -381,7 +381,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     TextField(words.projectedValue).horizontalTextAlignment(.center)
-                    SearchField(words.projectedValue).horizontalTextAlignment(.end)
+                    TextField(words.projectedValue).kind(.search).horizontalTextAlignment(.end)
                     TextEditor(words.projectedValue).horizontalTextAlignment(.center)
                 }
             }

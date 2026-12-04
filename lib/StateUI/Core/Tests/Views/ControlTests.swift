@@ -258,8 +258,9 @@ final class ControlTests: XCTestCase {
                     .step(2)
                     .onValueChanged { _ in }),
 
-            ControlCase("SearchField", source: "SearchField.swift",
-                SearchField("al")
+            ControlCase("SearchField", source: "TextField.swift",
+                TextField("al")
+                    .kind(.search)
                     .submitLabel(.search)
                     .onTextChanged { _ in }
                     .onSubmitted {}),
@@ -1147,7 +1148,7 @@ final class ControlTests: XCTestCase {
             DatePicker(due.projectedValue).node,
             CheckBox(ticked.projectedValue).id("checkBox").node,
             Stepper(servings.projectedValue).id("stepper").node,
-            SearchField(query.projectedValue).id("search").node,
+            TextField(query.projectedValue).kind(.search).id("search").node,
             TimePicker(alarm.projectedValue).id("time").node,
         ]))
 

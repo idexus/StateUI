@@ -722,7 +722,7 @@ A container with no shown child takes no room.
 
 ## A field's own width
 
-A one-line field nothing sizes - a `TextField` or a `SearchField` in a row -
+A one-line field nothing sizes - a `TextField` of either kind in a row -
 asks for at least the width of twenty digits and of its placeholder, each
 measured in the field's own font with what it draws around its words
 (`FieldWidthArithmetic`). A platform whose field asks for more keeps its own width -

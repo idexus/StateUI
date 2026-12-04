@@ -21,7 +21,8 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        SearchField(query.projectedValue)
+                        TextField(query.projectedValue)
+                            .kind(.search)
                             .onTextChanged { heard.values.append($0) }
                             .onSubmitted { heard.values.append("submitted") }
                             .id("search")
@@ -43,7 +44,7 @@
             ConformanceCase("SearchField.eachSubmissionIsHeardOnce", proves: [VerdictSubject(SubmitElementContract.submitted, on: SearchFieldContract.self)]) { s in
                 let heard = Received<String>()
                 s.start {
-                    VStack { SearchField(State(wrappedValue: "tea").projectedValue).onSubmitted { heard.values.append("s") }.id("search") }
+                    VStack { TextField(State(wrappedValue: "tea").projectedValue).kind(.search).onSubmitted { heard.values.append("s") }.id("search") }
                 }
                 let search = try s.element("search")
 

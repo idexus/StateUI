@@ -103,16 +103,28 @@ public struct StyleSheet {
     func style(for node: Node) -> AnyStyle? {
         let key = node.properties[StyledElementContract.style.token]?.name
         if key == platformStyle.name { return nil }
-        if let key, Self.libraryKeys.contains(key) { return libraryStyle(named: key, for: node.type) }
-        if let key, let at = keyed[Filed(target: node.type, name: key)] {
+        let target = Self.target(of: node.type)
+        if let key, Self.libraryKeys.contains(key) { return libraryStyle(named: key, for: target) }
+        if let key, let at = keyed[Filed(target: target, name: key)] {
             return written[at]
         }
         if let at = variants.first(where: { $0.variant.worn(by: node) })?.at {
             return written[at]
         }
 
-        return implicit[node.type].map { written[$0] }
+        return implicit[target].map { written[$0] }
     }
+
+    /// The node type a node's style is filed under: its own, or - for the element of one kind of a control written
+    /// under one name - that control's.
+    /// Design: docs/design/views/styles.md#a-control-of-several-kinds
+    static func target(of type: NodeType) -> NodeType {
+        kinds[type] ?? type
+    }
+
+    /// The control each kind's element is styled as.
+    private static let kinds: [NodeType: NodeType] = Dictionary(
+        uniqueKeysWithValues: TextFieldKind.allCases.map { ($0.contract.nodeType, TextFieldContract.nodeType) })
 
     /// A library key's look: the library's own (`LibraryStyles`), the style the application files under the key
     /// standing over it member by member; beneath a tab picker's, the shown tab's font and its picture's shorter side.

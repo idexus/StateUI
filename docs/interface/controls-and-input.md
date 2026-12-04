@@ -98,7 +98,7 @@ layout settled on, `.samples(\.layoutFrame, into: $room)`
 ## Two-way input and event ordering
 
 Controls with an editable purpose value that crosses to the host as it is
-accept either a value or a binding: `TextField`, `TextEditor`, `SearchField`,
+accept either a value or a binding: `TextField`, `TextEditor`,
 `Switch`, `CheckBox`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
 `ColorPicker`. A choice the library translates for the host - a picker's
 place in its list, a list's selected items, a tab - takes the state alone
@@ -260,26 +260,34 @@ another value makes the text anew rather than changing it in place.
 
 ## Text entry, caret, and selection
 
-`TextField` is single-line, `TextEditor` is multiline, and `SearchField`
-expresses search intent. All three share two-way text and `onTextChanged`. A
-`TextField` and a `SearchField` report the return key as `onSubmitted`; a
-`TextEditor` takes a Return as text, and `isFocused` says when its editing
-ends. So an editor's keyboard on the screen goes down another way: on iOS a
+`TextField` is single-line and `TextEditor` is multiline. Both share two-way
+text and `onTextChanged`. A `TextField` reports the return key as
+`onSubmitted`; a `TextEditor` takes a Return as text, and `isFocused` says
+when its editing ends. So an editor's keyboard on the screen goes down another way: on iOS a
 drag of the `ScrollView` or `ItemsView` holding it takes the keyboard down
 with the finger, on Android the system's Back does; a page with no scroller
 offers a button calling `window.hideOnScreenKeyboard()`.
 
+A field for what to search for says so with `.kind(.search)` and is the
+platform's search field, which draws the magnifier and the button that
+empties it; a field saying no kind is `.plain`, the other `TextFieldKind`.
+Each kind is another native
+control, so another kind makes the field anew. A handle is a
+`Control<TextField>` on either, `Style<TextField>()` reaches both, and
+`Style<TextField>(kind: .search)` says what a search field changes.
+
 ```swift
 @State var query = ""
 
-SearchField($query)
+TextField($query)
+    .kind(.search)
     .placeholder("Search notes")
     .onSubmitted {
         if query.isEmpty { query = "All notes" }
     }
 ```
 
-A one-line field nothing sizes - a `TextField` or a `SearchField` in a row -
+A one-line field nothing sizes - a `TextField` in a row -
 stands at least as wide as twenty digits and as its placeholder, in its own
 font, on every platform; a width, a `.fill` column or an area given to it
 stands instead.
@@ -298,7 +306,7 @@ of its own:
 | `isSpellCheckEnabled` | every field | whether the platform marks what it takes to be misspelled |
 | `isTextPredictionEnabled` | every field | whether the platform offers the next word |
 | `isPassword` | `TextField` | what is typed hides behind the platform's secure-entry marks |
-| `submitLabel` | `TextField`, `SearchField` | the return key's caption - `.done`, `.go`, `.next`, `.search`, `.send`; what the key does is `.onSubmitted`, whatever it says. On a keyboard on the screen, `.done`, the platform's own, `.go` and `.search` take the keyboard down, `.next` hands it on to the next field, and `.send` leaves it up for the next message |
+| `submitLabel` | `TextField` | the return key's caption - `.done`, `.go`, `.next`, `.search`, `.send`; what the key does is `.onSubmitted`, whatever it says. On a keyboard on the screen, `.done`, the platform's own, `.go` and `.search` take the keyboard down, `.next` hands it on to the next field, and `.send` leaves it up for the next message |
 | `showsClearButton` | `TextField` | whether the native button that empties the field shows, where the platform's field has one; it does unless told otherwise |
 | `stroke`, `lineWidth`, `shape` | every field | an outline of the application's own and the shape the field's ground and outline follow, in place of the platform's frame - as a button's box; AppKit's search field keeps its own |
 

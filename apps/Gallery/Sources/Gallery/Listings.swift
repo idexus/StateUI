@@ -786,6 +786,11 @@ enum Listings {
         // does: the selected segment in the gallery's violet.
         Style<Picker>(kind: .segmented)
             .tint(Palette.accent)
+
+        // A text field's kind chooses one the same way: a search field's
+        // words stand a little heavier than a plain field's.
+        Style<TextField>(kind: .search)
+            .fontWeight(.semibold)
         """#,
         "AppSwitcherSample": #"""
         // Sources/Samples/MotionLayout/AppSwitcherSample.swift
@@ -1264,7 +1269,8 @@ enum Listings {
                     .onClicked { count += 1 }
 
                 // Every letter cancels the search under way: only the last one finishes.
-                SearchField($query)
+                TextField($query)
+                    .kind(.search)
                     .onTextChanged(policy: .cancelPrevious) { text in
                         try await Task.sleep(for: .milliseconds(600))
                         found = text.isEmpty ? "Nothing searched yet." : "Found 3 for \"\(text)\"."
@@ -11734,9 +11740,11 @@ enum Listings {
                 // this closure; the field itself is handed the state.
                 DebugInfoLabel()
 
-                // Every keystroke lands on `query`; `.onSubmitted` hears the
+                // Every keystroke lands on `query`; `.kind(.search)` makes the
+                // field the platform's search field, and `.onSubmitted` hears the
                 // keyboard's search key.
-                SearchField($query)
+                TextField($query)
+                    .kind(.search)
                     .placeholder("Search the list")
                     .onSubmitted { searched = query }
 
@@ -11804,7 +11812,8 @@ enum Listings {
             // The box goes in the page's title slot. It is an ordinary view in the
             // tree, handed the same `@State` the content reads.
             .titleView {
-                SearchField($query)
+                TextField($query)
+                    .kind(.search)
                     .placeholder("Search the list")
                     .placeholderColor(Palette.subtle)
                     .verticalAlignment(.center)
@@ -13623,6 +13632,7 @@ enum Listings {
         @State private var enabled = true
         @State private var platformLook = false
         @State private var span = "Week"
+        @State private var words = "Green tea"
 
         var body: some View {
             // The gallery's styles, or the platform's own look.
@@ -13673,6 +13683,16 @@ enum Listings {
                     .kind(.segmented)
                     .style(platformLook ? .platform : nil)
                     .horizontalAlignment(.center)
+
+                SectionTitle("A style for a kind of field")
+
+                // The same words in a field of each kind: the search field wears
+                // the style its kind chooses, over the one every field wears.
+                TextField($words)
+                    .style(platformLook ? .platform : nil)
+                TextField($words)
+                    .kind(.search)
+                    .style(platformLook ? .platform : nil)
 
                 SectionTitle("A style asked for by name")
 

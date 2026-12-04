@@ -67,7 +67,7 @@ final class ResourceTests: XCTestCase {
             if let key = style.key {
                 XCTAssertTrue(keys.insert(key).inserted, "two styles answer to \"\(key)\"")
             } else if let variant = style.variant {
-                XCTAssertFalse(variants.contains(variant), "two styles for \(variant.member) \(variant.value)")
+                XCTAssertFalse(variants.contains(variant), "two styles for \(variant)")
                 variants.append(variant)
             } else {
                 XCTAssertTrue(implicitTargets.insert(style.target.name).inserted,

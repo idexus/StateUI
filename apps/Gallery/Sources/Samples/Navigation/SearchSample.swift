@@ -1,6 +1,6 @@
 import StateUI
 
-/// A `SearchField` on the navigation bar in place of the title, and the rows it filters.
+/// A search field on the navigation bar in place of the title, and the rows it filters.
 struct SearchSample: SampleContent, ExampleContent {
     // listing: SearchSample
     @Environment(\.window) private var window
@@ -52,7 +52,8 @@ struct SearchSample: SampleContent, ExampleContent {
         // The box goes in the page's title slot. It is an ordinary view in the
         // tree, handed the same `@State` the content reads.
         .titleView {
-            SearchField($query)
+            TextField($query)
+                .kind(.search)
                 .accessibilityIdentifier("search.query")
                 .accessibilityLabel("Search the list")
                 .placeholder("Search the list")
@@ -65,7 +66,7 @@ struct SearchSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("The box is a `SearchField` declared with `.titleView { }`, the bar's title "
+            Text("The box is a `TextField` of the search kind declared with `.titleView { }`, the bar's title "
                 + "slot, so it sits where this page's title would; the page a match pushes "
                 + "wears its own. The rows under it are drawn by this page from its own "
                 + "state, so they look like the app and do whatever choosing one should do.")

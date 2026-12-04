@@ -89,7 +89,7 @@ final class AppKitTextViewTests: XCTestCase {
             VStack {
                 Text("short").horizontalTextAlignment(.end)
                 TextField("Ada").horizontalTextAlignment(.end)
-                SearchField("Ada").horizontalTextAlignment(.end)
+                TextField("Ada").kind(.search).horizontalTextAlignment(.end)
                 TextEditor("Ada").horizontalTextAlignment(.end)
             }
             .layoutDirection(.rightToLeft)

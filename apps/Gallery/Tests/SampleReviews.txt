@@ -9,7 +9,7 @@ AnimatedPropertySample.swift 82d6fd03c126280a
 AnimationSample.swift 7b213cd33f930954
 AppSwitcherSample.swift 2183d280ab03f255
 AppThemeSample.swift 628f45c019fc0a7f
-AppearanceSample.swift 0170e060454a2dd7
+AppearanceSample.swift 4e46ff44f80f6cc7
 ApplicationSessionSample.swift a2e58874bc9de16b
 BatterySample.swift 3195ca46ec154d68
 BindingReaderSample.swift 23fe0c06d96f5f94
@@ -49,7 +49,7 @@ EnvironmentSample.swift cb3fd389ce8ef814
 FilesSample.swift 2a39c84d37c9d924
 FoundationProbeSample.swift fcf69f5bc9919555
 GalleryViewSample.swift 43397df19456ea2b
-GateSample.swift ff8b54aaadb027ca
+GateSample.swift 91b2c84385c4f670
 GeometryReaderSample.swift 9feb09f53f2767cd
 GridSample.swift 9c95bd0181e0d392
 HTTPRequestSample.swift bf26141a6d52f7d9
@@ -115,8 +115,8 @@ SafeAreaSample.swift bece3bb4e49e4063
 SameInputsSample.swift 11581f61c6c4343c
 ScenesSample.swift 2f8ee3dfc6ec275f
 ScrollViewSample.swift 41c2034841df9919
-SearchFieldSample.swift 32903a70f555dea0
-SearchSample.swift fd737448d5b2cc94
+SearchFieldSample.swift 6f2ebe7d3884ccdb
+SearchSample.swift f6081d928871a281
 SelectableTextSample.swift 3b5cee010707d4ee
 SelectingItemsSample.swift 6cde86103b571fab
 SemanticsSample.swift 79158eb3f445f5bd
@@ -134,7 +134,7 @@ StateClassSample.swift 52406ceca1527b7b
 StateSample.swift 5f1b0502aeb5737a
 StepperSample.swift a1eb96147d1526c6
 StudioDomainSample.swift cbfc52882c73bccd
-StyleSample.swift 1c4b68adbe08a671
+StyleSample.swift 19dd9a7ac06df48e
 SurfaceSample.swift b49b7a5cce432d25
 SwipeSample.swift a47e2a0994f2b8f9
 SwitchSample.swift 95568f9a92fa5c38

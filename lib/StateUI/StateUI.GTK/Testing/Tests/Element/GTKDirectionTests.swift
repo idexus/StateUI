@@ -17,7 +17,7 @@ private struct WritingControls: View {
     var body: some View {
         VStack {
             TextField($words)
-            SearchField($words)
+            TextField($words).kind(.search)
             Stepper($count)
             TextEditor($words)
             Button("Next").icon("test_dot.png")
