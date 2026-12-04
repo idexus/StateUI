@@ -37,7 +37,7 @@
                 s.expect(try s.held(TextElementContract.text, on: s.element("greeting")), "Hello, Ada!")
             },
             ConformanceCase("aPasswordsWordsAreHeardAsTyped", proves: [
-                VerdictSubject(TextFieldContract.isPassword, on: TextFieldContract.self),
+                VerdictSubject(TextFieldContract.isPassword),
             ], needs: [VerdictSubject(TextElementContract.text, on: TextFieldContract.self)]) { s in
                 let secret = State(wrappedValue: "")
                 s.start { VStack { TextField(secret.projectedValue).isPassword(true).id("field") } }
@@ -60,7 +60,7 @@
     static var hidingKeepsTheWordsAndTheHandle: ConformanceCase {
         let element = TextFieldContract.nodeType.name
         return ConformanceCase("hidingItsWordsKeepsThemAndItsHandle", proves: [
-            VerdictSubject(TextFieldContract.isPassword, on: TextFieldContract.self),
+            VerdictSubject(TextFieldContract.isPassword),
         ], needs: [
             VerdictSubject(TextElementContract.text, on: element),
             VerdictSubject(TextInputContract.textChanged, on: element),
