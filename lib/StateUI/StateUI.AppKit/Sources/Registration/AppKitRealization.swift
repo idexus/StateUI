@@ -124,6 +124,10 @@ enum AppKitRealization {
             + "hands the keyboard on all the same."),
         .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
             reason: "AppKit's text field has no button of its own that empties it."),
+        .partial(TextFieldElementContract.isPassword, on: SearchFieldContract.self,
+            missing: "In the window's toolbar, as a page's title view, a search field shows its words: the toolbar's "
+            + "search item holds AppKit's search field, which hides none. Elsewhere it hides them in AppKit's secure "
+            + "field, with no magnifier or button that empties it."),
         .partial(ContentModeElementContract.contentMode, on: ButtonContract.self,
             missing: "AppKit's button has no covering scale: `.fill` fits the icon, as `.fit` does."),
         .complete(ButtonMenuElementContract.menuOpening, on: ButtonContract.self),

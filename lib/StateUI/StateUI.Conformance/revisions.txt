@@ -81,6 +81,7 @@ web TextFieldElement 2
 android TextFieldElement 2
 gtk TextFieldElement 2
 winui TextFieldElement 2
+appkit TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4

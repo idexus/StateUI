@@ -128,6 +128,13 @@ final class AppKitSearchWordsField: NSSearchField, NSSearchFieldDelegate {
 
     override var focusRingMaskBounds: NSRect { fill != nil ? bounds : super.focusRingMaskBounds }
 
+    /// Shows AppKit's button that empties the search, or takes it away.
+    func setShowsClearButton(_ shows: Bool) {
+        guard let cell = cell as? NSSearchFieldCell else { return }
+        if !shows { cell.cancelButtonCell = nil } else if cell.cancelButtonCell == nil { cell.resetCancelButtonCell() }
+        needsDisplay = true
+    }
+
     func setText(_ text: String) {
         guard stringValue != text else { return }
         ProgramWrite.perform {

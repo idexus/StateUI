@@ -190,6 +190,110 @@ final class AppKitSearchFieldViewTests: XCTestCase {
 
         XCTAssertEqual(texts.values, ["a", "ad"])
     }
+
+    /// A SEARCH HIDING ITS WORDS STANDS AS AppKit's SECURE FIELD, AND AS THE SAME SEARCH FIELD AGAIN: its words and
+    /// the keyboard carried over each way, and a placeholder given while hidden standing on the search field after.
+    @MainActor
+    func testAHiddenSearchIsTheSecureFieldAndTheSameSearchFieldAgain() throws {
+        let hidden = State(wrappedValue: false)
+        let hint = State(wrappedValue: "Find")
+        let host = AppKitRuntime.running {
+            VStack { TextField("kot").kind(.search).isPassword(hidden.projectedValue).placeholder(hint.wrappedValue) }
+        }
+        defer { host.finish() }
+        let holder = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let search = holder.search
+        XCTAssertTrue(holder.textField === search, "AppKit's search field")
+        let window = try XCTUnwrap(holder.window)
+        XCTAssertTrue(window.makeFirstResponder(search))
+
+        hidden.wrappedValue = true
+        settle(host) { holder.textField is NSSecureTextField }
+        XCTAssertTrue(holder.textField is NSSecureTextField, "AppKit's secure field")
+        XCTAssertNil(search.superview, "the search field out of the holder")
+        XCTAssertEqual(holder.textField.stringValue, "kot", "its words kept")
+        XCTAssertTrue(AppKitFocus.holds(holder, window.firstResponder), "the keyboard kept")
+
+        hint.wrappedValue = "Look up"
+        settle(host) { holder.textField.placeholderString == "Look up" }
+        hidden.wrappedValue = false
+        settle(host) { holder.textField === search }
+        XCTAssertTrue(holder.textField === search, "the same search field again")
+        XCTAssertEqual(search.stringValue, "kot")
+        XCTAssertEqual(search.placeholderStringForTesting, "Look up", "what changed while hidden")
+        XCTAssertTrue(AppKitFocus.holds(holder, window.firstResponder), "the keyboard kept again")
+    }
+
+    /// A FIELD THAT LEFT REPORTS NOTHING: the search field set aside, and the secure field let go after it, say no
+    /// edit and no submission however they are called.
+    @MainActor
+    func testAFieldThatLeftTheHolderReportsNothing() throws {
+        let hidden = State(wrappedValue: false)
+        let heard = Received<String>()
+        let host = AppKitRuntime.running {
+            VStack {
+                TextField("kot").kind(.search).isPassword(hidden.projectedValue)
+                    .onTextChanged { heard.values.append($0) }.onSubmitted { heard.values.append("submitted") }
+            }
+        }
+        defer { host.finish() }
+        let holder = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let search = holder.search
+
+        hidden.wrappedValue = true
+        settle(host) { holder.textField is NSSecureTextField }
+        let secure = try XCTUnwrap(holder.textField.superview as? AppKitTextFieldView)
+        search.typeForTesting("set aside")
+        search.submitForTesting()
+        XCTAssertEqual(heard.values, [], "the search field set aside says nothing")
+
+        hidden.wrappedValue = false
+        settle(host) { holder.textField === search }
+        secure.typeForTesting("let go")
+        secure.submitted(secure.textField)
+        XCTAssertEqual(heard.values, [], "the secure field let go says nothing")
+
+        search.typeForTesting("dom")
+        XCTAssertEqual(heard.values, ["dom"], "the field standing is heard")
+    }
+
+    /// A SEARCH FIELD SAYING NOTHING OF ITS BUTTON KEEPS THE PLATFORM'S: AppKit's cancel button; told not to, none; the
+    /// word taken back, the platform's again.
+    @MainActor
+    func testASearchFieldSayingNothingOfItsButtonKeepsThePlatforms() throws {
+        let says = State<Bool?>(wrappedValue: nil)
+        let host = AppKitRuntime.running {
+            VStack {
+                if let shows = says.wrappedValue {
+                    TextField("tea").kind(.search).showsClearButton(shows).id("search")
+                } else {
+                    TextField("tea").kind(.search).id("search")
+                }
+            }
+        }
+        defer { host.finish() }
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
+        let cell = try XCTUnwrap(search.cell as? NSSearchFieldCell)
+        XCTAssertNotNil(cell.cancelButtonCell, "the platform's own")
+
+        says.wrappedValue = false
+        settle(host) { cell.cancelButtonCell == nil }
+        XCTAssertNil(cell.cancelButtonCell, "told not to")
+
+        says.wrappedValue = nil
+        settle(host) { cell.cancelButtonCell != nil }
+        XCTAssertNotNil(cell.cancelButtonCell, "the word taken back")
+    }
+
+    /// Pumps until `done` holds: a state written renders on the next pump.
+    @MainActor
+    private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
+        for _ in 0..<150 {
+            guard !done() else { break }
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            host.runtime.pump.turn()
+        }
+    }
 }
 
 #endif

@@ -1,5 +1,5 @@
-# revision 2.1
-SearchField.isPassword: not realized
-SearchField.showsClearButton: not realized
+# revision 2.2
+SearchField.isPassword: ☑️ In the window's toolbar, as a page's title view, a search field shows its words: the toolbar's search item holds AppKit's search field, which hides none. Elsewhere it hides them in AppKit's secure field, with no magnifier or button that empties it.
+SearchField.showsClearButton: ✅
 TextField.isPassword: ✅
 TextField.showsClearButton: – AppKit's text field has no button of its own that empties it.

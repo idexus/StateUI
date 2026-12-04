@@ -87,3 +87,13 @@ technology meets the search field in the holder's place, and the keyboard's
 focus goes to it. A page's title view is the window toolbar's search item, which
 takes the search field out of the holder into the bar - the holder lends it and
 knows it is lent.
+
+AppKit's search field hides no words, so while a search field's words are
+hidden AppKit's secure field stands in its place - the text field's own view,
+holding it - and the same search field stands again once they show. Each
+apply writes every value to the field standing, so what changed while the
+search field was away stands on it as it comes back; the words and the
+keyboard are carried over each way, and a field that left reports no edit and
+no submission. A search field lent to the bar stays there: AppKit's toolbar
+search item holds a search field, so a title view asked to hide its words
+shows them, and the library says so.

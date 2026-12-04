@@ -337,6 +337,8 @@ final class AppKitDriver: HostDriver {
         case (.isEnabled, let search as AppKitSearchFieldView): return search.textField.isEnabled.memberValue
         case (.isReadOnly, let field as AppKitTextFieldView): return (!field.textField.isEditable).memberValue
         case (.isReadOnly, let search as AppKitSearchFieldView): return (!search.textField.isEditable).memberValue
+        case (.showsClearButton, let search as AppKitSearchFieldView):
+            return ((search.search.cell as? NSSearchFieldCell)?.cancelButtonCell != nil).memberValue
         // A text view takes input while the user can edit or select it, and is read only while they can only select.
         case (.isEnabled, let editor as AppKitTextEditorView):
             return (editor.textView.isEditable || editor.textView.isSelectable).memberValue

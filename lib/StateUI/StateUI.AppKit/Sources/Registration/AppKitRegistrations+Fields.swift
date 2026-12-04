@@ -106,7 +106,7 @@ extension AppKitRegistrations {
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return search
         }, members: { search in
-            search.applies(Self.fieldMembers) { view, values in
+            search.applies(Self.fieldMembers, TextFieldElementContract.isPassword) { view, values in
                 let words = Self.words(values)
                 view.textCase = values[TextualElementContract.textCase]
 
@@ -124,11 +124,15 @@ extension AppKitRegistrations {
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     readOnly: values[TextInputContract.isReadOnly] ?? false,
+                    hidden: values[TextFieldElementContract.isPassword] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
                     cursorPosition: values[TextInputContract.cursorPosition],
                     selectionLength: values[TextInputContract.selectionLength],
                     writeSelection: Self.writesSelection(values))
+            }
+            search.property(TextFieldElementContract.showsClearButton) { view, shows in
+                view.search.setShowsClearButton(shows != false)
             }
             search.declares(TextInputContract.textChanged)
             search.declares(SubmitElementContract.submitted)

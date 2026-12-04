@@ -6,26 +6,39 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A SearchField: AppKit's own search field (`AppKitSearchWordsField`), held in a view of the element's own, so the
-/// search field can be lent to a window toolbar's search item.
+/// A SearchField: AppKit's own search field (`AppKitSearchWordsField`), held in a view of the element's own, so
+/// AppKit's secure field can stand in its place while its words are hidden (`FieldControl`), and the search field can
+/// be lent to a window toolbar's search item.
 /// Design: docs/design/platforms/appkit/registrations.md#a-search-field
 @MainActor
 final class AppKitSearchFieldView: NSView {
-    /// The search field, standing in the holder or lent to a toolbar's search item.
+    /// The search field, standing in the holder, set aside while the words are hidden, or lent to a toolbar.
     let search = AppKitSearchWordsField()
 
+    /// The secure field standing in the search field's place while the words are hidden; nil while they show.
+    private(set) var secure: AppKitTextFieldView?
+
     /// The field standing now.
-    var textField: NSTextField { search }
+    var textField: NSTextField { secure?.textField ?? search }
 
     /// Whether a toolbar's search item holds the search field in the bar rather than the holder.
     private(set) var isLent = false
 
+    /// What the user typed, and their Return, in the field standing; a field that left says nothing.
+    var onTextChanged: ((String) -> Void)?
+    var onSubmitted: (() -> Void)?
+
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        search.translatesAutoresizingMaskIntoConstraints = true
-        search.autoresizingMask = [.width, .height]
-        search.frame = bounds
-        addSubview(search)
+        search.onTextChanged = { [weak self] typed in
+            guard let self, secure == nil else { return }
+            onTextChanged?(typed)
+        }
+        search.onSubmitted = { [weak self] in
+            guard let self, secure == nil else { return }
+            onSubmitted?()
+        }
+        stand(search)
     }
 
     convenience init() {
@@ -37,27 +50,23 @@ final class AppKitSearchFieldView: NSView {
         fatalError("AppKitSearchFieldView is created in code")
     }
 
-    var onTextChanged: ((String) -> Void)? {
-        get { search.onTextChanged }
-        set { search.onTextChanged = newValue }
-    }
-
-    var onSubmitted: (() -> Void)? {
-        get { search.onSubmitted }
-        set { search.onSubmitted = newValue }
-    }
-
     /// The case the search holds its words in; nil for as they are typed.
     var textCase: TextCase? {
         get { search.textCase }
-        set { search.textCase = newValue }
+        set {
+            search.textCase = newValue
+            secure?.textCase = newValue
+        }
     }
 
-    override var intrinsicContentSize: NSSize { search.intrinsicContentSize }
+    override var intrinsicContentSize: NSSize { (secure ?? search).intrinsicContentSize }
 
     /// The direction the element is laid out in, which the search field sets its words and its parts by.
     override var userInterfaceLayoutDirection: NSUserInterfaceLayoutDirection {
-        didSet { search.userInterfaceLayoutDirection = userInterfaceLayoutDirection }
+        didSet {
+            search.userInterfaceLayoutDirection = userInterfaceLayoutDirection
+            secure?.userInterfaceLayoutDirection = userInterfaceLayoutDirection
+        }
     }
 
     /// Gives the search field to a toolbar's search item, which holds it in the bar from now on.
@@ -66,7 +75,8 @@ final class AppKitSearchFieldView: NSView {
         return search
     }
 
-    /// Applies what the tree says of the search to the search field.
+    /// Applies what the tree says of the search to the field standing - the secure one while `hidden` - every
+    /// value at once, so the search field coming back takes what changed while it was away.
     func apply(
         text: String?,
         writeText: Bool,
@@ -78,19 +88,74 @@ final class AppKitSearchFieldView: NSView {
         horizontalAlignment: TextAlignment?,
         enabled: Bool,
         readOnly: Bool,
+        hidden: Bool,
         maximumLength: Int?,
         traits: InputTraits,
         cursorPosition: Int?,
         selectionLength: Int?,
         writeSelection: Bool
     ) {
-        search.apply(
-            text: text, writeText: writeText, placeholder: placeholder, placeholderColor: placeholderColor,
-            foregroundColor: foregroundColor, backgroundColor: backgroundColor, font: font,
-            horizontalAlignment: horizontalAlignment, enabled: enabled, readOnly: readOnly,
-            maximumLength: maximumLength, traits: traits, cursorPosition: cursorPosition,
-            selectionLength: selectionLength, writeSelection: writeSelection)
+        hide(hidden)
+        if let secure {
+            secure.apply(
+                text: text, writeText: writeText, placeholder: placeholder, placeholderColor: placeholderColor,
+                foregroundColor: foregroundColor, backgroundColor: backgroundColor, font: font,
+                horizontalAlignment: horizontalAlignment, enabled: enabled, readOnly: readOnly, secure: true,
+                maximumLength: maximumLength, traits: traits, cursorPosition: cursorPosition,
+                selectionLength: selectionLength, writeSelection: writeSelection)
+        } else {
+            search.apply(
+                text: text, writeText: writeText, placeholder: placeholder, placeholderColor: placeholderColor,
+                foregroundColor: foregroundColor, backgroundColor: backgroundColor, font: font,
+                horizontalAlignment: horizontalAlignment, enabled: enabled, readOnly: readOnly,
+                maximumLength: maximumLength, traits: traits, cursorPosition: cursorPosition,
+                selectionLength: selectionLength, writeSelection: writeSelection)
+        }
         invalidateIntrinsicContentSize()
+    }
+
+    /// Stands the secure field in the search field's place, or the search field again, carrying the words and the
+    /// keyboard over. A search field lent to the bar stays there, its words shown, and says so.
+    /// Design: docs/design/platforms/appkit/registrations.md#a-search-field
+    private func hide(_ hidden: Bool) {
+        guard hidden != (secure != nil) else { return }
+        guard !isLent else {
+            if hidden {
+                Complaints.say("A search field in the window's toolbar shows its words: AppKit's toolbar search item "
+                    + "holds a search field, which hides none.")
+            }
+            return
+        }
+        let words = textField.stringValue
+        let focused = window.map { AppKitFocus.holds(self, $0.firstResponder) } ?? false
+        let leaving: NSView = secure ?? search
+        if hidden {
+            let made = AppKitTextFieldView()
+            made.textCase = search.textCase
+            made.onTextChanged = { [weak self, weak made] typed in
+                guard let self, secure === made else { return }
+                onTextChanged?(typed)
+            }
+            made.onSubmitted = { [weak self, weak made] in
+                guard let self, secure === made else { return }
+                onSubmitted?()
+            }
+            secure = made
+        } else {
+            secure = nil
+        }
+        leaving.removeFromSuperview()
+        stand(secure ?? search)
+        ProgramWrite.perform { textField.stringValue = words }
+        if focused { window?.makeFirstResponder(textField) }
+    }
+
+    private func stand(_ field: NSView) {
+        field.translatesAutoresizingMaskIntoConstraints = true
+        field.autoresizingMask = [.width, .height]
+        field.frame = bounds
+        field.userInterfaceLayoutDirection = userInterfaceLayoutDirection
+        addSubview(field)
     }
 }
 

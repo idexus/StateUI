@@ -202,6 +202,7 @@ SearchField
   fontWeight
   horizontalTextAlignment
   inputPurpose
+  isPassword
   isReadOnly
   isSpellCheckEnabled
   isTextPredictionEnabled
@@ -209,6 +210,7 @@ SearchField
   placeholder
   placeholderColor
   selectionLength
+  showsClearButton
   text
   textCase
   textColor
