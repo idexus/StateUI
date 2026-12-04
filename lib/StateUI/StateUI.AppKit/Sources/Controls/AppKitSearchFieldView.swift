@@ -69,10 +69,32 @@ final class AppKitSearchFieldView: NSView {
         }
     }
 
-    /// Gives the search field to a toolbar's search item, which holds it in the bar from now on.
+    /// The search field the bar holds, while lent; nil while it stands in the holder.
+    var lentField: NSView? { isLent ? search : nil }
+
+    /// Gives the search field to a toolbar's search item, which holds it in the bar from now on: a secure field
+    /// standing in its place gives way, the words shown - said - and the holder's being hidden and its opacity
+    /// reach the field in the bar.
     func lend() -> AppKitSearchWordsField {
+        if let secure {
+            let words = secure.textField.stringValue
+            self.secure = nil
+            secure.removeFromSuperview()
+            ProgramWrite.perform { search.stringValue = words }
+            sayShownInTheBar()
+        }
         isLent = true
+        search.isHidden = isHidden
+        search.alphaValue = alphaValue
         return search
+    }
+
+    override var isHidden: Bool {
+        didSet { if isLent { search.isHidden = isHidden } }
+    }
+
+    override var alphaValue: CGFloat {
+        didSet { if isLent { search.alphaValue = alphaValue } }
     }
 
     /// Applies what the tree says of the search to the field standing - the secure one while `hidden` - every
@@ -120,10 +142,7 @@ final class AppKitSearchFieldView: NSView {
     private func hide(_ hidden: Bool) {
         guard hidden != (secure != nil) else { return }
         guard !isLent else {
-            if hidden {
-                Complaints.say("A search field in the window's toolbar shows its words: AppKit's toolbar search item "
-                    + "holds a search field, which hides none.")
-            }
+            if hidden { sayShownInTheBar() }
             return
         }
         let words = textField.stringValue
@@ -148,6 +167,11 @@ final class AppKitSearchFieldView: NSView {
         stand(secure ?? search)
         ProgramWrite.perform { textField.stringValue = words }
         if focused { window?.makeFirstResponder(textField) }
+    }
+
+    private func sayShownInTheBar() {
+        Complaints.say("A search field in the window's toolbar shows its words: AppKit's toolbar search item holds a "
+            + "search field, which hides none.")
     }
 
     private func stand(_ field: NSView) {

@@ -185,7 +185,9 @@ final class AppKitRuntime {
             guard let self else { return }
             focusReportQueued = false
             runtime.tree.root?.reportFocus(in: runtime) { element in
-                (element.native as? AppKitElement)?.view.map { AppKitFocus.holds($0, $0.window?.firstResponder) }
+                (element.native as? AppKitElement)?.view.map {
+                    AppKitFocus.holds($0, AppKitFocus.standing(for: $0).window?.firstResponder)
+                }
             }
         }
     }

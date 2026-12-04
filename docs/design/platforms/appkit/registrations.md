@@ -97,3 +97,10 @@ keyboard are carried over each way, and a field that left reports no edit and
 no submission. A search field lent to the bar stays there: AppKit's toolbar
 search item holds a search field, so a title view asked to hide its words
 shows them, and the library says so.
+
+Lent, the holder stands in no window, so where the keyboard goes the search
+field in the bar stands for it (`AppKitFocus.standing`): a handle's focus
+reaches it, and the element holds the keyboard while the field does. The
+holder's being hidden and its opacity reach the field in the bar, and a secure
+field standing as the bar takes the search field gives way, the words shown
+and said.
