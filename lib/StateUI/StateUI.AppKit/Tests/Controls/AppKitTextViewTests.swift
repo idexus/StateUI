@@ -103,7 +103,7 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual(label.horizontalTextAlignment, .left, "a text")
         XCTAssertLessThan(try firstInkColumn(of: label), 40, "its words drawn at the left")
         XCTAssertEqual(host.nativeViews(AppKitTextFieldView.self).first?.textField.alignment, .left, "a field")
-        XCTAssertEqual(host.nativeViews(AppKitSearchFieldView.self).first?.alignment, .left, "a search field")
+        XCTAssertEqual(host.nativeViews(AppKitSearchFieldView.self).first?.textField.alignment, .left, "a search field")
         XCTAssertEqual(host.nativeViews(AppKitTextEditorView.self).first?.textView.alignment, .left, "an editor")
     }
 

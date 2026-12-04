@@ -25,7 +25,7 @@ final class AppKitTypingTests: XCTestCase {
         let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
         let field = try XCTUnwrap(Self.first(AppKitTextFieldView.self, in: content))
         let editor = try XCTUnwrap(Self.first(AppKitTextEditorView.self, in: content))
-        let search = try XCTUnwrap(Self.first(AppKitSearchFieldView.self, in: content))
+        let search = try XCTUnwrap(Self.first(AppKitSearchFieldView.self, in: content)).search
 
         for typed in ["a", "ad", "ada"] {
             field.typeForTesting(typed)

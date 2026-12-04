@@ -15,7 +15,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// size.
     @MainActor
     func testAColoredPlaceholderStandsAsTheWordsWould() throws {
-        let search = AppKitSearchFieldView()
+        let search = AppKitSearchWordsField()
         search.frame = NSRect(x: 0, y: 0, width: 300, height: 44)
         search.apply(
             text: "", writeText: true, placeholder: "WWW", placeholderColor: .red, foregroundColor: .textColor,
@@ -31,7 +31,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
 
     @MainActor
     func testSearchUsesNativeFieldProperties() {
-        let search = AppKitSearchFieldView()
+        let search = AppKitSearchWordsField()
 
         search.apply(
             text: "Ada",
@@ -62,7 +62,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
 
     @MainActor
     func testStateWriteIsSilentWhileUserTextAndSubmitAreSeparate() {
-        let search = AppKitSearchFieldView()
+        let search = AppKitSearchWordsField()
         var texts: [String] = []
         var submits = 0
         search.onTextChanged = { texts.append($0) }
@@ -106,7 +106,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             }
         }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
         let field = try XCTUnwrap(host.nativeViews(AppKitTextFieldView.self).first)
 
         search.layoutSubtreeIfNeeded()
@@ -126,7 +126,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     func testASearchFieldsFontFamilyComesThroughTheHost() throws {
         let host = AppKitRuntime.running { TextField("Ada").kind(.search).fontFamily("Menlo") }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
 
         XCTAssertEqual(search.font?.familyName, "Menlo")
     }
@@ -146,7 +146,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             }
         }
         defer { host.finish() }
-        let fields = host.nativeViews(AppKitSearchFieldView.self)
+        let fields = host.nativeViews(AppKitSearchFieldView.self).map(\.search)
         XCTAssertEqual(fields.count, 4)
         guard fields.count == 4 else { return }
 
@@ -167,7 +167,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             TextField("Ada").kind(.search).onSubmitted { submitted.values.append("submitted") }
         }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
 
         try pressReturn(in: search)
 
@@ -183,7 +183,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             TextField("").kind(.search).onTextChanged { texts.values.append($0) }
         }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
 
         search.typeForTesting("a")
         search.typeForTesting("ad")

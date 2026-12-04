@@ -117,8 +117,8 @@ final class AppKitFieldRegistrationTests: XCTestCase {
         let view = try XCTUnwrap(
             host.viewForTesting(id: .named("search")) as? AppKitSearchFieldView)
 
-        XCTAssertEqual(view.stringValue, "alpha")
-        XCTAssertEqual(view.placeholderString, "Search")
+        XCTAssertEqual(view.textField.stringValue, "alpha")
+        XCTAssertEqual(view.textField.placeholderString, "Search")
     }
 }
 #endif

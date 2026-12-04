@@ -78,3 +78,12 @@ scroll view - the corners as `BoxArithmetic.cornerRadius` rounds the shape at
 its size (`AppKitFieldOutline`); a field so outlined, as one filled, lays its
 bezel aside and sets its words in as the bezel does. AppKit's search field
 draws its own rounded field, which no outline replaces: it takes none.
+
+## A search field
+
+A search field's element is a view of its own holding AppKit's search field
+(`AppKitSearchWordsField`), as a text field's holds its text field: assistive
+technology meets the search field in the holder's place, and the keyboard's
+focus goes to it. A page's title view is the window toolbar's search item, which
+takes the search field out of the holder into the bar - the holder lends it and
+knows it is lent.

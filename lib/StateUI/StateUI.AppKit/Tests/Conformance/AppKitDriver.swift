@@ -306,7 +306,7 @@ final class AppKitDriver: HostDriver {
         case (SpinnerContract.isAnimating.token, let spinner as AppKitSpinnerView): return spinner.isSpinning.memberValue
         case (.text, let label as AppKitTextView): return label.stringValue.memberValue
         case (.text, let field as AppKitTextFieldView): return field.textField.stringValue.memberValue
-        case (.text, let search as AppKitSearchFieldView): return search.stringValue.memberValue
+        case (.text, let search as AppKitSearchFieldView): return search.textField.stringValue.memberValue
         case (.text, let editor as AppKitTextEditorView): return editor.textView.string.memberValue
         case (.text, let button as AppKitButtonView): return button.title.memberValue
         case (.text, let check as AppKitCheckBoxView): return check.title.memberValue
@@ -334,8 +334,9 @@ final class AppKitDriver: HostDriver {
         case (.isVisible, let view?): return (view.window != nil && !view.isHiddenOrHasHiddenAncestor).memberValue
         case (.opacity, let view?): return Double(view.alphaValue).memberValue
         case (.isEnabled, let field as AppKitTextFieldView): return field.textField.isEnabled.memberValue
+        case (.isEnabled, let search as AppKitSearchFieldView): return search.textField.isEnabled.memberValue
         case (.isReadOnly, let field as AppKitTextFieldView): return (!field.textField.isEditable).memberValue
-        case (.isReadOnly, let search as AppKitSearchFieldView): return (!search.isEditable).memberValue
+        case (.isReadOnly, let search as AppKitSearchFieldView): return (!search.textField.isEditable).memberValue
         // A text view takes input while the user can edit or select it, and is read only while they can only select.
         case (.isEnabled, let editor as AppKitTextEditorView):
             return (editor.textView.isEditable || editor.textView.isSelectable).memberValue
