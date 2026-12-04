@@ -118,14 +118,8 @@ final class WebTextInputView: WebDOMView, WebWordsView {
 
     /// Whether a field hides its words, as a password's.
     func setPassword(_ hidden: Bool) {
-        guard kind != .editor else { return }
-        let own = kind == .search ? SearchFieldContract.nodeType : TextFieldContract.nodeType
-        let type = switch FieldControl.standing(for: own, hidden: hidden) {
-        case .plain: "text"
-        case .search: "search"
-        case .secure: "password"
-        }
-        attribute("type", type)
+        guard kind == .field else { return }
+        attribute("type", hidden ? "password" : "text")
     }
 
     func setReadOnly(_ readOnly: Bool) {
