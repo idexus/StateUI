@@ -330,7 +330,9 @@ final class GTKPageBars {
             for (button, action) in zip(buttons, onBar.filter { !$0.isLabel }) { button.onClicked = action.perform }
             groups = zip(groups, leading + trailing).map { (box: $0.box, actions: $1) }
             placed = overflow
-            for (button, action) in zip(overflowButtons, behind.joined()) { button.onClicked = closingOverflow(action) }
+            for (button, action) in zip(overflowButtons, behind.joined()) {
+                button.performs(action, closing: closeOverflow)
+            }
             return
         }
 
@@ -390,7 +392,7 @@ final class GTKPageBars {
             if index > 0 { gtk_box_append(overflowList.of(GtkBox.self), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL)) }
             for action in group {
                 let button = GTKButtonView.action(action, inMenu: true)
-                button.onClicked = closingOverflow(action)
+                button.performs(action, closing: closeOverflow)
                 gtk_box_append(overflowList.of(GtkBox.self), button.widget)
                 overflowButtons.append(button)
             }
@@ -477,11 +479,10 @@ extension GTKPageBars {
         mainMenu = (button, menu)
     }
 
-    /// `action`, closing the overflow's menu first.
-    private func closingOverflow(_ action: GTKToolbarAction) -> () -> Void {
+    /// Closes the overflow's menu.
+    private var closeOverflow: () -> Void {
         { [weak self] in
             if let popover = self?.overflowPopover { gtk_popover_popdown(popover.of(GtkPopover.self)) }
-            action.perform()
         }
     }
 }
@@ -517,5 +518,16 @@ extension GTKButtonView {
         }
         button.onClicked = action.perform
         return button
+    }
+
+    /// Has a button behind a bar's More run `close` before it performs `action`, and before an entry of the menu it
+    /// opens acts.
+    /// Design: docs/design/platforms/gtk/pages.md#the-chrome
+    func performs(_ action: GTKToolbarAction, closing close: @escaping () -> Void) {
+        onClicked = {
+            close()
+            action.perform()
+        }
+        menu?.onChosen = close
     }
 }

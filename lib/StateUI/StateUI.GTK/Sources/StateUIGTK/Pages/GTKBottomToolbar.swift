@@ -54,7 +54,9 @@ final class GTKBottomToolbar {
             for (button, action) in zip(buttons, (next.leading + next.trailing).joined().filter { !$0.isLabel }) {
                 button.onClicked = action.perform
             }
-            for (button, action) in zip(overflowButtons, next.overflow.joined()) { button.onClicked = closing(action) }
+            for (button, action) in zip(overflowButtons, next.overflow.joined()) {
+                button.performs(action, closing: closeMore)
+            }
             return
         }
         for edge in [start, end] {
@@ -84,7 +86,7 @@ final class GTKBottomToolbar {
             if index > 0 { gtk_box_append(moreList.of(GtkBox.self), gtk_separator_new(GTK_ORIENTATION_HORIZONTAL)) }
             return group.map { action in
                 let button = GTKButtonView.action(action, inMenu: true)
-                button.onClicked = closing(action)
+                button.performs(action, closing: closeMore)
                 gtk_box_append(moreList.of(GtkBox.self), button.widget)
                 return button
             }
@@ -95,11 +97,10 @@ final class GTKBottomToolbar {
     /// The rows of the More menu: its buttons, and the lines between its sections.
     var moreListForTesting: GTKWidget { moreList }
 
-    /// `action`, closing the More menu first.
-    private func closing(_ action: GTKToolbarAction) -> () -> Void {
+    /// Closes the More menu.
+    private var closeMore: () -> Void {
         { [weak self] in
             if let self { gtk_menu_button_popdown(more.opaque) }
-            action.perform()
         }
     }
 

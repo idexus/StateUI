@@ -56,6 +56,9 @@ final class GTKMenu {
     /// Whether the menu holds no entries.
     var isEmpty: Bool { drawn.isEmpty }
 
+    /// Runs as an item is chosen, before its element hears it: what stands open around the menu closes.
+    var onChosen: (() -> Void)?
+
     /// The menu of `entries`, standing at `place`.
     init(_ entries: [MenuEntry], at place: Place) {
         group = place.rawValue
@@ -133,11 +136,14 @@ final class GTKMenu {
             }
         } else {
             items[name] = { [weak element] in element }
-            let number = Self.chosen.hold { [weak element] in element }
+            let number = Self.chosen.hold { [weak self, weak element] in
+                self?.onChosen?()
+                element?.gtk.choose()
+            }
             numbers.append(number)
             connectSignal(UnsafeMutableRawPointer(action), "activate", number: number) {
                 (_: UnsafeMutableRawPointer?, _: UnsafeMutableRawPointer?, data: gpointer?) in
-                MainActor.assumeIsolated { GTKMenu.chosen.find(viewNumber(data))?()?.gtk.choose() }
+                MainActor.assumeIsolated { GTKMenu.chosen.find(viewNumber(data))?() }
             }
         }
         g_action_map_add_action(OpaquePointer(actions), action)
@@ -154,8 +160,8 @@ final class GTKMenu {
         g_object_unref(UnsafeMutableRawPointer(item))
     }
 
-    /// Every item's element, by the number its action's signal carries, one across the process.
-    private static let chosen = NumberedTable<() -> MountedElement?>()
+    /// What choosing each item runs, by the number its action's signal carries, one across the process.
+    private static let chosen = NumberedTable<() -> Void>()
 
     /// What each of the Edit menu's own entries does, by the number its action's signal carries.
     private static let edited = NumberedTable<EditCommand>()

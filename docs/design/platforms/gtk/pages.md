@@ -88,6 +88,11 @@ A bar's button holding a menu is the button a button's menu makes - GTK's
 menu button, libadwaita's split button, or held - and behind the overflow a
 flat menu button opening what it offers there.
 
+What is chosen behind the overflow closes it first, on the header bar and at
+the foot: a button by its click, an entry of the menu such a button opens as
+the entry is activated. The menu closed with nothing chosen leaves the
+overflow open.
+
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on
