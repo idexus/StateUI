@@ -566,9 +566,9 @@ A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each `ToolbarItem` - a `ToolbarButton`, a
 `ToolbarToggle` or a `Text`, words standing where an action would, which is a
 `ToolbarLabel` once given a picture or a place - stands alone or in a
-`ControlGroup`; a `ToolbarBuilder`
-collects the bar's `ToolbarContent`, and a `ControlGroupBuilder` a group's
-`ControlGroupContent`, items only, so a group holds no group:
+`ToolbarGroup`; a `ToolbarBuilder`
+collects the bar's `ToolbarContent`, and a `ToolbarGroupBuilder` a group's
+`ToolbarGroupContent`, items only, so a group holds no group:
 
 ```swift
 @State private var hasChanges = false
@@ -603,7 +603,7 @@ own.
 Each item says where it stands with `.placement` - at the bar's `.start`, its
 `.end`, unsaid, or behind its `.overflow` menu - and an `order` among the
 others there, lower first; at the same order a page's views further out stand
-at the edge and those further in nearer the title. A `ControlGroup` stands its
+at the edge and those further in nearer the title. A `ToolbarGroup` stands its
 items together on one background where the platform groups a bar's actions -
 macOS and iOS on one piece of glass, WinUI on one capsule, which a group of
 one keeps - and behind the overflow it is a section of the menu. An item
@@ -617,7 +617,7 @@ func share() {}
 
 VStack { … }
     .toolbar {
-        ControlGroup {
+        ToolbarGroup {
             ToolbarButton("Bold").onClicked { bold() }
             ToolbarButton("Italic").onClicked { italic() }
         }
@@ -812,7 +812,7 @@ struct NotesPage: View {
 ```
 
 There, too, a bar's items take the look the application gives them, written
-as a control's is: a `ToolbarButton`, a `ToolbarToggle` and a `ControlGroup`
+as a control's is: a `ToolbarButton`, a `ToolbarToggle` and a `ToolbarGroup`
 say their `background`, their outline's `shape`, `stroke` and `lineWidth` and
 the room inside them, `padding` - a button its words' `textColor` and font, a
 group the room between its buttons, `spacing` - on the item itself, or in a
@@ -831,7 +831,7 @@ item alone does, in the group style's box under the style every
 enum BarStyles {
     static var sheet: StyleSheet {
         StyleSheet {
-            Style<ControlGroup>()
+            Style<ToolbarGroup>()
                 .background(.white)
                 .shape(.roundedRectangle(12))
                 .stroke(.gray)
@@ -854,7 +854,7 @@ struct InboxPage: View {
     var body: some View {
         Text("Inbox")
             .toolbar {
-                ControlGroup {
+                ToolbarGroup {
                     ToolbarButton("Archive")
                     ToolbarButton("Move")
                 }

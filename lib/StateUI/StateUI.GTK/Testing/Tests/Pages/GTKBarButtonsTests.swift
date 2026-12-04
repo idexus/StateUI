@@ -18,22 +18,22 @@ private struct SplitsOnBars: View {
         NavigationStack($path) {
             Text("Notes")
                 .toolbar {
-                    ControlGroup {
+                    ToolbarGroup {
                         split("Save")
                         picture("Add")
                     }
-                    if grouped { ControlGroup { split("Keep") } } else { split("Keep") }
+                    if grouped { ToolbarGroup { split("Keep") } } else { split("Keep") }
                 }
                 .toolbar(.bottom) {
-                    ControlGroup {
+                    ToolbarGroup {
                         picture("Pin")
                         split("Store")
                     }
-                    ControlGroup {
+                    ToolbarGroup {
                         picture("Flag")
                         picture("Mark")
                     }
-                    if grouped { ControlGroup { split("Send") } } else { split("Send") }
+                    if grouped { ToolbarGroup { split("Send") } } else { split("Send") }
                 }
                 .pageTitle("Notes")
         } destination: { _ in

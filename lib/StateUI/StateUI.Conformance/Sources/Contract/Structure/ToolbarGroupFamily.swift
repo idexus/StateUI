@@ -66,7 +66,7 @@
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Page").toolbar {
-                            ControlGroup {
+                            ToolbarGroup {
                                 ToolbarButton("Bold").id("bold")
                                 ToolbarButton("Italic").id("italic")
                             }
@@ -83,7 +83,7 @@
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Page").toolbar {
-                            ControlGroup {
+                            ToolbarGroup {
                                 ToolbarButton("Bold").id("bold")
                             }
                             ToolbarButton("Share").id("share")
@@ -326,7 +326,7 @@ private struct FootGroupsPages: View {
         NavigationStack(path) {
             VStack { Text("Page") }
                 .toolbar(.bottom) {
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Bold").id("bold")
                         ToolbarButton("Italic").id("italic")
                     }
@@ -335,7 +335,7 @@ private struct FootGroupsPages: View {
         } destination: { _ in
             VStack { Text("Pushed") }
                 .toolbar(.bottom) {
-                    ControlGroup { ToolbarButton("Underline").id("underline") }
+                    ToolbarGroup { ToolbarButton("Underline").id("underline") }
                     ToolbarButton("Print").id("print")
                 }
         }

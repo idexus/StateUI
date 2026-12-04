@@ -324,7 +324,7 @@ enum AppStyles {
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
-        Style<ControlGroup>()
+        Style<ToolbarGroup>()
             .background(Palette.barItem)
             .shape(.roundedRectangle(12))
             .stroke(Palette.barItemEdge)

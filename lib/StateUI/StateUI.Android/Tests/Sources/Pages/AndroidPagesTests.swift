@@ -740,7 +740,7 @@ final class AndroidPagesTests: XCTestCase {
             let host = AndroidRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes").pageTitle("Notes").toolbar {
-                        ControlGroup {
+                        ToolbarGroup {
                             ToolbarButton("Rename")
                             ToolbarButton("Move")
                         }

@@ -204,13 +204,6 @@ swift.conformance Contract: Swift.Sendable
 swift.conformance ContractMember: Swift.Sendable
 swift.conformance ControlChild: Swift.Equatable
 swift.conformance ControlChild: Swift.Hashable
-swift.conformance ControlGroup: StateUI.BarItemElement
-swift.conformance ControlGroup: StateUI.BorderElement
-swift.conformance ControlGroup: StateUI.ControlGroupProperties
-swift.conformance ControlGroup: StateUI.PaddingElement
-swift.conformance ControlGroup: StateUI.PropertyContainer
-swift.conformance ControlGroup: StateUI.StyleTarget
-swift.conformance ControlGroupProperties: StateUI.PropertyContainer
 swift.conformance ControlReports: Swift.Sendable
 swift.conformance CornerRadius: StateUI.HostRepresentable
 swift.conformance CorneredShape: StateUI.AutomationElement
@@ -1028,7 +1021,6 @@ swift.conformance Styling: StateUI.ButtonMenuElement where Target : ButtonMenuEl
 swift.conformance Styling: StateUI.ButtonProperties where Target == Button
 swift.conformance Styling: StateUI.ColorPickerProperties where Target == ColorPicker
 swift.conformance Styling: StateUI.ContentModeElement where Target : ContentModeElement, Target : StyleTarget
-swift.conformance Styling: StateUI.ControlGroupProperties where Target == ControlGroup
 swift.conformance Styling: StateUI.CorneredShapeProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.DatePickerProperties where Target == DatePicker
 swift.conformance Styling: StateUI.DividedElement where Target : DividedElement, Target : StyleTarget
@@ -1076,7 +1068,6 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget,
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget, Target : VisualElement
 swift.conformance Styling: StateUI.PropertyContainer where Target == Button
 swift.conformance Styling: StateUI.PropertyContainer where Target == ColorPicker
-swift.conformance Styling: StateUI.PropertyContainer where Target == ControlGroup
 swift.conformance Styling: StateUI.PropertyContainer where Target == DatePicker
 swift.conformance Styling: StateUI.PropertyContainer where Target == Grid
 swift.conformance Styling: StateUI.PropertyContainer where Target == Image
@@ -1088,6 +1079,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target == Text
 swift.conformance Styling: StateUI.PropertyContainer where Target == TextEditor
 swift.conformance Styling: StateUI.PropertyContainer where Target == TextField
 swift.conformance Styling: StateUI.PropertyContainer where Target == TimePicker
+swift.conformance Styling: StateUI.PropertyContainer where Target == ToolbarGroup
 swift.conformance Styling: StateUI.PropertyContainer where Target == WebView
 swift.conformance Styling: StateUI.RangeElement where Target : RangeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.RectangleProperties where Target == Rectangle
@@ -1111,6 +1103,7 @@ swift.conformance Styling: StateUI.TextProperties where Target == Text
 swift.conformance Styling: StateUI.TextualElement where Target : StyleTarget, Target : TextualElement
 swift.conformance Styling: StateUI.TimePickerProperties where Target == TimePicker
 swift.conformance Styling: StateUI.TintElement where Target : StyleTarget, Target : TintElement
+swift.conformance Styling: StateUI.ToolbarGroupProperties where Target == ToolbarGroup
 swift.conformance Styling: StateUI.ViewProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ViewProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ViewProperties where Target : Layout, Target : StyleTarget
@@ -1348,8 +1341,15 @@ swift.conformance ToolbarButton: StateUI.TextColorElement
 swift.conformance ToolbarButtonContract: StateUI.Contract
 swift.conformance ToolbarButtonContract: StateUI.ElementContract
 swift.conformance ToolbarEdge: StateUI.HostRepresentable
+swift.conformance ToolbarGroup: StateUI.BarItemElement
+swift.conformance ToolbarGroup: StateUI.BorderElement
+swift.conformance ToolbarGroup: StateUI.PaddingElement
+swift.conformance ToolbarGroup: StateUI.PropertyContainer
+swift.conformance ToolbarGroup: StateUI.StyleTarget
+swift.conformance ToolbarGroup: StateUI.ToolbarGroupProperties
 swift.conformance ToolbarGroupContract: StateUI.Contract
 swift.conformance ToolbarGroupContract: StateUI.ElementContract
+swift.conformance ToolbarGroupProperties: StateUI.PropertyContainer
 swift.conformance ToolbarItem: StateUI.Element
 swift.conformance ToolbarLabel: StateUI.Element
 swift.conformance ToolbarLabel: StateUI.PropertyContainer
@@ -1793,7 +1793,6 @@ swift.method ColorPicker.setValue(_:whenDescribed:): @MainActor func setValue<Ow
 swift.method Control.call(_:_:): @discardableResult @MainActor func call<Owner, each Argument, each Answer>(_ act: ElementAct<Owner, (repeat each Argument), (repeat each Answer)>, _ arguments: repeat each Argument) async throws -> (repeat each Answer) where Owner : WornContract, repeat each Argument : HostRepresentable, repeat each Answer : HostRepresentable
 swift.method ControlChild.hash(into:): func hash(into hasher: inout Hasher)
 swift.method ControlChild.value(_:): @MainActor func value<Owner, Value>(_ property: ElementProperty<Owner, Value>) -> Value? where Owner : WornContract, Value : HostRepresentable
-swift.method ControlGroup.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ControlGroup
 swift.method ControlReports.raise(_:_:): @MainActor func raise<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ value: repeat each Value) where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method ControlReports.report(_:_:as:): @MainActor func report<Owner, Raised, Value>(_ property: ElementProperty<Owner, Value>, _ value: Value, as event: ElementEvent<Raised, Value>) where Owner : WornContract, Raised : WornContract, Value : HostRepresentable
 swift.method ControlValues.changed(_:): func changed<Owner, Value>(_ member: ElementProperty<Owner, Value>) -> Bool where Owner : WornContract, Value : HostRepresentable
@@ -2267,6 +2266,7 @@ swift.method TimePicker.setValue(_:on:as:): @MainActor func setValue<Owner, Valu
 swift.method TimePicker.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method TimePicker.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method ToolbarButton.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
+swift.method ToolbarGroup.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ToolbarGroup
 swift.method ToolbarLabel.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method ToolbarToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method View.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
@@ -2362,7 +2362,6 @@ swift.property ContentMode.carried: var carried: CarriedForm { get }
 swift.property ContentMode.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ContractMember.name: var name: String { get }
 swift.property ControlChild.reports: @MainActor var reports: ControlReports<Child> { get }
-swift.property ControlGroup.node: @MainActor var node: Node
 swift.property CornerRadius.memberValue: var memberValue: MemberValue { get }
 swift.property DateFormat.carried: var carried: CarriedForm { get }
 swift.property DateFormat.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -2595,6 +2594,7 @@ swift.property TimePicker.node: @MainActor var node: Node
 swift.property TimePicker.nodes: @MainActor var nodes: [Node] { get }
 swift.property ToolbarButton.node: @MainActor var node: Node
 swift.property ToolbarEdge.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property ToolbarGroup.node: @MainActor var node: Node
 swift.property ToolbarLabel.node: @MainActor var node: Node
 swift.property ToolbarPosition.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ToolbarToggle.node: @MainActor var node: Node
@@ -2629,7 +2629,6 @@ swift.protocol ColorPickerProperties: @MainActor protocol ColorPickerProperties 
 swift.protocol ContentModeElement: @MainActor protocol ContentModeElement : PropertyContainer
 swift.protocol Contract: protocol Contract : Sendable
 swift.protocol ContractMember: protocol ContractMember : Sendable
-swift.protocol ControlGroupProperties: @MainActor protocol ControlGroupProperties : PropertyContainer
 swift.protocol CorneredShapeProperties: @MainActor protocol CorneredShapeProperties : ShapeProperties
 swift.protocol DatePickerProperties: @MainActor protocol DatePickerProperties : PropertyContainer
 swift.protocol DividedElement: @MainActor protocol DividedElement : PropertyContainer
@@ -2681,6 +2680,7 @@ swift.protocol TextualElement: @MainActor protocol TextualElement : TextColorEle
 swift.protocol TimePickerProperties: @MainActor protocol TimePickerProperties : PropertyContainer
 swift.protocol TintElement: @MainActor protocol TintElement : PropertyContainer
 swift.protocol ToggleElement: @MainActor protocol ToggleElement : PropertyContainer
+swift.protocol ToolbarGroupProperties: @MainActor protocol ToolbarGroupProperties : PropertyContainer
 swift.protocol ViewProperties: @MainActor protocol ViewProperties : VisualElementProperties
 swift.protocol VisualElement: @MainActor protocol VisualElement : AutomationElement, ModifiableElement, VisualElementProperties
 swift.protocol VisualElementProperties: @MainActor protocol VisualElementProperties : PropertyContainer
@@ -3038,7 +3038,6 @@ swift.type.property ContextMenuContract.tiers: static var tiers: [any Tier.Type]
 swift.type.property Contract.members: static var members: [any ContractMember] { get }
 swift.type.property Contract.name: static var name: String { get }
 swift.type.property Contract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property ControlGroup.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property CorneredShapeContract.members: static let members: [any ContractMember]
 swift.type.property CorneredShapeContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property CorneredShapeContract.tiers: static var tiers: [any Tier.Type] { get }
@@ -3552,6 +3551,7 @@ swift.type.property ToolbarButtonContract.members: static let members: [any Cont
 swift.type.property ToolbarButtonContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarButtonContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarButtonContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property ToolbarGroup.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ToolbarGroupContract.layer: static let layer: ElementLayer
 swift.type.property ToolbarGroupContract.layer: static var layer: ElementLayer { get }
 swift.type.property ToolbarGroupContract.members: static let members: [any ContractMember]

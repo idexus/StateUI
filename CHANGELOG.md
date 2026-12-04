@@ -30,12 +30,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   and `.onDestroying`, `.sheet`, `.popover` - stays as the `if/else` it holds shows another branch, and what is
   about a look stands on the view shown. `Group` is gone.
 
-- **A bar's group is a `ControlGroup`.** `ToolbarGroup { ... }` is `ControlGroup { ... }`, with the same
-  `.placement(_:at:order:)`, `.hidesWithSidebar(_:)`, `.isEnabled(_:)`, `.spacing(_:)` and `.id(_:)`; a style of
-  it is `Style<ControlGroup>`, and its builder's types are `ControlGroupBuilder` and `ControlGroupContent`. The
-  element it is described as keeps its name, `ToolbarGroupContract`, and so does its page in the control
-  dictionary. `ToolbarGroup` is gone.
-
 - **A menu's line is a `Separator`.** `MenuSeparator()` is `Separator()`, the view that draws a line across a
   stack: among a menu's entries - in a menu, a submenu, a context menu and a button's menu - it is the menu's own
   line. It keeps its `.id(_:)`; anything else written on it is about a stack's line and is left out of a menu,
@@ -44,7 +38,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `MenuSeparator` is gone.
 
 - **Words on a bar are a `Text`.** `ToolbarLabel("3 items")` is `Text("3 items")`, written in `.toolbar { }`
-  or a `ControlGroup` as before. `.icon(_:)`, `.placement(_:at:order:)` and `.hidesWithSidebar(_:)` on a `Text`
+  or a `ToolbarGroup` as before. `.icon(_:)`, `.placement(_:at:order:)` and `.hidesWithSidebar(_:)` on a `Text`
   answer a `ToolbarLabel`, which only a bar takes; it keeps `.id(_:)` and those three, and has no initializer of
   its own. A bar's `Text` is its words and its `.id(_:)`: anything else written on it - a font, a line limit, a
   handler, a style key - is left out, which StateUI says once, and a style of `Text` reaches no bar. `Text($status)`

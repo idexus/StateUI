@@ -51,4 +51,4 @@ extension Styling: ScrollViewProperties where Target == ScrollView {}
 extension Styling: StepperProperties where Target == Stepper {}
 extension Styling: TimePickerProperties where Target == TimePicker {}
 extension Styling: WebViewProperties where Target == WebView {}
-extension Styling: ControlGroupProperties where Target == ControlGroup {}
+extension Styling: ToolbarGroupProperties where Target == ToolbarGroup {}

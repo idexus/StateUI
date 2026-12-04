@@ -114,7 +114,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
             // words, the four switches where Save and Add's group stands,
             // `groupOfOne` whether Sort stands in a group of its own.
             .toolbar {
-                ControlGroup {
+                ToolbarGroup {
                     // Its click its own, its menu apart: from an arrow of its
                     // own, or on a long press.
                     ToolbarButton("Save")
@@ -145,7 +145,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                 // Alone, or the one item of a group its author declared.
                 if groupOfOne {
-                    ControlGroup { sort }
+                    ToolbarGroup { sort }
                 } else {
                     sort
                 }
@@ -159,7 +159,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                 // Behind More, each group a section of its menu: these two
                 // together, Clear apart.
-                ControlGroup {
+                ToolbarGroup {
                     ToolbarButton("Duplicate")
                         .id("duplicate")
                         .isEnabled(!recent.isEmpty)
@@ -200,7 +200,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         .placement(at: .start)
 
                     if groupOfOne {
-                        ControlGroup { footSave }
+                        ToolbarGroup { footSave }
                     } else {
                         footSave
                     }
@@ -341,7 +341,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("A group of one is a `ControlGroup` holding one item. Where the platform draws a group's "
+            Text("A group of one is a `ToolbarGroup` holding one item. Where the platform draws a group's "
                 + "ground, Sort and the foot's Save stand on it with the switch on, and bare with it off.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

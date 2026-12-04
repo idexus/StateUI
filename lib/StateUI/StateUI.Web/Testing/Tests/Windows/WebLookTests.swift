@@ -181,13 +181,13 @@ final class WebLookTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Toolbar and menus").toolbar {
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Save")
                         ToolbarButton("Add")
                     }
                     ToolbarButton("Sort")
                     ToolbarButton("Favorite")
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Inspector")
                         ToolbarButton("Home")
                     }
@@ -242,7 +242,7 @@ final class WebLookTests: XCTestCase {
                 Text("Samples").pageTitle("Gallery")
             } detail: {
                 Text("Shortcut").pageTitle("Keyboard shortcut").toolbar {
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Mark")
                         ToolbarButton("Code")
                     }
@@ -275,7 +275,7 @@ final class WebLookTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar {
-                        ControlGroup {
+                        ToolbarGroup {
                             ToolbarButton("Rename")
                             ToolbarButton("Move")
                         }
@@ -341,7 +341,7 @@ final class WebLookTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Add")
                         ToolbarButton("Edit")
                     }
@@ -385,7 +385,7 @@ final class WebLookTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Add")
                         ToolbarButton("Edit").isEnabled(false)
                     }

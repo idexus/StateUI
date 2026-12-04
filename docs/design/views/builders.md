@@ -158,7 +158,7 @@ each of a list of entries that changes, wants an id. `MenuBarBuilder`, `TextSpan
 collect one type each - a `Menu`, a `TextSpan`, a `MapMarker` - and
 `ToolbarBuilder` a bar's items - a `ToolbarButton`, a `ToolbarToggle`, a
 `Text` or the `ToolbarLabel` a `Text` given a picture or a place is - and its
-`ControlGroup`s, the same way, an array of them standing for a loop.
+`ToolbarGroup`s, the same way, an array of them standing for a loop.
 
 ## A separator among a menu's entries
 

@@ -5,7 +5,7 @@
 /// itself, the Web's: the surface behind it, with `BorderElement`'s shape and outline, and how it looks under the
 /// pointer. A bar that is the platform's keeps the platform's look.
 ///
-///     ControlGroup { … }
+///     ToolbarGroup { … }
 ///         .background(.white)
 ///         .shape(.roundedRectangle(12))
 ///         .stroke(.gray)

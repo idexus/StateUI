@@ -658,7 +658,7 @@ enum Listings {
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
-        Style<ControlGroup>()
+        Style<ToolbarGroup>()
             .stroke(Palette.barItemEdge)
             .lineWidth(1)
             .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
@@ -8117,7 +8117,7 @@ enum Listings {
         // icon, which keeps its size on the bar steady; its caption stays
         // for accessibility and for bars that show words.
         .toolbar {
-            ControlGroup {
+            ToolbarGroup {
                 ToolbarButton.debugInspector(window, text: "Inspector")
                     .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
 
@@ -12823,7 +12823,7 @@ enum Listings {
                             .placement(at: .start)
                             .onClicked { said = "Undone." }
 
-                        ControlGroup {
+                        ToolbarGroup {
                             ToolbarButton("Save")
                                 .id("sheet.save")
                                 .onClicked { said = "Saved." }
@@ -13556,7 +13556,7 @@ enum Listings {
                     .galleryPage("Workspace")
                     #endif
                     .toolbar {
-                        ControlGroup {
+                        ToolbarGroup {
                             ToolbarButton("Keep layout").onClicked { kept = layout }
                             ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
                                 if let kept { layout = kept }
@@ -13970,7 +13970,7 @@ enum Listings {
                         NavigationStack($drafts) {
                             page("Drafts", path: $drafts)
                                 .toolbar {
-                                    ControlGroup {
+                                    ToolbarGroup {
                                         ToolbarButton("New")
                                             .id("tabs.new")
                                             .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
@@ -14602,7 +14602,7 @@ enum Listings {
                     Text("Go back and this page's actions leave with it.")
                 }
                 .toolbar {
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Share")
                             .id("layer.share")
                             .onClicked { shared += 1 }
@@ -14739,7 +14739,7 @@ enum Listings {
                 // words, the four switches where Save and Add's group stands,
                 // `groupOfOne` whether Sort stands in a group of its own.
                 .toolbar {
-                    ControlGroup {
+                    ToolbarGroup {
                         // Its click its own, its menu apart: from an arrow of its
                         // own, or on a long press.
                         ToolbarButton("Save")
@@ -14770,7 +14770,7 @@ enum Listings {
 
                     // Alone, or the one item of a group its author declared.
                     if groupOfOne {
-                        ControlGroup { sort }
+                        ToolbarGroup { sort }
                     } else {
                         sort
                     }
@@ -14784,7 +14784,7 @@ enum Listings {
 
                     // Behind More, each group a section of its menu: these two
                     // together, Clear apart.
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Duplicate")
                             .id("duplicate")
                             .isEnabled(!recent.isEmpty)
@@ -14825,7 +14825,7 @@ enum Listings {
                             .placement(at: .start)
 
                         if groupOfOne {
-                            ControlGroup { footSave }
+                            ToolbarGroup { footSave }
                         } else {
                             footSave
                         }

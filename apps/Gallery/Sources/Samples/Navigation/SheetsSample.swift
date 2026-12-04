@@ -76,7 +76,7 @@ private struct DraftSheet: View {
                     .placement(at: .start)
                     .onClicked { said = "Undone." }
 
-                ControlGroup {
+                ToolbarGroup {
                     ToolbarButton("Save")
                         .id("sheet.save")
                         .onClicked { said = "Saved." }
@@ -192,7 +192,7 @@ private struct MailSheet: View {
                 NavigationStack($drafts) {
                     page("Drafts", path: $drafts)
                         .toolbar {
-                            ControlGroup {
+                            ToolbarGroup {
                                 ToolbarButton("New")
                                     .id("tabs.new")
                                     .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))

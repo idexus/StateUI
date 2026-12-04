@@ -276,7 +276,7 @@ final class UIKitPagesTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root")
                     .toolbar {
-                        ControlGroup {
+                        ToolbarGroup {
                             ToolbarButton("Save").accessibilityIdentifier("save")
                             ToolbarButton("Add").accessibilityIdentifier("add")
                         }
@@ -321,7 +321,7 @@ final class UIKitPagesTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root")
                     .toolbar {
-                        ControlGroup {
+                        ToolbarGroup {
                             ToolbarButton("Rename")
                             ToolbarButton("Move")
                         }

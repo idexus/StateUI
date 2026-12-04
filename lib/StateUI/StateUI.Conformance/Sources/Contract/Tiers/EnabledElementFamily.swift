@@ -16,7 +16,7 @@
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Page").toolbar {
-                            ControlGroup {
+                            ToolbarGroup {
                                 ToolbarButton("Bold").id("bold")
                                 ToolbarButton("Italic").id("italic")
                             }

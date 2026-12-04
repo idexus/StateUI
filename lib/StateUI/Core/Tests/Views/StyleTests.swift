@@ -823,7 +823,7 @@ final class StyleTests: XCTestCase {
             (ZStack.nodeType, ZStack().node.type),
             (ToolbarButton.nodeType, ToolbarButton().node.type),
             (ToolbarToggle.nodeType, ToolbarToggle("Grid", isOn: false).node.type),
-            (ControlGroup.nodeType, ControlGroup().node.type), (Rectangle.nodeType, Rectangle().node.type),
+            (ToolbarGroup.nodeType, ToolbarGroup().node.type), (Rectangle.nodeType, Rectangle().node.type),
             (ItemsView<String>.nodeType, Renders().render(ItemsView(["one"]) { Text($0) }.node).type),
             (MotionLayout<[Int], Int, Double>.nodeType, Renders().render(
                 MotionLayout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in Spacer() }

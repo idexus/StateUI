@@ -33,7 +33,7 @@ struct ToolbarLayerPage: View {
         .spacing(12)
         .padding(24)
         .toolbar {
-            ControlGroup {
+            ToolbarGroup {
                 ToolbarButton("Share")
                     .id("layer.share")
                     .accessibilityIdentifier("layer.share")

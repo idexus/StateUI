@@ -16,7 +16,7 @@ private struct BarredPage: View {
     var body: some View {
         Text("one")
             .toolbar {
-                ControlGroup {
+                ToolbarGroup {
                     ToolbarButton("Save")
                         .id("save")
                         .text("Save")
@@ -130,7 +130,7 @@ final class PageBarTests: XCTestCase {
         let sent = Self.keys(in: Self.arrived())
 
         for source in [
-            "ToolbarButton.swift", "ControlGroup.swift", "ToolbarToggle.swift", "Menu.swift", "MenuItem.swift",
+            "ToolbarButton.swift", "ToolbarGroup.swift", "ToolbarToggle.swift", "Menu.swift", "MenuItem.swift",
             "MenuToggle.swift", "View+MenuBar.swift",
         ] {
             let declared = try SourceTree.propertyKeys(in: source)
@@ -190,7 +190,7 @@ final class PageBarTests: XCTestCase {
     /// An item in a group stands where its group does: its own placement is
     /// left out, and said once.
     func testAnItemsPlacementInAGroupIsLeftOut() {
-        let group = ControlGroup {
+        let group = ToolbarGroup {
             ToolbarButton("Bold").placement(at: .start)
             ToolbarButton("Italic")
         }
@@ -198,7 +198,7 @@ final class PageBarTests: XCTestCase {
 
         XCTAssertEqual(group.node.properties.keys.map(\.name).sorted(), ["ToolbarGroup.order", "ToolbarGroup.position"])
         XCTAssertEqual(group.node.children.map { $0.properties.keys.map(\.name).sorted() }, [["TextElement.text"], ["TextElement.text"]])
-        XCTAssertTrue(hasComplained("A toolbar item in a ControlGroup stands where its group does"))
+        XCTAssertTrue(hasComplained("A toolbar item in a ToolbarGroup stands where its group does"))
     }
 
     /// A group its author declared says where it stands - its pane, its position, its order, whether it hides with
@@ -207,13 +207,13 @@ final class PageBarTests: XCTestCase {
     func testADeclaredGroupSaysItsWholePlacementOnItself() {
         for edge in [ToolbarEdge.top, .bottom] {
             let page = Text("one").toolbar(edge) {
-                ControlGroup {
+                ToolbarGroup {
                     ToolbarButton("Bold")
                     ToolbarButton("Italic")
                 }
                 .placement(.sidebar, at: .start, order: 2)
                 .hidesWithSidebar(true)
-                ControlGroup { ToolbarButton("Underline") }
+                ToolbarGroup { ToolbarButton("Underline") }
                 ToolbarButton("Share")
             }
             let groups = page.node.children

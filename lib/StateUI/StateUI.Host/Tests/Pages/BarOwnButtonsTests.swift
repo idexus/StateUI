@@ -30,7 +30,7 @@ private struct StyledBarApplication: Application {
 
     init() {
         application.styles = StyleSheet {
-            Style<ControlGroup>().background(.white).stroke(.gray)
+            Style<ToolbarGroup>().background(.white).stroke(.gray)
             Style<ToolbarButton>()
                 .background(.green)
                 .controlState(.hovered) { $0.background(.blue) }

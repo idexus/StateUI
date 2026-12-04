@@ -142,7 +142,7 @@ final class TextOnABarTests: XCTestCase {
     /// Words in a group stand where the group does.
     func testWordsInAGroupStandWhereTheGroupDoes() throws {
         let groups = bar(Text("Page").toolbar {
-            ControlGroup {
+            ToolbarGroup {
                 ToolbarButton("Save")
                 Text("Saved 2 min ago")
             }

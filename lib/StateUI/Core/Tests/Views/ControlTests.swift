@@ -927,7 +927,7 @@ final class ControlTests: XCTestCase {
         // driven text): the tier holds the value form.
         let tiersNoViewWears = [
             "Views/Mixins/ItemElement.swift", "Views/Mixins/BarItemElement.swift", "Views/Menus/ToolbarButton.swift",
-            "Views/Menus/ControlGroup.swift", "Views/Menus/ToolbarLabel.swift", "Views/Menus/ToolbarToggle.swift",
+            "Views/Menus/ToolbarGroup.swift", "Views/Menus/ToolbarLabel.swift", "Views/Menus/ToolbarToggle.swift",
             "Views/Menus/Menu.swift", "Views/Structure/Window.swift", "Views/Structure/WindowGroup.swift",
         ]
         // A map's markers are rebuilt with the map, a text's runs with the text; a composed view's configuration

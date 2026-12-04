@@ -89,7 +89,7 @@ struct MainPage: View {
         // icon, which keeps its size on the bar steady; its caption stays
         // for accessibility and for bars that show words.
         .toolbar {
-            ControlGroup {
+            ToolbarGroup {
                 ToolbarButton.debugInspector(window, text: "Inspector")
                     .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
 

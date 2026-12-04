@@ -671,7 +671,7 @@ private struct FullBarStack: View {
         } destination: { _ in
             Text("Bars")
                 .toolbar {
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Save").onClicked {}.menu(.split) { MenuItem("Save as").onClicked {} }
                         ToolbarButton("Add").onClicked {}
                     }

@@ -43,12 +43,12 @@ public enum ToolbarBuilder {
     }
 
     /// A group.
-    public static func buildExpression(_ expression: ControlGroup) -> ToolbarContent {
+    public static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent {
         ToolbarContent(groups: [expression.node])
     }
 
     /// Groups, in order.
-    public static func buildExpression(_ expression: [ControlGroup]) -> ToolbarContent {
+    public static func buildExpression(_ expression: [ToolbarGroup]) -> ToolbarContent {
         ToolbarContent(groups: expression.map(\.node))
     }
 
@@ -73,52 +73,52 @@ public enum ToolbarBuilder {
     }
 }
 
-/// What a `ControlGroup` holds: its items, in reading order.
-public struct ControlGroupContent {
+/// What a `ToolbarGroup` holds: its items, in reading order.
+public struct ToolbarGroupContent {
     /// The items' nodes.
     let items: [Node]
 }
 
-/// Collects a `ControlGroup`'s items: items only, so a group holds no group.
+/// Collects a `ToolbarGroup`'s items: items only, so a group holds no group.
 @resultBuilder @MainActor
-public enum ControlGroupBuilder {
+public enum ToolbarGroupBuilder {
     /// A single item written as a statement.
-    public static func buildExpression(_ expression: some ToolbarItem) -> ControlGroupContent {
-        ControlGroupContent(items: [expression.held])
+    public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: [expression.held])
     }
 
     /// Several, from something that already produced a list.
-    public static func buildExpression(_ expression: [some ToolbarItem]) -> ControlGroupContent {
-        ControlGroupContent(items: expression.map(\.held))
+    public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.map(\.held))
     }
 
     /// Words in the group: the bar's own, nobody chooses them.
-    public static func buildExpression(_ expression: Text) -> ControlGroupContent {
-        ControlGroupContent(items: [ToolbarLabel(expression).held])
+    public static func buildExpression(_ expression: Text) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: [ToolbarLabel(expression).held])
     }
 
     /// Words, several, from something that already produced a list.
-    public static func buildExpression(_ expression: [Text]) -> ControlGroupContent {
-        ControlGroupContent(items: expression.map { ToolbarLabel($0).held })
+    public static func buildExpression(_ expression: [Text]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.map { ToolbarLabel($0).held })
     }
 
     /// The statements of the closure, in the order they are written.
-    public static func buildBlock(_ components: ControlGroupContent...) -> ControlGroupContent {
-        ControlGroupContent(items: components.flatMap(\.items))
+    public static func buildBlock(_ components: ToolbarGroupContent...) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: components.flatMap(\.items))
     }
 
     /// An `if` without an `else`.
-    public static func buildOptional(_ component: ControlGroupContent?) -> ControlGroupContent {
-        component ?? ControlGroupContent(items: [])
+    public static func buildOptional(_ component: ToolbarGroupContent?) -> ToolbarGroupContent {
+        component ?? ToolbarGroupContent(items: [])
     }
 
     /// The `if` branch of an if/else.
-    public static func buildEither(first component: ControlGroupContent) -> ControlGroupContent {
+    public static func buildEither(first component: ToolbarGroupContent) -> ToolbarGroupContent {
         component
     }
 
     /// The `else` branch.
-    public static func buildEither(second component: ControlGroupContent) -> ControlGroupContent {
+    public static func buildEither(second component: ToolbarGroupContent) -> ToolbarGroupContent {
         component
     }
 }

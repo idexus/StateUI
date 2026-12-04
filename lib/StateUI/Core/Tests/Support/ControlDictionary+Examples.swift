@@ -619,7 +619,7 @@ extension ControlDictionary {
                 .onTextChanged { _ in edited = true }
                 .toolbar {
                     ToolbarButton("New").placement(at: .start)
-                    ControlGroup {
+                    ToolbarGroup {
                         ToolbarButton("Save")
                             .isEnabled(edited)
                             .onClicked { edited = false }

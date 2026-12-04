@@ -73,7 +73,7 @@ final class BarItemStyleTests: XCTestCase {
     /// A group follows the pointer over it: its outline takes another color.
     func testAGroupsOutlineFollowsThePointer() throws {
         let renders = Renders()
-        var group = ControlGroup { ToolbarButton("Add") }
+        var group = ToolbarGroup { ToolbarButton("Add") }
             .stroke(.green)
             .controlState(.hovered) { $0.stroke(.blue) }
             .node
@@ -93,8 +93,8 @@ final class BarItemStyleTests: XCTestCase {
 
     /// A group style dresses every group on a bar: one its author declared, and a lone item's own.
     func testAGroupStyleDressesEveryGroupOnABar() throws {
-        let sheet = StyleSheet { Style<ControlGroup>().background(.green) }
-        var declared = ControlGroup { ToolbarButton("Add") }.node
+        let sheet = StyleSheet { Style<ToolbarGroup>().background(.green) }
+        var declared = ToolbarGroup { ToolbarButton("Add") }.node
         declared.identify("c")
         var lone = ToolbarButton("Sort").standingAlone
         lone.identify("c")
@@ -108,10 +108,10 @@ final class BarItemStyleTests: XCTestCase {
     /// A group's style says the room between its buttons and inside it, and a button's the room inside it.
     func testAStyleSaysTheRoomOfAGroupAndAButton() throws {
         let sheet = StyleSheet {
-            Style<ControlGroup>().spacing(2).padding(3)
+            Style<ToolbarGroup>().spacing(2).padding(3)
             Style<ToolbarButton>().padding(horizontal: 12, vertical: 0)
         }
-        var group = ControlGroup { ToolbarButton("Add") }.node
+        var group = ToolbarGroup { ToolbarButton("Add") }.node
         group.identify("c")
 
         let shown = try XCTUnwrap(render(Renders(), group, styles: sheet))

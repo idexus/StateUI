@@ -306,7 +306,7 @@ properties of every node in the tree, styled or not.
 
 Every control in `Views/` is a `StyleTarget`, the ItemsView too, and so is
 every item on a bar - a `ToolbarButton`, a `ToolbarToggle`, a
-`ControlGroup` - the list kept in one place - `StyleTarget.swift` - so it can
+`ToolbarGroup` - the list kept in one place - `StyleTarget.swift` - so it can
 be read at a glance and a test can insist on it. A style target is a control
 carrying properties, named by its node type (`StyleTarget.nodeType`), which a
 style resolves by; how it is made is its initializers', which a style never
@@ -320,7 +320,7 @@ bar item is pointed at, a button on a bar is pressed, a setting is on or off.
 The way back, a sidebar view's sidebar toggle, More and a sheet's close are
 buttons a host adds to its bar, no element of the tree. Where a host draws its
 bar itself each stands as a lone item does: in the box the style every
-`ControlGroup` wears gives it - its background and outline - under the style
+`ToolbarGroup` wears gives it - its background and outline - under the style
 every `ToolbarButton` wears, states included. The host asks
 `BarOwnButtons.look` as the user moves over one or presses it, and the answer
 is the two styles laid out as the differ lays out an element's - the same
