@@ -52,7 +52,11 @@ is realized:
   next by twice the room between two buttons - a group its author declares
   joined, its buttons libadwaita's linked ones on one rounded ground, each
   lit alone under the pointer, and a lone item's own bare
-  ([a bar's capsules](../../host/pages.md#a-bars-capsules)); a setting a
+  ([a bar's capsules](../../host/pages.md#a-bars-capsules)); a split button
+  in a joined group libadwaita's `raised` one, as its linked box gives a
+  button and a menu button their ground and corners and has no rule for a
+  split button - whose corners the host's own class squares where it meets
+  a neighbor, the half standing there, in each direction; a setting a
   `GtkToggleButton` pressed in while on - and the actions placed in overflow behind
   the bar's menu at its end, before the main menu, its tooltip - and its
   name to assistive technology - More, as the main menu's is its own. An action with a picture stands on the

@@ -63,14 +63,14 @@ final class GTKBottomToolbar {
         (buttons, labels) = ([], [])
         for (edge, groups) in [(start, next.leading), (end, next.trailing)] {
             for group in groups {
-                let box = GTKPageBars.box(of: group)
+                let (box, joined) = GTKPageBars.box(of: group)
                 for action in group {
                     if action.isLabel {
                         let label = GTKBarLabel(action)
                         gtk_box_append(box.of(GtkBox.self), label.widget)
                         labels.append(label)
                     } else {
-                        let button = GTKButtonView.action(action)
+                        let button = GTKButtonView.action(action, joined: joined)
                         gtk_box_append(box.of(GtkBox.self), button.widget)
                         buttons.append(button)
                     }

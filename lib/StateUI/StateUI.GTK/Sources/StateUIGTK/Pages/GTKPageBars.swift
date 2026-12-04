@@ -341,7 +341,7 @@ final class GTKPageBars {
         groups = []
         for (edge, edgeGroups) in [(leadingGroups, leading), (trailingGroups, trailing)] {
             for group in edgeGroups {
-                let box = Self.box(of: group)
+                let (box, joined) = Self.box(of: group)
                 for action in group {
                     // Words stand on the bar as a label; an action as its button.
                     if action.isLabel {
@@ -350,7 +350,7 @@ final class GTKPageBars {
                         labels.append(label)
                         continue
                     }
-                    let button = GTKButtonView.action(action)
+                    let button = GTKButtonView.action(action, joined: joined)
                     gtk_box_append(box.of(GtkBox.self), button.widget)
                     buttons.append(button)
                 }
@@ -365,15 +365,15 @@ final class GTKPageBars {
         fit()
     }
 
-    /// The box a bar's group stands in: one its author declared joined, its buttons libadwaita's linked ones on one
-    /// rounded ground, each lit alone under the pointer (`CapsulePlace`); a lone item's own bare.
+    /// The box a bar's group stands in, and whether it is joined: one its author declared, its buttons libadwaita's
+    /// linked ones on one rounded ground, each lit alone under the pointer (`CapsulePlace`); a lone item's own bare.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
-    static func box(of group: [GTKToolbarAction]) -> GTKWidget {
+    static func box(of group: [GTKToolbarAction]) -> (box: GTKWidget, joined: Bool) {
         let joined = CapsulePlace.places(count: group.count, standsAlone: group.first?.standsAlone ?? true)
             .contains { $0 != .none }
         let box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, joined ? 0 : 6)!
         if joined { gtk_widget_add_css_class(box, "linked") }
-        return box
+        return (box, joined)
     }
 
     /// The groups that left the bar, then those placed behind More whatever the room, each apart.
@@ -489,12 +489,17 @@ extension GTKPageBars {
 extension GTKButtonView {
     /// A button performing `action`: on the header bar its picture as an icon - its title beside it where it says
     /// so - else its title; in the overflow's menu its title, flat; colored where it destroys something; a setting's
-    /// a toggle button, pressed in while on; one holding a menu, the button a button's menu makes - in the overflow's
-    /// menu a menu button opening what it offers there.
+    /// a toggle button, pressed in while on; one holding a menu, the button a button's menu makes - a split button
+    /// raised in a `joined` group, in the overflow's menu a menu button opening what it offers there.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
-    static func action(_ action: GTKToolbarAction, inMenu: Bool = false) -> GTKButtonView {
+    static func action(_ action: GTKToolbarAction, inMenu: Bool = false, joined: Bool = false) -> GTKButtonView {
         let opening = action.menu.map { inMenu ? .click : $0.opening } ?? .none
         let button = GTKButtonView(toggles: action.isOn != nil, menu: opening)
+        // The linked box of a joined group raises a button and a menu button; a split button says so itself.
+        if joined, opening == .arrow {
+            gtk_widget_add_css_class(button.widget, "raised")
+            gtk_widget_add_css_class(button.widget, GTKStyleSheet.linkedSplit)
+        }
         if let menu = action.menu {
             button.setMenu(GTKMenu(inMenu ? menu.inOverflow : menu.entries, at: .button))
             button.showsArrow = inMenu || menu.showsArrow

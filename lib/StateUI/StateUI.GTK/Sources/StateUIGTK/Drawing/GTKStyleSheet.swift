@@ -57,6 +57,24 @@ enum GTKStyleSheet {
         return "stateui-destructive"
     }
 
+    /// The class squaring a split button's corners where it meets a neighbor in a linked box, as libadwaita squares
+    /// a button's and a menu button's there.
+    /// Design: docs/design/platforms/gtk/pages.md#the-chrome
+    static var linkedSplit: String {
+        let name = "stateui-linked-split"
+        let split = ".linked:not(.vertical) > splitbutton.\(name)"
+        let (first, arrow) = ("> button", "> menubutton > button")
+        // A neighbor at its left, then one at its right: the half standing there, in each direction.
+        let left = "\(split):dir(ltr):not(:first-child) \(first), \(split):dir(rtl):not(:last-child) \(arrow)"
+        let right = "\(split):dir(ltr):not(:last-child) \(arrow), \(split):dir(rtl):not(:first-child) \(first)"
+        write(name, "", states: """
+            \(left) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
+            \(right) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+            """)
+        return name
+    }
+
     /// The class painting a bar with `background` - a color, or a gradient as CSS draws it over a bar `size`
     /// across - what stands on it in `foreground`; nil where neither is given.
     /// Design: docs/design/platforms/gtk/pages.md#the-bars-look
