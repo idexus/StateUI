@@ -83,8 +83,27 @@ final class TextOnABarTests: XCTestCase {
             let label = try XCTUnwrap(bar(Text("Page").toolbar { text }).first?.children.first)
             XCTAssertEqual(label.properties.keys.map(\.name), ["TextElement.text"], "\(text.node.properties.keys)")
             XCTAssertTrue(label.events.isEmpty, "no handler on the bar")
+            XCTAssertFalse(text.node.saysOnlyWhoItIs(beside: [TextElementContract.text.token]), "said of \(text)")
         }
         XCTAssertTrue(hasComplained(Text.leftOutOfABar))
+    }
+
+    /// Words and who they are - written or from a state - are all a bar's text says, so nothing is said of them.
+    func testWordsAndTheirIdAloneSayNothing() {
+        let caption = State(wrappedValue: "Draft").projectedValue
+        let words = TextElementContract.text.token
+        for text in [Text("Ready"), Text("Ready").id("status"), Text(caption), Text(caption).id("status")] {
+            XCTAssertTrue(text.node.saysOnlyWhoItIs(beside: [words]), "\(text.node)")
+        }
+    }
+
+    /// Words given runs too show the runs on a page; a bar shows the words and leaves the runs out, which is said.
+    func testRunsWrittenBesideWordsAreLeftOut() throws {
+        let text = Text("Ready").spans { TextSpan("Re").fontWeight(.bold); TextSpan("ady") }
+        let label = try XCTUnwrap(bar(Text("Page").toolbar { text }).first?.children.first)
+        XCTAssertEqual(label.properties[TextElementContract.text.token], .string("Ready"))
+        XCTAssertTrue(label.children.isEmpty, "no runs on the bar")
+        XCTAssertFalse(text.node.saysOnlyWhoItIs(beside: [TextElementContract.text.token]))
     }
 
     /// Words made of spans, or none, give the bar no words: said, never silent.
