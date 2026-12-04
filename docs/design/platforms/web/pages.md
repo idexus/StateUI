@@ -127,7 +127,9 @@ own look for a bar's buttons (plain: no fill at rest, one under the pointer),
 and on their glass on a touch screen, as the host tells the two apart for
 `formFactor` (`WebFootBarTests`, `WebTouchFootBarTests`); its leading
 groups at its start and the rest at its end, as many as fit by the window
-bar's rule (`BarFit`), the rest behind a More at its end. Words on a bar
+bar's rule (`BarFit`), the rest behind a More at its end. It stands as wide as
+its room - a grid's item would grow to its words - and its words take the room
+its actions leave, ending short in an ellipsis (`WebFootBarTests`). Words on a bar
 (`ToolbarLabel`), on either bar, are a `<span>` standing on the bar itself,
 smaller and quieter than its actions, a group of words alone drawing no
 glass, wearing the look its words say - a style, a background, a box, the

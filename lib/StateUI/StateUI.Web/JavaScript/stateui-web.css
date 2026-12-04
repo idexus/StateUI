@@ -155,6 +155,13 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   color: var(--stateui-text);
 }
 .stateui-bottom-toolbar[hidden] { display: none; }
+/* It stands as wide as its room, whatever its words ask: they take the room its actions leave, ending short in an
+   ellipsis, so the actions it can hold stay on it (`BarFit`). */
+.stateui-bottom-toolbar { min-width: 0; }
+.stateui-bottom-toolbar > .stateui-bar-actions:not([data-edge="start"]) { flex-shrink: 0; }
+.stateui-bottom-toolbar .stateui-bar-label { min-width: 0; }
+.stateui-bottom-toolbar .stateui-bar-label > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.stateui-bottom-toolbar .stateui-bar-label > :not(span) { flex: none; }
 
 /* The window: its bar over the room its pages stand in. */
 .stateui-window {

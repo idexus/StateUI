@@ -56,4 +56,48 @@ final class WebFootBarTests: XCTestCase {
         host.settle { (try? WebBrowser.evaluate(Self.grounds, on: 0))?.hasPrefix("foot") == true }
         XCTAssertEqual(try WebBrowser.evaluate(Self.grounds, on: 0), "foot bare")
     }
+
+    /// WORDS LONGER THAN THE FOOT'S ROOM STAND BESIDE ITS ACTIONS: on a window as narrow as a phone the words end short
+    /// in an ellipsis - their whole words still said - and Save stands on the bar, nothing beyond the window or over
+    /// another part.
+    func testWordsLongerThanTheFootsRoomStandBesideItsActions() throws {
+        WebBrowser.ask([("density", .number(3)), ("width", .number(430))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let long = String(repeating: "Synced every file in the list to the server ", count: 3)
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Files")
+                    .toolbar(.bottom) {
+                        Text("2 recent files").placement(at: .start)
+                        Text(long).placement(at: .start)
+                        ToolbarButton("Save").onClicked {}
+                        ToolbarButton("Export").onClicked {}.placement(at: .overflow)
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        // The foot's buttons and words as they stand, a crossing counted for each part beyond the window's edges or
+        // over the part before it.
+        let crossings = """
+            (() => {
+              const foot = document.querySelector('.stateui-bottom-toolbar');
+              const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && !e.closest('[hidden]'); };
+              const parts = [...foot.querySelectorAll('button, .stateui-bar-label')]
+                .filter((e) => seen(e) && !e.parentElement.closest('button')).map((e) => e.getBoundingClientRect())
+                .sort((a, b) => a.left - b.left);
+              return parts.filter((r, i) => r.left < -0.5 || r.right > window.innerWidth + 0.5
+                || (i > 0 && r.left < parts[i - 1].right - 0.5)).length;
+            })()
+            """
+        let saveShown = """
+            [...document.querySelectorAll('.stateui-bottom-toolbar button')].some((b) => b.innerText.trim() === 'Save'
+              && b.getBoundingClientRect().width > 0 && !b.closest('[hidden]'))
+            """
+        let said = "[...document.querySelectorAll('.stateui-bottom-toolbar .stateui-bar-label')].map((l) => l.textContent).join('|')"
+        host.settle { (try? WebBrowser.evaluate(said, on: 0))?.contains("2 recent files") == true }
+        host.settle { (try? WebBrowser.number(crossings, on: 0)) == 0 }
+
+        XCTAssertEqual(try WebBrowser.number(crossings, on: 0), 0, "nothing beyond the window or over another part")
+        XCTAssertEqual(try WebBrowser.evaluate("String(\(saveShown))", on: 0), "true", "Save on the bar")
+        XCTAssertEqual(try WebBrowser.evaluate(said, on: 0), "2 recent files|" + long, "their whole words said")
+    }
 }
