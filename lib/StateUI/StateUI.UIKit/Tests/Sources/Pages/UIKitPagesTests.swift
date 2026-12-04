@@ -351,6 +351,34 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(sections(foot.menu), [["Share"], ["Print"]])
     }
 
+    /// THE FOOT'S BUTTONS ARE UIKIT'S OWN: on a phone and a tablet the bar at a page's foot stands its actions as
+    /// UIKit's bar button items - no view of StateUI's in their place, its glass UIKit's - a desktop's bare foot being
+    /// another platform's.
+    @MainActor
+    func testTheFootsButtonsAreUIKitsOwn() throws {
+        let host = UIKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").toolbar(.bottom) {
+                    ToolbarGroup {
+                        ToolbarButton("Bold").icon(.platform(.share))
+                        ToolbarButton("Italic")
+                    }
+                    ToolbarButton("Save").menu(.split) { MenuItem("Save as") }
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let controller = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement)?.controller }
+        host.settle { (controller()?.toolbarItems ?? []).contains { $0.title == "Italic" } }
+        let actions = (controller()?.toolbarItems ?? []).filter { $0.title != nil || $0.image != nil }
+
+        XCTAssertEqual(actions.count, 3, "Bold, Italic, Save")
+        for item in actions {
+            XCTAssertNil(item.customView, "\(item.title ?? "?") UIKit's own item")
+            XCTAssertFalse(item.hidesSharedBackground, "\(item.title ?? "?") on UIKit's glass")
+        }
+    }
+
     /// A bar's buttons - an action, and one holding a menu - let go of their elements as the bar drops them: the action
     /// UIKit was handed, which the element keeps, holds neither the element nor its menu's entries.
     @MainActor
