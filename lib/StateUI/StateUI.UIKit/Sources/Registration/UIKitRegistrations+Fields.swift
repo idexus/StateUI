@@ -50,6 +50,11 @@ extension UIKitRegistrations {
             search.property(SubmitElementContract.submitLabel) { view, key in
                 view.setReturnKey(InputTraits.submitLabel(key, searching: true))
             }
+            // UIKit's search field hides its words itself, and shows its button while editing unless told not to.
+            search.property(TextFieldElementContract.isPassword) { view, hidden in view.isSecureTextEntry = hidden ?? false }
+            search.property(TextFieldElementContract.showsClearButton) { view, shows in
+                view.clearButtonMode = shows == false ? .never : .whileEditing
+            }
             search.declares(TextInputContract.textChanged)
             search.declares(SubmitElementContract.submitted)
         })

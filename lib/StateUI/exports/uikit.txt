@@ -219,6 +219,7 @@ SearchField
   horizontalTextAlignment
   inputPurpose
   isFontAutoScalingEnabled
+  isPassword
   isReadOnly
   isSpellCheckEnabled
   isTextPredictionEnabled
@@ -228,6 +229,7 @@ SearchField
   placeholderColor
   selectionLength
   shape
+  showsClearButton
   stroke
   submitLabel
   text
