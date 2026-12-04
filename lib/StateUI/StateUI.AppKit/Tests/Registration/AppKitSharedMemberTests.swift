@@ -24,7 +24,7 @@ final class AppKitSharedMemberTests: XCTestCase {
             (.stepper, [:], { ($0 as? NSControl)?.isEnabled }),
             (.datePicker, [:], { ($0 as? NSControl)?.isEnabled }),
             (.timePicker, [:], { ($0 as? NSControl)?.isEnabled }),
-            (.searchField, [:], { ($0 as? AppKitSearchFieldView)?.textField.isEnabled }),
+            (.searchField, [:], { ($0 as? NSControl)?.isEnabled }),
             (.textField, [:], { ($0 as? AppKitTextFieldView)?.textField.isEnabled }),
             (.textEditor, [:], { ($0 as? AppKitTextEditorView)?.textView.isSelectable }),
             (.picker, [.options: .strings(["One"])], { ($0 as? AppKitPickerView)?.isEnabled }),
@@ -59,7 +59,7 @@ final class AppKitSharedMemberTests: XCTestCase {
             (.button, [.text: .string("Text")], { ($0 as? NSButton)?.font }),
             (.textField, [.text: .string("Text")], { ($0 as? AppKitTextFieldView)?.textField.font }),
             (.textEditor, [.text: .string("Text")], { ($0 as? AppKitTextEditorView)?.textView.font }),
-            (.searchField, [.text: .string("Text")], { ($0 as? AppKitSearchFieldView)?.textField.font }),
+            (.searchField, [.text: .string("Text")], { ($0 as? NSSearchField)?.font }),
             (.picker, [.options: .strings(["Text"])], { ($0 as? AppKitPickerView)?.font }),
             (.datePicker, [:], { ($0 as? NSDatePicker)?.font }),
             (.timePicker, [:], { ($0 as? NSDatePicker)?.font }),
@@ -102,7 +102,7 @@ final class AppKitSharedMemberTests: XCTestCase {
             (.switch, [.text: .string("Text")], { ($0 as? AppKitSwitchView)?.caption.textColor }),
             (.textField, [.text: .string("Text")], { ($0 as? AppKitTextFieldView)?.textField.textColor }),
             (.textEditor, [.text: .string("Text")], { ($0 as? AppKitTextEditorView)?.textView.textColor }),
-            (.searchField, [.text: .string("Text")], { ($0 as? AppKitSearchFieldView)?.textField.textColor }),
+            (.searchField, [.text: .string("Text")], { ($0 as? NSSearchField)?.textColor }),
             (.picker, [.options: .strings(["Text"])], { picker in
                 let button = picker.subviews.compactMap { $0 as? NSPopUpButton }.first
                 return foreground(button?.itemArray.first?.attributedTitle)
@@ -139,7 +139,7 @@ final class AppKitSharedMemberTests: XCTestCase {
         var fills: [(NodeType, (NSView) -> [CGFloat]?)] = layered.map { ($0, layer) }
         fills.append((NodeType.textField, { channels(($0 as? AppKitTextFieldView)?.fill) }))
         fills.append((NodeType.textEditor, { channels(($0 as? AppKitTextEditorView)?.textView.backgroundColor) }))
-        fills.append((NodeType.searchField, { channels(($0 as? AppKitSearchFieldView)?.search.fill) }))
+        fills.append((NodeType.searchField, { channels(($0 as? AppKitSearchFieldView)?.fill) }))
 
         for (type, fill) in fills {
             let host = testRuntime(resourceDirectory: nil, presentsWindows: false)

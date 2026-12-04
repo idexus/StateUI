@@ -81,30 +81,9 @@ draws its own rounded field, which no outline replaces: it takes none.
 
 ## A search field
 
-A search field's element is a view of its own holding AppKit's search field
-(`AppKitSearchWordsField`), as a text field's holds its text field: assistive
-technology meets the search field in the holder's place, and the keyboard's
-focus goes to it. A page's title view is the window toolbar's search item, which
-takes the search field out of the holder into the bar - the holder lends it and
-knows it is lent.
+A search field's element is AppKit's search field itself. A page's title view
+is the window toolbar's search item, which holds that search field in the bar.
+Its button that empties it goes as its cell's cancel button is taken away and
+comes back by the cell's own reset (`resetCancelButtonCell`), so the button a
+search field shows when nothing is said of it is AppKit's own.
 
-AppKit's search field hides no words, so while a search field's words are
-hidden AppKit's secure field stands in its place - the text field's own view,
-holding it - and the same search field shows again once they show. The search
-field stays in the holder meanwhile, hidden: AppKit draws a search field put
-back in a view a little inside where it drew it before. Each
-apply writes every value to the field standing, so what changed while the
-search field was away stands on it as it comes back; the words and the
-keyboard are carried over each way, and a field that left reports no edit and
-no submission. A search field lent to the bar stays there: AppKit's toolbar
-search item holds a search field, so a title view asked to hide its words
-shows them, and the library says so.
-
-Where the keyboard goes, the field standing now stands for the holder
-(`AppKitFocus.standing`): the secure field while the words are hidden - never
-the search field hidden beside it - and, lent, the search field in the bar,
-the holder standing in no window: a handle's focus
-reaches it, and the element holds the keyboard while the field does. The
-holder's being hidden and its opacity reach the field in the bar, and a secure
-field standing as the bar takes the search field gives way, the words shown
-and said.

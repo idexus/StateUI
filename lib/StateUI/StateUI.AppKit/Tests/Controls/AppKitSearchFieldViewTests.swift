@@ -15,7 +15,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     /// size.
     @MainActor
     func testAColoredPlaceholderStandsAsTheWordsWould() throws {
-        let search = AppKitSearchWordsField()
+        let search = AppKitSearchFieldView()
         search.frame = NSRect(x: 0, y: 0, width: 300, height: 44)
         search.apply(
             text: "", writeText: true, placeholder: "WWW", placeholderColor: .red, foregroundColor: .textColor,
@@ -31,7 +31,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
 
     @MainActor
     func testSearchUsesNativeFieldProperties() {
-        let search = AppKitSearchWordsField()
+        let search = AppKitSearchFieldView()
 
         search.apply(
             text: "Ada",
@@ -62,7 +62,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
 
     @MainActor
     func testStateWriteIsSilentWhileUserTextAndSubmitAreSeparate() {
-        let search = AppKitSearchWordsField()
+        let search = AppKitSearchFieldView()
         var texts: [String] = []
         var submits = 0
         search.onTextChanged = { texts.append($0) }
@@ -106,7 +106,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             }
         }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
         let field = try XCTUnwrap(host.nativeViews(AppKitTextFieldView.self).first)
 
         search.layoutSubtreeIfNeeded()
@@ -126,7 +126,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
     func testASearchFieldsFontFamilyComesThroughTheHost() throws {
         let host = AppKitRuntime.running { SearchField("Ada").fontFamily("Menlo") }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
 
         XCTAssertEqual(search.font?.familyName, "Menlo")
     }
@@ -146,7 +146,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             }
         }
         defer { host.finish() }
-        let fields = host.nativeViews(AppKitSearchFieldView.self).map(\.search)
+        let fields = host.nativeViews(AppKitSearchFieldView.self)
         XCTAssertEqual(fields.count, 4)
         guard fields.count == 4 else { return }
 
@@ -167,7 +167,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             SearchField("Ada").onSubmitted { submitted.values.append("submitted") }
         }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
 
         try pressReturn(in: search)
 
@@ -183,7 +183,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             SearchField("").onTextChanged { texts.values.append($0) }
         }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
 
         search.typeForTesting("a")
         search.typeForTesting("ad")
@@ -206,7 +206,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             }
         }
         defer { host.finish() }
-        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first).search
+        let search = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
         let cell = try XCTUnwrap(search.cell as? NSSearchFieldCell)
         XCTAssertNotNil(cell.cancelButtonCell, "the platform's own")
 
@@ -227,7 +227,7 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         defer { window.close() }
-        let search = AppKitSearchWordsField()
+        let search = AppKitSearchFieldView()
         search.frame = NSRect(x: 10, y: 10, width: 220, height: 30)
         window.contentView?.addSubview(search)
         search.apply(

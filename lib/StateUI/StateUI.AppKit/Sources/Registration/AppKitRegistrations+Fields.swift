@@ -124,7 +124,6 @@ extension AppKitRegistrations {
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     readOnly: values[TextInputContract.isReadOnly] ?? false,
-                    hidden: false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
                     cursorPosition: values[TextInputContract.cursorPosition],
@@ -132,7 +131,7 @@ extension AppKitRegistrations {
                     writeSelection: Self.writesSelection(values))
             }
             search.property(TextFieldElementContract.showsClearButton) { view, shows in
-                view.search.setShowsClearButton(shows != false)
+                view.setShowsClearButton(shows != false)
             }
             search.declares(TextInputContract.textChanged)
             search.declares(SubmitElementContract.submitted)

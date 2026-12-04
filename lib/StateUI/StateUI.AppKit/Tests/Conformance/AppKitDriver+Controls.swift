@@ -139,13 +139,13 @@ extension AppKitDriver {
             }
         }
         if property == .inputPurpose {
-            let field = (view as? AppKitTextFieldView)?.textField ?? (view as? AppKitSearchFieldView)?.textField
+            let field = (view as? AppKitTextFieldView)?.textField ?? view as? AppKitSearchFieldView
             if let filled = filled(field?.contentType) { return filled.memberValue }
             let traits = ((view as? AppKitTextFieldView)?.textField as? AppKitWordsField)?.traits
-                ?? ((view as? AppKitSearchFieldView)?.textField as? AppKitSearchWordsField)?.traits
+                ?? (view as? AppKitSearchFieldView)?.traits
             return traits.map { purpose(of: $0).memberValue }
         }
-        let field: NSTextField? = (view as? AppKitTextFieldView)?.textField ?? (view as? AppKitSearchFieldView)?.textField
+        let field: NSTextField? = (view as? AppKitTextFieldView)?.textField ?? view as? AppKitSearchFieldView
         guard let field else { return nil }
         switch property {
         case .placeholder:

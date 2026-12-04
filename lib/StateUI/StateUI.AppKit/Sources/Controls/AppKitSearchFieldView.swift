@@ -6,39 +6,35 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A SearchField: AppKit's own search field (`AppKitSearchWordsField`), held in a view of the element's own, so
-/// AppKit's secure field can stand in its place while its words are hidden (`FieldControl`), and the search field can
-/// be lent to a window toolbar's search item.
-/// Design: docs/design/platforms/appkit/registrations.md#a-search-field
+/// AppKit's native search field with separate edit and submit reports.
 @MainActor
-final class AppKitSearchFieldView: NSView {
-    /// The search field, standing in the holder, hidden in it while the words are, or lent to a toolbar.
-    let search = AppKitSearchWordsField()
-
-    /// The secure field standing in the search field's place while the words are hidden; nil while they show.
-    private(set) var secure: AppKitTextFieldView?
-
-    /// The field standing now.
-    var textField: NSTextField { secure?.textField ?? search }
-
-    /// Whether a toolbar's search item holds the search field in the bar rather than the holder.
-    private(set) var isLent = false
-
-    /// What the user typed, and their Return, in the field standing; a field that left says nothing.
+final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate {
     var onTextChanged: ((String) -> Void)?
     var onSubmitted: (() -> Void)?
+    private(set) var maximumLength: Int?
+
+    /// The case the view holds its words in; nil for as they are typed.
+    var textCase: TextCase?
+
+    /// What the search's keyboard and its checking of the words do.
+    private(set) var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
+    private var cursorPosition: Int?
+    private var selectionLength: Int?
+
+    /// The color the field stands on, in the search field's capsule; nil for AppKit's own bezel.
+    private(set) var fill: NSColor?
+
+    override class var cellClass: AnyClass? {
+        get { AppKitSearchFieldCell.self }
+        set {}
+    }
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        search.onTextChanged = { [weak self] typed in
-            guard let self, secure == nil else { return }
-            onTextChanged?(typed)
-        }
-        search.onSubmitted = { [weak self] in
-            guard let self, secure == nil else { return }
-            onSubmitted?()
-        }
-        stand(search)
+        delegate = self
+        target = self
+        action = #selector(submitted(_:))
+        sendsWholeSearchString = true
     }
 
     convenience init() {
@@ -50,55 +46,6 @@ final class AppKitSearchFieldView: NSView {
         fatalError("AppKitSearchFieldView is created in code")
     }
 
-    /// The case the search holds its words in; nil for as they are typed.
-    var textCase: TextCase? {
-        get { search.textCase }
-        set {
-            search.textCase = newValue
-            secure?.textCase = newValue
-        }
-    }
-
-    override var intrinsicContentSize: NSSize { (secure ?? search).intrinsicContentSize }
-
-    /// The direction the element is laid out in, which the search field sets its words and its parts by.
-    override var userInterfaceLayoutDirection: NSUserInterfaceLayoutDirection {
-        didSet {
-            search.userInterfaceLayoutDirection = userInterfaceLayoutDirection
-            secure?.userInterfaceLayoutDirection = userInterfaceLayoutDirection
-        }
-    }
-
-    /// The search field the bar holds, while lent; nil while it stands in the holder.
-    var lentField: NSView? { isLent ? search : nil }
-
-    /// Gives the search field to a toolbar's search item, which holds it in the bar from now on: a secure field
-    /// standing in its place gives way, the words shown - said - and the holder's being hidden and its opacity
-    /// reach the field in the bar.
-    func lend() -> AppKitSearchWordsField {
-        if let secure {
-            let words = secure.textField.stringValue
-            self.secure = nil
-            secure.removeFromSuperview()
-            ProgramWrite.perform { search.stringValue = words }
-            sayShownInTheBar()
-        }
-        isLent = true
-        search.isHidden = isHidden
-        search.alphaValue = alphaValue
-        return search
-    }
-
-    override var isHidden: Bool {
-        didSet { if isLent { search.isHidden = isHidden } }
-    }
-
-    override var alphaValue: CGFloat {
-        didSet { if isLent { search.alphaValue = alphaValue } }
-    }
-
-    /// Applies what the tree says of the search to the field standing - the secure one while `hidden` - every
-    /// value at once, so the search field coming back takes what changed while it was away.
     func apply(
         text: String?,
         writeText: Bool,
@@ -110,87 +57,215 @@ final class AppKitSearchFieldView: NSView {
         horizontalAlignment: TextAlignment?,
         enabled: Bool,
         readOnly: Bool,
-        hidden: Bool,
         maximumLength: Int?,
         traits: InputTraits,
         cursorPosition: Int?,
         selectionLength: Int?,
         writeSelection: Bool
     ) {
-        hide(hidden)
-        if let secure {
-            secure.apply(
-                text: text, writeText: writeText, placeholder: placeholder, placeholderColor: placeholderColor,
-                foregroundColor: foregroundColor, backgroundColor: backgroundColor, font: font,
-                horizontalAlignment: horizontalAlignment, enabled: enabled, readOnly: readOnly, secure: true,
-                maximumLength: maximumLength, traits: traits, cursorPosition: cursorPosition,
-                selectionLength: selectionLength, writeSelection: writeSelection)
+        self.maximumLength = maximumLength.map { max(0, $0) }
+        self.traits = traits
+        self.cursorPosition = cursorPosition
+        self.selectionLength = selectionLength
+
+        placeholderString = nil
+        placeholderAttributedString = nil
+        if let placeholderColor, let placeholder {
+            placeholderAttributedString = .placeholder(
+                placeholder, color: placeholderColor,
+                alignment: NSTextAlignment(horizontalAlignment, in: userInterfaceLayoutDirection))
         } else {
-            search.apply(
-                text: text, writeText: writeText, placeholder: placeholder, placeholderColor: placeholderColor,
-                foregroundColor: foregroundColor, backgroundColor: backgroundColor, font: font,
-                horizontalAlignment: horizontalAlignment, enabled: enabled, readOnly: readOnly,
-                maximumLength: maximumLength, traits: traits, cursorPosition: cursorPosition,
-                selectionLength: selectionLength, writeSelection: writeSelection)
+            placeholderString = placeholder
         }
+
+        textColor = foregroundColor
+        self.font = font
+        isEnabled = enabled
+        isEditable = !readOnly
+        isSelectable = true
+        isAutomaticTextCompletionEnabled = traits.predicts
+        contentType = traits.contentType
+        alignment = NSTextAlignment(horizontalAlignment, in: userInterfaceLayoutDirection)
+
+        // AppKit's bezel draws its own ground over any color: a field given one stands in the bezel's capsule,
+        // filled with it, its words and buttons set in as the bezel sets them.
+        // Design: docs/design/platforms/appkit/registrations.md#a-background
+        let colored = backgroundColor.map { $0.alphaComponent > 0 } ?? false
+        fill = colored ? backgroundColor : nil
+        (cell as? AppKitSearchFieldCell)?.isBoxed = colored
+        isBordered = false
+        isBezeled = !colored
+        drawsBackground = false
+        wantsLayer = true
+        layer?.backgroundColor = fill?.cgColor
+        layer?.cornerRadius = colored ? bounds.height / 2 : 0
+        noteFocusRingMaskChanged()
         invalidateIntrinsicContentSize()
+
+        if writeText, let text { setText(text) }
+
+        applyEditorPreferences()
+        if writeSelection { applySelection() }
     }
 
-    /// Stands the secure field in the search field's place, or the search field again, carrying the words and the
-    /// keyboard over. A search field lent to the bar stays there, its words shown, and says so.
-    /// Design: docs/design/platforms/appkit/registrations.md#a-search-field
-    private func hide(_ hidden: Bool) {
-        let secureStands = FieldControl.standing(for: SearchFieldContract.nodeType, hidden: hidden) == .secure
-        guard secureStands != (secure != nil) else { return }
-        guard !isLent else {
-            if secureStands { sayShownInTheBar() }
-            return
+    override var intrinsicContentSize: NSSize {
+        var own = super.intrinsicContentSize
+        own.width = leastWidth(own: own.width)
+        if fill != nil { own.height += AppKitSearchFieldCell.inset.height * 2 }
+        return own
+    }
+
+    override func layout() {
+        super.layout()
+        if fill != nil { layer?.cornerRadius = bounds.height / 2 }
+    }
+
+    override func drawFocusRingMask() {
+        guard fill != nil else { return super.drawFocusRingMask() }
+        NSBezierPath(roundedRect: bounds, xRadius: bounds.height / 2, yRadius: bounds.height / 2).fill()
+    }
+
+    override var focusRingMaskBounds: NSRect { fill != nil ? bounds : super.focusRingMaskBounds }
+
+    /// Shows AppKit's button that empties the search, or takes it away.
+    func setShowsClearButton(_ shows: Bool) {
+        guard let cell = cell as? NSSearchFieldCell else { return }
+        if !shows { cell.cancelButtonCell = nil } else if cell.cancelButtonCell == nil { cell.resetCancelButtonCell() }
+        needsDisplay = true
+    }
+
+    func setText(_ text: String) {
+        guard stringValue != text else { return }
+        ProgramWrite.perform {
+            stringValue = text
+            currentEditor()?.string = text
         }
-        let words = textField.stringValue
-        let focused = window.map { AppKitFocus.holds(self, $0.firstResponder) } ?? false
-        if secureStands {
-            let made = AppKitTextFieldView()
-            made.textCase = search.textCase
-            made.onTextChanged = { [weak self, weak made] typed in
-                guard let self, secure === made else { return }
-                onTextChanged?(typed)
+    }
+
+    func controlTextDidBeginEditing(_ notification: Notification) {
+        applyEditorPreferences()
+    }
+
+    func controlTextDidChange(_ notification: Notification) {
+        guard !ProgramWrite.isWriting else { return }
+        let typed = InputWordsArithmetic.held(
+            stringValue, in: textCase, toBound: maximumLength,
+            composing: (currentEditor() as? NSTextView)?.hasMarkedText() == true) ?? stringValue
+
+        if typed != stringValue {
+            ProgramWrite.perform {
+                stringValue = typed
+                if let editor = currentEditor() {
+                    editor.string = typed
+                    editor.selectedRange = NSRange(location: typed.utf16.count, length: 0)
+                }
             }
-            made.onSubmitted = { [weak self, weak made] in
-                guard let self, secure === made else { return }
-                onSubmitted?()
-            }
-            secure = made
-            // The search field stays, hidden: AppKit draws one put back in a view differently from one never taken.
-            if focused { window?.makeFirstResponder(nil) }
-            search.isHidden = true
-            stand(made)
-        } else {
-            secure?.removeFromSuperview()
-            secure = nil
-            search.isHidden = false
         }
-        ProgramWrite.perform { textField.stringValue = words }
-        if focused { window?.makeFirstResponder(textField) }
-        // What its layout measured of the field standing before goes: the parent measures the one standing now.
-        invalidateMeasurements()
+
+        onTextChanged?(typed)
     }
 
-    private func sayShownInTheBar() {
-        Complaints.say("A search field in the window's toolbar shows its words: AppKit's toolbar search item holds a "
-            + "search field, which hides none.")
+    @objc private func submitted(_ sender: NSSearchField) {
+        onSubmitted?()
     }
 
-    private func stand(_ field: NSView) {
-        field.translatesAutoresizingMaskIntoConstraints = true
-        field.autoresizingMask = [.width, .height]
-        field.frame = bounds
-        field.userInterfaceLayoutDirection = userInterfaceLayoutDirection
-        addSubview(field)
+    private func applyEditorPreferences() {
+        guard let editor = currentEditor() as? NSTextView else { return }
+        editor.take(traits)
+    }
+
+    /// The search is its editor's delegate: the text checking the user's typing runs follows its traits.
+    @objc(textView:willCheckTextInRange:options:types:)
+    func textView(
+        _ view: NSTextView, willCheckTextIn range: NSRange, options: [NSSpellChecker.OptionKey: Any],
+        types: UnsafeMutablePointer<NSTextCheckingTypes>
+    ) -> [NSSpellChecker.OptionKey: Any] {
+        traits.checking(options)
+    }
+
+    /// Only a change of the authored selection moves the caret. A text write,
+    /// including the one that carries the user's own typing back, leaves
+    /// the caret where the user put it.
+    private func applySelection() {
+        guard let editor = currentEditor(),
+              cursorPosition != nil || selectionLength != nil
+        else { return }
+
+        let words = editor.string
+        let selection = InputWordsArithmetic.utf16Selection(
+            start: cursorPosition ?? 0, length: selectionLength ?? 0, in: words)
+        editor.selectedRange = NSRange(location: selection.start, length: selection.length)
+    }
+
+    var placeholderStringForTesting: String? {
+        placeholderAttributedString?.string ?? placeholderString
+    }
+
+    func typeForTesting(_ text: String) {
+        stringValue = text
+        controlTextDidChange(Notification(name: NSControl.textDidChangeNotification))
+    }
+
+    func submitForTesting() {
+        submitted(self)
     }
 }
 
-extension AppKitSearchFieldView: AppKitAccessibilityPresenting {
-    var presentedControl: NSView { textField }
+/// A search field's cell that, standing in a filled capsule with no bezel, sets its magnifier, its words and its
+/// cancel button where the bezel sets them along the field, across the middle of its height - drawn and edited.
+@MainActor
+final class AppKitSearchFieldCell: NSSearchFieldCell {
+    /// Whether the field stands in a filled capsule rather than AppKit's bezel.
+    var isBoxed = false
+
+    /// How far the capsule sets the field's parts in from its top and bottom edges.
+    static let inset = NSSize(width: 0, height: 4)
+
+    override func searchButtonRect(forBounds rect: NSRect) -> NSRect {
+        centered(super.searchButtonRect(forBounds: rect), in: rect)
+    }
+
+    override func cancelButtonRect(forBounds rect: NSRect) -> NSRect {
+        centered(super.cancelButtonRect(forBounds: rect), in: rect)
+    }
+
+    override func searchTextRect(forBounds rect: NSRect) -> NSRect {
+        words(super.searchTextRect(forBounds: rect), in: rect)
+    }
+
+    override func drawingRect(forBounds rect: NSRect) -> NSRect {
+        words(super.drawingRect(forBounds: rect), in: rect)
+    }
+
+    // AppKit lays the editor of a field with no bezel over its whole frame: a boxed field hands it the words' room.
+    override func select(
+        withFrame rect: NSRect, in controlView: NSView, editor: NSText, delegate: Any?, start: Int, length: Int
+    ) {
+        super.select(
+            withFrame: isBoxed ? searchTextRect(forBounds: rect) : rect, in: controlView, editor: editor,
+            delegate: delegate, start: start, length: length)
+    }
+
+    override func edit(withFrame rect: NSRect, in controlView: NSView, editor: NSText, delegate: Any?, event: NSEvent?) {
+        super.edit(
+            withFrame: isBoxed ? searchTextRect(forBounds: rect) : rect, in: controlView, editor: editor,
+            delegate: delegate, event: event)
+    }
+
+    /// `part` moved across the middle of `rect`'s height, where the field stands boxed.
+    private func centered(_ part: NSRect, in rect: NSRect) -> NSRect {
+        guard isBoxed else { return part }
+        var moved = part
+        moved.origin.y = rect.minY + ((rect.height - part.height) / 2).rounded()
+        return moved
+    }
+
+    /// The words' room `along` the field, one line high across the middle of `rect`, where the field stands boxed.
+    private func words(_ along: NSRect, in rect: NSRect) -> NSRect {
+        guard isBoxed else { return along }
+        let line = (font ?? .systemFont(ofSize: NSFont.systemFontSize)).boundingRectForFont.height.rounded(.up)
+        return NSRect(x: along.minX, y: rect.minY + ((rect.height - line) / 2).rounded(), width: along.width, height: line)
+    }
 }
 
 #endif

@@ -48,7 +48,6 @@ extension AppKitDriver {
             if let surface = (view as? AppKitTravelingLayout)?.box.surface { return material(surface)?.memberValue }
             let fill: NSColor? = switch view {
             case let field as AppKitTextFieldView: field.fill
-            case let search as AppKitSearchFieldView: search.search.fill
             case let editor as AppKitTextEditorView: editor.textView.backgroundColor
             default: view.layer?.backgroundColor.flatMap { NSColor(cgColor: $0) }
             }

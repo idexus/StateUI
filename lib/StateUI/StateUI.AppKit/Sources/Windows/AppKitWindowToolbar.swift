@@ -388,7 +388,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         let item: NSToolbarItem = if [Self.overflow, Self.sidebarOverflow].contains(itemIdentifier)
             || actions[itemIdentifier]?.menu != nil {
             NSMenuToolbarItem(itemIdentifier: itemIdentifier)
-        } else if views[itemIdentifier] is AppKitSearchFieldView {
+        } else if views[itemIdentifier] is NSSearchField {
             NSSearchToolbarItem(itemIdentifier: itemIdentifier)
         } else {
             NSToolbarItem(itemIdentifier: itemIdentifier)
@@ -403,8 +403,8 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         let identifier = item.itemIdentifier
 
         if let view = views[identifier] {
-            if let search = item as? NSSearchToolbarItem, let holder = view as? AppKitSearchFieldView {
-                if search.searchField !== holder.search { search.searchField = holder.lend() }
+            if let search = item as? NSSearchToolbarItem, let field = view as? NSSearchField {
+                if search.searchField !== field { search.searchField = field }
             } else {
                 item.view = view
             }

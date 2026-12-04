@@ -119,16 +119,13 @@ final class AppKitActToolkit: ActToolkit {
 
     func focus(_ element: MountedElement) -> Bool? {
         guard let view = (element.native as? AppKitElement)?.view else { return nil }
-        guard let window = AppKitFocus.standing(for: view).window, let focusable = AppKitFocus.focusable(in: view)
-        else { return false }
+        guard let window = view.window, let focusable = AppKitFocus.focusable(in: view) else { return false }
         return window.makeFirstResponder(focusable)
     }
 
     func unfocus(_ element: MountedElement) -> Bool {
         guard let view = (element.native as? AppKitElement)?.view else { return false }
-        if let window = AppKitFocus.standing(for: view).window, AppKitFocus.holds(view, window.firstResponder) {
-            window.makeFirstResponder(nil)
-        }
+        if let window = view.window, AppKitFocus.holds(view, window.firstResponder) { window.makeFirstResponder(nil) }
         return true
     }
 

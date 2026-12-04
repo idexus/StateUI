@@ -933,8 +933,7 @@ final class AppKitPageTests: XCTestCase {
         let search = try XCTUnwrap(host.viewForTesting(id: .named("query")) as? AppKitSearchFieldView)
 
         let item = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.center) as? NSSearchToolbarItem)
-        XCTAssertTrue(item.searchField === search.search, "our field, the search item's")
-        XCTAssertTrue(search.isLent, "lent to the bar")
+        XCTAssertTrue(item.searchField === search, "our field, the search item's")
 
         searching.wrappedValue = false
         host.runtime.pump.turn()
