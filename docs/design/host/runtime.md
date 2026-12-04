@@ -1413,6 +1413,18 @@ hints, an `autocomplete` token, the text checking a desktop does as the user
 types. GNOME and WinUI keep nothing to fill a field in from: their fields
 take the keys and the checking alone.
 
+## A field hiding its words
+
+A field of one line hides its words in the platform's secure field, whatever
+its kind, and stands as its kind's own control again once they show: a search
+field hidden and shown is the search field again, never the plain one
+(`FieldControl`). Whether its words are hidden may follow a state the host
+carries, so a host whose toolkit hides words only in a control of its own
+swaps the control in place - the element, its mount and its handle kept, the
+words and the keyboard carried over - and a toolkit that hides them in the
+same control sets it there. Neither switch is the user's edit: it reports no
+change of the words and no submission.
+
 ## A value in a range
 
 A value a control holds inside a range - a slider's, a stepper's, a progress
