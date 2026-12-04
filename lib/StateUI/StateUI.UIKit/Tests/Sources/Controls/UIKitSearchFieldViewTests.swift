@@ -6,8 +6,7 @@ import UIKit
 @testable import StateUIUIKit
 import XCTest
 
-/// A search field as UIKit's own search field holds it: its words hidden in the same control, and the button that
-/// empties it.
+/// A search field as UIKit's own search field holds it: the button that empties it.
 @MainActor
 final class UIKitSearchFieldViewTests: XCTestCase {
     /// A SEARCH FIELD SAYING NOTHING OF ITS BUTTON KEEPS THE PLATFORM'S: it shows it while editing; told not to, it
