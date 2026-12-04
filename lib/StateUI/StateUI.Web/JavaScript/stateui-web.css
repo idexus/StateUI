@@ -389,18 +389,19 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   color: var(--stateui-accent);
 }
 :is(.stateui-bar, .stateui-bottom-toolbar) button img { width: 22px; height: 22px; }
-/* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons. */
-.stateui-bar[data-bar-button-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
+/* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons, a desktop's
+   bar at a page's foot wearing it too. */
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
   background: transparent;
   box-shadow: none;
   border-radius: 6px;
 }
 @media (hover: hover) {
-  .stateui-bar[data-bar-button-style="plain"] button:hover:where(:not(:disabled)) {
+  :is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] button:hover:where(:not(:disabled)) {
     background: color-mix(in srgb, currentColor 10%, transparent);
   }
 }
-.stateui-bar[data-bar-button-style="plain"] button:active:where(:not(:disabled)) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] button:active:where(:not(:disabled)) {
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 /* Rounded buttons: a flat rounded rectangle behind each, a group of them sharing one. */
@@ -408,7 +409,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   border-radius: 8px;
   box-shadow: none;
 }
-.stateui-bar[data-bar-button-style] button:focus-visible { box-shadow: var(--stateui-focus); }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style] button:focus-visible { box-shadow: var(--stateui-focus); }
 .stateui-glyph {
   display: block;
   width: 22px;

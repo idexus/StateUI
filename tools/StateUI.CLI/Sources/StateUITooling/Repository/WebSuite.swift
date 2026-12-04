@@ -30,7 +30,9 @@ struct WebSuite {
         "WebLeaveTests",
         // Before WebLookTests, whose page holds a desktop's pointer after a touch screen's run.
         "WebTouchScreenTests",
+        "WebTouchFootBarTests",
         "WebLookTests",
+        "WebFootBarTests",
         "WebRelayWritesTests",
         "WebScrollOffsetTests",
         "WebSplitViewTests",

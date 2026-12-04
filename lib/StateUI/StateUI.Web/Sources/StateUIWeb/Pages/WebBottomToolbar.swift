@@ -34,6 +34,8 @@ final class WebBottomToolbar: WebDOMView {
         attribute("role", "toolbar")
         for part in [leading, trailing] { part.attribute("class", "stateui-bar-actions") }
         leading.attribute("data-edge", "start")
+        // A desktop's foot stands its buttons bare, in the Web's own look for a bar's buttons; a touch screen's on glass.
+        if WebRelay.touchScreen == 0 { attribute("data-bar-button-style", "plain") }
         let said = CoreLink().chromeWords.more
         more.attribute("type", "button")
         more.attribute("aria-label", said)
