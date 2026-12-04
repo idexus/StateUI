@@ -27,6 +27,13 @@ final class AppKitBarLabel: NSStackView {
         addArrangedSubview(words)
     }
 
+    /// Lets its words end short, in an ellipsis, where the bar has less room than they ask - before words yielding at a
+    /// higher `priority` - their whole words still said.
+    func yields(at priority: NSLayoutConstraint.Priority) {
+        words.lineBreakMode = .byTruncatingTail
+        words.setContentCompressionResistancePriority(priority, for: .horizontal)
+    }
+
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         nil

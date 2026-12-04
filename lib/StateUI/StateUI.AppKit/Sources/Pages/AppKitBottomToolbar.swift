@@ -69,6 +69,11 @@ final class AppKitBottomToolbar: NSView {
         leading.setViews(next.leading.map(group), in: .leading)
         let more = next.overflow.isEmpty ? [] : [moreButton(words: CoreLink().chromeWords)]
         trailing.setViews(next.trailing.map(group) + more, in: .leading)
+        // Words yield the room the actions need, the last words first.
+        let labels = (leading.views + trailing.views).flatMap { ($0 as? NSStackView)?.views ?? [] }
+        for (place, label) in labels.compactMap({ $0 as? AppKitBarLabel }).enumerated() {
+            label.yields(at: .defaultLow - Float(place))
+        }
         fillOverflow(next.overflow)
         needsLayout = true
     }
@@ -184,7 +189,10 @@ final class AppKitBottomToolbar: NSView {
         let inset = 8.0
         let size = { (stack: NSStackView) in stack.fittingSize }
         let start = size(leading), end = size(trailing)
-        leading.frame = NSRect(x: inset, y: (bounds.height - start.height) / 2, width: start.width, height: start.height)
+        // The leading groups take the room the trailing leave, an inset between.
+        let room = max(0, bounds.width - 3 * inset - end.width)
+        leading.frame = NSRect(
+            x: inset, y: (bounds.height - start.height) / 2, width: min(start.width, room), height: start.height)
         trailing.frame = NSRect(
             x: bounds.width - inset - end.width, y: (bounds.height - end.height) / 2, width: end.width, height: end.height)
     }

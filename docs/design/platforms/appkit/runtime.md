@@ -197,9 +197,14 @@ assistive technology asking for it; behind the overflow a More button pops a men
 the rest, an action holding a menu a submenu of the entries it shows there,
 as on the window's toolbar (`AppKitToolbarMenu.overflowSubmenu`). Words
 (`ToolbarLabel`) are a small label in the secondary color of words, its
-picture before it - the same view a word item on the window's toolbar
-holds. The strip is made again only where an action draws otherwise, and
-follows the page's actions whenever the window's chrome is composed.
+picture before it as a glyph - the same view a word item on the window's
+toolbar holds, its picture no element of its own to assistive technology.
+The strip lays its two ends out itself, so the leading groups take only the
+room the trailing leave: words longer than it end short in an ellipsis, the
+last words first, their whole words still said, while the actions keep their
+size (`AppKitBarLabelTests`). The strip is made again only where an action
+draws otherwise, and follows the page's actions whenever the window's chrome
+is composed.
 
 ## A popover
 

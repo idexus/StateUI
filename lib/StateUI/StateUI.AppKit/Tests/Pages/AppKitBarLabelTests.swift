@@ -50,6 +50,47 @@ final class AppKitBarLabelTests: XCTestCase {
         XCTAssertLessThanOrEqual(barLabel.fittingSize.height, NSImage.glyphHeight)
     }
 
+    /// WORDS LONGER THAN THE FOOT'S ROOM STAND BESIDE ITS ACTIONS, NOT UNDER THEM: the last words take the room the
+    /// actions and the words before them leave and end short there - their whole words still said - while the words
+    /// before them and their picture stand whole.
+    func testWordsLongerThanTheFootsRoomStandBesideItsActions() throws {
+        let long = String(repeating: "Synced every file in the list to the server ", count: 3)
+        let host = AppKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Files")
+                    .toolbar(.bottom) {
+                        Text("2 recent files").icon(ImageSource(bytes: Self.png(side: 64))).placement(at: .start)
+                        Text(long).placement(at: .start)
+                        ToolbarButton("Save").onClicked {}
+                        ToolbarButton("Export").onClicked {}.placement(at: .overflow)
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        window.layoutIfNeeded()
+        let foot = try XCTUnwrap(window.contentView.flatMap(Self.bottomToolbar))
+        foot.layoutSubtreeIfNeeded()
+
+        let labels = Self.labels(in: foot)
+        XCTAssertEqual(labels.map(\.words.stringValue), ["2 recent files", long], "their whole words said")
+        let (first, last) = (try XCTUnwrap(labels.first), try XCTUnwrap(labels.last))
+        let more = try XCTUnwrap(Self.control(titled: nil, identified: AppKitBottomToolbar.more, in: foot))
+        let save = try XCTUnwrap(Self.control(titled: "Save", in: foot))
+        let placed = { (view: NSView) in view.convert(view.bounds, to: foot) }
+
+        XCTAssertLessThanOrEqual(placed(first).maxX, placed(last).minX, "the words one after the other")
+        XCTAssertLessThanOrEqual(placed(last).maxX, placed(save).minX, "\(placed(last)) beside Save, not under it")
+        XCTAssertLessThanOrEqual(placed(save).maxX, placed(more).minX)
+        XCTAssertTrue(foot.bounds.contains(placed(first)) && foot.bounds.contains(placed(more)), "inside the foot")
+
+        XCTAssertEqual(first.frame.width, first.fittingSize.width, "the words before stand whole")
+        XCTAssertEqual(first.picture.frame.size, first.picture.intrinsicContentSize, "the picture whole")
+        XCTAssertLessThan(last.words.frame.width, last.words.intrinsicContentSize.width, "the last words end short")
+        XCTAssertGreaterThan(last.words.frame.width, 0)
+        XCTAssertEqual(last.words.lineBreakMode, .byTruncatingTail, "ending in an ellipsis, not cut")
+    }
+
     /// A PLATFORM'S SYMBOL STAYS SHOWN: a label's glyph still draws a symbol whole.
     func testAPlatformsSymbolStaysShown() {
         let symbol = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
@@ -77,6 +118,22 @@ final class AppKitBarLabelTests: XCTestCase {
     private static func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
         if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
         return view.subviews.lazy.compactMap(bottomToolbar).first
+    }
+
+    /// The first control under `view` whose tip says `title`, or which `identified` names.
+    private static func control(
+        titled title: String?, identified: NSUserInterfaceItemIdentifier? = nil, in view: NSView
+    ) -> NSView? {
+        if let control = view as? NSControl, title.map({ control.toolTip == $0 }) ?? (control.identifier == identified) {
+            return control
+        }
+        return view.subviews.lazy.compactMap { control(titled: title, identified: identified, in: $0) }.first
+    }
+
+    /// The labels under `view`, in the order they stand.
+    private static func labels(in view: NSView) -> [AppKitBarLabel] {
+        if let label = view as? AppKitBarLabel { return [label] }
+        return view.subviews.flatMap(labels(in:))
     }
 
     /// The first label under `view`.
