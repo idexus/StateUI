@@ -309,6 +309,35 @@ final class WinUITextFieldViewTests: XCTestCase {
         }
     }
 
+    /// A SEARCH HOLDING THE KEYBOARD HIDES AND SHOWS ITS WORDS WITH NOTHING HEARD: the keyboard goes with each box
+    /// standing in its place, and the field's focus listener hears no going and no coming again.
+    func testASearchsFocusListenerHearsNothingAcrossTheSwap() throws {
+        try onUIThread {
+            let hidden = State(wrappedValue: false)
+            let heard = HeardWords()
+            let host = WinUIRuntime.running {
+                VStack {
+                    TextField("kot").kind(.search).isPassword(hidden.projectedValue).width(200)
+                        .onEvent(FocusElementContract.isFocusedChanged) { heard.values.append("focused \($0)") }
+                }
+            }
+            host.layOut()
+            let search = try XCTUnwrap(host.views(WinUISearchFieldView.self).first)
+            XCTAssertTrue(stateui_winui_focus(search.handle, true))
+            host.settle { heard.values == ["focused true"] }
+            XCTAssertEqual(heard.values, ["focused true"])
+
+            hidden.wrappedValue = true
+            host.settle { Self.read(search, "password") == "1" }
+            host.settle { false }
+            hidden.wrappedValue = false
+            host.settle { Self.read(search, "search") == "1" }
+            host.settle { false }
+            XCTAssertTrue(stateui_winui_focused(search.handle), "the keyboard carried back")
+            XCTAssertEqual(heard.values, ["focused true"], "the swap heard by nobody")
+        }
+    }
+
     @MainActor private static func read(_ view: WinUIView, _ what: String) -> String {
         WinUIStrings.read { stateui_winui_read(view.handle, what, $0, $1) }
     }
