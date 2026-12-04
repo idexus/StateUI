@@ -7,7 +7,7 @@ extension HostRecord {
     /// The members of the look a bar's items wear where a host draws the bar itself, each on every item wearing it,
     /// realized in full: on each item, its style, its background and the pointer over it, a press on a button, the
     /// box and the words - `BorderElement`'s, `PaddingElement`'s, `TextColorElement`'s and `FontElement`'s - and the
-    /// room between the bar's groups and inside a group. Each is judged on the items alone, never on a view wearing
+    /// room between the bar's groups and inside a group; words on a bar wear the same but the pointer and the press. Each is judged on the items alone, never on a view wearing
     /// the same tier. A host judges them all alike.
     /// Design: docs/design/host/pages.md#a-bars-items-in-the-applications-look
     public static var barItemLook: [HostRecord] {

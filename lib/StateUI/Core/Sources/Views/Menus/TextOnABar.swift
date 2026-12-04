@@ -40,15 +40,28 @@ extension Text {
                 made.leftOut.append(Self.member(key.name))
             }
         }
-        for key in node.driven.keys where key != words {
-            if key == VisualElementContract.isVisible.token || Self.barBehavior.contains(key) {
+        // A member from a state - carried, or read as the text is described - refuses what refuses, else is left out.
+        let fromAState = node.driven.keys.filter { $0 != words } + node.describedReads.compactMap(\.property)
+        for key in fromAState {
+            if key == VisualElementContract.isVisible.token || key == PresentedElementContract.isPresented.token
+                || Self.barBehavior.contains(key) {
                 made.refusing.append(Self.member(key.name))
             } else {
                 made.leftOut.append(Self.member(key.name))
             }
         }
-        made.refusing += node.describedReads.compactMap { $0.property.map { Self.member($0.name) } }
-        made.refusing += node.events.keys.map { Self.member($0.name) } + node.programs.keys.map { "\($0)" }
+        made.refusing += node.events.keys.map { Self.member($0.name) }
+        for key in node.programs.keys {
+            if key == ViewContract.interaction.key { made.refusing.append("interaction") } else { made.leftOut.append("\(key)") }
+        }
+        // What stands in the text's slots: its runs are left out; a sheet, a menu or a bar of its own refuses it.
+        for child in node.children {
+            if child.type != TextSpansContract.nodeType {
+                made.refusing.append(child.type.name)
+            } else if node.properties[words] != nil || node.driven[words] != nil {
+                made.leftOut.append("spans")
+            }
+        }
         for (field, written) in [
             ("control", node.control != nil), ("onChanged", !node.watches.isEmpty), ("onCreated", !node.created.isEmpty),
             ("onDestroying", !node.destroying.isEmpty), ("onHostEvent", !node.hostEvents.isEmpty),
@@ -90,7 +103,6 @@ extension Text {
             complain(Self.wordlessOnABar)
             return
         }
-        if !node.children.isEmpty { made.leftOut.append("spans") }
     }
 
     /// The members a bar's words carry: what its label wears.

@@ -174,6 +174,10 @@ no handler, no reading, no pin. `Separator().margin(12)` is still a
 writes, and `SeparatorInMenuTests` holds its list against the node's fields,
 so a field a node gains is weighed.
 
+Its complaint is one sentence where a bar's `Text` names what it left out: a
+line takes nothing but its id, so whatever was written on it is left out, and
+naming each adds nothing the sentence does not say.
+
 A style of `Separator` is about a stack's line and does not reach a menu's,
 which is another node type. A line takes no menu key either: the key by which
 the entries of joined menus replace one another names a command, and a line is

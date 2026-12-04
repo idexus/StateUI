@@ -358,7 +358,9 @@ background and the pointer over it (`StyledElement`, `BackgroundElement`,
 `HoverElement`), a press on a button (`PressElement`), the room between a group's buttons (`spacing`) and
 between the bar's groups (`barItemSpacing`), and the box and the words they
 share with controls - `BorderElement`, `PaddingElement`, `TextColorElement`
-and `FontElement`.
+and `FontElement`. Words on a bar nobody chooses (`ToolbarLabel`) wear the
+same look but the pointer's states and the press: a style, a background, the
+box and the words.
 Which members those are is said once (`HostRecord.barItemLook`): a host judges them all
 alike, realized where it draws the bar (the Web), not planned where the bar is
 the platform's own. Each is judged on the items, never on its tier: a view

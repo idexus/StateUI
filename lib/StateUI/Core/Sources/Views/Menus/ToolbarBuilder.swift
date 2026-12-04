@@ -44,12 +44,12 @@ public enum ToolbarBuilder {
 
     /// A group.
     public static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent {
-        ToolbarContent(groups: [expression.node])
+        ToolbarContent(groups: expression.node.children.isEmpty ? [] : [expression.node])
     }
 
     /// Groups, in order.
     public static func buildExpression(_ expression: [ToolbarGroup]) -> ToolbarContent {
-        ToolbarContent(groups: expression.map(\.node))
+        ToolbarContent(groups: expression.map(\.node).filter { !$0.children.isEmpty })
     }
 
     /// The statements of the closure, in the order they are written.

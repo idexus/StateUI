@@ -132,6 +132,41 @@ final class TextOnABarTests: XCTestCase {
         XCTAssertTrue(hasComplained("A Text on a bar is words nobody acts on: written with tapped, it stands on no bar"))
     }
 
+    /// The item is refused however it is written: given a place, in a list, or the only item of a group - which,
+    /// holding nothing, stands on no bar either.
+    func testARefusedItemStandsNowhereHoweverWritten() throws {
+        XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").onTapped {}.placement(at: .start) }).isEmpty, "placed")
+        let listed = bar(Text("Page").toolbar { [Text("Kept").id("kept"), Text("Tapped").onTapped {}] })
+        XCTAssertEqual(listed.flatMap(\.children).map(\.identity), [Text("x").id("kept").node.identity], "listed")
+        XCTAssertTrue(bar(Text("Page").toolbar { ToolbarGroup { Text("Ready").onTapped {} } }).isEmpty, "alone in a group")
+    }
+
+    /// What stands in a text's slots - a menu of its own, a sheet - refuses the item by its name; a layout member read
+    /// from a state is left out by name.
+    func testSlotsRefuseAndALayoutFromAStateIsLeftOut() throws {
+        let shown = State(wrappedValue: false)
+        XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").contextMenu { MenuItem("Copy") } }).isEmpty)
+        XCTAssertTrue(hasComplained(Text.refusedOnABar(["ContextMenu"])))
+        XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").sheet(isPresented: shown.projectedValue) { Text("S") } })
+            .isEmpty)
+        XCTAssertTrue(hasComplained(Text.refusedOnABar(["Sheet"])))
+
+        let split = State(wrappedValue: GridLength.proportional(1))
+        let label = try XCTUnwrap(bar(Text("Page").toolbar { Text("Ready").splitLength(split.projectedValue) })
+            .first?.children.first)
+        XCTAssertTrue(label.describedReads.isEmpty, "nothing read on the bar")
+        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["splitLength"])))
+    }
+
+    /// A style of the bar's words dresses words written as a `Text`, and what is written on the text stands over it.
+    func testAStyleOfTheBarsWordsDressesATextAndItsOwnLookWins() throws {
+        let sheet = StyleSheet { Style<ToolbarLabel>().fontWeight(.bold).textColor(.red) }
+        let patch = Renders().render(Text("Page").toolbar { Text("Ready").textColor(.blue) }.node, styles: sheet)
+        let label = try XCTUnwrap(patch.subtree.first { $0.type == ToolbarLabelContract.nodeType })
+        XCTAssertEqual(label.properties[FontElementContract.fontWeight.token], FontWeight.bold.memberValue, "the style's")
+        XCTAssertEqual(label.properties[TextColorElementContract.textColor.token], Color.blue.memberValue, "its own")
+    }
+
     /// Being shown, given as a value, is honored: false places nothing, true places the words.
     func testBeingShownGivenAsAValueIsHonored() throws {
         XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").isVisible(false) }).isEmpty, "not shown")
