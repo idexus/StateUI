@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.padding: ✅
 Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
@@ -9,5 +9,6 @@ Stack.padding: ✅
 Text.padding: ✅
 ToolbarButton.padding: – The title bar's commands stand in WinUI's own look.
 ToolbarGroup.padding: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.padding: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.padding: – The title bar's commands stand in WinUI's own look.
 ZStack.padding: ✅

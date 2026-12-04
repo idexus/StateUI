@@ -12,9 +12,12 @@ enum BarItemElementCases {
     static let items: [String] = [ToolbarButtonContract.nodeType, ToolbarToggleContract.nodeType,
         ToolbarGroupContract.nodeType].map { $0.name }
 
-    /// Every case written for the items, each made for every item.
+    /// What wears a bar item's look: the items, and words on the bar nobody chooses.
+    static let looked: [String] = items + [ToolbarLabelContract.nodeType.name]
+
+    /// Every case written for the look, each made for everything wearing it.
     @MainActor static var written: [ConformanceCase] {
-        items.flatMap { element in
+        looked.flatMap { element in
             [
                 MemberCases.holds(BackgroundElementContract.background, on: element, .color(.steelBlue), then: .color(.firebrick)),
                 styled(element),

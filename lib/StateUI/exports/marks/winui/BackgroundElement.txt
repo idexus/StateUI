@@ -1,4 +1,4 @@
-# revision 7.3
+# revision 8.3
 Button.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Canvas.background: ☑️ A brush fills the canvas with its first color alone.
 Capsule.background: – A WinUI shape is its figure alone: it paints no ground around it.
@@ -42,6 +42,7 @@ TextSpan.background: ✅
 TimePicker.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 ToolbarButton.background: – The title bar's commands stand in WinUI's own look.
 ToolbarGroup.background: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.background: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.background: – The title bar's commands stand in WinUI's own look.
 WebView.background: not realized
 Window.background: ☑️ WinUI has no glass: a window of glass shows the desktop acrylic at the glass's fallback thickness.

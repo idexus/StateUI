@@ -182,13 +182,22 @@ none (`Differ.prepare`).
 ## A text on a bar
 
 A `Text` written in a bar's builder is the bar's words, a node of
-`ToolbarLabelContract` built fresh for it (`Text.barLabel`), as a separator in
-a menu is the menu's line. It carries the text's words and who it is - its
-`.id()` - and nothing else: a bar's words are drawn by the platform's bar in
-its own font and color, so a font, a line limit, a handler or a style written
-on the text has nothing to stand on there, and what was left out is said once.
-`saysOnlyWhoItIs(beside:)` weighs the fields the way a menu's line does, the
-words beside.
+`ToolbarLabelContract` built fresh for it (`Text.barWords`), as a separator in
+a menu is the menu's line. It carries the text's words, who it is - its
+`.id()` - and the look a bar's item wears: the words' color and font, a
+background, a border, padding - the members the label's contract wears, read
+from it, never listed by hand. A host whose bar is the platform's own marks
+them `–`; one that draws its bar itself shows them
+([a bar's items in the application's look](../host/pages.md#a-bars-items-in-the-applications-look)).
+What a bar's words cannot show - a line limit, letter spacing, a look from a
+state, a style asked for by a key of `Text`, which names a text's style - is
+left out, and said by name. A behavior no bar honors - a handler, a handle,
+being enabled, a name for automation, being shown as a state says - refuses
+the item: nothing stands on the bar or in its group, and what refused it is
+said by name (`ToolbarItem.standingAlone` and `held` give nothing for an item
+refused). Being shown given as a value is honored: false places nothing. The
+projection reads every field of the node, which `TextOnABarTests` holds
+against the node's fields.
 
 Words read from a state - `Text($status)` - are read as the differ describes
 the label (`readsWhenDescribed`), the road a bar's toggle takes for its value:
@@ -201,7 +210,7 @@ runs on a page; on a bar they show the words, and the runs are left out.
 `.icon`, `.placement` and `.hidesWithSidebar` on a `Text` answer a
 `ToolbarLabel`, which only a bar's builder takes: a text so written in a stack
 does not compile. A `Style<Text>` styles a page's texts and reaches no bar's
-words, which are another node type.
+words, which are another node type; `Style<ToolbarLabel>` styles them.
 
 ## Scenes and styles
 

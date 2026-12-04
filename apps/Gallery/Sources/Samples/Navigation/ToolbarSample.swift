@@ -190,12 +190,14 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 if atFoot {
                     // Words nobody chooses: the count, built as `recent`
                     // changes, and the words typed above, which the bar reads
-                    // from their state - typing builds nothing.
+                    // from their state - typing builds nothing - semibold
+                    // where the bar is drawn in the application's look.
                     Text(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
                         .id("foot.files")
                         .placement(at: .start)
 
                     Text($footWords)
+                        .fontWeight(.semibold)
                         .id("foot.words")
                         .placement(at: .start)
 
@@ -360,7 +362,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
             Text("The bar at the foot is `.toolbar(.bottom)`: a phone's bottom toolbar, a desktop's thin "
                 + "status bar. A `Text` there is words nobody chooses: one counts the recent files, the other "
-                + "shows what is typed in the field, read from its state without building the page again. Its "
+                + "shows what is typed in the field, read from its state without building the page again, "
+                + "semibold where the bar is the application's own and in the platform's look elsewhere. Its "
                 + "Save saves as the top one does: a click its own, its arrow a menu holding Save as, a "
                 + "submenu. Export stands in the bar's overflow, its menu a submenu there.")
                 .fontSize(12)

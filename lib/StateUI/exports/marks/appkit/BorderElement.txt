@@ -1,4 +1,4 @@
-# revision 17.1
+# revision 18.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
@@ -41,6 +41,9 @@ ToolbarButton.stroke: – The Mac's toolbar draws its items in the Mac's own loo
 ToolbarGroup.lineWidth: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarGroup.shape: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarGroup.stroke: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.lineWidth: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.shape: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.stroke: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.lineWidth: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.shape: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.stroke: – The Mac's toolbar draws its items in the Mac's own look.

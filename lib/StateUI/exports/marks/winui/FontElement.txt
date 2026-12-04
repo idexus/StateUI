@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.fontAttributes: ✅
 Button.fontFamily: ✅
 Button.fontSize: ✅
@@ -59,6 +59,12 @@ ToolbarButton.fontSize: – The title bar's commands stand in WinUI's own look.
 ToolbarButton.fontWeight: – The title bar's commands stand in WinUI's own look.
 ToolbarButton.isFontAutoScalingEnabled: – The title bar's commands stand in WinUI's own look.
 ToolbarButton.textRole: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.fontAttributes: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.fontFamily: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.fontSize: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.fontWeight: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.isFontAutoScalingEnabled: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.textRole: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.fontAttributes: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.fontFamily: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.fontSize: – The title bar's commands stand in WinUI's own look.

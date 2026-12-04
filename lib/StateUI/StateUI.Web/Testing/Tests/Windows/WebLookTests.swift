@@ -268,6 +268,25 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(seen.count, 1, "one standing, frame after frame: \(seen)")
     }
 
+    /// WORDS ON A BAR WEAR ONLY THE LOOK THEY SAY: words saying nothing of their look carry no style of their own,
+    /// standing as they always did; words given a weight wear it.
+    func testWordsOnABarWearOnlyTheLookTheySay() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").toolbar(.bottom) {
+                    Text("Plain").id("plain")
+                    Text("Bold").fontWeight(.bold).id("bold")
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        let styles = "[...document.querySelectorAll('.stateui-bar-label')].map((l) => l.getAttribute('style') ?? '')"
+            + ".join('|')"
+        host.settle { ((try? WebBrowser.evaluate(styles, on: 0)) ?? nil)?.contains("|") == true }
+        let said = try XCTUnwrap(WebBrowser.evaluate(styles, on: 0)).split(separator: "|", omittingEmptySubsequences: false)
+        XCTAssertEqual(said.first, "", "the plain words wear no style of their own")
+        XCTAssertTrue(said.last?.contains("font-weight") == true, "the bold words wear their weight: \(said)")
+    }
+
     /// Groups placed behind a bar's More are sections of its menu, a line between two - on the window's bar and on
     /// the bar at the page's foot.
     func testGroupsBehindTheOverflowAreSectionsOfItsMenu() throws {

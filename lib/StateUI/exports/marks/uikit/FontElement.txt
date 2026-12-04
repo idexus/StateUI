@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.fontAttributes: ✅
 Button.fontFamily: ✅
 Button.fontSize: ✅
@@ -59,6 +59,12 @@ ToolbarButton.fontSize: – A bar's items stand in the system's own look.
 ToolbarButton.fontWeight: – A bar's items stand in the system's own look.
 ToolbarButton.isFontAutoScalingEnabled: – A bar's items stand in the system's own look.
 ToolbarButton.textRole: – A bar's items stand in the system's own look.
+ToolbarLabel.fontAttributes: – A bar's items stand in the system's own look.
+ToolbarLabel.fontFamily: – A bar's items stand in the system's own look.
+ToolbarLabel.fontSize: – A bar's items stand in the system's own look.
+ToolbarLabel.fontWeight: – A bar's items stand in the system's own look.
+ToolbarLabel.isFontAutoScalingEnabled: – A bar's items stand in the system's own look.
+ToolbarLabel.textRole: – A bar's items stand in the system's own look.
 ToolbarToggle.fontAttributes: – A bar's items stand in the system's own look.
 ToolbarToggle.fontFamily: – A bar's items stand in the system's own look.
 ToolbarToggle.fontSize: – A bar's items stand in the system's own look.

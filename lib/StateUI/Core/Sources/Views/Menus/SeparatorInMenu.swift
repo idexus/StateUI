@@ -18,13 +18,9 @@ extension Separator {
 
 extension Node {
     /// Whether the node says its type and who it is, and nothing else an author writes on a view.
-    var saysOnlyWhoItIs: Bool { saysOnlyWhoItIs(beside: []) }
-
-    /// Whether the node says its type, who it is and `kept` - written or carried from a state - and nothing else an
-    /// author writes on a view.
-    func saysOnlyWhoItIs(beside kept: Set<PropertyKey>) -> Bool {
-        properties.keys.allSatisfy(kept.contains) && children.isEmpty && producer == nil && split == nil && events.isEmpty
-            && driven.keys.allSatisfy(kept.contains) && motion == nil && motionDeclarations.isEmpty && watches.isEmpty
+    var saysOnlyWhoItIs: Bool {
+        properties.isEmpty && children.isEmpty && producer == nil && split == nil && events.isEmpty
+            && driven.isEmpty && motion == nil && motionDeclarations.isEmpty && watches.isEmpty
             && created.isEmpty && destroying.isEmpty && hostEvents.isEmpty && engines.isEmpty
             && programs.isEmpty && control == nil && itemIdentities == nil && shownReadings.isEmpty
             && environments.isEmpty && describedReads.isEmpty && controlStates.isEmpty

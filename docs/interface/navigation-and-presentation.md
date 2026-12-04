@@ -728,12 +728,15 @@ phone's bottom toolbar, a desktop's thin status bar - by the same rules:
 groups, positions, order and the overflow. Words nobody chooses are a
 `Text`, on either bar; behind the overflow it is an entry nobody can choose.
 Given a picture before its words (`.icon`), a place (`.placement`) or
-`.hidesWithSidebar`, it is a `ToolbarLabel`, which only a bar takes. A bar
-draws its words in its own font and color, so a bar's `Text` is its words and
-its id alone: anything else written on it is left out, and the library says
-so. Words from a state, `Text($status)`, are read from it as the bar is
-described, so a write changes the bar's words without building the page
-again. A page's bottom view (`.bottomView`) stands
+`.hidesWithSidebar`, it is a `ToolbarLabel`, which only a bar takes. A bar's
+`Text` keeps its words, its id and the look a bar's item wears - the words'
+color and font, a background, a border, padding, or a `Style<ToolbarLabel>` -
+which a bar the application draws shows and a platform's own bar draws in its
+own look, as it does a bar's buttons. What a bar cannot show, a line limit
+say, is left out; what no bar honors - a handler, being enabled, a name for
+automation - keeps the words off the bar, and the library names each. Words
+from a state, `Text($status)`, are read from it as the bar is described, so a
+write changes the bar's words without building the page again. A page's bottom view (`.bottomView`) stands
 above it, both in the safe area. On iOS the bar is its navigation
 controller's toolbar, so a page shows it inside a `NavigationStack`, as it
 shows its top bar.

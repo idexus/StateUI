@@ -96,7 +96,7 @@ final class BarItemStyleTests: XCTestCase {
         let sheet = StyleSheet { Style<ToolbarGroup>().background(.green) }
         var declared = ToolbarGroup { ToolbarButton("Add") }.node
         declared.identify("c")
-        var lone = ToolbarButton("Sort").standingAlone
+        var lone = try XCTUnwrap(ToolbarButton("Sort").standingAlone.first)
         lone.identify("c")
 
         XCTAssertEqual(try XCTUnwrap(render(Renders(), declared, styles: sheet)).properties["background"],

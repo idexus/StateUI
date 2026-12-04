@@ -72,6 +72,7 @@ final class WebBarButton: WebDOMView {
         picture.setShown(entry.icon != nil)
         WebRelay.setText(words.node, entry.title)
         words.setShown(isLabel || item.showsActionWords)
+        showBarLook { item.value($0) }
         guard !isLabel else { return }
         attribute("aria-label", entry.title)
         attribute("title", entry.title)
@@ -84,7 +85,6 @@ final class WebBarButton: WebDOMView {
         // A setting is a two-state button: pressed while on.
         attribute("aria-pressed", item.type == .toolbarToggle ? (entry.isOn == true ? "true" : "false") : nil)
         attribute("aria-keyshortcuts", entry.keyboardShortcut.map { WebShortcuts.spelled($0, onApple: WebRelay.onApple) })
-        showBarLook { item.value($0) }
     }
 
     override func release() {

@@ -12,7 +12,7 @@ final class BarItemLookTests: XCTestCase {
     /// Every element a record of the look reaches - the element it names, or every element wearing its tier - is a
     /// bar's item or an arrangement holding a bar: a view wearing the same tier keeps its own judgment.
     func testItsRecordsReachTheBarsItemsAndTheBarAlone() {
-        let bar = Set(["ToolbarButton", "ToolbarToggle", "ToolbarGroup"] + reached(by: BarElementContract.name))
+        let bar = Set(["ToolbarButton", "ToolbarToggle", "ToolbarGroup", "ToolbarLabel"] + reached(by: BarElementContract.name))
         var wide: [String] = []
 
         for record in HostRecord.barItemLook + HostRecord.barItemLook(notPlanned: "The platform's own look.") {

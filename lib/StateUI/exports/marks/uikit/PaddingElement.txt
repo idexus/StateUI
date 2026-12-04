@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.padding: ✅
 Grid.padding: ✅
 MotionLayout.padding: – A motion layout stands its views where its arithmetic says, from its own top left: it takes no padding.
@@ -9,5 +9,6 @@ Stack.padding: ✅
 Text.padding: ✅
 ToolbarButton.padding: – A bar's items stand in the system's own look.
 ToolbarGroup.padding: – A bar's items stand in the system's own look.
+ToolbarLabel.padding: – A bar's items stand in the system's own look.
 ToolbarToggle.padding: – A bar's items stand in the system's own look.
 ZStack.padding: ✅

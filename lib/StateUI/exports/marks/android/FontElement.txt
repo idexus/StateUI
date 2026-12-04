@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.fontAttributes: ✅
 Button.fontFamily: does not apply - read a family - Android's typeface keeps no family's name
 Button.fontSize: ✅
@@ -59,6 +59,12 @@ ToolbarButton.fontSize: – A toolbar's actions stand in Android's own look.
 ToolbarButton.fontWeight: – A toolbar's actions stand in Android's own look.
 ToolbarButton.isFontAutoScalingEnabled: – A toolbar's actions stand in Android's own look.
 ToolbarButton.textRole: – A toolbar's actions stand in Android's own look.
+ToolbarLabel.fontAttributes: – A toolbar's actions stand in Android's own look.
+ToolbarLabel.fontFamily: – A toolbar's actions stand in Android's own look.
+ToolbarLabel.fontSize: – A toolbar's actions stand in Android's own look.
+ToolbarLabel.fontWeight: – A toolbar's actions stand in Android's own look.
+ToolbarLabel.isFontAutoScalingEnabled: – A toolbar's actions stand in Android's own look.
+ToolbarLabel.textRole: – A toolbar's actions stand in Android's own look.
 ToolbarToggle.fontAttributes: – A toolbar's actions stand in Android's own look.
 ToolbarToggle.fontFamily: – A toolbar's actions stand in Android's own look.
 ToolbarToggle.fontSize: – A toolbar's actions stand in Android's own look.

@@ -12369,11 +12369,34 @@ swift.method ToolbarGroup.stroke(_:): @MainActor func stroke(_ value: Brush) -> 
 swift.method ToolbarGroup.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
 swift.method ToolbarGroup.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ToolbarGroupProperties.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
+swift.method ToolbarLabel.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method ToolbarLabel.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method ToolbarLabel.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ToolbarLabel.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
+swift.method ToolbarLabel.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method ToolbarLabel.debugInfo(): @MainActor func debugInfo() -> String
+swift.method ToolbarLabel.fontAttributes(_:): @MainActor func fontAttributes(_ value: FontAttributes) -> Self.Modified
+swift.method ToolbarLabel.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
+swift.method ToolbarLabel.fontSize(_:): @MainActor func fontSize(_ value: Double) -> Self.Modified
+swift.method ToolbarLabel.fontWeight(_:): @MainActor func fontWeight(_ value: FontWeight) -> Self.Modified
 swift.method ToolbarLabel.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel.Modified
 swift.method ToolbarLabel.icon(_:): @MainActor func icon(_ value: ImageSource) -> ToolbarLabel
 swift.method ToolbarLabel.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarLabel.Modified
+swift.method ToolbarLabel.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
+swift.method ToolbarLabel.lineWidth(_:): @MainActor func lineWidth(_ value: Double) -> Self.Modified
+swift.method ToolbarLabel.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
+swift.method ToolbarLabel.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method ToolbarLabel.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method ToolbarLabel.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
+swift.method ToolbarLabel.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method ToolbarLabel.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method ToolbarLabel.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel.Modified
+swift.method ToolbarLabel.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method ToolbarLabel.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
+swift.method ToolbarLabel.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
+swift.method ToolbarLabel.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
+swift.method ToolbarLabel.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
+swift.method ToolbarLabel.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
 swift.method ToolbarToggle.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
 swift.method ToolbarToggle.background(_:): @MainActor func background(_ value: Color) -> Self.Modified

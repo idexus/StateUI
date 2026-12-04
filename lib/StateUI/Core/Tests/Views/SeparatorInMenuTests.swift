@@ -114,8 +114,7 @@ final class SeparatorInMenuTests: XCTestCase {
 
         let source = try SourceTree.text(in: "SeparatorInMenu.swift")
         for field in saidBeside.sorted() {
-            XCTAssertTrue(source.contains(field + ".isEmpty") || source.contains(field + " == nil")
-                          || source.contains(field + ".keys.allSatisfy(kept.contains)"),
+            XCTAssertTrue(source.contains(field + ".isEmpty") || source.contains(field + " == nil"),
                           "saysOnlyWhoItIs does not read \(field)")
         }
     }

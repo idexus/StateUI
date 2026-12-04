@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.fontAttributes: ✅
 Button.fontFamily: ✅
 Button.fontSize: ✅
@@ -59,6 +59,12 @@ ToolbarButton.fontSize: – The Mac's toolbar draws its items in the Mac's own l
 ToolbarButton.fontWeight: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarButton.isFontAutoScalingEnabled: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarButton.textRole: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.fontAttributes: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.fontFamily: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.fontSize: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.fontWeight: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.isFontAutoScalingEnabled: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.textRole: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.fontAttributes: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.fontFamily: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.fontSize: – The Mac's toolbar draws its items in the Mac's own look.

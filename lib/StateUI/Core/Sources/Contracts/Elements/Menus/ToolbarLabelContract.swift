@@ -9,8 +9,12 @@ public enum ToolbarLabelContract: ElementContract {
     /// It carries structure, not a platform control of its own.
     public static let layer: ElementLayer = .structure
 
-    /// The tiers it wears.
-    public static let tiers: [any Tier.Type] = [IconElementContract.self, TextElementContract.self]
+    /// The tiers it wears: its picture and words, and the look a bar's item wears.
+    public static let tiers: [any Tier.Type] = [
+        IconElementContract.self, TextElementContract.self, TextColorElementContract.self, FontElementContract.self,
+        BackgroundElementContract.self, BorderElementContract.self, PaddingElementContract.self,
+        StyledElementContract.self,
+    ]
 
     /// The element's own members.
     public static let members: [any ContractMember] = []

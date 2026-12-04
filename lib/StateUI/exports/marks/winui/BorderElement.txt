@@ -1,4 +1,4 @@
-# revision 17.1
+# revision 18.1
 Button.lineWidth: ✅
 Button.shape: ✅
 Button.stroke: ✅
@@ -41,6 +41,9 @@ ToolbarButton.stroke: – The title bar's commands stand in WinUI's own look.
 ToolbarGroup.lineWidth: – The title bar's commands stand in WinUI's own look.
 ToolbarGroup.shape: – The title bar's commands stand in WinUI's own look.
 ToolbarGroup.stroke: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.lineWidth: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.shape: – The title bar's commands stand in WinUI's own look.
+ToolbarLabel.stroke: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.lineWidth: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.shape: – The title bar's commands stand in WinUI's own look.
 ToolbarToggle.stroke: – The title bar's commands stand in WinUI's own look.

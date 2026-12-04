@@ -14795,12 +14795,14 @@ enum Listings {
                     if atFoot {
                         // Words nobody chooses: the count, built as `recent`
                         // changes, and the words typed above, which the bar reads
-                        // from their state - typing builds nothing.
+                        // from their state - typing builds nothing - semibold
+                        // where the bar is drawn in the application's look.
                         Text(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
                             .id("foot.files")
                             .placement(at: .start)
 
                         Text($footWords)
+                            .fontWeight(.semibold)
                             .id("foot.words")
                             .placement(at: .start)
 

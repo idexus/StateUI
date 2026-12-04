@@ -1,4 +1,4 @@
-# revision 4.1
+# revision 5.1
 Button.textColor: ✅
 CheckBox.textColor: ✅
 DatePicker.textColor: ✅
@@ -12,4 +12,5 @@ TextField.textColor: ✅
 TextSpan.textColor: ✅
 TimePicker.textColor: ✅
 ToolbarButton.textColor: – A header bar's buttons stand in libadwaita's own look.
+ToolbarLabel.textColor: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.textColor: – A header bar's buttons stand in libadwaita's own look.

@@ -57,6 +57,7 @@ enum Styled {
             onSteelBlue(ToolbarButton.self)
             onSteelBlue(ToolbarToggle.self)
             onSteelBlue(ToolbarGroup.self)
+            onSteelBlue(ToolbarLabel.self)
         }
     }
 

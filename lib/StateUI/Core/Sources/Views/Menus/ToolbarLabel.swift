@@ -17,16 +17,22 @@
 ///
 /// It stands where an action would, by the same `.placement`, and behind the
 /// overflow it is an entry nobody can choose.
-public struct ToolbarLabel: PlacedToolbarItem, PropertyContainer {
+public struct ToolbarLabel: PlacedToolbarItem, BarItemElement, BorderElement, TextColorElement, FontElement,
+    PaddingElement {
     /// The node this item describes.
     public var node: Node
 
     /// The group it stands in alone, which its placement is written on.
     var alone = Node(contract: ToolbarGroupContract.self)
 
-    /// The label `text` is on a bar: its words and who it is.
+    /// Whether it stands on no bar: its words were written with what a bar cannot honor.
+    let refused: Bool
+
+    /// The label `text` is on a bar: its words, who it is and the look a bar's words wear.
     @_spi(Host) public init(_ text: Text) {
-        node = text.barLabel(Node(contract: ToolbarLabelContract.self))
+        let words = text.barWords(on: Node(contract: ToolbarLabelContract.self))
+        node = words.label
+        refused = words.refused
     }
 
     /// The picture before its words, resolved from the application's image

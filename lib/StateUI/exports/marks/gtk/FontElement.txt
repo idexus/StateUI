@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.fontAttributes: ✅
 Button.fontFamily: ✅
 Button.fontSize: ✅
@@ -59,6 +59,12 @@ ToolbarButton.fontSize: – A header bar's buttons stand in libadwaita's own loo
 ToolbarButton.fontWeight: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.isFontAutoScalingEnabled: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.textRole: – A header bar's buttons stand in libadwaita's own look.
+ToolbarLabel.fontAttributes: – A header bar's buttons stand in libadwaita's own look.
+ToolbarLabel.fontFamily: – A header bar's buttons stand in libadwaita's own look.
+ToolbarLabel.fontSize: – A header bar's buttons stand in libadwaita's own look.
+ToolbarLabel.fontWeight: – A header bar's buttons stand in libadwaita's own look.
+ToolbarLabel.isFontAutoScalingEnabled: – A header bar's buttons stand in libadwaita's own look.
+ToolbarLabel.textRole: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.fontAttributes: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.fontFamily: – A header bar's buttons stand in libadwaita's own look.
 ToolbarToggle.fontSize: – A header bar's buttons stand in libadwaita's own look.

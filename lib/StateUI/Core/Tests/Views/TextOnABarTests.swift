@@ -68,24 +68,75 @@ final class TextOnABarTests: XCTestCase {
         XCTAssertEqual(described.properties[TextElementContract.text.token], .string("Saved"), "the state as it stands")
     }
 
-    /// What else is written on the words - a look, a style, lines, selection, a gesture's handler - reaches no bar,
-    /// and that is said; a label is made of its words alone.
-    func testWhatElseIsWrittenOnTheWordsReachesNoBar() throws {
-        let written: [Text] = [
-            Text("Ready").fontSize(20),
-            Text("Ready").maximumLines(1),
-            Text("Ready").maximumLines(State(wrappedValue: 1).projectedValue),
-            Text("Ready").isSelectable(true),
-            Text("Ready").onTapped {},
-            Text("Ready").style(StyleKey<Text>("status")),
+    /// The look a bar's words wear - their color and font, a background, padding - written on the words is the
+    /// label's, the same before and after the words are given a place.
+    func testTheLookWrittenOnTheWordsIsTheLabels() throws {
+        let before = try XCTUnwrap(bar(Text("Page").toolbar {
+            Text("Ready").textColor(.red).fontWeight(.bold).background(Color.yellow).padding(4).placement(at: .start)
+        }).first?.children.first)
+        let after = try XCTUnwrap(bar(Text("Page").toolbar {
+            Text("Ready").placement(at: .start).textColor(.red).fontWeight(.bold).background(Color.yellow).padding(4)
+        }).first?.children.first)
+
+        XCTAssertEqual(before.properties, after.properties, "one look, either side of its place")
+        XCTAssertEqual(Set(before.properties.keys.map(\.name)), [
+            "TextElement.text", "TextColorElement.textColor", "FontElement.fontWeight",
+            "BackgroundElement.background", "PaddingElement.padding",
+        ])
+    }
+
+    /// What a bar's words cannot show - their lines, their spacing - is left out, and what was left out is said by
+    /// name.
+    func testWhatTheBarCannotShowIsLeftOutByName() throws {
+        let label = try XCTUnwrap(bar(Text("Page").toolbar { Text("Ready").maximumLines(1).letterSpacing(2) })
+            .first?.children.first)
+        XCTAssertEqual(label.properties.keys.map(\.name), ["TextElement.text"])
+        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["letterSpacing", "maximumLines"])))
+        XCTAssertTrue(hasComplained(
+            "A Text on a bar shows its words and their look: letterSpacing, maximumLines written on it were left out"))
+    }
+
+    /// A look from a state and a style asked for by a key of `Text` are left out by name: a bar's item takes its look
+    /// as a value, and a key of `Text` names a text's style.
+    func testALookFromAStateAndAStyleKeyOfTextAreLeftOutByName() throws {
+        let colored = try XCTUnwrap(bar(Text("Page").toolbar {
+            Text("Ready").textColor(State(wrappedValue: Color.red).projectedValue)
+        }).first?.children.first)
+        let keyed = try XCTUnwrap(bar(Text("Page").toolbar { Text("Ready").style(StyleKey<Text>("quiet")) })
+            .first?.children.first)
+
+        XCTAssertNil(colored.properties[TextColorElementContract.textColor.token])
+        XCTAssertTrue(colored.driven.isEmpty)
+        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["textColor"])))
+        XCTAssertNil(keyed.properties[StyledElementContract.style.token])
+        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["style"])))
+    }
+
+    /// A behavior a bar's words cannot honor - a handler, a handle, being enabled, a name for automation, being shown
+    /// as a state says - refuses the item: nothing stands on the bar or in its group, and what refused it is said by
+    /// name.
+    func testABehaviorTheBarCannotHonorRefusesTheItemByName() throws {
+        let cases: [(Text, [String])] = [
+            (Text("Ready").onTapped {}, ["tapped"]),
+            (Text("Ready").isEnabled(false), ["isEnabled"]),
+            (Text("Ready").accessibilityIdentifier("status"), ["accessibilityIdentifier"]),
+            (Text("Ready").control(Control<Text>()), ["control"]),
+            (Text("Ready").isVisible(State(wrappedValue: true).projectedValue), ["isVisible"]),
         ]
-        for text in written {
-            let label = try XCTUnwrap(bar(Text("Page").toolbar { text }).first?.children.first)
-            XCTAssertEqual(label.properties.keys.map(\.name), ["TextElement.text"], "\(text.node.properties.keys)")
-            XCTAssertTrue(label.events.isEmpty, "no handler on the bar")
-            XCTAssertFalse(text.node.saysOnlyWhoItIs(beside: [TextElementContract.text.token]), "said of \(text)")
+        for (text, names) in cases {
+            XCTAssertTrue(bar(Text("Page").toolbar { text }).isEmpty, "\(names): no item")
+            let group = bar(Text("Page").toolbar { ToolbarGroup { ToolbarButton("Save"); text } }).first
+            XCTAssertEqual(group?.children.map(\.type), [ToolbarButtonContract.nodeType], "\(names): none in a group")
+            XCTAssertTrue(hasComplained(Text.refusedOnABar(names)), "\(names)")
         }
-        XCTAssertTrue(hasComplained(Text.leftOutOfABar))
+        XCTAssertTrue(hasComplained("A Text on a bar is words nobody acts on: written with tapped, it stands on no bar"))
+    }
+
+    /// Being shown, given as a value, is honored: false places nothing, true places the words.
+    func testBeingShownGivenAsAValueIsHonored() throws {
+        XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").isVisible(false) }).isEmpty, "not shown")
+        let shown = try XCTUnwrap(bar(Text("Page").toolbar { Text("Ready").isVisible(true) }).first?.children.first)
+        XCTAssertEqual(shown.properties.keys.map(\.name), ["TextElement.text"], "shown, its words alone")
     }
 
     /// Words and who they are - written or from a state - are all a bar's text says, so nothing is said of them.
@@ -93,7 +144,35 @@ final class TextOnABarTests: XCTestCase {
         let caption = State(wrappedValue: "Draft").projectedValue
         let words = TextElementContract.text.token
         for text in [Text("Ready"), Text("Ready").id("status"), Text(caption), Text(caption).id("status")] {
-            XCTAssertTrue(text.node.saysOnlyWhoItIs(beside: [words]), "\(text.node)")
+            let made = text.barWords(on: Node(contract: ToolbarLabelContract.self))
+            XCTAssertEqual(made.leftOut, [], "\(text.node)")
+            XCTAssertEqual(made.refusing, [], "\(text.node)")
+            XCTAssertFalse(made.refused)
+            XCTAssertEqual(made.label.properties.keys.filter { $0 != words }, [], "its words alone")
+        }
+    }
+
+    /// Every member a `Text` can write is the label's, left out or refusing the item - one of the three - but being
+    /// shown as a value, which is honored; and every field of a node is read.
+    func testEveryMemberATextWritesHasOneFateOnABar() throws {
+        for contract in TextContract.worn {
+            for case let member as any PropertyMember in contract.members {
+                let key = PropertyKey("\(contract.name).\(member.name)")
+                var text = Text("Ready")
+                text.node.properties[key] = .bool(true)
+                let made = text.barWords(on: Node(contract: ToolbarLabelContract.self))
+                let fates = [
+                    made.label.properties[key] != nil, made.leftOut.contains(member.name),
+                    made.refusing.contains(member.name),
+                ].filter { $0 }.count
+                let honored = key == VisualElementContract.isVisible.token || key == TextElementContract.text.token
+                XCTAssertEqual(fates, honored ? (key == TextElementContract.text.token ? 1 : 0) : 1, "\(key.name)")
+            }
+        }
+        let source = try SourceTree.text(in: "TextOnABar.swift")
+        let whoItIs: Set<String> = ["type", "contract", "identity", "key", "branch"]
+        for field in Set(Mirror(reflecting: Text("Ready").node).children.compactMap(\.label)).subtracting(whoItIs) {
+            XCTAssertTrue(source.contains("node.\(field)"), "barWords does not read \(field)")
         }
     }
 
@@ -103,7 +182,7 @@ final class TextOnABarTests: XCTestCase {
         let label = try XCTUnwrap(bar(Text("Page").toolbar { text }).first?.children.first)
         XCTAssertEqual(label.properties[TextElementContract.text.token], .string("Ready"))
         XCTAssertTrue(label.children.isEmpty, "no runs on the bar")
-        XCTAssertFalse(text.node.saysOnlyWhoItIs(beside: [TextElementContract.text.token]))
+        XCTAssertEqual(text.barWords(on: Node(contract: ToolbarLabelContract.self)).leftOut, ["spans"])
     }
 
     /// Words made of spans, or none, give the bar no words: said, never silent.

@@ -39,12 +39,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 - **Words on a bar are a `Text`.** `ToolbarLabel("3 items")` is `Text("3 items")`, written in `.toolbar { }`
   or a `ToolbarGroup` as before. `.icon(_:)`, `.placement(_:at:order:)` and `.hidesWithSidebar(_:)` on a `Text`
-  answer a `ToolbarLabel`, which only a bar takes; it keeps `.id(_:)` and those three, and has no initializer of
-  its own. A bar's `Text` is its words and its `.id(_:)`: anything else written on it - a font, a line limit, a
-  handler, a style key - is left out, which StateUI says once, and a style of `Text` reaches no bar. `Text($status)`
-  on a bar is read from its state as the bar is described: a write changes the bar's words without building the
-  page again. The element words on a bar are described as keeps its name, `ToolbarLabelContract`, and so does its
-  page in the control dictionary.
+  answer a `ToolbarLabel`, which only a bar takes; it keeps those three, `.id(_:)` and the look modifiers, and has
+  no initializer of its own. A bar's `Text` keeps its words, its `.id(_:)` and the look a bar's item wears - the
+  words' color and font, a background, a border, padding - shown where StateUI draws the bar, the Web's, and left
+  to the platform's own look elsewhere, as a bar's buttons are; `Style<ToolbarLabel>` styles it, and a style of
+  `Text` reaches no bar. What a bar cannot show - a line limit, a look from a state, a style key of `Text` - is left
+  out, and what no bar honors - a handler, being enabled, a name for automation, being shown as a state says -
+  keeps the words off the bar; StateUI names each. `Text($status)` on a bar is read from its state as the bar is
+  described: a write changes the bar's words without building the page again. The element words on a bar are
+  described as keeps its name, `ToolbarLabelContract`, and so does its page in the control dictionary.
 
 - **A field's clear button is the tier both fields wear.** `TextFieldContract.showsClearButton` is
   `TextFieldElementContract.showsClearButton`, the member of the tier a `TextField` and a `SearchField` both wear, and

@@ -38,7 +38,7 @@ ButtonMenuElement 2
 appkit Button 2
 uikit Button 2
 winui Button 3
-FontElement 5
+FontElement 6
 winui PageElement 2
 DatePicker 6
 TimePicker 6
@@ -47,13 +47,13 @@ Image 4
 Page 10
 PageElement 7
 IconElement 2
-BackgroundElement 7
+BackgroundElement 8
 View 59
 RefreshElement 2
 EnabledElement 7
 VisualElement 37
 Shape 6
-BorderElement 17
+BorderElement 18
 TextInput 10
 Application 16
 TextSpan 6
@@ -66,7 +66,7 @@ LineBreakElement 2
 LineHeightElement 2
 TextAlignmentElement 2
 Text 6
-TextColorElement 4
+TextColorElement 5
 TintElement 3
 ContextMenu 4
 winui VisualElement 5
@@ -87,7 +87,7 @@ Polyline 4
 FilledShape 4
 AutomationElement 13
 Layout 16
-PaddingElement 7
+PaddingElement 8
 MotionLayout 29
 FocusElement 11
 ScrollView 9
@@ -158,7 +158,7 @@ winui StyledElement 3
 winui TextElement 2
 OpenedLinkElement 2
 LanguageElement 5
-StyledElement 5
+StyledElement 6
 SplitView 12
 DividedElement 2
 SplitDivider 4

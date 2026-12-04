@@ -24,22 +24,22 @@ public struct ToolbarContent {
 public enum ToolbarBuilder {
     /// An item standing alone.
     public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarContent {
-        ToolbarContent(groups: [expression.standingAlone])
+        ToolbarContent(groups: expression.standingAlone)
     }
 
     /// Items, each standing alone.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarContent {
-        ToolbarContent(groups: expression.map(\.standingAlone))
+        ToolbarContent(groups: expression.flatMap(\.standingAlone))
     }
 
     /// Words standing alone: the bar's own, nobody chooses them.
     public static func buildExpression(_ expression: Text) -> ToolbarContent {
-        ToolbarContent(groups: [ToolbarLabel(expression).standingAlone])
+        ToolbarContent(groups: ToolbarLabel(expression).standingAlone)
     }
 
     /// Words, each standing alone.
     public static func buildExpression(_ expression: [Text]) -> ToolbarContent {
-        ToolbarContent(groups: expression.map { ToolbarLabel($0).standingAlone })
+        ToolbarContent(groups: expression.flatMap { ToolbarLabel($0).standingAlone })
     }
 
     /// A group.
@@ -84,22 +84,22 @@ public struct ToolbarGroupContent {
 public enum ToolbarGroupBuilder {
     /// A single item written as a statement.
     public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: [expression.held])
+        ToolbarGroupContent(items: expression.held)
     }
 
     /// Several, from something that already produced a list.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.map(\.held))
+        ToolbarGroupContent(items: expression.flatMap(\.held))
     }
 
     /// Words in the group: the bar's own, nobody chooses them.
     public static func buildExpression(_ expression: Text) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: [ToolbarLabel(expression).held])
+        ToolbarGroupContent(items: ToolbarLabel(expression).held)
     }
 
     /// Words, several, from something that already produced a list.
     public static func buildExpression(_ expression: [Text]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.map { ToolbarLabel($0).held })
+        ToolbarGroupContent(items: expression.flatMap { ToolbarLabel($0).held })
     }
 
     /// The statements of the closure, in the order they are written.

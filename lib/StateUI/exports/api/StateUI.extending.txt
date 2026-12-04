@@ -1375,8 +1375,14 @@ swift.conformance ToolbarGroupContract: StateUI.Contract
 swift.conformance ToolbarGroupContract: StateUI.ElementContract
 swift.conformance ToolbarGroupProperties: StateUI.PropertyContainer
 swift.conformance ToolbarItem: StateUI.Element
+swift.conformance ToolbarLabel: StateUI.BarItemElement
+swift.conformance ToolbarLabel: StateUI.BorderElement
 swift.conformance ToolbarLabel: StateUI.Element
+swift.conformance ToolbarLabel: StateUI.FontElement
+swift.conformance ToolbarLabel: StateUI.PaddingElement
 swift.conformance ToolbarLabel: StateUI.PropertyContainer
+swift.conformance ToolbarLabel: StateUI.StyleTarget
+swift.conformance ToolbarLabel: StateUI.TextColorElement
 swift.conformance ToolbarLabelContract: StateUI.Contract
 swift.conformance ToolbarLabelContract: StateUI.ElementContract
 swift.conformance ToolbarPosition: StateUI.HostRepresentable
@@ -3597,6 +3603,7 @@ swift.type.property ToolbarGroupContract.members: static let members: [any Contr
 swift.type.property ToolbarGroupContract.nodeType: static let nodeType: NodeType
 swift.type.property ToolbarGroupContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ToolbarGroupContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property ToolbarLabel.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ToolbarLabelContract.layer: static let layer: ElementLayer
 swift.type.property ToolbarLabelContract.layer: static var layer: ElementLayer { get }
 swift.type.property ToolbarLabelContract.members: static let members: [any ContractMember]

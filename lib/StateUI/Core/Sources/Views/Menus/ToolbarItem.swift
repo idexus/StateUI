@@ -15,22 +15,35 @@ public protocol ToolbarItem: Element {}
 protocol PlacedToolbarItem: ToolbarItem {
     /// The group it stands in alone.
     var alone: Node { get }
+
+    /// Whether it stands on no bar: it was written with what a bar cannot honor.
+    var refused: Bool { get }
+}
+
+extension PlacedToolbarItem {
+    var refused: Bool { false }
 }
 
 extension ToolbarItem {
-    /// The group of its own the item stands in alone.
-    var standingAlone: Node {
+    /// The group of its own the item stands in alone; none for an item standing on no bar.
+    var standingAlone: [Node] {
+        guard !isRefused else { return [] }
         var group = (self as? any PlacedToolbarItem)?.alone ?? Node(contract: ToolbarGroupContract.self)
         group.write(ToolbarGroupContract.standsAlone, true)
         group.children = [node]
-        return group
+        return [group]
     }
 
-    /// The item as a group holds it: its own placement left out, and said once.
-    var held: Node {
+    /// The item as a group holds it: its own placement left out, and said once; none for an item standing on no
+    /// bar.
+    var held: [Node] {
+        guard !isRefused else { return [] }
         if let placed = self as? any PlacedToolbarItem, !placed.alone.properties.isEmpty {
             complain("A toolbar item in a ToolbarGroup stands where its group does: its placement was left out")
         }
-        return node
+        return [node]
     }
+
+    /// Whether the item stands on no bar.
+    private var isRefused: Bool { (self as? any PlacedToolbarItem)?.refused ?? false }
 }

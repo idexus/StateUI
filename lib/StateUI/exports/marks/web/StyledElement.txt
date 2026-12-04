@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.style: ✅
 Canvas.style: ✅
 Capsule.style: ✅
@@ -37,6 +37,7 @@ TextField.style: ✅
 TimePicker.style: ✅
 ToolbarButton.style: ✅
 ToolbarGroup.style: ✅
+ToolbarLabel.style: ✅
 ToolbarToggle.style: ✅
 WebView.style: ✅
 ZStack.style: ✅

@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.style: ✅
 Canvas.style: ✅
 Capsule.style: ✅
@@ -37,6 +37,7 @@ TextField.style: ✅
 TimePicker.style: ✅
 ToolbarButton.style: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarGroup.style: – The Mac's toolbar draws its items in the Mac's own look.
+ToolbarLabel.style: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarToggle.style: – The Mac's toolbar draws its items in the Mac's own look.
 WebView.style: ✅
 ZStack.style: ✅
