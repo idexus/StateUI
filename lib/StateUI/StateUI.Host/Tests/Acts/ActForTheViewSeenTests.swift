@@ -133,6 +133,31 @@ final class ActForTheViewSeenTests: XCTestCase {
         XCTAssertEqual(page.answers.last, "took")
     }
 
+    /// A field turned to another kind in the breath that focuses it is another element made in its place: it refuses
+    /// the act sent before it, and the next act through the handle reaches it, the search field now.
+    func testAFieldOfAnotherKindRefusesTheActSentBeforeIt() async throws {
+        let page = Page()
+        page.flipsKind = true
+        let (runtime, toolkit) = await open(page)
+        let old = try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
+        XCTAssertEqual(old.type, .textField)
+
+        page.act { page.searching = true }
+        await turn(runtime)
+
+        let new = try XCTUnwrap(runtime.tree.root?.first(id: .named("editor")))
+        XCTAssertEqual(new.type, .searchField, "a search field made in its place")
+        XCTAssertFalse(new === old)
+        XCTAssertEqual(toolkit.reached.count, 0, "the act sent before it reached neither")
+        XCTAssertTrue(toolkit.refused.first?.contains("was made after") == true, "\(toolkit.refused)")
+
+        page.act {}
+        await turn(runtime)
+
+        XCTAssertTrue(toolkit.reached.first === new, "the handle reaches the search field")
+        XCTAssertEqual(page.answers.last, "took")
+    }
+
     /// A view taken away in the breath that focuses it refuses the act, though it is kept on screen as it leaves.
     func testAViewLeavingRefusesTheActSentBeforeIt() async throws {
         let page = Page()
@@ -287,6 +312,8 @@ final class ActForTheViewSeenTests: XCTestCase {
     private final class Page {
         @State var enabled = true
         @State var other = false
+        @State var searching = false
+        var flipsKind = false
         @State var shown = true
         @State var editor = Control<TextField>()
         @State var name = ""
@@ -311,7 +338,9 @@ final class ActForTheViewSeenTests: XCTestCase {
 
         var view: any View {
             VStack {
-                if self.shown {
+                if self.shown, self.flipsKind {
+                    TextField(self.$name).kind(self.searching ? .search : .plain).control(self.editor).id("editor")
+                } else if self.shown {
                     if self.other {
                         Second(name: self.$name, editor: self.editor).id("editor")
                     } else {
