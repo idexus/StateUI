@@ -38,6 +38,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
     /// Whether Sort shows the arrow saying its click opens a menu.
     @State private var sortArrow = true
 
+    /// Whether Sort and the foot's Save each stand in a group of their own rather than alone.
+    @State private var groupOfOne = false
+
     /// Whether the branch declaring the actions is disabled.
     @State private var locked = false
 
@@ -88,6 +91,10 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 switchRow($saveMenuOnLongPress, "Save's menu on a long press", id: "toolbar.saveHeld")
                 switchRow($sortArrow, "Sort's arrow", id: "toolbar.sortArrow")
 
+                SectionTitle("A group of one")
+
+                switchRow($groupOfOne, "Sort and the foot's Save, each in a group", id: "toolbar.groupOfOne")
+
                 SectionTitle("At the page's foot")
 
                 switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
@@ -96,7 +103,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
             // The page's actions, declared where their state lives: they follow
             // it as the body builds - `saved` decides whether Clear can be pressed,
             // `recent` whether Duplicate and Forget last can, `addWords` Add's
-            // words, the four switches where the group stands.
+            // words, the four switches where Save and Add's group stands,
+            // `groupOfOne` whether Sort stands in a group of its own.
             .toolbar {
                 ControlGroup {
                     // Its click its own, its menu apart: from an arrow of its
@@ -127,14 +135,12 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
                 .hidesWithSidebar(hidesWithSidebar)
 
-                // A menu its click opens, an arrow saying so.
-                ToolbarButton("Sort")
-                    .id("sort")
-                    .showsMenuArrow(sortArrow)
-                    .menu {
-                        MenuItem("A to Z").id("sort.up").onClicked { recent.sort() }
-                        MenuItem("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
-                    }
+                // Alone, or the one item of a group its author declared.
+                if groupOfOne {
+                    ControlGroup { sort }
+                } else {
+                    sort
+                }
 
                 // A setting: on and off, its filled star while on.
                 ToolbarToggle("Favorite", isOn: $favorite)
@@ -169,32 +175,20 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     .onClicked { saved = 0 }
             }
             // The bar at the page's foot, by the same rules: words nobody
-            // chooses at its start, an action at its end - its click its own,
-            // its menu apart, a submenu in it - and its overflow.
+            // chooses at its start, an action at its end - alone or in a group
+            // of its own, its click its own, its menu apart, a submenu in it -
+            // and its overflow.
             .toolbar(.bottom) {
                 if atFoot {
                     ToolbarLabel(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
                         .id("foot.files")
                         .placement(at: .start)
 
-                    ToolbarButton("Save")
-                        .id("foot.save")
-                        .onClicked { saved += 1 }
-                        .menu(.split) {
-                            MenuItem("Save a copy")
-                                .id("foot.save.copy")
-                                .onClicked { saved += 1 }
-
-                            Menu("Save as") {
-                                MenuItem("Text")
-                                    .id("foot.save.text")
-                                    .onClicked { saved += 1 }
-
-                                MenuItem("PDF")
-                                    .id("foot.save.pdf")
-                                    .onClicked { saved += 1 }
-                            }
-                        }
+                    if groupOfOne {
+                        ControlGroup { footSave }
+                    } else {
+                        footSave
+                    }
 
                     // In the bar's overflow, its menu a submenu there.
                     ToolbarButton("Export")
@@ -252,6 +246,39 @@ struct ToolbarSample: SampleContent, ExampleContent {
         .spacing(12)
     }
 
+    /// Sort: a menu its click opens, an arrow saying so.
+    private var sort: ToolbarButton {
+        ToolbarButton("Sort")
+            .id("sort")
+            .showsMenuArrow(sortArrow)
+            .menu {
+                MenuItem("A to Z").id("sort.up").onClicked { recent.sort() }
+                MenuItem("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
+            }
+    }
+
+    /// The foot's Save: its click its own, its menu apart, a submenu in it.
+    private var footSave: ToolbarButton {
+        ToolbarButton("Save")
+            .id("foot.save")
+            .onClicked { saved += 1 }
+            .menu(.split) {
+                MenuItem("Save a copy")
+                    .id("foot.save.copy")
+                    .onClicked { saved += 1 }
+
+                Menu("Save as") {
+                    MenuItem("Text")
+                        .id("foot.save.text")
+                        .onClicked { saved += 1 }
+
+                    MenuItem("PDF")
+                        .id("foot.save.pdf")
+                        .onClicked { saved += 1 }
+                }
+            }
+    }
+
     /// A switch and what it says, told apart for scripts by `id`.
     private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
         Switch(words, isOn: value)
@@ -285,6 +312,11 @@ struct ToolbarSample: SampleContent, ExampleContent {
             Text("Sort is a menu its click opens, an arrow saying so where the platform's bar "
                 + "draws one. Save splits: its click saves, and Save a copy opens from its arrow "
                 + "- or, with the switch on, on a long press of the button.")
+                .fontSize(12)
+                .textColor(Palette.subtle)
+
+            Text("A group of one is a `ControlGroup` holding one item. Where the platform draws a group's "
+                + "ground, Sort and the foot's Save stand on it with the switch on, and bare with it off.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
