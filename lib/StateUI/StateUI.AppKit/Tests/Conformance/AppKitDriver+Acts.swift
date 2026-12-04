@@ -230,7 +230,7 @@ extension AppKitDriver {
                let foot = bottomToolbar(of: page)?.controlForTesting("StateUI.action.\(element.mount)") {
                 switch foot {
                 case let button as NSButton: button.performClick(nil)
-                case let combo as NSComboButton: combo.sendAction(combo.action, to: combo.target)
+                case let split as AppKitBarSplit: split.button.performClick(nil)
                 case let item as NSMenuItem: bottomToolbar(of: page)?.chooseForTesting(item)
                 default: throw DriverCannot(.activate, on: element)
                 }

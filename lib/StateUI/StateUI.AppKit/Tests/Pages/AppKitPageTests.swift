@@ -1108,45 +1108,65 @@ final class AppKitPageTests: XCTestCase {
     }
 
     /// A menu on the bar at the page's foot opens as it does on the window's: its click opening it where its button
-    /// has none of its own, a split button's beside it, and one behind More a submenu of the entries it shows there.
+    /// has none of its own, a split button's from an arrow beside it - the button's click its own - and one behind
+    /// More a submenu of the entries it shows there; EVERY CONTROL OF THE FOOT BARE AT REST, its ground under the
+    /// pointer - a setting's on while it is on.
     @MainActor
     func testAMenuOnTheBottomToolbarOpensAsOnTheWindowsBar() throws {
+        let heard = Received<String>()
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
                         ToolbarButton("Sort").menu { MenuItem("A to Z").onClicked {} }
-                        ToolbarButton("Save").onClicked {}.menu(.split) { MenuItem("Save as").onClicked {} }
+                        ToolbarButton("Save").onClicked { heard.values.append("save") }
+                            .menu(.split) { MenuItem("Save as").onClicked {} }
+                        ToolbarToggle("Pin", isOn: State(wrappedValue: true).projectedValue)
                         ToolbarButton("Share").menu { MenuItem("Mail").onClicked {} }.placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
-        let controller = try XCTUnwrap(host.windowsForTesting.first)
-        func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
-            if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
-            return view.subviews.lazy.compactMap(bottomToolbar).first
-        }
-        let foot = try XCTUnwrap(controller.window?.contentView.flatMap(bottomToolbar))
+        let foot = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView.flatMap(Self.bottomToolbar))
         func control(_ title: String) -> NSView? {
             func search(_ view: NSView) -> NSView? {
-                if let button = view as? NSComboButton, button.toolTip == title { return button }
+                if let split = view as? AppKitBarSplit, split.button.toolTip == title { return split }
                 if let button = view as? NSButton, button.toolTip == title { return button }
                 return view.subviews.lazy.compactMap(search).first
             }
             return search(foot)
         }
 
-        let sort = try XCTUnwrap(control("Sort") as? NSComboButton, "a click opening a menu")
-        XCTAssertEqual(sort.style, .unified)
-        XCTAssertEqual(sort.menu.items.map(\.title), ["A to Z"])
-        XCTAssertEqual((control("Save") as? NSComboButton)?.style, .split)
+        let sort = try XCTUnwrap(control("Sort") as? AppKitBarMenuButton, "a click opening a menu")
+        let watch = MenuWatch()
+        defer { watch.stop() }
+        XCTAssertTrue(sort.accessibilityPerformShowMenu())
+        XCTAssertEqual(watch.opened, ["A to Z"], "Sort's menu opened")
+
+        let save = try XCTUnwrap(control("Save") as? AppKitBarSplit, "a button and its arrow apart")
+        save.button.performClick(nil)
+        XCTAssertEqual(heard.values, ["save"], "its click its own")
+        XCTAssertTrue(save.arrow.accessibilityPerformShowMenu())
+        XCTAssertEqual(watch.opened, ["Save as"], "its arrow opens its menu")
+        XCTAssertEqual(save.arrow.accessibilityLabel(), "Save", "the arrow named by its action")
+        XCTAssertEqual(save.arrow.accessibilityRole(), .menuButton, "a menu's button to assistive technology")
+        XCTAssertEqual(sort.accessibilityRole(), .menuButton)
+
+        let pin = try XCTUnwrap(control("Pin") as? NSButton)
+        XCTAssertEqual(pin.state, .on, "a setting on while it is on")
         let share = try XCTUnwrap(foot.overflowMenuForTesting.items.first { $0.title == "Share" })
         XCTAssertEqual(share.submenu?.items.map(\.title), ["Mail"], "behind More, a submenu")
+
+        let buttons = Self.buttons(in: foot)
+        XCTAssertEqual(buttons.count, 5, "Sort, Save and its arrow, Pin, More - every one read")
+        for button in buttons {
+            XCTAssertEqual(button.bezelStyle, .accessoryBarAction, "\(button.toolTip ?? "?") an accessory bar control")
+            XCTAssertTrue(button.showsBorderOnlyWhileMouseInside, "\(button.toolTip ?? "?") bare at rest")
+        }
     }
 
     /// A held menu on the bar at the page's foot is held as on the window's: no arrow and no split, its click its own,
-    /// and assistive technology asking for its menu opens it.
+    /// and assistive technology asking for its menu opens it - bare at rest as its neighbors.
     @MainActor
     func testALongPressMenuOnTheBottomToolbarKeepsItsClickItsOwn() throws {
         let heard = Received<String>()
@@ -1160,20 +1180,11 @@ final class AppKitPageTests: XCTestCase {
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
-        let controller = try XCTUnwrap(host.windowsForTesting.first)
-        func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
-            if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
-            return view.subviews.lazy.compactMap(bottomToolbar).first
-        }
-        let foot = try XCTUnwrap(controller.window?.contentView.flatMap(bottomToolbar))
-        func search(_ view: NSView) -> NSControl? {
-            if let control = view as? NSControl, control.toolTip == "Copy" { return control }
-            return view.subviews.lazy.compactMap(search).first
-        }
-        let found = try XCTUnwrap(search(foot))
-        XCTAssertFalse(found is NSComboButton, "no arrow and no split")
-        let copy = try XCTUnwrap(found as? NSButton)
+        let foot = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView.flatMap(Self.bottomToolbar))
+        let copy = try XCTUnwrap(Self.buttons(in: foot).first { $0.toolTip == "Copy" })
+        XCTAssertFalse(copy is AppKitBarMenuButton || copy.superview is AppKitBarSplit, "no arrow and no split")
         XCTAssertEqual(copy.bezelStyle, NSButton.BezelStyle.accessoryBarAction, "an accessory bar control as its neighbors")
+        XCTAssertTrue(copy.showsBorderOnlyWhileMouseInside, "bare at rest")
         copy.performClick(nil)
         XCTAssertEqual(heard.values, ["copy"], "its click its own")
 
@@ -1181,6 +1192,17 @@ final class AppKitPageTests: XCTestCase {
         defer { watch.stop() }
         XCTAssertTrue(copy.accessibilityPerformShowMenu())
         XCTAssertEqual(watch.opened, ["Copy as"], "its menu opened")
+    }
+
+    /// The bar at the foot under `view`, where it shows anything.
+    private static func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
+        if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
+        return view.subviews.lazy.compactMap(bottomToolbar).first
+    }
+
+    /// The buttons under `view`, in the order they stand.
+    private static func buttons(in view: NSView) -> [NSButton] {
+        (view as? NSButton).map { [$0] } ?? view.subviews.flatMap(buttons(in:))
     }
 
     /// Groups placed behind a bar's More are sections of its menu, a line between two - on the window's bar and on

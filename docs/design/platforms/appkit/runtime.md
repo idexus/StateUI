@@ -185,15 +185,20 @@ page's room - a window, a sheet, a sidebar view's pane - under the page's bottom
 view (`.bottomView`) and on the same ground: both stand over the page in its
 safe area, on the page while nothing passes under them and on the bar's
 edge while rows do. The strip's leading groups stand at its start and the
-rest at its end, each group's controls close together and the groups apart;
-an action or a setting is an `NSButton` of the accessory bar's bezel, small,
-a setting a push-on push-off button; a button holding a menu an
-`NSComboButton` - unified where its click opens the menu, else split, the
-arrow beside it opening it - and one whose menu opens on a long press, which AppKit's
-combo button has no style for, an accessory bar button with no arrow, its
-click its own and its menu opened by a press longer than half a second, the
-same long press a button among views follows (`AppKitMenuPress`), or by
-assistive technology asking for it; behind the overflow a More button pops a menu of
+rest at its end, each group's controls close together and the groups apart.
+Every control there is an `NSButton` of the accessory bar's bezel, small and
+bare at rest - its ground drawn only under the pointer
+(`showsBorderOnlyWhileMouseInside`), a setting's while it is on - as a
+desktop's thin bar stands its buttons: a setting a push-on push-off button; a
+button whose click opens its menu one popping it under itself
+(`AppKitBarMenuButton`), a chevron after its words where it says so; a split
+one a button whose click is its own and beside it a chevron button opening
+the menu (`AppKitBarSplit`), since AppKit's combo button has no form bare at
+rest and a pull-down's arrow shows only under the pointer; and one whose menu
+opens on a long press a button with no arrow, its click its own and its menu
+opened by a press longer than half a second, the same long press a button
+among views follows (`AppKitMenuPress`) - each menu opened too by assistive
+technology asking for it; behind the overflow a More button pops a menu of
 the rest, an action holding a menu a submenu of the entries it shows there,
 as on the window's toolbar (`AppKitToolbarMenu.overflowSubmenu`). Words
 (`ToolbarLabel`) are a small label in the secondary color of words, its

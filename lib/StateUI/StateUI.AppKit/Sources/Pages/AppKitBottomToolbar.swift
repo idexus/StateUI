@@ -86,50 +86,54 @@ final class AppKitBottomToolbar: NSView {
         return stack
     }
 
-    /// The control standing for `action`: words for a label, a button for an action or a setting, AppKit's menu button
-    /// where it holds a menu - its click opening the menu where the button has none of its own, else the arrow beside
-    /// it - and a held menu's button no arrow, as on the window's bar.
+    /// The control standing for `action`: words for a label, a button for an action or a setting - its menu opened by
+    /// its click where it has no click of its own (an arrow after its words where it says so), from an arrow beside it
+    /// where its click is its own, or by a long press with no arrow - each an accessory bar control bare at rest, its
+    /// ground under the pointer, as a desktop's thin bar stands its buttons.
     private func control(_ action: AppKitToolbarAction) -> NSView {
-        let identifier = Self.identifier(action)
         if action.isLabel {
             let label = AppKitBarLabel(action.title, image: action.image)
-            label.identifier = identifier
+            label.identifier = Self.identifier(action)
             return label
         }
-        if let menu = action.menu, menu.opening != .longPress {
-            let menuShown = NSMenu()
-            menuShown.autoenablesItems = false
-            AppKitMenus.items(menu.entries).forEach { item in
-                item.menu?.removeItem(item)
-                menuShown.addItem(item)
-            }
-            let button = NSComboButton(
-                title: action.image == nil ? action.title : "", menu: menuShown, target: self,
-                action: #selector(choose(_:)))
-            button.image = action.image
-            button.style = menu.opening == .click ? .unified : .split
-            button.controlSize = .small
-            button.identifier = identifier
-            button.isEnabled = action.isEnabled
-            button.toolTip = action.title
-            return button
-        }
-        let longPress = action.menu.map { menu in
-            let button = AppKitBarLongPressButton()
-            button.offered.autoenablesItems = false
-            AppKitMenus.items(menu.entries).forEach { item in
-                item.menu?.removeItem(item)
-                button.offered.addItem(item)
+        guard let menu = action.menu else { return dressed(NSButton(), as: action) }
+        switch menu.opening {
+        case .click:
+            let button = dressed(AppKitBarMenuButton(), as: action)
+            offer(menu, in: button.offered)
+            if menu.showsArrow, action.image == nil {
+                button.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
+                button.imagePosition = .imageTrailing
             }
             return button
+        case .longPress:
+            let button = dressed(AppKitBarLongPressButton(), as: action)
+            offer(menu, in: button.offered)
+            return button
+        case .arrow, .none:
+            let split = AppKitBarSplit(button: dressed(NSButton(), as: action))
+            offer(menu, in: split.arrow.offered)
+            split.arrow.image = NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)
+            split.arrow.imagePosition = .imageOnly
+            (split.arrow.bezelStyle, split.arrow.controlSize) = (.accessoryBarAction, .small)
+            split.arrow.showsBorderOnlyWhileMouseInside = true
+            split.arrow.isEnabled = action.isEnabled
+            split.arrow.toolTip = action.title
+            split.arrow.setAccessibilityLabel(action.title)
+            return split
         }
-        let button = longPress ?? NSButton()
+    }
+
+    /// `button` dressed as `action`'s: its words or its picture, its click choosing it, its state where it is a
+    /// setting; an accessory bar control, small, bare at rest.
+    private func dressed<Button: NSButton>(_ button: Button, as action: AppKitToolbarAction) -> Button {
         (button.title, button.target, button.action) = (action.image == nil ? action.title : "", self, #selector(choose(_:)))
         button.image = action.image
         button.imagePosition = action.image == nil ? .noImage : .imageOnly
         button.bezelStyle = .accessoryBarAction
         button.controlSize = .small
-        button.identifier = identifier
+        button.showsBorderOnlyWhileMouseInside = true
+        button.identifier = Self.identifier(action)
         button.isEnabled = action.isEnabled
         button.toolTip = action.title
         button.setAccessibilityLabel(action.title)
@@ -140,6 +144,15 @@ final class AppKitBottomToolbar: NSView {
         return button
     }
 
+    /// The entries `menu` holds, moved into `shown`, whose items enable themselves no more.
+    private func offer(_ menu: AppKitToolbarMenu, in shown: NSMenu) {
+        shown.autoenablesItems = false
+        AppKitMenus.items(menu.entries).forEach { item in
+            item.menu?.removeItem(item)
+            shown.addItem(item)
+        }
+    }
+
     /// The button opening the overflow's menu, named by `words`.
     private func moreButton(words: ChromeWords) -> NSView {
         let button = NSButton(title: "", target: self, action: #selector(openOverflow(_:)))
@@ -147,6 +160,7 @@ final class AppKitBottomToolbar: NSView {
         button.imagePosition = .imageOnly
         button.bezelStyle = .accessoryBarAction
         button.controlSize = .small
+        button.showsBorderOnlyWhileMouseInside = true
         button.toolTip = words.more
         button.identifier = Self.more
         return button
@@ -225,7 +239,8 @@ final class AppKitBottomToolbar: NSView {
     func controlForTesting(_ identifier: String) -> NSUserInterfaceItemIdentification? {
         let controls = (leading.arrangedSubviews + trailing.arrangedSubviews).compactMap { $0 as? NSStackView }
             .flatMap(\.arrangedSubviews)
-        return controls.first { $0.identifier?.rawValue == identifier }
+        return controls.first { ($0 as? AppKitBarSplit)?.button.identifier?.rawValue == identifier }
+            ?? controls.first { $0.identifier?.rawValue == identifier }
             ?? overflowMenu.items.first { $0.identifier?.rawValue == identifier }
     }
 

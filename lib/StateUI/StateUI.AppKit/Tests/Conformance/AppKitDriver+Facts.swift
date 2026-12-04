@@ -28,7 +28,8 @@ extension AppKitDriver {
             if let page = button.enclosing(type: .page),
                let foot = bottomToolbar(of: page)?.controlForTesting(identifier.rawValue) {
                 switch foot {
-                case let combo as NSComboButton: return Self.said(combo.menu.items)
+                case let split as AppKitBarSplit: return Self.said(split.arrow.offered.items)
+                case let clicked as AppKitBarMenuButton: return Self.said(clicked.offered.items)
                 case let held as AppKitBarLongPressButton: return Self.said(held.offered.items)
                 case let item as NSMenuItem: return Self.said(item.submenu?.items ?? [])
                 default: throw DriverCannot("read the menu \(button.type.name) opens: its control at the foot opens none")
