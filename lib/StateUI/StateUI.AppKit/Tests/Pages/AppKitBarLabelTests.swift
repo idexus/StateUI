@@ -6,16 +6,20 @@ import AppKit
 @testable import StateUIAppKit
 import XCTest
 
-/// Words nobody chooses on a bar as AppKit holds them: a small picture before the words, which alone say them.
+/// Words nobody chooses on a bar as AppKit holds them: a glyph before the words, which alone say them.
 @MainActor
 final class AppKitBarLabelTests: XCTestCase {
-    /// A LABEL'S PICTURE IS SMALL WHATEVER ITS IMAGE'S OWN SIZE: two labels whose images differ in size fit alike, as
-    /// tall as a small picture.
-    func testALabelsPictureIsSmallWhateverItsImagesSize() {
+    /// A LABEL'S PICTURE IS A GLYPH WHATEVER ITS IMAGE'S OWN SIZE: two labels whose images differ in size fit alike, as
+    /// tall as a glyph; a wide picture keeps its shape, a glyph tall.
+    func testALabelsPictureIsAGlyphWhateverItsImagesSize() {
         let large = AppKitBarLabel("Saved", image: NSImage(size: NSSize(width: 50, height: 50)))
         let small = AppKitBarLabel("Saved", image: NSImage(size: NSSize(width: 12, height: 12)))
         XCTAssertEqual(large.fittingSize, small.fittingSize, "the image's own size does not reach the bar")
-        XCTAssertLessThanOrEqual(large.fittingSize.height, 16)
+        XCTAssertLessThanOrEqual(large.fittingSize.height, NSImage.glyphHeight)
+
+        let wide = AppKitBarLabel("Saved", image: NSImage(size: NSSize(width: 40, height: 20)))
+        XCTAssertEqual(wide.picture.intrinsicContentSize,
+                       NSSize(width: 2 * NSImage.glyphHeight, height: NSImage.glyphHeight), "its shape kept")
     }
 
     /// ON A PAGE, A LABEL WITH A LARGE PICTURE STANDS INSIDE ITS BAR: at the page's foot within the thin bar, on the
@@ -43,10 +47,10 @@ final class AppKitBarLabelTests: XCTestCase {
         let barLabel = try XCTUnwrap(controller.toolbarForTesting.toolbar.items.lazy
             .compactMap { $0.view as? AppKitBarLabel }.first, "the window bar's label")
         XCTAssertNotNil(barLabel.picture.image, "the picture was found")
-        XCTAssertLessThanOrEqual(barLabel.fittingSize.height, 16)
+        XCTAssertLessThanOrEqual(barLabel.fittingSize.height, NSImage.glyphHeight)
     }
 
-    /// A PLATFORM'S SYMBOL STAYS SHOWN: a label's small picture still draws a symbol whole.
+    /// A PLATFORM'S SYMBOL STAYS SHOWN: a label's glyph still draws a symbol whole.
     func testAPlatformsSymbolStaysShown() {
         let symbol = NSImage(systemSymbolName: "square.and.arrow.up", accessibilityDescription: nil)
         let label = AppKitBarLabel("Shared", image: symbol)
