@@ -36,6 +36,7 @@ extension WebRegistrations {
             search.property(SubmitElementContract.submitLabel) { view, label in
                 view.setSubmitLabel(InputTraits.submitLabel(label, searching: true))
             }
+            search.property(TextFieldElementContract.isPassword) { view, hidden in view.setPassword(hidden ?? false) }
             search.declares(TextInputContract.textChanged)
             search.declares(SubmitElementContract.submitted)
         })

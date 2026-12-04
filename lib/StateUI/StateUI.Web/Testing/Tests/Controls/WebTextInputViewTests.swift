@@ -28,4 +28,21 @@ final class WebTextInputViewTests: XCTestCase {
         XCTAssertEqual(WebPage.style(of: plain.node, "border"), "none", "no frame")
         XCTAssertEqual(WebPage.style(of: own.node, "border"), "", "the page's own")
     }
+
+    /// A field of either kind hides its words as the browser's password input, and is its kind's input again once
+    /// they show: a search field a search field, never a plain one.
+    func testAFieldHidingItsWordsIsItsKindsInputAgainOnceTheyShow() {
+        let plain = WebTextInputView(.field), search = WebTextInputView(.search)
+        defer { plain.release(); search.release() }
+        let types = { [plain, search].map { WebPage.attribute(of: $0.node, "type") } }
+        XCTAssertEqual(types(), ["text", "search"])
+
+        plain.setPassword(true)
+        search.setPassword(true)
+        XCTAssertEqual(types(), ["password", "password"], "hidden")
+
+        plain.setPassword(false)
+        search.setPassword(false)
+        XCTAssertEqual(types(), ["text", "search"], "each its kind's again")
+    }
 }

@@ -77,6 +77,7 @@ gtk Application 2
 TextField 7
 TextFieldElement 2
 uikit TextFieldElement 2
+web TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
