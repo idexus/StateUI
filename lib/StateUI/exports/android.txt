@@ -210,6 +210,7 @@ SearchField
   horizontalTextAlignment
   inputPurpose
   isFontAutoScalingEnabled
+  isPassword
   isReadOnly
   isTextPredictionEnabled
   lineWidth

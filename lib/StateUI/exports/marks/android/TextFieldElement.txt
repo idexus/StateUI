@@ -1,5 +1,5 @@
-# revision 2.1
-SearchField.isPassword: not realized
-SearchField.showsClearButton: not realized
+# revision 2.2
+SearchField.isPassword: ✅
+SearchField.showsClearButton: – Android's text field, which a field of either kind stands as, has no button of its own that empties it.
 TextField.isPassword: ✅
-TextField.showsClearButton: – Android's text field has no button of its own that empties it.
+TextField.showsClearButton: – Android's text field, which a field of either kind stands as, has no button of its own that empties it.

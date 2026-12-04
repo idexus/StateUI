@@ -295,7 +295,7 @@ What a field of one line holds beside its words, whatever its kind: whether it h
 <tbody><tr></tr><tr><td rowspan="2"><code>isPassword</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">WinUI 3: A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps none of these.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>showsClearButton</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center"></td><td align="center">–</td><td align="center"></td></tr>
-<tr><td colspan="9">AppKit: AppKit's text field has no button of its own that empties it.<br>Android Views: Android's text field has no button of its own that empties it.<br>WinUI 3, Web: not realized<br>GTK 4: GTK's entry has no button of its own that empties it.</td></tr></tbody>
+<tr><td colspan="9">AppKit: AppKit's text field has no button of its own that empties it.<br>Android Views: Android's text field, which a field of either kind stands as, has no button of its own that empties it.<br>WinUI 3, Web: not realized<br>GTK 4: GTK's entry has no button of its own that empties it.</td></tr></tbody>
 </table>
 
 ## From [HoverElement](tiers/HoverElement.md)

@@ -32,7 +32,7 @@ extension AndroidRegistrations {
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return search
         }, members: { search in
-            search.applies(inputMembers) { view, values in applyField(view, values) }
+            search.applies(inputMembers, TextFieldElementContract.isPassword) { view, values in applyField(view, values) }
             search.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
             search.applies(outlineMembers) { view, values in applyOutline(view, values) }
             search.declares(TextInputContract.textChanged)
