@@ -115,7 +115,7 @@ SafeAreaSample.swift bece3bb4e49e4063
 SameInputsSample.swift 11581f61c6c4343c
 ScenesSample.swift 2f8ee3dfc6ec275f
 ScrollViewSample.swift 41c2034841df9919
-SearchFieldSample.swift 6f2ebe7d3884ccdb
+SearchFieldSample.swift 992f094aa8f363b2
 SearchSample.swift f6081d928871a281
 SelectableTextSample.swift 3b5cee010707d4ee
 SelectingItemsSample.swift 6cde86103b571fab

@@ -108,6 +108,12 @@ its handlers and its pin go with the old one, and the handle - a
 `Control<TextField>` on either kind - stands on the new one. The kind is said
 by value where the field is written; a style is chosen by it and gives none.
 
+Whether a field hides its words is a state a host may carry past the tree,
+so it is no kind: the field stays the element it is, and which control stands
+while the words are hidden is the hosts' one rule - the secure field over
+either kind, and the kind's own again once they show
+([a field hiding its words](../host/runtime.md#a-field-hiding-its-words)).
+
 ## Where a map opens
 
 Where a map opens belongs in its initializer rather than in an act from

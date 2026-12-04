@@ -52,7 +52,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   is described as keeps its name, `SearchFieldContract`, and so does its page in the control dictionary.
   `SearchField` is gone. Whether a field hides its words and whether it shows the button that empties it are
   `TextFieldElementContract`'s members, which both kinds wear: `TextFieldContract.isPassword` is
-  `TextFieldElementContract.isPassword`, and `.showsClearButton` likewise.
+  `TextFieldElementContract.isPassword`, and `.showsClearButton` likewise. A search field hiding its words hides
+  them on every host - in the platform's secure field on the Mac and Windows, in the search field itself
+  elsewhere - and is the search field again once they show; in the Mac's window toolbar, as a page's title view,
+  it shows them and StateUI says so. Its button that empties it follows the search field's own on the Mac and
+  iOS; Android's field has none, GNOME's and Windows' search fields always show theirs, and on the Web the browser
+  draws its own. A field saying nothing of the button shows what its platform's field shows by itself.
 
 - **The adaptive sidebar is a `SidebarView`.** Write
   `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside

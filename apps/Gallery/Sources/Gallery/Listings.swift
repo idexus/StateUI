@@ -11733,6 +11733,7 @@ enum Listings {
         // Sources/Samples/Text/SearchFieldSample.swift
         @State private var query = ""
         @State private var searched = ""
+        @State private var hidden = false
 
         var body: some View {
             VStack {
@@ -11741,12 +11742,16 @@ enum Listings {
                 DebugInfoLabel()
 
                 // Every keystroke lands on `query`; `.kind(.search)` makes the
-                // field the platform's search field, and `.onSubmitted` hears the
+                // field the platform's search field, `.isPassword($hidden)` hides
+                // its words while the switch says so, and `.onSubmitted` hears the
                 // keyboard's search key.
                 TextField($query)
                     .kind(.search)
+                    .isPassword($hidden)
                     .placeholder("Search the list")
                     .onSubmitted { searched = query }
+
+                Switch("Hidden", isOn: $hidden)
 
                 VStack {
                     ForEach(matches) { item in

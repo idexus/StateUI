@@ -276,6 +276,14 @@ control, so another kind makes the field anew. A handle is a
 `Control<TextField>` on either, `Style<TextField>()` reaches both, and
 `Style<TextField>(kind: .search)` says what a search field changes.
 
+What a field holds of its own - whether it hides its words, whether it shows
+the button that empties it - holds on either kind. A search field hiding its
+words stands as the platform's secure field where the search field hides
+none, and as the search field again once they show; in the Mac's window
+toolbar, as a page's title view, it shows them, and the library says so. Its
+button follows the search field's own on the Mac and iOS; where the platform's
+search field always shows its own or has none, the control dictionary says so.
+
 ```swift
 @State var query = ""
 
@@ -305,9 +313,9 @@ of its own:
 | `isReadOnly` | every field | the text can be selected and copied but not changed, which is not the same as disabled |
 | `isSpellCheckEnabled` | every field | whether the platform marks what it takes to be misspelled |
 | `isTextPredictionEnabled` | every field | whether the platform offers the next word |
-| `isPassword` | `TextField` | what is typed hides behind the platform's secure-entry marks |
+| `isPassword` | `TextField` | what is typed hides behind the platform's secure-entry marks, on a field of either kind |
 | `submitLabel` | `TextField` | the return key's caption - `.done`, `.go`, `.next`, `.search`, `.send`; what the key does is `.onSubmitted`, whatever it says. On a keyboard on the screen, `.done`, the platform's own, `.go` and `.search` take the keyboard down, `.next` hands it on to the next field, and `.send` leaves it up for the next message |
-| `showsClearButton` | `TextField` | whether the native button that empties the field shows, where the platform's field has one; it does unless told otherwise |
+| `showsClearButton` | `TextField` | whether the native button that empties the field shows, where the platform's field has one; a field saying nothing shows what its platform's field shows by itself |
 | `stroke`, `lineWidth`, `shape` | every field | an outline of the application's own and the shape the field's ground and outline follow, in place of the platform's frame - as a button's box; AppKit's search field keeps its own |
 
 ```swift

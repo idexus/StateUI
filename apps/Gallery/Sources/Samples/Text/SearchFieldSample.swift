@@ -5,6 +5,7 @@ struct SearchFieldSample: SampleContent, ExampleContent {
     // listing: SearchFieldSample
     @State private var query = ""
     @State private var searched = ""
+    @State private var hidden = false
     // listing: end
 
     static let id = "searchField"
@@ -19,14 +20,19 @@ struct SearchFieldSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             // Every keystroke lands on `query`; `.kind(.search)` makes the
-            // field the platform's search field, and `.onSubmitted` hears the
+            // field the platform's search field, `.isPassword($hidden)` hides
+            // its words while the switch says so, and `.onSubmitted` hears the
             // keyboard's search key.
             TextField($query)
                 .kind(.search)
+                .isPassword($hidden)
                 .accessibilityIdentifier("searchBar.query")
                 .accessibilityLabel("Search the list")
                 .placeholder("Search the list")
                 .onSubmitted { searched = query }
+
+            Switch("Hidden", isOn: $hidden)
+                .accessibilityIdentifier("searchBar.hidden")
 
             VStack {
                 ForEach(matches) { item in
@@ -57,6 +63,11 @@ struct SearchFieldSample: SampleContent, ExampleContent {
 
             Text("Type something: where the platform draws a clear button, it appears once "
                 + "there is text to clear.")
+                .fontSize(12)
+                .textColor(Palette.subtle)
+
+            Text("Hidden hides the words as a password's, and the search field comes back as you "
+                + "turn it off, the words kept.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

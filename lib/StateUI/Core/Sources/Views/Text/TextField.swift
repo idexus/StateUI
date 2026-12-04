@@ -6,14 +6,15 @@
 public protocol TextFieldProperties: PropertyContainer {}
 
 extension TextFieldProperties {
-    /// Whether what is typed is hidden behind the platform's secure-entry marks.
+    /// Whether what is typed is hidden behind the platform's secure-entry marks, on a field of either kind: a search
+    /// field hiding its words is the search field again once they show.
     public func isPassword(_ value: Bool) -> Modified {
         setValue(TextFieldElementContract.isPassword, value)
     }
 
-    /// Whether the field shows the native button that empties it - while
-    /// there is text and the field has the focus, on platforms whose ordinary
-    /// text field provides one. It does unless told otherwise.
+    /// Whether the field shows the native button that empties it - while there is text and the field has the focus,
+    /// on platforms whose field provides one. A field saying nothing shows what its platform's field shows by itself:
+    /// a search field's button, most often, and a plain field's on some platforms.
     public func showsClearButton(_ value: Bool) -> Modified {
         setValue(TextFieldElementContract.showsClearButton, value)
     }

@@ -59,4 +59,30 @@ final class UIKitSearchFieldViewTests: XCTestCase {
         XCTAssertFalse(search.isSecureTextEntry, "shown again")
         XCTAssertEqual(search.text, "kot")
     }
+
+    /// A PLAIN FIELD SAYING NOTHING OF ITS BUTTON KEEPS THE PLATFORM'S, WHICH IS NONE: UIKit's text field shows no
+    /// button that empties it by itself; told to, it shows one while editing; the word taken back, none again.
+    func testAPlainFieldSayingNothingOfItsButtonKeepsThePlatforms() throws {
+        let says = State<Bool?>(wrappedValue: nil)
+        let host = UIKitRuntime.running {
+            VStack {
+                if let shows = says.wrappedValue {
+                    TextField("tea").showsClearButton(shows).id("field")
+                } else {
+                    TextField("tea").id("field")
+                }
+            }
+        }
+        defer { host.finish() }
+        let field = try XCTUnwrap(host.views(UIKitTextFieldView.self).first)
+        XCTAssertEqual(field.clearButtonMode, .never, "the platform's own")
+
+        says.wrappedValue = true
+        host.settle { field.clearButtonMode == .whileEditing }
+        XCTAssertEqual(field.clearButtonMode, .whileEditing, "told to")
+
+        says.wrappedValue = nil
+        host.settle { field.clearButtonMode == .never }
+        XCTAssertEqual(field.clearButtonMode, .never, "the word taken back")
+    }
 }
