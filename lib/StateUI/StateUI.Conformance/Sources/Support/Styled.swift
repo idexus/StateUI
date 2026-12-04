@@ -40,7 +40,7 @@ enum Styled {
             dimmed(ProgressBar.self)
             dimmed(Rectangle.self)
             dimmed(ScrollView.self)
-            dimmed(TextField.self, as: SearchFieldContract.self)
+            dimmed(SearchField.self)
             dimmed(Slider.self)
             dimmed(Spacer.self)
             dimmed(Surface.self)
@@ -66,14 +66,10 @@ enum Styled {
             Style(StyleKey<Target>(key(Target.nodeType.name))).setValue(BackgroundElementContract.background, Material.color(.steelBlue)))
     }
 
-    /// The style for `Target`, dimming it to half its opacity, under its own element's key - or that of `element`,
-    /// the element of one of its kinds.
-    static func dimmed<Target: StyleTarget>(
-        _ target: Target.Type, as element: (any ElementContract.Type)? = nil
-    ) -> [AnyStyle] {
-        let name = element?.nodeType.name ?? Target.nodeType.name
-        return StyleBuilder.buildExpression(
-            Style(StyleKey<Target>(key(name))).setValue(VisualElementContract.opacity, 0.5))
+    /// The style for `Target`, dimming it to half its opacity.
+    static func dimmed<Target: StyleTarget>(_ target: Target.Type) -> [AnyStyle] {
+        StyleBuilder.buildExpression(
+            Style(StyleKey<Target>(key(Target.nodeType.name))).setValue(VisualElementContract.opacity, 0.5))
     }
 }
 
