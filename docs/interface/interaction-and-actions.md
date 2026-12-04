@@ -485,7 +485,10 @@ struct EditButton: View {
 
 The type parameter is the control's, so a handle offers only what that control can do: `focus()` exists on the
 handle of a control that takes the keyboard - a field, a button, a list - never on a text or a stack. It answers
-`true` when the control took the focus and `false` when it refused; a refusal is an answer, not an error.
+`true` when the control took the focus and `false` when it refused; a refusal is an answer, not an error. The focus
+is put in the control's own window; whether a window standing behind comes to the front with it is the platform's -
+Windows brings it forward, macOS, iPadOS and GNOME leave it where it stands, its field holding the keyboard for when
+the user turns to it.
 
 | A handle on | Offers |
 |---|---|

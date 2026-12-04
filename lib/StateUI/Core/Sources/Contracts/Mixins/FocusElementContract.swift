@@ -9,8 +9,9 @@ public enum FocusElementContract: Tier {
     /// What takes the focus holds the keyboard.
     public static let tiers: [any Tier.Type] = [KeyboardElementContract.self]
 
-    /// Gives the element the keyboard focus, answering whether it took it.
-    public static let focus = ElementAct<Self, Void, Bool>("focus", layer: .native)
+    /// Gives the element the keyboard focus in its own window, answering whether it took it; whether a window
+    /// standing behind comes to the front with it is the platform's.
+    public static let focus = ElementAct<Self, Void, Bool>("focus", layer: .adaptive)
 
     /// The platform moved the focus onto the element, or off it.
     public static let isFocusedChanged = ElementEvent<Self, Bool>("isFocusedChanged", layer: .native)

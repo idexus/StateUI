@@ -5,7 +5,8 @@
 // Design: docs/design/core/acts.md#focus-and-the-keyboard
 
 extension Control where Target: FocusElement {
-    /// Puts the keyboard on this control.
+    /// Puts the keyboard on this control, in its own window. Whether a window standing behind comes to the front
+    /// with it is the platform's: Windows brings it forward, macOS, iPadOS and GNOME leave it where it stands.
     ///
     ///     @State private var email = Control<TextField>()
     ///

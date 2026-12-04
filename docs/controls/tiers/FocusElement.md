@@ -21,6 +21,6 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `focus` | act | `() -> Bool` | native |
+| `focus` | act | `() -> Bool` | adaptive |
 | `isFocusedChanged` | event | `Bool` | native |
 | `unfocus` | act | `() -> Void` | native |
