@@ -285,6 +285,55 @@ final class AppKitSearchFieldViewTests: XCTestCase {
         XCTAssertNotNil(cell.cancelButtonCell, "the word taken back")
     }
 
+    /// THE BUTTON THAT EMPTIES A SEARCH IS DRAWN AS IT IS TOLD: AppKit's own at the search's end while it holds
+    /// words; taken away, nothing is drawn there; given back, drawn again.
+    @MainActor
+    func testTheButtonThatEmptiesASearchIsDrawnAsItIsTold() throws {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 240, height: 50), styleMask: [.titled],
+            backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        defer { window.close() }
+        let search = AppKitSearchWordsField()
+        search.frame = NSRect(x: 10, y: 10, width: 220, height: 30)
+        window.contentView?.addSubview(search)
+        search.apply(
+            text: "tea", writeText: true, placeholder: nil, placeholderColor: nil, foregroundColor: .red,
+            backgroundColor: nil, font: .systemFont(ofSize: 13), horizontalAlignment: nil, enabled: true,
+            readOnly: false, maximumLength: nil, traits: InputTraits(spellChecked: false, predicted: false, purpose: nil),
+            cursorPosition: nil, selectionLength: nil, writeSelection: false)
+        let cell = try XCTUnwrap(search.cell as? NSSearchFieldCell)
+        let place = cell.cancelButtonRect(forBounds: search.bounds).insetBy(dx: 2, dy: 2)
+        XCTAssertGreaterThan(place.width, 4, "where AppKit draws the button")
+        // What is drawn where the button stands, pixel by pixel: whatever the theme, the button's leaving changes it.
+        let drawn = { () throws -> [NSColor?] in
+            let bitmap = try XCTUnwrap(search.bitmapImageRepForCachingDisplay(in: search.bounds))
+            search.cacheDisplay(in: search.bounds, to: bitmap)
+            let scale = CGFloat(bitmap.pixelsWide) / search.bounds.width
+            var pixels: [NSColor?] = []
+            for x in Int(place.minX * scale)..<Int(place.maxX * scale) {
+                for y in Int((search.bounds.height - place.maxY) * scale)..<Int((search.bounds.height - place.minY) * scale) {
+                    pixels.append(bitmap.colorAt(x: x, y: y)?.usingColorSpace(.sRGB))
+                }
+            }
+            return pixels
+        }
+        func differing(_ one: [NSColor?], _ other: [NSColor?]) -> Int {
+            zip(one, other).filter { pair in
+                guard let a = pair.0, let b = pair.1 else { return (pair.0 == nil) != (pair.1 == nil) }
+                return abs(a.redComponent - b.redComponent) + abs(a.greenComponent - b.greenComponent)
+                    + abs(a.blueComponent - b.blueComponent) + abs(a.alphaComponent - b.alphaComponent) > 0.3
+            }.count
+        }
+        let shown = try drawn()
+
+        search.setShowsClearButton(false)
+        let gone = try drawn()
+        XCTAssertGreaterThan(differing(shown, gone), 20, "the button no longer drawn where it stood")
+
+        search.setShowsClearButton(true)
+        XCTAssertLessThan(differing(shown, try drawn()), 5, "drawn again as before")
+    }
+
     /// Pumps until `done` holds: a state written renders on the next pump.
     @MainActor
     private func settle(_ host: AppKitRuntime, until done: () -> Bool) {

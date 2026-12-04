@@ -34,6 +34,29 @@ final class AppKitTitleSearchTests: XCTestCase {
         XCTAssertTrue(field.isHidden, "hidden as its holder is")
     }
 
+    /// THE HANDLE OF A SEARCH IN THE BAR REACHES IT, IN A WINDOW SHOWN: `focus()` puts the keyboard on the search
+    /// field the toolbar holds and answers that it took it, the field's focus heard; `unfocus()` takes it off.
+    func testTheHandleOfASearchInTheBarFocusesItInAWindowShown() throws {
+        Renderer.shared.setApplication(OneWindowApplication(page: { TitleSearch(hiddenFirst: false) }))
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: true)
+        defer { host.finish() }
+        host.startForTesting()
+        let holder = try XCTUnwrap(host.viewForTesting(id: .named("query")) as? AppKitSearchFieldView)
+        let buttons = host.nativeViews(AppKitButtonView.self)
+        let answer = { host.nativeViews(AppKitTextView.self).last?.textForTesting.string }
+        settle(host) { holder.search.window != nil }
+        try XCTSkipIf(holder.search.window == nil, "the toolbar's search field stands in no window here")
+
+        buttons[0].clickForTesting()
+        settle(host) { answer() == "took true" }
+        XCTAssertEqual(answer(), "took true", "the act answered, the focus heard")
+        XCTAssertNotNil(holder.search.currentEditor(), "the bar's search field holds the keyboard")
+
+        buttons[1].clickForTesting()
+        settle(host) { answer() == "released false" }
+        XCTAssertEqual(answer(), "released false")
+    }
+
     /// A SEARCH IN THE BAR HIDDEN FROM ITS FIRST RENDER STILL HEARS ITS TYPING: the toolbar takes the search field,
     /// which stands there showing its words - said - and what the user types in it is heard.
     func testASearchHiddenBeforeTheBarTookItIsHeard() throws {

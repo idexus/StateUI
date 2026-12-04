@@ -211,6 +211,36 @@ final class AppKitAccessibilityTests: XCTestCase {
         XCTAssertEqual(element.label, "Password")
     }
 
+    /// A search field hiding its words keeps its name and identifier on the secure field standing in its place, and
+    /// on the search field again once they show.
+    @MainActor
+    func testASearchFieldKeepsItsWordsAcrossTheSecureFieldStandingForIt() throws {
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        var search = HostPatch(id: .named("search"), type: .searchField)
+        search.properties = [
+            .text: .string(""),
+            .accessibilityIdentifier: .string("search.query"),
+            .accessibilityLabel: .string("Search the list"),
+        ]
+        host.applyForTesting(tree(search))
+
+        var hidden = HostPatch(id: .named("search"), type: .searchField)
+        hidden.properties[.isPassword] = .bool(true)
+        host.applyForTesting(changedTree(hidden))
+        let holder = try XCTUnwrap(host.viewForTesting(id: .named("search")) as? AppKitSearchFieldView)
+        XCTAssertTrue(holder.textField is NSSecureTextField)
+        let secure = try XCTUnwrap(presented("search.query", under: holder), "named while hidden")
+        XCTAssertEqual(secure.label, "Search the list")
+
+        var shown = HostPatch(id: .named("search"), type: .searchField)
+        shown.properties[.isPassword] = .bool(false)
+        host.applyForTesting(changedTree(shown))
+        XCTAssertTrue(holder.textField === holder.search)
+        let again = try XCTUnwrap(presented("search.query", under: holder), "named again")
+        XCTAssertEqual(again.label, "Search the list")
+    }
+
     @MainActor
     func testAHiddenViewIsNoElementAndAnUnhiddenContainerIsOne() throws {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)

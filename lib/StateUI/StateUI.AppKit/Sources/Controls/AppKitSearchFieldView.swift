@@ -140,15 +140,16 @@ final class AppKitSearchFieldView: NSView {
     /// keyboard over. A search field lent to the bar stays there, its words shown, and says so.
     /// Design: docs/design/platforms/appkit/registrations.md#a-search-field
     private func hide(_ hidden: Bool) {
-        guard hidden != (secure != nil) else { return }
+        let secureStands = FieldControl.standing(for: SearchFieldContract.nodeType, hidden: hidden) == .secure
+        guard secureStands != (secure != nil) else { return }
         guard !isLent else {
-            if hidden { sayShownInTheBar() }
+            if secureStands { sayShownInTheBar() }
             return
         }
         let words = textField.stringValue
         let focused = window.map { AppKitFocus.holds(self, $0.firstResponder) } ?? false
         let leaving: NSView = secure ?? search
-        if hidden {
+        if secureStands {
             let made = AppKitTextFieldView()
             made.textCase = search.textCase
             made.onTextChanged = { [weak self, weak made] typed in
