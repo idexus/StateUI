@@ -72,6 +72,8 @@ ContextMenu 4
 winui VisualElement 5
 winui Layout 3
 gtk Layout 3
+gtk TextInput 2
+gtk Application 2
 TextField 7
 SearchField 6
 Polyline 4

@@ -16,6 +16,18 @@ final class GTKDriver: HostDriver {
     let cannot: [String: String] = [:]
     let platformHasNone = GTKDriver.none()
 
+    /// Whether a case waits, once its window is shown, until the desktop makes it active - at most
+    /// `GTKDriver.activityBound` seconds: a family whose cases write the selection or the clipboard.
+    /// Design: docs/design/platforms/gtk/conformance.md#a-cases-window-comes-active-late
+    let awaitsActivity: Bool
+
+    /// The longest a case waits for its window to come active.
+    static let activityBound = 3.0
+
+    init(awaitsActivity: Bool = false) {
+        self.awaitsActivity = awaitsActivity
+    }
+
     /// What GTK holds none of: what StateUI draws on GTK's snapshot, where StateUI's layout places the children,
     /// what StateUI measures, what the host cuts - each proven by its effect in another case - and a clock's format.
     private static func none() -> [String: String] {
@@ -162,9 +174,11 @@ final class GTKDriver: HostDriver {
     ) -> MountedTree {
         written.listen()
         GTKActToolkit.announcedForTesting = []
+        beginCase()
         let runtime = GTKRuntime.running(clock: clock, reducesMotion: reducesMotion, page)
         self.runtime = runtime
         Self.holdFiles(of: runtime)
+        awaitActivity()
         return runtime.runtime.tree
     }
 
@@ -174,11 +188,51 @@ final class GTKDriver: HostDriver {
             GTKTestHost.pump(0.002)
             _ = HostBoundary.runJobs()
         }
+        noteActivity()
     }
 
     func close() {
+        sayActivity()
         runtime?.finish()
         runtime = nil
+    }
+
+    /// When the case's window was shown, and when the desktop first made it active: the shell activates a window
+    /// on its own time, and a selection or a clipboard write made before then is lost.
+    /// Design: docs/design/platforms/gtk/conformance.md#a-cases-window-comes-active-late
+    private var shownAt: gint64 = 0
+    private var activeAt: gint64?
+
+    /// Says how the case before stood, and starts the clock of the next: a case ends where the next begins.
+    func beginCase() {
+        sayActivity()
+        shownAt = g_get_monotonic_time()
+        activeAt = nil
+    }
+
+    private func sayActivity() {
+        guard runtime != nil, awaitsActivity else { return }
+        noteActivity()
+        HostLog(host: host).note(activityLine)
+    }
+
+    /// Notes the window's activity now, and - where the family asks for it - turns GLib's loop until the window is
+    /// active, at most `activityBound` seconds.
+    func awaitActivity() {
+        noteActivity()
+        guard awaitsActivity, activeAt == nil else { return }
+        _ = GTKTestHost.pump(until: { noteActivity(); return activeAt != nil }, within: Self.activityBound)
+    }
+
+    private func noteActivity() {
+        guard activeAt == nil, runtime?.windows.first?.window.isActive == true else { return }
+        activeAt = g_get_monotonic_time()
+    }
+
+    private var activityLine: String {
+        let now = g_get_monotonic_time()
+        return activeAt.map { "driver: the case's window came active \(($0 - shownAt) / 1000) ms after it was shown" }
+            ?? "driver: the case's window was not active in its \((now - shownAt) / 1000) ms"
     }
 
     func turn() {

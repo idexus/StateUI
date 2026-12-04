@@ -15,9 +15,11 @@ import Glibc
 extension GTKDriver {
     func start(clock: DriverClock?, application: @escaping @MainActor () -> any Application) throws -> MountedTree {
         written.listen()
+        beginCase()
         let runtime = GTKRuntime.running(clock: clock, keeping: true, application: application)
         self.runtime = runtime
         Self.holdFiles(of: runtime)
+        awaitActivity()
         return runtime.runtime.tree
     }
 

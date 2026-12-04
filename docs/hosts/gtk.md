@@ -356,6 +356,11 @@ host's facade and its web view's backend are held to their API records last.
 
 The suite runs the conformance families too, one test a family -
 `GTKConformanceTests/testButton` - with the web view's backend registered.
+On Wayland an application owns the selection and the clipboard only while a
+window of its is active: a selection made, or words put on the clipboard,
+before its window first comes active are lost as it does, in a GTK
+application of any kind. So a case of the families writing either - TextInput
+and Application - waits until its window is active, at most three seconds.
 A run holds what it says to `lib/StateUI/exports/`: what the host declares to
 `gtk.txt`, and each family's verdicts to `marks/gtk/<Family>.txt`; a run that
 says otherwise fails. `stateui repo conformance run --host gtk --record` writes them instead
