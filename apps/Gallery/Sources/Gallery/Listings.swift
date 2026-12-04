@@ -12865,6 +12865,9 @@ enum Listings {
 
         /// Where a line shorter than the available space stands along the stack.
         @State private var lines = TextAlignment.start
+
+        /// The folder last opened from either side of the separator.
+        @State private var opened = "nothing"
         static let tags = [
             "One", "Two", "Three", "Four", "Five", "Six",
         ]
@@ -12964,12 +12967,17 @@ enum Listings {
 
                 SectionTitle("Separator")
 
-                // The platform's own line, across its stack.
+                // The platform's own line, across its stack: what stands on
+                // either side of it acts as it would without it.
                 VStack {
-                    Text("Inbox")
+                    Button("Inbox")
+                        .onClicked { opened = "Inbox" }
                     Separator()
-                    Text("Archive")
+                    Button("Archive")
+                        .onClicked { opened = "Archive" }
                 }
+
+                Text("Opened \(opened)")
 
                 HStack {
                     Text("Bold")

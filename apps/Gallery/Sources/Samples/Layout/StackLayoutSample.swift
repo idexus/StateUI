@@ -11,6 +11,9 @@ struct StackLayoutSample: SampleContent, ExampleContent {
 
     /// Where a line shorter than the available space stands along the stack.
     @State private var lines = TextAlignment.start
+
+    /// The folder last opened from either side of the separator.
+    @State private var opened = "nothing"
     static let tags = [
         "One", "Two", "Three", "Four", "Five", "Six",
     ]
@@ -131,13 +134,23 @@ struct StackLayoutSample: SampleContent, ExampleContent {
 
             SectionTitle("Separator")
 
-            // The platform's own line, across its stack.
+            // The platform's own line, across its stack: what stands on
+            // either side of it acts as it would without it.
             VStack {
-                Text("Inbox")
+                Button("Inbox")
+                    .onClicked { opened = "Inbox" }
+                    .accessibilityIdentifier("stackLayout.inbox")
                 Separator()
-                Text("Archive")
+                Button("Archive")
+                    .onClicked { opened = "Archive" }
+                    .accessibilityIdentifier("stackLayout.archive")
             }
             .spacing(8)
+
+            Text("Opened \(opened)")
+                .accessibilityIdentifier("stackLayout.opened")
+                .fontSize(13)
+                .textColor(Palette.subtle)
 
             HStack {
                 Text("Bold")
@@ -171,7 +184,8 @@ struct StackLayoutSample: SampleContent, ExampleContent {
         Text("`.horizontalAlignment` places a child across the room its stack gives it; `.firstBaseline` rests "
             + "words of other sizes on one line. A `Spacer` takes the room its siblings leave; a row short of room "
             + "takes it from its words. A wrapping stack fills rows or columns according to its axis. Each line stands where "
-            + "`.lineAlignment` says; a `Separator` draws the platform's line across its stack.")
+            + "`.lineAlignment` says; a `Separator` draws the platform's line across its stack, "
+            + "between Inbox and Archive, which both open.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }

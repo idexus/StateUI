@@ -129,7 +129,7 @@ SizingSample.swift 57d44e7bb9407782
 SliderSample.swift 33cd84bb7da6ef2e
 SpinnerSample.swift aa8dfb307e3ef91f
 SplitViewSample.swift 164415cb171fe623
-StackLayoutSample.swift 5afc6300dd4e3c8a
+StackLayoutSample.swift 7971c760b7980b2a
 StateClassSample.swift 52406ceca1527b7b
 StateSample.swift 5f1b0502aeb5737a
 StepperSample.swift a1eb96147d1526c6
