@@ -46,6 +46,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
     /// Whether the page shows the bar at its foot.
     @State private var atFoot = true
+
+    /// The words typed for the foot's bar, which shows them as they change.
+    @State private var footWords = "Ready"
     // listing: end
 
     static let id = "toolbar"
@@ -98,6 +101,11 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 SectionTitle("At the page's foot")
 
                 switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
+
+                TextField($footWords)
+                    .accessibilityIdentifier("toolbar.footWords")
+                    .accessibilityLabel("Words on the foot's bar")
+                    .placeholder("Words on the foot's bar")
             }
             .spacing(12)
             // The page's actions, declared where their state lives: they follow
@@ -180,8 +188,15 @@ struct ToolbarSample: SampleContent, ExampleContent {
             // and its overflow.
             .toolbar(.bottom) {
                 if atFoot {
-                    ToolbarLabel(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
+                    // Words nobody chooses: the count, built as `recent`
+                    // changes, and the words typed above, which the bar reads
+                    // from their state - typing builds nothing.
+                    Text(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
                         .id("foot.files")
+                        .placement(at: .start)
+
+                    Text($footWords)
+                        .id("foot.words")
                         .placement(at: .start)
 
                     if groupOfOne {
@@ -344,9 +359,10 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("The bar at the foot is `.toolbar(.bottom)`: a phone's bottom toolbar, a desktop's thin "
-                + "status bar. Its `ToolbarLabel` counts the recent files, and its Save saves as the top one does: "
-                + "a click its own, its arrow a menu holding Save as, a submenu. Export stands in the bar's "
-                + "overflow, its menu a submenu there.")
+                + "status bar. A `Text` there is words nobody chooses: one counts the recent files, the other "
+                + "shows what is typed in the field, read from its state without building the page again. Its "
+                + "Save saves as the top one does: a click its own, its arrow a menu holding Save as, a "
+                + "submenu. Export stands in the bar's overflow, its menu a submenu there.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

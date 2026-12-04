@@ -157,8 +157,8 @@ below it against a different one. An entry standing beside a conditional, and
 each of a list of entries that changes, wants an id. `MenuBarBuilder`, `TextSpanBuilder` and `MapMarkerBuilder`
 collect one type each - a `Menu`, a `TextSpan`, a `MapMarker` - and
 `ToolbarBuilder` a bar's items - a `ToolbarButton`, a `ToolbarToggle`, a
-`ToolbarLabel` - and its `ControlGroup`s, the same way, an array of them
-standing for a loop.
+`Text` or the `ToolbarLabel` a `Text` given a picture or a place is - and its
+`ControlGroup`s, the same way, an array of them standing for a loop.
 
 ## A separator among a menu's entries
 
@@ -178,6 +178,29 @@ A style of `Separator` is about a stack's line and does not reach a menu's,
 which is another node type. A line takes no menu key either: the key by which
 the entries of joined menus replace one another names a command, and a line is
 none (`Differ.prepare`).
+
+## A text on a bar
+
+A `Text` written in a bar's builder is the bar's words, a node of
+`ToolbarLabelContract` built fresh for it (`Text.barLabel`), as a separator in
+a menu is the menu's line. It carries the text's words and who it is - its
+`.id()` - and nothing else: a bar's words are drawn by the platform's bar in
+its own font and color, so a font, a line limit, a handler or a style written
+on the text has nothing to stand on there, and what was left out is said once.
+`saysOnlyWhoItIs(beside:)` weighs the fields the way a menu's line does, the
+words beside.
+
+Words read from a state - `Text($status)` - are read as the differ describes
+the label (`readsWhenDescribed`), the road a bar's toggle takes for its value:
+the label is the state's reader, so a write describes the label alone again
+and the body declaring the bar is not rebuilt. A state the bar cannot read as
+it is described, and a text with no words of its own - `Text()` or spans -
+show nothing on a bar, which is said.
+
+`.icon`, `.placement` and `.hidesWithSidebar` on a `Text` answer a
+`ToolbarLabel`, which only a bar's builder takes: a text so written in a stack
+does not compile. A `Style<Text>` styles a page's texts and reaches no bar's
+words, which are another node type.
 
 ## Scenes and styles
 

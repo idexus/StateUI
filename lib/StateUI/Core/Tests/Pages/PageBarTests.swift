@@ -178,7 +178,7 @@ final class PageBarTests: XCTestCase {
         let page = Text("one")
             .toolbar(.bottom) {
                 ToolbarButton("Share")
-                ToolbarLabel("3 items").id("count")
+                Text("3 items").id("count")
             }
             .toolbar { ToolbarButton("Edit") }
 

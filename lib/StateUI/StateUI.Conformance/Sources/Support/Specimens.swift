@@ -147,7 +147,7 @@
         case "ToolbarLabel":
             return NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 DeclaringPage(beside: others, key: "\(worn)", labels: {
-                    [dressing.wear(ToolbarLabel("Saved")).id(dressing.id)]
+                    [dressing.wear(ToolbarLabel(Text("Saved"))).id(dressing.id)]
                 })
             } destination: { _ in Text("Pushed") }
         case "ToolbarGroup":

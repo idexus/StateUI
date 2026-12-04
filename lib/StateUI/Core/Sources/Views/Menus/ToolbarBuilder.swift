@@ -32,6 +32,16 @@ public enum ToolbarBuilder {
         ToolbarContent(groups: expression.map(\.standingAlone))
     }
 
+    /// Words standing alone: the bar's own, nobody chooses them.
+    public static func buildExpression(_ expression: Text) -> ToolbarContent {
+        ToolbarContent(groups: [ToolbarLabel(expression).standingAlone])
+    }
+
+    /// Words, each standing alone.
+    public static func buildExpression(_ expression: [Text]) -> ToolbarContent {
+        ToolbarContent(groups: expression.map { ToolbarLabel($0).standingAlone })
+    }
+
     /// A group.
     public static func buildExpression(_ expression: ControlGroup) -> ToolbarContent {
         ToolbarContent(groups: [expression.node])
@@ -80,6 +90,16 @@ public enum ControlGroupBuilder {
     /// Several, from something that already produced a list.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ControlGroupContent {
         ControlGroupContent(items: expression.map(\.held))
+    }
+
+    /// Words in the group: the bar's own, nobody chooses them.
+    public static func buildExpression(_ expression: Text) -> ControlGroupContent {
+        ControlGroupContent(items: [ToolbarLabel(expression).held])
+    }
+
+    /// Words, several, from something that already produced a list.
+    public static func buildExpression(_ expression: [Text]) -> ControlGroupContent {
+        ControlGroupContent(items: expression.map { ToolbarLabel($0).held })
     }
 
     /// The statements of the closure, in the order they are written.

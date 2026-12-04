@@ -151,6 +151,15 @@ final class ElementReadsTests: XCTestCase {
                               write: { on.wrappedValue = true })
     }
 
+    func testATextOnABarReadsItsWords() {
+        let caption = State(wrappedValue: "Draft")
+        assertTheElementReads("Text on a bar", type: "ToolbarLabel", prop: TextElementContract.text.token, becomes: .string("Saved"),
+                              root: { Handing(builds: $0) {
+                                  AnyView(Text("page").toolbar(.bottom) { Text(caption.projectedValue).id("caption") })
+                              } },
+                              write: { caption.wrappedValue = "Saved" })
+    }
+
     func testAStackReadsItsPath() {
         let path = State(wrappedValue: [Int]())
         assertTheParentStands("NavigationStack", root: { Stack(builds: $0, path: path.projectedValue) },

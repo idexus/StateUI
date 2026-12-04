@@ -21,7 +21,7 @@
                 s.start {
                     Self.page(beside: [Button("Add").onClicked { count.wrappedValue += 1 }.id("add")],
                               key: "\(count.wrappedValue)") {
-                        [ToolbarLabel("\(count.wrappedValue) items").id("count")]
+                        [ToolbarLabel(Text("\(count.wrappedValue) items").id("count"))]
                     }
                 }
                 let words = { try s.held(TextElementContract.text, on: s.element("count")) }
@@ -38,8 +38,8 @@
                 s.start {
                     Self.page {
                         [
-                            ToolbarLabel("Saved").placement(at: .overflow).id("saved"),
-                            ToolbarLabel("Synced").placement(at: .overflow).id("synced"),
+                            Text("Saved").placement(at: .overflow).id("saved"),
+                            Text("Synced").placement(at: .overflow).id("synced"),
                         ]
                     }
                 }

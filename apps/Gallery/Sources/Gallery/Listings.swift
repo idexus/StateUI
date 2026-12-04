@@ -14662,6 +14662,9 @@ enum Listings {
         /// Whether the page shows the bar at its foot.
         @State private var atFoot = true
 
+        /// The words typed for the foot's bar, which shows them as they change.
+        @State private var footWords = "Ready"
+
         var body: some View {
             VStack {
                 VStack {
@@ -14700,6 +14703,9 @@ enum Listings {
                     SectionTitle("At the page's foot")
 
                     switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
+
+                    TextField($footWords)
+                        .placeholder("Words on the foot's bar")
                 }
                 // The page's actions, declared where their state lives: they follow
                 // it as the body builds - `saved` decides whether Clear can be pressed,
@@ -14781,8 +14787,15 @@ enum Listings {
                 // and its overflow.
                 .toolbar(.bottom) {
                     if atFoot {
-                        ToolbarLabel(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
+                        // Words nobody chooses: the count, built as `recent`
+                        // changes, and the words typed above, which the bar reads
+                        // from their state - typing builds nothing.
+                        Text(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
                             .id("foot.files")
+                            .placement(at: .start)
+
+                        Text($footWords)
+                            .id("foot.words")
                             .placement(at: .start)
 
                         if groupOfOne {

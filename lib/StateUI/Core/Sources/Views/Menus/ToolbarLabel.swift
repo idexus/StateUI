@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Words on its page's bar that nobody chooses - most often on the bar at
-/// the page's foot, a desktop's thin status bar or a phone's bottom toolbar.
+/// Words on its page's bar that nobody chooses, as a `Text` on a bar is - most often on the bar at the page's foot, a
+/// desktop's thin status bar or a phone's bottom toolbar. A `Text` given a picture or a place on a bar is one.
 ///
 ///     struct InboxPage: View {
 ///         let unread: Int
@@ -10,7 +10,7 @@
 ///         var body: some View {
 ///             VStack { … }
 ///                 .toolbar(.bottom) {
-///                     ToolbarLabel("\(unread) unread")
+///                     Text("\(unread) unread").placement(at: .start)
 ///                 }
 ///         }
 ///     }
@@ -24,10 +24,9 @@ public struct ToolbarLabel: PlacedToolbarItem, PropertyContainer {
     /// The group it stands in alone, which its placement is written on.
     var alone = Node(contract: ToolbarGroupContract.self)
 
-    /// An item showing `text`.
-    public init(_ text: String) {
-        node = Node(contract: ToolbarLabelContract.self)
-        node.write(TextElementContract.text, text)
+    /// The label `text` is on a bar: its words and who it is.
+    @_spi(Host) public init(_ text: Text) {
+        node = text.barLabel
     }
 
     /// The picture before its words, resolved from the application's image

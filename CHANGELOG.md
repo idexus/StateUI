@@ -43,6 +43,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   described as keeps its name, `MenuSeparatorContract`, and so does its page in the control dictionary.
   `MenuSeparator` is gone.
 
+- **Words on a bar are a `Text`.** `ToolbarLabel("3 items")` is `Text("3 items")`, written in `.toolbar { }`
+  or a `ControlGroup` as before. `.icon(_:)`, `.placement(_:at:order:)` and `.hidesWithSidebar(_:)` on a `Text`
+  answer a `ToolbarLabel`, which only a bar takes; it keeps `.id(_:)` and those three, and has no initializer of
+  its own. A bar's `Text` is its words and its `.id(_:)`: anything else written on it - a font, a line limit, a
+  handler, a style key - is left out, which StateUI says once, and a style of `Text` reaches no bar. `Text($status)`
+  on a bar is read from its state as the bar is described: a write changes the bar's words without building the
+  page again. The element words on a bar are described as keeps its name, `ToolbarLabelContract`, and so does its
+  page in the control dictionary.
+
 - **A search field is a `TextField` of the search kind.** `SearchField($query)` is
   `TextField($query).kind(.search)`: the platform's search field as before, in a page's content and as its
   `titleView`. A field saying no kind is `.plain`. Each kind is another native control, so another kind under one

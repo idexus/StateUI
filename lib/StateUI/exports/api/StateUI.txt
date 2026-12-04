@@ -1948,7 +1948,6 @@ swift.init TimeZoneName.init(_:): init(_ identifier: String)
 swift.init TimeZoneName.init(stringLiteral:): init(stringLiteral value: String)
 swift.init ToolbarButton.init(): @MainActor init()
 swift.init ToolbarButton.init(_:): @MainActor init(_ text: String)
-swift.init ToolbarLabel.init(_:): @MainActor init(_ text: String)
 swift.init ToolbarToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Binding<Bool>)
 swift.init ToolbarToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Bool)
 swift.init Transition.init(enter:exit:): init(enter: TransitionEffect, exit: TransitionEffect)
@@ -11195,8 +11194,10 @@ swift.method Text.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Bi
 swift.method Text.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Text.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Text.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method Text.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel
 swift.method Text.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Text.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
+swift.method Text.icon(_:): @MainActor func icon(_ value: ImageSource) -> ToolbarLabel
 swift.method Text.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
 swift.method Text.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
 swift.method Text.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
@@ -11327,6 +11328,7 @@ swift.method Text.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<Stri
 swift.method Text.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
 swift.method Text.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Text.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method Text.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel
 swift.method Text.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Text.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Text.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
@@ -13624,6 +13626,8 @@ swift.type.method Complaints.route(to:): static func route(to hear: (@Sendable (
 swift.type.method ControlGroupBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: ControlGroupContent...) -> ControlGroupContent
 swift.type.method ControlGroupBuilder.buildEither(first:): @MainActor static func buildEither(first component: ControlGroupContent) -> ControlGroupContent
 swift.type.method ControlGroupBuilder.buildEither(second:): @MainActor static func buildEither(second component: ControlGroupContent) -> ControlGroupContent
+swift.type.method ControlGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ControlGroupContent
+swift.type.method ControlGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ControlGroupContent
 swift.type.method ControlGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ControlGroupContent
 swift.type.method ControlGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: some ToolbarItem) -> ControlGroupContent
 swift.type.method ControlGroupBuilder.buildOptional(_:): @MainActor static func buildOptional(_ component: ControlGroupContent?) -> ControlGroupContent
@@ -13741,7 +13745,9 @@ swift.type.method ToolbarBuilder.buildBlock(_:): @MainActor static func buildBlo
 swift.type.method ToolbarBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ControlGroup) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [ControlGroup]) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: some ToolbarItem) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildOptional(_:): @MainActor static func buildOptional(_ component: ToolbarContent?) -> ToolbarContent

@@ -13,7 +13,7 @@
             MemberCases.holds(IconElementContract.icon, on: "Button", "test_dot.png", then: "test_wide.png",
                           with: [Write(TextElementContract.text, "Go")]),
             ConformanceCase("ToolbarLabel.aLabelShowsItsPicture", proves: [VerdictSubject(IconElementContract.icon, on: ToolbarLabelContract.self)]) { s in
-                s.start { ToolbarLabelFamily.page { [ToolbarLabel("Saved").icon("test_dot.png").id("saved")] } }
+                s.start { ToolbarLabelFamily.page { [Text("Saved").icon("test_dot.png").id("saved")] } }
 
                 try s.settle { try s.held(IconElementContract.icon, on: s.element("saved")) == "test_dot.png" }
                 s.expect(try s.held(IconElementContract.icon, on: s.element("saved")), "test_dot.png")

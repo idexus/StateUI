@@ -683,7 +683,7 @@ private struct FullBarStack: View {
                     ToolbarButton("Clear").onClicked {}.placement(at: .overflow)
                 }
                 .toolbar(.bottom) {
-                    ToolbarLabel("No recent files").placement(at: .start)
+                    Text("No recent files").placement(at: .start)
                     ToolbarButton("Save").onClicked {}
                 }
                 .menuBar {

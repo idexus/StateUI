@@ -9,7 +9,7 @@ Words on the page's bar that nobody chooses - how many items, what was last save
 
 Text("Inbox")
     .toolbar(.bottom) {
-        ToolbarLabel("\(unread) unread")
+        Text("\(unread) unread")
             .icon("envelope.png")
     }
 ```

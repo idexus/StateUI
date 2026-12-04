@@ -564,8 +564,9 @@ there that declares none of its own; the innermost declaration wins.
 
 A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each `ToolbarItem` - a `ToolbarButton`, a
-`ToolbarToggle` or a `ToolbarLabel`, words standing where an action would -
-stands alone or in a `ControlGroup`; a `ToolbarBuilder`
+`ToolbarToggle` or a `Text`, words standing where an action would, which is a
+`ToolbarLabel` once given a picture or a place - stands alone or in a
+`ControlGroup`; a `ToolbarBuilder`
 collects the bar's `ToolbarContent`, and a `ControlGroupBuilder` a group's
 `ControlGroupContent`, items only, so a group holds no group:
 
@@ -726,20 +727,28 @@ VStack { … }
 `.toolbar(.bottom) { }` stands its items on a bar at the page's foot - a
 phone's bottom toolbar, a desktop's thin status bar - by the same rules:
 groups, positions, order and the overflow. Words nobody chooses are a
-`ToolbarLabel`, on either bar, its picture before them; behind the overflow
-it is an entry nobody can choose. A page's bottom view (`.bottomView`) stands
+`Text`, on either bar; behind the overflow it is an entry nobody can choose.
+Given a picture before its words (`.icon`), a place (`.placement`) or
+`.hidesWithSidebar`, it is a `ToolbarLabel`, which only a bar takes. A bar
+draws its words in its own font and color, so a bar's `Text` is its words and
+its id alone: anything else written on it is left out, and the library says
+so. Words from a state, `Text($status)`, are read from it as the bar is
+described, so a write changes the bar's words without building the page
+again. A page's bottom view (`.bottomView`) stands
 above it, both in the safe area. On iOS the bar is its navigation
 controller's toolbar, so a page shows it inside a `NavigationStack`, as it
 shows its top bar.
 
 ```swift
 @State private var unread = 3
+@State private var status = "Synced"
 func compose() {}
 
 VStack { … }
     .toolbar(.bottom) {
-        ToolbarLabel("\(unread) unread")
+        Text("\(unread) unread")
             .placement(at: .start)
+        Text($status)
         ToolbarButton("Compose")
             .onClicked { compose() }
     }

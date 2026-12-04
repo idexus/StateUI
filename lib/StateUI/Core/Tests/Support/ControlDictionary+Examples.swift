@@ -289,7 +289,7 @@ extension ControlDictionary {
 
             Text("Inbox")
                 .toolbar(.bottom) {
-                    ToolbarLabel("\(unread) unread")
+                    Text("\(unread) unread")
                         .icon("envelope.png")
                 }
             """#),
