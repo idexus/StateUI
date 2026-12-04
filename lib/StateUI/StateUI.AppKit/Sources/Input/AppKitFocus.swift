@@ -8,10 +8,11 @@ import AppKit
 /// Design: docs/design/platforms/appkit/input.md#focus
 @MainActor
 enum AppKitFocus {
-    /// The view standing for `view` where the keyboard goes: the search field a window toolbar holds for a search
-    /// field lent to the bar, else `view` itself.
+    /// The view standing for `view` where the keyboard goes: a search field's field standing now - the one a window
+    /// toolbar holds, the secure field while its words are hidden, or the search field - else `view` itself.
     static func standing(for view: NSView) -> NSView {
-        (view as? AppKitSearchFieldView)?.lentField ?? view
+        guard let search = view as? AppKitSearchFieldView else { return view }
+        return search.lentField ?? search.textField
     }
 
     /// The view inside `view` that takes the keyboard: itself, or the first one within it that does.

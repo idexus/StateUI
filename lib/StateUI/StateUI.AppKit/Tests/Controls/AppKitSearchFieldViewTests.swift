@@ -250,6 +250,37 @@ final class AppKitSearchFieldViewTests: XCTestCase {
         XCTAssertFalse(search.isHidden)
     }
 
+    /// A HIDDEN SEARCH TAKES THE KEYBOARD IN ITS SECURE FIELD: the handle's focus while the words are hidden reaches
+    /// the secure field standing, not the search field hidden beside it, and what is typed there is heard; the focus
+    /// heard once as it comes, and nothing as the words hide and show around it.
+    @MainActor
+    func testAHiddenSearchTakesTheKeyboardInItsSecureField() throws {
+        let hidden = State(wrappedValue: false)
+        let heard = Received<String>()
+        let host = AppKitRuntime.running { HiddenSearch(hidden: hidden, heard: heard) }
+        defer { host.finish() }
+        let holder = try XCTUnwrap(host.nativeViews(AppKitSearchFieldView.self).first)
+        let focus = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
+
+        hidden.wrappedValue = true
+        settle(host) { holder.textField is NSSecureTextField }
+        focus.clickForTesting()
+        settle(host) { heard.values.contains("took") }
+        XCTAssertEqual(heard.values, ["focused true", "took"], "the act answered, the focus heard once")
+        XCTAssertNotNil(holder.textField.currentEditor(), "the secure field holds the keyboard")
+        XCTAssertNil(holder.search.currentEditor(), "not the search field hidden beside it")
+
+        (holder.textField.superview as? AppKitTextFieldView)?.typeForTesting("kot")
+        settle(host) { heard.values.contains("typed kot") }
+        XCTAssertEqual(heard.values.last, "typed kot", "what is typed there is heard")
+
+        hidden.wrappedValue = false
+        settle(host) { holder.textField === holder.search }
+        settle(host) { false }
+        XCTAssertEqual(heard.values.filter { $0.hasPrefix("focused") }, ["focused true"], "the swap heard by nobody")
+        XCTAssertNotNil(holder.search.currentEditor(), "the keyboard carried back")
+    }
+
     /// A FIELD THAT LEFT REPORTS NOTHING: the search field set aside, and the secure field let go after it, say no
     /// edit and no submission however they are called.
     @MainActor
@@ -367,6 +398,26 @@ final class AppKitSearchFieldViewTests: XCTestCase {
             guard !done() else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
             host.runtime.pump.turn()
+        }
+    }
+}
+
+/// A search field hidden by a state, a button focusing it through its handle, and what the page heard: the focus,
+/// the act's answer and the words typed.
+private struct HiddenSearch: View {
+    let hidden: State<Bool>
+    let heard: Received<String>
+    @State private var search = Control<TextField>()
+
+    var body: some View {
+        VStack {
+            Button("Focus").onClicked(policy: .ignoreWhileRunning) {
+                if try await search.focus() { heard.values.append("took") }
+            }
+            TextField("").kind(.search).isPassword(hidden.projectedValue)
+                .onEvent(FocusElementContract.isFocusedChanged) { heard.values.append("focused \($0)") }
+                .onTextChanged { heard.values.append("typed \($0)") }
+                .control(search)
         }
     }
 }
