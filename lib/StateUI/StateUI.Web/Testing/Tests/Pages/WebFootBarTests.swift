@@ -14,13 +14,14 @@ final class WebFootBarTests: XCTestCase {
         WebTestLoop.started
     }
 
-    /// What the foot's buttons and groups draw at rest: their fills and their edges' shadows; nothing until they stand.
+    /// What the foot's buttons and groups draw at rest: their fills, their edges' shadows and their outlines; nothing until
+    /// they stand.
     static let grounds = """
         (() => {
           const drawn = (bar) => [...document.querySelectorAll(bar + ' :is(button, .stateui-bar-group)')]
             .filter((e) => e.getBoundingClientRect().width > 0 && !e.closest('[hidden]'))
-            .map((e) => { const s = getComputedStyle(e); return s.backgroundColor + '/' + s.boxShadow; });
-          const bare = (all) => all.every((d) => d === 'rgba(0, 0, 0, 0)/none');
+            .map((e) => { const s = getComputedStyle(e); return s.backgroundColor + '/' + s.boxShadow + '/' + s.borderTopWidth; });
+          const bare = (all) => all.every((d) => d === 'rgba(0, 0, 0, 0)/none/0px');
           const foot = drawn('.stateui-bottom-toolbar');
           return foot.length < 3 ? '' : 'foot ' + (bare(foot) ? 'bare' : 'drawn');
         })()
