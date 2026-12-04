@@ -194,7 +194,7 @@ extension AndroidDriver {
     }
 
     /// The bar's entries as Android lays them out (`TestMenus.laidOut`), in its menu's order.
-    private static func laidOut(_ bar: AndroidBarView) -> [(id: Int32, group: Int32, onBar: Bool, words: Bool, enabled: Bool)] {
+    static func laidOut(_ bar: AndroidBarView) -> [(id: Int32, group: Int32, onBar: Bool, words: Bool, enabled: Bool)] {
         let menu = menu(of: bar)
         let said = withExtendedLifetime(menu) {
             Java.frame {
@@ -245,6 +245,7 @@ extension AndroidDriver {
     private static let laidOutBar = Java.staticMethod(
         testMenus, "laidOut", "(Landroid/view/ViewGroup;Landroid/view/Menu;)Ljava/lang/String;")
     private static let chooseById = Java.staticMethod(testMenus, "choose", "(Landroid/view/Menu;I)Z")
+    static let dimsAPicture = Java.staticMethod(testMenus, "dimsAPicture", "(Landroid/view/ViewGroup;)Z")
     private static let showsPicture = Java.staticMethod(
         testMenus, "shows", "(Landroid/view/Menu;ILandroid/graphics/Bitmap;)Z")
     private static let heldById = Java.staticMethod(

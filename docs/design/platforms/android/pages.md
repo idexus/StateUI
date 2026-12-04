@@ -103,7 +103,12 @@ the two above the system's bars; the line along their top shows while rows
 go on past them. Words on a bar (`ToolbarLabel`), on either bar, are an item
 of the bar's menu holding a label as its action view - its title in the
 theme's secondary color of words, its picture before it - which nobody
-chooses; behind the overflow they are an item nobody can choose.
+chooses; behind the overflow they are an item nobody can choose. Every item
+of a bar stands there where room allows, so Android moves words declared on
+the bar behind its overflow where it has no room for them: the item is no
+choice wherever it stands (`StateUIMenus`), while whether it is drawn dimmed
+stays its own - on the bar its picture is drawn whole
+(`AndroidBarLabelTests`).
 
 ## A sidebar view
 

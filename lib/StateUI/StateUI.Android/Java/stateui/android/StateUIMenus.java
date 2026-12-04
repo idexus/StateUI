@@ -79,7 +79,9 @@ final class StateUIMenus {
                     Bitmap picture = pictures == null ? null : pictures[text];
                     text++;
                     showPicture(context, added, picture, entry, error, dimmed, bar);
-                    added.setEnabled((entry & DISABLED) == 0);
+                    // Words nobody chooses are no choice wherever Android stands them - behind the overflow too, where
+                    // it moves them for want of room; whether they are drawn dimmed is the entry's own.
+                    added.setEnabled((entry & DISABLED) == 0 && (entry & LABEL) == 0);
                     if ((entry & CHECKABLE) != 0) {
                         added.setCheckable(true);
                         added.setChecked((entry & CHECKED) != 0);

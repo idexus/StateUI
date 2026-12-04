@@ -290,6 +290,7 @@ public final class TestMenus {
     /**
      * The bar's entries as it lays them out, a line each in its menu's order: its id, its group, whether it stands
      * on the bar as an action, whether its words show there, and whether it can be chosen - numbers, spaces between.
+     * An item standing on the bar as a view of its own - words nobody chooses - is as that view stands there.
      */
     public static String laidOut(ViewGroup bar, Menu menu) {
         List<TextView> actions = new ArrayList<>();
@@ -309,11 +310,26 @@ public final class TestMenus {
             for (TextView each : actions) {
                 if (each.getId() == item.getItemId()) action = each;
             }
+            boolean enabled = action != null && item.getActionView() == action ? action.isEnabled() : item.isEnabled();
             lines.append(item.getItemId()).append(' ').append(item.getGroupId()).append(' ')
                     .append(action != null ? 1 : 0).append(' ').append(action != null && action.getText().length() > 0 ? 1 : 0)
-                    .append(' ').append(item.isEnabled() ? 1 : 0).append('\n');
+                    .append(' ').append(enabled ? 1 : 0).append('\n');
         }
         return lines.toString();
+    }
+
+    /** Whether a view standing on the bar draws the picture before its words dimmed - less than whole. */
+    public static boolean dimsAPicture(ViewGroup bar) {
+        for (int index = 0; index < bar.getChildCount(); index++) {
+            if (!(bar.getChildAt(index) instanceof ActionMenuView)) continue;
+            ActionMenuView row = (ActionMenuView) bar.getChildAt(index);
+            for (int place = 0; place < row.getChildCount(); place++) {
+                if (!(row.getChildAt(place) instanceof TextView)) continue;
+                Drawable picture = ((TextView) row.getChildAt(place)).getCompoundDrawablesRelative()[0];
+                if (picture != null && picture.getAlpha() < 255) return true;
+            }
+        }
+        return false;
     }
 
     /** The color `picture` draws at its middle. */

@@ -185,7 +185,8 @@ extension AndroidElement {
             action.onBar = onBar.contains { $0 === item }
             action.withText = action.onBar && item.showsActionWords
             action.group = groups.firstIndex { $0.contains { $0 === item } } ?? groups.count
-            // Words nobody chooses: a label on the bar, an entry nobody can choose behind its overflow.
+            // Words nobody chooses: a label on the bar, drawn whole; behind its overflow an entry drawn dimmed. The
+            // menu makes a label no choice wherever Android stands it (`StateUIMenus`).
             if item.type == .toolbarLabel { (action.isLabel, action.isEnabled) = (true, action.onBar) }
             // A bar's button holding a menu: on the bar, its menu where its click opens it, else its action there and
             // its menu behind the overflow; behind the overflow, a submenu of what it offers there.
