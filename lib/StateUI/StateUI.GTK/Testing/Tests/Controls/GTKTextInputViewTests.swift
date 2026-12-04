@@ -339,8 +339,8 @@ final class GTKTextInputViewTests: XCTestCase {
 
 
     /// An outline nought wide is none at all, the theme's border neither; a field nothing outlines keeps the theme's.
-    func testAnOutlineNoughtWideTakesTheThemesBorderAway() throws {
-        try onUIThread {
+    func testAnOutlineNoughtWideTakesTheThemesBorderAway() {
+        onUIThread {
             let words = State(wrappedValue: "")
             let host = GTKRuntime.running {
                 VStack {
