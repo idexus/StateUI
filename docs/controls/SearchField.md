@@ -2,13 +2,12 @@
 
 # SearchField
 
-A text field for what to search for, shown as the platform's search field: a `TextField` of the search kind.
+A text field for what to search for, shown as the platform's search field.
 
 ```swift
 @State var query = ""
 
-TextField($query)
-    .kind(.search)
+SearchField($query)
     .placeholder("Search notes")
     .onSubmitted {
         if query.isEmpty { query = "All notes" }
@@ -36,13 +35,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (115)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>63 ✅ · 6 ☑️ · 37 ✓ · 6 –</td><td><code>NSSearchField</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>71 ✅ · 3 ☑️ · 39 ✓ · 2 –</td><td><code>UISearchTextField</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>92 ✅ · 6 ☑️ · 12 ✓ · 3 –</td><td>one-line <code>EditText</code> with a search key</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>70 ✅ · 8 ☑️ · 28 ✓ · 9 –</td><td><code>AutoSuggestBox</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>73 ✅ · 6 ☑️ · 28 ✓ · 8 –</td><td><code>GtkSearchEntry</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>88 ✅ · 2 ☑️ · 21 ✓ · 3 –</td><td><code>&lt;input type=search&gt;</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (114)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>63 ✅ · 5 ☑️ · 37 ✓ · 6 –</td><td><code>NSSearchField</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>70 ✅ · 3 ☑️ · 39 ✓ · 2 –</td><td><code>UISearchTextField</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>91 ✅ · 6 ☑️ · 12 ✓ · 3 –</td><td>one-line <code>EditText</code> with a search key</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>70 ✅ · 7 ☑️ · 28 ✓ · 9 –</td><td><code>AutoSuggestBox</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>72 ✅ · 6 ☑️ · 28 ✓ · 8 –</td><td><code>GtkSearchEntry</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>87 ✅ · 2 ☑️ · 21 ✓ · 3 –</td><td><code>&lt;input type=search&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Text/SearchFieldContract.swift`.
@@ -289,12 +288,10 @@ What a field the user submits holds and reports: the word its key shows, and the
 
 ## From [TextFieldElement](tiers/TextFieldElement.md)
 
-What a field of one line holds beside its words, whatever its kind: whether it hides them, and the button that empties it.
+What a field of one line holds beside its words, a text field and a search field alike: the button that empties it.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>isPassword</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: In the window's toolbar, as a page's title view, a search field shows its words: the toolbar's search item holds AppKit's search field, which hides none. Elsewhere it hides them in AppKit's secure field, with no magnifier or button that empties it.<br>WinUI 3: A PasswordBox has no read-only state, alignment, case, caret or selection, and no search glyph: a search field hiding its words keeps none of these.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>showsClearButton</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">–</td><td align="center">–</td><td align="center"></td></tr>
 <tr><td colspan="9">Android Views: Android's text field, which a field of either kind stands as, has no button of its own that empties it.<br>WinUI 3: WinUI's search box shows its own button that empties it while it holds words, and no property of it takes the button away.<br>GTK 4: GTK's search entry shows its own button that empties it while it holds words, and no property of it takes the button away.<br>Web: not realized</td></tr></tbody>
 </table>

@@ -224,12 +224,9 @@ enum WinUIRealization {
         .complete(SidebarViewContract.sidebarOverlays),
         .complete(TabViewContract.selectedTab),
         .complete(TabViewContract.selectedTabChanged),
-        .partial(TextFieldElementContract.isPassword, on: TextFieldContract.self,
+        .partial(TextFieldContract.isPassword,
             missing: "A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps "
             + "none of these."),
-        .partial(TextFieldElementContract.isPassword, on: SearchFieldContract.self,
-            missing: "A PasswordBox has no read-only state, alignment, case, caret or selection, and no search glyph: a "
-            + "search field hiding its words keeps none of these."),
         .notPlanned(TextFieldElementContract.showsClearButton, on: SearchFieldContract.self,
             reason: "WinUI's search box shows its own button that empties it while it holds words, and no property of "
             + "it takes the button away."),

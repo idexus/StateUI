@@ -217,7 +217,7 @@
     static func field(_ element: String, _ words: State<String>, _ worn: [any Worn] = []) -> AnyView {
         let dressing = Dressing(worn, id: "field")
         let field: any View = switch element {
-        case "SearchField": dressing.dress(TextField(words.projectedValue).kind(.search))
+        case "SearchField": dressing.dress(SearchField(words.projectedValue))
         case "TextEditor": dressing.dress(TextEditor(words.projectedValue))
         case "TextField": dressing.dress(TextField(words.projectedValue))
         default: Text("no field of \(element)")

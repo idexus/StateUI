@@ -93,7 +93,7 @@ private struct QueryPage: View {
 
     var body: some View {
         Text(query)
-            .titleView { TextField($query).kind(.search).placeholder("Type here") }
+            .titleView { SearchField($query).placeholder("Type here") }
             .pageTitle("Results: \(query)")
     }
 }

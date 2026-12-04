@@ -6,7 +6,6 @@ struct StyleSample: SampleContent, ExampleContent {
     @State private var enabled = true
     @State private var platformLook = false
     @State private var span = "Week"
-    @State private var words = "Green tea"
     // listing: end
 
     static let id = "styles"
@@ -69,18 +68,6 @@ struct StyleSample: SampleContent, ExampleContent {
                 .style(platformLook ? .platform : nil)
                 .horizontalAlignment(.center)
 
-            SectionTitle("A style for a kind of field")
-
-            // The same words in a field of each kind: the search field wears
-            // the style its kind chooses, over the one every field wears.
-            TextField($words)
-                .style(platformLook ? .platform : nil)
-                .accessibilityIdentifier("styles.plainField")
-            TextField($words)
-                .kind(.search)
-                .style(platformLook ? .platform : nil)
-                .accessibilityIdentifier("styles.searchField")
-
             SectionTitle("A style asked for by name")
 
             // A keyed style is asked for; a keyed style REPLACES the implicit
@@ -118,11 +105,6 @@ struct StyleSample: SampleContent, ExampleContent {
 
             Text("The segments wear `Style<Picker>(kind: .segmented)` the same way, the style of their "
                 + "kind over `Style<Picker>()`.")
-                .fontSize(12)
-                .textColor(Palette.subtle)
-
-            Text("Type in either field: the search field holds the same words in the heavier weight of "
-                + "`Style<TextField>(kind: .search)`, over the ground of `Style<TextField>()`, which both wear.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

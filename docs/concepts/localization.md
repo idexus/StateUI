@@ -191,8 +191,7 @@ struct FilesPage: View {
                 .fontSize(res.heading.size)
                 .lineHeight(res.heading.lineHeight)
 
-            TextField($query)
-                .kind(.search)
+            SearchField($query)
                 .placeholder(res.searchPlaceholder)
 
             Text(localization.text(res.fileCount, files.count))

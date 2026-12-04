@@ -374,9 +374,9 @@ private struct RatingPage: View {
 @MainActor
 private final class SearchForm {
     @State var query = ""
-    @State private var editor = Control<TextField>()
+    @State private var editor = Control<SearchField>()
 
-    var queryField: Control<TextField> { editor }
+    var queryField: Control<SearchField> { editor }
 
     func beginEditing() async throws -> Bool {
         try await editor.focus()
@@ -387,7 +387,7 @@ private struct SearchFormPage: View {
     let form: SearchForm
 
     var body: some View {
-        TextField(form.$query).kind(.search).control(form.queryField)
+        SearchField(form.$query).control(form.queryField)
     }
 }
 

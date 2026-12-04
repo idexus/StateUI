@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What `TextField` and `TextEditor` share: the placeholder
+/// What `TextField`, `TextEditor` and `SearchField` share: the placeholder
 /// and its color, the keyboard, the caret and selection, the length cap and
 /// read-only.
 public protocol TextInputProperties: ViewProperties {}

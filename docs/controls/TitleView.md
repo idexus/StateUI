@@ -9,7 +9,7 @@ The view a page shows in its bar in place of its title.
 
 Text("Results for \(query)")
     .titleView {
-        TextField($query).kind(.search).placeholder("Search")
+        SearchField($query).placeholder("Search")
     }
 ```
 

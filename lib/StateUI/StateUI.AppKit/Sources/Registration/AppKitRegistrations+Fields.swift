@@ -22,7 +22,7 @@ extension AppKitRegistrations {
             entry.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return entry
         }, members: { entry in
-            entry.applies(Self.fieldMembers, TextFieldElementContract.isPassword) { view, values in
+            entry.applies(Self.fieldMembers, TextFieldContract.isPassword) { view, values in
                 let words = Self.words(values)
                 view.textCase = values[TextualElementContract.textCase]
 
@@ -40,7 +40,7 @@ extension AppKitRegistrations {
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     readOnly: values[TextInputContract.isReadOnly] ?? false,
-                    secure: values[TextFieldElementContract.isPassword] ?? false,
+                    secure: values[TextFieldContract.isPassword] ?? false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
                     cursorPosition: values[TextInputContract.cursorPosition],
@@ -106,7 +106,7 @@ extension AppKitRegistrations {
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return search
         }, members: { search in
-            search.applies(Self.fieldMembers, TextFieldElementContract.isPassword) { view, values in
+            search.applies(Self.fieldMembers) { view, values in
                 let words = Self.words(values)
                 view.textCase = values[TextualElementContract.textCase]
 
@@ -124,7 +124,7 @@ extension AppKitRegistrations {
                     horizontalAlignment: values[TextAlignmentElementContract.horizontalTextAlignment],
                     enabled: values[EnabledElementContract.isEnabled] ?? true,
                     readOnly: values[TextInputContract.isReadOnly] ?? false,
-                    hidden: values[TextFieldElementContract.isPassword] ?? false,
+                    hidden: false,
                     maximumLength: values[TextInputContract.maximumLength],
                     traits: InputTraits(values),
                     cursorPosition: values[TextInputContract.cursorPosition],

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A native single-line text field: a `TextField` of the plain kind.
+/// A native single-line text field.
 public enum TextFieldContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "TextField"
@@ -16,6 +16,9 @@ public enum TextFieldContract: ElementContract {
         SubmitElementContract.self, TextFieldElementContract.self,
     ]
 
+    /// Whether what is typed is hidden behind the platform's secure-entry marks.
+    public static let isPassword = ElementProperty<Self, Bool>("isPassword", layer: .native)
+
     /// The element's own members.
-    public static let members: [any ContractMember] = []
+    public static let members: [any ContractMember] = [isPassword]
 }

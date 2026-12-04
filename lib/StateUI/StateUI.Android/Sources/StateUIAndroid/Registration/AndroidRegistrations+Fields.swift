@@ -17,7 +17,7 @@ extension AndroidRegistrations {
             field.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return field
         }, members: { field in
-            field.applies(inputMembers, TextFieldElementContract.isPassword) { view, values in applyField(view, values) }
+            field.applies(inputMembers, TextFieldContract.isPassword) { view, values in applyField(view, values) }
             field.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
             field.declares(TextInputContract.textChanged)
@@ -32,7 +32,7 @@ extension AndroidRegistrations {
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return search
         }, members: { search in
-            search.applies(inputMembers, TextFieldElementContract.isPassword) { view, values in applyField(view, values) }
+            search.applies(inputMembers) { view, values in applyField(view, values) }
             search.property(SubmitElementContract.submitLabel) { view, key in view.setReturnKey(key) }
             search.applies(outlineMembers) { view, values in applyOutline(view, values) }
             search.declares(TextInputContract.textChanged)
@@ -78,8 +78,8 @@ extension AndroidRegistrations {
     private static func applyField<Realized: ElementContract>(
         _ view: AndroidTextInputView, _ values: ElementValues<Realized>
     ) {
-        if values.changed(TextFieldElementContract.isPassword) {
-            view.setPassword(values[TextFieldElementContract.isPassword] ?? false)
+        if values.changed(TextFieldContract.isPassword) {
+            view.setPassword(values[TextFieldContract.isPassword] ?? false)
         }
         if values.changed(TextualElementContract.textCase) { view.textCase = values[TextualElementContract.textCase] }
         if values.changed(TextElementContract.text) || values.changed(TextualElementContract.textCase),

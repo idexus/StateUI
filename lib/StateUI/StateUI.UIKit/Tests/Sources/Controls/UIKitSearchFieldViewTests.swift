@@ -17,9 +17,9 @@ final class UIKitSearchFieldViewTests: XCTestCase {
         let host = UIKitRuntime.running {
             VStack {
                 if let shows = says.wrappedValue {
-                    TextField("tea").kind(.search).showsClearButton(shows).id("search")
+                    SearchField("tea").showsClearButton(shows).id("search")
                 } else {
-                    TextField("tea").kind(.search).id("search")
+                    SearchField("tea").id("search")
                 }
             }
         }
@@ -35,29 +35,6 @@ final class UIKitSearchFieldViewTests: XCTestCase {
         says.wrappedValue = nil
         host.settle { search.clearButtonMode == .whileEditing }
         XCTAssertEqual(search.clearButtonMode, .whileEditing, "the word taken back")
-    }
-
-    /// A SEARCH FIELD HIDES ITS WORDS IN ITS OWN CONTROL: UIKit's search field stands throughout, its words kept,
-    /// and a search field again once they show.
-    func testASearchFieldHidesItsWordsInItsOwnControl() throws {
-        let hidden = State(wrappedValue: false)
-        let host = UIKitRuntime.running {
-            VStack { TextField("kot").kind(.search).isPassword(hidden.projectedValue).id("search") }
-        }
-        defer { host.finish() }
-        let search = try XCTUnwrap(host.views(UIKitSearchFieldView.self).first)
-        XCTAssertFalse(search.isSecureTextEntry)
-
-        hidden.wrappedValue = true
-        host.settle { search.isSecureTextEntry }
-        XCTAssertTrue(search.isSecureTextEntry, "its words hidden")
-        XCTAssertTrue(host.views(UIKitSearchFieldView.self).first === search, "in the search field itself")
-        XCTAssertEqual(search.text, "kot")
-
-        hidden.wrappedValue = false
-        host.settle { !search.isSecureTextEntry }
-        XCTAssertFalse(search.isSecureTextEntry, "shown again")
-        XCTAssertEqual(search.text, "kot")
     }
 
     /// A PLAIN FIELD SAYING NOTHING OF ITS BUTTON KEEPS THE PLATFORM'S, WHICH IS NONE: UIKit's text field shows no

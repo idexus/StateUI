@@ -1371,7 +1371,7 @@ private struct SearchingPage: View {
     var body: some View {
         let query = $query
         return Text("Results")
-            .titleView { TextField(query).kind(.search).placeholder("Search") }
+            .titleView { SearchField(query).placeholder("Search") }
             .pageTitle("Search")
     }
 }

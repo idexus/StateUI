@@ -37,7 +37,7 @@ final class AppKitTitleSearchTests: XCTestCase {
     /// THE HANDLE OF A SEARCH IN THE BAR REACHES IT, IN A WINDOW SHOWN: `focus()` puts the keyboard on the search
     /// field the toolbar holds and answers that it took it, the field's focus heard; `unfocus()` takes it off.
     func testTheHandleOfASearchInTheBarFocusesItInAWindowShown() throws {
-        Renderer.shared.setApplication(OneWindowApplication(page: { TitleSearch(hiddenFirst: false) }))
+        Renderer.shared.setApplication(OneWindowApplication(page: { TitleSearch() }))
         let host = testRuntime(resourceDirectory: nil, presentsWindows: true)
         defer { host.finish() }
         host.startForTesting()
@@ -57,21 +57,6 @@ final class AppKitTitleSearchTests: XCTestCase {
         XCTAssertEqual(answer(), "released false")
     }
 
-    /// A SEARCH IN THE BAR HIDDEN FROM ITS FIRST RENDER STILL HEARS ITS TYPING: the toolbar takes the search field,
-    /// which stands there showing its words - said - and what the user types in it is heard.
-    func testASearchHiddenBeforeTheBarTookItIsHeard() throws {
-        let host = AppKitRuntime.running { TitleSearch(hiddenFirst: true) }
-        defer { host.finish() }
-        let holder = try XCTUnwrap(host.viewForTesting(id: .named("query")) as? AppKitSearchFieldView)
-        let answer = { host.nativeViews(AppKitTextView.self).last?.textForTesting.string }
-
-        XCTAssertTrue(holder.textField === holder.search, "the search field stands, in the bar")
-        XCTAssertTrue(hasComplained("shows its words"), "said")
-        holder.search.typeForTesting("tea")
-        settle(host) { answer()?.hasPrefix("typed tea") == true }
-        XCTAssertEqual(answer(), "typed tea false", "heard")
-    }
-
     /// Pumps until `done` holds: a state written renders on the next pump.
     private func settle(_ host: AppKitRuntime, until done: () -> Bool) {
         for _ in 0..<150 {
@@ -82,14 +67,12 @@ final class AppKitTitleSearchTests: XCTestCase {
     }
 }
 
-/// A page whose title view is a search field, hidden from the first render or not, and what it heard last beside
-/// whether it holds the focus.
+/// A page whose title view is a search field, and what it heard last beside whether it holds the focus.
 private struct TitleSearch: View {
-    let hiddenFirst: Bool
     @State private var query = ""
     @State private var focused = false
     @State private var answer = "-"
-    @State private var search = Control<TextField>()
+    @State private var search = Control<SearchField>()
 
     var body: some View {
         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
@@ -104,7 +87,7 @@ private struct TitleSearch: View {
                 Text("\(answer) \(focused)")
             }
             .titleView {
-                TextField($query).kind(.search).isPassword(hiddenFirst).isFocused(into: $focused)
+                SearchField($query).isFocused(into: $focused)
                     .onTextChanged { answer = "typed \($0)" }.control(search).id("query")
             }
         } destination: { _ in Text("Pushed") }

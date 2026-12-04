@@ -165,7 +165,7 @@ final class UIKitPagesTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Found \(query.wrappedValue)").titleView {
-                    TextField(query.projectedValue).kind(.search).placeholder("Search the list").id("query")
+                    SearchField(query.projectedValue).placeholder("Search the list").id("query")
                 }
             } destination: { _ in Text("Pushed") }
         }

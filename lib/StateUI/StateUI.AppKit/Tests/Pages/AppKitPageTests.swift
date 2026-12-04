@@ -924,7 +924,7 @@ final class AppKitPageTests: XCTestCase {
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Page").titleView {
-                    if searching.wrappedValue { TextField("").kind(.search).id("query") } else { Text("Title") }
+                    if searching.wrappedValue { SearchField("").id("query") } else { Text("Title") }
                 }
             } destination: { _ in Text("Pushed") }
         }
@@ -941,28 +941,6 @@ final class AppKitPageTests: XCTestCase {
         let plain = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.center))
         XCTAssertFalse(plain is NSSearchToolbarItem)
         XCTAssertNotNil(plain.view, "the label's view")
-    }
-
-    /// A SEARCH IN THE BAR ASKED TO HIDE ITS WORDS KEEPS ITS SEARCH ITEM, AND SAYS SO: the toolbar's search item
-    /// holds AppKit's search field, which hides none, so the field stays and the words show - said, never silent.
-    @MainActor
-    func testATitleViewSearchAskedToHideKeepsItsItemAndSaysSo() throws {
-        let hidden = State(wrappedValue: false)
-        let host = AppKitRuntime.running {
-            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Page").titleView { TextField("").kind(.search).isPassword(hidden.projectedValue).id("query") }
-            } destination: { _ in Text("Pushed") }
-        }
-        defer { host.finish() }
-        let toolbar = try XCTUnwrap(host.windowsForTesting.first?.toolbarForTesting)
-        let holder = try XCTUnwrap(host.viewForTesting(id: .named("query")) as? AppKitSearchFieldView)
-
-        hidden.wrappedValue = true
-        host.runtime.pump.turn()
-        let item = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.center) as? NSSearchToolbarItem)
-        XCTAssertTrue(item.searchField === holder.search, "the search item keeps the search field")
-        XCTAssertTrue(holder.textField === holder.search, "no secure field stands in the bar")
-        XCTAssertTrue(hasComplained("shows its words"), "said")
     }
 
     /// A PLAIN FIELD AS A TITLE VIEW STAYS PLAIN: the toolbar makes a search item only of a search field.

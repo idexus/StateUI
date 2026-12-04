@@ -551,8 +551,7 @@ the state it follows lives:
 
 VStack { … }
     .titleView {
-        TextField($query)
-            .kind(.search)
+        SearchField($query)
             .placeholder("Search")
     }
 ```

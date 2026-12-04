@@ -32,6 +32,7 @@ extension Styling: ButtonMenuElement where Target: ButtonMenuElement {}
 extension Styling: TextAndIconElement where Target: TextAndIconElement {}
 extension Styling: TextInputProperties where Target: TextInput {}
 extension Styling: SubmitElement where Target: SubmitElement {}
+extension Styling: TextFieldElement where Target: TextFieldElement {}
 extension Styling: RangeElement where Target: RangeElement {}
 
 // And each control's own properties.

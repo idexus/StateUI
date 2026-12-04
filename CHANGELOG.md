@@ -46,21 +46,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   page again. The element words on a bar are described as keeps its name, `ToolbarLabelContract`, and so does its
   page in the control dictionary.
 
-- **A search field is a `TextField` of the search kind.** `SearchField($query)` is
-  `TextField($query).kind(.search)`: the platform's search field as before, in a page's content and as its
-  `titleView`. A field saying no kind is `.plain`. Each kind is another native control, so another kind under one
-  id makes the field anew. A handle is a `Control<TextField>` on either kind, where a search field's was a
-  `Control<SearchField>`; `Style<SearchField>()` is `Style<TextField>(kind: .search)`, standing over
-  `Style<TextField>()`, which now reaches both kinds, as a `StyleKey<TextField>` does. The element a search field
-  is described as keeps its name, `SearchFieldContract`, and so does its page in the control dictionary.
-  `SearchField` is gone. Whether a field hides its words and whether it shows the button that empties it are
-  `TextFieldElementContract`'s members, which both kinds wear: `TextFieldContract.isPassword` is
-  `TextFieldElementContract.isPassword`, and `.showsClearButton` likewise. A search field hiding its words hides
-  them on every host - in the platform's secure field on the Mac and Windows, in the search field itself
-  elsewhere - and is the search field again once they show; in the Mac's window toolbar, as a page's title view,
-  it shows them and StateUI says so. Its button that empties it follows the search field's own on the Mac and
-  iOS; Android's field has none, GNOME's and Windows' search fields always show theirs, and on the Web the browser
-  draws its own. A field saying nothing of the button shows what its platform's field shows by itself.
+- **A field's clear button is the tier both fields wear.** `TextFieldContract.showsClearButton` is
+  `TextFieldElementContract.showsClearButton`, the member of the tier a `TextField` and a `SearchField` both wear, and
+  the modifier comes from the `TextFieldElement` protocol, where it came from `TextFieldProperties`. A `SearchField`
+  takes `.showsClearButton(_:)` from a value or a state, as a `TextField` does: the button follows the search field's
+  own on the Mac and iOS, and where the platform's search field always shows its own or has none, the control
+  dictionary says so. Only a `TextField` hides its words: `.isPassword(_:)` stays its own.
 
 - **The adaptive sidebar is a `SidebarView`.** Write
   `SidebarView { Folders() } detail: { Inbox() }`. The sidebar can sit beside

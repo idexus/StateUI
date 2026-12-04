@@ -1,2 +1,3 @@
-# revision 7.1
+# revision 8.1
 TextField: ✅
+TextField.isPassword: ☑️ A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps none of these.

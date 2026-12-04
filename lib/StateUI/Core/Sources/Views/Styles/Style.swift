@@ -112,19 +112,6 @@ extension Styling where Scope == StyleScope.Whole, Target == Picker {
     }
 }
 
-extension Styling where Scope == StyleScope.Whole, Target == TextField {
-    /// A style every text field of `kind` gets - one saying none is plain - standing over the one every text
-    /// field gets: it says only what the kind changes. A field asking for a style by its key, or for the
-    /// platform's own look, wears none of it.
-    ///
-    ///     Style<TextField>().fontSize(15)
-    ///     Style<TextField>(kind: .search).background(AppColors.searchGround)
-    public init(kind: TextFieldKind) {
-        self.init(key: nil)
-        variant = StyleVariant(element: kind.contract)
-    }
-}
-
 extension Styling where Scope == StyleScope.Whole {
     /// The style this one starts from, named by the key that style was given.
     ///

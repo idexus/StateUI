@@ -15,7 +15,7 @@ extension WinUIRegistrations {
             field.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return field
         }, members: { field in
-            field.property(TextFieldElementContract.isPassword) { view, password in view.setPassword(password ?? false) }
+            field.property(TextFieldContract.isPassword) { view, password in view.setPassword(password ?? false) }
             field.applies(wordMembers) { view, values in applyWords(view, values) }
             field.applies(boxMembers) { view, values in applyBox(view, values) }
             field.applies(outlineMembers) { view, values in applyOutline(view, values) }
@@ -39,7 +39,6 @@ extension WinUIRegistrations {
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             return search
         }, members: { search in
-            search.property(TextFieldElementContract.isPassword) { view, password in view.setPassword(password ?? false) }
             search.applies(wordMembers) { view, values in applyWords(view, values) }
             search.applies(outlineMembers) { view, values in applyOutline(view, values) }
             search.property(TextInputContract.isReadOnly) { view, readOnly in view.setReadOnly(readOnly ?? false) }

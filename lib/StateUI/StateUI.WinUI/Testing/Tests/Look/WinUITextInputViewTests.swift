@@ -18,7 +18,7 @@ final class WinUITextInputViewTests: XCTestCase {
             let color = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
             let host = WinUIRuntime.running {
                 VStack {
-                    TextField(State(wrappedValue: "").projectedValue).kind(.search)
+                    SearchField(State(wrappedValue: "").projectedValue)
                         .placeholder("MMMM")
                         .placeholderColor(color.wrappedValue)
                         .width(300)

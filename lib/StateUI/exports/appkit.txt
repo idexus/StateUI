@@ -202,7 +202,6 @@ SearchField
   fontWeight
   horizontalTextAlignment
   inputPurpose
-  isPassword
   isReadOnly
   isSpellCheckEnabled
   isTextPredictionEnabled

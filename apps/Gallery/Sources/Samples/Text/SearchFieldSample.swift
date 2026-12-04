@@ -5,12 +5,12 @@ struct SearchFieldSample: SampleContent, ExampleContent {
     // listing: SearchFieldSample
     @State private var query = ""
     @State private var searched = ""
-    @State private var hidden = false
+    @State private var clears = true
     // listing: end
 
     static let id = "searchField"
-    static let title = "Search field"
-    static let summary = "A TextField that says it searches, on the page rather than in the navigation bar."
+    static let title = "SearchField"
+    static let summary = "A TextField that says what it is for, on the page rather than in the navigation bar."
 
     // listing: SearchFieldSample
     var body: some View {
@@ -19,20 +19,18 @@ struct SearchFieldSample: SampleContent, ExampleContent {
             // this closure; the field itself is handed the state.
             DebugInfoLabel()
 
-            // Every keystroke lands on `query`; `.kind(.search)` makes the
-            // field the platform's search field, `.isPassword($hidden)` hides
-            // its words while the switch says so, and `.onSubmitted` hears the
-            // keyboard's search key.
-            TextField($query)
-                .kind(.search)
-                .isPassword($hidden)
+            // Every keystroke lands on `query`; `.onSubmitted` hears the
+            // keyboard's search key, and `.showsClearButton($clears)` keeps or
+            // drops the button that empties the field.
+            SearchField($query)
+                .showsClearButton($clears)
                 .accessibilityIdentifier("searchBar.query")
                 .accessibilityLabel("Search the list")
                 .placeholder("Search the list")
                 .onSubmitted { searched = query }
 
-            Switch("Hidden", isOn: $hidden)
-                .accessibilityIdentifier("searchBar.hidden")
+            Switch("Its clear button", isOn: $clears)
+                .accessibilityIdentifier("searchBar.clears")
 
             VStack {
                 ForEach(matches) { item in
@@ -62,16 +60,12 @@ struct SearchFieldSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("Type something: where the platform draws a clear button, it appears once "
-                + "there is text to clear.")
+                + "there is text to clear; the switch drops it where the platform's search field "
+                + "lets it go.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("Hidden hides the words as a password's, and the search field comes back as you "
-                + "turn it off, the words kept.")
-                .fontSize(12)
-                .textColor(Palette.subtle)
-
-            Text("The icons are the platform's, and a search field has no picture to put "
+            Text("The icons are the platform's, and a `SearchField` has no picture to put "
                 + "in their place.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

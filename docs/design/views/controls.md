@@ -88,31 +88,22 @@ anew (`remakes`), and a host makes the one the picker is made with
 segments and radio buttons `isOpen` asks for nothing, and `onOpened` and
 `onClosed` never come.
 
-## A text field's kind
+## A search field
 
-`.kind(.plain/.search)` says what a text field is for: a line of words, or
-what to search for - the platform's search field, with its magnifier and the
-button that empties it. The kind names the element. A plain field's node is
-made through `TextFieldContract` and a search field's through
-`SearchFieldContract` (`TextFieldKind.contract`): each a node type a host
-realizes with its own control and proves member by member, so what one
-platform's search field cannot do stands in its own cells. The two wear the
-same tiers, `TextFieldElementContract` holding what a field of one line has
-of its own, and all that is written on a field stands on either side of
-`.kind`: the node keeps it as it becomes the other element (`Node.become`).
-
-Another kind under one id is another node type, so the field is made anew as
-another kind of view is
+A `SearchField` is a control of its own beside a `TextField`: each platform
+realizes it with another native control - its search field, with the
+magnifier and the button that empties it - so it is another node type
+(`SearchFieldContract`), proved member by member in its own cells, with its
+own handle (`Control<SearchField>`) and its own style (`Style<SearchField>`).
+What a field of one line holds whichever it is - the button that empties it -
+is the tier both wear, `TextFieldElementContract`. Whether a field hides its
+words is a `TextField`'s alone (`TextFieldContract.isPassword`): no platform's
+search field hides what is searched for, and a search field standing in
+another control's place while it did would be no search field. A search field
+written under the id a text field stood under is another node type, so it is
+made anew as another kind of view is
 ([another kind of view](../core/identity-and-diffing.md#another-kind-of-view)):
-its handlers and its pin go with the old one, and the handle - a
-`Control<TextField>` on either kind - stands on the new one. The kind is said
-by value where the field is written; a style is chosen by it and gives none.
-
-Whether a field hides its words is a state a host may carry past the tree,
-so it is no kind: the field stays the element it is, and which control stands
-while the words are hidden is the hosts' one rule - the secure field over
-either kind, and the kind's own again once they show
-([a field hiding its words](../host/runtime.md#a-field-hiding-its-words)).
+its handlers and its pin go with the old one.
 
 ## Where a map opens
 

@@ -205,11 +205,6 @@ enum AppStyles {
             // does: the selected segment in the gallery's violet.
             Style<Picker>(kind: .segmented)
                 .tint(Palette.accent)
-
-            // A text field's kind chooses one the same way: a search field's
-            // words stand a little heavier than a plain field's.
-            Style<TextField>(kind: .search)
-                .fontWeight(.semibold)
             // listing: end
 
             Style<Button>(.iconButton)
@@ -226,11 +221,12 @@ enum AppStyles {
             // MARK: Fields
 
             // A field lets the panel behind it through, lit a breath, where
-            // the platform's own ground stands dark on it: a text field of
-            // either kind, and an editor.
+            // the platform's own ground stands dark on it.
             Style<TextField>()
                 .background(Palette.field)
             Style<TextEditor>()
+                .background(Palette.field)
+            Style<SearchField>()
                 .background(Palette.field)
 
             // MARK: The menu's rows

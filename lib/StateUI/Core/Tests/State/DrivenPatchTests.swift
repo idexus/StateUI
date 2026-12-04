@@ -253,7 +253,7 @@ final class DrivenPatchTests: XCTestCase {
             // state's own words raise no event.
             TextField(name.projectedValue).onTextChanged { _ in }
             TextEditor(name.projectedValue)
-            TextField(name.projectedValue).kind(.search)
+            SearchField(name.projectedValue)
         }.node)
 
         for field in [ElementID.numbered(4), .numbered(5), .numbered(6)] {
@@ -509,7 +509,7 @@ final class DrivenPatchTests: XCTestCase {
             (CheckBox(flag.projectedValue).node, ToggleElementContract.isOn.token, "CheckBox"),
             (TextField(text.projectedValue).node, TextElementContract.text.token, "TextField"),
             (TextEditor(text.projectedValue).node, TextElementContract.text.token, "TextEditor"),
-            (TextField(text.projectedValue).kind(.search).node, TextElementContract.text.token, "SearchField"),
+            (SearchField(text.projectedValue).node, TextElementContract.text.token, "SearchField"),
             (DatePicker(due.projectedValue).node, DatePickerContract.date.token, "DatePicker"),
             (TimePicker(alarm.projectedValue).node, TimePickerContract.time.token, "TimePicker"),
         ]

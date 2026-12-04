@@ -217,64 +217,23 @@ final class WinUITextFieldViewTests: XCTestCase {
         return Array(facts[1...2])
     }
 
-    /// A SEARCH HIDING ITS WORDS IS A PASSWORD BOX, AND THE SEARCH BOX AGAIN: WinUI's search box has no secure form,
-    /// so a `PasswordBox` stands in its place holding its words and its placeholder's color, and the search box comes
-    /// back holding them - with the color given meanwhile - and no handler left on the box let go.
-    func testAHiddenSearchIsAPasswordBoxAndTheSearchBoxAgain() throws {
-        try onUIThread {
-            let hidden = State(wrappedValue: false)
-            let tint = State(wrappedValue: Color.red)
-            let host = WinUIRuntime.running {
-                VStack {
-                    TextField("kot").kind(.search).isPassword(hidden.projectedValue)
-                        .placeholder("Search").placeholderColor(tint.wrappedValue).width(200)
-                }
-            }
-            host.layOut()
-            let search = try XCTUnwrap(host.views(WinUISearchFieldView.self).first)
-            XCTAssertEqual([Self.read(search, "search"), Self.read(search, "password")], ["1", "0"], "a search box")
-            XCTAssertTrue(stateui_winui_focus(search.handle, true))
-            host.settle { stateui_winui_focused(search.handle) }
-            XCTAssertTrue(stateui_winui_focused(search.handle), "the search box holds the keyboard")
-            let hung = stateui_winui_hung_handlers()
-            let listening = stateui_winui_listeners()
-
-            hidden.wrappedValue = true
-            host.settle { Self.read(search, "password") == "1" }
-            XCTAssertEqual([Self.read(search, "search"), Self.read(search, "password")], ["0", "1"], "a PasswordBox")
-            XCTAssertEqual(search.text, "kot", "its words kept")
-            XCTAssertEqual(Self.read(search, "placeholder"), "Search")
-            host.settle { stateui_winui_focused(search.handle) }
-            XCTAssertTrue(stateui_winui_focused(search.handle), "the keyboard carried to the PasswordBox")
-
-            tint.wrappedValue = .blue
-            host.settle { false }
-            hidden.wrappedValue = false
-            host.settle { Self.read(search, "search") == "1" }
-            XCTAssertEqual([Self.read(search, "search"), Self.read(search, "password")], ["1", "0"], "the search box again")
-            XCTAssertEqual(search.text, "kot")
-            XCTAssertEqual(WinUIDriver.color(Self.read(search, "placeholderForeground"))?.memberValue, Color.blue.memberValue,
-                "the color given while it was hidden")
-            host.settle { stateui_winui_hung_handlers() == hung }
-            XCTAssertEqual(stateui_winui_hung_handlers(), hung, "no handler left on a box let go")
-            XCTAssertEqual(stateui_winui_listeners(), listening, "one listener, the search's")
-            host.settle { stateui_winui_focused(search.handle) }
-            XCTAssertTrue(stateui_winui_focused(search.handle), "and back to the search box")
-        }
-    }
-
-    /// A FIELD TURNED TO A SEARCH AND BACK IS ITS KIND'S BOX EACH TIME: a text box taking the caret and selection the
-    /// tree gives, a search box keeping its own, and a text box taking them again - each made anew, the box let go
-    /// leaving no handler behind and hearing nothing more, the user's typing in the box standing heard once.
+    /// A TEXT FIELD GIVING WAY TO A SEARCH FIELD AND BACK IS ITS OWN BOX EACH TIME: a text box taking the caret and
+    /// selection the tree gives, a search box keeping its own, and a text box taking them again - each made anew under
+    /// one id, the box let go leaving no handler behind and hearing nothing more, the user's typing heard once.
     func testAFieldTurnedToASearchAndBackTakesItsCaretAgain() throws {
         try onUIThread {
-            let kind = State(wrappedValue: TextFieldKind.plain)
+            let searching = State(wrappedValue: false)
             let words = State(wrappedValue: "abcdef")
             let heard = HeardWords()
             let host = WinUIRuntime.running {
                 VStack {
-                    TextField(words.projectedValue).kind(kind.wrappedValue).cursorPosition(1).selectionLength(2)
-                        .onTextChanged { heard.values.append($0) }.id("field").width(200)
+                    if searching.wrappedValue {
+                        SearchField(words.projectedValue).cursorPosition(1).selectionLength(2)
+                            .onTextChanged { heard.values.append($0) }.id("field").width(200)
+                    } else {
+                        TextField(words.projectedValue).cursorPosition(1).selectionLength(2)
+                            .onTextChanged { heard.values.append($0) }.id("field").width(200)
+                    }
                 }
             }
             host.layOut()
@@ -287,13 +246,13 @@ final class WinUITextFieldViewTests: XCTestCase {
             XCTAssertEqual(selection(plain), [1, 2], "a text box takes the caret and the selection")
             let hung = stateui_winui_hung_handlers()
 
-            kind.wrappedValue = .search
+            searching.wrappedValue = true
             host.settle { !host.views(WinUISearchFieldView.self).isEmpty }
             let search = try XCTUnwrap(host.views(WinUISearchFieldView.self).first)
             XCTAssertEqual(Self.read(search, "search"), "1", "a search box")
             XCTAssertTrue(host.views(WinUITextFieldView.self).isEmpty, "the text box let go")
 
-            kind.wrappedValue = .plain
+            searching.wrappedValue = false
             host.settle { !host.views(WinUITextFieldView.self).isEmpty }
             let again = try XCTUnwrap(host.views(WinUITextFieldView.self).first)
             XCTAssertFalse(again === plain, "a text box made anew")
@@ -306,35 +265,6 @@ final class WinUITextFieldViewTests: XCTestCase {
             again.type("abcdefg")
             host.settle { words.wrappedValue == "abcdefg" }
             XCTAssertEqual(heard.values, ["abcdefg"], "the box standing heard once, and none before it")
-        }
-    }
-
-    /// A SEARCH HOLDING THE KEYBOARD HIDES AND SHOWS ITS WORDS WITH NOTHING HEARD: the keyboard goes with each box
-    /// standing in its place, and the field's focus listener hears no going and no coming again.
-    func testASearchsFocusListenerHearsNothingAcrossTheSwap() throws {
-        try onUIThread {
-            let hidden = State(wrappedValue: false)
-            let heard = HeardWords()
-            let host = WinUIRuntime.running {
-                VStack {
-                    TextField("kot").kind(.search).isPassword(hidden.projectedValue).width(200)
-                        .onEvent(FocusElementContract.isFocusedChanged) { heard.values.append("focused \($0)") }
-                }
-            }
-            host.layOut()
-            let search = try XCTUnwrap(host.views(WinUISearchFieldView.self).first)
-            XCTAssertTrue(stateui_winui_focus(search.handle, true))
-            host.settle { heard.values == ["focused true"] }
-            XCTAssertEqual(heard.values, ["focused true"])
-
-            hidden.wrappedValue = true
-            host.settle { Self.read(search, "password") == "1" }
-            host.settle { false }
-            hidden.wrappedValue = false
-            host.settle { Self.read(search, "search") == "1" }
-            host.settle { false }
-            XCTAssertTrue(stateui_winui_focused(search.handle), "the keyboard carried back")
-            XCTAssertEqual(heard.values, ["focused true"], "the swap heard by nobody")
         }
     }
 

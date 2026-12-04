@@ -32,7 +32,6 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testAStateWriteShowsTheWordsAndIsNotHeardAsTyping", testAStateWriteShowsTheWordsAndIsNotHeardAsTyping),
             ("testAPasswordHidesTheWordsAndKeepsThem", testAPasswordHidesTheWordsAndKeepsThem),
             ("testAPasswordReadOnlyAndBackKeepsItsWeight", testAPasswordReadOnlyAndBackKeepsItsWeight),
-            ("testASearchFieldHidingItsWordsKeepsItsSearchKey", testASearchFieldHidingItsWordsKeepsItsSearchKey),
             ("testReturnSubmitsOnce", testReturnSubmitsOnce),
             ("testAReturnsReleaseStaysOnTheFieldItsSubmitAimedAt", testAReturnsReleaseStaysOnTheFieldItsSubmitAimedAt),
             ("testAHardwareReturnStartsANewLineInAnEditor", testAHardwareReturnStartsANewLineInAnEditor),
@@ -159,32 +158,6 @@ final class AndroidTextInputViewTests: XCTestCase {
                 Java.callStaticInt(AndroidDriver.testText, AndroidDriver.weight, .object(field.reference)), 700,
                 "the weight drawn after the words were hidden")
             XCTAssertEqual(name.wrappedValue, "secret")
-        }
-    }
-
-    /// A SEARCH FIELD HIDING ITS WORDS KEEPS ITS SEARCH KEY: the field's input turns to a password's and back, its
-    /// words kept, and the keyboard's return says Search throughout.
-    func testASearchFieldHidingItsWordsKeepsItsSearchKey() throws {
-        try onMainActor {
-            let hidden = State(wrappedValue: false)
-            let host = AndroidRuntime.running {
-                VStack {
-                    TextField("kot").kind(.search).isPassword(hidden.projectedValue)
-                    Button("Hide").onClicked { hidden.wrappedValue.toggle() }
-                }
-            }
-            let search = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
-            let read = { (Java.callInt(search.reference, TestJava.getInputType) & 0x80 != 0,
-                          Java.callInt(search.reference, TestJava.getImeOptions)) }
-            XCTAssertTrue(read() == (false, 3), "a search, its words shown")
-
-            try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
-            XCTAssertTrue(read() == (true, 3), "its words hidden, its key still Search: \(read())")
-            XCTAssertEqual(search.text, "kot")
-
-            try XCTUnwrap(host.views(AndroidButtonView.self).first).click()
-            XCTAssertTrue(read() == (false, 3), "shown again: \(read())")
-            XCTAssertEqual(search.text, "kot")
         }
     }
 
@@ -327,7 +300,7 @@ final class AndroidTextInputViewTests: XCTestCase {
                 VStack {
                     TextField("")
                     TextField("").submitLabel(.next)
-                    TextField("").kind(.search)
+                    SearchField("")
                 }
             }
             let fields = host.views(AndroidTextInputView.self)
@@ -345,7 +318,7 @@ final class AndroidTextInputViewTests: XCTestCase {
                 VStack {
                     TextField("").submitLabel(.go)
                     TextField("").submitLabel(.send)
-                    TextField("").kind(.search)
+                    SearchField("")
                 }
             }
             let fields = host.views(AndroidTextInputView.self)
@@ -365,7 +338,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let query = State(wrappedValue: "")
             let searched = Received<String>()
             let host = AndroidRuntime.running {
-                TextField(query.projectedValue).kind(.search).onSubmitted { searched.values.append(query.wrappedValue) }
+                SearchField(query.projectedValue).onSubmitted { searched.values.append(query.wrappedValue) }
             }
             let field = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
 
@@ -408,7 +381,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     TextField(words.projectedValue).horizontalTextAlignment(.center)
-                    TextField(words.projectedValue).kind(.search).horizontalTextAlignment(.end)
+                    SearchField(words.projectedValue).horizontalTextAlignment(.end)
                     TextEditor(words.projectedValue).horizontalTextAlignment(.center)
                 }
             }

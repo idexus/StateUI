@@ -185,7 +185,7 @@ extension NodeType {
     static let isMaximizable = WindowContract.isMaximizable.token
     static let isMinimizable = WindowContract.isMinimizable.token
     static let isOpen = PopupElementContract.isOpen.token
-    static let isPassword = TextFieldElementContract.isPassword.token
+    static let isPassword = TextFieldContract.isPassword.token
     static let showsSidebar = SidebarViewContract.showsSidebar.token
     static let showsSidebarToggle = SidebarViewContract.showsSidebarToggle.token
     static let sidebarBackground = SidebarViewContract.sidebarBackground.token

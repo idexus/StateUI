@@ -1,5 +1,3 @@
-# revision 2.2
-SearchField.isPassword: ✅
+# revision 3.2
 SearchField.showsClearButton: not realized
-TextField.isPassword: ✅
 TextField.showsClearButton: not realized

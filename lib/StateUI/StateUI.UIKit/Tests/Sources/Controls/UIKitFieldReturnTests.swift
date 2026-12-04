@@ -20,7 +20,7 @@ final class UIKitFieldReturnTests: XCTestCase {
                 TextField("").submitLabel(.done)
                 TextField("").submitLabel(.go)
                 TextField("").submitLabel(.send)
-                TextField("").kind(.search)
+                SearchField("")
             }
         }
         defer { host.finish() }

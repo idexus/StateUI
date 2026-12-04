@@ -468,14 +468,6 @@ public struct Node {
         self.contract = declaration
         WornMembers.declare(declaration)
     }
-
-    /// Makes the node `declaration`'s element, keeping all that was written on it: what a control of several kinds
-    /// does as its author says which it is.
-    mutating func become(_ declaration: any ElementContract.Type) {
-        type = declaration.nodeType
-        contract = declaration
-        WornMembers.declare(declaration)
-    }
 }
 
 /// Anything that describes itself as a UI tree. A view is a value; StateUI reads

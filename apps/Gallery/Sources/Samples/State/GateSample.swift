@@ -246,8 +246,7 @@ private struct AwaitingEvents: ExampleContent {
                 .onClicked { count += 1 }
 
             // Every letter cancels the search under way: only the last one finishes.
-            TextField($query)
-                .kind(.search)
+            SearchField($query)
                 .onTextChanged(policy: .cancelPrevious) { text in
                     try await Task.sleep(for: .milliseconds(600))
                     found = text.isEmpty ? "Nothing searched yet." : "Found 3 for \"\(text)\"."

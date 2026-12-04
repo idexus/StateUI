@@ -454,8 +454,7 @@ extension ControlDictionary {
         (SearchFieldContract.self, #"""
             @State var query = ""
 
-            TextField($query)
-                .kind(.search)
+            SearchField($query)
                 .placeholder("Search notes")
                 .onSubmitted {
                     if query.isEmpty { query = "All notes" }
@@ -591,7 +590,7 @@ extension ControlDictionary {
 
             Text("Results for \(query)")
                 .titleView {
-                    TextField($query).kind(.search).placeholder("Search")
+                    SearchField($query).placeholder("Search")
                 }
             """#),
 

@@ -7,7 +7,7 @@ extension View {
     ///
     ///     VStack { … }
     ///         .titleView {
-    ///             TextField($query).kind(.search).placeholder("Search")
+    ///             SearchField($query).placeholder("Search")
     ///         }
     ///
     /// An ordinary part of the tree: a composed view there reads its own

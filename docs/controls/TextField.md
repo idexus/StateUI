@@ -2,7 +2,7 @@
 
 # TextField
 
-A native single-line text field: a `TextField` of the plain kind.
+A native single-line text field.
 
 ```swift
 @State var name = ""
@@ -48,7 +48,11 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Text/TextFieldContract.
 
 ## TextField's own members
 
-TextField declares no members of its own.
+<table>
+<thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td rowspan="2"><code>isPassword</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">WinUI 3: A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps none of these.</td></tr></tbody>
+</table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 
@@ -288,12 +292,10 @@ What a field the user submits holds and reports: the word its key shows, and the
 
 ## From [TextFieldElement](tiers/TextFieldElement.md)
 
-What a field of one line holds beside its words, whatever its kind: whether it hides them, and the button that empties it.
+What a field of one line holds beside its words, a text field and a search field alike: the button that empties it.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>isPassword</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">WinUI 3: A PasswordBox has no read-only state, alignment, case, caret or selection: a password field keeps none of these.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>showsClearButton</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center"></td><td align="center">–</td><td align="center"></td></tr>
 <tr><td colspan="9">AppKit: AppKit's text field has no button of its own that empties it.<br>Android Views: Android's text field, which a field of either kind stands as, has no button of its own that empties it.<br>WinUI 3, Web: not realized<br>GTK 4: GTK's entry has no button of its own that empties it.</td></tr></tbody>
 </table>

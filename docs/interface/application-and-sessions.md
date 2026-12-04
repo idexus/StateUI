@@ -741,7 +741,7 @@ struct NotesPage: View {
         .barBackground(.cornflowerBlue)
         .barForegroundColor(.white)
         .titleView {
-            TextField($query).kind(.search)
+            SearchField($query)
         }
         .toolbar {
             ToolbarButton("New folder").placement(.sidebar, at: .start)

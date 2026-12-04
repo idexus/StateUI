@@ -71,7 +71,7 @@ private struct TypingPage: View {
         VStack {
             TextField(form.$name)
             TextEditor(form.$notes)
-            TextField(form.$query).kind(.search)
+            SearchField(form.$query)
         }
     }
 }

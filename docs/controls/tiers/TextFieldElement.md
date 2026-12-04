@@ -2,7 +2,7 @@
 
 # TextFieldElement
 
-What a field of one line holds beside its words, whatever its kind: whether it hides them, and the button that empties it.
+What a field of one line holds beside its words, a text field and a search field alike: the button that empties it.
 
 ```swift
 @State var password = ""
@@ -21,5 +21,4 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `isPassword` | property | `Bool` | native |
 | `showsClearButton` | property | `Bool` | adaptive |

@@ -75,6 +75,10 @@ extension Stepper: StyleTarget {
     /// Stepper's node type.
     public static var nodeType: NodeType { StepperContract.nodeType }
 }
+extension SearchField: StyleTarget {
+    /// SearchField's node type.
+    public static var nodeType: NodeType { SearchFieldContract.nodeType }
+}
 extension Spinner: StyleTarget {
     /// Spinner's node type.
     public static var nodeType: NodeType { SpinnerContract.nodeType }

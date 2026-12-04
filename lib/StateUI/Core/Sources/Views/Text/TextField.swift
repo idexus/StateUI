@@ -6,17 +6,9 @@
 public protocol TextFieldProperties: PropertyContainer {}
 
 extension TextFieldProperties {
-    /// Whether what is typed is hidden behind the platform's secure-entry marks, on a field of either kind: a search
-    /// field hiding its words is the search field again once they show.
+    /// Whether what is typed is hidden behind the platform's secure-entry marks.
     public func isPassword(_ value: Bool) -> Modified {
-        setValue(TextFieldElementContract.isPassword, value)
-    }
-
-    /// Whether the field shows the native button that empties it - while there is text and the field has the focus,
-    /// on platforms whose field provides one. A field saying nothing shows what its platform's field shows by itself:
-    /// a search field's button, most often, and a plain field's on some platforms.
-    public func showsClearButton(_ value: Bool) -> Modified {
-        setValue(TextFieldElementContract.showsClearButton, value)
+        setValue(TextFieldContract.isPassword, value)
     }
 }
 
@@ -37,16 +29,8 @@ extension TextFieldProperties {
 ///
 /// The handler receives the whole text as it stands after the edit. It runs
 /// beside a binding rather than instead of one, so a field may have both.
-///
-/// A field for what to search for says so, and is the platform's search field - in the page's content, or on the
-/// navigation bar as the page's `titleView`:
-///
-///     TextField($query)
-///         .kind(.search)
-///         .placeholder("Search the list")
-///         .onSubmitted { runTheSearch() }
 public struct TextField: TextInput, TextualElement, FontElement, TextAlignmentElement, BorderElement,
-    TextFieldProperties, SubmitElement {
+    TextFieldProperties, TextFieldElement, SubmitElement {
     /// The node this control describes.
     public var node: Node
 
@@ -74,29 +58,9 @@ public struct TextField: TextInput, TextualElement, FontElement, TextAlignmentEl
 }
 
 extension TextField {
-    /// `showsClearButton` from a state, `$x`: the host sets each new value as
-    /// it stands, and no view is rebuilt for it.
-    public func showsClearButton(_ state: Binding<Bool>) -> Modified {
-        twin(TextFieldElementContract.showsClearButton, by: state)
-    }
-
     /// `isPassword` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func isPassword(_ state: Binding<Bool>) -> Modified {
-        twin(TextFieldElementContract.isPassword, by: state)
-    }
-
-    /// What the field is for: `.search` makes it the platform's search field, which draws the magnifier and the
-    /// button that empties it; a field saying none is `.plain`. Said where the field is written: a style is
-    /// chosen by it, `Style<TextField>(kind:)`, and gives none. Each kind is another control, so another kind
-    /// makes the field anew.
-    ///
-    ///     TextField($query)
-    ///         .kind(.search)
-    /// Design: docs/design/views/controls.md#a-text-fields-kind
-    public func kind(_ kind: TextFieldKind) -> TextField {
-        var field = self
-        field.node.become(kind.contract)
-        return field
+        twin(TextFieldContract.isPassword, by: state)
     }
 }
