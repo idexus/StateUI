@@ -90,7 +90,9 @@ knows it is lent.
 
 AppKit's search field hides no words, so while a search field's words are
 hidden AppKit's secure field stands in its place - the text field's own view,
-holding it - and the same search field stands again once they show. Each
+holding it - and the same search field shows again once they show. The search
+field stays in the holder meanwhile, hidden: AppKit draws a search field put
+back in a view a little inside where it drew it before. Each
 apply writes every value to the field standing, so what changed while the
 search field was away stands on it as it comes back; the words and the
 keyboard are carried over each way, and a field that left reports no edit and
