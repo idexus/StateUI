@@ -23,7 +23,7 @@ struct StudioWorkspacePage: View {
             .galleryPage("Workspace")
             #endif
             .toolbar {
-                ToolbarGroup {
+                ControlGroup {
                     ToolbarButton("Keep layout").onClicked { kept = layout }
                     ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
                         if let kept { layout = kept }

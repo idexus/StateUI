@@ -5,7 +5,7 @@
 /// draws one, in the order written, wherever the group stands.
 ///
 ///     .toolbar {
-///         ToolbarGroup {
+///         ControlGroup {
 ///             ToolbarButton("Bold").onClicked { bold() }
 ///             ToolbarButton("Italic").onClicked { italic() }
 ///         }
@@ -15,12 +15,12 @@
 /// Behind the overflow menu a group is a section of it. An item in a group
 /// stands where its group does: its own `.placement` is left out and said.
 @MainActor
-public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, ToolbarGroupProperties {
+public struct ControlGroup: BarItemElement, BorderElement, PaddingElement, ControlGroupProperties {
     /// The group's node.
     public var node: Node
 
     /// A group of `items`, in reading order.
-    public init(@ToolbarGroupBuilder items: () -> ToolbarGroupContent) {
+    public init(@ControlGroupBuilder items: () -> ControlGroupContent) {
         node = Node(contract: ToolbarGroupContract.self, children: items().items)
     }
 
@@ -74,13 +74,13 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
     }
 }
 
-/// What a group of a bar's actions says of itself - on the group, or in a `Style<ToolbarGroup>`.
-public protocol ToolbarGroupProperties: PropertyContainer {}
+/// What a group of a bar's actions says of itself - on the group, or in a `Style<ControlGroup>`.
+public protocol ControlGroupProperties: PropertyContainer {}
 
-extension ToolbarGroupProperties {
+extension ControlGroupProperties {
     /// The room between the group's items, where the host draws the bar itself - the Web; native bars keep their
     /// platform's room.
     ///
-    ///     ToolbarGroup { … }.spacing(2).padding(3)
+    ///     ControlGroup { … }.spacing(2).padding(3)
     public func spacing(_ value: Double) -> Modified { setValue(ToolbarGroupContract.spacing, value) }
 }

@@ -244,7 +244,7 @@ final class GTKPagesTests: XCTestCase {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes")
                         .toolbar {
-                            ToolbarGroup {
+                            ControlGroup {
                                 ToolbarButton("Keep")
                                 ToolbarButton("Restore").isEnabled(false)
                                 ToolbarButton("Reset")
@@ -288,7 +288,7 @@ final class GTKPagesTests: XCTestCase {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes")
                         .toolbar {
-                            ToolbarGroup {
+                            ControlGroup {
                                 ToolbarButton("Rename")
                                 ToolbarButton("Move")
                             }
@@ -982,13 +982,13 @@ private struct CrowdedBarPage: View {
         Text("Crowded")
             .pageTitle("Crowded")
             .toolbar {
-                ToolbarGroup {
+                ControlGroup {
                     ToolbarButton("Save")
                     ToolbarButton("Add")
                 }
                 ToolbarButton("Sort")
                 ToolbarButton("Favorite")
-                ToolbarGroup {
+                ControlGroup {
                     ToolbarButton("Inspector")
                     ToolbarButton("Home")
                 }

@@ -166,7 +166,7 @@ a protocol of this kind:
 `GridProperties`, `ImageProperties`, `MapProperties`,
 `RectangleProperties`, `ScrollViewProperties`, `StepperProperties`,
 `TextEditorProperties`, `TextFieldProperties`, `TextProperties`,
-`TimePickerProperties`, `ToolbarGroupProperties` and `WebViewProperties`. What a control is for -
+`TimePickerProperties`, `ControlGroupProperties` and `WebViewProperties`. What a control is for -
 a switch's position, a slider's value, a field's words, the place of its
 cursor - whether a picker stands open, and what chooses a style's variant, a
 button's role and a picker's presentation, are the control's own, never a

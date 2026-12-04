@@ -387,7 +387,7 @@ itself: `.placement(part, at:, order:)`, each only where said - the part
 unsaid being its declarer's (a sidebar page's the sidebar's, a detail page's
 and the sidebar view's the detail's), the position the bar's end. The
 `ToolbarButton` keeps what it says of where it stands beside its node (`alone`)
-and stands in a group of its own built from it; in a `ToolbarGroup` the group
+and stands in a group of its own built from it; in a `ControlGroup` the group
 says it, and an item's own is left out and said once. So a host meets the
 placement on groups alone (`ToolbarGroupContract`), never on an item.
 

@@ -157,7 +157,7 @@ below it against a different one. An entry standing beside a conditional, and
 each of a list of entries that changes, wants an id. `MenuBarBuilder`, `TextSpanBuilder` and `MapMarkerBuilder`
 collect one type each - a `Menu`, a `TextSpan`, a `MapMarker` - and
 `ToolbarBuilder` a bar's items - a `ToolbarButton`, a `ToolbarToggle`, a
-`ToolbarLabel` - and its `ToolbarGroup`s, the same way, an array of them
+`ToolbarLabel` - and its `ControlGroup`s, the same way, an array of them
 standing for a loop.
 
 ## Scenes and styles

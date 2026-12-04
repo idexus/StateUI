@@ -658,7 +658,7 @@ enum Listings {
         // inset from it, a button standing alone in one of its own; its
         // buttons' words semibold, each a shade darker under the pointer and
         // pressed.
-        Style<ToolbarGroup>()
+        Style<ControlGroup>()
             .stroke(Palette.barItemEdge)
             .lineWidth(1)
             .controlState(.hovered) { $0.stroke(Palette.barItemEdgeLit) }
@@ -8111,7 +8111,7 @@ enum Listings {
         // icon, which keeps its size on the bar steady; its caption stays
         // for accessibility and for bars that show words.
         .toolbar {
-            ToolbarGroup {
+            ControlGroup {
                 ToolbarButton.debugInspector(window, text: "Inspector")
                     .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
 
@@ -12809,7 +12809,7 @@ enum Listings {
                             .placement(at: .start)
                             .onClicked { said = "Undone." }
 
-                        ToolbarGroup {
+                        ControlGroup {
                             ToolbarButton("Save")
                                 .id("sheet.save")
                                 .onClicked { said = "Saved." }
@@ -13534,7 +13534,7 @@ enum Listings {
                     .galleryPage("Workspace")
                     #endif
                     .toolbar {
-                        ToolbarGroup {
+                        ControlGroup {
                             ToolbarButton("Keep layout").onClicked { kept = layout }
                             ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
                                 if let kept { layout = kept }
@@ -13937,7 +13937,7 @@ enum Listings {
                         NavigationStack($drafts) {
                             page("Drafts", path: $drafts)
                                 .toolbar {
-                                    ToolbarGroup {
+                                    ControlGroup {
                                         ToolbarButton("New")
                                             .id("tabs.new")
                                             .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
@@ -14543,7 +14543,7 @@ enum Listings {
                     Text("Go back and this page's actions leave with it.")
                 }
                 .toolbar {
-                    ToolbarGroup {
+                    ControlGroup {
                         ToolbarButton("Share")
                             .id("layer.share")
                             .onClicked { shared += 1 }
@@ -14666,7 +14666,7 @@ enum Listings {
                 // `recent` whether Duplicate and Forget last can, `addWords` Add's
                 // words, the four switches where the group stands.
                 .toolbar {
-                    ToolbarGroup {
+                    ControlGroup {
                         // Its click its own, its menu apart: from an arrow of its
                         // own, or on a long press.
                         ToolbarButton("Save")
@@ -14713,7 +14713,7 @@ enum Listings {
 
                     // Behind More, each group a section of its menu: these two
                     // together, Clear apart.
-                    ToolbarGroup {
+                    ControlGroup {
                         ToolbarButton("Duplicate")
                             .id("duplicate")
                             .isEnabled(!recent.isEmpty)

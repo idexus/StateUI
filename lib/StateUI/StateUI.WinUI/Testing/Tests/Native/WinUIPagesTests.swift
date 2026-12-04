@@ -488,7 +488,7 @@ final class WinUIPagesTests: XCTestCase {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Draft").pageTitle("Draft").id("draft").toolbar {
                             ToolbarButton("Undo").placement(at: .start).onClicked { undone.wrappedValue += 1 }
-                            ToolbarGroup {
+                            ControlGroup {
                                 ToolbarButton("Save")
                                 ToolbarButton("Add")
                             }
@@ -576,7 +576,7 @@ final class WinUIPagesTests: XCTestCase {
             let grouped = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes").pageTitle("Notes").toolbar {
-                        ToolbarGroup {
+                        ControlGroup {
                             ToolbarButton("Keep")
                             ToolbarButton("Restore").isEnabled(false)
                         }
@@ -596,7 +596,7 @@ final class WinUIPagesTests: XCTestCase {
             let turning = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes").pageTitle(title.wrappedValue).toolbar {
-                        ToolbarGroup {
+                        ControlGroup {
                             ToolbarButton("Keep")
                             ToolbarButton("Restore").isEnabled(enabled.wrappedValue)
                         }
@@ -669,7 +669,7 @@ final class WinUIPagesTests: XCTestCase {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes")
                     .toolbar {
-                        ToolbarGroup {
+                        ControlGroup {
                             ToolbarButton("Rename")
                             ToolbarButton("Move")
                         }
@@ -695,7 +695,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    ToolbarGroup {
+                    ControlGroup {
                         ToolbarButton("Save")
                         ToolbarButton("Add")
                     }
@@ -716,11 +716,11 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    ToolbarGroup {
+                    ControlGroup {
                         ToolbarButton("Save").icon("test_wide.png")
                         ToolbarButton("Add").icon("test_wide.png")
                     }
-                    ToolbarGroup {
+                    ControlGroup {
                         ToolbarButton("Share").icon("test_wide.png")
                     }
                     ToolbarButton("Sort").icon("test_wide.png")

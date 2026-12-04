@@ -20,7 +20,7 @@ extension View {
     /// sidebar view's sidebar and its detail each on their own, a page pushed
     /// onto a stack with none of the page under it - and go with it; a stack's
     /// or tabs' stand over every page they show, a sidebar view's over every
-    /// page of their part. Each item or `ToolbarGroup` says where it stands
+    /// page of their part. Each item or `ControlGroup` says where it stands
     /// with `.placement`. At an edge they stand by their order, then the
     /// arrangements' and a page's views further out at the edge, those further
     /// in nearer the title, then as declared. Declared on a disabled view, its

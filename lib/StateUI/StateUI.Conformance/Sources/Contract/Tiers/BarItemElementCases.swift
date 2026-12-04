@@ -74,7 +74,7 @@ enum BarItemStates {
             case "ToolbarToggle":
                 DeclaringPage(toggles: { [lit(ToolbarToggle("Ruler", isOn: false), state).id("specimen")] })
             case "ToolbarGroup":
-                DeclaringPage(groups: { [lit(ToolbarGroup { ToolbarButton("Add"); ToolbarButton("Edit") }, state).id("specimen")] })
+                DeclaringPage(groups: { [lit(ControlGroup { ToolbarButton("Add"); ToolbarButton("Edit") }, state).id("specimen")] })
             default:
                 DeclaringPage { [lit(ToolbarButton("Save"), state).id("specimen")] }
             }
@@ -89,7 +89,7 @@ enum BarItemStates {
         item.background(.steelBlue).controlState(state == .pressed ? .pressed : .hovered) { $0.background(.firebrick) }
     }
 
-    private static func lit(_ item: ToolbarGroup, _ state: Lit) -> ToolbarGroup {
+    private static func lit(_ item: ControlGroup, _ state: Lit) -> ControlGroup {
         item.background(.steelBlue).controlState(.hovered) { $0.background(.firebrick) }
     }
 }

@@ -153,7 +153,7 @@
         case "ToolbarGroup":
             return NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 DeclaringPage(beside: others, key: "\(worn)", groups: {
-                    [dressing.wear(ToolbarGroup { ToolbarButton("Add"); ToolbarButton("Edit") }).id(dressing.id)]
+                    [dressing.wear(ControlGroup { ToolbarButton("Add"); ToolbarButton("Edit") }).id(dressing.id)]
                 })
             } destination: { _ in Text("Pushed") }
         case "NavigationStack":
@@ -229,7 +229,7 @@ public struct DeclaringPage: View {
     let toggles: @MainActor () -> [ToolbarToggle]
 
     /// Its groups, after its settings.
-    let groups: @MainActor () -> [ToolbarGroup]
+    let groups: @MainActor () -> [ControlGroup]
 
     /// Its words, after its groups.
     let labels: @MainActor () -> [ToolbarLabel]
@@ -239,7 +239,7 @@ public struct DeclaringPage: View {
         beside: [any View] = [], key: String = "", title: (any View)? = nil,
         _ items: @escaping @MainActor () -> [ToolbarButton] = { [] },
         toggles: @escaping @MainActor () -> [ToolbarToggle] = { [] },
-        groups: @escaping @MainActor () -> [ToolbarGroup] = { [] },
+        groups: @escaping @MainActor () -> [ControlGroup] = { [] },
         labels: @escaping @MainActor () -> [ToolbarLabel] = { [] }
     ) {
         self.beside = beside

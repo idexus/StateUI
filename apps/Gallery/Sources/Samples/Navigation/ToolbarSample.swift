@@ -98,7 +98,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
             // `recent` whether Duplicate and Forget last can, `addWords` Add's
             // words, the four switches where the group stands.
             .toolbar {
-                ToolbarGroup {
+                ControlGroup {
                     // Its click its own, its menu apart: from an arrow of its
                     // own, or on a long press.
                     ToolbarButton("Save")
@@ -145,7 +145,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                 // Behind More, each group a section of its menu: these two
                 // together, Clear apart.
-                ToolbarGroup {
+                ControlGroup {
                     ToolbarButton("Duplicate")
                         .id("duplicate")
                         .isEnabled(!recent.isEmpty)

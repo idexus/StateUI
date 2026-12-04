@@ -32,7 +32,7 @@
 /// and an item given an `icon` shows the picture alone unless `showsText`
 /// says otherwise. Its `.menu` opens as a button's does: by its click where
 /// it has no `.onClicked`, else from an arrow of its own or held. Standing
-/// alone it says where it stands with `.placement`; in a `ToolbarGroup` it
+/// alone it says where it stands with `.placement`; in a `ControlGroup` it
 /// stands where its group does.
 public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, ButtonMenuElement, TextAndIconElement,
     BarButtonElement, BorderElement, TextColorElement, FontElement, PaddingElement {

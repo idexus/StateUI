@@ -194,6 +194,8 @@ swift.conformance ContentModeElementContract: Swift.Sendable
 swift.conformance ContextMenuContract: StateUI.WornContract
 swift.conformance ContextMenuContract: Swift.Sendable
 swift.conformance Control: Swift.Sendable
+swift.conformance ControlGroup: Swift.Sendable
+swift.conformance ControlGroupBuilder: Swift.Sendable
 swift.conformance ControlState: Swift.Equatable
 swift.conformance ControlState: Swift.Sendable
 swift.conformance ConversionSources: Swift.Sendable
@@ -1068,8 +1070,6 @@ swift.conformance ToolbarEdge: Swift.Equatable
 swift.conformance ToolbarEdge: Swift.Hashable
 swift.conformance ToolbarEdge: Swift.RawRepresentable
 swift.conformance ToolbarEdge: Swift.Sendable
-swift.conformance ToolbarGroup: Swift.Sendable
-swift.conformance ToolbarGroupBuilder: Swift.Sendable
 swift.conformance ToolbarGroupContract: StateUI.WornContract
 swift.conformance ToolbarGroupContract: Swift.Sendable
 swift.conformance ToolbarLabel: StateUI.ToolbarItem
@@ -1191,6 +1191,7 @@ swift.enum Complaints: enum Complaints
 swift.enum ContentMode: enum ContentMode
 swift.enum ContentModeElementContract: enum ContentModeElementContract
 swift.enum ContextMenuContract: enum ContextMenuContract
+swift.enum ControlGroupBuilder: @MainActor @resultBuilder enum ControlGroupBuilder
 swift.enum CoordinateSpace: enum CoordinateSpace
 swift.enum CornerRadius: enum CornerRadius
 swift.enum CorneredShapeContract: enum CorneredShapeContract
@@ -1359,7 +1360,6 @@ swift.enum ToggleElementContract: enum ToggleElementContract
 swift.enum ToolbarBuilder: @MainActor @resultBuilder enum ToolbarBuilder
 swift.enum ToolbarButtonContract: enum ToolbarButtonContract
 swift.enum ToolbarEdge: enum ToolbarEdge
-swift.enum ToolbarGroupBuilder: @MainActor @resultBuilder enum ToolbarGroupBuilder
 swift.enum ToolbarGroupContract: enum ToolbarGroupContract
 swift.enum ToolbarLabelContract: enum ToolbarLabelContract
 swift.enum ToolbarPosition: enum ToolbarPosition
@@ -1784,6 +1784,8 @@ swift.init ColorPicker.init(_:): @MainActor init(_ color: Color)
 swift.init ColorPicker.init(_:): @MainActor init(_ state: Binding<Color>)
 swift.init Connectivity.init(networkAccess:transports:): @MainActor init(networkAccess: NetworkAccess = .unknown, transports: [NetworkTransport] = [])
 swift.init Control.init(): nonisolated init()
+swift.init ControlGroup.init(): @MainActor init()
+swift.init ControlGroup.init(items:): @MainActor init(@ControlGroupBuilder items: () -> ControlGroupContent)
 swift.init DatePicker.init(_:): @MainActor init(_ date: CalendarDate)
 swift.init DatePicker.init(_:): @MainActor init(_ state: Binding<CalendarDate>)
 swift.init DebugInspector.init(): @MainActor init()
@@ -1942,8 +1944,6 @@ swift.init TimeZoneName.init(_:): init(_ identifier: String)
 swift.init TimeZoneName.init(stringLiteral:): init(stringLiteral value: String)
 swift.init ToolbarButton.init(): @MainActor init()
 swift.init ToolbarButton.init(_:): @MainActor init(_ text: String)
-swift.init ToolbarGroup.init(): @MainActor init()
-swift.init ToolbarGroup.init(items:): @MainActor init(@ToolbarGroupBuilder items: () -> ToolbarGroupContent)
 swift.init ToolbarLabel.init(_:): @MainActor init(_ text: String)
 swift.init ToolbarToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Binding<Bool>)
 swift.init ToolbarToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Bool)
@@ -3428,6 +3428,28 @@ swift.method Control.reload(): @MainActor func reload() async throws in extensio
 swift.method Control.scroll(to:alignment:): @MainActor func scroll<ID>(to item: ID, alignment: ScrollAlignment = .nearest) async throws where Target == ItemsView<ID>, ID : Hashable
 swift.method Control.show(_:): @MainActor func show(_ region: MapRegion) async throws in extension where Target == Map
 swift.method Control.unfocus(): @MainActor func unfocus() async throws in extension where Target : FocusElement
+swift.method ControlGroup.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method ControlGroup.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method ControlGroup.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method ControlGroup.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
+swift.method ControlGroup.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
+swift.method ControlGroup.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ControlGroup
+swift.method ControlGroup.id(_:): @MainActor func id(_ value: some Hashable) -> ControlGroup
+swift.method ControlGroup.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> ControlGroup
+swift.method ControlGroup.lineWidth(_:): @MainActor func lineWidth(_ value: Double) -> Self.Modified
+swift.method ControlGroup.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
+swift.method ControlGroup.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method ControlGroup.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
+swift.method ControlGroup.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
+swift.method ControlGroup.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method ControlGroup.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method ControlGroup.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ControlGroup
+swift.method ControlGroup.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method ControlGroup.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
+swift.method ControlGroup.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
+swift.method ControlGroup.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
+swift.method ControlGroup.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
+swift.method ControlGroupProperties.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
 swift.method ConversionSources.convert(_:back:file:line:column:): @MainActor func convert<A, B>(_ transform: @escaping (A, B) -> Out, back: @escaping (Out) -> (A, B), file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, ()), A : CarriedValue, B : CarriedValue
 swift.method ConversionSources.convert(_:file:line:column:): @MainActor func convert<A, B, each More>(_ transform: @escaping (A, B, repeat each More) -> Out, file: StaticString = #fileID, line: UInt = #line, column: UInt = #column) -> Binding<Out> where Sources == (A, B, (repeat each More))
 swift.method CorneredShape.lineJoin(_:): @MainActor func lineJoin(_ state: Binding<LineJoin>) -> Self.Modified
@@ -12342,28 +12364,6 @@ swift.method ToolbarButton.stroke(_:): @MainActor func stroke(_ value: Color) ->
 swift.method ToolbarButton.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ToolbarButton.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
 swift.method ToolbarButton.textRole(_:): @MainActor func textRole(_ value: TextRole) -> Self.Modified
-swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
-swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
-swift.method ToolbarGroup.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
-swift.method ToolbarGroup.controlState(_:): @MainActor func controlState(_ state: ControlState<Self>) -> Self.Modified
-swift.method ToolbarGroup.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
-swift.method ToolbarGroup.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarGroup
-swift.method ToolbarGroup.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarGroup
-swift.method ToolbarGroup.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> ToolbarGroup
-swift.method ToolbarGroup.lineWidth(_:): @MainActor func lineWidth(_ value: Double) -> Self.Modified
-swift.method ToolbarGroup.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
-swift.method ToolbarGroup.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
-swift.method ToolbarGroup.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
-swift.method ToolbarGroup.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
-swift.method ToolbarGroup.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
-swift.method ToolbarGroup.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
-swift.method ToolbarGroup.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarGroup
-swift.method ToolbarGroup.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
-swift.method ToolbarGroup.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
-swift.method ToolbarGroup.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
-swift.method ToolbarGroup.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
-swift.method ToolbarGroup.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method ToolbarGroupProperties.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
 swift.method ToolbarLabel.debugInfo(): @MainActor func debugInfo() -> String
 swift.method ToolbarLabel.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel.Modified
 swift.method ToolbarLabel.icon(_:): @MainActor func icon(_ value: ImageSource) -> ToolbarLabel
@@ -13679,6 +13679,8 @@ swift.struct Clipboard: @MainActor struct Clipboard
 swift.struct ClockTime: struct ClockTime
 swift.struct Color: struct Color
 swift.struct ColorPicker: @MainActor struct ColorPicker
+swift.struct ControlGroup: @MainActor struct ControlGroup
+swift.struct ControlGroupContent: struct ControlGroupContent
 swift.struct ControlState: struct ControlState<Target>
 swift.struct ConversionSources: @MainActor struct ConversionSources<Out, Sources> where Out : CarriedValue
 swift.struct DatePicker: @MainActor struct DatePicker
@@ -13814,8 +13816,6 @@ swift.struct TimePicker: @MainActor struct TimePicker
 swift.struct TimeZoneName: struct TimeZoneName
 swift.struct ToolbarButton: @MainActor struct ToolbarButton
 swift.struct ToolbarContent: struct ToolbarContent
-swift.struct ToolbarGroup: @MainActor struct ToolbarGroup
-swift.struct ToolbarGroupContent: struct ToolbarGroupContent
 swift.struct ToolbarLabel: @MainActor struct ToolbarLabel
 swift.struct ToolbarToggle: @MainActor struct ToolbarToggle
 swift.struct Transition: struct Transition
@@ -13847,6 +13847,12 @@ swift.type.method Binding.multi(_:_:_:): @MainActor static func multi<A, B, each
 swift.type.method Brush.linearGradient(_:from:to:): static func linearGradient(_ stops: [GradientStop], from start: Point = Point(x: 0, y: 0), to end: Point = Point(x: 0, y: 1)) -> Brush
 swift.type.method Brush.radialGradient(_:center:radius:): static func radialGradient(_ stops: [GradientStop], center: Point = Point(x: 0.5, y: 0.5), radius: Double = 0.5) -> Brush
 swift.type.method Complaints.route(to:): static func route(to hear: (@Sendable (String) -> Void)?)
+swift.type.method ControlGroupBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: ControlGroupContent...) -> ControlGroupContent
+swift.type.method ControlGroupBuilder.buildEither(first:): @MainActor static func buildEither(first component: ControlGroupContent) -> ControlGroupContent
+swift.type.method ControlGroupBuilder.buildEither(second:): @MainActor static func buildEither(second component: ControlGroupContent) -> ControlGroupContent
+swift.type.method ControlGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ControlGroupContent
+swift.type.method ControlGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: some ToolbarItem) -> ControlGroupContent
+swift.type.method ControlGroupBuilder.buildOptional(_:): @MainActor static func buildOptional(_ component: ControlGroupContent?) -> ControlGroupContent
 swift.type.method Draw.fillArc(x:y:width:height:startAngle:endAngle:clockwise:): static func fillArc(x: Double, y: Double, width: Double, height: Double, startAngle: Double, endAngle: Double, clockwise: Bool) -> DrawCommand
 swift.type.method Draw.fillColor(_:): static func fillColor(_ value: Color) -> DrawCommand
 swift.type.method Draw.fillEllipse(x:y:width:height:): static func fillEllipse(x: Double, y: Double, width: Double, height: Double) -> DrawCommand
@@ -13960,18 +13966,12 @@ swift.type.method TextSpanBuilder.buildOptional(_:): static func buildOptional(_
 swift.type.method ToolbarBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: ToolbarContent...) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarContent) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [ToolbarGroup]) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ControlGroup) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [ControlGroup]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: some ToolbarItem) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildOptional(_:): @MainActor static func buildOptional(_ component: ToolbarContent?) -> ToolbarContent
 swift.type.method ToolbarButton.debugInspector(_:text:): @MainActor static func debugInspector(_ window: WindowSession, text: String = "ⓘ") -> ToolbarButton
-swift.type.method ToolbarGroupBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: ToolbarGroupContent...) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarGroupContent) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarGroupContent) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: some ToolbarItem) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildOptional(_:): @MainActor static func buildOptional(_ component: ToolbarGroupContent?) -> ToolbarGroupContent
 swift.type.method Transition.symmetric(_:): static func symmetric(_ effect: TransitionEffect) -> Transition
 swift.type.method TransitionEffect.outside(_:): static func outside(_ direction: ScreenDirection) -> TransitionEffect
 swift.type.method TransitionEffect.scale(_:): static func scale(_ factor: Double) -> TransitionEffect

@@ -39,7 +39,7 @@ private struct ToolbarApplication: Application {
     var body: some Scene {
         WindowGroup {
             Text("Notes").pageTitle("Notes").toolbar {
-                ToolbarGroup { ToolbarButton("Save") }
+                ControlGroup { ToolbarButton("Save") }
                 ToolbarButton("Sort")
             }
         }

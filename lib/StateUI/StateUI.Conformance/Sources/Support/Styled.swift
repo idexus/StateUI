@@ -56,7 +56,7 @@ enum Styled {
             dimmed(ZStack.self)
             onSteelBlue(ToolbarButton.self)
             onSteelBlue(ToolbarToggle.self)
-            onSteelBlue(ToolbarGroup.self)
+            onSteelBlue(ControlGroup.self)
         }
     }
 

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What stands on a bar: a `ToolbarButton` - an action, a menu or both - a `ToolbarToggle`, a setting, or a
-/// `ToolbarLabel`, words nobody chooses, standing alone or in a `ToolbarGroup`.
+/// `ToolbarLabel`, words nobody chooses, standing alone or in a `ControlGroup`.
 ///
 ///     .toolbar {
 ///         ToolbarButton("Save").onClicked { save() }
@@ -29,7 +29,7 @@ extension ToolbarItem {
     /// The item as a group holds it: its own placement left out, and said once.
     var held: Node {
         if let placed = self as? any PlacedToolbarItem, !placed.alone.properties.isEmpty {
-            complain("A toolbar item in a ToolbarGroup stands where its group does: its placement was left out")
+            complain("A toolbar item in a ControlGroup stands where its group does: its placement was left out")
         }
         return node
     }

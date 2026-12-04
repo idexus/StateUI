@@ -12,7 +12,7 @@ TextEditor($notes)
     .onTextChanged { _ in edited = true }
     .toolbar {
         ToolbarButton("New").placement(at: .start)
-        ToolbarGroup {
+        ControlGroup {
             ToolbarButton("Save")
                 .isEnabled(edited)
                 .onClicked { edited = false }

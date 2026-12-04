@@ -172,8 +172,8 @@ extension ToolbarToggle: StyleTarget {
     /// ToolbarToggle's node type.
     public static var nodeType: NodeType { ToolbarToggleContract.nodeType }
 }
-extension ToolbarGroup: StyleTarget {
-    /// ToolbarGroup's node type.
+extension ControlGroup: StyleTarget {
+    /// ControlGroup's node type.
     public static var nodeType: NodeType { ToolbarGroupContract.nodeType }
 }
 extension ItemsView: StyleTarget {

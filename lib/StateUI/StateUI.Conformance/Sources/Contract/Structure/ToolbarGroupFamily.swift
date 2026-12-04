@@ -65,7 +65,7 @@
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Page").toolbar {
-                            ToolbarGroup {
+                            ControlGroup {
                                 ToolbarButton("Bold").id("bold")
                                 ToolbarButton("Italic").id("italic")
                             }
@@ -82,7 +82,7 @@
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Page").toolbar {
-                            ToolbarGroup {
+                            ControlGroup {
                                 ToolbarButton("Bold").id("bold")
                             }
                             ToolbarButton("Share").id("share")

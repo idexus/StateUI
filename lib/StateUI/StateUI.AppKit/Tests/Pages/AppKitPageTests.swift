@@ -1176,7 +1176,7 @@ final class AppKitPageTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar {
-                        ToolbarGroup {
+                        ControlGroup {
                             ToolbarButton("Rename")
                             ToolbarButton("Move")
                         }

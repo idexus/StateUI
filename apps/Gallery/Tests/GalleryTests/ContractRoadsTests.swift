@@ -221,8 +221,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = VStack { Text("Notes") }.toolbar { ToolbarButton("Save") }"#),
         Road(
             name: "a group inside a group",
-            closed: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarGroup { ToolbarButton("Bold") } } }"#,
-            open: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarButton("Bold") } }"#),
+            closed: #"_ = Text("Notes").toolbar { ControlGroup { ControlGroup { ToolbarButton("Bold") } } }"#,
+            open: #"_ = Text("Notes").toolbar { ControlGroup { ToolbarButton("Bold") } }"#),
         Road(
             name: "a view scope taken as what a style names",
             closed: "_ = Style<ViewScope<Text>>()",
