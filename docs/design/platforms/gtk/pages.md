@@ -106,7 +106,10 @@ the foot), each button flat as the action bar stands it, lit under the
 pointer - and a More menu button of those placed behind it ends it; the
 bottom bars' edge is the bottom view's (`GTKPageBars.showEdges`). Words on a bar
 (`ToolbarLabel`), on either bar, are a label GNOME dims as a secondary one
-(`dim-label`), its picture before it; behind a More they are a flat button
+(`dim-label`), its picture before it, ending short in an ellipsis where the
+bar has less room than they ask - a label asks its natural width as its least
+otherwise, which would widen the whole page past its window
+(`GTKBarLabelTests`); behind a More they are a flat button
 nobody can choose.
 
 ## The bar's look
