@@ -384,7 +384,8 @@ in its `TextBox`'s place, and one that turns off a `TextBox` again: the view
 keeps its number and its place in its layout, takes the words it held over,
 and lets the old control go. What every view hangs on its control - the
 user's input it listens for, its focus heard, whether it shows, how opaque
-and where drawn - comes off the old one and goes on the new, and its element
+and where drawn - comes off the old one and goes on the new, the keyboard the
+old one held goes to the new once WinUI has laid it out, and its element
 writes the new one every value it holds, as it does a control just made.
 
 A `PasswordBox` reports its words from `PasswordChanging`, raised inside the
