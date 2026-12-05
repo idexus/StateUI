@@ -21,9 +21,6 @@ public struct Toggle: ElementView, TextualElement, TintElement, FocusElement, To
     /// Design: docs/design/views/builders.md#a-toggle-in-a-menu-or-on-a-bar
     var isOnSource: Binding<Bool>?
 
-    /// The state its words are carried from, kept so too.
-    var textSource: Binding<String>?
-
     /// Empty, for an initializer to fill.
     init() {
         node = Node(contract: ToggleContract.self)

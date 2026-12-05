@@ -241,16 +241,17 @@ one, the bar's two-state item, a node of `ToolbarToggleContract`
 hosts are handed the same patch a `MenuToggle` or a `ToolbarToggle` gives,
 which `ToggleInMenusAndBarsTests` holds spelling by spelling. The entry
 carries the toggle's words, its value, who it is, being enabled - from a
-state too, read as the entry is described - its name for automation and,
+state too, as the host carries it, the road every menu's entry takes - its
+name for automation and,
 on a bar, the look a bar's item wears; a form and a tint, which a menu and a
 bar draw their own way, are left out by name, and a handle, a gesture or a
 handler of an event the entry does not raise keeps it out of the menu and
 off the bar, said by name.
 
-A toggle keeps the states its value and its words come from until the
-context it stands in is known (`isOnSource`, `textSource`): in content the
-host carries the value both ways; in a menu or on a bar the entry reads it as
-it is described, so a write describes the entry alone again, and a choice
+A toggle keeps the state its value comes from until the context it stands in
+is known (`isOnSource`): in content the host carries the value both ways; in a
+menu or on a bar the entry reads it as it is described - words from a state
+too, as a text on a bar reads its own - so a write describes the entry alone again, and a choice
 writes the state before the toggle's own handlers hear it - once, and the
 application's write is heard by nobody. `placement` and `hidesWithSidebar`
 make the bar's item at once and give a `ToolbarToggle`, which no stack takes.

@@ -131,24 +131,35 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
         }
     }
 
-    /// Being enabled from a state is read as the entry is described, and a write describes the entry alone again.
-    func testBeingEnabledFromAStateIsReadAsTheEntryIsDescribed() throws {
+    /// Being enabled from a state goes with the entry as the host carries it - the road every menu's entry takes -
+    /// and words from a state are read as the entry is described.
+    func testAStateTheEntryFollowsGoesWithIt() throws {
         let enabled = State(wrappedValue: true)
-        let renders = Renders()
-        let tree = {
-            Text("Row").contextMenu {
-                Toggle("Ruler", isOn: true).isEnabled(enabled.projectedValue).id("ruler")
-            }
-            .node
-        }
-        let first = try XCTUnwrap(renders.render(tree()).subtree.first { $0.id == .named("ruler") })
-        XCTAssertEqual(first.properties[EnabledElementContract.isEnabled.token], .bool(true))
+        let label = State(wrappedValue: "Ruler")
+        let entry = try XCTUnwrap(try menu {
+            MenuBuilder.buildExpression(Toggle(label.projectedValue, isOn: true).isEnabled(enabled.projectedValue))
+        }.children.first)
+        XCTAssertNotNil(entry.driven?.attachments[EnabledElementContract.isEnabled.token], "its state carried")
+        XCTAssertEqual(entry.properties[TextElementContract.text.token], .string("Ruler"), "its words read")
+    }
 
-        Renderer.shared.clearInvalidation()
-        enabled.wrappedValue = false
-        let again = renders.revisit(changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(again.subtree.first { $0.id == .named("ruler") }?.properties[EnabledElementContract.isEnabled.token],
-                       .bool(false), "the entry follows the state")
+    /// Every spelling a menu's or a bar's setting is written with leaves nothing out and nothing refusing.
+    func testEverySpellingInUseIsQuiet() {
+        let ruler = State(wrappedValue: true)
+        let label = State(wrappedValue: "Ruler")
+        let spellings = [
+            Toggle("Ruler", isOn: true), Toggle("Ruler", isOn: ruler.projectedValue),
+            Toggle(label.projectedValue, isOn: ruler.projectedValue),
+            Toggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in }.id("ruler"),
+            Toggle("Ruler", isOn: true).isEnabled(false).accessibilityIdentifier("ruler"),
+            Toggle("Ruler", isOn: true).isEnabled(ruler.projectedValue),
+        ]
+        for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
+            for toggle in spellings {
+                let made = toggle.entry(on: Node(contract: target))
+                XCTAssertEqual(made.leftOut, [], "\(target.name): \(toggle.node)")
+                XCTAssertEqual(made.refusing, [], "\(target.name): \(toggle.node)")
+            }
+        }
     }
 }
-

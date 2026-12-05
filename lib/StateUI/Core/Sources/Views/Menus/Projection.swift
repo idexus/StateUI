@@ -40,13 +40,11 @@ extension Node {
                 made.leftOut.append(Self.memberName(key.name))
             }
         }
-        // A member from a state - carried, or read as the view is described - is read so where the context follows
-        // it, else refuses what refuses, else is left out.
+        // A member from a state - carried, or read as the view is described - goes with the made node where the
+        // context carries it, else refuses what refuses, else is left out.
         for (key, attachment) in node.driven where !rules.own.contains(key) {
-            if rules.flagsFromAState.contains(key), let current = attachment.current {
-                made.made.readsWhenDescribed(writing: key) { entry in
-                    if case .lanes(let lanes) = current(), let first = lanes.first { entry.properties[key] = .bool(first != 0) }
-                }
+            if rules.carriedStates.contains(key) {
+                made.made.driven[key] = attachment
             } else if Self.refusesFromAState(key, rules) {
                 made.refusing.append(Self.memberName(key.name))
             } else {
@@ -55,7 +53,7 @@ extension Node {
         }
         for read in node.describedReads {
             guard let key = read.property, !rules.own.contains(key) else { continue }
-            if rules.flagsFromAState.contains(key) {
+            if rules.carriedStates.contains(key) {
                 made.made.describedReads.append(read)
             } else if Self.refusesFromAState(key, rules) {
                 made.refusing.append(Self.memberName(key.name))
@@ -102,5 +100,33 @@ extension Node {
     /// A member's own name, its contract's left off.
     static func memberName(_ name: String) -> String {
         name.split(separator: ".").last.map(String.init) ?? name
+    }
+}
+
+extension Projection {
+    /// Where a view's words came from as they went onto the made node.
+    enum Words {
+        /// Written, or read from a state as the made node is described.
+        case carried
+        /// From a state the context cannot read as it describes the made node: none went.
+        case unread
+        /// The view says none of its own.
+        case none
+    }
+
+    /// The words of `node` onto the made node: written, or its state's read as the made node is described.
+    @MainActor
+    mutating func carryWords(of node: Node) -> Words {
+        let words = TextElementContract.text.token
+        if let carried = node.driven[words] {
+            guard let current = carried.current else { return .unread }
+            made.readsWhenDescribed(writing: words) { entry in
+                if case .string(let read) = current() { entry.write(TextElementContract.text, read) }
+            }
+            return .carried
+        }
+        guard let written = node.properties[words] else { return .none }
+        made.properties[words] = written
+        return .carried
     }
 }

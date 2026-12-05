@@ -4,8 +4,9 @@
 extension Toggle {
     /// What the toggle is as a menu's entry or a bar's item, made on `fresh` - a `MenuToggleContract` or a
     /// `ToolbarToggleContract` node: its words and value - written, or its states' read as the entry is described,
-    /// a choice writing the value before the toggle's handlers run - who it is and what the made node wears; the
-    /// rest is left out, and a behavior the context cannot honor keeps it off; each said by name.
+    /// a choice writing the value before the toggle's handlers run - who it is, what the made node wears and being
+    /// enabled by a state, which the host carries; the rest is left out, and a behavior the context cannot honor keeps
+    /// it off; each said by name.
     /// Design: docs/design/views/builders.md#a-toggle-in-a-menu-or-on-a-bar
     func entry(on fresh: Node) -> Projection {
         let words = TextElementContract.text.token
@@ -13,13 +14,9 @@ extension Toggle {
         let toggled = ToggleElementContract.toggled.token
         var made = node.projected(onto: fresh, by: ProjectionRules(
             own: [words, isOn], carried: ProjectionRules.worn(by: fresh.contract ?? MenuToggleContract.self),
-            flagsFromAState: [EnabledElementContract.isEnabled.token], carriedEvents: [toggled]))
+            carriedStates: [EnabledElementContract.isEnabled.token], carriedEvents: [toggled]))
 
-        if let textSource {
-            made.made.readsWhenDescribed(writing: words) { $0.write(TextElementContract.text, textSource.wrappedValue) }
-        } else if let written = node.properties[words] {
-            made.made.properties[words] = written
-        }
+        _ = made.carryWords(of: node)
         if let isOnSource {
             made.made.write(ToggleElementContract.isOn, false)
             made.made.readsWhenDescribed(writing: isOn) { $0.write(ToggleElementContract.isOn, isOnSource.wrappedValue) }

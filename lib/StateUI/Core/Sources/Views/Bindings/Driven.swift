@@ -23,9 +23,7 @@ extension Button {
 extension Toggle {
     /// What the toggle says beside it, carried from a state - what `Toggle(_:isOn:)` of a state writes.
     func text(_ state: Binding<String>) -> Toggle {
-        var copy = setValue(TextElementContract.text, on: state, as: .oneWay)
-        copy.textSource = state
-        return copy
+        setValue(TextElementContract.text, on: state, as: .oneWay)
     }
 }
 

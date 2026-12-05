@@ -16,7 +16,11 @@ extension Text {
             made.leftOut.append("spans")
         }
 
-        carryWords(into: &made)
+        switch made.carryWords(of: node) {
+        case .carried: break
+        case .unread: complain(Self.unreadOnABar)
+        case .none: complain(Self.wordlessOnABar)
+        }
         made.leftOut = Array(Set(made.leftOut)).sorted()
         made.refusing = Array(Set(made.refusing)).sorted()
         if !made.refusing.isEmpty {
@@ -25,25 +29,6 @@ extension Text {
             complain(Self.leftOutOfABar(made.leftOut))
         }
         return made
-    }
-
-    /// The words onto the label: written, or the state's read as the bar is described; runs beside them left out.
-    private func carryWords(into made: inout Projection) {
-        let words = TextElementContract.text.token
-        if let carried = node.driven[words] {
-            if let current = carried.current {
-                made.made.readsWhenDescribed(writing: words) { label in
-                    if case .string(let read) = current() { label.write(TextElementContract.text, read) }
-                }
-            } else {
-                complain(Self.unreadOnABar)
-            }
-        } else if let written = node.properties[words] {
-            made.made.properties[words] = written
-        } else {
-            complain(Self.wordlessOnABar)
-            return
-        }
     }
 
     /// The members a bar's words carry: what its label wears.
