@@ -1244,7 +1244,7 @@
               let standing = HostBoundary.channelLanes(from: tree?.standingValue(for: attachment,
                   from: carried) ?? carried)
         else { return nil }
-        return Self.value(of: attachment.worn(of: standing.destination), as: attachment.laneKind)
+        return CarriedForm.lanes(attachment.worn(of: standing.destination)).memberValue(as: attachment.laneKind)
     }
 
     /// The value `property` settles at: the bound state's, else the described one.
@@ -1262,14 +1262,14 @@
             return .string(text)
 
         case (.plain, .lanes(let lanes)):
-            return Self.value(of: lanes, as: attachment.laneKind)
+            return CarriedForm.lanes(lanes).memberValue(as: attachment.laneKind)
 
         case (.animated, let carried):
             let presented = tree?.standingValue(for: attachment, from: carried) ?? carried
             guard let standing = HostBoundary.channelLanes(from: presented) else {
                 return properties[property]
             }
-            return Self.value(of: attachment.worn(of: standing.value), as: attachment.laneKind)
+            return CarriedForm.lanes(attachment.worn(of: standing.value)).memberValue(as: attachment.laneKind)
 
         default:
             return properties[property]
@@ -1331,25 +1331,6 @@
             ])
         default:
             nil
-        }
-    }
-
-    /// A bound state's lanes as the value its type says they are, each type reading them as it laid them;
-    /// nothing for text, which has no lanes.
-    static func value(of lanes: [Double], as kind: LaneKind?) -> MemberValue? {
-        guard !lanes.isEmpty, let kind else { return nil }
-
-        switch kind {
-        case .number:
-            return lanes.count == 1 ? .number(lanes[0]) : .numbers(lanes)
-        case .bool:
-            return Bool(carried: .lanes(lanes))?.memberValue
-        case .choice:
-            return Int32(exactly: lanes[0].rounded()).map(MemberValue.enumeration)
-        case .color:
-            return Color(carried: .lanes(lanes))?.memberValue
-        case .material:
-            return Material.memberValue(lanes: lanes)
         }
     }
 }

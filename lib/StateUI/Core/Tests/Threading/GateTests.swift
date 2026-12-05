@@ -57,6 +57,54 @@ final class GateTests: XCTestCase {
         try await waitUntil { heard.count == 1 }
     }
 
+    /// A command written as a `Button` in a menu goes through its gate: a choice while its run is under way is let go.
+    func testAMenusButtonGoesThroughItsGate() async throws {
+        let latch = Latch()
+        var runs = 0
+        let landed = State(wrappedValue: 0)
+        let renders = Renders()
+        let patch = renders.render(Text("Row").contextMenu {
+            Button("Save").onClicked(policy: .ignoreWhileRunning) {
+                runs += 1
+                await latch.wait()
+                landed.wrappedValue += 1
+            }
+        }.node)
+        let command = try XCTUnwrap(patch.children.first { $0.type == "ContextMenu" }?.children.first)
+        let clicked = try XCTUnwrap(command.events?[ClickElementContract.clicked.token])
+
+        renders.fire(clicked)
+        renders.fire(clicked)
+        XCTAssertEqual(runs, 1, "the second came while the first ran")
+        latch.open()
+        try await waitUntil { landed.wrappedValue == 1 }
+    }
+
+    /// A setting written as a `Toggle` in a menu: a choice while its handler's run is under way still writes the
+    /// state, and the handler starts no second run.
+    func testAMenusToggleWritesItsStateWhileItsGatedHandlerRuns() async throws {
+        let latch = Latch()
+        let ruler = State(wrappedValue: false)
+        var heard: [Bool] = []
+        let renders = Renders()
+        let patch = renders.render(Text("Row").contextMenu {
+            Toggle("Ruler", isOn: ruler.projectedValue).onToggled(policy: .ignoreWhileRunning) { on in
+                heard.append(on)
+                await latch.wait()
+            }
+        }.node)
+        let entry = try XCTUnwrap(patch.children.first { $0.type == "ContextMenu" }?.children.first)
+        let toggled = try XCTUnwrap(entry.events?[ToggleElementContract.toggled.token])
+
+        renders.fire(toggled, with: [.bool(true)])
+        XCTAssertTrue(ruler.wrappedValue)
+        renders.fire(toggled, with: [.bool(false)])
+        XCTAssertFalse(ruler.wrappedValue, "the second choice wrote the state")
+        XCTAssertEqual(heard, [true], "and started no second run")
+        latch.open()
+        try await waitUntil { heard.count == 1 }
+    }
+
     /// Two buttons through one gate share its policy: while one's run is under way, the other's click is let go.
     func testTwoButtonsThroughOneGateShareItsPolicy() async throws {
         let latch = Latch()

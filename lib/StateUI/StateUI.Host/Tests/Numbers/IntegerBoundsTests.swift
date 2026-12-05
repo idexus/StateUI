@@ -93,10 +93,10 @@ final class IntegerBoundsTests: XCTestCase {
 
     func testChoiceLanesOutsideTheirIntegerRangeHaveNoValue() {
         for number in [Double(Int32.max) + 1, Double(Int32.min) - 1, .infinity, -.infinity, .nan] {
-            XCTAssertNil(MountedElement.value(of: [number], as: .choice))
+            XCTAssertNil(CarriedForm.lanes([number]).memberValue(as: .choice))
         }
-        XCTAssertEqual(MountedElement.value(of: [3.6], as: .choice), .enumeration(4))
-        XCTAssertEqual(MountedElement.value(of: [Double(Int32.min)], as: .choice), .enumeration(Int32.min))
+        XCTAssertEqual(CarriedForm.lanes([3.6]).memberValue(as: .choice), .enumeration(4))
+        XCTAssertEqual(CarriedForm.lanes([Double(Int32.min)]).memberValue(as: .choice), .enumeration(Int32.min))
     }
 
     func testAViewNumberOutsideIntIsRefusedAsAnInvalidTarget() throws {

@@ -270,7 +270,9 @@ final class SplitWorkspaceTests: XCTestCase {
             menu.subtree.first { $0.type == MenuItemContract.nodeType && $0.properties[.text] == .string(words) }
         }
         XCTAssertEqual(try XCTUnwrap(item("Save")).properties[.isEnabled], .bool(false), "a tool disabled at once")
-        XCTAssertNotNil(try XCTUnwrap(item("Share")).driven?.attachments[.isEnabled], "and one enabled by a state, its state carried")
+        let share = try XCTUnwrap(item("Share"))
+        XCTAssertEqual(share.properties[.isEnabled], .bool(false), "and one enabled by a state, read as it is described")
+        XCTAssertNil(share.driven?.attachments[.isEnabled], "no state handed on")
     }
 
     /// A group's tabs stand three ways, and each names them once: the button of its tabs shows the selected one and

@@ -17,13 +17,18 @@ struct Projection {
     /// Whether it was given not to be shown, as a value.
     var hidden = false
 
+    /// Whether it says no words the context can show - none, or from a state it cannot read - where its words are
+    /// what it is there.
+    var wordless = false
+
     /// Whether the view stands nowhere there.
-    var refused: Bool { hidden || !refusing.isEmpty }
+    var refused: Bool { hidden || wordless || !refusing.isEmpty }
 }
 
 extension Node {
     /// What a context makes of this view on `fresh`, by `rules`: who the view is and what the made node takes are
     /// its; the rest is left out, and a behavior the context cannot honor keeps it off - each by name.
+    @MainActor
     func projected(onto fresh: Node, by rules: ProjectionRules) -> Projection {
         let node = self
         var made = Projection(made: fresh)
@@ -40,11 +45,11 @@ extension Node {
                 made.leftOut.append(Self.memberName(key.name))
             }
         }
-        // A member from a state - carried, or read as the view is described - goes with the made node where the
-        // context carries it, else refuses what refuses, else is left out.
-        for (key, attachment) in node.driven where !rules.own.contains(key) {
-            if rules.carriedStates.contains(key) {
-                made.made.driven[key] = attachment
+        // A member from a state - carried, or read as the view is described - is read as the made node is
+        // described where the context takes it, else refuses what refuses, else is left out.
+        for key in node.driven.keys where !rules.own.contains(key) {
+            if rules.readStates.contains(key) {
+                if made.carry(key, of: node) == .unread { made.leftOut.append(Self.memberName(key.name)) }
             } else if Self.refusesFromAState(key, rules) {
                 made.refusing.append(Self.memberName(key.name))
             } else {
@@ -53,7 +58,7 @@ extension Node {
         }
         for read in node.describedReads {
             guard let key = read.property, !rules.own.contains(key) else { continue }
-            if rules.carriedStates.contains(key) {
+            if rules.readStates.contains(key) {
                 made.made.describedReads.append(read)
             } else if Self.refusesFromAState(key, rules) {
                 made.refusing.append(Self.memberName(key.name))
@@ -104,29 +109,31 @@ extension Node {
 }
 
 extension Projection {
-    /// Where a view's words came from as they went onto the made node.
-    enum Words {
+    /// How a member of a view went onto the made node.
+    enum Carried {
         /// Written, or read from a state as the made node is described.
         case carried
         /// From a state the context cannot read as it describes the made node: none went.
         case unread
-        /// The view says none of its own.
+        /// The view says none.
         case none
     }
 
-    /// The words of `node` onto the made node: written, or its state's read as the made node is described.
+    /// `key` of `node` onto the made node: written, or its state's read as the made node is described - the made
+    /// node is handed a value, never a state it would have to follow itself.
+    /// Design: docs/design/views/builders.md#a-view-written-in-another-context
     @MainActor
-    mutating func carryWords(of node: Node) -> Words {
-        let words = TextElementContract.text.token
-        if let carried = node.driven[words] {
-            guard let current = carried.current else { return .unread }
-            made.readsWhenDescribed(writing: words) { entry in
-                if case .string(let read) = current() { entry.write(TextElementContract.text, read) }
+    mutating func carry(_ key: PropertyKey, of node: Node) -> Carried {
+        if let attachment = node.driven[key] {
+            guard let current = attachment.current else { return .unread }
+            let kind = attachment.laneKind
+            made.readsWhenDescribed(writing: key) { made in
+                if let value = current().memberValue(as: kind) { made.properties[key] = value }
             }
             return .carried
         }
-        guard let written = node.properties[words] else { return .none }
-        made.properties[words] = written
+        guard let written = node.properties[key] else { return .none }
+        made.properties[key] = written
         return .carried
     }
 }

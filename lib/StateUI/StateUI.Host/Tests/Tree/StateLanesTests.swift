@@ -59,7 +59,7 @@ final class StateLanesTests: XCTestCase {
                   case .lanes(let lanes) = value.carried
             else { continue }
 
-            XCTAssertEqual(MountedElement.value(of: lanes, as: Value.laneKind), value.memberValue, member)
+            XCTAssertEqual(CarriedForm.lanes(lanes).memberValue(as: Value.laneKind), value.memberValue, member)
             read = true
         }
 

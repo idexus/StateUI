@@ -27,8 +27,12 @@ enum ItemElementCases {
                 chosenByItsShortcut(element),
                 givesWayToTyping(element),
             ]
-        }
+        } + following.map(outOfReachByItsState)
     }
+
+    /// The items an author enables from a state: a menu's command and setting, a bar's setting.
+    static let following: [String] = [MenuItemContract.nodeType, MenuToggleContract.nodeType,
+        ToolbarToggleContract.nodeType].map { $0.name }
 
     /// What tells an item of `element`'s kind was chosen: an action's click, a setting's turn.
     static func choosing(_ element: String) -> VerdictSubject {
@@ -83,6 +87,38 @@ enum ItemElementCases {
             try s.perform(.activate, on: s.element("change"))
             try s.settle { try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == true }
             s.expect(try s.held(EnabledElementContract.isEnabled, on: s.element("item")), true, "enabled with it")
+            try s.perform(.activate, on: s.element("item"))
+            s.settle { heard.values == ["item"] }
+            s.expect(heard.values, ["item"], "in reach, it runs its handler")
+        }
+    }
+
+    /// An item its own state disables - written as an author writes it in its place - stands disabled after the
+    /// item is built and runs nothing, and is in reach again as the state turns.
+    @MainActor
+    static func outOfReachByItsState(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).anItemItsStateDisablesIsOutOfReach", proves: [
+            VerdictSubject(EnabledElementContract.isEnabled, on: element),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), choosing(element)]) { s in
+            let heard = Received<String>()
+            let enabled = State(wrappedValue: true)
+            s.start {
+                Chosen.following(element, enabled.projectedValue,
+                                 beside: Button("Turn").onClicked { enabled.wrappedValue.toggle() }.id("change")) {
+                    heard.values.append("item")
+                }
+            }
+            try s.settle { try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == true }
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == false }
+            s.expect(try s.held(EnabledElementContract.isEnabled, on: s.element("item")), false, "disabled by its state")
+            try? s.perform(.activate, on: s.element("item"))
+            s.turn()
+            s.expect(heard.values, [], "out of reach, it ran nothing")
+
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == true }
+            s.expect(try s.held(EnabledElementContract.isEnabled, on: s.element("item")), true, "enabled by it again")
             try s.perform(.activate, on: s.element("item"))
             s.settle { heard.values == ["item"] }
             s.expect(heard.values, ["item"], "in reach, it runs its handler")
@@ -287,5 +323,32 @@ enum Chosen {
         // An item on a bar stands on a page in a navigation stack.
         let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) { page } destination: { _ in Text("Pushed") }
         return AnyView(stack)
+    }
+
+    /// A page with an item of `element`'s kind enabled by `enabled`, found by the id "item" and heard by `heard`,
+    /// written as an author writes it there - a `Button` or a `Toggle` - `beside` it.
+    static func following(
+        _ element: String, _ enabled: Binding<Bool>, beside: some View, _ heard: @escaping @MainActor () -> Void
+    ) -> AnyView {
+        switch element {
+        case "MenuToggle":
+            return AnyView(VStack {
+                Beside([Text("Page"), beside])
+                Text("Row").contextMenu {
+                    Toggle("Item", isOn: false).isEnabled(enabled).onToggled { _ in heard() }.id("item")
+                }.id("row")
+            })
+        case "ToolbarToggle":
+            return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { Beside([Text("Page"), beside]) }.toolbar {
+                    Toggle("Item", isOn: false).isEnabled(enabled).onToggled { _ in heard() }.id("item")
+                }
+            } destination: { _ in Text("Pushed") })
+        default:
+            return AnyView(VStack {
+                Beside([Text("Page"), beside])
+                Text("Row").contextMenu { Button("Item").isEnabled(enabled).onClicked { heard() }.id("item") }.id("row")
+            })
+        }
     }
 }

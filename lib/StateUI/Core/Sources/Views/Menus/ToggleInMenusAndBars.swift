@@ -3,20 +3,21 @@
 
 extension Toggle {
     /// What the toggle is as a menu's entry or a bar's item, made on `fresh` - a `MenuToggleContract` or a
-    /// `ToolbarToggleContract` node: its words and value - written, or its states' read as the entry is described,
-    /// a choice writing the value before the toggle's handlers run - who it is, what the made node wears and being
-    /// enabled by a state, which the host carries; the rest is left out, and a behavior the context cannot honor keeps
-    /// it off; each said by name.
+    /// `ToolbarToggleContract` node: its words, value and being enabled - written, or their states' read as the entry
+    /// is described, a choice writing the value before the toggle's handlers run - who it is and what the made node
+    /// wears; the rest is left out, and a behavior the context cannot honor, or no words, keeps it off; each said by
+    /// name.
     /// Design: docs/design/views/builders.md#a-toggle-in-a-menu-or-on-a-bar
+    @MainActor
     func entry(on fresh: Node) -> Projection {
         let words = TextElementContract.text.token
         let isOn = ToggleElementContract.isOn.token
         let toggled = ToggleElementContract.toggled.token
         var made = node.projected(onto: fresh, by: ProjectionRules(
             own: [words, isOn], carried: ProjectionRules.worn(by: fresh.contract ?? MenuToggleContract.self),
-            carriedStates: [EnabledElementContract.isEnabled.token], carriedEvents: [toggled]))
+            readStates: [EnabledElementContract.isEnabled.token], carriedEvents: [toggled]))
 
-        _ = made.carryWords(of: node)
+        made.wordless = made.carry(words, of: node) != .carried
         if let isOnSource {
             made.made.write(ToggleElementContract.isOn, false)
             made.made.readsWhenDescribed(writing: isOn) { $0.write(ToggleElementContract.isOn, isOnSource.wrappedValue) }
@@ -33,7 +34,9 @@ extension Toggle {
 
         made.leftOut = Array(Set(made.leftOut)).sorted()
         made.refusing = Array(Set(made.refusing)).sorted()
-        if !made.refusing.isEmpty {
+        if made.wordless {
+            complain(Self.wordlessInAMenuOrOnABar)
+        } else if !made.refusing.isEmpty {
             complain(Self.refusedInAMenuOrOnABar(made.refusing))
         } else if !made.leftOut.isEmpty {
             complain(Self.leftOutOfAMenuOrABar(made.leftOut))
@@ -46,6 +49,10 @@ extension Toggle {
         "A Toggle in a menu or on a bar is its words and its value there: \(names.joined(separator: ", ")) written "
             + "on it \(names.count == 1 ? "was" : "were") left out"
     }
+
+    /// What is said of a toggle in a menu or on a bar with no words either can show, which keeps it off.
+    static let wordlessInAMenuOrOnABar = "A Toggle in a menu or on a bar is its words and its value: with no words - "
+        + "or words from a state neither can read as it is described - it stands in no menu and on no bar"
 
     /// What is said of a toggle in a menu or on a bar written with what neither honors: `names`, which keep it off.
     static func refusedInAMenuOrOnABar(_ names: [String]) -> String {

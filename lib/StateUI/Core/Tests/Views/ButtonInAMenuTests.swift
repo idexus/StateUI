@@ -55,8 +55,7 @@ final class ButtonInAMenuTests: XCTestCase {
         }
     }
 
-    /// A choice runs each handler once, in the order written; a handler still running drops the next choice where it
-    /// says so.
+    /// A choice runs each handler once, in the order written; its gate is `GateTests`'.
     func testAChoiceRunsTheHandlersOnceInOrder() throws {
         var ran: [String] = []
         let renders = Renders()
@@ -104,6 +103,66 @@ final class ButtonInAMenuTests: XCTestCase {
         let again = renders.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertEqual(again.subtree.first { $0.id == .named("save") }?.properties[TextElementContract.text.token],
                        .string("Save All"))
+    }
+
+    /// Being enabled by a state is read as the command is described - the host is handed a value, never a state a
+    /// menu's entry cannot follow - and a write describes it alone again.
+    func testEnabledFromAStateIsReadAsTheCommandIsDescribed() throws {
+        let enabled = State(wrappedValue: true)
+        let isEnabled = EnabledElementContract.isEnabled.token
+        let renders = Renders()
+        let first = try XCTUnwrap(try menu(renders) {
+            MenuBuilder.buildExpression(Button("Save").isEnabled(enabled.projectedValue).id("save"))
+        }.children.first)
+        XCTAssertEqual(first.properties[isEnabled], .bool(true))
+        XCTAssertNil(first.driven?.attachments[isEnabled], "no state handed on")
+
+        Renderer.shared.clearInvalidation()
+        enabled.wrappedValue = false
+        let again = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(again.subtree.first { $0.id == .named("save") }?.properties[isEnabled], .bool(false))
+    }
+
+    /// A command with no words - none written, or words from a state a menu cannot read - stands in no menu.
+    func testACommandWithNoWordsStandsInNoMenu() throws {
+        XCTAssertTrue(Button.entry(of: Button().icon("save.png").node, on: Node(contract: MenuItemContract.self)).wordless)
+        XCTAssertEqual(try menu { MenuBuilder.buildExpression(Button().icon("save.png")) }.children.count, 0)
+
+        var unread = Button(State(wrappedValue: "Save").projectedValue).node
+        unread.driven[TextElementContract.text.token]?.current = nil
+        let made = Button.entry(of: unread, on: Node(contract: MenuItemContract.self))
+        XCTAssertTrue(made.wordless)
+        XCTAssertTrue(made.refused)
+        XCTAssertFalse(Button.entry(of: Button("Save").node, on: Node(contract: MenuItemContract.self)).wordless)
+    }
+
+    /// A handle on a button a menu keeps out reaches no view: nothing is pinned for it.
+    func testAHandleOnAButtonKeptOutReachesNothing() throws {
+        let handle = Control<Button>()
+        XCTAssertEqual(try menu { MenuBuilder.buildExpression(Button("Save").control(handle)) }.children.count, 0)
+        XCTAssertThrowsError(try handle.address.target) { XCTAssertEqual($0 as? StateUIError, .controlOnNoView) }
+    }
+
+    /// A panel's tool stands in its group's `…` as a button written in a menu does: its words from a state, its
+    /// being enabled by one and its click; its look is left out with nothing said, and a tool with no words stays
+    /// out.
+    func testAToolInItsGroupsMenuIsTheButtonsCommand() throws {
+        let title = State(wrappedValue: "Pin")
+        let enabled = State(wrappedValue: false)
+        var clicks = 0
+        let tool = Button(title.projectedValue).isEnabled(enabled.projectedValue).showsText(false).style(.panelMenu)
+            .onClicked { clicks += 1 }.id("pin")
+        let renders = Renders()
+        let mirrored = try XCTUnwrap(MenuItem(mirroring: tool.node))
+        let entry = try XCTUnwrap(try menu(renders) { MenuBuilder.buildExpression(mirrored) }.children.first)
+        XCTAssertNotEqual(entry.id, .named("pin"), "the id stays the tool's")
+        XCTAssertEqual(entry.properties[TextElementContract.text.token], .string("Pin"))
+        XCTAssertEqual(entry.properties[EnabledElementContract.isEnabled.token], .bool(false))
+        XCTAssertTrue(renders.fire(entry.events?[ClickElementContract.clicked.token] ?? -1))
+        XCTAssertEqual(clicks, 1)
+
+        XCTAssertNil(MenuItem(mirroring: Button().icon("pin.png").node), "no words, no entry")
+        XCTAssertNil(MenuItem(mirroring: Text("Pin").node), "a tool that is no button")
     }
 
     /// Submenus from a list stand as written; one inserted before another keeps that one who it is.

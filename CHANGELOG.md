@@ -8,10 +8,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 ### Breaking changes
 
 - **A command in a menu is a `Button`.** `MenuItem("Save").onClicked { save() }` is `Button("Save").onClicked { save() }`
-  written in the menu - a menu bar's, a submenu, a context menu, a button's menu: its words, from a state too, its
-  picture, its shortcut, being enabled and its handlers with their gates go with it, and `.role(.destructive)` stays
-  destructive. A window's role or a menu of its own keeps it out, said by name - a command opening entries of its own is
-  a `Menu`; a list of submenus, `[Menu]`, stands as written. `MenuItem` stays the element a host is handed, made by a
+  written in the menu - a menu bar's, a submenu, a context menu, a button's menu: its words and being enabled, each
+  from a state too (`.isEnabled($canSave)`), its picture, its shortcut and its handlers with their gates go with it,
+  and `.role(.destructive)` stays destructive. A window's role, a menu of its own or no words keep it out, said so -
+  a command opening entries of its own is a `Menu`; a list of submenus, `[Menu]`, stands as written. `MenuItem` stays the element a host is handed, made by a
   host or a conformance case alone.
   [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
 
@@ -582,8 +582,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 - **A setting in a menu or on a bar is a `Toggle`.** `Toggle("Show Ruler", isOn: $showsRuler)` written in a menu is
   the menu's entry for it, checked as the state is, and on a bar - in a group of one or of several - its two-state
   item; `.placement` and `.hidesWithSidebar` place it there. A choice writes the state once, before `.onToggled` hears
-  it, and the application's write is heard by nobody. A form or a tint written on it is left out, said by name; a
-  handle or a gesture keeps it out, said so too. An entry or an item given a picture or a keyboard shortcut is still
+  it, and the application's write is heard by nobody; being enabled may come from a state too. A form or a tint
+  written on it is left out, said by name; a handle, a gesture or no words keep it out, said so too. An entry or an item given a picture or a keyboard shortcut is still
   written `MenuToggle` or `ToolbarToggle`.
   [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
 

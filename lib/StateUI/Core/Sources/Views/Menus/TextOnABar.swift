@@ -16,7 +16,7 @@ extension Text {
             made.leftOut.append("spans")
         }
 
-        switch made.carryWords(of: node) {
+        switch made.carry(words, of: node) {
         case .carried: break
         case .unread: complain(Self.unreadOnABar)
         case .none: complain(Self.wordlessOnABar)

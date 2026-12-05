@@ -131,16 +131,42 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
         }
     }
 
-    /// Being enabled from a state goes with the entry as the host carries it - the road every menu's entry takes -
-    /// and words from a state are read as the entry is described.
-    func testAStateTheEntryFollowsGoesWithIt() throws {
+    /// Being enabled by a state and words from one are read as the entry is described, in a menu and on a bar - the
+    /// host is handed values, never a state an entry cannot follow - and a write describes it alone again.
+    func testAStateTheEntryFollowsIsReadAsItIsDescribed() throws {
         let enabled = State(wrappedValue: true)
         let label = State(wrappedValue: "Ruler")
-        let entry = try XCTUnwrap(try menu {
-            MenuBuilder.buildExpression(Toggle(label.projectedValue, isOn: true).isEnabled(enabled.projectedValue))
-        }.children.first)
-        XCTAssertNotNil(entry.driven?.attachments[EnabledElementContract.isEnabled.token], "its state carried")
-        XCTAssertEqual(entry.properties[TextElementContract.text.token], .string("Ruler"), "its words read")
+        let isEnabled = EnabledElementContract.isEnabled.token
+        let toggle = { () -> Toggle in Toggle(label.projectedValue, isOn: true).isEnabled(enabled.projectedValue).id("ruler") }
+        let trees: [() -> Node] = [
+            { Text("Row").contextMenu { toggle() }.node },
+            { VStack { Text("Page").toolbar(.top) { toggle() } }.node },
+        ]
+        for tree in trees {
+            enabled.wrappedValue = true
+            Renderer.shared.clearInvalidation()
+            let renders = Renders()
+            let entry = try XCTUnwrap(renders.render(tree()).subtree.first { $0.id == .named("ruler") })
+            XCTAssertEqual(entry.properties[isEnabled], .bool(true))
+            XCTAssertNil(entry.driven?.attachments[isEnabled], "no state handed on")
+            XCTAssertEqual(entry.properties[TextElementContract.text.token], .string("Ruler"), "its words read")
+
+            Renderer.shared.clearInvalidation()
+            enabled.wrappedValue = false
+            let again = renders.revisit(changed: Renderer.shared.pendingChanges)
+            XCTAssertEqual(again.subtree.first { $0.id == .named("ruler") }?.properties[isEnabled], .bool(false))
+        }
+    }
+
+    /// A setting with no words stands in no menu and on no bar.
+    func testASettingWithNoWordsStandsNowhere() throws {
+        for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
+            let made = Toggle(true).entry(on: Node(contract: target))
+            XCTAssertTrue(made.wordless, target.name)
+            XCTAssertTrue(made.refused, target.name)
+        }
+        XCTAssertEqual(try menu { MenuBuilder.buildExpression(Toggle(true)) }.children.count, 0)
+        XCTAssertTrue(bar { ToolbarBuilder.buildExpression(Toggle(true)) }.isEmpty)
     }
 
     /// Every spelling a menu's or a bar's setting is written with leaves nothing out and nothing refusing.

@@ -1062,10 +1062,11 @@ menu took the focus - with the page's entries after them. Android keeps no menu 
 bar's overflow, each a submenu after the actions. An iPhone shows no menu
 bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Menu` and
 `Separator`, and a menu bar only `Menu`: anything else does not compile. A
-`Button` written in a menu is the menu's command: its words, its picture, its
-shortcut, being enabled and its handlers go with it, and `.role(.destructive)`
-stays destructive; a window's role or a menu of its own keeps it out, said by
-name - a command opening entries of its own is a `Menu`, and a list of
+`Button` written in a menu is the menu's command: its words and being enabled,
+each from a state too - `Button($title).isEnabled($canSave)` - its picture,
+its shortcut and its handlers go with it, and `.role(.destructive)` stays
+destructive; a window's role, a menu of its own or no words keep it out, said
+so - a command opening entries of its own is a `Menu`, and a list of
 submenus, `[Menu]`, stands as written. What a page gives a button and a menu
 does not show - a width, a font - is left out, said by name.
 

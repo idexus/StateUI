@@ -23,15 +23,18 @@
 }
 
 extension MenuItem {
-    /// The entry standing for a button elsewhere: its caption and what its click does; nil for any other view.
+    /// The entry standing for a button elsewhere - a panel's tool in its group's `…`: the button as a menu's
+    /// command, what a menu cannot honor dropped with nothing said; nil for a button not shown or with no words, and
+    /// for any other view.
+    /// Design: docs/design/views/builders.md#a-button-in-a-menu
+    @MainActor
     init?(mirroring button: Node) {
-        guard button.type == ButtonContract.nodeType, let title = button.properties[TextElementContract.text.token]?.string
-        else { return nil }
-        self.init(title)
-        node.addHandlers(ClickElementContract.clicked.token, button.events[ClickElementContract.clicked.token] ?? [])
-        // Enabled as the button is, given at once or by a state: the item offers no act the button refuses.
-        let enabled = EnabledElementContract.isEnabled.token
-        node.properties[enabled] = button.properties[enabled]
-        node.driven[enabled] = button.driven[enabled]
+        guard button.type == ButtonContract.nodeType else { return nil }
+        let fresh = Node(contract: MenuItemContract.self)
+        let made = Button.entry(of: button, on: fresh)
+        guard !made.hidden, !made.wordless else { return nil }
+        node = made.made
+        // The id stays the tool's, where it stands; the entry is who it is by its place in the menu.
+        node.identity = fresh.identity
     }
 }

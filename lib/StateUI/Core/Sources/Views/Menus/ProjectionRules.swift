@@ -12,8 +12,8 @@ struct ProjectionRules {
     /// The members whose being written keeps the view off: a behavior the context cannot honor.
     var refusing: Set<PropertyKey> = []
 
-    /// The members the made node takes from a state as the host carries it: whether an entry is enabled.
-    var carriedStates: Set<PropertyKey> = []
+    /// The members the made node takes from a state, read as it is described: whether an entry is enabled.
+    var readStates: Set<PropertyKey> = []
 
     /// The events whose handlers the made node takes.
     var carriedEvents: Set<EventKey> = []

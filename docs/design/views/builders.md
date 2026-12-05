@@ -191,8 +191,10 @@ kind built fresh for it (`Node.projected(onto:by:)`, its `Projection`). The
 walk gives every field of the node one fate, by the context's
 `ProjectionRules`: what the made node's contract wears is carried as written;
 who the view is - its `.id()` - goes with it; a flag the context follows from
-a state is read as the made node is described; a member's being shown as a
-value is honored, so false places nothing. What the context cannot show is
+a state is read as the made node is described (`Projection.carry`), so the
+host is handed a value and never a state an entry would have to follow
+itself; a member's being shown as a value is honored, so false places
+nothing. What the context cannot show is
 left out and said by name, and a behavior it cannot honor - a handle, a
 gesture, a handler of an event it does not raise, a sheet or a menu of the
 view's own - keeps the item off, said by name too. The caller carries what is
@@ -238,10 +240,11 @@ A `Button` written in a menu's builder is the menu's command, a node of
 `MenuItemContract` built fresh for it (`Button.entry(of:on:)`, on the walk of
 a view written in another context) - the patch a `MenuItem` gives, which
 `ButtonInAMenuTests` holds spelling by spelling. It carries the button's
-words - written, or read from a state as the command is described - who it
-is, its picture, its keyboard shortcut, its name for automation, being
-enabled - from a state too, as the host carries it - and its handlers with
-their gates, so a choice runs each once, in the order written. A role goes by
+words and being enabled - written, or read from a state as the command is
+described - who it is, its picture, its keyboard shortcut, its name for
+automation, and its handlers with their gates, so a choice runs each once, in
+the order written. A command with no words - none, or words from a state a
+menu cannot read - stands in no menu, which is said. A role goes by
 its case, never its number: destructive stays destructive, normal stays
 normal, an unsaid one writes nothing, and a window's role - primary, cancel -
 keeps the command out of the menu. A button opening a menu of its own keeps
@@ -249,7 +252,10 @@ it out too, and what is said names `Menu`, which opens entries one level
 down. The look a page gives a button - a width, a font - is left out, said by
 name, and the command stays. The conversion reads a button's node alone, so
 anything holding a button's node can make its command; the builder says what
-was left out or kept it out, the conversion itself says nothing.
+was left out or kept it out, the conversion itself says nothing. A panel's
+tool stands so in its group's `…` (`MenuItem(mirroring:)`): what a menu
+cannot honor is dropped unsaid, the tool's id stays the tool's, and a tool
+with no words, or not shown, has no entry.
 
 ## A toggle in a menu or on a bar
 
@@ -260,12 +266,11 @@ one, the bar's two-state item, a node of `ToolbarToggleContract`
 hosts are handed the same patch a `MenuToggle` or a `ToolbarToggle` gives,
 which `ToggleInMenusAndBarsTests` holds spelling by spelling. The entry
 carries the toggle's words, its value, who it is, being enabled - from a
-state too, as the host carries it, the road every menu's entry takes - its
-name for automation and,
-on a bar, the look a bar's item wears; a form and a tint, which a menu and a
+state too, read as the entry is described, the road every menu's entry
+takes - its name for automation and, on a bar, the look a bar's item wears; a form and a tint, which a menu and a
 bar draw their own way, are left out by name, and a handle, a gesture or a
 handler of an event the entry does not raise keeps it out of the menu and
-off the bar, said by name.
+off the bar, said by name; so do no words.
 
 A toggle keeps the state its value comes from until the context it stands in
 is known (`isOnSource`): in content the host carries the value both ways; in a
