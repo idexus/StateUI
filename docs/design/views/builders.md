@@ -268,13 +268,13 @@ role goes by its case. The hosts are handed the patch a `ToolbarButton`
 gives, which `ButtonOnABarTests` holds spelling by spelling, at the top and
 at the foot, alone and in a group. On a bar the action also takes what a
 bar's item has beyond a menu's entry: the button's own menu - so a split
-`Save` keeps its click and its menu - the look a bar's item wears, the
-events it raises (a press, the pointer coming and going), and the states it
-is in - normal, disabled, hovered, pressed - each with the setters of what
-it wears. A state a bar's action is never in, a setter of what it does not
+`Save` keeps its click and its menu - the look a bar's item wears, and the
+states it is in - normal, disabled, hovered, pressed - each with the setters
+of what it wears. It is heard by its click alone: a handler of a press or of
+the pointer, which the platforms' own bars do not raise, keeps it off the bar. A state a bar's action is never in, a setter of what it does not
 wear, a page's size, and a style key of `Button`, which names a look of the
-page's buttons, are left out by name; a handler of an event it never raises,
-a handle and a window's role keep it off. Its words or its picture are what
+page's buttons, are left out by name; a handle and a window's role keep it
+off. Its words or its picture are what
 it shows: with neither it stands on no bar, which is said.
 
 `placement` and `hidesWithSidebar` make the bar's action at once and give a

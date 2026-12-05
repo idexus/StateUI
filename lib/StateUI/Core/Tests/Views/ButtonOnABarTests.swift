@@ -127,21 +127,58 @@ final class ButtonOnABarTests: XCTestCase {
         }
     }
 
-    /// The events a bar's action raises are heard from it - its click, a press and the pointer - and an event it
-    /// never raises keeps it off.
-    func testWhatTheBarsActionRaisesIsHeard() {
-        let raised = [ClickElementContract.clicked.token, PressElementContract.pressed.token,
-                      PressElementContract.released.token, HoverElementContract.pointerEntered.token,
-                      HoverElementContract.pointerExited.token]
-        var button = Button("Share")
-        for key in raised { button.node.addHandler(key) {} }
-        let heard = made(button)
-        XCTAssertEqual(Set(heard.made.events.keys), Set(raised))
-        XCTAssertFalse(heard.refused)
+    /// A bar's action is heard by its click; a handler of a press or of the pointer, which five hosts' bars cannot
+    /// honor, keeps it off the bar - while the states it is in, its look under the pointer and the hand, go with it.
+    func testItsClickIsHeardAndAPressHandlerKeepsItOff() {
+        var clicked = Button("Share")
+        clicked.node.addHandler(ClickElementContract.clicked.token) {}
+        XCTAssertEqual(Set(made(clicked).made.events.keys), [ClickElementContract.clicked.token])
+        XCTAssertFalse(made(clicked).refused)
 
-        var focused = Button("Share")
-        focused.node.addHandler(FocusElementContract.isFocusedChanged.token) {}
-        XCTAssertEqual(made(focused).refusing, ["isFocusedChanged"])
+        for event in [PressElementContract.pressed.token, PressElementContract.released.token,
+                      HoverElementContract.pointerEntered.token, HoverElementContract.pointerExited.token,
+                      FocusElementContract.isFocusedChanged.token] {
+            var handled = Button("Share")
+            handled.node.addHandler(event) {}
+            XCTAssertEqual(made(handled).refusing, [event.memberName], event.name)
+            XCTAssertTrue(bar { ToolbarBuilder.buildExpression(handled) }.isEmpty, event.name)
+        }
+
+        let looked = made(Button("Share").controlState(.hovered) { $0.textColor(.green) }.controlState(.pressed))
+        XCTAssertEqual(looked.made.controlStates.count, 2, "its states go with it")
+        XCTAssertFalse(looked.refused)
+    }
+
+    /// Several actions from a list stand on a bar and in a group as the bar's own actions from a list do.
+    func testActionsFromAListStandAsTheBarsOwn() {
+        let names = ["Bold", "Italic"]
+        XCTAssertEqual(
+            bar { ToolbarBuilder.buildExpression(names.map { Button($0).id($0) }) }.map(shape),
+            bar { ToolbarBuilder.buildExpression(names.map { ToolbarButton($0).id($0) }) }.map(shape))
+        XCTAssertEqual(
+            bar { ToolbarBuilder.buildExpression(ToolbarGroup { names.map { Button($0).id($0) } }) }.map(shape),
+            bar { ToolbarBuilder.buildExpression(ToolbarGroup { names.map { ToolbarButton($0).id($0) } }) }.map(shape))
+        XCTAssertEqual(bar { ToolbarBuilder.buildExpression(names.map { Button($0).id($0) }) }.count, 2)
+    }
+
+    /// A style of `Button` dresses a page's buttons and no bar's action; a style of `ToolbarButton` dresses the bar's,
+    /// every one or one asking for it by its key after it is placed.
+    func testABarsActionWearsTheStylesOfTheBarsElement() throws {
+        let outlined = StyleKey<ToolbarButton>("Outlined")
+        let sheet = StyleSheet {
+            Style<Button>().background(.red)
+            Style<ToolbarButton>(outlined).background(.green)
+        }
+        func item(_ content: @escaping () -> ToolbarContent) throws -> HostPatch {
+            try XCTUnwrap(Renders().render(VStack { Text("Page").toolbar(.top, content) }.node, styles: sheet)
+                .subtree.first { $0.type == ToolbarButtonContract.nodeType })
+        }
+        XCTAssertNil(try item { ToolbarBuilder.buildExpression(Button("Save")) }.properties["background"],
+                     "a page's buttons' style reaches no bar")
+        XCTAssertEqual(
+            try item { ToolbarBuilder.buildExpression(Button("Save").placement(at: .end).style(outlined)) }
+                .properties["background"],
+            Material.color(Color(hex: 0x008000)).memberValue, "the bar's key, said after its place")
     }
 
     /// Words and being enabled from a state are read as the action is described - the host is handed values - and

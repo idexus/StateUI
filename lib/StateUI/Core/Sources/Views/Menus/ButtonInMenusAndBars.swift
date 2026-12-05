@@ -5,21 +5,20 @@ extension Button {
     /// What a button is as a menu's command or a bar's action, made on `fresh` - a `MenuItemContract` or a
     /// `ToolbarButtonContract` node - from `button`, a button's node: its words and being enabled - written, or their
     /// states' read as the item is described - who it is, what the made node wears, its role where the context has
-    /// one, and its handlers with their gates; on a bar its own menu and the states it is in too. The rest is left out,
-    /// and what the context cannot honor - a window's role, a handle, a menu of its own in a menu, nothing to show -
-    /// keeps it out; each by name, which its caller says.
+    /// one, and its click's handlers with their gates; on a bar its own menu and the states it is in too. The rest is
+    /// left out, and what the context cannot honor - a window's role, a handle, a menu of its own in a menu, another
+    /// event's handler, nothing to show - keeps it out; each by name, which its caller says.
     /// Design: docs/design/views/builders.md#a-button-in-a-menu
     @MainActor
     static func entry(of button: Node, on fresh: Node) -> Projection {
         let onABar = fresh.type == ToolbarButtonContract.nodeType
         let target = fresh.contract ?? MenuItemContract.self
         let role = ButtonContract.role.token
-        let clicked: Set<EventKey> = [ClickElementContract.clicked.token]
         var made = button.projected(onto: fresh, by: ProjectionRules(
             own: [TextElementContract.text.token, role],
             carried: ProjectionRules.worn(by: target),
             readStates: [EnabledElementContract.isEnabled.token],
-            carriedEvents: onABar ? clicked.union(ProjectionRules.events(wornBy: target)) : clicked,
+            carriedEvents: [ClickElementContract.clicked.token],
             passedChildren: [ButtonMenuContract.nodeType],
             carriedControlStates: onABar ? barStates : []))
         // A menu's entry is its words; a bar's action may be its picture alone.

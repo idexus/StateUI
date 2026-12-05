@@ -25,15 +25,6 @@ struct ProjectionRules {
     /// as a page's does - each with the setters of what the made node wears.
     var carriedControlStates: Set<InternedName> = []
 
-    /// The events `contract` wears: what a node made of it raises.
-    static func events(wornBy contract: any ElementContract.Type) -> Set<EventKey> {
-        var keys: Set<EventKey> = []
-        for worn in contract.worn {
-            for case let event as any RegisteredEvent in worn.members { keys.insert(event.key) }
-        }
-        return keys
-    }
-
     /// The members `contract` wears, by name: what a node made of it takes as written.
     static func worn(by contract: any ElementContract.Type) -> Set<InternedName> {
         var keys: Set<InternedName> = []
