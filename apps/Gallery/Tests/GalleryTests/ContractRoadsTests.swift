@@ -224,6 +224,10 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = VStack { Text("Ready").placement(at: .start) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Text("Ready").placement(at: .start) }"#),
         Road(
+            name: "a menu's command written as the element a host is handed",
+            closed: #"_ = Text("Row").contextMenu { MenuItem("Copy") }"#,
+            open: #"_ = Text("Row").contextMenu { Button("Copy") }"#),
+        Road(
             name: "a setting given a place on a bar standing in a stack",
             closed: #"_ = VStack { Toggle("Ruler", isOn: true).placement(at: .end) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Toggle("Ruler", isOn: true).placement(at: .end) }"#),

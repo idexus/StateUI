@@ -146,8 +146,8 @@ so its views are built only when the differ reaches the container.
 ## Menus collect without keys
 
 `MenuBuilder` collects `MenuEntries`, and its expressions are a menu's entries
-alone - a `MenuItem`, a `MenuToggle`, a `Menu`, a `Separator`, a list of
-items or of toggles - so any other view
+alone - a `Button`, a `Toggle` or a `MenuToggle`, a `Menu`, a `Separator`, a
+list of any of them - so any other view
 in a menu does not compile; what it hands a menu is typed, never a list of
 `any`. A list of views written as an array is no `Views` either: a list of
 views is a `ForEach` over data, or the statements of a builder. `if` and `if/else` work in a menu, and a plain `for`

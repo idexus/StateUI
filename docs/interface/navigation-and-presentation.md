@@ -1060,8 +1060,14 @@ entries StateUI keeps - Undo, Redo, Cut, Copy, Paste, Delete and Select All,
 in the system's language, acting on the field the user typed into though the
 menu took the focus - with the page's entries after them. Android keeps no menu bar: a page's menus stand behind its stack's
 bar's overflow, each a submenu after the actions. An iPhone shows no menu
-bar. `Menu` holds only `MenuItem`, `MenuToggle`, `Menu` and `Separator`, and
-a menu bar only `Menu`: anything else does not compile.
+bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Menu` and
+`Separator`, and a menu bar only `Menu`: anything else does not compile. A
+`Button` written in a menu is the menu's command: its words, its picture, its
+shortcut, being enabled and its handlers go with it, and `.role(.destructive)`
+stays destructive; a window's role or a menu of its own keeps it out, said by
+name - a command opening entries of its own is a `Menu`, and a list of
+submenus, `[Menu]`, stands as written. What a page gives a button and a menu
+does not show - a width, a font - is left out, said by name.
 
 A menu bar stands only while something declares a menu. On WinUI a window
 shows its menu bar, and on GTK its page's header bar its main menu, while that
@@ -1122,7 +1128,7 @@ struct Page: View {
 written on the toggle is the page's and is left out of a menu, said by name;
 a handle or a gesture keeps it out of the menu, said so too. An entry given a
 picture or a keyboard shortcut is written `MenuToggle`, which takes both.
-A `MenuItem` acts: it shows no check, and choosing it runs its `onClicked`.
+A `Button` acts: it shows no check, and choosing it runs its `onClicked`.
 
 On an item of an `ItemsView` the context menu is the item's actions, declared
 once: a platform that swipes a list's items - UIKit - offers its items the

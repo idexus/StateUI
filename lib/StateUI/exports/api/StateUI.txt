@@ -523,7 +523,6 @@ swift.conformance MenuBuilder: Swift.Sendable
 swift.conformance MenuContract: StateUI.WornContract
 swift.conformance MenuContract: Swift.Sendable
 swift.conformance MenuEntries: Swift.Sendable
-swift.conformance MenuItem: Swift.Sendable
 swift.conformance MenuItemContract: StateUI.WornContract
 swift.conformance MenuItemContract: Swift.Sendable
 swift.conformance MenuSeparatorContract: StateUI.WornContract
@@ -1843,7 +1842,6 @@ swift.init MapMarker.init(at:): @MainActor init(at location: MapLocation)
 swift.init MapRegion.init(center:radiusMeters:): init(center: MapLocation, radiusMeters: Double)
 swift.init Material.init(light:dark:): init(light: Material?, dark: Material?)
 swift.init Menu.init(_:items:): @MainActor init(_ text: String, @MenuBuilder items: () -> MenuEntries)
-swift.init MenuItem.init(_:): @MainActor init(_ text: String)
 swift.init MenuToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Binding<Bool>)
 swift.init MenuToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Bool)
 swift.init Message.init(_:): init(_ say: @escaping @MainActor @Sendable (Arguments, MessageContext) -> String)
@@ -5961,16 +5959,6 @@ swift.method Menu.debugInfo(): @MainActor func debugInfo() -> String
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Menu
 swift.method Menu.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Menu
 swift.method Menu.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Menu
-swift.method MenuItem.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
-swift.method MenuItem.debugInfo(): @MainActor func debugInfo() -> String
-swift.method MenuItem.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
-swift.method MenuItem.id(_:): @MainActor func id(_ value: some Hashable) -> MenuItem
-swift.method MenuItem.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Self.Modified
-swift.method MenuItem.keyboardShortcut(_:modifiers:): @MainActor func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Self.Modified
-swift.method MenuItem.onClicked(_:): @MainActor func onClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self == Self.Modified
-swift.method MenuItem.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
-swift.method MenuItem.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
-swift.method MenuItem.role(_:): @MainActor func role(_ role: ActionRole) -> Self.Modified
 swift.method MenuToggle.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method MenuToggle.debugInfo(): @MainActor func debugInfo() -> String
 swift.method MenuToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
@@ -13555,7 +13543,6 @@ swift.struct MapRegion: struct MapRegion
 swift.struct Material: struct Material
 swift.struct Menu: @MainActor struct Menu
 swift.struct MenuEntries: @MainActor struct MenuEntries
-swift.struct MenuItem: @MainActor struct MenuItem
 swift.struct MenuToggle: @MainActor struct MenuToggle
 swift.struct Message: struct Message<Arguments>
 swift.struct MessageContext: struct MessageContext
@@ -13741,12 +13728,10 @@ swift.type.method MenuBuilder.buildEither(first:): @MainActor static func buildE
 swift.type.method MenuBuilder.buildEither(second:): @MainActor static func buildEither(second component: MenuEntries) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> MenuEntries
-swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: MenuItem) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: MenuToggle) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Separator) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> MenuEntries
-swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [MenuItem]) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [MenuToggle]) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> MenuEntries

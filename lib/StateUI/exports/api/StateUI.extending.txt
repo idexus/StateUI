@@ -547,13 +547,6 @@ swift.conformance MenuBarContract: StateUI.Contract
 swift.conformance MenuBarContract: StateUI.ElementContract
 swift.conformance MenuContract: StateUI.Contract
 swift.conformance MenuContract: StateUI.ElementContract
-swift.conformance MenuItem: StateUI.ActionElement
-swift.conformance MenuItem: StateUI.AutomationElement
-swift.conformance MenuItem: StateUI.ClickElement
-swift.conformance MenuItem: StateUI.Element
-swift.conformance MenuItem: StateUI.ItemElement
-swift.conformance MenuItem: StateUI.PropertyContainer
-swift.conformance MenuItem: StateUI.ShortcutElement
 swift.conformance MenuItemContract: StateUI.Contract
 swift.conformance MenuItemContract: StateUI.ElementContract
 swift.conformance MenuSeparatorContract: StateUI.Contract
@@ -1943,7 +1936,6 @@ swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ pr
 swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Map.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method MenuItem.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method MenuToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method ModifiableElement.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method ModifiableElement.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2486,7 +2478,6 @@ swift.property MemberValue.string: var string: String? { get }
 swift.property MemberValue.strings: var strings: [String]? { get }
 swift.property MemberValue.values: var values: [MemberValue]? { get }
 swift.property Menu.node: @MainActor var node: Node
-swift.property MenuItem.node: @MainActor var node: Node
 swift.property MenuToggle.node: @MainActor var node: Node
 swift.property ModifiedContent.node: @MainActor var node: Node
 swift.property ModifiedContent.nodes: @MainActor var nodes: [Node] { get }

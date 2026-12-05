@@ -88,7 +88,7 @@ extension View {
     ///             Button("Delete").role(.destructive).onClicked { remove(item) }
     ///         }
     ///
-    /// The same entries a menu bar takes - `MenuItem`, `Menu`
+    /// The same entries a menu bar takes - `Button`, `Toggle`, `Menu`
     /// and `Separator` - attached to a view instead of to a page.
     ///
     /// On an item of an `ItemsView` it is the item's actions: a platform that

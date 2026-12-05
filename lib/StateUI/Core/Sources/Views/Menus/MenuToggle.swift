@@ -8,7 +8,7 @@
 ///         .keyboardShortcut("r")
 ///
 /// A menu shows its toggles' marks as the states hold them, and each choice
-/// turns its state over; an entry that acts is a `MenuItem`.
+/// turns its state over; an entry that acts is a `Button` written there.
 public struct MenuToggle: Element, ItemElement, ToggleElement {
     /// The node this entry describes.
     public var node: Node

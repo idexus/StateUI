@@ -1,19 +1,14 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One entry in a menu, which acts when chosen; a setting's entry,
-/// standing checked or not, is a `MenuToggle`.
-///
-///     MenuItem("Save")
-///         .icon("nav_media.png")
-///         .onClicked { save() }
-public struct MenuItem: Element, ItemElement, ActionElement {
+/// One entry in a menu, which acts when chosen: what a `Button` written in a menu is. A setting's entry, standing
+/// checked or not, is a `MenuToggle`.
+@_spi(Host) public struct MenuItem: Element, ItemElement, ActionElement {
     /// The node this entry describes.
     public var node: Node
 
-    /// An entry captioned `text`. Give it an `.onClicked`: an entry that does
-    /// nothing is one that looks broken.
-    public init(_ text: String) {
+    /// An entry captioned `text`, made by a host or a conformance case; an application writes a `Button` in its menu.
+    @_spi(Host) public init(_ text: String) {
         node = Node(contract: MenuItemContract.self)
         node.write(TextElementContract.text, text)
     }

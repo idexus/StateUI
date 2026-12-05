@@ -7,6 +7,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **A command in a menu is a `Button`.** `MenuItem("Save").onClicked { save() }` is `Button("Save").onClicked { save() }`
+  written in the menu - a menu bar's, a submenu, a context menu, a button's menu: its words, from a state too, its
+  picture, its shortcut, being enabled and its handlers with their gates go with it, and `.role(.destructive)` stays
+  destructive. A window's role or a menu of its own keeps it out, said by name - a command opening entries of its own is
+  a `Menu`; a list of submenus, `[Menu]`, stands as written. `MenuItem` stays the element a host is handed, made by a
+  host or a conformance case alone.
+  [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
+
 - **An on/off setting is a `Toggle`.** `Switch("Wi-Fi", isOn: $wifi)` is `Toggle("Wi-Fi", isOn:
   $wifi).kind(.switch)` and `CheckBox("I agree", isOn: $agreed)` is `Toggle("I agree", isOn:
   $agreed).kind(.checkbox)`; unsaid, a toggle is the form the platform gives a setting - the check box on the Mac and
@@ -570,13 +578,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the act, or open the window with `motionLaw: .none`.
 
 ### New
-
-- **A command in a menu is a `Button`.** `Button("Save").onClicked { save() }` written in a menu - a menu bar's, a
-  submenu, a context menu, a button's menu - is the menu's command: its words, from a state too, its picture, its
-  shortcut, being enabled and its handlers with their gates go with it, and `.role(.destructive)` stays destructive.
-  A window's role or a menu of its own keeps it out, said by name - a command opening entries of its own is a
-  `Menu`; a list of submenus, `[Menu]`, stands as written.
-  [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
 
 - **A setting in a menu or on a bar is a `Toggle`.** `Toggle("Show Ruler", isOn: $showsRuler)` written in a menu is
   the menu's entry for it, checked as the state is, and on a bar - in a group of one or of several - its two-state

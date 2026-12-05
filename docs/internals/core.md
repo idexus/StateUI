@@ -135,8 +135,9 @@ turns the nodes into the patch.
   are arrangements: views standing where a page stands, which key the pages
   they hold, whose stack, selected tab and sidebar are state; `.sheet`
   presents a page while a state says so. `Menu`,
-  `MenuItem` and `ToolbarButton` (`Menus/`) are a menu's
-  entries and a page's actions, collected without keys. *Application.*
+  `MenuItem` - what a `Button` in a menu is - and `ToolbarButton`
+  (`Menus/`) are a menu's entries and a page's actions, collected without
+  keys. *Application.*
   ([An arrangement is a view](../design/views/pages.md#an-arrangement-is-a-view),
   [menus](../design/views/builders.md#menus-collect-without-keys);
   [navigation and presentation](../interface/navigation-and-presentation.md))
