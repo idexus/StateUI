@@ -42,6 +42,9 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
     /// The group it stands in alone, which its placement is written on.
     var alone = Node(contract: ToolbarGroupContract.self)
 
+    /// Whether it stands on no bar: the button it was made of was written with what a bar cannot honor.
+    var refused = false
+
     /// An item captioned `text`. Give it an `.onClicked`: an item that does
     /// nothing is one that looks broken.
     public init(_ text: String) {

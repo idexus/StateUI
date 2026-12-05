@@ -21,6 +21,19 @@ struct ProjectionRules {
     /// The kinds of view standing in the view's slots that the caller takes or leaves itself.
     var passedChildren: Set<NodeType> = []
 
+    /// The states the view declares it is in that the made node takes - a bar's button's look follows the pointer
+    /// as a page's does - each with the setters of what the made node wears.
+    var carriedControlStates: Set<InternedName> = []
+
+    /// The events `contract` wears: what a node made of it raises.
+    static func events(wornBy contract: any ElementContract.Type) -> Set<EventKey> {
+        var keys: Set<EventKey> = []
+        for worn in contract.worn {
+            for case let event as any RegisteredEvent in worn.members { keys.insert(event.key) }
+        }
+        return keys
+    }
+
     /// The members `contract` wears, by name: what a node made of it takes as written.
     static func worn(by contract: any ElementContract.Type) -> Set<InternedName> {
         var keys: Set<InternedName> = []

@@ -188,7 +188,17 @@ extension ElementProperty: RegisteredProperty {
     var key: PropertyKey { token }
 }
 
-extension ElementEvent: OwnedMember {
+/// An event as a registration or a projection reads it out of a list: the contract declaring it, and the key it
+/// crosses under.
+protocol RegisteredEvent: OwnedMember {
+    /// The key it crosses under.
+    var key: EventKey { get }
+}
+
+extension ElementEvent: RegisteredEvent {
     /// The contract declaring it.
     var ownerType: any Contract.Type { Owner.self }
+
+    /// The key it crosses under.
+    var key: EventKey { token }
 }

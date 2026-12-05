@@ -258,6 +258,29 @@ cannot honor is dropped unsaid, what names the tool - its id, its shortcut,
 its name for automation - stays the tool's, and a tool with no words, or not
 shown, has no entry.
 
+## A button on a bar
+
+A `Button` written in a bar's builder, or in a group there, is the bar's
+action, a node of `ToolbarButtonContract` built fresh for it - the same
+conversion as a menu's command (`Button.entry(of:on:)`), so its words and
+being enabled are read from a state as the action is described, and the
+role goes by its case. The hosts are handed the patch a `ToolbarButton`
+gives, which `ButtonOnABarTests` holds spelling by spelling, at the top and
+at the foot, alone and in a group. On a bar the action also takes what a
+bar's item has beyond a menu's entry: the button's own menu - so a split
+`Save` keeps its click and its menu - the look a bar's item wears, the
+events it raises (a press, the pointer coming and going), and the states it
+is in - normal, disabled, hovered, pressed - each with the setters of what
+it wears. A state a bar's action is never in, a setter of what it does not
+wear, a page's size, and a style key of `Button`, which names a look of the
+page's buttons, are left out by name; a handler of an event it never raises,
+a handle and a window's role keep it off. Its words or its picture are what
+it shows: with neither it stands on no bar, which is said.
+
+`placement` and `hidesWithSidebar` make the bar's action at once and give a
+`ToolbarButton`, which no stack takes; an `id`, a `role` - an `ActionRole`
+there - and a style key of `ToolbarButton` are said on it as before it.
+
 ## A toggle in a menu or on a bar
 
 A `Toggle` written in a menu's builder is the menu's entry for the setting, a

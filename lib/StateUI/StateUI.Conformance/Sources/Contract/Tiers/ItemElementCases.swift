@@ -30,9 +30,9 @@ enum ItemElementCases {
         } + following.flatMap(outOfReachByItsState)
     }
 
-    /// The items an author enables from a state: a menu's command and setting, a bar's setting.
+    /// The items an author enables from a state: a menu's command and setting, a bar's action and setting.
     static let following: [String] = [MenuItemContract.nodeType, MenuToggleContract.nodeType,
-        ToolbarToggleContract.nodeType].map { $0.name }
+        ToolbarButtonContract.nodeType, ToolbarToggleContract.nodeType].map { $0.name }
 
     /// What tells an item of `element`'s kind was chosen: an action's click, a setting's turn.
     static func choosing(_ element: String) -> VerdictSubject {
@@ -94,23 +94,26 @@ enum ItemElementCases {
     }
 
     /// An item its own state disables - written as an author writes it in its place - stands disabled after the
-    /// item is built and runs nothing, and is in reach again as the state turns: a bar's item, and a menu's entry in
-    /// a view's menu, a button's menu and the page's menu each.
+    /// item is built and runs nothing, and is in reach again as the state turns: a menu's entry in a view's menu, a
+    /// button's menu and the page's menu, and a bar's item on the bar, behind its overflow, at the page's foot and in
+    /// a group.
     @MainActor
     static func outOfReachByItsState(_ element: String) -> [ConformanceCase] {
         guard element.hasPrefix("Menu") else {
-            return [following(element, "", needs: []) { s in
-                try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == true ? "Item" : "!Item"
-            }]
+            return BarItemPlace.allCases.map { place in
+                following(element, place.name, needs: [], shown: place.shown, place.bar)
+            }
         }
-        return MenuPlace.allCases.map { place in following(element, place.name, needs: [place.holder], place.menu) }
+        return MenuPlace.allCases.map { place in
+            following(element, place.name, needs: [place.holder], shown: ("Item", "!Item"), place.menu)
+        }
     }
 
-    /// The case `outOfReachByItsState(_:)` makes, in the place `named`, the item read as `read` gives it: its
-    /// caption, "!" before it while it cannot be chosen.
+    /// The case `outOfReachByItsState(_:)` makes, in the place `named`, the item read as `read` gives it - `shown`
+    /// while it can be chosen and while it cannot.
     @MainActor
     private static func following(
-        _ element: String, _ named: String, needs holders: [VerdictSubject],
+        _ element: String, _ named: String, needs holders: [VerdictSubject], shown: (on: String, off: String),
         _ read: @escaping @MainActor (CaseHarness) throws -> String
     ) -> ConformanceCase {
         ConformanceCase("\(element).anItemItsStateDisablesIsOutOfReach\(named)", proves: [
@@ -124,21 +127,46 @@ enum ItemElementCases {
                     heard.values.append("item")
                 }
             }
-            try s.settle { try read(s) == "Item" }
+            try s.settle { try read(s) == shown.on }
             try s.perform(.activate, on: s.element("change"))
-            try s.settle { try read(s) == "!Item" }
-            s.expect(try read(s), "!Item", "disabled by its state")
+            try s.settle { try read(s) == shown.off }
+            s.expect(try read(s), shown.off, "disabled by its state")
             try? s.perform(.activate, on: s.element("item"))
             s.turn()
             s.expect(heard.values, [], "out of reach, it ran nothing")
 
             try s.perform(.activate, on: s.element("change"))
-            try s.settle { try read(s) == "Item" }
-            s.expect(try read(s), "Item", "enabled by it again")
+            try s.settle { try read(s) == shown.on }
+            s.expect(try read(s), shown.on, "enabled by it again")
             try s.perform(.activate, on: s.element("item"))
             s.settle { heard.values == ["item"] }
             s.expect(heard.values, ["item"], "in reach, it runs its handler")
         }
+    }
+}
+
+/// Where a bar's item stands: on the bar, behind its overflow, at the page's foot, in a group - its name in a
+/// case's, how the bar is read and what it shows while the item can be chosen and while it cannot.
+enum BarItemPlace: CaseIterable {
+    case onTheBar, behindTheOverflow, atTheFoot, inAGroup
+
+    var name: String {
+        switch self {
+        case .onTheBar: "OnTheBar"
+        case .behindTheOverflow: "BehindTheOverflow"
+        case .atTheFoot: "AtTheFoot"
+        case .inAGroup: "InAGroup"
+        }
+    }
+
+    var shown: (on: String, off: String) {
+        self == .behindTheOverflow ? ("|item", "|!item") : ("[item]|", "[!item]|")
+    }
+
+    /// The bar holding the item, as its reader meets it.
+    @MainActor
+    func bar(_ s: CaseHarness) throws -> String {
+        reading(try s.bar(of: try shownPage(s), at: self == .atTheFoot ? .bottom : .top))
     }
 }
 
@@ -398,10 +426,27 @@ enum Chosen {
         _ heard: @escaping @MainActor () -> Void
     ) -> AnyView {
         guard let place = MenuPlace.allCases.first(where: { $0.name == named }) else {
-            return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                VStack { Beside([Text("Page"), beside]) }.toolbar {
-                    Toggle("Item", isOn: false).isEnabled(enabled).onToggled { _ in heard() }.id("item")
+            let page = VStack { Beside([Text("Page"), beside]) }
+            let bar: any View
+            if element == "ToolbarToggle" {
+                let toggle = Toggle("Item", isOn: false).isEnabled(enabled).onToggled { _ in heard() }.id("item")
+                bar = switch BarItemPlace.allCases.first(where: { $0.name == named }) ?? .onTheBar {
+                case .onTheBar: page.toolbar { toggle }
+                case .behindTheOverflow: page.toolbar { toggle.placement(at: .overflow) }
+                case .atTheFoot: page.toolbar(.bottom) { toggle }
+                case .inAGroup: page.toolbar { ToolbarGroup { toggle } }
                 }
+            } else {
+                let button = Button("Item").isEnabled(enabled).onClicked { heard() }.id("item")
+                bar = switch BarItemPlace.allCases.first(where: { $0.name == named }) ?? .onTheBar {
+                case .onTheBar: page.toolbar { button }
+                case .behindTheOverflow: page.toolbar { button.placement(at: .overflow) }
+                case .atTheFoot: page.toolbar(.bottom) { button }
+                case .inAGroup: page.toolbar { ToolbarGroup { button } }
+                }
+            }
+            return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                AnyView(bar)
             } destination: { _ in Text("Pushed") })
         }
         if element == "MenuToggle" {

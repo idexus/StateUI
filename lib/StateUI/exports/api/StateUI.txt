@@ -2409,6 +2409,7 @@ swift.method Button.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: 
 swift.method Button.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
 swift.method Button.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method Button.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method Button.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarButton
 swift.method Button.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Button.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method Button.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Button.Modified
@@ -2557,6 +2558,7 @@ swift.method Button.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<St
 swift.method Button.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
 swift.method Button.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
 swift.method Button.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method Button.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarButton
 swift.method Button.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Button.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method Button.role(_:): @MainActor func role(_ role: ButtonRole) -> Button.Modified
@@ -13773,9 +13775,11 @@ swift.type.method TextSpanBuilder.buildOptional(_:): static func buildOptional(_
 swift.type.method ToolbarBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: ToolbarContent...) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarContent) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [ToolbarGroup]) -> ToolbarContent
@@ -13786,8 +13790,10 @@ swift.type.method ToolbarButton.debugInspector(_:text:): @MainActor static func 
 swift.type.method ToolbarGroupBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: ToolbarGroupContent...) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarGroupContent) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarGroupContent) -> ToolbarGroupContent
+swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarGroupContent
+swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent

@@ -1,0 +1,209 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+
+/// A `Button` written on a bar is the bar's action - the same patch the hosts are handed for a `ToolbarButton` - its
+/// own menu, its look there and its states carried; what a bar cannot show is left out by name, and what it cannot
+/// honor keeps the action off.
+@MainActor
+final class ButtonOnABarTests: XCTestCase {
+    override func setUp() async throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+    }
+
+    /// The bar's groups a page holding `items` at `edge` is handed, as patches.
+    private func bar(_ edge: ToolbarEdge = .top, _ items: @escaping () -> ToolbarContent) -> [HostPatch] {
+        Renders().render(VStack { Text("Page").toolbar(edge, items) }.node)
+            .subtree.filter { $0.type == ToolbarGroupContract.nodeType }
+    }
+
+    /// What two patches hold alike: each element's kind, who it is, its properties and the events it raises.
+    private func shape(_ patch: HostPatch) -> String {
+        "\(patch.type.name) \(patch.id) \(patch.properties.sorted { $0.key.name < $1.key.name }) "
+            + "\((patch.events?.keys.map(\.name) ?? []).sorted()) [\(patch.children.map(shape).joined(separator: ", "))]"
+    }
+
+    /// What `button` is on a bar, its projection alone.
+    private func made(_ button: Button) -> Projection {
+        Button.entry(of: button.node, on: Node(contract: ToolbarButtonContract.self))
+    }
+
+    /// The spellings a bar's action is written with, as a `ToolbarButton` and as a `Button`.
+    private var spellings: [(ToolbarButton, Button)] {
+        [
+            (ToolbarButton("Save"), Button("Save")),
+            (ToolbarButton("Save").onClicked {}.id("save"), Button("Save").onClicked {}.id("save")),
+            (ToolbarButton("Save").isEnabled(false), Button("Save").isEnabled(false)),
+            (ToolbarButton("Delete").role(.destructive), Button("Delete").role(.destructive)),
+            (ToolbarButton("Save").keyboardShortcut("s"), Button("Save").keyboardShortcut("s")),
+            (ToolbarButton("Save").icon("save.png").showsText(false).accessibilityIdentifier("save"),
+             Button("Save").icon("save.png").showsText(false).accessibilityIdentifier("save")),
+            (ToolbarButton().icon("save.png"), Button().icon("save.png")),
+            (ToolbarButton("Sort").menu { Button("By name") }, Button("Sort").menu { Button("By name") }),
+            (ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save as") }.showsMenuArrow(false),
+             Button("Save").onClicked {}.menu(.split) { Button("Save as") }.showsMenuArrow(false)),
+            (ToolbarButton("Share").background(.green).textColor(.blue).fontSize(15).padding(4),
+             Button("Share").background(.green).textColor(.blue).fontSize(15).padding(4)),
+            (ToolbarButton("Share").controlState(.hovered) { $0.textColor(.green) }.controlState(.pressed),
+             Button("Share").controlState(.hovered) { $0.textColor(.green) }.controlState(.pressed)),
+        ]
+    }
+
+    func testAButtonOnABarIsTheSameItemAsAToolbarButton() {
+        for (item, button) in spellings {
+            for edge in [ToolbarEdge.top, .bottom] {
+                XCTAssertEqual(bar(edge) { ToolbarBuilder.buildExpression(button) }.map(shape),
+                               bar(edge) { ToolbarBuilder.buildExpression(item) }.map(shape), "\(button.node)")
+            }
+            XCTAssertEqual(
+                bar { ToolbarBuilder.buildExpression(ToolbarGroup { button }) }
+                    .map(shape),
+                bar { ToolbarBuilder.buildExpression(ToolbarGroup { item }) }
+                    .map(shape), "in a group: \(button.node)")
+        }
+    }
+
+    /// Placed, the action is the same whichever its `id` and `role` were said before or after where it stands.
+    func testPlacedTheActionIsTheSameInEitherOrder() {
+        let placed = bar {
+            ToolbarBuilder.buildExpression(
+                ToolbarButton("Delete").role(.destructive).placement(.sidebar, at: .overflow, order: 2).id("delete"))
+        }.map(shape)
+        let written: [ToolbarButton] = [
+            Button("Delete").role(.destructive).id("delete").placement(.sidebar, at: .overflow, order: 2),
+            Button("Delete").placement(.sidebar, at: .overflow, order: 2).role(.destructive).id("delete"),
+            Button("Delete").id("delete").placement(.sidebar, at: .overflow, order: 2).role(.destructive),
+        ]
+        for item in written {
+            XCTAssertEqual(bar { ToolbarBuilder.buildExpression(item) }.map(shape), placed, "\(item.node)")
+        }
+        XCTAssertEqual(
+            bar { ToolbarBuilder.buildExpression(Button("Add").hidesWithSidebar(true)) }.map(shape),
+            bar { ToolbarBuilder.buildExpression(ToolbarButton("Add").hidesWithSidebar(true)) }.map(shape))
+    }
+
+    /// Every spelling in use leaves nothing out and nothing keeping it off.
+    func testEverySpellingInUseIsQuiet() {
+        let title = State(wrappedValue: "Save")
+        let enabled = State(wrappedValue: true)
+        for button in spellings.map(\.1) + [
+            Button(title.projectedValue), Button("Save").isEnabled(enabled.projectedValue), Button("Save").role(.normal),
+        ] {
+            XCTAssertEqual(made(button).leftOut, [], "\(button.node)")
+            XCTAssertEqual(made(button).refusing, [], "\(button.node)")
+        }
+    }
+
+    /// Every member and every event a `Button` writes is the action's, left out or keeping it off - one of the
+    /// three; its words and role are its own, and being shown as a value is honored.
+    func testEveryMemberAndEventAButtonWritesHasOneFate() {
+        let own: Set<PropertyKey> = [TextElementContract.text.token, ButtonContract.role.token]
+        for contract in ButtonContract.worn {
+            for case let member as any DeclaredMember in contract.members {
+                let name = Node.memberName(member.memberKey.name)
+                var button = Button("Save")
+                let fates: [Bool]
+                if member.facts.kind == .event {
+                    let key = EventKey(key: member.memberKey)
+                    button.node.addHandler(key) {}
+                    let projected = made(button)
+                    fates = [projected.made.events[key] != nil, projected.leftOut.contains(name),
+                             projected.refusing.contains(name)]
+                } else if member.facts.kind == .property {
+                    let key = PropertyKey("\(contract.name).\(member.memberKey.name.split(separator: ".").last ?? "")")
+                    guard !own.contains(key), key != VisualElementContract.isVisible.token else { continue }
+                    button.node.properties[key] = .bool(true)
+                    let projected = made(button)
+                    fates = [projected.made.properties[key] != nil, projected.leftOut.contains(name),
+                             projected.refusing.contains(name)]
+                } else {
+                    continue
+                }
+                XCTAssertEqual(fates.filter { $0 }.count, 1, "\(contract.name).\(name)")
+            }
+        }
+    }
+
+    /// The events a bar's action raises are heard from it - its click, a press and the pointer - and an event it
+    /// never raises keeps it off.
+    func testWhatTheBarsActionRaisesIsHeard() {
+        let raised = [ClickElementContract.clicked.token, PressElementContract.pressed.token,
+                      PressElementContract.released.token, HoverElementContract.pointerEntered.token,
+                      HoverElementContract.pointerExited.token]
+        var button = Button("Share")
+        for key in raised { button.node.addHandler(key) {} }
+        let heard = made(button)
+        XCTAssertEqual(Set(heard.made.events.keys), Set(raised))
+        XCTAssertFalse(heard.refused)
+
+        var focused = Button("Share")
+        focused.node.addHandler(FocusElementContract.isFocusedChanged.token) {}
+        XCTAssertEqual(made(focused).refusing, ["isFocusedChanged"])
+    }
+
+    /// Words and being enabled from a state are read as the action is described - the host is handed values - and
+    /// a write describes it alone again.
+    func testAStateTheActionFollowsIsReadAsItIsDescribed() throws {
+        let title = State(wrappedValue: "Save")
+        let enabled = State(wrappedValue: true)
+        let isEnabled = EnabledElementContract.isEnabled.token
+        let renders = Renders()
+        let tree = VStack {
+            Text("Page").toolbar { Button(title.projectedValue).isEnabled(enabled.projectedValue).id("save") }
+        }.node
+        let item = try XCTUnwrap(renders.render(tree).subtree.first { $0.id == .named("save") })
+        XCTAssertEqual(item.properties[TextElementContract.text.token], .string("Save"))
+        XCTAssertEqual(item.properties[isEnabled], .bool(true))
+        XCTAssertNil(item.driven?.attachments[isEnabled], "no state handed on")
+
+        Renderer.shared.clearInvalidation()
+        title.wrappedValue = "Save All"
+        enabled.wrappedValue = false
+        let again = renders.revisit(changed: Renderer.shared.pendingChanges)
+        let written = again.subtree.first { $0.id == .named("save") }
+        XCTAssertEqual(written?.properties[TextElementContract.text.token], .string("Save All"))
+        XCTAssertEqual(written?.properties[isEnabled], .bool(false))
+    }
+
+    /// A role is translated case by case on a bar too, and a window's role keeps the action off.
+    func testARoleIsTranslatedCaseByCase() {
+        XCTAssertEqual(made(Button("Delete").role(.destructive)).made.properties[ActionElementContract.role.token],
+                       ActionRole.destructive.memberValue)
+        XCTAssertNil(made(Button("Save")).made.properties[ActionElementContract.role.token], "unsaid, none")
+        XCTAssertEqual(made(Button("OK").role(.primary)).refusing, ["role"])
+        XCTAssertTrue(bar { ToolbarBuilder.buildExpression(Button("Cancel").role(.cancel)) }.isEmpty)
+    }
+
+    /// An action stands on its words or its picture: with neither - or words from a state a bar cannot read - it
+    /// stands on no bar.
+    func testWordsOrAPictureStandOnABar() {
+        XCTAssertFalse(made(Button().icon("save.png")).refused, "its picture")
+        XCTAssertTrue(made(Button()).wordless)
+        XCTAssertTrue(bar { ToolbarBuilder.buildExpression(Button()) }.isEmpty)
+
+        var unread = Button(State(wrappedValue: "Save").projectedValue).node
+        unread.driven[TextElementContract.text.token]?.current = nil
+        XCTAssertTrue(Button.entry(of: unread, on: Node(contract: ToolbarButtonContract.self)).wordless)
+    }
+
+    /// What a bar cannot show is left out by name - a page's width, a state a bar's action is never in, a style key
+    /// of `Button`, which names a page's buttons' look - and the action stays.
+    func testWhatABarCannotShowIsLeftOut() {
+        let wide = made(Button("Save").width(120).controlState(.focused) { $0.textColor(.red) }
+            .style(StyleKey<Button>("outlined")))
+        XCTAssertEqual(wide.leftOut, ["controlState", "style", "width"])
+        XCTAssertFalse(wide.refused)
+        XCTAssertEqual(made(Button("Save").controlState(.hovered) { $0.width(120) }).leftOut, ["width"],
+                       "a state's setter the bar's action does not wear")
+    }
+
+    /// A handle keeps the action off the bar, and reaches no view.
+    func testAHandleKeepsTheActionOff() throws {
+        let handle = Control<Button>()
+        XCTAssertTrue(bar { ToolbarBuilder.buildExpression(Button("Save").control(handle)) }.isEmpty)
+        XCTAssertThrowsError(try handle.address.target) { XCTAssertEqual($0 as? StateUIError, .controlOnNoView) }
+    }
+}

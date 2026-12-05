@@ -591,6 +591,16 @@ VStack { … }
 A bar's item and a menu's entry are each an `ItemElement`: its words, its
 `.icon`, `.isEnabled` and `.keyboardShortcut` are said the same way on both.
 
+A `Button` written on the bar is the same action: `Button("Save")
+.onClicked { save() }` is the bar's Save, its words and being enabled from a
+state too (`Button($title).isEnabled($canSave)`), its picture, its own menu -
+a split Save keeps its click and its menu - its look and the states it is in.
+`.placement` and `.hidesWithSidebar` make the bar's action at once, so an
+`.id` or a `.role` reads the same said before them or after. What a page
+gives a button and a bar does not show - a width, a style key of `Button`,
+which names a look of the page's buttons - is left out, said by name; a
+button with neither words nor a picture stands on no bar.
+
 The items are built with the body declaring them, so an item follows the state
 it reads - Save enables itself as `hasChanges` moves, with nothing written by
 hand. They stand on the bar while their page is shown, and when the page goes

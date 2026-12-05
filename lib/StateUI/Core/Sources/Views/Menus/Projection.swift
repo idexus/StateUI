@@ -66,6 +66,19 @@ extension Node {
                 made.leftOut.append(Self.memberName(key.name))
             }
         }
+        for state in node.controlStates {
+            guard rules.carriedControlStates.contains(state.key) else {
+                made.leftOut.append("controlState")
+                continue
+            }
+            var kept = state
+            kept.setters = state.setters.filter { key, _ in
+                let worn = key != StyledElementContract.style.token && rules.carried.contains(key.key)
+                if !worn { made.leftOut.append(Self.memberName(key.name)) }
+                return worn
+            }
+            made.made.controlStates.append(kept)
+        }
         for (key, handlers) in node.events {
             if rules.carriedEvents.contains(key) {
                 made.made.events[key, default: []] += handlers
@@ -88,7 +101,7 @@ extension Node {
         ] where written { made.refusing.append(field) }
         for (field, written) in [
             ("motionLaw", node.motion != nil || !node.motionDeclarations.isEmpty),
-            ("environment", !node.environments.isEmpty), ("controlState", !node.controlStates.isEmpty),
+            ("environment", !node.environments.isEmpty),
             ("composed", node.composed != nil), ("page", node.pageValues != nil), ("producer", node.producer != nil),
             ("split", node.split != nil), ("items", node.itemIdentities != nil),
         ] where written { made.leftOut.append(field) }

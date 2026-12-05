@@ -579,6 +579,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **An action on a bar is a `Button`.** `Button("Save").onClicked { save() }` written in a bar's builder, or in a
+  group there, is the bar's action: its words and being enabled, each from a state too, its picture, its shortcut, its
+  own menu - a split Save keeps its click and its menu - its look and the states it is in go with it, and
+  `.role(.destructive)` stays destructive. `.placement` and `.hidesWithSidebar` place it, said before an `.id` or a
+  `.role` or after. A window's role, a handle or neither words nor a picture keep it off the bar; a width or a style
+  key of `Button` is left out, said by name.
+  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+
 - **A setting in a menu or on a bar is a `Toggle`.** `Toggle("Show Ruler", isOn: $showsRuler)` written in a menu is
   the menu's entry for it, checked as the state is, and on a bar - in a group of one or of several - its two-state
   item; `.placement` and `.hidesWithSidebar` place it there. A choice writes the state once, before `.onToggled` hears

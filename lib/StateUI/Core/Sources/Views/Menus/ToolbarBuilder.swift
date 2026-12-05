@@ -32,6 +32,16 @@ public enum ToolbarBuilder {
         ToolbarContent(groups: expression.flatMap(\.standingAlone))
     }
 
+    /// An action written as a view: the bar's own for it. What a bar cannot honor keeps it off, said by name.
+    public static func buildExpression(_ expression: Button) -> ToolbarContent {
+        ToolbarContent(groups: ToolbarButton(projecting: expression).standingAlone)
+    }
+
+    /// Several actions written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Button]) -> ToolbarContent {
+        ToolbarContent(groups: expression.flatMap { ToolbarButton(projecting: $0).standingAlone })
+    }
+
     /// A setting written as a view, standing alone: the bar's two-state item for it.
     public static func buildExpression(_ expression: Toggle) -> ToolbarContent {
         ToolbarContent(groups: ToolbarToggle(projecting: expression).standingAlone)
@@ -100,6 +110,16 @@ public enum ToolbarGroupBuilder {
     /// Several, from something that already produced a list.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent {
         ToolbarGroupContent(items: expression.flatMap(\.held))
+    }
+
+    /// An action written as a view: the bar's own for it. What a bar cannot honor keeps it out, said by name.
+    public static func buildExpression(_ expression: Button) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: ToolbarButton(projecting: expression).held)
+    }
+
+    /// Several actions written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Button]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held })
     }
 
     /// A setting written as a view, in the group: the bar's two-state item for it.

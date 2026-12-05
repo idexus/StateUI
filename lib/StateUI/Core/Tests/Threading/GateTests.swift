@@ -80,6 +80,31 @@ final class GateTests: XCTestCase {
         try await waitUntil { landed.wrappedValue == 1 }
     }
 
+    /// An action written as a `Button` on a bar goes through its gate: a click while its run is under way is let go.
+    func testABarsButtonGoesThroughItsGate() async throws {
+        let latch = Latch()
+        var runs = 0
+        let landed = State(wrappedValue: 0)
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Text("Page").toolbar {
+                Button("Save").onClicked(policy: .ignoreWhileRunning) {
+                    runs += 1
+                    await latch.wait()
+                    landed.wrappedValue += 1
+                }.id("save")
+            }
+        }.node)
+        let action = try XCTUnwrap(patch.subtree.first { $0.id == .named("save") })
+        let clicked = try XCTUnwrap(action.events?[ClickElementContract.clicked.token])
+
+        renders.fire(clicked)
+        renders.fire(clicked)
+        XCTAssertEqual(runs, 1, "the second came while the first ran")
+        latch.open()
+        try await waitUntil { landed.wrappedValue == 1 }
+    }
+
     /// A setting written as a `Toggle` in a menu: a choice while its handler's run is under way still writes the
     /// state, and the handler starts no second run.
     func testAMenusToggleWritesItsStateWhileItsGatedHandlerRuns() async throws {
