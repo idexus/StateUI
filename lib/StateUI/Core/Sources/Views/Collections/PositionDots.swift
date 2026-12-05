@@ -4,15 +4,13 @@
 /// The row of dots under a run of cards, saying how many there are and which
 /// one is showing.
 ///
-///     PositionDots()
-///         .count(cards.count)
-///         .position(shown)
+///     PositionDots(count: cards.count, position: shown)
 ///         .dotColor(.lightGray)
 ///         .currentDotColor(.cornflowerBlue)
 ///
 /// It is joined to a `GalleryView` by shared state: the gallery's
-/// `.position($shown)` writes it as the user swipes, and `.position(shown)`
-/// here reads it. It serves anything with a place in a sequence.
+/// `.position($shown)` writes it as the user swipes, and the row's `position`
+/// reads it. It serves anything with a place in a sequence.
 ///
 /// StateUI composes it of rectangles in a row, the same on every platform.
 /// Design: docs/design/views/measured-layouts.md#position-dots
@@ -32,26 +30,53 @@ public struct PositionDots: View {
     /// What every view's modifiers wrote on it.
     private var written = WrittenOnView()
 
-    /// A row with no dots yet - `count` gives it some.
-    public init() {
-        marks = nil
+    /// A row of `count` dots, the one at `position` - counting from 0 - the current one.
+    public init(count: Int, position: Int) {
+        self.init(count: .value(count), position: .value(position))
     }
 
-    /// Each dot is described as a view of its own and built from the supplied
-    /// content closure.
+    /// A row of `count` dots, the current one from a state, `$x` - usually the one a gallery's `position($shown)`
+    /// writes: the row is built again as it changes.
+    public init(count: Int, position: Binding<Int>) {
+        self.init(count: .value(count), position: .state(position))
+    }
+
+    /// A row of dots as many as a state says, `$x`, the one at `position` the current one.
+    public init(count: Binding<Int>, position: Int) {
+        self.init(count: .state(count), position: .value(position))
+    }
+
+    /// A row of dots as many as a state says, the current one from a state, each read as it changes.
+    public init(count: Binding<Int>, position: Binding<Int>) {
+        self.init(count: .state(count), position: .state(position))
+    }
+
+    /// The row of one mark per item, each built by `content`, the one at `position` the current one: it stands whole,
+    /// the others faded.
     ///
-    ///     PositionDots(cards) { _ in
+    ///     PositionDots(cards, position: shown) { _ in
     ///         Image("diamond.png")
     ///     }
-    ///     .position(shown)
-    ///
-    /// The items take the place of `count`, which is derived from them; the
-    /// current item's mark stands whole, the others faded.
     public init<Items: RandomAccessCollection, Content: View>(
-        _ items: Items,
-        @ViewBuilder content: (Items.Element) -> Content
+        _ items: Items, position: Int, @ViewBuilder content: (Items.Element) -> Content
     ) {
         marks = Marks(items.map { content($0).node })
+        self.position = .value(position)
+    }
+
+    /// The same, the current mark from a state, `$x`.
+    public init<Items: RandomAccessCollection, Content: View>(
+        _ items: Items, position: Binding<Int>, @ViewBuilder content: (Items.Element) -> Content
+    ) {
+        marks = Marks(items.map { content($0).node })
+        self.position = .state(position)
+    }
+
+    /// A row of dots, as many and the current one as given.
+    private init(count: Given<Int>, position: Given<Int>) {
+        marks = nil
+        self.count = count
+        self.position = position
     }
 
     /// The marks in a row, centered in the room the row is given.
@@ -124,20 +149,6 @@ extension PositionDots {
 }
 
 extension PositionDots {
-    /// How many dots there are.
-    ///
-    /// The other way to say it is `PositionDots(items) { … }`, which counts
-    /// its items itself - one or the other, never both.
-    public func count(_ value: Int) -> Self {
-        with { $0.count = .value(value) }
-    }
-
-    /// Which dot is the current one, counting from 0 - usually the state a
-    /// gallery's `position($shown)` writes.
-    public func position(_ value: Int) -> Self {
-        with { $0.position = .value(value) }
-    }
-
     /// The color of a dot that is not the current one.
     public func dotColor(_ value: Color) -> Self {
         with { $0.dotColor = .value(value) }
@@ -166,16 +177,6 @@ extension PositionDots {
     /// Whether one lonely dot is hidden rather than drawn. True by default.
     public func hidesForSinglePage(_ value: Bool) -> Self {
         with { $0.hidesForSinglePage = .value(value) }
-    }
-
-    /// `count` from a state, `$x`: the row is built again as it changes.
-    public func count(_ state: Binding<Int>) -> Self {
-        with { $0.count = .state(state) }
-    }
-
-    /// `position` from a state, `$x`: the row is built again as it changes.
-    public func position(_ state: Binding<Int>) -> Self {
-        with { $0.position = .state(state) }
     }
 
     /// `hidesForSinglePage` from a state, `$x`: the row is built again as it changes.

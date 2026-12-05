@@ -25,16 +25,12 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                 .fontWeight(.bold)
                 .horizontalTextAlignment(.center)
 
-            PositionDots()
-                .count(Self.steps.count)
-                .position(step)
+            PositionDots(count: Self.steps.count, position: step)
                 .dotColor(Palette.outline)
                 .currentDotColor(Palette.accent)
                 .horizontalAlignment(.center)
 
-            PositionDots()
-                .count(Self.steps.count)
-                .position(step)
+            PositionDots(count: Self.steps.count, position: step)
                 .dotShape(.square)
                 .dotSize(10)
                 .dotColor(Palette.outline)
@@ -44,20 +40,18 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             // Each item's own mark - its letter, or a picture - the current
             // one whole and the others faded, the position from the state
             // itself: the row is built again as it moves.
-            PositionDots(Self.steps) { step in
+            PositionDots(Self.steps, position: $step) { step in
                 Text(String(step.prefix(1)))
                     .fontSize(13)
                     .fontWeight(.bold)
             }
-            .position($step)
             .horizontalAlignment(.center)
 
-            PositionDots(Self.steps) { _ in
+            PositionDots(Self.steps, position: $step) { _ in
                 Image(ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
                     .width(14)
                     .height(14)
             }
-            .position($step)
             .horizontalAlignment(.center)
 
             HStack {
@@ -81,9 +75,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
                 .horizontalAlignment(.center)
 
-            PositionDots()
-                .count(12)
-                .position(step)
+            PositionDots(count: 12, position: step)
                 .maximumVisible(12)
                 .dotColor(Palette.outline)
                 .currentDotColor(Palette.accent)
@@ -94,9 +86,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
                 .horizontalAlignment(.center)
 
-            PositionDots()
-                .count(12)
-                .position(step)
+            PositionDots(count: 12, position: step)
                 .maximumVisible(Int(cap))
                 .dotColor(Palette.outline)
                 .currentDotColor(Palette.accent)
@@ -120,9 +110,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
-                    PositionDots()
-                        .count(1)
-                        .position(0)
+                    PositionDots(count: 1, position: 0)
                         .hidesForSinglePage(true)
                         .dotColor(Palette.outline)
                         .currentDotColor(Palette.accent)
@@ -136,9 +124,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
-                    PositionDots()
-                        .count(1)
-                        .position(0)
+                    PositionDots(count: 1, position: 0)
                         .hidesForSinglePage(false)
                         .dotColor(Palette.outline)
                         .currentDotColor(Palette.accent)

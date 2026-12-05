@@ -1862,8 +1862,12 @@ swift.init Placement.init(_:transform:opacity:shade:zIndex:): init(_ bounds: Rec
 swift.init Point.init(x:y:): init(x: Double, y: Double)
 swift.init Polygon.init(_:): @MainActor init(_ points: [Point])
 swift.init Polyline.init(_:): @MainActor init(_ points: [Point])
-swift.init PositionDots.init(): @MainActor init()
-swift.init PositionDots.init(_:content:): @MainActor init<Items, Content>(_ items: Items, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View
+swift.init PositionDots.init(_:position:content:): @MainActor init<Items, Content>(_ items: Items, position: Binding<Int>, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View
+swift.init PositionDots.init(_:position:content:): @MainActor init<Items, Content>(_ items: Items, position: Int, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View
+swift.init PositionDots.init(count:position:): @MainActor init(count: Binding<Int>, position: Binding<Int>)
+swift.init PositionDots.init(count:position:): @MainActor init(count: Binding<Int>, position: Int)
+swift.init PositionDots.init(count:position:): @MainActor init(count: Int, position: Binding<Int>)
+swift.init PositionDots.init(count:position:): @MainActor init(count: Int, position: Int)
 swift.init PresentationOffset.init(translation:rotation:scaleX:scaleY:): init(translation: Point = .zero, rotation: Double = 0, scaleX: Double = 1, scaleY: Double = 1)
 swift.init ProgressBar.init(_:): @MainActor init(_ progress: Double)
 swift.init ProgressBar.init(_:): @MainActor init(_ state: Binding<Double>)
@@ -7465,8 +7469,6 @@ swift.method PositionDots.background(_:): @MainActor func background(_ value: Ma
 swift.method PositionDots.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method PositionDots.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
 swift.method PositionDots.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
-swift.method PositionDots.count(_:): @MainActor func count(_ state: Binding<Int>) -> PositionDots
-swift.method PositionDots.count(_:): @MainActor func count(_ value: Int) -> PositionDots
 swift.method PositionDots.currentDotColor(_:): @MainActor func currentDotColor(_ state: Binding<Color>) -> PositionDots
 swift.method PositionDots.currentDotColor(_:): @MainActor func currentDotColor(_ value: Color) -> PositionDots
 swift.method PositionDots.debugInfo(): @MainActor func debugInfo() -> String
@@ -7613,8 +7615,6 @@ swift.method PositionDots.pivotX(_:): @MainActor func pivotX(_ state: Binding<Do
 swift.method PositionDots.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method PositionDots.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
-swift.method PositionDots.position(_:): @MainActor func position(_ state: Binding<Int>) -> PositionDots
-swift.method PositionDots.position(_:): @MainActor func position(_ value: Int) -> PositionDots
 swift.method PositionDots.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
 swift.method PositionDots.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified

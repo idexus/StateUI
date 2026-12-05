@@ -28,7 +28,7 @@ final class PositionDotsTests: XCTestCase {
 
     /// As many dots as the count, each the size it is given, the current one in its own color.
     func testTheCountIsTheDotsTheCurrentOneMarked() {
-        let row = dots(PositionDots().count(5).position(2).dotColor(.gray).currentDotColor(.red)
+        let row = dots(PositionDots(count: 5, position: 2).dotColor(.gray).currentDotColor(.red)
             .dotSize(10))
 
         XCTAssertEqual(row.count, 5)
@@ -64,22 +64,22 @@ final class PositionDotsTests: XCTestCase {
             }
         }
 
-        let row = dots(PositionDots().count(12).position(6).maximumVisible(5).currentDotColor(.red))
+        let row = dots(PositionDots(count: 12, position: 6).maximumVisible(5).currentDotColor(.red))
         XCTAssertEqual(row.count, 5)
         XCTAssertEqual(row.firstIndex { $0.properties[.fill] == Material.color(.red).memberValue }, 2)
     }
 
     /// One lonely dot is hidden unless the row asks for it; no items, no dots.
     func testALoneDotIsHiddenUnlessAskedFor() {
-        XCTAssertEqual(dots(PositionDots().count(1)).count, 0)
-        XCTAssertEqual(dots(PositionDots().count(1).hidesForSinglePage(false)).count, 1)
-        XCTAssertEqual(dots(PositionDots()).count, 0)
+        XCTAssertEqual(dots(PositionDots(count: 1, position: 0)).count, 0)
+        XCTAssertEqual(dots(PositionDots(count: 1, position: 0).hidesForSinglePage(false)).count, 1)
+        XCTAssertEqual(dots(PositionDots(count: 0, position: 0)).count, 0)
     }
 
     /// A dot is round, a square has square corners.
     func testADotIsRoundASquareIsNot() {
-        let round = dots(PositionDots().count(2).dotSize(8)).first?.properties[.cornerRadius]
-        let square = dots(PositionDots().count(2).dotSize(8).dotShape(.square)).first?
+        let round = dots(PositionDots(count: 2, position: 0).dotSize(8)).first?.properties[.cornerRadius]
+        let square = dots(PositionDots(count: 2, position: 0).dotSize(8).dotShape(.square)).first?
             .properties[.cornerRadius]
 
         XCTAssertNotEqual(round, square)
@@ -90,7 +90,7 @@ final class PositionDotsTests: XCTestCase {
     /// Items are their own marks: one each, the current one whole and the others faded.
     func testItemsAreTheirOwnMarks() {
         let patch = Renders().render(VStack {
-            PositionDots(["one", "two", "three"]) { name in Text(name) }.position(1)
+            PositionDots(["one", "two", "three"], position: 1) { name in Text(name) }
         }.node)
         let marks = nodes(.text, in: patch)
 
@@ -102,7 +102,7 @@ final class PositionDotsTests: XCTestCase {
     func testACountFromAStateBuildsTheRowAgain() {
         let count = State(wrappedValue: 2)
         let renders = Renders()
-        let tree = { VStack { PositionDots().count(count.projectedValue) }.node }
+        let tree = { VStack { PositionDots(count: count.projectedValue, position: 0) }.node }
         XCTAssertEqual(nodes(.rectangle, in: renders.render(tree())).count, 2)
 
         count.wrappedValue = 4

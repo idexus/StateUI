@@ -47,7 +47,7 @@ EngineSample.swift bd99377c4f7fb5d3
 EnvironmentSample.swift cb3fd389ce8ef814
 FilesSample.swift 2a39c84d37c9d924
 FoundationProbeSample.swift fcf69f5bc9919555
-GalleryViewSample.swift 43397df19456ea2b
+GalleryViewSample.swift 75bc6d2db775e237
 GateSample.swift ff8b54aaadb027ca
 GeometryReaderSample.swift 96d57f3f64b038ac
 GridSample.swift 9c95bd0181e0d392
@@ -101,7 +101,7 @@ PlatformSupportSample.swift b7a672f51f468042
 PointerSample.swift 3306b3b76379bc70
 PollSample.swift 76ecb0076e0aa5e7
 PopoverSample.swift 86b81a0c55191456
-PositionDotsSample.swift 8f474095310970d5
+PositionDotsSample.swift 9bdf6ef63a07cbcf
 ProgressBarSample.swift 93be64433cbfad02
 PropertyReadsSample.swift e16e08fd0fa40d8a
 ReaderSample.swift ceca8c7001a22ce6

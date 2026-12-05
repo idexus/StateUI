@@ -194,10 +194,12 @@ run on.
 `PositionDots` is StateUI's composition of rectangles in a row, which
 no host receives as a control of its own: UIKit and WinUI have a page
 indicator, AppKit and Android's framework none, and GTK has none outside
-libadwaita's carousel, so one composition serves all of them alike. Its count,
-its position and its look are values of the composed view, and a value given
-from a state is read in its content, so the row is built again when it
-changes - a row of a few boxes, where a host-carried value would buy nothing.
+libadwaita's carousel, so one composition serves all of them alike. Its count
+and its position are what it is made of, given where it is made - the count by
+items where each has a mark of its own, so a count never stands beside the
+items that give it - and its look is written on it; a value given from a
+state is read in its content, so the row is built again when it changes - a
+row of a few boxes, where a host-carried value would buy nothing.
 The dots past `maximumVisible` are a run of that many holding the position as
 near its middle as the ends allow (`PositionDots.shown`), so the current
 dot is always drawn, and the run stands still only near the ends of the

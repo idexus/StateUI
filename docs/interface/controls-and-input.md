@@ -652,15 +652,14 @@ Button("Save")
 ## A place in a sequence
 
 `PositionDots` is a row of dots saying how many there are and which one
-is current - the dots under a run of cards, the steps of a short sequence:
+is current - the dots under a run of cards, the steps of a short sequence.
+Both are what it is made of, each a value or a state:
 
 ```swift
 @State var step = 0
 
 VStack {
-    PositionDots()
-        .count(4)
-        .position(step)
+    PositionDots(count: 4, position: step)
         .currentDotColor(.cornflowerBlue)
 
     Button("Next")
@@ -672,8 +671,8 @@ StateUI composes it of rectangles in a row, so it looks and behaves the same
 on every platform. `maximumVisible` caps the dots, the current one kept among
 them; one lone dot is hidden unless `hidesForSinglePage(false)` asks for it;
 `dotShape(.square)` draws squares - a `DotShape`, `.circle` unless said. Given items,
-`PositionDots(items) { … }` shows each item's own mark, the current one
-whole and the others faded. Its look is written on it: being StateUI's own
+`PositionDots(items, position: shown) { … }` shows each item's own mark, as
+many as the items, the current one whole and the others faded. Its look is written on it: being StateUI's own
 composition, it takes no `Style`.
 
 ## Links

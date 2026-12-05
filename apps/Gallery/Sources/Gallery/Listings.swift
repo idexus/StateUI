@@ -5128,9 +5128,7 @@ enum Listings {
                     // to the middle, not on every frame of the movement.
                     DebugInfoLabel()
 
-                    PositionDots()
-                        .count(cards.count)
-                        .position(shown)
+                    PositionDots(count: cards.count, position: shown)
                         .dotColor(Palette.outline)
                         .currentDotColor(Palette.accent)
                         .horizontalAlignment(.center)
@@ -10562,16 +10560,12 @@ enum Listings {
                 Text(Self.steps[step])
                     .fontWeight(.bold)
 
-                PositionDots()
-                    .count(Self.steps.count)
-                    .position(step)
+                PositionDots(count: Self.steps.count, position: step)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
                     .horizontalAlignment(.center)
 
-                PositionDots()
-                    .count(Self.steps.count)
-                    .position(step)
+                PositionDots(count: Self.steps.count, position: step)
                     .dotShape(.square)
                     .dotSize(10)
                     .dotColor(Palette.outline)
@@ -10581,19 +10575,17 @@ enum Listings {
                 // Each item's own mark - its letter, or a picture - the current
                 // one whole and the others faded, the position from the state
                 // itself: the row is built again as it moves.
-                PositionDots(Self.steps) { step in
+                PositionDots(Self.steps, position: $step) { step in
                     Text(String(step.prefix(1)))
                         .fontWeight(.bold)
                 }
-                .position($step)
                 .horizontalAlignment(.center)
 
-                PositionDots(Self.steps) { _ in
+                PositionDots(Self.steps, position: $step) { _ in
                     Image(ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"))
                         .width(14)
                         .height(14)
                 }
-                .position($step)
                 .horizontalAlignment(.center)
 
                 HStack {
@@ -10614,9 +10606,7 @@ enum Listings {
                 Text("Twelve items, maximumVisible(12)")
                     .horizontalAlignment(.center)
 
-                PositionDots()
-                    .count(12)
-                    .position(step)
+                PositionDots(count: 12, position: step)
                     .maximumVisible(12)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
@@ -10625,9 +10615,7 @@ enum Listings {
                 Text("The same twelve, maximumVisible(\(Int(cap)))")
                     .horizontalAlignment(.center)
 
-                PositionDots()
-                    .count(12)
-                    .position(step)
+                PositionDots(count: 12, position: step)
                     .maximumVisible(Int(cap))
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
@@ -10646,9 +10634,7 @@ enum Listings {
                     VStack {
                         Text("hidesForSinglePage(true)")
 
-                        PositionDots()
-                            .count(1)
-                            .position(0)
+                        PositionDots(count: 1, position: 0)
                             .hidesForSinglePage(true)
                             .dotColor(Palette.outline)
                             .currentDotColor(Palette.accent)
@@ -10658,9 +10644,7 @@ enum Listings {
                     VStack {
                         Text("hidesForSinglePage(false)")
 
-                        PositionDots()
-                            .count(1)
-                            .position(0)
+                        PositionDots(count: 1, position: 0)
                             .hidesForSinglePage(false)
                             .dotColor(Palette.outline)
                             .currentDotColor(Palette.accent)

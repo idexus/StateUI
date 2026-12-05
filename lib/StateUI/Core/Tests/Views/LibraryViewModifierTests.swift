@@ -31,8 +31,8 @@ final class LibraryViewModifierTests: XCTestCase {
             MotionLayout([1], parameters: turn.projectedValue) { Text("\($0)") } placements: { _, _ in [] }.height(200).node,
         ]
         let dots = [
-            PositionDots().opacity(0.5).dotColor(.red).node,
-            PositionDots().dotColor(.red).opacity(0.5).node,
+            PositionDots(count: 0, position: 0).opacity(0.5).dotColor(.red).node,
+            PositionDots(count: 0, position: 0).dotColor(.red).opacity(0.5).node,
         ]
 
         for (made, property) in [(lists, ViewContract.margin.token), (galleries, ViewContract.margin.token),
@@ -47,7 +47,7 @@ final class LibraryViewModifierTests: XCTestCase {
     /// WHAT IS WRITTEN ON A LIBRARY VIEW IS NO INPUT OF ITS BODY: a margin, a handler - the differ's to say again,
     /// never a reason to build the body anew.
     func testWhatIsWrittenOnALibraryViewIsNoInputOfItsBody() {
-        let plain = PositionDots().count(3)
+        let plain = PositionDots(count: 3, position: 0)
 
         let written = plain.margin(8).opacity(0.5).onTapped {}
 

@@ -109,9 +109,7 @@ struct GalleryViewSample: SampleContent, ExampleContent {
                 // to the middle, not on every frame of the movement.
                 DebugInfoLabel()
 
-                PositionDots()
-                    .count(cards.count)
-                    .position(shown)
+                PositionDots(count: cards.count, position: shown)
                     .dotColor(Palette.outline)
                     .currentDotColor(Palette.accent)
                     .horizontalAlignment(.center)
