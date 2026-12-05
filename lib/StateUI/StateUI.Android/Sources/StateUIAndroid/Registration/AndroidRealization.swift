@@ -113,6 +113,8 @@ enum AndroidRealization {
             reason: "Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone."),
         .notPlanned(IconElementContract.icon, on: MenuToggleContract.self,
             reason: "Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone."),
+        .notPlanned(IconElementContract.icon, on: MenuContract.self,
+            reason: "Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone."),
         .complete(NavigationStackContract.popped),
         .complete(PageContract.appearing),
         .complete(BackgroundElementContract.background, on: PageElementContract.self),

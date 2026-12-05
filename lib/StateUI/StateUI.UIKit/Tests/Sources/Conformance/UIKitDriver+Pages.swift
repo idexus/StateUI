@@ -38,6 +38,14 @@ extension UIKitDriver {
             default: break
             }
         }
+        // A menu one level down: its words and its picture, as UIKit was handed them.
+        if element.type == .menu, let submenu = menuSubmenu(of: element) {
+            switch property {
+            case .text: return submenu.title.memberValue
+            case .icon: return submenu.image?.accessibilityIdentifier.map { .string($0) }
+            default: break
+            }
+        }
         // Words on a bar: its label, its picture before it.
         if element.type == .toolbarLabel, let label = (element.native as? UIKitElement)?.barLabel {
             switch property {

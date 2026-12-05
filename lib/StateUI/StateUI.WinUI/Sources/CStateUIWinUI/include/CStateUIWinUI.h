@@ -926,8 +926,8 @@ int32_t stateui_winui_menu_shown(char *utf8, int32_t capacity);
 
 /// What those menus' items, submenus' included, hold of `what` - "identifier" the one automation finds each by, "icon"
 /// the file its picture shows, "destructive" 1 where its words stand in the theme's critical color, "shortcut" its
-/// accelerator's key and modifiers, "," between - in their order, ";" between, in UTF-8: what a test reads; the
-/// length it needs.
+/// accelerator's key and modifiers, "," between - in their order, ";" between, in UTF-8; "submenuIcon" the file each
+/// submenu's own picture shows, the submenus alone: what a test reads; the length it needs.
 int32_t stateui_winui_menus_items(StateUIObjectRef element, char const *what, char *utf8, int32_t capacity);
 
 /// A picker as its `StateUIPickerKind` says: WinUI's ComboBox, a SelectorBar of segments or RadioButtons - its

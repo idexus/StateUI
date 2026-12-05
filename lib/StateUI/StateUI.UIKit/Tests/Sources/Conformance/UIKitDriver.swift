@@ -120,6 +120,12 @@ final class UIKitDriver: HostDriver {
         return (element.native as? UIKitElement)?.menuCommand
     }
 
+    /// The submenu `element` stands as, as UIKit was last handed it - its menus built first.
+    func menuSubmenu(of element: MountedElement) -> UIMenu? {
+        builtMenus(around: element)
+        return (element.native as? UIKitElement)?.menuSubmenu
+    }
+
     /// Builds the menus `element` stands in, as UIKit asks for them: the menu bar's, or the context menu of the view
     /// it stands under.
     private func builtMenus(around element: MountedElement) {

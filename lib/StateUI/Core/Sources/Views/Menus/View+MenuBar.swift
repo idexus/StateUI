@@ -32,7 +32,7 @@ extension View {
         let menus = menus()
         return modified {
             var bar = Node(contract: MenuBarContract.self,
-                children: menus.map(Menu.submenu).filter { !$0.refused }.map(\.made))
+                children: menus.map(Menu.menuBarMenu).filter { !$0.refused }.map(\.made))
             bar.write(MenuBarContract.order, order)
 
             // After the element's own children; the host finds it by type.

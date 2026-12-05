@@ -1079,7 +1079,10 @@ its shortcut and its handlers go with it, and `.role(.destructive)` stays
 destructive; a window's role, a menu of its own or no words keep it out, said
 so - a command opening entries of its own is a `Menu`, and a list of
 submenus, `[Menu]`, stands as written. What a page gives a button and a menu
-does not show - a width, a font - is left out, said by name.
+does not show - a width, a font - is left out, said by name. A submenu takes
+its words, from a state too, a picture - `Menu("Move", icon: .platform(.up))`,
+shown where the platform's menus draw pictures - and being enabled from a
+state; a menu on the menu bar shows its words alone.
 
 A menu bar stands only while something declares a menu. On WinUI a window
 shows its menu bar, and on GTK its page's header bar its main menu, while that

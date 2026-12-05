@@ -158,6 +158,8 @@ enum GTKRealization {
             reason: "GNOME's menus show words alone, no picture beside them."),
         .notPlanned(IconElementContract.icon, on: MenuToggleContract.self,
             reason: "GNOME's menus show words alone, no picture beside them."),
+        .notPlanned(IconElementContract.icon, on: MenuContract.self,
+            reason: "GNOME's menus show words alone, no picture beside them."),
         .notPlanned(ActionElementContract.role, on: MenuItemContract.self,
             reason: "GNOME's menus mark no entry as destroying something."),
         .complete(PresentedElementContract.isPresented, on: SheetContract.self),

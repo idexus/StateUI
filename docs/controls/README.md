@@ -86,7 +86,7 @@ The scene, the window and the page an application is made of, the arrangements a
 | [ButtonMenu](ButtonMenu.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ContextMenu](ContextMenu.md) | 0 | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [MapMarker](MapMarker.md) | 6 | 6 ✅ | 4 ✅ · 2 ✓ | 6 🧩 | 6 🧩 | 6 🧩 | 6 🧩 |
-| [Menu](Menu.md) | 2 | 2 ✅ | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
+| [Menu](Menu.md) | 3 | 3 ✅ | 2 ✅ · 1 ☑️ | 2 ✅ · 1 – | 3 ✅ | 2 ✅ · 1 – | 3 ✅ |
 | [MenuBar](MenuBar.md) | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [MenuItem](MenuItem.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 4 ✅ · 3 – | 7 ✅ |
 | [MenuSeparator](MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -108,10 +108,10 @@ The scene, the window and the page an application is made of, the arrangements a
 | [ToolbarLabel](ToolbarLabel.md) | 15 | 2 ✅ · 13 – | 2 ✅ · 13 – | 2 ✅ · 13 – | 2 ✅ · 13 – | 2 ✅ · 13 – | 15 ✅ |
 | [ToolbarToggle](ToolbarToggle.md) | 26 | 7 ✅ · 18 – | 8 ✅ · 18 – | 6 ✅ · 1 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
 | [Window](Window.md) | 22 | 14 ✅ · 2 ☑️ · 5 ✓ | 3 ✅ · 1 ☑️ · 4 ✓ · 8 – | 2 ✅ · 2 ☑️ · 4 ✓ · 12 – | 16 ✅ · 1 ☑️ · 5 ✓ | 8 ✅ · 3 ☑️ · 4 ✓ · 7 – | 3 ✅ · 1 ☑️ · 4 ✓ · 14 – |
-| ✅ |  | 114 | 117 | 95 | 133 | 107 | 187 |
+| ✅ |  | 115 | 118 | 95 | 134 | 107 | 188 |
 | ✓ |  | 27 | 28 | 25 | 21 | 18 | 14 |
-| – |  | 68 | 74 | 85 | 65 | 84 | 16 |
-| **Met** | 231 | **209** | **219** | **205** | **219** | **209** | **217** |
+| – |  | 68 | 74 | 86 | 65 | 85 | 16 |
+| **Met** | 232 | **210** | **220** | **206** | **220** | **210** | **218** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 <!-- structure:end -->
 

@@ -49,6 +49,16 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
         node = Button(text).icon(icon).menu(.automatic, items).node
     }
 
+    /// A menu captioned from a state, `$x`, holding whatever the closure lists: its words read as it is shown.
+    public init(_ state: Binding<String>, @MenuBuilder items: () -> MenuEntries) {
+        node = Button(state).menu(.automatic, items).node
+    }
+
+    /// A menu captioned from a state with a picture, `icon`, holding whatever the closure lists.
+    public init(_ state: Binding<String>, icon: ImageSource, @MenuBuilder items: () -> MenuEntries) {
+        node = Button(state).icon(icon).menu(.automatic, items).node
+    }
+
     /// Who this menu is among the others, so it stays matched to itself when
     /// the menus around it come and go; without one it is matched by position.
     /// On the menu bar a menu joins the one of an equal id declared around it.

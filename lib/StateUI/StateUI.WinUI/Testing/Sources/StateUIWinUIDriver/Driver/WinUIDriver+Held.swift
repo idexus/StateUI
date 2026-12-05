@@ -573,6 +573,11 @@ extension WinUIDriver {
         switch name {
         case "text": return .string(shown[place].caption)
         case "isEnabled": return shown[place].enabled.memberValue
+        case "icon" where kind == .menu:
+            let pictures = WinUIStrings.read { stateui_winui_menus_items(owner.handle, "submenuIcon", $0, $1) }
+                .split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+            guard pictures.indices.contains(place) else { return nil }
+            return Self.picture(pictures[place], named: element)
         case "accessibilityIdentifier", "icon", "role", "isOn", "keyboardShortcut":
             guard kind != .menu else { return nil }
             let what = ["icon": "icon", "role": "destructive", "isOn": "checked", "keyboardShortcut": "shortcut"][name]

@@ -43,6 +43,55 @@
                 try s.settle { try s.menu(of: row).hasPrefix("!Send[") }
                 s.expect(try s.menu(of: row).hasPrefix("!Send["), true, "renamed, and out of reach")
             },
-        ]
+            MemberCases.holds(IconElementContract.icon, on: "Menu", "test_dot.png", then: "test_wide.png"),
+        ] + MenuPlace.allCases.map(outOfReachByItsState) + [outOfReachByItsStateOnTheMenuBar]
+    }
+
+    /// A submenu its own state takes out of reach after it is built, and brings back - in a view's menu, a button's
+    /// menu and the page's menu.
+    @MainActor
+    static func outOfReachByItsState(_ place: MenuPlace) -> ConformanceCase {
+        ConformanceCase("aSubmenuItsStateDisablesIsOutOfReach\(place.name)", proves: [
+            VerdictSubject(EnabledElementContract.isEnabled, on: MenuContract.self),
+        ], needs: [place.holder, VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let enabled = State(wrappedValue: true)
+            s.start {
+                place.holding({
+                    MenuBuilder.buildExpression(Menu("Item") { Button("Inner") }.isEnabled(enabled.projectedValue).id("item"))
+                }, beside: Button("Turn").onClicked { enabled.wrappedValue.toggle() }.id("change"))
+            }
+            try s.settle { try place.menu(s) == "Item[Inner]" }
+            try s.perform(.activate, on: s.element("change"))
+            // What its entries show under a submenu out of reach is each platform's own.
+            try s.settle { try place.menu(s).hasPrefix("!Item[") }
+            s.expect(try place.menu(s).hasPrefix("!Item["), true, "out of reach by its state")
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try place.menu(s) == "Item[Inner]" }
+            s.expect(try place.menu(s), "Item[Inner]", "in reach again")
+        }
+    }
+
+    /// A menu on the menu bar its own state takes out of reach after it is built, and brings back.
+    @MainActor
+    static var outOfReachByItsStateOnTheMenuBar: ConformanceCase {
+        ConformanceCase("aMenuOnTheMenuBarItsStateDisablesIsOutOfReach", proves: [
+            VerdictSubject(EnabledElementContract.isEnabled, on: MenuContract.self),
+        ], needs: [VerdictSubject(MenuBarContract.self), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let enabled = State(wrappedValue: true)
+            s.start {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    VStack { Button("Turn").onClicked { enabled.wrappedValue.toggle() }.id("change") }
+                        .menuBar { Menu("File") { Button("New") }.isEnabled(enabled.projectedValue) }
+                } destination: { _ in Text("Note") }
+            }
+            let bar = { try s.menu(of: s.element(ofType: WindowContract.nodeType)) }
+            try s.settle { try bar() == "File[New]" }
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try bar().hasPrefix("!File[") }
+            s.expect(try bar().hasPrefix("!File["), true, "out of reach by its state")
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try bar() == "File[New]" }
+            s.expect(try bar(), "File[New]", "in reach again")
+        }
     }
 }

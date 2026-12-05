@@ -152,6 +152,12 @@
             return VStack {
                 Beside([Text("Row").contextMenu { dressing.wear(MenuItem("Copy")).id(dressing.id) }.id("row")] + others)
             }
+        case "Menu":
+            return VStack {
+                Beside([
+                    Text("Row").contextMenu { dressing.wear(Menu("Copy") { Button("Inner") }).id(dressing.id) }.id("row"),
+                ] + others)
+            }
         case "MenuToggle":
             return VStack {
                 Beside([

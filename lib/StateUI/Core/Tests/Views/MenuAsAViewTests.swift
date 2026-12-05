@@ -110,8 +110,8 @@ final class MenuAsAViewTests: XCTestCase {
         }
     }
 
-    /// Every spelling of a submenu in use leaves nothing out and nothing keeping it out; being enabled from a state,
-    /// which a submenu cannot follow yet, is left out by name.
+    /// Every spelling of a submenu in use - being enabled and its words from a state and its picture among them -
+    /// leaves nothing out and nothing keeping it out.
     func testEverySubmenuSpellingInUseIsQuiet() {
         for menu in [Menu("Recent") { Button("a.txt") }, Menu("Edit") { Button("Undo") }.isEnabled(false),
                      Menu("File") { Button("Open") }.id("file"), Menu("Plik") { Button("Nowy") }.joins(.file)] {
@@ -120,8 +120,47 @@ final class MenuAsAViewTests: XCTestCase {
             XCTAssertEqual(made.refusing, [], "\(menu.node)")
         }
         let enabled = State(wrappedValue: true)
-        XCTAssertEqual(Menu.entry(of: Menu("Edit") { Button("Undo") }.isEnabled(enabled.projectedValue).node).leftOut,
-                       ["isEnabled"])
+        let words = State(wrappedValue: "Recent")
+        for menu in [Menu("Edit") { Button("Undo") }.isEnabled(enabled.projectedValue),
+                     Menu("Move", icon: "move.png") { Button("Up") }, Menu(words.projectedValue) { Button("a.txt") }] {
+            let made = Menu.entry(of: menu.node)
+            XCTAssertEqual(made.leftOut, [], "\(menu.node)")
+            XCTAssertEqual(made.refusing, [], "\(menu.node)")
+        }
+    }
+
+    /// A submenu shows its picture beside its words where the platform's menus draw pictures; a menu on the menu bar
+    /// shows its words alone, its picture left out by name.
+    func testASubmenuShowsItsPictureAndAMenuBarsMenuItsWords() throws {
+        let row = Renders().render(Text("Row").contextMenu { Menu("Move", icon: "move.png") { Button("Up") } }.node)
+        let submenu = try XCTUnwrap(row.subtree.first { $0.type == MenuContract.nodeType })
+        XCTAssertEqual(submenu.properties[IconElementContract.icon.token], ImageSource("move.png").memberValue)
+
+        let top = Menu.menuBarMenu(Menu("File", icon: "file.png") { Button("New") })
+        XCTAssertNil(top.made.properties[IconElementContract.icon.token])
+        XCTAssertEqual(top.leftOut, ["icon"])
+    }
+
+    /// Being enabled and words from a state are read as the submenu is described: a write describes it alone again.
+    func testASubmenusStateIsReadAsItIsDescribed() throws {
+        let enabled = State(wrappedValue: true)
+        let words = State(wrappedValue: "Recent")
+        let renders = Renders()
+        let row = renders.render(Text("Row").contextMenu {
+            Menu(words.projectedValue) { Button("a.txt") }.isEnabled(enabled.projectedValue).id("recent")
+        }.node)
+        let first = try XCTUnwrap(row.subtree.first { $0.id == .named("recent") })
+        XCTAssertEqual(first.properties[EnabledElementContract.isEnabled.token], .bool(true))
+        XCTAssertEqual(first.properties[TextElementContract.text.token], .string("Recent"))
+        XCTAssertNil(first.driven?.attachments[EnabledElementContract.isEnabled.token], "no state handed on")
+
+        Renderer.shared.clearInvalidation()
+        enabled.wrappedValue = false
+        words.wrappedValue = "Recent files"
+        let again = renders.revisit(changed: Renderer.shared.pendingChanges)
+        let written = again.subtree.first { $0.id == .named("recent") }
+        XCTAssertEqual(written?.properties[EnabledElementContract.isEnabled.token], .bool(false))
+        XCTAssertEqual(written?.properties[TextElementContract.text.token], .string("Recent files"))
     }
 
     /// A handler or a handle written on a menu keeps it out of another menu, said by name; its words stay its own.

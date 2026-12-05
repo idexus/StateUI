@@ -293,10 +293,13 @@ is no `Style<Menu>`.
 
 In another menu, on the menu bar, in a context menu or in a button's menu,
 the button is projected onto a menu one level down (`Menu.entry(of:)`): its
-words, who it is - a menu joining the platform's by that - being enabled as a
-value, and the entries its menu holds. What a submenu does not show - a
-picture, being enabled from a state, a look - is left out by name, and a
-handler or a handle keeps it out. Every spelling of a menu in use hands the
+words, its picture, who it is - a menu joining the platform's by that - being
+enabled, and the entries its menu holds. Words and being enabled from a state
+are read as the submenu is described, so a write describes it alone again and
+the host is handed a plain value. A menu on the menu bar shows its words
+alone: its picture is left out by name there (`Menu.menuBarMenu`). What a
+submenu does not show - a look, a size - is left out by name, and a handler or
+a handle keeps it out. Every spelling of a menu in use hands the
 hosts the patch it handed them before a menu was a view (`MenuShapesTests`,
 recorded from that tree). On a bar a menu is the bar's button opening it,
 made by a button's own conversion (`Button.entry(of:on:)`) and said of the

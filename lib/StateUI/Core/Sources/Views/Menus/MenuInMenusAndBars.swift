@@ -3,14 +3,15 @@
 
 extension Menu {
     /// What a menu is one level down in another menu or on the menu bar, made from `button`, the button opening it:
-    /// a `MenuContract` node of its words, who it is, being enabled, and the entries its menu holds; the rest is left
-    /// out, and what a menu cannot honor - a handler, a handle - keeps it out; each by name, which its caller says.
+    /// a `MenuContract` node of its words and being enabled - written, or their states' read as it is described - its
+    /// picture, who it is, and the entries its menu holds; the rest is left out, and what a menu cannot honor - a
+    /// handler, a handle - keeps it out; each by name, which its caller says.
     /// Design: docs/design/views/builders.md#a-menu-in-another-menu-or-on-a-bar
     @MainActor
     static func entry(of button: Node) -> Projection {
         var made = button.projected(onto: Node(contract: MenuContract.self), by: ProjectionRules(
             own: [TextElementContract.text.token], carried: ProjectionRules.worn(by: MenuContract.self),
-            passedChildren: [ButtonMenuContract.nodeType]))
+            readStates: [EnabledElementContract.isEnabled.token], passedChildren: [ButtonMenuContract.nodeType]))
         made.wordless = made.carry(TextElementContract.text.token, of: button) != .carried
         made.made.children = button.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []
         made.leftOut = Array(Set(made.leftOut)).sorted()
@@ -33,10 +34,34 @@ extension Menu {
         return made
     }
 
+    /// What `menu`, written on the menu bar, is there: a menu of words alone - its picture left out, which no
+    /// platform's menu bar shows - said where something written on it was left out or keeps it out.
+    @MainActor
+    static func menuBarMenu(_ menu: Menu) -> Projection {
+        var made = entry(of: menu.node)
+        if made.made.properties.removeValue(forKey: IconElementContract.icon.token) != nil || made.leftOut.contains("icon") {
+            made.leftOut = Array(Set(made.leftOut + ["icon"])).sorted()
+        }
+        if made.wordless {
+            complain(wordlessInAMenu)
+        } else if !made.refusing.isEmpty {
+            complain(refusedInAMenu(made.refusing))
+        } else if !made.leftOut.isEmpty {
+            complain(leftOutOfTheMenuBar(made.leftOut))
+        }
+        return made
+    }
+
+    /// What is said of a menu on the menu bar written with what the menu bar does not show: `names`, left out.
+    static func leftOutOfTheMenuBar(_ names: [String]) -> String {
+        "A Menu on the menu bar is its words and its entries: \(names.joined(separator: ", ")) written on it "
+            + "\(names.count == 1 ? "was" : "were") left out"
+    }
+
     /// What is said of a menu in another menu written with what a menu does not show: `names`, left out.
     static func leftOutOfAMenu(_ names: [String]) -> String {
-        "A Menu inside a menu is its words and its entries: \(names.joined(separator: ", ")) written on it "
-            + "\(names.count == 1 ? "was" : "were") left out"
+        "A Menu inside a menu is its words, its picture and its entries: \(names.joined(separator: ", ")) written on "
+            + "it \(names.count == 1 ? "was" : "were") left out"
     }
 
     /// What is said of a menu in another menu with no words a menu can show, which keeps it out.

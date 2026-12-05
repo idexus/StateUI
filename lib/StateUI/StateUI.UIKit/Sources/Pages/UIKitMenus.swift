@@ -15,7 +15,8 @@ enum UIKitMenus {
     /// A menu titled `title` holding `entries`; out of reach, every entry in it is, as UIKit holds no menu out of reach
     /// itself.
     static func menu(
-        _ entries: [MenuEntry], title: String = "", identifier: UIMenu.Identifier? = nil, inReach: Bool = true
+        _ entries: [MenuEntry], title: String = "", image: UIImage? = nil, identifier: UIMenu.Identifier? = nil,
+        inReach: Bool = true
     ) -> UIMenu {
         var groups: [[UIMenuElement]] = [[]]
         for entry in entries {
@@ -23,21 +24,24 @@ enum UIKitMenus {
             case .separator: groups.append([])
             case .item: groups[groups.count - 1].append(action(entry, inReach: inReach))
             case .submenu:
-                groups[groups.count - 1].append(
-                    menu(entry.entries, title: entry.title, identifier: nil, inReach: inReach && entry.isEnabled))
+                let submenu = menu(entry.entries, title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image),
+                    identifier: nil, inReach: inReach && entry.isEnabled)
+                entry.element?.uiKit.menuSubmenu = submenu
+                groups[groups.count - 1].append(submenu)
             }
         }
         let parted = groups.filter { !$0.isEmpty }
         let children: [UIMenuElement] = parted.count <= 1
             ? parted.first ?? []
             : parted.map { UIMenu(title: "", options: .displayInline, children: $0) }
-        let built = identifier.map { UIMenu(title: title, identifier: $0, children: children) }
-            ?? UIMenu(title: title, children: children)
-        if !inReach { outOfReach.add(built) }
+        let built = identifier.map { UIMenu(title: title, image: image, identifier: $0, children: children) }
+            ?? UIMenu(title: title, image: image, children: children)
+        if inReach { outOfReach.remove(built) } else { outOfReach.add(built) }
         return built
     }
 
-    /// The menus held out of reach - each by its entries, as UIKit holds no menu out of reach itself.
+    /// The menus held out of reach - each by its entries, as UIKit holds no menu out of reach itself - by which menu
+    /// it is, so the copy a button keeps is known too; a menu built again in reach takes its equal off.
     private static let outOfReach = NSHashTable<UIMenu>.weakObjects()
 
     /// An entry's action - a key command where it states a shortcut, which UIKit shows beside its words and sends up

@@ -347,7 +347,8 @@ final class UIKitRuntime {
         pageMenus.enumerated().map { index, menu in
             UIKitMenus.menu(
                 menu.entries, title: menu.title,
-                identifier: UIMenu.Identifier("stateui.menu.\(menu.standard?.description ?? String(index))"))
+                identifier: UIMenu.Identifier("stateui.menu.\(menu.standard?.description ?? String(index))"),
+                inReach: menu.isEnabled)
         }
     }
 

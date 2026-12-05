@@ -2920,7 +2920,7 @@ enum Listings {
                                         chosen = "duplicated \(item)"
                                     }
 
-                                Menu("Move") {
+                                Menu("Move", icon: .platform(.up)) {
                                     Button("To the top")
                                         .isEnabled(index > 0)
                                         .onClicked {

@@ -95,6 +95,7 @@ namespace {
                 controls::MenuFlyoutSubItem sub;
                 sub.Text(text(title));
                 sub.IsEnabled(enabled);
+                if (auto pictured = pictureIcon(icon)) sub.Icon(pictured);
                 identify(sub, identifier);
                 levels.back().Append(sub);
                 levels.push_back(sub.Items());
@@ -424,8 +425,14 @@ extern "C" int32_t stateui_winui_menus_items(StateUIObjectRef handle, char const
         std::function<void(Entries const &)> each = [&](Entries const &entries) {
             for (auto const &entry : entries) {
                 if (auto sub = entry.try_as<controls::MenuFlyoutSubItem>()) {
+                    // A submenu's own picture, asked of the submenus alone, in the order they stand.
+                    if (asked == "submenuIcon") {
+                        if (!first) text += L";";
+                        first = false;
+                        text += iconFile(sub.Icon());
+                    }
                     each(sub.Items());
-                } else if (auto item = entry.try_as<controls::MenuFlyoutItem>()) {
+                } else if (auto item = entry.try_as<controls::MenuFlyoutItem>(); item && asked != "submenuIcon") {
                     if (!first) text += L";";
                     first = false;
                     if (asked == "identifier")

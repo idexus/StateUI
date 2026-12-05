@@ -34,7 +34,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                                     chosen = "duplicated \(item)"
                                 }
 
-                            Menu("Move") {
+                            Menu("Move", icon: .platform(.up)) {
                                 Button("To the top")
                                     .isEnabled(index > 0)
                                     .onClicked {
@@ -82,7 +82,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
         VStack {
             Text("Right-click or long-press a row. The entries are the same a menu bar takes - "
                 + "an item, a setting's toggle, a submenu and a separator - attached to a view "
-                + "instead of to a page. A `MenuToggle` shows a check and turns its state when chosen.")
+                + "instead of to a page. A `Toggle` shows a check and turns its state when chosen.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
