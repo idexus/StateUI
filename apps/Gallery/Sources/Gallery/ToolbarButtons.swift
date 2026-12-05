@@ -9,7 +9,7 @@ import StateUI
 /// The gallery's home button - the StateUI type, given one more way to make
 /// itself. It is declared here rather than in the library because there is
 /// nothing general about it: it knows this app's state and this app's icon.
-extension ToolbarButton {
+extension Button {
     /// Back to the home page, in the gallery's group `MainPage`'s sidebar view
     /// declares over every page of its detail.
     ///
@@ -23,8 +23,8 @@ extension ToolbarButton {
     /// **One assignment.** `nav.home()` sets the section and empties the path,
     /// and there is no other stack anywhere to go stale - the page the user
     /// was looking at does not linger under the group it came from.
-    static func home(_ nav: Navigation) -> ToolbarButton {
-        ToolbarButton("Home")
+    static func home(_ nav: Navigation) -> Button {
+        Button("Home")
             .id("home")
             // THE ONE CONTROL ON EVERY PAGE, and the only way back from a
             // sample that does not go through the sidebar - so it is the handle

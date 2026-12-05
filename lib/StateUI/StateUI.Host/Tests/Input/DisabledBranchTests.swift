@@ -232,7 +232,7 @@ private struct BranchPage: View {
                     .onPointerEntered { @MainActor in heard.append("inner entered") }
                     .onLongPressed { @MainActor in heard.append("inner held") }
                     .contextMenu { Button("Copy").id("copy") }
-                    .toolbar { ToolbarButton("Save").id("save") }
+                    .toolbar { Button("Save").id("save") }
             }
             .isEnabled(open)
             .id("branch")

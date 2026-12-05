@@ -33,7 +33,7 @@ private struct EveryPropertyPage: View {
             // being no control case for one.
             .titleView { Text("stack title") }
             .toolbar {
-                ToolbarButton("Save")
+                Button("Save")
                     .accessibilityIdentifier("bar.save")
                     .icon(ImageSource("mark.png"))
                     .showsText(true)
@@ -538,13 +538,13 @@ final class PageTests: XCTestCase {
             let path: State<[Int]>
             var body: some View {
                 NavigationStack(path.projectedValue) {
-                    Text("root").toolbar { ToolbarButton("Own") }
+                    Text("root").toolbar { Button("Own") }
                 } destination: { _ in Plain() }
             }
         }
         let group = ToolbarGroupContract.nodeType
 
-        let patch = Renders().render(Node.page(Arranged(path: State<[Int]>([])).toolbar { ToolbarButton("Shared") }))
+        let patch = Renders().render(Node.page(Arranged(path: State<[Int]>([])).toolbar { Button("Shared") }))
 
         XCTAssertEqual(patch.type, .navigationStack)
         XCTAssertTrue(patch.children.contains { $0.type == group }, "the stack's own")

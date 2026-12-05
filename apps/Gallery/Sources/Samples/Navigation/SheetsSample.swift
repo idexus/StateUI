@@ -71,13 +71,13 @@ private struct DraftSheet: View {
             .padding(24)
             .galleryPage("Draft")
             .toolbar {
-                ToolbarButton("Undo")
+                Button("Undo")
                     .id("sheet.undo")
                     .placement(at: .start)
                     .onClicked { said = "Undone." }
 
                 ToolbarGroup {
-                    ToolbarButton("Save")
+                    Button("Save")
                         .id("sheet.save")
                         .onClicked { said = "Saved." }
                         .menu(.split) {
@@ -86,7 +86,7 @@ private struct DraftSheet: View {
                                 .onClicked { said = "Saved a copy." }
                         }
 
-                    ToolbarButton("Add")
+                    Button("Add")
                         .id("sheet.add")
                         .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                         .onClicked { said = "Added." }
@@ -98,7 +98,7 @@ private struct DraftSheet: View {
                         ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
                         on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
 
-                ToolbarButton("Delete")
+                Button("Delete")
                     .id("sheet.delete")
                     .placement(at: .overflow)
                     .role(.destructive)
@@ -109,14 +109,14 @@ private struct DraftSheet: View {
                 .padding(24)
                 .galleryPage("Page \(number)")
                 .toolbar {
-                    ToolbarButton("Share")
+                    Button("Share")
                         .id("sheet.share")
                         .onClicked { said = "Shared page \(number)." }
                 }
         }
         // The stack's own action, on the bar of every page it shows.
         .toolbar {
-            ToolbarButton("Help")
+            Button("Help")
                 .id("sheet.help")
                 .onClicked { said = "Help for every page." }
         }
@@ -178,7 +178,7 @@ private struct MailSheet: View {
                 NavigationStack($inbox) {
                     page("Inbox", path: $inbox)
                         .toolbar {
-                            ToolbarButton("Refresh")
+                            Button("Refresh")
                                 .id("tabs.refresh")
                                 .onClicked { said = "Refreshed the inbox." }
                         }
@@ -193,11 +193,11 @@ private struct MailSheet: View {
                     page("Drafts", path: $drafts)
                         .toolbar {
                             ToolbarGroup {
-                                ToolbarButton("New")
+                                Button("New")
                                     .id("tabs.new")
                                     .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                                     .onClicked { said = "Started a draft." }
-                                ToolbarButton("Send all")
+                                Button("Send all")
                                     .id("tabs.send")
                                     .onClicked { said = "Sent every draft." }
                             }

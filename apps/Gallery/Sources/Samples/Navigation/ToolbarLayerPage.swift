@@ -34,12 +34,12 @@ struct ToolbarLayerPage: View {
         .padding(24)
         .toolbar {
             ToolbarGroup {
-                ToolbarButton("Share")
+                Button("Share")
                     .id("layer.share")
                     .accessibilityIdentifier("layer.share")
                     .onClicked { shared += 1 }
 
-                ToolbarButton("Deeper")
+                Button("Deeper")
                     .id("layer.deeper")
                     .accessibilityIdentifier("layer.deeper")
                     .onClicked { path.append(.layer(depth + 1)) }

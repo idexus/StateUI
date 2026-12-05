@@ -8,7 +8,7 @@
 /// platform's own, or an encoded picture's bytes.
 ///
 ///     Image("tab_list.png")
-///     ToolbarButton("Media").icon("tab_list.png")
+///     Button("Media").icon("tab_list.png")
 ///     Image(ImageSource(light: "tab_list.png", dark: "tab_list_dark.png"))
 ///     Image(.platform(.share))
 ///     Image(ImageSource(bytes: downloaded))

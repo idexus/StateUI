@@ -930,7 +930,7 @@ struct Document: View {
                 .joins(.file)
             }
             .toolbar {
-                ToolbarButton("Mark")
+                Button("Mark")
                     .keyboardShortcut("m")
                     .onClicked { exported += 1 }
             }

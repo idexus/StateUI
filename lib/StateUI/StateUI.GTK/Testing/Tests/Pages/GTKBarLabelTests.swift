@@ -22,7 +22,7 @@ final class GTKBarLabelTests: XCTestCase {
                     Text("Root")
                         .toolbar(.bottom) {
                             Text(long).placement(at: .start)
-                            ToolbarButton("Save").onClicked {}
+                            Button("Save").onClicked {}
                         }
                 } destination: { _ in Text("Pushed") }
             }

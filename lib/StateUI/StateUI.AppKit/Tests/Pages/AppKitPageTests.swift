@@ -1118,11 +1118,11 @@ final class AppKitPageTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
-                        ToolbarButton("Sort").menu { Button("A to Z").onClicked {} }
-                        ToolbarButton("Save").onClicked { heard.values.append("save") }
+                        Button("Sort").menu { Button("A to Z").onClicked {} }
+                        Button("Save").onClicked { heard.values.append("save") }
                             .menu(.split) { Button("Save as").onClicked {} }
                         ToolbarToggle("Pin", isOn: State(wrappedValue: true).projectedValue)
-                        ToolbarButton("Share").menu { Button("Mail").onClicked {} }.placement(at: .overflow)
+                        Button("Share").menu { Button("Mail").onClicked {} }.placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -1182,7 +1182,7 @@ final class AppKitPageTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
-                        ToolbarButton("Copy").onClicked { heard.values.append("copy") }
+                        Button("Copy").onClicked { heard.values.append("copy") }
                             .menu(.longPress) { Button("Copy as").onClicked {} }
                     }
             } destination: { _ in Text("Pushed") }
@@ -1222,15 +1222,15 @@ final class AppKitPageTests: XCTestCase {
                 Text("Root").pageTitle("Files")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Rename")
-                            ToolbarButton("Move")
+                            Button("Rename")
+                            Button("Move")
                         }
                         .placement(at: .overflow)
-                        ToolbarButton("Delete").placement(at: .overflow)
+                        Button("Delete").placement(at: .overflow)
                     }
                     .toolbar(.bottom) {
-                        ToolbarButton("Share").placement(at: .overflow)
-                        ToolbarButton("Print").placement(at: .overflow)
+                        Button("Share").placement(at: .overflow)
+                        Button("Print").placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -1422,13 +1422,13 @@ final class AppKitPageTests: XCTestCase {
             Text("Beneath").sheet(isPresented: shows.projectedValue) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Root").pageTitle("A draft with a long title").toolbar {
-                        ToolbarButton("Undo").placement(at: .start)
-                        ToolbarButton("Save")
-                        ToolbarButton("Add")
-                        ToolbarButton("Share")
-                        ToolbarButton("Export")
-                        ToolbarButton("Print")
-                        ToolbarButton("Delete").placement(at: .overflow)
+                        Button("Undo").placement(at: .start)
+                        Button("Save")
+                        Button("Add")
+                        Button("Share")
+                        Button("Export")
+                        Button("Print")
+                        Button("Delete").placement(at: .overflow)
                     }
                 } destination: { _ in Text("Pushed") }
             }
@@ -1462,11 +1462,11 @@ final class AppKitPageTests: XCTestCase {
             }
             .showsSidebar(State(wrappedValue: true).projectedValue)
             .toolbar {
-                ToolbarButton("New folder").placement(.sidebar)
-                ToolbarButton("Import").placement(.sidebar)
-                ToolbarButton("Export").placement(.sidebar)
-                ToolbarButton("Share").placement(.sidebar)
-                ToolbarButton("Sort").placement(.sidebar)
+                Button("New folder").placement(.sidebar)
+                Button("Import").placement(.sidebar)
+                Button("Export").placement(.sidebar)
+                Button("Share").placement(.sidebar)
+                Button("Sort").placement(.sidebar)
             }
         }
         defer { host.finish() }
@@ -1549,7 +1549,7 @@ private struct ChromePage: View {
     let route: ChromeRoute
 
     var body: some View {
-        Text("Pushed").toolbar { ToolbarButton("Save") }
+        Text("Pushed").toolbar { Button("Save") }
             .showsBackButton(route != .withoutBackButton)
             .showsNavigationBar(route != .withoutNavigationBar)
     }

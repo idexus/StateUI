@@ -189,7 +189,7 @@ a picker's selection - is given in its initializer alone, as a value or as a
 state: `Toggle($wifi)`, `TextField($name)`, `Slider(0.5)`,
 `Picker(sizes, selection: $size)`. No modifier writes it a second way, and no
 control is made without it but `Text()` of runs, `Surface()`, `Map()`, and
-`Button()` and `ToolbarButton()`, which an icon stands for - each with a
+`Button()`, which an icon stands for - each with a
 meaning of its own; `Toggle($a).isOn($b)` does not compile. One
 control's purpose value is a member every view has: a surface is made of its
 background, so `Surface(.gray)` and `Surface().background(.gray)` write one

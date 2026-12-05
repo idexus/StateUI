@@ -9,7 +9,7 @@ What a button that holds a menu has - a button's, a toolbar button's: how its me
 
 Text(sorted)
     .toolbar {
-        ToolbarButton("Sort")
+        Button("Sort")
             .icon("sort.png")
             .menu {
                 Button("By name").onClicked { sorted = "By name" }

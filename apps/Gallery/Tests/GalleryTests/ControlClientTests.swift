@@ -67,13 +67,13 @@ private struct EditorWorkspace: View {
             WebView("https://example.com").height(200).control(browser)
         }
         .toolbar {
-            ToolbarButton("Edit").onClicked(policy: .ignoreWhileRunning) {
+            Button("Edit").onClicked(policy: .ignoreWhileRunning) {
                 _ = try await editor.focus()
             }
-            ToolbarButton("Row 50").onClicked(policy: .cancelPrevious) {
+            Button("Row 50").onClicked(policy: .cancelPrevious) {
                 try await rows.scroll(to: 50, alignment: .start)
             }
-            ToolbarButton("Reload").onClicked(policy: .ignoreWhileRunning) {
+            Button("Reload").onClicked(policy: .ignoreWhileRunning) {
                 try await browser.reload()
             }
         }
@@ -97,7 +97,7 @@ private struct NameForm: View {
             Text(message)
         }
         .toolbar {
-            ToolbarButton("Dismiss keyboard").onClicked(policy: .ignoreWhileRunning) {
+            Button("Dismiss keyboard").onClicked(policy: .ignoreWhileRunning) {
                 _ = try await window.hideOnScreenKeyboard()
             }
         }
@@ -274,13 +274,13 @@ private struct BrowserPage: View {
             }
         }
         .toolbar {
-            ToolbarButton("Back").isEnabled(canGoBack).onClicked(policy: .ignoreWhileRunning) {
+            Button("Back").isEnabled(canGoBack).onClicked(policy: .ignoreWhileRunning) {
                 try await browser.goBack()
             }
-            ToolbarButton("Forward").isEnabled(canGoForward).onClicked(policy: .ignoreWhileRunning) {
+            Button("Forward").isEnabled(canGoForward).onClicked(policy: .ignoreWhileRunning) {
                 try await browser.goForward()
             }
-            ToolbarButton("Reload").onClicked(policy: .ignoreWhileRunning) {
+            Button("Reload").onClicked(policy: .ignoreWhileRunning) {
                 try await browser.reload()
             }
         }

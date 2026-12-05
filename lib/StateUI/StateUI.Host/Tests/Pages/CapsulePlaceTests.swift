@@ -48,8 +48,8 @@ private struct ToolbarApplication: Application {
     var body: some Scene {
         WindowGroup {
             Text("Notes").pageTitle("Notes").toolbar {
-                ToolbarGroup { ToolbarButton("Save") }
-                ToolbarButton("Sort")
+                ToolbarGroup { Button("Save") }
+                Button("Sort")
             }
         }
     }

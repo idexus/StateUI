@@ -65,7 +65,7 @@ private struct ShortcutKeys: ExampleContent {
             .joins(.file)
         }
         .toolbar {
-            ToolbarButton("Mark")
+            Button("Mark")
                 .keyboardShortcut("2", modifiers: [])
                 .onClicked { pressed("Mark") }
         }

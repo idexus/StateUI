@@ -1354,7 +1354,7 @@ final class CatalogTests: XCTestCase {
         let place = Place()
         place.path.wrappedValue = [.group("layout"), .sample("grid"), .level(1)]
 
-        let home = try XCTUnwrap(ToolbarButton.home(place.nav).node.events["clicked"])
+        let home = try XCTUnwrap(Button.home(place.nav).node.events["clicked"])
         Renderer.shared.start(EventHandlers(home))
 
         XCTAssertEqual(place.section.wrappedValue, .home)

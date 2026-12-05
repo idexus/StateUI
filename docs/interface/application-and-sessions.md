@@ -682,7 +682,7 @@ struct EditorPage: View {
     var body: some View {
         TextEditor($text)
             .toolbar {
-                ToolbarButton("Save")
+                Button("Save")
                     .isEnabled(dirty)
                     .onClicked { save() }
             }
@@ -744,8 +744,8 @@ struct NotesPage: View {
             SearchField($query)
         }
         .toolbar {
-            ToolbarButton("New folder").placement(.sidebar, at: .start)
-            ToolbarButton("Account")
+            Button("New folder").placement(.sidebar, at: .start)
+            Button("Account")
         }
     }
 }

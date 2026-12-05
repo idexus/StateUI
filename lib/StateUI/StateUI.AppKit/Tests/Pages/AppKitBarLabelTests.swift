@@ -61,8 +61,8 @@ final class AppKitBarLabelTests: XCTestCase {
                     .toolbar(.bottom) {
                         Text("2 recent files").icon(ImageSource(bytes: Self.png(side: 64))).placement(at: .start)
                         Text(long).placement(at: .start)
-                        ToolbarButton("Save").onClicked {}
-                        ToolbarButton("Export").onClicked {}.placement(at: .overflow)
+                        Button("Save").onClicked {}
+                        Button("Export").onClicked {}.placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }

@@ -8,7 +8,7 @@
 ///         Button("Mail").onClicked { mail() }
 ///     }
 ///
-///     ToolbarButton("New")
+///     Button("New")
 ///         .onClicked { newNote() }
 ///         .menu { Button("New folder").onClicked { newFolder() } }
 public protocol ButtonMenuElement: PropertyContainer {}

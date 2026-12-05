@@ -176,12 +176,12 @@ final class HostRealizationTests: XCTestCase {
 
 /// A window whose page has a toolbar, saying nothing of its position or of the window's behavior.
 private struct UnsaidApp: Application {
-    var body: some Scene { WindowGroup { Text("Parcels").toolbar { ToolbarButton("Reader") } } }
+    var body: some Scene { WindowGroup { Text("Parcels").toolbar { Button("Reader") } } }
 }
 
 /// The same, its toolbar at the leading edge.
 private struct LeadingApp: Application {
-    var body: some Scene { WindowGroup { Text("Parcels").toolbar { ToolbarButton("Reader").placement(at: .start) } } }
+    var body: some Scene { WindowGroup { Text("Parcels").toolbar { Button("Reader").placement(at: .start) } } }
 }
 
 /// The application's events these tests name, declared the way an application

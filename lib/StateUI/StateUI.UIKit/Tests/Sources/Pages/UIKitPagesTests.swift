@@ -277,11 +277,11 @@ final class UIKitPagesTests: XCTestCase {
                 Text("Root")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Save").accessibilityIdentifier("save")
-                            ToolbarButton("Add").accessibilityIdentifier("add")
+                            Button("Save").accessibilityIdentifier("save")
+                            Button("Add").accessibilityIdentifier("add")
                         }
-                        ToolbarButton("Filter").accessibilityIdentifier("filter").placement(at: .start)
-                        ToolbarButton("Home").accessibilityIdentifier("home")
+                        Button("Filter").accessibilityIdentifier("filter").placement(at: .start)
+                        Button("Home").accessibilityIdentifier("home")
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -302,7 +302,7 @@ final class UIKitPagesTests: XCTestCase {
     func testTheOverflowIsNamedMore() throws {
         let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Root").toolbar { ToolbarButton("Clear").placement(at: .overflow) }
+                Text("Root").toolbar { Button("Clear").placement(at: .overflow) }
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
@@ -322,15 +322,15 @@ final class UIKitPagesTests: XCTestCase {
                 Text("Root")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Rename")
-                            ToolbarButton("Move")
+                            Button("Rename")
+                            Button("Move")
                         }
                         .placement(at: .overflow)
-                        ToolbarButton("Delete").placement(at: .overflow)
+                        Button("Delete").placement(at: .overflow)
                     }
                     .toolbar(.bottom) {
-                        ToolbarButton("Share").placement(at: .overflow)
-                        ToolbarButton("Print").placement(at: .overflow)
+                        Button("Share").placement(at: .overflow)
+                        Button("Print").placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -360,10 +360,10 @@ final class UIKitPagesTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar(.bottom) {
                     ToolbarGroup {
-                        ToolbarButton("Bold").icon(.platform(.share))
-                        ToolbarButton("Italic")
+                        Button("Bold").icon(.platform(.share))
+                        Button("Italic")
                     }
-                    ToolbarButton("Save").menu(.split) { Button("Save as") }
+                    Button("Save").menu(.split) { Button("Save as") }
                 }
             } destination: { _ in Text("Pushed") }
         }
@@ -392,8 +392,8 @@ final class UIKitPagesTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar {
                     if shown.wrappedValue {
-                        ToolbarButton("Add")
-                        ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save as") }
+                        Button("Add")
+                        Button("Save").onClicked {}.menu(.split) { Button("Save as") }
                     }
                 }
             } destination: { _ in Text("Pushed") }
@@ -425,8 +425,8 @@ final class UIKitPagesTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").toolbar {
-                    ToolbarButton("Save").accessibilityIdentifier("save")
-                    ToolbarButton("Delete").role(.destructive).accessibilityIdentifier("delete")
+                    Button("Save").accessibilityIdentifier("save")
+                    Button("Delete").role(.destructive).accessibilityIdentifier("delete")
                 }
             } destination: { _ in Text("Pushed") }
             .barBackground(Color(red: 0, green: 0, blue: 128))
@@ -452,7 +452,7 @@ final class UIKitPagesTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle(title.wrappedValue).toolbar {
-                    ToolbarButton("Save").accessibilityIdentifier("save")
+                    Button("Save").accessibilityIdentifier("save")
                 }
             } destination: { _ in Text("Pushed") }
             .barBackground(dark.wrappedValue ? Color(red: 0, green: 0, blue: 128) : Color(red: 255, green: 230, blue: 0))

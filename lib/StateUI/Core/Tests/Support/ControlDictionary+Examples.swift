@@ -597,11 +597,11 @@ extension ControlDictionary {
 
             Text("\(count) items")
                 .toolbar {
-                    ToolbarButton("Add")
+                    Button("Add")
                         .icon("add.png")
                         .showsText(true)
                         .onClicked { count += 1 }
-                    ToolbarButton("Clear")
+                    Button("Clear")
                         .placement(at: .overflow)
                         .role(.destructive)
                         .onClicked { count = 0 }
@@ -615,12 +615,12 @@ extension ControlDictionary {
             TextEditor($notes)
                 .onTextChanged { _ in edited = true }
                 .toolbar {
-                    ToolbarButton("New").placement(at: .start)
+                    Button("New").placement(at: .start)
                     ToolbarGroup {
-                        ToolbarButton("Save")
+                        Button("Save")
                             .isEnabled(edited)
                             .onClicked { edited = false }
-                        ToolbarButton("Revert")
+                        Button("Revert")
                             .isEnabled(edited)
                             .onClicked { edited = false }
                     }
@@ -1046,7 +1046,7 @@ extension ControlDictionary {
         (PressElementContract.self, #"""
             Text("Inbox")
                 .toolbar {
-                    ToolbarButton("Sign out")
+                    Button("Sign out")
                         .shape(.roundedRectangle(12))
                         .controlState(.pressed) { $0.background(.lightGray) }
                 }
@@ -1078,7 +1078,7 @@ extension ControlDictionary {
 
             Text(sorted)
                 .toolbar {
-                    ToolbarButton("Sort")
+                    Button("Sort")
                         .icon("sort.png")
                         .menu {
                             Button("By name").onClicked { sorted = "By name" }

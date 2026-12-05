@@ -57,7 +57,7 @@ final class WebRelayWritesTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(path.projectedValue) {
                 Text("Reasons").toolbar {
-                    ToolbarButton("Add").onClicked {}
+                    Button("Add").onClicked {}
                         .controlState(.hovered) { $0.background(.lightGray) }
                         .controlState(.pressed) { $0.background(.gray) }
                 }

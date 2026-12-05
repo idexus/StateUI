@@ -14,7 +14,7 @@ extension ShortcutElement {
     /// by them; a context menu's entry shows them beside its words.
     ///
     ///     Button("Send").keyboardShortcut(.return, modifiers: [])
-    ///     ToolbarButton("Share").keyboardShortcut("s", modifiers: [.primary, .shift])
+    ///     Button("Share").keyboardShortcut("s", modifiers: [.primary, .shift])
     public func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Modified {
         setValue(ShortcutElementContract.keyboardShortcut, KeyboardShortcut(key, modifiers: modifiers))
     }

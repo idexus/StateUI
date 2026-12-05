@@ -182,17 +182,17 @@ final class WebLookTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Toolbar and menus").toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Save")
-                        ToolbarButton("Add")
+                        Button("Save")
+                        Button("Add")
                     }
-                    ToolbarButton("Sort")
-                    ToolbarButton("Favorite")
+                    Button("Sort")
+                    Button("Favorite")
                     ToolbarGroup {
-                        ToolbarButton("Inspector")
-                        ToolbarButton("Home")
+                        Button("Inspector")
+                        Button("Home")
                     }
-                    ToolbarButton("Share")
-                    ToolbarButton("Duplicate")
+                    Button("Share")
+                    Button("Duplicate")
                 }
             } destination: { _ in Text("Pushed") }
         }
@@ -243,10 +243,10 @@ final class WebLookTests: XCTestCase {
             } detail: {
                 Text("Shortcut").pageTitle("Keyboard shortcut").toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Mark")
-                        ToolbarButton("Code")
+                        Button("Mark")
+                        Button("Code")
                     }
-                    ToolbarButton("Share")
+                    Button("Share")
                 }
             }
             .showsSidebar(State(wrappedValue: false).projectedValue)
@@ -295,15 +295,15 @@ final class WebLookTests: XCTestCase {
                 Text("Root").pageTitle("Files")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Rename")
-                            ToolbarButton("Move")
+                            Button("Rename")
+                            Button("Move")
                         }
                         .placement(at: .overflow)
-                        ToolbarButton("Delete").placement(at: .overflow)
+                        Button("Delete").placement(at: .overflow)
                     }
                     .toolbar(.bottom) {
-                        ToolbarButton("Share").placement(at: .overflow)
-                        ToolbarButton("Print").placement(at: .overflow)
+                        Button("Share").placement(at: .overflow)
+                        Button("Print").placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -330,7 +330,7 @@ final class WebLookTests: XCTestCase {
             TabView([0, 1]) { tab in
                 VStack { Button("Reset") }
                     .pageTitle("Tab \(tab)")
-                    .toolbar { ToolbarButton("Share") }
+                    .toolbar { Button("Share") }
             }
         }
         let count = "document.querySelectorAll('.stateui-window button').length"
@@ -361,8 +361,8 @@ final class WebLookTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Add")
-                        ToolbarButton("Edit")
+                        Button("Add")
+                        Button("Edit")
                     }
                 }
             } destination: { _ in Text("Pushed") }
@@ -405,8 +405,8 @@ final class WebLookTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Add")
-                        ToolbarButton("Edit").isEnabled(false)
+                        Button("Add")
+                        Button("Edit").isEnabled(false)
                     }
                 }
             } destination: { _ in Text("Pushed") }
@@ -483,8 +483,8 @@ final class WebLookTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Notes").toolbar {
-                    ToolbarButton("Save").padding(horizontal: 10, vertical: 4)
-                    ToolbarButton("Sort")
+                    Button("Save").padding(horizontal: 10, vertical: 4)
+                    Button("Sort")
                 }
             } destination: { _ in Text("Pushed") }
         }
@@ -835,7 +835,7 @@ final class WebLookTests: XCTestCase {
                 Text("Books").pageTitle("All books")
             }
             .showsSidebar(shows.projectedValue)
-            .toolbar { ToolbarButton("Add").placement(.sidebar) }
+            .toolbar { Button("Add").placement(.sidebar) }
         }
         let found = { (part: String) in
             (try? WebBrowser.truth("!!document.querySelector('\(part) .stateui-bar-group button')", on: 0)) == true

@@ -6,7 +6,7 @@
 ///
 /// Written on the item, in any order, before or after its own modifiers:
 ///
-///     ToolbarButton("Delete")
+///     Button("Delete")
 ///         .icon("trash.png")
 ///         .keyboardShortcut(.delete)
 ///         .onClicked { delete() }

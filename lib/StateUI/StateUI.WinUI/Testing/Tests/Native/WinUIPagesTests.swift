@@ -487,13 +487,13 @@ final class WinUIPagesTests: XCTestCase {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Draft").pageTitle("Draft").id("draft").toolbar {
-                            ToolbarButton("Undo").placement(at: .start).onClicked { undone.wrappedValue += 1 }
+                            Button("Undo").placement(at: .start).onClicked { undone.wrappedValue += 1 }
                             ToolbarGroup {
-                                ToolbarButton("Save")
-                                ToolbarButton("Add")
+                                Button("Save")
+                                Button("Add")
                             }
-                            ToolbarButton("Pin")
-                            ToolbarButton("Delete").placement(at: .overflow)
+                            Button("Pin")
+                            Button("Delete").placement(at: .overflow)
                         }
                     } destination: { _ in Text("Pushed") }
                 }
@@ -577,8 +577,8 @@ final class WinUIPagesTests: XCTestCase {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes").pageTitle("Notes").toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Keep")
-                            ToolbarButton("Restore").isEnabled(false)
+                            Button("Keep")
+                            Button("Restore").isEnabled(false)
                         }
                     }
                 } destination: { _ in Text("Pushed") }
@@ -597,8 +597,8 @@ final class WinUIPagesTests: XCTestCase {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes").pageTitle(title.wrappedValue).toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Keep")
-                            ToolbarButton("Restore").isEnabled(enabled.wrappedValue)
+                            Button("Keep")
+                            Button("Restore").isEnabled(enabled.wrappedValue)
                         }
                     }
                 } destination: { _ in Text("Pushed") }
@@ -651,8 +651,8 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    ToolbarButton("Add").icon("test_wide.png")
-                    ToolbarButton("Scan").icon("test_wide.png").showsText(true)
+                    Button("Add").icon("test_wide.png")
+                    Button("Scan").icon("test_wide.png").showsText(true)
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -670,15 +670,15 @@ final class WinUIPagesTests: XCTestCase {
                 Text("Notes").pageTitle("Notes")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Rename")
-                            ToolbarButton("Move")
+                            Button("Rename")
+                            Button("Move")
                         }
                         .placement(at: .overflow)
-                        ToolbarButton("Delete").placement(at: .overflow)
+                        Button("Delete").placement(at: .overflow)
                     }
                     .toolbar(.bottom) {
-                        ToolbarButton("Share").placement(at: .overflow)
-                        ToolbarButton("Print").placement(at: .overflow)
+                        Button("Share").placement(at: .overflow)
+                        Button("Print").placement(at: .overflow)
                     }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -698,19 +698,19 @@ final class WinUIPagesTests: XCTestCase {
                 Text("Notes").pageTitle("Notes")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Save")
-                            ToolbarButton("Add")
+                            Button("Save")
+                            Button("Add")
                         }
-                        ToolbarGroup { ToolbarButton("Share") }
-                        ToolbarButton("Sort")
+                        ToolbarGroup { Button("Share") }
+                        Button("Sort")
                     }
                     .toolbar(.bottom) {
                         ToolbarGroup {
-                            ToolbarButton("Bold")
-                            ToolbarButton("Italic")
+                            Button("Bold")
+                            Button("Italic")
                         }
-                        ToolbarGroup { ToolbarButton("Print") }
-                        ToolbarButton("Clear")
+                        ToolbarGroup { Button("Print") }
+                        Button("Clear")
                     }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -731,10 +731,10 @@ final class WinUIPagesTests: XCTestCase {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Save")
-                        ToolbarButton("Add")
+                        Button("Save")
+                        Button("Add")
                     }
-                    ToolbarButton("Sort")
+                    Button("Sort")
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -752,14 +752,14 @@ final class WinUIPagesTests: XCTestCase {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Save").icon("test_wide.png")
-                        ToolbarButton("Add").icon("test_wide.png")
+                        Button("Save").icon("test_wide.png")
+                        Button("Add").icon("test_wide.png")
                     }
                     ToolbarGroup {
-                        ToolbarButton("Share").icon("test_wide.png")
+                        Button("Share").icon("test_wide.png")
                     }
-                    ToolbarButton("Sort").icon("test_wide.png")
-                    ToolbarButton("Scan").icon("test_wide.png").showsText(true)
+                    Button("Sort").icon("test_wide.png")
+                    Button("Scan").icon("test_wide.png").showsText(true)
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -777,8 +777,8 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save a copy") }
-                    ToolbarButton("Sort").menu { Button("A to Z") }
+                    Button("Save").onClicked {}.menu(.split) { Button("Save a copy") }
+                    Button("Sort").menu { Button("A to Z") }
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar

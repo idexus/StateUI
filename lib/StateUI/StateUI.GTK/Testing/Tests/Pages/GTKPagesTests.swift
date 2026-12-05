@@ -189,8 +189,8 @@ final class GTKPagesTests: XCTestCase {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes")
                         .toolbar {
-                            ToolbarButton("Later").placement(at: .overflow)
-                            if more.wrappedValue { ToolbarButton("Sooner").placement(at: .overflow) }
+                            Button("Later").placement(at: .overflow)
+                            if more.wrappedValue { Button("Sooner").placement(at: .overflow) }
                         }
                         .menuBar { Menu("File") { Button("Open") } }
                         .pageTitle("Notes")
@@ -215,7 +215,7 @@ final class GTKPagesTests: XCTestCase {
             let host = GTKRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Notes")
-                        .toolbar { ToolbarButton("Keep").placement(at: .start) }
+                        .toolbar { Button("Keep").placement(at: .start) }
                         .pageTitle("Notes")
                 } destination: { _ in
                     Text("Note")
@@ -245,11 +245,11 @@ final class GTKPagesTests: XCTestCase {
                     Text("Notes")
                         .toolbar {
                             ToolbarGroup {
-                                ToolbarButton("Keep")
-                                ToolbarButton("Restore").isEnabled(false)
-                                ToolbarButton("Reset")
+                                Button("Keep")
+                                Button("Restore").isEnabled(false)
+                                Button("Reset")
                             }
-                            ToolbarButton("Share")
+                            Button("Share")
                         }
                         .pageTitle("Notes")
                 } destination: { _ in
@@ -289,15 +289,15 @@ final class GTKPagesTests: XCTestCase {
                     Text("Notes")
                         .toolbar {
                             ToolbarGroup {
-                                ToolbarButton("Rename")
-                                ToolbarButton("Move")
+                                Button("Rename")
+                                Button("Move")
                             }
                             .placement(at: .overflow)
-                            ToolbarButton("Delete").placement(at: .overflow)
+                            Button("Delete").placement(at: .overflow)
                         }
                         .toolbar(.bottom) {
-                            ToolbarButton("Share").placement(at: .overflow)
-                            ToolbarButton("Print").placement(at: .overflow)
+                            Button("Share").placement(at: .overflow)
+                            Button("Print").placement(at: .overflow)
                         }
                         .pageTitle("Notes")
                 } destination: { _ in
@@ -983,17 +983,17 @@ private struct CrowdedBarPage: View {
             .pageTitle("Crowded")
             .toolbar {
                 ToolbarGroup {
-                    ToolbarButton("Save")
-                    ToolbarButton("Add")
+                    Button("Save")
+                    Button("Add")
                 }
-                ToolbarButton("Sort")
-                ToolbarButton("Favorite")
+                Button("Sort")
+                Button("Favorite")
                 ToolbarGroup {
-                    ToolbarButton("Inspector")
-                    ToolbarButton("Home")
+                    Button("Inspector")
+                    Button("Home")
                 }
-                ToolbarButton("Share")
-                ToolbarButton("Duplicate")
+                Button("Share")
+                Button("Duplicate")
             }
     }
 }

@@ -24,11 +24,11 @@ struct StudioWorkspacePage: View {
             #endif
             .toolbar {
                 ToolbarGroup {
-                    ToolbarButton("Keep layout").onClicked { kept = layout }
-                    ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
+                    Button("Keep layout").onClicked { kept = layout }
+                    Button("Restore layout").isEnabled(kept != nil).onClicked {
                         if let kept { layout = kept }
                     }
-                    ToolbarButton("Reset sizes").onClicked { resetSizes() }
+                    Button("Reset sizes").onClicked { resetSizes() }
                 }
             }
             // A link the window could not open beside this one: its notes show here - one that came before this page

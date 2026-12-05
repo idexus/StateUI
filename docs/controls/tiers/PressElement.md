@@ -7,7 +7,7 @@ What a control held down and let go of reports: a button, a slider, a bar's butt
 ```swift
 Text("Inbox")
     .toolbar {
-        ToolbarButton("Sign out")
+        Button("Sign out")
             .shape(.roundedRectangle(12))
             .controlState(.pressed) { $0.background(.lightGray) }
     }

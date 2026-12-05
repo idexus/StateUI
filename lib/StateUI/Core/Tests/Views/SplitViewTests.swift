@@ -18,7 +18,7 @@ final class SplitViewTests: XCTestCase {
             Text("Three").id("three")
         }
         .dividerThickness(9)
-        .toolbar { ToolbarButton("Save").onClicked {} }
+        .toolbar { Button("Save").onClicked {} }
         let full = renders.renderFromScratch(split.node)
         let boundaries = full.children.filter { $0.type == .splitDivider }
         XCTAssertEqual(boundaries.map { $0.properties[.after] }, [.string("one"), .string("two")])

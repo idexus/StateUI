@@ -576,11 +576,11 @@ func delete() async throws {}
 
 VStack { … }
     .toolbar {
-        ToolbarButton("Save")
+        Button("Save")
             .id("save")
             .isEnabled(hasChanges)
             .onClicked(policy: .ignoreWhileRunning) { try await save() }
-        ToolbarButton("Delete")
+        Button("Delete")
             .id("delete")
             .placement(at: .overflow)
             .role(.destructive)
@@ -627,11 +627,11 @@ func share() {}
 VStack { … }
     .toolbar {
         ToolbarGroup {
-            ToolbarButton("Bold").onClicked { bold() }
-            ToolbarButton("Italic").onClicked { italic() }
+            Button("Bold").onClicked { bold() }
+            Button("Italic").onClicked { italic() }
         }
         .placement(at: .start)
-        ToolbarButton("Share").onClicked { share() }
+        Button("Share").onClicked { share() }
     }
 ```
 
@@ -657,8 +657,8 @@ struct Library: View {
         }
         .showsSidebar($showsFolders)
         .toolbar {
-            ToolbarButton("Add folder").placement(.sidebar).hidesWithSidebar(true).onClicked {}
-            ToolbarButton("Account").onClicked {}
+            Button("Add folder").placement(.sidebar).hidesWithSidebar(true).onClicked {}
+            Button("Account").onClicked {}
         }
     }
 }
@@ -680,7 +680,7 @@ func add() {}
 
 VStack { … }
     .toolbar {
-        ToolbarButton("Add")
+        Button("Add")
             .icon("add.png")
             .showsText(true)
             .onClicked { add() }
@@ -729,11 +729,11 @@ func saveCopy() {}
 
 VStack { … }
     .toolbar {
-        ToolbarButton("Sort").menu {
+        Button("Sort").menu {
             Button("A to Z").onClicked { order = "A to Z" }
             Button("Z to A").onClicked { order = "Z to A" }
         }
-        ToolbarButton("Save")
+        Button("Save")
             .onClicked { save() }
             .menu { Button("Save a copy").onClicked { saveCopy() } }
     }
@@ -769,7 +769,7 @@ VStack { … }
         Text("\(unread) unread")
             .placement(at: .start)
         Text($status)
-        ToolbarButton("Compose")
+        Button("Compose")
             .onClicked { compose() }
     }
 ```
@@ -875,10 +875,10 @@ struct InboxPage: View {
         Text("Inbox")
             .toolbar {
                 ToolbarGroup {
-                    ToolbarButton("Archive")
-                    ToolbarButton("Move")
+                    Button("Archive")
+                    Button("Move")
                 }
-                ToolbarButton("Sign out")
+                Button("Sign out")
                     .stroke(.gray)
                     .controlState(.hovered) { $0.stroke(.firebrick) }
             }

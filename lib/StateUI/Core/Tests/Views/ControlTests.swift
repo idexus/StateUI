@@ -1332,7 +1332,7 @@ final class ControlTests: XCTestCase {
 
         let renders = Renders()
         let bar = renders.render(
-            ToolbarButton("Save")
+            Button("Save")
                 .onClicked { seen.append("first") }
                 .onClicked { seen.append("second") }
                 .node)

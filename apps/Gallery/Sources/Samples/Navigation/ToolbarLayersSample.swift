@@ -35,7 +35,7 @@ struct ToolbarLayersSample: SampleContent, ExampleContent {
         }
         .spacing(12)
         .toolbar {
-            ToolbarButton("Refresh")
+            Button("Refresh")
                 .id("layers.refresh")
                 .accessibilityIdentifier("layers.refresh")
                 .onClicked { refreshed += 1 }

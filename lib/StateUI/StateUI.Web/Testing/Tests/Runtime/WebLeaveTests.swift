@@ -246,9 +246,9 @@ final class WebLeaveTests: XCTestCase {
                 } destination: { _ in
                     Text("Bars").toolbar {
                         if item.wrappedValue {
-                            ToolbarButton("Sort").menu { Button("A to Z").onClicked {} }
+                            Button("Sort").menu { Button("A to Z").onClicked {} }
                         }
-                        if opens == "More" { ToolbarButton("Clear").onClicked {}.placement(at: .overflow) }
+                        if opens == "More" { Button("Clear").onClicked {}.placement(at: .overflow) }
                     }
                 }
             }
@@ -629,7 +629,7 @@ final class WebLeaveTests: XCTestCase {
                 ScrollView { Text("Rows") }
                 if beside.wrappedValue { Text("Beside") }
             }
-            .toolbar(.bottom) { ToolbarButton(beside.wrappedValue ? "Save all" : "Save").onClicked {} }
+            .toolbar(.bottom) { Button(beside.wrappedValue ? "Save all" : "Save").onClicked {} }
         }
         func settle() async { for _ in 0..<6 { host.step(); await Task.yield() } }
         await settle()
@@ -672,19 +672,19 @@ private struct FullBarStack: View {
             Text("Bars")
                 .toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save as").onClicked {} }
-                        ToolbarButton("Add").onClicked {}
+                        Button("Save").onClicked {}.menu(.split) { Button("Save as").onClicked {} }
+                        Button("Add").onClicked {}
                     }
-                    ToolbarButton("Sort").menu {
+                    Button("Sort").menu {
                         Button("A to Z").onClicked {}
                         Button("Z to A").onClicked {}
                     }
                     ToolbarToggle("Favorite", isOn: false)
-                    ToolbarButton("Clear").onClicked {}.placement(at: .overflow)
+                    Button("Clear").onClicked {}.placement(at: .overflow)
                 }
                 .toolbar(.bottom) {
                     Text("No recent files").placement(at: .start)
-                    ToolbarButton("Save").onClicked {}
+                    Button("Save").onClicked {}
                 }
                 .menuBar {
                     Menu("File") { Button("Save").onClicked {} }

@@ -5,7 +5,7 @@
 /// `ToolbarLabel`, words nobody chooses, standing alone or in a `ToolbarGroup`.
 ///
 ///     .toolbar {
-///         ToolbarButton("Save").onClicked { save() }
+///         Button("Save").onClicked { save() }
 ///     }
 @MainActor
 public protocol ToolbarItem: Element {}

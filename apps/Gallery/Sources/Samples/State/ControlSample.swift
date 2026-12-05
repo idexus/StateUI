@@ -137,7 +137,7 @@ private struct RowsHandedTheirHandles: ExampleContent {
         .spacing(12)
         .toolbar {
             // The bar is the page's, and so are the handles: its button reaches the chosen row's field.
-            ToolbarButton("Edit")
+            Button("Edit")
                 .accessibilityIdentifier("control.handed.bar")
                 .onClicked(policy: .ignoreWhileRunning) { await edit() }
         }

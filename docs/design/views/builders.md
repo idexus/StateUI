@@ -28,7 +28,7 @@ held as `any View` goes in as `AnyView(view)`, and a list of them is no
 `Views` (below). Everything a container holds is `Views`: every view is one,
 and so is each of these. A composed view's `body` and a one-view slot
 take a `View`, so two statements or an `if` with no `else` there do not compile,
-and neither does `VStack { ToolbarButton("Save") }`: an action, a run of text
+and neither does `VStack { Button("Save").placement(at: .end) }`: a bar's action, a run of text
 and a marker each go where they belong; an arrangement of pages compiles there
 but is left out, and said once (pages.md). A modifier on a view
 gives back a view (`View where Modified: View`), so a chain goes on on

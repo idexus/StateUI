@@ -9,11 +9,11 @@ An action in the page's native navigation or toolbar surface.
 
 Text("\(count) items")
     .toolbar {
-        ToolbarButton("Add")
+        Button("Add")
             .icon("add.png")
             .showsText(true)
             .onClicked { count += 1 }
-        ToolbarButton("Clear")
+        Button("Clear")
             .placement(at: .overflow)
             .role(.destructive)
             .onClicked { count = 0 }

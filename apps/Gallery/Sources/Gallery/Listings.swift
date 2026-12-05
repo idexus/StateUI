@@ -8084,14 +8084,14 @@ enum Listings {
                     .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
 
                 if !nav.showing(.home) {
-                    ToolbarButton.home(nav)
+                    Button.home(nav)
                 }
             }
 
             // The menu's own: over the sidebar, and at the detail's start
             // while the sidebar is hidden.
             if bar.showsSurprise {
-                ToolbarButton("Surprise me")
+                Button("Surprise me")
                     .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
                     .placement(.sidebar)
                     .onClicked { nav.surprise(from: catalog, on: device) }
@@ -11377,7 +11377,7 @@ enum Listings {
             }
             .toolbar {
                 // The bar is the page's, and so are the handles: its button reaches the chosen row's field.
-                ToolbarButton("Edit")
+                Button("Edit")
                     .onClicked(policy: .ignoreWhileRunning) { await edit() }
             }
         }
@@ -12465,7 +12465,7 @@ enum Listings {
                 .joins(.file)
             }
             .toolbar {
-                ToolbarButton("Mark")
+                Button("Mark")
                     .keyboardShortcut("2", modifiers: [])
                     .onClicked { pressed("Mark") }
             }
@@ -12777,13 +12777,13 @@ enum Listings {
                     }
                     .galleryPage("Draft")
                     .toolbar {
-                        ToolbarButton("Undo")
+                        Button("Undo")
                             .id("sheet.undo")
                             .placement(at: .start)
                             .onClicked { said = "Undone." }
 
                         ToolbarGroup {
-                            ToolbarButton("Save")
+                            Button("Save")
                                 .id("sheet.save")
                                 .onClicked { said = "Saved." }
                                 .menu(.split) {
@@ -12792,7 +12792,7 @@ enum Listings {
                                         .onClicked { said = "Saved a copy." }
                                 }
 
-                            ToolbarButton("Add")
+                            Button("Add")
                                 .id("sheet.add")
                                 .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                                 .onClicked { said = "Added." }
@@ -12804,7 +12804,7 @@ enum Listings {
                                 ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
                                 on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
 
-                        ToolbarButton("Delete")
+                        Button("Delete")
                             .id("sheet.delete")
                             .placement(at: .overflow)
                             .role(.destructive)
@@ -12814,14 +12814,14 @@ enum Listings {
                     Text("Page \(number)")
                         .galleryPage("Page \(number)")
                         .toolbar {
-                            ToolbarButton("Share")
+                            Button("Share")
                                 .id("sheet.share")
                                 .onClicked { said = "Shared page \(number)." }
                         }
                 }
                 // The stack's own action, on the bar of every page it shows.
                 .toolbar {
-                    ToolbarButton("Help")
+                    Button("Help")
                         .id("sheet.help")
                         .onClicked { said = "Help for every page." }
                 }
@@ -13516,11 +13516,11 @@ enum Listings {
                     #endif
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Keep layout").onClicked { kept = layout }
-                            ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
+                            Button("Keep layout").onClicked { kept = layout }
+                            Button("Restore layout").isEnabled(kept != nil).onClicked {
                                 if let kept { layout = kept }
                             }
-                            ToolbarButton("Reset sizes").onClicked { resetSizes() }
+                            Button("Reset sizes").onClicked { resetSizes() }
                         }
                     }
                     // A link the window could not open beside this one: its notes show here - one that came before this page
@@ -13874,7 +13874,7 @@ enum Listings {
                         NavigationStack($inbox) {
                             page("Inbox", path: $inbox)
                                 .toolbar {
-                                    ToolbarButton("Refresh")
+                                    Button("Refresh")
                                         .id("tabs.refresh")
                                         .onClicked { said = "Refreshed the inbox." }
                                 }
@@ -13889,11 +13889,11 @@ enum Listings {
                             page("Drafts", path: $drafts)
                                 .toolbar {
                                     ToolbarGroup {
-                                        ToolbarButton("New")
+                                        Button("New")
                                             .id("tabs.new")
                                             .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                                             .onClicked { said = "Started a draft." }
-                                        ToolbarButton("Send all")
+                                        Button("Send all")
                                             .id("tabs.send")
                                             .onClicked { said = "Sent every draft." }
                                     }
@@ -14577,11 +14577,11 @@ enum Listings {
                 }
                 .toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Share")
+                        Button("Share")
                             .id("layer.share")
                             .onClicked { shared += 1 }
 
-                        ToolbarButton("Deeper")
+                        Button("Deeper")
                             .id("layer.deeper")
                             .onClicked { path.append(.layer(depth + 1)) }
                     }
@@ -14610,7 +14610,7 @@ enum Listings {
                     .onClicked { nav.push(.layer(1)) }
             }
             .toolbar {
-                ToolbarButton("Refresh")
+                Button("Refresh")
                     .id("layers.refresh")
                     .onClicked { refreshed += 1 }
             }
@@ -14716,7 +14716,7 @@ enum Listings {
                     ToolbarGroup {
                         // Its click its own, its menu apart: from an arrow of its
                         // own, or on a long press.
-                        ToolbarButton("Save")
+                        Button("Save")
                             .id("save")
                             .onClicked { saved += 1 }
                             .menu(saveMenuOnLongPress ? .longPress : .split) {
@@ -14730,7 +14730,7 @@ enum Listings {
                             }
 
                         // A picture alone, unless it asks for its words beside it.
-                        ToolbarButton("Add")
+                        Button("Add")
                             .id("add")
                             .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                             .showsText(addWords)
@@ -14759,7 +14759,7 @@ enum Listings {
                     // Behind More, each group a section of its menu: these two
                     // together, Clear apart.
                     ToolbarGroup {
-                        ToolbarButton("Duplicate")
+                        Button("Duplicate")
                             .id("duplicate")
                             .isEnabled(!recent.isEmpty)
                             .onClicked {
@@ -14767,14 +14767,14 @@ enum Listings {
                                 recent.append("copy\(added).txt")
                             }
 
-                        ToolbarButton("Forget last")
+                        Button("Forget last")
                             .id("forgetLast")
                             .isEnabled(!recent.isEmpty)
                             .onClicked { recent.removeLast() }
                     }
                     .placement(at: .overflow)
 
-                    ToolbarButton("Clear")
+                    Button("Clear")
                         .id("clear")
                         .placement(at: .overflow)
                         .role(.destructive)
@@ -14810,7 +14810,7 @@ enum Listings {
                         footSave
 
                         // In the bar's overflow, its menu a submenu there.
-                        ToolbarButton("Export")
+                        Button("Export")
                             .id("foot.export")
                             .placement(at: .overflow)
                             .menu {
@@ -14876,8 +14876,8 @@ enum Listings {
         }
 
         /// Sort: a menu its click opens, an arrow saying so.
-        private var sort: ToolbarButton {
-            ToolbarButton("Sort")
+        private var sort: Button {
+            Button("Sort")
                 .id("sort")
                 .showsMenuArrow(sortArrow)
                 .menu {
@@ -14887,8 +14887,8 @@ enum Listings {
         }
 
         /// The foot's Save: its click its own, its menu apart, a submenu in it.
-        private var footSave: ToolbarButton {
-            ToolbarButton("Save")
+        private var footSave: Button {
+            Button("Save")
                 .id("foot.save")
                 .onClicked { saved += 1 }
                 .menu(.split) {

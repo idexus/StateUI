@@ -22,7 +22,7 @@ final class WebTouchScreenTests: XCTestCase {
         XCTAssertFalse(try WebBrowser.truth("matchMedia('(any-hover: hover)').matches", on: 0), "a finger hovers nowhere")
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Root").pageTitle("Notes").toolbar { ToolbarButton("Save") }
+                Text("Root").pageTitle("Notes").toolbar { Button("Save") }
             } destination: { _ in Text("Pushed") }
         }
         let save = "[...document.querySelectorAll('.stateui-window > .stateui-bar button')]"

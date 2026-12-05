@@ -22,12 +22,12 @@ final class WebDriverBarMenuTests: XCTestCase {
         let tree = driver.start(clock: nil, reducesMotion: true) {
             SidebarView {
                 Text("Places").toolbar(.bottom) {
-                    ToolbarButton("Sort").onClicked {}.placement(at: .overflow).id("sort")
+                    Button("Sort").onClicked {}.placement(at: .overflow).id("sort")
                         .menu { Button("By name").onClicked { heard.values.append("name") }.id("byName") }
                 }
             } detail: {
                 Text("Notes").toolbar(.bottom) {
-                    ToolbarButton("Share").onClicked {}.placement(at: .overflow).id("share")
+                    Button("Share").onClicked {}.placement(at: .overflow).id("share")
                         .menu { Button("Mail").onClicked { heard.values.append("mail") }.id("mail") }
                 }
             }
@@ -61,7 +61,7 @@ final class WebDriverBarMenuTests: XCTestCase {
                 Text("Detail").pageTitle("Detail")
             }
             .toolbar(.bottom) {
-                ToolbarButton("Shared").onClicked {}.placement(at: .overflow).id("shared")
+                Button("Shared").onClicked {}.placement(at: .overflow).id("shared")
                     .menu { Button("Shared action").onClicked { heard.values.append("shared") }.id("action") }
             }
         }

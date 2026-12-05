@@ -9,8 +9,8 @@ extension View {
     ///
     ///     VStack { … }
     ///         .toolbar {
-    ///             ToolbarButton("Add").onClicked { items.append(Item()) }
-    ///             ToolbarButton("Delete")
+    ///             Button("Add").onClicked { items.append(Item()) }
+    ///             Button("Delete")
     ///                 .isEnabled(selected != nil)
     ///                 .onClicked { remove(selected) }
     ///         }

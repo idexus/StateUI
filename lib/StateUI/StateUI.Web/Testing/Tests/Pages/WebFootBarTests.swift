@@ -34,16 +34,16 @@ final class WebFootBarTests: XCTestCase {
                 Text("Root").pageTitle("Files")
                     .toolbar {
                         ToolbarGroup {
-                            ToolbarButton("Save")
-                            ToolbarButton("Add")
+                            Button("Save")
+                            Button("Add")
                         }
                     }
                     .toolbar(.bottom) {
                         ToolbarGroup {
-                            ToolbarButton("Bold")
-                            ToolbarButton("Italic")
+                            Button("Bold")
+                            Button("Italic")
                         }
-                        ToolbarButton("Print")
+                        Button("Print")
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -70,8 +70,8 @@ final class WebFootBarTests: XCTestCase {
                     .toolbar(.bottom) {
                         Text("2 recent files").placement(at: .start)
                         Text(long).placement(at: .start)
-                        ToolbarButton("Save").onClicked {}
-                        ToolbarButton("Export").onClicked {}.placement(at: .overflow)
+                        Button("Save").onClicked {}
+                        Button("Export").onClicked {}.placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }

@@ -10,10 +10,10 @@ public struct ToolbarContent {
 /// Collects a toolbar's items and groups written as consecutive statements.
 ///
 ///     .toolbar {
-///         ToolbarButton("Add").onClicked { add() }
+///         Button("Add").onClicked { add() }
 ///
 ///         if canShare {
-///             ToolbarButton("Share").onClicked { share() }
+///             Button("Share").onClicked { share() }
 ///         }
 ///     }
 ///

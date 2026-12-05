@@ -41,12 +41,12 @@ private struct SplitsOnBars: View {
         }
     }
 
-    private func split(_ title: String) -> ToolbarButton {
-        ToolbarButton(title).menu(.split) { Button("\(title) a copy") }
+    private func split(_ title: String) -> Button {
+        Button(title).menu(.split) { Button("\(title) a copy") }
     }
 
-    private func picture(_ title: String) -> ToolbarButton {
-        ToolbarButton(title).icon("test_wide.png")
+    private func picture(_ title: String) -> Button {
+        Button(title).icon("test_wide.png")
     }
 }
 
@@ -68,7 +68,7 @@ private struct ExportsBehindMore: View {
     }
 
     private func export(_ title: String) -> ToolbarButton {
-        ToolbarButton(title)
+        Button(title)
             .placement(at: .overflow)
             .menu {
                 Button("As text").onClicked { exported += 1 }

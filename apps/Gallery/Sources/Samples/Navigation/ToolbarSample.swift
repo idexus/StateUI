@@ -117,7 +117,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 ToolbarGroup {
                     // Its click its own, its menu apart: from an arrow of its
                     // own, or on a long press.
-                    ToolbarButton("Save")
+                    Button("Save")
                         .id("save")
                         .onClicked { saved += 1 }
                         .menu(saveMenuOnLongPress ? .longPress : .split) {
@@ -131,7 +131,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         }
 
                     // A picture alone, unless it asks for its words beside it.
-                    ToolbarButton("Add")
+                    Button("Add")
                         .id("add")
                         .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                         .showsText(addWords)
@@ -160,7 +160,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 // Behind More, each group a section of its menu: these two
                 // together, Clear apart.
                 ToolbarGroup {
-                    ToolbarButton("Duplicate")
+                    Button("Duplicate")
                         .id("duplicate")
                         .isEnabled(!recent.isEmpty)
                         .onClicked {
@@ -168,14 +168,14 @@ struct ToolbarSample: SampleContent, ExampleContent {
                             recent.append("copy\(added).txt")
                         }
 
-                    ToolbarButton("Forget last")
+                    Button("Forget last")
                         .id("forgetLast")
                         .isEnabled(!recent.isEmpty)
                         .onClicked { recent.removeLast() }
                 }
                 .placement(at: .overflow)
 
-                ToolbarButton("Clear")
+                Button("Clear")
                     .id("clear")
                     .placement(at: .overflow)
                     .role(.destructive)
@@ -211,7 +211,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     footSave
 
                     // In the bar's overflow, its menu a submenu there.
-                    ToolbarButton("Export")
+                    Button("Export")
                         .id("foot.export")
                         .placement(at: .overflow)
                         .menu {
@@ -278,8 +278,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
     }
 
     /// Sort: a menu its click opens, an arrow saying so.
-    private var sort: ToolbarButton {
-        ToolbarButton("Sort")
+    private var sort: Button {
+        Button("Sort")
             .id("sort")
             .showsMenuArrow(sortArrow)
             .menu {
@@ -289,8 +289,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
     }
 
     /// The foot's Save: its click its own, its menu apart, a submenu in it.
-    private var footSave: ToolbarButton {
-        ToolbarButton("Save")
+    private var footSave: Button {
+        Button("Save")
             .id("foot.save")
             .onClicked { saved += 1 }
             .menu(.split) {

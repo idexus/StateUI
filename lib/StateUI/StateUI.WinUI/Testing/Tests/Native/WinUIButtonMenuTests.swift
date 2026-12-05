@@ -24,10 +24,10 @@ private struct MenuButtonsPage: View {
 private struct MenuActionsPage: View {
     var body: some View {
         Text("Actions").pageTitle("Actions").toolbar {
-            ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save a copy") }
-            ToolbarButton("Sort").menu { Button("A to Z") }
-            ToolbarButton("Share").menu { Button("Mail") }.showsMenuArrow(false)
-            ToolbarButton("Keep").onClicked {}.menu(.longPress) { Button("Keep a copy") }
+            Button("Save").onClicked {}.menu(.split) { Button("Save a copy") }
+            Button("Sort").menu { Button("A to Z") }
+            Button("Share").menu { Button("Mail") }.showsMenuArrow(false)
+            Button("Keep").onClicked {}.menu(.longPress) { Button("Keep a copy") }
         }
     }
 }

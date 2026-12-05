@@ -380,7 +380,7 @@ struct Review: View {
             Text("Source").id("source")
             Text("Preview").id("preview")
         }
-        .toolbar { ToolbarButton("Reset sizes").onClicked { split = SplitViewLayout() } }
+        .toolbar { Button("Reset sizes").onClicked { split = SplitViewLayout() } }
     }
 }
 ```

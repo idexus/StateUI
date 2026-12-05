@@ -112,7 +112,7 @@ private struct BarAndPage: View {
             Button("Say").onClicked { said += 1 }
         }
         .pageTitle("Page")
-        .toolbar { ToolbarButton("Said \(said)").onClicked {} }
+        .toolbar { Button("Said \(said)").onClicked {} }
     }
 }
 

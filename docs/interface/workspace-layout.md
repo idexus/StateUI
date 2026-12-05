@@ -454,8 +454,8 @@ struct Restorable: View {
         SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Text("…") } }
             .toolbar {
                 ToolbarGroup {
-                    ToolbarButton("Keep layout").onClicked { kept = layout }
-                    ToolbarButton("Restore layout").isEnabled(kept != nil).onClicked {
+                    Button("Keep layout").onClicked { kept = layout }
+                    Button("Restore layout").isEnabled(kept != nil).onClicked {
                         if let kept { layout = kept }
                     }
                 }

@@ -6,8 +6,8 @@
 ///
 ///     .toolbar {
 ///         ToolbarGroup {
-///             ToolbarButton("Bold").onClicked { bold() }
-///             ToolbarButton("Italic").onClicked { italic() }
+///             Button("Bold").onClicked { bold() }
+///             Button("Italic").onClicked { italic() }
 ///         }
 ///         .placement(at: .start)
 ///     }

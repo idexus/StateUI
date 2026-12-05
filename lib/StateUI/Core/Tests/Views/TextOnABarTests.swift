@@ -125,7 +125,7 @@ final class TextOnABarTests: XCTestCase {
         ]
         for (text, names) in cases {
             XCTAssertTrue(bar(Text("Page").toolbar { text }).isEmpty, "\(names): no item")
-            let group = bar(Text("Page").toolbar { ToolbarGroup { ToolbarButton("Save"); text } }).first
+            let group = bar(Text("Page").toolbar { ToolbarGroup { Button("Save"); text } }).first
             XCTAssertEqual(group?.children.map(\.type), [ToolbarButtonContract.nodeType], "\(names): none in a group")
             XCTAssertTrue(hasComplained(Text.refusedOnABar(names)), "\(names)")
         }
@@ -257,7 +257,7 @@ final class TextOnABarTests: XCTestCase {
     func testWordsInAGroupStandWhereTheGroupDoes() throws {
         let groups = bar(Text("Page").toolbar {
             ToolbarGroup {
-                ToolbarButton("Save")
+                Button("Save")
                 Text("Saved 2 min ago")
             }
         })

@@ -17,7 +17,7 @@ private struct BarredPage: View {
         Text("one")
             .toolbar {
                 ToolbarGroup {
-                    ToolbarButton("Save")
+                    Button("Save")
                         .id("save")
                         .text("Save")
                         .icon("nav_media.png")
@@ -25,7 +25,7 @@ private struct BarredPage: View {
                         .isEnabled(true)
                         .onClicked {}
 
-                    ToolbarButton("Delete")
+                    Button("Delete")
                         .id("delete")
                         .role(.destructive)
                 }
@@ -34,7 +34,7 @@ private struct BarredPage: View {
                 .isEnabled(false)
                 .spacing(2)
 
-                ToolbarButton("Undo")
+                Button("Undo")
                     .id("undo")
                     .placement(.sidebar, at: .start, order: 1)
                     .hidesWithSidebar(true)
@@ -164,7 +164,7 @@ final class PageBarTests: XCTestCase {
         }
 
         let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Plain() } destination: { _ in Plain() }
-            .toolbar { ToolbarButton("Share").id("share") }
+            .toolbar { Button("Share").id("share") }
             .titleView { Text("title") }
         let built = stack.node
 
@@ -177,10 +177,10 @@ final class PageBarTests: XCTestCase {
     func testAToolbarAtThePagesFootSaysItOnEachGroup() {
         let page = Text("one")
             .toolbar(.bottom) {
-                ToolbarButton("Share")
+                Button("Share")
                 Text("3 items").id("count")
             }
-            .toolbar { ToolbarButton("Edit") }
+            .toolbar { Button("Edit") }
 
         XCTAssertEqual(page.node.children.map(\.type), ["ToolbarGroup", "ToolbarGroup", "ToolbarGroup"])
         XCTAssertEqual(page.node.children.map { $0.properties["barEdge"] }, [.enumeration(1), .enumeration(1), nil])
@@ -191,8 +191,8 @@ final class PageBarTests: XCTestCase {
     /// left out, and said once.
     func testAnItemsPlacementInAGroupIsLeftOut() {
         let group = ToolbarGroup {
-            ToolbarButton("Bold").placement(at: .start)
-            ToolbarButton("Italic")
+            Button("Bold").placement(at: .start)
+            Button("Italic")
         }
         .placement(at: .end, order: 2)
 
@@ -208,13 +208,13 @@ final class PageBarTests: XCTestCase {
         for edge in [ToolbarEdge.top, .bottom] {
             let page = Text("one").toolbar(edge) {
                 ToolbarGroup {
-                    ToolbarButton("Bold")
-                    ToolbarButton("Italic")
+                    Button("Bold")
+                    Button("Italic")
                 }
                 .placement(.sidebar, at: .start, order: 2)
                 .hidesWithSidebar(true)
-                ToolbarGroup { ToolbarButton("Underline") }
-                ToolbarButton("Share")
+                ToolbarGroup { Button("Underline") }
+                Button("Share")
             }
             let groups = page.node.children
             let said: MemberValue? = edge == .top ? nil : .enumeration(1)
@@ -241,8 +241,8 @@ final class PageBarTests: XCTestCase {
         let split = SidebarView { Text("Folders") } detail: { Text("Notes") }
             .showsSidebar(State(wrappedValue: true).projectedValue)
             .toolbar {
-                ToolbarButton("Add").placement(.sidebar)
-                ToolbarButton("Share")
+                Button("Add").placement(.sidebar)
+                Button("Share")
             }
         let groups = split.node.children.suffix(2)
 
@@ -260,7 +260,7 @@ final class PageBarTests: XCTestCase {
                 Text("one")
                 if more { Text("two") }
             }
-            if grouped { stack = stack.toolbar { ToolbarButton("Save").id("save") } }
+            if grouped { stack = stack.toolbar { Button("Save").id("save") } }
             return stack.node
         }
         let differ = Differ()

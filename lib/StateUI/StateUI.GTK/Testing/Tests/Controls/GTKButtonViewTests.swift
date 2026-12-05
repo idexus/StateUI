@@ -49,9 +49,9 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     if shown.wrappedValue {
-                        ToolbarButton("Keep").onClicked {}.menu(.longPress) { Button("Keep a copy") }
+                        Button("Keep").onClicked {}.menu(.longPress) { Button("Keep a copy") }
                     }
-                    ToolbarButton("Share")
+                    Button("Share")
                 }
             }
             host.settle { GTKContextMenu.shownCount > 0 }

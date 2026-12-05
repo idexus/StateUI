@@ -94,14 +94,14 @@ struct MainPage: View {
                     .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
 
                 if !nav.showing(.home) {
-                    ToolbarButton.home(nav)
+                    Button.home(nav)
                 }
             }
 
             // The menu's own: over the sidebar, and at the detail's start
             // while the sidebar is hidden.
             if bar.showsSurprise {
-                ToolbarButton("Surprise me")
+                Button("Surprise me")
                     .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
                     .placement(.sidebar)
                     .onClicked { nav.surprise(from: catalog, on: device) }
