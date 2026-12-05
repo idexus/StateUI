@@ -272,6 +272,23 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).onClicked {} }"#,
             open: #"_ = Text("Notes").toolbar { Button("Sort") {}.menu { Button("A") {} }.placement(at: .end) }"#),
         Road(
+            name: "the inspector's button made by a factory",
+            closed: """
+                @Environment(\\.window) var window
+                _ = Text("Notes").toolbar { ToolbarButton.debugInspector(window) }
+                """,
+            open: """
+                @Environment(\\.window) var window
+                _ = Text("Notes").toolbar { Button("Inspector") { window.toggleDebugInspector() } }
+                """),
+        Road(
+            name: "the inspector's button as a view of the library's",
+            closed: #"_ = VStack { DebugInspectorButton() }"#,
+            open: """
+                @Environment(\\.window) var window
+                _ = VStack { Button("ⓘ") { window.toggleDebugInspector() } }
+                """),
+        Road(
             name: "a button whose click only opens its menu written as a button",
             closed: #"_ = Button("Sort") {}.menu { Button("By name") {} }.setValue(ButtonMenuElementContract.menuOpening, .click)"#,
             open: #"_ = Menu("Sort") { Button("By name") {} }"#),

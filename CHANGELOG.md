@@ -37,6 +37,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   [Maps](docs/interface/controls-and-input.md#maps) · [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence) ·
   [Text display](docs/interface/controls-and-input.md#text-display)
 
+- **The debug inspector is reached through the window.** `@Environment(\.window)` gives `window.debugInspector`,
+  where the inspector shows, and `window.toggleDebugInspector()`, what an ⓘ does: an application's own ⓘ is a
+  `Button`, worded and drawn as it says, on a page's bar or anywhere a view goes -
+  `Button("ⓘ") { window.toggleDebugInspector() }`. `DebugInspectorButton` and `ToolbarButton.debugInspector` are
+  gone. [Inspector](docs/design/views/inspector.md)
+
 - **An action on a bar is a `Button`.** `ToolbarButton("Save").onClicked { save() }` is `Button("Save") { save() }`
   written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its
   picture, its shortcut, its own menu - a split Save keeps its click and its menu - its look and the states it is in go

@@ -6,10 +6,10 @@
 ///     @Environment(\.window) private var window
 ///
 ///     VStack { … }
-///         .toolbar { ToolbarButton.debugInspector(window) }
+///         .toolbar { Button("ⓘ") { window.toggleDebugInspector() } }
 ///
 /// A window shows its scene's inspector where `window.debugInspector` says, and
-/// hides it with nil.
+/// hides it with nil; `window.toggleDebugInspector()` is what an ⓘ does.
 ///
 /// Each render is listed as it happens - its cause, its road, the time Swift
 /// took to describe it and the host to apply it, and how many composed views

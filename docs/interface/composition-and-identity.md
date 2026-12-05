@@ -377,7 +377,7 @@ struct EditorPage: View {
 
     var body: some View {
         TextEditor($text)
-            .toolbar { ToolbarButton.debugInspector(window) }
+            .toolbar { Button("ⓘ") { window.toggleDebugInspector() } }
     }
 }
 

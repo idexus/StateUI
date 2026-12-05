@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import Synchronization
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -184,22 +183,6 @@ final class ButtonOnABarTests: XCTestCase {
             try item { ToolbarBuilder.buildExpression(Menu("Sort") { Button("By name") {} }.placement(at: .end)
                 .style(outlined)) }.properties["background"],
             Material.color(Color(hex: 0x008000)).memberValue, "a placed menu's key, said after its place")
-    }
-
-    /// The inspector's button on a bar is the bar's button it always was - alone and in a group - with nothing said
-    /// of it, its identifier kept for whatever finds it.
-    func testTheInspectorsButtonIsTheBarsButtonItWas() {
-        let heard = Mutex<[String]>([])
-        Complaints.route { words in heard.withLock { $0.append(words) } }
-        defer { Complaints.route(to: nil) }
-        let window = WindowSession()
-        let written = ToolbarButton("ⓘ").id("stateui.inspector").accessibilityIdentifier("stateui.inspector")
-            .onClicked {}
-        XCTAssertEqual(bar { ToolbarBuilder.buildExpression(ToolbarButton.debugInspector(window)) }.map(shape),
-                       bar { ToolbarBuilder.buildExpression(written) }.map(shape), "alone")
-        XCTAssertEqual(bar { ToolbarBuilder.buildExpression(ToolbarGroup { ToolbarButton.debugInspector(window) }) }.map(shape),
-                       bar { ToolbarBuilder.buildExpression(ToolbarGroup { written }) }.map(shape), "in a group")
-        XCTAssertEqual(heard.withLock { $0 }, [], "nothing said of it")
     }
 
     /// Words and being enabled from a state are read as the action is described - the host is handed values - and

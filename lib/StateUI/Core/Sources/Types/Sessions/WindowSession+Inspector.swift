@@ -24,9 +24,14 @@ extension WindowSession {
         }
     }
 
-    /// What the ⓘ does: shows the inspector of this window's scene docked in this window, folded along the
-    /// bottom - moving it here from another window of the scene - and hides it where it shows here already.
-    func toggleDebugInspector() {
+    /// Shows the inspector of this window's scene docked in this window, folded along the bottom - moving it here
+    /// from another window of the scene - and hides it where it shows here already: what an application's own ⓘ
+    /// button does, on a page or on its bar.
+    ///
+    ///     @Environment(\.window) private var window
+    ///
+    ///     Button("ⓘ") { window.toggleDebugInspector() }
+    public func toggleDebugInspector() {
         guard let scene else { return }
 
         if let docking = scene.dockedInspector, docking.window != key {

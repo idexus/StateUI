@@ -6,10 +6,11 @@ the views here show it.
 
 ## What it shows
 
-An application offers the inspector in one line: `ToolbarButton.debugInspector(window)`
-in a page's toolbar items, `DebugInspectorButton()` anywhere a view goes, or, for a
-scene that may show it in a window of its own,
-`Window(.debugInspector) { DebugInspector() }`.
+An application reaches the inspector through its window, `@Environment(\.window)`:
+`window.toggleDebugInspector()` is what its own ⓘ does - a `Button` on a page's
+bar or anywhere a view goes, worded and drawn as the application says - and
+`window.debugInspector` is where it shows. A scene that may show it in a window
+of its own declares `Window(.debugInspector) { DebugInspector() }`.
 
 Each render is listed as it happens: what caused it, which road it took, how
 long describing it took in Swift and applying it took in the host, in

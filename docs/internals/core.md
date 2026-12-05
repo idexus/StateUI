@@ -183,10 +183,10 @@ turns the nodes into the patch.
   (`Styles/`) are resolved before the patch: a node reaches the host already
   styled. *Application*; the merge (`styled`, `DeclaredState`) is internal.
   ([Styles](../design/views/styles.md); [styles and drawing](../interface/styles-and-drawing.md))
-- **`DebugInspector`** and **`DebugInspectorButton`**
-  (`Inspector/`) show what each render costs and builds, inside the
-  application, as a tree whose own views are muted. *Application*; its views
-  and model are internal. ([Inspector](../design/views/inspector.md);
+- **`DebugInspector`** (`Inspector/`) shows what each render costs and
+  builds, inside the application, as a tree whose own views are muted; a
+  window opens it with `window.toggleDebugInspector()`. *Application*; its
+  views and model are internal. ([Inspector](../design/views/inspector.md);
   [build diagnostics](../interface/composition-and-identity.md#build-diagnostics))
 
 ## Types

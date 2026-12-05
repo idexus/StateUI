@@ -7986,8 +7986,9 @@ enum Listings {
         // for accessibility and for bars that show words.
         .toolbar {
             ToolbarGroup {
-                ToolbarButton.debugInspector(window, text: "Inspector")
+                Button("Inspector") { window.toggleDebugInspector() }
                     .icon(ImageSource(light: "nav_inspect.png", dark: "nav_inspect_dark.png"))
+                    .id("stateui.inspector")
 
                 if !nav.showing(.home) {
                     Button.home(nav)

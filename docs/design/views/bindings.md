@@ -205,9 +205,8 @@ box's, a link's, a bar's or a menu's item's - so a control says its words one
 way. A button, a switch and a check box take it from a value or a state
 (`Button($caption) { … }`, `Toggle($label, isOn: $wifi)`); a link, a bar's item and a
 menu's item from a value, and a link's address from either
-(`Link("Docs", address: $address)`). A factory of one takes the words as an
-argument (`ToolbarButton.debugInspector(window, text:)`). Everything else about a
-control is a modifier.
+(`Link("Docs", address: $address)`). Everything else about a control is a
+modifier.
 
 ## A report lands before its handler
 
