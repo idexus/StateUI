@@ -232,6 +232,29 @@ runs on a page; on a bar they show the words, and the runs are left out.
 does not compile. A `Style<Text>` styles a page's texts and reaches no bar's
 words, which are another node type; `Style<ToolbarLabel>` styles them.
 
+## A toggle in a menu or on a bar
+
+A `Toggle` written in a menu's builder is the menu's entry for the setting, a
+node of `MenuToggleContract` built fresh for it; on a bar, or in a group of
+one, the bar's two-state item, a node of `ToolbarToggleContract`
+(`Toggle.entry(on:)`, on the walk of a view written in another context). The
+hosts are handed the same patch a `MenuToggle` or a `ToolbarToggle` gives,
+which `ToggleInMenusAndBarsTests` holds spelling by spelling. The entry
+carries the toggle's words, its value, who it is, being enabled - from a
+state too, read as the entry is described - its name for automation and,
+on a bar, the look a bar's item wears; a form and a tint, which a menu and a
+bar draw their own way, are left out by name, and a handle, a gesture or a
+handler of an event the entry does not raise keeps it out of the menu and
+off the bar, said by name.
+
+A toggle keeps the states its value and its words come from until the
+context it stands in is known (`isOnSource`, `textSource`): in content the
+host carries the value both ways; in a menu or on a bar the entry reads it as
+it is described, so a write describes the entry alone again, and a choice
+writes the state before the toggle's own handlers hear it - once, and the
+application's write is heard by nobody. `placement` and `hidesWithSidebar`
+make the bar's item at once and give a `ToolbarToggle`, which no stack takes.
+
 ## Scenes and styles
 
 `SceneBuilder` collects a scene's windows - a `WindowGroup` or a `Window`, in

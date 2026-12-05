@@ -46,7 +46,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
 
                             // A setting: its check follows the state, and
                             // choosing it turns the state over.
-                            MenuToggle("Large text", isOn: $large)
+                            Toggle("Large text", isOn: $large)
 
                             Separator()
 

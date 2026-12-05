@@ -243,7 +243,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     Separator()
 
                     // The bar's setting again, checked as the state is.
-                    MenuToggle("Favorite", isOn: $favorite)
+                    Toggle("Favorite", isOn: $favorite)
                         .id("favorite")
 
                     Menu("Recent") {

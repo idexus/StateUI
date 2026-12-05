@@ -571,6 +571,14 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A setting in a menu or on a bar is a `Toggle`.** `Toggle("Show Ruler", isOn: $showsRuler)` written in a menu is
+  the menu's entry for it, checked as the state is, and on a bar - in a group of one or of several - its two-state
+  item; `.placement` and `.hidesWithSidebar` place it there. A choice writes the state once, before `.onToggled` hears
+  it, and the application's write is heard by nobody. A form or a tint written on it is left out, said by name; a
+  handle or a gesture keeps it out, said so too. An entry or an item given a picture or a keyboard shortcut is still
+  written `MenuToggle` or `ToolbarToggle`.
+  [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
+
 - **A run's words from a state.** `TextSpan($status)` shows the words a state holds: the run reads them as it is
   shown, so a write changes that run's words alone and builds no view again.
 

@@ -13,6 +13,16 @@ public struct MenuToggle: Element, ItemElement, ToggleElement {
     /// The node this entry describes.
     public var node: Node
 
+    /// Whether it stands in no menu: the toggle it was made of was written with what a menu cannot honor.
+    var refused = false
+
+    /// The entry a `Toggle` written in a menu is: its words, its value, who it is and what an entry wears.
+    init(projecting toggle: Toggle) {
+        let entry = toggle.entry(on: Node(contract: MenuToggleContract.self))
+        node = entry.made
+        refused = entry.refused
+    }
+
     /// An entry captioned `text`, standing checked as `isOn` says. One-way:
     /// the turn goes nowhere without `.onToggled`.
     public init(_ text: String, isOn: Bool) {

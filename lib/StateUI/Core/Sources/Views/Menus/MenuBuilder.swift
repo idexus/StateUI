@@ -31,6 +31,18 @@ public enum MenuBuilder {
         MenuEntries([expression.node])
     }
 
+    /// A setting written as a view: the menu's entry for it, standing checked or not. What a menu cannot honor
+    /// keeps it out, said by name.
+    public static func buildExpression(_ expression: Toggle) -> MenuEntries {
+        let entry = MenuToggle(projecting: expression)
+        return MenuEntries(entry.refused ? [] : [entry.node])
+    }
+
+    /// Several settings written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Toggle]) -> MenuEntries {
+        MenuEntries(expression.map(MenuToggle.init(projecting:)).filter { !$0.refused }.map(\.node))
+    }
+
     /// A menu opening one level down.
     public static func buildExpression(_ expression: Menu) -> MenuEntries {
         MenuEntries([expression.node])

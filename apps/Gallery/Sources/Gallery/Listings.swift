@@ -2933,7 +2933,7 @@ enum Listings {
 
                                 // A setting: its check follows the state, and
                                 // choosing it turns the state over.
-                                MenuToggle("Large text", isOn: $large)
+                                Toggle("Large text", isOn: $large)
 
                                 Separator()
 
@@ -14842,7 +14842,7 @@ enum Listings {
                         Separator()
 
                         // The bar's setting again, checked as the state is.
-                        MenuToggle("Favorite", isOn: $favorite)
+                        Toggle("Favorite", isOn: $favorite)
                             .id("favorite")
 
                         Menu("Recent") {

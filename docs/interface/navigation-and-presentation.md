@@ -696,6 +696,12 @@ VStack { … }
     }
 ```
 
+A `Toggle` written on the bar is the same item: `Toggle("Ruler", isOn:
+$showsRuler)` stands as the bar's two-state button, `.placement` and
+`.hidesWithSidebar` place it, and what it wears of a page's look that a
+bar's item does not - a form, a tint - is left out, said by name. An item
+given a picture or a keyboard shortcut is written `ToolbarToggle`.
+
 A `ToolbarButton` holds a menu as a button does
 ([A button's menu](interaction-and-actions.md#a-buttons-menu)): with no
 `.onClicked` its click opens it, an arrow saying so unless `showsMenuArrow(false)`;
@@ -1094,8 +1100,10 @@ come and go. Nothing else written on it reaches a menu: the platform draws a
 menu's line, so a margin or a handler has nothing to stand on, and StateUI
 says once that it was left out.
 
-A setting's entry is a `MenuToggle`: it shows the platform's check as its
-`isOn` says, and given a binding, choosing it turns the state over:
+A setting written in a menu is a `Toggle`, the same one a page shows: the
+menu's entry for it shows the platform's check as its `isOn` says, and given a
+binding, choosing it turns the state over - written once, before
+`.onToggled` hears it:
 
 ```swift
 struct Page: View {
@@ -1104,14 +1112,17 @@ struct Page: View {
     var body: some View {
         Text("Draft")
             .contextMenu {
-                MenuToggle("Show Ruler", isOn: $showsRuler)
+                Toggle("Show Ruler", isOn: $showsRuler)
             }
     }
 }
 ```
 
-`.onToggled` hears each turn with the way it turned to. A `MenuItem` acts:
-it shows no check, and choosing it runs its `onClicked`.
+`.onToggled` hears each turn with the way it turned to. A form or a tint
+written on the toggle is the page's and is left out of a menu, said by name;
+a handle or a gesture keeps it out of the menu, said so too. An entry given a
+picture or a keyboard shortcut is written `MenuToggle`, which takes both.
+A `MenuItem` acts: it shows no check, and choosing it runs its `onClicked`.
 
 On an item of an `ItemsView` the context menu is the item's actions, declared
 once: a platform that swipes a list's items - UIKit - offers its items the

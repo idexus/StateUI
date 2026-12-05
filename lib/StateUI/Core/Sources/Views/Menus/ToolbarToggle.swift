@@ -20,6 +20,16 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
     /// The group it stands in alone, which its placement is written on.
     var alone = Node(contract: ToolbarGroupContract.self)
 
+    /// Whether it stands on no bar: the toggle it was made of was written with what a bar cannot honor.
+    var refused = false
+
+    /// The item a `Toggle` written on a bar is: its words, its value, who it is and the look a bar's item wears.
+    init(projecting toggle: Toggle) {
+        let item = toggle.entry(on: Node(contract: ToolbarToggleContract.self))
+        node = item.made
+        refused = item.refused
+    }
+
     /// An item captioned `text`, standing on as `isOn` says. One-way: the
     /// turn goes nowhere without `.onToggled`.
     public init(_ text: String, isOn: Bool) {

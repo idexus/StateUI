@@ -567,7 +567,8 @@ overflow is its `on:` picture while it stands on, else its own
 (`MountedElement.itemPicture`, which every host's entry reads).
 
 A menu is walked from the tree, never a channel of its own, so the two-way
-`MenuToggle(_:isOn: $state)` reads its state as its entry is described ([an
+`MenuToggle(_:isOn: $state)` - and a `Toggle` of a state written in a menu,
+which is that entry - reads its state as its entry is described ([an
 element reads what it was handed](../core/invalidation.md#an-element-reads-what-it-was-handed)):
 the state turning describes that entry alone again, and the walk shows the new
 mark on every host the same way a caption changing does.

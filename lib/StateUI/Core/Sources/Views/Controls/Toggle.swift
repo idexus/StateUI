@@ -16,6 +16,14 @@ public struct Toggle: ElementView, TextualElement, TintElement, FocusElement, To
     /// The node this control describes.
     public var node: Node
 
+    /// The state its value is carried from, kept until the context it stands in is known: a menu or a bar reads it
+    /// as the entry is described, where content carries it to the host.
+    /// Design: docs/design/views/builders.md#a-toggle-in-a-menu-or-on-a-bar
+    var isOnSource: Binding<Bool>?
+
+    /// The state its words are carried from, kept so too.
+    var textSource: Binding<String>?
+
     /// Empty, for an initializer to fill.
     init() {
         node = Node(contract: ToggleContract.self)
@@ -74,6 +82,8 @@ public struct Toggle: ElementView, TextualElement, TintElement, FocusElement, To
 
     /// Whether it is on, from a state carried both ways.
     func isOn(_ state: Binding<Bool>) -> Modified {
-        plain(ToggleElementContract.isOn.token, by: state, direction: .inOut)
+        var copy = plain(ToggleElementContract.isOn.token, by: state, direction: .inOut)
+        copy.isOnSource = state
+        return copy
     }
 }

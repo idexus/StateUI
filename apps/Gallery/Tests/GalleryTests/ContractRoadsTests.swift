@@ -224,6 +224,10 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = VStack { Text("Ready").placement(at: .start) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Text("Ready").placement(at: .start) }"#),
         Road(
+            name: "a setting given a place on a bar standing in a stack",
+            closed: #"_ = VStack { Toggle("Ruler", isOn: true).placement(at: .end) }"#,
+            open: #"_ = VStack { Text("Notes") }.toolbar { Toggle("Ruler", isOn: true).placement(at: .end) }"#),
+        Road(
             name: "a group inside a group",
             closed: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarGroup { ToolbarButton("Bold") } } }"#,
             open: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarButton("Bold") } }"#),

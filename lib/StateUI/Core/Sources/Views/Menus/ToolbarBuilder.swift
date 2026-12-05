@@ -32,6 +32,16 @@ public enum ToolbarBuilder {
         ToolbarContent(groups: expression.flatMap(\.standingAlone))
     }
 
+    /// A setting written as a view, standing alone: the bar's two-state item for it.
+    public static func buildExpression(_ expression: Toggle) -> ToolbarContent {
+        ToolbarContent(groups: ToolbarToggle(projecting: expression).standingAlone)
+    }
+
+    /// Settings written as views, each standing alone.
+    public static func buildExpression(_ expression: [Toggle]) -> ToolbarContent {
+        ToolbarContent(groups: expression.flatMap { ToolbarToggle(projecting: $0).standingAlone })
+    }
+
     /// Words standing alone: the bar's own, nobody chooses them.
     public static func buildExpression(_ expression: Text) -> ToolbarContent {
         ToolbarContent(groups: ToolbarLabel(expression).standingAlone)
@@ -90,6 +100,16 @@ public enum ToolbarGroupBuilder {
     /// Several, from something that already produced a list.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent {
         ToolbarGroupContent(items: expression.flatMap(\.held))
+    }
+
+    /// A setting written as a view, in the group: the bar's two-state item for it.
+    public static func buildExpression(_ expression: Toggle) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: ToolbarToggle(projecting: expression).held)
+    }
+
+    /// Settings written as views, several, from something that already produced a list.
+    public static func buildExpression(_ expression: [Toggle]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.flatMap { ToolbarToggle(projecting: $0).held })
     }
 
     /// Words in the group: the bar's own, nobody chooses them.

@@ -1,0 +1,154 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+
+/// A `Toggle` written in a menu or on a bar is the setting's entry there - the same patch the hosts are handed for
+/// a `MenuToggle` or a `ToolbarToggle` - its value written once, before `.onToggled`, by a choice; what the context
+/// cannot show is left out by name, and what it cannot honor keeps the item off.
+@MainActor
+final class ToggleInMenusAndBarsTests: XCTestCase {
+    override func setUp() async throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+    }
+
+    /// The context menu a row holding `entries` is handed, as a patch.
+    private func menu(_ entries: @escaping () -> MenuEntries) throws -> HostPatch {
+        let patch = Renders().render(Text("Row").contextMenu(entries).node)
+        return try XCTUnwrap(patch.children.first { $0.type == "ContextMenu" })
+    }
+
+    /// The bar a page holding `items` is handed, as patches of its groups.
+    private func bar(_ items: @escaping () -> ToolbarContent) -> [HostPatch] {
+        Renders().render(VStack { Text("Page").toolbar(.top, items) }.node)
+            .subtree.filter { $0.type == ToolbarGroupContract.nodeType }
+    }
+
+    /// What two patches hold alike: each element's kind, who it is, its properties and the events it raises.
+    private func shape(_ patch: HostPatch) -> String {
+        "\(patch.type.name) \(patch.id) \(patch.properties.sorted { $0.key.name < $1.key.name }) "
+            + "\((patch.events?.keys.map(\.name) ?? []).sorted()) [\(patch.children.map(shape).joined(separator: ", "))]"
+    }
+
+    func testAToggleInAMenuIsTheSameEntryAsAMenuToggle() throws {
+        let ruler = State(wrappedValue: true)
+        let pairs: [(MenuToggle, Toggle)] = [
+            (MenuToggle("Ruler", isOn: true), Toggle("Ruler", isOn: true)),
+            (MenuToggle("Ruler", isOn: ruler.projectedValue), Toggle("Ruler", isOn: ruler.projectedValue)),
+            (MenuToggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in }.isEnabled(false).id("ruler"),
+             Toggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in }.isEnabled(false).id("ruler")),
+            (MenuToggle("Ruler", isOn: false).accessibilityIdentifier("ruler"),
+             Toggle("Ruler", isOn: false).accessibilityIdentifier("ruler")),
+        ]
+        for (entry, toggle) in pairs {
+            XCTAssertEqual(shape(try menu { MenuBuilder.buildExpression(toggle) }),
+                           shape(try menu { MenuBuilder.buildExpression(entry) }))
+        }
+    }
+
+    func testAToggleOnABarIsTheSameItemAsAToolbarToggle() {
+        let ruler = State(wrappedValue: false)
+        let pairs: [(ToolbarToggle, Toggle)] = [
+            (ToolbarToggle("Ruler", isOn: true), Toggle("Ruler", isOn: true)),
+            (ToolbarToggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in }.id("ruler"),
+             Toggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in }.id("ruler")),
+            (ToolbarToggle("Ruler", isOn: true).isEnabled(false), Toggle("Ruler", isOn: true).isEnabled(false)),
+        ]
+        for (item, toggle) in pairs {
+            XCTAssertEqual(bar { ToolbarBuilder.buildExpression(toggle) }.map(shape),
+                           bar { ToolbarBuilder.buildExpression(item) }.map(shape))
+        }
+        XCTAssertEqual(
+            bar { ToolbarBuilder.buildExpression(Toggle("Ruler", isOn: true).placement(at: .overflow)) }.map(shape),
+            bar { ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).placement(at: .overflow)) }.map(shape),
+            "placed alike")
+    }
+
+    /// A choice writes the state once, before `.onToggled` runs; the application's write is shown and heard by
+    /// nobody, and describes the entry alone again.
+    func testAChoiceWritesTheStateOnceBeforeOnToggled() throws {
+        let ruler = State(wrappedValue: false)
+        var seen: [Bool] = []
+        let renders = Renders()
+        let tree = {
+            Text("Row").contextMenu {
+                Toggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in seen.append(ruler.wrappedValue) }.id("ruler")
+            }.node
+        }
+        let entry = try XCTUnwrap(renders.render(tree()).subtree.first { $0.id == .named("ruler") })
+        XCTAssertEqual(entry.properties[ToggleElementContract.isOn.token], .bool(false))
+
+        XCTAssertTrue(renders.fire(entry.events?[ToggleElementContract.toggled.token] ?? -1, with: [.bool(true)]))
+        XCTAssertTrue(ruler.wrappedValue, "the choice wrote the state")
+        XCTAssertEqual(seen, [true], "once, before the handler ran")
+        let chosen = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(chosen.subtree.first { $0.id == .named("ruler") }?.properties[ToggleElementContract.isOn.token],
+                       .bool(true), "the entry stands checked")
+
+        Renderer.shared.clearInvalidation()
+        ruler.wrappedValue = false
+        let again = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(again.subtree.first { $0.id == .named("ruler") }?.properties[ToggleElementContract.isOn.token],
+                       .bool(false), "the application's write shown")
+        XCTAssertEqual(seen, [true], "and heard by nobody")
+    }
+
+    /// What a menu or a bar cannot show - a form, a tint - is left out by name; a handle keeps the item off.
+    func testWhatTheContextCannotShowIsLeftOutAndAHandleKeepsItOff() throws {
+        let toggle = Toggle("Ruler", isOn: true).kind(.checkbox).tint(.red)
+        let entry = toggle.entry(on: Node(contract: MenuToggleContract.self))
+        XCTAssertEqual(entry.leftOut, ["kind", "tint"])
+        XCTAssertFalse(entry.refused)
+        XCTAssertNil(entry.made.properties[ToggleContract.kind.token])
+
+        let handled = Toggle("Ruler", isOn: true).control(Control<Toggle>())
+        XCTAssertTrue(handled.entry(on: Node(contract: MenuToggleContract.self)).refused)
+        XCTAssertEqual(try menu { MenuBuilder.buildExpression(handled) }.children.count, 0, "it stands in no menu")
+        XCTAssertTrue(bar { ToolbarBuilder.buildExpression(handled) }.isEmpty, "and on no bar")
+    }
+
+    /// Every member a `Toggle` can write is the entry's, left out or keeping it off - one of the three - in a menu
+    /// and on a bar alike; its words and value are its own, and being shown as a value is honored.
+    func testEveryMemberAToggleWritesHasOneFate() {
+        let own: Set<PropertyKey> = [TextElementContract.text.token, ToggleElementContract.isOn.token]
+        for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
+            for contract in ToggleContract.worn {
+                for case let member as any PropertyMember in contract.members {
+                    let key = PropertyKey("\(contract.name).\(member.name)")
+                    var toggle = Toggle("Ruler", isOn: true)
+                    toggle.node.properties[key] = .bool(true)
+                    let made = toggle.entry(on: Node(contract: target))
+                    let fates = [
+                        made.made.properties[key] != nil && !own.contains(key), made.leftOut.contains(member.name),
+                        made.refusing.contains(member.name),
+                    ].filter { $0 }.count
+                    let honored = key == VisualElementContract.isVisible.token || own.contains(key)
+                    XCTAssertEqual(fates, honored ? 0 : 1, "\(target.name): \(key.name)")
+                }
+            }
+        }
+    }
+
+    /// Being enabled from a state is read as the entry is described, and a write describes the entry alone again.
+    func testBeingEnabledFromAStateIsReadAsTheEntryIsDescribed() throws {
+        let enabled = State(wrappedValue: true)
+        let renders = Renders()
+        let tree = {
+            Text("Row").contextMenu {
+                Toggle("Ruler", isOn: true).isEnabled(enabled.projectedValue).id("ruler")
+            }
+            .node
+        }
+        let first = try XCTUnwrap(renders.render(tree()).subtree.first { $0.id == .named("ruler") })
+        XCTAssertEqual(first.properties[EnabledElementContract.isEnabled.token], .bool(true))
+
+        Renderer.shared.clearInvalidation()
+        enabled.wrappedValue = false
+        let again = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(again.subtree.first { $0.id == .named("ruler") }?.properties[EnabledElementContract.isEnabled.token],
+                       .bool(false), "the entry follows the state")
+    }
+}
+
