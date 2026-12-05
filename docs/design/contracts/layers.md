@@ -9,8 +9,8 @@ work, and the dictionary prints it beside every row.
 
 | Layer | Who realizes it | Elements |
 | --- | --- | --- |
-| `native` | every base host, with its toolkit's own control | Spinner, Button, Canvas, DatePicker, Separator, HStack, Image, ItemsView, Picker, ProgressBar, ScrollView, SearchField, Slider, Stepper, Switch, Text, TextEditor, TextField, TimePicker, VStack, WebView, ZStack |
-| `adaptive` | every base host, by its platform's conventions, keeping StateUI's state contract | CheckBox, NavigationStack, Page, Sheet, SidebarView, TabView |
+| `native` | every base host, with its toolkit's own control | Spinner, Button, Canvas, DatePicker, Separator, HStack, Image, ItemsView, Picker, ProgressBar, ScrollView, SearchField, Slider, Stepper, Text, TextEditor, TextField, TimePicker, VStack, WebView, ZStack |
+| `adaptive` | every base host, by its platform's conventions, keeping StateUI's state contract | NavigationStack, Page, Sheet, SidebarView, TabView, Toggle |
 | `stateUI` | StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided | Capsule, Ellipse, Grid, MotionLayout, Line, Path, Polygon, Polyline, Rectangle, Spacer, Surface |
 | `structure` | nobody draws it: it carries structure or protocol data | Application, Scene, Window, the menus, the slots and collections, TextSpan |
 | `provider` | an optional provider: a package, or the application that registers it | Map, MapMarker, and an application's own elements |
@@ -20,9 +20,9 @@ element and for each member.
 
 ## An element and its members
 
-A member's layer is its own and may differ from its element's. A `CheckBox`
-is `adaptive` - its toolkit's own box where the toolkit has one, a box drawn
-for it on UIKit - yet whether it is ticked is `native`. A `Picker` is native, yet its list
+A member's layer is its own and may differ from its element's. A `Toggle`
+is `adaptive` - its toolkit's own switch or box where the toolkit has one, a
+box drawn for it on UIKit - yet whether it is on is `native`. A `Picker` is native, yet its list
 of options is `structure`, data the host lays into its control. A `Map` is a
 provider's, yet whether a drag pans it is `native`. A member that carries a
 state's number, a placement a layout reads, or a report fed back into a

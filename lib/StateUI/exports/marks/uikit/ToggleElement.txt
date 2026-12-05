@@ -1,10 +1,6 @@
-# revision 2.1
-CheckBox.isOn: ✓ read isOn of CheckBox: the host's own flag, not the button's state
-CheckBox.toggled: ✅
+# revision 3.1
 MenuToggle.isOn: ✅
 MenuToggle.toggled: ✅
-Switch.isOn: ✅
-Switch.toggled: ✅
 Toggle.isOn: ✅
 Toggle.toggled: ✅
 ToolbarToggle.isOn: ✅

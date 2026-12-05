@@ -1,8 +1,6 @@
-# revision 12.1
+# revision 13.1
 Button.keyPressed: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 Button.keysTaken: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
-CheckBox.keyPressed: ✓ pressKeys on CheckBox: the window's or the main menu's key command performed, no key pressed
-CheckBox.keysTaken: ✓ pressKeys on CheckBox: the window's or the main menu's key command performed, no key pressed
 ColorPicker.keyPressed: ✓ pressKeys on ColorPicker: the window's or the main menu's key command performed, no key pressed
 ColorPicker.keysTaken: ✓ pressKeys on ColorPicker: the window's or the main menu's key command performed, no key pressed
 DatePicker.keyPressed: ✓ pressKeys on DatePicker: the window's or the main menu's key command performed, no key pressed
@@ -33,8 +31,6 @@ Stack.keyPressed: ✅
 Stack.keysTaken: ✓ pressKeys on Stack: the window's or the main menu's key command performed, no key pressed
 Stepper.keyPressed: ✓ pressKeys on Stepper: the window's or the main menu's key command performed, no key pressed
 Stepper.keysTaken: ✓ pressKeys on Stepper: the window's or the main menu's key command performed, no key pressed
-Switch.keyPressed: ✓ pressKeys on Switch: the window's or the main menu's key command performed, no key pressed
-Switch.keysTaken: ✓ pressKeys on Switch: the window's or the main menu's key command performed, no key pressed
 TextEditor.keyPressed: ✓ pressKeys on TextEditor: the window's or the main menu's key command performed, no key pressed
 TextEditor.keysTaken: ✓ pressKeys on TextEditor: the window's or the main menu's key command performed, no key pressed
 TextField.keyPressed: ✓ pressKeys on TextField: the window's or the main menu's key command performed, no key pressed

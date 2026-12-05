@@ -1,8 +1,7 @@
-# revision 8.1
+# revision 9.1
 Button.isEnabled: ✅
 Canvas.isEnabled: ✅
 Capsule.isEnabled: ✅
-CheckBox.isEnabled: ✅
 ColorPicker.isEnabled: ✅
 DatePicker.isEnabled: ✅
 Ellipse.isEnabled: ✅
@@ -33,7 +32,6 @@ SplitWorkspace.isEnabled: ✅
 Stack.isEnabled: ✅
 Stepper.isEnabled: ✅
 Surface.isEnabled: ✅
-Switch.isEnabled: ✅
 Text.isEnabled: ✅
 TextEditor.isEnabled: ✅
 TextField.isEnabled: ✅

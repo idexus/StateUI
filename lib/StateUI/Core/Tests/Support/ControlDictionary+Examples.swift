@@ -74,11 +74,6 @@ extension ControlDictionary {
                 .kind(.checkbox)
             """#),
 
-        (CheckBoxContract.self, #"""
-            @State var agreed = false
-
-            CheckBox("I agree to the terms", isOn: $agreed)
-            """#),
 
         (ButtonMenuContract.self, #"""
             @State var sent = ""
@@ -539,12 +534,6 @@ extension ControlDictionary {
                 .step(1)
             """#),
 
-        (SwitchContract.self, #"""
-            @State var soundOn = true
-
-            Switch("Sound", isOn: $soundOn)
-                .tint(.green)
-            """#),
 
         (TabViewContract.self, #"""
             struct Tab: View {

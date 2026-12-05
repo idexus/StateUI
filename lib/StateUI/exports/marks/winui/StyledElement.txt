@@ -1,8 +1,7 @@
-# revision 7.3
+# revision 8.3
 Button.style: ✅
 Canvas.style: ✅
 Capsule.style: ✅
-CheckBox.style: ✅
 ColorPicker.style: ✅
 DatePicker.style: ✅
 Ellipse.style: ✅
@@ -30,7 +29,6 @@ SplitWorkspace.style: ✅
 Stack.style: ✅
 Stepper.style: ✅
 Surface.style: ✅
-Switch.style: ✅
 Text.style: ✅
 TextEditor.style: ✅
 TextField.style: ✅

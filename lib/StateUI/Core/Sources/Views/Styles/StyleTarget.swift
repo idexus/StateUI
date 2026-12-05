@@ -63,14 +63,6 @@ extension Toggle: StyleTarget {
     /// Toggle's node type.
     public static var nodeType: NodeType { ToggleContract.nodeType }
 }
-extension Switch: StyleTarget {
-    /// Switch's node type.
-    public static var nodeType: NodeType { SwitchContract.nodeType }
-}
-extension CheckBox: StyleTarget {
-    /// CheckBox's node type.
-    public static var nodeType: NodeType { CheckBoxContract.nodeType }
-}
 extension Slider: StyleTarget {
     /// Slider's node type.
     public static var nodeType: NodeType { SliderContract.nodeType }

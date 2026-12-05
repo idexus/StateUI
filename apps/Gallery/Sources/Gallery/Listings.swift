@@ -2252,38 +2252,6 @@ enum Listings {
             .interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))
         }
         """#,
-        "CheckBoxSample": #"""
-        // Sources/Samples/BasicInput/CheckBoxSample.swift
-        @State private var agreed = false
-        @State private var extras = [false, false, false]
-
-        var body: some View {
-            VStack {
-                // The ticks are read here, so every box builds this closure.
-                DebugInfoLabel()
-
-                Toggle("I have read the terms", isOn: $agreed).kind(.checkbox)
-
-                Text(agreed ? "Ticked" : "Not ticked")
-
-                SectionTitle("Several of them")
-
-                ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
-                    let (index, name) = pair
-                    return Toggle(name, isOn: extras[index]).kind(.checkbox)
-                        .onToggled { ticked in extras[index] = ticked }
-                        .id(name)
-                }
-
-                Text(chosen.isEmpty ? "Nothing extra" : "With \(chosen.joined(separator: ", "))")
-            }
-        }
-
-        /// What is ticked, in the order the boxes are drawn.
-        private var chosen: [String] {
-            ["Cheese", "Bacon", "Egg"].enumerated().filter { extras[$0.offset] }.map { $0.element }
-        }
-        """#,
         "ClipboardSample": #"""
         // Sources/Samples/Navigation/ClipboardSample.swift
         @Environment(\.application) private var application
@@ -13870,36 +13838,6 @@ enum Listings {
             }
         }
         """#,
-        "SwitchSample": #"""
-        // Sources/Samples/BasicInput/SwitchSample.swift
-        @State private var soundOn = true
-        @State private var said = "not thrown yet"
-        @State private var alignment = Alignment.fill
-
-        static let alignments: [Alignment] = [.fill, .start, .center, .end]
-
-        var body: some View {
-            VStack {
-                // The flag is read here, so every flip builds this closure.
-                DebugInfoLabel()
-
-                Toggle("Sound", isOn: $soundOn).kind(.switch)
-                    // Runs beside the binding's write-back, carrying what the
-                    // switch NOW is rather than what this side guessed.
-                    .onToggled { on in said = on ? "thrown on" : "thrown off" }
-                    // Filling its row, its words stand at the start and the switch
-                    // at the end; aligned, it is as wide as the two together.
-                    .horizontalAlignment($alignment)
-
-                Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
-                    .kind(.segmented)
-
-                Text(soundOn ? "on" : "off")
-
-                Text(said)
-            }
-        }
-        """#,
         "TabsInASheet": #"""
         // Sources/Samples/Navigation/SheetsSample.swift
         @State private var presented = false
@@ -14559,9 +14497,12 @@ enum Listings {
         // Sources/Samples/BasicInput/ToggleSample.swift
         @State private var soundOn = true
         @State private var form = ToggleKind.automatic
+        @State private var alignment = Alignment.fill
         @State private var said = "not flipped yet"
+        @State private var extras = [false, false, false]
 
         static let forms: [ToggleKind] = [.automatic, .switch, .checkbox]
+        static let alignments: [Alignment] = [.fill, .start, .center, .end]
 
         var body: some View {
             VStack {
@@ -14575,14 +14516,37 @@ enum Listings {
                     // Runs after the binding's write-back, carrying what the
                     // toggle NOW is.
                     .onToggled { on in said = on ? "flipped on" : "flipped off" }
+                    // Filling its row, a switch's words stand at the start and
+                    // the switch at the end; aligned, it is as wide as the two.
+                    .horizontalAlignment($alignment)
 
                 Picker(Self.forms, selection: $form) { "\($0)".titled }
+                    .kind(.segmented)
+
+                Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
                     .kind(.segmented)
 
                 Text(soundOn ? "on" : "off")
 
                 Text(said)
+
+                SectionTitle("Several of them")
+
+                ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
+                    let (index, name) = pair
+                    return Toggle(name, isOn: extras[index])
+                        .kind(.checkbox)
+                        .onToggled { ticked in extras[index] = ticked }
+                        .id(name)
+                }
+
+                Text(chosen.isEmpty ? "Nothing extra" : "With \(chosen.joined(separator: ", "))")
             }
+        }
+
+        /// What is ticked, in the order the boxes are drawn.
+        private var chosen: [String] {
+            ["Cheese", "Bacon", "Egg"].enumerated().filter { extras[$0.offset] }.map { $0.element }
         }
         """#,
         "ToolbarLayerPage": #"""

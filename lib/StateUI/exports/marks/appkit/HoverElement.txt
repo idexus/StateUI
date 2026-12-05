@@ -1,12 +1,10 @@
-# revision 8.1
+# revision 9.1
 Button.pointerEntered: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pointerExited: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.pointerEntered: ✓ hover on Canvas: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.pointerExited: ✓ hover on Canvas: handed to the host's recognizer or handler, no NSEvent sent
 Capsule.pointerEntered: ✓ hover on Capsule: handed to the host's recognizer or handler, no NSEvent sent
 Capsule.pointerExited: ✓ hover on Capsule: handed to the host's recognizer or handler, no NSEvent sent
-CheckBox.pointerEntered: ✓ hover on CheckBox: handed to the host's recognizer or handler, no NSEvent sent
-CheckBox.pointerExited: ✓ hover on CheckBox: handed to the host's recognizer or handler, no NSEvent sent
 ColorPicker.pointerEntered: ✓ hover on ColorPicker: handed to the host's recognizer or handler, no NSEvent sent
 ColorPicker.pointerExited: ✓ hover on ColorPicker: handed to the host's recognizer or handler, no NSEvent sent
 DatePicker.pointerEntered: ✓ hover on DatePicker: handed to the host's recognizer or handler, no NSEvent sent
@@ -61,8 +59,6 @@ Stepper.pointerEntered: ✓ hover on Stepper: handed to the host's recognizer or
 Stepper.pointerExited: ✓ hover on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Surface.pointerEntered: ✓ hover on Surface: handed to the host's recognizer or handler, no NSEvent sent
 Surface.pointerExited: ✓ hover on Surface: handed to the host's recognizer or handler, no NSEvent sent
-Switch.pointerEntered: ✓ hover on Switch: handed to the host's recognizer or handler, no NSEvent sent
-Switch.pointerExited: ✓ hover on Switch: handed to the host's recognizer or handler, no NSEvent sent
 Text.pointerEntered: ✓ hover on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.pointerExited: ✓ hover on Text: handed to the host's recognizer or handler, no NSEvent sent
 TextEditor.pointerEntered: ✓ hover on TextEditor: handed to the host's recognizer or handler, no NSEvent sent

@@ -1,14 +1,17 @@
 import StateUI
 
 /// An on/off setting in each of its forms - the platform's own, a switch, a check box - reporting each flip as the
-/// value it now has.
+/// value it now has; and several check boxes at once.
 struct ToggleSample: SampleContent, ExampleContent {
     // listing: ToggleSample
     @State private var soundOn = true
     @State private var form = ToggleKind.automatic
+    @State private var alignment = Alignment.fill
     @State private var said = "not flipped yet"
+    @State private var extras = [false, false, false]
 
     static let forms: [ToggleKind] = [.automatic, .switch, .checkbox]
+    static let alignments: [Alignment] = [.fill, .start, .center, .end]
     // listing: end
 
     static let id = "toggle"
@@ -31,10 +34,18 @@ struct ToggleSample: SampleContent, ExampleContent {
                 // Runs after the binding's write-back, carrying what the
                 // toggle NOW is.
                 .onToggled { on in said = on ? "flipped on" : "flipped off" }
+                // Filling its row, a switch's words stand at the start and
+                // the switch at the end; aligned, it is as wide as the two.
+                .horizontalAlignment($alignment)
 
             Picker(Self.forms, selection: $form) { "\($0)".titled }
                 .accessibilityIdentifier("toggle.form")
                 .accessibilityLabel("Form")
+                .kind(.segmented)
+
+            Picker(Self.alignments, selection: $alignment) { "\($0)".titled }
+                .accessibilityIdentifier("toggle.alignment")
+                .accessibilityLabel("Alignment")
                 .kind(.segmented)
 
             Text(soundOn ? "on" : "off")
@@ -45,6 +56,21 @@ struct ToggleSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
+
+            SectionTitle("Several of them")
+
+            ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
+                let (index, name) = pair
+                return Toggle(name, isOn: extras[index])
+                    .kind(.checkbox)
+                    .accessibilityIdentifier("toggle.extra.\(index)")
+                    .tint(Palette.accent)
+                    .onToggled { ticked in extras[index] = ticked }
+                    .id(name)
+            }
+
+            Text(chosen.isEmpty ? "Nothing extra" : "With \(chosen.joined(separator: ", "))")
+                .fontSize(15)
         }
         .spacing(12)
     }
@@ -52,8 +78,16 @@ struct ToggleSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Automatic is the form this platform gives a setting. Tap the words: they belong to the toggle, so "
-            + "they flip it, and a screen reader calls it by them.")
+            + "they flip it, and a screen reader calls it by them. One choice of several is a `Picker` offered as "
+            + "radio buttons.")
             .fontSize(12)
             .textColor(Palette.subtle)
     }
+
+    // listing: ToggleSample
+    /// What is ticked, in the order the boxes are drawn.
+    private var chosen: [String] {
+        ["Cheese", "Bacon", "Egg"].enumerated().filter { extras[$0.offset] }.map { $0.element }
+    }
+    // listing: end
 }

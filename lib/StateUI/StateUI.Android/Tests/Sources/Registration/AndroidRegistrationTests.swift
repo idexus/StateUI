@@ -21,21 +21,20 @@ final class AndroidRegistrationTests: XCTestCase {
             XCTAssertEqual(
                 realization.elements,
                 [
-                    "Spinner", "Button", "Canvas", "Capsule", "CheckBox", "DatePicker", "Separator", "Ellipse",
+                    "Spinner", "Button", "Canvas", "Capsule", "DatePicker", "Separator", "Ellipse",
                     "Surface",
                     "Grid", "Stack", "Image", "ItemsView", "Link", "MotionLayout", "Text", "Line", "Path", "Polygon",
                     "Polyline",
                     "Rectangle",
                     "Picker", "ProgressBar", "ScrollView", "SearchField", "Slider", "Spacer",
-                    "SplitView", "SplitDivider", "SplitWorkspace", "Stepper", "Switch", "TextEditor", "TextField", "TimePicker", "WebView",
+                    "SplitView", "SplitDivider", "SplitWorkspace", "Stepper", "TextEditor", "TextField", "TimePicker", "Toggle", "WebView",
                     "ZStack",
                 ])
             for member in [
                 HostRealizedMember(element: "Button", owner: "ClickElement", member: "clicked"),
                 HostRealizedMember(element: "Text", owner: "TextElement", member: "text"),
-                HostRealizedMember(element: "Switch", owner: "ToggleElement", member: "toggled"),
-                HostRealizedMember(element: "CheckBox", owner: "ToggleElement", member: "toggled"),
-                HostRealizedMember(element: "CheckBox", owner: "TintElement", member: "tint"),
+                HostRealizedMember(element: "Toggle", owner: "ToggleElement", member: "toggled"),
+                HostRealizedMember(element: "Toggle", owner: "TintElement", member: "tint"),
                 HostRealizedMember(element: "Slider", owner: "RangeElement", member: "valueChanged"),
                 HostRealizedMember(element: "Slider", owner: "PressElement", member: "released"),
                 HostRealizedMember(element: "TextField", owner: "TextInput", member: "textChanged"),

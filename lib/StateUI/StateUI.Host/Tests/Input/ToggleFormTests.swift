@@ -31,13 +31,10 @@ final class ToggleFormTests: XCTestCase {
         XCTAssertFalse(ToggleForm.allCases.map(\.kind).contains(.automatic))
     }
 
-    /// A toggle's tint travels frame by frame in either form, as a check box's did: a host asks by its node type
-    /// alone, and a switch that shows no tint of its own - AppKit's - is handed one it does not show.
+    /// A toggle's tint travels frame by frame in either form: a host asks by its node type alone, and a switch that
+    /// shows no tint of its own - AppKit's - is handed one it does not show.
     func testAToggleCarriesItsTintFrameByFrame() {
         XCTAssertTrue(TravelingProperties.presents(TintElementContract.tint.token, on: .toggle))
         XCTAssertTrue(TravelingProperties.presents(.opacity, on: .toggle))
-        XCTAssertEqual(
-            TravelingProperties.presents(TintElementContract.tint.token, on: .toggle),
-            TravelingProperties.presents(TintElementContract.tint.token, on: .checkBox))
     }
 }

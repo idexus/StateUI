@@ -1,4 +1,4 @@
-# revision 38.1
+# revision 39.1
 Button.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Button.accessibilityActions: – ARIA offers no action of an application's own words.
 Button.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -98,39 +98,6 @@ Capsule.translationX: ✓ read translationX of Capsule: the host's own transform
 Capsule.translationY: ✓ read translationY of Capsule: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Capsule.width: ✅
 Capsule.zIndex: ✅
-CheckBox.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-CheckBox.accessibilityActions: – ARIA offers no action of an application's own words.
-CheckBox.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-CheckBox.accessibilityHeading: ✅
-CheckBox.accessibilityHint: ✅
-CheckBox.accessibilityLabel: ✅
-CheckBox.accessibilityPresence: ✅
-CheckBox.accessibilityRole: ✅
-CheckBox.accessibilityValue: ✅
-CheckBox.height: ✅
-CheckBox.ignoresInput: ✅
-CheckBox.isVisible: ✅
-CheckBox.layoutDirection: ✅
-CheckBox.layoutFrame: ✅
-CheckBox.maximumHeight: ✅
-CheckBox.maximumWidth: ✅
-CheckBox.minimumHeight: ✅
-CheckBox.minimumWidth: ✅
-CheckBox.opacity: ✅
-CheckBox.pivotX: ✓ read pivotX of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.pivotY: ✓ read pivotY of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.presentationFrame: ✅
-CheckBox.rotation: ✓ read rotation of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.rotationX: ✓ read rotationX of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.rotationY: ✓ read rotationY of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.scale: ✓ read scale of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.scaleX: ✓ read scaleX of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.scaleY: ✓ read scaleY of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.tooltip: ✅
-CheckBox.translationX: ✓ read translationX of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.translationY: ✓ read translationY of CheckBox: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-CheckBox.width: ✅
-CheckBox.zIndex: ✅
 ColorPicker.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 ColorPicker.accessibilityActions: – ARIA offers no action of an application's own words.
 ColorPicker.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -1022,39 +989,6 @@ Surface.translationX: ✓ read translationX of Surface: the host's own transform
 Surface.translationY: ✓ read translationY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Surface.width: ✅
 Surface.zIndex: ✅
-Switch.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
-Switch.accessibilityActions: – ARIA offers no action of an application's own words.
-Switch.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
-Switch.accessibilityHeading: ✅
-Switch.accessibilityHint: ✅
-Switch.accessibilityLabel: ✅
-Switch.accessibilityPresence: ✅
-Switch.accessibilityRole: ✅
-Switch.accessibilityValue: ✅
-Switch.height: ✅
-Switch.ignoresInput: ✅
-Switch.isVisible: ✅
-Switch.layoutDirection: ✅
-Switch.layoutFrame: ✅
-Switch.maximumHeight: ✅
-Switch.maximumWidth: ✅
-Switch.minimumHeight: ✅
-Switch.minimumWidth: ✅
-Switch.opacity: ✅
-Switch.pivotX: ✓ read pivotX of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.pivotY: ✓ read pivotY of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.presentationFrame: ✅
-Switch.rotation: ✓ read rotation of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.rotationX: ✓ read rotationX of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.rotationY: ✓ read rotationY of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.scale: ✓ read scale of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.scaleX: ✓ read scaleX of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.scaleY: ✓ read scaleY of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.tooltip: ✅
-Switch.translationX: ✓ read translationX of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.translationY: ✓ read translationY of Switch: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Switch.width: ✅
-Switch.zIndex: ✅
 Text.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Text.accessibilityActions: – ARIA offers no action of an application's own words.
 Text.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

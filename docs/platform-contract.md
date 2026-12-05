@@ -98,7 +98,6 @@ of its members each meets, and why a cell is empty.
 | [ButtonMenu](controls/ButtonMenu.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Canvas](controls/Canvas.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Capsule](controls/Capsule.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [CheckBox](controls/CheckBox.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ColorPicker](controls/ColorPicker.md) | native | ✅ | ✅ | – | ✅ | ✅ | ✅ |
 | [ContextMenu](controls/ContextMenu.md) | structure | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [DatePicker](controls/DatePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -141,7 +140,6 @@ of its members each meets, and why a cell is empty.
 | [Stack](controls/Stack.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Stepper](controls/Stepper.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Surface](controls/Surface.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Switch](controls/Switch.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TabView](controls/TabView.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Text](controls/Text.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TextEditor](controls/TextEditor.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -248,8 +246,6 @@ contract.
 | `TimePicker` | `NSDatePicker` showing hour and minute | `UIDatePicker` in time mode | `TextView` opening a `TimePickerDialog` | `TimePicker` | an hour's and a minute's `GtkSpinButton` in a `GtkMenuButton`'s `GtkPopover` | `<input type=time>` |
 | `ColorPicker` | `NSColorWell` opening the color panel | `UIColorWell` opening `UIColorPickerViewController` | — | `DropDownButton` showing the color, its `Flyout` a `ColorPicker` | `GtkColorDialogButton` opening a `GtkColorDialog` | `<input type=color>` |
 | `Toggle` | `NSButton` checkbox; `.switch`, `NSSwitch` beside an `NSTextField` | `UISwitch` beside a `UILabel`; `.checkbox`, `UIButton` with a box symbol | `Switch`; `.checkbox`, `CheckBox` | `ToggleSwitch`; `.checkbox`, `CheckBox` | `GtkSwitch` beside a `GtkLabel`; `.checkbox`, `GtkCheckButton` | `<input type=checkbox>` in a `<label>`; `.switch`, with `role=switch` |
-| `Switch` | `NSSwitch` beside an `NSTextField` | `UISwitch` beside a `UILabel` | `Switch` | `ToggleSwitch` | `GtkSwitch` beside a `GtkLabel` | checkbox `<input>` with `role=switch` in a `<label>` |
-| `CheckBox` | `NSButton` checkbox | `UIButton` with a box symbol | `CheckBox` | `CheckBox` | `GtkCheckButton` | `<input type=checkbox>` in a `<label>` |
 | `Slider` | `NSSlider` | `UISlider` | `SeekBar` | `Slider` | `GtkScale` | `<input type=range>` |
 | `Stepper` | `NSStepper` | `UIStepper` | custom `LinearLayout` of two `Button`s | `NumberBox` | `GtkSpinButton` | `<input role=spinbutton>` between two `<button>`s |
 | `ProgressBar` | `NSProgressIndicator` bar | `UIProgressView` | horizontal `ProgressBar` | `ProgressBar` | `GtkProgressBar` | `<progress>` |
@@ -277,11 +273,10 @@ These surfaces lack an honest native counterpart on at least one target:
 - The application's name and mark in the bar - its name from its manifest (`ApplicationInfo.name`) and its mark from `Resources/AppIcon`, beside each page's own `.pageTitle` and `.pageIcon` - a tab shows its page's icon, and a sidebar's page that gives no title shows the application's name: UIKit, Android Views and GTK 4 give each page a bar of its own that names that page; Web shows the sidebar page's `.pageIcon` as the mark before the application's name in its bar, none where the page gives none, and the browser's tab shows the site's icon.
 - Menus: Android Views has no menu bar, so a menu bar's menus join the bar's overflow; Web has no native menu element.
 - `Grid`: AppKit, UIKit, and GTK 4 have no container with star and auto tracks.
-- `CheckBox`: UIKit has no check box.
+- `Toggle`: UIKit has no check box, so its host draws one with the system's symbol; Web has no switch element, so its host draws one over a checkbox; AppKit's, UIKit's and GTK 4's switch says no words, so their hosts set its words beside it.
 - `Stepper`: Android Views has no stepper - `NumberPicker` is an integer wheel - so its host sets two buttons side by side.
 - `DatePicker`: GTK 4 has `GtkCalendar` but no date field.
 - `TimePicker`: GTK 4 has no time picker; its host sets a time as GNOME's applications do, with spin buttons.
-- `Switch`: Web has no switch element; AppKit's, UIKit's and GTK 4's switch says no words, so their hosts set its words beside it.
 - `Spinner`: Web has no spinner - an indeterminate `<progress>` draws a bar - so its host draws a ring.
 - `Map` / `MapMarker`: Android Views, WinUI 3, GTK 4 and Web have no map of the platform's own - Google Play services, Azure Maps and libshumate each need a provider and its key, and the DOM has no map element - so the application registers its own with the host, the markers as the map's children.
 - `ItemsView`: Android Views depends on AndroidX `RecyclerView`; Web has no native virtualized list.
@@ -488,7 +483,6 @@ Every control, and every part an application, its windows and its pages are made
 | [Button](controls/Button.md) | 116 | 68 ✅ · 3 ☑️ · 39 ✓ · 4 – | 67 ✅ · 2 ☑️ · 41 ✓ · 5 – | 85 ✅ · 7 ☑️ · 13 ✓ · 5 – | 77 ✅ · 3 ☑️ · 30 ✓ · 6 – | 78 ✅ · 4 ☑️ · 27 ✓ · 7 – | 90 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Canvas](controls/Canvas.md) | 84 | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 43 ✅ · 3 ☑️ · 37 ✓ · 1 – | 65 ✅ · 5 ☑️ · 10 ✓ · 3 – | 45 ✅ · 3 ☑️ · 29 ✓ · 6 – | 51 ✅ · 4 ☑️ · 22 ✓ · 7 – | 58 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Capsule](controls/Capsule.md) | 91 | 50 ✅ · 3 ☑️ · 37 ✓ · 1 – | 49 ✅ · 4 ☑️ · 37 ✓ · 1 – | 72 ✅ · 6 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 7 – | 57 ✅ · 5 ☑️ · 22 ✓ · 7 – | 64 ✅ · 3 ☑️ · 21 ✓ · 3 – |
-| [CheckBox](controls/CheckBox.md) | 94 | 52 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 40 ✓ · 5 – | 71 ✅ · 6 ☑️ · 12 ✓ · 4 – | 57 ✅ · 3 ☑️ · 28 ✓ · 6 – | 58 ✅ · 4 ☑️ · 25 ✓ · 7 – | 68 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [ColorPicker](controls/ColorPicker.md) | 91 | 49 ✅ · 3 ☑️ · 37 ✓ · 2 – | 44 ✅ · 3 ☑️ · 39 ✓ · 5 – | 91 – | 54 ✅ · 3 ☑️ · 28 ✓ · 6 – | 56 ✅ · 4 ☑️ · 24 ✓ · 7 – | 64 ✅ · 2 ☑️ · 21 ✓ · 4 – |
 | [DatePicker](controls/DatePicker.md) | 103 | 54 ✅ · 3 ☑️ · 38 ✓ · 8 – | 45 ✅ · 2 ☑️ · 39 ✓ · 13 – | 76 ✅ · 6 ☑️ · 15 ✓ · 4 – | 64 ✅ · 5 ☑️ · 28 ✓ · 6 – | 65 ✅ · 7 ☑️ · 24 ✓ · 7 – | 72 ✅ · 2 ☑️ · 21 ✓ · 7 – |
 | [Ellipse](controls/Ellipse.md) | 91 | 50 ✅ · 3 ☑️ · 37 ✓ · 1 – | 49 ✅ · 4 ☑️ · 37 ✓ · 1 – | 72 ✅ · 6 ☑️ · 10 ✓ · 2 – | 51 ✅ · 3 ☑️ · 30 ✓ · 7 – | 57 ✅ · 5 ☑️ · 22 ✓ · 7 – | 64 ✅ · 3 ☑️ · 21 ✓ · 3 – |
@@ -516,18 +510,17 @@ Every control, and every part an application, its windows and its pages are made
 | [Stack](controls/Stack.md) | 98 | 58 ✅ · 2 ☑️ · 36 ✓ · 1 – | 55 ✅ · 3 ☑️ · 38 ✓ · 1 – | 80 ✅ · 5 ☑️ · 11 ✓ · 2 – | 62 ✅ · 3 ☑️ · 27 ✓ · 5 – | 64 ✅ · 3 ☑️ · 23 ✓ · 8 – | 72 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Stepper](controls/Stepper.md) | 93 | 51 ✅ · 3 ☑️ · 37 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 5 – | 69 ✅ · 5 ☑️ · 12 ✓ · 6 – | 55 ✅ · 4 ☑️ · 28 ✓ · 6 – | 58 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Surface](controls/Surface.md) | 86 | 46 ✅ · 2 ☑️ · 37 ✓ · 1 – | 45 ✅ · 3 ☑️ · 37 ✓ · 1 – | 69 ✅ · 5 ☑️ · 10 ✓ · 2 – | 49 ✅ · 3 ☑️ · 30 ✓ · 4 – | 54 ✅ · 3 ☑️ · 22 ✓ · 7 – | 60 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| [Switch](controls/Switch.md) | 94 | 51 ✅ · 3 ☑️ · 37 ✓ · 3 – | 47 ✅ · 3 ☑️ · 39 ✓ · 5 – | 70 ✅ · 6 ☑️ · 12 ✓ · 4 – | 57 ✅ · 3 ☑️ · 28 ✓ · 6 – | 58 ✅ · 3 ☑️ · 25 ✓ · 8 – | 68 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [Text](controls/Text.md) | 101 | 58 ✅ · 4 ☑️ · 37 ✓ · 1 – | 60 ✅ · 2 ☑️ · 37 ✓ · 1 – | 82 ✅ · 6 ☑️ · 10 ✓ · 1 – | 63 ✅ · 3 ☑️ · 29 ✓ · 6 – | 67 ✅ · 5 ☑️ · 23 ✓ · 6 – | 75 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TextEditor](controls/TextEditor.md) | 112 | 68 ✅ · 4 ☑️ · 37 ✓ · 3 – | 68 ✅ · 3 ☑️ · 39 ✓ · 2 – | 90 ✅ · 6 ☑️ · 12 ✓ · 2 – | 74 ✅ · 4 ☑️ · 28 ✓ · 6 – | 71 ✅ · 6 ☑️ · 28 ✓ · 7 – | 86 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TextField](controls/TextField.md) | 115 | 66 ✅ · 5 ☑️ · 37 ✓ · 4 – | 71 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 ✅ · 6 ☑️ · 12 ✓ · 3 – | 74 ✅ · 6 ☑️ · 28 ✓ · 6 – | 73 ✅ · 6 ☑️ · 28 ✓ · 8 – | 88 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 76 ✅ · 6 ☑️ · 13 ✓ · 4 – | 59 ✅ · 4 ☑️ · 28 ✓ · 6 – | 64 ✅ · 4 ☑️ · 25 ✓ · 7 – | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
-| [Toggle](controls/Toggle.md) | 95 | 52 ✅ · 4 ☑️ · 37 ✓ · 2 – | 48 ✅ · 3 ☑️ · 39 ✓ · 5 – | 71 ✅ · 7 ☑️ · 12 ✓ · 4 – | 58 ✅ · 3 ☑️ · 28 ✓ · 6 – | 60 ✅ · 4 ☑️ · 24 ✓ · 7 – | 69 ✅ · 2 ☑️ · 21 ✓ · 3 – |
+| [Toggle](controls/Toggle.md) | 95 | 52 ✅ · 4 ☑️ · 37 ✓ · 2 – | 48 ✅ · 3 ☑️ · 39 ✓ · 5 – | 71 ✅ · 7 ☑️ · 12 ✓ · 4 – | 58 ✅ · 3 ☑️ · 28 ✓ · 6 – | 59 ✅ · 4 ☑️ · 25 ✓ · 7 – | 69 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 64 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 58 ✅ · 3 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 2045 | 1983 | 2768 | 2174 | 2291 | 2610 |
-| ✓ |  | 1458 | 1506 | 424 | 1081 | 904 | 800 |
-| – |  | 96 | 112 | 202 | 261 | 289 | 150 |
-| **Met** | 3748 | **3599** | **3601** | **3394** | **3516** | **3484** | **3560** |
+| ✅ |  | 1942 | 1890 | 2627 | 2060 | 2174 | 2474 |
+| ✓ |  | 1384 | 1427 | 400 | 1025 | 855 | 758 |
+| – |  | 91 | 102 | 194 | 249 | 274 | 144 |
+| **Met** | 3560 | **3417** | **3419** | **3221** | **3334** | **3303** | **3376** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 
 ### Application structure
@@ -696,16 +689,16 @@ realizes the element and each of its members.
 ### Controls and structural nodes
 
 `Anchor`, `Application`, `BottomView`, `Button`, `ButtonMenu`, `Canvas`,
-`Capsule`, `CheckBox`, `ColorPicker`, `ContextMenu`, `DatePicker`, `Ellipse`,
-`Grid`, `Image`, `ItemsView`, `Line`, `Link`, `Map`, `MapMarker`, `Menu`,
-`MenuBar`, `MenuItem`, `MenuSeparator`, `MenuToggle`, `MotionLayout`,
-`NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`, `Polygon`, `Polyline`,
-`Popover`, `ProgressBar`, `Rectangle`, `Scene`, `ScrollView`, `SearchField`,
-`Separator`, `Sheet`, `SidebarView`, `Slider`, `Spacer`, `Spinner`,
-`SplitDivider`, `SplitView`, `SplitWorkspace`, `Stack`, `Stepper`, `Surface`,
-`Switch`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
-`TimePicker`, `TitleView`, `Toggle`, `ToolbarButton`, `ToolbarGroup`,
-`ToolbarLabel`, `ToolbarToggle`, `WebView`, `Window`, `ZStack`.
+`Capsule`, `ColorPicker`, `ContextMenu`, `DatePicker`, `Ellipse`, `Grid`,
+`Image`, `ItemsView`, `Line`, `Link`, `Map`, `MapMarker`, `Menu`, `MenuBar`,
+`MenuItem`, `MenuSeparator`, `MenuToggle`, `MotionLayout`, `NavigationStack`,
+`Overlay`, `Page`, `Path`, `Picker`, `Polygon`, `Polyline`, `Popover`,
+`ProgressBar`, `Rectangle`, `Scene`, `ScrollView`, `SearchField`, `Separator`,
+`Sheet`, `SidebarView`, `Slider`, `Spacer`, `Spinner`, `SplitDivider`,
+`SplitView`, `SplitWorkspace`, `Stack`, `Stepper`, `Surface`, `TabView`, `Text`,
+`TextEditor`, `TextField`, `TextSpan`, `TextSpans`, `TimePicker`, `TitleView`,
+`Toggle`, `ToolbarButton`, `ToolbarGroup`, `ToolbarLabel`, `ToolbarToggle`,
+`WebView`, `Window`, `ZStack`.
 
 ### Properties
 

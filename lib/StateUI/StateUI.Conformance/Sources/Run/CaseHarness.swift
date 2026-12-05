@@ -146,7 +146,7 @@
             // A drag reaches the views it crosses and lands on, as well as the one dragged.
             note("\(act) on \(element.type.name)")
         } else {
-            note("\(act) on \(element.type.name)", element: element.type.name)
+            note(said("\(act) on", element), element: element.type.name)
         }
         if element.parent?.type == SplitWorkspaceContract.nodeType {
             // A tab, a header or a divider is the workspace's input as well as the part's; a tab or a header is carried.
@@ -160,8 +160,21 @@
     public func held<Owner, Value>(
         _ property: ElementProperty<Owner, Value>, on element: MountedElement
     ) throws -> Value? {
-        note("read \(property.name) of \(element.type.name)", element: element.type.name, member: property.name)
+        note(said("read \(property.name) of", element), element: element.type.name, member: property.name)
         return try driven { try driver.held(property.token, on: element).flatMap { Value(memberValue: $0) } }
+    }
+
+    /// What a note says of `doing` to `element`: by its type's name - `read isOn of Toggle` - or by the form it
+    /// stands in where its kind makes another control and the driver answers that form otherwise -
+    /// `read isOn of Toggle(checkbox)` - so a driver names the one control it reaches past the toolkit, not every form.
+    private func said(_ doing: String, _ element: MountedElement) -> String {
+        let plain = "\(doing) \(element.type.name)"
+        guard element.type == ToggleContract.nodeType,
+              let held = try? driver.held(ToggleContract.kind.token, on: element),
+              let form = ToggleKind(memberValue: held)
+        else { return plain }
+        let formed = "\(doing) \(Specimens.name(ToggleContract.kind, form))"
+        return driver.byHost(formed) == driver.byHost(plain) ? plain : formed
     }
 
     /// What `element`'s words are for, as its platform fills them in - a name it keeps, a new password, a code it

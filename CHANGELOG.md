@@ -7,6 +7,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **An on/off setting is a `Toggle`.** `Switch("Wi-Fi", isOn: $wifi)` is `Toggle("Wi-Fi", isOn:
+  $wifi).kind(.switch)` and `CheckBox("I agree", isOn: $agreed)` is `Toggle("I agree", isOn:
+  $agreed).kind(.checkbox)`; unsaid, a toggle is the form the platform gives a setting - the check box on the Mac and
+  the Web, the switch on iOS, Android, Windows and GNOME. Another kind makes the toggle anew, keeping its state and
+  its words. Every initializer and modifier stays as it was, `Style<Toggle>().controlState(.on)` and `.off` included;
+  a member one form does not take is marked so in the toggle's page of the control dictionary. A host registers
+  `ToggleContract` and makes the control `ToggleForm(made:platform:)` says. `Switch`, `CheckBox`, `SwitchContract` and
+  `CheckBoxContract` are gone. [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
+
 - **An act goes through a control's handle.** `@Aim(TextField.self) private var field` and `.aim(field)` are
   `@State private var field = Control<TextField>()` and `.control(field)`. The acts keep their names -
   `field.focus()`, `browser.goBack()`, `list.scroll(to:)`, `map.show(_:)`, `panel.presentationChange { ... }`,
@@ -559,12 +568,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the act, or open the window with `motionLaw: .none`.
 
 ### New
-
-- **An on/off setting is a `Toggle`.** `Toggle("Wi-Fi", isOn: $wifi)` is the form the platform gives a setting -
-  the check box on the Mac and the Web, the switch on iOS, Android, Windows and GNOME - and `.kind(.switch)` or
-  `.kind(.checkbox)` says which one it is. Another kind makes the toggle anew, keeping its state and its words. A
-  member one form does not take is marked so in the toggle's page of the control dictionary.
-  [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
 
 - **A run's words from a state.** `TextSpan($status)` shows the words a state holds: the run reads them as it is
   shown, so a write changes that run's words alone and builds no view again.

@@ -1,8 +1,7 @@
-# revision 6.1
+# revision 7.1
 Button.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 Canvas.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Capsule.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
-CheckBox.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 ColorPicker.language: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 DatePicker.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 Ellipse.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
@@ -30,7 +29,6 @@ SplitWorkspace.language: – Android gives a view no language of its own: TalkBa
 Stack.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Stepper.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
 Surface.language: – Android gives a view no language of its own: TalkBack reads it in the system's.
-Switch.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 Text.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 TextEditor.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.
 TextField.language: ☑️ Android sets the words by it - their breaks, hyphens and the typeface a script falls back to; TalkBack and the keyboard keep the system's language.

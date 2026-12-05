@@ -39,7 +39,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>48 ✅ · 3 ☑️ · 39 ✓ · 5 –</td><td><code>UISwitch</code> beside a <code>UILabel</code>; <code>.checkbox</code>, <code>UIButton</code> with a box symbol</td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>71 ✅ · 7 ☑️ · 12 ✓ · 4 –</td><td><code>Switch</code>; <code>.checkbox</code>, <code>CheckBox</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>58 ✅ · 3 ☑️ · 28 ✓ · 6 –</td><td><code>ToggleSwitch</code>; <code>.checkbox</code>, <code>CheckBox</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>60 ✅ · 4 ☑️ · 24 ✓ · 7 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>59 ✅ · 4 ☑️ · 25 ✓ · 7 –</td><td><code>GtkSwitch</code> beside a <code>GtkLabel</code>; <code>.checkbox</code>, <code>GtkCheckButton</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>69 ✅ · 2 ☑️ · 21 ✓ · 3 –</td><td><code>&lt;input type=checkbox&gt;</code> in a <code>&lt;label&gt;</code>; <code>.switch</code>, with <code>role=switch</code></td></tr></tbody>
 </table>
 
@@ -283,8 +283,8 @@ A control's one accent color.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>tint</code></td><td>property</td><td><code>Color</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
-<tr><td colspan="9">AppKit: AppKit draws the switch in the accent color the user chooses; the check box takes a tint.<br>Android Views: The switch takes no tint yet; the check box takes one.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>tint</code></td><td>property</td><td><code>Color</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: AppKit draws the switch in the accent color the user chooses; the check box takes a tint.<br>Android Views: The switch takes no tint yet; the check box takes one.<br>GTK 4: only through the host's own: read tint of Toggle(checkbox): the tint the host gave the box's node: GTK's style sheet tells no one</td></tr></tbody>
 </table>
 
 ## From [LanguageElement](tiers/LanguageElement.md)

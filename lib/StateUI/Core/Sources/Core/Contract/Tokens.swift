@@ -25,7 +25,6 @@ extension NodeType {
     static let anchor = AnchorContract.nodeType
     static let application = ApplicationContract.nodeType
     static let button = ButtonContract.nodeType
-    static let checkBox = CheckBoxContract.nodeType
     static let page = PageContract.nodeType
     static let contextMenu = ContextMenuContract.nodeType
     static let datePicker = DatePickerContract.nodeType
@@ -76,7 +75,6 @@ extension NodeType {
     static let slider = SliderContract.nodeType
     static let textSpan = TextSpanContract.nodeType
     static let stepper = StepperContract.nodeType
-    static let `switch` = SwitchContract.nodeType
     static let toggle = ToggleContract.nodeType
     static let tabView = TabViewContract.nodeType
     static let timePicker = TimePickerContract.nodeType

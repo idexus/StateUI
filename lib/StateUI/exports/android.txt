@@ -35,13 +35,6 @@ Capsule
   lineCap
   lineWidth
   stroke
-CheckBox
-  isOn
-  text
-  textCase
-  textColor
-  tint
-  toggled()
 DatePicker
   date
   fontAttributes
@@ -301,12 +294,6 @@ Surface
   lineWidth
   shape
   stroke
-Switch
-  isOn
-  text
-  textCase
-  textColor
-  toggled()
 Text
   fontAttributes
   fontFamily

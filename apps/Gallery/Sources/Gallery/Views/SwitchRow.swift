@@ -3,7 +3,7 @@
 import StateUI
 
 /// An option a user turns on and off, written as the control that means
-/// exactly that: a `Switch` and the words it says beside it.
+/// exactly that: a `Toggle` in the form of a switch, and the words it says beside it.
 ///
 ///     SwitchRow("Runs sideways", $sideways)
 ///

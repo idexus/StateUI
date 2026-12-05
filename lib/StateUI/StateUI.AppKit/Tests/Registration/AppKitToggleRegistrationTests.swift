@@ -21,17 +21,17 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     func testTheRegistryRealizesTheToggles() {
         let realization = AppKitRegistrations.registry.realization
 
-        XCTAssertTrue(realization.elements.isSuperset(of: ["Switch", "CheckBox"]))
+        XCTAssertTrue(realization.elements.contains("Toggle"))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "Switch", owner: "ToggleElement", member: "isOn")))
+            HostRealizedMember(element: "Toggle", owner: "ToggleElement", member: "isOn")))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "Switch", owner: "ToggleElement", member: "toggled")))
+            HostRealizedMember(element: "Toggle", owner: "ToggleElement", member: "toggled")))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "Switch", owner: "EnabledElement", member: "isEnabled")))
+            HostRealizedMember(element: "Toggle", owner: "EnabledElement", member: "isEnabled")))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "CheckBox", owner: "ToggleElement", member: "isOn")))
+            HostRealizedMember(element: "Toggle", owner: "ToggleElement", member: "isOn")))
         XCTAssertTrue(realization.members.contains(
-            HostRealizedMember(element: "CheckBox", owner: "TintElement", member: "tint")))
+            HostRealizedMember(element: "Toggle", owner: "TintElement", member: "tint")))
     }
 
     /// A switch shows what the tree says and takes the enabled state with it,
@@ -41,7 +41,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { host.finish() }
 
-        var on = HostPatch(id: .named("toggle"), type: .switch)
+        var on = HostPatch(id: .named("toggle"), type: .toggle, kind: .switch)
         on.properties[.isOn] = .bool(true)
         on.properties[.isEnabled] = .bool(false)
         host.applyForTesting(tree(on))
@@ -50,7 +50,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         XCTAssertEqual(native.state, .on)
         XCTAssertFalse(native.control.isEnabled)
 
-        var off = HostPatch(id: .named("toggle"), type: .switch)
+        var off = HostPatch(id: .named("toggle"), type: .toggle, kind: .switch)
         off.properties[.isOn] = .bool(false)
         off.properties[.isEnabled] = .bool(true)
         host.applyForTesting(changedTree(off))
@@ -171,7 +171,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { host.finish() }
 
-        var checked = HostPatch(id: .named("box"), type: .checkBox)
+        var checked = HostPatch(id: .named("box"), type: .toggle, kind: .checkbox)
         checked.properties[.isOn] = .bool(true)
         checked.properties[.tint] = .color(red: 51, green: 102, blue: 153, alpha: 255)
         host.applyForTesting(tree(checked))
@@ -215,7 +215,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { host.finish() }
 
-        var off = HostPatch(id: .named("toggle"), type: .switch)
+        var off = HostPatch(id: .named("toggle"), type: .toggle, kind: .switch)
         off.properties[.isOn] = .bool(false)
         host.applyForTesting(tree(off))
 
@@ -224,13 +224,13 @@ final class AppKitToggleRegistrationTests: XCTestCase {
 
         XCTAssertEqual(native.state, .on, "nothing carries the value, so nothing answers the user")
 
-        var moved = HostPatch(id: .named("toggle"), type: .switch)
+        var moved = HostPatch(id: .named("toggle"), type: .toggle, kind: .switch)
         moved.properties[.margin] = .numbers([4, 4, 4, 4])
         host.applyForTesting(changedTree(moved))
 
         XCTAssertEqual(native.state, .on, "another member changing does not put the old value back")
 
-        var described = HostPatch(id: .named("toggle"), type: .switch)
+        var described = HostPatch(id: .named("toggle"), type: .toggle, kind: .switch)
         described.properties[.isOn] = .bool(false)
         host.applyForTesting(changedTree(described))
 
@@ -276,7 +276,8 @@ final class AppKitToggleRegistrationTests: XCTestCase {
 
         let switched = try XCTUnwrap(host.nativeViews(AppKitSwitchView.self).first)
         form.wrappedValue = .checkbox
-        for _ in 0..<150 where !host.nativeViews(AppKitSwitchView.self).isEmpty {
+        for _ in 0..<150 {
+            guard !host.nativeViews(AppKitSwitchView.self).isEmpty else { break }
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
             host.runtime.pump.turn()
         }

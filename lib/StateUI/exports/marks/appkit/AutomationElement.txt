@@ -1,8 +1,7 @@
-# revision 14.1
+# revision 15.1
 Button.accessibilityIdentifier: ✅
 Canvas.accessibilityIdentifier: ✅
 Capsule.accessibilityIdentifier: ✅
-CheckBox.accessibilityIdentifier: ✅
 ColorPicker.accessibilityIdentifier: ✅
 DatePicker.accessibilityIdentifier: ✅
 Ellipse.accessibilityIdentifier: ✅
@@ -34,7 +33,6 @@ SplitWorkspace.accessibilityIdentifier: ✅
 Stack.accessibilityIdentifier: ✅
 Stepper.accessibilityIdentifier: ✅
 Surface.accessibilityIdentifier: ✅
-Switch.accessibilityIdentifier: ✅
 TabView.accessibilityIdentifier: ✅
 Text.accessibilityIdentifier: ✅
 TextEditor.accessibilityIdentifier: ✅

@@ -1,8 +1,6 @@
-# revision 4.1
-CheckBox.tint: ✅
+# revision 5.1
 Picker.tint: ✅
 ProgressBar.tint: – AppKit draws it in the accent color the user chooses: it takes none of its own.
 Slider.tint: ✅
 Spinner.tint: – AppKit draws it in the accent color the user chooses: it takes none of its own.
-Switch.tint: – AppKit draws it in the accent color the user chooses: it takes none of its own.
 Toggle.tint: ☑️ AppKit draws the switch in the accent color the user chooses; the check box takes a tint.

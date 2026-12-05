@@ -1,8 +1,7 @@
-# revision 6.1
+# revision 7.1
 Button.language: ✅
 Canvas.language: ✅
 Capsule.language: ✅
-CheckBox.language: ✅
 ColorPicker.language: ✅
 DatePicker.language: ✅
 Ellipse.language: ✅
@@ -30,7 +29,6 @@ SplitWorkspace.language: ✅
 Stack.language: ✅
 Stepper.language: ✅
 Surface.language: ✅
-Switch.language: ✅
 Text.language: ✅
 TextEditor.language: ✅
 TextField.language: ✅

@@ -1,8 +1,7 @@
-# revision 8.3
+# revision 9.3
 Button.isEnabled: ✅
 Canvas.isEnabled: does not apply - read isEnabled of Canvas - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
 Capsule.isEnabled: ✓ tap on Capsule: the relay's report of the tap handed to the host, no pointer sent
-CheckBox.isEnabled: ✅
 ColorPicker.isEnabled: ✅
 DatePicker.isEnabled: ✅
 Ellipse.isEnabled: ✓ tap on Ellipse: the relay's report of the tap handed to the host, no pointer sent
@@ -33,7 +32,6 @@ SplitWorkspace.isEnabled: ✅
 Stack.isEnabled: ✅
 Stepper.isEnabled: ✅
 Surface.isEnabled: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent
-Switch.isEnabled: ✅
 Text.isEnabled: ✓ tap on Text: the relay's report of the tap handed to the host, no pointer sent
 TextEditor.isEnabled: ✅
 TextField.isEnabled: ✅

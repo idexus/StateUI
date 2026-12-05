@@ -17,7 +17,7 @@ final class HostVerdictTests: XCTestCase {
             HostVerdict(element: "Line", member: "x1", mark: .notRealized),
             HostVerdict(element: "TextField", member: "submitted", mark: .cannot("submit on TextField - The keyboard's.")),
             HostVerdict(element: "SidebarView", member: nil, mark: .waiting(on: "SidebarView.showsSidebar")),
-            HostVerdict(element: "Switch", member: "toggled", mark: .failed("true expected, false came")),
+            HostVerdict(element: "Toggle", member: "toggled", mark: .failed("true expected, false came")),
             HostVerdict(element: "Text", member: "text", mark: .partly("cannot read text of Text - Hidden.")),
             HostVerdict(element: "Text", member: "tapped", mark: .byHost("tap on Text: the recognizer is handed it")),
             HostVerdict(element: "MapMarker", member: "label", mark: .byApplication),
@@ -45,11 +45,11 @@ final class HostVerdictTests: XCTestCase {
     /// nothing below any word of a case; the text is sorted, so a run writes the same lines every time.
     func testOneVerdictASubjectTheWorst() {
         let text = HostVerdict.text([
-            HostVerdict(element: "Switch", member: "isOn", mark: .cannot("read isOn of Switch - Hidden.")),
-            HostVerdict(element: "Switch", member: "isOn", mark: .proven),
-            HostVerdict(element: "Switch", member: "toggled", mark: .proven),
-            HostVerdict(element: "Switch", member: "toggled", mark: .failed("true expected, false came")),
-            HostVerdict(element: "Switch", member: "toggled", mark: .proven),
+            HostVerdict(element: "Toggle", member: "isOn", mark: .cannot("read isOn of Toggle - Hidden.")),
+            HostVerdict(element: "Toggle", member: "isOn", mark: .proven),
+            HostVerdict(element: "Toggle", member: "toggled", mark: .proven),
+            HostVerdict(element: "Toggle", member: "toggled", mark: .failed("true expected, false came")),
+            HostVerdict(element: "Toggle", member: "toggled", mark: .proven),
             HostVerdict(element: "Button", member: "icon", mark: .notRealized),
             HostVerdict(element: "Button", member: "icon", mark: .cannot("read icon of Button - Hidden.")),
             HostVerdict(element: "Button", member: "text", mark: .proven),
@@ -73,12 +73,12 @@ final class HostVerdictTests: XCTestCase {
             Button.text: ☑️ No wrap.
             SidebarView: ◐ waits on SidebarView.showsSidebar
             Stepper: waits on Stepper.step
-            Switch.isOn: ◐ cannot read isOn of Switch - Hidden.
-            Switch.toggled: ❌ true expected, false came
             Text: ✅
             Text.opacity: ◐ cannot read opacity of Text - No path.
             Text.tapped: ✅
             Text.text: ✓ read text of Text: kept
+            Toggle.isOn: ◐ cannot read isOn of Toggle - Hidden.
+            Toggle.toggled: ❌ true expected, false came
 
             """)
     }

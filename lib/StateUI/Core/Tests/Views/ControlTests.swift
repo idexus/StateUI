@@ -213,12 +213,6 @@ final class ControlTests: XCTestCase {
                     .onOpened {}
                     .onClosed {}),
 
-            ControlCase("Switch", source: "Switch.swift",
-                Switch(true)
-                    .isOn(true)
-                    .text("Sound")
-                    .tint(.green)
-                    .onToggled { _ in }),
 
             ControlCase("Toggle", source: "Toggle.swift",
                 Toggle(true)
@@ -229,13 +223,6 @@ final class ControlTests: XCTestCase {
                     .tint(.firebrick)
                     .onToggled { _ in }),
 
-            ControlCase("CheckBox", source: "CheckBox.swift",
-                CheckBox(true)
-                    .isOn(true)
-                    .text("Agree")
-                    .textCase(.uppercase)
-                    .tint(.firebrick)
-                    .onToggled { _ in }),
 
             ControlCase("ColorPicker", source: "ColorPicker.swift",
                 ColorPicker(.steelBlue)

@@ -138,9 +138,6 @@ enum GTKRealization {
         .complete(BackgroundElementContract.background, on: GridContract.self),
         .complete(BackgroundElementContract.background, on: StackContract.self),
         .complete(BackgroundElementContract.background, on: ScrollViewContract.self),
-        .notPlanned(BackgroundElementContract.background, on: SwitchContract.self,
-            reason: "GTK's switch paints its own box as its track: a color there would "
-            + "recolor the track, not lie under it."),
         .notPlanned(BackgroundElementContract.background, where: ToggleContract.kind, is: .switch,
             reason: "GTK's switch paints its own box as its track: a color there would recolor the track, not lie "
             + "under it; the check box takes one."),

@@ -34,13 +34,6 @@ Capsule
   lineCap
   lineWidth
   stroke
-CheckBox
-  isOn
-  text
-  textCase
-  textColor
-  tint
-  toggled()
 ColorPicker
   choosesOpacity
   color
@@ -267,12 +260,6 @@ Stepper
   value
   valueChanged()
 Surface
-Switch
-  isOn
-  text
-  textCase
-  textColor
-  toggled()
 TextEditor
   background
   cursorPosition

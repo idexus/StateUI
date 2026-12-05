@@ -178,7 +178,7 @@ final class Catalog {
         SampleGroup(
             route: "basicInput",
             title: "Controls",
-            summary: "Button, Switch, CheckBox, Slider, Stepper, Picker and ColorPicker, "
+            summary: "Button, Toggle, Slider, Stepper, Picker and ColorPicker, "
                 + "the spinner and the bar that show work, and what a "
                 + "control says about itself; text fields are under Text & typing.",
             icon: ImageSource(light: "nav_input.png", dark: "nav_input_dark.png"),
@@ -190,8 +190,6 @@ final class Catalog {
                 Sample(IconButtonSample()),
                 Sample(LinkSample()),
                 Sample(ToggleSample()),
-                Sample(SwitchSample()),
-                Sample(CheckBoxSample()),
                 Sample(SliderSample()),
                 Sample(StepperSample()),
                 Sample(PickerSample()),

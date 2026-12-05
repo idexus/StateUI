@@ -1,8 +1,6 @@
-# revision 12.1
+# revision 13.1
 Button.keyPressed: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 Button.keysTaken: ✓ pressKeys on Button: the shortcut controller's action run, no key event
-CheckBox.keyPressed: ✓ pressKeys on CheckBox: the shortcut controller's action run, no key event
-CheckBox.keysTaken: ✓ pressKeys on CheckBox: the shortcut controller's action run, no key event
 ColorPicker.keyPressed: ✓ pressKeys on ColorPicker: the shortcut controller's action run, no key event
 ColorPicker.keysTaken: ✓ pressKeys on ColorPicker: the shortcut controller's action run, no key event
 DatePicker.keyPressed: ✓ pressKeys on DatePicker: the shortcut controller's action run, no key event
@@ -33,8 +31,6 @@ Stack.keyPressed: ✅
 Stack.keysTaken: ✓ pressKeys on Stack: the shortcut controller's action run, no key event
 Stepper.keyPressed: ✓ pressKeys on Stepper: the shortcut controller's action run, no key event
 Stepper.keysTaken: ✓ pressKeys on Stepper: the shortcut controller's action run, no key event
-Switch.keyPressed: ✓ pressKeys on Switch: the shortcut controller's action run, no key event
-Switch.keysTaken: ✓ pressKeys on Switch: the shortcut controller's action run, no key event
 TextEditor.keyPressed: ✓ pressKeys on TextEditor: the shortcut controller's action run, no key event
 TextEditor.keysTaken: ✓ pressKeys on TextEditor: the shortcut controller's action run, no key event
 TextField.keyPressed: ✓ pressKeys on TextField: the shortcut controller's action run, no key event

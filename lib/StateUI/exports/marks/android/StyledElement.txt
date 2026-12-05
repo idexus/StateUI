@@ -1,8 +1,7 @@
-# revision 7.1
+# revision 8.1
 Button.style: ✅
 Canvas.style: ✅
 Capsule.style: ✅
-CheckBox.style: ✅
 ColorPicker.style: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 DatePicker.style: ✅
 Ellipse.style: ✅
@@ -30,7 +29,6 @@ SplitWorkspace.style: ✅
 Stack.style: ✅
 Stepper.style: ✅
 Surface.style: ✅
-Switch.style: ✅
 Text.style: ✅
 TextEditor.style: ✅
 TextField.style: ✅

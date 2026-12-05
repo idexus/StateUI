@@ -1,4 +1,4 @@
-# revision 38.1
+# revision 39.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.accessibilityAdjusted: ✅
@@ -98,39 +98,6 @@ Capsule.translationX: ✅
 Capsule.translationY: ✅
 Capsule.width: ✅
 Capsule.zIndex: ✅
-CheckBox.accessibilityActionPerformed: ✅
-CheckBox.accessibilityActions: ✅
-CheckBox.accessibilityAdjusted: ✅
-CheckBox.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
-CheckBox.accessibilityHint: ✅
-CheckBox.accessibilityLabel: ✅
-CheckBox.accessibilityPresence: ✅
-CheckBox.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
-CheckBox.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
-CheckBox.height: ✅
-CheckBox.ignoresInput: not realized
-CheckBox.isVisible: ✅
-CheckBox.layoutDirection: ✅
-CheckBox.layoutFrame: ✅
-CheckBox.maximumHeight: ✅
-CheckBox.maximumWidth: ✅
-CheckBox.minimumHeight: ✅
-CheckBox.minimumWidth: ✅
-CheckBox.opacity: ✅
-CheckBox.pivotX: ✅
-CheckBox.pivotY: ✅
-CheckBox.presentationFrame: ✅
-CheckBox.rotation: ✅
-CheckBox.rotationX: ✅
-CheckBox.rotationY: ✅
-CheckBox.scale: ✅
-CheckBox.scaleX: ✅
-CheckBox.scaleY: ✅
-CheckBox.tooltip: ✅
-CheckBox.translationX: ✅
-CheckBox.translationY: ✅
-CheckBox.width: ✅
-CheckBox.zIndex: ✅
 ColorPicker.accessibilityActionPerformed: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.accessibilityActions: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.accessibilityAdjusted: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
@@ -1022,39 +989,6 @@ Surface.translationX: ✅
 Surface.translationY: ✅
 Surface.width: ✅
 Surface.zIndex: ✅
-Switch.accessibilityActionPerformed: ✅
-Switch.accessibilityActions: ✅
-Switch.accessibilityAdjusted: ✅
-Switch.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
-Switch.accessibilityHint: ✅
-Switch.accessibilityLabel: ✅
-Switch.accessibilityPresence: ✅
-Switch.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
-Switch.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
-Switch.height: ✅
-Switch.ignoresInput: not realized
-Switch.isVisible: ✅
-Switch.layoutDirection: ✅
-Switch.layoutFrame: ✅
-Switch.maximumHeight: ✅
-Switch.maximumWidth: ✅
-Switch.minimumHeight: ✅
-Switch.minimumWidth: ✅
-Switch.opacity: ✅
-Switch.pivotX: ✅
-Switch.pivotY: ✅
-Switch.presentationFrame: ✅
-Switch.rotation: ✅
-Switch.rotationX: ✅
-Switch.rotationY: ✅
-Switch.scale: ✅
-Switch.scaleX: ✅
-Switch.scaleY: ✅
-Switch.tooltip: ✅
-Switch.translationX: ✅
-Switch.translationY: ✅
-Switch.width: ✅
-Switch.zIndex: ✅
 Text.accessibilityActionPerformed: ✅
 Text.accessibilityActions: ✅
 Text.accessibilityAdjusted: ✅

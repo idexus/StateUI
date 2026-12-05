@@ -20,13 +20,6 @@ extension Button {
     }
 }
 
-extension CheckBox {
-    /// What the check box says beside its box, carried from a state - what `CheckBox(_:isOn:)` of a state writes.
-    func text(_ state: Binding<String>) -> CheckBox {
-        setValue(TextElementContract.text, on: state, as: .oneWay)
-    }
-}
-
 extension Toggle {
     /// What the toggle says beside it, carried from a state - what `Toggle(_:isOn:)` of a state writes.
     func text(_ state: Binding<String>) -> Toggle {
@@ -34,9 +27,3 @@ extension Toggle {
     }
 }
 
-extension Switch {
-    /// What the switch says beside it, carried from a state - what `Switch(_:isOn:)` of a state writes.
-    func text(_ state: Binding<String>) -> Switch {
-        setValue(TextElementContract.text, on: state, as: .oneWay)
-    }
-}

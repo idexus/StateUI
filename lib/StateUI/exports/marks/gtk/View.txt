@@ -1,4 +1,4 @@
-# revision 60.1
+# revision 61.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.area: ✅
 Button.dismissed: ✅
@@ -128,49 +128,6 @@ Capsule.transition: ✅
 Capsule.transitionID: ✅
 Capsule.transitionScope: ✅
 Capsule.verticalAlignment: ✅
-CheckBox.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.area: ✅
-CheckBox.dismissed: ✅
-CheckBox.dragEnded: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dragStarting: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.dragText: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.droppedFileTypes: ✓ dropFiles on CheckBox: the drop target's signal told the driver's files, no drag GTK began
-CheckBox.filesDropped: ✓ dropFiles on CheckBox: the drop target's signal told the driver's files, no drag GTK began
-CheckBox.gridColumn: ✅
-CheckBox.gridColumnSpan: ✅
-CheckBox.gridRow: ✅
-CheckBox.gridRowSpan: ✅
-CheckBox.heldChanged: ✅
-CheckBox.horizontalAlignment: ✅
-CheckBox.interaction: ✅
-CheckBox.isDraggable: ✓ dragAndDrop on CheckBox: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.layoutBody: ✅
-CheckBox.layoutFrameChanged: ✅
-CheckBox.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-CheckBox.longPressed: ✅
-CheckBox.margin: ✅
-CheckBox.panTouchCount: ✅
-CheckBox.panUpdated: ✅
-CheckBox.pinchUpdated: ✓ pinch on CheckBox: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-CheckBox.pointerMoved: ✅
-CheckBox.pointerPressed: ✅
-CheckBox.pointerReleased: ✅
-CheckBox.presentationFrameChanged: ✅
-CheckBox.presentationSample: ✅
-CheckBox.rotationUpdated: ✓ rotate on CheckBox: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-CheckBox.splitLength: ✅
-CheckBox.swipeDirections: ✅
-CheckBox.swipeThreshold: ✅
-CheckBox.swiped: ✅
-CheckBox.tapCount: ✅
-CheckBox.tapped: ✅
-CheckBox.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-CheckBox.transition: ✅
-CheckBox.transitionID: ✅
-CheckBox.transitionScope: ✅
-CheckBox.verticalAlignment: ✅
 ColorPicker.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.area: ✅
 ColorPicker.dismissed: ✅
@@ -1332,49 +1289,6 @@ Surface.transition: ✅
 Surface.transitionID: ✅
 Surface.transitionScope: ✅
 Surface.verticalAlignment: ✅
-Switch.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.area: ✅
-Switch.dismissed: ✅
-Switch.dragEnded: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dragStarting: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.dragText: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.droppedFileTypes: ✓ dropFiles on Switch: the drop target's signal told the driver's files, no drag GTK began
-Switch.filesDropped: ✓ dropFiles on Switch: the drop target's signal told the driver's files, no drag GTK began
-Switch.gridColumn: ✅
-Switch.gridColumnSpan: ✅
-Switch.gridRow: ✅
-Switch.gridRowSpan: ✅
-Switch.heldChanged: ✅
-Switch.horizontalAlignment: ✅
-Switch.interaction: ✅
-Switch.isDraggable: ✓ dragAndDrop on Switch: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.layoutBody: ✅
-Switch.layoutFrameChanged: ✅
-Switch.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
-Switch.longPressed: ✅
-Switch.margin: ✅
-Switch.panTouchCount: ✅
-Switch.panUpdated: ✅
-Switch.pinchUpdated: ✓ pinch on Switch: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
-Switch.pointerMoved: ✅
-Switch.pointerPressed: ✅
-Switch.pointerReleased: ✅
-Switch.presentationFrameChanged: ✅
-Switch.presentationSample: ✅
-Switch.rotationUpdated: ✓ rotate on Switch: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
-Switch.splitLength: ✅
-Switch.swipeDirections: ✅
-Switch.swipeThreshold: ✅
-Switch.swiped: ✅
-Switch.tapCount: ✅
-Switch.tapped: ✅
-Switch.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
-Switch.transition: ✅
-Switch.transitionID: ✅
-Switch.transitionScope: ✅
-Switch.verticalAlignment: ✅
 Text.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.area: ✅
 Text.dismissed: ✅

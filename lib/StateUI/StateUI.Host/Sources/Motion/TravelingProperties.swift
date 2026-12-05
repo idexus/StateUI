@@ -60,7 +60,7 @@
         case .datePicker, .timePicker:
             return textControlProperties.contains(property)
 
-        case .checkBox, .toggle:
+        case .toggle:
             return property == .tint
 
         case .slider:
@@ -91,11 +91,11 @@
 
     private static let nativeViewTypes: Set<NodeType> = [
         .spinner, .button,
-        .checkBox, .datePicker, .textEditor, .ellipse, .textField, .canvas,
+        .datePicker, .textEditor, .ellipse, .textField, .canvas,
         .grid, .stack, .image, .itemsView, .text, .line,
         .path, .picker, .polygon, .polyline, .progressBar,
         .rectangle, .scrollView, .searchField, .slider,
-        .stepper, .switch, .toggle, .timePicker, .zStack, .motionLayout, .surface, .spacer,
+        .stepper, .toggle, .timePicker, .zStack, .motionLayout, .surface, .spacer,
     ]
 
     private static let shapeTypes: Set<NodeType> = [

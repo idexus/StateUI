@@ -99,7 +99,7 @@ layout settled on, `.samples(\.layoutFrame, into: $room)`
 
 Controls with an editable purpose value that crosses to the host as it is
 accept either a value or a binding: `TextField`, `TextEditor`,
-`Switch`, `CheckBox`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
+`Toggle`, `Slider`, `Stepper`, `DatePicker`, `TimePicker` and
 `ColorPicker`. A choice the library translates for the host - a picker's
 place in its list, a list's selected items, a tab - takes the state alone
 ([Editing a record: three ways](../concepts/state-and-reactivity.md#editing-a-record-three-ways)).
@@ -430,13 +430,6 @@ VStack {
 }
 ```
 
-A check box and a switch say the words they stand for in their initializer -
-`Toggle("Wi-Fi", isOn: $wifi)`, or `Toggle($label, isOn: $wifi)` where the
-words come from a state - and the words belong to the control: a tap on them
-turns it, and assistive technology calls the control by them. A control's
-caption, a button's too, is said there and nowhere else. A check box's words stand after its box; a
-switch's stand at its start and the switch at its end, mirrored right to left.
-
 A `Toggle` is an on/off setting in the form the platform gives one, or the
 one its kind says - `.switch`, a switch that slides, or `.checkbox`, a box
 that is ticked:
@@ -459,6 +452,14 @@ settings slide. Each form is another control, so another kind makes the
 toggle anew, keeping its state and its words. A member one form does not
 take - the Mac's switch keeps the user's accent color, not a tint - is
 marked so in the toggle's page of the dictionary.
+
+A toggle says the words it stands for in its initializer -
+`Toggle("Wi-Fi", isOn: $wifi)`, or `Toggle($label, isOn: $wifi)` where the
+words come from a state - and the words belong to the control: a tap on them
+turns it, and assistive technology calls the control by them. A control's
+caption, a button's too, is said there and nowhere else. A check box's words
+stand after its box; a switch's stand at its start and the switch at its end,
+mirrored right to left.
 
 A picker selects a value, not a place in its list: the state holds one of
 the values - an application's own enum, a model - and each shows by its

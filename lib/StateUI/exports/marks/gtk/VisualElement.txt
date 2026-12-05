@@ -1,4 +1,4 @@
-# revision 38.1
+# revision 39.1
 Button.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -98,39 +98,6 @@ Capsule.translationX: ✓ read translationX of Capsule: the host's own transform
 Capsule.translationY: ✓ read translationY of Capsule: the host's own transform: GTK reads back no part of one
 Capsule.width: ✅
 Capsule.zIndex: ✅
-CheckBox.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
-CheckBox.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
-CheckBox.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-CheckBox.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
-CheckBox.accessibilityHint: ✅
-CheckBox.accessibilityLabel: ✅
-CheckBox.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
-CheckBox.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
-CheckBox.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
-CheckBox.height: ✅
-CheckBox.ignoresInput: ✅
-CheckBox.isVisible: ✅
-CheckBox.layoutDirection: ✅
-CheckBox.layoutFrame: ✅
-CheckBox.maximumHeight: ✅
-CheckBox.maximumWidth: ✅
-CheckBox.minimumHeight: ✅
-CheckBox.minimumWidth: ✅
-CheckBox.opacity: ✅
-CheckBox.pivotX: ✓ read pivotX of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.pivotY: ✓ read pivotY of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.presentationFrame: ✅
-CheckBox.rotation: ✓ read rotation of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.rotationX: ✓ read rotationX of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.rotationY: ✓ read rotationY of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.scale: ✓ read scale of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.scaleX: ✓ read scaleX of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.scaleY: ✓ read scaleY of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.tooltip: ✅
-CheckBox.translationX: ✓ read translationX of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.translationY: ✓ read translationY of CheckBox: the host's own transform: GTK reads back no part of one
-CheckBox.width: ✅
-CheckBox.zIndex: ✅
 ColorPicker.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 ColorPicker.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 ColorPicker.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -1022,39 +989,6 @@ Surface.translationX: ✓ read translationX of Surface: the host's own transform
 Surface.translationY: ✓ read translationY of Surface: the host's own transform: GTK reads back no part of one
 Surface.width: ✅
 Surface.zIndex: ✅
-Switch.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
-Switch.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
-Switch.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
-Switch.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
-Switch.accessibilityHint: ✅
-Switch.accessibilityLabel: ✅
-Switch.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
-Switch.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
-Switch.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
-Switch.height: ✅
-Switch.ignoresInput: ✅
-Switch.isVisible: ✅
-Switch.layoutDirection: ✅
-Switch.layoutFrame: ✅
-Switch.maximumHeight: ✅
-Switch.maximumWidth: ✅
-Switch.minimumHeight: ✅
-Switch.minimumWidth: ✅
-Switch.opacity: ✅
-Switch.pivotX: ✓ read pivotX of Switch: the host's own transform: GTK reads back no part of one
-Switch.pivotY: ✓ read pivotY of Switch: the host's own transform: GTK reads back no part of one
-Switch.presentationFrame: ✅
-Switch.rotation: ✓ read rotation of Switch: the host's own transform: GTK reads back no part of one
-Switch.rotationX: ✓ read rotationX of Switch: the host's own transform: GTK reads back no part of one
-Switch.rotationY: ✓ read rotationY of Switch: the host's own transform: GTK reads back no part of one
-Switch.scale: ✓ read scale of Switch: the host's own transform: GTK reads back no part of one
-Switch.scaleX: ✓ read scaleX of Switch: the host's own transform: GTK reads back no part of one
-Switch.scaleY: ✓ read scaleY of Switch: the host's own transform: GTK reads back no part of one
-Switch.tooltip: ✅
-Switch.translationX: ✓ read translationX of Switch: the host's own transform: GTK reads back no part of one
-Switch.translationY: ✓ read translationY of Switch: the host's own transform: GTK reads back no part of one
-Switch.width: ✅
-Switch.zIndex: ✅
 Text.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Text.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Text.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

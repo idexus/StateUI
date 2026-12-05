@@ -43,7 +43,7 @@ private struct SwitchApplication: Application {
 
 @MainActor
 final class RunnerEvidenceTests: XCTestCase {
-    private let value = VerdictSubject(ToggleElementContract.isOn, on: SwitchContract.self)
+    private let value = VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)
     private let driver = EvidenceDriver()
     private var failures: [ExpectationFailure] = []
 
@@ -80,7 +80,7 @@ final class RunnerEvidenceTests: XCTestCase {
 
     /// An unreadable value in one case leaves an independent proof of another member intact.
     func testAnUnreadableValueDoesNotLeakIntoTheNextCase() {
-        let element = VerdictSubject(SwitchContract.self)
+        let element = VerdictSubject(ToggleContract.self)
         let verdicts = run([
             ConformanceCase("reads", proves: [value]) { harness in _ = try? harness.announced() },
             ConformanceCase("creates", proves: [element]) { _ in },
@@ -92,7 +92,7 @@ final class RunnerEvidenceTests: XCTestCase {
 
     /// A case that catches an unsupported application launch still reports the driver's missing ability.
     func testAnUnsupportedApplicationLaunchCannotProduceAProof() {
-        let element = VerdictSubject(SwitchContract.self)
+        let element = VerdictSubject(ToggleContract.self)
         let verdicts = run([ConformanceCase("launch", proves: [element]) { harness in
             do {
                 try harness.start(application: { SwitchApplication() })

@@ -174,8 +174,8 @@ own.
 
 ## On or off
 
-A Switch is WinUI's `ToggleSwitch` and a CheckBox its `CheckBox`, one view
-kind in the host: whether it is on, whether it can be turned, and the turn the
+A toggle is WinUI's `ToggleSwitch` as a switch - its own form, unsaid - and
+its `CheckBox` as a check box, one view kind in the host: whether it is on, whether it can be turned, and the turn the
 user makes, each telling it through the same callback. A switch's words are
 its header, over its track, which WinUI names it by; WinUI's "On" and "Off"
 beside the track are left empty, and the room its style keeps for them with

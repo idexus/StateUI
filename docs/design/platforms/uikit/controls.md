@@ -5,9 +5,9 @@ them.
 
 ## Toggles, values and indicators
 
-A Switch is UIKit's switch; a Slider, a Stepper, a ProgressBar and an
+A toggle as a switch - its own form, unsaid - is UIKit's switch; a Slider, a Stepper, a ProgressBar and an
 Spinner are UIKit's own too, an indicator standing still - shown -
-while its work does not run. UIKit has no check box, so a CheckBox is a
+while its work does not run. UIKit has no check box, so a toggle as a check box is a
 button of its own showing the system's symbol for a box, ticked or not,
 before its words: a tap turns it either way. A switch's color is its color
 when on, a box's the color of its symbol. What the program writes is only

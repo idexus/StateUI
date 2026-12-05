@@ -228,8 +228,8 @@ enum AndroidRealization {
             + "TalkBack and the keyboard keep the system's language."
         let showingWords: [any Contract.Type] = [
             TextContract.self, ButtonContract.self, LinkContract.self, TextFieldContract.self, SearchFieldContract.self,
-            TextEditorContract.self, DatePickerContract.self, TimePickerContract.self, CheckBoxContract.self,
-            SwitchContract.self, ToggleContract.self, WindowContract.self,
+            TextEditorContract.self, DatePickerContract.self, TimePickerContract.self, ToggleContract.self,
+            WindowContract.self,
         ]
         return showingWords.map { .partial(LanguageElementContract.language, on: $0, missing: missing) }
     }()

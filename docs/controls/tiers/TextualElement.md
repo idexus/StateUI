@@ -11,7 +11,7 @@ Button("Continue")
 
 Wears: [TextColorElement](TextColorElement.md) · [TextElement](TextElement.md)
 
-Worn by: [Button](../Button.md) · [CheckBox](../CheckBox.md) · [Link](../Link.md) · [SearchField](../SearchField.md) · [Switch](../Switch.md) · [Text](../Text.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [TextSpan](../TextSpan.md) · [Toggle](../Toggle.md)
+Worn by: [Button](../Button.md) · [Link](../Link.md) · [SearchField](../SearchField.md) · [Text](../Text.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [TextSpan](../TextSpan.md) · [Toggle](../Toggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/TextualElementContract.swift`.
 

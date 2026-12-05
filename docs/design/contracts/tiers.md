@@ -71,10 +71,10 @@ Swift protocols behind them refine each other.
 
 ```text
   VisualElement        every TextAlignmentElement, every View
-  View                 Button, Canvas, CheckBox, ColorPicker, DatePicker,
-                       Surface, Image, ItemsView, Link, Map, Picker,
-                       ProgressBar, ScrollView, Separator, Slider, Spacer,
-                       Spinner, Stepper, Switch, Text, TimePicker, WebView,
+  View                 Button, Canvas, ColorPicker, DatePicker, Surface,
+                       Image, ItemsView, Link, Map, Picker, ProgressBar,
+                       ScrollView, Separator, Slider, Spacer, Spinner,
+                       Stepper, Text, TimePicker, Toggle, WebView,
                        every Layout, every Shape, every TextInput
   Layout               Grid, MotionLayout, ZStack, every Stack
   StackElement         Stack
@@ -88,8 +88,8 @@ Swift protocols behind them refine each other.
   ActionElement        MenuItem, ToolbarButton
   TextElement          Menu, MenuItem, MenuToggle, ToolbarButton,
                        ToolbarLabel, ToolbarToggle, every TextualElement
-  TextualElement       Button, CheckBox, Link, SearchField, Switch, Text,
-                       TextEditor, TextField, TextSpan
+  TextualElement       Button, Link, SearchField, Text, TextEditor,
+                       TextField, TextSpan, Toggle
   TextColorElement     DatePicker, Picker, TimePicker, ToolbarButton,
                        ToolbarToggle, every TextualElement
   FontElement          Button, DatePicker, Picker, SearchField, Text,
@@ -113,8 +113,7 @@ Swift protocols behind them refine each other.
                        VisualElement
   ContentModeElement   Button, Image, every Shape
   PointsShape          Polygon, Polyline
-  TintElement          CheckBox, Picker, ProgressBar, Slider, Spinner,
-                       Switch
+  TintElement          Picker, ProgressBar, Slider, Spinner, Toggle
   IconElement          Button, MenuItem, MenuToggle, ToolbarButton,
                        ToolbarLabel, ToolbarToggle, every PageElement
   TextAndIconElement   Button, ToolbarButton, ToolbarToggle
@@ -126,16 +125,16 @@ Swift protocols behind them refine each other.
   ClickElement         Button, Link, every ActionElement
   ShortcutElement      Button, MenuItem, MenuToggle, ToolbarButton,
                        ToolbarToggle
-  ToggleElement        CheckBox, MenuToggle, Switch, ToolbarToggle
+  ToggleElement        MenuToggle, Toggle, ToolbarToggle
   RangeElement         Slider, Stepper
   PopupElement         DatePicker, Picker, TimePicker
   SubmitElement        SearchField, TextField
   ButtonMenuElement    Button, ToolbarButton
   RefreshElement       ItemsView, ScrollView
   KeyboardElement      every FocusElement, every Layout
-  FocusElement         Button, CheckBox, ColorPicker, DatePicker, ItemsView,
-                       Link, Picker, ScrollView, Slider, Stepper, Switch,
-                       TimePicker, WebView, every TextInput
+  FocusElement         Button, ColorPicker, DatePicker, ItemsView, Link,
+                       Picker, ScrollView, Slider, Stepper, TimePicker,
+                       Toggle, WebView, every TextInput
   PageElement          NavigationStack, Page, TabView
   BarElement           NavigationStack, SidebarView, TabView
   PresentedElement     Popover, Sheet
@@ -147,7 +146,7 @@ Swift protocols behind them refine each other.
 
 An element adds the smaller tiers it needs beside its main one: a `Button`
 is a `View` with a caption in a font, padded, bordered, with a picture
-fitted; a `Switch` is a `View` with a tint and the words it says beside it.
+fitted; a `Toggle` is a `View` with a tint and the words it says beside it.
 
 ## Worn once nearest first
 

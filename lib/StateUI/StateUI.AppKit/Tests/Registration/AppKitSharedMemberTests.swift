@@ -12,14 +12,17 @@ import XCTest
 /// control of every entry that realizes it.
 @MainActor
 final class AppKitSharedMemberTests: XCTestCase {
+    /// The member a toggle is made in a form by.
+    private static let kind = ToggleContract.kind.token
+
     /// Every control a user operates is disabled by `isEnabled(false)` and
     /// enabled again by `isEnabled(true)`.
     @MainActor
     func testEveryOperableControlFollowsIsEnabled() throws {
         let controls: [(NodeType, [PropertyKey: MemberValue], @MainActor (NSView) -> Bool?)] = [
             (.button, [.text: .string("Save")], { ($0 as? NSControl)?.isEnabled }),
-            (.checkBox, [:], { ($0 as? NSControl)?.isEnabled }),
-            (.switch, [:], { ($0 as? AppKitSwitchView)?.control.isEnabled }),
+            (.toggle, [Self.kind: ToggleKind.checkbox.memberValue], { ($0 as? NSControl)?.isEnabled }),
+            (.toggle, [Self.kind: ToggleKind.switch.memberValue], { ($0 as? AppKitSwitchView)?.control.isEnabled }),
             (.slider, [:], { ($0 as? NSControl)?.isEnabled }),
             (.stepper, [:], { ($0 as? NSControl)?.isEnabled }),
             (.datePicker, [:], { ($0 as? NSControl)?.isEnabled }),
@@ -98,8 +101,12 @@ final class AppKitSharedMemberTests: XCTestCase {
                 foreground(($0 as? AppKitTextView)?.attributedStringValue)
             }),
             (.button, [.text: .string("Text")], { foreground(($0 as? NSButton)?.attributedTitle) }),
-            (.checkBox, [.text: .string("Text")], { foreground(($0 as? NSButton)?.attributedTitle) }),
-            (.switch, [.text: .string("Text")], { ($0 as? AppKitSwitchView)?.caption.textColor }),
+            (.toggle, [.text: .string("Text"), Self.kind: ToggleKind.checkbox.memberValue], {
+                foreground(($0 as? NSButton)?.attributedTitle)
+            }),
+            (.toggle, [.text: .string("Text"), Self.kind: ToggleKind.switch.memberValue], {
+                ($0 as? AppKitSwitchView)?.caption.textColor
+            }),
             (.textField, [.text: .string("Text")], { ($0 as? AppKitTextFieldView)?.textField.textColor }),
             (.textEditor, [.text: .string("Text")], { ($0 as? AppKitTextEditorView)?.textView.textColor }),
             (.searchField, [.text: .string("Text")], { ($0 as? NSSearchField)?.textColor }),
@@ -130,10 +137,10 @@ final class AppKitSharedMemberTests: XCTestCase {
     @MainActor
     func testABackgroundColorPaintsEveryView() throws {
         let layered: [NodeType] = [
-            .spinner, .button, .canvas, .checkBox, .datePicker,
+            .spinner, .button, .canvas, .toggle, .datePicker,
             .ellipse, .grid, .stack, .image, .text, .line, .path, .picker, .polygon,
             .polyline, .progressBar, .rectangle, .scrollView,
-            .slider, .stepper, .switch, .timePicker, .zStack,
+            .slider, .stepper, .timePicker, .zStack,
         ]
         let layer: (NSView) -> [CGFloat]? = { channels($0.layer?.backgroundColor) }
         var fills: [(NodeType, (NSView) -> [CGFloat]?)] = layered.map { ($0, layer) }
@@ -151,6 +158,14 @@ final class AppKitSharedMemberTests: XCTestCase {
             let native = try XCTUnwrap(host.viewForTesting(id: .named("view")), type.name)
             assertChannels(fill(native), [0.2, 0.4, 0.6, 1], type.name)
         }
+
+        // A toggle stands above as the Mac's own form, a check box; its switch paints alike.
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        var toggle = HostPatch(id: .named("view"), type: .toggle, kind: .switch)
+        toggle.properties[.background] = .color(red: 51, green: 102, blue: 153, alpha: 255)
+        host.applyForTesting(tree(toggle))
+        assertChannels(layer(try XCTUnwrap(host.viewForTesting(id: .named("view")))), [0.2, 0.4, 0.6, 1], "a switch")
     }
 
     /// A view that ignores input is not hit, and nothing in it is; the same

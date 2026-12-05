@@ -24,6 +24,14 @@ func tree(_ content: HostPatch) -> HostPatch {
     return application
 }
 
+extension HostPatch {
+    /// A toggle's patch, made in `kind`'s form.
+    init(id: ElementID, type: NodeType, kind: ToggleKind) {
+        self.init(id: id, type: type)
+        properties[ToggleContract.kind.token] = kind.memberValue
+    }
+}
+
 /// A later patch of the same application in which only `content` changed.
 func changedTree(_ content: HostPatch) -> HostPatch {
     var page = HostPatch(id: .named("page"), type: .page)

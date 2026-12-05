@@ -15,8 +15,8 @@ final class HostRegisterTests: XCTestCase {
     func testWhatTheRuntimeRealizesRuns() {
         let register = HostRegister(records: []).and([.complete(ToggleElementContract.isOn)])
 
-        XCTAssertEqual(register.judgment(of: "isOn", on: "Switch", from: "ToggleElement"), .complete)
-        XCTAssertTrue(register.realizes("isOn", on: "Switch", from: "ToggleElement"), "a test of it runs")
+        XCTAssertEqual(register.judgment(of: "isOn", on: "Toggle", from: "ToggleElement"), .complete)
+        XCTAssertTrue(register.realizes("isOn", on: "Toggle", from: "ToggleElement"), "a test of it runs")
         XCTAssertNil(register.judgment(of: "value", on: "Stepper", from: nil))
         XCTAssertFalse(register.realizes("value", on: "Stepper", from: nil), "nothing realized, nothing runs")
     }

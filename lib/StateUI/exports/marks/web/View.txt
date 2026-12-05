@@ -1,4 +1,4 @@
-# revision 60.1
+# revision 61.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Button.area: ✅
 Button.dismissed: ✅
@@ -128,49 +128,6 @@ Capsule.transition: ✅
 Capsule.transitionID: ✅
 Capsule.transitionScope: ✅
 Capsule.verticalAlignment: ✅
-CheckBox.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.area: ✅
-CheckBox.dismissed: ✅
-CheckBox.dragEnded: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dragStarting: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.dragText: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.droppedFileTypes: ✓ dropFiles on CheckBox: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-CheckBox.filesDropped: ✓ dropFiles on CheckBox: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-CheckBox.gridColumn: ✅
-CheckBox.gridColumnSpan: ✅
-CheckBox.gridRow: ✅
-CheckBox.gridRowSpan: ✅
-CheckBox.heldChanged: ✅
-CheckBox.horizontalAlignment: ✅
-CheckBox.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
-CheckBox.isDraggable: ✓ dragAndDrop on CheckBox: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.layoutBody: ✅
-CheckBox.layoutFrameChanged: ✅
-CheckBox.longPressDuration: ✓ read longPressDuration of CheckBox: the relay's own wait: a page hears no long press of the browser's
-CheckBox.longPressed: ✅
-CheckBox.margin: ✅
-CheckBox.panTouchCount: ✅
-CheckBox.panUpdated: ✅
-CheckBox.pinchUpdated: ✅
-CheckBox.pointerMoved: ✅
-CheckBox.pointerPressed: ✅
-CheckBox.pointerReleased: ✅
-CheckBox.presentationFrameChanged: ✅
-CheckBox.presentationSample: ✅
-CheckBox.rotationUpdated: ✅
-CheckBox.splitLength: ✅
-CheckBox.swipeDirections: ✅
-CheckBox.swipeThreshold: ✅
-CheckBox.swiped: ✅
-CheckBox.tapCount: ✅
-CheckBox.tapped: ✅
-CheckBox.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-CheckBox.transition: ✅
-CheckBox.transitionID: ✅
-CheckBox.transitionScope: ✅
-CheckBox.verticalAlignment: ✅
 ColorPicker.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 ColorPicker.area: ✅
 ColorPicker.dismissed: ✅
@@ -1332,49 +1289,6 @@ Surface.transition: ✅
 Surface.transitionID: ✅
 Surface.transitionScope: ✅
 Surface.verticalAlignment: ✅
-Switch.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.area: ✅
-Switch.dismissed: ✅
-Switch.dragEnded: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dragEntered: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dragExited: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dragStarting: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.dragText: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.droppedFileTypes: ✓ dropFiles on Switch: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Switch.filesDropped: ✓ dropFiles on Switch: the DOM's drag events dispatched by the driver with its files, no drag the browser began
-Switch.gridColumn: ✅
-Switch.gridColumnSpan: ✅
-Switch.gridRow: ✅
-Switch.gridRowSpan: ✅
-Switch.heldChanged: ✅
-Switch.horizontalAlignment: ✅
-Switch.interaction: ☑️ Chrome and Firefox tell no trackpad's rotation: two fingers turn a layout on a touch screen, and on a trackpad in Safari.
-Switch.isDraggable: ✓ dragAndDrop on Switch: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.layoutBody: ✅
-Switch.layoutFrameChanged: ✅
-Switch.longPressDuration: ✓ read longPressDuration of Switch: the relay's own wait: a page hears no long press of the browser's
-Switch.longPressed: ✅
-Switch.margin: ✅
-Switch.panTouchCount: ✅
-Switch.panUpdated: ✅
-Switch.pinchUpdated: ✅
-Switch.pointerMoved: ✅
-Switch.pointerPressed: ✅
-Switch.pointerReleased: ✅
-Switch.presentationFrameChanged: ✅
-Switch.presentationSample: ✅
-Switch.rotationUpdated: ✅
-Switch.splitLength: ✅
-Switch.swipeDirections: ✅
-Switch.swipeThreshold: ✅
-Switch.swiped: ✅
-Switch.tapCount: ✅
-Switch.tapped: ✅
-Switch.textDropped: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
-Switch.transition: ✅
-Switch.transitionID: ✅
-Switch.transitionScope: ✅
-Switch.verticalAlignment: ✅
 Text.allowsDrop: ✓ dragAndDrop on Rectangle: the DOM's drag events dispatched by the driver, no drag the browser began
 Text.area: ✅
 Text.dismissed: ✅

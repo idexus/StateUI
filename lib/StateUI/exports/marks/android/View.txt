@@ -1,4 +1,4 @@
-# revision 60.1
+# revision 61.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Button.area: ✅
 Button.dismissed: ✅
@@ -128,49 +128,6 @@ Capsule.transition: ✅
 Capsule.transitionID: ✅
 Capsule.transitionScope: ✅
 Capsule.verticalAlignment: ✅
-CheckBox.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-CheckBox.area: ✅
-CheckBox.dismissed: ✅
-CheckBox.dragEnded: ✓ dragAndDrop on CheckBox: the views' drag listeners' reports told by the driver, no drag started
-CheckBox.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-CheckBox.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-CheckBox.dragStarting: ✓ dragAndDrop on CheckBox: the views' drag listeners' reports told by the driver, no drag started
-CheckBox.dragText: ✓ dragAndDrop on CheckBox: the views' drag listeners' reports told by the driver, no drag started
-CheckBox.droppedFileTypes: ✓ dropFiles on CheckBox: the view's drag listener's report told the driver's documents, no drag started
-CheckBox.filesDropped: ✓ dropFiles on CheckBox: the view's drag listener's report told the driver's documents, no drag started
-CheckBox.gridColumn: ✅
-CheckBox.gridColumnSpan: ✅
-CheckBox.gridRow: ✅
-CheckBox.gridRowSpan: ✅
-CheckBox.heldChanged: ✅
-CheckBox.horizontalAlignment: ✅
-CheckBox.interaction: ✅
-CheckBox.isDraggable: ✓ dragAndDrop on CheckBox: the views' drag listeners' reports told by the driver, no drag started
-CheckBox.layoutBody: ✅
-CheckBox.layoutFrameChanged: ✅
-CheckBox.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
-CheckBox.longPressed: ✅
-CheckBox.margin: ✅
-CheckBox.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-CheckBox.panUpdated: ✅
-CheckBox.pinchUpdated: ✅
-CheckBox.pointerMoved: ✅
-CheckBox.pointerPressed: ✅
-CheckBox.pointerReleased: ✅
-CheckBox.presentationFrameChanged: ✅
-CheckBox.presentationSample: ✅
-CheckBox.rotationUpdated: ✅
-CheckBox.splitLength: ✅
-CheckBox.swipeDirections: ✅
-CheckBox.swipeThreshold: ✅
-CheckBox.swiped: ✅
-CheckBox.tapCount: ✅
-CheckBox.tapped: ✅
-CheckBox.textDropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-CheckBox.transition: ✅
-CheckBox.transitionID: ✅
-CheckBox.transitionScope: ✅
-CheckBox.verticalAlignment: ✅
 ColorPicker.allowsDrop: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.area: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.dismissed: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
@@ -1332,49 +1289,6 @@ Surface.transition: ✅
 Surface.transitionID: ✅
 Surface.transitionScope: ✅
 Surface.verticalAlignment: ✅
-Switch.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Switch.area: ✅
-Switch.dismissed: ✅
-Switch.dragEnded: ✓ dragAndDrop on Switch: the views' drag listeners' reports told by the driver, no drag started
-Switch.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Switch.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Switch.dragStarting: ✓ dragAndDrop on Switch: the views' drag listeners' reports told by the driver, no drag started
-Switch.dragText: ✓ dragAndDrop on Switch: the views' drag listeners' reports told by the driver, no drag started
-Switch.droppedFileTypes: ✓ dropFiles on Switch: the view's drag listener's report told the driver's documents, no drag started
-Switch.filesDropped: ✓ dropFiles on Switch: the view's drag listener's report told the driver's documents, no drag started
-Switch.gridColumn: ✅
-Switch.gridColumnSpan: ✅
-Switch.gridRow: ✅
-Switch.gridRowSpan: ✅
-Switch.heldChanged: ✅
-Switch.horizontalAlignment: ✅
-Switch.interaction: ✅
-Switch.isDraggable: ✓ dragAndDrop on Switch: the views' drag listeners' reports told by the driver, no drag started
-Switch.layoutBody: ✅
-Switch.layoutFrameChanged: ✅
-Switch.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
-Switch.longPressed: ✅
-Switch.margin: ✅
-Switch.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-Switch.panUpdated: ✅
-Switch.pinchUpdated: ✅
-Switch.pointerMoved: ✅
-Switch.pointerPressed: ✅
-Switch.pointerReleased: ✅
-Switch.presentationFrameChanged: ✅
-Switch.presentationSample: ✅
-Switch.rotationUpdated: ✅
-Switch.splitLength: ✅
-Switch.swipeDirections: ✅
-Switch.swipeThreshold: ✅
-Switch.swiped: ✅
-Switch.tapCount: ✅
-Switch.tapped: ✅
-Switch.textDropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
-Switch.transition: ✅
-Switch.transitionID: ✅
-Switch.transitionScope: ✅
-Switch.verticalAlignment: ✅
 Text.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Text.area: ✅
 Text.dismissed: ✅

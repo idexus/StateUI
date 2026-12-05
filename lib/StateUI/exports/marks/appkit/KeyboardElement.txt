@@ -1,8 +1,6 @@
-# revision 12.1
+# revision 13.1
 Button.keyPressed: ✅
 Button.keysTaken: ✅
-CheckBox.keyPressed: ✅
-CheckBox.keysTaken: ✅
 ColorPicker.keyPressed: ✅
 ColorPicker.keysTaken: ✅
 DatePicker.keyPressed: ✅
@@ -33,8 +31,6 @@ Stack.keyPressed: ✅
 Stack.keysTaken: ✅
 Stepper.keyPressed: ✅
 Stepper.keysTaken: ✅
-Switch.keyPressed: ✅
-Switch.keysTaken: ✅
 TextEditor.keyPressed: ✅
 TextEditor.keysTaken: ✅
 TextField.keyPressed: ✅

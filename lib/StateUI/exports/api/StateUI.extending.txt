@@ -150,23 +150,6 @@ swift.conformance ChannelValue: StateUI.CarriedValue
 swift.conformance ChannelValue: StateUI.LaneValue
 swift.conformance ChannelValue: Swift.Equatable
 swift.conformance ChannelValue: Swift.Sendable
-swift.conformance CheckBox: StateUI.AutomationElement
-swift.conformance CheckBox: StateUI.Element
-swift.conformance CheckBox: StateUI.ElementView
-swift.conformance CheckBox: StateUI.FocusElement
-swift.conformance CheckBox: StateUI.KeyboardElement
-swift.conformance CheckBox: StateUI.ModifiableElement
-swift.conformance CheckBox: StateUI.PropertyContainer
-swift.conformance CheckBox: StateUI.StyleTarget
-swift.conformance CheckBox: StateUI.TextColorElement
-swift.conformance CheckBox: StateUI.TextualElement
-swift.conformance CheckBox: StateUI.TintElement
-swift.conformance CheckBox: StateUI.ToggleElement
-swift.conformance CheckBox: StateUI.ViewProperties
-swift.conformance CheckBox: StateUI.VisualElement
-swift.conformance CheckBox: StateUI.VisualElementProperties
-swift.conformance CheckBoxContract: StateUI.Contract
-swift.conformance CheckBoxContract: StateUI.ElementContract
 swift.conformance ChosenFile: StateUI.HostRepresentable
 swift.conformance ClickElement: StateUI.PropertyContainer
 swift.conformance ClickElementContract: StateUI.Contract
@@ -1161,23 +1144,6 @@ swift.conformance Surface: StateUI.VisualElement
 swift.conformance Surface: StateUI.VisualElementProperties
 swift.conformance SurfaceContract: StateUI.Contract
 swift.conformance SurfaceContract: StateUI.ElementContract
-swift.conformance Switch: StateUI.AutomationElement
-swift.conformance Switch: StateUI.Element
-swift.conformance Switch: StateUI.ElementView
-swift.conformance Switch: StateUI.FocusElement
-swift.conformance Switch: StateUI.KeyboardElement
-swift.conformance Switch: StateUI.ModifiableElement
-swift.conformance Switch: StateUI.PropertyContainer
-swift.conformance Switch: StateUI.StyleTarget
-swift.conformance Switch: StateUI.TextColorElement
-swift.conformance Switch: StateUI.TextualElement
-swift.conformance Switch: StateUI.TintElement
-swift.conformance Switch: StateUI.ToggleElement
-swift.conformance Switch: StateUI.ViewProperties
-swift.conformance Switch: StateUI.VisualElement
-swift.conformance Switch: StateUI.VisualElementProperties
-swift.conformance SwitchContract: StateUI.Contract
-swift.conformance SwitchContract: StateUI.ElementContract
 swift.conformance TabView: StateUI.AutomationElement
 swift.conformance TabView: StateUI.BarElement
 swift.conformance TabView: StateUI.Element
@@ -1818,17 +1784,6 @@ swift.method Capsule.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(
 swift.method Capsule.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Capsule.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Capsule.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method CheckBox.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
-swift.method CheckBox.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method CheckBox.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method CheckBox.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method CheckBox.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method CheckBox.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method CheckBox.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method CheckBox.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
-swift.method CheckBox.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
-swift.method CheckBox.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method CheckBox.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method ColorPicker.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method ColorPicker.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method ColorPicker.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2250,17 +2205,6 @@ swift.method Surface.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(
 swift.method Surface.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Surface.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Surface.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
-swift.method Switch.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
-swift.method Switch.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method Switch.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method Switch.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
-swift.method Switch.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method Switch.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method Switch.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
-swift.method Switch.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
-swift.method Switch.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
-swift.method Switch.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
-swift.method Switch.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method TabView.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method TabView.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method TabView.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2421,8 +2365,6 @@ swift.property Canvas.nodes: @MainActor var nodes: [Node] { get }
 swift.property Capsule.node: @MainActor var node: Node
 swift.property Capsule.nodes: @MainActor var nodes: [Node] { get }
 swift.property CarriedValue.carried: var carried: CarriedForm { get }
-swift.property CheckBox.node: @MainActor var node: Node
-swift.property CheckBox.nodes: @MainActor var nodes: [Node] { get }
 swift.property ChosenFile.memberValue: var memberValue: MemberValue { get }
 swift.property ClockTime.carried: var carried: CarriedForm { get }
 swift.property ClockTime.memberValue: var memberValue: MemberValue { get }
@@ -2641,8 +2583,6 @@ swift.property SubmitLabel.carried: var carried: CarriedForm { get }
 swift.property SubmitLabel.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Surface.node: @MainActor var node: Node
 swift.property Surface.nodes: @MainActor var nodes: [Node] { get }
-swift.property Switch.node: @MainActor var node: Node
-swift.property Switch.nodes: @MainActor var nodes: [Node] { get }
 swift.property TabView.node: @MainActor var node: Node
 swift.property TabView.nodes: @MainActor var nodes: [Node] { get }
 swift.property Text.node: @MainActor var node: Node
@@ -3083,13 +3023,6 @@ swift.type.property CapsuleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property CapsuleContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property CarriedValue.lanes: static var lanes: Int { get }
 swift.type.property CarriedValue.moving: static var moving: MotionValues { get }
-swift.type.property CheckBox.nodeType: @MainActor static var nodeType: NodeType { get }
-swift.type.property CheckBoxContract.layer: static let layer: ElementLayer
-swift.type.property CheckBoxContract.layer: static var layer: ElementLayer { get }
-swift.type.property CheckBoxContract.members: static let members: [any ContractMember]
-swift.type.property CheckBoxContract.nodeType: static let nodeType: NodeType
-swift.type.property CheckBoxContract.tiers: static let tiers: [any Tier.Type]
-swift.type.property CheckBoxContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ClickElementContract.members: static let members: [any ContractMember]
 swift.type.property ClickElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ClockTime.laneKind: static var laneKind: LaneKind { get }
@@ -3530,13 +3463,6 @@ swift.type.property SurfaceContract.members: static let members: [any ContractMe
 swift.type.property SurfaceContract.nodeType: static let nodeType: NodeType
 swift.type.property SurfaceContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property SurfaceContract.tiers: static var tiers: [any Tier.Type] { get }
-swift.type.property Switch.nodeType: @MainActor static var nodeType: NodeType { get }
-swift.type.property SwitchContract.layer: static let layer: ElementLayer
-swift.type.property SwitchContract.layer: static var layer: ElementLayer { get }
-swift.type.property SwitchContract.members: static let members: [any ContractMember]
-swift.type.property SwitchContract.nodeType: static let nodeType: NodeType
-swift.type.property SwitchContract.tiers: static let tiers: [any Tier.Type]
-swift.type.property SwitchContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property TabViewContract.layer: static let layer: ElementLayer
 swift.type.property TabViewContract.layer: static var layer: ElementLayer { get }
 swift.type.property TabViewContract.members: static let members: [any ContractMember]

@@ -1,61 +1,57 @@
-# revision 38.1
+# revision 39.1
 Button.layoutFrame: ✅
 Button.translationY: ✓ read translationY of Button: the host's own transform, checked against the layer it composed itself
 Canvas.rotation: ✓ read rotation of Canvas: the host's own transform, checked against the layer it composed itself
 Capsule.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-CheckBox.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-ColorPicker.height: ✅
-ColorPicker.scale: ✓ read scale of ColorPicker: the host's own transform, checked against the layer it composed itself
-ColorPicker.width: ✅
-DatePicker.accessibilityPresence: ✅
-Ellipse.accessibilityRole: ✅
-Grid.pivotY: ✓ read pivotY of Grid: the host's own transform, checked against the layer it composed itself
-Image.accessibilityActionPerformed: ✅
-Image.accessibilityActions: ✅
-ItemsView.presentationFrame: ✅
-Line.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-Link.height: ✅
-Link.scale: ✓ read scale of Link: the host's own transform, checked against the layer it composed itself
-Link.width: ✅
-Map.accessibilityPresence: ✅
-MotionLayout.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-Path.ignoresInput: ✅
-Path.translationX: ✓ read translationX of Path: the host's own transform, checked against the layer it composed itself
-Picker.pivotY: ✓ read pivotY of Picker: the host's own transform, checked against the layer it composed itself
-Polygon.accessibilityAdjusted: ✅
-Polyline.zIndex: ✅
-ProgressBar.opacity: ✅
-ProgressBar.rotationY: ✓ read rotationY of ProgressBar: the host's own transform, checked against the layer it composed itself
-Rectangle.accessibilityPresence: ✅
-ScrollView.zIndex: ✅
-SearchField.isVisible: ✅
-SearchField.rotationX: ✓ read rotationX of SearchField: the host's own transform, checked against the layer it composed itself
-Separator.accessibilityRole: ✅
-Slider.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-Spacer.accessibilityLabel: ✅
+ColorPicker.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+DatePicker.height: ✅
+DatePicker.scale: ✓ read scale of DatePicker: the host's own transform, checked against the layer it composed itself
+DatePicker.width: ✅
+Ellipse.accessibilityPresence: ✅
+Grid.ignoresInput: ✅
+Grid.translationX: ✓ read translationX of Grid: the host's own transform, checked against the layer it composed itself
+Image.pivotX: ✓ read pivotX of Image: the host's own transform, checked against the layer it composed itself
+ItemsView.accessibilityActionPerformed: ✅
+ItemsView.accessibilityActions: ✅
+Line.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Link.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+Map.height: ✅
+Map.scale: ✓ read scale of Map: the host's own transform, checked against the layer it composed itself
+Map.width: ✅
+MotionLayout.isVisible: ✅
+MotionLayout.rotationX: ✓ read rotationX of MotionLayout: the host's own transform, checked against the layer it composed itself
+Path.accessibilityRole: ✅
+Picker.ignoresInput: ✅
+Picker.translationX: ✓ read translationX of Picker: the host's own transform, checked against the layer it composed itself
+Polygon.pivotY: ✓ read pivotY of Polygon: the host's own transform, checked against the layer it composed itself
+Polyline.accessibilityAdjusted: ✅
+ProgressBar.zIndex: ✅
+Rectangle.opacity: ✅
+Rectangle.rotationY: ✓ read rotationY of Rectangle: the host's own transform, checked against the layer it composed itself
+ScrollView.accessibilityAdjusted: ✅
+SearchField.presentationFrame: ✅
+Separator.accessibilityPresence: ✅
+Slider.isVisible: ✅
+Slider.rotationX: ✓ read rotationX of Slider: the host's own transform, checked against the layer it composed itself
+Spacer.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Spinner.accessibilityValue: ✅
-SplitView.accessibilityPresence: ✅
-SplitWorkspace.height: ✅
-SplitWorkspace.scale: ✓ read scale of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.width: ✅
-Stack.accessibilityRole: ✅
-Stepper.maximumHeight: ✅
-Stepper.maximumWidth: ✅
-Stepper.minimumHeight: ✅
-Stepper.minimumWidth: ✅
-Stepper.scaleX: ✓ read scaleX of Stepper: the host's own transform, checked against the layer it composed itself
-Surface.ignoresInput: ✅
-Surface.translationX: ✓ read translationX of Surface: the host's own transform, checked against the layer it composed itself
-Switch.layoutDirection: ✅
-Text.isVisible: ✅
-Text.rotationX: ✓ read rotationX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.rotation: ✓ read rotation of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-TimePicker.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-Toggle.accessibilityValue: ✅
-Toggle.layoutFrame: ✅
-Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
-WebView.maximumHeight: ✅
-WebView.maximumWidth: ✅
-WebView.scaleY: ✓ read scaleY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform, checked against the layer it composed itself
+SplitView.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+SplitWorkspace.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Stack.height: ✅
+Stack.scale: ✓ read scale of Stack: the host's own transform, checked against the layer it composed itself
+Stack.width: ✅
+Stepper.accessibilityLabel: ✅
+Surface.accessibilityRole: ✅
+Text.presentationFrame: ✅
+TextEditor.accessibilityValue: ✅
+TextField.layoutFrame: ✅
+TextField.translationY: ✓ read translationY of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.rotation: ✓ read rotation of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.layoutDirection: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityPresence: ✅
+ZStack.accessibilityHint: ✅

@@ -133,7 +133,7 @@ following it, a label - for no render at all. What it costs is measuring the
 label again on the frame the words change, which any changed caption costs.
 
 There is no driven `text` on the `TextualElement` tier, though the value form sits
-there. A Text's, a Button's, a CheckBox's and a Switch's text is `.out`, written by the
+there. A Text's, a Button's and a Toggle's text is `.out`, written by the
 host and reported by nobody. The text of a `TextField`, a `TextEditor` and a
 `SearchField` goes both ways: the user types into it, and the typed words land
 on the state whole as the host's own write. The two directions differ per

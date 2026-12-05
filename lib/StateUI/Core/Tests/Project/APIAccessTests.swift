@@ -77,11 +77,11 @@ final class APIAccessTests: XCTestCase {
                     static let members: [any ContractMember] = [saved]
                 }
                 """
-            let worn = "func worn(_ reports: ControlReports<SwitchContract>) {\n"
+            let worn = "func worn(_ reports: ControlReports<ToggleContract>) {\n"
                 + "reports.report(ToggleElementContract.isOn, true, as: ToggleElementContract.toggled)\n}"
             XCTAssertNil(try check(tier + "\n@MainActor " + worn), "a worn contract's event is reported")
 
-            let stray = "func stray(_ reports: ControlReports<SwitchContract>) {\n"
+            let stray = "func stray(_ reports: ControlReports<ToggleContract>) {\n"
                 + "reports.report(ToggleElementContract.isOn, true, as: NotesContract.saved)\n}"
             let refused = try check(tier + "\n@MainActor " + stray)
             XCTAssertNotNil(refused, "an application tier's event is reported by a control")

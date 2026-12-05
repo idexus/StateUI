@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// One state a control can be in, for the control type `Target`: after the
-/// dot are the states that control enters, so `Style<Switch>().controlState(.on)`
+/// dot are the states that control enters, so `Style<Toggle>().controlState(.on)`
 /// compiles and `Style<Button>().controlState(.on)` does not.
 public struct ControlState<Target>: Equatable, Sendable {
     /// The state's name.
@@ -91,24 +91,6 @@ extension ControlState where Target: FocusElement {
 
 /// A toggle says which way it is, in every form.
 extension ControlState where Target == Toggle {
-    /// While `isOn` is true.
-    public static var on: Self { Self(ControlStateName.on) }
-
-    /// While `isOn` is false.
-    public static var off: Self { Self(ControlStateName.off) }
-}
-
-/// A Switch says which way it is.
-extension ControlState where Target == Switch {
-    /// While `isOn` is true.
-    public static var on: Self { Self(ControlStateName.on) }
-
-    /// While `isOn` is false.
-    public static var off: Self { Self(ControlStateName.off) }
-}
-
-/// A CheckBox says which way it is - the Switch's words for it.
-extension ControlState where Target == CheckBox {
     /// While `isOn` is true.
     public static var on: Self { Self(ControlStateName.on) }
 

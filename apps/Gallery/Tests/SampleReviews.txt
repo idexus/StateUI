@@ -22,7 +22,6 @@ ButtonRoleSample.swift 39cc1c659f6c2260
 ButtonSample.swift 336cbcf6e0a545c7
 CanvasSample.swift b31634f0ee2057b2
 ChangingDeckSample.swift 3a4793ebc31f39cb
-CheckBoxSample.swift bdab40b544c2ddf2
 ClipboardSample.swift a210a3c26540a05e
 ColorPickerSample.swift e4dfd0184c4251ec
 CommonBoardSample.swift 2c4a53adb2528874
@@ -137,7 +136,6 @@ StudioDomainSample.swift 406eac3137a6bcdb
 StyleSample.swift abba26b7593463d1
 SurfaceSample.swift 8539cc2620abebae
 SwipeSample.swift a47e2a0994f2b8f9
-SwitchSample.swift b242ebabc9ef4137
 TabsSample.swift 7a2cc3976dbcaca7
 TapSample.swift ecedf1892e5dde5c
 TaskSleepSample.swift 3c00920154133b8b
@@ -148,7 +146,7 @@ TextSample.swift 84780d2ad296c2c5
 TextSpanSample.swift 656d0a481168bdd0
 TickerSample.swift ecca16670e47a404
 TimePickerSample.swift d379ec1a41803822
-ToggleSample.swift 64174d1d021f4adc
+ToggleSample.swift 99d41915b830ce84
 ToolbarLayersSample.swift 7e0688720fe6bcd5
 ToolbarSample.swift ab42cf089f1c9cc2
 TooltipSample.swift 302fa5aee36945dd

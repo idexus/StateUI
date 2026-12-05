@@ -154,9 +154,10 @@ scale 1, set on iOS alone, where the user's fingers still zoom the page.
 
 ## Toggles
 
-A Switch is the browser's checkbox with the role of a switch, drawn as one -
-a track and a knob, the accent color while it is on, the application's tint
-in its place where it gives one - and a CheckBox the checkbox as it is. Each
+A toggle as a switch is the browser's checkbox with the role of a switch,
+drawn as one - a track and a knob, the accent color while it is on, the
+application's tint in its place where it gives one - and as a check box, its
+own form unsaid, the checkbox as it is. Each
 says when the user turns it (`change`), and the tree turns it through its
 `checked`. Each stands at its own size in the middle of a `<label>` that takes
 the view's frame: the browser draws a checkbox over its whole box, so a frame

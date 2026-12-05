@@ -106,7 +106,7 @@ a host writes by hand and what its runtime registers - and by the case:
                                    that word stands
   SidebarView: waits on <member>     ⏸: realized, its case stopped by a member
                                    the host does not realize yet
-  Switch.toggled: ❌ <failure>      a case proving it failed, its first failure
+  Toggle.toggled: ❌ <failure>      a case proving it failed, its first failure
   Text.lineBreak: ◐ <why>         one case proved it, another could not run or read
 ```
 
@@ -181,8 +181,10 @@ other form the member is realized in part, missing what the form's record
 says - joined to what a record written for every form already says is
 missing - and the ☑️ its case proves there outweighs the –, so the
 element's cell is ☑️ and names the form. A verdict is the element's:
-the form is cut off before the register is asked, and never reaches a
-verdict's line.
+the form is cut off before the register is asked, and a verdict's subject
+never names it. A driver's own road taken in one form alone - UIKit reads
+its check box's state from its own flag - says the form in its reason,
+`read isOn of Toggle(checkbox)`; a road every form shares says the element.
 
 A host checks its own register in its suite (`HostRegister.problems`): a
 record naming a member its owner does not wear, one written twice, a partial

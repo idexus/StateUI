@@ -423,14 +423,14 @@ final class HostEnvironmentTests: XCTestCase {
     /// honored in part: the device answers as it did before the register came.
     func testTheDeviceHonorsATierMemberSomeElementsRealize() {
         HostBoundary.setRealization(HostRealization(
-            elements: ["Slider", "Switch"],
+            elements: ["Slider", "Toggle"],
             members: [HostRealizedMember(element: "Slider", owner: "TintElement", member: "tint")]))
         let device = Device()
         XCTAssertTrue(device.honors(TintElementContract.tint), "before the register")
 
         HostBoundary.setRegister(HostRegister(records: [
             .complete(TintElementContract.tint, on: SliderContract.self),
-            .notPlanned(TintElementContract.tint, on: SwitchContract.self, reason: "no tint"),
+            .notPlanned(TintElementContract.tint, on: ToggleContract.self, reason: "no tint"),
         ]))
         defer {
             HostBoundary.setRegister(nil)

@@ -19,7 +19,7 @@ final class ControlIsolationTests: XCTestCase {
             }
             """,
             """
-            func callback(_ reports: ControlReports<SwitchContract>) {
+            func callback(_ reports: ControlReports<ToggleContract>) {
                 reports.report(ToggleElementContract.isOn, true, as: ToggleElementContract.toggled)
             }
             """,

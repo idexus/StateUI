@@ -19,7 +19,6 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testCapsule() { conform(CapsuleFamily.self) }
     @MainActor func testSurface() { conform(SurfaceFamily.self) }
     @MainActor func testMotionLayout() { conform(MotionLayoutFamily.self) }
-    @MainActor func testCheckBox() { conform(CheckBoxFamily.self) }
     @MainActor func testColorPicker() { conform(ColorPickerFamily.self) }
     @MainActor func testSpacer() { conform(SpacerFamily.self) }
     @MainActor func testDatePicker() { conform(DatePickerFamily.self) }
@@ -44,7 +43,6 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testSearchField() { conform(SearchFieldFamily.self) }
     @MainActor func testSlider() { conform(SliderFamily.self) }
     @MainActor func testStepper() { conform(StepperFamily.self) }
-    @MainActor func testSwitch() { conform(SwitchFamily.self) }
     @MainActor func testToggle() { conform(ToggleFamily.self) }
     @MainActor func testTextEditor() { conform(TextEditorFamily.self) }
     @MainActor func testTextField() { conform(TextFieldFamily.self) }

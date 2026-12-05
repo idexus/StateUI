@@ -48,7 +48,7 @@ extension UIKitDriver {
         default: break
         }
         switch ability {
-        case "read isOn of CheckBox":
+        case "read isOn of Toggle(checkbox)":
             return "the host's own flag, not the button's state"
         case "read selectedIndex of Picker": return "the selection the host keeps, not the menu's"
         case "read options of Picker": return "the options the host wrote, not the menu's"

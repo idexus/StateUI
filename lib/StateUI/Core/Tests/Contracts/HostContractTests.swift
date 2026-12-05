@@ -33,7 +33,7 @@ final class HostContractTests: XCTestCase {
         ] {
             XCTAssertEqual(Self.layer(of: type), .stateUI)
         }
-        XCTAssertEqual(Self.layer(of: .checkBox), .adaptive, "a toolkit's own box where it has one")
+        XCTAssertEqual(Self.layer(of: .toggle), .adaptive, "a toolkit's own control for each form where it has one")
 
         for property in [
             PropertyKey.columns, .gridColumn, .gridColumnSpan, .gridRow,

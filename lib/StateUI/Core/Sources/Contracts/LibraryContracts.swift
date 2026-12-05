@@ -63,7 +63,7 @@
     /// Every element: one contract per node type the library declares.
     public static let elements: [any ElementContract.Type] = [
         SpinnerContract.self, AnchorContract.self, ApplicationContract.self, BottomViewContract.self,
-        ButtonContract.self, ButtonMenuContract.self, CanvasContract.self, CapsuleContract.self, CheckBoxContract.self,
+        ButtonContract.self, ButtonMenuContract.self, CanvasContract.self, CapsuleContract.self,
         ColorPickerContract.self, ContextMenuContract.self, DatePickerContract.self,
         EllipseContract.self, SurfaceContract.self, GridContract.self, ImageContract.self,
         ItemsViewContract.self,
@@ -76,7 +76,7 @@
         ProgressBarContract.self,
         RectangleContract.self, SceneContract.self, ScrollViewContract.self,
         SearchFieldContract.self, SliderContract.self, SpacerContract.self, TextSpanContract.self,
-        TextSpansContract.self, SidebarViewContract.self, StepperContract.self, SwitchContract.self, ToggleContract.self,
+        TextSpansContract.self, SidebarViewContract.self, StepperContract.self, ToggleContract.self,
         TabViewContract.self, TextEditorContract.self, TextFieldContract.self, TimePickerContract.self,
         TitleViewContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self, ToolbarLabelContract.self,
         ToolbarToggleContract.self,

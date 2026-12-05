@@ -94,7 +94,6 @@ enum AppKitRealization {
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: SpinnerContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: ButtonContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: LinkContract.self, reason: Self.ownSteps),
-        .notPlanned(VisualElementContract.accessibilityAdjusted, on: CheckBoxContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: ColorPickerContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: DatePickerContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: SeparatorContract.self, reason: Self.ownSteps),
@@ -109,7 +108,6 @@ enum AppKitRealization {
         .notPlanned(BorderElementContract.lineWidth, on: SearchFieldContract.self, reason: Self.searchFieldsOwnFrame),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: SliderContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: StepperContract.self, reason: Self.ownSteps),
-        .notPlanned(VisualElementContract.accessibilityAdjusted, on: SwitchContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: ToggleContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: TextEditorContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: TextFieldContract.self, reason: Self.ownSteps),
@@ -304,7 +302,6 @@ enum AppKitRealization {
         .complete(MotionLayoutContract.settled),
         .notPlanned(TintElementContract.tint, on: SpinnerContract.self, reason: accentColored),
         .notPlanned(TintElementContract.tint, on: ProgressBarContract.self, reason: accentColored),
-        .notPlanned(TintElementContract.tint, on: SwitchContract.self, reason: accentColored),
         .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
                     reason: "AppKit draws the switch in the accent color the user chooses; the check box takes a tint."),
         .notPlanned(ButtonContract.iconSpacing,
@@ -312,7 +309,7 @@ enum AppKitRealization {
     ] + dayPickers + HostRecord.motionLayout + HostRecord.layoutBodies
         + HostRecord.barItemLook(notPlanned: "The Mac's toolbar draws its items in the Mac's own look.")
 
-    /// Why a progress indicator and a switch take no color of their own.
+    /// Why a spinner and a progress bar take no color of their own.
     private static let accentColored = "AppKit draws it in the accent color the user chooses: it takes none of its own."
 
     /// What a day's and a time's picker holds none of.

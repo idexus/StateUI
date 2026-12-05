@@ -1,12 +1,10 @@
-# revision 8.1
+# revision 9.1
 Button.pointerEntered: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerExited: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Canvas.pointerEntered: ✓ hover on Canvas: the view's listening handed the recognizer's states, no touch sent
 Canvas.pointerExited: ✓ hover on Canvas: the view's listening handed the recognizer's states, no touch sent
 Capsule.pointerEntered: ✓ hover on Capsule: the view's listening handed the recognizer's states, no touch sent
 Capsule.pointerExited: ✓ hover on Capsule: the view's listening handed the recognizer's states, no touch sent
-CheckBox.pointerEntered: ✓ hover on CheckBox: the view's listening handed the recognizer's states, no touch sent
-CheckBox.pointerExited: ✓ hover on CheckBox: the view's listening handed the recognizer's states, no touch sent
 ColorPicker.pointerEntered: ✓ hover on ColorPicker: the view's listening handed the recognizer's states, no touch sent
 ColorPicker.pointerExited: ✓ hover on ColorPicker: the view's listening handed the recognizer's states, no touch sent
 DatePicker.pointerEntered: ✓ hover on DatePicker: the view's listening handed the recognizer's states, no touch sent
@@ -61,8 +59,6 @@ Stepper.pointerEntered: ✓ hover on Stepper: the view's listening handed the re
 Stepper.pointerExited: ✓ hover on Stepper: the view's listening handed the recognizer's states, no touch sent
 Surface.pointerEntered: ✓ hover on Surface: the view's listening handed the recognizer's states, no touch sent
 Surface.pointerExited: ✓ hover on Surface: the view's listening handed the recognizer's states, no touch sent
-Switch.pointerEntered: ✓ hover on Switch: the view's listening handed the recognizer's states, no touch sent
-Switch.pointerExited: ✓ hover on Switch: the view's listening handed the recognizer's states, no touch sent
 Text.pointerEntered: ✓ hover on Text: the view's listening handed the recognizer's states, no touch sent
 Text.pointerExited: ✓ hover on Text: the view's listening handed the recognizer's states, no touch sent
 TextEditor.pointerEntered: ✓ hover on TextEditor: the view's listening handed the recognizer's states, no touch sent

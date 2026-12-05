@@ -1,8 +1,6 @@
-# revision 4.1
-CheckBox.tint: ✅
+# revision 5.1
 Picker.tint: ✅
 ProgressBar.tint: ✅
 Slider.tint: ✅
 Spinner.tint: ✅
-Switch.tint: not realized
 Toggle.tint: ☑️ The switch takes no tint yet; the check box takes one.

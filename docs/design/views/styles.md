@@ -130,7 +130,7 @@ build of the body that holds it.
 
 `ControlState<Target>` carries its control type as a phantom, which makes the
 list after the dot the states that control actually enters:
-`Style<Switch>().controlState(.on)` compiles and
+`Style<Toggle>().controlState(.on)` compiles and
 `Style<Button>().controlState(.on)` does not, because nothing moves a Button
 into On, and a state nothing enters is a style that silently does nothing.
 For the same reason there is no state by a name of the author's own.

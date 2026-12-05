@@ -1,8 +1,6 @@
-# revision 12.1
+# revision 13.1
 Button.keyPressed: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
 Button.keysTaken: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
-CheckBox.keyPressed: ✓ pressKeys on CheckBox: the key event no view took handed to the host as the application's activity hands it
-CheckBox.keysTaken: ✓ pressKeys on CheckBox: the key event no view took handed to the host as the application's activity hands it
 ColorPicker.keyPressed: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.keysTaken: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 DatePicker.keyPressed: ✓ pressKeys on DatePicker: the key event no view took handed to the host as the application's activity hands it
@@ -33,8 +31,6 @@ Stack.keyPressed: ✅
 Stack.keysTaken: ✓ pressKeys on Stack: the key event no view took handed to the host as the application's activity hands it
 Stepper.keyPressed: ✓ pressKeys on Stepper: the key event no view took handed to the host as the application's activity hands it
 Stepper.keysTaken: ✓ pressKeys on Stepper: the key event no view took handed to the host as the application's activity hands it
-Switch.keyPressed: ✓ pressKeys on Switch: the key event no view took handed to the host as the application's activity hands it
-Switch.keysTaken: ✓ pressKeys on Switch: the key event no view took handed to the host as the application's activity hands it
 TextEditor.keyPressed: ✓ pressKeys on TextEditor: the key event no view took handed to the host as the application's activity hands it
 TextEditor.keysTaken: ✓ pressKeys on TextEditor: the key event no view took handed to the host as the application's activity hands it
 TextField.keyPressed: ✓ pressKeys on TextField: the key event no view took handed to the host as the application's activity hands it

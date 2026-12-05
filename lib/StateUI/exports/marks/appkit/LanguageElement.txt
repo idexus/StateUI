@@ -1,8 +1,7 @@
-# revision 6.1
+# revision 7.1
 Button.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Canvas.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Capsule.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
-CheckBox.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 ColorPicker.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 DatePicker.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Ellipse.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
@@ -30,7 +29,6 @@ SplitWorkspace.language: – AppKit gives a view no language of its own: VoiceOv
 Stack.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Stepper.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Surface.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
-Switch.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Text.language: ☑️ A text's words carry it for VoiceOver; AppKit gives no other view a language of its own.
 TextEditor.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 TextField.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.

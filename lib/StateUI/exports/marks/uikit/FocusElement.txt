@@ -1,10 +1,7 @@
-# revision 12.1
+# revision 13.1
 Button.focus: – Button takes no keyboard focus here: it refuses it, and nothing is heard
 Button.isFocusedChanged: – Button takes no keyboard focus here: it refuses it, and nothing is heard
 Button.unfocus: – Button takes no keyboard focus here: it refuses it, and nothing is heard
-CheckBox.focus: – CheckBox takes no keyboard focus here: it refuses it, and nothing is heard
-CheckBox.isFocusedChanged: – CheckBox takes no keyboard focus here: it refuses it, and nothing is heard
-CheckBox.unfocus: – CheckBox takes no keyboard focus here: it refuses it, and nothing is heard
 ColorPicker.focus: – ColorPicker takes no keyboard focus here: it refuses it, and nothing is heard
 ColorPicker.isFocusedChanged: – ColorPicker takes no keyboard focus here: it refuses it, and nothing is heard
 ColorPicker.unfocus: – ColorPicker takes no keyboard focus here: it refuses it, and nothing is heard
@@ -35,9 +32,6 @@ SplitDivider.unfocus: ✅
 Stepper.focus: – Stepper takes no keyboard focus here: it refuses it, and nothing is heard
 Stepper.isFocusedChanged: – Stepper takes no keyboard focus here: it refuses it, and nothing is heard
 Stepper.unfocus: – Stepper takes no keyboard focus here: it refuses it, and nothing is heard
-Switch.focus: – Switch takes no keyboard focus here: it refuses it, and nothing is heard
-Switch.isFocusedChanged: – Switch takes no keyboard focus here: it refuses it, and nothing is heard
-Switch.unfocus: – Switch takes no keyboard focus here: it refuses it, and nothing is heard
 TextEditor.focus: ✅
 TextEditor.isFocusedChanged: ✅
 TextEditor.unfocus: ✅

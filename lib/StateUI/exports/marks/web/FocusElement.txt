@@ -1,10 +1,7 @@
-# revision 12.1
+# revision 13.1
 Button.focus: ✅
 Button.isFocusedChanged: ✅
 Button.unfocus: ✅
-CheckBox.focus: ✅
-CheckBox.isFocusedChanged: ✅
-CheckBox.unfocus: ✅
 ColorPicker.focus: ✅
 ColorPicker.isFocusedChanged: ✅
 ColorPicker.unfocus: ✅
@@ -35,9 +32,6 @@ SplitDivider.unfocus: ✅
 Stepper.focus: ✅
 Stepper.isFocusedChanged: ✅
 Stepper.unfocus: ✅
-Switch.focus: ✅
-Switch.isFocusedChanged: ✅
-Switch.unfocus: ✅
 TextEditor.focus: ✅
 TextEditor.isFocusedChanged: ✅
 TextEditor.unfocus: ✅
