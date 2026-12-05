@@ -94,7 +94,7 @@
         case "BottomView" where member == nil || member == BottomViewContract.scrollEdge.name:
             return AnyView(words.bottomView(scrollEdge: says(ScrollEdgeTreatment.self) ?? .automatic) { Text("Bar") })
         case "MapMarker" where member == nil || member == MapMarkerContract.kind.name:
-            let marker = MapMarker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home")
+            let marker = MapMarker("Home", at: MapLocation(latitude: 52.23, longitude: 21.02))
             let map = Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                 radiusMeters: 5_000))
                 .markers { says(MapMarkerKind.self).map { marker.kind($0) } ?? marker }.height(300)

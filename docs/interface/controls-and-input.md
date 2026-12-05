@@ -816,8 +816,7 @@ or on a marker's details:
 Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
     .kind(.hybrid)
     .markers {
-        MapMarker(at: MapLocation(latitude: 50.0540, longitude: 19.9354))
-            .title("Wawel Castle")
+        MapMarker("Wawel Castle", at: MapLocation(latitude: 50.0540, longitude: 19.9354))
             .subtitle("Wawel 5")
             .kind(.place)
             .onSelected { said = "the castle" }

@@ -1838,6 +1838,7 @@ swift.init Localization.init(_:language:formatLocale:timeZone:): @MainActor init
 swift.init Map.init(): @MainActor init()
 swift.init Map.init(region:): @MainActor init(region: MapRegion)
 swift.init MapLocation.init(latitude:longitude:): init(latitude: Double, longitude: Double)
+swift.init MapMarker.init(_:at:): @MainActor init(_ text: String, at location: MapLocation)
 swift.init MapMarker.init(at:): @MainActor init(at location: MapLocation)
 swift.init MapRegion.init(center:radiusMeters:): init(center: MapLocation, radiusMeters: Double)
 swift.init Material.init(light:dark:): init(light: Material?, dark: Material?)
@@ -5948,7 +5949,6 @@ swift.method MapMarker.onSelected(_:): @MainActor func onSelected(_ handler: @es
 swift.method MapMarker.onSelected(gate:_:): @MainActor func onSelected(gate: Gate, _ handler: @escaping EventHandler) -> MapMarker
 swift.method MapMarker.onSelected(policy:_:): @MainActor func onSelected(policy: GatePolicy, _ handler: @escaping EventHandler) -> MapMarker
 swift.method MapMarker.subtitle(_:): @MainActor func subtitle(_ value: String) -> MapMarker
-swift.method MapMarker.title(_:): @MainActor func title(_ value: String) -> MapMarker
 swift.method MapProperties.isScrollEnabled(_:): @MainActor func isScrollEnabled(_ value: Bool) -> Self.Modified
 swift.method MapProperties.isZoomEnabled(_:): @MainActor func isZoomEnabled(_ value: Bool) -> Self.Modified
 swift.method MapProperties.kind(_:): @MainActor func kind(_ value: MapKind) -> Self.Modified

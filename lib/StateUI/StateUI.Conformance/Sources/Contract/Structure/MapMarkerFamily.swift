@@ -20,8 +20,8 @@
                     VStack {
                         Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                             radiusMeters: 5_000)).markers {
-                            MapMarker(at: MapLocation(latitude: 52.23,
-                                longitude: 21.02)).title("Home").subtitle("Nowy Świat 1").kind(.place)
+                            MapMarker("Home", at: MapLocation(latitude: 52.23,
+                                longitude: 21.02)).subtitle("Nowy Świat 1").kind(.place)
                         }.height(300)
                     }
                 }
@@ -41,7 +41,7 @@
                     VStack {
                         Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                             radiusMeters: 5_000)).markers {
-                            MapMarker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home")
+                            MapMarker("Home", at: MapLocation(latitude: 52.23, longitude: 21.02))
                                 .onSelected { heard.values.append("pin") }
                                 .onDetailsClicked { heard.values.append("details") }
                         }.height(300)

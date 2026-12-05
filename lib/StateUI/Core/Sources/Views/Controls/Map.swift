@@ -39,8 +39,7 @@ extension MapProperties {
 ///
 ///     Map()
 ///         .markers {
-///             MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
-///                 .title("Royal Castle")
+///             MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
 ///                 .subtitle("Plac Zamkowy 4")
 ///                 .onSelected { selected = "castle" }
 ///         }
@@ -118,23 +117,32 @@ public struct Map: ElementView, MapProperties {
 
 /// A marker on the map, where it stands.
 ///
-///     MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
-///         .title("Royal Castle")
+///     MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
 ///         .subtitle("Plac Zamkowy 4")
 ///
-/// Tapping the marker shows its title and subtitle in the platform's own
+/// Tapping the marker shows its words and subtitle in the platform's own
 /// callout; `.onSelected` is the tap on the marker, `.onDetailsClicked`
 /// the tap on that callout - its details.
 public struct MapMarker: Element {
     /// The node this marker describes.
     public var node: Node
 
-    /// A marker standing at `location`.
+    /// A marker standing at `location`, a pin with no words.
     ///
     /// - Parameter location: where it stands.
     public init(at location: MapLocation) {
         node = Node(contract: MapMarkerContract.self)
         node.write(MapMarkerContract.location, location)
+    }
+
+    /// A marker named `text` standing at `location`: its words are the callout's first line, in bold.
+    ///
+    /// - Parameters:
+    ///   - text: what the marker is called.
+    ///   - location: where it stands.
+    public init(_ text: String, at location: MapLocation) {
+        self.init(at: location)
+        node.write(MapMarkerContract.title, text)
     }
 
     /// Who this marker is among the map's others, so a marker put before it
@@ -149,14 +157,7 @@ public struct MapMarker: Element {
         return copy
     }
 
-    /// The callout's first line, in bold.
-    public func title(_ value: String) -> Self {
-        var copy = self
-        copy.node.write(MapMarkerContract.title, value)
-        return copy
-    }
-
-    /// The line under the title in the callout.
+    /// The line under the marker's words in the callout.
     public func subtitle(_ value: String) -> Self {
         var copy = self
         copy.node.write(MapMarkerContract.subtitle, value)

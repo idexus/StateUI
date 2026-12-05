@@ -97,9 +97,8 @@ struct MapSample: SampleContent, ExampleContent {
                     // Each place its own marker by its name, so a place put
                     // before the others leaves them themselves.
                     Self.places.map { place in
-                        MapMarker(at: MapLocation(latitude: place.latitude, longitude: place.longitude))
+                        MapMarker(place.name, at: MapLocation(latitude: place.latitude, longitude: place.longitude))
                             .id(place.name)
-                            .title(place.name)
                             .subtitle(place.address)
                             // What the marker stands for, which is what decides
                             // the icon the platform draws for it.

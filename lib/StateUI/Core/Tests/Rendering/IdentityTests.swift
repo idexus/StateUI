@@ -172,8 +172,8 @@ final class IdentityTests: XCTestCase {
     func testAMarkerKeepsItsElementByItsId() {
         let renders = Renders()
         func map(_ names: [String]) -> Node {
-            Map().markers { names.map { MapMarker(at: MapLocation(latitude: 52,
-                longitude: 21)).title($0).id($0) } }.node
+            Map().markers { names.map { MapMarker($0, at: MapLocation(latitude: 52,
+                longitude: 21)).id($0) } }.node
         }
 
         let first = renders.render(map(["A", "B"])).children.map(\.id)

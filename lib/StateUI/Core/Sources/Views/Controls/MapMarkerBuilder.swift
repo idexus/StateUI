@@ -4,9 +4,9 @@
 /// Collects the markers of a map written as consecutive statements.
 ///
 ///     Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01), radiusMeters: 2_000)).markers {
-///         MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155)).title("Royal Castle")
+///         MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
 ///
-///         places.map { MapMarker(at: $0.location).title($0.name) }
+///         places.map { MapMarker($0.name, at: $0.location) }
 ///     }
 ///
 /// An `if`, an `if/else` and an array of markers work in one, and a plain `for`

@@ -8,8 +8,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 ### Breaking changes
 
 - **What an element cannot be without stands in its initializer.** A `ToolbarGroup` is made of its items,
-  `ToolbarGroup { Button("Bold"); Button("Italic") }`: `ToolbarGroup()` is gone.
-  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+  `ToolbarGroup { Button("Bold"); Button("Italic") }`: `ToolbarGroup()` is gone. A map's marker is given its words
+  where it is made, `MapMarker("Royal Castle", at: location)`, where it was `MapMarker(at: location).title("Royal
+  Castle")`; `MapMarker(at:)` is a pin with no words, and `.subtitle` stays.
+  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars) ·
+  [Maps](docs/interface/controls-and-input.md#maps)
 
 - **An action on a bar is a `Button`.** `ToolbarButton("Save").onClicked { save() }` is `Button("Save").onClicked {
   save() }` written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its

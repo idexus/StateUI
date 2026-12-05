@@ -81,7 +81,7 @@ LoadingItemsSample.swift 30ed6c1e2aa4a205
 LocalizationSample.swift f37e1db407c7fda9
 LongPressSample.swift 1736a6ebe132c0ce
 MainQueueSample.swift 142b7947497fae78
-MapSample.swift be1c9c083f8f1133
+MapSample.swift d8da78e8dafeedb2
 MaterialsSample.swift d05bdaacd2d8367f
 MenuBarSample.swift c8433b5f7abc2535
 ModalSample.swift cb0332366f028c08

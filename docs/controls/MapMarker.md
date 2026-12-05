@@ -9,8 +9,7 @@ A marker on the map.
 
 Map(region: MapRegion(center: MapLocation(latitude: 52.2479, longitude: 21.0155), radiusMeters: 1500))
     .markers {
-        MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
-            .title("Royal Castle")
+        MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
             .subtitle("Plac Zamkowy 4")
             .onSelected { selected = "castle" }
     }

@@ -240,6 +240,10 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = VStack { Toggle("Ruler", isOn: true).placement(at: .end) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Toggle("Ruler", isOn: true).placement(at: .end) }"#),
         Road(
+            name: "a marker's words given beside its initializer",
+            closed: #"_ = MapMarker(at: MapLocation(latitude: 52, longitude: 21)).title("Castle")"#,
+            open: #"_ = MapMarker("Castle", at: MapLocation(latitude: 52, longitude: 21)).subtitle("Plac Zamkowy")"#),
+        Road(
             name: "a bar's group made with no items",
             closed: #"_ = ToolbarGroup()"#,
             open: #"_ = ToolbarGroup { Button("Bold") }"#),

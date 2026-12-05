@@ -432,15 +432,13 @@ final class ControlTests: XCTestCase {
                     .showsTraffic(false)
                     .showsUserLocation(false)
                     .markers {
-                        MapMarker(at: MapLocation(latitude: 52.2479, longitude: 21.0155))
-                            .title("Royal Castle")
+                        MapMarker("Royal Castle", at: MapLocation(latitude: 52.2479, longitude: 21.0155))
                             .subtitle("Plac Zamkowy 4")
                             .kind(.place)
                             .onSelected {}
                             .onDetailsClicked {}
 
-                        MapMarker(at: MapLocation(latitude: 52.2151, longitude: 21.0355))
-                            .title("Lazienki Park")
+                        MapMarker("Lazienki Park", at: MapLocation(latitude: 52.2151, longitude: 21.0355))
                     }
                     .onLocationTapped { _ in }),
 
@@ -1343,8 +1341,7 @@ final class ControlTests: XCTestCase {
 
         seen = []
         let pin = renders.render(
-            MapMarker(at: MapLocation(latitude: 52.23, longitude: 21.01))
-                .title("Office")
+            MapMarker("Office", at: MapLocation(latitude: 52.23, longitude: 21.01))
                 .onSelected { seen.append("first") }
                 .onSelected { seen.append("second") }
                 .node)

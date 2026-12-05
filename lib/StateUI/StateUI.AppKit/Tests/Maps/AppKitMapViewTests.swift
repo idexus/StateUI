@@ -68,7 +68,7 @@ final class AppKitMapViewTests: XCTestCase {
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
         let host = AppKitRuntime.running {
             Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01), radiusMeters: 5_000))
-                .markers { MapMarker(at: MapLocation(latitude: 52.23, longitude: 21.02)).title("Home") }
+                .markers { MapMarker("Home", at: MapLocation(latitude: 52.23, longitude: 21.02)) }
         }
         defer { host.finish() }
 
