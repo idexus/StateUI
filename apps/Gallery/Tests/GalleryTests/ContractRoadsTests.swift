@@ -248,6 +248,10 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Menu("Sort") { Button("By name") }.menu { Button("By date") }"#,
             open: #"_ = Menu("Sort") { Button("By name"); Button("By date") }"#),
         Road(
+            name: "a menu's picture given beside its initializer",
+            closed: #"_ = Menu("Move") { Button("Up") }.icon(.platform(.more))"#,
+            open: #"_ = Menu("Move", icon: .platform(.more)) { Button("Up") }"#),
+        Road(
             name: "a menu given a button's role",
             closed: #"_ = Menu("Sort") { Button("By name") }.role(.destructive)"#,
             open: #"_ = Menu("Sort") { Button("Delete").role(.destructive) }"#),

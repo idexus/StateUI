@@ -66,12 +66,43 @@ extension Menu {
     }
 }
 
+extension Menu {
+    /// What `menu`, written on a bar, is there - the bar's button opening it, made as a button's own is - said of the
+    /// menu where something written on it was left out or keeps it off.
+    @MainActor
+    static func barItem(_ menu: Menu) -> Projection {
+        let made = Button.entry(of: menu.node, on: Node(contract: ToolbarButtonContract.self))
+        if made.wordless {
+            complain(wordlessOnABar)
+        } else if !made.refusing.isEmpty {
+            complain(refusedOnABar(made.refusing))
+        } else if !made.leftOut.isEmpty {
+            complain(leftOutOfABar(made.leftOut))
+        }
+        return made
+    }
+
+    /// What is said of a menu on a bar written with what a bar does not show: `names`, left out.
+    static func leftOutOfABar(_ names: [String]) -> String {
+        "A Menu on a bar is its words, its picture, its look there and its entries: \(names.joined(separator: ", ")) "
+            + "written on it \(names.count == 1 ? "was" : "were") left out"
+    }
+
+    /// What is said of a menu on a bar with neither words nor a picture, which keeps it off.
+    static let wordlessOnABar = "A Menu on a bar is its words or its picture: with neither it stands on no bar"
+
+    /// What is said of a menu on a bar written with what no bar honors: `names`, which keep it off.
+    static func refusedOnABar(_ names: [String]) -> String {
+        "A Menu on a bar opens its entries there: written with \(names.joined(separator: ", ")), it stands on no bar"
+    }
+}
+
 extension ToolbarButton {
     /// The button a `Menu` written on a bar is: its words, its picture, who it is, the look a bar's item wears and its
     /// menu, which its click opens.
     @MainActor
     init(projecting menu: Menu) {
-        let item = Button.barItem(of: menu.node)
+        let item = Menu.barItem(menu)
         self.init()
         node = item.made
         refused = item.refused

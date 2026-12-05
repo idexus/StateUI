@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Synchronization
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -77,6 +78,18 @@ final class MenuAsAViewTests: XCTestCase {
         XCTAssertEqual(bar { ToolbarBuilder.buildExpression(ToolbarGroup { Menu("Sort") { Button("By name") } }) },
                        bar { ToolbarBuilder.buildExpression(ToolbarGroup { ToolbarButton("Sort").menu {
                            Button("By name") } }) })
+    }
+
+    /// What a bar does not show of a menu is said of the menu written there, never of a button the author did not
+    /// write.
+    func testOnABarWhatIsLeftOutIsSaidOfTheMenu() {
+        let heard = Mutex<[String]>([])
+        Complaints.route { words in heard.withLock { $0.append(words) } }
+        defer { Complaints.route(to: nil) }
+        _ = ToolbarButton(projecting: Menu("Sort") { Button("By name") }.width(120))
+        let said = heard.withLock { $0 }
+        XCTAssertEqual(said.count, 1, "\(said)")
+        XCTAssertTrue(said.first?.hasPrefix("A Menu on a bar") == true, "\(said)")
     }
 
     /// Every member a menu writes is the submenu's, left out or keeping it out - one of the three; its words are its

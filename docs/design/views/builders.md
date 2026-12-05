@@ -299,8 +299,9 @@ picture, being enabled from a state, a look - is left out by name, and a
 handler or a handle keeps it out. Every spelling of a menu in use hands the
 hosts the patch it handed them before a menu was a view (`MenuShapesTests`,
 recorded from that tree). On a bar a menu is the bar's button opening it,
-made by a button's own conversion (`Button.barItem(of:)`); `placement` and
-`hidesWithSidebar` give a `ToolbarButton`.
+made by a button's own conversion (`Button.entry(of:on:)`) and said of the
+menu written there (`Menu.barItem`); `placement` and `hidesWithSidebar` give a
+`ToolbarButton`.
 
 ## A toggle in a menu or on a bar
 
