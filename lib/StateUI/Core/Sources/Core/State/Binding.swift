@@ -216,7 +216,7 @@ extension Binding where Value: MutableCollection, Value.Index: Hashable & Sendab
     /// One element of the state - `$hops[2]` - as a binding of its own, to
     /// that position.
     ///
-    ///     CheckBox($done[2])
+    ///     Toggle($done[2])
     ///     $hops[2].wrappedValue = 0.5
     ///
     /// The collection is read, the element written, and the collection put

@@ -86,7 +86,7 @@ struct TextFieldSample: SampleContent, ExampleContent {
                 .isPassword(hidden)
                 .submitLabel(.done)
 
-            Switch("Hidden", isOn: $hidden)
+            Toggle("Hidden", isOn: $hidden).kind(.switch)
                 .accessibilityIdentifier("entry.hidden")
                 .horizontalAlignment(.center)
 

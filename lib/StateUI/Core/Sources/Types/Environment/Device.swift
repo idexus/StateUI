@@ -45,7 +45,7 @@ extension Device {
     /// writing the member changes nothing, so a view may leave out what asks for it; the platform contract says why.
     ///
     ///     if device.honors(MapContract.showsTraffic) {
-    ///         Switch("Traffic", isOn: $traffic)
+    ///         Toggle("Traffic", isOn: $traffic)
     ///     }
     public func honors<Owner: Contract, Value>(
         _ member: ElementProperty<Owner, Value>

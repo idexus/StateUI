@@ -67,8 +67,8 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let on = State(wrappedValue: false)
         let host = AppKitRuntime.running {
             VStack {
-                Switch("Wi-Fi", isOn: on.projectedValue)
-                CheckBox("agree", isOn: true).textCase(.uppercase)
+                Toggle("Wi-Fi", isOn: on.projectedValue).kind(.switch)
+                Toggle("agree", isOn: true).kind(.checkbox).textCase(.uppercase)
             }
         }
         defer { host.finish() }
@@ -93,7 +93,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let words = State(wrappedValue: "Wi-Fi")
         let host = AppKitRuntime.running {
             VStack {
-                Switch(words.wrappedValue, isOn: true).horizontalAlignment(.start)
+                Toggle(words.wrappedValue, isOn: true).kind(.switch).horizontalAlignment(.start)
             }
             .motionLaw(.none)
         }
@@ -119,7 +119,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let words = State(wrappedValue: "Wi-Fi")
         Renderer.shared.setApplication(OneWindowApplication {
             VStack {
-                Switch(words.wrappedValue, isOn: true).horizontalAlignment(.start)
+                Toggle(words.wrappedValue, isOn: true).kind(.switch).horizontalAlignment(.start)
             }
             .motionLaw(.eased(.milliseconds(1000), curve: .linear))
         })
@@ -148,7 +148,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     @MainActor
     func testATintedCheckBoxsWordsKeepThePlatformsColor() throws {
         let host = AppKitRuntime.running {
-            VStack { CheckBox("WWWWWW", isOn: false).tint(Color(hex: 0xFF0000)) }
+            VStack { Toggle("WWWWWW", isOn: false).kind(.checkbox).tint(Color(hex: 0xFF0000)) }
         }
         defer { host.finish() }
         let box = try XCTUnwrap(host.nativeViews(AppKitCheckBoxView.self).first)
@@ -193,7 +193,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let heard = Received<Bool>()
         let host = AppKitRuntime.running {
             VStack {
-                Switch(on.projectedValue)
+                Toggle(on.projectedValue).kind(.switch)
                     .onToggled { heard.values.append($0) }
             }
         }

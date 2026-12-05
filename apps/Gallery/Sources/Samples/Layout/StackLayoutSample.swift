@@ -77,7 +77,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             }
             .spacing(8)
 
-            Switch("On one baseline", isOn: $onBaseline)
+            Toggle("On one baseline", isOn: $onBaseline).kind(.switch)
                 .accessibilityIdentifier("stackLayout.baseline")
 
             SectionTitle("Spacer")
@@ -90,7 +90,7 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             }
             .spacing(8)
 
-            Switch("Spacer", isOn: $spaced)
+            Toggle("Spacer", isOn: $spaced).kind(.switch)
                 .accessibilityIdentifier("stackLayout.spaced")
 
             SectionTitle("Short of room")
@@ -118,13 +118,13 @@ struct StackLayoutSample: SampleContent, ExampleContent {
                 .height(160)
                 .clipsContent(true)
 
-            Switch("Vertical", isOn: $vertical)
+            Toggle("Vertical", isOn: $vertical).kind(.switch)
                 .accessibilityIdentifier("stackLayout.vertical")
 
-            Switch("Wraps", isOn: $wraps)
+            Toggle("Wraps", isOn: $wraps).kind(.switch)
                 .accessibilityIdentifier("stackLayout.wraps")
 
-            Switch("Extra space between lines", isOn: $widerLines)
+            Toggle("Extra space between lines", isOn: $widerLines).kind(.switch)
                 .accessibilityIdentifier("stackLayout.widerLines")
 
             // Where a shorter row or column stands along its axis.

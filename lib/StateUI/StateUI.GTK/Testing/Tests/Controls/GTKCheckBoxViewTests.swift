@@ -16,7 +16,7 @@ final class GTKCheckBoxViewTests: XCTestCase {
     func testACheckBoxTakesItsBoxsRoomAlone() throws {
         try onUIThread {
             let host = GTKRuntime.running {
-                VStack { CheckBox(State(wrappedValue: true).projectedValue) }
+                VStack { Toggle(State(wrappedValue: true).projectedValue).kind(.checkbox) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
             }
@@ -34,8 +34,8 @@ final class GTKCheckBoxViewTests: XCTestCase {
             let on = State(wrappedValue: false)
             let host = GTKRuntime.running {
                 VStack {
-                    Switch("Wi-Fi", isOn: on.projectedValue).width(300)
-                    CheckBox("agree", isOn: true).textCase(.uppercase)
+                    Toggle("Wi-Fi", isOn: on.projectedValue).kind(.switch).width(300)
+                    Toggle("agree", isOn: true).kind(.checkbox).textCase(.uppercase)
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -66,7 +66,7 @@ final class GTKCheckBoxViewTests: XCTestCase {
     func testASwitchTakesNoBackground() {
         onUIThread {
             let host = GTKRuntime.running {
-                VStack { Switch(true).background(Color(hex: 0xFF0000)) }
+                VStack { Toggle(true).kind(.switch).background(Color(hex: 0xFF0000)) }
             }
             let toggle = host.views(GTKSwitchView.self)[0]
             XCTAssertFalse(
@@ -82,10 +82,10 @@ final class GTKCheckBoxViewTests: XCTestCase {
             let ticked = State(wrappedValue: true)
             let host = GTKRuntime.running {
                 VStack {
-                    Switch(true).tint(Color(hex: 0xFF0000))
-                    CheckBox(ticked.projectedValue).tint(Color(hex: 0xFF0000))
+                    Toggle(true).kind(.switch).tint(Color(hex: 0xFF0000))
+                    Toggle(ticked.projectedValue).kind(.checkbox).tint(Color(hex: 0xFF0000))
                     Slider(0.5).tint(Color(hex: 0xFF0000)).width(200)
-                    Switch(true)
+                    Toggle(true).kind(.switch)
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

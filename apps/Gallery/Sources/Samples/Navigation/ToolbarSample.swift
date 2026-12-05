@@ -312,7 +312,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
     /// A switch and what it says, told apart for scripts by `id`.
     private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-        Switch(words, isOn: value)
+        Toggle(words, isOn: value).kind(.switch)
             .accessibilityIdentifier(id)
     }
     // listing: end

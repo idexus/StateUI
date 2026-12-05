@@ -137,7 +137,7 @@ struct RevisionActions: View {
             }
             .spacing(8)
 
-            Switch("Vertical", isOn: $vertical)
+            Toggle("Vertical", isOn: $vertical)
         }
     }
 }
@@ -340,7 +340,7 @@ struct RevisionComparison: View {
             }
             .height(180)
 
-            Switch("Place working copy below", isOn: $vertical)
+            Toggle("Place working copy below", isOn: $vertical)
         }
     }
 }

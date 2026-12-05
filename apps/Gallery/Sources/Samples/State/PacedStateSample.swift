@@ -83,7 +83,7 @@ struct PacedStateSample: SampleContent, ExampleContent {
                     .onChanged(shown) { taken += 1 }
             }
 
-            Switch("Sample", isOn: $sampling)
+            Toggle("Sample", isOn: $sampling).kind(.switch)
                 .accessibilityIdentifier("paced.sampling")
 
             Rectangle()

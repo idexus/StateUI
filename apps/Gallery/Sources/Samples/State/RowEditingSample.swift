@@ -43,7 +43,7 @@ private struct KeptChores: View {
                         .accessibilityLabel("Chore")
                         .onTextChanged { title in edit(chore.id) { $0.title = title } }
 
-                    CheckBox("Done", isOn: chore.done)
+                    Toggle("Done", isOn: chore.done).kind(.checkbox)
                         .onToggled { done in edit(chore.id) { $0.done = done } }
                 }
             }

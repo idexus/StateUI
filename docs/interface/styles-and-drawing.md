@@ -353,7 +353,7 @@ track:
 ```swift
 @State var isOn = true
 
-Switch($isOn)
+Toggle($isOn)
     .isEnabled(false)
     .controlState(.disabled) { $0.opacity(0.5) }
     .controlState(.on) { $0.background(.green) }

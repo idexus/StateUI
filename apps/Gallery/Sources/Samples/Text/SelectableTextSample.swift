@@ -22,7 +22,7 @@ struct SelectableTextSample: SampleContent, ExampleContent {
             Text("A caption the user only reads.")
                 .textRole(.caption)
 
-            Switch("Selectable", isOn: $selectable)
+            Toggle("Selectable", isOn: $selectable).kind(.switch)
                 .accessibilityIdentifier("selectable.on")
         }
         .spacing(12)

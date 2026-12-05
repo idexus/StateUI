@@ -351,7 +351,7 @@ struct SharedWidth: View {
             Rectangle().fill(.indigo).width($width).height(12)
 
             Button("Wider").onClicked { width = 260 }
-            Switch("Slowly", isOn: $slow)
+            Toggle("Slowly", isOn: $slow)
         }
         .motionLaw(.eased(.milliseconds(slow ? 1200 : 300)), for: $width)
     }
@@ -751,7 +751,7 @@ struct Tiles: View {
 
     var body: some View {
         VStack {
-            Switch($asGrid)
+            Toggle($asGrid)
             VStack {
                 if asGrid {
                     Grid {

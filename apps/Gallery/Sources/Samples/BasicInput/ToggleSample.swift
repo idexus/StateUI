@@ -13,8 +13,8 @@ struct ToggleSample: SampleContent, ExampleContent {
 
     static let id = "toggle"
     static let title = "Toggle"
-    static let summary = "An on/off setting with the words it says beside it: the platform's own control, a switch "
-        + "or a check box."
+    static let summary = "An on/off setting with its words beside it: the platform's own control, a switch or a "
+        + "check box."
 
     // listing: ToggleSample
     var body: some View {

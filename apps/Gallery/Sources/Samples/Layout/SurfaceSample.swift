@@ -39,7 +39,7 @@ struct SurfaceSample: SampleContent, ExampleContent {
             .spacing(8)
             .height(160)
 
-            Switch("A spacer, not a surface", isOn: $spaced)
+            Toggle("A spacer, not a surface", isOn: $spaced).kind(.switch)
                 .accessibilityIdentifier("surface.spaced")
 
             SectionTitle("Across")

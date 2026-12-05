@@ -29,7 +29,7 @@ struct SearchFieldSample: SampleContent, ExampleContent {
                 .placeholder("Search the list")
                 .onSubmitted { searched = query }
 
-            Switch("Its clear button", isOn: $clears)
+            Toggle("Its clear button", isOn: $clears).kind(.switch)
                 .accessibilityIdentifier("searchBar.clears")
 
             VStack {

@@ -158,9 +158,9 @@ private struct ChoreList: View {
 
         return VStack {
             if asked {
-                ItemsView(chores, id: \.id) { chore in CheckBox($chores[places[chore.id] ?? 0].done) }
+                ItemsView(chores, id: \.id) { chore in Toggle($chores[places[chore.id] ?? 0].done).kind(.checkbox) }
             } else {
-                ForEach(chores, id: \.id) { chore in CheckBox($chores[places[chore.id] ?? 0].done) }
+                ForEach(chores, id: \.id) { chore in Toggle($chores[places[chore.id] ?? 0].done).kind(.checkbox) }
             }
         }
     }
@@ -484,7 +484,7 @@ final class PartBindingTests: XCTestCase {
     func testAPositionOfAListIsItsOwnState() throws {
         let flags = State([false, false, false])
         let renders = Renders()
-        let patch = renders.render(VStack { Switch(flags.projectedValue[1]).id("second") }.node)
+        let patch = renders.render(VStack { Toggle(flags.projectedValue[1]).kind(.switch).id("second") }.node)
         let tie = try XCTUnwrap(find("second", in: patch)?.driven?.attachments[.isOn]?.state)
 
         moved(tie, to: 1)

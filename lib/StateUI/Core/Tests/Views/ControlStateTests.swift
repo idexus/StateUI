@@ -34,7 +34,7 @@ final class ControlStateTests: XCTestCase {
     /// A state is data on the control - its name, its group and its values - and nothing is laid out for it;
     /// written twice, the second writing stands where the first did.
     func testAStateIsDataAndTheSecondWritingWins() {
-        var node = Switch()
+        var node = Toggle().kind(.switch)
             .controlState(.on) { $0.background(.green) }
             .controlState(.off) { $0.background(.gray) }
             .controlState(.on) { $0.background(.blue) }
@@ -50,10 +50,10 @@ final class ControlStateTests: XCTestCase {
     /// never mentioned joins after the style's.
     func testAControlsStatesAreWrittenOverItsStyles() {
         let sheet = StyleSheet {
-            Style<Switch>().controlState(.disabled) { $0.opacity(0.5).background(.gray) }
+            Style<Toggle>().controlState(.disabled) { $0.opacity(0.5).background(.gray) }
         }
         let node = styled(
-            Switch()
+            Toggle().kind(.switch)
                 .controlState(.disabled) { $0.background(.blue) }
                 .controlState(.on) { $0.background(.green) }
                 .node,
@@ -104,7 +104,7 @@ final class ControlStateTests: XCTestCase {
     /// Every state that holds shows at once, the first in precedence winning a value two set: a disabled switch
     /// that is on shows Disabled's values, and On's where Disabled sets none.
     func testEveryStateThatHoldsShowsTheFirstWinningAValue() {
-        let patch = render(Renders(), Switch(true)
+        let patch = render(Renders(), Toggle(true).kind(.switch)
             .isEnabled(false)
             .controlState(.on) { $0.background(.green).translationX(4) }
             .controlState(.disabled) { $0.opacity(0.5).background(.gray) }
@@ -121,7 +121,8 @@ final class ControlStateTests: XCTestCase {
     func testAStateFollowsTheValueItsControlIsBoundTo() {
         let on = State(wrappedValue: false)
         let renders = Renders()
-        let first = render(renders, Switch(on.projectedValue).controlState(.on) { $0.background(.green) }.id("c").node)
+        let toggle = Toggle(on.projectedValue).kind(.switch).controlState(.on) { $0.background(.green) }.id("c")
+        let first = render(renders, toggle.node)
         XCTAssertNil(first?.properties["background"])
 
         Renderer.shared.clearInvalidation()
@@ -134,7 +135,7 @@ final class ControlStateTests: XCTestCase {
     func testACheckBoxIsOffUntilItIsOn() {
         let on = State(wrappedValue: false)
         let renders = Renders()
-        let first = render(renders, CheckBox("Remember", isOn: on.projectedValue)
+        let first = render(renders, Toggle("Remember", isOn: on.projectedValue).kind(.checkbox)
             .controlState(.off) { $0.background(.gray) }
             .controlState(.on) { $0.background(.green) }
             .id("c").node)
@@ -150,7 +151,8 @@ final class ControlStateTests: XCTestCase {
     func testTheUsersTurnEntersTheStateItFollows() throws {
         let on = State(wrappedValue: false)
         let renders = Renders()
-        let first = try XCTUnwrap(render(renders, Switch(on.projectedValue).controlState(.on) { $0.background(.green) }.id("c").node))
+        let toggle = Toggle(on.projectedValue).kind(.switch).controlState(.on) { $0.background(.green) }.id("c")
+        let first = try XCTUnwrap(render(renders, toggle.node))
         let binding = try XCTUnwrap(first.driven?.attachments["isOn"], "isOn is carried")
 
         Renderer.shared.clearInvalidation()
@@ -349,7 +351,7 @@ final class ControlStateTests: XCTestCase {
     /// wins, and the state no longer binds the control.
     func testAValueStatedAfterTheBoundOneDecidesItsState() {
         let on = State(wrappedValue: true)
-        let stated = render(Renders(), Switch(on.projectedValue).isOn(false)
+        let stated = render(Renders(), Toggle(on.projectedValue).kind(.switch).isOn(false)
             .controlState(.on) { $0.background(.green) }.id("c").node)
         XCTAssertNil(stated?.properties["background"], "the stated value, off")
     }
@@ -477,7 +479,7 @@ final class ControlStateTests: XCTestCase {
         let isOn = State(wrappedValue: true)
         var heard: [String] = []
         let renders = Renders()
-        let toggle = try XCTUnwrap(render(renders, Switch("Wi-Fi", isOn: isOn.projectedValue)
+        let toggle = try XCTUnwrap(render(renders, Toggle("Wi-Fi", isOn: isOn.projectedValue).kind(.switch)
             .isEnabled(false)
             .controlState(.disabled) { $0.opacity(0.5) }
             .controlState(.on) { $0.background(.green) }

@@ -15,7 +15,7 @@ final class WinUISwitchViewTests: XCTestCase {
     func testASwitchShowsNoWordsOfItsOwn() throws {
         try onUIThread {
             let host = WinUIRuntime.running {
-                VStack { Switch(State(wrappedValue: true).projectedValue) }
+                VStack { Toggle(State(wrappedValue: true).projectedValue).kind(.switch) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
             }
@@ -33,8 +33,8 @@ final class WinUISwitchViewTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Switch("Wi-Fi", isOn: false)
-                    CheckBox("agree", isOn: true).textCase(.uppercase).textColor(Color(hex: 0xFF0000))
+                    Toggle("Wi-Fi", isOn: false).kind(.switch)
+                    Toggle("agree", isOn: true).kind(.checkbox).textCase(.uppercase).textColor(Color(hex: 0xFF0000))
                 }
             }
             XCTAssertEqual(try XCTUnwrap(host.views(WinUISwitchView.self).first).text, "Wi-Fi")

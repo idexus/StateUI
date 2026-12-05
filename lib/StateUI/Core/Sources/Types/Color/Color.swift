@@ -108,7 +108,7 @@ public struct Color: Hashable, Sendable, HostRepresentable {
     /// wearing it is built, so a change in the system's settings builds again
     /// exactly the views wearing it, in a style too.
     ///
-    ///     Switch($on).tint(.accent)
+    ///     Toggle($on).tint(.accent)
     ///     Text("Saved").textColor(.accent.opacity(0.7))
     public static let accent = Color(.accent, alpha: 255)
 

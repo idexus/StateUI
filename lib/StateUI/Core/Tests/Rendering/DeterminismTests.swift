@@ -71,7 +71,7 @@ private struct SettingsPage: View {
     var body: some View {
         VStack {
             Text("Settings").fontWeight(.bold)
-            Switch(true).onToggled { _ in }
+            Toggle(true).kind(.switch).onToggled { _ in }
         }
         .pageTitle("Settings")
         .pageIcon(ImageSource("settings.png"))

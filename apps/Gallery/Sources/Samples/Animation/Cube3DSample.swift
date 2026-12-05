@@ -84,7 +84,7 @@ struct Cube3DSample: SampleContent, ExampleContent {
                 .accessibilityLabel("Color")
                 .placeholder("Color")
 
-            Switch("Spin", isOn: $spinning)
+            Toggle("Spin", isOn: $spinning).kind(.switch)
                 .accessibilityIdentifier("cube3D.spin")
                 .tint(Palette.accent)
                 .horizontalAlignment(.center)

@@ -47,9 +47,9 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
             }
             .spacing(12)
 
-            Switch("Save is the main action", isOn: $saveIsMain)
+            Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 
-            Switch("Platform look", isOn: $platformLook)
+            Toggle("Platform look", isOn: $platformLook).kind(.switch)
 
             Text("Last: \(last)")
                 .fontSize(13)

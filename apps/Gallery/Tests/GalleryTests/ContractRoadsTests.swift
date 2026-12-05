@@ -365,8 +365,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Rectangle().engine(animating: State(wrappedValue: 0.0).projectedValue) { _, m in m.finish(); return .wait }"#),
         Road(
             name: "a purpose value given by a modifier",
-            closed: #"_ = CheckBox(State(wrappedValue: false).projectedValue).isOn(true)"#,
-            open: #"_ = CheckBox(State(wrappedValue: false).projectedValue)"#),
+            closed: #"_ = Toggle(State(wrappedValue: false).projectedValue).isOn(true)"#,
+            open: #"_ = Toggle(State(wrappedValue: false).projectedValue)"#),
         Road(
             name: "a control made with no purpose value",
             closed: #"_ = Slider()"#,
@@ -409,8 +409,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Button("Save")"#),
         Road(
             name: "a control's words given beside its initializer",
-            closed: #"_ = Switch(true).text("Sound")"#,
-            open: #"_ = Switch("Sound", isOn: true)"#),
+            closed: #"_ = Toggle(true).text("Sound")"#,
+            open: #"_ = Toggle("Sound", isOn: true)"#),
         Road(
             name: "a control's words from a state beside its initializer",
             closed: """
@@ -440,14 +440,14 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "an accent on a search field",
             closed: #"_ = SearchField("Name").tint(.red)"#,
-            open: #"_ = CheckBox(true).tint(.red)"#),
+            open: #"_ = Toggle(true).tint(.red)"#),
         Road(
             name: "a search field hiding what is searched for",
             closed: #"_ = SearchField("Name").isPassword(true)"#,
             open: #"_ = TextField("Name").isPassword(true)"#),
         Road(
             name: "an outline around a check box",
-            closed: #"_ = CheckBox("Small", isOn: true).stroke(.gray)"#,
+            closed: #"_ = Toggle("Small", isOn: true).stroke(.gray)"#,
             open: #"_ = Button("Small").stroke(.gray)"#),
         Road(
             name: "an event among the properties a view takes together",
@@ -618,11 +618,11 @@ final class ContractRoadsTests: XCTestCase {
             name: "a whole list handed to a control of one position",
             closed: """
                 @State var done = [false, true]
-                _ = CheckBox($done)
+                _ = Toggle($done)
                 """,
             open: """
                 @State var done = [false, true]
-                _ = CheckBox($done[0])
+                _ = Toggle($done[0])
                 """),
         Road(
             name: "a property read by a key another kind of view has",

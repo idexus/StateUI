@@ -321,7 +321,7 @@ struct ContactForm: View {
     var body: some View {
         VStack {
             TextField(contact.$name)
-            Switch(contact.$subscribed)
+            Toggle(contact.$subscribed)
             Text("Hello, \(contact.name)")
         }
     }
@@ -351,7 +351,7 @@ struct TodoRow: View {
 
     var body: some View {
         HStack {
-            CheckBox($done)
+            Toggle($done)
             TextField($title)
         }
     }
@@ -389,7 +389,7 @@ struct Chores: View {
         VStack {
             ForEach(chores, id: \.id) { chore in
                 HStack {
-                    CheckBox(chore.done)
+                    Toggle(chore.done)
                         .onToggled { done in edit(chore.id) { $0.done = done } }
                     TextField(chore.title)
                         .onTextChanged { title in edit(chore.id) { $0.title = title } }

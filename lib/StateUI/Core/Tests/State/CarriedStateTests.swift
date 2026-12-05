@@ -63,7 +63,7 @@ private struct Holder: View {
     var body: some View {
         seen.numbers.append($choice.number ?? -1)
         seen.values.append(choice)
-        return Switch($choice)
+        return Toggle($choice).kind(.switch)
     }
 }
 

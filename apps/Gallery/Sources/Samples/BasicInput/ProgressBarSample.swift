@@ -56,7 +56,7 @@ struct ProgressBarSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("A control's purpose is given in its initializer alone - the fraction here, "
-                + "`Switch($on)`, `Path(\"M 28,0 ...\")`, `Polygon(points)` - as a value or "
+                + "`Toggle($on).kind(.switch)`, `Path(\"M 28,0 ...\")`, `Polygon(points)` - as a value or "
                 + "as a state, and no modifier or style gives it again. The second bar shows "
                 + "what is LEFT, so the two move opposite ways as the stepper is tapped.")
                 .fontSize(12)

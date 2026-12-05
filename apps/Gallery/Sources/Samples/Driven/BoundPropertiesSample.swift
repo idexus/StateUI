@@ -113,7 +113,7 @@ struct BoundPropertiesSample: SampleContent, ExampleContent {
             }
 
             row("7 · a toggle, both ways - and a label that reads it") {
-                Switch($on)
+                Toggle($on).kind(.switch)
                     .accessibilityIdentifier("boundProperties.on")
                     .accessibilityLabel("On")
                     .horizontalAlignment(.start)

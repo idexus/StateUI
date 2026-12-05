@@ -170,7 +170,7 @@ private struct EveryActPage: View {
                 .accessibilityAction("Archive") { heard.append("archived") }
                 .onAccessibilityAdjusted { heard.append("adjusted \($0)") }
                 .accessibilityIdentifier("acts.mail")
-            Switch($lit).accessibilityIdentifier("acts.switch")
+            Toggle($lit).kind(.switch).accessibilityIdentifier("acts.switch")
             TextField($name).onSubmitted { heard.append("submitted") }.isFocused(into: $focused)
                 .accessibilityIdentifier("acts.field")
             Slider($level).accessibilityIdentifier("acts.slider")

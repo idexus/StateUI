@@ -81,7 +81,7 @@ struct TextSpanSample: SampleContent, ExampleContent {
             Button("Change the second run")
                 .onClicked { second = second == "📌" ? "e\u{301}📌" : "📌" }
 
-            Switch("The second run", isOn: $showsSecond)
+            Toggle("The second run", isOn: $showsSecond).kind(.switch)
                 .accessibilityIdentifier("textSpan.second")
 
             // A run takes what its label wears unless it says otherwise:

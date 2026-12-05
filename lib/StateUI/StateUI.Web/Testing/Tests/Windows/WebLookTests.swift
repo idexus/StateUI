@@ -18,7 +18,7 @@ final class WebLookTests: XCTestCase {
     func testAControlOnASheetWearsTheStylesheet() throws {
         let host = WebRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
-                VStack { Switch(true); Button("Done") }
+                VStack { Toggle(true).kind(.switch); Button("Done") }
             }
         }
         host.settle { (try? WebBrowser.number("document.querySelectorAll('dialog[open]').length", on: 0)) == 1 }
@@ -30,7 +30,7 @@ final class WebLookTests: XCTestCase {
     func testAControlInAPopoverWearsTheStylesheet() throws {
         let host = WebRuntime.running {
             Button("Filters").popover(isPresented: State(wrappedValue: true).projectedValue) {
-                VStack { Switch(true); Button("Done") }
+                VStack { Toggle(true).kind(.switch); Button("Done") }
             }
         }
         host.settle { (try? WebBrowser.number("document.querySelectorAll('.stateui-popover input').length", on: 0)) == 1 }
@@ -72,7 +72,7 @@ final class WebLookTests: XCTestCase {
     func testAPopoverStandsAsTallAsWhatItHolds() throws {
         let host = WebRuntime.running {
             Button("Filters").popover(isPresented: State(wrappedValue: true).projectedValue) {
-                VStack { Switch(true); Button("Done") }
+                VStack { Toggle(true).kind(.switch); Button("Done") }
             }
         }
         let popover = "document.querySelector('.stateui-popover:popover-open')"
@@ -707,7 +707,7 @@ final class WebLookTests: XCTestCase {
 
     func testAControlOverEveryPageWearsTheStylesheet() throws {
         let host = WebRuntime.running {
-            Text("Beneath").overlays { VStack { Switch(true); Button("Over") } }
+            Text("Beneath").overlays { VStack { Toggle(true).kind(.switch); Button("Over") } }
         }
         host.settle { (try? WebBrowser.number("document.querySelectorAll('.stateui-overlays input').length", on: 0)) == 1 }
 

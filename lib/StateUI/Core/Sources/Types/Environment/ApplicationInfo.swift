@@ -57,7 +57,7 @@ public final class ApplicationInfo {
     /// platform's - updated live as it changes. A view reading it is built
     /// again as it changes.
     ///
-    ///     Switch($on).tint(app.info.accentColor)
+    ///     Toggle($on).tint(app.info.accentColor)
     public internal(set) var accentColor: Color {
         get { _accentColor }
         set { _accentColor = newValue }

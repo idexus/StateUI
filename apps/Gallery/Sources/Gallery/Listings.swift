@@ -1042,7 +1042,7 @@ enum Listings {
                 }
                 // The application's own look for them: a style for every group and
                 // every button on a bar, its states included (AppStyles.bars).
-                Switch("In the gallery's own look", isOn: style.$barsInOwnLook)
+                Toggle("In the gallery's own look", isOn: style.$barsInOwnLook).kind(.switch)
                     .onToggled { owns in application.styles = AppStyles.sheet(barsInOwnLook: owns) }
                 #endif
 
@@ -1615,7 +1615,7 @@ enum Listings {
                 }
 
                 row("7 · a toggle, both ways - and a label that reads it") {
-                    Switch($on)
+                    Toggle($on).kind(.switch)
                         .horizontalAlignment(.start)
                     Text(on ? "on" : "off")
                     DebugInfoLabel()   // climbs on every flip
@@ -1717,7 +1717,7 @@ enum Listings {
                 // the closure a flip or a pick builds again.
                 DebugInfoLabel()
 
-                Switch("Signed in", isOn: $signedIn)
+                Toggle("Signed in", isOn: $signedIn).kind(.switch)
 
                 // An `if` with no `else`. The TextField below it is child 2 in one
                 // state and child 3 in the other - and it is the same control
@@ -1811,14 +1811,14 @@ enum Listings {
                         }
                         .showsMenuArrow(showsArrow)
 
-                    Switch($showsArrow)
+                    Toggle($showsArrow).kind(.switch)
                         .verticalAlignment(.center)
 
                     Text("Arrow")
                         .verticalAlignment(.center)
                 }
 
-                Switch("Platform look", isOn: $platformLook)
+                Toggle("Platform look", isOn: $platformLook).kind(.switch)
 
                 Text("Last: \(last)")
             }
@@ -1862,9 +1862,9 @@ enum Listings {
                         .onClicked { last = "Save" }
                 }
 
-                Switch("Save is the main action", isOn: $saveIsMain)
+                Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 
-                Switch("Platform look", isOn: $platformLook)
+                Toggle("Platform look", isOn: $platformLook).kind(.switch)
 
                 Text("Last: \(last)")
             }
@@ -1921,7 +1921,7 @@ enum Listings {
                     .isEnabled(false)
                     .horizontalAlignment(.center)
 
-                Switch("Wrap the long words", isOn: $wraps)
+                Toggle("Wrap the long words", isOn: $wraps).kind(.switch)
                     .horizontalAlignment(.center)
 
                 // Wrapped, the words stand on as many lines as the width leaves them; else they are cut short.
@@ -2005,7 +2005,7 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Switch("Signed in", isOn: $signedIn)
+                Toggle("Signed in", isOn: $signedIn).kind(.switch)
 
                 // Written on the scope holding the `if/else`: it watches whichever
                 // branch shows. The scope adds no view of its own.
@@ -2262,7 +2262,7 @@ enum Listings {
                 // The ticks are read here, so every box builds this closure.
                 DebugInfoLabel()
 
-                CheckBox("I have read the terms", isOn: $agreed)
+                Toggle("I have read the terms", isOn: $agreed).kind(.checkbox)
 
                 Text(agreed ? "Ticked" : "Not ticked")
 
@@ -2270,7 +2270,7 @@ enum Listings {
 
                 ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
                     let (index, name) = pair
-                    return CheckBox(name, isOn: extras[index])
+                    return Toggle(name, isOn: extras[index]).kind(.checkbox)
                         .onToggled { ticked in extras[index] = ticked }
                         .id(name)
                 }
@@ -3064,7 +3064,7 @@ enum Listings {
                     .scale($hintScale)
                     .horizontalAlignment(.center)
 
-                Switch("Enabled", isOn: $enabled)
+                Toggle("Enabled", isOn: $enabled).kind(.switch)
                     .horizontalAlignment(.center)
 
                 Text("entered \(entered) · pressed \(presses) times")
@@ -3344,7 +3344,7 @@ enum Listings {
                 Picker(CubeColor.allCases, selection: $color) { "\($0)".titled }
                     .placeholder("Color")
 
-                Switch("Spin", isOn: $spinning)
+                Toggle("Spin", isOn: $spinning).kind(.switch)
                     .horizontalAlignment(.center)
             }
         }
@@ -3592,7 +3592,7 @@ enum Listings {
                 // A new basket in the old one's place: the drag goes on over it.
                 .id(basketNumber)
 
-                Switch("Swap the basket while a drag is over it", isOn: $swaps)
+                Toggle("Swap the basket while a drag is over it", isOn: $swaps).kind(.switch)
 
                 Button("Empty it")
                     .horizontalAlignment(.center)
@@ -3971,7 +3971,7 @@ enum Listings {
 
                 Text($seen)
 
-                Switch("Words first", isOn: $wordsFirst)
+                Toggle("Words first", isOn: $wordsFirst).kind(.switch)
 
                 Button("Tap")
                     .onClicked { taps += 1 }
@@ -4210,7 +4210,7 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Switch("Show the field", isOn: $shown)
+                Toggle("Show the field", isOn: $shown).kind(.switch)
 
                 if shown {
                     TextField(form.$query)
@@ -5407,7 +5407,7 @@ enum Listings {
                     .minimum(140)
                     .maximum(340)
 
-                Switch("Read the rectangle into the second state", isOn: $readsSecond)
+                Toggle("Read the rectangle into the second state", isOn: $readsSecond).kind(.switch)
 
                 Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
 
@@ -6519,7 +6519,7 @@ enum Listings {
                         .width(48)
                         .height(48)
 
-                    Switch("Animating", isOn: $animates)
+                    Toggle("Animating", isOn: $animates).kind(.switch)
                         .verticalAlignment(.center)
                 }
             }
@@ -8065,8 +8065,8 @@ enum Listings {
                     .onClicked { filtering = true }
                     .popover(isPresented: $filtering) {
                         VStack {
-                            Switch("Unread only", isOn: $unreadOnly)
-                            Switch("Flagged only", isOn: $flaggedOnly)
+                            Toggle("Unread only", isOn: $unreadOnly).kind(.switch)
+                            Toggle("Flagged only", isOn: $flaggedOnly).kind(.switch)
                             Button("Done").onClicked { filtering = false }
                         }
                     }
@@ -8566,7 +8566,7 @@ enum Listings {
 
         /// A switch and what it says, told apart for scripts by `id`.
         private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-            Switch(words, isOn: value)
+            Toggle(words, isOn: value).kind(.switch)
         }
         """#,
         "MenuPage": #"""
@@ -8762,7 +8762,7 @@ enum Listings {
             var body: some View {
                 NavigationStack($path) {
                     VStack {
-                        Switch("Close button", isOn: $offersClose)
+                        Toggle("Close button", isOn: $offersClose).kind(.switch)
                         Button("Push").onClicked { path.append(path.count + 1) }
                         Button("Close").onClicked { shown = false }
                     }
@@ -9800,8 +9800,8 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Switch("The first field", isOn: $showsFirst)
-                Switch("The second field", isOn: $showsSecond)
+                Toggle("The first field", isOn: $showsFirst).kind(.switch)
+                Toggle("The second field", isOn: $showsSecond).kind(.switch)
 
                 if showsFirst {
                     TextField($text)
@@ -10025,7 +10025,7 @@ enum Listings {
                         .onChanged(shown) { taken += 1 }
                 }
 
-                Switch("Sample", isOn: $sampling)
+                Toggle("Sample", isOn: $sampling).kind(.switch)
 
                 Rectangle()
                     .fill(Palette.accent)
@@ -10261,7 +10261,7 @@ enum Listings {
 
                 // A key whose value is an enum - kept as the word it is spelled
                 // with, so anything else that opens the store can read it.
-                Switch("Bold shade", isOn: shade == .bold)
+                Toggle("Bold shade", isOn: shade == .bold).kind(.switch)
                     .onToggled { on in shade = on ? .bold : .quiet }
 
                 Rectangle()
@@ -11112,7 +11112,7 @@ enum Listings {
             var body: some View {
                 // The field takes what the check box leaves.
                 Grid {
-                    CheckBox($done)
+                    Toggle($done).kind(.checkbox)
                     TextField($title)
                         .gridColumn(1)
                 }
@@ -11355,7 +11355,7 @@ enum Listings {
                             TextField(chore.title)
                                 .onTextChanged { title in edit(chore.id) { $0.title = title } }
 
-                            CheckBox("Done", isOn: chore.done)
+                            Toggle("Done", isOn: chore.done).kind(.checkbox)
                                 .onToggled { done in edit(chore.id) { $0.done = done } }
                         }
                     }
@@ -11470,7 +11470,7 @@ enum Listings {
                         Grid {
                             ScrollView {
                                 VStack {
-                                    Switch("Under the bars", isOn: $under)
+                                    Toggle("Under the bars", isOn: $under).kind(.switch)
                                     ForEach(1...40) { row in
                                         Text("Row \(row)")
                                     }
@@ -11743,7 +11743,7 @@ enum Listings {
                     .placeholder("Search the list")
                     .onSubmitted { searched = query }
 
-                Switch("Its clear button", isOn: $clears)
+                Toggle("Its clear button", isOn: $clears).kind(.switch)
 
                 VStack {
                     ForEach(matches) { item in
@@ -11847,7 +11847,7 @@ enum Listings {
                 Text("A caption the user only reads.")
                     .textRole(.caption)
 
-                Switch("Selectable", isOn: $selectable)
+                Toggle("Selectable", isOn: $selectable).kind(.switch)
             }
         }
         """#,
@@ -12434,7 +12434,7 @@ enum Listings {
         var body: some View {
             VStack {
                 HStack {
-                    Switch("Show the list", isOn: $shown)
+                    Toggle("Show the list", isOn: $shown).kind(.switch)
 
                     Text("asked \(asked) times")
                         .verticalAlignment(.center)
@@ -12537,7 +12537,7 @@ enum Listings {
                             .keyboardShortcut("3", modifiers: [])
                             .onClicked { last = "the detail's" }
 
-                        Switch("Sidebar", isOn: $showsSidebar)
+                        Toggle("Sidebar", isOn: $showsSidebar).kind(.switch)
 
                         Text("Last pressed: \(last)")
 
@@ -12572,7 +12572,7 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 HStack {
-                    Switch(nav.$listsHiddenRow)
+                    Toggle(nav.$listsHiddenRow).kind(.switch)
 
                     Text(nav.listsHiddenRow
                         ? "The menu lists \"Not in the list\""
@@ -12691,7 +12691,7 @@ enum Listings {
 
                 Text(dragging ? "Dragging..." : "At rest")
 
-                Switch("Sound", isOn: $soundOn)
+                Toggle("Sound", isOn: $soundOn).kind(.switch)
                     .horizontalAlignment(.center)
             }
         }
@@ -12709,7 +12709,7 @@ enum Listings {
                 Spinner($loading)
                     .height(48)
 
-                Switch("Working", isOn: $loading)
+                Toggle("Working", isOn: $loading).kind(.switch)
                     .horizontalAlignment(.center)
 
             }
@@ -12738,7 +12738,7 @@ enum Listings {
                 }
                 .height(160)
 
-                Switch("Place working copy below", isOn: $vertical)
+                Toggle("Place working copy below", isOn: $vertical).kind(.switch)
 
                 Button("Reset sizes").onClicked { comparison = SplitViewLayout() }
                     .isEnabled(comparison != SplitViewLayout())
@@ -12924,7 +12924,7 @@ enum Listings {
                         .verticalAlignment(onBaseline ? .firstBaseline : .center)
                 }
 
-                Switch("On one baseline", isOn: $onBaseline)
+                Toggle("On one baseline", isOn: $onBaseline).kind(.switch)
 
                 SectionTitle("Spacer")
 
@@ -12935,7 +12935,7 @@ enum Listings {
                     StackCell(text: "Send")
                 }
 
-                Switch("Spacer", isOn: $spaced)
+                Toggle("Spacer", isOn: $spaced).kind(.switch)
 
                 SectionTitle("Short of room")
 
@@ -12960,11 +12960,11 @@ enum Listings {
                     .height(160)
                     .clipsContent(true)
 
-                Switch("Vertical", isOn: $vertical)
+                Toggle("Vertical", isOn: $vertical).kind(.switch)
 
-                Switch("Wraps", isOn: $wraps)
+                Toggle("Wraps", isOn: $wraps).kind(.switch)
 
-                Switch("Extra space between lines", isOn: $widerLines)
+                Toggle("Extra space between lines", isOn: $widerLines).kind(.switch)
 
                 // Where a shorter row or column stands along its axis.
                 Picker([TextAlignment.start, .center, .end], selection: $lines) { "\($0)".titled }
@@ -13654,10 +13654,10 @@ enum Listings {
                     .horizontalAlignment(.center)
                     .onClicked {}
 
-                Switch("Enabled", isOn: $enabled)
+                Toggle("Enabled", isOn: $enabled).kind(.switch)
                     .horizontalAlignment(.center)
 
-                Switch("Platform look", isOn: $platformLook)
+                Toggle("Platform look", isOn: $platformLook).kind(.switch)
                     .horizontalAlignment(.center)
 
                 SectionTitle("A style for a role")
@@ -13759,7 +13759,7 @@ enum Listings {
                 .spacing(8)
                 .height(160)
 
-                Switch("A spacer, not a surface", isOn: $spaced)
+                Toggle("A spacer, not a surface", isOn: $spaced).kind(.switch)
 
                 SectionTitle("Across")
 
@@ -13883,7 +13883,7 @@ enum Listings {
                 // The flag is read here, so every flip builds this closure.
                 DebugInfoLabel()
 
-                Switch("Sound", isOn: $soundOn)
+                Toggle("Sound", isOn: $soundOn).kind(.switch)
                     // Runs beside the binding's write-back, carrying what the
                     // switch NOW is rather than what this side guessed.
                     .onToggled { on in said = on ? "thrown on" : "thrown off" }
@@ -14200,7 +14200,7 @@ enum Listings {
                     .isPassword(hidden)
                     .submitLabel(.done)
 
-                Switch("Hidden", isOn: $hidden)
+                Toggle("Hidden", isOn: $hidden).kind(.switch)
                     .horizontalAlignment(.center)
 
                 // The keyboard the platform brings up, a cap on the length, and
@@ -14282,7 +14282,7 @@ enum Listings {
                     }
                 }
 
-                Switch("Digits of one width", isOn: $monospaced)
+                Toggle("Digits of one width", isOn: $monospaced).kind(.switch)
             }
         }
         """#,
@@ -14435,7 +14435,7 @@ enum Listings {
                 Button("Change the second run")
                     .onClicked { second = second == "📌" ? "e\u{301}📌" : "📌" }
 
-                Switch("The second run", isOn: $showsSecond)
+                Toggle("The second run", isOn: $showsSecond).kind(.switch)
 
                 // A run takes what its label wears unless it says otherwise:
                 // no decorations and no letter spacing, said, stand against the
@@ -14946,7 +14946,7 @@ enum Listings {
 
         /// A switch and what it says, told apart for scripts by `id`.
         private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-            Switch(words, isOn: value)
+            Toggle(words, isOn: value).kind(.switch)
         }
         """#,
         "TooltipSample": #"""
@@ -14986,7 +14986,7 @@ enum Listings {
                         .tooltip(detailed ? "The color the gallery marks things with" : "Accent")
                 }
 
-                Switch("Detailed", isOn: $detailed)
+                Toggle("Detailed", isOn: $detailed).kind(.switch)
             }
         }
         """#,
@@ -15508,7 +15508,7 @@ enum Listings {
         let bar: WindowBarState
 
         var body: some View {
-            Switch("Surprise me on every page", isOn: bar.$showsSurprise)
+            Toggle("Surprise me on every page", isOn: bar.$showsSurprise).kind(.switch)
         }
         """#,
         "WindowEditors": #"""
@@ -15670,7 +15670,7 @@ enum Listings {
 
         /// A switch and what it says, told apart for scripts by `id`.
         private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-            Switch(words, isOn: value)
+            Toggle(words, isOn: value).kind(.switch)
         }
 
         /// A sheet laying a notice of its own over itself, over the window's notices.
@@ -15678,7 +15678,7 @@ enum Listings {
             @State private var noticed = true
 
             var body: some View {
-                Switch("Over this sheet", isOn: $noticed)
+                Toggle("Over this sheet", isOn: $noticed).kind(.switch)
                     .horizontalAlignment(.center)
                     .verticalAlignment(.center)
                     .overlays {
@@ -15843,7 +15843,7 @@ enum Listings {
 
         /// A native boolean window capability.
         private func option(_ title: String, id: String, value: Binding<Bool>) -> some View {
-            Switch(title, isOn: value)
+            Toggle(title, isOn: value).kind(.switch)
         }
         """#,
         "WorkFromCode": #"""

@@ -39,7 +39,7 @@ struct ButtonSample: SampleContent, ExampleContent {
                 .isEnabled(false)
                 .horizontalAlignment(.center)
 
-            Switch("Wrap the long words", isOn: $wraps)
+            Toggle("Wrap the long words", isOn: $wraps).kind(.switch)
                 .horizontalAlignment(.center)
 
             // Wrapped, the words stand on as many lines as the width leaves them; else they are cut short.

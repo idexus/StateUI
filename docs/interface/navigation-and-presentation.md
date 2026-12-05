@@ -401,7 +401,7 @@ struct FiltersButton: View {
             .onClicked { filtering = true }
             .popover(isPresented: $filtering) {
                 VStack {
-                    Switch("Unread only", isOn: $unreadOnly)
+                    Toggle("Unread only", isOn: $unreadOnly)
                     Button("Done").onClicked { filtering = false }
                 }
                 .spacing(12)
@@ -465,7 +465,7 @@ struct LibraryPage: View {
     @State private var offline = false
 
     var body: some View {
-        Switch($offline)
+        Toggle($offline)
             .overlays {
                 if offline {
                     OfflineNotice(shown: $offline)

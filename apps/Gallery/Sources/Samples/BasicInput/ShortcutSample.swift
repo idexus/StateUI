@@ -121,7 +121,7 @@ private struct SidebarShortcut: ExampleContent {
                         .keyboardShortcut("3", modifiers: [])
                         .onClicked { last = "the detail's" }
 
-                    Switch("Sidebar", isOn: $showsSidebar)
+                    Toggle("Sidebar", isOn: $showsSidebar).kind(.switch)
                         .accessibilityIdentifier("shortcut.split.sidebar")
 
                     Text("Last pressed: \(last)")

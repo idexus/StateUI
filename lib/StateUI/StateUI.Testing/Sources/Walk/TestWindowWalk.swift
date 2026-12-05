@@ -69,7 +69,7 @@ struct FormPage: View {
     var body: some View {
         VStack {
             TextField($name).accessibilityIdentifier("form.name")
-            Switch($lit).accessibilityIdentifier("form.lamp")
+            Toggle($lit).accessibilityIdentifier("form.lamp")
             Text("Hello, \(name) - \(lit ? "lit" : "dark")").accessibilityIdentifier("form.greeting")
             Text("One").accessibilityIdentifier("form.twice")
             Text("Two").accessibilityIdentifier("form.twice")

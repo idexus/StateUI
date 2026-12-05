@@ -121,7 +121,7 @@ struct ImageSample: SampleContent, ExampleContent {
                     .height(48)
                     .accessibilityIdentifier("image.turning")
 
-                Switch("Animating", isOn: $animates)
+                Toggle("Animating", isOn: $animates).kind(.switch)
                     .accessibilityIdentifier("image.animates")
                     .verticalAlignment(.center)
             }

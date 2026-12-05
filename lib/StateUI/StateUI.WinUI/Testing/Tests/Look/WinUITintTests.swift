@@ -14,7 +14,7 @@ private struct TintedPage: View {
 
     var body: some View {
         VStack {
-            CheckBox(true).tint(blue ? Color(hex: 0x0000FF) : Color(hex: 0xFF0000))
+            Toggle(true).kind(.checkbox).tint(blue ? Color(hex: 0x0000FF) : Color(hex: 0xFF0000))
             Button("Blue").onClicked { blue = true }
         }
         .horizontalAlignment(.start)
@@ -31,8 +31,8 @@ final class WinUITintTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    CheckBox(true).tint(Color(hex: 0xFF0000))
-                    Switch(true).tint(Color(hex: 0xFF0000))
+                    Toggle(true).kind(.checkbox).tint(Color(hex: 0xFF0000))
+                    Toggle(true).kind(.switch).tint(Color(hex: 0xFF0000))
                     Slider(0.5).tint(Color(hex: 0xFF0000)).width(200)
                 }
                 .horizontalAlignment(.start)
@@ -72,7 +72,7 @@ final class WinUITintTests: XCTestCase {
         try onUIThread {
             let tinted = State(wrappedValue: false)
             let host = WinUIRuntime.running {
-                let box = CheckBox(true)
+                let box = Toggle(true).kind(.checkbox)
                 return VStack { tinted.wrappedValue ? box.tint(Color(hex: 0xFF0000)) : box }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -96,7 +96,7 @@ final class WinUITintTests: XCTestCase {
     /// resources do not hold.
     func testAControlTintedWithNothingReadsNoTint() throws {
         try onUIThread {
-            let host = WinUIRuntime.running { VStack { CheckBox(true) } }
+            let host = WinUIRuntime.running { VStack { Toggle(true).kind(.checkbox) } }
             let box = try XCTUnwrap(host.views(WinUICheckBoxView.self).first)
             XCTAssertEqual(WinUIStrings.read { stateui_winui_read(box.handle, "tint", $0, $1) }, "")
         }

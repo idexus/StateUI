@@ -33,7 +33,7 @@ struct SplitViewSample: SampleContent, ExampleContent {
             .height(160)
             .accessibilityIdentifier("splitview.comparison")
 
-            Switch("Place working copy below", isOn: $vertical)
+            Toggle("Place working copy below", isOn: $vertical).kind(.switch)
                 .accessibilityIdentifier("splitview.vertical")
 
             Button("Reset sizes").onClicked { comparison = SplitViewLayout() }

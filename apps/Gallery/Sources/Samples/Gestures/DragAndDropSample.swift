@@ -102,7 +102,7 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             // A new basket in the old one's place: the drag goes on over it.
             .id(basketNumber)
 
-            Switch("Swap the basket while a drag is over it", isOn: $swaps)
+            Toggle("Swap the basket while a drag is over it", isOn: $swaps).kind(.switch)
                 .accessibilityIdentifier("drag.swaps")
 
             Button("Empty it")

@@ -41,11 +41,11 @@ struct StyleSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
                 .onClicked {}
 
-            Switch("Enabled", isOn: $enabled)
+            Toggle("Enabled", isOn: $enabled).kind(.switch)
                 .accessibilityIdentifier("styles.enabled")
                 .horizontalAlignment(.center)
 
-            Switch("Platform look", isOn: $platformLook)
+            Toggle("Platform look", isOn: $platformLook).kind(.switch)
                 .horizontalAlignment(.center)
 
             SectionTitle("A style for a role")

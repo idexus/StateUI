@@ -4,7 +4,7 @@
 /// What a control turned on and off shares - a check box, a switch, a menu's and a toolbar's toggle: its
 /// position, given in its initializer, and `onToggled`, what the user's turn does.
 ///
-///     Switch("Wi-Fi", isOn: $wifi)
+///     Toggle("Wi-Fi", isOn: $wifi)
 ///         .onToggled { on in log("Wi-Fi \(on)") }
 public protocol ToggleElement: PropertyContainer {}
 

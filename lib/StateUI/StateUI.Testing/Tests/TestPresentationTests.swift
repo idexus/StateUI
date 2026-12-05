@@ -119,7 +119,7 @@ private struct ComingPage: View {
             if shown {
                 Text("Card").id("card").accessibilityIdentifier("coming.card")
             }
-            Switch($shown).accessibilityIdentifier("coming.turn")
+            Toggle($shown).kind(.switch).accessibilityIdentifier("coming.turn")
         }
     }
 }

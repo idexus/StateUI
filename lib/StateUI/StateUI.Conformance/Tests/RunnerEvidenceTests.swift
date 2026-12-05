@@ -38,7 +38,7 @@ private enum EvidenceFamily: ConformanceFamily {
 }
 
 private struct SwitchApplication: Application {
-    var body: some Scene { WindowGroup { Switch(true) } }
+    var body: some Scene { WindowGroup { Toggle(true).kind(.switch) } }
 }
 
 @MainActor

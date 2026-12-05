@@ -36,7 +36,7 @@ extension VisualElementProperties {
 
     /// What a screen reader says using the view does, after saying what it is.
     ///
-    ///     Switch($lit)
+    ///     Toggle($lit)
     ///         .accessibilityLabel("Ceiling light")
     ///         .accessibilityHint("Turns the light on and off")
     ///

@@ -14,8 +14,8 @@ private struct MailFilters: ExampleContent {
                 .onClicked { filtering = true }
                 .popover(isPresented: $filtering) {
                     VStack {
-                        Switch("Unread only", isOn: $unreadOnly)
-                        Switch("Flagged only", isOn: $flaggedOnly)
+                        Toggle("Unread only", isOn: $unreadOnly).kind(.switch)
+                        Toggle("Flagged only", isOn: $flaggedOnly).kind(.switch)
                         Button("Done").onClicked { filtering = false }
                     }
                     .spacing(12)

@@ -213,9 +213,9 @@ private struct OneHandleTwoFields: ExampleContent {
 
     var body: some View {
         VStack {
-            Switch("The first field", isOn: $showsFirst)
+            Toggle("The first field", isOn: $showsFirst).kind(.switch)
                 .accessibilityIdentifier("control.first.shown")
-            Switch("The second field", isOn: $showsSecond)
+            Toggle("The second field", isOn: $showsSecond).kind(.switch)
                 .accessibilityIdentifier("control.second.shown")
 
             if showsFirst {
@@ -272,7 +272,7 @@ private struct FormKeepingItsHandle: ExampleContent {
 
     var body: some View {
         VStack {
-            Switch("Show the field", isOn: $shown)
+            Toggle("Show the field", isOn: $shown).kind(.switch)
                 .accessibilityIdentifier("control.form.shown")
 
             if shown {

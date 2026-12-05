@@ -12,7 +12,7 @@ final class WinUICheckBoxViewTests: XCTestCase {
     func testACheckBoxTakesItsBoxsRoomAlone() throws {
         try onUIThread {
             let host = WinUIRuntime.running {
-                VStack { CheckBox(State(wrappedValue: true).projectedValue) }
+                VStack { Toggle(State(wrappedValue: true).projectedValue).kind(.checkbox) }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
             }

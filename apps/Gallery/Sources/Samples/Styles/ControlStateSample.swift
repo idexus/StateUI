@@ -80,7 +80,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
                 .scale($hintScale)
                 .horizontalAlignment(.center)
 
-            Switch("Enabled", isOn: $enabled)
+            Toggle("Enabled", isOn: $enabled).kind(.switch)
                 .accessibilityIdentifier("control-states.enabled")
                 .horizontalAlignment(.center)
 

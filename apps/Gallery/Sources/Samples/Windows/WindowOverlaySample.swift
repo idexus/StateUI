@@ -45,7 +45,7 @@ struct WindowOverlaySample: SampleContent, ExampleContent {
 
     /// A switch and what it says, told apart for scripts by `id`.
     private func switchRow(_ value: Binding<Bool>, _ words: String, id: String) -> some View {
-        Switch(words, isOn: value)
+        Toggle(words, isOn: value).kind(.switch)
             .accessibilityIdentifier(id)
     }
     // listing: end
@@ -57,7 +57,7 @@ struct NoticedSheet: View {
     @State private var noticed = true
 
     var body: some View {
-        Switch("Over this sheet", isOn: $noticed)
+        Toggle("Over this sheet", isOn: $noticed).kind(.switch)
             .accessibilityIdentifier("window.overlay.sheet.notice")
             .horizontalAlignment(.center)
             .verticalAlignment(.center)

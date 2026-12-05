@@ -1151,10 +1151,10 @@ final class ControlTests: XCTestCase {
         _ = renders.render(Node(type: "Stack", children: [
             TextField(text.projectedValue).node,
             TextEditor(text.projectedValue).id("editor").node,
-            Switch(toggled.projectedValue).node,
+            Toggle(toggled.projectedValue).kind(.switch).node,
             Slider(volume.projectedValue).node,
             DatePicker(due.projectedValue).node,
-            CheckBox(ticked.projectedValue).id("checkBox").node,
+            Toggle(ticked.projectedValue).kind(.checkbox).id("checkBox").node,
             Stepper(servings.projectedValue).id("stepper").node,
             SearchField(query.projectedValue).id("search").node,
             TimePicker(alarm.projectedValue).id("time").node,
@@ -1297,7 +1297,7 @@ final class ControlTests: XCTestCase {
 
         let renders = Renders()
         let patch = renders.render(
-            CheckBox()
+            Toggle().kind(.checkbox)
                 .onToggled {
                     seen.append($0)
                     stateAsTheHandlerRan.append(chosen.wrappedValue)

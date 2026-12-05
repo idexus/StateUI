@@ -44,8 +44,8 @@ final class UIKitValueControlsTests: XCTestCase {
         let on = State(wrappedValue: false)
         let host = UIKitRuntime.running {
             VStack {
-                Switch("Wi-Fi", isOn: on.projectedValue)
-                CheckBox("agree", isOn: true).textCase(.uppercase)
+                Toggle("Wi-Fi", isOn: on.projectedValue).kind(.switch)
+                Toggle("agree", isOn: true).kind(.checkbox).textCase(.uppercase)
             }
         }
         defer { host.finish() }

@@ -73,7 +73,7 @@ private struct ShortList: ExampleContent {
     var body: some View {
         VStack {
             HStack {
-                Switch("Show the list", isOn: $shown)
+                Toggle("Show the list", isOn: $shown).kind(.switch)
                     .accessibilityIdentifier("loading.short.shown")
 
                 Text("asked \(asked) times")

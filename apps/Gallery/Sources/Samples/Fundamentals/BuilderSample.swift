@@ -20,7 +20,7 @@ struct BuilderSample: SampleContent, ExampleContent {
             // the closure a flip or a pick builds again.
             DebugInfoLabel()
 
-            Switch("Signed in", isOn: $signedIn)
+            Toggle("Signed in", isOn: $signedIn).kind(.switch)
                 .accessibilityIdentifier("builder.signedIn")
 
             // An `if` with no `else`. The TextField below it is child 2 in one

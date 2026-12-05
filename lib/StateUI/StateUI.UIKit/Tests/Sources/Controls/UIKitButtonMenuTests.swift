@@ -104,7 +104,7 @@ final class UIKitButtonMenuTests: XCTestCase {
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
                 Button().icon(.platform(.more)).menu { MenuItem("Mail") }.showsMenuArrow(false)
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
-                Switch(shows.projectedValue)
+                Toggle(shows.projectedValue).kind(.switch)
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)

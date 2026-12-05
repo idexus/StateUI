@@ -110,7 +110,7 @@ or, where the host can carry the value, a state, `$x`
 ```swift
 @State var enabled = false
 
-Switch($enabled)
+Toggle($enabled)
     .onToggled { value in
         // `enabled` already equals `value` here.
     }
@@ -420,7 +420,7 @@ Choice controls follow the same binding rule:
 @State var size = "Medium"
 
 VStack {
-    CheckBox("I accept the terms", isOn: $accepted)
+    Toggle("I accept the terms", isOn: $accepted)
 
     Slider($level)
         .minimum(0)
@@ -431,7 +431,7 @@ VStack {
 ```
 
 A check box and a switch say the words they stand for in their initializer -
-`Switch("Wi-Fi", isOn: $wifi)`, or `Switch($label, isOn: $wifi)` where the
+`Toggle("Wi-Fi", isOn: $wifi)`, or `Toggle($label, isOn: $wifi)` where the
 words come from a state - and the words belong to the control: a tap on them
 turns it, and assistive technology calls the control by them. A control's
 caption, a button's too, is said there and nowhere else. A check box's words stand after its box; a
@@ -504,7 +504,7 @@ VStack {
     Spinner($loading)
         .height(48)
 
-    Switch("Working", isOn: $loading)
+    Toggle("Working", isOn: $loading)
 
     ProgressBar(done / 5)
         .height(8)

@@ -22,7 +22,7 @@ struct SafeAreaSample: SampleContent, ExampleContent {
                     Grid {
                         ScrollView {
                             VStack {
-                                Switch("Under the bars", isOn: $under)
+                                Toggle("Under the bars", isOn: $under).kind(.switch)
                                 ForEach(1...40) { row in
                                     Text("Row \(row)")
                                 }

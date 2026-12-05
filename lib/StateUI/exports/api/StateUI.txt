@@ -14341,9 +14341,11 @@ swift.type.property ControlState.normal: static var normal: ControlState<Target>
 swift.type.property ControlState.normal: static var normal: ControlState<Target> { get } in extension where Target : VisualElement
 swift.type.property ControlState.off: static var off: ControlState<CheckBox> { get } in extension where Target == CheckBox
 swift.type.property ControlState.off: static var off: ControlState<Switch> { get } in extension where Target == Switch
+swift.type.property ControlState.off: static var off: ControlState<Toggle> { get } in extension where Target == Toggle
 swift.type.property ControlState.off: static var off: ControlState<ToolbarToggle> { get } in extension where Target == ToolbarToggle
 swift.type.property ControlState.on: static var on: ControlState<CheckBox> { get } in extension where Target == CheckBox
 swift.type.property ControlState.on: static var on: ControlState<Switch> { get } in extension where Target == Switch
+swift.type.property ControlState.on: static var on: ControlState<Toggle> { get } in extension where Target == Toggle
 swift.type.property ControlState.on: static var on: ControlState<ToolbarToggle> { get } in extension where Target == ToolbarToggle
 swift.type.property ControlState.pressed: static var pressed: ControlState<Target> { get } in extension where Target : BarButtonElement
 swift.type.property ControlState.pressed: static var pressed: ControlState<Target> { get } in extension where Target : VisualElement

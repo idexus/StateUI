@@ -49,7 +49,7 @@ struct ProfileForm: View {
     var body: some View {
         VStack {
             TextField(profile.$name)
-            Switch(profile.$notifications)
+            Toggle(profile.$notifications)
         }
     }
 }

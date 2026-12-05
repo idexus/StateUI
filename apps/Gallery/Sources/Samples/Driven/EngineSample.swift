@@ -186,7 +186,7 @@ struct EngineOrder: ExampleContent {
             Text($seen)
                 .accessibilityIdentifier("engine.seen")
 
-            Switch("Words first", isOn: $wordsFirst)
+            Toggle("Words first", isOn: $wordsFirst).kind(.switch)
                 .accessibilityIdentifier("engine.words.first")
 
             Button("Tap")

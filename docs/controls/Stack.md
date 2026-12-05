@@ -11,7 +11,7 @@ A stack places its children along one axis. `HStack` creates a `Stack(.horizonta
 
 // VStack is short for Stack(.vertical).
 VStack {
-    Switch("Label above field", isOn: $vertical)
+    Toggle("Label above field", isOn: $vertical)
 
     Stack(vertical ? .vertical : .horizontal) {
         Text("Name")

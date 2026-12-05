@@ -7,7 +7,7 @@ What a control turned on and off holds and reports: a check box, a switch, a men
 ```swift
 @State var wifi = true
 
-Switch("Wi-Fi", isOn: $wifi)
+Toggle("Wi-Fi", isOn: $wifi)
     .onToggled { on in print("Wi-Fi \(on)") }
 ```
 

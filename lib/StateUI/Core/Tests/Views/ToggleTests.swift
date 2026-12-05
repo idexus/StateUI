@@ -29,6 +29,27 @@ final class ToggleTests: XCTestCase {
         XCTAssertEqual(remade?.properties[ToggleContract.kind.token], ToggleKind.checkbox.memberValue)
     }
 
+    /// A toggle says which way it is to its style, in either form: turned on, it enters On.
+    func testAToggleSaysWhichWayItIsInEitherForm() {
+        for form in [ToggleKind.switch, .checkbox] {
+            let on = State(false)
+            let renders = Renders()
+            let toggle = Toggle(on.projectedValue).kind(form)
+                .controlState(.on) { $0.background(.green) }
+                .controlState(.off) { $0.background(.gray) }
+                .id("toggle")
+            let off = renders.render(VStack { toggle }.node).subtree.first { $0.id == .named("toggle") }
+            let background = BackgroundElementContract.background.token
+            XCTAssertEqual(off?.properties[background], Material.color(.gray).memberValue)
+
+            Renderer.shared.clearInvalidation()
+            on.wrappedValue = true
+            let turned = renders.revisit(changed: Renderer.shared.pendingChanges).subtree
+                .first { $0.id == .named("toggle") }
+            XCTAssertEqual(turned?.properties[background], Material.color(.green).memberValue, "\(form) turned on")
+        }
+    }
+
     func testNoFormSaidWritesNone() {
         let unsaid = Renders().render(toggle(nil, on: State(false))).subtree.first { $0.id == .named("toggle") }
         XCTAssertNil(unsaid?.properties[ToggleContract.kind.token], "the host's own form, nothing written")

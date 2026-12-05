@@ -89,6 +89,15 @@ extension ControlState where Target: FocusElement {
     public static var focused: Self { Self(ControlStateName.focused) }
 }
 
+/// A toggle says which way it is, in every form.
+extension ControlState where Target == Toggle {
+    /// While `isOn` is true.
+    public static var on: Self { Self(ControlStateName.on) }
+
+    /// While `isOn` is false.
+    public static var off: Self { Self(ControlStateName.off) }
+}
+
 /// A Switch says which way it is.
 extension ControlState where Target == Switch {
     /// While `isOn` is true.

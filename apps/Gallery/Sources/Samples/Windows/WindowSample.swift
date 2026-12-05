@@ -105,7 +105,7 @@ struct WindowSample: SampleContent, ExampleContent {
 
     /// A native boolean window capability.
     private func option(_ title: String, id: String, value: Binding<Bool>) -> some View {
-        Switch(title, isOn: value)
+        Toggle(title, isOn: value).kind(.switch)
             .accessibilityIdentifier(id)
     }
     // listing: end

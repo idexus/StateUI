@@ -86,7 +86,7 @@ struct StackSheet: View {
     var body: some View {
         NavigationStack($path) {
             VStack {
-                Switch("Close button", isOn: $offersClose)
+                Toggle("Close button", isOn: $offersClose).kind(.switch)
                 Button("Push").onClicked { path.append(path.count + 1) }
                 Button("Close").onClicked { shown = false }
             }

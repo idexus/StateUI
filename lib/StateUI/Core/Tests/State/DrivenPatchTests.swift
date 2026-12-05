@@ -138,7 +138,7 @@ final class DrivenPatchTests: XCTestCase {
                     .horizontalAlignment(side.projectedValue)
                 TextField()
                     .placeholder(hint.projectedValue)
-                Switch(on.projectedValue)
+                Toggle(on.projectedValue).kind(.switch)
             }
             .node)
 
@@ -505,8 +505,8 @@ final class DrivenPatchTests: XCTestCase {
         let changed: [(Node, PropertyKey, String)] = [
             (Slider(number.projectedValue).node, RangeElementContract.value.token, "Slider"),
             (Stepper(number.projectedValue).node, RangeElementContract.value.token, "Stepper"),
-            (Switch(flag.projectedValue).node, ToggleElementContract.isOn.token, "Switch"),
-            (CheckBox(flag.projectedValue).node, ToggleElementContract.isOn.token, "CheckBox"),
+            (Toggle(flag.projectedValue).kind(.switch).node, ToggleElementContract.isOn.token, "Switch"),
+            (Toggle(flag.projectedValue).kind(.checkbox).node, ToggleElementContract.isOn.token, "CheckBox"),
             (TextField(text.projectedValue).node, TextElementContract.text.token, "TextField"),
             (TextEditor(text.projectedValue).node, TextElementContract.text.token, "TextEditor"),
             (SearchField(text.projectedValue).node, TextElementContract.text.token, "SearchField"),
@@ -533,8 +533,8 @@ final class DrivenPatchTests: XCTestCase {
         let caption = State(wrappedValue: "Sound")
 
         let page = try page(VStack {
-            Switch(caption.projectedValue, isOn: true)
-            CheckBox(caption.projectedValue, isOn: false)
+            Toggle(caption.projectedValue, isOn: true).kind(.switch)
+            Toggle(caption.projectedValue, isOn: false).kind(.checkbox)
         }.node)
 
         XCTAssertEqual(ties(page, .numbered(3), .numbered(4)), tied(["text"], to: 1, .out, .text, nil))

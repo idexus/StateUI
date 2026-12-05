@@ -98,7 +98,7 @@ private struct TodoRow: View {
     var body: some View {
         // The field takes what the check box leaves.
         Grid {
-            CheckBox($done)
+            Toggle($done).kind(.checkbox)
                 .accessibilityLabel("Done")
             TextField($title)
                 .accessibilityLabel("Todo")

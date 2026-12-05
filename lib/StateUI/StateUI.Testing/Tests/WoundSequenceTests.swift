@@ -151,7 +151,7 @@ private struct BoardPage: View {
                 saidNear = "\(try await channel.move(to: 40, .spring()).result())"
             }
             Button("Stop").accessibilityIdentifier("board.stop").onClicked { try $across.motionChannel?.stop() }
-            Switch($shown).accessibilityIdentifier("board.shown")
+            Toggle($shown).kind(.switch).accessibilityIdentifier("board.shown")
         }
     }
 }

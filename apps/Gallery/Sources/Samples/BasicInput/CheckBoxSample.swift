@@ -17,7 +17,7 @@ struct CheckBoxSample: SampleContent, ExampleContent {
             // The ticks are read here, so every box builds this closure.
             DebugInfoLabel()
 
-            CheckBox("I have read the terms", isOn: $agreed)
+            Toggle("I have read the terms", isOn: $agreed).kind(.checkbox)
                 .accessibilityIdentifier("checkBox.agreed")
                 .tint(Palette.accent)
 
@@ -29,7 +29,7 @@ struct CheckBoxSample: SampleContent, ExampleContent {
 
             ForEach(Array(["Cheese", "Bacon", "Egg"].enumerated()), id: \.offset) { pair in
                 let (index, name) = pair
-                return CheckBox(name, isOn: extras[index])
+                return Toggle(name, isOn: extras[index]).kind(.checkbox)
                     .accessibilityIdentifier("checkBox.extra.\(index)")
                     .tint(Palette.accent)
                     .onToggled { ticked in extras[index] = ticked }

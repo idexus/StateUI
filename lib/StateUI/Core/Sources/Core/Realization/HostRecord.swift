@@ -76,9 +76,6 @@
 
     /// `member`, never on the element whose `kind` is `form` - its other forms having it: `reason` says why. The
     /// element realizes it in part, missing what `reason` says.
-    ///
-    ///     .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
-    ///                 reason: "The switch takes the user's accent color.")
     public static func notPlanned<Member: ContractMember, Element: ElementContract, Form>(
         _ member: Member, where kind: ElementProperty<Element, Form>, is form: Form, reason: String
     ) -> HostRecord {

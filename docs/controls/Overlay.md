@@ -7,7 +7,7 @@ A view a window lays over its page, under its sheets; a sheet lays its own over 
 ```swift
 @State var offline = true
 
-Switch($offline)
+Toggle($offline)
     .overlays {
         if offline {
             Text("Working offline")

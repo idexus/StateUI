@@ -51,7 +51,7 @@ struct TooltipSample: SampleContent, ExampleContent {
             }
             .spacing(12)
 
-            Switch("Detailed", isOn: $detailed)
+            Toggle("Detailed", isOn: $detailed).kind(.switch)
                 .accessibilityIdentifier("tooltip.detailed")
         }
         .spacing(16)

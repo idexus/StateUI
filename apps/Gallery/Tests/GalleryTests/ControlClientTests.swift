@@ -164,8 +164,8 @@ private struct ConditionalField: View {
 
     var body: some View {
         VStack {
-            Switch("First field", isOn: $showFirst)
-            Switch("Second field", isOn: $showSecond)
+            Toggle("First field", isOn: $showFirst).kind(.switch)
+            Toggle("Second field", isOn: $showSecond).kind(.switch)
             if showFirst { TextField($text).id("first").placeholder("First").control(editor) }
             if showSecond { TextField($text).id("second").placeholder("Second").control(editor) }
             Button("Focus").onClicked(policy: .ignoreWhileRunning) {

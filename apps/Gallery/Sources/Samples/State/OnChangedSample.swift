@@ -85,7 +85,7 @@ private struct ChangesAcrossBranches: ExampleContent {
 
     var body: some View {
         VStack {
-            Switch("Signed in", isOn: $signedIn)
+            Toggle("Signed in", isOn: $signedIn).kind(.switch)
                 .accessibilityIdentifier("onChanged.signedIn")
 
             // Written on the scope holding the `if/else`: it watches whichever

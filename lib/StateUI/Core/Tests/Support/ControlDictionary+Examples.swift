@@ -189,7 +189,7 @@ extension ControlDictionary {
 
             // VStack is short for Stack(.vertical).
             VStack {
-                Switch("Label above field", isOn: $vertical)
+                Toggle("Label above field", isOn: $vertical)
 
                 Stack(vertical ? .vertical : .horizontal) {
                     Text("Name")
@@ -358,7 +358,7 @@ extension ControlDictionary {
         (OverlayContract.self, #"""
             @State var offline = true
 
-            Switch($offline)
+            Toggle($offline)
                 .overlays {
                     if offline {
                         Text("Working offline")
@@ -868,14 +868,14 @@ extension ControlDictionary {
         (TintElementContract.self, #"""
             @State var on = true
 
-            Switch($on)
+            Toggle($on)
                 .tint(.green)
             """#),
 
         (ToggleElementContract.self, #"""
             @State var wifi = true
 
-            Switch("Wi-Fi", isOn: $wifi)
+            Toggle("Wi-Fi", isOn: $wifi)
                 .onToggled { on in print("Wi-Fi \(on)") }
             """#),
 

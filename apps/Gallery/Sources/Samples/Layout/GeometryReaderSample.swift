@@ -91,7 +91,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .minimum(140)
                 .maximum(340)
 
-            Switch("Read the rectangle into the second state", isOn: $readsSecond)
+            Toggle("Read the rectangle into the second state", isOn: $readsSecond).kind(.switch)
                 .accessibilityIdentifier("frameReader.second")
 
             Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")

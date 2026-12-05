@@ -33,7 +33,7 @@ struct SidebarViewSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             HStack {
-                Switch(nav.$listsHiddenRow)
+                Toggle(nav.$listsHiddenRow).kind(.switch)
                     .accessibilityIdentifier("sidebarview.hiddenRow")
                     .accessibilityLabel("Show the row that is not in the list")
 

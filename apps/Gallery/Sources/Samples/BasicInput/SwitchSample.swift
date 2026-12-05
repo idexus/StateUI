@@ -20,7 +20,7 @@ struct SwitchSample: SampleContent, ExampleContent {
             // The flag is read here, so every flip builds this closure.
             DebugInfoLabel()
 
-            Switch("Sound", isOn: $soundOn)
+            Toggle("Sound", isOn: $soundOn).kind(.switch)
                 .accessibilityIdentifier("switch.sound")
                 .tint(Palette.accent)
                 // Runs beside the binding's write-back, carrying what the

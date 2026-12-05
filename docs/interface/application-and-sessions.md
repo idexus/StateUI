@@ -85,7 +85,7 @@ reading it is built again when the user changes it.
 @Environment(\.application) private var app
 @State private var on = false
 
-Switch($on).tint(app.info.accentColor)
+Toggle($on).tint(app.info.accentColor)
 ```
 
 Configuration needed before the first view is built belongs in the

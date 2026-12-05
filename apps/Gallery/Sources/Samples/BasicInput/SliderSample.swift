@@ -37,7 +37,7 @@ struct SliderSample: SampleContent, ExampleContent {
                 .fontSize(13)
                 .horizontalTextAlignment(.center)
 
-            Switch("Sound", isOn: $soundOn)
+            Toggle("Sound", isOn: $soundOn).kind(.switch)
                 .accessibilityIdentifier("slider.sound")
                 .tint(Palette.accent)
                 .horizontalAlignment(.center)

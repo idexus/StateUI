@@ -25,7 +25,7 @@ final class WinUIDirectionTests: XCTestCase {
                     Text("Words")
                     Button("Go")
                     TextField(typed.projectedValue)
-                    CheckBox(false)
+                    Toggle(false).kind(.checkbox)
                     Slider(0.5)
                 }
                 .layoutDirection(direction.wrappedValue)

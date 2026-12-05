@@ -54,7 +54,7 @@ struct TextRoleSample: SampleContent, ExampleContent {
             }
             .spacing(12)
 
-            Switch("Digits of one width", isOn: $monospaced)
+            Toggle("Digits of one width", isOn: $monospaced).kind(.switch)
         }
         .spacing(8)
     }

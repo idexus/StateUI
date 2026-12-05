@@ -58,7 +58,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     }
                     .showsMenuArrow(showsArrow)
 
-                Switch($showsArrow)
+                Toggle($showsArrow).kind(.switch)
                     .accessibilityLabel("Arrow")
                     .verticalAlignment(.center)
 
@@ -67,7 +67,7 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
             }
             .spacing(12)
 
-            Switch("Platform look", isOn: $platformLook)
+            Toggle("Platform look", isOn: $platformLook).kind(.switch)
 
             Text("Last: \(last)")
                 .fontSize(14)

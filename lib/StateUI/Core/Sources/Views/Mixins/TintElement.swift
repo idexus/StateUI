@@ -11,7 +11,7 @@ public protocol TintElement: PropertyContainer {}
 extension TintElement {
     /// The color the control is accented in.
     ///
-    ///     Switch($isOn).tint(.orange)
+    ///     Toggle($isOn).tint(.orange)
     ///     Slider($volume).tint(.orange)
     public func tint(_ value: Color) -> Modified {
         setValue(TintElementContract.tint, value)

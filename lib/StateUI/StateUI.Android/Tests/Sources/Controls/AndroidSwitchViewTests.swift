@@ -55,7 +55,7 @@ final class AndroidSwitchViewTests: XCTestCase {
             let heard = Received<Bool>()
             let host = AndroidRuntime.running {
                 VStack {
-                    Switch(on.projectedValue).onToggled { heard.values.append($0) }
+                    Toggle(on.projectedValue).kind(.switch).onToggled { heard.values.append($0) }
                     Button("On").onClicked { on.wrappedValue = true }
                 }
             }
@@ -76,7 +76,7 @@ final class AndroidSwitchViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     Text(on.wrappedValue ? "on" : "off")
-                    Switch(on.projectedValue).onToggled { heard.values.append($0) }
+                    Toggle(on.projectedValue).kind(.switch).onToggled { heard.values.append($0) }
                 }
             }
             let toggle = try XCTUnwrap(host.views(AndroidSwitchView.self).first)
@@ -95,8 +95,8 @@ final class AndroidSwitchViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Switch("Wi-Fi", isOn: false)
-                    CheckBox("agree", isOn: true).textCase(.uppercase).textColor(Color(hex: 0xFF0000))
+                    Toggle("Wi-Fi", isOn: false).kind(.switch)
+                    Toggle("agree", isOn: true).kind(.checkbox).textCase(.uppercase).textColor(Color(hex: 0xFF0000))
                 }
             }
             XCTAssertEqual(try XCTUnwrap(host.views(AndroidSwitchView.self).first).text, "Wi-Fi")

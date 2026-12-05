@@ -840,7 +840,7 @@ final class CatalogTests: XCTestCase {
 
     /// A snippet that LENDS a binding has to declare what it is lending.
     ///
-    /// `Switch($listsHiddenRow)` with no `listsHiddenRow` above it reads as
+    /// `Toggle($listsHiddenRow).kind(.switch)` with no `listsHiddenRow` above it reads as
     /// working code and answers "cannot find it in scope" the moment anybody
     /// tries it. Only a BARE `$name` is checked: `nav.$menuOpen` projects a
     /// property of a value that is declared, and demanding a declaration for

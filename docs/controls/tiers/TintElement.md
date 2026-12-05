@@ -7,7 +7,7 @@ A control's one accent color.
 ```swift
 @State var on = true
 
-Switch($on)
+Toggle($on)
     .tint(.green)
 ```
 

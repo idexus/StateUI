@@ -395,7 +395,7 @@ VStack {
         .minimum(0)
         .maximum(1)
 
-    CheckBox($accepted)
+    Toggle($accepted)
 }
 ```
 
