@@ -7,6 +7,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **What an element cannot be without stands in its initializer.** A `ToolbarGroup` is made of its items,
+  `ToolbarGroup { Button("Bold"); Button("Italic") }`: `ToolbarGroup()` is gone.
+  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+
 - **An action on a bar is a `Button`.** `ToolbarButton("Save").onClicked { save() }` is `Button("Save").onClicked {
   save() }` written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its
   picture, its shortcut, its own menu - a split Save keeps its click and its menu - its look and the states it is in go

@@ -240,6 +240,10 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = VStack { Toggle("Ruler", isOn: true).placement(at: .end) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Toggle("Ruler", isOn: true).placement(at: .end) }"#),
         Road(
+            name: "a bar's group made with no items",
+            closed: #"_ = ToolbarGroup()"#,
+            open: #"_ = ToolbarGroup { Button("Bold") }"#),
+        Road(
             name: "a group inside a group",
             closed: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarGroup { Button("Bold") } } }"#,
             open: #"_ = Text("Notes").toolbar { ToolbarGroup { Button("Bold") } }"#),

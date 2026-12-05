@@ -24,11 +24,6 @@ public struct ToolbarGroup: BarItemElement, BorderElement, PaddingElement, Toolb
         node = Node(contract: ToolbarGroupContract.self, children: items().items)
     }
 
-    /// A toolbar group with no items.
-    public init() {
-        node = Node(contract: ToolbarGroupContract.self)
-    }
-
     /// Who this group is among the others of its declaration, so a group inserted before it is matched to itself
     /// rather than to whichever stood there.
     ///
