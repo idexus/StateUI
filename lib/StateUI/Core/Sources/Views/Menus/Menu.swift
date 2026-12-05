@@ -59,6 +59,11 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
         node = Self.opening(Button(state).icon(icon), items)
     }
 
+    /// The menu `node` describes - a menu given its place on a bar, as written.
+    init(made node: Node) {
+        self.node = node
+    }
+
     /// The button opening `items` by its click - what a menu in content and on a bar is.
     private static func opening(_ button: Button, _ items: () -> MenuEntries) -> Node {
         button.menu(.automatic, items).setValue(ButtonMenuElementContract.menuOpening, .click).node

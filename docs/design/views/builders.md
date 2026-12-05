@@ -156,9 +156,10 @@ by its position, so an `if` whose entry comes and goes re-matches every entry
 below it against a different one. An entry standing beside a conditional, and
 each of a list of entries that changes, wants an id. `MenuBarBuilder`, `TextSpanBuilder` and `MapMarkerBuilder`
 collect one type each - a `Menu`, a `TextSpan`, a `MapMarker` - and
-`ToolbarBuilder` a bar's items - a `ToolbarButton`, a `ToolbarToggle`, a
-`Text` or the `ToolbarLabel` a `Text` given a picture or a place is - and its
-`ToolbarGroup`s, the same way, an array of them standing for a loop.
+`ToolbarBuilder` a bar's items - a `Button` or a `Menu`, placed or not, a
+`Toggle`, a `Text` or the `ToolbarLabel` a `Text` given a picture or a place
+is - and its `ToolbarGroup`s, the same way, an array of them standing for a
+loop.
 
 ## A separator among a menu's entries
 
@@ -276,9 +277,14 @@ page's buttons, are left out by name; a handle and a window's role keep it
 off. Its words or its picture are what
 it shows: with neither it stands on no bar, which is said.
 
-`placement` and `hidesWithSidebar` make the bar's action at once and give a
-`ToolbarButton`, which no stack takes; an `id`, a `role` - an `ActionRole`
-there - and a style key of `ToolbarButton` are said on it as before it.
+`placement` and `hidesWithSidebar` give a `PlacedButton`: the button with its
+place, which no stack, view or menu takes. It takes what the button takes, in
+any order - each modifier is written on the button, which the bar's builder
+makes its button of once, its place and a style key of `ToolbarButton` beside
+it - so a member reads the same said before the place or after
+(`PlacedShapesTests`); what a view alone takes - a page's furniture, a gesture,
+a handle, the keyboard, a place in a layout - stays the button's before its
+place (`PlacedTwinsTests` names it).
 
 ## A menu in another menu or on a bar
 
@@ -305,7 +311,8 @@ hosts the patch it handed them before a menu was a view (`MenuShapesTests`,
 recorded from that tree). On a bar a menu is the bar's button opening it,
 made by a button's own conversion (`Button.entry(of:on:)`) and said of the
 menu written there (`Menu.barItem`); `placement` and `hidesWithSidebar` give a
-`ToolbarButton`.
+`PlacedMenu`, the menu with its place, which takes what the menu takes - no menu
+of its own, no role, no action, its click being its menu's.
 
 ## A toggle in a menu or on a bar
 

@@ -213,8 +213,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Button("Save") {}.controlState(.hovered) { $0.opacity(0.5) }"#),
         Road(
             name: "a dragging state on what the hand takes by no drag",
-            closed: #"_ = Text("Notes").toolbar { Button("Save") {}.placement(at: .end).controlState(.dragging) { $0.opacity(0.5) } }"#,
-            open: #"_ = Rectangle().interaction(.drag(.all)).controlState(.dragging) { $0.scale(1.1) }"#),
+            closed: #"_ = ToolbarButton("Save").controlState(.dragging) { $0.opacity(0.5) }"#,
+            open: #"_ = Rectangle().interaction(.drag(.all)).controlState(.dragging) { $0.scale(1.1) }"#, host: true),
         Road(
             name: "an action given a place on a bar standing in a stack",
             closed: #"_ = VStack { Button("Save") {}.placement(at: .end) }"#,
@@ -243,6 +243,34 @@ final class ContractRoadsTests: XCTestCase {
             name: "a menu's button given an action of its own",
             closed: #"_ = Menu("Sort") { Button("By name") {} }.onClicked {}"#,
             open: #"_ = Button("Sort") {}.menu { Button("By name") {} }"#),
+        Road(
+            name: "a placed button standing in a view",
+            closed: #"_ = AnyView(Button("Save") {}.placement(at: .end))"#,
+            open: #"_ = AnyView(Button("Save") {})"#),
+        Road(
+            name: "a placed button standing in a menu",
+            closed: #"_ = Text("Row").contextMenu { Button("Copy") {}.placement(at: .end) }"#,
+            open: #"_ = Text("Row").contextMenu { Button("Copy") {} }"#),
+        Road(
+            name: "a style written for a placed button",
+            closed: #"_ = Style<PlacedButton>()"#,
+            open: #"_ = Style<ToolbarButton>()"#),
+        Road(
+            name: "a placed button given a second action after its place",
+            closed: #"_ = Text("Notes").toolbar { Button("Save") {}.placement(at: .end).onClicked {} }"#,
+            open: #"_ = Text("Notes").toolbar { Button("Save") {}.placement(at: .end) }"#),
+        Road(
+            name: "a placed menu given a menu of its own after its place",
+            closed: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).menu { Button("B") {} } }"#,
+            open: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {}; Button("B") {} }.placement(at: .end) }"#),
+        Road(
+            name: "a placed menu given a role after its place",
+            closed: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).role(.destructive) }"#,
+            open: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {}.role(.destructive) }.placement(at: .end) }"#),
+        Road(
+            name: "a placed menu given an action after its place",
+            closed: #"_ = Text("Notes").toolbar { Menu("Sort") { Button("A") {} }.placement(at: .end).onClicked {} }"#,
+            open: #"_ = Text("Notes").toolbar { Button("Sort") {}.menu { Button("A") {} }.placement(at: .end) }"#),
         Road(
             name: "a button whose click only opens its menu written as a button",
             closed: #"_ = Button("Sort") {}.menu { Button("By name") {} }.setValue(ButtonMenuElementContract.menuOpening, .click)"#,

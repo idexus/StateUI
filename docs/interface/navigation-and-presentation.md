@@ -559,9 +559,10 @@ there that declares none of its own; the innermost declaration wins.
 A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each item - a `Button`, an action, a
 `Toggle`, a setting, or a `Text`, words standing where an action would -
-stands alone or in a `ToolbarGroup`; placed, an action is a `ToolbarButton`,
-a setting a `ToolbarToggle` and words a `ToolbarLabel`, each a `ToolbarItem`,
-which an extension's own item is too. A `ToolbarBuilder`
+stands alone or in a `ToolbarGroup`; placed, an action is a `PlacedButton`,
+a menu a `PlacedMenu`, a setting a `ToolbarToggle` and words a `ToolbarLabel`;
+the bar's own elements are each a `ToolbarItem`, which an extension's own item
+is too. A `ToolbarBuilder`
 collects the bar's `ToolbarContent`, and a `ToolbarGroupBuilder` a group's
 `ToolbarGroupContent`, items only, so a group holds no group:
 
@@ -589,8 +590,10 @@ A `Button` written on the bar is the same action: `Button("Save") { save() }`
 is the bar's Save, its words and being enabled from a state too
 (`Button($title) { save() }.isEnabled($canSave)`), its picture, its own menu -
 a split Save keeps its click and its menu - its look and the states it is in.
-`.placement` and `.hidesWithSidebar` make the bar's action at once, so an
-`.id` or a `.role` reads the same said before them or after. What a page
+`.placement` and `.hidesWithSidebar` give the button with its place - a
+`PlacedButton`, a `Menu`'s a `PlacedMenu` - which takes what the button takes,
+so being enabled, a role or an `.id` reads the same said before them or after.
+What a page
 gives a button and a bar does not show - a width, a style key of `Button`,
 which names a look of the page's buttons - is left out, said by name; a
 button with neither words nor a picture stands on no bar.

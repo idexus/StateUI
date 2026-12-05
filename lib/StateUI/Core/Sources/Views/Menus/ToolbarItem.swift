@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What stands on a bar: a `ToolbarButton` - an action, a menu or both - a `ToolbarToggle`, a setting, or a
-/// `ToolbarLabel`, words nobody chooses, standing alone or in a `ToolbarGroup`.
+/// An element a bar holds as its own: a `ToolbarButton` - an action, a menu or both - a `ToolbarToggle`, a setting,
+/// or a `ToolbarLabel`, words nobody chooses, standing alone or in a `ToolbarGroup`. An application writes a
+/// `Button`, a `Menu`, a `Toggle` or a `Text` there, which the bar's builder makes its own.
 ///
 ///     .toolbar {
 ///         Button("Save") { save() }

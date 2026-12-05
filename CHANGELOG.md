@@ -41,9 +41,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its
   picture, its shortcut, its own menu - a split Save keeps its click and its menu - its look and the states it is in go
   with it, and `.role(.destructive)` stays destructive. `.placement` and `.hidesWithSidebar` place it and give back a
-  `ToolbarButton`, on which an `.id`, a `.role` and a style key of `ToolbarButton` are said as before them. A window's
-  role, a handle or neither words nor a picture keep it off the bar; a width or a style key of `Button` is left out,
-  said by name. `ToolbarButton` stays the element a host is handed, made by a host or a conformance case alone.
+  `PlacedButton` - a `Menu`'s a `PlacedMenu` - the button with its place, which takes what the button takes, in any
+  order, and a style key of `ToolbarButton`; what a view alone takes - a gesture, a handle, a page's furniture - is
+  said before it, and no stack takes it. A window's role, a handle or neither words nor a picture keep
+  it off the bar; a width or a style key of `Button` is left out, said by name. `ToolbarButton` stays the element a
+  host is handed and the target of a bar's style, made by a host or a conformance case alone.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 
 - **A command in a menu is a `Button`.** `MenuItem("Save").onClicked { save() }` is `Button("Save") { save() }`

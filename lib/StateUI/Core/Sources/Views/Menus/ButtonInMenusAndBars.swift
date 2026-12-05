@@ -114,14 +114,14 @@ extension Button {
     /// overflow, and its order among the others, lower earlier.
     public func placement(
         _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
-    ) -> ToolbarButton {
-        ToolbarButton(projecting: self).placement(pane, at: position, order: order)
+    ) -> PlacedButton {
+        PlacedButton(self).placement(pane, at: position, order: order)
     }
 
     /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
     /// while the sidebar is not shown.
-    public func hidesWithSidebar(_ value: Bool) -> ToolbarButton {
-        ToolbarButton(projecting: self).hidesWithSidebar(value)
+    public func hidesWithSidebar(_ value: Bool) -> PlacedButton {
+        PlacedButton(self).hidesWithSidebar(value)
     }
 }
 

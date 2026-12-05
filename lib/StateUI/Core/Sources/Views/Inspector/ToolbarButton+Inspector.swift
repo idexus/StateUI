@@ -13,10 +13,9 @@ extension ToolbarButton {
     /// - Parameters:
     ///   - window: the window it stands in - the page's own.
     ///   - text: what it says, on a bar that shows words and to assistive technology; `ⓘ` until told otherwise.
-    public static func debugInspector(_ window: WindowSession, text: String = "ⓘ") -> ToolbarButton {
-        ToolbarButton(text)
+    public static func debugInspector(_ window: WindowSession, text: String = "ⓘ") -> PlacedButton {
+        PlacedButton(Button(text) { window.toggleDebugInspector() }
             .id("stateui.inspector")
-            .accessibilityIdentifier("stateui.inspector")
-            .onClicked { window.toggleDebugInspector() }
+            .accessibilityIdentifier("stateui.inspector"))
     }
 }

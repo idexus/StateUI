@@ -677,6 +677,40 @@ swift.conformance Picker: StateUI.VisualElementProperties
 swift.conformance PickerContract: StateUI.Contract
 swift.conformance PickerContract: StateUI.ElementContract
 swift.conformance PickerKind: StateUI.HostRepresentable
+swift.conformance PlacedButton: StateUI.AutomationElement
+swift.conformance PlacedButton: StateUI.BorderElement
+swift.conformance PlacedButton: StateUI.ButtonMenuElement
+swift.conformance PlacedButton: StateUI.ButtonProperties
+swift.conformance PlacedButton: StateUI.ContentModeElement
+swift.conformance PlacedButton: StateUI.Element
+swift.conformance PlacedButton: StateUI.FontElement
+swift.conformance PlacedButton: StateUI.LetterSpacingElement
+swift.conformance PlacedButton: StateUI.LineBreakElement
+swift.conformance PlacedButton: StateUI.ModifiableElement
+swift.conformance PlacedButton: StateUI.PaddingElement
+swift.conformance PlacedButton: StateUI.PressElement
+swift.conformance PlacedButton: StateUI.PropertyContainer
+swift.conformance PlacedButton: StateUI.ShortcutElement
+swift.conformance PlacedButton: StateUI.TextAndIconElement
+swift.conformance PlacedButton: StateUI.TextColorElement
+swift.conformance PlacedButton: StateUI.TextualElement
+swift.conformance PlacedButton: StateUI.VisualElement
+swift.conformance PlacedButton: StateUI.VisualElementProperties
+swift.conformance PlacedMenu: StateUI.AutomationElement
+swift.conformance PlacedMenu: StateUI.BorderElement
+swift.conformance PlacedMenu: StateUI.Element
+swift.conformance PlacedMenu: StateUI.FontElement
+swift.conformance PlacedMenu: StateUI.LetterSpacingElement
+swift.conformance PlacedMenu: StateUI.LineBreakElement
+swift.conformance PlacedMenu: StateUI.ModifiableElement
+swift.conformance PlacedMenu: StateUI.PaddingElement
+swift.conformance PlacedMenu: StateUI.PressElement
+swift.conformance PlacedMenu: StateUI.PropertyContainer
+swift.conformance PlacedMenu: StateUI.TextAndIconElement
+swift.conformance PlacedMenu: StateUI.TextColorElement
+swift.conformance PlacedMenu: StateUI.TextualElement
+swift.conformance PlacedMenu: StateUI.VisualElement
+swift.conformance PlacedMenu: StateUI.VisualElementProperties
 swift.conformance PlaceholderElement: StateUI.PropertyContainer
 swift.conformance PlaceholderElementContract: StateUI.Contract
 swift.conformance PlatformIcon: StateUI.HostRepresentable
@@ -2030,6 +2064,26 @@ swift.method Picker.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_
 swift.method Picker.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Picker.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Picker.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
+swift.method PlacedButton.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
+swift.method PlacedButton.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedButton.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedButton.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedButton.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedButton.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedButton.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedButton.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method PlacedButton.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method PlacedButton.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method PlacedMenu.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
+swift.method PlacedMenu.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedMenu.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedMenu.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method PlacedMenu.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedMenu.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedMenu.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method PlacedMenu.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method PlacedMenu.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method PlacedMenu.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Polygon.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
 swift.method Polygon.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Polygon.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2531,6 +2585,8 @@ swift.property PersistentValue.persistentValue: var persistentValue: MemberValue
 swift.property Picker.node: @MainActor var node: Node
 swift.property Picker.nodes: @MainActor var nodes: [Node] { get }
 swift.property PickerKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property PlacedButton.node: @MainActor var node: Node
+swift.property PlacedMenu.node: @MainActor var node: Node
 swift.property PlatformIcon.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property Point.carried: var carried: CarriedForm { get }
 swift.property Point.memberValue: var memberValue: MemberValue { get }
