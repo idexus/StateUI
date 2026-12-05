@@ -300,7 +300,7 @@ an item does; behind the overflow they are an entry nobody can choose
 
 A `ToolbarButton` holds a menu as a `Button` does (`ButtonMenuElement`), and
 the host layer reads both alike (`ButtonMenu`): how it opens - its click
-where it has no click of its own, else an arrow of its own or held - whether
+where the patch says so, a `Menu`'s; else an arrow of its own or held - whether
 the arrow shows, and its entries. Each host makes the bar item its toolkit
 makes for a menu: a menu item on AppKit's toolbar, a bar button with a menu
 on UIKit - where a split stands as held, the bar offering no arrow part - a

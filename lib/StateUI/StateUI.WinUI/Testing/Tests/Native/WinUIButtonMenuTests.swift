@@ -13,8 +13,8 @@ import XCTest
 private struct MenuButtonsPage: View {
     var body: some View {
         VStack {
-            Button("Share").menu { Button("Mail") }
-            Button("More").menu { Button("Mail") }.showsMenuArrow(false)
+            Menu("Share") { Button("Mail") }
+            Menu("More") { Button("Mail") }.showsMenuArrow(false)
             Button("Save") {}.menu(.longPress) { Button("Save as") }
         }
     }
@@ -25,8 +25,8 @@ private struct MenuActionsPage: View {
     var body: some View {
         Text("Actions").pageTitle("Actions").toolbar {
             Button("Save") {}.menu(.split) { Button("Save a copy") }
-            Button("Sort").menu { Button("A to Z") }
-            Button("Share").menu { Button("Mail") }.showsMenuArrow(false)
+            Menu("Sort") { Button("A to Z") }
+            Menu("Share") { Button("Mail") }.showsMenuArrow(false)
             Button("Keep") {}.menu(.longPress) { Button("Keep a copy") }
         }
     }

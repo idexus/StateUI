@@ -10,7 +10,8 @@ extension Menu {
     @MainActor
     static func entry(of button: Node) -> Projection {
         var made = button.projected(onto: Node(contract: MenuContract.self), by: ProjectionRules(
-            own: [TextElementContract.text.token], carried: ProjectionRules.worn(by: MenuContract.self),
+            own: [TextElementContract.text.token, ButtonMenuElementContract.menuOpening.token],
+            carried: ProjectionRules.worn(by: MenuContract.self),
             readStates: [EnabledElementContract.isEnabled.token], passedChildren: [ButtonMenuContract.nodeType]))
         made.wordless = made.carry(TextElementContract.text.token, of: button) != .carried
         made.made.children = button.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []

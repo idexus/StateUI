@@ -977,8 +977,9 @@ hears it - so the main action takes Return while no field holds the keyboard.
 
 ### A button's menu
 
-A button can hold a menu, written as a menu is. How it opens is one of three
-kinds:
+A button can hold a menu, written as a menu is. How it opens beside the
+button's action is the `ButtonMenuOpening` given to `.menu`, and a `Menu` is
+the button whose click opens it:
 
 ```swift
 struct Document: View {

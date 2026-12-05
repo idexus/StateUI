@@ -8,8 +8,7 @@
 /// bar's button holding one offers behind the bar's overflow.
 /// Design: docs/design/views/controls.md#a-buttons-menu
 @_spi(Host) @MainActor public enum ButtonMenu {
-    /// How a button made from `patch` opens its menu: its menu among its children, its click heard or not, the kind
-    /// it asks.
+    /// How a button made from `patch` opens its menu: its menu among its children, and the opening it says.
     public static func opening(made patch: HostPatch?) -> ResolvedButtonMenuOpening {
         guard let patch, patch.type == .button else { return .none }
         let holdsMenu = if case .arranged(let children) = patch.children {
@@ -17,17 +16,13 @@
         } else {
             false
         }
-        let clicks = if case .replace(let events) = patch.events { events[.clicked] != nil } else { false }
-        let opening = patch.properties[.menuOpening].flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic
-        return ResolvedButtonMenuOpening(holdsMenu: holdsMenu, clicks: clicks, opening: opening)
+        return ResolvedButtonMenuOpening(holdsMenu: holdsMenu, written: patch.properties[.menuOpening])
     }
 
     /// How `button` - a button or a bar's button - opens its menu as it stands.
     public static func opening(of button: MountedElement) -> ResolvedButtonMenuOpening {
         guard button.type == .button || button.type == .toolbarButton else { return .none }
-        let opening = button.value(.menuOpening).flatMap(ButtonMenuOpening.init(memberValue:)) ?? .automatic
-        return ResolvedButtonMenuOpening(holdsMenu: menu(of: button) != nil, clicks: button.handler(.clicked) != nil,
-            opening: opening)
+        return ResolvedButtonMenuOpening(holdsMenu: menu(of: button) != nil, written: button.value(.menuOpening))
     }
 
     /// Whether a button made from `patch`, opening its menu by its click, shows the arrow saying so: unless the patch

@@ -778,7 +778,7 @@ final class WinUIPagesTests: XCTestCase {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     Button("Save") {}.menu(.split) { Button("Save a copy") }
-                    Button("Sort").menu { Button("A to Z") }
+                    Menu("Sort") { Button("A to Z") }
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar

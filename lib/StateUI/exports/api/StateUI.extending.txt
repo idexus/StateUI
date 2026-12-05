@@ -110,7 +110,6 @@ swift.conformance ButtonMenuContract: StateUI.Contract
 swift.conformance ButtonMenuContract: StateUI.ElementContract
 swift.conformance ButtonMenuElement: StateUI.PropertyContainer
 swift.conformance ButtonMenuElementContract: StateUI.Contract
-swift.conformance ButtonMenuOpening: StateUI.HostRepresentable
 swift.conformance ButtonProperties: StateUI.PropertyContainer
 swift.conformance ButtonRole: StateUI.HostRepresentable
 swift.conformance CalendarDate: StateUI.CarriedValue
@@ -1546,8 +1545,6 @@ swift.init Blur.Thickness.init(memberValue:): init?(memberValue: MemberValue) in
 swift.init Blur.Thickness.init(rawValue:): init?(rawValue: Int32)
 swift.init BoxShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Brush.init(memberValue:): init?(memberValue: MemberValue)
-swift.init ButtonMenuOpening.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
-swift.init ButtonMenuOpening.init(rawValue:): init?(rawValue: Int32)
 swift.init ButtonRole.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ButtonRole.init(rawValue:): init?(rawValue: Int32)
 swift.init CalendarDate.init(carried:): init?(carried: CarriedForm)
@@ -2376,7 +2373,6 @@ swift.property BoxShape.memberValue: var memberValue: MemberValue { get }
 swift.property Brush.memberValue: var memberValue: MemberValue { get }
 swift.property Button.node: @MainActor var node: Node
 swift.property Button.nodes: @MainActor var nodes: [Node] { get }
-swift.property ButtonMenuOpening.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ButtonRole.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property CalendarDate.carried: var carried: CarriedForm { get }
 swift.property CalendarDate.memberValue: var memberValue: MemberValue { get }
@@ -2783,8 +2779,6 @@ swift.type.method BoxShape.list(from:): static func list(from value: MemberValue
 swift.type.method BoxShape.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method Brush.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method Brush.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
-swift.type.method ButtonMenuOpening.list(from:): static func list(from value: MemberValue) -> [Self]?
-swift.type.method ButtonMenuOpening.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ButtonRole.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ButtonRole.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method CalendarDate.list(from:): static func list(from value: MemberValue) -> [Self]?

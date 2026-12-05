@@ -27,7 +27,7 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     if shown.wrappedValue {
-                        Button("Save").menu(.longPress) { Button("Save as") }
+                        Button("Save") {}.menu(.longPress) { Button("Save as") }
                     }
                 }
             }
@@ -70,8 +70,7 @@ final class GTKButtonViewTests: XCTestCase {
             var heard: [String] = []
             let driver = GTKDriver()
             let tree = driver.start(clock: nil, reducesMotion: false) {
-                Button("Share")
-                    .menu { Button("Mail") { heard.append("mail") }.id("mail") }
+                Menu("Share") { Button("Mail") { heard.append("mail") }.id("mail") }
                     .contextMenu { Button("Delete") { heard.append("delete") }.id("delete") }
             }
             let root = try XCTUnwrap(tree.root)
@@ -141,7 +140,7 @@ final class GTKButtonViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Share").menu { Button("Mail") }
+                    Menu("Share") { Button("Mail") }
                         .background(Color(hex: 0x0000FF))
                         .padding(horizontal: 16, vertical: 11)
                     Button("Save") {}.menu { Button("Save as") }
@@ -175,11 +174,11 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 HStack {
                     Button("Go") {}
-                    Button("Share").menu { Button("Mail") }
+                    Menu("Share") { Button("Mail") }
                     Button("Save") {}.menu { Button("Save as") }
                     Button("Go") {}.background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
-                    Button("Share").menu { Button("Mail") }
+                    Menu("Share") { Button("Mail") }
                         .background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
                     Button("Save") {}.menu { Button("Save as") }

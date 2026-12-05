@@ -16,7 +16,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// taking the tap - not UIKit's up-and-down indicator, which says a choice.
     func testAButtonOpeningAMenuWearsAnArrowDown() throws {
         let host = UIKitRuntime.running {
-            Button("Share").menu { Button("Mail") }.padding(horizontal: 16, vertical: 8)
+            Menu("Share") { Button("Mail") }.padding(horizontal: 16, vertical: 8)
         }
         defer { host.finish() }
 
@@ -82,7 +82,7 @@ final class UIKitButtonMenuTests: XCTestCase {
         let host = UIKitRuntime.running {
             VStack {
                 Button("Save") {}.menu(.longPress) { Button("Save as") }
-                Button().icon(.platform(.more)).menu { Button("Mail") }.showsMenuArrow(false)
+                Menu("More", icon: .platform(.more)) { Button("Mail") }.showsText(false).showsMenuArrow(false)
             }
         }
         defer { host.finish() }
@@ -100,9 +100,9 @@ final class UIKitButtonMenuTests: XCTestCase {
         let shows = State(wrappedValue: true)
         let host = UIKitRuntime.running {
             HStack {
-                Button().icon(.platform(.more)).menu { Button("Mail") }.showsMenuArrow(shows.wrappedValue)
+                Menu("More", icon: .platform(.more)) { Button("Mail") }.showsText(false).showsMenuArrow(shows.wrappedValue)
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
-                Button().icon(.platform(.more)).menu { Button("Mail") }.showsMenuArrow(false)
+                Menu("More", icon: .platform(.more)) { Button("Mail") }.showsText(false).showsMenuArrow(false)
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
                 Toggle(shows.projectedValue).kind(.switch)
             }
@@ -125,7 +125,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     func testTakingAContextMenuAwayLeavesTheButtonsOwnMenu() throws {
         let offered = State(wrappedValue: true)
         let host = UIKitRuntime.running {
-            Button("Share").menu { Button("Mail") }
+            Menu("Share") { Button("Mail") }
                 .contextMenu { if offered.wrappedValue { Button("Copy") } }
         }
         defer { host.finish() }

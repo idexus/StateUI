@@ -362,7 +362,7 @@ final class UIKitPagesTests: XCTestCase {
                         Button("Bold").icon(.platform(.share))
                         Button("Italic")
                     }
-                    Button("Save").menu(.split) { Button("Save as") }
+                    Button("Save") {}.menu(.split) { Button("Save as") }
                 }
             } destination: { _ in Text("Pushed") }
         }

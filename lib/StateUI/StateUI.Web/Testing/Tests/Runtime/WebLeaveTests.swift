@@ -246,7 +246,7 @@ final class WebLeaveTests: XCTestCase {
                 } destination: { _ in
                     Text("Bars").toolbar {
                         if item.wrappedValue {
-                            Button("Sort").menu { Button("A to Z") {} }
+                            Menu("Sort") { Button("A to Z") {} }
                         }
                         if opens == "More" { Button("Clear") {}.placement(at: .overflow) }
                     }
@@ -675,7 +675,7 @@ private struct FullBarStack: View {
                         Button("Save") {}.menu(.split) { Button("Save as") {} }
                         Button("Add") {}
                     }
-                    Button("Sort").menu {
+                    Menu("Sort") {
                         Button("A to Z") {}
                         Button("Z to A") {}
                     }

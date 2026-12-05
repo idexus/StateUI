@@ -135,7 +135,6 @@ swift.conformance ButtonMenuElementContract: Swift.Sendable
 swift.conformance ButtonMenuOpening: Swift.CaseIterable
 swift.conformance ButtonMenuOpening: Swift.Equatable
 swift.conformance ButtonMenuOpening: Swift.Hashable
-swift.conformance ButtonMenuOpening: Swift.RawRepresentable
 swift.conformance ButtonMenuOpening: Swift.Sendable
 swift.conformance ButtonRole: Swift.Equatable
 swift.conformance ButtonRole: Swift.Hashable
@@ -14070,7 +14069,6 @@ swift.type.property ButtonContract.iconSpacing: static let iconSpacing: ElementP
 swift.type.property ButtonContract.name: static var name: String { get }
 swift.type.property ButtonContract.role: static let role: ElementProperty<ButtonContract, ButtonRole>
 swift.type.property ButtonMenuContract.name: static var name: String { get }
-swift.type.property ButtonMenuElementContract.menuOpening: static let menuOpening: ElementProperty<ButtonMenuElementContract, ButtonMenuOpening>
 swift.type.property ButtonMenuElementContract.name: static let name: String
 swift.type.property ButtonMenuElementContract.showsMenuArrow: static let showsMenuArrow: ElementProperty<ButtonMenuElementContract, Bool>
 swift.type.property CanvasContract.drawing: static let drawing: ElementProperty<CanvasContract, [DrawCommand]>

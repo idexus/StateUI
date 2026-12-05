@@ -1,4 +1,4 @@
-# revision 2.2
+# revision 3.2
 Button.menuOpening: ✅
 Button.showsMenuArrow: ✅
 ToolbarButton.menuOpening: ✓ activate on ToolbarButton: the bar's action chosen as the relay reports it, no button pressed

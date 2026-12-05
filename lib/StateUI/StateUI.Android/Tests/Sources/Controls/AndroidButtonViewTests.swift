@@ -210,8 +210,8 @@ final class AndroidButtonViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Share").menu { Button("Mail") }
-                    Button("Share").menu { Button("Mail") }.showsMenuArrow(false)
+                    Menu("Share") { Button("Mail") }
+                    Menu("Share") { Button("Mail") }.showsMenuArrow(false)
                     Button("Save") {}.menu { Button("Save as") }
                     Button("Save") {}.menu(.longPress) { Button("Save as") }
                 }
@@ -278,8 +278,8 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 HStack {
-                    Button("Share").menu { Button("Mail") }.padding(horizontal: 16, vertical: 8)
-                    Button().icon(.platform(.more)).menu { Button("Mail") }.padding(horizontal: 16, vertical: 8)
+                    Menu("Share") { Button("Mail") }.padding(horizontal: 16, vertical: 8)
+                    Menu("More", icon: .platform(.more)) { Button("Mail") }.showsText(false).padding(horizontal: 16, vertical: 8)
                 }
                 .horizontalAlignment(.start)
             }

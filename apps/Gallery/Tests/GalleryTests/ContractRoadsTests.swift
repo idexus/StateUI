@@ -244,6 +244,10 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Menu("Sort") { Button("By name") {} }.onClicked {}"#,
             open: #"_ = Button("Sort") {}.menu { Button("By name") {} }"#),
         Road(
+            name: "a button whose click only opens its menu written as a button",
+            closed: #"_ = Button("Sort") {}.menu { Button("By name") {} }.setValue(ButtonMenuElementContract.menuOpening, .click)"#,
+            open: #"_ = Menu("Sort") { Button("By name") {} }"#),
+        Road(
             name: "a button's action written beside its initializer",
             closed: #"_ = Button("Save") {}.onClicked {}"#,
             open: #"_ = Button("Save") {}"#),

@@ -410,7 +410,7 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAButtonOpeningAMenuWearsItsBoxAndAnArrowDown() throws {
         let host = AppKitRuntime.running {
             HStack {
-                Button("Share").menu {
+                Menu("Share") {
                     Button("Mail")
                     Button("Message")
                 }

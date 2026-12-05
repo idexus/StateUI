@@ -5,9 +5,9 @@ import Synchronization
 import XCTest
 @_spi(Host) @testable import StateUI
 
-/// A `Menu` in a page's content and on its bar is the button opening it - the very patch a button with a menu and no
-/// action of its own gives - whichever way content reaches it; in another menu it is the submenu, every member written
-/// on it given one fate there.
+/// A `Menu` in a page's content and on its bar is the button opening it - the patch of a button holding the menu, no
+/// action of its own, saying its click opens it - whichever way content reaches it; in another menu it is the
+/// submenu, every member written on it given one fate there.
 @MainActor
 final class MenuAsAViewTests: XCTestCase {
     override func setUp() async throws {
@@ -32,17 +32,23 @@ final class MenuAsAViewTests: XCTestCase {
             .subtree.filter { $0.type == ToolbarGroupContract.nodeType }.map(shape)
     }
 
-    /// The spellings a menu's button is written with, as a `Menu` and as a button holding a menu and no action.
+    /// A button with no action holding `items`, saying its click opens them.
+    private static func opening(_ button: Button, @MenuBuilder _ items: () -> MenuEntries) -> Button {
+        button.menu(.automatic, items).setValue(ButtonMenuElementContract.menuOpening, .click)
+    }
+
+    /// The spellings a menu's button is written with, as a `Menu` and as a button holding a menu, no action, and the
+    /// opening by its click.
     private var spellings: [(Menu, Button)] {
         let key = StyleKey<Button>("panelMenu")
         return [
-            (Menu("Sort") { Button("By name") }, Button("Sort").menu { Button("By name") }),
+            (Menu("Sort") { Button("By name") }, Self.opening(Button("Sort")) { Button("By name") }),
             (Menu("More", icon: "more.png") { Button("Mail") }.showsText(false).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more"),
-             Button("More").icon("more.png").showsText(false).style(key).showsMenuArrow(false)
-                .accessibilityLabel("Panel menu").id("more").menu { Button("Mail") }),
+             Self.opening(Button("More").icon("more.png").showsText(false).style(key).showsMenuArrow(false)
+                .accessibilityLabel("Panel menu").id("more")) { Button("Mail") }),
             (Menu("Tab") { Button("Close") }.onPanUpdated { _ in }.isEnabled(false),
-             Button("Tab").onPanUpdated { _ in }.isEnabled(false).menu { Button("Close") }),
+             Self.opening(Button("Tab").onPanUpdated { _ in }.isEnabled(false)) { Button("Close") }),
         ]
     }
 
@@ -54,30 +60,44 @@ final class MenuAsAViewTests: XCTestCase {
 
     /// Every way content reaches a view gives the button: a list, a choice, an erased view, a view's body.
     func testEveryWayIntoContentGivesTheButton() {
-        let button = content(Button("Sort").menu { Button("By name") })
+        let button = content(Self.opening(Button("Sort")) { Button("By name") })
         XCTAssertEqual(content(AnyView(Menu("Sort") { Button("By name") })), button, "erased")
         XCTAssertEqual(content(SortMenu()), content(SortButton()), "a view's body")
         let shown = true
         XCTAssertEqual(shape(Renders().render(VStack { if shown { Menu("Sort") { Button("By name") } } }.node)),
-                       shape(Renders().render(VStack { if shown { Button("Sort").menu { Button("By name") } } }.node)),
+                       shape(Renders().render(VStack { if shown { Self.opening(Button("Sort")) { Button("By name") } } }.node)),
                        "a choice")
         XCTAssertEqual(
             shape(Renders().render(VStack { ForEach(["Sort"], id: \.self) { Menu($0) { Button("By name") } } }.node)),
-            shape(Renders().render(VStack { ForEach(["Sort"], id: \.self) { Button($0).menu { Button("By name") } } }
+            shape(Renders().render(VStack { ForEach(["Sort"], id: \.self) { Self.opening(Button($0)) { Button("By name") } } }
                 .node)), "a list")
     }
 
     /// On a bar a menu is the bar's button opening it, placed as a button is.
     func testOnABarAMenuIsTheBarsButtonOpeningIt() {
+        let click = ButtonMenuElementContract.menuOpening
         XCTAssertEqual(bar { ToolbarBuilder.buildExpression(Menu("Sort") { Button("By name") }.showsMenuArrow(false)) },
                        bar { ToolbarBuilder.buildExpression(ToolbarButton("Sort").showsMenuArrow(false).menu {
-                           Button("By name") }) })
+                           Button("By name") }.setValue(click, .click)) })
         XCTAssertEqual(bar { ToolbarBuilder.buildExpression(Menu("Export") { Button("As text") }.placement(at: .overflow)) },
                        bar { ToolbarBuilder.buildExpression(ToolbarButton("Export").placement(at: .overflow).menu {
-                           Button("As text") }) })
+                           Button("As text") }.setValue(click, .click)) })
         XCTAssertEqual(bar { ToolbarBuilder.buildExpression(ToolbarGroup { Menu("Sort") { Button("By name") } }) },
                        bar { ToolbarBuilder.buildExpression(ToolbarGroup { ToolbarButton("Sort").menu {
-                           Button("By name") } }) })
+                           Button("By name") }.setValue(click, .click) }) })
+    }
+
+    /// On a bar a menu's click opens it, as in content: the bar's button carries the opening its menu says, beside a
+    /// group's and behind the overflow too.
+    func testOnABarAMenusClickOpensIt() throws {
+        let opening = ResolvedButtonMenuOpening.click.memberValue
+        for items in [{ ToolbarBuilder.buildExpression(Menu("Sort") { Button("By name") {} }) },
+                      { ToolbarBuilder.buildExpression(Menu("Export") { Button("As text") {} }.placement(at: .overflow)) },
+                      { ToolbarBuilder.buildExpression(ToolbarGroup { Menu("Sort") { Button("By name") {} } }) }] {
+            let patch = Renders().render(VStack { Text("Page").toolbar(.top, items) }.node)
+            let item = try XCTUnwrap(patch.subtree.first { $0.type == ToolbarButtonContract.nodeType })
+            XCTAssertEqual(item.properties[ButtonMenuElementContract.menuOpening.token], opening, "\(item.id)")
+        }
     }
 
     /// What a bar does not show of a menu is said of the menu written there, never of a button the author did not
@@ -93,9 +113,9 @@ final class MenuAsAViewTests: XCTestCase {
     }
 
     /// Every member a menu writes is the submenu's, left out or keeping it out - one of the three; its words are its
-    /// own, and being shown as a value is honored.
+    /// own, its opening a submenu's by being one, and being shown as a value is honored.
     func testEveryMemberAMenuWritesHasOneFateInAMenu() {
-        let own: Set<PropertyKey> = [TextElementContract.text.token]
+        let own: Set<PropertyKey> = [TextElementContract.text.token, ButtonMenuElementContract.menuOpening.token]
         for contract in ButtonContract.worn {
             for case let member as any PropertyMember in contract.members {
                 let key = PropertyKey("\(contract.name).\(member.name)")
@@ -176,7 +196,9 @@ private struct SortMenu: View {
     var body: some View { Menu("Sort") { Button("By name") } }
 }
 
-/// The same body written as a button holding a menu.
+/// The same body written as a button holding a menu, saying its click opens it.
 private struct SortButton: View {
-    var body: some View { Button("Sort").menu { Button("By name") } }
+    var body: some View {
+        Button("Sort").menu { Button("By name") }.setValue(ButtonMenuElementContract.menuOpening, .click)
+    }
 }

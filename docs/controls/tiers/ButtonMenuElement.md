@@ -26,5 +26,5 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `menuOpening` | property | `ButtonMenuOpening` | adaptive |
+| `menuOpening` | property | `ResolvedButtonMenuOpening` | adaptive |
 | `showsMenuArrow` | property | `Bool` | native |

@@ -5,12 +5,12 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// How every host reads a button's menu: how it opens, from the patch it is made from and as it stands, whether its
-/// arrow shows, and its menu's entries.
+/// How every host reads a button's menu: how it opens - as the patch says, never as its click is heard or not -
+/// from the patch it is made from and as it stands, whether its arrow shows, and its menu's entries.
 @MainActor
 final class ButtonMenuTests: XCTestCase {
     private func button(
-        menu: Bool, clicks: Bool, opening: ButtonMenuOpening? = nil, arrow: Bool? = nil, type: NodeType = .button
+        menu: Bool, clicks: Bool, opening: ResolvedButtonMenuOpening? = nil, arrow: Bool? = nil, type: NodeType = .button
     ) -> HostPatch {
         var button = HostPatch(id: .named("button"), type: type)
         button.properties[.text] = .string("Save")
@@ -29,12 +29,16 @@ final class ButtonMenuTests: XCTestCase {
         return button
     }
 
-    func testAButtonIsMadeToOpenItsMenuAsItsMenuItsClickAndItsKindSay() {
+    /// A button holding a menu splits unless its patch says otherwise; whether its click is heard decides nothing.
+    func testAButtonIsMadeToOpenItsMenuAsItsPatchSays() {
         XCTAssertEqual(ButtonMenu.opening(made: button(menu: false, clicks: true)), .none)
-        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: false)), .click)
         XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: true)), .arrow)
+        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: false)), .arrow, "no click decides nothing")
         XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: true, opening: .longPress)), .longPress)
-        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: false, opening: .split)), .arrow)
+        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: false, opening: .click)), .click)
+        XCTAssertEqual(ButtonMenu.opening(made: button(menu: true, clicks: true, opening: .click)), .click,
+                       "a heard click decides nothing")
+        XCTAssertEqual(ButtonMenu.opening(made: button(menu: false, clicks: false, opening: .click)), .none)
         XCTAssertEqual(ButtonMenu.opening(made: nil), .none)
     }
 
@@ -46,15 +50,15 @@ final class ButtonMenuTests: XCTestCase {
             runtime.tree.apply(patch, complete: true)
             return ButtonMenu.showsArrow(try XCTUnwrap(runtime.tree.root))
         }
-        XCTAssertTrue(try shows(button(menu: true, clicks: false)))
-        XCTAssertFalse(try shows(button(menu: true, clicks: false, arrow: false)))
+        XCTAssertTrue(try shows(button(menu: true, clicks: false, opening: .click)))
+        XCTAssertFalse(try shows(button(menu: true, clicks: false, opening: .click, arrow: false)))
         XCTAssertFalse(try shows(button(menu: true, clicks: true)), "a split button's arrow is its own part")
         XCTAssertFalse(try shows(button(menu: true, clicks: true, opening: .longPress)))
     }
 
     func testAButtonIsMadeShowingItsArrowAsItsPatchSays() {
-        XCTAssertTrue(ButtonMenu.showsArrow(made: button(menu: true, clicks: false)))
-        XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: true, clicks: false, arrow: false)))
+        XCTAssertTrue(ButtonMenu.showsArrow(made: button(menu: true, clicks: false, opening: .click)))
+        XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: true, clicks: false, opening: .click, arrow: false)))
         XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: true, clicks: true)), "a split button's arrow is a part")
         XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: true, clicks: true, opening: .longPress)))
         XCTAssertFalse(ButtonMenu.showsArrow(made: button(menu: false, clicks: false)))
@@ -62,7 +66,7 @@ final class ButtonMenuTests: XCTestCase {
 
     func testAMountedButtonSaysItsKindAndItsEntries() throws {
         let runtime = HostRuntime.still()
-        runtime.tree.apply(button(menu: true, clicks: false), complete: true)
+        runtime.tree.apply(button(menu: true, clicks: false, opening: .click), complete: true)
         let mounted = try XCTUnwrap(runtime.tree.root)
 
         XCTAssertEqual(ButtonMenu.opening(of: mounted), .click)
@@ -70,15 +74,15 @@ final class ButtonMenuTests: XCTestCase {
         XCTAssertTrue(mounted.children.first?.isViewless == true, "a button's menu has no view of its own")
     }
 
-    /// A bar's button holding a menu opens it as a button does: its click where it has none of its own, else an
-    /// arrow or held.
+    /// A bar's button holding a menu opens it as a button does: as its patch says, its click heard or not.
     func testABarsButtonOpensItsMenuAsAButtonDoes() throws {
         func opening(_ patch: HostPatch) throws -> ResolvedButtonMenuOpening {
             let runtime = HostRuntime.still()
             runtime.tree.apply(patch, complete: true)
             return ButtonMenu.opening(of: try XCTUnwrap(runtime.tree.root))
         }
-        XCTAssertEqual(try opening(button(menu: true, clicks: false, type: .toolbarButton)), .click)
+        XCTAssertEqual(try opening(button(menu: true, clicks: false, opening: .click, type: .toolbarButton)), .click)
+        XCTAssertEqual(try opening(button(menu: true, clicks: false, type: .toolbarButton)), .arrow)
         XCTAssertEqual(try opening(button(menu: true, clicks: true, type: .toolbarButton)), .arrow)
         XCTAssertEqual(try opening(button(menu: true, clicks: true, opening: .longPress, type: .toolbarButton)), .longPress)
         XCTAssertEqual(try opening(button(menu: false, clicks: true, type: .toolbarButton)), .none)
@@ -98,7 +102,7 @@ final class ButtonMenuTests: XCTestCase {
             try offered(button(menu: true, clicks: true, type: .toolbarButton)),
             ["named(\"button\")", "-", "named(\"mail\")", "-", "named(\"link\")"])
         XCTAssertEqual(
-            try offered(button(menu: true, clicks: false, type: .toolbarButton)),
+            try offered(button(menu: true, clicks: false, opening: .click, type: .toolbarButton)),
             ["named(\"mail\")", "-", "named(\"link\")"])
         XCTAssertEqual(try offered(button(menu: false, clicks: true, type: .toolbarButton)), [])
     }

@@ -88,7 +88,7 @@ enum MenuButtons {
 
     /// A button of `element`'s kind saying `text`, known by its words in lower case, clicked as `clicked` says,
     /// holding a menu of `entries` opening as `opening` asks, its arrow as `arrow` says, `beside` views of its page - a
-    /// bar's button standing at `place`.
+    /// bar's button standing at `place`. With no action of its own it is a menu's button: its click opens it.
     @MainActor
     static func standing(
         _ element: String, _ text: String, clicked: (@MainActor () -> Void)? = nil,
@@ -100,7 +100,11 @@ enum MenuButtons {
         if element == "ToolbarButton" {
             var item = ToolbarButton(text).menu(opening, entries).id(id)
             if let arrow { item = item.showsMenuArrow(arrow) }
-            if let clicked { item = item.onClicked(clicked) }
+            if let clicked {
+                item = item.onClicked(clicked)
+            } else {
+                item = item.setValue(ButtonMenuElementContract.menuOpening, .click)
+            }
             if place == .topOverflow || place == .footOverflow { item = item.placement(at: .overflow) }
             let page = item
             if place == .foot || place == .footOverflow {
@@ -112,7 +116,12 @@ enum MenuButtons {
                 DeclaringPage(beside: beside) { [page] }
             } destination: { _ in Text("Pushed") })
         }
-        var button = (clicked.map { Button(text, action: $0) } ?? Button(text)).menu(opening, entries).id(id)
+        guard let clicked else {
+            var menu = Menu(text, items: entries).id(id)
+            if let arrow { menu = menu.showsMenuArrow(arrow) }
+            return AnyView(VStack { Beside([menu] + beside) })
+        }
+        var button = Button(text, action: clicked).menu(opening, entries).id(id)
         if let arrow { button = button.showsMenuArrow(arrow) }
         return AnyView(VStack { Beside([button] + beside) })
     }

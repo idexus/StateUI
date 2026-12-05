@@ -282,10 +282,11 @@ there - and a style key of `ToolbarButton` are said on it as before it.
 
 ## A menu in another menu or on a bar
 
-A `Menu` is the button opening it: its node is the very patch a button holding
-a menu and no action of its own gives, so in a page's content - whichever way
-content reaches it, a list, a choice, an erased view, a view's body - the
-hosts are handed nothing new (`MenuAsAViewTests`). Its members are a page's
+A `Menu` is the button opening it: its node is a button holding the menu, with
+no action of its own, saying its click opens it, so in a page's content -
+whichever way content reaches it, a list, a choice, an erased view, a view's
+body - the hosts are handed a button (`MenuAsAViewTests`); in another menu the
+opening is passed by, a submenu opening by being one. Its members are a page's
 button's but for what would give it a click: no action, no `.menu` of
 its own, no role. Its style is a button's, since that is what stands on the
 page: `Style<Button>()` dresses it and its key is a `StyleKey<Button>`; there

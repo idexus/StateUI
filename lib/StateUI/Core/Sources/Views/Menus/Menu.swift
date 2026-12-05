@@ -40,23 +40,28 @@ public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontEleme
     ///   row that opens it inside another menu.
     /// - Parameter items: the entries, in the order they are written.
     public init(_ text: String, @MenuBuilder items: () -> MenuEntries) {
-        node = Button(text).menu(.automatic, items).node
+        node = Self.opening(Button(text), items)
     }
 
     /// A menu captioned `text` with a picture, `icon`, holding whatever the closure lists: the button opening it in
     /// content and on a bar shows the picture beside its words.
     public init(_ text: String, icon: ImageSource, @MenuBuilder items: () -> MenuEntries) {
-        node = Button(text).icon(icon).menu(.automatic, items).node
+        node = Self.opening(Button(text).icon(icon), items)
     }
 
     /// A menu captioned from a state, `$x`, holding whatever the closure lists: its words read as it is shown.
     public init(_ state: Binding<String>, @MenuBuilder items: () -> MenuEntries) {
-        node = Button(state).menu(.automatic, items).node
+        node = Self.opening(Button(state), items)
     }
 
     /// A menu captioned from a state with a picture, `icon`, holding whatever the closure lists.
     public init(_ state: Binding<String>, icon: ImageSource, @MenuBuilder items: () -> MenuEntries) {
-        node = Button(state).icon(icon).menu(.automatic, items).node
+        node = Self.opening(Button(state).icon(icon), items)
+    }
+
+    /// The button opening `items` by its click - what a menu in content and on a bar is.
+    private static func opening(_ button: Button, _ items: () -> MenuEntries) -> Node {
+        button.menu(.automatic, items).setValue(ButtonMenuElementContract.menuOpening, .click).node
     }
 
     /// Who this menu is among the others, so it stays matched to itself when

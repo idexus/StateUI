@@ -38,6 +38,10 @@ extension ButtonMenuElement where Self: Element, Modified == Self {
             // Its opening with it: a menu saying none takes no opening an earlier one said.
             $0.properties[ButtonMenuElementContract.menuOpening.token] = nil
         }
-        return opening == .automatic ? menu : menu.setValue(ButtonMenuElementContract.menuOpening, opening)
+        return switch opening {
+        case .automatic: menu
+        case .split: menu.setValue(ButtonMenuElementContract.menuOpening, .arrow)
+        case .longPress: menu.setValue(ButtonMenuElementContract.menuOpening, .longPress)
+        }
     }
 }

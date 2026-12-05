@@ -44,7 +44,7 @@ final class WebKeyboardTests: XCTestCase {
     /// A menu that closes gives the keyboard back to what held it as the menu opened, not to the page's body.
     func testAClosedMenuGivesTheKeyboardBack() throws {
         WebRuntime.shared?.finish()
-        let host = WebRuntime.running { Button("Share").menu { Button("Mail") } }
+        let host = WebRuntime.running { Menu("Share") { Button("Mail") } }
         host.step()
         let button = try XCTUnwrap(host.views(WebButtonView.self).first)
         try WebBrowser.run("e.focus(); e.click()", on: button.node)

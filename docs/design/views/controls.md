@@ -223,18 +223,19 @@ their `.id()` or their position.
 
 `Button.menu { … }` writes a slot, `ButtonMenu`, after the button's children,
 holding what a menu holds; written again it stands in for the last. How the
-menu opens (`ResolvedButtonMenuOpening`) follows from the menu, the click and the kind
-asked (`ButtonMenuOpening`):
+menu opens (`ResolvedButtonMenuOpening`) follows from the menu and the opening
+the patch says (`ButtonMenuElement.menuOpening`) - never from whether a click
+is heard:
 
 - no menu: a button;
-- a menu and no action - what a `Menu` in content is: the click opens the
-  menu, and an arrow pointing down says so unless `.showsMenuArrow(false)` takes
-  it away - never an arrow up and down, which says a choice of values, as a
-  picker's;
-- a click of its own, or `.split`: a split button, its click its own action,
-  its arrow a part of its own opening the menu;
+- unsaid, or `.split` asked of `.menu`: a split button, its click its own
+  action, its arrow a part of its own opening the menu;
 - `.longPress`: the click its own action, the menu opened by a long press of
-  the button, and no arrow.
+  the button, and no arrow;
+- the click, which a `Menu` says and nothing else can - the opening's type is
+  the hosts' alone: the click opens the menu, and an arrow pointing down says so
+  unless `.showsMenuArrow(false)` takes it away - never an arrow up and down,
+  which says a choice of values, as a picker's.
 
 Each toolkit makes a control of its own of each - GTK's menu button and
 libadwaita's split button; WinUI's DropDownButton, a Button with a flyout, its
