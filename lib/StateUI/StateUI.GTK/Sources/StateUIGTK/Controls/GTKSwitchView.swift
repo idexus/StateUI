@@ -73,7 +73,7 @@ final class GTKSwitchView: GTKToggleView {
     }
 
     /// The words beside the switch, and how they look; empty words show none.
-    func setCaption(_ text: String, look: TextLook) {
+    override func setCaption(_ text: String, look: TextLook) {
         self.look = look
         gtk_label_set_text(caption.opaque, text)
         gtk_widget_set_visible(caption, text.isEmpty ? 0 : 1)

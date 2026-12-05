@@ -65,6 +65,15 @@ extension ControlDictionary {
             .onPointerPressed { point in dot = point }
             """#),
 
+        (ToggleContract.self, #"""
+            @State var wifi = true
+            @State var agreed = false
+
+            Toggle("Wi-Fi", isOn: $wifi)
+            Toggle("I agree to the terms", isOn: $agreed)
+                .kind(.checkbox)
+            """#),
+
         (CheckBoxContract.self, #"""
             @State var agreed = false
 

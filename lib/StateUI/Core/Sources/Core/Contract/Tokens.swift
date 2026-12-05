@@ -77,6 +77,7 @@ extension NodeType {
     static let textSpan = TextSpanContract.nodeType
     static let stepper = StepperContract.nodeType
     static let `switch` = SwitchContract.nodeType
+    static let toggle = ToggleContract.nodeType
     static let tabView = TabViewContract.nodeType
     static let timePicker = TimePickerContract.nodeType
     static let toolbarButton = ToolbarButtonContract.nodeType

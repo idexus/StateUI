@@ -295,6 +295,8 @@ final class AppKitDriver: HostDriver {
         case (.selectionMode, let items as AppKitItemsView): return items.modeForTesting.memberValue
         case (.isOn, let toggle as AppKitSwitchView): return (toggle.state == .on).memberValue
         case (.isOn, let check as AppKitCheckBoxView): return (check.state == .on).memberValue
+        case (ToggleContract.kind.token, is AppKitSwitchView): return ToggleForm.switch.kind.memberValue
+        case (ToggleContract.kind.token, is AppKitCheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case (.value, let slider as AppKitSliderView): return slider.doubleValue.memberValue
         case (RangeElementContract.minimum.token, let slider as AppKitSliderView): return slider.minValue.memberValue
         case (RangeElementContract.maximum.token, let slider as AppKitSliderView): return slider.maxValue.memberValue

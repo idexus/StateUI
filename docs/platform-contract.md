@@ -150,6 +150,7 @@ of its members each meets, and why a cell is empty.
 | [TextSpans](controls/TextSpans.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TimePicker](controls/TimePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TitleView](controls/TitleView.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Toggle](controls/Toggle.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarButton](controls/ToolbarButton.md) | structure | ✓ | ✅ | ✅ | ✓ | ✅ | ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarLabel](controls/ToolbarLabel.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -246,6 +247,7 @@ contract.
 | `DatePicker` | `NSDatePicker` | `UIDatePicker` | `TextView` opening a `DatePickerDialog` | `CalendarDatePicker` | `GtkCalendar` in a `GtkMenuButton`'s `GtkPopover` | `<input type=date>` |
 | `TimePicker` | `NSDatePicker` showing hour and minute | `UIDatePicker` in time mode | `TextView` opening a `TimePickerDialog` | `TimePicker` | an hour's and a minute's `GtkSpinButton` in a `GtkMenuButton`'s `GtkPopover` | `<input type=time>` |
 | `ColorPicker` | `NSColorWell` opening the color panel | `UIColorWell` opening `UIColorPickerViewController` | — | `DropDownButton` showing the color, its `Flyout` a `ColorPicker` | `GtkColorDialogButton` opening a `GtkColorDialog` | `<input type=color>` |
+| `Toggle` | `NSButton` checkbox; `.switch`, `NSSwitch` beside an `NSTextField` | `UISwitch` beside a `UILabel`; `.checkbox`, `UIButton` with a box symbol | `Switch`; `.checkbox`, `CheckBox` | `ToggleSwitch`; `.checkbox`, `CheckBox` | `GtkSwitch` beside a `GtkLabel`; `.checkbox`, `GtkCheckButton` | `<input type=checkbox>` in a `<label>`; `.switch`, with `role=switch` |
 | `Switch` | `NSSwitch` beside an `NSTextField` | `UISwitch` beside a `UILabel` | `Switch` | `ToggleSwitch` | `GtkSwitch` beside a `GtkLabel` | checkbox `<input>` with `role=switch` in a `<label>` |
 | `CheckBox` | `NSButton` checkbox | `UIButton` with a box symbol | `CheckBox` | `CheckBox` | `GtkCheckButton` | `<input type=checkbox>` in a `<label>` |
 | `Slider` | `NSSlider` | `UISlider` | `SeekBar` | `Slider` | `GtkScale` | `<input type=range>` |
@@ -519,12 +521,13 @@ Every control, and every part an application, its windows and its pages are made
 | [TextEditor](controls/TextEditor.md) | 112 | 68 ✅ · 4 ☑️ · 37 ✓ · 3 – | 68 ✅ · 3 ☑️ · 39 ✓ · 2 – | 90 ✅ · 6 ☑️ · 12 ✓ · 2 – | 74 ✅ · 4 ☑️ · 28 ✓ · 6 – | 71 ✅ · 6 ☑️ · 28 ✓ · 7 – | 86 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TextField](controls/TextField.md) | 115 | 66 ✅ · 5 ☑️ · 37 ✓ · 4 – | 71 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 ✅ · 6 ☑️ · 12 ✓ · 3 – | 74 ✅ · 6 ☑️ · 28 ✓ · 6 – | 73 ✅ · 6 ☑️ · 28 ✓ · 8 – | 88 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [TimePicker](controls/TimePicker.md) | 101 | 52 ✅ · 3 ☑️ · 38 ✓ · 8 – | 46 ✅ · 2 ☑️ · 39 ✓ · 10 – | 76 ✅ · 6 ☑️ · 13 ✓ · 4 – | 59 ✅ · 4 ☑️ · 28 ✓ · 6 – | 64 ✅ · 4 ☑️ · 25 ✓ · 7 – | 70 ✅ · 2 ☑️ · 21 ✓ · 7 – |
+| [Toggle](controls/Toggle.md) | 95 | 52 ✅ · 4 ☑️ · 37 ✓ · 2 – | 48 ✅ · 3 ☑️ · 39 ✓ · 5 – | 71 ✅ · 7 ☑️ · 12 ✓ · 4 – | 58 ✅ · 3 ☑️ · 28 ✓ · 6 – | 60 ✅ · 4 ☑️ · 24 ✓ · 7 – | 69 ✅ · 2 ☑️ · 21 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 99 | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 76 ✅ · 5 ☑️ · 12 ✓ · 5 – | 60 ✅ · 13 ✓ · 23 – | 64 ✅ · 4 ☑️ · 24 ✓ · 7 – | 67 ✅ · 2 ☑️ · 21 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 93 | 52 ✅ · 2 ☑️ · 37 ✓ · 1 – | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 74 ✅ · 5 ☑️ · 12 ✓ · 2 – | 56 ✅ · 3 ☑️ · 28 ✓ · 5 – | 58 ✅ · 3 ☑️ · 24 ✓ · 8 – | 67 ✅ · 2 ☑️ · 21 ✓ · 3 – |
-| ✅ |  | 1993 | 1935 | 2697 | 2116 | 2231 | 2541 |
-| ✓ |  | 1421 | 1467 | 412 | 1053 | 880 | 779 |
-| – |  | 94 | 107 | 198 | 255 | 282 | 147 |
-| **Met** | 3653 | **3508** | **3509** | **3307** | **3424** | **3393** | **3467** |
+| ✅ |  | 2045 | 1983 | 2768 | 2174 | 2291 | 2610 |
+| ✓ |  | 1458 | 1506 | 424 | 1081 | 904 | 800 |
+| – |  | 96 | 112 | 202 | 261 | 289 | 150 |
+| **Met** | 3748 | **3599** | **3601** | **3394** | **3516** | **3484** | **3560** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 
 ### Application structure
@@ -670,6 +673,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [TextEditor](controls/TextEditor.md) | `growsWithText` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [TextField](controls/TextField.md) | `isPassword` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ | 1 ✅ |
 | [TimePicker](controls/TimePicker.md) | `format`, `time`, `onTimeChanged` (`timeChanged`) | 3 | 1 ✅ · 1 ✓ · 1 – | 2 ✅ | 2 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ |
+| [Toggle](controls/Toggle.md) | `kind` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `pane`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 6 ✅ · 1 – | 6 ✅ · 1 – |
 | [ToolbarToggle](controls/ToolbarToggle.md) | `onIcon` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [WebView](controls/WebView.md) | `canGoBackChanged`, `canGoForwardChanged`, `onNavigated` (`navigated`), `onNavigating` (`navigating`), `onProcessTerminated` (`processTerminated`), `source`, `userAgent` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 ✅ | 7 ✅ | 7 ✅ | 5 ✅ |
@@ -700,8 +704,8 @@ realizes the element and each of its members.
 `Separator`, `Sheet`, `SidebarView`, `Slider`, `Spacer`, `Spinner`,
 `SplitDivider`, `SplitView`, `SplitWorkspace`, `Stack`, `Stepper`, `Surface`,
 `Switch`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
-`TimePicker`, `TitleView`, `ToolbarButton`, `ToolbarGroup`, `ToolbarLabel`,
-`ToolbarToggle`, `WebView`, `Window`, `ZStack`.
+`TimePicker`, `TitleView`, `Toggle`, `ToolbarButton`, `ToolbarGroup`,
+`ToolbarLabel`, `ToolbarToggle`, `WebView`, `Window`, `ZStack`.
 
 ### Properties
 

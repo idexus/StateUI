@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 12.1
 Button.keyPressed: ✅
 Button.keysTaken: ✅
 CheckBox.keyPressed: ✅
@@ -41,6 +41,8 @@ TextField.keyPressed: ✅
 TextField.keysTaken: ✅
 TimePicker.keyPressed: ✅
 TimePicker.keysTaken: ✅
+Toggle.keyPressed: ✅
+Toggle.keysTaken: ✅
 WebView.keyPressed: ✅
 WebView.keysTaken: ✅
 ZStack.keyPressed: ✅

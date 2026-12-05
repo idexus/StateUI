@@ -1,4 +1,4 @@
-# revision 7.3
+# revision 8.3
 Button.pointerEntered: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Button.pointerExited: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Canvas.pointerEntered: ✓ hover on Canvas: the relay's report of the pointer handed to the host, no pointer sent
@@ -71,6 +71,8 @@ TextField.pointerEntered: ✓ hover on TextField: the relay's report of the poin
 TextField.pointerExited: ✓ hover on TextField: the relay's report of the pointer handed to the host, no pointer sent
 TimePicker.pointerEntered: ✓ hover on TimePicker: the relay's report of the pointer handed to the host, no pointer sent
 TimePicker.pointerExited: ✓ hover on TimePicker: the relay's report of the pointer handed to the host, no pointer sent
+Toggle.pointerEntered: ✓ hover on Toggle: the relay's report of the pointer handed to the host, no pointer sent
+Toggle.pointerExited: ✓ hover on Toggle: the relay's report of the pointer handed to the host, no pointer sent
 ToolbarButton.pointerEntered: – The title bar's commands stand in WinUI's own look.
 ToolbarButton.pointerExited: – The title bar's commands stand in WinUI's own look.
 ToolbarGroup.pointerEntered: – The title bar's commands stand in WinUI's own look.

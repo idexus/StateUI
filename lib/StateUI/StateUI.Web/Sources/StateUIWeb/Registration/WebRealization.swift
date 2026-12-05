@@ -8,6 +8,10 @@
 /// unsupported - and, member by member, what its records say: the Web column of the control dictionary.
 /// Design: docs/design/contracts/dictionary.md#marks
 enum WebRealization {
+    /// The form a toggle takes where it says none: the check box, which a page's forms tick.
+    /// Design: docs/design/views/controls.md#a-toggles-form
+    static let platformToggle = ToggleForm.checkbox
+
     /// The elements the host makes itself, outside the registry: the pages, the arrangements they stand in, what a
     /// window lays over them, and a view's popover.
     static let madeByHost: Set<NodeType> = [.page, .navigationStack, .sidebarView, .tabView, .overlay, .popover]
@@ -109,6 +113,7 @@ enum WebRealization {
         .complete(TabViewContract.selectedTabChanged),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
         .complete(PickerContract.kind),
+        .complete(ToggleContract.kind),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
         .complete(FontElementContract.textRole, on: TextSpanContract.self),

@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.textColor: ✅
 CheckBox.textColor: ✅
 DatePicker.textColor: ✅
@@ -11,6 +11,7 @@ TextEditor.textColor: ✅
 TextField.textColor: ✅
 TextSpan.textColor: ✅
 TimePicker.textColor: ✅
+Toggle.textColor: ✅
 ToolbarButton.textColor: ✅
 ToolbarLabel.textColor: ✅
 ToolbarToggle.textColor: ✅

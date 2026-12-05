@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 12.1
 Button.focus: ✅
 Button.isFocusedChanged: ✅
 Button.unfocus: ✅
@@ -47,6 +47,9 @@ TextField.unfocus: ✅
 TimePicker.focus: ✅
 TimePicker.isFocusedChanged: ✅
 TimePicker.unfocus: ✅
+Toggle.focus: ✅
+Toggle.isFocusedChanged: ✅
+Toggle.unfocus: ✅
 WebView.focus: ✅
 WebView.isFocusedChanged: ✅
 WebView.unfocus: ✅

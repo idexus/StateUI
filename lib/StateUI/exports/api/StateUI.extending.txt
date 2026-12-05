@@ -1344,8 +1344,26 @@ swift.conformance TintElement: StateUI.PropertyContainer
 swift.conformance TintElementContract: StateUI.Contract
 swift.conformance TitleViewContract: StateUI.Contract
 swift.conformance TitleViewContract: StateUI.ElementContract
+swift.conformance Toggle: StateUI.AutomationElement
+swift.conformance Toggle: StateUI.Element
+swift.conformance Toggle: StateUI.ElementView
+swift.conformance Toggle: StateUI.FocusElement
+swift.conformance Toggle: StateUI.KeyboardElement
+swift.conformance Toggle: StateUI.ModifiableElement
+swift.conformance Toggle: StateUI.PropertyContainer
+swift.conformance Toggle: StateUI.StyleTarget
+swift.conformance Toggle: StateUI.TextColorElement
+swift.conformance Toggle: StateUI.TextualElement
+swift.conformance Toggle: StateUI.TintElement
+swift.conformance Toggle: StateUI.ToggleElement
+swift.conformance Toggle: StateUI.ViewProperties
+swift.conformance Toggle: StateUI.VisualElement
+swift.conformance Toggle: StateUI.VisualElementProperties
+swift.conformance ToggleContract: StateUI.Contract
+swift.conformance ToggleContract: StateUI.ElementContract
 swift.conformance ToggleElement: StateUI.PropertyContainer
 swift.conformance ToggleElementContract: StateUI.Contract
+swift.conformance ToggleKind: StateUI.HostRepresentable
 swift.conformance ToolbarButton: StateUI.ActionElement
 swift.conformance ToolbarButton: StateUI.AutomationElement
 swift.conformance ToolbarButton: StateUI.BarButtonElement
@@ -1724,6 +1742,8 @@ swift.init Theme.init(rawValue:): init?(rawValue: Int32)
 swift.init TimeFormat.init(carried:): init?(carried: CarriedForm)
 swift.init TimeFormat.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TimeFormat.init(rawValue:): init?(rawValue: Int32)
+swift.init ToggleKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init ToggleKind.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarEdge.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init ToolbarEdge.init(rawValue:): init?(rawValue: Int32)
 swift.init ToolbarPosition.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -2306,6 +2326,17 @@ swift.method TimePicker.setValue(_:on:as:): @MainActor func setValue<Owner, Valu
 swift.method TimePicker.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method TimePicker.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method TimePicker.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
+swift.method Toggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method Toggle.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Toggle.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Toggle.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Toggle.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Toggle.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Toggle.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Toggle.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method Toggle.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method Toggle.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method Toggle.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method ToolbarButton.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method ToolbarGroup.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ToolbarGroup
 swift.method ToolbarLabel.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
@@ -2635,6 +2666,9 @@ swift.property TimeFormat.carried: var carried: CarriedForm { get }
 swift.property TimeFormat.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TimePicker.node: @MainActor var node: Node
 swift.property TimePicker.nodes: @MainActor var nodes: [Node] { get }
+swift.property Toggle.node: @MainActor var node: Node
+swift.property Toggle.nodes: @MainActor var nodes: [Node] { get }
+swift.property ToggleKind.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ToolbarButton.node: @MainActor var node: Node
 swift.property ToolbarEdge.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property ToolbarGroup.node: @MainActor var node: Node
@@ -2942,6 +2976,8 @@ swift.type.method Theme.list(from:): static func list(from value: MemberValue) -
 swift.type.method Theme.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TimeFormat.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method TimeFormat.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method ToggleKind.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method ToggleKind.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ToolbarEdge.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ToolbarEdge.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ToolbarPosition.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3587,6 +3623,13 @@ swift.type.property TitleViewContract.layer: static var layer: ElementLayer { ge
 swift.type.property TitleViewContract.members: static let members: [any ContractMember]
 swift.type.property TitleViewContract.nodeType: static let nodeType: NodeType
 swift.type.property TitleViewContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property Toggle.nodeType: @MainActor static var nodeType: NodeType { get }
+swift.type.property ToggleContract.layer: static let layer: ElementLayer
+swift.type.property ToggleContract.layer: static var layer: ElementLayer { get }
+swift.type.property ToggleContract.members: static let members: [any ContractMember]
+swift.type.property ToggleContract.nodeType: static let nodeType: NodeType
+swift.type.property ToggleContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property ToggleContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ToggleElementContract.members: static let members: [any ContractMember]
 swift.type.property ToggleElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property ToolbarButton.nodeType: @MainActor static var nodeType: NodeType { get }

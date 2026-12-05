@@ -1,4 +1,4 @@
-# revision 37.5
+# revision 38.5
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.pivotY: ✅
@@ -48,12 +48,11 @@ Spacer.height: ✅
 Spacer.layoutDirection: ✓ read layoutDirection of Spacer: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 Spacer.width: ✅
 Spinner.accessibilityHeading: ✅
-SplitView.accessibilityPresence: ✅
-SplitView.opacity: ✅
-SplitWorkspace.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-SplitWorkspace.accessibilityActions: – UI Automation offers no action of an application's own words.
-Stack.layoutFrame: ✅
-Stack.rotationX: ✓ read rotationX of Stack: the host's own tip, checked against the projection it laid on the element
+SplitView.accessibilityHint: ✅
+SplitView.translationX: ✅
+SplitWorkspace.layoutFrame: ✅
+SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own tip, checked against the projection it laid on the element
+Stack.tooltip: ✅
 Stepper.presentationFrame: ✅
 Stepper.rotationY: ✓ read rotationY of Stepper: the host's own tip, checked against the projection it laid on the element
 Surface.maximumHeight: ✅
@@ -67,11 +66,17 @@ Text.maximumHeight: ✅
 Text.maximumWidth: ✅
 Text.pivotY: ✅
 TextEditor.accessibilityHeading: ✅
-TextField.maximumHeight: ✅
-TextField.maximumWidth: ✅
-TextField.pivotY: ✅
-TimePicker.accessibilityHeading: ✅
-TimePicker.scaleX: ✅
-WebView.accessibilityLabel: ✅
-WebView.scaleY: ✅
-ZStack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+TextEditor.scaleX: ✅
+TextField.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+TextField.accessibilityActions: – UI Automation offers no action of an application's own words.
+TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
+TimePicker.opacity: ✅
+Toggle.accessibilityHeading: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.pivotY: ✅
+WebView.height: ✅
+WebView.layoutDirection: ✓ read layoutDirection of WebView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+WebView.width: ✅
+ZStack.presentationFrame: ✅
+ZStack.rotationY: ✓ read rotationY of ZStack: the host's own tip, checked against the projection it laid on the element

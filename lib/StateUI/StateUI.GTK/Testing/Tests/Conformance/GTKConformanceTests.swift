@@ -48,6 +48,7 @@ final class GTKConformanceTests: XCTestCase {
     func testSlider() { conform(SliderFamily.self) }
     func testStepper() { conform(StepperFamily.self) }
     func testSwitch() { conform(SwitchFamily.self) }
+    func testToggle() { conform(ToggleFamily.self) }
     func testTextEditor() { conform(TextEditorFamily.self) }
     func testTextField() { conform(TextFieldFamily.self) }
     func testTimePicker() { conform(TimePickerFamily.self) }

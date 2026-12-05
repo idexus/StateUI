@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.presentationFrame: ✅
 Canvas.isVisible: ✅
 Canvas.rotationX: ✓ read rotationX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -39,13 +39,13 @@ Slider.accessibilityPresence: ✅
 Spacer.accessibilityHint: ✅
 Spinner.accessibilityActionPerformed: ✅
 Spinner.accessibilityActions: ✅
-SplitView.accessibilityLabel: ✅
-SplitWorkspace.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.minimumHeight: ✅
-Stack.minimumWidth: ✅
-Stack.scaleX: ✓ read scaleX of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.layoutDirection: ✅
+SplitWorkspace.maximumHeight: ✅
+SplitWorkspace.maximumWidth: ✅
+SplitWorkspace.minimumHeight: ✅
+SplitWorkspace.minimumWidth: ✅
+SplitWorkspace.scaleX: ✓ read scaleX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityValue: ✅
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.scaleY: ✓ read scaleY of Stepper: the host's own transform, checked against the layer it composed itself
@@ -54,10 +54,13 @@ Surface.translationY: ✓ read translationY of Surface: the host's own transform
 Switch.pivotX: ✓ read pivotX of Switch: the host's own transform, checked against the layer it composed itself
 Text.opacity: ✅
 Text.rotationY: ✓ read rotationY of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityActionPerformed: ✅
-TextEditor.accessibilityActions: ✅
-TextField.presentationFrame: ✅
-TimePicker.isVisible: ✅
-TimePicker.rotationX: ✓ read rotationX of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityPresence: ✅
-ZStack.accessibilityRole: ✅
+TextEditor.isVisible: ✅
+TextEditor.rotationX: ✓ read rotationX of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+TimePicker.accessibilityLabel: ✅
+Toggle.accessibilityActionPerformed: ✅
+Toggle.accessibilityActions: ✅
+Toggle.presentationFrame: ✅
+WebView.ignoresInput: ✅
+WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform, checked against the layer it composed itself

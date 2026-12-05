@@ -92,6 +92,58 @@ final class HostRegisterTests: XCTestCase {
         XCTAssertTrue(register.realizes("accessibilityIdentifier", on: "Button", from: "AutomationElement"))
     }
 
+    /// A member one form of an element never has is never on that form alone: a test of it there does not run, and
+    /// the element - each of its other forms - realizes it in part, missing what the form's record says, joined to
+    /// what a written record already says is missing.
+    func testAFormNeverHavingAMemberLeavesItsElementPartial() {
+        let accent = "The switch takes the user's accent color."
+        let register = HostRegister(records: [
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: accent),
+        ]).and([.complete(TintElementContract.tint, on: ToggleContract.self)])
+
+        XCTAssertEqual(register.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "switch"),
+                       .notPlanned(reason: accent))
+        XCTAssertEqual(register.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "checkbox"),
+                       .partial(missing: accent))
+        XCTAssertEqual(register.judgment(of: "tint", on: "Toggle", from: "TintElement"), .partial(missing: accent))
+        XCTAssertEqual(register.problems, [])
+
+        let track = HostRegister(records: [
+            .partial(BackgroundElementContract.background, missing: "A color alone."),
+            .notPlanned(BackgroundElementContract.background, where: ToggleContract.kind, is: .switch, reason: "Its track."),
+        ])
+        XCTAssertEqual(track.judgment(of: "background", on: "Toggle", from: "BackgroundElement", form: "checkbox"),
+                       .partial(missing: "A color alone. Its track."))
+        XCTAssertNil(track.judgment(of: "background", on: "Toggle", from: "BackgroundElement", form: nil).flatMap {
+            if case .notPlanned = $0 { $0 } else { nil }
+        }, "the element itself has it, in part")
+
+        let unrealized = HostRegister(records: [
+            .unrealized(TintElementContract.tint, where: ToggleContract.kind, is: .switch, why: "Not yet."),
+        ]).and([.complete(TintElementContract.tint, on: ToggleContract.self)])
+        XCTAssertEqual(unrealized.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "switch"),
+                       .unrealized(reason: "Not yet."), "a form the host does not realize it in yet")
+        XCTAssertEqual(unrealized.judgment(of: "tint", on: "Toggle", from: "TintElement", form: "checkbox"),
+                       .partial(missing: "Not yet."))
+    }
+
+    /// A form's record is named by its element and its form: written twice, naming what the element does not wear,
+    /// or saying no reason.
+    func testTheProblemsOfAFormsRecordAreNamed() {
+        let register = HostRegister(records: [
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "Accent."),
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "Accent."),
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .checkbox, reason: "Accent."),
+            .notPlanned(PickerContract.options, where: ToggleContract.kind, is: .checkbox, reason: ""),
+        ])
+
+        XCTAssertEqual(register.problems, [
+            "Toggle(switch).tint is recorded twice",
+            "Toggle(checkbox).options names what no contract of Toggle declares",
+            "Toggle(checkbox).options is never and says no reason",
+        ])
+    }
+
     /// A tier's mark promises every wearer: a member a host realizes on only some of its elements wearing the
     /// tier declaring it is recorded on those alone, and one it realizes on all of them on the tier.
     func testAMemberRealizedOnSomeWearersIsRecordedOnThoseAlone() {

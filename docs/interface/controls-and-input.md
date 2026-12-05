@@ -437,6 +437,29 @@ turns it, and assistive technology calls the control by them. A control's
 caption, a button's too, is said there and nowhere else. A check box's words stand after its box; a
 switch's stand at its start and the switch at its end, mirrored right to left.
 
+A `Toggle` is an on/off setting in the form the platform gives one, or the
+one its kind says - `.switch`, a switch that slides, or `.checkbox`, a box
+that is ticked:
+
+```swift
+@State var wifi = true
+@State var agreed = false
+
+VStack {
+    Toggle("Wi-Fi", isOn: $wifi)
+
+    Toggle("I accept the terms", isOn: $agreed)
+        .kind(.checkbox)
+}
+```
+
+Unsaid - `.automatic` - it is the check box on the Mac and the Web, whose
+forms tick boxes, and the switch on iOS, Android, Windows and GNOME, whose
+settings slide. Each form is another control, so another kind makes the
+toggle anew, keeping its state and its words. A member one form does not
+take - the Mac's switch keeps the user's accent color, not a tint - is
+marked so in the toggle's page of the dictionary.
+
 A picker selects a value, not a place in its list: the state holds one of
 the values - an application's own enum, a model - and each shows by its
 caption, its description unless the picker is given one. The list can change

@@ -1,4 +1,4 @@
-# revision 37.5
+# revision 38.5
 Button.accessibilityHint: ✅
 Button.translationX: ✅
 Canvas.tooltip: ✅
@@ -51,15 +51,11 @@ Spacer.accessibilityHeading: ✅
 Spacer.scaleX: ✅
 Spinner.layoutFrame: ✅
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own tip, checked against the projection it laid on the element
-SplitView.scale: ✅
-SplitView.zIndex: ✅
-SplitWorkspace.maximumHeight: ✅
-SplitWorkspace.maximumWidth: ✅
-SplitWorkspace.minimumHeight: ✅
-SplitWorkspace.minimumWidth: ✅
-SplitWorkspace.pivotX: ✅
-Stack.accessibilityValue: ✅
-Stack.layoutDirection: ✅
+SplitView.accessibilityPresence: ✅
+SplitView.isVisible: ✅
+SplitWorkspace.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Stack.ignoresInput: ✅
+Stack.rotation: ✅
 Stepper.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Stepper.accessibilityActions: – UI Automation offers no action of an application's own words.
 Surface.accessibilityLabel: ✅
@@ -68,12 +64,19 @@ Switch.accessibilityPresence: ✅
 Switch.opacity: ✅
 Text.accessibilityHint: ✅
 Text.translationX: ✅
-TextEditor.layoutFrame: ✅
-TextEditor.rotationX: ✓ read rotationX of TextEditor: the host's own tip, checked against the projection it laid on the element
-TextField.accessibilityHint: ✅
-TextField.translationX: ✅
-TimePicker.tooltip: ✅
+TextEditor.tooltip: ✅
+TextField.maximumHeight: ✅
+TextField.maximumWidth: ✅
+TextField.minimumHeight: ✅
+TextField.minimumWidth: ✅
+TextField.pivotX: ✅
+TimePicker.scale: ✅
+TimePicker.zIndex: ✅
+Toggle.accessibilityHint: ✅
+Toggle.layoutFrame: ✅
+Toggle.rotationX: ✓ read rotationX of Toggle: the host's own tip, checked against the projection it laid on the element
+Toggle.translationX: ✅
 WebView.accessibilityHeading: ✅
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.pivotY: ✅
+WebView.scaleX: ✅
+ZStack.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+ZStack.accessibilityActions: – UI Automation offers no action of an application's own words.

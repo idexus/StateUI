@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Button.accessibilityActions: – ARIA offers no action of an application's own words.
 Button.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -1187,6 +1187,39 @@ TimePicker.translationX: ✓ read translationX of TimePicker: the host's own tra
 TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TimePicker.width: ✅
 TimePicker.zIndex: ✅
+Toggle.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+Toggle.accessibilityActions: – ARIA offers no action of an application's own words.
+Toggle.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+Toggle.accessibilityHeading: ✅
+Toggle.accessibilityHint: ✅
+Toggle.accessibilityLabel: ✅
+Toggle.accessibilityPresence: ✅
+Toggle.accessibilityRole: ✅
+Toggle.accessibilityValue: ✅
+Toggle.height: ✅
+Toggle.ignoresInput: ✅
+Toggle.isVisible: ✅
+Toggle.layoutDirection: ✅
+Toggle.layoutFrame: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.opacity: ✅
+Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.presentationFrame: ✅
+Toggle.rotation: ✓ read rotation of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.scale: ✓ read scale of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.tooltip: ✅
+Toggle.translationX: ✓ read translationX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+Toggle.width: ✅
+Toggle.zIndex: ✅
 WebView.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 WebView.accessibilityActions: – ARIA offers no action of an application's own words.
 WebView.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Canvas.presentationFrame: ✅
@@ -41,21 +41,26 @@ Slider.opacity: ✅
 Slider.rotationY: ✓ read rotationY of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.accessibilityPresence: ✅
 Spinner.pivotX: ✓ read pivotX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-SplitWorkspace.isVisible: ✅
-SplitWorkspace.rotationX: ✓ read rotationX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityLabel: ✅
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.minimumHeight: ✅
+SplitView.minimumWidth: ✅
+SplitView.scaleX: ✓ read scaleX of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityLabel: ✅
+Stack.layoutDirection: ✅
 Stepper.accessibilityHint: ✅
 Surface.accessibilityValue: ✅
 Switch.maximumHeight: ✅
 Switch.maximumWidth: ✅
 Switch.scaleY: ✓ read scaleY of Switch: the host's own transform, checked against the layer it composed itself
 Text.zIndex: ✅
-TextEditor.pivotX: ✓ read pivotX of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.accessibilityActionPerformed: ✅
-TextField.accessibilityActions: ✅
-TimePicker.presentationFrame: ✅
-WebView.height: ✅
-WebView.scale: ✓ read scale of WebView: the host's own transform, checked against the layer it composed itself
-WebView.width: ✅
-ZStack.accessibilityPresence: ✅
+TextEditor.presentationFrame: ✅
+TextField.isVisible: ✅
+TextField.rotationX: ✓ read rotationX of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Toggle.accessibilityActionPerformed: ✅
+Toggle.accessibilityActions: ✅
+Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityRole: ✅
+ZStack.ignoresInput: ✅
+ZStack.translationX: ✓ read translationX of ZStack: the host's own transform, checked against the layer it composed itself

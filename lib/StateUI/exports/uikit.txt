@@ -394,6 +394,13 @@ TextField
 TimePicker
   time
   timeChanged()
+Toggle
+  isOn
+  text
+  textCase
+  textColor
+  tint
+  toggled()
 WebView
   source
   userAgent

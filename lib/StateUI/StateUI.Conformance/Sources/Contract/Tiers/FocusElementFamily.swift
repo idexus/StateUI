@@ -47,7 +47,7 @@
                 s.turn()
                 s.expect(heard.values, [], "a view that refused the keyboard hears nothing")
                 s.expect(try s.focused(view), false)
-                throw s.absent("\(element) takes no keyboard focus here: it refuses it, and nothing is heard")
+                throw s.absent("\(Specimens.element(of: element)) takes no keyboard focus here: it refuses it, and nothing is heard")
             }
             s.expect(heard.values, [true], "the keyboard coming heard")
             s.expect(try s.focused(view), true)

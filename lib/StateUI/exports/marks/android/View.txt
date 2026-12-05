@@ -1,4 +1,4 @@
-# revision 59.1
+# revision 60.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 Button.area: ✅
 Button.dismissed: ✅
@@ -1547,6 +1547,49 @@ TimePicker.transition: ✅
 TimePicker.transitionID: ✅
 TimePicker.transitionScope: ✅
 TimePicker.verticalAlignment: ✅
+Toggle.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Toggle.area: ✅
+Toggle.dismissed: ✅
+Toggle.dragEnded: ✓ dragAndDrop on Toggle: the views' drag listeners' reports told by the driver, no drag started
+Toggle.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Toggle.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Toggle.dragStarting: ✓ dragAndDrop on Toggle: the views' drag listeners' reports told by the driver, no drag started
+Toggle.dragText: ✓ dragAndDrop on Toggle: the views' drag listeners' reports told by the driver, no drag started
+Toggle.droppedFileTypes: ✓ dropFiles on Toggle: the view's drag listener's report told the driver's documents, no drag started
+Toggle.filesDropped: ✓ dropFiles on Toggle: the view's drag listener's report told the driver's documents, no drag started
+Toggle.gridColumn: ✅
+Toggle.gridColumnSpan: ✅
+Toggle.gridRow: ✅
+Toggle.gridRowSpan: ✅
+Toggle.heldChanged: ✅
+Toggle.horizontalAlignment: ✅
+Toggle.interaction: ✅
+Toggle.isDraggable: ✓ dragAndDrop on Toggle: the views' drag listeners' reports told by the driver, no drag started
+Toggle.layoutBody: ✅
+Toggle.layoutFrameChanged: ✅
+Toggle.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
+Toggle.longPressed: ✅
+Toggle.margin: ✅
+Toggle.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Toggle.panUpdated: ✅
+Toggle.pinchUpdated: ✅
+Toggle.pointerMoved: ✅
+Toggle.pointerPressed: ✅
+Toggle.pointerReleased: ✅
+Toggle.presentationFrameChanged: ✅
+Toggle.presentationSample: ✅
+Toggle.rotationUpdated: ✅
+Toggle.splitLength: ✅
+Toggle.swipeDirections: ✅
+Toggle.swipeThreshold: ✅
+Toggle.swiped: ✅
+Toggle.tapCount: ✅
+Toggle.tapped: ✅
+Toggle.textDropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+Toggle.transition: ✅
+Toggle.transitionID: ✅
+Toggle.transitionScope: ✅
+Toggle.verticalAlignment: ✅
 WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 WebView.area: ✅
 WebView.dismissed: ✅

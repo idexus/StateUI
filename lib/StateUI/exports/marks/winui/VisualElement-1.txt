@@ -1,4 +1,4 @@
-# revision 37.5
+# revision 38.5
 Button.ignoresInput: ✅
 Button.rotation: ✅
 Canvas.accessibilityLabel: ✅
@@ -52,12 +52,11 @@ Spacer.minimumWidth: ✅
 Spacer.pivotX: ✅
 Spinner.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 Spinner.isVisible: ✅
-SplitView.height: ✅
-SplitView.layoutDirection: ✓ read layoutDirection of SplitView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
-SplitView.width: ✅
-SplitWorkspace.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-Stack.presentationFrame: ✅
-Stack.rotationY: ✓ read rotationY of Stack: the host's own tip, checked against the projection it laid on the element
+SplitView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+SplitView.translationY: ✅
+SplitWorkspace.presentationFrame: ✅
+SplitWorkspace.rotationY: ✓ read rotationY of SplitWorkspace: the host's own tip, checked against the projection it laid on the element
+Stack.accessibilityHeading: ✅
 Stepper.scale: ✅
 Stepper.zIndex: ✅
 Surface.maximumHeight: ✅
@@ -66,12 +65,20 @@ Surface.pivotY: ✅
 Switch.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Text.ignoresInput: ✅
 Text.rotation: ✅
-TextEditor.accessibilityPresence: ✅
-TextEditor.isVisible: ✅
-TextField.ignoresInput: ✅
-TextField.rotation: ✅
-TimePicker.accessibilityLabel: ✅
-TimePicker.scaleY: ✅
-WebView.accessibilityHint: ✅
-WebView.translationX: ✅
-ZStack.tooltip: ✅
+TextEditor.accessibilityLabel: ✅
+TextEditor.scaleY: ✅
+TextField.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+TimePicker.height: ✅
+TimePicker.layoutDirection: ✅
+TimePicker.width: ✅
+Toggle.accessibilityPresence: ✅
+Toggle.ignoresInput: ✅
+Toggle.isVisible: ✅
+Toggle.rotation: ✅
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.minimumHeight: ✅
+WebView.minimumWidth: ✅
+WebView.pivotX: ✅
+ZStack.scale: ✅
+ZStack.zIndex: ✅

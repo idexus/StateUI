@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityRole: ✅
 Canvas.ignoresInput: ✅
 Canvas.translationX: ✓ read translationX of Canvas: the host's own transform, checked against the layer it composed itself
@@ -36,9 +36,10 @@ Separator.accessibilityPresence: ✅
 Slider.rotation: ✓ read rotation of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.tooltip: ✅
 Spinner.accessibilityPresence: ✅
-SplitView.accessibilityAdjusted: ✅
-SplitWorkspace.pivotY: ✓ read pivotY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.zIndex: ✅
+SplitView.opacity: ✅
+SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.zIndex: ✅
+Stack.accessibilityPresence: ✅
 Stepper.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Surface.accessibilityHint: ✅
 Switch.height: ✅
@@ -46,10 +47,15 @@ Switch.scale: ✓ read scale of Switch: the host's own transform, checked agains
 Switch.width: ✅
 Text.layoutFrame: ✅
 Text.translationY: ✓ read translationY of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityPresence: ✅
-TextField.accessibilityRole: ✅
-TimePicker.ignoresInput: ✅
-TimePicker.translationX: ✓ read translationX of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.isVisible: ✅
-WebView.rotationX: ✓ read rotationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
+TextEditor.ignoresInput: ✅
+TextEditor.translationX: ✓ read translationX of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.pivotY: ✓ read pivotY of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+Toggle.accessibilityPresence: ✅
+Toggle.accessibilityRole: ✅
+WebView.accessibilityLabel: ✅
+ZStack.maximumHeight: ✅
+ZStack.maximumWidth: ✅
+ZStack.minimumHeight: ✅
+ZStack.minimumWidth: ✅
+ZStack.scaleX: ✓ read scaleX of ZStack: the host's own transform, checked against the layer it composed itself

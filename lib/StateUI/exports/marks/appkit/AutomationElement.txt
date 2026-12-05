@@ -1,4 +1,4 @@
-# revision 13.1
+# revision 14.1
 Button.accessibilityIdentifier: ✅
 Canvas.accessibilityIdentifier: ✅
 Capsule.accessibilityIdentifier: ✅
@@ -40,6 +40,7 @@ Text.accessibilityIdentifier: ✅
 TextEditor.accessibilityIdentifier: ✅
 TextField.accessibilityIdentifier: ✅
 TimePicker.accessibilityIdentifier: ✅
+Toggle.accessibilityIdentifier: ✅
 ToolbarButton.accessibilityIdentifier: not realized
 ToolbarToggle.accessibilityIdentifier: not realized
 WebView.accessibilityIdentifier: ✅

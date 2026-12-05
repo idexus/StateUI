@@ -1,4 +1,4 @@
-# revision 37.5
+# revision 38.5
 Button.height: ✅
 Button.layoutDirection: ✅
 Button.width: ✅
@@ -52,11 +52,12 @@ Spacer.accessibilityPresence: ✅
 Spacer.isVisible: ✅
 Spinner.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 SplitView.accessibilityHeading: ✅
-SplitWorkspace.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
-SplitWorkspace.translationY: ✅
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.pivotY: ✅
+SplitView.scaleX: ✅
+SplitWorkspace.maximumHeight: ✅
+SplitWorkspace.maximumWidth: ✅
+SplitWorkspace.pivotY: ✅
+Stack.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+Stack.accessibilityActions: – UI Automation offers no action of an application's own words.
 Stepper.ignoresInput: ✅
 Stepper.rotation: ✅
 Surface.accessibilityPresence: ✅
@@ -66,13 +67,16 @@ Switch.scaleY: ✅
 Text.height: ✅
 Text.layoutDirection: ✅
 Text.width: ✅
-TextEditor.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
-TextField.height: ✅
-TextField.layoutDirection: ✅
-TextField.width: ✅
-TimePicker.presentationFrame: ✅
-TimePicker.rotationY: ✓ read rotationY of TimePicker: the host's own tip, checked against the projection it laid on the element
-WebView.scale: ✅
-WebView.zIndex: ✅
-ZStack.accessibilityValue: ✅
-ZStack.layoutDirection: ✅
+TextEditor.presentationFrame: ✅
+TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own tip, checked against the projection it laid on the element
+TextField.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+TextField.translationY: ✅
+TimePicker.accessibilityHeading: ✅
+Toggle.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Toggle.height: ✅
+Toggle.layoutDirection: ✅
+Toggle.width: ✅
+WebView.accessibilityPresence: ✅
+WebView.isVisible: ✅
+ZStack.ignoresInput: ✅
+ZStack.rotation: ✅

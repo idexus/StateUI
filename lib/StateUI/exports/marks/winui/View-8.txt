@@ -1,4 +1,4 @@
-# revision 59.3
+# revision 60.3
 Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Button.transitionScope: ✅
 Canvas.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
@@ -42,6 +42,7 @@ MotionLayout.gridColumn: ✅
 MotionLayout.gridRow: ✅
 MotionLayout.layoutFrameChanged: ✅
 MotionLayout.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+MotionLayout.transitionID: ✅
 Path.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Picker.pinchUpdated: ✓ pinch on Picker: the relay's report of the manipulation handed to the host, no touch sent
 Picker.presentationFrameChanged: ✅
@@ -72,33 +73,34 @@ Spacer.layoutFrameChanged: ✅
 Spacer.tapped: ✓ pressDown on Spacer: the relay's report of the press handed to the host, no pointer sent
 Spinner.layoutBody: ✅
 Spinner.splitLength: ✅
-SplitView.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
-SplitView.transition: ✅
-SplitWorkspace.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-SplitWorkspace.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-SplitWorkspace.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-SplitWorkspace.gridColumn: ✅
-SplitWorkspace.gridRow: ✅
-SplitWorkspace.layoutFrameChanged: ✅
-SplitWorkspace.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
-Stack.dismissed: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
-Stack.tapped: ✅
-Stack.transitionID: ✅
+SplitView.horizontalAlignment: ✅
+SplitView.layoutFrameChanged: ✅
+SplitView.pointerMoved: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
+SplitView.pointerPressed: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
+SplitView.pointerReleased: ✓ hover on SplitView: the relay's report of the pointer handed to the host, no pointer sent
+SplitView.verticalAlignment: ✅
+SplitWorkspace.dismissed: ✓ pressDown on SplitWorkspace: the relay's report of the press handed to the host, no pointer sent
+Stack.layoutFrameChanged: ✅
+Stack.tapped: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
 Stepper.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Surface.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Switch.pinchUpdated: ✓ pinch on Switch: the relay's report of the manipulation handed to the host, no touch sent
 Switch.presentationFrameChanged: ✅
 Text.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-TextEditor.layoutBody: ✅
-TextEditor.splitLength: ✅
-TextField.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-TextField.transitionScope: ✅
-TimePicker.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-WebView.horizontalAlignment: ✅
-WebView.layoutFrameChanged: ✅
-WebView.pointerMoved: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
-WebView.pointerPressed: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
-WebView.pointerReleased: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
-WebView.verticalAlignment: ✅
-ZStack.layoutFrameChanged: ✅
-ZStack.tapped: ✓ pressDown on ZStack: the relay's report of the press handed to the host, no pointer sent
+TextEditor.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+TextField.allowsDrop: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+TextField.dragEntered: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+TextField.dragExited: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+TextField.gridColumn: ✅
+TextField.gridRow: ✅
+TextField.layoutFrameChanged: ✅
+TextField.textDropped: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
+TimePicker.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
+TimePicker.transition: ✅
+Toggle.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Toggle.layoutBody: ✅
+Toggle.splitLength: ✅
+Toggle.transitionScope: ✅
+WebView.interaction: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
+ZStack.pinchUpdated: ✓ pinch on ZStack: the relay's report of the manipulation handed to the host, no touch sent
+ZStack.presentationFrameChanged: ✅

@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 12.1
 Button.keyPressed: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 Button.keysTaken: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 CheckBox.keyPressed: ✓ pressKeys on CheckBox: the shortcut controller's action run, no key event
@@ -41,6 +41,8 @@ TextField.keyPressed: ✓ pressKeys on TextField: the shortcut controller's acti
 TextField.keysTaken: ✓ pressKeys on TextField: the shortcut controller's action run, no key event
 TimePicker.keyPressed: ✓ pressKeys on TimePicker: the shortcut controller's action run, no key event
 TimePicker.keysTaken: ✓ pressKeys on TimePicker: the shortcut controller's action run, no key event
+Toggle.keyPressed: ✓ pressKeys on Toggle: the shortcut controller's action run, no key event
+Toggle.keysTaken: ✓ pressKeys on Toggle: the shortcut controller's action run, no key event
 WebView.keyPressed: ✓ pressKeys on WebView: the shortcut controller's action run, no key event
 WebView.keysTaken: ✓ pressKeys on WebView: the shortcut controller's action run, no key event
 ZStack.keyPressed: ✓ pressKeys on ZStack: the shortcut controller's action run, no key event

@@ -14,6 +14,10 @@ enum AppKitRealization {
     /// The entries the Mac will not have; none.
     static let notPlanned: [(any ElementContract.Type, reason: String)] = []
 
+    /// The form a toggle takes where it says none: the check box, which a Mac application's forms and settings tick.
+    /// Design: docs/design/views/controls.md#a-toggles-form
+    static let platformToggle = ToggleForm.checkbox
+
     /// Why AppKit's search field takes no outline: it draws its own rounded field, which no outline replaces.
     static let searchFieldsOwnFrame = "AppKit's search field draws its own rounded field, which no outline replaces."
 
@@ -106,6 +110,7 @@ enum AppKitRealization {
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: SliderContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: StepperContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: SwitchContract.self, reason: Self.ownSteps),
+        .notPlanned(VisualElementContract.accessibilityAdjusted, on: ToggleContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: TextEditorContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: TextFieldContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: TimePickerContract.self, reason: Self.ownSteps),
@@ -181,6 +186,7 @@ enum AppKitRealization {
         .complete(PageContract.navigatingFrom),
         .complete(PageElementContract.title, on: PageContract.self),
         .complete(PickerContract.kind),
+        .complete(ToggleContract.kind),
         .complete(SessionElementContract.activated, on: SceneContract.self),
         .complete(SessionElementContract.deactivated, on: SceneContract.self),
         .complete(SessionElementContract.stopped, on: SceneContract.self),
@@ -299,6 +305,8 @@ enum AppKitRealization {
         .notPlanned(TintElementContract.tint, on: SpinnerContract.self, reason: accentColored),
         .notPlanned(TintElementContract.tint, on: ProgressBarContract.self, reason: accentColored),
         .notPlanned(TintElementContract.tint, on: SwitchContract.self, reason: accentColored),
+        .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
+                    reason: "AppKit draws the switch in the accent color the user chooses; the check box takes a tint."),
         .notPlanned(ButtonContract.iconSpacing,
             reason: "AppKit's button stands its picture at its own gap from the words: it takes no other."),
     ] + dayPickers + HostRecord.motionLayout + HostRecord.layoutBodies

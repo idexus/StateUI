@@ -118,7 +118,7 @@
     /// element of its kind - a span, an arrangement.
     public func specimen(_ element: String) throws -> MountedElement {
         if let found = try? self.element("specimen") { return found }
-        return try self.element(ofType: NodeType(element))
+        return try self.element(ofType: NodeType(Specimens.element(of: element)))
     }
 
     /// The first element of `type` the tree holds, its root first: the application, a scene, a window.

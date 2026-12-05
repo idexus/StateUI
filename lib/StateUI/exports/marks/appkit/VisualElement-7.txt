@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.rotation: ✓ read rotation of Button: the host's own transform, checked against the layer it composed itself
 Canvas.tooltip: ✅
 Capsule.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
@@ -39,20 +39,22 @@ Spacer.minimumWidth: ✅
 Spacer.scaleX: ✓ read scaleX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.layoutFrame: ✅
 Spinner.translationY: ✓ read translationY of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.height: ✅
-SplitView.scale: ✓ read scale of SplitView: the host's own transform, checked against the layer it composed itself
-SplitView.width: ✅
-SplitWorkspace.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-Stack.accessibilityPresence: ✅
+SplitView.accessibilityRole: ✅
+SplitWorkspace.accessibilityPresence: ✅
+Stack.ignoresInput: ✅
+Stack.translationX: ✓ read translationX of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.layoutDirection: ✅
 Surface.pivotY: ✓ read pivotY of Surface: the host's own transform, checked against the layer it composed itself
 Switch.accessibilityValue: ✅
 Text.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-TextEditor.layoutFrame: ✅
-TextEditor.translationY: ✓ read translationY of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.rotation: ✓ read rotation of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.tooltip: ✅
-WebView.accessibilityHint: ✅
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.scaleY: ✓ read scaleY of ZStack: the host's own transform, checked against the layer it composed itself
+TextEditor.tooltip: ✅
+TextField.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+TimePicker.height: ✅
+TimePicker.scale: ✓ read scale of TimePicker: the host's own transform, checked against the layer it composed itself
+TimePicker.width: ✅
+Toggle.layoutFrame: ✅
+Toggle.rotation: ✓ read rotation of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.pivotX: ✓ read pivotX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.accessibilityActionPerformed: ✅
+ZStack.accessibilityActions: ✅

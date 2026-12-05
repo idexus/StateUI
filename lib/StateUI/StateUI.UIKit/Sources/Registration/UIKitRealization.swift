@@ -24,6 +24,10 @@ enum UIKitRealization {
     private static let ovalGlass = "UIKit's glass is shaped by its corners alone: an oval of two lengths stands on "
         + "the blur as clear as the glass is."
 
+    /// The form a toggle takes where it says none: the switch, which iOS's settings slide.
+    /// Design: docs/design/views/controls.md#a-toggles-form
+    static let platformToggle = ToggleForm.switch
+
     /// Every record, beside what the registry's export says.
     static let records: [HostRecord] = [
         .complete(BottomViewContract.scrollEdge),
@@ -88,6 +92,7 @@ enum UIKitRealization {
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: SliderContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: StepperContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: SwitchContract.self, reason: Self.ownSteps),
+        .notPlanned(VisualElementContract.accessibilityAdjusted, on: ToggleContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: TextEditorContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: TextFieldContract.self, reason: Self.ownSteps),
         .notPlanned(VisualElementContract.accessibilityAdjusted, on: TimePickerContract.self, reason: Self.ownSteps),
@@ -136,6 +141,7 @@ enum UIKitRealization {
         .complete(PageContract.navigatedTo),
         .complete(PageContract.navigatingFrom),
         .complete(PageElementContract.title, on: PageContract.self),
+        .complete(ToggleContract.kind),
         .partial(PickerContract.kind,
             missing: "UIKit has no radio buttons: `.radio` is a column of its buttons, "
             + "each marked by a filled or an empty circle."),

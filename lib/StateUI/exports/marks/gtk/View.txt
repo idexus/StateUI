@@ -1,4 +1,4 @@
-# revision 59.1
+# revision 60.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.area: ✅
 Button.dismissed: ✅
@@ -1547,6 +1547,49 @@ TimePicker.transition: ✅
 TimePicker.transitionID: ✅
 TimePicker.transitionScope: ✅
 TimePicker.verticalAlignment: ✅
+Toggle.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.area: ✅
+Toggle.dismissed: ✅
+Toggle.dragEnded: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.dragEntered: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.dragExited: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.dragStarting: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.dragText: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.droppedFileTypes: ✓ dropFiles on Toggle: the drop target's signal told the driver's files, no drag GTK began
+Toggle.filesDropped: ✓ dropFiles on Toggle: the drop target's signal told the driver's files, no drag GTK began
+Toggle.gridColumn: ✅
+Toggle.gridColumnSpan: ✅
+Toggle.gridRow: ✅
+Toggle.gridRowSpan: ✅
+Toggle.heldChanged: ✅
+Toggle.horizontalAlignment: ✅
+Toggle.interaction: ✅
+Toggle.isDraggable: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.layoutBody: ✅
+Toggle.layoutFrameChanged: ✅
+Toggle.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
+Toggle.longPressed: ✅
+Toggle.margin: ✅
+Toggle.panTouchCount: ✅
+Toggle.panUpdated: ✅
+Toggle.pinchUpdated: ✓ pinch on Toggle: the fingers' place handed to the host's recognizer as GTK's zoom would: GTK takes no touch a driver puts down
+Toggle.pointerMoved: ✅
+Toggle.pointerPressed: ✅
+Toggle.pointerReleased: ✅
+Toggle.presentationFrameChanged: ✅
+Toggle.presentationSample: ✅
+Toggle.rotationUpdated: ✓ rotate on Toggle: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
+Toggle.splitLength: ✅
+Toggle.swipeDirections: ✅
+Toggle.swipeThreshold: ✅
+Toggle.swiped: ✅
+Toggle.tapCount: ✅
+Toggle.tapped: ✅
+Toggle.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
+Toggle.transition: ✅
+Toggle.transitionID: ✅
+Toggle.transitionScope: ✅
+Toggle.verticalAlignment: ✅
 WebView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.area: ✅
 WebView.dismissed: ✅

@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 Button.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
@@ -1187,6 +1187,39 @@ TimePicker.translationX: ✓ read translationX of TimePicker: the host's own tra
 TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform: GTK reads back no part of one
 TimePicker.width: ✅
 TimePicker.zIndex: ✅
+Toggle.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
+Toggle.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
+Toggle.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.
+Toggle.accessibilityHeading: ☑️ GTK fixes a widget's role once it is shown: a view becomes a heading, or stops being one, only as it is made; its level changes.
+Toggle.accessibilityHint: ✅
+Toggle.accessibilityLabel: ✅
+Toggle.accessibilityPresence: ☑️ GTK leaves an accessible out with everything in it: `.hidden` leaves what the view holds out too.
+Toggle.accessibilityRole: – GTK fixes a widget's role as it is made, and a widget is the kind its class says.
+Toggle.accessibilityValue: – GTK says a value only of a range, a role a widget takes as it is made.
+Toggle.height: ✅
+Toggle.ignoresInput: ✅
+Toggle.isVisible: ✅
+Toggle.layoutDirection: ✅
+Toggle.layoutFrame: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.opacity: ✅
+Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.presentationFrame: ✅
+Toggle.rotation: ✓ read rotation of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.scale: ✓ read scale of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.scaleX: ✓ read scaleX of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.tooltip: ✅
+Toggle.translationX: ✓ read translationX of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform: GTK reads back no part of one
+Toggle.width: ✅
+Toggle.zIndex: ✅
 WebView.accessibilityActionPerformed: – GTK's accessibility offers no action of an application's own words.
 WebView.accessibilityActions: – GTK's accessibility offers no action of an application's own words.
 WebView.accessibilityAdjusted: – GTK steps only a range, a role a widget takes as it is made.

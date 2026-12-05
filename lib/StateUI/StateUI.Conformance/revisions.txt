@@ -47,11 +47,11 @@ Image 4
 Page 10
 PageElement 7
 IconElement 2
-BackgroundElement 8
-View 59
+BackgroundElement 9
+View 60
 RefreshElement 2
-EnabledElement 7
-VisualElement 37
+EnabledElement 8
+VisualElement 38
 Shape 6
 BorderElement 18
 TextInput 10
@@ -62,13 +62,13 @@ Separator 4
 Canvas 4
 Rectangle 6
 Stepper 8
-KeyboardElement 11
+KeyboardElement 12
 LineBreakElement 2
 LineHeightElement 2
 TextAlignmentElement 2
 Text 6
-TextColorElement 5
-TintElement 3
+TextColorElement 6
+TintElement 4
 ContextMenu 4
 winui VisualElement 5
 winui Layout 3
@@ -86,17 +86,19 @@ appkit TextFieldElement 2
 SearchField 6
 Polyline 4
 FilledShape 4
-AutomationElement 13
+AutomationElement 14
 Layout 16
 PaddingElement 8
 MotionLayout 29
-FocusElement 11
+FocusElement 12
 ScrollView 9
 Slider 5
 Switch 4
 Spinner 2
 Capsule 2
 CheckBox 3
+ToggleElement 2
+TextElement 2
 Ellipse 2
 Grid 2
 Stack 7
@@ -111,7 +113,7 @@ TabView 4
 WebView 6
 ZStack 3
 Popover 6
-TextualElement 4
+TextualElement 5
 Link 3
 TextAndIconElement 2
 BottomView 8
@@ -126,7 +128,7 @@ Menu 3
 ToolbarLabel 3
 ContentModeElement 2
 RangeElement 9
-HoverElement 7
+HoverElement 8
 PresentedElement 2
 Anchor 2
 CorneredShape 2
@@ -158,8 +160,8 @@ winui ShortcutElement 2
 winui StyledElement 3
 winui TextElement 2
 OpenedLinkElement 2
-LanguageElement 5
-StyledElement 6
+LanguageElement 6
+StyledElement 7
 SplitView 12
 DividedElement 2
 SplitDivider 4

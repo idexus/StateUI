@@ -59,6 +59,10 @@ extension TimePicker: StyleTarget {
     /// TimePicker's node type.
     public static var nodeType: NodeType { TimePickerContract.nodeType }
 }
+extension Toggle: StyleTarget {
+    /// Toggle's node type.
+    public static var nodeType: NodeType { ToggleContract.nodeType }
+}
 extension Switch: StyleTarget {
     /// Switch's node type.
     public static var nodeType: NodeType { SwitchContract.nodeType }

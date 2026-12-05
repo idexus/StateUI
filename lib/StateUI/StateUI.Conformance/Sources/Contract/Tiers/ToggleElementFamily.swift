@@ -113,6 +113,7 @@
                 s.expect(try s.held(ToggleElementContract.isOn, on: toggle), true)
             },
             MemberCases.holds(ToggleElementContract.isOn, on: "Switch", false, then: true),
+        ] + Specimens.forms[ToggleContract.name, default: []].flatMap(flips) + [
             ConformanceCase("MenuToggle.anEntryChosenTurnsItsStateOver", proves: [
                 VerdictSubject(ToggleElementContract.toggled, on: MenuToggleContract.self),
                 VerdictSubject(ToggleElementContract.isOn, on: MenuToggleContract.self),
@@ -168,6 +169,57 @@
                 s.settle { grid.wrappedValue }
                 s.expect(grid.wrappedValue, true, "one in the overflow turns alike")
             },
+        ]
+    }
+
+    /// A toggle standing as `specimen` - one of its forms: the user's flip is heard once and lands on the state,
+    /// either way; the program's is shown and heard by nobody; it holds what the tree gives and changes.
+    @MainActor static func flips(_ specimen: String) -> [ConformanceCase] {
+        let form = ToggleKind.allCases.first { Specimens.name(ToggleContract.kind, $0) == specimen } ?? .automatic
+        return [
+            ConformanceCase("\(specimen).aUsersFlipIsHeardOnceAndTheProgramsIsNot", proves: [
+                VerdictSubject(ToggleElementContract.isOn, on: specimen),
+                VerdictSubject(ToggleElementContract.toggled, on: specimen),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let on = State(wrappedValue: false)
+                let heard = Received<Bool>()
+                s.start {
+                    VStack {
+                        Toggle(on.projectedValue).kind(form).onToggled { heard.values.append($0) }.id("toggle")
+                        Button("Off").onClicked { on.wrappedValue = false }.id("off")
+                    }
+                }
+                let toggle = try s.element("toggle")
+
+                try s.perform(.toggle, on: toggle)
+                s.settle { on.wrappedValue }
+                s.expect(on.wrappedValue, true)
+                s.expect(heard.values, [true])
+
+                try s.perform(.activate, on: s.element("off"))
+                try s.settle { try s.held(ToggleElementContract.isOn, on: toggle) == false }
+                s.expect(try s.held(ToggleElementContract.isOn, on: toggle), false, "the state the button wrote reached it")
+                s.turn()
+                s.expect(heard.values, [true], "and nobody heard it as the user's")
+            },
+            ConformanceCase("\(specimen).aUsersFlipBackIsHeardToo", proves: [
+                VerdictSubject(ToggleElementContract.isOn, on: specimen),
+                VerdictSubject(ToggleElementContract.toggled, on: specimen),
+            ]) { s in
+                let on = State(wrappedValue: true)
+                let heard = Received<Bool>()
+                s.start { VStack { Toggle(on.projectedValue).kind(form).onToggled { heard.values.append($0) }.id("toggle") } }
+                let toggle = try s.element("toggle")
+                s.expect(try s.held(ToggleElementContract.isOn, on: toggle), true, "on as the tree made it")
+
+                try s.perform(.toggle, on: toggle)
+                s.settle { !on.wrappedValue }
+                try s.perform(.toggle, on: toggle)
+                s.settle { on.wrappedValue }
+                s.expect(heard.values, [false, true], "each flip heard once, either way")
+                s.expect(try s.held(ToggleElementContract.isOn, on: toggle), true)
+            },
+            MemberCases.holds(ToggleElementContract.isOn, on: specimen, false, then: true),
         ]
     }
 }

@@ -16,6 +16,10 @@ public struct VerdictSubject: Hashable, Sendable, CustomStringConvertible {
     /// The tier declaring the member; nil for the element's own member, and for the element itself.
     public let tier: String?
 
+    /// The form of the element the case stood it in - a toggle's `switch` - nil for its every form. It decides only
+    /// what the register says of it; the verdict is the element's.
+    public let form: String?
+
     /// The element itself: the host makes it.
     public init<Element: ElementContract>(_ element: Element.Type) {
         self.init(member: nil, element: Element.nodeType.name, tier: nil)
@@ -38,7 +42,7 @@ public struct VerdictSubject: Hashable, Sendable, CustomStringConvertible {
     public init<Owner: Contract, Value>(
         _ property: ElementProperty<Owner, Value>, on element: String
     ) {
-        self.init(member: property.name, element: element, tier: Owner.name == element ? nil : Owner.name)
+        self.init(member: property.name, specimen: element, tier: Owner.name)
     }
 
     /// An element's own program.
@@ -55,7 +59,7 @@ public struct VerdictSubject: Hashable, Sendable, CustomStringConvertible {
 
     /// A program on the element named `element` - a tier's, as a tier's case made for each element names it.
     public init<Owner: Contract, Definition>(_ program: ElementProgram<Owner, Definition>, on element: String) {
-        self.init(member: program.name, element: element, tier: Owner.name == element ? nil : Owner.name)
+        self.init(member: program.name, specimen: element, tier: Owner.name)
     }
 
     /// An element's own event.
@@ -73,7 +77,7 @@ public struct VerdictSubject: Hashable, Sendable, CustomStringConvertible {
     /// An event on the element named `element` - a tier's, as a tier's case made for each element names it, or the
     /// element's own where its contract declares it.
     public init<Owner: Contract, Payload>(_ event: ElementEvent<Owner, Payload>, on element: String) {
-        self.init(member: event.name, element: element, tier: Owner.name == element ? nil : Owner.name)
+        self.init(member: event.name, specimen: element, tier: Owner.name)
     }
 
     /// An element's own act.
@@ -84,13 +88,20 @@ public struct VerdictSubject: Hashable, Sendable, CustomStringConvertible {
     /// An act on the element named `element` - a tier's, as a tier's case made for each element names it, or the
     /// element's own where its contract declares it.
     public init<Owner: Contract, Arguments, Answer>(_ act: ElementAct<Owner, Arguments, Answer>, on element: String) {
-        self.init(member: act.name, element: element, tier: Owner.name == element ? nil : Owner.name)
+        self.init(member: act.name, specimen: element, tier: Owner.name)
     }
 
-    init(member: String?, element: String, tier: String?) {
+    init(member: String?, element: String, tier: String?, form: String? = nil) {
         self.member = member
         self.element = element
         self.tier = tier
+        self.form = form
+    }
+
+    /// `member` of `owner` on the element a specimen's name names, in the form it names: `Toggle(switch)`.
+    private init(member: String, specimen: String, tier owner: String) {
+        let element = Specimens.element(of: specimen)
+        self.init(member: member, element: element, tier: owner == element ? nil : owner, form: Specimens.form(of: specimen))
     }
 
     /// "Text.text", or "Text" for the element itself.
@@ -101,7 +112,7 @@ public struct VerdictSubject: Hashable, Sendable, CustomStringConvertible {
     /// What `register` says of it: nil where the host does not realize it.
     func judgment(in register: HostRegister) -> HostRecord.Judgment? {
         guard let member else { return register.judgment(ofElement: element) }
-        return register.judgment(of: member, on: element, from: tier)
+        return register.judgment(of: member, on: element, from: tier, form: form)
     }
 
     /// The verdict `mark` of it.

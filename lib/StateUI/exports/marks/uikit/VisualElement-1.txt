@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Canvas.accessibilityLabel: ✅
 Capsule.maximumHeight: ✅
@@ -40,22 +40,24 @@ Slider.scaleY: ✓ read scaleY of Slider: the host's own transform, checked agai
 Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.isVisible: ✅
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.layoutDirection: ✅
-SplitWorkspace.maximumHeight: ✅
-SplitWorkspace.maximumWidth: ✅
-SplitWorkspace.minimumHeight: ✅
-SplitWorkspace.minimumWidth: ✅
-SplitWorkspace.scaleX: ✓ read scaleX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityValue: ✅
+SplitView.layoutFrame: ✅
+SplitView.translationY: ✓ read translationY of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.accessibilityValue: ✅
+Stack.rotation: ✓ read rotation of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.accessibilityActionPerformed: ✅
 Stepper.accessibilityActions: ✅
 Surface.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Switch.presentationFrame: ✅
 Text.accessibilityHint: ✅
-TextEditor.isVisible: ✅
-TextEditor.rotationX: ✓ read rotationX of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-TimePicker.accessibilityLabel: ✅
-WebView.ignoresInput: ✅
-WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityLabel: ✅
+TextField.maximumHeight: ✅
+TextField.maximumWidth: ✅
+TextField.minimumHeight: ✅
+TextField.minimumWidth: ✅
+TextField.scaleX: ✓ read scaleX of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.layoutDirection: ✅
+Toggle.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Toggle.isVisible: ✅
+Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+ZStack.zIndex: ✅

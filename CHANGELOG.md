@@ -560,6 +560,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **An on/off setting is a `Toggle`.** `Toggle("Wi-Fi", isOn: $wifi)` is the form the platform gives a setting -
+  the check box on the Mac and the Web, the switch on iOS, Android, Windows and GNOME - and `.kind(.switch)` or
+  `.kind(.checkbox)` says which one it is. Another kind makes the toggle anew, keeping its state and its words. A
+  member one form does not take is marked so in the toggle's page of the control dictionary.
+  [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
+
 - **A run's words from a state.** `TextSpan($status)` shows the words a state holds: the run reads them as it is
   shown, so a write changes that run's words alone and builds no view again.
 

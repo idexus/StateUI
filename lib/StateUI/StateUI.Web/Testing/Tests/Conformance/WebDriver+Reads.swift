@@ -42,6 +42,9 @@ extension WebDriver {
             let rightToLeft = try WebBrowser.truth("getComputedStyle(e).direction === 'rtl'", on: e)
             return (rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).memberValue
         case (.isOn, is WebToggleView): return try WebBrowser.truth("e.querySelector('input').checked", on: e).memberValue
+        case (ToggleContract.kind.token, is WebToggleView):
+            let slides = try WebBrowser.truth("e.querySelector('input').getAttribute('role') === 'switch'", on: e)
+            return (slides ? ToggleForm.switch : .checkbox).kind.memberValue
         case (.value, is WebSliderView): return try WebBrowser.number("Number(e.value)", on: e)?.memberValue
         case (RangeElementContract.minimum.token, is WebSliderView): return try WebBrowser.number("Number(e.min)", on: e)?.memberValue
         case (RangeElementContract.maximum.token, is WebSliderView): return try WebBrowser.number("Number(e.max)", on: e)?.memberValue

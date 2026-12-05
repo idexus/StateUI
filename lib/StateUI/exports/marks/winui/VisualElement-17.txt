@@ -1,4 +1,4 @@
-# revision 37.5
+# revision 38.5
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.minimumHeight: ✅
@@ -52,11 +52,11 @@ Slider.accessibilityActions: – UI Automation offers no action of an applicatio
 Spacer.accessibilityPresence: ✅
 Spacer.opacity: ✅
 Spinner.tooltip: ✅
-SplitView.accessibilityPresence: ✅
-SplitView.isVisible: ✅
-SplitWorkspace.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-Stack.ignoresInput: ✅
-Stack.rotation: ✅
+SplitView.accessibilityLabel: ✅
+SplitView.scaleY: ✅
+SplitWorkspace.ignoresInput: ✅
+SplitWorkspace.rotation: ✅
+Stack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Stepper.layoutFrame: ✅
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own tip, checked against the projection it laid on the element
 Surface.height: ✅
@@ -69,15 +69,18 @@ Text.maximumWidth: ✅
 Text.minimumHeight: ✅
 Text.minimumWidth: ✅
 Text.pivotX: ✅
-TextEditor.tooltip: ✅
-TextField.maximumHeight: ✅
-TextField.maximumWidth: ✅
-TextField.minimumHeight: ✅
-TextField.minimumWidth: ✅
-TextField.pivotX: ✅
-TimePicker.scale: ✅
-TimePicker.zIndex: ✅
-WebView.accessibilityHeading: ✅
-WebView.scaleX: ✅
-ZStack.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-ZStack.accessibilityActions: – UI Automation offers no action of an application's own words.
+TextEditor.scale: ✅
+TextEditor.zIndex: ✅
+TextField.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
+TimePicker.isVisible: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.pivotX: ✅
+Toggle.tooltip: ✅
+WebView.accessibilityPresence: ✅
+WebView.opacity: ✅
+ZStack.layoutFrame: ✅
+ZStack.rotationX: ✓ read rotationX of ZStack: the host's own tip, checked against the projection it laid on the element

@@ -189,6 +189,7 @@ final class Catalog {
                 Sample(ButtonMenuSample()),
                 Sample(IconButtonSample()),
                 Sample(LinkSample()),
+                Sample(ToggleSample()),
                 Sample(SwitchSample()),
                 Sample(CheckBoxSample()),
                 Sample(SliderSample()),

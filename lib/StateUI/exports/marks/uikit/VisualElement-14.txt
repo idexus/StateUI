@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.layoutFrame: ✅
 Button.translationY: ✓ read translationY of Button: the host's own transform, checked against the layer it composed itself
 Canvas.rotation: ✓ read rotation of Canvas: the host's own transform, checked against the layer it composed itself
@@ -34,11 +34,11 @@ Separator.accessibilityRole: ✅
 Slider.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Spacer.accessibilityLabel: ✅
 Spinner.accessibilityValue: ✅
-SplitView.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-SplitWorkspace.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-Stack.height: ✅
-Stack.scale: ✓ read scale of Stack: the host's own transform, checked against the layer it composed itself
-Stack.width: ✅
+SplitView.accessibilityPresence: ✅
+SplitWorkspace.height: ✅
+SplitWorkspace.scale: ✓ read scale of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.width: ✅
+Stack.accessibilityRole: ✅
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.minimumHeight: ✅
@@ -49,9 +49,13 @@ Surface.translationX: ✓ read translationX of Surface: the host's own transform
 Switch.layoutDirection: ✅
 Text.isVisible: ✅
 Text.rotationX: ✓ read rotationX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityValue: ✅
-TextField.layoutFrame: ✅
-TextField.translationY: ✓ read translationY of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.rotation: ✓ read rotation of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.accessibilityPresence: ✅
-ZStack.accessibilityHint: ✅
+TextEditor.rotation: ✓ read rotation of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+TimePicker.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
+Toggle.accessibilityValue: ✅
+Toggle.layoutFrame: ✅
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.scaleY: ✓ read scaleY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform, checked against the layer it composed itself

@@ -5,6 +5,7 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 @testable import StateUIUIKit
+import StateUIConformance
 import XCTest
 
 /// A value in a range on UIKit's controls, by the host layer's arithmetic (`RangeArithmetic`).
@@ -62,6 +63,37 @@ final class UIKitValueControlsTests: XCTestCase {
         toggle.tapWordsForTesting()
         host.settle { on.wrappedValue }
         XCTAssertTrue(on.wrappedValue, "a tap on the words flips it")
+    }
+
+    /// A toggle is made as iOS's own for a setting - a switch - where it says no form, and as the one it says
+    /// otherwise; another form makes it anew on its state, its words kept, and the new control's flip lands once.
+    @MainActor
+    func testAToggleIsASwitchWhereUnsaidAndAnotherFormIsMadeAnew() throws {
+        XCTAssertEqual(UIKitRealization.platformToggle, .switch)
+        let on = State(wrappedValue: false)
+        let form = State<ToggleKind?>(wrappedValue: nil)
+        let heard = Received<Bool>()
+        let host = UIKitRuntime.running {
+            VStack {
+                if let kind = form.wrappedValue {
+                    Toggle("Wi-Fi", isOn: on.projectedValue).kind(kind).onToggled { heard.values.append($0) }.id("t")
+                } else {
+                    Toggle("Wi-Fi", isOn: on.projectedValue).onToggled { heard.values.append($0) }.id("t")
+                }
+            }
+        }
+        defer { host.finish() }
+        XCTAssertNotNil(host.views(UIKitSwitchView.self).first, "unsaid, the switch")
+
+        form.wrappedValue = .checkbox
+        host.settle { host.views(UIKitSwitchView.self).isEmpty }
+        let box = try XCTUnwrap(host.views(UIKitCheckBoxView.self).first, "made anew as a check box")
+        XCTAssertEqual(box.configuration?.title, "Wi-Fi", "its words kept")
+
+        box.sendActions(for: .primaryActionTriggered)
+        host.settle { on.wrappedValue }
+        XCTAssertTrue(on.wrappedValue)
+        XCTAssertEqual(heard.values, [true], "the new control's flip, once")
     }
 
     /// A slider pressed is released however the touch ends - lifted inside, outside, or taken by the system's own

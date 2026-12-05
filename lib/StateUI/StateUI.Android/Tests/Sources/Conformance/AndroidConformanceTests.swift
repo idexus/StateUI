@@ -45,6 +45,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testSpacer", testSpacer),
             ("testStepper", testStepper),
             ("testSwitch", testSwitch),
+            ("testToggle", testToggle),
             ("testTextEditor", testTextEditor),
             ("testTextField", testTextField),
             ("testTimePicker", testTimePicker),
@@ -165,6 +166,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testSlider() throws { try conform(SliderFamily.self) }
     func testStepper() throws { try conform(StepperFamily.self) }
     func testSwitch() throws { try conform(SwitchFamily.self) }
+    func testToggle() throws { try conform(ToggleFamily.self) }
     func testTextEditor() throws { try conform(TextEditorFamily.self) }
     func testTextField() throws { try conform(TextFieldFamily.self) }
     func testTimePicker() throws { try conform(TimePickerFamily.self) }

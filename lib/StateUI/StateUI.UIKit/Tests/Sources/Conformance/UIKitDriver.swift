@@ -566,6 +566,8 @@ final class UIKitDriver: HostDriver {
         case (.text, let button as UIKitButtonView): return (button.configuration?.title ?? "").memberValue
         case (.isOn, let toggle as UIKitSwitchView): return toggle.isOn.memberValue
         case (.isOn, let check as UIKitCheckBoxView): return check.isOn.memberValue
+        case (ToggleContract.kind.token, is UIKitSwitchView): return ToggleForm.switch.kind.memberValue
+        case (ToggleContract.kind.token, is UIKitCheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case (.text, let check as UIKitCheckBoxView): return (check.configuration?.title ?? "").memberValue
         case (.text, let toggle as UIKitSwitchView): return (toggle.caption.text ?? "").memberValue
         case (.value, let slider as UIKitSliderView): return Double(slider.value).memberValue

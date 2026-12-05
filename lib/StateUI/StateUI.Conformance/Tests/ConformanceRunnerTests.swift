@@ -120,6 +120,32 @@ final class ConformanceRunnerTests: XCTestCase {
         ], "what it needs gets no verdict of its own")
     }
 
+    /// A tier's case stands an element whose kind makes another control in each form: in a form that never has the
+    /// member it does not run, its – outweighed by the element proven in its other form, ☑️ with what that form's
+    /// record says; another member the case covers in that form does not apply there.
+    func testAFormNeverHavingAMemberLeavesItsElementPartial() {
+        let accent = "The switch takes the user's accent color."
+        let driver = RegisterOnly(realizing: [
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: accent),
+            .complete(TintElementContract.tint), .complete(ToggleElementContract.isOn),
+        ])
+        let verdicts = run(["Toggle(switch)", "Toggle(checkbox)"].map { element in
+            ConformanceCase("\(element).tinted", proves: [
+                VerdictSubject(TintElementContract.tint, on: element), VerdictSubject(ToggleElementContract.isOn, on: element),
+            ]) { _ in }
+        }, on: driver)
+
+        XCTAssertEqual(failures, [])
+        XCTAssertEqual(HostVerdict.text(verdicts), """
+            Toggle.isOn: ✅
+            Toggle.tint: ☑️ \(accent)
+
+            """)
+        XCTAssertTrue(lines.contains { $0.contains("Toggle(switch).tinted: not planned - Toggle.tint: \(accent)") }, "\(lines)")
+        XCTAssertEqual(Specimens.wearing(TintElementContract.self).filter { $0.hasPrefix("Toggle") },
+                       ["Toggle(switch)", "Toggle(checkbox)"])
+    }
+
     /// A member a passing case reached only through the host's own entry or record is proven by the host's own,
     /// ✓ with which and why - the member of the read alone, every member of the element acted on - and one the toolkit
     /// served is ✅.

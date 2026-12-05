@@ -28,11 +28,29 @@
     /// What the record says of it.
     public let judgment: Judgment
 
+    /// The form of its element the record speaks of - a toggle's switch - as its kind names it; nil for every form.
+    /// Design: docs/design/contracts/dictionary.md#a-form-never-having-a-member
+    public let form: String?
+
     /// `member` of `owner`, judged as `judgment` says: a record the register derives from what a runtime realizes.
-    init(owner: String, member: String, judgment: Judgment) {
+    init(owner: String, member: String, judgment: Judgment, form: String? = nil) {
         self.owner = owner
         self.member = member
         self.judgment = judgment
+        self.form = form
+    }
+
+    /// Why the member is never there, or not yet, for a record of a form; nil for any other.
+    var reason: String? {
+        switch judgment {
+        case .notPlanned(let reason), .unrealized(let reason): reason
+        default: nil
+        }
+    }
+
+    /// The record's name: its owner, its form where it speaks of one, and its member - `Toggle(switch).tint`.
+    var named: String {
+        "\(owner)\(form.map { "(\($0))" } ?? "").\(member)"
     }
 
     /// `member`, realized in full: on every element wearing its contract, or on `element` alone.
@@ -54,6 +72,25 @@
         _ member: Member, on element: (any Contract.Type)? = nil, reason: String
     ) -> HostRecord {
         HostRecord(owner: (element ?? Member.Owner.self).name, member: member.name, judgment: .notPlanned(reason: reason))
+    }
+
+    /// `member`, never on the element whose `kind` is `form` - its other forms having it: `reason` says why. The
+    /// element realizes it in part, missing what `reason` says.
+    ///
+    ///     .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
+    ///                 reason: "The switch takes the user's accent color.")
+    public static func notPlanned<Member: ContractMember, Element: ElementContract, Form>(
+        _ member: Member, where kind: ElementProperty<Element, Form>, is form: Form, reason: String
+    ) -> HostRecord {
+        HostRecord(owner: Element.name, member: member.name, judgment: .notPlanned(reason: reason), form: "\(form)")
+    }
+
+    /// `member`, not realized yet on the element whose `kind` is `form` - its other forms having it: `why` says why.
+    /// The element realizes it in part, missing what `why` says.
+    public static func unrealized<Member: ContractMember, Element: ElementContract, Form>(
+        _ member: Member, where kind: ElementProperty<Element, Form>, is form: Form, why: String
+    ) -> HostRecord {
+        HostRecord(owner: Element.name, member: member.name, judgment: .unrealized(reason: why), form: "\(form)")
     }
 
     /// `member`, not realized on `element` though a tier's record reaches it: `why` says why.

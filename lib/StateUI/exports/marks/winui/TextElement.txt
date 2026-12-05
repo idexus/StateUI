@@ -1,4 +1,4 @@
-# revision 1.2
+# revision 2.2
 Button.text: ✅
 CheckBox.text: ✅
 Link.text: ✅
@@ -11,6 +11,7 @@ Text.text: ✅
 TextEditor.text: ✅
 TextField.text: ✅
 TextSpan.text: ✅
+Toggle.text: ✅
 ToolbarButton.text: ✅
 ToolbarLabel.text: ✅
 ToolbarToggle.text: ✅

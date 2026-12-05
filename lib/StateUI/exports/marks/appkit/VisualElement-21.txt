@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityValue: ✅
 Canvas.layoutFrame: ✅
 Canvas.translationY: ✓ read translationY of Canvas: the host's own transform, checked against the layer it composed itself
@@ -36,9 +36,11 @@ Slider.isVisible: ✅
 Slider.rotationX: ✓ read rotationX of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Spinner.layoutDirection: ✅
-SplitView.tooltip: ✅
-SplitWorkspace.rotation: ✓ read rotation of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+SplitView.height: ✅
+SplitView.scale: ✓ read scale of SplitView: the host's own transform, checked against the layer it composed itself
+SplitView.width: ✅
+SplitWorkspace.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+Stack.accessibilityPresence: ✅
 Stepper.accessibilityLabel: ✅
 Surface.accessibilityRole: ✅
 Switch.maximumHeight: ✅
@@ -47,10 +49,13 @@ Switch.minimumHeight: ✅
 Switch.minimumWidth: ✅
 Switch.scaleX: ✓ read scaleX of Switch: the host's own transform, checked against the layer it composed itself
 Text.presentationFrame: ✅
-TextEditor.layoutDirection: ✅
-TextField.accessibilityValue: ✅
-TimePicker.layoutFrame: ✅
-TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.opacity: ✅
-WebView.rotationY: ✓ read rotationY of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityPresence: ✅
+TextEditor.layoutFrame: ✅
+TextEditor.translationY: ✓ read translationY of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.rotation: ✓ read rotation of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.tooltip: ✅
+Toggle.accessibilityValue: ✅
+Toggle.layoutDirection: ✅
+WebView.accessibilityHint: ✅
+ZStack.maximumHeight: ✅
+ZStack.maximumWidth: ✅
+ZStack.scaleY: ✓ read scaleY of ZStack: the host's own transform, checked against the layer it composed itself

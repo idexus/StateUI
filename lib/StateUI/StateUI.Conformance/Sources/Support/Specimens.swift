@@ -36,6 +36,7 @@
         case "Canvas": return dressing.dress(Bare(contract: CanvasContract.self))
         case "Capsule": return dressing.dress(Capsule())
         case "CheckBox": return dressing.dress(Bare(contract: CheckBoxContract.self))
+        case ToggleContract.name: return dressing.dress(Bare(contract: ToggleContract.self))
         case "ColorPicker": return dressing.dress(ColorPicker(Color(hex: 0x4682B4)))
         case "DatePicker": return dressing.dress(Bare(contract: DatePickerContract.self))
         case "Separator": return dressing.dress(Separator())
@@ -72,8 +73,33 @@
         case "Stack": return dressing.dress(VStack())
         case "WebView": return dressing.dress(Bare(contract: WebViewContract.self))
         case "ZStack": return dressing.dress(ZStack())
-        default: return nil
+        default:
+            let form = ToggleKind.allCases.first { Self.name(ToggleContract.kind, $0) == element }
+            return form.map { dressing.dress(Bare(contract: ToggleContract.self).setValue(ToggleContract.kind, $0)) }
         }
+    }
+
+    /// The specimens an element stands as, one a form, where its kind makes another control: each case of a tier it
+    /// wears runs on each. The automatic form is one of the others on every host.
+    /// Design: docs/design/contracts/dictionary.md#a-form-never-having-a-member
+    static let forms: [String: [String]] = [
+        ToggleContract.name: [ToggleKind.switch, .checkbox].map { name(ToggleContract.kind, $0) },
+    ]
+
+    /// The name of a specimen of the element `kind` belongs to, made in `form`: `Toggle(switch)`.
+    nonisolated static func name<Element: ElementContract, Form>(_ kind: ElementProperty<Element, Form>, _ form: Form) -> String {
+        "\(Element.name)(\(form))"
+    }
+
+    /// The element a specimen's name names, its form cut off: `Toggle` of `Toggle(switch)`.
+    nonisolated public static func element(of specimen: String) -> String {
+        specimen.firstIndex(of: "(").map { String(specimen[..<$0]) } ?? specimen
+    }
+
+    /// The form a specimen's name names - `switch` of `Toggle(switch)` - nil for a specimen of every form.
+    nonisolated public static func form(of specimen: String) -> String? {
+        guard let open = specimen.firstIndex(of: "("), specimen.hasSuffix(")") else { return nil }
+        return String(specimen[specimen.index(after: open)..<specimen.index(before: specimen.endIndex)])
     }
 
     /// `element`'s control wearing `worn`, found by `id` - or words naming the element that stands in no stack, which
@@ -172,11 +198,12 @@
         }
     }
 
-    /// Every element wearing `tier`, in the library's order.
+    /// Every element wearing `tier`, in the library's order - an element whose kind makes another control once a
+    /// form, `Toggle(switch)`.
     public static func wearing(_ tier: any Contract.Type) -> [String] {
         LibraryContracts.elements
             .filter { element in element.worn.contains { ObjectIdentifier($0) == ObjectIdentifier(tier) } }
-            .map { $0.nodeType.name }
+            .flatMap { forms[$0.nodeType.name] ?? [$0.nodeType.name] }
     }
 }
 

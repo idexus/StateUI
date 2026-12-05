@@ -1,4 +1,4 @@
-# revision 4.1
+# revision 5.1
 Button.textCase: ✅
 CheckBox.textCase: ✅
 Link.textCase: ✅
@@ -8,3 +8,4 @@ Text.textCase: ✅
 TextEditor.textCase: ✅
 TextField.textCase: ✅
 TextSpan.textCase: ✅
+Toggle.textCase: ✅

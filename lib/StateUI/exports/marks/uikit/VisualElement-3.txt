@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityPresence: ✅
 Canvas.accessibilityRole: ✅
 Capsule.ignoresInput: ✅
@@ -41,19 +41,21 @@ Spacer.rotation: ✓ read rotation of Spacer: the host's own transform, checked 
 Spinner.height: ✅
 Spinner.scale: ✓ read scale of Spinner: the host's own transform, checked against the layer it composed itself
 Spinner.width: ✅
-SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform, checked against the layer it composed itself
-SplitWorkspace.ignoresInput: ✅
-SplitWorkspace.translationX: ✓ read translationX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.accessibilityAdjusted: ✅
+SplitView.zIndex: ✅
+SplitWorkspace.accessibilityAdjusted: ✅
+Stack.opacity: ✅
+Stack.rotationY: ✓ read rotationY of Stack: the host's own transform, checked against the layer it composed itself
 Stepper.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Surface.accessibilityPresence: ✅
 Switch.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Text.accessibilityValue: ✅
-TextEditor.height: ✅
-TextEditor.scale: ✓ read scale of TextEditor: the host's own transform, checked against the layer it composed itself
-TextEditor.width: ✅
-TextField.accessibilityPresence: ✅
-TimePicker.accessibilityRole: ✅
-WebView.presentationFrame: ✅
-ZStack.isVisible: ✅
-ZStack.rotationX: ✓ read rotationX of ZStack: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityRole: ✅
+TextField.ignoresInput: ✅
+TextField.translationX: ✓ read translationX of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.pivotY: ✓ read pivotY of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.accessibilityPresence: ✅
+Toggle.height: ✅
+Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.width: ✅
+WebView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+ZStack.accessibilityLabel: ✅

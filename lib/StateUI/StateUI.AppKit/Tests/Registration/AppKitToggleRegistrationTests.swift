@@ -237,5 +237,58 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         XCTAssertEqual(native.state, .off, "the tree describing it again does")
     }
 
+    /// A toggle is made as the form its kind says, and as the Mac's own for a setting - a check box - where it says
+    /// the automatic one or none.
+    @MainActor
+    func testAToggleIsMadeAsItsFormAndAsACheckBoxWhereUnsaid() throws {
+        XCTAssertEqual(AppKitRealization.platformToggle, .checkbox)
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+
+        for (kind, made) in [(ToggleKind?.none, AppKitCheckBoxView.self as NSView.Type), (.automatic, AppKitCheckBoxView.self),
+                             (.switch, AppKitSwitchView.self), (.checkbox, AppKitCheckBoxView.self)] {
+            let id = ElementID.named("toggle \(String(describing: kind))")
+            var toggle = HostPatch(id: id, type: .toggle)
+            toggle.properties[ToggleContract.kind.token] = kind?.memberValue
+            toggle.properties[.isOn] = .bool(true)
+            host.applyForTesting(tree(toggle))
+            let native = try XCTUnwrap(host.viewForTesting(id: id))
+            XCTAssertTrue(type(of: native) == made, "\(String(describing: kind)) made \(type(of: native))")
+            XCTAssertEqual((native as? AppKitSwitchView)?.state ?? (native as? NSButton)?.state, .on)
+        }
+    }
+
+    /// Another form makes the toggle anew on the state it holds: a flip of the new control lands on that state once,
+    /// and the old control says nothing.
+    @MainActor
+    func testAnotherFormMakesTheToggleAnewOnItsState() throws {
+        let on = State(wrappedValue: false)
+        let form = State(wrappedValue: ToggleKind.switch)
+        let heard = Received<Bool>()
+        let host = AppKitRuntime.running {
+            VStack {
+                Toggle("Wi-Fi", isOn: on.projectedValue)
+                    .kind(form.wrappedValue)
+                    .onToggled { heard.values.append($0) }
+            }
+        }
+        defer { host.finish() }
+
+        let switched = try XCTUnwrap(host.nativeViews(AppKitSwitchView.self).first)
+        form.wrappedValue = .checkbox
+        for _ in 0..<150 where !host.nativeViews(AppKitSwitchView.self).isEmpty {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+            host.runtime.pump.turn()
+        }
+        XCTAssertTrue(host.nativeViews(AppKitSwitchView.self).isEmpty, "the switch is gone")
+        let box = try XCTUnwrap(host.nativeViews(AppKitCheckBoxView.self).first)
+        XCTAssertEqual(box.title, "Wi-Fi", "its words kept")
+
+        switched.toggleForTesting()
+        XCTAssertEqual(heard.values, [], "the old control says nothing")
+        box.performClick(nil)
+        XCTAssertTrue(on.wrappedValue, "the state takes the new control's flip")
+        XCTAssertEqual(heard.values, [true], "once")
+    }
 }
 #endif

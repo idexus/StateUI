@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.zIndex: ✅
 Canvas.opacity: ✅
 Canvas.rotationY: ✓ read rotationY of Canvas: the host's own transform, checked against the layer it composed itself
@@ -40,11 +40,12 @@ Separator.accessibilityActions: ✅
 Slider.accessibilityPresence: ✅
 Spacer.accessibilityRole: ✅
 Spinner.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-SplitView.accessibilityHint: ✅
-SplitWorkspace.accessibilityPresence: ✅
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.scaleY: ✓ read scaleY of Stack: the host's own transform, checked against the layer it composed itself
+SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.maximumHeight: ✅
+SplitWorkspace.maximumWidth: ✅
+SplitWorkspace.scaleY: ✓ read scaleY of SplitWorkspace: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityActionPerformed: ✅
+Stack.accessibilityActions: ✅
 Stepper.ignoresInput: ✅
 Stepper.translationX: ✓ read translationX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.presentationFrame: ✅
@@ -52,9 +53,12 @@ Switch.pivotY: ✓ read pivotY of Switch: the host's own transform, checked agai
 Text.height: ✅
 Text.scale: ✓ read scale of Text: the host's own transform, checked against the layer it composed itself
 Text.width: ✅
-TextEditor.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-TextField.zIndex: ✅
-TimePicker.opacity: ✅
-TimePicker.rotationY: ✓ read rotationY of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.layoutDirection: ✅
-ZStack.accessibilityValue: ✅
+TextEditor.opacity: ✅
+TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.accessibilityPresence: ✅
+TimePicker.accessibilityHint: ✅
+Toggle.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+Toggle.zIndex: ✅
+WebView.layoutFrame: ✅
+WebView.translationY: ✓ read translationY of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.rotation: ✓ read rotation of ZStack: the host's own transform, checked against the layer it composed itself

@@ -40,6 +40,7 @@
         SpacerFamily.self,
         StepperFamily.self,
         SwitchFamily.self,
+        ToggleFamily.self,
         TextEditorFamily.self,
         TextFieldFamily.self,
         TimePickerFamily.self,

@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.pointerEntered: ✅
 Button.pointerExited: ✅
 Canvas.pointerEntered: ✅
@@ -71,6 +71,8 @@ TextField.pointerEntered: ✅
 TextField.pointerExited: ✅
 TimePicker.pointerEntered: ✅
 TimePicker.pointerExited: ✅
+Toggle.pointerEntered: ✅
+Toggle.pointerExited: ✅
 ToolbarButton.pointerEntered: ✅
 ToolbarButton.pointerExited: ✅
 ToolbarGroup.pointerEntered: ✅

@@ -46,8 +46,9 @@
     /// presence alone, where a written record may say what is missing, so a member the written half speaks for -
     /// on its owner, or on a tier the owner wears - is dropped from the runtime's records.
     public func and(_ runtime: [HostRecord]) -> HostRegister {
-        let written = Set(records.map { "\($0.owner).\($0.member)" })
-        let writtenOn = Dictionary(grouping: records, by: \.member).mapValues { $0.map(\.owner) }
+        let whole = records.filter { $0.form == nil }
+        let written = Set(whole.map { "\($0.owner).\($0.member)" })
+        let writtenOn = Dictionary(grouping: whole, by: \.member).mapValues { $0.map(\.owner) }
         let realized = runtime.filter { record in
             !written.contains("\(record.owner).\(record.member)")
                 && !(writtenOn[record.member]?.contains { Self.wears(record.owner, $0) } ?? false)
@@ -61,9 +62,31 @@
         and(Self.records(of: declaration))
     }
 
-    /// What the host's records say of `member` on `element`: the element's own record, else the record of a tier it
-    /// wears - the nearest first, the tier the member comes from last; nil where the host does not realize it.
-    public func judgment(of member: String, on element: String, from tier: String?) -> HostRecord.Judgment? {
+    /// What the host's records say of `member` on `element` made in `form`: that form's own record where one says it
+    /// never has the member, or not yet;
+    /// else the element's own record, else the record of a tier it wears - the nearest first, the tier the member
+    /// comes from last - in part where another form never has it; nil where the host does not realize it.
+    /// Design: docs/design/contracts/dictionary.md#a-form-never-having-a-member
+    public func judgment(
+        of member: String, on element: String, from tier: String?, form: String? = nil
+    ) -> HostRecord.Judgment? {
+        if let form, let own = records.first(where: { $0.owner == element && $0.member == member && $0.form == form }) {
+            return own.judgment
+        }
+        let lacking = records.filter { $0.owner == element && $0.member == member && $0.form != nil }
+        let whole = recorded(member, on: element, from: tier)
+        guard case let reasons = lacking.compactMap(\.reason), !reasons.isEmpty else { return whole }
+        switch whole {
+        case .complete?: return .partial(missing: reasons.joined(separator: " "))
+        case .partial(let missing)?: return .partial(missing: ([missing] + reasons).joined(separator: " "))
+        default: return whole
+        }
+    }
+
+    /// What the records written for every form say of `member` on `element`: the element's own record, else the
+    /// record of a tier it wears - the nearest first, the tier the member comes from last; nil where the host does
+    /// not realize it.
+    private func recorded(_ member: String, on element: String, from tier: String?) -> HostRecord.Judgment? {
         switch judgment(ofElement: element) {
         case nil: return nil
         case .notPlanned(let reason)?: return .notPlanned(reason: reason)
@@ -74,7 +97,9 @@
         let worn = (Self.wornBy[element] ?? []).map { $0.name }
         let owners = [element] + (Self.viewless.contains { $0.name == element } ? [] : worn + [tier].compactMap { $0 })
         for owner in owners {
-            if let record = records.first(where: { $0.owner == owner && $0.member == member }) { return record.judgment }
+            if let record = records.first(where: { $0.owner == owner && $0.member == member && $0.form == nil }) {
+                return record.judgment
+            }
         }
         return nil
     }
@@ -109,7 +134,7 @@
         var problems: [String] = []
         var seen: Set<String> = []
         for record in records {
-            let named = "\(record.owner).\(record.member)"
+            let named = record.named
             if !seen.insert(named).inserted { problems.append("\(named) is recorded twice") }
             if !Self.declares(record.member, owner: record.owner) {
                 problems.append("\(named) names what no contract of \(record.owner) declares")

@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.pointerEntered: ✅
 Button.pointerExited: ✅
 Canvas.pointerEntered: ✅
@@ -71,6 +71,8 @@ TextField.pointerEntered: ✅
 TextField.pointerExited: ✅
 TimePicker.pointerEntered: ✅
 TimePicker.pointerExited: ✅
+Toggle.pointerEntered: ✅
+Toggle.pointerExited: ✅
 ToolbarButton.pointerEntered: – A header bar's buttons stand in libadwaita's own look.
 ToolbarButton.pointerExited: – A header bar's buttons stand in libadwaita's own look.
 ToolbarGroup.pointerEntered: – A header bar's buttons stand in libadwaita's own look.

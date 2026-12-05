@@ -1,4 +1,4 @@
-# revision 11.1
+# revision 12.1
 Button.keyPressed: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 Button.keysTaken: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 CheckBox.keyPressed: ✓ pressKeys on CheckBox: the window's or the main menu's key command performed, no key pressed
@@ -41,6 +41,8 @@ TextField.keyPressed: ✓ pressKeys on TextField: the window's or the main menu'
 TextField.keysTaken: ✓ pressKeys on TextField: the window's or the main menu's key command performed, no key pressed
 TimePicker.keyPressed: ✓ pressKeys on TimePicker: the window's or the main menu's key command performed, no key pressed
 TimePicker.keysTaken: ✓ pressKeys on TimePicker: the window's or the main menu's key command performed, no key pressed
+Toggle.keyPressed: ✓ pressKeys on Toggle: the window's or the main menu's key command performed, no key pressed
+Toggle.keysTaken: ✓ pressKeys on Toggle: the window's or the main menu's key command performed, no key pressed
 WebView.keyPressed: ✓ pressKeys on WebView: the window's or the main menu's key command performed, no key pressed
 WebView.keysTaken: ✓ pressKeys on WebView: the window's or the main menu's key command performed, no key pressed
 ZStack.keyPressed: ✓ pressKeys on ZStack: the window's or the main menu's key command performed, no key pressed

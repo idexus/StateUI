@@ -88,6 +88,26 @@ anew (`remakes`), and a host makes the one the picker is made with
 segments and radio buttons `isOpen` asks for nothing, and `onOpened` and
 `onClosed` never come.
 
+## A toggle's form
+
+`.kind(.automatic/.switch/.checkbox)` says which control an on/off setting
+is: the platform's own, a switch, or a box that is ticked. Each is another
+control, so another kind makes the toggle anew (`remakes`), keeping its
+state and its words. The automatic form is one of the other two on every
+host - the one its platform gives an on/off setting where nothing else is
+said: the check box on AppKit and the Web, whose forms tick boxes; the
+switch on UIKit, Android, WinUI and GTK, whose settings slide. A host names
+its own once (`<Host>Realization.platformToggle`), and makes the control a
+toggle is made as through `ToggleForm(made:platform:)`, which has only the
+two forms: a host's `switch` over it is whole, and the automatic form is
+never one of its cases. A driver reads the form a toggle stands in as its
+`kind`, never `.automatic`.
+
+A member one form never has - AppKit's switch takes the accent color, not
+a tint - is recorded on that form alone, and the toggle's cell is ☑️
+naming it (`docs/design/contracts/dictionary.md`, a form never having a
+member).
+
 ## A search field
 
 A `SearchField` is a control of its own beside a `TextField`: each platform

@@ -159,6 +159,31 @@ says unrealized, which its type keeps. A text span has no view of its own on
 any host - it is a run of its label's words - so no tier's record reaches it
 (`HostRegister.viewless`): only its own records speak for it.
 
+### A form never having a member
+
+An element whose `kind` makes another control - a toggle, a switch or a
+check box - stands in each tier's cases once a form: `Toggle(switch)` and
+`Toggle(checkbox)`, so every host runs every case on both controls. Where
+one form never has a member its other forms have - AppKit's switch takes
+the user's accent color, its check box a tint - the host records it on that
+form alone, typed by the element's kind:
+
+```text
+.notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
+            reason: "The switch takes the user's accent color.")
+```
+
+A form the host does not realize the member in yet says so the same way,
+`.unrealized(_:where:is:why:)` - Android's switch takes no tint yet - and
+its cell stays empty. The case does not run in that form, which marks the
+member – where it is never there; in every
+other form the member is realized in part, missing what the form's record
+says - joined to what a record written for every form already says is
+missing - and the ☑️ its case proves there outweighs the –, so the
+element's cell is ☑️ and names the form. A verdict is the element's:
+the form is cut off before the register is asked, and never reaches a
+verdict's line.
+
 A host checks its own register in its suite (`HostRegister.problems`): a
 record naming a member its owner does not wear, one written twice, a partial
 one saying nothing is missing, a never or an unrealized one saying no

@@ -8,9 +8,9 @@
 /// the like - each dimming its view to half its opacity, and a page that gives the application that sheet.
 @MainActor
 enum Styled {
-    /// The name of the style for `element`.
+    /// The name of the style for `element` - every form of it alike.
     static func key(_ element: String) -> String {
-        "Conformance.\(element)"
+        "Conformance.\(Specimens.element(of: element))"
     }
 
     /// Every kind's style.
@@ -46,6 +46,7 @@ enum Styled {
             dimmed(Surface.self)
             dimmed(Stepper.self)
             dimmed(Switch.self)
+            dimmed(Toggle.self)
             dimmed(TextEditor.self)
             dimmed(TextField.self)
             dimmed(TimePicker.self)

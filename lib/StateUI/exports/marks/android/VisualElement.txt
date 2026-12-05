@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.accessibilityAdjusted: ✅
@@ -1187,6 +1187,39 @@ TimePicker.translationX: ✅
 TimePicker.translationY: ✅
 TimePicker.width: ✅
 TimePicker.zIndex: ✅
+Toggle.accessibilityActionPerformed: ✅
+Toggle.accessibilityActions: ✅
+Toggle.accessibilityAdjusted: ✅
+Toggle.accessibilityHeading: ☑️ Android marks a heading, not its level: every level is a heading.
+Toggle.accessibilityHint: ✅
+Toggle.accessibilityLabel: ✅
+Toggle.accessibilityPresence: ✅
+Toggle.accessibilityRole: ☑️ A link: Android names no kind for one, and the view is said as what it is.
+Toggle.accessibilityValue: ☑️ Before Android 11 a view says no value of its own words.
+Toggle.height: ✅
+Toggle.ignoresInput: not realized
+Toggle.isVisible: ✅
+Toggle.layoutDirection: ✅
+Toggle.layoutFrame: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.opacity: ✅
+Toggle.pivotX: ✅
+Toggle.pivotY: ✅
+Toggle.presentationFrame: ✅
+Toggle.rotation: ✅
+Toggle.rotationX: ✅
+Toggle.rotationY: ✅
+Toggle.scale: ✅
+Toggle.scaleX: ✅
+Toggle.scaleY: ✅
+Toggle.tooltip: ✅
+Toggle.translationX: ✅
+Toggle.translationY: ✅
+Toggle.width: ✅
+Toggle.zIndex: ✅
 WebView.accessibilityActionPerformed: ✅
 WebView.accessibilityActions: ✅
 WebView.accessibilityAdjusted: ✅

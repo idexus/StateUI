@@ -1,0 +1,25 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// An on/off setting among views, in the form its `kind` says.
+public enum ToggleContract: ElementContract {
+    /// The node type the contract declares.
+    public static let nodeType: NodeType = "Toggle"
+
+    /// Every base host presents each form by its platform's conventions - a native switch or check box, or one
+    /// StateUI composes where the platform has none - keeping StateUI's state contract.
+    public static let layer: ElementLayer = .adaptive
+
+    /// A toggle is a view, tinted, with the words it says beside it.
+    public static let tiers: [any Tier.Type] = [
+        ViewContract.self, TextualElementContract.self, TintElementContract.self, FocusElementContract.self,
+        ToggleElementContract.self,
+    ]
+
+    /// Its form: the platform's own, a switch or a box that is ticked. Another value makes the toggle anew - each is
+    /// another control - keeping what it holds.
+    public static let kind = ElementProperty<Self, ToggleKind>("kind", layer: .adaptive, remakes: true)
+
+    /// The element's own members.
+    public static let members: [any ContractMember] = [kind]
+}

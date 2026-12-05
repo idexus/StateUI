@@ -1,4 +1,4 @@
-# revision 37.5
+# revision 38.5
 Button.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Canvas.accessibilityPresence: ✅
 Canvas.isVisible: ✅
@@ -55,11 +55,12 @@ Spacer.accessibilityHint: ✅
 Spacer.translationX: ✅
 Spinner.scale: ✅
 Spinner.zIndex: ✅
-SplitView.accessibilityLabel: ✅
-SplitView.scaleY: ✅
-SplitWorkspace.ignoresInput: ✅
-SplitWorkspace.rotation: ✅
-Stack.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+SplitView.height: ✅
+SplitView.layoutDirection: ✓ read layoutDirection of SplitView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+SplitView.width: ✅
+SplitWorkspace.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+Stack.presentationFrame: ✅
+Stack.rotationY: ✓ read rotationY of Stack: the host's own tip, checked against the projection it laid on the element
 Stepper.tooltip: ✅
 Surface.accessibilityRole: ✅
 Surface.translationY: ✅
@@ -69,12 +70,15 @@ Switch.minimumHeight: ✅
 Switch.minimumWidth: ✅
 Switch.pivotX: ✅
 Text.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-TextEditor.scale: ✅
-TextEditor.zIndex: ✅
-TextField.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-TimePicker.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
-TimePicker.isVisible: ✅
-WebView.accessibilityPresence: ✅
-WebView.opacity: ✅
-ZStack.layoutFrame: ✅
-ZStack.rotationX: ✓ read rotationX of ZStack: the host's own tip, checked against the projection it laid on the element
+TextEditor.accessibilityPresence: ✅
+TextEditor.isVisible: ✅
+TextField.ignoresInput: ✅
+TextField.rotation: ✅
+TimePicker.accessibilityLabel: ✅
+TimePicker.scaleY: ✅
+Toggle.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+Toggle.scale: ✅
+Toggle.zIndex: ✅
+WebView.accessibilityHint: ✅
+WebView.translationX: ✅
+ZStack.tooltip: ✅

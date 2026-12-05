@@ -404,6 +404,8 @@ extension WinUIDriver {
         case ("selectedItems", let items as WinUIItemsView): return .strings(items.selectedForTesting)
         case ("selectionMode", let items as WinUIItemsView): return items.modeForTesting.memberValue
         case ("isOn", let toggle as WinUIToggleView): return toggle.isOn.memberValue
+        case ("kind", is WinUISwitchView): return ToggleForm.switch.kind.memberValue
+        case ("kind", is WinUICheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case ("showsMenuArrow", let button as WinUIButtonView): return (try read(button, "showsMenuArrow") == "1").memberValue
         case ("showsText", let button as WinUIButtonView): return (!button.text.isEmpty).memberValue
         case ("value", let slider as WinUISliderView): return slider.value.memberValue

@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.pointerEntered: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pointerExited: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.pointerEntered: ✓ hover on Canvas: handed to the host's recognizer or handler, no NSEvent sent
@@ -71,6 +71,8 @@ TextField.pointerEntered: ✓ hover on TextField: handed to the host's recognize
 TextField.pointerExited: ✓ hover on TextField: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.pointerEntered: ✓ hover on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.pointerExited: ✓ hover on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
+Toggle.pointerEntered: ✓ hover on Toggle: handed to the host's recognizer or handler, no NSEvent sent
+Toggle.pointerExited: ✓ hover on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 ToolbarButton.pointerEntered: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarButton.pointerExited: – The Mac's toolbar draws its items in the Mac's own look.
 ToolbarGroup.pointerEntered: – The Mac's toolbar draws its items in the Mac's own look.

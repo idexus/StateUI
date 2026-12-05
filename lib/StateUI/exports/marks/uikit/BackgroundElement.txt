@@ -1,4 +1,4 @@
-# revision 8.1
+# revision 9.1
 Button.background: ✅
 Canvas.background: ☑️ UIKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 Capsule.background: ☑️ UIKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
@@ -40,6 +40,7 @@ TextEditor.background: ☑️ UIKit paints a color on this view; a brush, a blur
 TextField.background: ☑️ UIKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 TextSpan.background: ✅
 TimePicker.background: – UIKit's time picker keeps no background color: one written reads back as none.
+Toggle.background: ☑️ UIKit paints a color on this view; a brush, a blur and glass are drawn only by a layout, and elsewhere a blur's color stands in.
 ToolbarButton.background: – A bar's items stand in the system's own look.
 ToolbarGroup.background: – A bar's items stand in the system's own look.
 ToolbarLabel.background: – A bar's items stand in the system's own look.

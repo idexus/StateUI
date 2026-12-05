@@ -32,7 +32,7 @@ final class GTKCheckBoxView: GTKToggleView {
     }
 
     /// The words beside the box, and how they look; empty words show none.
-    func setCaption(_ text: String, look: TextLook) {
+    override func setCaption(_ text: String, look: TextLook) {
         self.look = look
         gtk_check_button_set_label(widget.of(GtkCheckButton.self), text.isEmpty ? nil : text)
         var child = gtk_widget_get_first_child(widget)

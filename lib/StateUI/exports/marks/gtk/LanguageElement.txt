@@ -1,4 +1,4 @@
-# revision 5.1
+# revision 6.1
 Button.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Canvas.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Capsule.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
@@ -35,6 +35,7 @@ Text.language: ☑️ Pango sets a text's words by it - their breaks, hyphens an
 TextEditor.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 TextField.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 TimePicker.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
+Toggle.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 WebView.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Window.language: ☑️ Pango sets a text's words by it - their breaks, hyphens and the typeface a script falls back to; GTK gives no other widget a language of its own.
 ZStack.language: – GTK gives a widget no language of its own: Orca reads it in the system's.

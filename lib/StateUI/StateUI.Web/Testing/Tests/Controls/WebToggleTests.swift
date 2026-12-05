@@ -45,6 +45,34 @@ final class WebToggleTests: XCTestCase {
         XCTAssertTrue(on.wrappedValue, "a click on the words turns it")
     }
 
+    /// A toggle is the Web's own for a setting - a check box - where it says no form, and a switch where it says so;
+    /// another form makes it anew on its state, its words kept.
+    func testAToggleIsACheckBoxWhereUnsaidAndAnotherFormIsMadeAnew() throws {
+        XCTAssertEqual(WebRealization.platformToggle, .checkbox)
+        let on = State(wrappedValue: true)
+        let form = State<ToggleKind?>(wrappedValue: nil)
+        let host = WebRuntime.running {
+            VStack {
+                if let kind = form.wrappedValue {
+                    Toggle("Wi-Fi", isOn: on.projectedValue).kind(kind).id("t")
+                } else {
+                    Toggle("Wi-Fi", isOn: on.projectedValue).id("t")
+                }
+            }
+        }
+        let role = "e.querySelector('input').getAttribute('role') ?? 'none'"
+        let unsaid = try XCTUnwrap(host.views(WebToggleView.self).first)
+        XCTAssertEqual(try WebBrowser.evaluate(role, on: unsaid.node), "none", "unsaid, a check box")
+
+        form.wrappedValue = .switch
+        host.settle { host.views(WebToggleView.self).first !== unsaid }
+        let made = try XCTUnwrap(host.views(WebToggleView.self).first)
+        XCTAssertFalse(made === unsaid, "made anew")
+        XCTAssertEqual(try WebBrowser.evaluate(role, on: made.node), "switch")
+        XCTAssertEqual(try WebBrowser.evaluate("e.textContent", on: made.node), "Wi-Fi", "its words kept")
+        XCTAssertTrue(try WebBrowser.truth("e.querySelector('input').checked", on: made.node), "on its state")
+    }
+
     /// Right to left, a switch's words stand at its start on the right and the switch at its end on the left.
     func testASwitchsWordsMirrorRightToLeft() throws {
         let host = WebRuntime.running {

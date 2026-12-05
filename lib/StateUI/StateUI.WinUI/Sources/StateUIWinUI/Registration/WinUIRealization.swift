@@ -8,6 +8,10 @@
 /// dictionary; a member is recorded once a test of this package covers it.
 /// Design: docs/design/contracts/dictionary.md#marks
 enum WinUIRealization {
+    /// The form a toggle takes where it says none: the switch, which Windows' settings slide.
+    /// Design: docs/design/views/controls.md#a-toggles-form
+    static let platformToggle = ToggleForm.switch
+
     /// The entries this host realizes none of: those it shows as unsupported, and the parts of one.
     static let unrealized: [any ElementContract.Type] = []
 
@@ -205,6 +209,7 @@ enum WinUIRealization {
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
         .complete(LetterSpacingElementContract.letterSpacing, on: TextSpanContract.self),
         .complete(PickerContract.kind),
+        .complete(ToggleContract.kind),
         .complete(FontElementContract.fontAttributes, on: TextSpanContract.self),
         .complete(FontElementContract.fontWeight, on: TextSpanContract.self),
         .complete(FontElementContract.textRole, on: TextSpanContract.self),

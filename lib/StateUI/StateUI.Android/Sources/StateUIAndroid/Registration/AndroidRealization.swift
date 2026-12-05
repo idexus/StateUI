@@ -8,6 +8,10 @@
 /// dictionary; a member is recorded once a test of this package covers it.
 /// Design: docs/design/contracts/dictionary.md#marks
 enum AndroidRealization {
+    /// The form a toggle takes where it says none: the switch, which Android's settings slide.
+    /// Design: docs/design/views/controls.md#a-toggles-form
+    static let platformToggle = ToggleForm.switch
+
     /// The entries this host realizes none of: those it shows as unsupported, and the parts of one.
     static let unrealized: [any ElementContract.Type] = []
 
@@ -130,6 +134,9 @@ enum AndroidRealization {
         .complete(SessionElementContract.deactivated, on: SceneContract.self),
         .complete(SessionElementContract.stopped, on: SceneContract.self),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
+        .complete(ToggleContract.kind),
+        .unrealized(TintElementContract.tint, where: ToggleContract.kind, is: .switch,
+                    why: "The switch takes no tint yet; the check box takes one."),
         .partial(PickerContract.kind,
             missing: "Android has no segmented control: `.segmented` is a radio group "
             + "in a row."),
@@ -222,7 +229,7 @@ enum AndroidRealization {
         let showingWords: [any Contract.Type] = [
             TextContract.self, ButtonContract.self, LinkContract.self, TextFieldContract.self, SearchFieldContract.self,
             TextEditorContract.self, DatePickerContract.self, TimePickerContract.self, CheckBoxContract.self,
-            SwitchContract.self, WindowContract.self,
+            SwitchContract.self, ToggleContract.self, WindowContract.self,
         ]
         return showingWords.map { .partial(LanguageElementContract.language, on: $0, missing: missing) }
     }()

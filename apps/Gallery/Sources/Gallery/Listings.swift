@@ -14555,6 +14555,36 @@ enum Listings {
             }
         }
         """#,
+        "ToggleSample": #"""
+        // Sources/Samples/BasicInput/ToggleSample.swift
+        @State private var soundOn = true
+        @State private var form = ToggleKind.automatic
+        @State private var said = "not flipped yet"
+
+        static let forms: [ToggleKind] = [.automatic, .switch, .checkbox]
+
+        var body: some View {
+            VStack {
+                // The flag is read here, so every flip builds this closure.
+                DebugInfoLabel()
+
+                Toggle("Sound", isOn: $soundOn)
+                    // Another form is another control, made anew on the same
+                    // state and words.
+                    .kind(form)
+                    // Runs after the binding's write-back, carrying what the
+                    // toggle NOW is.
+                    .onToggled { on in said = on ? "flipped on" : "flipped off" }
+
+                Picker(Self.forms, selection: $form) { "\($0)".titled }
+                    .kind(.segmented)
+
+                Text(soundOn ? "on" : "off")
+
+                Text(said)
+            }
+        }
+        """#,
         "ToolbarLayerPage": #"""
         // Sources/Samples/Navigation/ToolbarLayerPage.swift
         /// A page the toolbar's layers push: its own actions on the bar while it is shown, and a way one page deeper.

@@ -7,6 +7,7 @@ import CStateUIGTK
 @_spi(Host) import StateUIHost
 @testable import StateUIGTK
 @testable import StateUIGTKDriver
+import StateUIConformance
 import XCTest
 
 @MainActor
@@ -104,6 +105,37 @@ final class GTKCheckBoxViewTests: XCTestCase {
             host.settle { red(views[0]) }
 
             XCTAssertEqual(views.map(red), [true, false, true, true], "the switches, the box, the slider")
+        }
+    }
+
+    /// A toggle is made as GNOME's own for a setting - a switch - where it says no form; another form makes it anew
+    /// on its state, its words kept, and the new control's flip lands once.
+    func testAToggleIsASwitchWhereUnsaidAndAnotherFormIsMadeAnew() throws {
+        try onUIThread {
+            XCTAssertEqual(GTKRealization.platformToggle, .switch)
+            let on = State(wrappedValue: false)
+            let form = State<ToggleKind?>(wrappedValue: nil)
+            let heard = Received<Bool>()
+            let host = GTKRuntime.running {
+                VStack {
+                    if let kind = form.wrappedValue {
+                        Toggle("Wi-Fi", isOn: on.projectedValue).kind(kind).onToggled { heard.values.append($0) }.id("t")
+                    } else {
+                        Toggle("Wi-Fi", isOn: on.projectedValue).onToggled { heard.values.append($0) }.id("t")
+                    }
+                }
+            }
+            XCTAssertNotNil(host.views(GTKSwitchView.self).first, "unsaid, the switch")
+
+            form.wrappedValue = .checkbox
+            host.settle { host.views(GTKSwitchView.self).isEmpty }
+            let box = try XCTUnwrap(host.views(GTKCheckBoxView.self).first, "made anew as a check box")
+            XCTAssertEqual(box.text, "Wi-Fi", "its words kept")
+
+            gtk_widget_activate(box.widget)
+            host.settle { on.wrappedValue }
+            XCTAssertTrue(on.wrappedValue)
+            XCTAssertEqual(heard.values, [true], "the new control's flip, once")
         }
     }
 }

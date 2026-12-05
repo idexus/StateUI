@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 Button.pointerEntered: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerExited: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Canvas.pointerEntered: ✓ hover on Canvas: the view's listening handed the recognizer's states, no touch sent
@@ -71,6 +71,8 @@ TextField.pointerEntered: ✓ hover on TextField: the view's listening handed th
 TextField.pointerExited: ✓ hover on TextField: the view's listening handed the recognizer's states, no touch sent
 TimePicker.pointerEntered: ✓ hover on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.pointerExited: ✓ hover on TimePicker: the view's listening handed the recognizer's states, no touch sent
+Toggle.pointerEntered: ✓ hover on Toggle: the view's listening handed the recognizer's states, no touch sent
+Toggle.pointerExited: ✓ hover on Toggle: the view's listening handed the recognizer's states, no touch sent
 ToolbarButton.pointerEntered: – A bar's items stand in the system's own look.
 ToolbarButton.pointerExited: – A bar's items stand in the system's own look.
 ToolbarGroup.pointerEntered: – A bar's items stand in the system's own look.

@@ -1,4 +1,4 @@
-# revision 37.5
+# revision 38.5
 Button.accessibilityPresence: ✅
 Button.opacity: ✅
 Canvas.layoutFrame: ✅
@@ -54,14 +54,15 @@ Slider.translationY: ✅
 Spacer.accessibilityHeading: ✅
 Spinner.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Spinner.accessibilityActions: – UI Automation offers no action of an application's own words.
-SplitView.tooltip: ✅
-SplitWorkspace.accessibilityHint: ✅
-SplitWorkspace.translationX: ✅
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.minimumHeight: ✅
-Stack.minimumWidth: ✅
-Stack.pivotX: ✅
+SplitView.scale: ✅
+SplitView.zIndex: ✅
+SplitWorkspace.maximumHeight: ✅
+SplitWorkspace.maximumWidth: ✅
+SplitWorkspace.minimumHeight: ✅
+SplitWorkspace.minimumWidth: ✅
+SplitWorkspace.pivotX: ✅
+Stack.accessibilityValue: ✅
+Stack.layoutDirection: ✅
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.pivotY: ✅
@@ -71,13 +72,16 @@ Switch.accessibilityHeading: ✅
 Switch.scaleX: ✅
 Text.accessibilityPresence: ✅
 Text.opacity: ✅
-TextEditor.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-TextEditor.accessibilityActions: – UI Automation offers no action of an application's own words.
-TextField.accessibilityPresence: ✅
-TextField.opacity: ✅
-TimePicker.layoutFrame: ✅
-TimePicker.rotationX: ✓ read rotationX of TimePicker: the host's own tip, checked against the projection it laid on the element
-WebView.presentationFrame: ✅
-WebView.rotationY: ✓ read rotationY of WebView: the host's own tip, checked against the projection it laid on the element
-ZStack.accessibilityRole: ✅
-ZStack.translationY: ✅
+TextEditor.layoutFrame: ✅
+TextEditor.rotationX: ✓ read rotationX of TextEditor: the host's own tip, checked against the projection it laid on the element
+TextField.accessibilityHint: ✅
+TextField.translationX: ✅
+TimePicker.tooltip: ✅
+Toggle.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+Toggle.accessibilityActions: – UI Automation offers no action of an application's own words.
+Toggle.accessibilityPresence: ✅
+Toggle.opacity: ✅
+WebView.accessibilityHeading: ✅
+ZStack.maximumHeight: ✅
+ZStack.maximumWidth: ✅
+ZStack.pivotY: ✅

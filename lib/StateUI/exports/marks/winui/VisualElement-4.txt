@@ -1,4 +1,4 @@
-# revision 37.5
+# revision 38.5
 Button.scale: ✅
 Button.zIndex: ✅
 Canvas.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
@@ -57,12 +57,12 @@ Spinner.maximumWidth: ✅
 Spinner.minimumHeight: ✅
 Spinner.minimumWidth: ✅
 Spinner.pivotX: ✅
-SplitView.ignoresInput: ✅
-SplitView.rotation: ✅
-SplitWorkspace.accessibilityPresence: ✅
-SplitWorkspace.isVisible: ✅
-Stack.accessibilityLabel: ✅
-Stack.scaleY: ✅
+SplitView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
+SplitWorkspace.accessibilityLabel: ✅
+SplitWorkspace.scaleY: ✅
+Stack.height: ✅
+Stack.layoutDirection: ✓ read layoutDirection of Stack: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
+Stack.width: ✅
 Stepper.accessibilityHint: ✅
 Stepper.translationX: ✅
 Surface.presentationFrame: ✅
@@ -70,15 +70,19 @@ Surface.rotationY: ✓ read rotationY of Surface: the host's own tip, checked ag
 Switch.tooltip: ✅
 Text.scale: ✅
 Text.zIndex: ✅
-TextEditor.maximumHeight: ✅
-TextEditor.maximumWidth: ✅
-TextEditor.minimumHeight: ✅
-TextEditor.minimumWidth: ✅
-TextEditor.pivotX: ✅
-TextField.scale: ✅
-TextField.zIndex: ✅
-TimePicker.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
-WebView.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
-WebView.accessibilityActions: – UI Automation offers no action of an application's own words.
-ZStack.accessibilityPresence: ✅
-ZStack.opacity: ✅
+TextEditor.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
+TextField.accessibilityPresence: ✅
+TextField.isVisible: ✅
+TimePicker.ignoresInput: ✅
+TimePicker.rotation: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.pivotX: ✅
+Toggle.scale: ✅
+Toggle.zIndex: ✅
+WebView.layoutFrame: ✅
+WebView.rotationX: ✓ read rotationX of WebView: the host's own tip, checked against the projection it laid on the element
+ZStack.accessibilityHint: ✅
+ZStack.translationX: ✅

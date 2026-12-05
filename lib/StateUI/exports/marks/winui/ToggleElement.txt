@@ -1,9 +1,11 @@
-# revision 1.2
+# revision 2.2
 CheckBox.isOn: ✅
 CheckBox.toggled: ✅
 MenuToggle.isOn: ✅
 MenuToggle.toggled: ✅
 Switch.isOn: ✅
 Switch.toggled: ✅
+Toggle.isOn: ✅
+Toggle.toggled: ✅
 ToolbarToggle.isOn: ✓ activate on ToolbarToggle: the bar's action chosen as the relay reports it, no button pressed
 ToolbarToggle.toggled: ✓ activate on ToolbarToggle: the bar's action chosen as the relay reports it, no button pressed

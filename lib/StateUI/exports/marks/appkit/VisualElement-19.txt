@@ -1,4 +1,4 @@
-# revision 37.1
+# revision 38.1
 Button.accessibilityHint: ✅
 Canvas.maximumHeight: ✅
 Canvas.maximumWidth: ✅
@@ -41,21 +41,25 @@ Separator.accessibilityHeading: does not apply - read a heading's level - AppKit
 Slider.pivotY: ✓ read pivotY of Slider: the host's own transform, checked against the layer it composed itself
 Spacer.accessibilityAdjusted: ✅
 Spinner.accessibilityPresence: ✅
-SplitView.accessibilityActionPerformed: ✅
-SplitView.accessibilityActions: ✅
-SplitWorkspace.pivotX: ✓ read pivotX of SplitWorkspace: the host's own transform, checked against the layer it composed itself
-Stack.layoutDirection: ✅
-Stack.presentationFrame: ✅
+SplitView.isVisible: ✅
+SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform, checked against the layer it composed itself
+SplitWorkspace.presentationFrame: ✅
+Stack.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Stepper.zIndex: ✅
 Surface.accessibilityLabel: ✅
 Switch.opacity: ✅
 Switch.rotationY: ✓ read rotationY of Switch: the host's own transform, checked against the layer it composed itself
 Text.ignoresInput: ✅
 Text.translationX: ✓ read translationX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityPresence: ✅
-TextField.accessibilityHint: ✅
-TimePicker.maximumHeight: ✅
-TimePicker.maximumWidth: ✅
-TimePicker.scaleY: ✓ read scaleY of TimePicker: the host's own transform, checked against the layer it composed itself
-WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.tooltip: ✅
+TextEditor.maximumHeight: ✅
+TextEditor.maximumWidth: ✅
+TextEditor.scaleY: ✓ read scaleY of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.pivotX: ✓ read pivotX of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.accessibilityActionPerformed: ✅
+TimePicker.accessibilityActions: ✅
+Toggle.accessibilityHint: ✅
+Toggle.accessibilityPresence: ✅
+WebView.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+ZStack.height: ✅
+ZStack.scale: ✓ read scale of ZStack: the host's own transform, checked against the layer it composed itself
+ZStack.width: ✅

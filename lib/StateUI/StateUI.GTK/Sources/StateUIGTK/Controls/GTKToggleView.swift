@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+@_spi(Host) import StateUIHost
 import CStateUIGTK
 
 /// A control that stands on or off - a switch, a check box - and the turn the user makes, told through one road.
@@ -32,6 +33,9 @@ class GTKToggleView: GTKView {
 
     /// Turns the control on or off.
     func setOn(_ on: Bool) {}
+
+    /// The words beside it, in their look: each form stands them its own way.
+    func setCaption(_ text: String, look: TextLook) {}
 
     override func detach() {
         super.detach()

@@ -11,7 +11,7 @@ Switch("Wi-Fi", isOn: $wifi)
     .onToggled { on in print("Wi-Fi \(on)") }
 ```
 
-Worn by: [CheckBox](../CheckBox.md) · [MenuToggle](../MenuToggle.md) · [Switch](../Switch.md) · [ToolbarToggle](../ToolbarToggle.md)
+Worn by: [CheckBox](../CheckBox.md) · [MenuToggle](../MenuToggle.md) · [Switch](../Switch.md) · [Toggle](../Toggle.md) · [ToolbarToggle](../ToolbarToggle.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/ToggleElementContract.swift`.
 

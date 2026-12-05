@@ -45,6 +45,7 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testSlider() { conform(SliderFamily.self) }
     @MainActor func testStepper() { conform(StepperFamily.self) }
     @MainActor func testSwitch() { conform(SwitchFamily.self) }
+    @MainActor func testToggle() { conform(ToggleFamily.self) }
     @MainActor func testTextEditor() { conform(TextEditorFamily.self) }
     @MainActor func testTextField() { conform(TextFieldFamily.self) }
     @MainActor func testTimePicker() { conform(TimePickerFamily.self) }
