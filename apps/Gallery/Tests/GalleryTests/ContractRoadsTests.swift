@@ -249,11 +249,11 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Text("own")"#),
         Road(
             name: "a row of dots given its count beside its initializer",
-            closed: #"_ = PositionDots().count(3).position(1)"#,
-            open: #"_ = PositionDots(count: 3, position: 1)"#),
+            closed: #"_ = PositionDots(count: 3, position: 1).position(2)"#,
+            open: #"_ = PositionDots(count: 3, position: 1).dotSize(8)"#),
         Road(
             name: "a row of marks given a count beside the items it counts",
-            closed: #"_ = PositionDots(["a", "b"]) { _ in Text("a") }.count(3)"#,
+            closed: #"_ = PositionDots(["a", "b"], position: 1) { _ in Text("a") }.count(3)"#,
             open: #"_ = PositionDots(["a", "b"], position: 1) { _ in Text("a") }"#),
         Road(
             name: "a marker's words given beside its initializer",

@@ -125,8 +125,8 @@ struct TextSpanSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("`text` and `spans` are MUTUALLY EXCLUSIVE: the last label is given "
-                + "both, and it shows only the runs.")
+            Text("A text is made of its words or of its runs, never both: `Text(\"Total\")` "
+                + "or `Text { … }`.")
                 .fontSize(12)
                 .textColor(Palette.subtle)
 

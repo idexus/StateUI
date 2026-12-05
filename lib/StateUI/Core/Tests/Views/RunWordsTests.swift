@@ -79,6 +79,24 @@ final class RunWordsTests: XCTestCase {
         XCTAssertTrue(runs.allSatisfy { $0.driven == nil }, "no state carried to the host")
     }
 
+    /// A text turning from its words to runs under one id leaves its words behind: the host is told to clear them
+    /// as the runs come, and turning back takes the runs away as the words come.
+    func testATextTurningFromWordsToRunsClearsItsWords() throws {
+        let renders = Renders()
+        renders.render(stack([Text("own").id("words").node], id: "root"))
+        let runs = try XCTUnwrap(renders.render(stack([Text { TextSpan("runs") }.id("words").node], id: "root"))
+            .child("words"))
+        XCTAssertEqual(runs.clearedProperties, [TextElementContract.text.token], "its words cleared")
+        XCTAssertNil(runs.properties[TextElementContract.text.token])
+        guard case .arranged(let spans)? = Optional(runs.children) else { return XCTFail("its runs arranged") }
+        XCTAssertEqual(spans.map(\.type), [TextSpansContract.nodeType])
+
+        let words = try XCTUnwrap(renders.render(stack([Text("own").id("words").node], id: "root")).child("words"))
+        XCTAssertEqual(words.properties[TextElementContract.text.token], .string("own"))
+        guard case .arranged(let none)? = Optional(words.children) else { return XCTFail("its runs taken away") }
+        XCTAssertEqual(none.count, 0)
+    }
+
     /// A run taken away reads its state no more: a write to it changes nothing.
     func testARunTakenAwayReadsNothing() {
         let second = State(wrappedValue: "📌")
