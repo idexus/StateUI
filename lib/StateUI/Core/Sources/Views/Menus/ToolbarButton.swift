@@ -14,8 +14,8 @@
 ///                     ToolbarButton("Sort")
 ///                         .icon("sort.png")
 ///                         .menu {
-///                             MenuItem("By name").onClicked { sort(.name) }
-///                             MenuItem("By date").onClicked { sort(.date) }
+///                             Button("By name").onClicked { sort(.name) }
+///                             Button("By date").onClicked { sort(.date) }
 ///                         }
 ///
 ///                     ToolbarButton("Delete")

@@ -29,7 +29,7 @@
                 s.start {
                     VStack {
                         Text("Row").contextMenu {
-                            Menu(changed.wrappedValue ? "Send" : "Share") { MenuItem("Mail") }.isEnabled(!changed.wrappedValue)
+                            Menu(changed.wrappedValue ? "Send" : "Share") { Button("Mail") }.isEnabled(!changed.wrappedValue)
                         }.id("row")
                         Button("Change").onClicked { changed.wrappedValue = true }.id("change")
                     }

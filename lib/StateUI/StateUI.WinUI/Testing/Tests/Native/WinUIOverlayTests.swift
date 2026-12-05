@@ -21,7 +21,7 @@ private struct OverlaidPage: View {
             .horizontalAlignment(.fill)
             .verticalAlignment(.fill)
             .menuBar {
-                if menus.wrappedValue { Menu("File") { MenuItem("New") } }
+                if menus.wrappedValue { Menu("File") { Button("New") } }
             }
             .onCreated { windows.values.append(window) }
     }

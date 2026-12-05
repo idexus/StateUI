@@ -8,7 +8,7 @@
 ///
 ///     Button("Save")
 ///         .onClicked { save() }
-///         .menu(.longPress) { MenuItem("Save as…").onClicked { saveAs() } }
+///         .menu(.longPress) { Button("Save as…").onClicked { saveAs() } }
 public enum ButtonMenuOpening: Int32, Sendable, CaseIterable {
     /// A click opens the menu where the button has no click of its own, an arrow pointing down saying so; else the
     /// button splits, as `.split`.

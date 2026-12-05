@@ -145,7 +145,7 @@ final class TextOnABarTests: XCTestCase {
     /// from a state is left out by name.
     func testSlotsRefuseAndALayoutFromAStateIsLeftOut() throws {
         let shown = State(wrappedValue: false)
-        XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").contextMenu { MenuItem("Copy") } }).isEmpty)
+        XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").contextMenu { Button("Copy") } }).isEmpty)
         XCTAssertTrue(hasComplained(Text.refusedOnABar(["ContextMenu"])))
         XCTAssertTrue(bar(Text("Page").toolbar { Text("Ready").sheet(isPresented: shown.projectedValue) { Text("S") } })
             .isEmpty)

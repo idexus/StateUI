@@ -33,9 +33,9 @@ final class ContextMenuTests: XCTestCase {
             Text("two")
         }
         .contextMenu {
-            MenuItem("Rename")
+            Button("Rename")
             Separator()
-            Menu("Move") { MenuItem("Up") }
+            Menu("Move") { Button("Up") }
         }
         .node.built
 
@@ -60,7 +60,7 @@ final class ContextMenuTests: XCTestCase {
     /// nothing and said nothing.
     func testAMenuOnAComposedViewReachesWhatItIsMadeOf() throws {
         let node = Card()
-            .contextMenu { MenuItem("Rename") }
+            .contextMenu { Button("Rename") }
             .node.built
 
         XCTAssertEqual(node.type, "Stack")
@@ -69,7 +69,7 @@ final class ContextMenuTests: XCTestCase {
 
     /// A leaf takes one too: any view can carry a menu.
     func testALeafViewTakesAMenu() throws {
-        let flyout = try XCTUnwrap(menu(Text("row").contextMenu { MenuItem("Copy") }))
+        let flyout = try XCTUnwrap(menu(Text("row").contextMenu { Button("Copy") }))
 
         XCTAssertEqual(flyout.children.count, 1)
     }
@@ -84,8 +84,8 @@ final class ContextMenuTests: XCTestCase {
                 Text("row")
             }
             .contextMenu {
-                MenuItem("Rename")
-                MenuItem(caption)
+                Button("Rename")
+                Button(caption)
             }
             .node
         }
@@ -107,10 +107,10 @@ final class ContextMenuTests: XCTestCase {
         func tree(_ deletable: Bool) -> Node {
             Text("row")
                 .contextMenu {
-                    MenuItem("Rename")
+                    Button("Rename")
 
                     if deletable {
-                        MenuItem("Delete")
+                        Button("Delete")
                     }
                 }
                 .node
@@ -136,7 +136,7 @@ final class ContextMenuTests: XCTestCase {
             VStack {
                 Text("one")
             }
-            .contextMenu { MenuItem("Copy") }
+            .contextMenu { Button("Copy") }
             .node)
 
         XCTAssertTrue(patch.arranged)

@@ -8,8 +8,8 @@ The menu a button opens: its entries, shown under the button as a click asks - t
 @State var sent = ""
 
 Button("Share").menu {
-    MenuItem("Mail").onClicked { sent = "mail" }
-    MenuItem("Message").onClicked { sent = "message" }
+    Button("Mail").onClicked { sent = "mail" }
+    Button("Message").onClicked { sent = "message" }
 }
 ```
 

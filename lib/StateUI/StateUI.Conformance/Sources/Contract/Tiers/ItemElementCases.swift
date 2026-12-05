@@ -149,7 +149,7 @@ enum Shortcuts {
             TextField("").id("field")
             if element == "MenuItem" {
                 Text("Row").contextMenu {
-                    MenuItem("Copy").keyboardShortcut("c").onClicked { heard.values.append("copy") }.id("copy")
+                    Button("Copy").keyboardShortcut("c").onClicked { heard.values.append("copy") }.id("copy")
                 }
                 .id("row")
             }
@@ -199,11 +199,11 @@ enum Shortcuts {
                         MenuToggle("One", isOn: false).keyboardShortcut("1", modifiers: [])
                             .onToggled { _ in heard.values.append("one") }.id("one")
                     } else {
-                        MenuItem("Save").keyboardShortcut("s", modifiers: [.primary, .shift])
+                        Button("Save").keyboardShortcut("s", modifiers: [.primary, .shift])
                             .onClicked { heard.values.append("save") }.id("save")
-                        MenuItem("Open").keyboardShortcut("o").isEnabled(false)
+                        Button("Open").keyboardShortcut("o").isEnabled(false)
                             .onClicked { heard.values.append("open") }.id("open")
-                        MenuItem("One").keyboardShortcut("1", modifiers: [])
+                        Button("One").keyboardShortcut("1", modifiers: [])
                             .onClicked { heard.values.append("one") }.id("one")
                     }
                 }
@@ -259,8 +259,8 @@ enum Chosen {
         }
         return VStack {
             Text("Row").contextMenu {
-                MenuItem(on.0).onClicked { on.1() }.id(on.0)
-                MenuItem(off.0).isEnabled(false).onClicked { off.1() }.id(off.0)
+                Button(on.0).onClicked { on.1() }.id(on.0)
+                Button(off.0).isEnabled(false).onClicked { off.1() }.id(off.0)
             }.id("row")
         }
     }
@@ -280,7 +280,7 @@ enum Chosen {
         case "ToolbarToggle":
             VStack { Text("Branch") }.toolbar { ToolbarToggle("Item", isOn: false).onToggled { _ in heard() }.id("item") }
         default:
-            VStack { Text("Row").contextMenu { MenuItem("Item").onClicked { heard() }.id("item") }.id("row") }
+            VStack { Text("Row").contextMenu { Button("Item").onClicked { heard() }.id("item") }.id("row") }
         }
         let page = VStack { Beside([Text("Page"), AnyView(branch).isEnabled(enabled), beside]) }
         guard element.hasPrefix("Toolbar") else { return AnyView(page) }

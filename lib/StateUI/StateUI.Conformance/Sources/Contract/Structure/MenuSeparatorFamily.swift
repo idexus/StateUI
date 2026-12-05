@@ -19,9 +19,9 @@
                 s.start {
                     VStack {
                         Text("Row").contextMenu {
-                            MenuItem("Cut")
+                            Button("Cut")
                             if parted.wrappedValue { Separator() }
-                            MenuItem("Delete")
+                            Button("Delete")
                         }.id("row")
                         Button("Join").onClicked { parted.wrappedValue = false }.id("join")
                     }
@@ -90,14 +90,14 @@
     /// A line between two entries that act, and a submenu after them holding another - Undo before them once `grown`.
     @MainActor @MenuBuilder
     static func entries(_ heard: Received<String>, grown: Bool) -> MenuEntries {
-        if grown { MenuItem("Undo").id("undo") }
-        MenuItem("Cut").onClicked { heard.values.append("cut") }.id("cut")
+        if grown { Button("Undo").id("undo") }
+        Button("Cut").onClicked { heard.values.append("cut") }.id("cut")
         Separator().id("line")
-        MenuItem("Delete").onClicked { heard.values.append("delete") }.id("delete")
+        Button("Delete").onClicked { heard.values.append("delete") }.id("delete")
         Menu("More") {
-            MenuItem("Mail").onClicked { heard.values.append("mail") }.id("mail")
+            Button("Mail").onClicked { heard.values.append("mail") }.id("mail")
             Separator()
-            MenuItem("Print").onClicked { heard.values.append("print") }.id("print")
+            Button("Print").onClicked { heard.values.append("print") }.id("print")
         }.id("more")
     }
 }

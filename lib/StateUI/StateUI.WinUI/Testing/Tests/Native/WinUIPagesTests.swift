@@ -350,7 +350,7 @@ final class WinUIPagesTests: XCTestCase {
             let host = WinUIRuntime.running {
                 let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Root")
-                        .menuBar { Menu("File") { MenuItem("Save") } }
+                        .menuBar { Menu("File") { Button("Save") } }
                 } destination: { _ in Text("Pushed") }
                 return painted.wrappedValue ? stack.barBackground(navy).barForegroundColor(yellow) : stack
             }
@@ -378,7 +378,7 @@ final class WinUIPagesTests: XCTestCase {
                         TextField(words.projectedValue)
                         Button("Other")
                     }
-                    .menuBar { Menu("Edit") { MenuItem("Find") }.joins(.edit) }
+                    .menuBar { Menu("Edit") { Button("Find") }.joins(.edit) }
                 } destination: { _ in Text("Pushed") }
             }
             let window = try XCTUnwrap(host.window)
@@ -777,8 +777,8 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    ToolbarButton("Save").onClicked {}.menu(.split) { MenuItem("Save a copy") }
-                    ToolbarButton("Sort").menu { MenuItem("A to Z") }
+                    ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save a copy") }
+                    ToolbarButton("Sort").menu { Button("A to Z") }
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar

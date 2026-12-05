@@ -83,9 +83,9 @@ extension View {
     ///
     ///     Text(item.name)
     ///         .contextMenu {
-    ///             MenuItem("Rename").onClicked { rename(item) }
+    ///             Button("Rename").onClicked { rename(item) }
     ///             Separator()
-    ///             MenuItem("Delete").role(.destructive).onClicked { remove(item) }
+    ///             Button("Delete").role(.destructive).onClicked { remove(item) }
     ///         }
     ///
     /// The same entries a menu bar takes - `MenuItem`, `Menu`

@@ -23,26 +23,26 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
 
             HStack {
                 Button("Share").style(look).menu {
-                    MenuItem("Mail").onClicked { last = "Share by mail" }
-                    MenuItem("Message").onClicked { last = "Share by message" }
+                    Button("Mail").onClicked { last = "Share by mail" }
+                    Button("Message").onClicked { last = "Share by message" }
                     Separator()
-                    MenuItem("Copy link").onClicked { last = "Link copied" }
+                    Button("Copy link").onClicked { last = "Link copied" }
                 }
 
                 Button("Save")
                     .style(look)
                     .onClicked { last = "Saved" }
                     .menu {
-                        MenuItem("Save as…").onClicked { last = "Saved as" }
-                        MenuItem("Save a copy").onClicked { last = "Saved a copy" }
+                        Button("Save as…").onClicked { last = "Saved as" }
+                        Button("Save a copy").onClicked { last = "Saved a copy" }
                     }
 
                 Button("Open")
                     .style(look)
                     .onClicked { last = "Opened" }
                     .menu(.longPress) {
-                        MenuItem("Report.txt").onClicked { last = "Opened Report.txt" }
-                        MenuItem("Notes.txt").onClicked { last = "Opened Notes.txt" }
+                        Button("Report.txt").onClicked { last = "Opened Report.txt" }
+                        Button("Notes.txt").onClicked { last = "Opened Notes.txt" }
                     }
             }
             .spacing(12)
@@ -53,8 +53,8 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                     .showsText(false)
                     .style(look)
                     .menu {
-                        MenuItem("Rename").onClicked { last = "Renamed" }
-                        MenuItem("Delete").onClicked { last = "Deleted" }
+                        Button("Rename").onClicked { last = "Renamed" }
+                        Button("Delete").onClicked { last = "Deleted" }
                     }
                     .showsMenuArrow(showsArrow)
 

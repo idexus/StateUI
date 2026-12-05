@@ -21,7 +21,7 @@ final class WebEditMenuTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { TextField(words.projectedValue) }
-                    .menuBar { Menu("Edit") { MenuItem("Find") }.joins(.edit) }
+                    .menuBar { Menu("Edit") { Button("Find") }.joins(.edit) }
                     .pageTitle("Notes")
             } destination: { _ in
                 Text("Note")

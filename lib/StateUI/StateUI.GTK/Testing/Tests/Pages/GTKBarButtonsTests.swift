@@ -42,7 +42,7 @@ private struct SplitsOnBars: View {
     }
 
     private func split(_ title: String) -> ToolbarButton {
-        ToolbarButton(title).menu(.split) { MenuItem("\(title) a copy") }
+        ToolbarButton(title).menu(.split) { Button("\(title) a copy") }
     }
 
     private func picture(_ title: String) -> ToolbarButton {
@@ -71,9 +71,9 @@ private struct ExportsBehindMore: View {
         ToolbarButton(title)
             .placement(at: .overflow)
             .menu {
-                MenuItem("As text").onClicked { exported += 1 }
+                Button("As text").onClicked { exported += 1 }
                 Menu("More") {
-                    MenuItem("As PDF").onClicked { exported += 10 }
+                    Button("As PDF").onClicked { exported += 10 }
                 }
                 MenuToggle("Pinned", isOn: $pinned)
             }

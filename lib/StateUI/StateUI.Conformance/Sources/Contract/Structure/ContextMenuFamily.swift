@@ -47,7 +47,7 @@
                 s.start {
                     VStack {
                         Text("Row").contextMenu {
-                            entries.wrappedValue.map { MenuItem($0).id($0) }
+                            entries.wrappedValue.map { Button($0).id($0) }
                         }.id("row")
                         Button("Empty").onClicked { entries.wrappedValue = [] }.id("empty")
                     }
@@ -66,7 +66,7 @@
                 s.start {
                     VStack {
                         if shows.wrappedValue {
-                            Text("Row").contextMenu { MenuItem("Copy").id("copy") }.id("row")
+                            Text("Row").contextMenu { Button("Copy").id("copy") }.id("row")
                         }
                         Text("Beside").id("beside")
                     }
@@ -94,12 +94,12 @@ struct MenuPage: View {
         let (heard, canPaste, shares) = (self.heard, $canPaste, $shares)
         return VStack {
             Text("Row").contextMenu {
-                MenuItem("Copy").onClicked { heard.values.append("copy") }.id("copy")
+                Button("Copy").onClicked { heard.values.append("copy") }.id("copy")
                 Separator().id("separator")
-                MenuItem("Paste").isEnabled(canPaste.wrappedValue).onClicked { heard.values.append("paste") }.id("paste")
+                Button("Paste").isEnabled(canPaste.wrappedValue).onClicked { heard.values.append("paste") }.id("paste")
                 Menu("Share") {
                     shares.wrappedValue.map { share in
-                        MenuItem(share).onClicked { heard.values.append("share \(share)") }.id("share \(share)")
+                        Button(share).onClicked { heard.values.append("share \(share)") }.id("share \(share)")
                     }
                 }.id("share")
             }.id("row")

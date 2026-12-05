@@ -231,7 +231,7 @@ private struct BranchPage: View {
                 Text("Inner").onTapped { @MainActor in heard.append("inner tapped") }.id("inner")
                     .onPointerEntered { @MainActor in heard.append("inner entered") }
                     .onLongPressed { @MainActor in heard.append("inner held") }
-                    .contextMenu { MenuItem("Copy").id("copy") }
+                    .contextMenu { Button("Copy").id("copy") }
                     .toolbar { ToolbarButton("Save").id("save") }
             }
             .isEnabled(open)

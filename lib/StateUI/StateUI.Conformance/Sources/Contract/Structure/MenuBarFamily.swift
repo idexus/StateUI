@@ -70,17 +70,17 @@
                     } destination: { _ in
                         Text("Document").menuBar {
                             Menu("File") {
-                                MenuItem("Save document").id(MenuIdentity(value: "save", words: "document save"))
-                                MenuItem("Export")
+                                Button("Save document").id(MenuIdentity(value: "save", words: "document save"))
+                                Button("Export")
                             }
                             .id(MenuIdentity(value: "file", words: "document file"))
-                            Menu("Format") { MenuItem("Bold") }.id(MenuIdentity(value: "format", words: "outer file"))
+                            Menu("Format") { Button("Bold") }.id(MenuIdentity(value: "format", words: "outer file"))
                         }
                     }
                     .menuBar {
                         Menu("File") {
-                            MenuItem("New")
-                            MenuItem("Save").isEnabled(false).id(MenuIdentity(value: "save", words: "outer save"))
+                            Button("New")
+                            Button("Save").isEnabled(false).id(MenuIdentity(value: "save", words: "outer save"))
                         }
                         .id(MenuIdentity(value: "file", words: "outer file"))
                     }
@@ -107,11 +107,11 @@
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Document").menuBar(order: -1) {
-                            Menu("File") { MenuItem("Open") }.id("file")
-                            Menu("Go") { MenuItem("Back") }
+                            Menu("File") { Button("Open") }.id("file")
+                            Menu("Go") { Button("Back") }
                         }
                     } destination: { _ in Text("Note") }
-                    .menuBar { Menu("File") { MenuItem("New") }.id("file") }
+                    .menuBar { Menu("File") { Button("New") }.id("file") }
                 }
                 let window = try s.element(ofType: WindowContract.nodeType)
 
@@ -140,15 +140,15 @@ struct MenusPage: View {
         return VStack { Button("More").onClicked { recent.wrappedValue.append("b.txt") }.id("more") }
             .menuBar {
                 Menu("File") {
-                    MenuItem("New").onClicked { heard.values.append("new") }.id("new")
+                    Button("New").onClicked { heard.values.append("new") }.id("new")
                     Separator()
                     Menu("Recent") {
                         recent.wrappedValue.map { file in
-                            MenuItem(file).onClicked { heard.values.append("open \(file)") }.id("open \(file)")
+                            Button(file).onClicked { heard.values.append("open \(file)") }.id("open \(file)")
                         }
                     }
                 }
-                Menu("Edit") { MenuItem("Undo").isEnabled(false) }
+                Menu("Edit") { Button("Undo").isEnabled(false) }
             }
     }
 }

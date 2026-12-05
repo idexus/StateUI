@@ -212,12 +212,12 @@ final class UIKitPagesTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Document").menuBar {
                     Menu("File") {
-                        if saves.wrappedValue { MenuItem("Save").id("save") }
+                        if saves.wrappedValue { Button("Save").id("save") }
                     }
                     .id("file")
                 }
             } destination: { _ in Text("Pushed") }
-            .menuBar { Menu("File") { MenuItem("Save").id("save") }.id("file") }
+            .menuBar { Menu("File") { Button("Save").id("save") }.id("file") }
         }
         defer { host.finish() }
         host.settle { !host.menuBar.isEmpty }
@@ -240,7 +240,7 @@ final class UIKitPagesTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             Text("Document").menuBar {
                 Menu("File") {
-                    MenuItem("Save").keyboardShortcut("s", modifiers: shifted.wrappedValue ? [.primary, .shift] : .primary)
+                    Button("Save").keyboardShortcut("s", modifiers: shifted.wrappedValue ? [.primary, .shift] : .primary)
                         .onClicked { heard.values.append(1) }.id("save")
                 }
                 .id("file")
@@ -363,7 +363,7 @@ final class UIKitPagesTests: XCTestCase {
                         ToolbarButton("Bold").icon(.platform(.share))
                         ToolbarButton("Italic")
                     }
-                    ToolbarButton("Save").menu(.split) { MenuItem("Save as") }
+                    ToolbarButton("Save").menu(.split) { Button("Save as") }
                 }
             } destination: { _ in Text("Pushed") }
         }
@@ -393,7 +393,7 @@ final class UIKitPagesTests: XCTestCase {
                 Text("Root").toolbar {
                     if shown.wrappedValue {
                         ToolbarButton("Add")
-                        ToolbarButton("Save").onClicked {}.menu(.split) { MenuItem("Save as") }
+                        ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save as") }
                     }
                 }
             } destination: { _ in Text("Pushed") }

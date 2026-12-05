@@ -19,12 +19,12 @@ private struct MenuStacksPage: View {
             HStack { Text("menu") }
                 .width(200)
                 .height(40)
-                .contextMenu { entries.wrappedValue.map { MenuItem($0).id($0) } }
+                .contextMenu { entries.wrappedValue.map { Button($0).id($0) } }
             HStack { Text("tapped") }
                 .width(200)
                 .height(40)
                 .onTapped {}
-                .contextMenu { entries.wrappedValue.map { MenuItem($0).id($0) } }
+                .contextMenu { entries.wrappedValue.map { Button($0).id($0) } }
             Button("Empty").onClicked { entries.wrappedValue = [] }
         }
         .horizontalAlignment(.start)

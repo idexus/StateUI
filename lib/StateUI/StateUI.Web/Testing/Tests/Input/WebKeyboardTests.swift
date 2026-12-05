@@ -44,7 +44,7 @@ final class WebKeyboardTests: XCTestCase {
     /// A menu that closes gives the keyboard back to what held it as the menu opened, not to the page's body.
     func testAClosedMenuGivesTheKeyboardBack() throws {
         WebRuntime.shared?.finish()
-        let host = WebRuntime.running { Button("Share").menu { MenuItem("Mail") } }
+        let host = WebRuntime.running { Button("Share").menu { Button("Mail") } }
         host.step()
         let button = try XCTUnwrap(host.views(WebButtonView.self).first)
         try WebBrowser.run("e.focus(); e.click()", on: button.node)
@@ -84,9 +84,9 @@ final class WebKeyboardTests: XCTestCase {
         let host = WebRuntime.running {
             VStack {
                 Text("Row").contextMenu {
-                    MenuItem("Copy")
-                    MenuItem("Cut").isEnabled(false)
-                    MenuItem("Paste")
+                    Button("Copy")
+                    Button("Cut").isEnabled(false)
+                    Button("Paste")
                     MenuToggle("Ruler", isOn: true)
                 }
             }
@@ -116,8 +116,8 @@ final class WebKeyboardTests: XCTestCase {
         let host = WebRuntime.running {
             VStack {
                 Text("Row").contextMenu {
-                    MenuItem("Copy")
-                    MenuItem("Paste")
+                    Button("Copy")
+                    Button("Paste")
                 }
             }
             .onKeyPressed([.downArrow, .upArrow, .return, .escape]) { taken.append($0.key) }

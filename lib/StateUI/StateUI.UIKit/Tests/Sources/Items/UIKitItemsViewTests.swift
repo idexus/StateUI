@@ -27,9 +27,9 @@ private struct MailPage: View {
             Text(done.joined(separator: " ")).id("done")
             ItemsView(["mail"]) { item in
                 Text(item).padding(12).contextMenu {
-                    MenuItem("Archive").onClicked { done.append("archived") }
+                    Button("Archive").onClicked { done.append("archived") }
                     Separator()
-                    MenuItem("Delete").role(.destructive).onClicked { done.append("deleted") }
+                    Button("Delete").role(.destructive).onClicked { done.append("deleted") }
                 }
             }
             .width(300).height(400)

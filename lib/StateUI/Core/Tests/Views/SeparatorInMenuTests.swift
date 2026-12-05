@@ -12,29 +12,29 @@ final class SeparatorInMenuTests: XCTestCase {
     /// neighbors; in a stack it is the stack's line.
     func testASeparatorIsTheLineOfWhatItStandsIn() throws {
         let menu = Menu("File") {
-            MenuItem("New")
+            Button("New")
             Separator()
             Menu("Recent") {
-                MenuItem("a.txt")
+                Button("a.txt")
                 Separator()
-                MenuItem("Clear")
+                Button("Clear")
             }
         }
         XCTAssertEqual(menu.node.children.map(\.type), ["MenuItem", "MenuSeparator", "Menu"])
         XCTAssertEqual(menu.node.children[2].children.map(\.type), ["MenuItem", "MenuSeparator", "MenuItem"])
 
         let row = Text("Row").contextMenu {
-            MenuItem("Cut")
+            Button("Cut")
             Separator()
-            MenuItem("Delete")
+            Button("Delete")
         }
         XCTAssertEqual(try XCTUnwrap(row.node.built.children.last).children.map(\.type),
                        ["MenuItem", "MenuSeparator", "MenuItem"])
 
         let button = Button("More").menu {
-            MenuItem("Copy")
+            Button("Copy")
             Separator()
-            MenuItem("Paste")
+            Button("Paste")
         }
         XCTAssertEqual(try XCTUnwrap(button.node.built.children.last).children.map(\.type),
                        ["MenuItem", "MenuSeparator", "MenuItem"])
@@ -52,9 +52,9 @@ final class SeparatorInMenuTests: XCTestCase {
     func testASeparatorKeepsItsIdAsItsNeighborsComeAndGo() throws {
         let menu = { (more: Bool) -> Node in
             Menu("Edit") {
-                if more { MenuItem("Undo") }
+                if more { Button("Undo") }
                 Separator().id("line")
-                MenuItem("Cut")
+                Button("Cut")
             }.node
         }
         let differ = Differ()
@@ -125,9 +125,9 @@ final class SeparatorInMenuTests: XCTestCase {
         let page = Text("Notes")
             .menuBar {
                 Menu("File") {
-                    MenuItem("New").id("new")
+                    Button("New").id("new")
                     Separator().id("line").margin(12).onTapped {}
-                    MenuItem("Close").id("close")
+                    Button("Close").id("close")
                 }
                 .id("file")
             }

@@ -8,8 +8,8 @@ extension View {
     ///     VStack { … }
     ///         .menuBar {
     ///             Menu("File") {
-    ///                 MenuItem("Save").id("save").onClicked { save() }
-    ///                 MenuItem("Export…").onClicked { export() }
+    ///                 Button("Save").id("save").onClicked { save() }
+    ///                 Button("Export…").onClicked { export() }
     ///             }
     ///             .joins(.file)
     ///         }

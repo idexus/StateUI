@@ -9,7 +9,7 @@ One entry in a menu.
 
 Text("Report.pdf")
     .contextMenu {
-        MenuItem(archived ? "Unarchive" : "Archive")
+        Button(archived ? "Unarchive" : "Archive")
             .icon("archive.png")
             .onClicked { archived.toggle() }
     }

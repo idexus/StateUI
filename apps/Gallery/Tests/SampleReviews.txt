@@ -17,7 +17,7 @@ BottomViewSample.swift cc51a2a4868757c6
 BoundPropertiesSample.swift 6eb5b40431e32496
 BrushSample.swift 05bfa1025c390d89
 BuilderSample.swift 9fbdcb1457a4fc85
-ButtonMenuSample.swift e307cab76021a69b
+ButtonMenuSample.swift f6b5603db40d690b
 ButtonRoleSample.swift 39cc1c659f6c2260
 ButtonSample.swift 336cbcf6e0a545c7
 CanvasSample.swift b31634f0ee2057b2
@@ -29,7 +29,7 @@ ComplaintsSample.swift 12dd4def1812d374
 ConcurrentAnimationSample.swift ab98057980c11d3f
 ConcurrentStateSample.swift ea26ba1bc9d59073
 ConnectivitySample.swift d5469d9ba6d3b6ab
-ContextMenuSample.swift 9a07d1a2cb4ba648
+ContextMenuSample.swift 51bb933baf5b2958
 ControlSample.swift 33d405f5bb7b0659
 ControlStateSample.swift bba54a9a17b68f7c
 ConverterSample.swift 259aab3dc55e1bb1
@@ -63,7 +63,7 @@ ImageSample.swift 258dcb5670063f88
 InteropActsSample.swift 21b93f4609ee0901
 InteropControlSample.swift fb4895fa45d16e6f
 InteropEventsSample.swift ab80d46a52f17c0d
-ItemActionsSample.swift 6649ffcf01b831aa
+ItemActionsSample.swift f045765d0cc870e6
 ItemsViewSample.swift e32ee97643d04c08
 KeyPressSample.swift ad88b26f05db34d4
 KeyboardSample.swift 32e49ef892f421c3
@@ -83,7 +83,7 @@ LongPressSample.swift 1736a6ebe132c0ce
 MainQueueSample.swift 142b7947497fae78
 MapSample.swift be1c9c083f8f1133
 MaterialsSample.swift d05bdaacd2d8367f
-MenuBarSample.swift 1fe625bf6dc81859
+MenuBarSample.swift c8433b5f7abc2535
 ModalSample.swift 4c4e34abde230e56
 MotionLawSample.swift b8b704c78483619d
 MotionLayoutSample.swift 924d0427b2a9425a
@@ -121,8 +121,8 @@ SelectingItemsSample.swift 6cde86103b571fab
 SemanticsSample.swift 79158eb3f445f5bd
 ShapesSample.swift 14c007e33e00c722
 ShareSample.swift 61060e30815dd8e7
-SheetsSample.swift 982b656861dea4a0
-ShortcutSample.swift 15c7cd581f5ae09d
+SheetsSample.swift d853762c6a1998c0
+ShortcutSample.swift ebf6fad5cc9b3a91
 SidebarViewSample.swift 48c51d4de640ebe0
 SizingSample.swift 57d44e7bb9407782
 SliderSample.swift de72d981a72ed529
@@ -148,7 +148,7 @@ TickerSample.swift ecca16670e47a404
 TimePickerSample.swift d379ec1a41803822
 ToggleSample.swift 99d41915b830ce84
 ToolbarLayersSample.swift 7e0688720fe6bcd5
-ToolbarSample.swift c5e40aed184bc3f7
+ToolbarSample.swift 56f6ee12f3602f1b
 TooltipSample.swift 302fa5aee36945dd
 TouchThroughSample.swift 2f49a42898ac5f63
 TransformSample.swift 42f89ce8b8c4c513

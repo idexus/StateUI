@@ -48,7 +48,7 @@ private struct BarredPage: View {
             }
             .menuBar(order: 1) {
                 Menu("File") {
-                    MenuItem("New")
+                    Button("New")
                         .id("new")
                         .text("New")
                         .icon("nav_media.png")
@@ -60,7 +60,7 @@ private struct BarredPage: View {
                         .onToggled { _ in }
                     Separator().id("sep")
                     Menu("Recent") {
-                        MenuItem("a.txt").id("a")
+                        Button("a.txt").id("a")
                     }
                     .id("recent")
                     .isEnabled(true)

@@ -7,10 +7,10 @@ A line between a menu's entries, grouping the ones before it apart from the ones
 ```swift
 Text("Report.pdf")
     .contextMenu {
-        MenuItem("Open")
-        MenuItem("Rename")
+        Button("Open")
+        Button("Rename")
         Separator()
-        MenuItem("Delete").role(.destructive)
+        Button("Delete").role(.destructive)
     }
 ```
 

@@ -9,7 +9,7 @@ What an item that acts has - a menu's entry, a toolbar's button: what choosing i
 
 Text(deleted ? "Deleted" : "Report.pdf")
     .contextMenu {
-        MenuItem("Delete")
+        Button("Delete")
             .role(.destructive)
             .onClicked { deleted = true }
     }

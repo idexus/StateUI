@@ -5,12 +5,12 @@
 /// says, and the arrow saying a click opens it.
 ///
 ///     Button("Share").menu {
-///         MenuItem("Mail").onClicked { mail() }
+///         Button("Mail").onClicked { mail() }
 ///     }
 ///
 ///     ToolbarButton("New")
 ///         .onClicked { newNote() }
-///         .menu { MenuItem("New folder").onClicked { newFolder() } }
+///         .menu { Button("New folder").onClicked { newFolder() } }
 public protocol ButtonMenuElement: PropertyContainer {}
 
 extension ButtonMenuElement {
@@ -32,13 +32,13 @@ extension ButtonMenuElement where Self: Element, Modified == Self {
     /// and opens the menu on a long press, with no arrow.
     ///
     ///     Button("Share").menu {
-    ///         MenuItem("Mail").onClicked { mail() }
-    ///         MenuItem("Message").onClicked { message() }
+    ///         Button("Mail").onClicked { mail() }
+    ///         Button("Message").onClicked { message() }
     ///     }
     ///
     ///     Button("Save")
     ///         .onClicked { save() }
-    ///         .menu { MenuItem("Save as…").onClicked { saveAs() } }
+    ///         .menu { Button("Save as…").onClicked { saveAs() } }
     public func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Modified {
         let menu = modified {
             // The button's one menu, after its own children; written again, it stands in for the last.

@@ -18,7 +18,7 @@ final class WebLongPressMenuTests: XCTestCase {
         WebRuntime.shared?.finish()
         let host = WebRuntime.running {
             VStack {
-                Text("Weekly notes").padding(20).contextMenu { MenuItem("Archive") }
+                Text("Weekly notes").padding(20).contextMenu { Button("Archive") }
             }
         }
         host.step()
@@ -53,7 +53,7 @@ final class WebLongPressMenuTests: XCTestCase {
         let shown = State(wrappedValue: true)
         let host = WebRuntime.running {
             VStack {
-                if shown.wrappedValue { Text("Weekly notes").padding(20).contextMenu { MenuItem("Archive") } }
+                if shown.wrappedValue { Text("Weekly notes").padding(20).contextMenu { Button("Archive") } }
             }
         }
         host.step()

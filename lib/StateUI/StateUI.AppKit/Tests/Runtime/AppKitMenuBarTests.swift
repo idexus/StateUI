@@ -75,13 +75,13 @@ final class AppKitMenuBarTests: XCTestCase {
         let host = AppKitRuntime.running {
             Text("Page").menuBar {
                 Menu("Plik") {
-                    MenuItem("Eksportuj").id("export")
-                    MenuItem("Zapisz").isEnabled(false).id("save")
+                    Button("Eksportuj").id("export")
+                    Button("Zapisz").isEnabled(false).id("save")
                 }
                 .joins(.file)
-                Menu("Pomoc") { MenuItem("Podręcznik") }.joins(.help)
-                Menu("Widok") { MenuItem("Powiększ") }.joins(.view)
-                Menu("Format") { MenuItem("Pogrub") }
+                Menu("Pomoc") { Button("Podręcznik") }.joins(.help)
+                Menu("Widok") { Button("Powiększ") }.joins(.view)
+                Menu("Format") { Button("Pogrub") }
             }
         }
         defer { host.finish() }
@@ -106,7 +106,7 @@ final class AppKitMenuBarTests: XCTestCase {
     func testAPagesEntryStandsOnTheBarWithItsShortcutWhole() throws {
         let host = AppKitRuntime.running {
             Text("Page").menuBar {
-                Menu("Format") { MenuItem("Save As").keyboardShortcut("s", modifiers: [.primary, .shift]) }
+                Menu("Format") { Button("Save As").keyboardShortcut("s", modifiers: [.primary, .shift]) }
             }
         }
         defer { host.finish() }

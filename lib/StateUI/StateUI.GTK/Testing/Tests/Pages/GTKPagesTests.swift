@@ -142,7 +142,7 @@ final class GTKPagesTests: XCTestCase {
                         TextField(words.projectedValue)
                         Button("Other")
                     }
-                    .menuBar { Menu("Edit") { MenuItem("Find") }.joins(.edit) }
+                    .menuBar { Menu("Edit") { Button("Find") }.joins(.edit) }
                     .pageTitle("Notes")
                 } destination: { _ in
                     Text("Note")
@@ -192,7 +192,7 @@ final class GTKPagesTests: XCTestCase {
                             ToolbarButton("Later").placement(at: .overflow)
                             if more.wrappedValue { ToolbarButton("Sooner").placement(at: .overflow) }
                         }
-                        .menuBar { Menu("File") { MenuItem("Open") } }
+                        .menuBar { Menu("File") { Button("Open") } }
                         .pageTitle("Notes")
                 } destination: { _ in
                     Text("Note")

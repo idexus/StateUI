@@ -46,7 +46,7 @@ private struct EveryPropertyPage: View {
             // Its menus, every entry saying all it can.
             .menuBar {
                 Menu("File") {
-                    MenuItem("Open")
+                    Button("Open")
                         .icon(ImageSource("mark.png"))
                         .role(.destructive)
                         .isEnabled(false)
@@ -58,7 +58,7 @@ private struct EveryPropertyPage: View {
                         .onToggled { _ in }
 
                     Menu("Recent") {
-                        MenuItem("Notes.txt")
+                        Button("Notes.txt")
                     }
                     .isEnabled(true)
 

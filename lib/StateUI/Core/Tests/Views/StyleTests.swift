@@ -541,7 +541,7 @@ final class StyleTests: XCTestCase {
                 Renders().render(item.node).properties["icon"], .string("tab_list_dark.png"))
         }
 
-        let menu = MenuItem("Reset").icon("menu_reset.png")
+        let menu = Button("Reset").icon("menu_reset.png")
 
         XCTAssertEqual(menu.node.properties["icon"], .string("menu_reset.png"))
     }

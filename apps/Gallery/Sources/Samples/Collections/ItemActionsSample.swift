@@ -19,11 +19,11 @@ private struct MailList: ExampleContent {
                     .padding(horizontal: 14, vertical: 12)
                     // The item's actions, written once: a swipe where the platform swipes a list's items.
                     .contextMenu {
-                        MenuItem("Archive").onClicked {
+                        Button("Archive").onClicked {
                             mail.removeAll { $0 == message }
                             archived += 1
                         }
-                        MenuItem("Delete").role(.destructive).onClicked { mail.removeAll { $0 == message } }
+                        Button("Delete").role(.destructive).onClicked { mail.removeAll { $0 == message } }
                     }
             }
             .gridRow(1)

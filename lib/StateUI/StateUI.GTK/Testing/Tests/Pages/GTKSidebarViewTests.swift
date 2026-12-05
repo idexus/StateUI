@@ -76,7 +76,7 @@ final class GTKSidebarViewTests: XCTestCase {
                 SidebarView {
                     TitledPage(title: "Menu")
                 } detail: {
-                    TitledPage(title: "Detail").menuBar { Menu("File") { MenuItem("Open") } }
+                    TitledPage(title: "Detail").menuBar { Menu("File") { Button("Open") } }
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
             }

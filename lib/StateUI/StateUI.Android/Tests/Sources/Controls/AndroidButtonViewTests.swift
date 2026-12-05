@@ -210,10 +210,10 @@ final class AndroidButtonViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Share").menu { MenuItem("Mail") }
-                    Button("Share").menu { MenuItem("Mail") }.showsMenuArrow(false)
-                    Button("Save").onClicked {}.menu { MenuItem("Save as") }
-                    Button("Save").onClicked {}.menu(.longPress) { MenuItem("Save as") }
+                    Button("Share").menu { Button("Mail") }
+                    Button("Share").menu { Button("Mail") }.showsMenuArrow(false)
+                    Button("Save").onClicked {}.menu { Button("Save as") }
+                    Button("Save").onClicked {}.menu(.longPress) { Button("Save as") }
                 }
             }
             host.layOut()
@@ -232,7 +232,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let drags = State(wrappedValue: true)
             let heard = Received<String>()
             let host = AndroidRuntime.running {
-                Button("Save").onClicked {}.menu { MenuItem("Save as") }
+                Button("Save").onClicked {}.menu { Button("Save as") }
                     .dragText("Save").isDraggable(drags.wrappedValue).onDragStarting { heard.values.append("drag") }
             }
             host.layOut()
@@ -253,7 +253,7 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let heard = Received<String>()
             let host = AndroidRuntime.running {
-                Button("Save").onClicked { heard.values.append("save") }.menu { MenuItem("Save as") }
+                Button("Save").onClicked { heard.values.append("save") }.menu { Button("Save as") }
             }
             host.layOut()
             let save = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -278,8 +278,8 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 HStack {
-                    Button("Share").menu { MenuItem("Mail") }.padding(horizontal: 16, vertical: 8)
-                    Button().icon(.platform(.more)).menu { MenuItem("Mail") }.padding(horizontal: 16, vertical: 8)
+                    Button("Share").menu { Button("Mail") }.padding(horizontal: 16, vertical: 8)
+                    Button().icon(.platform(.more)).menu { Button("Mail") }.padding(horizontal: 16, vertical: 8)
                 }
                 .horizontalAlignment(.start)
             }

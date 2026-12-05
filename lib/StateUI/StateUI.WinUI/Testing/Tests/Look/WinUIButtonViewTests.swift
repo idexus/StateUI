@@ -298,10 +298,10 @@ final class WinUIButtonViewTests: XCTestCase {
             let color = State(wrappedValue: Color(hex: 0xFF0000))
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("More").isEnabled(false).menu { MenuItem("One") }
-                    Button("More").textColor(color.wrappedValue).isEnabled(false).menu { MenuItem("One") }
-                    Button("Save").isEnabled(false).onClicked {}.menu { MenuItem("Save as") }
-                    Button("Save").textColor(color.wrappedValue).isEnabled(false).onClicked {}.menu { MenuItem("Save as") }
+                    Button("More").isEnabled(false).menu { Button("One") }
+                    Button("More").textColor(color.wrappedValue).isEnabled(false).menu { Button("One") }
+                    Button("Save").isEnabled(false).onClicked {}.menu { Button("Save as") }
+                    Button("Save").textColor(color.wrappedValue).isEnabled(false).onClicked {}.menu { Button("Save as") }
                 }
             }
             let buttons = host.views(WinUIButtonView.self)
@@ -391,9 +391,9 @@ final class WinUIButtonViewTests: XCTestCase {
             Button("Main").role(.primary).background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
                 .width(120).height(40).horizontalAlignment(.start)
             Button("Split").background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
-                .onClicked {}.menu { MenuItem("One") }.width(120).height(40).horizontalAlignment(.start)
+                .onClicked {}.menu { Button("One") }.width(120).height(40).horizontalAlignment(.start)
             Button("Menu").background(fill).stroke(.blue).lineWidth(2).isEnabled(false)
-                .menu { MenuItem("One") }.width(120).height(40).horizontalAlignment(.start)
+                .menu { Button("One") }.width(120).height(40).horizontalAlignment(.start)
         }
     }
 

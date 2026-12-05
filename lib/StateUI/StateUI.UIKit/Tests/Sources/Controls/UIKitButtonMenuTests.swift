@@ -16,7 +16,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// taking the tap - not UIKit's up-and-down indicator, which says a choice.
     func testAButtonOpeningAMenuWearsAnArrowDown() throws {
         let host = UIKitRuntime.running {
-            Button("Share").menu { MenuItem("Mail") }.padding(horizontal: 16, vertical: 8)
+            Button("Share").menu { Button("Mail") }.padding(horizontal: 16, vertical: 8)
         }
         defer { host.finish() }
 
@@ -36,8 +36,8 @@ final class UIKitButtonMenuTests: XCTestCase {
     func testASplitButtonsArrowOpensItsMenu() throws {
         let host = UIKitRuntime.running {
             Button("Save").onClicked {}.menu {
-                MenuItem("Save as")
-                MenuItem("Save a copy")
+                Button("Save as")
+                Button("Save a copy")
             }
         }
         defer { host.finish() }
@@ -67,7 +67,7 @@ final class UIKitButtonMenuTests: XCTestCase {
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
         let host = UIKitRuntime.running {
-            Button("Save").onClicked {}.menu { MenuItem("Save as") }
+            Button("Save").onClicked {}.menu { Button("Save as") }
         }
         defer { host.finish() }
 
@@ -81,8 +81,8 @@ final class UIKitButtonMenuTests: XCTestCase {
     func testALongPressButtonAndAButtonWithoutItsArrow() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Button("Save").onClicked {}.menu(.longPress) { MenuItem("Save as") }
-                Button().icon(.platform(.more)).menu { MenuItem("Mail") }.showsMenuArrow(false)
+                Button("Save").onClicked {}.menu(.longPress) { Button("Save as") }
+                Button().icon(.platform(.more)).menu { Button("Mail") }.showsMenuArrow(false)
             }
         }
         defer { host.finish() }
@@ -100,9 +100,9 @@ final class UIKitButtonMenuTests: XCTestCase {
         let shows = State(wrappedValue: true)
         let host = UIKitRuntime.running {
             HStack {
-                Button().icon(.platform(.more)).menu { MenuItem("Mail") }.showsMenuArrow(shows.wrappedValue)
+                Button().icon(.platform(.more)).menu { Button("Mail") }.showsMenuArrow(shows.wrappedValue)
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
-                Button().icon(.platform(.more)).menu { MenuItem("Mail") }.showsMenuArrow(false)
+                Button().icon(.platform(.more)).menu { Button("Mail") }.showsMenuArrow(false)
                     .background(Color(hex: 0x8E6BF0)).shape(.capsule).padding(horizontal: 16, vertical: 11)
                 Toggle(shows.projectedValue).kind(.switch)
             }
@@ -125,8 +125,8 @@ final class UIKitButtonMenuTests: XCTestCase {
     func testTakingAContextMenuAwayLeavesTheButtonsOwnMenu() throws {
         let offered = State(wrappedValue: true)
         let host = UIKitRuntime.running {
-            Button("Share").menu { MenuItem("Mail") }
-                .contextMenu { if offered.wrappedValue { MenuItem("Copy") } }
+            Button("Share").menu { Button("Mail") }
+                .contextMenu { if offered.wrappedValue { Button("Copy") } }
         }
         defer { host.finish() }
         let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
@@ -146,7 +146,7 @@ final class UIKitButtonMenuTests: XCTestCase {
         let size = State<String?>(wrappedValue: nil)
         let host = UIKitRuntime.running {
             Picker(["Small", "Large"], selection: size.projectedValue)
-                .contextMenu { if offered.wrappedValue { MenuItem("Copy") } }
+                .contextMenu { if offered.wrappedValue { Button("Copy") } }
         }
         defer { host.finish() }
         let picker = try XCTUnwrap(host.views(UIKitPickerView.self).first)

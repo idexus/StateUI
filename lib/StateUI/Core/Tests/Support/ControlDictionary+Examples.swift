@@ -79,8 +79,8 @@ extension ControlDictionary {
             @State var sent = ""
 
             Button("Share").menu {
-                MenuItem("Mail").onClicked { sent = "mail" }
-                MenuItem("Message").onClicked { sent = "message" }
+                Button("Mail").onClicked { sent = "mail" }
+                Button("Message").onClicked { sent = "message" }
             }
             """#),
 
@@ -99,8 +99,8 @@ extension ControlDictionary {
 
             Text(title)
                 .contextMenu {
-                    MenuItem("Rename").onClicked { title = "Shopping" }
-                    MenuItem("Clear")
+                    Button("Rename").onClicked { title = "Shopping" }
+                    Button("Clear")
                         .role(.destructive)
                         .onClicked { title = "" }
                 }
@@ -248,8 +248,8 @@ extension ControlDictionary {
                 .menuBar {
                     Menu("View") {
                         Menu("Sort by") {
-                            MenuItem("Name").onClicked { order = "Name" }
-                            MenuItem("Date").onClicked { order = "Date" }
+                            Button("Name").onClicked { order = "Name" }
+                            Button("Date").onClicked { order = "Date" }
                         }
                     }
                 }
@@ -261,7 +261,7 @@ extension ControlDictionary {
             Text(saved ? "Saved" : "Not saved")
                 .menuBar {
                     Menu("File") {
-                        MenuItem("Save").onClicked { saved = true }
+                        Button("Save").onClicked { saved = true }
                     }
                     .joins(.file)
                 }
@@ -272,7 +272,7 @@ extension ControlDictionary {
 
             Text("Report.pdf")
                 .contextMenu {
-                    MenuItem(archived ? "Unarchive" : "Archive")
+                    Button(archived ? "Unarchive" : "Archive")
                         .icon("archive.png")
                         .onClicked { archived.toggle() }
                 }
@@ -319,10 +319,10 @@ extension ControlDictionary {
         (MenuSeparatorContract.self, #"""
             Text("Report.pdf")
                 .contextMenu {
-                    MenuItem("Open")
-                    MenuItem("Rename")
+                    Button("Open")
+                    Button("Rename")
                     Separator()
-                    MenuItem("Delete").role(.destructive)
+                    Button("Delete").role(.destructive)
                 }
             """#),
 
@@ -1057,7 +1057,7 @@ extension ControlDictionary {
 
             Text(deleted ? "Deleted" : "Report.pdf")
                 .contextMenu {
-                    MenuItem("Delete")
+                    Button("Delete")
                         .role(.destructive)
                         .onClicked { deleted = true }
                 }
@@ -1081,8 +1081,8 @@ extension ControlDictionary {
                     ToolbarButton("Sort")
                         .icon("sort.png")
                         .menu {
-                            MenuItem("By name").onClicked { sorted = "By name" }
-                            MenuItem("By date").onClicked { sorted = "By date" }
+                            Button("By name").onClicked { sorted = "By name" }
+                            Button("By date").onClicked { sorted = "By date" }
                         }
                 }
             """#),

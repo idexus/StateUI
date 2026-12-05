@@ -720,12 +720,12 @@ func saveCopy() {}
 VStack { … }
     .toolbar {
         ToolbarButton("Sort").menu {
-            MenuItem("A to Z").onClicked { order = "A to Z" }
-            MenuItem("Z to A").onClicked { order = "Z to A" }
+            Button("A to Z").onClicked { order = "A to Z" }
+            Button("Z to A").onClicked { order = "Z to A" }
         }
         ToolbarButton("Save")
             .onClicked { save() }
-            .menu { MenuItem("Save a copy").onClicked { saveCopy() } }
+            .menu { Button("Save a copy").onClicked { saveCopy() } }
     }
 ```
 
@@ -999,13 +999,13 @@ func open(_ file: RecentFile) {}
 VStack { … }
     .menuBar {
         Menu("File") {
-            MenuItem("Save")
+            Button("Save")
                 .id("save")
                 .isEnabled(hasChanges)
                 .onClicked(policy: .ignoreWhileRunning) { try await save() }
             Menu("Recent") {
                 recent.map { file in
-                    MenuItem(file.name)
+                    Button(file.name)
                         .id(file.id)
                         .onClicked { open(file) }
                 }
@@ -1040,7 +1040,7 @@ SidebarView {
 .showsSidebar($sidebar)
 .menuBar {
     Menu("File") {
-        MenuItem("Save")
+        Button("Save")
             .id("save")
             .isEnabled(false)
     }
@@ -1085,9 +1085,9 @@ func delete(_ document: Document) {}
 
 Text(document.title)
     .contextMenu {
-        MenuItem("Duplicate").onClicked { duplicate(document) }
+        Button("Duplicate").onClicked { duplicate(document) }
         Separator()
-        MenuItem("Delete")
+        Button("Delete")
             .role(.destructive)
             .onClicked { delete(document) }
     }

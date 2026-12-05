@@ -27,7 +27,7 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     if shown.wrappedValue {
-                        Button("Save").menu(.longPress) { MenuItem("Save as") }
+                        Button("Save").menu(.longPress) { Button("Save as") }
                     }
                 }
             }
@@ -49,7 +49,7 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     if shown.wrappedValue {
-                        ToolbarButton("Keep").onClicked {}.menu(.longPress) { MenuItem("Keep a copy") }
+                        ToolbarButton("Keep").onClicked {}.menu(.longPress) { Button("Keep a copy") }
                     }
                     ToolbarButton("Share")
                 }
@@ -71,8 +71,8 @@ final class GTKButtonViewTests: XCTestCase {
             let driver = GTKDriver()
             let tree = driver.start(clock: nil, reducesMotion: false) {
                 Button("Share")
-                    .menu { MenuItem("Mail").onClicked { heard.append("mail") }.id("mail") }
-                    .contextMenu { MenuItem("Delete").onClicked { heard.append("delete") }.id("delete") }
+                    .menu { Button("Mail").onClicked { heard.append("mail") }.id("mail") }
+                    .contextMenu { Button("Delete").onClicked { heard.append("delete") }.id("delete") }
             }
             let root = try XCTUnwrap(tree.root)
 
@@ -141,10 +141,10 @@ final class GTKButtonViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Share").menu { MenuItem("Mail") }
+                    Button("Share").menu { Button("Mail") }
                         .background(Color(hex: 0x0000FF))
                         .padding(horizontal: 16, vertical: 11)
-                    Button("Save").onClicked {}.menu { MenuItem("Save as") }
+                    Button("Save").onClicked {}.menu { Button("Save as") }
                         .background(Color(hex: 0x0000FF))
                         .padding(horizontal: 16, vertical: 11)
                 }
@@ -175,14 +175,14 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 HStack {
                     Button("Go").onClicked {}
-                    Button("Share").menu { MenuItem("Mail") }
-                    Button("Save").onClicked {}.menu { MenuItem("Save as") }
+                    Button("Share").menu { Button("Mail") }
+                    Button("Save").onClicked {}.menu { Button("Save as") }
                     Button("Go").onClicked {}.background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
-                    Button("Share").menu { MenuItem("Mail") }
+                    Button("Share").menu { Button("Mail") }
                         .background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
-                    Button("Save").onClicked {}.menu { MenuItem("Save as") }
+                    Button("Save").onClicked {}.menu { Button("Save as") }
                         .background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
                 }

@@ -23,12 +23,12 @@ final class WebDriverBarMenuTests: XCTestCase {
             SidebarView {
                 Text("Places").toolbar(.bottom) {
                     ToolbarButton("Sort").onClicked {}.placement(at: .overflow).id("sort")
-                        .menu { MenuItem("By name").onClicked { heard.values.append("name") }.id("byName") }
+                        .menu { Button("By name").onClicked { heard.values.append("name") }.id("byName") }
                 }
             } detail: {
                 Text("Notes").toolbar(.bottom) {
                     ToolbarButton("Share").onClicked {}.placement(at: .overflow).id("share")
-                        .menu { MenuItem("Mail").onClicked { heard.values.append("mail") }.id("mail") }
+                        .menu { Button("Mail").onClicked { heard.values.append("mail") }.id("mail") }
                 }
             }
             .showsSidebar(State(wrappedValue: true).projectedValue)
@@ -62,7 +62,7 @@ final class WebDriverBarMenuTests: XCTestCase {
             }
             .toolbar(.bottom) {
                 ToolbarButton("Shared").onClicked {}.placement(at: .overflow).id("shared")
-                    .menu { MenuItem("Shared action").onClicked { heard.values.append("shared") }.id("action") }
+                    .menu { Button("Shared action").onClicked { heard.values.append("shared") }.id("action") }
             }
         }
         defer { driver.runtime?.finish() }

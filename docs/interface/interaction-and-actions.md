@@ -917,13 +917,13 @@ struct Document: View {
     var body: some View {
         Text("Exported \(exported) times")
             .contextMenu {
-                MenuItem("Export…")
+                Button("Export…")
                     .keyboardShortcut("e", modifiers: [.primary, .shift])
                     .onClicked { exported += 1 }
             }
             .menuBar {
                 Menu("File") {
-                    MenuItem("Export…")
+                    Button("Export…")
                         .keyboardShortcut("e", modifiers: [.primary, .shift])
                         .onClicked { exported += 1 }
                 }
@@ -994,15 +994,15 @@ struct Document: View {
     var body: some View {
         HStack {
             Button("Share").menu {
-                MenuItem("Mail").onClicked { last = "mail" }
-                MenuItem("Message").onClicked { last = "message" }
+                Button("Mail").onClicked { last = "mail" }
+                Button("Message").onClicked { last = "message" }
             }
             Button("Save")
                 .onClicked { last = "saved" }
-                .menu { MenuItem("Save as…").onClicked { last = "saved as" } }
+                .menu { Button("Save as…").onClicked { last = "saved as" } }
             Button("Open")
                 .onClicked { last = "opened" }
-                .menu(.longPress) { MenuItem("Open recent").onClicked { last = "recent" } }
+                .menu(.longPress) { Button("Open recent").onClicked { last = "recent" } }
         }
     }
 }

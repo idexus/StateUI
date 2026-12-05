@@ -13,7 +13,7 @@ struct SplitTabPicker: View {
         let perform = perform
         let items = tabs.map { tab in
             let id = tab.id
-            return MenuItem(tab.selected ? "✓ " + tab.title : tab.title).onClicked { perform(.select(id)) }
+            return Button(tab.selected ? "✓ " + tab.title : tab.title).onClicked { perform(.select(id)) }
         }
         let shown = tabs.first { $0.selected }?.title ?? ""
         let button = Button(shown)

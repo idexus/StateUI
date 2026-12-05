@@ -265,7 +265,7 @@ final class ControlStateTests: XCTestCase {
 
         let made = try XCTUnwrap(render(renders, Button("Save")
             .controlState(.pressed) { $0.opacity(0.5) }
-            .menu { MenuItem("Mail") }
+            .menu { Button("Mail") }
             .id("c")
             .node))
         XCTAssertTrue(made.replace, "a button that opens a menu is made again")

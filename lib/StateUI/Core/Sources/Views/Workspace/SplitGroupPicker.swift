@@ -12,7 +12,7 @@ struct SplitGroupPicker: View {
         let perform = perform
         let items = groups.map { group in
             let id = group.id
-            return MenuItem(group.active ? "✓ " + group.title : group.title).onClicked { perform(.activate(id)) }
+            return Button(group.active ? "✓ " + group.title : group.title).onClicked { perform(.activate(id)) }
         }
         return Button(LibraryWords.inSystemLanguage.workspace.groups)
             .icon(.platform(.menu))

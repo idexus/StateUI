@@ -50,7 +50,7 @@ private struct ShortcutKeys: ExampleContent {
                 .textColor(Palette.accent)
                 // A context menu shows the shortcut; the menu bar's entry acts on it.
                 .contextMenu {
-                    MenuItem("Export…")
+                    Button("Export…")
                         .keyboardShortcut("e", modifiers: [.primary, .shift])
                         .onClicked { pressed("Export from the context menu") }
                 }
@@ -58,7 +58,7 @@ private struct ShortcutKeys: ExampleContent {
         .spacing(16)
         .menuBar {
             Menu("File") {
-                MenuItem("Export…")
+                Button("Export…")
                     .keyboardShortcut("e", modifiers: [.primary, .shift])
                     .onClicked { pressed("Export") }
             }

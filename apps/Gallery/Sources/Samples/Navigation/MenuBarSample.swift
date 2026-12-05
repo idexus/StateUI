@@ -52,12 +52,12 @@ struct MenuBarSample: SampleContent, ExampleContent {
         .menuBar {
             Menu("File") {
                 if pageSaves {
-                    MenuItem("Save")
+                    Button("Save")
                         .id("save")
                         .onClicked { saved += 1 }
                 }
 
-                MenuItem("Export…")
+                Button("Export…")
                     .id("export")
                     .onClicked { exported += 1 }
             }
@@ -66,7 +66,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
             // Edit holds the platform's own entries, acting on the field the
             // user typed into; Clear stands after them, this page's own.
             Menu("Edit") {
-                MenuItem("Clear")
+                Button("Clear")
                     .id("clear")
                     .onClicked { note = "" }
             }
@@ -74,7 +74,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
 
             if ownMenu {
                 Menu("Sample") {
-                    MenuItem("Save twice")
+                    Button("Save twice")
                         .onClicked { saved += 2 }
                 }
                 .id("sample")

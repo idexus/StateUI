@@ -189,8 +189,8 @@ final class IdentityTests: XCTestCase {
         let renders = Renders()
 
         let entries = renders.render(Text("Row").contextMenu {
-            MenuItem("One").id(MenuChoice(1))
-            MenuItem("Two").id(MenuChoice(2))
+            Button("One").id(MenuChoice(1))
+            Button("Two").id(MenuChoice(2))
         }.node).subtree.filter { $0.type == .menuItem }.map(\.id)
 
         XCTAssertEqual(Set(entries).count, 2, "two entries")

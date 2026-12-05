@@ -121,7 +121,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         .id("save")
                         .onClicked { saved += 1 }
                         .menu(saveMenuOnLongPress ? .longPress : .split) {
-                            MenuItem("Save a copy")
+                            Button("Save a copy")
                                 .id("saveCopy")
                                 .onClicked {
                                     saved += 1
@@ -215,14 +215,14 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         .id("foot.export")
                         .placement(at: .overflow)
                         .menu {
-                            MenuItem("As text")
+                            Button("As text")
                                 .id("foot.export.text")
                                 .onClicked {
                                     added += 1
                                     recent.append("export\(added).txt")
                                 }
 
-                            MenuItem("As PDF")
+                            Button("As PDF")
                                 .id("foot.export.pdf")
                                 .onClicked {
                                     added += 1
@@ -235,7 +235,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
             // the recent files following the state.
             .menuBar {
                 Menu("File") {
-                    MenuItem("Save")
+                    Button("Save")
                         .id("save")
                         .onClicked { saved += 1 }
 
@@ -248,7 +248,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                     Menu("Recent") {
                         recent.map { file in
-                            MenuItem(file)
+                            Button(file)
                                 .id(file)
                                 .onClicked { recent.removeAll { $0 == file } }
                         }
@@ -257,7 +257,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                         Separator()
                             .id("recent.line")
 
-                        MenuItem("Forget all")
+                        Button("Forget all")
                             .id("recent.forgetAll")
                             .onClicked { recent.removeAll() }
                     }
@@ -283,8 +283,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
             .id("sort")
             .showsMenuArrow(sortArrow)
             .menu {
-                MenuItem("A to Z").id("sort.up").onClicked { recent.sort() }
-                MenuItem("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
+                Button("A to Z").id("sort.up").onClicked { recent.sort() }
+                Button("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
             }
     }
 
@@ -294,16 +294,16 @@ struct ToolbarSample: SampleContent, ExampleContent {
             .id("foot.save")
             .onClicked { saved += 1 }
             .menu(.split) {
-                MenuItem("Save a copy")
+                Button("Save a copy")
                     .id("foot.save.copy")
                     .onClicked { saved += 1 }
 
                 Menu("Save as") {
-                    MenuItem("Text")
+                    Button("Text")
                         .id("foot.save.text")
                         .onClicked { saved += 1 }
 
-                    MenuItem("PDF")
+                    Button("PDF")
                         .id("foot.save.pdf")
                         .onClicked { saved += 1 }
                 }

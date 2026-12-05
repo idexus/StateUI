@@ -27,7 +27,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                         .padding(horizontal: 14, vertical: 10)
                         .background(Palette.raised)
                         .contextMenu {
-                            MenuItem("Duplicate")
+                            Button("Duplicate")
                                 .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                                 .onClicked {
                                     items.insert(item + " copy", at: index + 1)
@@ -35,7 +35,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                                 }
 
                             Menu("Move") {
-                                MenuItem("To the top")
+                                Button("To the top")
                                     .isEnabled(index > 0)
                                     .onClicked {
                                         items.remove(at: index)
@@ -50,7 +50,7 @@ struct ContextMenuSample: SampleContent, ExampleContent {
 
                             Separator()
 
-                            MenuItem("Remove")
+                            Button("Remove")
                                 .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
                                 .role(.destructive)
                                 .onClicked {

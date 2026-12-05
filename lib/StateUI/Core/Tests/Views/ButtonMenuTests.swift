@@ -10,9 +10,9 @@ import XCTest
 final class ButtonMenuTests: XCTestCase {
     func testAButtonsMenuTravelsAsASlotHoldingItsEntries() {
         let node = Button("Share").menu {
-            MenuItem("Mail")
+            Button("Mail")
             Separator()
-            Menu("More") { MenuItem("Link") }
+            Menu("More") { Button("Link") }
         }.node
 
         XCTAssertEqual(node.children.map(\.type), [.buttonMenu])
@@ -21,8 +21,8 @@ final class ButtonMenuTests: XCTestCase {
 
     func testAMenuWrittenAgainStandsInForTheLast() {
         let node = Button("Share")
-            .menu { MenuItem("Mail") }
-            .menu { MenuItem("Link"); MenuItem("Copy") }
+            .menu { Button("Mail") }
+            .menu { Button("Link"); Button("Copy") }
             .node
 
         XCTAssertEqual(node.children.map(\.type), [.buttonMenu])
@@ -32,11 +32,11 @@ final class ButtonMenuTests: XCTestCase {
     func testAButtonOpensItsMenuAsItsMenuItsClickAndItsOpeningSay() {
         XCTAssertEqual(Button("Go").node.buttonMenuOpening, .none)
         XCTAssertEqual(Button("Go").onClicked {}.node.buttonMenuOpening, .none)
-        XCTAssertEqual(Button("Share").menu { MenuItem("Mail") }.node.buttonMenuOpening, .click)
-        XCTAssertEqual(Button("Save").onClicked {}.menu { MenuItem("Save as") }.node.buttonMenuOpening, .arrow)
-        XCTAssertEqual(Button("Share").menu(.split) { MenuItem("Mail") }.node.buttonMenuOpening, .arrow)
-        XCTAssertEqual(Button("Save").onClicked {}.menu(.longPress) { MenuItem("Save as") }.node.buttonMenuOpening, .longPress)
-        XCTAssertNil(Button("Share").menu { MenuItem("Mail") }.node.properties[.menuOpening],
+        XCTAssertEqual(Button("Share").menu { Button("Mail") }.node.buttonMenuOpening, .click)
+        XCTAssertEqual(Button("Save").onClicked {}.menu { Button("Save as") }.node.buttonMenuOpening, .arrow)
+        XCTAssertEqual(Button("Share").menu(.split) { Button("Mail") }.node.buttonMenuOpening, .arrow)
+        XCTAssertEqual(Button("Save").onClicked {}.menu(.longPress) { Button("Save as") }.node.buttonMenuOpening, .longPress)
+        XCTAssertNil(Button("Share").menu { Button("Mail") }.node.properties[.menuOpening],
                      "the opening written only as asked")
     }
 
@@ -44,15 +44,15 @@ final class ButtonMenuTests: XCTestCase {
     /// one of the same kind is changed in place.
     func testAButtonOfAnotherKindIsMadeAgain() {
         let renders = Renders()
-        renders.render(Button("Save").menu { MenuItem("Save as") }.id("b").node)
+        renders.render(Button("Save").menu { Button("Save as") }.id("b").node)
 
-        let same = renders.render(Button("Save").menu { MenuItem("Save a copy") }.id("b").node)
+        let same = renders.render(Button("Save").menu { Button("Save a copy") }.id("b").node)
         XCTAssertFalse(same.replace, "the same kind, another entry")
 
-        let split = renders.render(Button("Save").onClicked {}.menu { MenuItem("Save a copy") }.id("b").node)
+        let split = renders.render(Button("Save").onClicked {}.menu { Button("Save a copy") }.id("b").node)
         XCTAssertTrue(split.replace, "a click of its own makes a split button")
 
-        let held = renders.render(Button("Save").onClicked {}.menu(.longPress) { MenuItem("Save a copy") }.id("b").node)
+        let held = renders.render(Button("Save").onClicked {}.menu(.longPress) { Button("Save a copy") }.id("b").node)
         XCTAssertTrue(held.replace, "held, a button whose menu opens as it is held")
 
         let plain = renders.render(Button("Save").onClicked {}.id("b").node)
@@ -63,9 +63,9 @@ final class ButtonMenuTests: XCTestCase {
     /// arrow and one without of controls of their own.
     func testAButtonShowingItsArrowOtherwiseIsMadeAgain() {
         let renders = Renders()
-        renders.render(Button("Share").menu { MenuItem("Mail") }.id("b").node)
+        renders.render(Button("Share").menu { Button("Mail") }.id("b").node)
 
-        let bare = renders.render(Button("Share").menu { MenuItem("Mail") }.showsMenuArrow(false).id("b").node)
+        let bare = renders.render(Button("Share").menu { Button("Mail") }.showsMenuArrow(false).id("b").node)
         XCTAssertTrue(bare.replace, "its arrow taken away")
     }
 }

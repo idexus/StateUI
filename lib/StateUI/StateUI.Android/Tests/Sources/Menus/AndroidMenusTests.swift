@@ -25,13 +25,13 @@ final class AndroidMenusTests: XCTestCase {
             let heard = Received<String>()
             let host = AndroidRuntime.running {
                 Text("Row").contextMenu {
-                    MenuItem("Duplicate").onClicked { heard.values.append("duplicate") }
+                    Button("Duplicate").onClicked { heard.values.append("duplicate") }
                     Menu("Move") {
-                        MenuItem("To the top").isEnabled(false).onClicked { heard.values.append("top") }
+                        Button("To the top").isEnabled(false).onClicked { heard.values.append("top") }
                     }
                     Separator()
-                    MenuItem("Remove").role(.destructive).onClicked { heard.values.append("remove") }
-                    MenuItem("Erase").role(.destructive).isEnabled(false).onClicked { heard.values.append("erase") }
+                    Button("Remove").role(.destructive).onClicked { heard.values.append("remove") }
+                    Button("Erase").role(.destructive).isEnabled(false).onClicked { heard.values.append("erase") }
                 }
             }
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
@@ -52,7 +52,7 @@ final class AndroidMenusTests: XCTestCase {
         try onMainActor {
             let offers = State(wrappedValue: true)
             let host = AndroidRuntime.running {
-                if offers.wrappedValue { return Text("Row").contextMenu { MenuItem("Duplicate") } }
+                if offers.wrappedValue { return Text("Row").contextMenu { Button("Duplicate") } }
                 return Text("Row")
             }
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)
@@ -75,8 +75,8 @@ final class AndroidMenusTests: XCTestCase {
             let host = AndroidRuntime.running {
                 switch (holds.wrappedValue, offers.wrappedValue) {
                 case (true, false): return Text("Row").onLongPressed {}
-                case (true, true): return Text("Row").onLongPressed {}.contextMenu { MenuItem("Duplicate") }
-                case (false, true): return Text("Row").contextMenu { MenuItem("Duplicate") }
+                case (true, true): return Text("Row").onLongPressed {}.contextMenu { Button("Duplicate") }
+                case (false, true): return Text("Row").contextMenu { Button("Duplicate") }
                 case (false, false): return Text("Row")
                 }
             }

@@ -26,7 +26,7 @@
             s.start {
                 MenuButtons.standing(
                     element, "Save", clicked: { heard.values.append("save") }, opening: .longPress, at: place,
-                    entries: { MenuItem("Save as").onClicked { heard.values.append("save as") }.id("saveAs") })
+                    entries: { Button("Save as").onClicked { heard.values.append("save as") }.id("saveAs") })
             }
             let save = try s.element("save")
             try s.perform(.activate, on: save)
@@ -49,7 +49,7 @@
             let shows = State(wrappedValue: true)
             s.start {
                 MenuButtons.standing(
-                    element, "Share", arrow: shows.wrappedValue, entries: { MenuItem("Mail") },
+                    element, "Share", arrow: shows.wrappedValue, entries: { Button("Mail") },
                     beside: [Button("Change").onClicked { shows.wrappedValue = false }.id("change")])
             }
             s.expect(try s.held(ButtonMenuElementContract.showsMenuArrow, on: s.element("share")), true, "the arrow shown")

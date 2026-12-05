@@ -81,7 +81,7 @@ private struct DraftSheet: View {
                         .id("sheet.save")
                         .onClicked { said = "Saved." }
                         .menu(.split) {
-                            MenuItem("Save a copy")
+                            Button("Save a copy")
                                 .id("sheet.saveCopy")
                                 .onClicked { said = "Saved a copy." }
                         }

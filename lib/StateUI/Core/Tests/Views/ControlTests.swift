@@ -153,7 +153,7 @@ final class ControlTests: XCTestCase {
             ControlCase("MenuButton", source: "Button.swift",
                 Button("Save")
                     .onClicked {}
-                    .menu(.longPress) { MenuItem("Save as") }
+                    .menu(.longPress) { Button("Save as") }
                     .showsMenuArrow(false)),
 
             ControlCase("IconButton", source: "Button.swift",
@@ -686,11 +686,11 @@ final class ControlTests: XCTestCase {
     /// guess at.
     /// A menu written again stands in for the last, all of it: a button's kind of menu, and a view's context menu.
     func testAMenuWrittenAgainStandsInForTheLast() {
-        let button = Button("Share").menu(.longPress) { MenuItem("Mail") }.menu { MenuItem("Message") }.node
+        let button = Button("Share").menu(.longPress) { Button("Mail") }.menu { Button("Message") }.node
         XCTAssertNil(button.properties[ButtonMenuElementContract.menuOpening.token],
                      "the second menu says no opening, so none stands")
 
-        let text = Text("Row").contextMenu { MenuItem("Copy") }.contextMenu { MenuItem("Paste") }.node
+        let text = Text("Row").contextMenu { Button("Copy") }.contextMenu { Button("Paste") }.node
         XCTAssertEqual(text.children.filter { $0.type == ContextMenuContract.nodeType }.count, 1)
     }
 
@@ -722,7 +722,7 @@ final class ControlTests: XCTestCase {
 
     /// Runs written on a text replace the runs it had and nothing else: a menu written on it first stays.
     func testRunsWrittenAfterAMenuLeaveTheMenu() {
-        let node = Text().contextMenu { MenuItem("Copy") }.spans { TextSpan("let ") }.node
+        let node = Text().contextMenu { Button("Copy") }.spans { TextSpan("let ") }.node
 
         XCTAssertEqual(node.children.map(\.type), [TextSpansContract.nodeType, ContextMenuContract.nodeType])
     }

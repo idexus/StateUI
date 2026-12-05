@@ -17,8 +17,8 @@ private struct AuthoredMenuID: Hashable, CustomStringConvertible {
 final class MenuIdentityTests: XCTestCase {
     func testEqualMenuValuesJoinDespiteDifferentDescriptions() throws {
         try menus(
-            outer: [Menu("Outer") { MenuItem("One") }.id(AuthoredMenuID(value: 1, words: "outer"))],
-            inner: [Menu("Inner") { MenuItem("Two") }.id(AuthoredMenuID(value: 1, words: "inner"))]
+            outer: [Menu("Outer") { Button("One") }.id(AuthoredMenuID(value: 1, words: "outer"))],
+            inner: [Menu("Inner") { Button("Two") }.id(AuthoredMenuID(value: 1, words: "inner"))]
         ) { menus in
             XCTAssertEqual(menus.count, 1)
             XCTAssertEqual(menus.first?.title, "Outer")
@@ -28,8 +28,8 @@ final class MenuIdentityTests: XCTestCase {
 
     func testDifferentMenuValuesStayApartDespiteEqualDescriptions() throws {
         try menus(
-            outer: [Menu("Outer") { MenuItem("One") }.id(AuthoredMenuID(value: 1, words: "same"))],
-            inner: [Menu("Inner") { MenuItem("Two") }.id(AuthoredMenuID(value: 2, words: "same"))]
+            outer: [Menu("Outer") { Button("One") }.id(AuthoredMenuID(value: 1, words: "same"))],
+            inner: [Menu("Inner") { Button("Two") }.id(AuthoredMenuID(value: 2, words: "same"))]
         ) { menus in
             XCTAssertEqual(menus.map(\.title), ["Outer", "Inner"])
         }
@@ -38,10 +38,10 @@ final class MenuIdentityTests: XCTestCase {
     func testAnEntryOverridesByItsValueRatherThanItsDescription() throws {
         try menus(
             outer: [Menu("Actions") {
-                MenuItem("Outer").id(AuthoredMenuID(value: 1, words: "outer"))
+                Button("Outer").id(AuthoredMenuID(value: 1, words: "outer"))
             }.id("actions")],
             inner: [Menu("Actions") {
-                MenuItem("Inner").id(AuthoredMenuID(value: 1, words: "inner"))
+                Button("Inner").id(AuthoredMenuID(value: 1, words: "inner"))
             }.id("actions")]
         ) { menus in
             XCTAssertEqual(menus.first?.entries.filter { $0.kind == .item }.map(\.title), ["Inner"])
@@ -51,10 +51,10 @@ final class MenuIdentityTests: XCTestCase {
     func testDifferentEntryValuesDoNotOverrideBecauseTheirDescriptionsMatch() throws {
         try menus(
             outer: [Menu("Actions") {
-                MenuItem("Outer").id(AuthoredMenuID(value: 1, words: "same"))
+                Button("Outer").id(AuthoredMenuID(value: 1, words: "same"))
             }.id("actions")],
             inner: [Menu("Actions") {
-                MenuItem("Inner").id(AuthoredMenuID(value: 2, words: "same"))
+                Button("Inner").id(AuthoredMenuID(value: 2, words: "same"))
             }.id("actions")]
         ) { menus in
             XCTAssertEqual(menus.first?.entries.filter { $0.kind == .item }.map(\.title), ["Outer", "Inner"])
@@ -63,8 +63,8 @@ final class MenuIdentityTests: XCTestCase {
 
     func testAStandardMenuKeepsItsExplicitRole() throws {
         try menus(
-            outer: [Menu("Plik") { MenuItem("One") }.joins(.file)],
-            inner: [Menu("Datei") { MenuItem("Two") }.joins(.file)]
+            outer: [Menu("Plik") { Button("One") }.joins(.file)],
+            inner: [Menu("Datei") { Button("Two") }.joins(.file)]
         ) { menus in
             XCTAssertEqual(menus.count, 1)
             XCTAssertEqual(menus.first?.standard, .file)
@@ -73,7 +73,7 @@ final class MenuIdentityTests: XCTestCase {
 
     func testAnAuthoredStringIsNotAStandardMenuRole() throws {
         try menus(
-            outer: [Menu("Own") { MenuItem("One") }.id("StandardMenu.file")],
+            outer: [Menu("Own") { Button("One") }.id("StandardMenu.file")],
             inner: []
         ) { menus in
             XCTAssertEqual(menus.count, 1)

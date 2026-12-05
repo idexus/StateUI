@@ -10,7 +10,7 @@ The menus a page or an arrangement declares for the menu bar, joining the menus 
 Text(saved ? "Saved" : "Not saved")
     .menuBar {
         Menu("File") {
-            MenuItem("Save").onClicked { saved = true }
+            Button("Save").onClicked { saved = true }
         }
         .joins(.file)
     }

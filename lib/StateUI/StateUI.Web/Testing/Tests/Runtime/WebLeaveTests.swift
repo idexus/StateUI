@@ -108,7 +108,7 @@ final class WebLeaveTests: XCTestCase {
     func testASplitButtonsArrowAndAnEmptyMenuLeaveNothing() throws {
         WebRuntime.shared?.finish()
         let before = (WebDOMView.liveCount, WebRelay.listenerCount)
-        let host = WebRuntime.running { Button("Save").onClicked {}.menu(.split) { MenuItem("Save as") } }
+        let host = WebRuntime.running { Button("Save").onClicked {}.menu(.split) { Button("Save as") } }
         host.step()
         host.finish()
         XCTAssertEqual(WebDOMView.liveCount, before.0, "a split button's arrow outlived it")
@@ -246,7 +246,7 @@ final class WebLeaveTests: XCTestCase {
                 } destination: { _ in
                     Text("Bars").toolbar {
                         if item.wrappedValue {
-                            ToolbarButton("Sort").menu { MenuItem("A to Z").onClicked {} }
+                            ToolbarButton("Sort").menu { Button("A to Z").onClicked {} }
                         }
                         if opens == "More" { ToolbarButton("Clear").onClicked {}.placement(at: .overflow) }
                     }
@@ -672,12 +672,12 @@ private struct FullBarStack: View {
             Text("Bars")
                 .toolbar {
                     ToolbarGroup {
-                        ToolbarButton("Save").onClicked {}.menu(.split) { MenuItem("Save as").onClicked {} }
+                        ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save as").onClicked {} }
                         ToolbarButton("Add").onClicked {}
                     }
                     ToolbarButton("Sort").menu {
-                        MenuItem("A to Z").onClicked {}
-                        MenuItem("Z to A").onClicked {}
+                        Button("A to Z").onClicked {}
+                        Button("Z to A").onClicked {}
                     }
                     ToolbarToggle("Favorite", isOn: false)
                     ToolbarButton("Clear").onClicked {}.placement(at: .overflow)
@@ -687,7 +687,7 @@ private struct FullBarStack: View {
                     ToolbarButton("Save").onClicked {}
                 }
                 .menuBar {
-                    Menu("File") { MenuItem("Save").onClicked {} }
+                    Menu("File") { Button("Save").onClicked {} }
                 }
         }
     }

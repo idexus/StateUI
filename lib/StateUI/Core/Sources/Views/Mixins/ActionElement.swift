@@ -4,7 +4,7 @@
 /// What a toolbar button and a menu entry that act share: `onClicked`, what
 /// choosing one does, from `ClickElement`, and `role`, how the platform marks it.
 ///
-///     MenuItem("Delete")
+///     Button("Delete")
 ///         .role(.destructive)
 ///         .onClicked { delete() }
 public protocol ActionElement: AutomationElement, ClickElement {}

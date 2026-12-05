@@ -6,14 +6,14 @@
 ///
 ///     .menuBar {
 ///         Menu("File") {
-///             MenuItem("New").onClicked { create() }
+///             Button("New").onClicked { create() }
 ///             Menu("Recent") {
 ///                 recent.map { file in
-///                     MenuItem(file).onClicked { open(file) }
+///                     Button(file).onClicked { open(file) }
 ///                 }
 ///             }
 ///             Separator()
-///             MenuItem("Close").onClicked { close() }
+///             Button("Close").onClicked { close() }
 ///         }
 ///         .joins(.file)
 ///     }

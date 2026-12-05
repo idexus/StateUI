@@ -27,9 +27,9 @@
             let heard = Received<String>()
             s.start {
                 MenuButtons.standing(element, "Share", at: place) {
-                    MenuItem("Mail").onClicked { heard.values.append("mail") }.id("mail")
+                    Button("Mail").onClicked { heard.values.append("mail") }.id("mail")
                     Separator()
-                    MenuItem("Link").isEnabled(false).id("link")
+                    Button("Link").isEnabled(false).id("link")
                 }
             }
             s.expect(try s.buttonMenu(of: s.element("share")), "Mail;-;!Link")
@@ -50,7 +50,7 @@
             s.start {
                 MenuButtons.standing(
                     element, "Save", clicked: { heard.values.append("save") }, at: place,
-                    entries: { MenuItem("Save as").onClicked { heard.values.append("save as") }.id("saveAs") })
+                    entries: { Button("Save as").onClicked { heard.values.append("save as") }.id("saveAs") })
             }
             let save = try s.element("save")
             try s.perform(.activate, on: save)
@@ -76,7 +76,7 @@
             s.start {
                 MenuButtons.standing(
                     element, "Save", clicked: { heard.values.append("save") }, at: place,
-                    entries: { MenuItem("Save as").onClicked { heard.values.append("save as") }.id("saveAs") })
+                    entries: { Button("Save as").onClicked { heard.values.append("save as") }.id("saveAs") })
             }
             let save = try s.element("save")
             try s.settle { try s.buttonMenu(of: save) == "Save;-;Save as" }
@@ -97,7 +97,7 @@
             let shares = State(wrappedValue: ["Mail"])
             s.start {
                 MenuButtons.standing(
-                    element, "Share", entries: { shares.wrappedValue.map { MenuItem($0).id($0) } },
+                    element, "Share", entries: { shares.wrappedValue.map { Button($0).id($0) } },
                     beside: [Button("More").onClicked { shares.wrappedValue.append("Chat") }.id("more")])
             }
             let share = try s.element("share")

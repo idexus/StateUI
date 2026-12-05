@@ -12,8 +12,8 @@ Text(sorted)
         ToolbarButton("Sort")
             .icon("sort.png")
             .menu {
-                MenuItem("By name").onClicked { sorted = "By name" }
-                MenuItem("By date").onClicked { sorted = "By date" }
+                Button("By name").onClicked { sorted = "By name" }
+                Button("By date").onClicked { sorted = "By date" }
             }
     }
 ```

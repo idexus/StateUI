@@ -148,7 +148,7 @@ final class WebHandTests: XCTestCase {
                 .width(200)
                 .height(200)
                 .onPanUpdated { _ in }
-                .contextMenu { MenuItem("Copy") }
+                .contextMenu { Button("Copy") }
                 .id("shape")
         }
         let shape = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("shape"))?.native as? WebElement)?.view)

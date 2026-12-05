@@ -4,7 +4,7 @@
 /// What an element chosen from the keyboard shares - a button, a menu's or a toolbar's item: the keys that choose it.
 ///
 ///     Button("Save").keyboardShortcut("s")
-///     MenuItem("Copy").keyboardShortcut("c")
+///     Button("Copy").keyboardShortcut("c")
 public protocol ShortcutElement: PropertyContainer {}
 
 extension ShortcutElement {

@@ -1777,26 +1777,26 @@ enum Listings {
 
                 HStack {
                     Button("Share").style(look).menu {
-                        MenuItem("Mail").onClicked { last = "Share by mail" }
-                        MenuItem("Message").onClicked { last = "Share by message" }
+                        Button("Mail").onClicked { last = "Share by mail" }
+                        Button("Message").onClicked { last = "Share by message" }
                         Separator()
-                        MenuItem("Copy link").onClicked { last = "Link copied" }
+                        Button("Copy link").onClicked { last = "Link copied" }
                     }
 
                     Button("Save")
                         .style(look)
                         .onClicked { last = "Saved" }
                         .menu {
-                            MenuItem("Save as…").onClicked { last = "Saved as" }
-                            MenuItem("Save a copy").onClicked { last = "Saved a copy" }
+                            Button("Save as…").onClicked { last = "Saved as" }
+                            Button("Save a copy").onClicked { last = "Saved a copy" }
                         }
 
                     Button("Open")
                         .style(look)
                         .onClicked { last = "Opened" }
                         .menu(.longPress) {
-                            MenuItem("Report.txt").onClicked { last = "Opened Report.txt" }
-                            MenuItem("Notes.txt").onClicked { last = "Opened Notes.txt" }
+                            Button("Report.txt").onClicked { last = "Opened Report.txt" }
+                            Button("Notes.txt").onClicked { last = "Opened Notes.txt" }
                         }
                 }
 
@@ -1806,8 +1806,8 @@ enum Listings {
                         .showsText(false)
                         .style(look)
                         .menu {
-                            MenuItem("Rename").onClicked { last = "Renamed" }
-                            MenuItem("Delete").onClicked { last = "Deleted" }
+                            Button("Rename").onClicked { last = "Renamed" }
+                            Button("Delete").onClicked { last = "Deleted" }
                         }
                         .showsMenuArrow(showsArrow)
 
@@ -2914,7 +2914,7 @@ enum Listings {
                         let (index, item) = pair
                         return Text(item)
                             .contextMenu {
-                                MenuItem("Duplicate")
+                                Button("Duplicate")
                                     .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                                     .onClicked {
                                         items.insert(item + " copy", at: index + 1)
@@ -2922,7 +2922,7 @@ enum Listings {
                                     }
 
                                 Menu("Move") {
-                                    MenuItem("To the top")
+                                    Button("To the top")
                                         .isEnabled(index > 0)
                                         .onClicked {
                                             items.remove(at: index)
@@ -2937,7 +2937,7 @@ enum Listings {
 
                                 Separator()
 
-                                MenuItem("Remove")
+                                Button("Remove")
                                     .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
                                     .role(.destructive)
                                     .onClicked {
@@ -8058,11 +8058,11 @@ enum Listings {
                     Text(message)
                         // The item's actions, written once: a swipe where the platform swipes a list's items.
                         .contextMenu {
-                            MenuItem("Archive").onClicked {
+                            Button("Archive").onClicked {
                                 mail.removeAll { $0 == message }
                                 archived += 1
                             }
-                            MenuItem("Delete").role(.destructive).onClicked { mail.removeAll { $0 == message } }
+                            Button("Delete").role(.destructive).onClicked { mail.removeAll { $0 == message } }
                         }
                 }
                 .gridRow(1)
@@ -8502,12 +8502,12 @@ enum Listings {
             .menuBar {
                 Menu("File") {
                     if pageSaves {
-                        MenuItem("Save")
+                        Button("Save")
                             .id("save")
                             .onClicked { saved += 1 }
                     }
 
-                    MenuItem("Export…")
+                    Button("Export…")
                         .id("export")
                         .onClicked { exported += 1 }
                 }
@@ -8516,7 +8516,7 @@ enum Listings {
                 // Edit holds the platform's own entries, acting on the field the
                 // user typed into; Clear stands after them, this page's own.
                 Menu("Edit") {
-                    MenuItem("Clear")
+                    Button("Clear")
                         .id("clear")
                         .onClicked { note = "" }
                 }
@@ -8524,7 +8524,7 @@ enum Listings {
 
                 if ownMenu {
                     Menu("Sample") {
-                        MenuItem("Save twice")
+                        Button("Save twice")
                             .onClicked { saved += 2 }
                     }
                     .id("sample")
@@ -12451,14 +12451,14 @@ enum Listings {
                 Text("Pressed \(saved) time\(saved == 1 ? "" : "s"), last: \(last)")
                     // A context menu shows the shortcut; the menu bar's entry acts on it.
                     .contextMenu {
-                        MenuItem("Export…")
+                        Button("Export…")
                             .keyboardShortcut("e", modifiers: [.primary, .shift])
                             .onClicked { pressed("Export from the context menu") }
                     }
             }
             .menuBar {
                 Menu("File") {
-                    MenuItem("Export…")
+                    Button("Export…")
                         .keyboardShortcut("e", modifiers: [.primary, .shift])
                         .onClicked { pressed("Export") }
                 }
@@ -12787,7 +12787,7 @@ enum Listings {
                                 .id("sheet.save")
                                 .onClicked { said = "Saved." }
                                 .menu(.split) {
-                                    MenuItem("Save a copy")
+                                    Button("Save a copy")
                                         .id("sheet.saveCopy")
                                         .onClicked { said = "Saved a copy." }
                                 }
@@ -14720,7 +14720,7 @@ enum Listings {
                             .id("save")
                             .onClicked { saved += 1 }
                             .menu(saveMenuOnLongPress ? .longPress : .split) {
-                                MenuItem("Save a copy")
+                                Button("Save a copy")
                                     .id("saveCopy")
                                     .onClicked {
                                         saved += 1
@@ -14814,14 +14814,14 @@ enum Listings {
                             .id("foot.export")
                             .placement(at: .overflow)
                             .menu {
-                                MenuItem("As text")
+                                Button("As text")
                                     .id("foot.export.text")
                                     .onClicked {
                                         added += 1
                                         recent.append("export\(added).txt")
                                     }
 
-                                MenuItem("As PDF")
+                                Button("As PDF")
                                     .id("foot.export.pdf")
                                     .onClicked {
                                         added += 1
@@ -14834,7 +14834,7 @@ enum Listings {
                 // the recent files following the state.
                 .menuBar {
                     Menu("File") {
-                        MenuItem("Save")
+                        Button("Save")
                             .id("save")
                             .onClicked { saved += 1 }
 
@@ -14847,7 +14847,7 @@ enum Listings {
 
                         Menu("Recent") {
                             recent.map { file in
-                                MenuItem(file)
+                                Button(file)
                                     .id(file)
                                     .onClicked { recent.removeAll { $0 == file } }
                             }
@@ -14856,7 +14856,7 @@ enum Listings {
                             Separator()
                                 .id("recent.line")
 
-                            MenuItem("Forget all")
+                            Button("Forget all")
                                 .id("recent.forgetAll")
                                 .onClicked { recent.removeAll() }
                         }
@@ -14881,8 +14881,8 @@ enum Listings {
                 .id("sort")
                 .showsMenuArrow(sortArrow)
                 .menu {
-                    MenuItem("A to Z").id("sort.up").onClicked { recent.sort() }
-                    MenuItem("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
+                    Button("A to Z").id("sort.up").onClicked { recent.sort() }
+                    Button("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
                 }
         }
 
@@ -14892,16 +14892,16 @@ enum Listings {
                 .id("foot.save")
                 .onClicked { saved += 1 }
                 .menu(.split) {
-                    MenuItem("Save a copy")
+                    Button("Save a copy")
                         .id("foot.save.copy")
                         .onClicked { saved += 1 }
 
                     Menu("Save as") {
-                        MenuItem("Text")
+                        Button("Text")
                             .id("foot.save.text")
                             .onClicked { saved += 1 }
 
-                        MenuItem("PDF")
+                        Button("PDF")
                             .id("foot.save.pdf")
                             .onClicked { saved += 1 }
                     }
