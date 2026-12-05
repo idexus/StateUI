@@ -562,10 +562,11 @@ there that declares none of its own; the innermost declaration wins.
 ## Toolbars
 
 A page's actions are declared where the state they follow lives, with
-`.toolbar { }` on the page's view. Each `ToolbarItem` - a `ToolbarButton`, a
-`ToolbarToggle` or a `Text`, words standing where an action would, which is a
-`ToolbarLabel` once given a picture or a place - stands alone or in a
-`ToolbarGroup`; a `ToolbarBuilder`
+`.toolbar { }` on the page's view. Each item - a `Button`, an action, a
+`Toggle`, a setting, or a `Text`, words standing where an action would -
+stands alone or in a `ToolbarGroup`; placed, an action is a `ToolbarButton`,
+a setting a `ToolbarToggle` and words a `ToolbarLabel`, each a `ToolbarItem`,
+which an extension's own item is too. A `ToolbarBuilder`
 collects the bar's `ToolbarContent`, and a `ToolbarGroupBuilder` a group's
 `ToolbarGroupContent`, items only, so a group holds no group:
 
@@ -712,7 +713,7 @@ $showsRuler)` stands as the bar's two-state button, `.placement` and
 bar's item does not - a form, a tint - is left out, said by name. An item
 given a picture or a keyboard shortcut is written `ToolbarToggle`.
 
-A `ToolbarButton` holds a menu as a button does
+A `Button` on the bar holds a menu as it does on a page
 ([A button's menu](interaction-and-actions.md#a-buttons-menu)): with no
 `.onClicked` its click opens it, an arrow saying so unless `showsMenuArrow(false)`;
 with one it splits, its click its own and its menu beside it; `.longPress` opens the
@@ -832,7 +833,7 @@ struct NotesPage: View {
 ```
 
 There, too, a bar's items take the look the application gives them, written
-as a control's is: a `ToolbarButton`, a `ToolbarToggle` and a `ToolbarGroup`
+as a control's is: an action, a setting and a `ToolbarGroup`
 say their `background`, their outline's `shape`, `stroke` and `lineWidth` and
 the room inside them, `padding` - a button its words' `textColor` and font, a
 group the room between its buttons, `spacing` - on the item itself, or in a

@@ -7,6 +7,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **An action on a bar is a `Button`.** `ToolbarButton("Save").onClicked { save() }` is `Button("Save").onClicked {
+  save() }` written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its
+  picture, its shortcut, its own menu - a split Save keeps its click and its menu - its look and the states it is in go
+  with it, and `.role(.destructive)` stays destructive. `.placement` and `.hidesWithSidebar` place it and give back a
+  `ToolbarButton`, on which an `.id`, a `.role` and a style key of `ToolbarButton` are said as before them. A window's
+  role, a handle or neither words nor a picture keep it off the bar; a width or a style key of `Button` is left out,
+  said by name. `ToolbarButton` stays the element a host is handed, made by a host or a conformance case alone.
+  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+
 - **A command in a menu is a `Button`.** `MenuItem("Save").onClicked { save() }` is `Button("Save").onClicked { save() }`
   written in the menu - a menu bar's, a submenu, a context menu, a button's menu: its words and being enabled, each
   from a state too (`.isEnabled($canSave)`), its picture, its shortcut and its handlers with their gates go with it,
@@ -578,14 +587,6 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   the act, or open the window with `motionLaw: .none`.
 
 ### New
-
-- **An action on a bar is a `Button`.** `Button("Save").onClicked { save() }` written in a bar's builder, or in a
-  group there, is the bar's action: its words and being enabled, each from a state too, its picture, its shortcut, its
-  own menu - a split Save keeps its click and its menu - its look and the states it is in go with it, and
-  `.role(.destructive)` stays destructive. `.placement` and `.hidesWithSidebar` place it, said before an `.id` or a
-  `.role` or after. A window's role, a handle or neither words nor a picture keep it off the bar; a width or a style
-  key of `Button` is left out, said by name.
-  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 
 - **A setting in a menu or on a bar is a `Toggle`.** `Toggle("Show Ruler", isOn: $showsRuler)` written in a menu is
   the menu's entry for it, checked as the state is, and on a bar - in a group of one or of several - its two-state

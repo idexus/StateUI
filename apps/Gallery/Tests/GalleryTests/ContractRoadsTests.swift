@@ -213,12 +213,20 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Button("Save").controlState(.hovered) { $0.opacity(0.5) }"#),
         Road(
             name: "a dragging state on what the hand takes by no drag",
-            closed: #"_ = Text("Notes").toolbar { ToolbarButton("Save").controlState(.dragging) { $0.opacity(0.5) } }"#,
+            closed: #"_ = Text("Notes").toolbar { Button("Save").placement(at: .end).controlState(.dragging) { $0.opacity(0.5) } }"#,
             open: #"_ = Rectangle().interaction(.drag(.all)).controlState(.dragging) { $0.scale(1.1) }"#),
         Road(
-            name: "an action standing in a stack",
-            closed: #"_ = VStack { ToolbarButton("Save") }"#,
-            open: #"_ = VStack { Text("Notes") }.toolbar { ToolbarButton("Save") }"#),
+            name: "an action given a place on a bar standing in a stack",
+            closed: #"_ = VStack { Button("Save").placement(at: .end) }"#,
+            open: #"_ = VStack { Text("Notes") }.toolbar { Button("Save").placement(at: .end) }"#),
+        Road(
+            name: "a bar's action written as the element a host is handed",
+            closed: #"_ = Text("Notes").toolbar { ToolbarButton("Save") }"#,
+            open: #"_ = Text("Notes").toolbar { Button("Save") }"#),
+        Road(
+            name: "a field standing on a bar as its action",
+            closed: #"_ = Text("Notes").toolbar { TextField("Find") }"#,
+            open: #"_ = Text("Notes").toolbar { Button("Find") }"#),
         Road(
             name: "words given a place on a bar standing in a stack",
             closed: #"_ = VStack { Text("Ready").placement(at: .start) }"#,
@@ -233,8 +241,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = VStack { Text("Notes") }.toolbar { Toggle("Ruler", isOn: true).placement(at: .end) }"#),
         Road(
             name: "a group inside a group",
-            closed: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarGroup { ToolbarButton("Bold") } } }"#,
-            open: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarButton("Bold") } }"#),
+            closed: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarGroup { Button("Bold") } } }"#,
+            open: #"_ = Text("Notes").toolbar { ToolbarGroup { Button("Bold") } }"#),
         Road(
             name: "a view scope taken as what a style names",
             closed: "_ = Style<ViewScope<Text>>()",

@@ -2,38 +2,28 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// An action on its page's bar - or, declared on a sidebar view, on the part of its bar it names - a menu it opens,
-/// or both.
+/// or both: what a `Button` written on a bar is, given back by `.placement` and `.hidesWithSidebar`.
 ///
 ///     struct NotesPage: View {
 ///         var body: some View {
 ///             VStack { … }
 ///                 .toolbar {
-///                     ToolbarButton("Save")
+///                     Button("Save")
 ///                         .onClicked { save() }
 ///
-///                     ToolbarButton("Sort")
-///                         .icon("sort.png")
-///                         .menu {
-///                             Button("By name").onClicked { sort(.name) }
-///                             Button("By date").onClicked { sort(.date) }
-///                         }
-///
-///                     ToolbarButton("Delete")
-///                         .role(.destructive)
+///                     Button("Delete")
 ///                         .placement(at: .overflow)
+///                         .role(.destructive)
 ///                         .onClicked { delete() }
 ///                 }
 ///                 .pageTitle("Notes")
 ///         }
 ///     }
 ///
-/// A toolbar button is page furniture rather than a layout view. Its words are
-/// always its name - to assistive technology, in its tip and in the overflow -
-/// and an item given an `icon` shows the picture alone unless `showsText`
-/// says otherwise. Its `.menu` opens as a button's does: by its click where
-/// it has no `.onClicked`, else from an arrow of its own or held. Standing
-/// alone it says where it stands with `.placement`; in a `ToolbarGroup` it
-/// stands where its group does.
+/// An application writes a `Button` on its bar; this is the bar's own action, which a host is handed. Its words are
+/// always its name - to assistive technology, in its tip and in the overflow - and one given an `icon` shows the
+/// picture alone unless `showsText` says otherwise. Standing alone it says where it stands with `.placement`; in a
+/// `ToolbarGroup` it stands where its group does.
 public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, ButtonMenuElement, TextAndIconElement,
     BarButtonElement, BorderElement, TextColorElement, FontElement, PaddingElement {
     /// The node this item describes.
@@ -45,15 +35,14 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
     /// Whether it stands on no bar: the button it was made of was written with what a bar cannot honor.
     var refused = false
 
-    /// An item captioned `text`. Give it an `.onClicked`: an item that does
-    /// nothing is one that looks broken.
-    public init(_ text: String) {
+    /// An item captioned `text`, made by a host or a conformance case; an application writes a `Button` on its bar.
+    @_spi(Host) public init(_ text: String) {
         node = Node(contract: ToolbarButtonContract.self)
         node.write(TextElementContract.text, text)
     }
 
-    /// A toolbar button with no caption or action supplied.
-    public init() {
+    /// An item with no caption or action supplied, made by a host or a conformance case.
+    @_spi(Host) public init() {
         node = Node(contract: ToolbarButtonContract.self)
     }
 
@@ -73,7 +62,7 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
     /// its sidebar view it stands over - by default its declarer's - the edge of
     /// the bar or its overflow, and its order among the others there, lower earlier.
     ///
-    ///     ToolbarButton("Add folder").placement(.sidebar, at: .start, order: 1)
+    ///     Button("Add folder").placement(.sidebar, at: .start, order: 1)
     ///
     /// - Parameters:
     ///   - pane: over the sidebar or over the detail; off any sidebar view it
