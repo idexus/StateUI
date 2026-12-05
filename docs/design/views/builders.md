@@ -232,6 +232,25 @@ runs on a page; on a bar they show the words, and the runs are left out.
 does not compile. A `Style<Text>` styles a page's texts and reaches no bar's
 words, which are another node type; `Style<ToolbarLabel>` styles them.
 
+## A button in a menu
+
+A `Button` written in a menu's builder is the menu's command, a node of
+`MenuItemContract` built fresh for it (`Button.entry(of:on:)`, on the walk of
+a view written in another context) - the patch a `MenuItem` gives, which
+`ButtonInAMenuTests` holds spelling by spelling. It carries the button's
+words - written, or read from a state as the command is described - who it
+is, its picture, its keyboard shortcut, its name for automation, being
+enabled - from a state too, as the host carries it - and its handlers with
+their gates, so a choice runs each once, in the order written. A role goes by
+its case, never its number: destructive stays destructive, normal stays
+normal, an unsaid one writes nothing, and a window's role - primary, cancel -
+keeps the command out of the menu. A button opening a menu of its own keeps
+it out too, and what is said names `Menu`, which opens entries one level
+down. The look a page gives a button - a width, a font - is left out, said by
+name, and the command stays. The conversion reads a button's node alone, so
+anything holding a button's node can make its command; the builder says what
+was left out or kept it out, the conversion itself says nothing.
+
 ## A toggle in a menu or on a bar
 
 A `Toggle` written in a menu's builder is the menu's entry for the setting, a

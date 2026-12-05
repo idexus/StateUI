@@ -571,6 +571,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **A command in a menu is a `Button`.** `Button("Save").onClicked { save() }` written in a menu - a menu bar's, a
+  submenu, a context menu, a button's menu - is the menu's command: its words, from a state too, its picture, its
+  shortcut, being enabled and its handlers with their gates go with it, and `.role(.destructive)` stays destructive.
+  A window's role or a menu of its own keeps it out, said by name - a command opening entries of its own is a
+  `Menu`; a list of submenus, `[Menu]`, stands as written.
+  [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
+
 - **A setting in a menu or on a bar is a `Toggle`.** `Toggle("Show Ruler", isOn: $showsRuler)` written in a menu is
   the menu's entry for it, checked as the state is, and on a bar - in a group of one or of several - its two-state
   item; `.placement` and `.hidesWithSidebar` place it there. A choice writes the state once, before `.onToggled` hears

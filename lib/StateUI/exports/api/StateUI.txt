@@ -13739,13 +13739,16 @@ swift.type.method MenuBarBuilder.buildOptional(_:): static func buildOptional(_ 
 swift.type.method MenuBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: MenuEntries...) -> MenuEntries
 swift.type.method MenuBuilder.buildEither(first:): @MainActor static func buildEither(first component: MenuEntries) -> MenuEntries
 swift.type.method MenuBuilder.buildEither(second:): @MainActor static func buildEither(second component: MenuEntries) -> MenuEntries
+swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: MenuItem) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: MenuToggle) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Separator) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> MenuEntries
+swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [MenuItem]) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [MenuToggle]) -> MenuEntries
+swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> MenuEntries
 swift.type.method MenuBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> MenuEntries
 swift.type.method MenuBuilder.buildOptional(_:): @MainActor static func buildOptional(_ component: MenuEntries?) -> MenuEntries
 swift.type.method MotionLaw.eased(_:curve:): static func eased(_ length: Duration, curve: Easing = .cubicOut) -> MotionLaw

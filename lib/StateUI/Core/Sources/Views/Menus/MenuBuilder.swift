@@ -31,6 +31,22 @@ public enum MenuBuilder {
         MenuEntries([expression.node])
     }
 
+    /// A command written as a view: the menu's own for it. What a menu cannot honor keeps it out, said by name.
+    public static func buildExpression(_ expression: Button) -> MenuEntries {
+        let entry = Button.menuEntry(expression)
+        return MenuEntries(entry.refused ? [] : [entry.made])
+    }
+
+    /// Several commands written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Button]) -> MenuEntries {
+        MenuEntries(expression.map(Button.menuEntry).filter { !$0.refused }.map(\.made))
+    }
+
+    /// Menus opening one level down, from something that already produced a list.
+    public static func buildExpression(_ expression: [Menu]) -> MenuEntries {
+        MenuEntries(expression.map(\.node))
+    }
+
     /// A setting written as a view: the menu's entry for it, standing checked or not. What a menu cannot honor
     /// keeps it out, said by name.
     public static func buildExpression(_ expression: Toggle) -> MenuEntries {
