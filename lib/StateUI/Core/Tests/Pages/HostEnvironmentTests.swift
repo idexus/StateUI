@@ -378,6 +378,25 @@ final class HostEnvironmentTests: XCTestCase {
         XCTAssertFalse(device.honors(WebViewContract.goBack), "and one it does not")
     }
 
+    /// A member one form of an element never has is honored on the element - its other form has it - and by the
+    /// tier: a form's record says nothing of the element as a whole.
+    func testTheDeviceHonorsAMemberOneFormHasNot() {
+        HostBoundary.setRealization(HostRealization(
+            elements: ["Toggle"],
+            members: [HostRealizedMember(element: "Toggle", owner: "TintElement", member: "tint")]))
+        HostBoundary.setRegister(HostRegister(records: [
+            .notPlanned(TintElementContract.tint, where: ToggleContract.kind, is: .switch, reason: "The accent."),
+        ]).and([.complete(TintElementContract.tint, on: ToggleContract.self)]))
+        defer {
+            HostBoundary.setRegister(nil)
+            HostBoundary.setRealization(HostRealization())
+        }
+        let device = Device()
+
+        XCTAssertTrue(device.honors(TintElementContract.tint, on: ToggleContract.self), "the check box takes it")
+        XCTAssertTrue(device.honors(TintElementContract.tint), "honored by the tier")
+    }
+
     /// A tier's member is honored element by element: one wearer realizes it, another's family never has it.
     func testTheDeviceSaysWhatThePlatformHonorsOnOneElement() {
         HostBoundary.setRealization(HostRealization(

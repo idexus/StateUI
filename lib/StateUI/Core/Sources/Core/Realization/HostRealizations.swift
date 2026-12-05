@@ -48,8 +48,9 @@ enum HostRealizations {
         return realized
     }
 
-    /// The members the host realizes in full or in part by its register - each by its first record, on an element
-    /// it does not leave out - else those it said it realizes; worked out when first asked.
+    /// The members the host realizes in full or in part by its register - each by its first record written for
+    /// every form, on an element it does not leave out - else those it said it realizes; worked out when first asked.
+    /// A form's own record says nothing of the element as a whole, whose other forms have the member.
     private static var honoredMembers: Set<Owned>?
     private static var honored: Set<Owned> {
         if let honoredMembers { return honoredMembers }
@@ -57,7 +58,7 @@ enum HostRealizations {
 
         var judged: Set<Owned> = []
         var honored: Set<Owned> = []
-        for record in register.records {
+        for record in register.records where record.form == nil {
             let declaring = register.declaring(record.member, on: record.owner) ?? record.owner
             let owned = Owned(owner: InternedName(record.owner), member: InternedName("\(declaring).\(record.member)"))
             guard judged.insert(owned).inserted, case .complete? = register.judgment(ofElement: record.owner)
