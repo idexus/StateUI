@@ -211,24 +211,23 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     footSave
 
                     // In the bar's overflow, its menu a submenu there.
-                    Button("Export")
-                        .id("foot.export")
-                        .placement(at: .overflow)
-                        .menu {
-                            Button("As text")
-                                .id("foot.export.text")
-                                .onClicked {
-                                    added += 1
-                                    recent.append("export\(added).txt")
-                                }
+                    Menu("Export") {
+                        Button("As text")
+                            .id("foot.export.text")
+                            .onClicked {
+                                added += 1
+                                recent.append("export\(added).txt")
+                            }
 
-                            Button("As PDF")
-                                .id("foot.export.pdf")
-                                .onClicked {
-                                    added += 1
-                                    recent.append("export\(added).pdf")
-                                }
-                        }
+                        Button("As PDF")
+                            .id("foot.export.pdf")
+                            .onClicked {
+                                added += 1
+                                recent.append("export\(added).pdf")
+                            }
+                    }
+                    .id("foot.export")
+                    .placement(at: .overflow)
                 }
             }
             // The desktop File menu, declared the same way: Save, a line, and
@@ -278,14 +277,13 @@ struct ToolbarSample: SampleContent, ExampleContent {
     }
 
     /// Sort: a menu its click opens, an arrow saying so.
-    private var sort: Button {
-        Button("Sort")
-            .id("sort")
-            .showsMenuArrow(sortArrow)
-            .menu {
-                Button("A to Z").id("sort.up").onClicked { recent.sort() }
-                Button("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
-            }
+    private var sort: Menu {
+        Menu("Sort") {
+            Button("A to Z").id("sort.up").onClicked { recent.sort() }
+            Button("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
+        }
+        .id("sort")
+        .showsMenuArrow(sortArrow)
     }
 
     /// The foot's Save: its click its own, its menu apart, a submenu in it.

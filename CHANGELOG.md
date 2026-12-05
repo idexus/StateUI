@@ -16,7 +16,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   no longer modifiers, so a count can no longer stand beside the items that give it. A text of runs is made of them,
   `Text { TextSpan("let ").textColor(.purple); TextSpan("x") }`, where it was `Text().spans { … }`: a text is its
   words or its runs, never both, so one text no longer shows words on a bar and runs on a page, and a text of runs
-  on a bar shows nothing, which is said.
+  on a bar shows nothing, which is said. A button whose click only opens a menu is a `Menu`, in content and on a bar
+  alike: `Menu("Sort") { Button("By name").onClicked { … } }`, where it was `Button("Sort").menu { … }`;
+  `Menu("More", icon: picture) { … }` gives it a picture, and a menu on a page wears a button's style,
+  `.style(.panelMenu)` by a key of `Button`. A `Menu` takes no `.onClicked`, no `.menu` and no role: a button with an
+  action of its own and a menu beside it is a `Button` given a `.menu`.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars) ·
   [Maps](docs/interface/controls-and-input.md#maps) · [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence) ·
   [Text display](docs/interface/controls-and-input.md#text-display)

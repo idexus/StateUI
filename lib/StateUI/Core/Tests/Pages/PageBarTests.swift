@@ -130,7 +130,7 @@ final class PageBarTests: XCTestCase {
         let sent = Self.keys(in: Self.arrived())
 
         for source in [
-            "ToolbarButton.swift", "ToolbarGroup.swift", "ToolbarToggle.swift", "Menu.swift", "MenuItem.swift",
+            "ToolbarButton.swift", "ToolbarGroup.swift", "ToolbarToggle.swift", "MenuItem.swift",
             "MenuToggle.swift", "View+MenuBar.swift",
         ] {
             let declared = try SourceTree.propertyKeys(in: source)

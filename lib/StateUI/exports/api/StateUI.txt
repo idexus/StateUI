@@ -516,6 +516,8 @@ swift.conformance MapRegion: Swift.Equatable
 swift.conformance MapRegion: Swift.Sendable
 swift.conformance Material: Swift.Equatable
 swift.conformance Material: Swift.Sendable
+swift.conformance Menu: StateUI.View
+swift.conformance Menu: StateUI.Views
 swift.conformance Menu: Swift.Sendable
 swift.conformance MenuBarContract: StateUI.WornContract
 swift.conformance MenuBarContract: Swift.Sendable
@@ -1842,6 +1844,7 @@ swift.init MapMarker.init(_:at:): @MainActor init(_ text: String, at location: M
 swift.init MapMarker.init(at:): @MainActor init(at location: MapLocation)
 swift.init MapRegion.init(center:radiusMeters:): init(center: MapLocation, radiusMeters: Double)
 swift.init Material.init(light:dark:): init(light: Material?, dark: Material?)
+swift.init Menu.init(_:icon:items:): @MainActor init(_ text: String, icon: ImageSource, @MenuBuilder items: () -> MenuEntries)
 swift.init Menu.init(_:items:): @MainActor init(_ text: String, @MenuBuilder items: () -> MenuEntries)
 swift.init MenuToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Binding<Bool>)
 swift.init MenuToggle.init(_:isOn:): @MainActor init(_ text: String, isOn: Bool)
@@ -5958,10 +5961,225 @@ swift.method MapProperties.isZoomEnabled(_:): @MainActor func isZoomEnabled(_ va
 swift.method MapProperties.kind(_:): @MainActor func kind(_ value: MapKind) -> Self.Modified
 swift.method MapProperties.showsTraffic(_:): @MainActor func showsTraffic(_ value: Bool) -> Self.Modified
 swift.method MapProperties.showsUserLocation(_:): @MainActor func showsUserLocation(_ value: Bool) -> Self.Modified
+swift.method Menu.accessibilityAction(_:_:): @MainActor func accessibilityAction(_ name: String, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.accessibilityAction(_:gate:_:): @MainActor func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.accessibilityAction(_:policy:_:): @MainActor func accessibilityAction(_ name: String, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.accessibilityHeading(_:): @MainActor func accessibilityHeading(_ state: Binding<AccessibilityHeadingLevel>) -> Self.Modified
+swift.method Menu.accessibilityHint(_:): @MainActor func accessibilityHint(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.accessibilityLabel(_:): @MainActor func accessibilityLabel(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.accessibilityPresence(_:): @MainActor func accessibilityPresence(_ state: Binding<AccessibilityPresence>) -> Self.Modified
+swift.method Menu.accessibilityRole(_:): @MainActor func accessibilityRole(_ state: Binding<AccessibilityRole>) -> Self.Modified
+swift.method Menu.accessibilityValue(_:): @MainActor func accessibilityValue(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.area(_:): @MainActor func area(_ value: Area) -> Self.Modified
+swift.method Menu.backButtonTitle(_:): @MainActor func backButtonTitle(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.backButtonTitle(_:): @MainActor func backButtonTitle(_ value: String) -> Self.Modified
+swift.method Menu.background(_:): @MainActor func background(_ state: Binding<Color>) -> Self.Modified
+swift.method Menu.background(_:): @MainActor func background(_ state: Binding<Material>) -> Self.Modified
+swift.method Menu.background(_:): @MainActor func background(_ value: Brush) -> Self.Modified
+swift.method Menu.background(_:): @MainActor func background(_ value: Color) -> Self.Modified
+swift.method Menu.background(_:): @MainActor func background(_ value: Material) -> Self.Modified
+swift.method Menu.bottomView(scrollEdge:_:): @MainActor func bottomView<Content>(scrollEdge: ScrollEdgeTreatment = .automatic, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Menu.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Self.Modified
+swift.method Menu.control(_:): @MainActor func control(_ handle: Control<Self>) -> Self.Modified
 swift.method Menu.debugInfo(): @MainActor func debugInfo() -> String
+swift.method Menu.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
+swift.method Menu.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
+swift.method Menu.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
+swift.method Menu.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
+swift.method Menu.engine(tracking:priority:_:): @MainActor func engine<each Value>(tracking: repeat Binding<each Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> EngineAnswer) -> Self.Modified
+swift.method Menu.environment(_:): @MainActor func environment<Value>(_ object: Value) -> Self.Modified where Value : AnyObject
+swift.method Menu.fontAttributes(_:): @MainActor func fontAttributes(_ state: Binding<FontAttributes>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.fontFamily(_:): @MainActor func fontFamily(_ value: String) -> Self.Modified
+swift.method Menu.fontSize(_:): @MainActor func fontSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.fontWeight(_:): @MainActor func fontWeight(_ state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
+swift.method Menu.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method Menu.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
+swift.method Menu.gridRowSpan(_:): @MainActor func gridRowSpan(_ state: Binding<Int>) -> Self.Modified
+swift.method Menu.height(_:): @MainActor func height(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarButton
+swift.method Menu.horizontalAlignment(_:): @MainActor func horizontalAlignment(_ state: Binding<Alignment>) -> Self.Modified
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Menu
-swift.method Menu.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> Menu
+swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Self.Modified
+swift.method Menu.ignoresInput(_:): @MainActor func ignoresInput(_ state: Binding<Bool>) -> Self.Modified
+swift.method Menu.interaction(_:): @MainActor func interaction(_ interaction: Interaction?) -> Self.Modified
+swift.method Menu.isDraggable(_:): @MainActor func isDraggable(_ state: Binding<Bool>) -> Self.Modified
+swift.method Menu.isDraggable(_:): @MainActor func isDraggable(_ value: Bool) -> Self.Modified
+swift.method Menu.isEnabled(_:): @MainActor func isEnabled(_ state: Binding<Bool>) -> Self.Modified
+swift.method Menu.isFocused(into:): @MainActor func isFocused(into state: Binding<Bool>) -> Self.Modified
+swift.method Menu.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.isVisible(_:): @MainActor func isVisible(_ state: Binding<Bool>) -> Self.Modified
 swift.method Menu.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Menu
+swift.method Menu.layoutBody(_:): @MainActor func layoutBody(_ body: LayoutBody) -> Self.Modified
+swift.method Menu.layoutDirection(_:): @MainActor func layoutDirection(_ state: Binding<LayoutDirection>) -> Self.Modified
+swift.method Menu.letterSpacing(_:): @MainActor func letterSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.lineBreak(_:): @MainActor func lineBreak(_ state: Binding<LineBreak>) -> Self.Modified in extension where Self : ModifiableElement
+swift.method Menu.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.margin(_:): @MainActor func margin(_ state: Binding<Insets>) -> Self.Modified
+swift.method Menu.margin(horizontal:vertical:): @MainActor func margin(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method Menu.margin(start:top:end:bottom:): @MainActor func margin(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method Menu.maximumHeight(_:): @MainActor func maximumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.maximumWidth(_:): @MainActor func maximumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.menuBar(order:_:): @MainActor func menuBar(order: Int = 0, @MenuBarBuilder _ menus: () -> [Menu]) -> Self.Modified
+swift.method Menu.minimumHeight(_:): @MainActor func minimumHeight(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.minimumWidth(_:): @MainActor func minimumWidth(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.motionLaw(_:): @MainActor func motionLaw(_ law: MotionLaw) -> Self.Modified
+swift.method Menu.motionLaw(_:_:): @MainActor func motionLaw(_ law: MotionLaw, _ values: MotionValues) -> Self.Modified
+swift.method Menu.motionLaw(_:for:): @MainActor func motionLaw<Value>(_ law: MotionLaw, for binding: Binding<Value>) -> Self.Modified where Value : ChannelValue
+swift.method Menu.onAccessibilityAdjusted(_:): @MainActor func onAccessibilityAdjusted(_ handler: @escaping @MainActor @Sendable (AccessibilityAdjustment) throws -> Void) -> Self.Modified
+swift.method Menu.onAccessibilityAdjusted(gate:_:): @MainActor func onAccessibilityAdjusted(gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method Menu.onAccessibilityAdjusted(policy:_:): @MainActor func onAccessibilityAdjusted(policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>) -> Self.Modified
+swift.method Menu.onAppearing(_:): @MainActor func onAppearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onAppearing(gate:_:): @MainActor func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onAppearing(policy:_:): @MainActor func onAppearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified where Value : Equatable
+swift.method Menu.onChanged(_:_:): @MainActor func onChanged<Value>(_ value: Value, _ handler: @escaping @MainActor @Sendable (Value, Value) throws -> Void) -> Self.Modified where Value : Equatable
+swift.method Menu.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method Menu.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method Menu.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
+swift.method Menu.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
+swift.method Menu.onCreated(_:): @MainActor func onCreated(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDestroying(_:): @MainActor func onDestroying(_ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDisappearing(_:): @MainActor func onDisappearing(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onDisappearing(gate:_:): @MainActor func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDisappearing(policy:_:): @MainActor func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDismissed(_:): @MainActor func onDismissed(_ handler: @escaping @MainActor @Sendable (Dismissal) throws -> Void) -> Self.Modified
+swift.method Menu.onDismissed(gate:_:): @MainActor func onDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method Menu.onDismissed(policy:_:): @MainActor func onDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Dismissal>) -> Self.Modified
+swift.method Menu.onDragEnded(_:): @MainActor func onDragEnded(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onDragEnded(gate:_:): @MainActor func onDragEnded(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDragEnded(policy:_:): @MainActor func onDragEnded(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDragEntered(_:): @MainActor func onDragEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onDragEntered(gate:_:): @MainActor func onDragEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDragEntered(policy:_:): @MainActor func onDragEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDragExited(_:): @MainActor func onDragExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onDragExited(gate:_:): @MainActor func onDragExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDragExited(policy:_:): @MainActor func onDragExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDragStarting(_:): @MainActor func onDragStarting(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onDragStarting(gate:_:): @MainActor func onDragStarting(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDragStarting(policy:_:): @MainActor func onDragStarting(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onDropped(_:): @MainActor func onDropped(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method Menu.onDropped(files:_:): @MainActor func onDropped(files types: [FileType], _ handler: @escaping @MainActor @Sendable ([ChosenFile]) throws -> Void) -> Self.Modified
+swift.method Menu.onDropped(files:gate:_:): @MainActor func onDropped(files types: [FileType], gate: Gate, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method Menu.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
+swift.method Menu.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Menu.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Menu.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
+swift.method Menu.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method Menu.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method Menu.onKeyPressed(_:_:): @MainActor func onKeyPressed(_ keys: [Key], _ handler: @escaping @MainActor @Sendable (KeyPress) throws -> Void) -> Self.Modified
+swift.method Menu.onKeyPressed(_:gate:_:): @MainActor func onKeyPressed(_ keys: [Key], gate: Gate, _ handler: @escaping ValueEventHandler<KeyPress>) -> Self.Modified
+swift.method Menu.onKeyPressed(_:policy:_:): @MainActor func onKeyPressed(_ keys: [Key], policy: GatePolicy, _ handler: @escaping ValueEventHandler<KeyPress>) -> Self.Modified
+swift.method Menu.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
+swift.method Menu.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Menu.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
+swift.method Menu.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onNavigatedFrom(gate:_:): @MainActor func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onNavigatedTo(gate:_:): @MainActor func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onNavigatingFrom(gate:_:): @MainActor func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
+swift.method Menu.onPanUpdated(touchCount:gate:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method Menu.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
+swift.method Menu.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
+swift.method Menu.onPinchUpdated(gate:_:): @MainActor func onPinchUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method Menu.onPinchUpdated(policy:_:): @MainActor func onPinchUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<PinchUpdate>) -> Self.Modified
+swift.method Menu.onPointerEntered(_:): @MainActor func onPointerEntered(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onPointerEntered(gate:_:): @MainActor func onPointerEntered(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onPointerEntered(policy:_:): @MainActor func onPointerEntered(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onPointerExited(_:): @MainActor func onPointerExited(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onPointerExited(gate:_:): @MainActor func onPointerExited(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onPointerExited(policy:_:): @MainActor func onPointerExited(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onPointerMoved(_:): @MainActor func onPointerMoved(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Menu.onPointerMoved(gate:_:): @MainActor func onPointerMoved(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Menu.onPointerMoved(policy:_:): @MainActor func onPointerMoved(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Menu.onPointerPressed(_:): @MainActor func onPointerPressed(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Menu.onPointerPressed(gate:_:): @MainActor func onPointerPressed(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Menu.onPointerPressed(policy:_:): @MainActor func onPointerPressed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Menu.onPointerReleased(_:): @MainActor func onPointerReleased(_ handler: @escaping @MainActor @Sendable (Point) throws -> Void) -> Self.Modified
+swift.method Menu.onPointerReleased(gate:_:): @MainActor func onPointerReleased(gate: Gate, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Menu.onPointerReleased(policy:_:): @MainActor func onPointerReleased(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Point>) -> Self.Modified
+swift.method Menu.onPressed(_:): @MainActor func onPressed(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onPressed(gate:_:): @MainActor func onPressed(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onPressed(policy:_:): @MainActor func onPressed(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onReleased(_:): @MainActor func onReleased(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onReleased(gate:_:): @MainActor func onReleased(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onReleased(policy:_:): @MainActor func onReleased(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
+swift.method Menu.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method Menu.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method Menu.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
+swift.method Menu.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method Menu.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
+swift.method Menu.onTapped(count:_:): @MainActor func onTapped(count: Int = 1, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
+swift.method Menu.onTapped(count:gate:_:): @MainActor func onTapped(count: Int = 1, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.onTapped(count:policy:_:): @MainActor func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method Menu.opacity(_:): @MainActor func opacity(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.overlays(_:): @MainActor func overlays<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : Views
+swift.method Menu.padding(_:): @MainActor func padding(_ state: Binding<Insets>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
+swift.method Menu.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
+swift.method Menu.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Color>) -> Self.Modified
+swift.method Menu.pageBackground(_:): @MainActor func pageBackground(_ state: Binding<Material>) -> Self.Modified
+swift.method Menu.pageBackground(_:): @MainActor func pageBackground(_ value: Brush) -> Self.Modified
+swift.method Menu.pageBackground(_:): @MainActor func pageBackground(_ value: Color) -> Self.Modified
+swift.method Menu.pageBackground(_:): @MainActor func pageBackground(_ value: Material) -> Self.Modified
+swift.method Menu.pageIcon(_:): @MainActor func pageIcon(_ value: ImageSource) -> Self.Modified
+swift.method Menu.pageTitle(_:): @MainActor func pageTitle(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.pageTitle(_:): @MainActor func pageTitle(_ value: String) -> Self.Modified
+swift.method Menu.pivotX(_:): @MainActor func pivotX(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.pivotY(_:): @MainActor func pivotY(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarButton
+swift.method Menu.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method Menu.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Menu.rotation(_:): @MainActor func rotation(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.rotationX(_:): @MainActor func rotationX(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.rotationY(_:): @MainActor func rotationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.samples(_:_:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, _ cadence: Cadence = .always, _ take: @escaping @MainActor @Sendable (Value) -> Void) -> Self.Modified
+swift.method Menu.samples(_:into:_:): @MainActor func samples<Value>(_ key: KeyPath<SampleKeys<Self>, SampleKey<Value>>, into target: Binding<Value>, _ cadence: Cadence = .always) -> Self.Modified where Value : CarriedValue
+swift.method Menu.scale(_:): @MainActor func scale(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method Menu.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
+swift.method Menu.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Menu.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method Menu.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
+swift.method Menu.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
+swift.method Menu.showsCloseButton(_:): @MainActor func showsCloseButton(_ value: Bool) -> Self.Modified
+swift.method Menu.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Menu
+swift.method Menu.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
+swift.method Menu.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
+swift.method Menu.showsText(_:): @MainActor func showsText(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
+swift.method Menu.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
+swift.method Menu.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
+swift.method Menu.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> Menu
+swift.method Menu.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.textRole(_:): @MainActor func textRole(_ state: Binding<TextRole>) -> Self.Modified in extension where Self : VisualElement
+swift.method Menu.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Menu.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
+swift.method Menu.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
+swift.method Menu.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
+swift.method Menu.transition(_:): @MainActor func transition(_ transition: Transition) -> Self.Modified
+swift.method Menu.transitionID(_:): @MainActor func transitionID(_ id: some Hashable) -> Self.Modified
+swift.method Menu.transitionScope(_:): @MainActor func transitionScope(_ scope: some Hashable) -> Self.Modified
+swift.method Menu.translationX(_:): @MainActor func translationX(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.translationY(_:): @MainActor func translationY(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.verticalAlignment(_:): @MainActor func verticalAlignment(_ state: Binding<Alignment>) -> Self.Modified
+swift.method Menu.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
+swift.method Menu.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method MenuToggle.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method MenuToggle.debugInfo(): @MainActor func debugInfo() -> String
 swift.method MenuToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
@@ -13229,6 +13447,7 @@ swift.property MapLocation.latitude: var latitude: Double
 swift.property MapLocation.longitude: var longitude: Double
 swift.property MapRegion.center: var center: MapLocation
 swift.property MapRegion.radiusMeters: var radiusMeters: Double
+swift.property Menu.body: @MainActor var body: Never { get }
 swift.property ModifiedContent.body: @MainActor var body: Never { get }
 swift.property MotionLayout.body: @MainActor var body: some View { get }
 swift.property MotionRun.resultSoFar: @MainActor var resultSoFar: MotionResult? { get }
@@ -13772,10 +13991,12 @@ swift.type.method ToolbarBuilder.buildBlock(_:): @MainActor static func buildBlo
 swift.type.method ToolbarBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> ToolbarContent
+swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [ToolbarGroup]) -> ToolbarContent
@@ -13787,9 +14008,11 @@ swift.type.method ToolbarGroupBuilder.buildBlock(_:): @MainActor static func bui
 swift.type.method ToolbarGroupBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarGroupContent) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarGroupContent) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> ToolbarGroupContent
+swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> ToolbarGroupContent
+swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent

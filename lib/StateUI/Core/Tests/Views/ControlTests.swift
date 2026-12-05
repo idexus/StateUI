@@ -136,6 +136,12 @@ final class ControlTests: XCTestCase {
                     TextSpan("counter").textColor(.steelBlue)
                 }),
 
+            // A menu on a page is the button opening it: its own members are said here.
+            ControlCase("Menu", source: "Menu.swift",
+                Menu("Sort") { Button("By name") }
+                    .showsMenuArrow(false)
+                    .style(StyleKey<Button>("panelMenu"))),
+
             ControlCase("Button", source: "Button.swift",
                 Button("Increment")
                     .stroke(.gray)

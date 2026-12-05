@@ -730,7 +730,7 @@ func saveCopy() {}
 
 VStack { … }
     .toolbar {
-        Button("Sort").menu {
+        Menu("Sort") {
             Button("A to Z").onClicked { order = "A to Z" }
             Button("Z to A").onClicked { order = "Z to A" }
         }

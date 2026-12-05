@@ -32,6 +32,16 @@ public enum ToolbarBuilder {
         ToolbarContent(groups: expression.flatMap(\.standingAlone))
     }
 
+    /// A menu written as a view: the bar's button opening it. What a bar cannot honor keeps it off, said by name.
+    public static func buildExpression(_ expression: Menu) -> ToolbarContent {
+        ToolbarContent(groups: ToolbarButton(projecting: expression).standingAlone)
+    }
+
+    /// Several menus written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Menu]) -> ToolbarContent {
+        ToolbarContent(groups: expression.flatMap { ToolbarButton(projecting: $0).standingAlone })
+    }
+
     /// An action written as a view: the bar's own for it. What a bar cannot honor keeps it off, said by name.
     public static func buildExpression(_ expression: Button) -> ToolbarContent {
         ToolbarContent(groups: ToolbarButton(projecting: expression).standingAlone)
@@ -110,6 +120,16 @@ public enum ToolbarGroupBuilder {
     /// Several, from something that already produced a list.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent {
         ToolbarGroupContent(items: expression.flatMap(\.held))
+    }
+
+    /// A menu written as a view: the bar's button opening it. What a bar cannot honor keeps it out, said by name.
+    public static func buildExpression(_ expression: Menu) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: ToolbarButton(projecting: expression).held)
+    }
+
+    /// Several menus written as views, from something that already produced a list.
+    public static func buildExpression(_ expression: [Menu]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held })
     }
 
     /// An action written as a view: the bar's own for it. What a bar cannot honor keeps it out, said by name.

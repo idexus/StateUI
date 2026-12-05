@@ -20,8 +20,9 @@ final class SeparatorInMenuTests: XCTestCase {
                 Button("Clear")
             }
         }
-        XCTAssertEqual(menu.node.children.map(\.type), ["MenuItem", "MenuSeparator", "Menu"])
-        XCTAssertEqual(menu.node.children[2].children.map(\.type), ["MenuItem", "MenuSeparator", "MenuItem"])
+        let submenu = Menu.entry(of: menu.node).made
+        XCTAssertEqual(submenu.children.map(\.type), ["MenuItem", "MenuSeparator", "Menu"])
+        XCTAssertEqual(submenu.children[2].children.map(\.type), ["MenuItem", "MenuSeparator", "MenuItem"])
 
         let row = Text("Row").contextMenu {
             Button("Cut")
@@ -51,11 +52,11 @@ final class SeparatorInMenuTests: XCTestCase {
     /// by where it stands.
     func testASeparatorKeepsItsIdAsItsNeighborsComeAndGo() throws {
         let menu = { (more: Bool) -> Node in
-            Menu("Edit") {
+            Menu.entry(of: Menu("Edit") {
                 if more { Button("Undo") }
                 Separator().id("line")
                 Button("Cut")
-            }.node
+            }.node).made
         }
         let differ = Differ()
         let line = { (node: RenderedNode) in node.children.first { $0.type == .menuSeparator }?.id }
@@ -80,7 +81,7 @@ final class SeparatorInMenuTests: XCTestCase {
         ]
         for separator in written {
             XCTAssertFalse(separator.node.saysOnlyWhoItIs)
-            let line = try XCTUnwrap(Menu("File") { separator }.node.children.first)
+            let line = try XCTUnwrap(Menu.entry(of: Menu("File") { separator }.node).made.children.first)
 
             XCTAssertEqual(line.type, .menuSeparator)
             XCTAssertEqual(line.id, "line", "who it is, kept")

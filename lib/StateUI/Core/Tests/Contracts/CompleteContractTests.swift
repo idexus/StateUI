@@ -234,6 +234,8 @@ final class CompleteContractTests: XCTestCase {
         "SplitWorkspacePlaces.swift": ["Button"],
         // A view's words, carried onto what a menu or a bar makes of it.
         "Projection.swift": ["TextElement"],
+        // A menu on a page is the button opening it.
+        "Menu.swift": ["Button"],
     ]
 
     /// The contracts a source names by its protocols and extensions -

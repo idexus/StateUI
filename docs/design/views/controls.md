@@ -227,9 +227,10 @@ menu opens (`ResolvedButtonMenuOpening`) follows from the menu, the click and th
 asked (`ButtonMenuOpening`):
 
 - no menu: a button;
-- a menu and no `.onClicked`: the click opens the menu, and an arrow pointing
-  down says so unless `.showsMenuArrow(false)` takes it away - never an arrow
-  up and down, which says a choice of values, as a picker's;
+- a menu and no `.onClicked` - what a `Menu` in content is: the click opens the
+  menu, and an arrow pointing down says so unless `.showsMenuArrow(false)` takes
+  it away - never an arrow up and down, which says a choice of values, as a
+  picker's;
 - a click of its own, or `.split`: a split button, its click its own action,
   its arrow a part of its own opening the menu;
 - `.longPress`: the click its own action, the menu opened by a long press of

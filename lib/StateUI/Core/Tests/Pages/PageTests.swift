@@ -605,7 +605,7 @@ final class PageTests: XCTestCase {
     func testEveryPropertyAPagesItemsDeclareIsCarried() throws {
         let sent = Self.keys(in: Self.arrived(EveryPropertyPage()))
 
-        for source in ["ToolbarButton.swift", "Menu.swift", "MenuItem.swift", "ItemElement.swift"] {
+        for source in ["ToolbarButton.swift", "MenuItem.swift", "ItemElement.swift"] {
             let declared = try SourceTree.propertyKeys(in: source)
 
             XCTAssertFalse(declared.isEmpty, "the scan found nothing \(source) writes")

@@ -2,11 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// What a button and a toolbar button share: a menu, opened as its opening
-/// says, and the arrow saying a click opens it.
-///
-///     Button("Share").menu {
-///         Button("Mail").onClicked { mail() }
-///     }
+/// says, and the arrow saying a click opens it. A button whose click only opens
+/// a menu is a `Menu`.
 ///
 ///     Button("New")
 ///         .onClicked { newNote() }
@@ -25,16 +22,11 @@ extension ButtonMenuElement {
 
 extension ButtonMenuElement where Self: Element, Modified == Self {
     /// A menu the button opens, holding what a menu holds - `Button`,
-    /// `Toggle`, `MenuToggle`, `Menu`, `Separator` - as `opening` says. With no
-    /// `.onClicked` a click opens it, an arrow pointing down saying so; with
-    /// one the button splits: its click is its own action, and its menu opens
+    /// `Toggle`, `MenuToggle`, `Menu`, `Separator` - as `opening` says. A
+    /// button whose click only opens a menu is a `Menu`; one with an
+    /// `.onClicked` splits: its click is its own action, and its menu opens
     /// from an arrow of its own. `.longPress` keeps the click the button's own
     /// and opens the menu on a long press, with no arrow.
-    ///
-    ///     Button("Share").menu {
-    ///         Button("Mail").onClicked { mail() }
-    ///         Button("Message").onClicked { message() }
-    ///     }
     ///
     ///     Button("Save")
     ///         .onClicked { save() }

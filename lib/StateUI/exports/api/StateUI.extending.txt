@@ -542,7 +542,25 @@ swift.conformance Material: StateUI.LaneValue
 swift.conformance MemberValue: StateUI.HostRepresentable
 swift.conformance MemberValue: Swift.Equatable
 swift.conformance MemberValue: Swift.Sendable
+swift.conformance Menu: StateUI.AutomationElement
+swift.conformance Menu: StateUI.BorderElement
 swift.conformance Menu: StateUI.Element
+swift.conformance Menu: StateUI.ElementView
+swift.conformance Menu: StateUI.FocusElement
+swift.conformance Menu: StateUI.FontElement
+swift.conformance Menu: StateUI.KeyboardElement
+swift.conformance Menu: StateUI.LetterSpacingElement
+swift.conformance Menu: StateUI.LineBreakElement
+swift.conformance Menu: StateUI.ModifiableElement
+swift.conformance Menu: StateUI.PaddingElement
+swift.conformance Menu: StateUI.PressElement
+swift.conformance Menu: StateUI.PropertyContainer
+swift.conformance Menu: StateUI.TextAndIconElement
+swift.conformance Menu: StateUI.TextColorElement
+swift.conformance Menu: StateUI.TextualElement
+swift.conformance Menu: StateUI.ViewProperties
+swift.conformance Menu: StateUI.VisualElement
+swift.conformance Menu: StateUI.VisualElementProperties
 swift.conformance MenuBarContract: StateUI.Contract
 swift.conformance MenuBarContract: StateUI.ElementContract
 swift.conformance MenuContract: StateUI.Contract
@@ -1936,6 +1954,17 @@ swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ pr
 swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
 swift.method Map.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
 swift.method Map.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
+swift.method Menu.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self
+swift.method Menu.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Menu.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Menu.onEvent(_:policy:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
+swift.method Menu.onHostEvent(_:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Menu.onHostEvent(_:gate:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Menu.onHostEvent(_:policy:_:): @MainActor func onHostEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : ApplicationTier, repeat each Value : HostRepresentable
+swift.method Menu.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : ChannelValue, Value : HostRepresentable
+swift.method Menu.setValue(_:on:as:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, on state: Binding<Value>, as passage: StatePassage<Value>) -> Self.Modified where Owner : WornContract, Value : HostRepresentable, Value : LaneValue
+swift.method Menu.setValue(_:on:as:): @MainActor func setValue<Owner>(_ property: ElementProperty<Owner, String>, on state: Binding<String>, as passage: StatePassage<String>) -> Self.Modified where Owner : WornContract
+swift.method Menu.setValue(_:whenDescribed:): @MainActor func setValue<Owner, Value>(_ property: ElementProperty<Owner, Value>, whenDescribed value: @escaping @MainActor @Sendable () -> Value) -> Self where Owner : WornContract, Value : HostRepresentable
 swift.method MenuToggle.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method ModifiableElement.onEvent(_:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method ModifiableElement.onEvent(_:gate:_:): @MainActor func onEvent<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, gate: Gate, _ handler: @escaping ValueEventHandler<repeat each Value>) -> Self.Modified where Owner : WornContract, repeat each Value : HostRepresentable
@@ -2478,6 +2507,7 @@ swift.property MemberValue.string: var string: String? { get }
 swift.property MemberValue.strings: var strings: [String]? { get }
 swift.property MemberValue.values: var values: [MemberValue]? { get }
 swift.property Menu.node: @MainActor var node: Node
+swift.property Menu.nodes: @MainActor var nodes: [Node] { get }
 swift.property MenuToggle.node: @MainActor var node: Node
 swift.property ModifiedContent.node: @MainActor var node: Node
 swift.property ModifiedContent.nodes: @MainActor var nodes: [Node] { get }

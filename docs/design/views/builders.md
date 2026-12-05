@@ -280,6 +280,28 @@ it shows: with neither it stands on no bar, which is said.
 `ToolbarButton`, which no stack takes; an `id`, a `role` - an `ActionRole`
 there - and a style key of `ToolbarButton` are said on it as before it.
 
+## A menu in another menu or on a bar
+
+A `Menu` is the button opening it: its node is the very patch a button holding
+a menu and no action of its own gives, so in a page's content - whichever way
+content reaches it, a list, a choice, an erased view, a view's body - the
+hosts are handed nothing new (`MenuAsAViewTests`). Its members are a page's
+button's but for what would give it a click: no `.onClicked`, no `.menu` of
+its own, no role. Its style is a button's, since that is what stands on the
+page: `Style<Button>()` dresses it and its key is a `StyleKey<Button>`; there
+is no `Style<Menu>`.
+
+In another menu, on the menu bar, in a context menu or in a button's menu,
+the button is projected onto a menu one level down (`Menu.entry(of:)`): its
+words, who it is - a menu joining the platform's by that - being enabled as a
+value, and the entries its menu holds. What a submenu does not show - a
+picture, being enabled from a state, a look - is left out by name, and a
+handler or a handle keeps it out. Every spelling of a menu in use hands the
+hosts the patch it handed them before a menu was a view (`MenuShapesTests`,
+recorded from that tree). On a bar a menu is the bar's button opening it,
+made by a button's own conversion (`Button.barItem(of:)`); `placement` and
+`hidesWithSidebar` give a `ToolbarButton`.
+
 ## A toggle in a menu or on a bar
 
 A `Toggle` written in a menu's builder is the menu's entry for the setting, a

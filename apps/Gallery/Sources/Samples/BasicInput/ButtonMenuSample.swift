@@ -22,12 +22,13 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                 .fontSize(14)
 
             HStack {
-                Button("Share").style(look).menu {
+                Menu("Share") {
                     Button("Mail").onClicked { last = "Share by mail" }
                     Button("Message").onClicked { last = "Share by message" }
                     Separator()
                     Button("Copy link").onClicked { last = "Link copied" }
                 }
+                .style(look)
 
                 Button("Save")
                     .style(look)
@@ -48,15 +49,13 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
             .spacing(12)
 
             HStack {
-                Button("More")
-                    .icon(.platform(.more))
-                    .showsText(false)
-                    .style(look)
-                    .menu {
-                        Button("Rename").onClicked { last = "Renamed" }
-                        Button("Delete").onClicked { last = "Deleted" }
-                    }
-                    .showsMenuArrow(showsArrow)
+                Menu("More", icon: .platform(.more)) {
+                    Button("Rename").onClicked { last = "Renamed" }
+                    Button("Delete").onClicked { last = "Deleted" }
+                }
+                .showsText(false)
+                .style(look)
+                .showsMenuArrow(showsArrow)
 
                 Toggle($showsArrow).kind(.switch)
                     .accessibilityLabel("Arrow")

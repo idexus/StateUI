@@ -83,7 +83,7 @@ final class MenuIdentityTests: XCTestCase {
 
     func testReplacingANamedMenuWithAnotherTypeClearsItsSemanticKey() throws {
         let differ = Differ()
-        let first = differ.reconcile(nil, with: Menu("Menu") {}.id("same").node)
+        let first = differ.reconcile(nil, with: Menu.entry(of: Menu("Menu") {}.id("same").node).made)
         let runtime = HostRuntime.still()
         runtime.tree.apply(first.patch, complete: true)
         let menu = try XCTUnwrap(runtime.tree.root)
@@ -99,7 +99,7 @@ final class MenuIdentityTests: XCTestCase {
 
     private func menus(outer: [Menu], inner: [Menu], _ check: ([MenuEntry]) throws -> Void) throws {
         func bar(_ menus: [Menu]) -> Node {
-            Node(contract: MenuBarContract.self, children: menus.map(\.node))
+            Node(contract: MenuBarContract.self, children: menus.map { Menu.entry(of: $0.node).made })
         }
         let page = Node(contract: PageContract.self, id: "page", children: [Text("Page").node, bar(inner)])
         let stack = Node(contract: NavigationStackContract.self, id: "stack", children: [page, bar(outer)])

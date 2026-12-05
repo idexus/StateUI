@@ -14,10 +14,8 @@ struct SplitGroupPicker: View {
             let id = group.id
             return Button(group.active ? "✓ " + group.title : group.title).onClicked { perform(.activate(id)) }
         }
-        return Button(LibraryWords.inSystemLanguage.workspace.groups)
-            .icon(.platform(.menu))
+        return Menu(LibraryWords.inSystemLanguage.workspace.groups, icon: .platform(.menu)) { items }
             .showsText(false)
             .style(.panelPicker)
-            .menu { items }
     }
 }

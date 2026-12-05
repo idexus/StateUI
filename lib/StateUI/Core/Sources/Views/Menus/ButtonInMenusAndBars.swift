@@ -68,7 +68,13 @@ extension Button {
     /// Design: docs/design/views/builders.md#a-button-on-a-bar
     @MainActor
     static func barItem(_ button: Button) -> Projection {
-        let made = entry(of: button.node, on: Node(contract: ToolbarButtonContract.self))
+        barItem(of: button.node)
+    }
+
+    /// What a button's node - a button's own, or a menu's opening it - is on a bar, said as `barItem(_:)` says.
+    @MainActor
+    static func barItem(of button: Node) -> Projection {
+        let made = entry(of: button, on: Node(contract: ToolbarButtonContract.self))
         if made.wordless {
             complain(wordlessOnABar)
         } else if !made.refusing.isEmpty {

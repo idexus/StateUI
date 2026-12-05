@@ -17,7 +17,7 @@ BottomViewSample.swift cc51a2a4868757c6
 BoundPropertiesSample.swift 6eb5b40431e32496
 BrushSample.swift 05bfa1025c390d89
 BuilderSample.swift 9fbdcb1457a4fc85
-ButtonMenuSample.swift f6b5603db40d690b
+ButtonMenuSample.swift d003c456e97d37c8
 ButtonRoleSample.swift 39cc1c659f6c2260
 ButtonSample.swift 336cbcf6e0a545c7
 CanvasSample.swift b31634f0ee2057b2
@@ -148,7 +148,7 @@ TickerSample.swift ecca16670e47a404
 TimePickerSample.swift d379ec1a41803822
 ToggleSample.swift 99d41915b830ce84
 ToolbarLayersSample.swift a23846bd87493d94
-ToolbarSample.swift 7fead8d5c2a6d17d
+ToolbarSample.swift 0e78820ec6032288
 TooltipSample.swift 302fa5aee36945dd
 TouchThroughSample.swift 2f49a42898ac5f63
 TransformSample.swift 42f89ce8b8c4c513

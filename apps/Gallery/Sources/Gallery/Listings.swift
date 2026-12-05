@@ -1776,12 +1776,13 @@ enum Listings {
                 Text("Try each menu: Share's on a click, Save's on its arrow, Open's on a long press.")
 
                 HStack {
-                    Button("Share").style(look).menu {
+                    Menu("Share") {
                         Button("Mail").onClicked { last = "Share by mail" }
                         Button("Message").onClicked { last = "Share by message" }
                         Separator()
                         Button("Copy link").onClicked { last = "Link copied" }
                     }
+                    .style(look)
 
                     Button("Save")
                         .style(look)
@@ -1801,15 +1802,13 @@ enum Listings {
                 }
 
                 HStack {
-                    Button("More")
-                        .icon(.platform(.more))
-                        .showsText(false)
-                        .style(look)
-                        .menu {
-                            Button("Rename").onClicked { last = "Renamed" }
-                            Button("Delete").onClicked { last = "Deleted" }
-                        }
-                        .showsMenuArrow(showsArrow)
+                    Menu("More", icon: .platform(.more)) {
+                        Button("Rename").onClicked { last = "Renamed" }
+                        Button("Delete").onClicked { last = "Deleted" }
+                    }
+                    .showsText(false)
+                    .style(look)
+                    .showsMenuArrow(showsArrow)
 
                     Toggle($showsArrow).kind(.switch)
                         .verticalAlignment(.center)
@@ -14779,24 +14778,23 @@ enum Listings {
                         footSave
 
                         // In the bar's overflow, its menu a submenu there.
-                        Button("Export")
-                            .id("foot.export")
-                            .placement(at: .overflow)
-                            .menu {
-                                Button("As text")
-                                    .id("foot.export.text")
-                                    .onClicked {
-                                        added += 1
-                                        recent.append("export\(added).txt")
-                                    }
+                        Menu("Export") {
+                            Button("As text")
+                                .id("foot.export.text")
+                                .onClicked {
+                                    added += 1
+                                    recent.append("export\(added).txt")
+                                }
 
-                                Button("As PDF")
-                                    .id("foot.export.pdf")
-                                    .onClicked {
-                                        added += 1
-                                        recent.append("export\(added).pdf")
-                                    }
-                            }
+                            Button("As PDF")
+                                .id("foot.export.pdf")
+                                .onClicked {
+                                    added += 1
+                                    recent.append("export\(added).pdf")
+                                }
+                        }
+                        .id("foot.export")
+                        .placement(at: .overflow)
                     }
                 }
                 // The desktop File menu, declared the same way: Save, a line, and
@@ -14845,14 +14843,13 @@ enum Listings {
         }
 
         /// Sort: a menu its click opens, an arrow saying so.
-        private var sort: Button {
-            Button("Sort")
-                .id("sort")
-                .showsMenuArrow(sortArrow)
-                .menu {
-                    Button("A to Z").id("sort.up").onClicked { recent.sort() }
-                    Button("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
-                }
+        private var sort: Menu {
+            Menu("Sort") {
+                Button("A to Z").id("sort.up").onClicked { recent.sort() }
+                Button("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
+            }
+            .id("sort")
+            .showsMenuArrow(sortArrow)
         }
 
         /// The foot's Save: its click its own, its menu apart, a submenu in it.

@@ -45,7 +45,7 @@ public enum MenuBuilder {
 
     /// Menus opening one level down, from something that already produced a list.
     public static func buildExpression(_ expression: [Menu]) -> MenuEntries {
-        MenuEntries(expression.map(\.node))
+        MenuEntries(expression.map(Menu.submenu).filter { !$0.refused }.map(\.made))
     }
 
     /// A setting written as a view: the menu's entry for it, standing checked or not. What a menu cannot honor
@@ -62,7 +62,8 @@ public enum MenuBuilder {
 
     /// A menu opening one level down.
     public static func buildExpression(_ expression: Menu) -> MenuEntries {
-        MenuEntries([expression.node])
+        let submenu = Menu.submenu(expression)
+        return MenuEntries(submenu.refused ? [] : [submenu.made])
     }
 
     /// A line between entries: the menu's own, which keeps the separator's `.id()` and nothing else written on

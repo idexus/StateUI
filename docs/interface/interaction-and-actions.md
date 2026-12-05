@@ -993,7 +993,7 @@ struct Document: View {
 
     var body: some View {
         HStack {
-            Button("Share").menu {
+            Menu("Share") {
                 Button("Mail").onClicked { last = "mail" }
                 Button("Message").onClicked { last = "message" }
             }
@@ -1008,9 +1008,9 @@ struct Document: View {
 }
 ```
 
-- With no `.onClicked`, a click opens the menu, and an arrow pointing down
-  after the words says so. `.showsMenuArrow(false)` takes the arrow away - an
-  icon alone opening a menu.
+- A `Menu` in content is the button opening it: a click opens the menu, and an
+  arrow pointing down after the words says so. `.showsMenuArrow(false)` takes
+  the arrow away - a picture alone opening a menu, `Menu("More", icon: …)`.
 - With one, the button splits: its click is its own action, and an arrow of
   its own beside it opens the menu. `.menu(.split) { }` splits a button with
   no action too.

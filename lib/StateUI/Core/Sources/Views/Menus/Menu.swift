@@ -18,10 +18,17 @@
 ///         .joins(.file)
 ///     }
 ///
-/// Not a view: a menu stands on the menu bar a view declares with `.menuBar`,
-/// in a view's `.contextMenu`, or inside another menu.
-public struct Menu: Element {
-    /// The node this menu describes.
+/// In a page's content and on its bar a menu is the button opening it - the platform's own, its click opening the
+/// menu, an arrow saying so; on the menu bar, in a view's `.contextMenu` or inside another menu, it is the menu one
+/// level down. A button with an action of its own and a menu beside it is a `Button` given a `.menu`.
+///
+///     Menu("Sort") {
+///         Button("By name").onClicked { sort(.name) }
+///         Button("By date").onClicked { sort(.date) }
+///     }
+public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
+    TextAndIconElement, FocusElement, PressElement, LineBreakElement {
+    /// The node this menu describes: the button opening it, holding the menu.
     public var node: Node
 
     /// A menu captioned `text`, holding whatever the closure lists.
@@ -33,8 +40,13 @@ public struct Menu: Element {
     ///   row that opens it inside another menu.
     /// - Parameter items: the entries, in the order they are written.
     public init(_ text: String, @MenuBuilder items: () -> MenuEntries) {
-        node = Node(contract: MenuContract.self, children: items().nodes)
-        node.write(TextElementContract.text, text)
+        node = Button(text).menu(.automatic, items).node
+    }
+
+    /// A menu captioned `text` with a picture, `icon`, holding whatever the closure lists: the button opening it in
+    /// content and on a bar shows the picture beside its words.
+    public init(_ text: String, icon: ImageSource, @MenuBuilder items: () -> MenuEntries) {
+        node = Button(text).icon(icon).menu(.automatic, items).node
     }
 
     /// Who this menu is among the others, so it stays matched to itself when
@@ -63,11 +75,18 @@ public struct Menu: Element {
         return copy
     }
 
-    /// Whether the menu opens at all.
-    public func isEnabled(_ value: Bool) -> Self {
-        var copy = self
-        copy.node.write(EnabledElementContract.isEnabled, value)
-        return copy
+    /// Whether the button opening the menu in content or on a bar shows the arrow saying its click opens a menu.
+    public func showsMenuArrow(_ value: Bool) -> Self {
+        setValue(ButtonMenuElementContract.showsMenuArrow, value)
+    }
+
+    /// The keyed style it wears: a menu on a page is the button opening it, so it wears a button's style, by a key of
+    /// `Button`; nil wears the style every button wears.
+    ///
+    ///     Menu("…") { … }.style(.panelMenu)
+    public func style(_ key: StyleKey<Button>?) -> Self {
+        guard let key else { return modified { $0.properties[StyledElementContract.style.token] = nil } }
+        return setValue(StyledElementContract.style, Name(key.name))
     }
 }
 

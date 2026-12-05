@@ -1,0 +1,79 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+extension Menu {
+    /// What a menu is one level down in another menu or on the menu bar, made from `button`, the button opening it:
+    /// a `MenuContract` node of its words, who it is, being enabled, and the entries its menu holds; the rest is left
+    /// out, and what a menu cannot honor - a handler, a handle - keeps it out; each by name, which its caller says.
+    /// Design: docs/design/views/builders.md#a-menu-in-another-menu-or-on-a-bar
+    @MainActor
+    static func entry(of button: Node) -> Projection {
+        var made = button.projected(onto: Node(contract: MenuContract.self), by: ProjectionRules(
+            own: [TextElementContract.text.token], carried: ProjectionRules.worn(by: MenuContract.self),
+            passedChildren: [ButtonMenuContract.nodeType]))
+        made.wordless = made.carry(TextElementContract.text.token, of: button) != .carried
+        made.made.children = button.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []
+        made.leftOut = Array(Set(made.leftOut)).sorted()
+        made.refusing = Array(Set(made.refusing)).sorted()
+        return made
+    }
+
+    /// What `menu`, written in another menu or on the menu bar, is there - said where something written on it was left
+    /// out or keeps it out.
+    @MainActor
+    static func submenu(_ menu: Menu) -> Projection {
+        let made = entry(of: menu.node)
+        if made.wordless {
+            complain(wordlessInAMenu)
+        } else if !made.refusing.isEmpty {
+            complain(refusedInAMenu(made.refusing))
+        } else if !made.leftOut.isEmpty {
+            complain(leftOutOfAMenu(made.leftOut))
+        }
+        return made
+    }
+
+    /// What is said of a menu in another menu written with what a menu does not show: `names`, left out.
+    static func leftOutOfAMenu(_ names: [String]) -> String {
+        "A Menu inside a menu is its words and its entries: \(names.joined(separator: ", ")) written on it "
+            + "\(names.count == 1 ? "was" : "were") left out"
+    }
+
+    /// What is said of a menu in another menu with no words a menu can show, which keeps it out.
+    static let wordlessInAMenu = "A Menu inside a menu is its words: with none - or words from a state a menu cannot "
+        + "read as it is described - it stands in no menu"
+
+    /// What is said of a menu in another menu written with what no menu honors: `names`, which keep it out.
+    static func refusedInAMenu(_ names: [String]) -> String {
+        "A Menu inside a menu opens its entries there: written with \(names.joined(separator: ", ")), it stands in no "
+            + "menu"
+    }
+}
+
+extension Menu {
+    /// Where it stands on a bar, each part only where said: the pane of its sidebar view, the edge of the bar or its
+    /// overflow - where it is a submenu under its words - and its order among the others, lower earlier.
+    public func placement(
+        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
+    ) -> ToolbarButton {
+        ToolbarButton(projecting: self).placement(pane, at: position, order: order)
+    }
+
+    /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
+    /// while the sidebar is not shown.
+    public func hidesWithSidebar(_ value: Bool) -> ToolbarButton {
+        ToolbarButton(projecting: self).hidesWithSidebar(value)
+    }
+}
+
+extension ToolbarButton {
+    /// The button a `Menu` written on a bar is: its words, its picture, who it is, the look a bar's item wears and its
+    /// menu, which its click opens.
+    @MainActor
+    init(projecting menu: Menu) {
+        let item = Button.barItem(of: menu.node)
+        self.init()
+        node = item.made
+        refused = item.refused
+    }
+}

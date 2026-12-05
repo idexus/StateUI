@@ -16,12 +16,11 @@ struct SplitTabPicker: View {
             return Button(tab.selected ? "✓ " + tab.title : tab.title).onClicked { perform(.select(id)) }
         }
         let shown = tabs.first { $0.selected }?.title ?? ""
-        let button = Button(shown)
+        let menu = icon.map { Menu(shown, icon: $0) { items } } ?? Menu(shown) { items }
         // The hand carries the tab it shows, as it carries a tab.
-        return (icon.map { button.icon($0) } ?? button)
+        return menu
             .style(.panelTabPicker)
             .accessibilityLabel(LibraryWords.inSystemLanguage.workspace.tabs + ": " + shown)
             .onPanUpdated { _ in }
-            .menu { items }
     }
 }

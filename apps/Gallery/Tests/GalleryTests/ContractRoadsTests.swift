@@ -240,6 +240,22 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = VStack { Toggle("Ruler", isOn: true).placement(at: .end) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Toggle("Ruler", isOn: true).placement(at: .end) }"#),
         Road(
+            name: "a menu's button given an action of its own",
+            closed: #"_ = Menu("Sort") { Button("By name") }.onClicked {}"#,
+            open: #"_ = Button("Sort").onClicked {}.menu { Button("By name") }"#),
+        Road(
+            name: "a menu given a menu of its own",
+            closed: #"_ = Menu("Sort") { Button("By name") }.menu { Button("By date") }"#,
+            open: #"_ = Menu("Sort") { Button("By name"); Button("By date") }"#),
+        Road(
+            name: "a menu given a button's role",
+            closed: #"_ = Menu("Sort") { Button("By name") }.role(.destructive)"#,
+            open: #"_ = Menu("Sort") { Button("Delete").role(.destructive) }"#),
+        Road(
+            name: "a style written for a menu as a control of its own",
+            closed: #"_ = Style<Menu>()"#,
+            open: #"_ = Style<Button>()"#),
+        Road(
             name: "a text's runs given beside its initializer",
             closed: #"_ = Text().spans { TextSpan("let ").textColor(.purple); TextSpan("x") }"#,
             open: #"_ = Text { TextSpan("let ").textColor(.purple); TextSpan("x") }"#),

@@ -32,21 +32,19 @@ struct SplitGroupMenu: View {
             }
         }
         let tabTargets = items(tabMoves), panelTargets = items(panelMoves)
-        return Button(words.panelMenu)
-            .icon(.platform(.more))
-            .showsText(false)
-            .style(.panelMenu)
-            .showsMenuArrow(false)
-            .menu {
-                if !shown.isEmpty {
-                    shown
-                    Separator()
-                }
-                mirrored
-                acts
-                if let tabTargets { Menu(words.moveTabTo) { tabTargets } }
-                if let panelTargets { Menu(words.movePanelTo) { panelTargets } }
+        return Menu(words.panelMenu, icon: .platform(.more)) {
+            if !shown.isEmpty {
+                shown
+                Separator()
             }
+            mirrored
+            acts
+            if let tabTargets { Menu(words.moveTabTo) { tabTargets } }
+            if let panelTargets { Menu(words.movePanelTo) { panelTargets } }
+        }
+        .showsText(false)
+        .style(.panelMenu)
+        .showsMenuArrow(false)
     }
 }
 
