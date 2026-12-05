@@ -123,6 +123,19 @@ final class ButtonInAMenuTests: XCTestCase {
         XCTAssertEqual(again.subtree.first { $0.id == .named("save") }?.properties[isEnabled], .bool(false))
     }
 
+    /// The later of two ways to say whether a command is enabled wins, a value or a state, in either order.
+    func testTheLaterWayOfBeingEnabledWins() throws {
+        let enabled = State(wrappedValue: true)
+        let isEnabled = EnabledElementContract.isEnabled.token
+        func entry(_ button: Button) throws -> HostPatch {
+            try XCTUnwrap(try menu { MenuBuilder.buildExpression(button) }.children.first)
+        }
+        XCTAssertEqual(try entry(Button("Save").isEnabled(enabled.projectedValue).isEnabled(false)).properties[isEnabled],
+                       .bool(false), "the value said later")
+        XCTAssertEqual(try entry(Button("Save").isEnabled(false).isEnabled(enabled.projectedValue)).properties[isEnabled],
+                       .bool(true), "the state said later")
+    }
+
     /// A command with no words - none written, or words from a state a menu cannot read - stands in no menu.
     func testACommandWithNoWordsStandsInNoMenu() throws {
         XCTAssertTrue(Button.entry(of: Button().icon("save.png").node, on: Node(contract: MenuItemContract.self)).wordless)
@@ -144,18 +157,20 @@ final class ButtonInAMenuTests: XCTestCase {
     }
 
     /// A panel's tool stands in its group's `…` as a button written in a menu does: its words from a state, its
-    /// being enabled by one and its click; its look is left out with nothing said, and a tool with no words stays
-    /// out.
+    /// being enabled by one and its click; its look is left out with nothing said, what names the tool - its id,
+    /// its shortcut, its name for automation - stays the tool's alone, and a tool with no words stays out.
     func testAToolInItsGroupsMenuIsTheButtonsCommand() throws {
         let title = State(wrappedValue: "Pin")
         let enabled = State(wrappedValue: false)
         var clicks = 0
         let tool = Button(title.projectedValue).isEnabled(enabled.projectedValue).showsText(false).style(.panelMenu)
-            .onClicked { clicks += 1 }.id("pin")
+            .keyboardShortcut("p").accessibilityIdentifier("pin").onClicked { clicks += 1 }.id("pin")
         let renders = Renders()
         let mirrored = try XCTUnwrap(MenuItem(mirroring: tool.node))
         let entry = try XCTUnwrap(try menu(renders) { MenuBuilder.buildExpression(mirrored) }.children.first)
         XCTAssertNotEqual(entry.id, .named("pin"), "the id stays the tool's")
+        XCTAssertNil(entry.properties[ShortcutElementContract.keyboardShortcut.token], "and its shortcut")
+        XCTAssertNil(entry.properties[AutomationElementContract.accessibilityIdentifier.token], "and its name")
         XCTAssertEqual(entry.properties[TextElementContract.text.token], .string("Pin"))
         XCTAssertEqual(entry.properties[EnabledElementContract.isEnabled.token], .bool(false))
         XCTAssertTrue(renders.fire(entry.events?[ClickElementContract.clicked.token] ?? -1))

@@ -27,7 +27,7 @@ enum ItemElementCases {
                 chosenByItsShortcut(element),
                 givesWayToTyping(element),
             ]
-        } + following.map(outOfReachByItsState)
+        } + following.flatMap(outOfReachByItsState)
     }
 
     /// The items an author enables from a state: a menu's command and setting, a bar's setting.
@@ -94,34 +94,99 @@ enum ItemElementCases {
     }
 
     /// An item its own state disables - written as an author writes it in its place - stands disabled after the
-    /// item is built and runs nothing, and is in reach again as the state turns.
+    /// item is built and runs nothing, and is in reach again as the state turns: a bar's item, and a menu's entry in
+    /// a view's menu, a button's menu and the page's menu each.
     @MainActor
-    static func outOfReachByItsState(_ element: String) -> ConformanceCase {
-        ConformanceCase("\(element).anItemItsStateDisablesIsOutOfReach", proves: [
+    static func outOfReachByItsState(_ element: String) -> [ConformanceCase] {
+        guard element.hasPrefix("Menu") else {
+            return [following(element, "", needs: []) { s in
+                try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == true ? "Item" : "!Item"
+            }]
+        }
+        return MenuPlace.allCases.map { place in following(element, place.name, needs: [place.holder], place.menu) }
+    }
+
+    /// The case `outOfReachByItsState(_:)` makes, in the place `named`, the item read as `read` gives it: its
+    /// caption, "!" before it while it cannot be chosen.
+    @MainActor
+    private static func following(
+        _ element: String, _ named: String, needs holders: [VerdictSubject],
+        _ read: @escaping @MainActor (CaseHarness) throws -> String
+    ) -> ConformanceCase {
+        ConformanceCase("\(element).anItemItsStateDisablesIsOutOfReach\(named)", proves: [
             VerdictSubject(EnabledElementContract.isEnabled, on: element),
-        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), choosing(element)]) { s in
+        ], needs: holders + [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), choosing(element)]) { s in
             let heard = Received<String>()
             let enabled = State(wrappedValue: true)
             s.start {
-                Chosen.following(element, enabled.projectedValue,
+                Chosen.following(element, named, enabled.projectedValue,
                                  beside: Button("Turn").onClicked { enabled.wrappedValue.toggle() }.id("change")) {
                     heard.values.append("item")
                 }
             }
-            try s.settle { try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == true }
+            try s.settle { try read(s) == "Item" }
             try s.perform(.activate, on: s.element("change"))
-            try s.settle { try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == false }
-            s.expect(try s.held(EnabledElementContract.isEnabled, on: s.element("item")), false, "disabled by its state")
+            try s.settle { try read(s) == "!Item" }
+            s.expect(try read(s), "!Item", "disabled by its state")
             try? s.perform(.activate, on: s.element("item"))
             s.turn()
             s.expect(heard.values, [], "out of reach, it ran nothing")
 
             try s.perform(.activate, on: s.element("change"))
-            try s.settle { try s.held(EnabledElementContract.isEnabled, on: s.element("item")) == true }
-            s.expect(try s.held(EnabledElementContract.isEnabled, on: s.element("item")), true, "enabled by it again")
+            try s.settle { try read(s) == "Item" }
+            s.expect(try read(s), "Item", "enabled by it again")
             try s.perform(.activate, on: s.element("item"))
             s.settle { heard.values == ["item"] }
             s.expect(heard.values, ["item"], "in reach, it runs its handler")
+        }
+    }
+}
+
+/// Where a menu's entry stands: a view's menu, a button's menu, the page's menu - its name in a case's, what holds
+/// it, and how the menu holding it is read.
+enum MenuPlace: CaseIterable {
+    case aViewsMenu, aButtonsMenu, thePagesMenu
+
+    var name: String {
+        switch self {
+        case .aViewsMenu: "InAViewsMenu"
+        case .aButtonsMenu: "InAButtonsMenu"
+        case .thePagesMenu: "InThePagesMenu"
+        }
+    }
+
+    var holder: VerdictSubject {
+        switch self {
+        case .aViewsMenu: VerdictSubject(ContextMenuContract.self)
+        case .aButtonsMenu: VerdictSubject(ButtonMenuContract.self)
+        case .thePagesMenu: VerdictSubject(MenuBarContract.self)
+        }
+    }
+
+    /// The menu holding the entries, read as the driver writes one - the page's without its menu's name.
+    @MainActor
+    func menu(_ s: CaseHarness) throws -> String {
+        switch self {
+        case .aViewsMenu: return try s.menu(of: s.element("holder"))
+        case .aButtonsMenu: return try s.buttonMenu(of: s.element("holder"))
+        case .thePagesMenu:
+            let bar = try s.menu(of: s.element(ofType: WindowContract.nodeType))
+            return bar.hasPrefix("File[") && bar.hasSuffix("]") ? String(bar.dropFirst(5).dropLast()) : bar
+        }
+    }
+
+    /// `entries` standing in this place, `beside` them on the page.
+    @MainActor
+    func holding(_ entries: @escaping @MainActor () -> MenuEntries, beside: some View) -> AnyView {
+        switch self {
+        case .aViewsMenu:
+            return AnyView(VStack { Beside([Text("Page"), beside]); Text("Row").contextMenu(entries).id("holder") })
+        case .aButtonsMenu:
+            return MenuButtons.standing(ButtonContract.nodeType.name, "Holder", entries: entries, beside: [beside])
+        case .thePagesMenu:
+            return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { Beside([Text("Page"), beside]) }.menuBar { Menu("File", items: entries) }
+            } destination: { _ in Text("Note") })
         }
     }
 }
@@ -326,29 +391,26 @@ enum Chosen {
     }
 
     /// A page with an item of `element`'s kind enabled by `enabled`, found by the id "item" and heard by `heard`,
-    /// written as an author writes it there - a `Button` or a `Toggle` - `beside` it.
+    /// written as an author writes it there - a `Button` or a `Toggle` - in the menu place `named` or on a bar,
+    /// `beside` it.
     static func following(
-        _ element: String, _ enabled: Binding<Bool>, beside: some View, _ heard: @escaping @MainActor () -> Void
+        _ element: String, _ named: String, _ enabled: Binding<Bool>, beside: some View,
+        _ heard: @escaping @MainActor () -> Void
     ) -> AnyView {
-        switch element {
-        case "MenuToggle":
-            return AnyView(VStack {
-                Beside([Text("Page"), beside])
-                Text("Row").contextMenu {
-                    Toggle("Item", isOn: false).isEnabled(enabled).onToggled { _ in heard() }.id("item")
-                }.id("row")
-            })
-        case "ToolbarToggle":
+        guard let place = MenuPlace.allCases.first(where: { $0.name == named }) else {
             return AnyView(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { Beside([Text("Page"), beside]) }.toolbar {
                     Toggle("Item", isOn: false).isEnabled(enabled).onToggled { _ in heard() }.id("item")
                 }
             } destination: { _ in Text("Pushed") })
-        default:
-            return AnyView(VStack {
-                Beside([Text("Page"), beside])
-                Text("Row").contextMenu { Button("Item").isEnabled(enabled).onClicked { heard() }.id("item") }.id("row")
-            })
         }
+        if element == "MenuToggle" {
+            return place.holding({
+                MenuBuilder.buildExpression(Toggle("Item", isOn: false).isEnabled(enabled).onToggled { _ in heard() }.id("item"))
+            }, beside: beside)
+        }
+        return place.holding({
+            MenuBuilder.buildExpression(Button("Item").isEnabled(enabled).onClicked { heard() }.id("item"))
+        }, beside: beside)
     }
 }

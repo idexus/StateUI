@@ -21,20 +21,3 @@
         modified { $0.identify(value) }
     }
 }
-
-extension MenuItem {
-    /// The entry standing for a button elsewhere - a panel's tool in its group's `…`: the button as a menu's
-    /// command, what a menu cannot honor dropped with nothing said; nil for a button not shown or with no words, and
-    /// for any other view.
-    /// Design: docs/design/views/builders.md#a-button-in-a-menu
-    @MainActor
-    init?(mirroring button: Node) {
-        guard button.type == ButtonContract.nodeType else { return nil }
-        let fresh = Node(contract: MenuItemContract.self)
-        let made = Button.entry(of: button, on: fresh)
-        guard !made.hidden, !made.wordless else { return nil }
-        node = made.made
-        // The id stays the tool's, where it stands; the entry is who it is by its place in the menu.
-        node.identity = fresh.identity
-    }
-}

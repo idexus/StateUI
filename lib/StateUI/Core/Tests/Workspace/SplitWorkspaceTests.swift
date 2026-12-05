@@ -255,7 +255,8 @@ final class SplitWorkspaceTests: XCTestCase {
     func testADisabledToolIsDisabledInThePanelsMenuToo() throws {
         let state = State(F.studio())
         let enabled = State(wrappedValue: false)
-        let patch = Renders().render(ZStack {
+        let renders = Renders()
+        let patch = renders.render(ZStack {
             SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
                 .panelToolbar { _ in
                     Button("Save").id("save").isEnabled(false)
@@ -273,6 +274,12 @@ final class SplitWorkspaceTests: XCTestCase {
         let share = try XCTUnwrap(item("Share"))
         XCTAssertEqual(share.properties[.isEnabled], .bool(false), "and one enabled by a state, read as it is described")
         XCTAssertNil(share.driven?.attachments[.isEnabled], "no state handed on")
+
+        Renderer.shared.clearInvalidation()
+        enabled.wrappedValue = true
+        let again = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(again.subtree.first { $0.id == share.id }?.properties[.isEnabled], .bool(true),
+                       "a write after it is built enables it there")
     }
 
     /// A group's tabs stand three ways, and each names them once: the button of its tabs shows the selected one and

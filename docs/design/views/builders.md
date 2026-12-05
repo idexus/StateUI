@@ -254,8 +254,9 @@ name, and the command stays. The conversion reads a button's node alone, so
 anything holding a button's node can make its command; the builder says what
 was left out or kept it out, the conversion itself says nothing. A panel's
 tool stands so in its group's `…` (`MenuItem(mirroring:)`): what a menu
-cannot honor is dropped unsaid, the tool's id stays the tool's, and a tool
-with no words, or not shown, has no entry.
+cannot honor is dropped unsaid, what names the tool - its id, its shortcut,
+its name for automation - stays the tool's, and a tool with no words, or not
+shown, has no entry.
 
 ## A toggle in a menu or on a bar
 
