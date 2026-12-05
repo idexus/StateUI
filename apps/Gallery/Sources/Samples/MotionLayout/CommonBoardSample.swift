@@ -78,26 +78,26 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             // takes away - a card opened, the detail closed - takes with it
             // every run it began, and a wait in it would never be answered.
             HStack {
-                Button("Open").onClicked(policy: .runConcurrently) {
+                Button("Open", policy: .runConcurrently) {
                     guard opened == nil, let front = front else { return }
                     try await change("Opened \(front.name)") { opened = front }
                 }
                 .accessibilityIdentifier("board.open")
 
-                Button("Back").onClicked(policy: .runConcurrently) {
+                Button("Back", policy: .runConcurrently) {
                     guard let card = opened else { return }
                     try await change("Back from \(card.name)") { opened = nil }
                 }
                 .accessibilityIdentifier("board.back")
 
-                Button("Close").onClicked(policy: .runConcurrently) {
+                Button("Close", policy: .runConcurrently) {
                     guard opened == nil, let front = front else { return }
                     try await change("Closed \(front.name)") { close(front) }
                 }
                 .accessibilityIdentifier("board.close")
 
                 // UNDO: the card last closed joins the board again where it stood.
-                Button("Undo").onClicked(policy: .runConcurrently) {
+                Button("Undo", policy: .runConcurrently) {
                     guard let card = closed.last else { return }
                     try await change("Brought back \(card.name)") { bringBack(card) }
                 }
@@ -119,7 +119,7 @@ struct CommonBoardSample: SampleContent, ExampleContent {
                 HStack {
                     ForEach(closed, id: \.name) { card in
                         // The button leaves with its card: it waits for nothing.
-                        Button(card.name).onClicked {
+                        Button(card.name) {
                             bringBack(card)
                             said = "Brought back \(card.name)"
                         }

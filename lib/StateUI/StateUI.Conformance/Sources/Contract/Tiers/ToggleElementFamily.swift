@@ -83,7 +83,7 @@
                 s.start {
                     VStack {
                         Toggle(on.projectedValue).kind(form).onToggled { heard.values.append($0) }.id("toggle")
-                        Button("Off").onClicked { on.wrappedValue = false }.id("off")
+                        Button("Off") { on.wrappedValue = false }.id("off")
                     }
                 }
                 let toggle = try s.element("toggle")

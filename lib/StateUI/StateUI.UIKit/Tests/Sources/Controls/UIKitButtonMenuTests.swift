@@ -35,7 +35,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     /// button keeps for it - opens the menu with a tap.
     func testASplitButtonsArrowOpensItsMenu() throws {
         let host = UIKitRuntime.running {
-            Button("Save").onClicked {}.menu {
+            Button("Save") {}.menu {
                 Button("Save as")
                 Button("Save a copy")
             }
@@ -67,7 +67,7 @@ final class UIKitButtonMenuTests: XCTestCase {
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
         let host = UIKitRuntime.running {
-            Button("Save").onClicked {}.menu { Button("Save as") }
+            Button("Save") {}.menu { Button("Save as") }
         }
         defer { host.finish() }
 
@@ -81,7 +81,7 @@ final class UIKitButtonMenuTests: XCTestCase {
     func testALongPressButtonAndAButtonWithoutItsArrow() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Button("Save").onClicked {}.menu(.longPress) { Button("Save as") }
+                Button("Save") {}.menu(.longPress) { Button("Save as") }
                 Button().icon(.platform(.more)).menu { Button("Mail") }.showsMenuArrow(false)
             }
         }

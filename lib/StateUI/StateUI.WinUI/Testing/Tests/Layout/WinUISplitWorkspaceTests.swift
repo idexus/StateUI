@@ -24,7 +24,7 @@ final class WinUISplitWorkspaceTests: XCTestCase {
             let count = Count()
             let tree = driver.start(clock: nil, reducesMotion: true) {
                 Specimens.page("SplitWorkspace", [Write(EnabledElementContract.isEnabled, false)], beside: [
-                    Button("Change").onClicked { count.value += 1 }.id("change"),
+                    Button("Change") { count.value += 1 }.id("change"),
                 ])
             }
             let change = try XCTUnwrap(tree.root?.first(id: .named("change")))

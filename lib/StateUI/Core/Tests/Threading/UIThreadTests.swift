@@ -60,12 +60,11 @@ final class UIThreadTests: XCTestCase {
         var woke = false
 
         let patch = renders.render(
-            Button("Nap")
-                .onClicked(policy: .runConcurrently) {
-                    try await Task.sleep(nanoseconds: 30_000_000)
-                    woke = true
-                }
-                .node)
+            Button("Nap", policy: .runConcurrently) {
+                try await Task.sleep(nanoseconds: 30_000_000)
+                woke = true
+            }
+            .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
         XCTAssertTrue(renders.fire(id))
@@ -333,7 +332,7 @@ final class UIThreadTests: XCTestCase {
         let renders = Renders()
         var taps = 0
 
-        let patch = renders.render(Button("Tap").onClicked { taps += 1 }.node)
+        let patch = renders.render(Button("Tap") { taps += 1 }.node)
         let id = try XCTUnwrap(patch.events?["clicked"])
 
         XCTAssertTrue(renders.fire(id))
@@ -354,7 +353,7 @@ final class UIThreadTests: XCTestCase {
         let queued = OnTheUIThreadsQueue()
         var taps = 0
 
-        let patch = renders.render(Button("Tap").onClicked { taps += 1 }.node)
+        let patch = renders.render(Button("Tap") { taps += 1 }.node)
         let id = try XCTUnwrap(patch.events?["clicked"])
 
         Task.detached { await queued.touch() }
@@ -382,12 +381,11 @@ final class UIThreadTests: XCTestCase {
         _ = drainedActs()
 
         let patch = renders.render(
-            Button("Go")
-                .onClicked(policy: .runConcurrently) {
-                    try await WindowSession().alert("//list", message: "saved")
-                    reached = true
-                }
-                .node)
+            Button("Go", policy: .runConcurrently) {
+                try await WindowSession().alert("//list", message: "saved")
+                reached = true
+            }
+            .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
         XCTAssertTrue(renders.fire(id))
@@ -420,8 +418,7 @@ final class UIThreadTests: XCTestCase {
         _ = drainedActs()
 
         let patch = renders.render(
-            Button("Break")
-                .onClicked { throw NoRoute() }
+            Button("Break") { throw NoRoute() }
                 .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])

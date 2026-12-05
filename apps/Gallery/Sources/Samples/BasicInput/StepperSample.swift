@@ -43,9 +43,8 @@ struct StepperSample: SampleContent, ExampleContent {
 
             // One write: the value is the new one at once, the motion under
             // the steppers is smooth, and each shows its steps alone on the way.
-            Button(servings < 7 ? "Twelve" : "One")
+            Button(servings < 7 ? "Twelve" : "One") { servings = servings < 7 ? 12 : 1 }
                 .horizontalAlignment(.center)
-                .onClicked { servings = servings < 7 ? 12 : 1 }
         }
         .spacing(12)
     }

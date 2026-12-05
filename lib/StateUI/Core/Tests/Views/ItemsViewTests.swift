@@ -606,7 +606,7 @@ private struct CounterRow: View {
     @State private var count = 0
 
     var body: some View {
-        Button("\(name):\(count)").onClicked { count += 1 }
+        Button("\(name):\(count)") { count += 1 }
     }
 }
 

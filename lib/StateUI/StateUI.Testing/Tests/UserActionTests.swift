@@ -164,7 +164,7 @@ private struct EveryActPage: View {
 
     var body: some View {
         VStack {
-            Button("Go").onClicked { heard.append("clicked") }.accessibilityIdentifier("acts.button")
+            Button("Go") { heard.append("clicked") }.accessibilityIdentifier("acts.button")
             Text("Mail")
                 .onTapped(count: 2) { heard.append("tapped twice") }
                 .accessibilityAction("Archive") { heard.append("archived") }

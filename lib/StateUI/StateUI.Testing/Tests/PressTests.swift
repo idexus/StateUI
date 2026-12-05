@@ -153,13 +153,12 @@ private struct ThrownPage: View {
                 }
                 .accessibilityIdentifier("thrown.box")
             Text(said).accessibilityIdentifier("thrown.said")
-            Button("Go")
-                .accessibilityIdentifier("thrown.go")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    guard let channel = $x.motionChannel else { return }
-                    let result = try await channel.move(to: 200, .eased(.milliseconds(400), curve: .linear)).result()
-                    said = "\(result)"
-                }
+            Button("Go", policy: .ignoreWhileRunning) {
+                guard let channel = $x.motionChannel else { return }
+                let result = try await channel.move(to: 200, .eased(.milliseconds(400), curve: .linear)).result()
+                said = "\(result)"
+            }
+            .accessibilityIdentifier("thrown.go")
         }
     }
 }
@@ -171,7 +170,7 @@ private struct TapPage: View {
     var body: some View {
         VStack {
             Text("Words").onTapped { said.append("tapped") }.accessibilityIdentifier("tap.words")
-            Button("Button").onClicked { said.append("clicked") }.accessibilityIdentifier("tap.button")
+            Button("Button") { said.append("clicked") }.accessibilityIdentifier("tap.button")
             Text("Both")
                 .onTapped { said.append("tapped both") }
                 .onPanUpdated { _ in }

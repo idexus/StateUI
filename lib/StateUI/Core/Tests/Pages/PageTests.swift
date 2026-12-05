@@ -33,7 +33,7 @@ private struct EveryPropertyPage: View {
             // being no control case for one.
             .titleView { Text("stack title") }
             .toolbar {
-                Button("Save")
+                Button("Save") {}
                     .accessibilityIdentifier("bar.save")
                     .icon(ImageSource("mark.png"))
                     .showsText(true)
@@ -41,17 +41,15 @@ private struct EveryPropertyPage: View {
                     .isEnabled(false)
                     .placement(.sidebar, at: .overflow, order: 2)
                     .hidesWithSidebar(true)
-                    .onClicked {}
             }
             // Its menus, every entry saying all it can.
             .menuBar {
                 Menu("File") {
-                    Button("Open")
+                    Button("Open") {}
                         .icon(ImageSource("mark.png"))
                         .role(.destructive)
                         .isEnabled(false)
                         .keyboardShortcut("o")
-                        .onClicked {}
 
                     MenuToggle("Ruler", isOn: true)
                         .keyboardShortcut("r")
@@ -113,7 +111,7 @@ private struct KnobPage: View {
     @State private var on = false
 
     var body: some View {
-        VStack { Button("dress").onClicked { on = true } }
+        VStack { Button("dress") { on = true } }
             .pageTitle(on ? "On" : "Off")
             .showsTitle(on)
             .pageIcon(ImageSource(on ? "on.png" : "off.png"))
@@ -200,7 +198,7 @@ private struct Renaming: View {
 
     var body: some View {
         builds.count += 1
-        return Button("rename").onClicked { name = "Renamed" }.pageTitle(name)
+        return Button("rename") { name = "Renamed" }.pageTitle(name)
     }
 }
 

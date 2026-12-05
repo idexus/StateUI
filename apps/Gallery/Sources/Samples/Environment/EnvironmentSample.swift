@@ -70,9 +70,8 @@ struct EnvironmentSample: SampleContent, ExampleContent {
             VStack {
                 VisitBadge()
 
-                Button("Visit again")
+                Button("Visit again") { session.visits += 1 }
                     .horizontalAlignment(.center)
-                    .onClicked { session.visits += 1 }
 
                 NameEditor()
             }

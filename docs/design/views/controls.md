@@ -227,7 +227,7 @@ menu opens (`ResolvedButtonMenuOpening`) follows from the menu, the click and th
 asked (`ButtonMenuOpening`):
 
 - no menu: a button;
-- a menu and no `.onClicked` - what a `Menu` in content is: the click opens the
+- a menu and no action - what a `Menu` in content is: the click opens the
   menu, and an arrow pointing down says so unless `.showsMenuArrow(false)` takes
   it away - never an arrow up and down, which says a choice of values, as a
   picker's;

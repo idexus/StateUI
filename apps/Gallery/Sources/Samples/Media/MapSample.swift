@@ -44,26 +44,23 @@ struct MapSample: SampleContent, ExampleContent {
             DebugInfoLabel()
 
             HStack {
-                Button("Old Town")
-                    .onClicked(policy: .cancelPrevious) {
-                        try await map.show(
-                            MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-                    }
+                Button("Old Town", policy: .cancelPrevious) {
+                    try await map.show(
+                        MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+                }
 
-                Button("Poland")
-                    .onClicked(policy: .cancelPrevious) {
-                        try await map.show(
-                            MapRegion(center: MapLocation(latitude: 52.1, longitude: 19.4), radiusMeters: 350_000))
-                    }
+                Button("Poland", policy: .cancelPrevious) {
+                    try await map.show(
+                        MapRegion(center: MapLocation(latitude: 52.1, longitude: 19.4), radiusMeters: 350_000))
+                }
 
                 // What it DRAWS, cycled so all three can be seen.
-                Button(kind == .standard ? "Street" : kind == .satellite ? "Satellite" : "Hybrid")
-                    .onClicked {
-                        kind =
-                            kind == .standard
-                            ? .satellite
-                            : kind == .satellite ? .hybrid : .standard
-                    }
+                Button(kind == .standard ? "Street" : kind == .satellite ? "Satellite" : "Hybrid") {
+                    kind =
+                        kind == .standard
+                        ? .satellite
+                        : kind == .satellite ? .hybrid : .standard
+                }
             }
             .spacing(8)
             .horizontalAlignment(.center)

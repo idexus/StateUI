@@ -56,8 +56,7 @@ private struct Drafting: View {
     @State private var draft = "typed"
 
     var body: some View {
-        Button(draft)
-            .onClicked { draft = "edited" }
+        Button(draft) { draft = "edited" }
             .onDestroying { log.append("saved \(draft)") }
     }
 }

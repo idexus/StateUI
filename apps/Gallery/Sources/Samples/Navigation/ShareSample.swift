@@ -22,16 +22,15 @@ struct ShareSample: SampleContent, ExampleContent {
                 .accessibilityLabel("Address to share")
 
             // False is a cancel; a platform with no share sheet throws why.
-            Button("Share")
-                .accessibilityIdentifier("share.share")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        let shared = try await window.share(text: words, address: address)
-                        answer = shared ? "shared" : "cancelled"
-                    } catch {
-                        answer = "\(error)"
-                    }
+            Button("Share", policy: .ignoreWhileRunning) {
+                do {
+                    let shared = try await window.share(text: words, address: address)
+                    answer = shared ? "shared" : "cancelled"
+                } catch {
+                    answer = "\(error)"
                 }
+            }
+            .accessibilityIdentifier("share.share")
 
             Text(answer)
                 .fontSize(15)

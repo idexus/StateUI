@@ -5,7 +5,9 @@
 The keyed style an element wears from the application's style sheet: a view's, a bar item's.
 
 ```swift
-Button("Save")
+@State var saved = false
+
+Button("Save") { saved = true }
     .style(.platform)
 ```
 

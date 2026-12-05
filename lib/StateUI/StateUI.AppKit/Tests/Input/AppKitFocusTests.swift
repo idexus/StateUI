@@ -113,8 +113,8 @@ private struct Watching: View {
     var body: some View {
         VStack {
             TextField($name).control(field).isFocused(into: $editing)
-            Button("Focus").onClicked(policy: .ignoreWhileRunning) { try await field.focus() }
-            Button("Unfocus").onClicked(policy: .ignoreWhileRunning) { try await field.unfocus() }
+            Button("Focus", policy: .ignoreWhileRunning) { try await field.focus() }
+            Button("Unfocus", policy: .ignoreWhileRunning) { try await field.unfocus() }
             Text(editing ? "editing" : "idle")
         }
     }

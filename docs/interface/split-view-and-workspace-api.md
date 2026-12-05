@@ -93,7 +93,7 @@ struct Review: View {
                 Text("Source").id("source")
                 Text("Preview").id("preview")
             }
-            Button("Reset sizes").onClicked { split = SplitViewLayout() }
+            Button("Reset sizes") { split = SplitViewLayout() }
         }
     }
 }
@@ -359,14 +359,14 @@ struct Desk: View {
                 .icon(.platform(.edit))
         }
         .panelToolbar { group in
-            Button("Close").onClicked {
+            Button("Close") {
                 if let shown = group.selected { try? layout.close(.tab(shown.id)) }
             }
         }
         .emptyPanel { group in
             VStack {
                 Text(group.region == layout.region(named: "tools") ? "No tool open" : "No file open")
-                Button(group.domain == .document ? "New file" : "Open the console").onClicked {
+                Button(group.domain == .document ? "New file" : "Open the console") {
                     _ = try? layout.open(group.domain == .document ? .file("Untitled") : .console, at: .group(group.id))
                 }
             }

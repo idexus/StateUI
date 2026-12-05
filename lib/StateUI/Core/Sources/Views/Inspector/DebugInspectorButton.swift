@@ -15,13 +15,12 @@ public struct DebugInspectorButton: View {
 
     /// The button, as a view.
     public var body: some View {
-        Button("ⓘ")
+        Button("ⓘ") { window.toggleDebugInspector() }
             .fontSize(16)
             .textColor(Look.subtle)
             .background(.transparent)
             .padding(horizontal: 10, vertical: 2)
             .accessibilityIdentifier("stateui.inspector")
             .accessibilityLabel("Inspector")
-            .onClicked { window.toggleDebugInspector() }
     }
 }

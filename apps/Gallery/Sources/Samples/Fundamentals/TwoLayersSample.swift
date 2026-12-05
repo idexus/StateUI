@@ -32,9 +32,8 @@ private struct LayerRows: ExampleContent {
             // so this closure stands at one build however often you press.
             DebugInfoLabel()
 
-            Button("+1")
+            Button("+1") { counter += 1 }
                 .horizontalAlignment(.center)
-                .onClicked { counter += 1 }
 
             boxed("Layer one · a get") {
                 Text("Counter \(counter)")
@@ -115,13 +114,11 @@ private struct LayerCost: ExampleContent {
             // describes every leaf in it again, and its reading says how long
             // that took.
             HStack {
-                Button("+1")
-                    .onClicked { counter += 1 }
+                Button("+1") { counter += 1 }
                     .accessibilityIdentifier("cost.add")
 
                 // A choice of more than two, so a button that cycles them.
-                Button("Views: \(leaves)")
-                    .onClicked { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
+                Button("Views: \(leaves)") { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
             }
             .spacing(10)
             .horizontalAlignment(.center)

@@ -7,8 +7,7 @@ The words an element shows: a control's caption, a text's or a field's words, a 
 ```swift
 @State var count = 0
 
-Button("Clicked \(count) times")
-    .onClicked { count += 1 }
+Button("Clicked \(count) times") { count += 1 }
 ```
 
 Worn by: [Button](../Button.md) · [Link](../Link.md) · [Menu](../Menu.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [SearchField](../SearchField.md) · [Text](../Text.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [TextSpan](../TextSpan.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarLabel](../ToolbarLabel.md) · [ToolbarToggle](../ToolbarToggle.md)

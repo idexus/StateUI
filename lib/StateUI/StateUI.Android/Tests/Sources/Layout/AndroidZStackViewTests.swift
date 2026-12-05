@@ -31,8 +31,8 @@ struct LayeredBoxes: View {
             }
             .height(40)
 
-            Button("Blue").onClicked { blueInFront = true }
-            Button("Green").onClicked { green = 5 }
+            Button("Blue") { blueInFront = true }
+            Button("Green") { green = 5 }
         }
     }
 }
@@ -90,7 +90,7 @@ final class AndroidZStackViewTests: XCTestCase {
                     }
                     .height(200)
 
-                    Button("Place").onClicked { placed.wrappedValue = 1 }
+                    Button("Place") { placed.wrappedValue = 1 }
                 }
                 .motionLaw(.none, for: placed.projectedValue)
             }

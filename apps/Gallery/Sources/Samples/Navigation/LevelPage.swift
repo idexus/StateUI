@@ -63,13 +63,11 @@ struct LevelPage: View {
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
-            Button("Deeper")
+            Button("Deeper") { path.append(.level(level + 1)) }
                 .horizontalAlignment(.center)
-                .onClicked { path.append(.level(level + 1)) }
 
-            Button("Back")
+            Button("Back") { path.removeLast() }
                 .horizontalAlignment(.center)
-                .onClicked { path.removeLast() }
 
             SwitchRow("Bar", $showsBar)
             SwitchRow("Way back", $offersBack)

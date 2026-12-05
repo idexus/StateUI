@@ -108,12 +108,12 @@ private struct Focusing: View {
     var body: some View {
         VStack {
             TextField($name).control(field)
-            Button("Focus").onClicked(policy: .ignoreWhileRunning) { answer = try await field.focus() ? "took" : "refused" }
-            Button("Unfocus").onClicked(policy: .ignoreWhileRunning) {
+            Button("Focus", policy: .ignoreWhileRunning) { answer = try await field.focus() ? "took" : "refused" }
+            Button("Unfocus", policy: .ignoreWhileRunning) {
                 try await field.unfocus()
                 answer = "released"
             }
-            Button("Hide").onClicked(policy: .ignoreWhileRunning) {
+            Button("Hide", policy: .ignoreWhileRunning) {
                 answer = try await window.hideOnScreenKeyboard() ? "hid" : "nothing"
             }
             Text(answer)
@@ -131,7 +131,7 @@ private struct EnablingAndFocusing: View {
     var body: some View {
         VStack {
             TextField($name).control(field).isEnabled(enabled)
-            Button("Enable and focus").onClicked(policy: .ignoreWhileRunning) {
+            Button("Enable and focus", policy: .ignoreWhileRunning) {
                 enabled = true
                 answer = try await field.focus() ? "took" : "refused"
             }

@@ -6,12 +6,13 @@ Arranges its children in rows and columns.
 
 ```swift
 @State var name = ""
+@State var saved = ""
 
 Grid {
     Text("Name")
     TextField($name)
         .gridColumn(1)
-    Button("Save")
+    Button("Save") { saved = name }
         .gridRow(1)
         .gridColumnSpan(2)
 }

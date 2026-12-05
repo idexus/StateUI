@@ -84,8 +84,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
 
                 // Where the panel stands as this is pressed is where it
                 // stays, and the height the state holds from then on.
-                Button("Stop")
-                    .onClicked { try $look.height.motionChannel?.stop() }
+                Button("Stop") { try $look.height.motionChannel?.stop() }
 
                 button("Back") {
                     // EVERYTHING THE OTHER BUTTONS LEAVE CHANGED - the height
@@ -121,8 +120,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
     // listing: AnimatedPropertySample
     /// One of the buttons that move something, all of which look the same.
     private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-        Button(caption)
-            .onClicked(policy: .cancelPrevious, act)
+        Button(caption, policy: .cancelPrevious, action: act)
     }
     // listing: end
 }

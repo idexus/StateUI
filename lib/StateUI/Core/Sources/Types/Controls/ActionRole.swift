@@ -4,7 +4,7 @@
 /// What an action a user chooses does beyond its words: an ordinary one, or one that destroys something, which each
 /// platform marks its own way - a menu's entry, a bar's item.
 ///
-///     Button("Delete").role(.destructive)
+///     Button("Delete") { delete() }.role(.destructive)
 public enum ActionRole: Int32, Sendable, HostRepresentable {
     /// An ordinary action.
     case normal = 0

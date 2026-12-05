@@ -39,7 +39,7 @@
                     VStack {
                         Line(from: Point(x: 10, y: down.wrappedValue ? 2 : 20), to: Point(x: 90, y: down.wrappedValue ? 38 : 20))
                             .stroke(.red).lineWidth(4).contentMode(.center).width(100).height(40).id("shape")
-                        Button("Down").onClicked { down.wrappedValue = true }.id("change")
+                        Button("Down") { down.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }

@@ -17,27 +17,26 @@ struct HTTPRequestSample: SampleContent, ExampleContent {
             // What came back is read here, so an answer builds this closure.
             DebugInfoLabel()
 
-            Button("Weather in Kraków")
-                .accessibilityIdentifier("httpRequest.weather")
-                .onClicked(policy: .cancelPrevious) {
-                    said = "Asking…"
-                    do {
-                        let response = try await application.send(HTTPRequest(
-                            "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
-                                + "&current=temperature_2m,wind_speed_10m"))
-                        // Any status is an answer: only no answer at all throws.
-                        guard response.status == 200 else {
-                            said = "The server answered \(response.status)"
-                            return
-                        }
-                        let temperature = Self.number("temperature_2m", in: response.text)
-                        let wind = Self.number("wind_speed_10m", in: response.text)
-                        said = "\(temperature) °C, wind \(wind) km/h"
-                    } catch StateUIError.notPerformed(_, let reason) {
-                        said = "No answer: \(reason)"
+            Button("Weather in Kraków", policy: .cancelPrevious) {
+                said = "Asking…"
+                do {
+                    let response = try await application.send(HTTPRequest(
+                        "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
+                            + "&current=temperature_2m,wind_speed_10m"))
+                    // Any status is an answer: only no answer at all throws.
+                    guard response.status == 200 else {
+                        said = "The server answered \(response.status)"
+                        return
                     }
+                    let temperature = Self.number("temperature_2m", in: response.text)
+                    let wind = Self.number("wind_speed_10m", in: response.text)
+                    said = "\(temperature) °C, wind \(wind) km/h"
+                } catch StateUIError.notPerformed(_, let reason) {
+                    said = "No answer: \(reason)"
                 }
-                .horizontalAlignment(.center)
+            }
+            .accessibilityIdentifier("httpRequest.weather")
+            .horizontalAlignment(.center)
 
             Text(said)
                 .accessibilityIdentifier("httpRequest.said")

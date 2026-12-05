@@ -26,8 +26,8 @@ struct StyleSample: SampleContent, ExampleContent {
             // corners and the padding come from Style<Button> in AppStyles.swift,
             // which every button wears.
             HStack {
-                Button("Save").style(look)
-                Button("Cancel").style(look)
+                Button("Save") {}.style(look)
+                Button("Cancel") {}.style(look)
             }
             .spacing(12)
             .horizontalAlignment(.center)
@@ -35,11 +35,10 @@ struct StyleSample: SampleContent, ExampleContent {
             // A style can say what a control looks like in a STATE; hearing
             // the control enter one is what .onControlStateChanged is for, next
             // door in the Control states sample.
-            Button(enabled ? "Enabled" : "Disabled")
+            Button(enabled ? "Enabled" : "Disabled") {}
                 .style(look)
                 .isEnabled(enabled)
                 .horizontalAlignment(.center)
-                .onClicked {}
 
             Toggle("Enabled", isOn: $enabled).kind(.switch)
                 .accessibilityIdentifier("styles.enabled")
@@ -53,8 +52,8 @@ struct StyleSample: SampleContent, ExampleContent {
             // Each wears the style its role chooses, over the one every button
             // wears: the role's style says only what the role changes.
             HStack {
-                Button("Keep").style(look).role(.cancel)
-                Button("Delete").style(look).role(.destructive)
+                Button("Keep") {}.style(look).role(.cancel)
+                Button("Delete") {}.style(look).role(.destructive)
             }
             .spacing(12)
             .horizontalAlignment(.center)

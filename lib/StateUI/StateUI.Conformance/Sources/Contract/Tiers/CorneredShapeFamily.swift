@@ -34,7 +34,7 @@
                 Specimens.page(element, ShapeFamily.outlined(element, width: 8) + [
                     Write(CorneredShapeContract.lineJoin, beveled.wrappedValue ? LineJoin.bevel : .miter),
                     Write(CorneredShapeContract.miterLimit, 10.0),
-                ], beside: [Button("Bevel").onClicked { beveled.wrappedValue = true }.id("change")])
+                ], beside: [Button("Bevel") { beveled.wrappedValue = true }.id("change")])
             }
             let tip = Self.cornerTip(element)
             let shape = try s.specimen(element)
@@ -59,7 +59,7 @@
                 Specimens.page(element, ShapeFamily.outlined(element, width: 16) + [
                     Write(CorneredShapeContract.lineJoin, LineJoin.miter),
                     Write(CorneredShapeContract.miterLimit, limited.wrappedValue ? 1.0 : 10.0),
-                ], beside: [Button("Limit").onClicked { limited.wrappedValue = true }.id("change")])
+                ], beside: [Button("Limit") { limited.wrappedValue = true }.id("change")])
             }
             let tip = Self.pastTheLimit(element)
             let shape = try s.specimen(element)

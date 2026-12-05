@@ -235,10 +235,9 @@ private struct OnwardPage: View {
     let held: Onward
 
     var body: some View {
-        Button("Go").accessibilityIdentifier("onward.go")
-            .onClicked(policy: .runConcurrently) {
-                await withCheckedContinuation { held.release = $0; held.entered = true }
-            }
+        Button("Go", policy: .runConcurrently) {
+            await withCheckedContinuation { held.release = $0; held.entered = true }
+        }.accessibilityIdentifier("onward.go")
             .onAppearing(policy: .runConcurrently) {
                 await withCheckedContinuation { held.service = $0 }
                 await Task(gate: held.gate) {
@@ -272,11 +271,10 @@ private struct WaitingPage: View {
     @State private var label = "go"
 
     var body: some View {
-        Button(label).accessibilityIdentifier("waiting.go")
-            .onClicked(policy: .runConcurrently) {
-                await withCheckedContinuation { held.release = $0; held.entered = true }
-                label = "done"
-            }
+        Button(label, policy: .runConcurrently) {
+            await withCheckedContinuation { held.release = $0; held.entered = true }
+            label = "done"
+        }.accessibilityIdentifier("waiting.go")
             .onAppearing(policy: .runConcurrently) {
                 held.serviceBegan = true
                 await withCheckedContinuation { held.service = $0 }
@@ -292,7 +290,7 @@ private struct GuardedPage: View {
 
     var body: some View {
         VStack {
-            Button("Locked").isEnabled(false).accessibilityIdentifier("guarded.locked").onClicked { clicks += 1 }
+            Button("Locked") { clicks += 1 }.isEnabled(false).accessibilityIdentifier("guarded.locked")
             TextField($shown).isReadOnly(true).accessibilityIdentifier("guarded.shown")
             TextField($code).textCase(.uppercase).maximumLength(1).accessibilityIdentifier("guarded.code")
             Text("\(clicks) \(shown) \(code)").accessibilityIdentifier("guarded.state")
@@ -333,7 +331,7 @@ private struct MovingHandlePage: View {
             } else {
                 TextField($second).accessibilityIdentifier("moving.second")
             }
-            Button("Next").accessibilityIdentifier("moving.next").onClicked { step += 1 }
+            Button("Next") { step += 1 }.accessibilityIdentifier("moving.next")
         }
     }
 }

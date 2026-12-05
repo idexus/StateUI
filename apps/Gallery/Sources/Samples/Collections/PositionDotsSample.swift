@@ -55,13 +55,11 @@ struct PositionDotsSample: SampleContent, ExampleContent {
             .horizontalAlignment(.center)
 
             HStack {
-                Button("Back")
+                Button("Back") { step -= 1 }
                     .isEnabled(step > 0)
-                    .onClicked { step -= 1 }
 
-                Button("Next")
+                Button("Next") { step += 1 }
                     .isEnabled(step < Self.steps.count - 1)
-                    .onClicked { step += 1 }
             }
             .spacing(10)
             .horizontalAlignment(.center)

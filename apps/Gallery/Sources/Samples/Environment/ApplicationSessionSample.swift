@@ -50,9 +50,8 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
                 .cornerRadius(8)
                 .horizontalAlignment(.center)
 
-            Button("Change")
+            Button("Change") { wide.toggle() }
                 .horizontalAlignment(.center)
-                .onClicked { wide.toggle() }
         }
         .spacing(12)
     }

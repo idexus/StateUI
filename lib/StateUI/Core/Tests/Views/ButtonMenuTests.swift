@@ -31,11 +31,11 @@ final class ButtonMenuTests: XCTestCase {
 
     func testAButtonOpensItsMenuAsItsMenuItsClickAndItsOpeningSay() {
         XCTAssertEqual(Button("Go").node.buttonMenuOpening, .none)
-        XCTAssertEqual(Button("Go").onClicked {}.node.buttonMenuOpening, .none)
+        XCTAssertEqual(Button("Go") {}.node.buttonMenuOpening, .none)
         XCTAssertEqual(Button("Share").menu { Button("Mail") }.node.buttonMenuOpening, .click)
-        XCTAssertEqual(Button("Save").onClicked {}.menu { Button("Save as") }.node.buttonMenuOpening, .arrow)
+        XCTAssertEqual(Button("Save") {}.menu { Button("Save as") }.node.buttonMenuOpening, .arrow)
         XCTAssertEqual(Button("Share").menu(.split) { Button("Mail") }.node.buttonMenuOpening, .arrow)
-        XCTAssertEqual(Button("Save").onClicked {}.menu(.longPress) { Button("Save as") }.node.buttonMenuOpening, .longPress)
+        XCTAssertEqual(Button("Save") {}.menu(.longPress) { Button("Save as") }.node.buttonMenuOpening, .longPress)
         XCTAssertNil(Button("Share").menu { Button("Mail") }.node.properties[.menuOpening],
                      "the opening written only as asked")
     }
@@ -49,13 +49,13 @@ final class ButtonMenuTests: XCTestCase {
         let same = renders.render(Button("Save").menu { Button("Save a copy") }.id("b").node)
         XCTAssertFalse(same.replace, "the same kind, another entry")
 
-        let split = renders.render(Button("Save").onClicked {}.menu { Button("Save a copy") }.id("b").node)
+        let split = renders.render(Button("Save") {}.menu { Button("Save a copy") }.id("b").node)
         XCTAssertTrue(split.replace, "a click of its own makes a split button")
 
-        let held = renders.render(Button("Save").onClicked {}.menu(.longPress) { Button("Save a copy") }.id("b").node)
+        let held = renders.render(Button("Save") {}.menu(.longPress) { Button("Save a copy") }.id("b").node)
         XCTAssertTrue(held.replace, "held, a button whose menu opens as it is held")
 
-        let plain = renders.render(Button("Save").onClicked {}.id("b").node)
+        let plain = renders.render(Button("Save") {}.id("b").node)
         XCTAssertTrue(plain.replace, "no menu, a button")
     }
 

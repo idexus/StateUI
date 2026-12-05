@@ -10,7 +10,7 @@ extension View {
     ///         .bottomView {
     ///             HStack {
     ///                 TextEditor($draft).growsWithText(true)
-    ///                 Button("Send").onClicked { send() }
+    ///                 Button("Send") { send() }
     ///             }
     ///         }
     ///

@@ -200,7 +200,7 @@
     static func changing<Value>(_ value: State<Value>, to second: Value) -> Stack {
         VStack {
             Text("Page")
-            Button("Change").onClicked { value.wrappedValue = second }.id("change")
+            Button("Change") { value.wrappedValue = second }.id("change")
         }
     }
 

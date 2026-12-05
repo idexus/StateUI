@@ -95,7 +95,7 @@ final class AndroidMotionTests: XCTestCase {
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Go", policy: .ignoreWhileRunning) {
                         try await XCTUnwrap(offset.projectedValue.motionChannel).move(to: 100, .eased(.milliseconds(200), curve: .linear)).result()
                     }
                 }

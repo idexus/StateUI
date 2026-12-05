@@ -40,7 +40,7 @@ struct ConnectivitySample: SampleContent, ExampleContent {
             Text("via · \(transports.isEmpty ? "nothing reported" : transports)")
                 .fontSize(15)
 
-            Button("Save to the cloud")
+            Button("Save to the cloud") {}
                 .isEnabled(device.connectivity.networkAccess == .internet)
                 .horizontalAlignment(.center)
         }

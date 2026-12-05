@@ -24,7 +24,7 @@ final class AndroidCheckBoxViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     Toggle(on.projectedValue).kind(.checkbox).onToggled { heard.values.append($0) }
-                    Button("On").onClicked { on.wrappedValue = true }
+                    Button("On") { on.wrappedValue = true }
                 }
             }
             let box = try XCTUnwrap(host.views(AndroidCheckBoxView.self).first)

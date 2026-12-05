@@ -47,7 +47,7 @@ private struct Counter: View {
     @State var count = 0
 
     var body: some View {
-        Button("Count: \(count)").onClicked { count += 1 }
+        Button("Count: \(count)") { count += 1 }
     }
 }
 
@@ -57,7 +57,7 @@ private struct Timer: View {
     @State var count = 100
 
     var body: some View {
-        Button("Tick: \(count)").onClicked { count += 1 }
+        Button("Tick: \(count)") { count += 1 }
     }
 }
 
@@ -80,7 +80,7 @@ private struct Shelf: View {
                 AnyView(extra)
             }
 
-            Button("Shelf: \(count)").onClicked { count += 1 }
+            Button("Shelf: \(count)") { count += 1 }
         }
     }
 }
@@ -398,7 +398,7 @@ final class StateTests: XCTestCase {
             @Binding var counter: Int
 
             var body: some View {
-                Button("Count: \(counter)").onClicked { counter += 1 }
+                Button("Count: \(counter)") { counter += 1 }
             }
         }
 

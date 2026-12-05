@@ -26,7 +26,7 @@ extension BarItemElement {
 
 /// A button on a bar - an action or a setting: the user presses it, and its control states follow.
 ///
-///     Button("Share")
+///     Button("Share") { share() }
 ///         .controlState(.hovered) { $0.background(.gray.opacity(0.12)) }
 ///         .controlState(.pressed) { $0.background(.gray.opacity(0.2)) }
 public protocol BarButtonElement: BarItemElement {}

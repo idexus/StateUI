@@ -19,7 +19,7 @@ carries values, one parameter each:
 ```swift
 @State var status = "Idle"
 
-Button("Load").onClicked(policy: .ignoreWhileRunning) {
+Button("Load", policy: .ignoreWhileRunning) {
     status = "Loading"
     try await Task.sleep(for: .milliseconds(100))
     status = "Ready"
@@ -63,8 +63,8 @@ TextField($query)
 ```
 
 The policy is written `policy:`, as a gate is `gate:`, after the event's own
-arguments - `.onClicked(policy: .ignoreWhileRunning)`,
-`.onChanged(query, policy: .cancelPrevious)`. A policy gives the
+arguments - `.onChanged(query, policy: .cancelPrevious)` - and after a button's
+words, `Button("Load", policy: .ignoreWhileRunning) { … }`. A policy gives the
 handler a gate of its own: two buttons written with `.ignoreWhileRunning` never
 hold each other back. Where several actions touch one thing - a save and a
 delete of one document - they pass through one `Gate`, kept in a state or a
@@ -84,8 +84,8 @@ struct DocumentActions: View {
 
     var body: some View {
         HStack {
-            Button("Save").isEnabled(!busy.isBusy).onClicked(gate: busy) { await document.save() }
-            Button("Delete").isEnabled(!busy.isBusy).onClicked(gate: busy) { await document.delete() }
+            Button("Save", gate: busy) { await document.save() }.isEnabled(!busy.isBusy)
+            Button("Delete", gate: busy) { await document.delete() }.isEnabled(!busy.isBusy)
         }
     }
 }
@@ -135,9 +135,8 @@ struct DraftActions: View {
     let draft: Draft
 
     var body: some View {
-        Button("Save")
+        Button("Save") { draft.save() }
             .isEnabled(!draft.saving.isBusy)
-            .onClicked { draft.save() }
     }
 }
 ```
@@ -176,7 +175,7 @@ struct DraftSheet: View {
     var body: some View {
         VStack {
             TextField($draft)
-            Button("Save").onClicked {
+            Button("Save") {
                 let draft = draft
                 Task.detached { await notes.save(draft) }
                 shown = false
@@ -197,7 +196,7 @@ struct OpenButton: View {
     @State private var currentDocument = ""
 
     var body: some View {
-        Button("Open").onClicked(policy: .ignoreWhileRunning) { try await loadDocument() }
+        Button("Open", policy: .ignoreWhileRunning) { try await loadDocument() }
     }
 
     @MainActor
@@ -242,7 +241,7 @@ elsewhere cannot touch it - the compiler refuses - and posts to it instead:
 ```swift
 @State var total = 0
 
-Button("Count").onClicked(policy: .ignoreWhileRunning) {
+Button("Count", policy: .ignoreWhileRunning) {
     let counter = $total
     await withTaskGroup(of: Void.self) { group in
         for _ in 0..<4 {
@@ -276,7 +275,7 @@ Use `await` to express a dependency:
 @Environment(\.window) private var window
 @State private var title = "Draft"
 
-Button("Rename and confirm").onClicked(policy: .ignoreWhileRunning) {
+Button("Rename and confirm", policy: .ignoreWhileRunning) {
     guard let name = try await window.prompt(
         "Rename", message: "New name", placeholder: "Name")
     else { return }
@@ -306,10 +305,9 @@ struct Countdown: View {
         VStack {
             Text("\((ticker.limit ?? 0) - ticker.ticks)")
 
-            Button(ticker.isRunning ? "Stop" : "Start")
-                .onClicked {
-                    ticker.isRunning ? ticker.stop() : ticker.start()
-                }
+            Button(ticker.isRunning ? "Stop" : "Start") {
+                ticker.isRunning ? ticker.stop() : ticker.start()
+            }
         }
     }
 }

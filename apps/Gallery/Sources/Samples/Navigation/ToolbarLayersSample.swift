@@ -29,16 +29,14 @@ struct ToolbarLayersSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Button("Open a page with its own actions")
+            Button("Open a page with its own actions") { nav.push(.layer(1)) }
                 .accessibilityIdentifier("layers.open")
-                .onClicked { nav.push(.layer(1)) }
         }
         .spacing(12)
         .toolbar {
-            Button("Refresh")
+            Button("Refresh") { refreshed += 1 }
                 .id("layers.refresh")
                 .accessibilityIdentifier("layers.refresh")
-                .onClicked { refreshed += 1 }
         }
     }
     // listing: end

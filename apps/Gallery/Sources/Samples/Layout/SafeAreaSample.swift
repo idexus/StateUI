@@ -15,8 +15,7 @@ struct SafeAreaSample: SampleContent, ExampleContent {
 
     // listing: SafeAreaSample
     var body: some View {
-        Button("Open a page")
-            .onClicked { presented = true }
+        Button("Open a page") { presented = true }
             .sheet(isPresented: $presented) {
                 NavigationStack($path) {
                     Grid {

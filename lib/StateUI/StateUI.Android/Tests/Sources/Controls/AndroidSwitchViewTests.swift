@@ -32,7 +32,7 @@ final class AndroidSwitchViewTests: XCTestCase {
                     } else {
                         Toggle("Wi-Fi", isOn: on.projectedValue).onToggled { heard.values.append($0) }.id("t")
                     }
-                    Button("Box").onClicked { form.wrappedValue = .checkbox }
+                    Button("Box") { form.wrappedValue = .checkbox }
                 }
             }
             XCTAssertNotNil(host.views(AndroidSwitchView.self).first, "unsaid, the switch")
@@ -56,7 +56,7 @@ final class AndroidSwitchViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     Toggle(on.projectedValue).kind(.switch).onToggled { heard.values.append($0) }
-                    Button("On").onClicked { on.wrappedValue = true }
+                    Button("On") { on.wrappedValue = true }
                 }
             }
             let toggle = try XCTUnwrap(host.views(AndroidSwitchView.self).first)

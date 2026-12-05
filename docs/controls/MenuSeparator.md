@@ -5,12 +5,14 @@
 A line between a menu's entries, grouping the ones before it apart from the ones after.
 
 ```swift
+@State var chosen = ""
+
 Text("Report.pdf")
     .contextMenu {
-        Button("Open")
-        Button("Rename")
+        Button("Open") { chosen = "open" }
+        Button("Rename") { chosen = "rename" }
         Separator()
-        Button("Delete").role(.destructive)
+        Button("Delete") { chosen = "delete" }.role(.destructive)
     }
 ```
 

@@ -5,7 +5,9 @@
 The picture an element shows beside or for its words: a button's, a toolbar label's, a menu entry's, a page's.
 
 ```swift
-Button("Share")
+@State var shared = false
+
+Button("Share") { shared = true }
     .icon(.platform(.share))
 ```
 

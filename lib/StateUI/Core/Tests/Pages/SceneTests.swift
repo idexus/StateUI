@@ -47,13 +47,13 @@ private struct Home: View {
         VStack {
             Accent()
             Text(shade)
-            Button("teal").onClicked { palette.accent = "teal" }
-            Button("new").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow() }
-            Button("fonts").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.fonts) }
-            Button("note").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.note) }
-            Button("document").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.document, value: 42) }
-            Button("about").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.about) }
-            Button("dusk").onClicked { shade = "dusk" }
+            Button("teal") { palette.accent = "teal" }
+            Button("new", policy: .ignoreWhileRunning) { try await application.openWindow() }
+            Button("fonts", policy: .ignoreWhileRunning) { try await application.openWindow(.fonts) }
+            Button("note", policy: .ignoreWhileRunning) { try await application.openWindow(.note) }
+            Button("document", policy: .ignoreWhileRunning) { try await application.openWindow(.document, value: 42) }
+            Button("about", policy: .ignoreWhileRunning) { try await application.openWindow(.about) }
+            Button("dusk") { shade = "dusk" }
         }
     }
 }
@@ -70,7 +70,7 @@ private struct Retargeting: View {
     var body: some View {
         VStack {
             Text("Document \(number)")
-            Button("seven").onClicked { number = 7 }
+            Button("seven") { number = 7 }
             Slider($number.convert({ Double($0) }, back: { Int($0.rounded()) })).maximum(100)
         }
     }
@@ -171,7 +171,7 @@ private struct Unnamed: Application {
 private struct Waiting: View {
     @Binding var loading: Bool
 
-    var body: some View { Button("ready").onClicked { loading = false } }
+    var body: some View { Button("ready") { loading = false } }
 }
 
 /// A scene whose window is one thing and then another.
@@ -200,7 +200,7 @@ private struct Counting: View {
     var body: some View {
         VStack {
             Text("\(opened)")
-            Button("more").onClicked { opened += 1 }
+            Button("more") { opened += 1 }
         }
     }
 }
@@ -216,7 +216,7 @@ private struct Naming: View {
 
     var body: some View {
         VStack {
-            Button("rename").onClicked { window.title = "Renamed" }
+            Button("rename") { window.title = "Renamed" }
         }
         .onCreated {
             window.title = "Named"

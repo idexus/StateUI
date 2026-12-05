@@ -5,9 +5,8 @@
 /// says, and the arrow saying a click opens it. A button whose click only opens
 /// a menu is a `Menu`.
 ///
-///     Button("New")
-///         .onClicked { newNote() }
-///         .menu { Button("New folder").onClicked { newFolder() } }
+///     Button("New") { newNote() }
+///         .menu { Button("New folder") { newFolder() } }
 public protocol ButtonMenuElement: PropertyContainer {}
 
 extension ButtonMenuElement {
@@ -23,14 +22,13 @@ extension ButtonMenuElement {
 extension ButtonMenuElement where Self: Element, Modified == Self {
     /// A menu the button opens, holding what a menu holds - `Button`,
     /// `Toggle`, `MenuToggle`, `Menu`, `Separator` - as `opening` says. A
-    /// button whose click only opens a menu is a `Menu`; one with an
-    /// `.onClicked` splits: its click is its own action, and its menu opens
+    /// button whose click only opens a menu is a `Menu`; a `Button` with its
+    /// action splits: its click is its own action, and its menu opens
     /// from an arrow of its own. `.longPress` keeps the click the button's own
     /// and opens the menu on a long press, with no arrow.
     ///
-    ///     Button("Save")
-    ///         .onClicked { save() }
-    ///         .menu { Button("Save as…").onClicked { saveAs() } }
+    ///     Button("Save") { save() }
+    ///         .menu { Button("Save as…") { saveAs() } }
     public func menu(_ opening: ButtonMenuOpening = .automatic, @MenuBuilder _ entries: () -> MenuEntries) -> Modified {
         let menu = modified {
             // The button's one menu, after its own children; written again, it stands in for the last.

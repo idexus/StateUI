@@ -7,8 +7,7 @@ What a page shown over the one beneath it holds and reports: a sheet, a popover.
 ```swift
 @State var editing = false
 
-Button("Edit")
-    .onClicked { editing = true }
+Button("Edit") { editing = true }
     .sheet(isPresented: $editing) {
         Text("Editing").padding(16)
     }

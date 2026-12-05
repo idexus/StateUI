@@ -5,7 +5,9 @@
 How what an element draws fills the room it was given: a picture, a shape.
 
 ```swift
-Button("Delete")
+@State var deleted = false
+
+Button("Delete") { deleted = true }
     .icon("trash.png")
     .showsText(false)
     .contentMode(.fit)

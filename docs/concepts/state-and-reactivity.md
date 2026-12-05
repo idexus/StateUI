@@ -34,7 +34,7 @@ struct Counter: View {
     var body: some View {
         HStack {
             Text("Count: \(count)")
-            Button("Add").onClicked { count += 1 }
+            Button("Add") { count += 1 }
         }
     }
 }
@@ -136,7 +136,7 @@ struct ProfileCard: View {
         VStack {
             TextField(profile.$name)
             Text("\(profile.name) · \(profile.visits) visit(s)")
-            Button("Visit").onClicked { profile.visits += 1 }
+            Button("Visit") { profile.visits += 1 }
         }
     }
 }
@@ -190,7 +190,7 @@ struct PlayerEditor: View {
         VStack {
             PlayerFields(title: $player.title, progress: $player.progress)
             Text($player.title)
-            Button("Another player").onClicked { player = ExternalPlayer() }
+            Button("Another player") { player = ExternalPlayer() }
         }
     }
 }
@@ -293,7 +293,7 @@ struct DraftEditor: View {
     var body: some View {
         VStack {
             EditorFields(title: $draft.title, progress: $draft.progress)
-            Button("Start over").onClicked { draft = Draft() }
+            Button("Start over") { draft = Draft() }
         }
     }
 }
@@ -518,7 +518,7 @@ struct SettingsPage: View {
     @State(persistentKey: .appearance) private var appearance = Appearance.system
 
     var body: some View {
-        Button("Appearance: \(appearance.rawValue)").onClicked {
+        Button("Appearance: \(appearance.rawValue)") {
             appearance = appearance == .system ? .dark : .system
         }
     }
@@ -570,11 +570,11 @@ struct SceneSidebar: View {
 
     var body: some View {
         HStack {
-            Button("Previous").onClicked {
+            Button("Previous") {
                 selectedSection = max(0, selectedSection - 1)
             }
             Text("Section \(selectedSection)")
-            Button("Next").onClicked { selectedSection += 1 }
+            Button("Next") { selectedSection += 1 }
         }
     }
 }
@@ -704,7 +704,7 @@ struct LiveWidth: View {
                     return .wait
                 }
 
-            Button("Grow").onClicked { width = width < 200 ? 280 : 80 }
+            Button("Grow") { width = width < 200 ? 280 : 80 }
         }
     }
 }
@@ -734,7 +734,7 @@ struct LevelExample: View {
             Text($words)
             Text($level.convert { "Going to \(Int(($0 * 100).rounded()))%" })
 
-            Button("To the end").onClicked {
+            Button("To the end") {
                 try $level.motionChannel?.move(to: 1, .eased(.milliseconds(900)))
             }
         }
@@ -764,7 +764,7 @@ struct WidthExample: View {
                 .samples(\.width, into: $shownWidth, .every(.milliseconds(100)))
 
             Text($shownWidth.convert { "Asked width, as shown: \(Int($0))" })
-            Button("Wider").onClicked {
+            Button("Wider") {
                 try $width.motionChannel?.move(to: 200, .eased(.milliseconds(600)))
             }
         }
@@ -863,7 +863,7 @@ struct SpringDot: View {
                     return .again
                 }
 
-            Button("Move").onClicked { y = y == 0 ? 180 : 0 }
+            Button("Move") { y = y == 0 ? 180 : 0 }
         }
     }
 }

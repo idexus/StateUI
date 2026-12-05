@@ -8,13 +8,11 @@
 ///         var body: some View {
 ///             VStack { … }
 ///                 .toolbar {
-///                     Button("Save")
-///                         .onClicked { save() }
+///                     Button("Save") { save() }
 ///
-///                     Button("Delete")
+///                     Button("Delete") { delete() }
 ///                         .placement(at: .overflow)
 ///                         .role(.destructive)
-///                         .onClicked { delete() }
 ///                 }
 ///                 .pageTitle("Notes")
 ///         }
@@ -62,7 +60,7 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
     /// its sidebar view it stands over - by default its declarer's - the edge of
     /// the bar or its overflow, and its order among the others there, lower earlier.
     ///
-    ///     Button("Add folder").placement(.sidebar, at: .start, order: 1)
+    ///     Button("Add folder") {}.placement(.sidebar, at: .start, order: 1)
     ///
     /// - Parameters:
     ///   - pane: over the sidebar or over the detail; off any sidebar view it

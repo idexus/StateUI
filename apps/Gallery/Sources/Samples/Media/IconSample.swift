@@ -36,14 +36,14 @@ struct IconSample: SampleContent, ExampleContent {
             SectionTitle("In the button's color")
 
             HStack {
-                Button("Share")
+                Button("Share") {}
                     .icon(.platform(.share))
 
-                Button("Delete")
+                Button("Delete") {}
                     .icon(.platform(.delete))
                     .role(.destructive)
 
-                Button("Settings")
+                Button("Settings") {}
                     .icon(.platform(.settings))
                     .showsText(false)
             }
@@ -58,8 +58,7 @@ struct IconSample: SampleContent, ExampleContent {
                     .height(24)
                     .verticalAlignment(.center)
 
-                Button("Make another")
-                    .onClicked { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
+                Button("Make another") { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
                     .verticalAlignment(.center)
             }
             .spacing(12)

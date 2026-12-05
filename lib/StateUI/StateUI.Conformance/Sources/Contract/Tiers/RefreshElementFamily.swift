@@ -32,7 +32,7 @@
                     specimen(element, Pull(refreshing: refreshing.projectedValue) {
                         heard.values.append(refreshing.wrappedValue)
                     })
-                    Button("Done").onClicked { refreshing.wrappedValue = false }.id("done")
+                    Button("Done") { refreshing.wrappedValue = false }.id("done")
                 }
             }
             let view = try s.element("specimen")
@@ -63,8 +63,8 @@
             s.start {
                 VStack {
                     specimen(element, Pull(refreshing: refreshing.projectedValue) { heard.values.append(true) })
-                    Button("Begin").onClicked { refreshing.wrappedValue = true }.id("begin")
-                    Button("Done").onClicked { refreshing.wrappedValue = false }.id("done")
+                    Button("Begin") { refreshing.wrappedValue = true }.id("begin")
+                    Button("Done") { refreshing.wrappedValue = false }.id("done")
                 }
             }
             let view = try s.element("specimen")
@@ -112,7 +112,7 @@
                 VStack {
                     specimen(element, Pull(enabled: enabled.projectedValue) {})
                     specimen(element, id: "unheard", Pull())
-                    Button("Let").onClicked { enabled.wrappedValue = true }.id("let")
+                    Button("Let") { enabled.wrappedValue = true }.id("let")
                 }
             }
             let view = try s.element("specimen")
@@ -141,7 +141,7 @@
                 VStack {
                     specimen(element, Pull {}).isEnabled(enabled.wrappedValue)
                     VStack { specimen(element, id: "inside", Pull {}) }.isEnabled(enabled.wrappedValue)
-                    Button("Enable").onClicked { enabled.wrappedValue = true }.id("enable")
+                    Button("Enable") { enabled.wrappedValue = true }.id("enable")
                 }
             }
             let view = try s.element("specimen"), inside = try s.element("inside")

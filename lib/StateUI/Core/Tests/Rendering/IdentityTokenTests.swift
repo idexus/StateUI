@@ -14,7 +14,7 @@ private struct DescribedElementID: Hashable, CustomStringConvertible {
 
 private struct TokenCounter: View {
     @State private var count = 0
-    var body: some View { Button("\(count)").onClicked { count += 1 } }
+    var body: some View { Button("\(count)") { count += 1 } }
 }
 
 @MainActor

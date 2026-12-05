@@ -36,55 +36,50 @@ struct DialogsSample: SampleContent, ExampleContent {
             // this closure.
             DebugInfoLabel()
 
-            // One button, nothing to answer: the handler resumes when it is
+            // One button, nothing to answer: its action resumes when it is
             // dismissed, so the next line runs with the alert already gone.
-            Button("Tell me something")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    try await window.alert(
-                        "Saved", message: "The draft is safe")
-                    answer = "the alert was dismissed"
-                }
+            Button("Tell me something", policy: .ignoreWhileRunning) {
+                try await window.alert(
+                    "Saved", message: "The draft is safe")
+                answer = "the alert was dismissed"
+            }
 
             // Ask, await, branch - in one place, which is what an act is for.
             // The cancel says the system's own word.
-            Button("Ask me a question")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let ok = try await window.confirm(
-                        "Delete draft?", message: "This cannot be undone", accept: "Delete")
-                    answer = ok ? "Delete pressed" : "cancelled"
-                }
+            Button("Ask me a question", policy: .ignoreWhileRunning) {
+                let ok = try await window.confirm(
+                    "Delete draft?", message: "This cannot be undone", accept: "Delete")
+                answer = ok ? "Delete pressed" : "cancelled"
+            }
 
             // The answer is the action chosen, as a value - nil for the
             // cancel, or a sheet tapped away where the platform allows that.
-            Button("Offer me choices")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let choice = try await window.chooseAction(
-                        "Share via", among: Share.allCases, caption: \.title, destructive: .delete)
-                    answer = choice.map { "\($0.title) chosen" } ?? "nothing chosen"
-                }
+            Button("Offer me choices", policy: .ignoreWhileRunning) {
+                let choice = try await window.chooseAction(
+                    "Share via", among: Share.allCases, caption: \.title, destructive: .delete)
+                answer = choice.map { "\($0.title) chosen" } ?? "nothing chosen"
+            }
 
             // nil is CANCELLED; an accepted prompt with nothing typed comes
             // back as "" - an empty answer, which is still an answer.
-            Button("Ask me to type")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let typed = try await window.prompt(
-                        "Rename", message: "A new name for the draft",
-                        placeholder: "Name", initialValue: name, maximumLength: 40)
-                    if let typed { name = typed }
-                    answer = typed.map { "renamed to '\($0)'" } ?? "cancelled"
-                }
+            Button("Ask me to type", policy: .ignoreWhileRunning) {
+                let typed = try await window.prompt(
+                    "Rename", message: "A new name for the draft",
+                    placeholder: "Name", initialValue: name, maximumLength: 40)
+                if let typed { name = typed }
+                answer = typed.map { "renamed to '\($0)'" } ?? "cancelled"
+            }
 
             // One character at most, as the user sees one: a letter with its
             // accent laid over it, a family of three joined - a second is cut
             // as it is typed, and a cancel keeps the mark.
-            Button("Ask for one character")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let typed = try await window.prompt(
-                        "Mark", message: "One character for the draft",
-                        placeholder: "Mark", initialValue: mark, maximumLength: 1)
-                    if let typed { mark = typed }
-                    answer = typed.map { "marked '\($0)'" } ?? "cancelled"
-                }
+            Button("Ask for one character", policy: .ignoreWhileRunning) {
+                let typed = try await window.prompt(
+                    "Mark", message: "One character for the draft",
+                    placeholder: "Mark", initialValue: mark, maximumLength: 1)
+                if let typed { mark = typed }
+                answer = typed.map { "marked '\($0)'" } ?? "cancelled"
+            }
 
             Text(answer)
                 .fontSize(17)

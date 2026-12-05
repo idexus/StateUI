@@ -137,14 +137,14 @@ struct MenusPage: View {
 
     var body: some View {
         let (heard, recent) = (heard, $recent)
-        return VStack { Button("More").onClicked { recent.wrappedValue.append("b.txt") }.id("more") }
+        return VStack { Button("More") { recent.wrappedValue.append("b.txt") }.id("more") }
             .menuBar {
                 Menu("File") {
-                    Button("New").onClicked { heard.values.append("new") }.id("new")
+                    Button("New") { heard.values.append("new") }.id("new")
                     Separator()
                     Menu("Recent") {
                         recent.wrappedValue.map { file in
-                            Button(file).onClicked { heard.values.append("open \(file)") }.id("open \(file)")
+                            Button(file) { heard.values.append("open \(file)") }.id("open \(file)")
                         }
                     }
                 }

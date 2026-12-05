@@ -9,10 +9,9 @@ The menu a view offers where the user asks for one - a secondary click, a long p
 
 Text(title)
     .contextMenu {
-        Button("Rename").onClicked { title = "Shopping" }
-        Button("Clear")
+        Button("Rename") { title = "Shopping" }
+        Button("Clear") { title = "" }
             .role(.destructive)
-            .onClicked { title = "" }
     }
 ```
 

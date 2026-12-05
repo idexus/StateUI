@@ -23,7 +23,7 @@
                 s.start {
                     VStack {
                         Text("Some words").isSelectable(selectable.wrappedValue).id("label")
-                        Button("Change").onClicked { selectable.wrappedValue.toggle() }.id("change")
+                        Button("Change") { selectable.wrappedValue.toggle() }.id("change")
                     }
                 }
                 s.expect(try s.held(TextContract.isSelectable, on: s.element("label")), false, "words not to select")
@@ -56,8 +56,8 @@
                     VStack {
                         Text(Self.long).lineBreak(.wordWrap).maximumLines(lines.wrappedValue).width(100)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("label")
-                        Button("More").onClicked { lines.wrappedValue = 3 }.id("change")
-                        Button("Fewer").onClicked { lines.wrappedValue = 1 }.id("fewer")
+                        Button("More") { lines.wrappedValue = 3 }.id("change")
+                        Button("Fewer") { lines.wrappedValue = 1 }.id("fewer")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

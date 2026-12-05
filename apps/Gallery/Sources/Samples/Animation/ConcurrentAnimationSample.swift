@@ -198,8 +198,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
     /// One of the buttons, both of which look the same: a press while its run
     /// is under way is let go.
     private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-        Button(caption)
-            .onClicked(policy: .ignoreWhileRunning, act)
+        Button(caption, policy: .ignoreWhileRunning, action: act)
     }
     // listing: end
 }

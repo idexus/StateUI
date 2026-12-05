@@ -10,7 +10,7 @@ extension Control {
     ///     @State private var list = Control<ItemsView<Int>>()
     ///
     ///     ItemsView(0..<500) { Text("Row \($0)") }.control(list)
-    ///     Button("Top").onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
+    ///     Button("Top", policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
     ///
     /// The list finds the item itself among the items it holds now, whatever section holds it and whether or not
     /// it is in view.

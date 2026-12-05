@@ -43,10 +43,9 @@ struct SearchSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Button("Clear the box")
+            Button("Clear the box") { query = "" }
                 .isEnabled(!query.isEmpty)
                 .horizontalAlignment(.center)
-                .onClicked { query = "" }
         }
         .spacing(12)
         // The box goes in the page's title slot. It is an ordinary view in the

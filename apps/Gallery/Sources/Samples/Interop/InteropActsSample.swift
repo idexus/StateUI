@@ -45,32 +45,29 @@ struct InteropActsSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier(Self.id + ".line")
                 .accessibilityLabel("A line for the log")
 
-            Button("Write it to the system's log")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    try await application.call(GalleryContract.log, line)
-                    status = "logged"
-                }
+            Button("Write it to the system's log", policy: .ignoreWhileRunning) {
+                try await application.call(GalleryContract.log, line)
+                status = "logged"
+            }
 
-            Button("Ask about the battery")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let (level, charging) = try await application.call(GalleryContract.batteryLevel)
+            Button("Ask about the battery", policy: .ignoreWhileRunning) {
+                let (level, charging) = try await application.call(GalleryContract.batteryLevel)
 
-                    // A desktop without a battery answers 0, so only a level
-                    // above zero counts.
-                    status = level <= 0
-                        ? "this device does not say"
-                        : "battery \(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
-                }
+                // A desktop without a battery answers 0, so only a level
+                // above zero counts.
+                status = level <= 0
+                    ? "this device does not say"
+                    : "battery \(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
+            }
 
-            Button("Call something nobody registered")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        try await application.call(GalleryContract.nobody)
-                        status = "that should have thrown"
-                    } catch {
-                        status = "thrown: \(error)"
-                    }
+            Button("Call something nobody registered", policy: .ignoreWhileRunning) {
+                do {
+                    try await application.call(GalleryContract.nobody)
+                    status = "that should have thrown"
+                } catch {
+                    status = "thrown: \(error)"
                 }
+            }
 
             RatingBar()
                 .maximum(tenStars ? 10 : 5)
@@ -80,11 +77,10 @@ struct InteropActsSample: SampleContent, ExampleContent {
 
             SwitchRow("Ten stars", $tenStars)
 
-            Button("Flash the bar")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    try await stars.flash()
-                    status = "flashed"
-                }
+            Button("Flash the bar", policy: .ignoreWhileRunning) {
+                try await stars.flash()
+                status = "flashed"
+            }
 
             Text(status)
                 .fontSize(15)

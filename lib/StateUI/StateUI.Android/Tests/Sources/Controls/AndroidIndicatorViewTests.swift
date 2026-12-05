@@ -32,7 +32,7 @@ final class AndroidIndicatorViewTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Spinner(running.wrappedValue)
-                    Button("Run").onClicked { running.wrappedValue = true }
+                    Button("Run") { running.wrappedValue = true }
                 }
             }
             host.layOut()
@@ -75,7 +75,7 @@ final class AndroidIndicatorViewTests: XCTestCase {
             let shown = State(wrappedValue: false)
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Show").onClicked { shown.wrappedValue = true }
+                    Button("Show") { shown.wrappedValue = true }
                     if shown.wrappedValue { Stepper(State(wrappedValue: 5.0).projectedValue) }
                 }
             }

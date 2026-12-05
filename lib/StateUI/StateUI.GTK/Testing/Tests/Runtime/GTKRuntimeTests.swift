@@ -17,8 +17,7 @@ struct CounterPage: View {
     var body: some View {
         VStack {
             Text("count \(count)")
-            Button("Add")
-                .onClicked { count += 1 }
+            Button("Add") { count += 1 }
         }
     }
 }
@@ -380,6 +379,6 @@ private struct OpeningSecondPage: View {
 
     var body: some View {
         let application = self.application
-        return Button("Open").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("frames.second")) }
+        return Button("Open", policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("frames.second")) }
     }
 }

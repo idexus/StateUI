@@ -24,7 +24,7 @@ extension ControlDictionary {
                 if signedIn {
                     Text("Welcome")
                 } else {
-                    Button("Sign in").onClicked { signedIn = true }
+                    Button("Sign in") { signedIn = true }
                 }
             }
             .sheet(isPresented: $showsHelp) {
@@ -41,8 +41,7 @@ extension ControlDictionary {
                 @Environment(\.window) private var window
 
                 var body: some View {
-                    Button("About")
-                        .onClicked(policy: .ignoreWhileRunning) { try await window.alert("Notes", message: "Version 1.0") }
+                    Button("About", policy: .ignoreWhileRunning) { try await window.alert("Notes", message: "Version 1.0") }
                 }
             }
             """#),
@@ -50,8 +49,7 @@ extension ControlDictionary {
         (ButtonContract.self, #"""
             @State var count = 0
 
-            Button("Pressed \(count) times")
-                .onClicked { count += 1 }
+            Button("Pressed \(count) times") { count += 1 }
             """#),
 
         (CanvasContract.self, #"""
@@ -78,17 +76,16 @@ extension ControlDictionary {
         (ButtonMenuContract.self, #"""
             @State var sent = ""
 
-            Button("Share").menu {
-                Button("Mail").onClicked { sent = "mail" }
-                Button("Message").onClicked { sent = "message" }
+            Menu("Share") {
+                Button("Mail") { sent = "mail" }
+                Button("Message") { sent = "message" }
             }
             """#),
 
         (PopoverContract.self, #"""
             @State var filtering = false
 
-            Button("Filters")
-                .onClicked { filtering = true }
+            Button("Filters") { filtering = true }
                 .popover(isPresented: $filtering) {
                     Text("Unread only").padding(12)
                 }
@@ -99,10 +96,9 @@ extension ControlDictionary {
 
             Text(title)
                 .contextMenu {
-                    Button("Rename").onClicked { title = "Shopping" }
-                    Button("Clear")
+                    Button("Rename") { title = "Shopping" }
+                    Button("Clear") { title = "" }
                         .role(.destructive)
-                        .onClicked { title = "" }
                 }
             """#),
 
@@ -130,12 +126,13 @@ extension ControlDictionary {
 
         (GridContract.self, #"""
             @State var name = ""
+            @State var saved = ""
 
             Grid {
                 Text("Name")
                 TextField($name)
                     .gridColumn(1)
-                Button("Save")
+                Button("Save") { saved = name }
                     .gridRow(1)
                     .gridColumnSpan(2)
             }
@@ -194,8 +191,8 @@ extension ControlDictionary {
 
                 // HStack is short for Stack(.horizontal).
                 HStack {
-                    Button("Save").onClicked { savedName = name }
-                    Button("Revert").onClicked { name = savedName }
+                    Button("Save") { savedName = name }
+                    Button("Revert") { name = savedName }
                 }
                 .spacing(8)
             }
@@ -248,8 +245,8 @@ extension ControlDictionary {
                 .menuBar {
                     Menu("View") {
                         Menu("Sort by") {
-                            Button("Name").onClicked { order = "Name" }
-                            Button("Date").onClicked { order = "Date" }
+                            Button("Name") { order = "Name" }
+                            Button("Date") { order = "Date" }
                         }
                     }
                 }
@@ -261,7 +258,7 @@ extension ControlDictionary {
             Text(saved ? "Saved" : "Not saved")
                 .menuBar {
                     Menu("File") {
-                        Button("Save").onClicked { saved = true }
+                        Button("Save") { saved = true }
                     }
                     .joins(.file)
                 }
@@ -272,9 +269,8 @@ extension ControlDictionary {
 
             Text("Report.pdf")
                 .contextMenu {
-                    Button(archived ? "Unarchive" : "Archive")
+                    Button(archived ? "Unarchive" : "Archive") { archived.toggle() }
                         .icon("archive.png")
-                        .onClicked { archived.toggle() }
                 }
             """#),
 
@@ -317,22 +313,23 @@ extension ControlDictionary {
             """#),
 
         (MenuSeparatorContract.self, #"""
+            @State var chosen = ""
+
             Text("Report.pdf")
                 .contextMenu {
-                    Button("Open")
-                    Button("Rename")
+                    Button("Open") { chosen = "open" }
+                    Button("Rename") { chosen = "rename" }
                     Separator()
-                    Button("Delete").role(.destructive)
+                    Button("Delete") { chosen = "delete" }.role(.destructive)
                 }
             """#),
 
         (SheetContract.self, #"""
             @State var editing = false
 
-            Button("Edit")
-                .onClicked { editing = true }
+            Button("Edit") { editing = true }
                 .sheet(isPresented: $editing) {
-                    Button("Done").onClicked { editing = false }
+                    Button("Done") { editing = false }
                 }
             """#),
 
@@ -342,7 +339,7 @@ extension ControlDictionary {
 
                 var body: some View {
                     NavigationStack($path) {
-                        Button("Open note 1").onClicked { path.append(1) }
+                        Button("Open note 1") { path.append(1) }
                     } destination: { note in
                         Text("Note \(note)")
                     }
@@ -465,10 +462,12 @@ extension ControlDictionary {
             """#),
 
         (SpacerContract.self, #"""
+            @State var sent = false
+
             HStack {
                 Text("Draft")
                 Spacer()
-                Button("Send")
+                Button("Send") { sent = true }
             }
             """#),
 
@@ -594,14 +593,12 @@ extension ControlDictionary {
 
             Text("\(count) items")
                 .toolbar {
-                    Button("Add")
+                    Button("Add") { count += 1 }
                         .icon("add.png")
                         .showsText(true)
-                        .onClicked { count += 1 }
-                    Button("Clear")
+                    Button("Clear") { count = 0 }
                         .placement(at: .overflow)
                         .role(.destructive)
-                        .onClicked { count = 0 }
                 }
             """#),
 
@@ -612,14 +609,12 @@ extension ControlDictionary {
             TextEditor($notes)
                 .onTextChanged { _ in edited = true }
                 .toolbar {
-                    Button("New").placement(at: .start)
+                    Button("New") { notes = "" }.placement(at: .start)
                     ToolbarGroup {
-                        Button("Save")
+                        Button("Save") { edited = false }
                             .isEnabled(edited)
-                            .onClicked { edited = false }
-                        Button("Revert")
+                        Button("Revert") { edited = false }
                             .isEnabled(edited)
-                            .onClicked { edited = false }
                     }
                     .placement(order: 1)
                 }
@@ -630,9 +625,8 @@ extension ControlDictionary {
             @State var canGoBack = false
 
             Grid {
-                Button("Back")
+                Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
                     .isEnabled(canGoBack)
-                    .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
                 WebView("https://example.com")
                     .canGoBack(into: $canGoBack)
                     .control(browser)
@@ -690,14 +684,16 @@ extension ControlDictionary {
         // MARK: - Tiers
 
         (AutomationElementContract.self, #"""
-            Button("Save")
+            @State var saved = false
+
+            Button("Save") { saved = true }
                 .accessibilityIdentifier("editor.save")
             """#),
 
         (VisualElementContract.self, #"""
             @State var busy = false
 
-            Button("Send")
+            Button("Send") { busy = true }
                 .isEnabled(!busy)
                 .opacity(busy ? 0.5 : 1)
                 .width(120)
@@ -723,9 +719,11 @@ extension ControlDictionary {
             """#),
 
         (StackElementContract.self, #"""
+            @State var answer = ""
+
             Stack(.horizontal) {
-                Button("Cancel")
-                Button("Save")
+                Button("Cancel") { answer = "cancel" }
+                Button("Save") { answer = "save" }
             }
             .spacing(8)
             """#),
@@ -763,7 +761,9 @@ extension ControlDictionary {
             """#),
 
         (TextualElementContract.self, #"""
-            Button("Continue")
+            @State var step = 1
+
+            Button("Continue") { step += 1 }
                 .textCase(.uppercase)
             """#),
 
@@ -773,7 +773,9 @@ extension ControlDictionary {
             """#),
 
         (LetterSpacingElementContract.self, #"""
-            Button("Continue")
+            @State var step = 1
+
+            Button("Continue") { step += 1 }
                 .letterSpacing(1.5)
             """#),
 
@@ -801,7 +803,9 @@ extension ControlDictionary {
             """#),
 
         (PaddingElementContract.self, #"""
-            Button("Save")
+            @State var saved = false
+
+            Button("Save") { saved = true }
                 .padding(horizontal: 18, vertical: 10)
             """#),
 
@@ -825,7 +829,9 @@ extension ControlDictionary {
             """#),
 
         (ContentModeElementContract.self, #"""
-            Button("Delete")
+            @State var deleted = false
+
+            Button("Delete") { deleted = true }
                 .icon("trash.png")
                 .showsText(false)
                 .contentMode(.fit)
@@ -878,8 +884,7 @@ extension ControlDictionary {
         (PresentedElementContract.self, #"""
             @State var editing = false
 
-            Button("Edit")
-                .onClicked { editing = true }
+            Button("Edit") { editing = true }
                 .sheet(isPresented: $editing) {
                     Text("Editing").padding(16)
                 }
@@ -933,15 +938,13 @@ extension ControlDictionary {
         (ClickElementContract.self, #"""
             @State var saved = false
 
-            Button(saved ? "Saved" : "Save")
-                .onClicked { saved = true }
+            Button(saved ? "Saved" : "Save") { saved = true }
             """#),
 
         (TextElementContract.self, #"""
             @State var count = 0
 
-            Button("Clicked \(count) times")
-                .onClicked { count += 1 }
+            Button("Clicked \(count) times") { count += 1 }
             """#),
 
         (PlaceholderElementContract.self, #"""
@@ -964,15 +967,14 @@ extension ControlDictionary {
             """#),
 
         (ShortcutElementContract.self, #"""
-            Button("Save")
+            Button("Save") { print("saved") }
                 .keyboardShortcut("s")
-                .onClicked { print("saved") }
             """#),
 
         (EnabledElementContract.self, #"""
             @State var name = ""
 
-            Button("Send")
+            Button("Send") { name = "" }
                 .isEnabled(!name.isEmpty)
             """#),
 
@@ -983,7 +985,9 @@ extension ControlDictionary {
             """#),
 
         (IconElementContract.self, #"""
-            Button("Share")
+            @State var shared = false
+
+            Button("Share") { shared = true }
                 .icon(.platform(.share))
             """#),
 
@@ -1036,14 +1040,18 @@ extension ControlDictionary {
             """#),
 
         (StyledElementContract.self, #"""
-            Button("Save")
+            @State var saved = false
+
+            Button("Save") { saved = true }
                 .style(.platform)
             """#),
 
         (PressElementContract.self, #"""
+            @State var signedIn = true
+
             Text("Inbox")
                 .toolbar {
-                    Button("Sign out")
+                    Button("Sign out") { signedIn = false }
                         .shape(.roundedRectangle(12))
                         .controlState(.pressed) { $0.background(.lightGray) }
                 }
@@ -1054,9 +1062,8 @@ extension ControlDictionary {
 
             Text(deleted ? "Deleted" : "Report.pdf")
                 .contextMenu {
-                    Button("Delete")
+                    Button("Delete") { deleted = true }
                         .role(.destructive)
-                        .onClicked { deleted = true }
                 }
             """#),
 
@@ -1075,19 +1082,20 @@ extension ControlDictionary {
 
             Text(sorted)
                 .toolbar {
-                    Button("Sort")
+                    Button("Sort") { sorted = sorted == "By name" ? "By date" : "By name" }
                         .icon("sort.png")
                         .menu {
-                            Button("By name").onClicked { sorted = "By name" }
-                            Button("By date").onClicked { sorted = "By date" }
+                            Button("By name") { sorted = "By name" }
+                            Button("By date") { sorted = "By date" }
                         }
                 }
             """#),
 
         (TextAndIconElementContract.self, #"""
             @State var wordsShown = false
+            @State var deleted = false
 
-            Button("Delete")
+            Button("Delete") { deleted = true }
                 .icon("trash.png")
                 .showsText($wordsShown)
             """#),

@@ -57,8 +57,7 @@ struct TextSpanSample: SampleContent, ExampleContent {
                     }
                 }
 
-            Button("Move the highlight")
-                .onClicked { highlighted = (highlighted + 1) % words.count }
+            Button("Move the highlight") { highlighted = (highlighted + 1) % words.count }
 
             // Two runs of the same words, each its own look. The second
             // reads its words from `second` itself, so changing them builds
@@ -74,8 +73,7 @@ struct TextSpanSample: SampleContent, ExampleContent {
                 }
                 .fontSize(17)
 
-            Button("Change the second run")
-                .onClicked { second = second == "📌" ? "e\u{301}📌" : "📌" }
+            Button("Change the second run") { second = second == "📌" ? "e\u{301}📌" : "📌" }
 
             Toggle("The second run", isOn: $showsSecond).kind(.switch)
                 .accessibilityIdentifier("textSpan.second")

@@ -5,10 +5,12 @@
 Room that pushes: in a stack it takes what the stack's other children leave, alike with any other space - drawn, where it says so, in its box's shape and outlined.
 
 ```swift
+@State var sent = false
+
 HStack {
     Text("Draft")
     Spacer()
-    Button("Send")
+    Button("Send") { sent = true }
 }
 ```
 

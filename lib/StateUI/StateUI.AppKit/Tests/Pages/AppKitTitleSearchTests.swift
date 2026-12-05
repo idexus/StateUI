@@ -57,10 +57,10 @@ private struct TitleSearch: View {
     var body: some View {
         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
             VStack {
-                Button("Focus").onClicked(policy: .ignoreWhileRunning) {
+                Button("Focus", policy: .ignoreWhileRunning) {
                     answer = try await search.focus() ? "took" : "refused"
                 }
-                Button("Unfocus").onClicked(policy: .ignoreWhileRunning) {
+                Button("Unfocus", policy: .ignoreWhileRunning) {
                     try await search.unfocus()
                     answer = "released"
                 }

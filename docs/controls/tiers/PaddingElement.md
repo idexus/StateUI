@@ -5,7 +5,9 @@
 The space kept inside an element, around what it holds.
 
 ```swift
-Button("Save")
+@State var saved = false
+
+Button("Save") { saved = true }
     .padding(horizontal: 18, vertical: 10)
 ```
 

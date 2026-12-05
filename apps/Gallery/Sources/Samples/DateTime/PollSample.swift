@@ -39,19 +39,18 @@ struct PollSample: SampleContent, ExampleContent {
                 .tint(Palette.accent)
                 .height(28)
 
-            Button(poll.isRunning || checking ? "Stop" : "Start")
-                .horizontalAlignment(.center)
-                .onClicked {
-                    if poll.isRunning || checking {
-                        poll.stop()
-                        checking = false
-                        status = "Stopped"
-                        return
-                    }
-
-                    status = "Waiting"
-                    poll.start()
+            Button(poll.isRunning || checking ? "Stop" : "Start") {
+                if poll.isRunning || checking {
+                    poll.stop()
+                    checking = false
+                    status = "Stopped"
+                    return
                 }
+
+                status = "Waiting"
+                poll.start()
+            }
+            .horizontalAlignment(.center)
         }
         .spacing(12)
         .onCreated {

@@ -21,15 +21,13 @@ struct SecondTabPage: View {
                     .fontSize(26)
                     .fontWeight(.bold)
 
-                Button("Show the first tab")
+                Button("Show the first tab") { nav.tab = .stack }
                     .horizontalAlignment(.center)
-                    .onClicked { nav.tab = .stack }
 
                 TabsControls(nav: nav, thisTab: .second)
 
-                Button("Back to the Navigation samples")
+                Button("Back to the Navigation samples") { nav.openGroup("navigation") }
                     .horizontalAlignment(.center)
-                    .onClicked { nav.openGroup("navigation") }
             }
             .spacing(14)
             .padding(24)

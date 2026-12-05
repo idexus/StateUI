@@ -71,9 +71,9 @@ private struct ExportsBehindMore: View {
         Button(title)
             .placement(at: .overflow)
             .menu {
-                Button("As text").onClicked { exported += 1 }
+                Button("As text") { exported += 1 }
                 Menu("More") {
-                    Button("As PDF").onClicked { exported += 10 }
+                    Button("As PDF") { exported += 10 }
                 }
                 MenuToggle("Pinned", isOn: $pinned)
             }

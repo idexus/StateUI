@@ -11,16 +11,14 @@ private struct LoadingList: ExampleContent {
     var body: some View {
         Grid {
             HStack {
-                Button("Start over")
-                    .isEnabled(first > 0 || count > 30)
-                    .onClicked {
-                        first = 0
-                        count = 30
-                        asked = 0
-                    }
+                Button("Start over") {
+                    first = 0
+                    count = 30
+                    asked = 0
+                }
+                .isEnabled(first > 0 || count > 30)
 
-                Button("Other items")
-                    .onClicked { first += 1000 }
+                Button("Other items") { first += 1000 }
 
                 Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
                     .fontSize(13)

@@ -21,7 +21,7 @@
                 s.start {
                     VStack {
                         TimePicker(alarm.projectedValue).onTimeChanged { heard.values.append($0) }.id("picker")
-                        Button("Midnight").onClicked { alarm.wrappedValue = ClockTime(hour: 0, minute: 0) }.id("change")
+                        Button("Midnight") { alarm.wrappedValue = ClockTime(hour: 0, minute: 0) }.id("change")
                     }
                 }
                 let picker = try s.element("picker")
@@ -44,7 +44,7 @@
                 s.start {
                     VStack {
                         TimePicker(alarm.projectedValue).id("picker")
-                        Button("Late").onClicked { alarm.wrappedValue = ClockTime(hour: 25, minute: 30) }.id("late")
+                        Button("Late") { alarm.wrappedValue = ClockTime(hour: 25, minute: 30) }.id("late")
                     }
                 }
                 let picker = try s.element("picker")

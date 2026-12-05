@@ -144,7 +144,7 @@
                         .rows(.automatic, .automatic)
                         .columnSpacing(wide.wrappedValue ? 15 : 5)
                         .rowSpacing(wide.wrappedValue ? 25 : 5)
-                        Button("Wider").onClicked { wide.wrappedValue = true }.id("change")
+                        Button("Wider") { wide.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -173,7 +173,7 @@
                         }
                         .columns(.fixed(wide.wrappedValue ? 60 : 30), .fixed(20))
                         .rows(.fixed(wide.wrappedValue ? 50 : 10), .fixed(20))
-                        Button("Wider").onClicked { wide.wrappedValue = true }.id("change")
+                        Button("Wider") { wide.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

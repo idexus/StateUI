@@ -14,9 +14,8 @@ struct CounterPage: View {
     @State private var clicks = 0
 
     var body: some View {
-        Button("Clicked \(clicks) times")
+        Button("Clicked \(clicks) times") { clicks += 1 }
             .accessibilityIdentifier("counter.add")
-            .onClicked { clicks += 1 }
     }
 }
 
@@ -108,16 +107,14 @@ struct PanelPage: View {
                 .accessibilityIdentifier("panel")
             Text(said)
                 .accessibilityIdentifier("panel.said")
-            Button("Open")
-                .accessibilityIdentifier("panel.open")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    guard let channel = $lift.motionChannel else { return }
-                    let result = try await channel.move(to: -240, .eased(.milliseconds(300), curve: .linear)).result()
-                    said = result == .reached(.animated) ? "open" : "stopped on the way"
-                }
-            Button("Stop")
+            Button("Open", policy: .ignoreWhileRunning) {
+                guard let channel = $lift.motionChannel else { return }
+                let result = try await channel.move(to: -240, .eased(.milliseconds(300), curve: .linear)).result()
+                said = result == .reached(.animated) ? "open" : "stopped on the way"
+            }
+            .accessibilityIdentifier("panel.open")
+            Button("Stop") { try $lift.motionChannel?.stop() }
                 .accessibilityIdentifier("panel.stop")
-                .onClicked { try $lift.motionChannel?.stop() }
         }
     }
 }

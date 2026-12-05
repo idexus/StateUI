@@ -212,8 +212,8 @@ final class AndroidButtonViewTests: XCTestCase {
                 VStack {
                     Button("Share").menu { Button("Mail") }
                     Button("Share").menu { Button("Mail") }.showsMenuArrow(false)
-                    Button("Save").onClicked {}.menu { Button("Save as") }
-                    Button("Save").onClicked {}.menu(.longPress) { Button("Save as") }
+                    Button("Save") {}.menu { Button("Save as") }
+                    Button("Save") {}.menu(.longPress) { Button("Save as") }
                 }
             }
             host.layOut()
@@ -232,7 +232,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let drags = State(wrappedValue: true)
             let heard = Received<String>()
             let host = AndroidRuntime.running {
-                Button("Save").onClicked {}.menu { Button("Save as") }
+                Button("Save") {}.menu { Button("Save as") }
                     .dragText("Save").isDraggable(drags.wrappedValue).onDragStarting { heard.values.append("drag") }
             }
             host.layOut()
@@ -253,7 +253,7 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let heard = Received<String>()
             let host = AndroidRuntime.running {
-                Button("Save").onClicked { heard.values.append("save") }.menu { Button("Save as") }
+                Button("Save") { heard.values.append("save") }.menu { Button("Save as") }
             }
             host.layOut()
             let save = try XCTUnwrap(host.views(AndroidButtonView.self).first)

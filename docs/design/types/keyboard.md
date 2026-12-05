@@ -1,7 +1,7 @@
 # The keyboard
 
 A keyboard shortcut is a key pressed with the keys held with it, written on
-the control it acts as: `Button("Save").keyboardShortcut("s")`. It presses a
+the control it acts as: `Button("Save") { save() }.keyboardShortcut("s")`. It presses a
 button and chooses a bar's item or a menu bar's entry while its window is in
 front; on a context menu's entry the platform only shows it beside the words.
 

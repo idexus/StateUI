@@ -337,13 +337,13 @@ private struct HandledToggle: View {
     var body: some View {
         VStack {
             Toggle("Wi-Fi", isOn: true).kind(form).control(handle)
-            Button("Focus").onClicked(policy: .ignoreWhileRunning) {
+            Button("Focus", policy: .ignoreWhileRunning) {
                 acts += 1
                 let act = acts
                 do { answer = try await handle.focus() ? "took \(act)" : "refused \(act)" } catch { answer = "\(error) \(act)" }
             }
             Text(answer)
-            Button("Switch").onClicked { form = .switch }
+            Button("Switch") { form = .switch }
         }
     }
 }

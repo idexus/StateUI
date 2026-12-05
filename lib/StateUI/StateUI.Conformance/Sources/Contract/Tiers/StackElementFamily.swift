@@ -37,7 +37,7 @@
                             .onEvent(ViewContract.layoutFrameChanged) { second.values.append($0) }
                     }
                     .spacing(wide.wrappedValue ? 20 : 10)
-                    Button("Wider").onClicked { wide.wrappedValue = true }.id("change")
+                    Button("Wider") { wide.wrappedValue = true }.id("change")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

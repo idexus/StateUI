@@ -43,7 +43,7 @@ extension ShapeFamily {
                 Specimens.page(element, outlined(element, width: 4) + [
                     Write(ShapeContract.dash, [2.0, 2.0]),
                     Write(ShapeContract.dashPhase, shifted.wrappedValue ? 2.0 : 0),
-                ], beside: [Button("Shift").onClicked { shifted.wrappedValue = true }.id("change")])
+                ], beside: [Button("Shift") { shifted.wrappedValue = true }.id("change")])
             }
             let shape = try s.specimen(element)
             let first = try Self.run(along: element, width: 4, on: shape, in: s)
@@ -66,7 +66,7 @@ extension ShapeFamily {
                 Specimens.page(element, outlined(element, width: 4) + [
                     Write(ShapeContract.dash, [0.5, 3.5]),
                     Write(ShapeContract.lineCap, squared.wrappedValue ? LineCap.square : .flat),
-                ], beside: [Button("Square").onClicked { squared.wrappedValue = true }.id("change")])
+                ], beside: [Button("Square") { squared.wrappedValue = true }.id("change")])
             }
             let shape = try s.specimen(element)
             let flat = try Self.run(along: element, width: 4, on: shape, in: s).filter { $0 }.count

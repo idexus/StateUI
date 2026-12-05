@@ -3,10 +3,10 @@
 
 /// What a toolbar button and a menu entry that act share: `onClicked`, what
 /// choosing one does, from `ClickElement`, and `role`, how the platform marks it.
+/// An application writes them as a `Button`, its action in its initializer.
 ///
-///     Button("Delete")
+///     Button("Delete") { delete() }
 ///         .role(.destructive)
-///         .onClicked { delete() }
 public protocol ActionElement: AutomationElement, ClickElement {}
 
 extension ActionElement {

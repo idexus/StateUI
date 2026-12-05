@@ -71,13 +71,12 @@ struct PinchSample: SampleContent, ExampleContent {
                 .fontSize(15)
                 .horizontalTextAlignment(.center)
 
-            Button("Back as it was")
-                .horizontalAlignment(.center)
-                .onClicked {
-                    pinch = 1
-                    turn = 0
-                    reports = 0
-                }
+            Button("Back as it was") {
+                pinch = 1
+                turn = 0
+                reports = 0
+            }
+            .horizontalAlignment(.center)
         }
         .spacing(12)
     }

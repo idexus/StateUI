@@ -33,7 +33,7 @@
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
                     .id("stack")
-                    Button("Rotate").onClicked { vertical.wrappedValue = true }.id("rotate")
+                    Button("Rotate") { vertical.wrappedValue = true }.id("rotate")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

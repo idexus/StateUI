@@ -1,10 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a control the user chooses shares - a button, a link, a menu's entry, a toolbar's button: `onClicked`, what
-/// choosing it does.
+/// What a control the user chooses shares - a link, a menu's entry, a toolbar's button: `onClicked`, hearing that it
+/// was chosen. A `Button`'s action stands in its initializer instead, the one thing a button is for.
 ///
-///     Button("Save").onClicked { save() }
+///     Link("Terms", address: "https://www.swift.org/legal").onClicked { opened += 1 }
 public protocol ClickElement: PropertyContainer {}
 
 extension ClickElement where Modified == Self {

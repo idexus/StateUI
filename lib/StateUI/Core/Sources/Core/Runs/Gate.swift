@@ -6,8 +6,8 @@
 ///
 ///     @State private var document = Gate(.ignoreWhileRunning)
 ///
-///     Button("Save").isEnabled(!document.isBusy).onClicked(gate: document) { try await model.save() }
-///     Button("Delete").isEnabled(!document.isBusy).onClicked(gate: document) { try await model.delete() }
+///     Button("Save", gate: document) { try await model.save() }.isEnabled(!document.isBusy)
+///     Button("Delete", gate: document) { try await model.delete() }.isEnabled(!document.isBusy)
 ///
 ///     func autosave() { Task(gate: document) { try await model.save() } }
 ///

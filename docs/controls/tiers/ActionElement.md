@@ -9,9 +9,8 @@ What an item that acts has - a menu's entry, a toolbar's button: what choosing i
 
 Text(deleted ? "Deleted" : "Report.pdf")
     .contextMenu {
-        Button("Delete")
+        Button("Delete") { deleted = true }
             .role(.destructive)
-            .onClicked { deleted = true }
     }
 ```
 

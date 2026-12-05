@@ -30,8 +30,7 @@
 ///         @Binding var path: [Route]
 ///
 ///         var body: some View {
-///             Button("Open the first")
-///                 .onClicked { path.append(.details("first")) }
+///             Button("Open the first") { path.append(.details("first")) }
 ///                 .pageTitle("Home")
 ///         }
 ///     }

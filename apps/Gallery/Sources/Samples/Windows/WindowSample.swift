@@ -99,8 +99,7 @@ struct WindowSample: SampleContent, ExampleContent {
 
     /// An action that writes the surrounding window session.
     private func action(_ title: String, _ write: @escaping () -> Void) -> some View {
-        Button(title)
-            .onClicked { write() }
+        Button(title) { write() }
     }
 
     /// A native boolean window capability.

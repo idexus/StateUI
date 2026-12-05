@@ -20,7 +20,7 @@ Typed handlers are modifiers on the element that reports them:
 @State var lastChange = ""
 
 VStack {
-    Button("Count").onClicked { count += 1 }
+    Button("Count") { count += 1 }
 
     Slider($value)
         .onValueChanged { newValue in
@@ -36,7 +36,7 @@ its handler starts, so the handler observes the new state. Programmatic writes
 do not dispatch user events.
 
 A handler may throw. One that awaits says what its event does when it comes
-again while it runs - `.onClicked(policy: .ignoreWhileRunning) { … }` - and continues on
+again while it runs - `Button("Load", policy: .ignoreWhileRunning) { … }` - and continues on
 StateUI's UI isolation domain after each suspension. An uncaught error is
 reported through the host rather than being discarded.
 [Concurrency](concurrency.md#when-the-event-comes-again) defines the execution
@@ -212,8 +212,8 @@ struct Panel: View {
                         .snaps([120])
                         .release(.projected(.spring())))
 
-            Button("Middle").onClicked { offset = 120 }
-            Button("Start").onClicked { offset = 0 }
+            Button("Middle") { offset = 120 }
+            Button("Start") { offset = 0 }
         }
         .motionLaw(.spring(), for: $offset)
     }
@@ -461,7 +461,7 @@ struct NameForm: View {
     var body: some View {
         VStack {
             TextField($name).control(editor)
-            Button("Edit").onClicked(policy: .ignoreWhileRunning) {
+            Button("Edit", policy: .ignoreWhileRunning) {
                 said = try await editor.focus() ? "Ready to type" : "Focus declined"
             }
             Text(said)
@@ -478,7 +478,7 @@ struct EditButton: View {
     let field: Control<TextField>
 
     var body: some View {
-        Button("Edit").onClicked(policy: .ignoreWhileRunning) { _ = try await field.focus() }
+        Button("Edit", policy: .ignoreWhileRunning) { _ = try await field.focus() }
     }
 }
 ```
@@ -507,7 +507,7 @@ struct NumberList: View {
 
     var body: some View {
         VStack {
-            Button("Row 500").onClicked(policy: .cancelPrevious) {
+            Button("Row 500", policy: .cancelPrevious) {
                 try await list.scroll(to: 500, alignment: .start)
             }
             ItemsView(0..<1_000) { Text("Row \($0)") }.control(list).height(260)
@@ -546,7 +546,7 @@ a view stands in - the session it reads with `@Environment(\.window)`:
 @Environment(\.window) private var window
 @State private var drafts = ["Plans"]
 
-Button("Delete").onClicked(policy: .ignoreWhileRunning) {
+Button("Delete", policy: .ignoreWhileRunning) {
     let confirmed = try await window.confirm(
         "Delete draft?",
         message: "This cannot be undone",
@@ -607,17 +607,17 @@ struct ReportPage: View {
 
     var body: some View {
         VStack {
-            Button("Save report…").onClicked(policy: .ignoreWhileRunning) {
+            Button("Save report…", policy: .ignoreWhileRunning) {
                 let page = FileType("HTML page", extensions: ["html"])
                 let saved = try await window.saveFile(
                     Array(report.utf8), name: "Report", types: [page])
                 if let saved { try await saved.launch() }
             }
-            Button("Open…").onClicked(policy: .ignoreWhileRunning) {
+            Button("Open…", policy: .ignoreWhileRunning) {
                 guard let file = try await window.openFile() else { return }
                 opened = String(decoding: try await file.read(), as: UTF8.self)
             }
-            Button("Help").onClicked(policy: .ignoreWhileRunning) {
+            Button("Help", policy: .ignoreWhileRunning) {
                 try await application.launch("https://www.swift.org")
             }
         }
@@ -653,7 +653,7 @@ struct NotePage: View {
     @State private var note = ""
 
     var body: some View {
-        Button("Open a note…").onClicked(policy: .ignoreWhileRunning) {
+        Button("Open a note…", policy: .ignoreWhileRunning) {
             guard let file = try await window.openFile() else { return }
             let start = try await file.read(atMost: 1025)
             note = start.count > 1024
@@ -678,7 +678,7 @@ struct LinkRow: View {
     var body: some View {
         HStack {
             Text(link)
-            Button("Copy").onClicked(policy: .ignoreWhileRunning) {
+            Button("Copy", policy: .ignoreWhileRunning) {
                 try await application.clipboard.write(link)
             }
         }
@@ -703,7 +703,7 @@ struct TalkPage: View {
     let talk = "https://www.swift.org"
 
     var body: some View {
-        Button("Share the talk").onClicked(policy: .ignoreWhileRunning) {
+        Button("Share the talk", policy: .ignoreWhileRunning) {
             try await window.share(text: "The talk I mentioned", address: talk)
         }
     }
@@ -727,7 +727,7 @@ struct WeatherPage: View {
 
     var body: some View {
         VStack {
-            Button("Weather").onClicked(policy: .cancelPrevious) {
+            Button("Weather", policy: .cancelPrevious) {
                 let response = try await application.send(HTTPRequest(
                     "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94&current=temperature_2m"))
                 said = response.status == 200 ? response.text : "The server answered \(response.status)"
@@ -787,7 +787,7 @@ enum NotesContract: ApplicationTier {
 @Environment(\.application) var application
 @State var location = ""
 
-Button("Export").onClicked(policy: .ignoreWhileRunning) {
+Button("Export", policy: .ignoreWhileRunning) {
     location = try await application.call(NotesContract.exportDocument, "draft-7")
 }
 ```
@@ -882,12 +882,10 @@ struct Editor: View {
 
     var body: some View {
         HStack {
-            Button("Save")
+            Button("Save") { saved += 1 }
                 .keyboardShortcut("s")
-                .onClicked { saved += 1 }
-            Button("Send")
+            Button("Send") { saved += 1 }
                 .keyboardShortcut(.return, modifiers: [])
-                .onClicked { saved += 1 }
         }
     }
 }
@@ -917,22 +915,19 @@ struct Document: View {
     var body: some View {
         Text("Exported \(exported) times")
             .contextMenu {
-                Button("Export…")
+                Button("Export…") { exported += 1 }
                     .keyboardShortcut("e", modifiers: [.primary, .shift])
-                    .onClicked { exported += 1 }
             }
             .menuBar {
                 Menu("File") {
-                    Button("Export…")
+                    Button("Export…") { exported += 1 }
                         .keyboardShortcut("e", modifiers: [.primary, .shift])
-                        .onClicked { exported += 1 }
                 }
                 .joins(.file)
             }
             .toolbar {
-                Button("Mark")
+                Button("Mark") { exported += 1 }
                     .keyboardShortcut("m")
-                    .onClicked { exported += 1 }
             }
     }
 }
@@ -956,12 +951,10 @@ struct Rename: View {
             TextField($name)
                 .onSubmitted { renamed = true }
             HStack {
-                Button("Cancel")
+                Button("Cancel") { name = "" }
                     .role(.cancel)
-                    .onClicked { name = "" }
-                Button("Rename")
+                Button("Rename") { renamed = true }
                     .role(.primary)
-                    .onClicked { renamed = true }
             }
         }
     }
@@ -994,15 +987,13 @@ struct Document: View {
     var body: some View {
         HStack {
             Menu("Share") {
-                Button("Mail").onClicked { last = "mail" }
-                Button("Message").onClicked { last = "message" }
+                Button("Mail") { last = "mail" }
+                Button("Message") { last = "message" }
             }
-            Button("Save")
-                .onClicked { last = "saved" }
-                .menu { Button("Save as…").onClicked { last = "saved as" } }
-            Button("Open")
-                .onClicked { last = "opened" }
-                .menu(.longPress) { Button("Open recent").onClicked { last = "recent" } }
+            Button("Save") { last = "saved" }
+                .menu { Button("Save as…") { last = "saved as" } }
+            Button("Open") { last = "opened" }
+                .menu(.longPress) { Button("Open recent") { last = "recent" } }
         }
     }
 }
@@ -1011,9 +1002,8 @@ struct Document: View {
 - A `Menu` in content is the button opening it: a click opens the menu, and an
   arrow pointing down after the words says so. `.showsMenuArrow(false)` takes
   the arrow away - a picture alone opening a menu, `Menu("More", icon: …)`.
-- With one, the button splits: its click is its own action, and an arrow of
-  its own beside it opens the menu. `.menu(.split) { }` splits a button with
-  no action too.
+- A `Button` holding a menu splits: its click is its own action, and an arrow
+  of its own beside it opens the menu.
 - `.menu(.longPress) { }` keeps the click the button's own and opens the menu
   on a long press of the button - a mouse button or a finger held down; on Windows
   and in a browser, as the user asks for any menu there: a finger held still or
@@ -1066,7 +1056,7 @@ Down. `.onKeyPressed([.escape], policy:
 rests on it:
 
 ```swift
-Button("Delete")
+Button("Delete") {}
     .icon("trash.png")
     .showsText(false)
     .tooltip("Moves the file to the bin")

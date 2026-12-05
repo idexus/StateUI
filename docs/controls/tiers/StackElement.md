@@ -5,9 +5,11 @@
 Placement along a stack's axis and across its wrapped lines.
 
 ```swift
+@State var answer = ""
+
 Stack(.horizontal) {
-    Button("Cancel")
-    Button("Save")
+    Button("Cancel") { answer = "cancel" }
+    Button("Save") { answer = "save" }
 }
 .spacing(8)
 ```

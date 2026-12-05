@@ -14,7 +14,7 @@ private struct SpinnerPage: View {
     var body: some View {
         VStack {
             Spinner(running)
-            Button("Stop").onClicked { running = false }
+            Button("Stop") { running = false }
         }
     }
 }

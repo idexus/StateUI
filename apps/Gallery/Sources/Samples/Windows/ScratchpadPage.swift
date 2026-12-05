@@ -33,17 +33,14 @@ struct ScratchpadPage: View {
             HStack {
                 // The editor's return starts a new line, and nothing scrolls here: on a phone the keyboard goes
                 // down by this.
-                Button("Done")
+                Button("Done", policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
                     .accessibilityIdentifier("scratchpad.done")
-                    .onClicked(policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
 
-                Button("Close this window")
+                Button("Close this window", policy: .ignoreWhileRunning) { try await window.close() }
                     .accessibilityIdentifier("scratchpad.close")
-                    .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
 
-                Button("Close every scratchpad")
+                Button("Close every scratchpad", policy: .ignoreWhileRunning) { try await scene.close() }
                     .accessibilityIdentifier("scratchpad.closeScene")
-                    .onClicked(policy: .ignoreWhileRunning) { try await scene.close() }
             }
             .spacing(10)
             .horizontalAlignment(.end)

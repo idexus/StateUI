@@ -91,8 +91,7 @@ struct TabsControls: View {
                 .width(80)
 
             if nav.tabs.count > 1 {
-                Button("close")
-                    .onClicked { nav.closeTab(tab, showing: thisTab) }
+                Button("close") { nav.closeTab(tab, showing: thisTab) }
             }
         }
         .spacing(8)
@@ -100,9 +99,8 @@ struct TabsControls: View {
 
     /// One of the buttons, all of which look the same.
     private func move(_ caption: String, _ act: @escaping EventHandler) -> Button {
-        Button(caption)
+        Button(caption, policy: .ignoreWhileRunning, action: act)
             .horizontalAlignment(.start)
-            .onClicked(policy: .ignoreWhileRunning, act)
     }
 
     /// The index `TabView.selection` sends the host for this selection -

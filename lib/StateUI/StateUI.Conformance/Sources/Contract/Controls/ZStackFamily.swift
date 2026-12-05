@@ -78,7 +78,7 @@
                         }
                         .width(60).height(40)
                         .horizontalAlignment(.start)
-                        Button("Free").onClicked { placed.wrappedValue = false }.id("free")
+                        Button("Free") { placed.wrappedValue = false }.id("free")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

@@ -63,8 +63,7 @@ struct TouchThroughSample: SampleContent, ExampleContent {
             .spacing(16)
             .horizontalAlignment(.center)
 
-            Button("Reset")
-                .onClicked { below = 0; child = 0 }
+            Button("Reset") { below = 0; child = 0 }
                 .horizontalAlignment(.center)
         }
         .spacing(12)

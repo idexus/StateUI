@@ -108,11 +108,11 @@ private struct ButtonRow: ExampleContent {
             // Two columns of one share each. Alone, the first button spans
             // both and asks its width of them, so its row stays a button tall.
             Grid {
-                Button("Details")
+                Button("Details") {}
                     .gridColumnSpan(second ? 1 : 2)
 
                 if second {
-                    Button("Undo")
+                    Button("Undo") {}
                         .gridColumn(1)
                 }
             }

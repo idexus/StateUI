@@ -30,7 +30,7 @@ extension StackFamily {
                                 .onEvent(ViewContract.layoutFrameChanged) { second.values.append($0) }
                                 .id("second")
                         }
-                        Button("Take").onClicked { both.wrappedValue = false }.id("change")
+                        Button("Take") { both.wrappedValue = false }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

@@ -36,9 +36,9 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        Button("Cancel").role(.cancel).onClicked { heard.values.append("cancel") }.id("cancel")
-                        Button("Save").role(.primary).onClicked { heard.values.append("save") }.id("save")
-                        Button("Send").role(.primary).keyboardShortcut("e").onClicked { heard.values.append("send") }
+                        Button("Cancel") { heard.values.append("cancel") }.role(.cancel).id("cancel")
+                        Button("Save") { heard.values.append("save") }.role(.primary).id("save")
+                        Button("Send") { heard.values.append("send") }.role(.primary).keyboardShortcut("e")
                             .id("send")
                     }
                 }
@@ -62,9 +62,9 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        Button("Save").role(main.wrappedValue ? .primary : .normal).onClicked { heard.values.append("save") }
+                        Button("Save") { heard.values.append("save") }.role(main.wrappedValue ? .primary : .normal)
                             .id("save")
-                        Button("Plain").onClicked { main.wrappedValue = false }.id("plain")
+                        Button("Plain") { main.wrappedValue = false }.id("plain")
                     }
                 }
 
@@ -86,7 +86,7 @@
                 s.start {
                     VStack {
                         TextField("").id("field")
-                        Button("Save").role(.primary).onClicked { heard.values.append("save") }.id("save")
+                        Button("Save") { heard.values.append("save") }.role(.primary).id("save")
                     }
                 }
                 let field = try s.element("field")

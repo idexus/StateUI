@@ -21,7 +21,7 @@ enum Look {
 
     /// One of the inspector's buttons.
     static func action(_ caption: String, _ run: @escaping () -> Void) -> some View {
-        Button(caption)
+        Button(caption) { run() }
             .fontSize(12)
             .textColor(ink)
             .background(.transparent)
@@ -30,7 +30,6 @@ enum Look {
             .shape(.roundedRectangle(7))
             .padding(horizontal: 10, vertical: 2)
             .margin(start: 0, top: 0, end: 6, bottom: 4)
-            .onClicked { run() }
     }
 
     /// One of the two pictures at the end of a panel's line along the bottom:

@@ -34,11 +34,10 @@
 ///         var body: some View {
 ///             VStack {
 ///                 ForEach(Section.allCases) { which in
-///                     Button("\(which)")
-///                         .onClicked {
-///                             section = which      // choose
-///                             menu = false         // and close
-///                         }
+///                     Button("\(which)") {
+///                         section = which      // choose
+///                         menu = false         // and close
+///                     }
 ///                 }
 ///             }
 ///             .pageTitle("Sections")   // names the sidebar's bar

@@ -67,13 +67,13 @@ private struct EditorWorkspace: View {
             WebView("https://example.com").height(200).control(browser)
         }
         .toolbar {
-            Button("Edit").onClicked(policy: .ignoreWhileRunning) {
+            Button("Edit", policy: .ignoreWhileRunning) {
                 _ = try await editor.focus()
             }
-            Button("Row 50").onClicked(policy: .cancelPrevious) {
+            Button("Row 50", policy: .cancelPrevious) {
                 try await rows.scroll(to: 50, alignment: .start)
             }
-            Button("Reload").onClicked(policy: .ignoreWhileRunning) {
+            Button("Reload", policy: .ignoreWhileRunning) {
                 try await browser.reload()
             }
         }
@@ -97,7 +97,7 @@ private struct NameForm: View {
             Text(message)
         }
         .toolbar {
-            Button("Dismiss keyboard").onClicked(policy: .ignoreWhileRunning) {
+            Button("Dismiss keyboard", policy: .ignoreWhileRunning) {
                 _ = try await window.hideOnScreenKeyboard()
             }
         }
@@ -110,11 +110,11 @@ private struct FocusButtons: View {
 
     var body: some View {
         HStack {
-            Button("Edit").onClicked(policy: .ignoreWhileRunning) {
+            Button("Edit", policy: .ignoreWhileRunning) {
                 let accepted = try await field.focus()
                 message = accepted ? "Ready to type" : "Focus declined"
             }
-            Button("Finish").onClicked(policy: .ignoreWhileRunning) {
+            Button("Finish", policy: .ignoreWhileRunning) {
                 try await field.unfocus()
             }
         }
@@ -132,8 +132,8 @@ private struct SharedTextEditors: View {
             ForEach(ids) { id in
                 SharedTextRow(id: id, name: $name)
             }
-            Button("Add field").onClicked { ids.append((ids.max() ?? 0) + 1) }
-            Button("Reverse order").onClicked { ids.reverse() }
+            Button("Add field") { ids.append((ids.max() ?? 0) + 1) }
+            Button("Reverse order") { ids.reverse() }
         }
     }
 }
@@ -146,7 +146,7 @@ private struct SharedTextRow: View {
     var body: some View {
         HStack {
             TextField($name).id("editor").control(editor)
-            Button("Edit \(id)").onClicked(policy: .ignoreWhileRunning) {
+            Button("Edit \(id)", policy: .ignoreWhileRunning) {
                 _ = try await editor.focus()
             }
         }
@@ -168,7 +168,7 @@ private struct ConditionalField: View {
             Toggle("Second field", isOn: $showSecond).kind(.switch)
             if showFirst { TextField($text).id("first").placeholder("First").control(editor) }
             if showSecond { TextField($text).id("second").placeholder("Second").control(editor) }
-            Button("Focus").onClicked(policy: .ignoreWhileRunning) {
+            Button("Focus", policy: .ignoreWhileRunning) {
                 do {
                     let accepted = try await editor.focus()
                     result = accepted ? "Focused" : "Declined"
@@ -190,13 +190,13 @@ private struct NumberList: View {
     var body: some View {
         VStack {
             HStack {
-                Button("Top").onClicked(policy: .cancelPrevious) {
+                Button("Top", policy: .cancelPrevious) {
                     try await list.scroll(to: 0, alignment: .start)
                 }
-                Button("Row 500").onClicked(policy: .cancelPrevious) {
+                Button("Row 500", policy: .cancelPrevious) {
                     try await list.scroll(to: 500, alignment: .start)
                 }
-                Button("Clear selection").onClicked { selected = [] }
+                Button("Clear selection") { selected = [] }
             }
             ItemsView(0..<1_000) { Text("Row \($0)") }
                 .selection($selected)
@@ -221,7 +221,7 @@ private struct Conversation: View {
                 .onChanged(messageIDs.count, policy: .cancelPrevious) {
                     try await revealLast()
                 }
-            Button("Append").onClicked {
+            Button("Append") {
                 messageIDs.append((messageIDs.last ?? 100) + 1)
             }
         }
@@ -246,7 +246,7 @@ private struct CityMap: View {
     var body: some View {
         VStack {
             Map(region: city).control(map).height(300)
-            Button("Return to Kraków").onClicked(policy: .cancelPrevious) {
+            Button("Return to Kraków", policy: .cancelPrevious) {
                 try await map.show(city)
             }
         }
@@ -269,18 +269,18 @@ private struct BrowserPage: View {
                 .canGoForward(into: $canGoForward)
                 .height(300)
             Text(title)
-            Button("Read title").onClicked(policy: .ignoreWhileRunning) {
+            Button("Read title", policy: .ignoreWhileRunning) {
                 title = try await browser.evaluateJavaScript("document.title")
             }
         }
         .toolbar {
-            Button("Back").isEnabled(canGoBack).onClicked(policy: .ignoreWhileRunning) {
+            Button("Back", policy: .ignoreWhileRunning) {
                 try await browser.goBack()
-            }
-            Button("Forward").isEnabled(canGoForward).onClicked(policy: .ignoreWhileRunning) {
+            }.isEnabled(canGoBack)
+            Button("Forward", policy: .ignoreWhileRunning) {
                 try await browser.goForward()
-            }
-            Button("Reload").onClicked(policy: .ignoreWhileRunning) {
+            }.isEnabled(canGoForward)
+            Button("Reload", policy: .ignoreWhileRunning) {
                 try await browser.reload()
             }
         }
@@ -301,8 +301,8 @@ private struct MovingCard: View {
                 .scale(large ? 1.4 : 1)
                 .motionLaw(.eased(.milliseconds(900)))
                 .samples(\.presentationFrame, into: $liveFrame)
-            Button("Resize").onClicked { large.toggle() }
-            Button("Read now").onClicked(policy: .ignoreWhileRunning) {
+            Button("Resize") { large.toggle() }
+            Button("Read now", policy: .ignoreWhileRunning) {
                 let sample = try await card.presentationSample()
                 reading = "Width \(sample.presentationFrame.width), scale \(sample.scaleX)"
             }
@@ -328,7 +328,7 @@ private struct BoardPage: View {
             .control(board)
             .opacity(dimmed ? 0.4 : 1)
             .motionLaw(.eased(.milliseconds(600)))
-            Button("Move and dim").onClicked(policy: .cancelPrevious) {
+            Button("Move and dim", policy: .cancelPrevious) {
                 try await observe {
                     shifted.toggle()
                     dimmed.toggle()
@@ -362,7 +362,7 @@ private struct RatingPage: View {
     var body: some View {
         VStack {
             RatingBar($score).control(rating)
-            Button("Flash").onClicked(policy: .ignoreWhileRunning) {
+            Button("Flash", policy: .ignoreWhileRunning) {
                 try await rating.flash()
             }
         }

@@ -49,8 +49,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
                 .accessibilityLabel("Edge")
                 .kind(.segmented)
 
-            Button("Open the conversation")
-                .onClicked { presented = true }
+            Button("Open the conversation") { presented = true }
                 .sheet(isPresented: $presented) { conversation }
         }
         .spacing(12)
@@ -93,14 +92,13 @@ struct BottomViewSample: SampleContent, ExampleContent {
                     .onFrameChanged { frame in
                         if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                     }
-                    Button("Send")
-                        .onClicked {
-                            guard !draft.isEmpty else { return }
-                            messages.append(Message(text: draft, mine: true))
-                            draft = ""
-                        }
-                        .verticalAlignment(.end)
-                        .gridColumn(1)
+                    Button("Send") {
+                        guard !draft.isEmpty else { return }
+                        messages.append(Message(text: draft, mine: true))
+                        draft = ""
+                    }
+                    .verticalAlignment(.end)
+                    .gridColumn(1)
                 }
                 .columns(.fill, .automatic)
                 .columnSpacing(10)

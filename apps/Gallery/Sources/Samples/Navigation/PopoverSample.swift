@@ -9,14 +9,13 @@ private struct MailFilters: ExampleContent {
 
     var body: some View {
         VStack {
-            Button("Filters")
+            Button("Filters") { filtering = true }
                 .horizontalAlignment(.start)
-                .onClicked { filtering = true }
                 .popover(isPresented: $filtering) {
                     VStack {
                         Toggle("Unread only", isOn: $unreadOnly).kind(.switch)
                         Toggle("Flagged only", isOn: $flaggedOnly).kind(.switch)
-                        Button("Done").onClicked { filtering = false }
+                        Button("Done") { filtering = false }
                     }
                     .spacing(12)
                     .padding(16)
@@ -45,8 +44,8 @@ private struct Explanations: ExampleContent {
 
     var body: some View {
         HStack {
-            Button("Sync").onClicked { explained = "Sync keeps your mail the same on every device." }
-            Button("Backup").onClicked { explained = "Backup saves a copy of your mail every night." }
+            Button("Sync") { explained = "Sync keeps your mail the same on every device." }
+            Button("Backup") { explained = "Backup saves a copy of your mail every night." }
         }
         .spacing(10)
         .popover(item: $explained) { words in

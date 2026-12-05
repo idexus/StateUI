@@ -7,11 +7,11 @@
 /// them.
 ///
 ///     Menu("View") {
-///         Button("Zoom in").onClicked { zoom(+1) }
+///         Button("Zoom in") { zoom(+1) }
 ///         Separator()
 ///
 ///         if canReset {
-///             Button("Actual size").onClicked { zoom(0) }
+///             Button("Actual size") { zoom(0) }
 ///         }
 ///     }
 ///

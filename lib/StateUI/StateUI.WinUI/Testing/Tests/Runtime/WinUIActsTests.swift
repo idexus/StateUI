@@ -170,7 +170,7 @@ final class WinUIActsTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     Text(outcome.wrappedValue)
-                    Button("Ask").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Ask", policy: .ignoreWhileRunning) {
                         do {
                             outcome.wrappedValue = "answered \(try await WindowSession().confirm("Delete?", message: "The draft goes", accept: "Delete", cancel: "Keep"))"
                         } catch {
@@ -251,7 +251,7 @@ private struct ClosingOpeningPage: View {
 
     var body: some View {
         let application = self.application
-        return Button("Tool").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("acts.closed")) }
+        return Button("Tool", policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("acts.closed")) }
     }
 }
 
@@ -263,7 +263,7 @@ private struct ClosedToolPage: View {
         let application = self.application
         return VStack {
             Text("Tool")
-            Button("Close").onClicked(policy: .ignoreWhileRunning) { try await application.closeWindow(WindowKind("acts.closed")) }
+            Button("Close", policy: .ignoreWhileRunning) { try await application.closeWindow(WindowKind("acts.closed")) }
         }
         .onCreated { try await window.alert("Saved", message: "The draft is safe") }
     }
@@ -274,7 +274,7 @@ private struct AskingOpeningPage: View {
 
     var body: some View {
         let application = self.application
-        return Button("Tool").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("acts.tool")) }
+        return Button("Tool", policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("acts.tool")) }
     }
 }
 
@@ -284,6 +284,6 @@ private struct AskingToolPage: View {
 
     var body: some View {
         let window = self.window
-        return Button("Ask").onClicked(policy: .ignoreWhileRunning) { try await window.alert("Saved", message: "The draft is safe") }
+        return Button("Ask", policy: .ignoreWhileRunning) { try await window.alert("Saved", message: "The draft is safe") }
     }
 }

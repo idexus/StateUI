@@ -7,7 +7,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
-- **What an element cannot be without stands in its initializer.** A `ToolbarGroup` is made of its items,
+- **What an element cannot be without stands in its initializer.** A `Button` is made of its words and its action,
+  `Button("Save") { save() }`, where it was `Button("Save").onClicked { save() }`: an action that awaits names its
+  gate there, `Button("Load", policy: .ignoreWhileRunning) { … }` or `Button("Save", gate: saving) { … }`, words from
+  a state are `Button($title) { … }`, and a function is `Button("Save", action: save)`. A `Button` takes no
+  `.onClicked` - a link keeps it, hearing that it was chosen - and `Button()` is gone, as is a button with nothing
+  to do: a picture alone is its words with `.showsText(false)`, which still name it to assistive technology, and a
+  button that only opens a menu is a `Menu`. A `ToolbarGroup` is made of its items,
   `ToolbarGroup { Button("Bold"); Button("Italic") }`: `ToolbarGroup()` is gone. A map's marker is given its words
   where it is made, `MapMarker("Royal Castle", at: location)`, where it was `MapMarker(at: location).title("Royal
   Castle")`; `MapMarker(at:)` is a pin with no words, and `.subtitle` stays. A row of dots is made of how many there
@@ -17,7 +23,7 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   `Text { TextSpan("let ").textColor(.purple); TextSpan("x") }`, where it was `Text().spans { … }`: a text is its
   words or its runs, never both, so one text no longer shows words on a bar and runs on a page, and a text of runs
   on a bar shows nothing, which is said. A button whose click only opens a menu is a `Menu`, in content and on a bar
-  alike: `Menu("Sort") { Button("By name").onClicked { … } }`, where it was `Button("Sort").menu { … }`;
+  alike: `Menu("Sort") { Button("By name") { … } }`, where it was `Button("Sort").menu { … }`;
   `Menu("More", icon: picture) { … }` gives it a picture - beside a submenu's words too, where the platform's menus
   draw pictures; a menu on the menu bar shows its words alone - and `Menu($title) { … }` its words from a state; being
   enabled from a state, `.isEnabled($canMove)`, holds a submenu out of reach as it changes. A menu on a page wears a
@@ -28,8 +34,8 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   [Maps](docs/interface/controls-and-input.md#maps) · [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence) ·
   [Text display](docs/interface/controls-and-input.md#text-display)
 
-- **An action on a bar is a `Button`.** `ToolbarButton("Save").onClicked { save() }` is `Button("Save").onClicked {
-  save() }` written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its
+- **An action on a bar is a `Button`.** `ToolbarButton("Save").onClicked { save() }` is `Button("Save") { save() }`
+  written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its
   picture, its shortcut, its own menu - a split Save keeps its click and its menu - its look and the states it is in go
   with it, and `.role(.destructive)` stays destructive. `.placement` and `.hidesWithSidebar` place it and give back a
   `ToolbarButton`, on which an `.id`, a `.role` and a style key of `ToolbarButton` are said as before them. A window's
@@ -37,9 +43,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   said by name. `ToolbarButton` stays the element a host is handed, made by a host or a conformance case alone.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 
-- **A command in a menu is a `Button`.** `MenuItem("Save").onClicked { save() }` is `Button("Save").onClicked { save() }`
+- **A command in a menu is a `Button`.** `MenuItem("Save").onClicked { save() }` is `Button("Save") { save() }`
   written in the menu - a menu bar's, a submenu, a context menu, a button's menu: its words and being enabled, each
-  from a state too (`.isEnabled($canSave)`), its picture, its shortcut and its handlers with their gates go with it,
+  from a state too (`.isEnabled($canSave)`), its picture, its shortcut and its action with its gate go with it,
   and `.role(.destructive)` stays destructive. A window's role, a menu of its own or no words keep it out, said so -
   a command opening entries of its own is a `Menu`; a list of submenus, `[Menu]`, stands as written. `MenuItem` stays the element a host is handed, made by a
   host or a conformance case alone.

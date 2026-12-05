@@ -75,7 +75,7 @@ private struct Shelving: View {
     var body: some View {
         VStack {
             Shelf(titles.map { title in Book(title).onOpened { said = "opened \(title)" } })
-            Button("Shorter").onClicked { titles = ["Emma"] }
+            Button("Shorter") { titles = ["Emma"] }
             Text(said)
         }
     }

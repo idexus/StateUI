@@ -22,35 +22,31 @@ struct FilesSample: SampleContent, ExampleContent {
                 .height(96)
 
             // The contents go first; nil is a cancel.
-            Button("Save…")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let text = FileType("Text", extensions: ["txt"])
-                    saved = try await window.saveFile(Array(words.utf8), name: "Note", types: [text])
-                    answer = saved.map { "saved as \($0.name)" } ?? "cancelled"
-                }
+            Button("Save…", policy: .ignoreWhileRunning) {
+                let text = FileType("Text", extensions: ["txt"])
+                saved = try await window.saveFile(Array(words.utf8), name: "Note", types: [text])
+                answer = saved.map { "saved as \($0.name)" } ?? "cancelled"
+            }
 
             // No file longer than 1 KB is read whole: one byte past it says it is longer.
-            Button("Open…")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let text = FileType("Text", extensions: ["txt", "md"])
-                    guard let file = try await window.openFile(types: [text]) else {
-                        return answer = "cancelled"
-                    }
-                    let start = try await file.read(atMost: 1025)
-                    guard start.count <= 1024 else { return answer = "\(file.name) is longer than 1 KB" }
-                    words = String(decoding: start, as: UTF8.self)
-                    answer = "opened \(file.name)"
+            Button("Open…", policy: .ignoreWhileRunning) {
+                let text = FileType("Text", extensions: ["txt", "md"])
+                guard let file = try await window.openFile(types: [text]) else {
+                    return answer = "cancelled"
                 }
+                let start = try await file.read(atMost: 1025)
+                guard start.count <= 1024 else { return answer = "\(file.name) is longer than 1 KB" }
+                words = String(decoding: start, as: UTF8.self)
+                answer = "opened \(file.name)"
+            }
 
             // The system opens it in the application it gives its kind.
-            Button("Launch the saved file")
-                .isEnabled(saved != nil)
-                .onClicked(policy: .ignoreWhileRunning) {
-                    if let saved { try await saved.launch() }
-                }
+            Button("Launch the saved file", policy: .ignoreWhileRunning) {
+                if let saved { try await saved.launch() }
+            }
+            .isEnabled(saved != nil)
 
-            Button("Launch swift.org")
-                .onClicked(policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
+            Button("Launch swift.org", policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
 
             // A text file dragged from the system onto it is read into the editor.
             ZStack {

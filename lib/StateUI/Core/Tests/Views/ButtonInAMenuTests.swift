@@ -29,7 +29,7 @@ final class ButtonInAMenuTests: XCTestCase {
     private var spellings: [(MenuItem, Button)] {
         [
             (MenuItem("Save"), Button("Save")),
-            (MenuItem("Save").onClicked {}.id("save"), Button("Save").onClicked {}.id("save")),
+            (MenuItem("Save").onClicked {}.id("save"), Button("Save") {}.id("save")),
             (MenuItem("Save").isEnabled(false), Button("Save").isEnabled(false)),
             (MenuItem("Delete").role(.destructive), Button("Delete").role(.destructive)),
             (MenuItem("Save").keyboardShortcut("s"), Button("Save").keyboardShortcut("s")),
@@ -55,15 +55,15 @@ final class ButtonInAMenuTests: XCTestCase {
         }
     }
 
-    /// A choice runs each handler once, in the order written; its gate is `GateTests`'.
-    func testAChoiceRunsTheHandlersOnceInOrder() throws {
+    /// A choice runs the button's action once; its gate is `GateTests`'.
+    func testAChoiceRunsTheActionOnce() throws {
         var ran: [String] = []
         let renders = Renders()
         let command = try XCTUnwrap(try menu(renders) {
-            MenuBuilder.buildExpression(Button("Save").onClicked { ran.append("first") }.onClicked { ran.append("second") })
+            MenuBuilder.buildExpression(Button("Save") { ran.append("saved") })
         }.children.first)
         XCTAssertTrue(renders.fire(command.events?[ClickElementContract.clicked.token] ?? -1))
-        XCTAssertEqual(ran, ["first", "second"])
+        XCTAssertEqual(ran, ["saved"])
     }
 
     /// A role is translated case by case: destructive stays destructive, a window's role keeps the command out, and
@@ -163,8 +163,8 @@ final class ButtonInAMenuTests: XCTestCase {
         let title = State(wrappedValue: "Pin")
         let enabled = State(wrappedValue: false)
         var clicks = 0
-        let tool = Button(title.projectedValue).isEnabled(enabled.projectedValue).showsText(false).style(.panelMenu)
-            .keyboardShortcut("p").accessibilityIdentifier("pin").onClicked { clicks += 1 }.id("pin")
+        let tool = Button(title.projectedValue) { clicks += 1 }.isEnabled(enabled.projectedValue).showsText(false).style(.panelMenu)
+            .keyboardShortcut("p").accessibilityIdentifier("pin").id("pin")
         let renders = Renders()
         let mirrored = try XCTUnwrap(MenuItem(mirroring: tool.node))
         let entry = try XCTUnwrap(try menu(renders) { MenuBuilder.buildExpression(mirrored) }.children.first)
@@ -185,7 +185,7 @@ final class ButtonInAMenuTests: XCTestCase {
         let renders = Renders()
         func tree(_ names: [String]) -> Node {
             Text("Row").contextMenu {
-                names.map { name in Menu(name) { Button("Open").onClicked {} }.id(name) }
+                names.map { name in Menu(name) { Button("Open") {} }.id(name) }
             }.node
         }
         let first = try XCTUnwrap(renders.render(tree(["Work"])).children.first { $0.type == "ContextMenu" })

@@ -440,8 +440,7 @@ enum Listings {
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-            Button(caption)
-                .onClicked(policy: .cancelPrevious, act)
+            Button(caption, policy: .cancelPrevious, action: act)
         }
         """#,
         "AnimatedPropertySample": #"""
@@ -517,8 +516,7 @@ enum Listings {
 
                     // Where the panel stands as this is pressed is where it
                     // stays, and the height the state holds from then on.
-                    Button("Stop")
-                        .onClicked { try $look.height.motionChannel?.stop() }
+                    Button("Stop") { try $look.height.motionChannel?.stop() }
 
                     button("Back") {
                         // EVERYTHING THE OTHER BUTTONS LEAVE CHANGED - the height
@@ -535,8 +533,7 @@ enum Listings {
 
         /// One of the buttons that move something, all of which look the same.
         private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-            Button(caption)
-                .onClicked(policy: .cancelPrevious, act)
+            Button(caption, policy: .cancelPrevious, action: act)
         }
         """#,
         "AnimationSample": #"""
@@ -637,8 +634,7 @@ enum Listings {
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-            Button(caption)
-                .onClicked(policy: .cancelPrevious, act)
+            Button(caption, policy: .cancelPrevious, action: act)
         }
 
         /// What the picker calls a curve.
@@ -848,7 +844,7 @@ enum Listings {
                 .gridRow(0)
                 .clipsContent(true)
 
-                Button("Open all again").onClicked {
+                Button("Open all again") {
                     apps = Self.all
                     try put(2)
                 }
@@ -1030,8 +1026,8 @@ enum Listings {
                 // writes words in - the color a panel's tools wear.
                 SectionTitle("The words color")
                 HStack {
-                    Button("In the accent").icon(.platform(.info)).textColor(.accent).lineWidth(0)
-                    Button("In the words color").icon(.platform(.info)).textColor(.text).lineWidth(0)
+                    Button("In the accent") {}.icon(.platform(.info)).textColor(.accent).lineWidth(0)
+                    Button("In the words color") {}.icon(.platform(.info)).textColor(.text).lineWidth(0)
                 }
 
                 #if WEB
@@ -1082,9 +1078,8 @@ enum Listings {
 
                     // Back to the look this gallery draws on this platform, whatever
                     // it was when the user composed another.
-                    Button("The gallery's own")
+                    Button("The gallery's own") { style.wearOwnLook(dark: dark) }
                         .isEnabled(composed.wrappedValue)
-                        .onClicked { style.wearOwnLook(dark: dark) }
 
                     SurfacePickers(
                         title: "The bars", label: "Bars", theme: name, part: .bar, composed: composed,
@@ -1186,9 +1181,8 @@ enum Listings {
                     .height(60)
                     .horizontalAlignment(.center)
 
-                Button("Change")
+                Button("Change") { wide.toggle() }
                     .horizontalAlignment(.center)
-                    .onClicked { wide.toggle() }
             }
         }
         """#,
@@ -1259,9 +1253,8 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // No await: the handler runs whole inside the press and names no policy.
-                Button("+1 - \(count)")
-                    .onClicked { count += 1 }
+                // No await: the action runs whole inside the press and names no policy.
+                Button("+1 - \(count)") { count += 1 }
 
                 // Every letter cancels the search under way: only the last one finishes.
                 SearchField($query)
@@ -1369,11 +1362,9 @@ enum Listings {
                         .motionLaw(.eased(.milliseconds(600)), for: $level)
 
                     HStack {
-                        Button("Full")
-                            .onClicked { level = 1 }
+                        Button("Full") { level = 1 }
 
-                        Button("Empty")
-                            .onClicked { level = 0 }
+                        Button("Empty") { level = 0 }
                     }
                 }
             }
@@ -1455,8 +1446,7 @@ enum Listings {
                 Picker(Self.edges, selection: $edge) { "\($0)".titled }
                     .kind(.segmented)
 
-                Button("Open the conversation")
-                    .onClicked { presented = true }
+                Button("Open the conversation") { presented = true }
                     .sheet(isPresented: $presented) { conversation }
             }
         }
@@ -1493,14 +1483,13 @@ enum Listings {
                         .onFrameChanged { frame in
                             if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                         }
-                        Button("Send")
-                            .onClicked {
-                                guard !draft.isEmpty else { return }
-                                messages.append(Message(text: draft, mine: true))
-                                draft = ""
-                            }
-                            .verticalAlignment(.end)
-                            .gridColumn(1)
+                        Button("Send") {
+                            guard !draft.isEmpty else { return }
+                            messages.append(Message(text: draft, mine: true))
+                            draft = ""
+                        }
+                        .verticalAlignment(.end)
+                        .gridColumn(1)
                     }
                     .columns(.fill, .automatic)
                 }
@@ -1639,8 +1628,7 @@ enum Listings {
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-            Button(caption)
-                .onClicked(act)
+            Button(caption, action: act)
         }
         """#,
         "BrushSample": #"""
@@ -1672,9 +1660,8 @@ enum Listings {
                     .contentMode(.stretch)   // fills the room, proportions and all
                     .height(80)
 
-                Button("to: \(Self.ends[end].name)")
+                Button("to: \(Self.ends[end].name)") { end = (end + 1) % Self.ends.count }
                     .horizontalAlignment(.center)
-                    .onClicked { end = (end + 1) % Self.ends.count }
 
                 SectionTitle("Out from a point")
 
@@ -1753,9 +1740,8 @@ enum Listings {
                         Text("turn \(turn) - chosen")
                             .fontWeight(.bold)
                     } else {
-                        Button("turn \(turn)")
+                        Button("turn \(turn)") { chosen = turn }
                             .horizontalAlignment(.start)
-                            .onClicked { chosen = turn }
                     }
                 }
 
@@ -1777,34 +1763,32 @@ enum Listings {
 
                 HStack {
                     Menu("Share") {
-                        Button("Mail").onClicked { last = "Share by mail" }
-                        Button("Message").onClicked { last = "Share by message" }
+                        Button("Mail") { last = "Share by mail" }
+                        Button("Message") { last = "Share by message" }
                         Separator()
-                        Button("Copy link").onClicked { last = "Link copied" }
+                        Button("Copy link") { last = "Link copied" }
                     }
                     .style(look)
 
-                    Button("Save")
+                    Button("Save") { last = "Saved" }
                         .style(look)
-                        .onClicked { last = "Saved" }
                         .menu {
-                            Button("Save as…").onClicked { last = "Saved as" }
-                            Button("Save a copy").onClicked { last = "Saved a copy" }
+                            Button("Save as…") { last = "Saved as" }
+                            Button("Save a copy") { last = "Saved a copy" }
                         }
 
-                    Button("Open")
+                    Button("Open") { last = "Opened" }
                         .style(look)
-                        .onClicked { last = "Opened" }
                         .menu(.longPress) {
-                            Button("Report.txt").onClicked { last = "Opened Report.txt" }
-                            Button("Notes.txt").onClicked { last = "Opened Notes.txt" }
+                            Button("Report.txt") { last = "Opened Report.txt" }
+                            Button("Notes.txt") { last = "Opened Notes.txt" }
                         }
                 }
 
                 HStack {
                     Menu("More", icon: .platform(.more)) {
-                        Button("Rename").onClicked { last = "Renamed" }
-                        Button("Delete").onClicked { last = "Deleted" }
+                        Button("Rename") { last = "Renamed" }
+                        Button("Delete") { last = "Deleted" }
                     }
                     .showsText(false)
                     .style(look)
@@ -1843,22 +1827,19 @@ enum Listings {
 
                 HStack {
                     // Marked as an action that destroys something.
-                    Button("Delete")
+                    Button("Delete") { last = "Delete" }
                         .style(look)
                         .role(.destructive)
-                        .onClicked { last = "Delete" }
 
                     // Escape presses the way out.
-                    Button("Cancel")
+                    Button("Cancel") { last = "Cancel" }
                         .style(look)
                         .role(.cancel)
-                        .onClicked { last = "Cancel" }
 
                     // Return presses the main action; an ordinary button has no key.
-                    Button("Save")
+                    Button("Save") { last = "Save" }
                         .style(look)
                         .role(saveIsMain ? .primary : .normal)
-                        .onClicked { last = "Save" }
                 }
 
                 Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
@@ -1878,11 +1859,11 @@ enum Listings {
                 // Two columns of one share each. Alone, the first button spans
                 // both and asks its width of them, so its row stays a button tall.
                 Grid {
-                    Button("Details")
+                    Button("Details") {}
                         .gridColumnSpan(second ? 1 : 2)
 
                     if second {
-                        Button("Undo")
+                        Button("Undo") {}
                             .gridColumn(1)
                     }
                 }
@@ -1903,20 +1884,18 @@ enum Listings {
                 // The count is read here, so a click builds this closure again.
                 DebugInfoLabel()
 
-                Button("Increment")
+                Button("Increment") { counter += 1 }
                     .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
 
                 Text("Clicked \(counter) time(s)")
 
-                Button("Outlined")
+                Button("Outlined") { counter += 1 }
                     .stroke(Palette.accent)
                     .lineWidth(1)
                     .shape(.capsule)
                     .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
 
-                Button("Disabled")
+                Button("Disabled") { counter += 1 }
                     .isEnabled(false)
                     .horizontalAlignment(.center)
 
@@ -1924,11 +1903,10 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 // Wrapped, the words stand on as many lines as the width leaves them; else they are cut short.
-                Button("Words enough to stand on more than one line")
+                Button("Words enough to stand on more than one line") { counter += 1 }
                     .lineBreak(wraps ? .wordWrap : .tailTruncation)
                     .width(180)
                     .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
             }
         }
         """#,
@@ -1969,15 +1947,15 @@ enum Listings {
                     // THE WRITES RUN AT ONCE; what is awaited is what they
                     // started. Each press is a run of its own, so a press before
                     // the last has ended is heard beside it.
-                    Button(shown ? "Hide" : "Show").onClicked(policy: .runConcurrently) {
+                    Button(shown ? "Hide" : "Show", policy: .runConcurrently) {
                         try await watch(try panel.presentationChange { shown.toggle() })
                     }
 
-                    Button("Move").onClicked(policy: .runConcurrently) {
+                    Button("Move", policy: .runConcurrently) {
                         try await watch(try panel.presentationChange { far.toggle() })
                     }
 
-                    Button("Slide").onClicked(policy: .runConcurrently) {
+                    Button("Slide", policy: .runConcurrently) {
                         try await watch(try panel.presentationChange { shift = shift == 0 ? 60 : 0 })
                     }
                 }
@@ -2013,8 +1991,7 @@ enum Listings {
                         Text("Signed in")
                             .fontWeight(.bold)
                     } else {
-                        Button("Sign in")
-                            .onClicked { signedIn = true }
+                        Button("Sign in") { signedIn = true }
                     }
                 }
                 .horizontalAlignment(.center)
@@ -2071,27 +2048,27 @@ enum Listings {
                 HStack {
                     // A CARD JOINS AT THE END: it fades in where the arithmetic
                     // puts it, and the others make room.
-                    Button("Add").onClicked {
+                    Button("Add") {
                         if let next { cards.append(next) }
                     }
 
                     // A CARD COMES IN AT THE FRONT: it fades in where the front
                     // card stood, and the others move aside - the parameters stay
                     // where they were, so the new card is the one at the front.
-                    Button("Insert").onClicked {
+                    Button("Insert") {
                         if let next { cards.insert(next, at: min(front, cards.count)) }
                     }
 
                     // THE FRONT CARD LEAVES: at once, the others closing up, and
                     // the card behind it comes to the front.
-                    Button("Remove").onClicked { try remove(cards[front].name) }
+                    Button("Remove") { try remove(cards[front].name) }
                 }
                 .horizontalAlignment(.center)
                 .gridRow(1)
 
                 HStack {
                     // A NEW ORDER: each card slides from where it stood.
-                    Button("Reverse").onClicked { cards.reverse() }
+                    Button("Reverse") { cards.reverse() }
 
                     SwitchRow("Spread", $spread)
                 }
@@ -2261,19 +2238,17 @@ enum Listings {
             VStack {
                 TextField($words)
 
-                Button("Copy")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await application.clipboard.write(words)
-                        answer = "copied"
-                    }
+                Button("Copy", policy: .ignoreWhileRunning) {
+                    try await application.clipboard.write(words)
+                    answer = "copied"
+                }
 
                 // What another application copied pastes here too; nil is an empty clipboard.
-                Button("Paste")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
-                        words = pasted
-                        answer = "pasted"
-                    }
+                Button("Paste", policy: .ignoreWhileRunning) {
+                    guard let pasted = try await application.clipboard.read() else { return answer = "the clipboard is empty" }
+                    words = pasted
+                    answer = "pasted"
+                }
 
                 Text(answer)
             }
@@ -2305,9 +2280,8 @@ enum Listings {
 
                 // A color the program writes is shown, and heard by nobody: the
                 // count stays where it is.
-                Button("Back to steel blue")
+                Button("Back to steel blue") { tint = .steelBlue }
                     .horizontalAlignment(.center)
-                    .onClicked { tint = .steelBlue }
             }
         }
         """#,
@@ -2372,23 +2346,23 @@ enum Listings {
                 // takes away - a card opened, the detail closed - takes with it
                 // every run it began, and a wait in it would never be answered.
                 HStack {
-                    Button("Open").onClicked(policy: .runConcurrently) {
+                    Button("Open", policy: .runConcurrently) {
                         guard opened == nil, let front = front else { return }
                         try await change("Opened \(front.name)") { opened = front }
                     }
 
-                    Button("Back").onClicked(policy: .runConcurrently) {
+                    Button("Back", policy: .runConcurrently) {
                         guard let card = opened else { return }
                         try await change("Back from \(card.name)") { opened = nil }
                     }
 
-                    Button("Close").onClicked(policy: .runConcurrently) {
+                    Button("Close", policy: .runConcurrently) {
                         guard opened == nil, let front = front else { return }
                         try await change("Closed \(front.name)") { close(front) }
                     }
 
                     // UNDO: the card last closed joins the board again where it stood.
-                    Button("Undo").onClicked(policy: .runConcurrently) {
+                    Button("Undo", policy: .runConcurrently) {
                         guard let card = closed.last else { return }
                         try await change("Brought back \(card.name)") { bringBack(card) }
                     }
@@ -2407,7 +2381,7 @@ enum Listings {
                     HStack {
                         ForEach(closed, id: \.name) { card in
                             // The button leaves with its card: it waits for nothing.
-                            Button(card.name).onClicked {
+                            Button(card.name) {
                                 bringBack(card)
                                 said = "Brought back \(card.name)"
                             }
@@ -2628,21 +2602,19 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Button("Write past the end of a list")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        // A binding to the third element of a list of two: the write is dropped.
-                        let third = $pair[2]
-                        third.wrappedValue = 3
-                    }
+                Button("Write past the end of a list") {
+                    // A binding to the third element of a list of two: the write is dropped.
+                    let third = $pair[2]
+                    third.wrappedValue = 3
+                }
+                .horizontalAlignment(.center)
 
                 // The second press supersedes the first, whose write is refused.
-                Button("Press twice, quickly")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .cancelPrevious) {
-                        try? await Task.sleep(for: .seconds(1))
-                        presses += 1
-                    }
+                Button("Press twice, quickly", policy: .cancelPrevious) {
+                    try? await Task.sleep(for: .seconds(1))
+                    presses += 1
+                }
+                .horizontalAlignment(.center)
 
                 Text("\(presses) press(es) landed")
                     .horizontalAlignment(.center)
@@ -2797,8 +2769,7 @@ enum Listings {
         /// One of the buttons, both of which look the same: a press while its run
         /// is under way is let go.
         private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-            Button(caption)
-                .onClicked(policy: .ignoreWhileRunning, act)
+            Button(caption, policy: .ignoreWhileRunning, action: act)
         }
         """#,
         "ConcurrentStateSample": #"""
@@ -2828,34 +2799,33 @@ enum Listings {
                         ? "Press to count 200 × 100 on 200 concurrent tasks"
                         : "\(total) of \(expected) landed - none lost"))
 
-                Button(running ? "Counting…" : "Count from 200 tasks at once")
-                    .isEnabled(!running)
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        running = true
-                        total = 0
-                        expected = 200 * 100
+                Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning) {
+                    running = true
+                    total = 0
+                    expected = 200 * 100
 
-                        // The BINDING: a task cannot write the state, which is the
-                        // UI thread's, so it posts to it. Each task counts on its
-                        // own and posts once; `post { $0 + counted }` runs every
-                        // change over the one before, so all 200 land. Their jobs
-                        // are queued before the group ends, so the line after it
-                        // finds the total whole.
-                        let counter = $total
+                    // The BINDING: a task cannot write the state, which is the
+                    // UI thread's, so it posts to it. Each task counts on its
+                    // own and posts once; `post { $0 + counted }` runs every
+                    // change over the one before, so all 200 land. Their jobs
+                    // are queued before the group ends, so the line after it
+                    // finds the total whole.
+                    let counter = $total
 
-                        await withTaskGroup(of: Void.self) { group in
-                            for _ in 0 ..< 200 {
-                                group.addTask {
-                                    var counted = 0
-                                    for _ in 0 ..< 100 { counted += 1 }
-                                    counter.post { [counted] in $0 + counted }
-                                }
+                    await withTaskGroup(of: Void.self) { group in
+                        for _ in 0 ..< 200 {
+                            group.addTask {
+                                var counted = 0
+                                for _ in 0 ..< 100 { counted += 1 }
+                                counter.post { [counted] in $0 + counted }
                             }
                         }
-
-                        running = false
                     }
+
+                    running = false
+                }
+                .isEnabled(!running)
+                .horizontalAlignment(.center)
             }
         }
 
@@ -2890,7 +2860,7 @@ enum Listings {
                 Text("access · \(device.connectivity.networkAccess)")
                 Text("via · \(transports.isEmpty ? "nothing reported" : transports)")
 
-                Button("Save to the cloud")
+                Button("Save to the cloud") {}
                     .isEnabled(device.connectivity.networkAccess == .internet)
                     .horizontalAlignment(.center)
             }
@@ -2913,21 +2883,19 @@ enum Listings {
                         let (index, item) = pair
                         return Text(item)
                             .contextMenu {
-                                Button("Duplicate")
-                                    .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                    .onClicked {
-                                        items.insert(item + " copy", at: index + 1)
-                                        chosen = "duplicated \(item)"
-                                    }
+                                Button("Duplicate") {
+                                    items.insert(item + " copy", at: index + 1)
+                                    chosen = "duplicated \(item)"
+                                }
+                                .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
 
                                 Menu("Move", icon: .platform(.up)) {
-                                    Button("To the top")
-                                        .isEnabled(index > 0)
-                                        .onClicked {
-                                            items.remove(at: index)
-                                            items.insert(item, at: 0)
-                                            chosen = "moved \(item) to the top"
-                                        }
+                                    Button("To the top") {
+                                        items.remove(at: index)
+                                        items.insert(item, at: 0)
+                                        chosen = "moved \(item) to the top"
+                                    }
+                                    .isEnabled(index > 0)
                                 }
 
                                 // A setting: its check follows the state, and
@@ -2936,26 +2904,24 @@ enum Listings {
 
                                 Separator()
 
-                                Button("Remove")
-                                    .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
-                                    .role(.destructive)
-                                    .onClicked {
-                                        items.remove(at: index)
-                                        chosen = "removed \(item)"
-                                    }
+                                Button("Remove") {
+                                    items.remove(at: index)
+                                    chosen = "removed \(item)"
+                                }
+                                .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
+                                .role(.destructive)
                             }
                     }
                 }
 
                 Text("Last: \(chosen)")
 
-                Button("Start again")
-                    .horizontalAlignment(.start)
-                    .onClicked {
-                        items = ["Alpha", "Beta", "Gamma"]
-                        chosen = "nothing yet"
-                        large = false
-                    }
+                Button("Start again") {
+                    items = ["Alpha", "Beta", "Gamma"]
+                    chosen = "nothing yet"
+                    large = false
+                }
+                .horizontalAlignment(.start)
             }
         }
         """#,
@@ -2985,7 +2951,7 @@ enum Listings {
                     // Written on the CONTROL rather than in a style. The states after
                     // the dot are the ones a Button actually enters: .pressed is there,
                     // and .on - which is a Toggle's - does not compile.
-                    Button(enabled ? "Hold me" : "Disabled")
+                    Button(enabled ? "Hold me" : "Disabled") { presses += 1 }
                         // THE SCALE IS A RULE OF EACH STATE: smaller while held,
                         // its own size again let go - and disabled under a press,
                         // its own size too, as .disabled comes first.
@@ -3007,19 +2973,17 @@ enum Listings {
                             guard case .reached = try await up.result() else { return }
                             try channel.move(to: 1, .eased(.milliseconds(140)))
                         }
-                        .onClicked { presses += 1 }
 
                     // THE SAME STATES, ARRIVING, so the two can be held down side by
                     // side: a control state travels under the control's own motion, and
                     // `.motionLaw(.none)` is what none of it looks like.
-                    Button(enabled ? "Hold me too" : "Disabled")
+                    Button(enabled ? "Hold me too" : "Disabled") { presses += 1 }
                         .motionLaw(.none)
                         .controlState(.pressed) { $0.background(Palette.brand) }
                         .controlState(.disabled) { $0
                             .background(Palette.outline)
                             .textColor(Palette.disabled)
                         }
-                        .onClicked { presses += 1 }
                 }
                 // The switch below enables the pair as one branch, through its
                 // state: each button takes its disabled look from the branch.
@@ -3169,11 +3133,10 @@ enum Listings {
                         .horizontalAlignment(.start)
                     // The same result with no motion: the destination, at once.
                     Text(.multi($columns, $cell).convert { "going to \(Int($0 * $1))" })
-                    Button("Change both")
-                        .onClicked {
-                            // One handler, two writes: the result is worked out once, from both.
-                            (columns, cell) = columns == 2 ? (3, 100) : (2, 80)
-                        }
+                    Button("Change both") {
+                        // One handler, two writes: the result is worked out once, from both.
+                        (columns, cell) = columns == 2 ? (3, 100) : (2, 80)
+                    }
                     DebugInfoLabel()
                 }
             }
@@ -3345,9 +3308,8 @@ enum Listings {
 
                 // A day written from the TREE is not a pick: the field moves and
                 // the count stays where it is.
-                Button("Push it to New Year")
+                Button("Push it to New Year") { due = CalendarDate(year: 2027, month: 1, day: 1) }
                     .horizontalAlignment(.center)
-                    .onClicked { due = CalendarDate(year: 2027, month: 1, day: 1) }
             }
         }
         """#,
@@ -3432,55 +3394,50 @@ enum Listings {
                 // this closure.
                 DebugInfoLabel()
 
-                // One button, nothing to answer: the handler resumes when it is
+                // One button, nothing to answer: its action resumes when it is
                 // dismissed, so the next line runs with the alert already gone.
-                Button("Tell me something")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await window.alert(
-                            "Saved", message: "The draft is safe")
-                        answer = "the alert was dismissed"
-                    }
+                Button("Tell me something", policy: .ignoreWhileRunning) {
+                    try await window.alert(
+                        "Saved", message: "The draft is safe")
+                    answer = "the alert was dismissed"
+                }
 
                 // Ask, await, branch - in one place, which is what an act is for.
                 // The cancel says the system's own word.
-                Button("Ask me a question")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let ok = try await window.confirm(
-                            "Delete draft?", message: "This cannot be undone", accept: "Delete")
-                        answer = ok ? "Delete pressed" : "cancelled"
-                    }
+                Button("Ask me a question", policy: .ignoreWhileRunning) {
+                    let ok = try await window.confirm(
+                        "Delete draft?", message: "This cannot be undone", accept: "Delete")
+                    answer = ok ? "Delete pressed" : "cancelled"
+                }
 
                 // The answer is the action chosen, as a value - nil for the
                 // cancel, or a sheet tapped away where the platform allows that.
-                Button("Offer me choices")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let choice = try await window.chooseAction(
-                            "Share via", among: Share.allCases, caption: \.title, destructive: .delete)
-                        answer = choice.map { "\($0.title) chosen" } ?? "nothing chosen"
-                    }
+                Button("Offer me choices", policy: .ignoreWhileRunning) {
+                    let choice = try await window.chooseAction(
+                        "Share via", among: Share.allCases, caption: \.title, destructive: .delete)
+                    answer = choice.map { "\($0.title) chosen" } ?? "nothing chosen"
+                }
 
                 // nil is CANCELLED; an accepted prompt with nothing typed comes
                 // back as "" - an empty answer, which is still an answer.
-                Button("Ask me to type")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let typed = try await window.prompt(
-                            "Rename", message: "A new name for the draft",
-                            placeholder: "Name", initialValue: name, maximumLength: 40)
-                        if let typed { name = typed }
-                        answer = typed.map { "renamed to '\($0)'" } ?? "cancelled"
-                    }
+                Button("Ask me to type", policy: .ignoreWhileRunning) {
+                    let typed = try await window.prompt(
+                        "Rename", message: "A new name for the draft",
+                        placeholder: "Name", initialValue: name, maximumLength: 40)
+                    if let typed { name = typed }
+                    answer = typed.map { "renamed to '\($0)'" } ?? "cancelled"
+                }
 
                 // One character at most, as the user sees one: a letter with its
                 // accent laid over it, a family of three joined - a second is cut
                 // as it is typed, and a cancel keeps the mark.
-                Button("Ask for one character")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let typed = try await window.prompt(
-                            "Mark", message: "One character for the draft",
-                            placeholder: "Mark", initialValue: mark, maximumLength: 1)
-                        if let typed { mark = typed }
-                        answer = typed.map { "marked '\($0)'" } ?? "cancelled"
-                    }
+                Button("Ask for one character", policy: .ignoreWhileRunning) {
+                    let typed = try await window.prompt(
+                        "Mark", message: "One character for the draft",
+                        placeholder: "Mark", initialValue: mark, maximumLength: 1)
+                    if let typed { mark = typed }
+                    answer = typed.map { "marked '\($0)'" } ?? "cancelled"
+                }
 
                 Text(answer)
 
@@ -3561,10 +3518,9 @@ enum Listings {
 
                 Toggle("Swap the basket while a drag is over it", isOn: $swaps).kind(.switch)
 
-                Button("Empty it")
+                Button("Empty it") { basket = [] }
                     .horizontalAlignment(.center)
                     .isEnabled(!basket.isEmpty)
-                    .onClicked { basket = [] }
             }
             // A second over the basket swaps it; a drag leaving sooner cancels it.
             .onChanged(over, policy: .cancelPrevious) {
@@ -3674,20 +3630,17 @@ enum Listings {
                 HStack {
                     // A command goes to the width's channel, which is there
                     // while the bar shows the width.
-                    Button("Grow")
-                        .onClicked {
-                            try $width.motionChannel?.move(to: 300, .eased(.milliseconds(1600)))
-                        }
+                    Button("Grow") {
+                        try $width.motionChannel?.move(to: 300, .eased(.milliseconds(1600)))
+                    }
 
-                    Button("Shrink")
-                        .onClicked {
-                            try $width.motionChannel?.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
-                        }
+                    Button("Shrink") {
+                        try $width.motionChannel?.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
+                    }
 
                     // Stopping leaves the value where it stands, and the state
                     // takes that as where it is going - so both readings agree again.
-                    Button("Stop")
-                        .onClicked { try $width.motionChannel?.stop() }
+                    Button("Stop") { try $width.motionChannel?.stop() }
                 }
             }
         }
@@ -3788,8 +3741,7 @@ enum Listings {
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-            Button(caption)
-                .onClicked(act)
+            Button(caption, action: act)
         }
         """#,
         "EngineAnimationSample": #"""
@@ -3807,9 +3759,9 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 HStack {
-                    Button("Left").onClicked { offset = -120 }
-                    Button("Center").onClicked { offset = 0 }
-                    Button("Right").onClicked { offset = 120 }
+                    Button("Left") { offset = -120 }
+                    Button("Center") { offset = 0 }
+                    Button("Right") { offset = 120 }
                 }
                 .horizontalAlignment(.center)
             }
@@ -3878,11 +3830,10 @@ enum Listings {
                     .horizontalAlignment(.center)
 
                 HStack {
-                    Button($caption)
-                        .onClicked {
-                            running.toggle()
-                            caption = running ? "Stop" : "Start"
-                        }
+                    Button($caption) {
+                        running.toggle()
+                        caption = running ? "Stop" : "Start"
+                    }
 
                     button("Lap") { lap = reading }
 
@@ -3912,8 +3863,7 @@ enum Listings {
 
         /// The buttons whose caption is their own rather than a driven state's.
         private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-            Button(caption)
-                .onClicked(act)
+            Button(caption, action: act)
         }
         """#,
         "EngineOrder": #"""
@@ -3940,8 +3890,7 @@ enum Listings {
 
                 Toggle("Words first", isOn: $wordsFirst).kind(.switch)
 
-                Button("Tap")
-                    .onClicked { taps += 1 }
+                Button("Tap") { taps += 1 }
             }
             // Counts the taps.
             .engine(following: $taps, priority: 0) { _ in
@@ -4005,9 +3954,8 @@ enum Listings {
                 VStack {
                     VisitBadge()
 
-                    Button("Visit again")
+                    Button("Visit again") { session.visits += 1 }
                         .horizontalAlignment(.center)
-                        .onClicked { session.visits += 1 }
 
                     NameEditor()
                 }
@@ -4024,8 +3972,8 @@ enum Listings {
 
         var body: some View {
             HStack {
-                Button("Sync").onClicked { explained = "Sync keeps your mail the same on every device." }
-                Button("Backup").onClicked { explained = "Backup saves a copy of your mail every night." }
+                Button("Sync") { explained = "Sync keeps your mail the same on every device." }
+                Button("Backup") { explained = "Backup saves a copy of your mail every night." }
             }
             .popover(item: $explained) { words in
                 Text(words).width(220).padding(16)
@@ -4047,35 +3995,31 @@ enum Listings {
                     .height(96)
 
                 // The contents go first; nil is a cancel.
-                Button("Save…")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let text = FileType("Text", extensions: ["txt"])
-                        saved = try await window.saveFile(Array(words.utf8), name: "Note", types: [text])
-                        answer = saved.map { "saved as \($0.name)" } ?? "cancelled"
-                    }
+                Button("Save…", policy: .ignoreWhileRunning) {
+                    let text = FileType("Text", extensions: ["txt"])
+                    saved = try await window.saveFile(Array(words.utf8), name: "Note", types: [text])
+                    answer = saved.map { "saved as \($0.name)" } ?? "cancelled"
+                }
 
                 // No file longer than 1 KB is read whole: one byte past it says it is longer.
-                Button("Open…")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let text = FileType("Text", extensions: ["txt", "md"])
-                        guard let file = try await window.openFile(types: [text]) else {
-                            return answer = "cancelled"
-                        }
-                        let start = try await file.read(atMost: 1025)
-                        guard start.count <= 1024 else { return answer = "\(file.name) is longer than 1 KB" }
-                        words = String(decoding: start, as: UTF8.self)
-                        answer = "opened \(file.name)"
+                Button("Open…", policy: .ignoreWhileRunning) {
+                    let text = FileType("Text", extensions: ["txt", "md"])
+                    guard let file = try await window.openFile(types: [text]) else {
+                        return answer = "cancelled"
                     }
+                    let start = try await file.read(atMost: 1025)
+                    guard start.count <= 1024 else { return answer = "\(file.name) is longer than 1 KB" }
+                    words = String(decoding: start, as: UTF8.self)
+                    answer = "opened \(file.name)"
+                }
 
                 // The system opens it in the application it gives its kind.
-                Button("Launch the saved file")
-                    .isEnabled(saved != nil)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        if let saved { try await saved.launch() }
-                    }
+                Button("Launch the saved file", policy: .ignoreWhileRunning) {
+                    if let saved { try await saved.launch() }
+                }
+                .isEnabled(saved != nil)
 
-                Button("Launch swift.org")
-                    .onClicked(policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
+                Button("Launch swift.org", policy: .ignoreWhileRunning) { try await application.launch("https://www.swift.org") }
 
                 // A text file dragged from the system onto it is read into the editor.
                 ZStack {
@@ -4128,10 +4072,9 @@ enum Listings {
                 .onPointerPressed { trail = [$0] }
                 .onPanUpdated { pan in trail = Array((trail + [pan.at]).suffix(120)) }
 
-                Button("Clear")
+                Button("Clear") { trail = [] }
                     .horizontalAlignment(.center)
                     .isEnabled(!trail.isEmpty)
-                    .onClicked { trail = [] }
             }
         }
         """#,
@@ -4163,9 +4106,8 @@ enum Listings {
                 }
                 .height(120)
 
-                Button("Different numbers")
+                Button("Different numbers") { bars = bars.map { _ in Double.random(in: 0.15...1) } }
                     .horizontalAlignment(.center)
-                    .onClicked { bars = bars.map { _ in Double.random(in: 0.15...1) } }
             }
         }
         """#,
@@ -4186,14 +4128,13 @@ enum Listings {
                 }
 
                 // The model calls through the handle it keeps; the view only pins it.
-                Button("Begin editing")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        do {
-                            says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
-                        } catch {
-                            says = "\(error)"
-                        }
+                Button("Begin editing", policy: .ignoreWhileRunning) {
+                    do {
+                        says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
+                    } catch {
+                        says = "\(error)"
                     }
+                }
 
                 Text(says)
             }
@@ -4360,7 +4301,7 @@ enum Listings {
 
                 // ONE READING, where the two above follow: pressed while the
                 // card moves, it says where the movement has got it to.
-                Button("Ask once").onClicked(policy: .ignoreWhileRunning) {
+                Button("Ask once", policy: .ignoreWhileRunning) {
                     let sample = try await card.presentationSample()
                     asked = "asked · \(Self.words(sample.presentationFrame)) at \(Int((sample.scaleX * 100).rounded()))%"
                 }
@@ -5140,15 +5081,15 @@ enum Listings {
                     // A CARD JOINS AT THE END, or comes in at the front, fading in
                     // where the shape puts it; the front card leaves at once and
                     // the others close up.
-                    Button("Add").onClicked {
+                    Button("Add") {
                         if let next { cards.append(next) }
                     }
 
-                    Button("Insert").onClicked {
+                    Button("Insert") {
                         if let next { cards.insert(next, at: front) }
                     }
 
-                    Button("Remove").onClicked {
+                    Button("Remove") {
                         guard cards.count > 1 else { return }
                         cards.remove(at: front)
                         // The last card gone, the one before it comes to the front.
@@ -5159,13 +5100,11 @@ enum Listings {
                 .gridRow(2)
 
                 HStack {
-                    Button("Back")
+                    Button("Back") { shown -= 1 }
                         .isEnabled(shown > 0)
-                        .onClicked { shown -= 1 }
 
-                    Button("Next")
+                    Button("Next") { shown += 1 }
                         .isEnabled(shown < cards.count - 1)
-                        .onClicked { shown += 1 }
                 }
                 .horizontalAlignment(.center)
                 .gridRow(3)
@@ -5386,14 +5325,13 @@ enum Listings {
 
                 Text("in the safe area · \(Int(safe.x)), \(Int(safe.y))")
 
-                Button("Animate the width")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        // A plain write: the host carries the panel's width and the
-                        // slider's thumb off the same state, together, and the frame
-                        // reports say where the panel actually got to.
-                        width = width < 240 ? 340 : 140
-                    }
+                Button("Animate the width") {
+                    // A plain write: the host carries the panel's width and the
+                    // slider's thumb off the same state, together, and the frame
+                    // reports say where the panel actually got to.
+                    width = width < 240 ? 340 : 140
+                }
+                .horizontalAlignment(.center)
             }
             // HOW THE WIDTH TRAVELS IS SAID ONCE, FOR THE BINDING - not by the
             // panel and not by the slider, which only show it.
@@ -5533,7 +5471,7 @@ enum Listings {
             VStack {
                 // The box travels to the width the new words take; they show as
                 // it arrives, never broken on the way. Shorter words show at once.
-                Button(long ? "Show every detail" : "Details")
+                Button(long ? "Show every detail" : "Details") { long.toggle() }
                     .horizontalAlignment(.center)
 
                 SwitchRow("Longer words", $long)
@@ -5551,26 +5489,25 @@ enum Listings {
                 // What came back is read here, so an answer builds this closure.
                 DebugInfoLabel()
 
-                Button("Weather in Kraków")
-                    .onClicked(policy: .cancelPrevious) {
-                        said = "Asking…"
-                        do {
-                            let response = try await application.send(HTTPRequest(
-                                "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
-                                    + "&current=temperature_2m,wind_speed_10m"))
-                            // Any status is an answer: only no answer at all throws.
-                            guard response.status == 200 else {
-                                said = "The server answered \(response.status)"
-                                return
-                            }
-                            let temperature = Self.number("temperature_2m", in: response.text)
-                            let wind = Self.number("wind_speed_10m", in: response.text)
-                            said = "\(temperature) °C, wind \(wind) km/h"
-                        } catch StateUIError.notPerformed(_, let reason) {
-                            said = "No answer: \(reason)"
+                Button("Weather in Kraków", policy: .cancelPrevious) {
+                    said = "Asking…"
+                    do {
+                        let response = try await application.send(HTTPRequest(
+                            "https://api.open-meteo.com/v1/forecast?latitude=50.06&longitude=19.94"
+                                + "&current=temperature_2m,wind_speed_10m"))
+                        // Any status is an answer: only no answer at all throws.
+                        guard response.status == 200 else {
+                            said = "The server answered \(response.status)"
+                            return
                         }
+                        let temperature = Self.number("temperature_2m", in: response.text)
+                        let wind = Self.number("wind_speed_10m", in: response.text)
+                        said = "\(temperature) °C, wind \(wind) km/h"
+                    } catch StateUIError.notPerformed(_, let reason) {
+                        said = "No answer: \(reason)"
                     }
-                    .horizontalAlignment(.center)
+                }
+                .horizontalAlignment(.center)
 
                 Text(said)
             }
@@ -5617,11 +5554,11 @@ enum Listings {
 
                 HStack {
                     // THE PROGRAM WRITES THE SAME VALUE: caught on its way, the panel goes on from under the hand.
-                    Button("Start").onClicked { offset = 0 }
+                    Button("Start") { offset = 0 }
 
-                    Button("Middle").onClicked { offset = 120 }
+                    Button("Middle") { offset = 120 }
 
-                    Button("End").onClicked { offset = 240 }
+                    Button("End") { offset = 240 }
                 }
                 .horizontalAlignment(.center)
             }
@@ -6127,9 +6064,8 @@ enum Listings {
                     }
                 }
 
-                Button("Read again")
+                Button("Read again", policy: .ignoreWhileRunning) { try await read() }
                     .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { try await read() }
             }
             .onCreated { try await read() }
         }
@@ -6201,7 +6137,7 @@ enum Listings {
 
                 HStack {
                     // Its words name it to a screen reader; the picture stands alone.
-                    Button("Media")
+                    Button("Media") { taps += 1 }
                         .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
                         .showsText(false)
                         .style(.iconButton)
@@ -6210,18 +6146,16 @@ enum Listings {
                         .height(64)
                         .stroke(Palette.outline)
                         .lineWidth(1)
-                        .onClicked { taps += 1 }
                         .onPressed { pressed = true }
                         .onReleased { pressed = false }
 
-                    Button("Layout")
+                    Button("Layout") { taps += 1 }
                         .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
                         .showsText(false)
                         .style(.iconButton)
                         .contentMode(.fit)
                         .width(64)
                         .height(64)
-                        .onClicked { taps += 1 }
                 }
                 .horizontalAlignment(.center)
 
@@ -6230,13 +6164,12 @@ enum Listings {
 
                 // Words and a picture: the picture on the side chosen, the gap
                 // between them as the slider says - together, however wide.
-                Button("Media")
+                Button("Media") { taps += 1 }
                     .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
                     .showsText($words)
                     .iconSide(side)
                     .iconSpacing(gap)
                     .horizontalAlignment(wide ? .fill : .center)
-                    .onClicked { taps += 1 }
 
                 Picker(Self.sides, selection: $side) { "\($0)".titled }
                     .placeholder("Picture")
@@ -6251,9 +6184,9 @@ enum Listings {
 
                 // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
                 HStack {
-                    Button("Save").icon(.platform(.download)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
-                    Button("Add").icon(.platform(.add)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
-                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
+                    Button("Save") { taps += 1 }.icon(.platform(.download)).showsText(false).iconSize(toolSize)
+                    Button("Add") { taps += 1 }.icon(.platform(.add)).showsText(false).iconSize(toolSize)
+                    Button("Info") { taps += 1 }.icon(.platform(.info)).showsText(false).iconSize(toolSize)
                 }
                 .horizontalAlignment(.center)
 
@@ -6291,14 +6224,14 @@ enum Listings {
                 SectionTitle("In the button's color")
 
                 HStack {
-                    Button("Share")
+                    Button("Share") {}
                         .icon(.platform(.share))
 
-                    Button("Delete")
+                    Button("Delete") {}
                         .icon(.platform(.delete))
                         .role(.destructive)
 
-                    Button("Settings")
+                    Button("Settings") {}
                         .icon(.platform(.settings))
                         .showsText(false)
                 }
@@ -6312,8 +6245,7 @@ enum Listings {
                         .height(24)
                         .verticalAlignment(.center)
 
-                    Button("Make another")
-                        .onClicked { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
+                    Button("Make another") { hue = (hue + 0.17).truncatingRemainder(dividingBy: 1) }
                         .verticalAlignment(.center)
                 }
             }
@@ -6327,23 +6259,20 @@ enum Listings {
         var body: some View {
             VStack {
                 HStack {
-                    Button("Add")
-                        .onClicked {
-                            items.append("Item \(nextItem)")
-                            nextItem += 1
-                        }
+                    Button("Add") {
+                        items.append("Item \(nextItem)")
+                        nextItem += 1
+                    }
 
-                    Button("Insert at the top")
-                        .onClicked {
-                            items.insert("Item \(nextItem)", at: 0)
-                            nextItem += 1
-                        }
+                    Button("Insert at the top") {
+                        items.insert("Item \(nextItem)", at: 0)
+                        nextItem += 1
+                    }
 
-                    Button("Rotate")
-                        .isEnabled(items.count > 1)
-                        .onClicked {
-                            items = Array(items.dropFirst()) + [items[0]]
-                        }
+                    Button("Rotate") {
+                        items = Array(items.dropFirst()) + [items[0]]
+                    }
+                    .isEnabled(items.count > 1)
                 }
 
                 // Each row is identified by its ITEM - ForEach's rule, and the
@@ -6380,11 +6309,10 @@ enum Listings {
                         .placeholder("type here")
                         .gridColumn(1)
 
-                    Button("Remove")
-                        .onClicked {
-                            items = items.filter { $0 != item }
-                        }
-                        .gridColumn(2)
+                    Button("Remove") {
+                        items = items.filter { $0 != item }
+                    }
+                    .gridColumn(2)
                 }
                 .columns(.fixed(90), .fill, .automatic)
             }
@@ -6504,32 +6432,29 @@ enum Listings {
 
                 TextField($line)
 
-                Button("Write it to the system's log")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await application.call(GalleryContract.log, line)
-                        status = "logged"
-                    }
+                Button("Write it to the system's log", policy: .ignoreWhileRunning) {
+                    try await application.call(GalleryContract.log, line)
+                    status = "logged"
+                }
 
-                Button("Ask about the battery")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let (level, charging) = try await application.call(GalleryContract.batteryLevel)
+                Button("Ask about the battery", policy: .ignoreWhileRunning) {
+                    let (level, charging) = try await application.call(GalleryContract.batteryLevel)
 
-                        // A desktop without a battery answers 0, so only a level
-                        // above zero counts.
-                        status = level <= 0
-                            ? "this device does not say"
-                            : "battery \(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
-                    }
+                    // A desktop without a battery answers 0, so only a level
+                    // above zero counts.
+                    status = level <= 0
+                        ? "this device does not say"
+                        : "battery \(Int((level * 100).rounded()))%" + (charging ? ", charging" : "")
+                }
 
-                Button("Call something nobody registered")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        do {
-                            try await application.call(GalleryContract.nobody)
-                            status = "that should have thrown"
-                        } catch {
-                            status = "thrown: \(error)"
-                        }
+                Button("Call something nobody registered", policy: .ignoreWhileRunning) {
+                    do {
+                        try await application.call(GalleryContract.nobody)
+                        status = "that should have thrown"
+                    } catch {
+                        status = "thrown: \(error)"
                     }
+                }
 
                 RatingBar()
                     .maximum(tenStars ? 10 : 5)
@@ -6539,11 +6464,10 @@ enum Listings {
 
                 SwitchRow("Ten stars", $tenStars)
 
-                Button("Flash the bar")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        try await stars.flash()
-                        status = "flashed"
-                    }
+                Button("Flash the bar", policy: .ignoreWhileRunning) {
+                    try await stars.flash()
+                    status = "flashed"
+                }
 
                 Text(status)
             }
@@ -6564,11 +6488,10 @@ enum Listings {
 
                 Text("signal: \(signal)")
 
-                Button("Advance")
-                    .onClicked {
-                        let all = TrafficSignal.allCases
-                        signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
-                    }
+                Button("Advance") {
+                    let all = TrafficSignal.allCases
+                    signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
+                }
             }
         }
         """#,
@@ -6647,21 +6570,18 @@ enum Listings {
                     .placeholder("Note")
 
                 HStack {
-                    Button("Focus first")
+                    Button("Focus first", policy: .ignoreWhileRunning) { try await first.focus() }
                         .horizontalAlignment(.fill)
-                        .onClicked(policy: .ignoreWhileRunning) { try await first.focus() }
 
-                    Button("Unfocus first")
+                    Button("Unfocus first", policy: .ignoreWhileRunning) { try await first.unfocus() }
                         .horizontalAlignment(.fill)
-                        .onClicked(policy: .ignoreWhileRunning) { try await first.unfocus() }
                 }
 
-                Button("Close keyboard")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        said = try await window.hideOnScreenKeyboard()
-                            ? "Focus released"
-                            : "Nothing was focused"
-                    }
+                Button("Close keyboard", policy: .ignoreWhileRunning) {
+                    said = try await window.hideOnScreenKeyboard()
+                        ? "Focus released"
+                        : "Nothing was focused"
+                }
 
                 Text(said.isEmpty ? "Nothing said yet." : said)
             }
@@ -6685,12 +6605,10 @@ enum Listings {
                 // describes every leaf in it again, and its reading says how long
                 // that took.
                 HStack {
-                    Button("+1")
-                        .onClicked { counter += 1 }
+                    Button("+1") { counter += 1 }
 
                     // A choice of more than two, so a button that cycles them.
-                    Button("Views: \(leaves)")
-                        .onClicked { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
+                    Button("Views: \(leaves)") { leaves = leaves == 25 ? 100 : leaves == 100 ? 400 : 25 }
                 }
                 .horizontalAlignment(.center)
 
@@ -6847,9 +6765,8 @@ enum Listings {
                 // so this closure stands at one build however often you press.
                 DebugInfoLabel()
 
-                Button("+1")
+                Button("+1") { counter += 1 }
                     .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
 
                 boxed("Layer one · a get") {
                     Text("Counter \(counter)")
@@ -7105,9 +7022,9 @@ enum Listings {
 
                 // A WRITE TRAVELS: from the ring to the pile, the cards pass the grid.
                 HStack {
-                    Button("Ring").onClicked { arrangement = 0 }
-                    Button("Grid").onClicked { arrangement = 1 }
-                    Button("Pile").onClicked { arrangement = 2 }
+                    Button("Ring") { arrangement = 0 }
+                    Button("Grid") { arrangement = 1 }
+                    Button("Pile") { arrangement = 2 }
                 }
                 .horizontalAlignment(.center)
                 .gridRow(1)
@@ -7406,11 +7323,9 @@ enum Listings {
                 SwitchRow("Show the card", $shown)
 
                 HStack {
-                    Button("A new card")
-                        .onClicked { identity += 1 }
+                    Button("A new card") { identity += 1 }
 
-                    Button("Build this again · \(builds)")
-                        .onClicked { builds += 1 }
+                    Button("Build this again · \(builds)") { builds += 1 }
                 }
 
                 if shown {
@@ -7440,11 +7355,10 @@ enum Listings {
 
             var body: some View {
                 // A card, not one more button: taller, and an outline alone.
-                Button("Card \(number) · tapped \(taps)")
+                Button("Card \(number) · tapped \(taps)") { taps += 1 }
                     .stroke(Palette.accent)
                     .lineWidth(1.5)
                     .horizontalAlignment(.center)
-                    .onClicked { taps += 1 }
                     // Once, as the render that brings the card in has walked the
                     // tree - its state and its environment are there to use.
                     .onCreated {
@@ -7503,7 +7417,7 @@ enum Listings {
 
                 // THE PROGRAM MOVES ONE COORDINATE: the zoom travels, the pan and
                 // the turn stay as they stand - no model of its own for each.
-                Button("Closer").onClicked { table.zoom = 1 }
+                Button("Closer") { table.zoom = 1 }
                     .horizontalAlignment(.center)
                     .gridRow(2)
 
@@ -7677,16 +7591,16 @@ enum Listings {
                 SwitchRow("Springy rows", $springy)
 
                 HStack {
-                    Button("Add").onClicked {
+                    Button("Add") {
                         rows.insert(next, at: 0)
                         next += 1
                     }
 
-                    Button("Remove").onClicked {
+                    Button("Remove") {
                         if !rows.isEmpty { rows.removeLast() }
                     }
 
-                    Button("Shuffle").onClicked { rows.shuffle() }
+                    Button("Shuffle") { rows.shuffle() }
                 }
 
                 Text("A grid, its columns changing width")
@@ -7706,7 +7620,7 @@ enum Listings {
                     wide ? .proportional(1) : .proportional(3))
                 .height(52)
 
-                Button("Widen the other end").onClicked { wide.toggle() }
+                Button("Widen the other end") { wide.toggle() }
             }
         }
 
@@ -7734,16 +7648,14 @@ enum Listings {
         var body: some View {
             Grid {
                 HStack {
-                    Button("Start over")
-                        .isEnabled(first > 0 || count > 30)
-                        .onClicked {
-                            first = 0
-                            count = 30
-                            asked = 0
-                        }
+                    Button("Start over") {
+                        first = 0
+                        count = 30
+                        asked = 0
+                    }
+                    .isEnabled(first > 0 || count > 30)
 
-                    Button("Other items")
-                        .onClicked { first += 1000 }
+                    Button("Other items") { first += 1000 }
 
                     Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
                         .verticalAlignment(.center)
@@ -7943,11 +7855,9 @@ enum Listings {
                 // Every row one place down, or one place up: the list moves each
                 // row it shows, and the selection goes with its row.
                 HStack {
-                    Button("Rotate +1")
-                        .onClicked { numbers.insert(numbers.removeLast(), at: 0) }
+                    Button("Rotate +1") { numbers.insert(numbers.removeLast(), at: 0) }
 
-                    Button("Rotate −1")
-                        .onClicked { numbers.append(numbers.removeFirst()) }
+                    Button("Rotate −1") { numbers.append(numbers.removeFirst()) }
                 }
                 .horizontalAlignment(.center)
                 .gridRow(0)
@@ -8025,14 +7935,13 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Button("Filters")
+                Button("Filters") { filtering = true }
                     .horizontalAlignment(.start)
-                    .onClicked { filtering = true }
                     .popover(isPresented: $filtering) {
                         VStack {
                             Toggle("Unread only", isOn: $unreadOnly).kind(.switch)
                             Toggle("Flagged only", isOn: $flaggedOnly).kind(.switch)
-                            Button("Done").onClicked { filtering = false }
+                            Button("Done") { filtering = false }
                         }
                     }
 
@@ -8055,11 +7964,11 @@ enum Listings {
                     Text(message)
                         // The item's actions, written once: a swipe where the platform swipes a list's items.
                         .contextMenu {
-                            Button("Archive").onClicked {
+                            Button("Archive") {
                                 mail.removeAll { $0 == message }
                                 archived += 1
                             }
-                            Button("Delete").role(.destructive).onClicked { mail.removeAll { $0 == message } }
+                            Button("Delete") { mail.removeAll { $0 == message } }.role(.destructive)
                         }
                 }
                 .gridRow(1)
@@ -8088,10 +7997,9 @@ enum Listings {
             // The menu's own: over the sidebar, and at the detail's start
             // while the sidebar is hidden.
             if bar.showsSurprise {
-                Button("Surprise me")
+                Button("Surprise me") { nav.surprise(from: catalog, on: device) }
                     .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
                     .placement(.sidebar)
-                    .onClicked { nav.surprise(from: catalog, on: device) }
             }
         }
         """#,
@@ -8288,26 +8196,23 @@ enum Listings {
                 DebugInfoLabel()
 
                 HStack {
-                    Button("Old Town")
-                        .onClicked(policy: .cancelPrevious) {
-                            try await map.show(
-                                MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-                        }
+                    Button("Old Town", policy: .cancelPrevious) {
+                        try await map.show(
+                            MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+                    }
 
-                    Button("Poland")
-                        .onClicked(policy: .cancelPrevious) {
-                            try await map.show(
-                                MapRegion(center: MapLocation(latitude: 52.1, longitude: 19.4), radiusMeters: 350_000))
-                        }
+                    Button("Poland", policy: .cancelPrevious) {
+                        try await map.show(
+                            MapRegion(center: MapLocation(latitude: 52.1, longitude: 19.4), radiusMeters: 350_000))
+                    }
 
                     // What it DRAWS, cycled so all three can be seen.
-                    Button(kind == .standard ? "Street" : kind == .satellite ? "Satellite" : "Hybrid")
-                        .onClicked {
-                            kind =
-                                kind == .standard
-                                ? .satellite
-                                : kind == .satellite ? .hybrid : .standard
-                        }
+                    Button(kind == .standard ? "Street" : kind == .satellite ? "Satellite" : "Hybrid") {
+                        kind =
+                            kind == .standard
+                            ? .satellite
+                            : kind == .satellite ? .hybrid : .standard
+                    }
                 }
                 .horizontalAlignment(.center)
 
@@ -8437,12 +8342,10 @@ enum Listings {
                 SwitchRow("Tinted blur", $tinted)
                 SwitchRow("Clear glass", $clear)
                 SwitchRow("Glass answers the touch", $interactive)
-                Button("Change the color")
+                Button("Change the color") { wash = wash == Palette.accent ? Palette.brand : Palette.accent }
                     .horizontalAlignment(.center)
-                    .onClicked { wash = wash == Palette.accent ? Palette.brand : Palette.accent }
-                Button("Blur, color, none")
+                Button("Blur, color, none") { ground = (ground + 1) % 3 }
                     .horizontalAlignment(.center)
-                    .onClicked { ground = (ground + 1) % 3 }
             }
         }
 
@@ -8498,30 +8401,26 @@ enum Listings {
             .menuBar {
                 Menu("File") {
                     if pageSaves {
-                        Button("Save")
+                        Button("Save") { saved += 1 }
                             .id("save")
-                            .onClicked { saved += 1 }
                     }
 
-                    Button("Export…")
+                    Button("Export…") { exported += 1 }
                         .id("export")
-                        .onClicked { exported += 1 }
                 }
                 .joins(.file)
 
                 // Edit holds the platform's own entries, acting on the field the
                 // user typed into; Clear stands after them, this page's own.
                 Menu("Edit") {
-                    Button("Clear")
+                    Button("Clear") { note = "" }
                         .id("clear")
-                        .onClicked { note = "" }
                 }
                 .joins(.edit)
 
                 if ownMenu {
                     Menu("Sample") {
-                        Button("Save twice")
-                            .onClicked { saved += 2 }
+                        Button("Save twice") { saved += 2 }
                     }
                     .id("sample")
                 }
@@ -8693,20 +8592,17 @@ enum Listings {
                     }
                     .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
-                    Button("Close")
+                    Button("Close") { shown = false }
                         .horizontalAlignment(.center)
-                        .onClicked { shown = false }
 
-                    Button("Present another")
+                    Button("Present another") { presentsAnother = true }
                         .horizontalAlignment(.center)
-                        .onClicked { presentsAnother = true }
                         .sheet(isPresented: $presentsAnother) {
                             ModalPage(shown: $presentsAnother, depth: depth + 1)
                         }
 
-                    Button("Present a stack")
+                    Button("Present a stack") { presentsStack = true }
                         .horizontalAlignment(.center)
-                        .onClicked { presentsStack = true }
                         .sheet(isPresented: $presentsStack) {
                             StackSheet(shown: $presentsStack)
                         }
@@ -8727,8 +8623,8 @@ enum Listings {
                 NavigationStack($path) {
                     VStack {
                         Toggle("Close button", isOn: $offersClose).kind(.switch)
-                        Button("Push").onClicked { path.append(path.count + 1) }
-                        Button("Close").onClicked { shown = false }
+                        Button("Push") { path.append(path.count + 1) }
+                        Button("Close") { shown = false }
                     }
                     .galleryPage("In a stack")
                     .showsCloseButton(offersClose)
@@ -8747,9 +8643,8 @@ enum Listings {
             VStack {
                 DebugInfoLabel()
 
-                Button("Present native modal")
+                Button("Present native modal") { nav.presentsPage = true }
                     .horizontalAlignment(.center)
-                    .onClicked { nav.presentsPage = true }
 
                 Text(nav.presentsPage ? "Presented" : "Nothing presented")
             }
@@ -8798,9 +8693,9 @@ enum Listings {
                 sized()
 
                 HStack {
-                    Button("Size").onClicked { wide.toggle() }
-                    Button("Color").onClicked { warm.toggle() }
-                    Button(Self.laws[law]).onClicked { law = (law + 1) % Self.laws.count }
+                    Button("Size") { wide.toggle() }
+                    Button("Color") { warm.toggle() }
+                    Button(Self.laws[law]) { law = (law + 1) % Self.laws.count }
                 }
 
                 Text("A move's own law, then the one declared for the value")
@@ -8814,11 +8709,11 @@ enum Listings {
 
                 HStack {
                     // The law given here is this move's alone...
-                    Button("Slow move").onClicked {
+                    Button("Slow move") {
                         try $reach.motionChannel?.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
                     }
                     // ...and a plain write travels on the spring declared below.
-                    Button("Back").onClicked { reach = 120 }
+                    Button("Back") { reach = 120 }
                 }
             }
             // THE LAW FOR `reach`, wherever it is shown: a write naming none
@@ -8998,11 +8893,9 @@ enum Listings {
                     .gridRow(1)
 
                 HStack {
-                    Button("Back")
-                        .onClicked { move(-1) }
+                    Button("Back") { move(-1) }
 
-                    Button("Next")
-                        .onClicked { move(1) }
+                    Button("Next") { move(1) }
 
                 }
                 .horizontalAlignment(.center)
@@ -9302,19 +9195,16 @@ enum Listings {
                 }
                 .horizontalAlignment(.center)
 
-                Button("Close swatch 2")
+                Button("Close swatch 2", policy: .ignoreWhileRunning) { await closeSwatch(2) }
                     .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await closeSwatch(2) }
 
                 SectionTitle("More gallery windows")
 
-                Button("New gallery window")
+                Button("New gallery window", policy: .ignoreWhileRunning) { await openAnother() }
                     .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await openAnother() }
 
-                Button("Close every gallery window")
+                Button("Close every gallery window", policy: .ignoreWhileRunning) { await closeThis() }
                     .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await closeThis() }
             }
         }
 
@@ -9328,14 +9218,12 @@ enum Listings {
 
         /// The button that opens one of the scene's windows.
         private func opens(_ caption: String, _ kind: WindowKind<Void>) -> some View {
-            Button(caption)
-                .onClicked(policy: .ignoreWhileRunning) { await open(kind, caption) }
+            Button(caption, policy: .ignoreWhileRunning) { await open(kind, caption) }
         }
 
         /// The button that closes it.
         private func closes(_ caption: String, _ kind: WindowKind<Void>) -> some View {
-            Button(caption)
-                .onClicked(policy: .ignoreWhileRunning) { await close(kind, caption) }
+            Button(caption, policy: .ignoreWhileRunning) { await close(kind, caption) }
         }
 
         /// Opens a window of the scene, and says what came of it.
@@ -9374,8 +9262,7 @@ enum Listings {
 
         /// The button that opens one swatch's window.
         private func swatch(_ number: Int) -> some View {
-            Button("Swatch \(number)")
-                .onClicked(policy: .ignoreWhileRunning) { await openSwatch(number) }
+            Button("Swatch \(number)", policy: .ignoreWhileRunning) { await openSwatch(number) }
         }
 
         /// Opens a swatch's window, and says what came of it.
@@ -9431,26 +9318,23 @@ enum Listings {
             VStack {
                 DebugInfoLabel()
 
-                Button("Push a page")
+                Button("Push a page") { nav.push(.level(1)) }
                     .horizontalAlignment(.center)
-                    .onClicked { nav.push(.level(1)) }
 
                 // No act, no await, no question asked of the host: the answer is
                 // the state this page is reading.
                 Text(here)
 
-                Button("Go home, and count the visit")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        nav.home()
-                        arrivals += 1
-                    }
+                Button("Go home, and count the visit") {
+                    nav.home()
+                    arrivals += 1
+                }
+                .horizontalAlignment(.center)
 
                 Text("Arrived home \(arrivals) time(s)")
 
-                Button("Empty the stack")
+                Button("Empty the stack") { nav.path = [] }
                     .horizontalAlignment(.center)
-                    .onClicked { nav.path = [] }
             }
         }
 
@@ -9684,11 +9568,9 @@ enum Listings {
                 .gridRow(0)
 
                 HStack {
-                    Button("Top")
-                        .onClicked(policy: .cancelPrevious) { try await move(to: 0) }
+                    Button("Top", policy: .cancelPrevious) { try await move(to: 0) }
 
-                    Button("Line 9")
-                        .onClicked(policy: .cancelPrevious) { try await move(to: 240) }
+                    Button("Line 9", policy: .cancelPrevious) { try await move(to: 240) }
                 }
                 .horizontalAlignment(.center)
                 .gridRow(1)
@@ -9781,14 +9663,13 @@ enum Listings {
                 }
 
                 // On one field the call is performed; on none or on both it throws before anything is sent.
-                Button("Focus")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        do {
-                            says = try await editor.focus() ? "Focused." : "Declined."
-                        } catch {
-                            says = "\(error)"
-                        }
+                Button("Focus", policy: .ignoreWhileRunning) {
+                    do {
+                        says = try await editor.focus() ? "Focused." : "Declined."
+                    } catch {
+                        says = "\(error)"
                     }
+                }
 
                 Text(says)
             }
@@ -9878,51 +9759,48 @@ enum Listings {
             VStack {
                 Text("Press each button three times, quickly.")
 
-                row("Ignore while running", ignored)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        ignored.started += 1
-                        try await Task.sleep(for: .milliseconds(1500))
-                        ignored.finished += 1
-                    }
+                row("Ignore while running", ignored, policy: .ignoreWhileRunning) {
+                    ignored.started += 1
+                    try await Task.sleep(for: .milliseconds(1500))
+                    ignored.finished += 1
+                }
 
                 // The run a press cancels ends at its sleep: what it would write
                 // after is never written.
-                row("Cancel previous", cancelled)
-                    .onClicked(policy: .cancelPrevious) {
-                        cancelled.started += 1
-                        try await Task.sleep(for: .milliseconds(1500))
-                        cancelled.finished += 1
-                    }
+                row("Cancel previous", cancelled, policy: .cancelPrevious) {
+                    cancelled.started += 1
+                    try await Task.sleep(for: .milliseconds(1500))
+                    cancelled.finished += 1
+                }
 
                 // Work that keeps going through a cancel - it swallows the sleep's
                 // error - comes to its end all the same, and what it writes then
                 // is refused: only the last press finishes.
-                row("Cancel previous, keep working", stubborn)
-                    .onClicked(policy: .cancelPrevious) {
-                        stubborn.started += 1
-                        try? await Task.sleep(for: .milliseconds(1500))
-                        stubborn.finished += 1
-                    }
+                row("Cancel previous, keep working", stubborn, policy: .cancelPrevious) {
+                    stubborn.started += 1
+                    try? await Task.sleep(for: .milliseconds(1500))
+                    stubborn.finished += 1
+                }
 
-                row("Wait for previous", waited)
-                    .onClicked(policy: .waitForPrevious) {
-                        waited.started += 1
-                        try await Task.sleep(for: .milliseconds(1500))
-                        waited.finished += 1
-                    }
+                row("Wait for previous", waited, policy: .waitForPrevious) {
+                    waited.started += 1
+                    try await Task.sleep(for: .milliseconds(1500))
+                    waited.finished += 1
+                }
 
-                row("Run concurrently", unheld)
-                    .onClicked(policy: .runConcurrently) {
-                        unheld.started += 1
-                        try await Task.sleep(for: .milliseconds(1500))
-                        unheld.finished += 1
-                    }
+                row("Run concurrently", unheld, policy: .runConcurrently) {
+                    unheld.started += 1
+                    try await Task.sleep(for: .milliseconds(1500))
+                    unheld.finished += 1
+                }
             }
         }
 
-        /// One button, and what its runs did so far.
-        private func row(_ caption: String, _ tally: Tally) -> Button {
-            Button("\(caption) - started \(tally.started), finished \(tally.finished)")
+        /// One button, what its runs did so far, and its action under `policy`.
+        private func row(
+            _ caption: String, _ tally: Tally, policy: GatePolicy, action: @escaping EventHandler
+        ) -> Button {
+            Button("\(caption) - started \(tally.started), finished \(tally.finished)", policy: policy, action: action)
         }
         """#,
         "PacedStateSample": #"""
@@ -9997,11 +9875,9 @@ enum Listings {
                     .opacity($fade)
 
                 HStack {
-                    Button("Fade")
-                        .onClicked { try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(2000))) }
+                    Button("Fade") { try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(2000))) }
 
-                    Button("Back")
-                        .onClicked { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(2000))) }
+                    Button("Back") { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(2000))) }
                 }
                 .horizontalAlignment(.center)
             }
@@ -10135,16 +10011,15 @@ enum Listings {
                 Picker(Self.lettings, selection: $letting) { $0 }
                     .kind(.segmented)
 
-                Button("Put it back")
-                    .horizontalAlignment(.center)
-                    // A SETPOINT, so the box TRAVELS home from wherever it was
-                    // left - the same two states, written the other way.
-                    .onClicked {
-                        panX = 0
-                        panY = 0
-                        liveX = 0
-                        liveY = 0
-                    }
+                Button("Put it back") {
+                    panX = 0
+                    panY = 0
+                    liveX = 0
+                    liveY = 0
+                }
+                .horizontalAlignment(.center)
+                // A SETPOINT, so the box TRAVELS home from wherever it was
+                // left - the same two states, written the other way.
             }
 
         }
@@ -10209,12 +10084,10 @@ enum Listings {
                 Text("Pressed \(visits) times, ever")
 
                 HStack {
-                    Button("Press")
-                        .onClicked { visits += 1 }
+                    Button("Press") { visits += 1 }
 
-                    Button("Start over")
+                    Button("Start over") { visits = 0 }
                         .isEnabled(visits != 0)
-                        .onClicked { visits = 0 }
                 }
                 .horizontalAlignment(.center)
 
@@ -10238,9 +10111,8 @@ enum Listings {
                     .placeholder("A note of several lines")
                     .height(88)
 
-                Button("Write lines with marks")
+                Button("Write lines with marks") { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
                     .horizontalAlignment(.center)
-                    .onClicked { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
             }
         }
         """#,
@@ -10252,15 +10124,12 @@ enum Listings {
         var body: some View {
             Grid {
                 HStack {
-                    Button("Top")
-                        .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
+                    Button("Top", policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
 
-                    Button("Row 500")
-                        .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
+                    Button("Row 500", policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
 
-                    Button("Clear")
+                    Button("Clear") { selectedRowIDs = [] }
                         .isEnabled(!selectedRowIDs.isEmpty)
-                        .onClicked { selectedRowIDs = [] }
                 }
                 .horizontalAlignment(.center)
                 .gridRow(0)
@@ -10313,8 +10182,7 @@ enum Listings {
 
                 // Only where the platform opens a list at the program's asking.
                 if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
-                    Button("Open the list")
-                        .onClicked { showing = true }
+                    Button("Open the list") { showing = true }
                         .horizontalAlignment(.center)
                 }
 
@@ -10386,13 +10254,12 @@ enum Listings {
                 // that has been interrupted, and the number says so at a glance.
                 Text("Scale \(Int(pinch * 100))%, turned \(Int(turn))° - \(reports) report(s)")
 
-                Button("Back as it was")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        pinch = 1
-                        turn = 0
-                        reports = 0
-                    }
+                Button("Back as it was") {
+                    pinch = 1
+                    turn = 0
+                    reports = 0
+                }
+                .horizontalAlignment(.center)
             }
         }
         """#,
@@ -10494,19 +10361,18 @@ enum Listings {
                 Spinner(checking)
                     .height(28)
 
-                Button(poll.isRunning || checking ? "Stop" : "Start")
-                    .horizontalAlignment(.center)
-                    .onClicked {
-                        if poll.isRunning || checking {
-                            poll.stop()
-                            checking = false
-                            status = "Stopped"
-                            return
-                        }
-
-                        status = "Waiting"
-                        poll.start()
+                Button(poll.isRunning || checking ? "Stop" : "Start") {
+                    if poll.isRunning || checking {
+                        poll.stop()
+                        checking = false
+                        status = "Stopped"
+                        return
                     }
+
+                    status = "Waiting"
+                    poll.start()
+                }
+                .horizontalAlignment(.center)
             }
             .onCreated {
                 // Set here rather than in the initializer: the closure reaches this
@@ -10588,13 +10454,11 @@ enum Listings {
                 .horizontalAlignment(.center)
 
                 HStack {
-                    Button("Back")
+                    Button("Back") { step -= 1 }
                         .isEnabled(step > 0)
-                        .onClicked { step -= 1 }
 
-                    Button("Next")
+                    Button("Next") { step += 1 }
                         .isEnabled(step < Self.steps.count - 1)
-                        .onClicked { step += 1 }
                 }
                 .horizontalAlignment(.center)
 
@@ -10709,9 +10573,8 @@ enum Listings {
             // itself.
             VStack {
                 VStack {
-                    Button("Another visit")
+                    Button("Another visit") { profile.visits += 1 }
                         .horizontalAlignment(.center)
-                        .onClicked { profile.visits += 1 }
                 }
 
                 VStack {
@@ -10840,8 +10703,7 @@ enum Listings {
 
         /// One of the buttons, all of which look the same.
         private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-            Button(caption)
-                .onClicked(act)
+            Button(caption, action: act)
         }
 
         /// A child that READS the value it borrowed: a reader, built again on every
@@ -10913,16 +10775,14 @@ enum Listings {
         @State private var left = 0
         @State private var right = 0
 
-        // Reads nothing - the buttons write in handlers, the panels are handed
+        // Reads nothing - the buttons write in their actions, the panels are handed
         // bindings - so this body is built once.
         var body: some View {
             VStack {
                 HStack {
-                    Button("Change left")
-                        .onClicked { left += 1 }
+                    Button("Change left") { left += 1 }
 
-                    Button("Change right")
-                        .onClicked { right += 1 }
+                    Button("Change right") { right += 1 }
                 }
                 .horizontalAlignment(.center)
 
@@ -11010,7 +10870,7 @@ enum Listings {
                     DraftFields(title: $draft.title, progress: $draft.progress)
 
                     // The whole record written at once: both controls follow.
-                    Button("Start over").onClicked { draft = Draft() }
+                    Button("Start over") { draft = Draft() }
                 }
             }
         }
@@ -11035,7 +10895,7 @@ enum Listings {
                     DraftFields(title: $player.title, progress: $player.progress)
 
                     // The model's own write, with nobody's binding in it: the slider is sent there.
-                    Button("The model plays on").onClicked { player.progress = player.progress < 0.9 ? 1 : 0.1 }
+                    Button("The model plays on") { player.progress = player.progress < 0.9 ? 1 : 0.1 }
                 }
             }
         }
@@ -11108,12 +10968,10 @@ enum Listings {
             Grid {
                 HStack {
                     // Where the platform has no pull, a command refreshes - its spinner showing where it has one.
-                    Button("Refresh")
+                    Button("Refresh", policy: .ignoreWhileRunning) { try await fetch() }
                         .isEnabled(!refreshing)
-                        .onClicked(policy: .ignoreWhileRunning) { try await fetch() }
 
-                    Button("Clear")
-                        .onClicked { items = [] }
+                    Button("Clear") { items = [] }
 
                     Text(refreshing ? "Refreshing" : items.count == 1 ? "1 item" : "\(items.count) items")
                         .verticalAlignment(.center)
@@ -11169,9 +11027,8 @@ enum Listings {
                                 .verticalAlignment(.center)
                                 .gridColumn(0)
 
-                            Button("Delete")
+                            Button("Delete") { remove(row) }
                                 .gridColumn(1)
-                                .onClicked { remove(row) }
                         }
                         .columns(.fill, .automatic)
                         .height(46)
@@ -11184,7 +11041,7 @@ enum Listings {
 
                 SwitchRow("The row fades first", $slow)
 
-                Button("Bring them back").onClicked {
+                Button("Bring them back") {
                     gone.removeAll()
                     atOnce.removeAll()
                 }
@@ -11342,25 +11199,20 @@ enum Listings {
                 }
 
                 HStack {
-                    Button("Add a row")
-                        .onClicked { rows.append(HandedRow.Kept((rows.map(\.number).max() ?? 0) + 1)) }
-                    Button("Reverse")
-                        .onClicked { rows.reverse() }
-                    Button("Remove the last")
+                    Button("Add a row") { rows.append(HandedRow.Kept((rows.map(\.number).max() ?? 0) + 1)) }
+                    Button("Reverse") { rows.reverse() }
+                    Button("Remove the last") { rows.removeLast() }
                         .isEnabled(rows.count > 1)
-                        .onClicked { rows.removeLast() }
                 }
                 .wraps(true)
 
-                Button("Edit the chosen row")
-                    .onClicked(policy: .ignoreWhileRunning) { await edit() }
+                Button("Edit the chosen row", policy: .ignoreWhileRunning) { await edit() }
 
                 Text(says)
             }
             .toolbar {
                 // The bar is the page's, and so are the handles: its button reaches the chosen row's field.
-                Button("Edit")
-                    .onClicked(policy: .ignoreWhileRunning) { await edit() }
+                Button("Edit", policy: .ignoreWhileRunning) { await edit() }
             }
         }
 
@@ -11398,9 +11250,8 @@ enum Listings {
                         .id("editor")
                         .control(row.editor)
 
-                    Button(chosen == row.number ? "Chosen" : "Choose \(row.number)")
+                    Button(chosen == row.number ? "Chosen" : "Choose \(row.number)") { chosen = row.number }
                         .gridColumn(1)
-                        .onClicked { chosen = row.number }
                 }
                 .columns(.fill, .automatic)
             }
@@ -11413,8 +11264,7 @@ enum Listings {
         @State private var path: [Int] = []
 
         var body: some View {
-            Button("Open a page")
-                .onClicked { presented = true }
+            Button("Open a page") { presented = true }
                 .sheet(isPresented: $presented) {
                     NavigationStack($path) {
                         Grid {
@@ -11447,9 +11297,8 @@ enum Listings {
                 // each view's own question.
                 DebugInfoLabel()
 
-                Button("Count \(counter)")
+                Button("Count \(counter)") { counter += 1 }
                     .horizontalAlignment(.center)
-                    .onClicked { counter += 1 }
 
                 // CARRIED: built with a constant, reading nothing.
                 Block(caption: "a constant", value: "fixed", tint: Palette.accent)
@@ -11536,21 +11385,19 @@ enum Listings {
                 Text("Press Save, and watch Delete dim while it saves.")
 
                 HStack {
-                    Button("Save")
-                        .isEnabled(!document.isBusy)
-                        .onClicked(gate: document) {
-                            said = "Saving…"
-                            try await Task.sleep(for: .milliseconds(1500))
-                            said = "Saved."
-                        }
+                    Button("Save", gate: document) {
+                        said = "Saving…"
+                        try await Task.sleep(for: .milliseconds(1500))
+                        said = "Saved."
+                    }
+                    .isEnabled(!document.isBusy)
 
-                    Button("Delete")
-                        .isEnabled(!document.isBusy)
-                        .onClicked(gate: document) {
-                            said = "Deleting…"
-                            try await Task.sleep(for: .milliseconds(1500))
-                            said = "Deleted."
-                        }
+                    Button("Delete", gate: document) {
+                        said = "Deleting…"
+                        try await Task.sleep(for: .milliseconds(1500))
+                        said = "Deleted."
+                    }
+                    .isEnabled(!document.isBusy)
                 }
 
                 HStack {
@@ -11572,13 +11419,11 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Button("New scratchpad")
+                Button("New scratchpad", policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
                     .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
 
-                Button("About")
+                Button("About", policy: .ignoreWhileRunning) { await open(.about, "About") }
                     .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { await open(.about, "About") }
 
                 VStack {
                     DebugInfoLabel()
@@ -11631,14 +11476,11 @@ enum Listings {
                     HStack {
                         // The editor's return starts a new line, and nothing scrolls here: on a phone the keyboard goes
                         // down by this.
-                        Button("Done")
-                            .onClicked(policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
+                        Button("Done", policy: .ignoreWhileRunning) { _ = try await window.hideOnScreenKeyboard() }
 
-                        Button("Close this window")
-                            .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
+                        Button("Close this window", policy: .ignoreWhileRunning) { try await window.close() }
 
-                        Button("Close every scratchpad")
-                            .onClicked(policy: .ignoreWhileRunning) { try await scene.close() }
+                        Button("Close every scratchpad", policy: .ignoreWhileRunning) { try await scene.close() }
                     }
                     .horizontalAlignment(.end)
                 }
@@ -11751,10 +11593,9 @@ enum Listings {
                     ? "Nothing matches \"\(query)\""
                     : "\(matches.count) of \(items.count) shown")
 
-                Button("Clear the box")
+                Button("Clear the box") { query = "" }
                     .isEnabled(!query.isEmpty)
                     .horizontalAlignment(.center)
-                    .onClicked { query = "" }
             }
             // The box goes in the page's title slot. It is an ordinary view in the
             // tree, handed the same `@State` the content reads.
@@ -11829,21 +11670,21 @@ enum Listings {
 
                 HStack {
                     VStack {
-                        // A picture and no words. To anybody not looking at it,
-                        // this control has no name at all.
-                        Button()
+                        // A picture standing for its words: they are not shown,
+                        // and still name it to anybody not looking at it.
+                        Button("Media") { taps += 1 }
                             .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                            .showsText(false)
                             .style(.iconButton)
                             .contentMode(.fit)
                             .width(64)
                             .height(64)
                             .stroke(Palette.outline)
                             .lineWidth(1)
-                            .onClicked { taps += 1 }
 
                         Text("A user hears")
 
-                        Text("nothing")
+                        Text("Media")
                     }
                     .width(150)
 
@@ -11856,7 +11697,7 @@ enum Listings {
 
                         Text("A user hears")
 
-                        Text(described ? "\(Self.says)\n\(Self.hint)" : "nothing")
+                        Text(described ? "\(Self.says)\n\(Self.hint)" : "Layout")
                     }
                     .width(150)
                 }
@@ -11908,13 +11749,12 @@ enum Listings {
                 // Said out loud, now, whatever the user was on. An ACT, because
                 // it is something that happens at a moment rather than a value a
                 // view can hold.
-                Button("Announce the count")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
-                        try await application.announce(words)
-                        said = words
-                    }
+                Button("Announce the count", policy: .ignoreWhileRunning) {
+                    let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
+                    try await application.announce(words)
+                    said = words
+                }
+                .horizontalAlignment(.center)
 
                 // Shown as well as said: with no screen reader running there is
                 // nothing to see otherwise, and what was said is the point.
@@ -11963,15 +11803,15 @@ enum Listings {
         /// makes a modifier written under a condition cost the property and not
         /// the control.
         private var describedButton: some View {
-            let button = Button()
+            let button = Button("Layout") { taps += 1 }
                 .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+                .showsText(false)
                 .style(.iconButton)
                 .contentMode(.fit)
                 .width(64)
                 .height(64)
                 .stroke(Palette.outline)
                 .lineWidth(1)
-                .onClicked { taps += 1 }
 
             return described
                 ? button.accessibilityLabel(Self.says).accessibilityHint(Self.hint)
@@ -12214,15 +12054,14 @@ enum Listings {
                 TextField($address)
 
                 // False is a cancel; a platform with no share sheet throws why.
-                Button("Share")
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        do {
-                            let shared = try await window.share(text: words, address: address)
-                            answer = shared ? "shared" : "cancelled"
-                        } catch {
-                            answer = "\(error)"
-                        }
+                Button("Share", policy: .ignoreWhileRunning) {
+                    do {
+                        let shared = try await window.share(text: words, address: address)
+                        answer = shared ? "shared" : "cancelled"
+                    } catch {
+                        answer = "\(error)"
                     }
+                }
 
                 Text(answer)
             }
@@ -12285,13 +12124,10 @@ enum Listings {
                 }
 
                 HStack {
-                    Button("Add a row")
-                        .onClicked { rows.append((rows.max() ?? 0) + 1) }
-                    Button("Reverse")
-                        .onClicked { rows.reverse() }
-                    Button("Remove the last")
+                    Button("Add a row") { rows.append((rows.max() ?? 0) + 1) }
+                    Button("Reverse") { rows.reverse() }
+                    Button("Remove the last") { rows.removeLast() }
                         .isEnabled(rows.count > 1)
-                        .onClicked { rows.removeLast() }
                 }
                 .wraps(true)
 
@@ -12314,11 +12150,10 @@ enum Listings {
                         .control(editor)
 
                     // The handle is the row's own, so the keyboard goes to this row's field.
-                    Button("Edit \(row)")
-                        .gridColumn(1)
-                        .onClicked(policy: .ignoreWhileRunning) {
-                            says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
-                        }
+                    Button("Edit \(row)", policy: .ignoreWhileRunning) {
+                        says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
+                    }
+                    .gridColumn(1)
                 }
                 .columns(.fill, .automatic)
             }
@@ -12412,18 +12247,15 @@ enum Listings {
 
                 HStack {
                     // Command on Apple's platforms, Control elsewhere.
-                    Button("Save")
+                    Button("Save") { pressed("Save") }
                         .keyboardShortcut("s")
-                        .onClicked { pressed("Save") }
 
-                    Button("Save As")
+                    Button("Save As") { pressed("Save As") }
                         .keyboardShortcut("s", modifiers: [.primary, .shift])
-                        .onClicked { pressed("Save As") }
 
                     // A key alone is a shortcut too.
-                    Button("First")
+                    Button("First") { pressed("First") }
                         .keyboardShortcut("1", modifiers: [])
-                        .onClicked { pressed("First") }
                 }
 
                 // While this field is typed into, 1 and 2 write themselves.
@@ -12433,23 +12265,20 @@ enum Listings {
                 Text("Pressed \(saved) time\(saved == 1 ? "" : "s"), last: \(last)")
                     // A context menu shows the shortcut; the menu bar's entry acts on it.
                     .contextMenu {
-                        Button("Export…")
+                        Button("Export…") { pressed("Export from the context menu") }
                             .keyboardShortcut("e", modifiers: [.primary, .shift])
-                            .onClicked { pressed("Export from the context menu") }
                     }
             }
             .menuBar {
                 Menu("File") {
-                    Button("Export…")
+                    Button("Export…") { pressed("Export") }
                         .keyboardShortcut("e", modifiers: [.primary, .shift])
-                        .onClicked { pressed("Export") }
                 }
                 .joins(.file)
             }
             .toolbar {
-                Button("Mark")
+                Button("Mark") { pressed("Mark") }
                     .keyboardShortcut("2", modifiers: [])
-                    .onClicked { pressed("Mark") }
             }
         }
 
@@ -12468,31 +12297,27 @@ enum Listings {
             VStack {
                 Text("Open the sidebar view, hide its sidebar and press 3.")
 
-                Button("Open the sidebar view")
-                    .onClicked { open = true }
+                Button("Open the sidebar view") { open = true }
 
                 Text("Last pressed: \(last)")
             }
             .sheet(isPresented: $open) {
                 SidebarView {
                     VStack {
-                        Button("The sidebar's 3")
+                        Button("The sidebar's 3") { last = "the sidebar's" }
                             .keyboardShortcut("3", modifiers: [])
-                            .onClicked { last = "the sidebar's" }
                     }
                     .pageTitle("Sidebar")
                 } detail: {
                     VStack {
-                        Button("The detail's 3")
+                        Button("The detail's 3") { last = "the detail's" }
                             .keyboardShortcut("3", modifiers: [])
-                            .onClicked { last = "the detail's" }
 
                         Toggle("Sidebar", isOn: $showsSidebar).kind(.switch)
 
                         Text("Last pressed: \(last)")
 
-                        Button("Done")
-                            .onClicked { open = false }
+                        Button("Done") { open = false }
                     }
                     .pageTitle("Detail")
                 }
@@ -12530,9 +12355,8 @@ enum Listings {
                         .verticalAlignment(.center)
                 }
 
-                Button("Go there anyway")
+                Button("Go there anyway") { nav.open(.hidden) }
                     .horizontalAlignment(.center)
-                    .onClicked { nav.open(.hidden) }
             }
         }
         """#,
@@ -12690,7 +12514,7 @@ enum Listings {
 
                 Toggle("Place working copy below", isOn: $vertical).kind(.switch)
 
-                Button("Reset sizes").onClicked { comparison = SplitViewLayout() }
+                Button("Reset sizes") { comparison = SplitViewLayout() }
                     .isEnabled(comparison != SplitViewLayout())
 
                 // Drag the first handle: the third panel keeps its width.
@@ -12731,9 +12555,8 @@ enum Listings {
             VStack {
                 Text("Present the sheet, press its actions and push a page.")
 
-                Button("Present the stack")
+                Button("Present the stack") { presented = true }
                     .horizontalAlignment(.center)
-                    .onClicked { presented = true }
                     .sheet(isPresented: $presented) {
                         DraftSheet(said: $said)
                     }
@@ -12754,30 +12577,25 @@ enum Listings {
                     VStack {
                         Text(said)
                         Text(pinned ? "Pinned" : "Not pinned")
-                        Button("Push a page")
-                            .onClicked { path.append(path.count + 1) }
+                        Button("Push a page") { path.append(path.count + 1) }
                     }
                     .galleryPage("Draft")
                     .toolbar {
-                        Button("Undo")
+                        Button("Undo") { said = "Undone." }
                             .id("sheet.undo")
                             .placement(at: .start)
-                            .onClicked { said = "Undone." }
 
                         ToolbarGroup {
-                            Button("Save")
+                            Button("Save") { said = "Saved." }
                                 .id("sheet.save")
-                                .onClicked { said = "Saved." }
                                 .menu(.split) {
-                                    Button("Save a copy")
+                                    Button("Save a copy") { said = "Saved a copy." }
                                         .id("sheet.saveCopy")
-                                        .onClicked { said = "Saved a copy." }
                                 }
 
-                            Button("Add")
+                            Button("Add") { said = "Added." }
                                 .id("sheet.add")
                                 .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                .onClicked { said = "Added." }
                         }
 
                         ToolbarToggle("Pin", isOn: $pinned)
@@ -12786,26 +12604,23 @@ enum Listings {
                                 ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
                                 on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
 
-                        Button("Delete")
+                        Button("Delete") { said = "Deleted." }
                             .id("sheet.delete")
                             .placement(at: .overflow)
                             .role(.destructive)
-                            .onClicked { said = "Deleted." }
                     }
                 } destination: { number in
                     Text("Page \(number)")
                         .galleryPage("Page \(number)")
                         .toolbar {
-                            Button("Share")
+                            Button("Share") { said = "Shared page \(number)." }
                                 .id("sheet.share")
-                                .onClicked { said = "Shared page \(number)." }
                         }
                 }
                 // The stack's own action, on the bar of every page it shows.
                 .toolbar {
-                    Button("Help")
+                    Button("Help") { said = "Help for every page." }
                         .id("sheet.help")
-                        .onClicked { said = "Help for every page." }
                 }
             }
         }
@@ -12894,13 +12709,13 @@ enum Listings {
                 // line, ends where the room does.
                 HStack {
                     Text("A title longer than the row has room for beside its button")
-                    Button("Open")
+                    Button("Open") {}
                 }
 
                 HStack {
                     Text("A title longer than the row has room for beside its button")
                         .maximumLines(1)
-                    Button("Open")
+                    Button("Open") {}
                 }
 
                 SectionTitle("Direction and wrapping")
@@ -12925,11 +12740,9 @@ enum Listings {
                 // The platform's own line, across its stack: what stands on
                 // either side of it acts as it would without it.
                 VStack {
-                    Button("Inbox")
-                        .onClicked { opened = "Inbox" }
+                    Button("Inbox") { opened = "Inbox" }
                     Separator()
-                    Button("Archive")
-                        .onClicked { opened = "Archive" }
+                    Button("Archive") { opened = "Archive" }
                 }
 
                 Text("Opened \(opened)")
@@ -13022,19 +12835,16 @@ enum Listings {
                 Text(basket.summary)
 
                 HStack {
-                    Button("Add")
-                        .onClicked { basket.items.append("Item \(basket.items.count + 1)") }
+                    Button("Add") { basket.items.append("Item \(basket.items.count + 1)") }
 
-                    Button("Remove")
+                    Button("Remove") { basket.items.removeLast() }
                         .isEnabled(!basket.items.isEmpty)
-                        .onClicked { basket.items.removeLast() }
                 }
                 .horizontalAlignment(.center)
 
                 NoteRow(basket: $basket)
 
-                Button("Tap a plain property (\(basket.plainTaps))")
-                    .onClicked { basket.plainTaps += 1 }
+                Button("Tap a plain property (\(basket.plainTaps))") { basket.plainTaps += 1 }
 
             }
         }
@@ -13062,12 +12872,10 @@ enum Listings {
                     Text("Count: \(counter)")
 
                     HStack {
-                        Button("Increment")
-                            .onClicked { counter += 1 }
+                        Button("Increment") { counter += 1 }
 
-                        Button("Reset")
+                        Button("Reset") { counter = 0 }
                             .isEnabled(counter != 0)
-                            .onClicked { counter = 0 }
                     }
                     .horizontalAlignment(.center)
 
@@ -13124,9 +12932,8 @@ enum Listings {
 
                 // One write: the value is the new one at once, the motion under
                 // the steppers is smooth, and each shows its steps alone on the way.
-                Button(servings < 7 ? "Twelve" : "One")
+                Button(servings < 7 ? "Twelve" : "One") { servings = servings < 7 ? 12 : 1 }
                     .horizontalAlignment(.center)
-                    .onClicked { servings = servings < 7 ? 12 : 1 }
             }
         }
         """#,
@@ -13379,7 +13186,7 @@ enum Listings {
                 Self.workspace($layout, documents: documents, window: window, on: device.info.formFactor)
                     .width(260)
                     .height(220)
-                Button("Open workspace").onClicked { nav.push(.workspace) }
+                Button("Open workspace") { nav.push(.workspace) }
             }
         }
 
@@ -13418,39 +13225,33 @@ enum Listings {
             .dividerStyle(.dots)
             .panelToolbar { group in
                 if case .source(let file)? = group.selected?.item {
-                    Button("Save").icon(.platform(.download)).showsText(false).id("save")
-                        .onClicked { documents[file]?.save() }
-                    Button("Open beside").icon(.platform(.add)).showsText(false).id("beside")
-                        .onClicked { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }
-                    Button("Open preview").icon(.platform(.info)).showsText(false).id("preview")
-                        .onClicked { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }
+                    Button("Save") { documents[file]?.save() }.icon(.platform(.download)).showsText(false).id("save")
+                    Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).showsText(false).id("beside")
+                    Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).showsText(false).id("preview")
                 }
                 if case .preview(let file)? = group.selected?.item {
-                    Button("Open source").icon(.platform(.edit)).showsText(false).id("source")
-                        .onClicked { show([.source(file)], in: layout) }
+                    Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).showsText(false).id("source")
                 }
                 if group.domain == .tool {
-                    Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).id("addTasks")
-                        .onClicked { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }
+                    Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.checkmark)).showsText(false).id("addTasks")
                 }
                 if let tab = group.selected {
                     let maximized = layout.wrappedValue.isMaximized(tab.id)
-                    Button(maximized ? "Restore" : "Maximize").icon(.platform(maximized ? .down : .up)).showsText(false)
-                        .id("maximize")
-                        .onClicked {
-                            if layout.wrappedValue.isMaximized(tab.id) {
-                                try layout.wrappedValue.restore(tab.id)
-                            } else {
-                                try layout.wrappedValue.maximize(tab.id)
-                            }
+                    Button(maximized ? "Restore" : "Maximize") {
+                        if layout.wrappedValue.isMaximized(tab.id) {
+                            try layout.wrappedValue.restore(tab.id)
+                        } else {
+                            try layout.wrappedValue.maximize(tab.id)
                         }
+                    }.icon(.platform(maximized ? .down : .up)).showsText(false)
+                        .id("maximize")
                 }
             }
             .emptyPanel { group in
                 if group.domain == .document {
-                    Button("Open README.md").onClicked { try layout.wrappedValue.open(.source(17), at: .group(group.id)) }
+                    Button("Open README.md") { try layout.wrappedValue.open(.source(17), at: .group(group.id)) }
                 } else {
-                    Button("Open Files").onClicked { try layout.wrappedValue.open(.tool(.files), at: .group(group.id)) }
+                    Button("Open Files") { try layout.wrappedValue.open(.tool(.files), at: .group(group.id)) }
                 }
             }
             .externalAddress { StudioLink.address(of: $0) }
@@ -13498,11 +13299,11 @@ enum Listings {
                     #endif
                     .toolbar {
                         ToolbarGroup {
-                            Button("Keep layout").onClicked { kept = layout }
-                            Button("Restore layout").isEnabled(kept != nil).onClicked {
+                            Button("Keep layout") { kept = layout }
+                            Button("Restore layout") {
                                 if let kept { layout = kept }
-                            }
-                            Button("Reset sizes").onClicked { resetSizes() }
+                            }.isEnabled(kept != nil)
+                            Button("Reset sizes") { resetSizes() }
                         }
                     }
                     // A link the window could not open beside this one: its notes show here - one that came before this page
@@ -13590,19 +13391,18 @@ enum Listings {
                 // corners and the padding come from Style<Button> in AppStyles.swift,
                 // which every button wears.
                 HStack {
-                    Button("Save").style(look)
-                    Button("Cancel").style(look)
+                    Button("Save") {}.style(look)
+                    Button("Cancel") {}.style(look)
                 }
                 .horizontalAlignment(.center)
 
                 // A style can say what a control looks like in a STATE; hearing
                 // the control enter one is what .onControlStateChanged is for, next
                 // door in the Control states sample.
-                Button(enabled ? "Enabled" : "Disabled")
+                Button(enabled ? "Enabled" : "Disabled") {}
                     .style(look)
                     .isEnabled(enabled)
                     .horizontalAlignment(.center)
-                    .onClicked {}
 
                 Toggle("Enabled", isOn: $enabled).kind(.switch)
                     .horizontalAlignment(.center)
@@ -13615,8 +13415,8 @@ enum Listings {
                 // Each wears the style its role chooses, over the one every button
                 // wears: the role's style says only what the role changes.
                 HStack {
-                    Button("Keep").style(look).role(.cancel)
-                    Button("Delete").style(look).role(.destructive)
+                    Button("Keep") {}.style(look).role(.cancel)
+                    Button("Delete") {}.style(look).role(.destructive)
                 }
                 .horizontalAlignment(.center)
 
@@ -13660,7 +13460,7 @@ enum Listings {
             VStack {
                 Text(result)
 
-                Button("Sum a million on another thread").onClicked {
+                Button("Sum a million on another thread") {
                     result = "Summing…"
                     let shown = $result
                     #if os(WASI)
@@ -13829,9 +13629,8 @@ enum Listings {
             VStack {
                 Text("Present the tabs, change tabs and press each tab's actions.")
 
-                Button("Present the tabs")
+                Button("Present the tabs") { presented = true }
                     .horizontalAlignment(.center)
-                    .onClicked { presented = true }
                     .sheet(isPresented: $presented) {
                         MailSheet(said: $said)
                     }
@@ -13856,9 +13655,8 @@ enum Listings {
                         NavigationStack($inbox) {
                             page("Inbox", path: $inbox)
                                 .toolbar {
-                                    Button("Refresh")
+                                    Button("Refresh") { said = "Refreshed the inbox." }
                                         .id("tabs.refresh")
-                                        .onClicked { said = "Refreshed the inbox." }
                                 }
                         } destination: { number in
                             Text("Message \(number)").padding(24).galleryPage("Message \(number)")
@@ -13871,13 +13669,11 @@ enum Listings {
                             page("Drafts", path: $drafts)
                                 .toolbar {
                                     ToolbarGroup {
-                                        Button("New")
+                                        Button("New") { said = "Started a draft." }
                                             .id("tabs.new")
                                             .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                            .onClicked { said = "Started a draft." }
-                                        Button("Send all")
+                                        Button("Send all") { said = "Sent every draft." }
                                             .id("tabs.send")
-                                            .onClicked { said = "Sent every draft." }
                                     }
                                 }
                         } destination: { number in
@@ -13894,8 +13690,7 @@ enum Listings {
             private func page(_ name: String, path: Binding<[Int]>) -> some View {
                 VStack {
                     Text(said)
-                    Button("Push a page")
-                        .onClicked { path.wrappedValue.append(path.wrappedValue.count + 1) }
+                    Button("Push a page") { path.wrappedValue.append(path.wrappedValue.count + 1) }
                 }
                 .galleryPage(name)
             }
@@ -13907,9 +13702,8 @@ enum Listings {
 
         var body: some View {
             VStack {
-                Button("Open the tabs")
+                Button("Open the tabs") { nav.open(.tabs) }
                     .horizontalAlignment(.center)
-                    .onClicked { nav.open(.tabs) }
             }
         }
         """#,
@@ -13966,48 +13760,45 @@ enum Listings {
                 HStack {
                     // A press while the loop runs cancels it - Stop, or Start
                     // straight after Reset - so no two loops count together.
-                    Button(running ? "Stop" : "Start")
-                        .onClicked(policy: .cancelPrevious) {
-                            if running {
-                                running = false
-                                return
-                            }
-
-                            if remaining == 0 { remaining = total }
-
-                            running = true
-
-                            // Plain Swift concurrency, on every platform: when the
-                            // sleep comes due, the handler resumes on `MainActor` -
-                            // the thread the host draws on - with no `Timer`
-                            // anywhere.
-                            while running && remaining > 0 {
-                                try await Task.sleep(for: .seconds(1))
-
-                                guard running else { return }
-
-                                remaining -= 1
-                            }
-
+                    Button(running ? "Stop" : "Start", policy: .cancelPrevious) {
+                        if running {
                             running = false
+                            return
                         }
 
-                    Button("Reset")
-                        .onClicked {
-                            running = false
-                            remaining = total
+                        if remaining == 0 { remaining = total }
+
+                        running = true
+
+                        // Plain Swift concurrency, on every platform: when the
+                        // sleep comes due, the action resumes on `MainActor` -
+                        // the thread the host draws on - with no `Timer`
+                        // anywhere.
+                        while running && remaining > 0 {
+                            try await Task.sleep(for: .seconds(1))
+
+                            guard running else { return }
+
+                            remaining -= 1
                         }
+
+                        running = false
+                    }
+
+                    Button("Reset") {
+                        running = false
+                        remaining = total
+                    }
                 }
                 .horizontalAlignment(.center)
 
                 HStack {
                     ForEach([10, 30, 60]) { length in
-                        Button("\(length)s")
-                            .onClicked {
-                                running = false
-                                total = length
-                                remaining = length
-                            }
+                        Button("\(length)s") {
+                            running = false
+                            total = length
+                            remaining = length
+                        }
                     }
                 }
                 .horizontalAlignment(.center)
@@ -14050,10 +13841,9 @@ enum Listings {
 
                 Text(draft.isEmpty ? "nothing written yet" : "\(draft.count) character(s)")
 
-                Button("Clear")
+                Button("Clear") { draft = "" }
                     .horizontalAlignment(.center)
                     .isEnabled(!draft.isEmpty)
-                    .onClicked { draft = "" }
             }
         }
         """#,
@@ -14108,9 +13898,8 @@ enum Listings {
                 // because a press has to WRITE a value the field has not been
                 // given: a value the patch leaves out means unchanged, so a press
                 // that asks for the selection the field already has says nothing.
-                Button(selectAll ? "Clear the selection" : "Select the lot")
+                Button(selectAll ? "Clear the selection" : "Select the lot") { selectAll.toggle() }
                     .horizontalAlignment(.center)
-                    .onClicked { selectAll.toggle() }
 
                 TextField("read only")
                     .isReadOnly(true)
@@ -14186,14 +13975,14 @@ enum Listings {
                 Text("Stepped through the ramp").textRole($role)
 
                 HStack {
-                    Button("Larger").onClicked { role = TextRole(rawValue: role.rawValue - 1) ?? .display }
-                    Button("Smaller").onClicked { role = TextRole(rawValue: role.rawValue + 1) ?? .caption }
+                    Button("Larger") { role = TextRole(rawValue: role.rawValue - 1) ?? .display }
+                    Button("Smaller") { role = TextRole(rawValue: role.rawValue + 1) ?? .caption }
                 }
 
                 // With digits of their own width, the words after the number move as it counts.
                 HStack {
                     Text("\(seconds) s left").fontAttributes(monospaced ? .monospacedDigits : [])
-                    Button("Count down").onClicked(policy: .cancelPrevious) {
+                    Button("Count down", policy: .cancelPrevious) {
                         seconds = 20
                         while seconds > 0 {
                             try await Task.sleep(for: .milliseconds(300))
@@ -14331,8 +14120,7 @@ enum Listings {
                         }
                     }
 
-                Button("Move the highlight")
-                    .onClicked { highlighted = (highlighted + 1) % words.count }
+                Button("Move the highlight") { highlighted = (highlighted + 1) % words.count }
 
                 // Two runs of the same words, each its own look. The second
                 // reads its words from `second` itself, so changing them builds
@@ -14348,8 +14136,7 @@ enum Listings {
                     }
                     .fontSize(17)
 
-                Button("Change the second run")
-                    .onClicked { second = second == "📌" ? "e\u{301}📌" : "📌" }
+                Button("Change the second run") { second = second == "📌" ? "e\u{301}📌" : "📌" }
 
                 Toggle("The second run", isOn: $showsSecond).kind(.switch)
 
@@ -14388,21 +14175,18 @@ enum Listings {
                 ProgressBar(remaining)
 
                 HStack {
-                    Button(ticker.isRunning ? "Stop" : "Start")
-                        .onClicked { ticker.isRunning ? ticker.stop() : ticker.start() }
+                    Button(ticker.isRunning ? "Stop" : "Start") { ticker.isRunning ? ticker.stop() : ticker.start() }
 
-                    Button("Reset")
-                        .onClicked { ticker.reset() }
+                    Button("Reset") { ticker.reset() }
                 }
                 .horizontalAlignment(.center)
 
                 HStack {
                     ForEach([10, 30, 60]) { length in
-                        Button("\(length)s")
-                            .onClicked {
-                                ticker.reset()
-                                ticker.limit = length
-                            }
+                        Button("\(length)s") {
+                            ticker.reset()
+                            ticker.limit = length
+                        }
                     }
                 }
                 .horizontalAlignment(.center)
@@ -14433,14 +14217,11 @@ enum Listings {
                 Text("Alarm at \(alarm.text)")
 
                 HStack {
-                    Button("Morning")
-                        .onClicked { alarm = ClockTime(hour: 7, minute: 30) }
+                    Button("Morning") { alarm = ClockTime(hour: 7, minute: 30) }
 
-                    Button("Lunch")
-                        .onClicked { alarm = ClockTime(hour: 12, minute: 0) }
+                    Button("Lunch") { alarm = ClockTime(hour: 12, minute: 0) }
 
-                    Button("Evening")
-                        .onClicked { alarm = ClockTime(hour: 21, minute: 5) }
+                    Button("Evening") { alarm = ClockTime(hour: 21, minute: 5) }
                 }
                 .horizontalAlignment(.center)
 
@@ -14545,13 +14326,11 @@ enum Listings {
                 }
                 .toolbar {
                     ToolbarGroup {
-                        Button("Share")
+                        Button("Share") { shared += 1 }
                             .id("layer.share")
-                            .onClicked { shared += 1 }
 
-                        Button("Deeper")
+                        Button("Deeper") { path.append(.layer(depth + 1)) }
                             .id("layer.deeper")
-                            .onClicked { path.append(.layer(depth + 1)) }
                     }
                 }
                 .galleryPage("Layer \(depth)")
@@ -14574,13 +14353,11 @@ enum Listings {
 
                 Text("Open a page, look at the bar, then go back.")
 
-                Button("Open a page with its own actions")
-                    .onClicked { nav.push(.layer(1)) }
+                Button("Open a page with its own actions") { nav.push(.layer(1)) }
             }
             .toolbar {
-                Button("Refresh")
+                Button("Refresh") { refreshed += 1 }
                     .id("layers.refresh")
-                    .onClicked { refreshed += 1 }
             }
         }
         """#,
@@ -14684,28 +14461,25 @@ enum Listings {
                     ToolbarGroup {
                         // Its click its own, its menu apart: from an arrow of its
                         // own, or on a long press.
-                        Button("Save")
+                        Button("Save") { saved += 1 }
                             .id("save")
-                            .onClicked { saved += 1 }
                             .menu(saveMenuOnLongPress ? .longPress : .split) {
-                                Button("Save a copy")
-                                    .id("saveCopy")
-                                    .onClicked {
-                                        saved += 1
-                                        added += 1
-                                        recent.append("copy\(added).txt")
-                                    }
+                                Button("Save a copy") {
+                                    saved += 1
+                                    added += 1
+                                    recent.append("copy\(added).txt")
+                                }
+                                .id("saveCopy")
                             }
 
                         // A picture alone, unless it asks for its words beside it.
-                        Button("Add")
-                            .id("add")
-                            .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                            .showsText(addWords)
-                            .onClicked {
-                                added += 1
-                                recent.append("file\(added).txt")
-                            }
+                        Button("Add") {
+                            added += 1
+                            recent.append("file\(added).txt")
+                        }
+                        .id("add")
+                        .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                        .showsText(addWords)
                     }
                     .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
                     .hidesWithSidebar(hidesWithSidebar)
@@ -14727,27 +14501,24 @@ enum Listings {
                     // Behind More, each group a section of its menu: these two
                     // together, Clear apart.
                     ToolbarGroup {
-                        Button("Duplicate")
-                            .id("duplicate")
-                            .isEnabled(!recent.isEmpty)
-                            .onClicked {
-                                added += 1
-                                recent.append("copy\(added).txt")
-                            }
+                        Button("Duplicate") {
+                            added += 1
+                            recent.append("copy\(added).txt")
+                        }
+                        .id("duplicate")
+                        .isEnabled(!recent.isEmpty)
 
-                        Button("Forget last")
+                        Button("Forget last") { recent.removeLast() }
                             .id("forgetLast")
                             .isEnabled(!recent.isEmpty)
-                            .onClicked { recent.removeLast() }
                     }
                     .placement(at: .overflow)
 
-                    Button("Clear")
+                    Button("Clear") { saved = 0 }
                         .id("clear")
                         .placement(at: .overflow)
                         .role(.destructive)
                         .isEnabled(saved > 0)
-                        .onClicked { saved = 0 }
 
                     // Words behind More: an entry nobody chooses.
                     Text("Saved \(saved) time(s)")
@@ -14779,19 +14550,17 @@ enum Listings {
 
                         // In the bar's overflow, its menu a submenu there.
                         Menu("Export") {
-                            Button("As text")
-                                .id("foot.export.text")
-                                .onClicked {
-                                    added += 1
-                                    recent.append("export\(added).txt")
-                                }
+                            Button("As text") {
+                                added += 1
+                                recent.append("export\(added).txt")
+                            }
+                            .id("foot.export.text")
 
-                            Button("As PDF")
-                                .id("foot.export.pdf")
-                                .onClicked {
-                                    added += 1
-                                    recent.append("export\(added).pdf")
-                                }
+                            Button("As PDF") {
+                                added += 1
+                                recent.append("export\(added).pdf")
+                            }
+                            .id("foot.export.pdf")
                         }
                         .id("foot.export")
                         .placement(at: .overflow)
@@ -14801,9 +14570,8 @@ enum Listings {
                 // the recent files following the state.
                 .menuBar {
                     Menu("File") {
-                        Button("Save")
+                        Button("Save") { saved += 1 }
                             .id("save")
-                            .onClicked { saved += 1 }
 
                         // The menu's own line, parting Save from what follows.
                         Separator()
@@ -14814,18 +14582,16 @@ enum Listings {
 
                         Menu("Recent") {
                             recent.map { file in
-                                Button(file)
+                                Button(file) { recent.removeAll { $0 == file } }
                                     .id(file)
-                                    .onClicked { recent.removeAll { $0 == file } }
                             }
 
                             // A line with an id: the files before it come and go.
                             Separator()
                                 .id("recent.line")
 
-                            Button("Forget all")
+                            Button("Forget all") { recent.removeAll() }
                                 .id("recent.forgetAll")
-                                .onClicked { recent.removeAll() }
                         }
                         .id("recent")
                         .isEnabled(!recent.isEmpty)
@@ -14845,8 +14611,8 @@ enum Listings {
         /// Sort: a menu its click opens, an arrow saying so.
         private var sort: Menu {
             Menu("Sort") {
-                Button("A to Z").id("sort.up").onClicked { recent.sort() }
-                Button("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
+                Button("A to Z") { recent.sort() }.id("sort.up")
+                Button("Z to A") { recent.sort(by: >) }.id("sort.down")
             }
             .id("sort")
             .showsMenuArrow(sortArrow)
@@ -14854,22 +14620,18 @@ enum Listings {
 
         /// The foot's Save: its click its own, its menu apart, a submenu in it.
         private var footSave: Button {
-            Button("Save")
+            Button("Save") { saved += 1 }
                 .id("foot.save")
-                .onClicked { saved += 1 }
                 .menu(.split) {
-                    Button("Save a copy")
+                    Button("Save a copy") { saved += 1 }
                         .id("foot.save.copy")
-                        .onClicked { saved += 1 }
 
                     Menu("Save as") {
-                        Button("Text")
+                        Button("Text") { saved += 1 }
                             .id("foot.save.text")
-                            .onClicked { saved += 1 }
 
-                        Button("PDF")
+                        Button("PDF") { saved += 1 }
                             .id("foot.save.pdf")
-                            .onClicked { saved += 1 }
                     }
                 }
         }
@@ -14890,7 +14652,7 @@ enum Listings {
                 HStack {
                     // A button that is only a picture says what it does
                     // to the eye under the pointer.
-                    Button("Media")
+                    Button("Media") {}
                         .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
                         .showsText(false)
                         .style(.iconButton)
@@ -14899,7 +14661,7 @@ enum Listings {
                         .height(48)
                         .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
-                    Button("Layout")
+                    Button("Layout") {}
                         .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
                         .showsText(false)
                         .style(.iconButton)
@@ -14967,8 +14729,7 @@ enum Listings {
                 }
                 .horizontalAlignment(.center)
 
-                Button("Reset")
-                    .onClicked { below = 0; child = 0 }
+                Button("Reset") { below = 0; child = 0 }
                     .horizontalAlignment(.center)
             }
         }
@@ -15193,17 +14954,17 @@ enum Listings {
                 }
 
                 HStack {
-                    Button("Add").onClicked {
+                    Button("Add") {
                         cards.insert(next, at: 0)
                         next += 1
                     }
 
-                    Button(Self.ways[way]).onClicked { way = (way + 1) % Self.ways.count }
+                    Button(Self.ways[way]) { way = (way + 1) % Self.ways.count }
 
                     // A NOTE REMOVED is no more the stack's at once - the notes
                     // under it close over its place - and is drawn until it has
                     // gone where its transition says.
-                    Button("Remove").onClicked {
+                    Button("Remove") {
                         if !cards.isEmpty { removed.append(cards.removeFirst()) }
                     }
                 }
@@ -15212,11 +14973,11 @@ enum Listings {
                     // THE SAME NOTE PUT BACK while it is still leaving goes on
                     // from where it is drawn. A list's item is known by its id
                     // - its number here - as a named view is by its name.
-                    Button("Put back").onClicked {
+                    Button("Put back") {
                         if let number = removed.popLast() { cards.insert(number, at: 0) }
                     }
 
-                    Button("Clear").onClicked {
+                    Button("Clear") {
                         cards.removeAll()
                         removed.removeAll()
                     }
@@ -15318,11 +15079,10 @@ enum Listings {
                 Text("Send all three, quickly.")
 
                 ForEach(files) { file in
-                    Button("Send \(file)")
-                        .onClicked(gate: uploads) {
-                            try await Task.sleep(for: .milliseconds(1500))
-                            sent.append(file)
-                        }
+                    Button("Send \(file)", gate: uploads) {
+                        try await Task.sleep(for: .milliseconds(1500))
+                        sent.append(file)
+                    }
                 }
 
                 Text(uploads.isBusy ? "Uploading…" : "Sent: \(sent.isEmpty ? "nothing" : sent.joined(separator: ", "))")
@@ -15372,16 +15132,13 @@ enum Listings {
                     DebugInfoLabel()
 
                     HStack {
-                        Button("Back")
+                        Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
                             .isEnabled(hasBack)
-                            .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
 
-                        Button("Forward")
+                        Button("Forward", policy: .ignoreWhileRunning) { try await browser.goForward() }
                             .isEnabled(hasForward)
-                            .onClicked(policy: .ignoreWhileRunning) { try await browser.goForward() }
 
-                        Button("Reload")
-                            .onClicked(policy: .ignoreWhileRunning) { try await browser.reload() }
+                        Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                     }
                     .horizontalAlignment(.center)
                 }
@@ -15412,12 +15169,11 @@ enum Listings {
                 Text(status)
                     .gridRow(2)
 
-                Button("Title?")
-                    .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) {
-                        answer = try await browser.evaluateJavaScript("document.title")
-                    }
-                    .gridRow(3)
+                Button("Title?", policy: .ignoreWhileRunning) {
+                    answer = try await browser.evaluateJavaScript("document.title")
+                }
+                .horizontalAlignment(.center)
+                .gridRow(3)
 
                 Text(answer)
                     .gridRow(4)
@@ -15494,14 +15250,12 @@ enum Listings {
                     .onDestroying { [editors, editor, window] in editors.detach(editor, from: window) }
 
                 ForEach(Array(scene.windows.enumerated()), id: \.offset) { entry in
-                    Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)")
+                    Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)", policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
                         .horizontalAlignment(.center)
-                        .onClicked(policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
                 }
 
-                Button("New gallery window")
+                Button("New gallery window", policy: .ignoreWhileRunning) { try await application.openWindow() }
                     .horizontalAlignment(.center)
-                    .onClicked(policy: .ignoreWhileRunning) { try await application.openWindow() }
 
                 Text(said)
             }
@@ -15584,8 +15338,7 @@ enum Listings {
             VStack {
                 switchRow(nav.$windowNotice, "Over every page", id: "window.overlay")
                 switchRow($onThisPage, "Over this page", id: "window.overlay.page")
-                Button("Open a sheet")
-                    .onClicked { sheetShown = true }
+                Button("Open a sheet") { sheetShown = true }
             }
             .overlays {
                 if onThisPage {
@@ -15630,8 +15383,7 @@ enum Listings {
                 HStack {
                     Text(words)
                         .verticalAlignment(.center)
-                    Button("Dismiss")
-                        .onClicked { shown = false }
+                    Button("Dismiss") { shown = false }
                 }
                 .horizontalAlignment(.center)
                 .verticalAlignment(.start)
@@ -15767,8 +15519,7 @@ enum Listings {
 
         /// An action that writes the surrounding window session.
         private func action(_ title: String, _ write: @escaping () -> Void) -> some View {
-            Button(title)
-                .onClicked { write() }
+            Button(title) { write() }
         }
 
         /// A native boolean window capability.
@@ -15802,12 +15553,10 @@ enum Listings {
 
                 HStack {
                     // No await: the press asks the draft, whose own gate decides.
-                    Button("Save")
+                    Button("Save") { draft.save() }
                         .isEnabled(!draft.saving.isBusy)
-                        .onClicked { draft.save() }
 
-                    Button(autosave.isRunning ? "Stop autosave" : "Start autosave")
-                        .onClicked { autosave.isRunning ? autosave.stop() : autosave.start() }
+                    Button(autosave.isRunning ? "Stop autosave" : "Start autosave") { autosave.isRunning ? autosave.stop() : autosave.start() }
                 }
 
                 Text(draft.saving.isBusy ? "Saving…" : "Saves: \(draft.saves)")

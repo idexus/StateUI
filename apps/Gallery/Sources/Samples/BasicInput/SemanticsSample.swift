@@ -35,28 +35,27 @@ struct SemanticsSample: SampleContent, ExampleContent {
 
             HStack {
                 VStack {
-                    // A picture and no words. To anybody not looking at it,
-                    // this control has no name at all.
-                    Button()
+                    // A picture standing for its words: they are not shown,
+                    // and still name it to anybody not looking at it.
+                    Button("Media") { taps += 1 }
                         .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
+                        .showsText(false)
                         .style(.iconButton)
-                        .accessibilityIdentifier("semantics.bare")
+                        .accessibilityIdentifier("semantics.picture")
                         .contentMode(.fit)
                         .width(64)
                         .height(64)
                         .stroke(Palette.outline)
                         .lineWidth(1)
                         .shape(.roundedRectangle(12))
-                        .onClicked { taps += 1 }
 
                     Text("A user hears")
                         .fontSize(11)
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
-                    Text("nothing")
+                    Text("Media")
                         .fontSize(13)
-                        .fontAttributes(.italic)
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
                 }
@@ -75,9 +74,8 @@ struct SemanticsSample: SampleContent, ExampleContent {
                         .textColor(Palette.subtle)
                         .horizontalTextAlignment(.center)
 
-                    Text(described ? "\(Self.says)\n\(Self.hint)" : "nothing")
+                    Text(described ? "\(Self.says)\n\(Self.hint)" : "Layout")
                         .fontSize(13)
-                        .fontAttributes(described ? [] : .italic)
                         .textColor(described ? Palette.accent : Palette.subtle)
                         .horizontalTextAlignment(.center)
                 }
@@ -146,14 +144,13 @@ struct SemanticsSample: SampleContent, ExampleContent {
             // Said out loud, now, whatever the user was on. An ACT, because
             // it is something that happens at a moment rather than a value a
             // view can hold.
-            Button("Announce the count")
-                .accessibilityIdentifier("semantics.announce")
-                .horizontalAlignment(.center)
-                .onClicked(policy: .ignoreWhileRunning) {
-                    let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
-                    try await application.announce(words)
-                    said = words
-                }
+            Button("Announce the count", policy: .ignoreWhileRunning) {
+                let words = "Tapped \(taps) time\(taps == 1 ? "" : "s")"
+                try await application.announce(words)
+                said = words
+            }
+            .accessibilityIdentifier("semantics.announce")
+            .horizontalAlignment(.center)
 
             // Shown as well as said: with no screen reader running there is
             // nothing to see otherwise, and what was said is the point.
@@ -217,8 +214,9 @@ struct SemanticsSample: SampleContent, ExampleContent {
     /// makes a modifier written under a condition cost the property and not
     /// the control.
     private var describedButton: some View {
-        let button = Button()
+        let button = Button("Layout") { taps += 1 }
             .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
+            .showsText(false)
             .style(.iconButton)
             .accessibilityIdentifier("semantics.described")
             .contentMode(.fit)
@@ -227,7 +225,6 @@ struct SemanticsSample: SampleContent, ExampleContent {
             .stroke(Palette.outline)
             .lineWidth(1)
             .shape(.roundedRectangle(12))
-            .onClicked { taps += 1 }
 
         return described
             ? button.accessibilityLabel(Self.says).accessibilityHint(Self.hint)
@@ -239,7 +236,8 @@ struct SemanticsSample: SampleContent, ExampleContent {
         VStack {
             Text("Two jobs, and they do not stand in for one another. "
                 + "`.accessibilityLabel` and `.accessibilityHint` are what a screen reader "
-                + "SAYS: the first names the control, the second says what using it does. "
+                + "SAYS: the first names the control - a button's words name it, shown or not, "
+                + "until a label says otherwise - the second says what using it does. "
                 + "`.accessibilityRole` and `.accessibilityValue` say what a view made of "
                 + "parts is and holds: the stars are one adjustable rating, not five pictures, "
                 + "which a reader steps (`.onAccessibilityAdjusted`) and clears (`.accessibilityAction`). "
@@ -251,7 +249,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("Every control on this page carries one: the two buttons answer to "
-                + "`semantics.bare` and `semantics.described`. An id is worth having "
+                + "`semantics.picture` and `semantics.described`. An id is worth having "
                 + "wherever something outside the application has to find a control, and "
                 + "it has to stay the same between renders - one that moves with the "
                 + "state is one nothing can wait for.")

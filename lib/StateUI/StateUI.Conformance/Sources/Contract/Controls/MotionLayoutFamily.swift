@@ -61,7 +61,7 @@
                 let way = MotionLaw.eased(.milliseconds(400), curve: .linear)
                 s.start(clock: clock) {
                     VStack {
-                        Button("Back").onClicked { opened.wrappedValue = false }.id("back")
+                        Button("Back") { opened.wrappedValue = false }.id("back")
                         VStack {
                             if opened.wrappedValue {
                                 Rectangle().fill(.red).transitionID(1).width(100).height(60).motionLaw(way)
@@ -407,7 +407,7 @@
                             return [Placement(Rect(x: phase * 10, y: 0, width: 20, height: 20))]
                         }
                         .width(100).height(40)
-                        Button("Go").onClicked(policy: .ignoreWhileRunning) {
+                        Button("Go", policy: .ignoreWhileRunning) {
                             guard let channel = phase.projectedValue.motionChannel else { return }
                             arrived.values.append(try await channel.move(to: 4).result())
                         }
@@ -450,7 +450,7 @@
                         }
                         .onSettled { rested.values.append($0) }
                         .width(100).height(40)
-                        Button("Go").onClicked { phase.wrappedValue = 4 }
+                        Button("Go") { phase.wrappedValue = 4 }
                             .id("go")
                     }
                     .horizontalAlignment(.start)
@@ -489,12 +489,12 @@
                             return [Placement(Rect(x: phase.turn * 10, y: 0, width: 20 * phase.zoom, height: 20))]
                         }
                         .width(100).height(40)
-                        Button("Turn").onClicked(policy: .ignoreWhileRunning) {
+                        Button("Turn", policy: .ignoreWhileRunning) {
                             guard let channel = phase.projectedValue.motionChannel else { return }
                             arrived.values.append(try await channel.move(to: Orbit(turn: 4)).result())
                         }
                         .id("turn")
-                        Button("Zoom").onClicked { phase.wrappedValue.zoom = 2 }
+                        Button("Zoom") { phase.wrappedValue.zoom = 2 }
                             .id("zoom")
                     }
                     .horizontalAlignment(.start)
@@ -547,7 +547,7 @@
                         }
                         .axis(range: 0...1, keyframes: .every(1))
                         .width(100).height(40)
-                        Button("Go").onClicked { arrangement.wrappedValue = 1 }
+                        Button("Go") { arrangement.wrappedValue = 1 }
                             .id("go")
                     }
                     .horizontalAlignment(.start)

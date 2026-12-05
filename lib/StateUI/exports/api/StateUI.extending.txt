@@ -84,7 +84,6 @@ swift.conformance Button: StateUI.AutomationElement
 swift.conformance Button: StateUI.BorderElement
 swift.conformance Button: StateUI.ButtonMenuElement
 swift.conformance Button: StateUI.ButtonProperties
-swift.conformance Button: StateUI.ClickElement
 swift.conformance Button: StateUI.ContentModeElement
 swift.conformance Button: StateUI.Element
 swift.conformance Button: StateUI.ElementView

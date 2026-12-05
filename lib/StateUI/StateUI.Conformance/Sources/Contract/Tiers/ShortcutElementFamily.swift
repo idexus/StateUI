@@ -21,10 +21,10 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        Button("Save").keyboardShortcut("s").onClicked { heard.values.append("save") }.id("save")
-                        Button("Open").keyboardShortcut("o").isEnabled(false).onClicked { heard.values.append("open") }
+                        Button("Save") { heard.values.append("save") }.keyboardShortcut("s").id("save")
+                        Button("Open") { heard.values.append("open") }.keyboardShortcut("o").isEnabled(false)
                             .id("open")
-                        Button("One").keyboardShortcut("1", modifiers: []).onClicked { heard.values.append("one") }
+                        Button("One") { heard.values.append("one") }.keyboardShortcut("1", modifiers: [])
                             .id("one")
                     }
                 }
@@ -47,7 +47,7 @@
                 s.start {
                     VStack {
                         TextField("").id("field")
-                        Button("One").keyboardShortcut("1", modifiers: []).onClicked { heard.values.append("one") }
+                        Button("One") { heard.values.append("one") }.keyboardShortcut("1", modifiers: [])
                             .id("one")
                     }
                 }

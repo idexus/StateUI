@@ -10,7 +10,7 @@ struct MainPage: View {
 
     var body: some View {
         NavigationStack($path) {
-            Button("Open note 1").onClicked { path.append(1) }
+            Button("Open note 1") { path.append(1) }
         } destination: { note in
             Text("Note \(note)")
         }

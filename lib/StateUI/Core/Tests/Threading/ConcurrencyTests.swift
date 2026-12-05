@@ -31,15 +31,14 @@ private struct PressCard: Element {
         let press = self.press
         let action = self.action
 
-        return Button("Go")
-            .control(press)
-            .onClicked(policy: .runConcurrently) {
-                _ = try await press.focus()
-                async let restored: Bool = press.focus()
-                try await action()
-                _ = try await restored
-            }
-            .node
+        return Button("Go", policy: .runConcurrently) {
+            _ = try await press.focus()
+            async let restored: Bool = press.focus()
+            try await action()
+            _ = try await restored
+        }
+        .control(press)
+        .node
     }
 }
 
@@ -83,20 +82,19 @@ final class ConcurrencyTests: XCTestCase {
 
         let laps = 40
         let patch = renders.render(
-            Button("Play")
-                .onClicked(policy: .runConcurrently) {
-                    for _ in 0..<laps {
-                        // Two acts in flight at once, from two pool threads -
-                        // the shape the gallery's concurrent sample has, and
-                        // the one that corrupted the unguarded registry.
-                        async let one: Bool = pinned(TextField(""), at: .named("a")).focus()
-                        async let two: Bool = pinned(TextField(""), at: .named("b")).focus()
-                        _ = try await (one, two)
+            Button("Play", policy: .runConcurrently) {
+                for _ in 0..<laps {
+                    // Two acts in flight at once, from two pool threads -
+                    // the shape the gallery's concurrent sample has, and
+                    // the one that corrupted the unguarded registry.
+                    async let one: Bool = pinned(TextField(""), at: .named("a")).focus()
+                    async let two: Bool = pinned(TextField(""), at: .named("b")).focus()
+                    _ = try await (one, two)
 
-                        finished += 1
-                    }
+                    finished += 1
                 }
-                .node)
+            }
+            .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
         XCTAssertTrue(renders.fire(id))
@@ -139,15 +137,14 @@ final class ConcurrencyTests: XCTestCase {
         _ = drainedActs()
 
         let patch = renders.render(
-            Button("Go")
-                .onClicked(policy: .runConcurrently) {
-                    _ = try await pinned(TextField(""), at: .named("a")).focus()
-                    async let restored: Bool = pinned(TextField(""), at: .named("a")).focus()
-                    _ = try await pinned(TextField(""), at: .named("b")).focus()
-                    _ = try await restored
-                    reached = true
-                }
-                .node)
+            Button("Go", policy: .runConcurrently) {
+                _ = try await pinned(TextField(""), at: .named("a")).focus()
+                async let restored: Bool = pinned(TextField(""), at: .named("a")).focus()
+                _ = try await pinned(TextField(""), at: .named("b")).focus()
+                _ = try await restored
+                reached = true
+            }
+            .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
         XCTAssertTrue(renders.fire(id))
@@ -230,15 +227,14 @@ final class ConcurrencyTests: XCTestCase {
         _ = drainedActs()
 
         let patch = renders.render(
-            Button("Go")
-                .onClicked(policy: .runConcurrently) {
-                    _ = try await pinned(TextField(""), at: .named("a")).focus()
-                    async let restored: Bool = pinned(TextField(""), at: .named("a")).focus()
-                    _ = try await pinned(TextField(""), at: .named("b")).focus()
-                    _ = try await restored
-                    reached = true
-                }
-                .node)
+            Button("Go", policy: .runConcurrently) {
+                _ = try await pinned(TextField(""), at: .named("a")).focus()
+                async let restored: Bool = pinned(TextField(""), at: .named("a")).focus()
+                _ = try await pinned(TextField(""), at: .named("b")).focus()
+                _ = try await restored
+                reached = true
+            }
+            .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
         XCTAssertTrue(renders.fire(id))
@@ -272,12 +268,11 @@ final class ConcurrencyTests: XCTestCase {
         _ = drainedActs()
 
         let patch = renders.render(
-            Button("Go")
-                .onClicked(policy: .runConcurrently) {
-                    _ = try await pinned(TextField(""), at: .named("a")).focus()
-                    reached = true
-                }
-                .node)
+            Button("Go", policy: .runConcurrently) {
+                _ = try await pinned(TextField(""), at: .named("a")).focus()
+                reached = true
+            }
+            .node)
 
         let id = try XCTUnwrap(patch.events?["clicked"])
         XCTAssertTrue(renders.fire(id))

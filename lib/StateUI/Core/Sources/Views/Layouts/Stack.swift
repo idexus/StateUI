@@ -5,8 +5,8 @@
 /// Changing the orientation of the same stack keeps its children and their state.
 ///
 ///     Stack(compact ? .vertical : .horizontal) {
-///         Button("Previous")
-///         Button("Next")
+///         Button("Previous") { previous() }
+///         Button("Next") { next() }
 ///     }
 ///     .spacing(8)
 ///

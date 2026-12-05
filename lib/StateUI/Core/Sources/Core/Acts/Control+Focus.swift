@@ -11,7 +11,7 @@ extension Control where Target: FocusElement {
     ///     @State private var email = Control<TextField>()
     ///
     ///     TextField($address).control(email)
-    ///     Button("Edit").onClicked(policy: .ignoreWhileRunning) { try await email.focus() }
+    ///     Button("Edit", policy: .ignoreWhileRunning) { try await email.focus() }
     ///
     /// - Returns: true when the control took the focus. False is an ordinary answer, not a failure: a control that
     ///   is disabled, or has nothing to focus, refuses it.
@@ -24,7 +24,7 @@ extension Control where Target: FocusElement {
 
     /// Takes the focus off this control, which is what closes the keyboard it opened.
     ///
-    ///     Button("Done").onClicked(policy: .ignoreWhileRunning) { try await email.unfocus() }
+    ///     Button("Done", policy: .ignoreWhileRunning) { try await email.unfocus() }
     ///
     /// For a keyboard whose control is not known here - a Done button above a form of several fields - use
     /// `WindowSession.hideOnScreenKeyboard()`, which asks the window.

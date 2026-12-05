@@ -11,12 +11,10 @@ private struct RefreshingList: ExampleContent {
         Grid {
             HStack {
                 // Where the platform has no pull, a command refreshes - its spinner showing where it has one.
-                Button("Refresh")
+                Button("Refresh", policy: .ignoreWhileRunning) { try await fetch() }
                     .isEnabled(!refreshing)
-                    .onClicked(policy: .ignoreWhileRunning) { try await fetch() }
 
-                Button("Clear")
-                    .onClicked { items = [] }
+                Button("Clear") { items = [] }
 
                 Text(refreshing ? "Refreshing" : items.count == 1 ? "1 item" : "\(items.count) items")
                     .fontSize(13)

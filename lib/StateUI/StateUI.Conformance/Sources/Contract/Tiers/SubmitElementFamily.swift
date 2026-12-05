@@ -25,7 +25,7 @@
                             .onTextChanged { heard.values.append($0) }
                             .onSubmitted { heard.values.append("submitted") }
                             .id("search")
-                        Button("Tea").onClicked { query.wrappedValue = "tea" }.id("tea")
+                        Button("Tea") { query.wrappedValue = "tea" }.id("tea")
                     }
                 }
                 let search = try s.element("search")

@@ -26,7 +26,7 @@
             s.start {
                 MenuButtons.standing(
                     element, "Save", clicked: { heard.values.append("save") }, opening: .longPress, at: place,
-                    entries: { Button("Save as").onClicked { heard.values.append("save as") }.id("saveAs") })
+                    entries: { Button("Save as") { heard.values.append("save as") }.id("saveAs") })
             }
             let save = try s.element("save")
             try s.perform(.activate, on: save)
@@ -50,7 +50,7 @@
             s.start {
                 MenuButtons.standing(
                     element, "Share", arrow: shows.wrappedValue, entries: { Button("Mail") },
-                    beside: [Button("Change").onClicked { shows.wrappedValue = false }.id("change")])
+                    beside: [Button("Change") { shows.wrappedValue = false }.id("change")])
             }
             s.expect(try s.held(ButtonMenuElementContract.showsMenuArrow, on: s.element("share")), true, "the arrow shown")
 
@@ -112,9 +112,8 @@ enum MenuButtons {
                 DeclaringPage(beside: beside) { [page] }
             } destination: { _ in Text("Pushed") })
         }
-        var button = Button(text).menu(opening, entries).id(id)
+        var button = (clicked.map { Button(text, action: $0) } ?? Button(text)).menu(opening, entries).id(id)
         if let arrow { button = button.showsMenuArrow(arrow) }
-        if let clicked { button = button.onClicked(clicked) }
         return AnyView(VStack { Beside([button] + beside) })
     }
 }

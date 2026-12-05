@@ -7,9 +7,9 @@ The menu a button opens: its entries, shown under the button as a click asks - t
 ```swift
 @State var sent = ""
 
-Button("Share").menu {
-    Button("Mail").onClicked { sent = "mail" }
-    Button("Message").onClicked { sent = "message" }
+Menu("Share") {
+    Button("Mail") { sent = "mail" }
+    Button("Message") { sent = "message" }
 }
 ```
 

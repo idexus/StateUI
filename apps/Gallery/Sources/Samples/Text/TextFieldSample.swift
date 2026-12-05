@@ -70,9 +70,8 @@ struct TextFieldSample: SampleContent, ExampleContent {
             // because a press has to WRITE a value the field has not been
             // given: a value the patch leaves out means unchanged, so a press
             // that asks for the selection the field already has says nothing.
-            Button(selectAll ? "Clear the selection" : "Select the lot")
+            Button(selectAll ? "Clear the selection" : "Select the lot") { selectAll.toggle() }
                 .horizontalAlignment(.center)
-                .onClicked { selectAll.toggle() }
 
             TextField("read only")
                 .accessibilityIdentifier("entry.readOnly")

@@ -24,7 +24,7 @@
             let value = State(wrappedValue: first)
             s.start {
                 page(element, worn + [Write(member, value.wrappedValue)], [
-                    Button("Change").onClicked { value.wrappedValue = second }.id("change"),
+                    Button("Change") { value.wrappedValue = second }.id("change"),
                 ])
             }
             let specimen = try s.specimen(element)
@@ -49,7 +49,7 @@
             let value = State(wrappedValue: first)
             s.start {
                 Specimens.page(element, worn + [Write(member, value.wrappedValue)], beside: [
-                    Button("Change").onClicked { value.wrappedValue = second }.id("change"),
+                    Button("Change") { value.wrappedValue = second }.id("change"),
                 ])
             }
             let specimen = try s.specimen(element)

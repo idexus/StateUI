@@ -8,7 +8,7 @@
 /// Segoe Fluent Icons on Windows, the icon theme on GNOME, Android's own drawables, and StateUI's on the Web.
 ///
 ///     Image(.platform(.share))
-///     Button("Delete").icon(.platform(.delete))
+///     Button("Delete") { delete() }.icon(.platform(.delete))
 ///
 /// An icon a platform has none of shows nothing there, as its platform's marks say.
 public enum PlatformIcon: Int32, Sendable, CaseIterable {

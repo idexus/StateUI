@@ -10,7 +10,7 @@
 ///         if signedIn {
 ///             Text("Signed in")
 ///         } else {
-///             Button("Sign in").onClicked { signedIn = true }
+///             Button("Sign in") { signedIn = true }
 ///         }
 ///     }
 ///     .onChanged(signedIn) { changes += 1 }

@@ -7,8 +7,7 @@ A view the platform shows in a popover by the view it is declared on, while a st
 ```swift
 @State var filtering = false
 
-Button("Filters")
-    .onClicked { filtering = true }
+Button("Filters") { filtering = true }
     .popover(isPresented: $filtering) {
         Text("Unread only").padding(12)
     }

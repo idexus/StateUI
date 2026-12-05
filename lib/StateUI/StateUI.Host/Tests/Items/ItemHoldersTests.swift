@@ -87,14 +87,14 @@ private struct ActionsPage: View {
     var body: some View {
         ItemsView(["mail", "plain", "pinned"]) { item in
             if item == "pinned" {
-                Flipping(word: item).onChanged(item) {}.contextMenu { Button("Unpin").onClicked {} }
+                Flipping(word: item).onChanged(item) {}.contextMenu { Button("Unpin") {} }
             } else if item == "mail" {
                 Text(item).contextMenu {
-                    Button("Archive").onClicked {}
+                    Button("Archive") {}
                     Separator()
-                    Menu("Move") { Button("Inbox").onClicked {} }
-                    Button("Flag").isEnabled(false).onClicked {}
-                    Button("Delete").role(.destructive).onClicked {}
+                    Menu("Move") { Button("Inbox") {} }
+                    Button("Flag") {}.isEnabled(false)
+                    Button("Delete") {}.role(.destructive)
                 }
             } else {
                 Text(item)

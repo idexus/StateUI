@@ -120,7 +120,7 @@
                 let away = State(wrappedValue: false)
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                        DeclaringPage(beside: [Button("Away").onClicked { away.wrappedValue = true }.id("change")],
+                        DeclaringPage(beside: [Button("Away") { away.wrappedValue = true }.id("change")],
                                       key: "\(away.wrappedValue)") {
                             [
                                 ToolbarButton("Filter").id("filter").placement(at: .start),
@@ -254,7 +254,7 @@
                     SidebarView {
                         DeclaringPage()
                     } detail: {
-                        DeclaringPage(beside: [Button("Move").onClicked { inDetail.wrappedValue = true }.id("change")]) {
+                        DeclaringPage(beside: [Button("Move") { inDetail.wrappedValue = true }.id("change")]) {
                             [ToolbarButton("Save").id("save")]
                         }
                     }

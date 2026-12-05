@@ -105,7 +105,7 @@ final class BuilderTests: XCTestCase {
                     Text("note")
                 }
 
-                Button("Go").onClicked { taps.wrappedValue += 1 }
+                Button("Go") { taps.wrappedValue += 1 }
             }
             .node
         }

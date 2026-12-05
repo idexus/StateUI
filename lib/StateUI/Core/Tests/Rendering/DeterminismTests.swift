@@ -52,7 +52,7 @@ private struct HomePage: View {
     var body: some View {
         VStack {
             Counter(count: count)
-            Button("Open").onClicked {}
+            Button("Open") {}
             Text("themed").textColor(Color(light: .black, dark: .white))
         }
         .spacing(12)

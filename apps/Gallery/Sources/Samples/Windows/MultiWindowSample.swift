@@ -83,21 +83,18 @@ struct MultiWindowSample: SampleContent, ExampleContent {
             .spacing(10)
             .horizontalAlignment(.center)
 
-            Button("Close swatch 2")
+            Button("Close swatch 2", policy: .ignoreWhileRunning) { await closeSwatch(2) }
                 .horizontalAlignment(.center)
-                .onClicked(policy: .ignoreWhileRunning) { await closeSwatch(2) }
 
             SectionTitle("More gallery windows")
 
-            Button("New gallery window")
+            Button("New gallery window", policy: .ignoreWhileRunning) { await openAnother() }
                 .horizontalAlignment(.center)
                 .accessibilityIdentifier("scene.open")
-                .onClicked(policy: .ignoreWhileRunning) { await openAnother() }
 
-            Button("Close every gallery window")
+            Button("Close every gallery window", policy: .ignoreWhileRunning) { await closeThis() }
                 .horizontalAlignment(.center)
                 .accessibilityIdentifier("scene.close")
-                .onClicked(policy: .ignoreWhileRunning) { await closeThis() }
         }
         .spacing(12)
     }
@@ -127,16 +124,14 @@ struct MultiWindowSample: SampleContent, ExampleContent {
 
     /// The button that opens one of the scene's windows.
     private func opens(_ caption: String, _ kind: WindowKind<Void>) -> some View {
-        Button(caption)
+        Button(caption, policy: .ignoreWhileRunning) { await open(kind, caption) }
             .accessibilityIdentifier(handle("window.open", caption))
-            .onClicked(policy: .ignoreWhileRunning) { await open(kind, caption) }
     }
 
     /// The button that closes it.
     private func closes(_ caption: String, _ kind: WindowKind<Void>) -> some View {
-        Button(caption)
+        Button(caption, policy: .ignoreWhileRunning) { await close(kind, caption) }
             .accessibilityIdentifier(handle("window.close", caption))
-            .onClicked(policy: .ignoreWhileRunning) { await close(kind, caption) }
     }
 
     /// Opens a window of the scene, and says what came of it.
@@ -175,12 +170,11 @@ struct MultiWindowSample: SampleContent, ExampleContent {
 
     /// The button that opens one swatch's window.
     private func swatch(_ number: Int) -> some View {
-        Button("Swatch \(number)")
+        Button("Swatch \(number)", policy: .ignoreWhileRunning) { await openSwatch(number) }
             .background(SwatchPage.color(of: number))
             .textColor(.white)
             .shape(.roundedRectangle(8))
             .accessibilityIdentifier("window.open.swatch.\(number)")
-            .onClicked(policy: .ignoreWhileRunning) { await openSwatch(number) }
     }
 
     /// Opens a swatch's window, and says what came of it.

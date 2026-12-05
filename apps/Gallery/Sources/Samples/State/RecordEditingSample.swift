@@ -44,7 +44,7 @@ private struct LentDraft: View {
             DraftFields(title: $draft.title, progress: $draft.progress)
 
             // The whole record written at once: both controls follow.
-            Button("Start over").onClicked { draft = Draft() }
+            Button("Start over") { draft = Draft() }
         }
         .spacing(8)
     }
@@ -70,7 +70,7 @@ private struct LentPlayer: View {
             DraftFields(title: $player.title, progress: $player.progress)
 
             // The model's own write, with nobody's binding in it: the slider is sent there.
-            Button("The model plays on").onClicked { player.progress = player.progress < 0.9 ? 1 : 0.1 }
+            Button("The model plays on") { player.progress = player.progress < 0.9 ? 1 : 0.1 }
         }
         .spacing(8)
     }

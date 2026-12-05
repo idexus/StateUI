@@ -80,7 +80,7 @@ extension StyleKey where Target == Button {
 
 struct DeleteButton: View {
     var body: some View {
-        Button("Delete")
+        Button("Delete") {}
             .style(.danger)
     }
 }
@@ -123,8 +123,8 @@ enum RoleStyles {
 struct DeleteOrKeep: View {
     var body: some View {
         HStack {
-            Button("Keep").role(.cancel)
-            Button("Delete").role(.destructive)
+            Button("Keep") {}.role(.cancel)
+            Button("Delete") {}.role(.destructive)
         }
     }
 }
@@ -248,7 +248,7 @@ struct BrandAccent: View {
     @Environment(\.application) private var application
 
     var body: some View {
-        Button("Brand accent").onClicked {
+        Button("Brand accent") {
             application.accentColor = Color(hex: 0x4CC2FF)
         }
     }
@@ -387,7 +387,7 @@ style's by state and property, so a local change does not erase the
 style's other values:
 
 ```swift
-Button("Save")
+Button("Save") {}
     .controlState(.pressed) { state in
         state.background(.steelBlue)
     }
@@ -401,7 +401,7 @@ hears every state the control declares, normal included:
 ```swift
 @State private var scale = 1.0
 
-Button("Hold")
+Button("Hold") {}
     .scale($scale)
     .onControlStateChanged([.pressed, .normal]) { state in
         try $scale.motionChannel?.move(to: state == .pressed ? 0.96 : 1, .eased(.milliseconds(90)))
@@ -508,7 +508,7 @@ struct Level: View {
                 .fill($tint)
                 .cornerRadius(6)
                 .height(12)
-            Button("Warn").onClicked { tint = .orange }
+            Button("Warn") { tint = .orange }
         }
     }
 }

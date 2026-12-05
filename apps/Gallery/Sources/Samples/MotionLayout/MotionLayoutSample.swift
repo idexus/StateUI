@@ -170,13 +170,11 @@ struct MotionLayoutSample: SampleContent, ExampleContent {
                 .gridRow(1)
 
             HStack {
-                Button("Back")
+                Button("Back") { move(-1) }
                     .margin(horizontal: 4, vertical: 0)
-                    .onClicked { move(-1) }
 
-                Button("Next")
+                Button("Next") { move(1) }
                     .margin(horizontal: 4, vertical: 0)
-                    .onClicked { move(1) }
 
             }
             .spacing(8)

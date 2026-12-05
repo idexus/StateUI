@@ -84,12 +84,10 @@ struct PersistentStateSample: SampleContent, ExampleContent {
                 .horizontalTextAlignment(.center)
 
             HStack {
-                Button("Press")
-                    .onClicked { visits += 1 }
+                Button("Press") { visits += 1 }
 
-                Button("Start over")
+                Button("Start over") { visits = 0 }
                     .isEnabled(visits != 0)
-                    .onClicked { visits = 0 }
             }
             .spacing(12)
             .horizontalAlignment(.center)
@@ -121,9 +119,8 @@ struct PersistentStateSample: SampleContent, ExampleContent {
                 .placeholder("A note of several lines")
                 .height(88)
 
-            Button("Write lines with marks")
+            Button("Write lines with marks") { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
                 .horizontalAlignment(.center)
-                .onClicked { note = "Cafe\u{301} at noon,\nthe family 👨\u{200D}👩\u{200D}👧 too." }
         }
         .spacing(14)
     }

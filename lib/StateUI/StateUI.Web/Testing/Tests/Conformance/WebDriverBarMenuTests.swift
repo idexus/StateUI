@@ -22,13 +22,13 @@ final class WebDriverBarMenuTests: XCTestCase {
         let tree = driver.start(clock: nil, reducesMotion: true) {
             SidebarView {
                 Text("Places").toolbar(.bottom) {
-                    Button("Sort").onClicked {}.placement(at: .overflow).id("sort")
-                        .menu { Button("By name").onClicked { heard.values.append("name") }.id("byName") }
+                    Button("Sort") {}.placement(at: .overflow).id("sort")
+                        .menu { Button("By name") { heard.values.append("name") }.id("byName") }
                 }
             } detail: {
                 Text("Notes").toolbar(.bottom) {
-                    Button("Share").onClicked {}.placement(at: .overflow).id("share")
-                        .menu { Button("Mail").onClicked { heard.values.append("mail") }.id("mail") }
+                    Button("Share") {}.placement(at: .overflow).id("share")
+                        .menu { Button("Mail") { heard.values.append("mail") }.id("mail") }
                 }
             }
             .showsSidebar(State(wrappedValue: true).projectedValue)
@@ -61,8 +61,8 @@ final class WebDriverBarMenuTests: XCTestCase {
                 Text("Detail").pageTitle("Detail")
             }
             .toolbar(.bottom) {
-                Button("Shared").onClicked {}.placement(at: .overflow).id("shared")
-                    .menu { Button("Shared action").onClicked { heard.values.append("shared") }.id("action") }
+                Button("Shared") {}.placement(at: .overflow).id("shared")
+                    .menu { Button("Shared action") { heard.values.append("shared") }.id("action") }
             }
         }
         defer { driver.runtime?.finish() }

@@ -26,7 +26,7 @@ private struct TapsPage: View {
             HStack { Text("plain") }
                 .width(200)
                 .height(40)
-            Button("Hide").onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)

@@ -82,15 +82,14 @@ private struct CardPage: View {
                 .scale($size)
                 .opacity($fade)
                 .accessibilityIdentifier("card")
-            Button("Send")
-                .accessibilityIdentifier("card.send")
-                .onClicked {
-                    let motion = MotionLaw.eased(.milliseconds(200), curve: .linear)
-                    try $across.motionChannel?.move(to: 100, motion)
-                    try $turn.motionChannel?.move(to: 90, motion)
-                    try $size.motionChannel?.move(to: 2, motion)
-                    try $fade.motionChannel?.move(to: 0.5, motion)
-                }
+            Button("Send") {
+                let motion = MotionLaw.eased(.milliseconds(200), curve: .linear)
+                try $across.motionChannel?.move(to: 100, motion)
+                try $turn.motionChannel?.move(to: 90, motion)
+                try $size.motionChannel?.move(to: 2, motion)
+                try $fade.motionChannel?.move(to: 0.5, motion)
+            }
+            .accessibilityIdentifier("card.send")
         }
     }
 }

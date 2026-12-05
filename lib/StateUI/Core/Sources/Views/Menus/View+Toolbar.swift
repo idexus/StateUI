@@ -9,10 +9,9 @@ extension View {
     ///
     ///     VStack { … }
     ///         .toolbar {
-    ///             Button("Add").onClicked { items.append(Item()) }
-    ///             Button("Delete")
+    ///             Button("Add") { items.append(Item()) }
+    ///             Button("Delete") { remove(selected) }
     ///                 .isEnabled(selected != nil)
-    ///                 .onClicked { remove(selected) }
     ///         }
     ///
     /// They are built with the body declaring them, so an item follows the

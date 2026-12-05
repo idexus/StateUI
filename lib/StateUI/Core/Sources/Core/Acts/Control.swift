@@ -10,7 +10,7 @@
 ///     @State private var editor = Control<TextField>()
 ///
 ///     TextField($draft).control(editor)
-///     Button("Edit").onClicked(policy: .ignoreWhileRunning) { try await editor.focus() }
+///     Button("Edit", policy: .ignoreWhileRunning) { try await editor.focus() }
 ///
 /// The type is the control's, so the handle offers what that control can do: `focus()` on one that takes the
 /// keyboard, `goBack()` on a web view, `scroll(to:)` on a list. A view hands its handle to a child as a plain

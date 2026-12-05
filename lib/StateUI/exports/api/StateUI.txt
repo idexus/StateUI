@@ -1768,9 +1768,12 @@ swift.init AxisValues.init(arrayLiteral:): init(arrayLiteral values: Double...)
 swift.init Battery.init(chargeLevel:state:powerSource:energySaver:): @MainActor init(chargeLevel: Double? = nil, state: BatteryState = .unknown, powerSource: BatteryPowerSource = .unknown, energySaver: EnergySaver = .unknown)
 swift.init Binding.init(_:): @MainActor init(_ state: State<Value>)
 swift.init Binding.init(projectedValue:): @MainActor init(projectedValue: Binding<Value>)
-swift.init Button.init(): @MainActor init()
-swift.init Button.init(_:): @MainActor init(_ state: Binding<String>)
-swift.init Button.init(_:): @MainActor init(_ text: String)
+swift.init Button.init(_:action:): @MainActor init(_ state: Binding<String>, action: @escaping @MainActor @Sendable () throws -> Void)
+swift.init Button.init(_:action:): @MainActor init(_ text: String, action: @escaping @MainActor @Sendable () throws -> Void)
+swift.init Button.init(_:gate:action:): @MainActor init(_ state: Binding<String>, gate: Gate, action: @escaping EventHandler)
+swift.init Button.init(_:gate:action:): @MainActor init(_ text: String, gate: Gate, action: @escaping EventHandler)
+swift.init Button.init(_:policy:action:): @MainActor init(_ state: Binding<String>, policy: GatePolicy, action: @escaping EventHandler)
+swift.init Button.init(_:policy:action:): @MainActor init(_ text: String, policy: GatePolicy, action: @escaping EventHandler)
 swift.init CalendarDate.init(_:): init?(_ text: String)
 swift.init CalendarDate.init(year:month:day:): init(year: Int, month: Int, day: Int)
 swift.init Canvas.init(drawing:): @MainActor init(@DrawingBuilder drawing: () -> [DrawCommand])
@@ -2461,9 +2464,6 @@ swift.method Button.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ val
 swift.method Button.onChanged(_:gate:_:): @MainActor func onChanged<Value>(_ value: Value, gate: Gate, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
 swift.method Button.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified where Value : Equatable
 swift.method Button.onChanged(_:policy:_:): @MainActor func onChanged<Value>(_ value: Value, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Value, Value>) -> Self.Modified where Value : Equatable
-swift.method Button.onClicked(_:): @MainActor func onClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self == Self.Modified
-swift.method Button.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
-swift.method Button.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
 swift.method Button.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Self>) throws -> Void) -> Self.Modified
 swift.method Button.onControlStateChanged(_:gate:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], gate: Gate, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified
 swift.method Button.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Self>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Self>>) -> Self.Modified

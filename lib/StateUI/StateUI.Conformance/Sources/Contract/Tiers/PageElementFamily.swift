@@ -55,7 +55,7 @@
             let value = State(wrappedValue: first)
             s.start {
                 Presented.page(element, BackgroundElementContract.background, value.wrappedValue, beside: [
-                    Button("Change").onClicked { value.wrappedValue = second }.id("change"),
+                    Button("Change") { value.wrappedValue = second }.id("change"),
                 ])
             }
             let page = { () throws -> MountedElement in
@@ -87,7 +87,7 @@
                 TabView([0, 1]) { tab in
                     if tab == 0 {
                         Presented.page(element, member, value.wrappedValue, beside: [
-                            Button("Change").onClicked { value.wrappedValue = second }.id("change"),
+                            Button("Change") { value.wrappedValue = second }.id("change"),
                         ])
                     } else {
                         Text("Other")
@@ -227,7 +227,7 @@
             s.start {
                 VStack {
                     Text("Page")
-                    Button("Rename").onClicked { title.wrappedValue = "Drafts" }.id("rename")
+                    Button("Rename") { title.wrappedValue = "Drafts" }.id("rename")
                 }
                 .pageTitle(title.projectedValue)
             }

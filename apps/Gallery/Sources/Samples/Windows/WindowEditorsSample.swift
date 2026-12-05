@@ -38,16 +38,14 @@ struct WindowEditorsSample: SampleContent, ExampleContent {
                 .onDestroying { [editors, editor, window] in editors.detach(editor, from: window) }
 
             ForEach(Array(scene.windows.enumerated()), id: \.offset) { entry in
-                Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)")
+                Button(entry.element === window ? "Edit in this window" : "Edit in window \(entry.offset + 1)", policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
                     .horizontalAlignment(.center)
                     .accessibilityIdentifier("windows.edit.\(entry.offset + 1)")
-                    .onClicked(policy: .ignoreWhileRunning) { await edit(in: entry.element, entry.offset + 1) }
             }
 
-            Button("New gallery window")
+            Button("New gallery window", policy: .ignoreWhileRunning) { try await application.openWindow() }
                 .horizontalAlignment(.center)
                 .accessibilityIdentifier("windows.open")
-                .onClicked(policy: .ignoreWhileRunning) { try await application.openWindow() }
 
             Text(said)
                 .accessibilityIdentifier("windows.said")

@@ -31,7 +31,7 @@
                         Text("Row").contextMenu {
                             Menu(changed.wrappedValue ? "Send" : "Share") { Button("Mail") }.isEnabled(!changed.wrappedValue)
                         }.id("row")
-                        Button("Change").onClicked { changed.wrappedValue = true }.id("change")
+                        Button("Change") { changed.wrappedValue = true }.id("change")
                     }
                 }
                 let row = try s.element("row")
@@ -58,7 +58,7 @@
             s.start {
                 place.holding({
                     MenuBuilder.buildExpression(Menu("Item") { Button("Inner") }.isEnabled(enabled.projectedValue).id("item"))
-                }, beside: Button("Turn").onClicked { enabled.wrappedValue.toggle() }.id("change"))
+                }, beside: Button("Turn") { enabled.wrappedValue.toggle() }.id("change"))
             }
             try s.settle { try place.menu(s) == "Item[Inner]" }
             try s.perform(.activate, on: s.element("change"))
@@ -80,7 +80,7 @@
             let enabled = State(wrappedValue: true)
             s.start {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                    VStack { Button("Turn").onClicked { enabled.wrappedValue.toggle() }.id("change") }
+                    VStack { Button("Turn") { enabled.wrappedValue.toggle() }.id("change") }
                         .menuBar { Menu("File") { Button("New") }.isEnabled(enabled.projectedValue) }
                 } destination: { _ in Text("Note") }
             }

@@ -51,7 +51,7 @@ does while a run is under way through it:
 ```
 
 A gate is a handler's own or shared, and the argument's label says which. A
-`GatePolicy` given alone - `.onClicked(policy: .ignoreWhileRunning)`, or
+`GatePolicy` given alone - `Button("Save", policy: .ignoreWhileRunning)`, or
 `policy: .cancelPrevious` after the event's own arguments, as in
 `.onChanged(query, policy: .cancelPrevious)` - gives the handler a gate of its
 own: its runs stand in its owner's slot, so two buttons written with
@@ -83,7 +83,7 @@ they write.
 
 The policy is written `policy:`, as a shared gate is `gate:`, after the
 event's own arguments, which keep the step overload's spelling and its
-defaults: `.onClicked(policy: .ignoreWhileRunning)`,
+defaults: `.onEndReached(policy: .ignoreWhileRunning)`,
 `.onEndReached(within: 5, policy: .ignoreWhileRunning)`,
 `.onSwiped(directions: [.left], policy: .cancelPrevious)`. An argument that may
 be left out stands before `policy:` with its default, so each event is heard

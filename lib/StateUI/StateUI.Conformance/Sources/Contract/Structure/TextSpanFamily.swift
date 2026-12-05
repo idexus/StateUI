@@ -42,7 +42,7 @@
                             TextSpan("let ")
                             TextSpan(changed.wrappedValue ? "y" : "x")
                         }.id("label")
-                        Button("Change").onClicked { changed.wrappedValue = true }.id("change")
+                        Button("Change") { changed.wrappedValue = true }.id("change")
                     }
                 }
                 let label = try s.element("label")
@@ -69,8 +69,8 @@
                             }
                             TextSpan("!").fontWeight(.regular)
                         }.id("label")
-                        Button("Change").onClicked { second.wrappedValue = "e\u{301}📌" }.id("change")
-                        Button("Remove").onClicked { shows.wrappedValue = false }.id("remove")
+                        Button("Change") { second.wrappedValue = "e\u{301}📌" }.id("change")
+                        Button("Remove") { shows.wrappedValue = false }.id("remove")
                     }
                 }
                 let label = try s.element("label")

@@ -19,9 +19,8 @@ struct TabsSample: SampleContent, ExampleContent {
     // listing: TabsSample
     var body: some View {
         VStack {
-            Button("Open the tabs")
+            Button("Open the tabs") { nav.open(.tabs) }
                 .horizontalAlignment(.center)
-                .onClicked { nav.open(.tabs) }
         }
         .spacing(12)
     }

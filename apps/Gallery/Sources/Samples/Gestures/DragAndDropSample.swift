@@ -105,10 +105,9 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             Toggle("Swap the basket while a drag is over it", isOn: $swaps).kind(.switch)
                 .accessibilityIdentifier("drag.swaps")
 
-            Button("Empty it")
+            Button("Empty it") { basket = [] }
                 .horizontalAlignment(.center)
                 .isEnabled(!basket.isEmpty)
-                .onClicked { basket = [] }
         }
         .spacing(12)
         // A second over the basket swaps it; a drag leaving sooner cancels it.

@@ -20,7 +20,7 @@
                         Text("Row").contextMenu {
                             MenuToggle("Ruler", isOn: on.wrappedValue).id("ruler")
                         }.id("row")
-                        Button("Change").onClicked { on.wrappedValue.toggle() }.id("change")
+                        Button("Change") { on.wrappedValue.toggle() }.id("change")
                     }
                 }
                 let ruler = try s.element("ruler")

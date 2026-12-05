@@ -27,7 +27,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             HStack {
                 // Its words name it to a screen reader; the picture stands alone.
-                Button("Media")
+                Button("Media") { taps += 1 }
                     .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
                     .showsText(false)
                     .style(.iconButton)
@@ -38,11 +38,10 @@ struct IconButtonSample: SampleContent, ExampleContent {
                     .stroke(Palette.outline)
                     .lineWidth(1)
                     .shape(.roundedRectangle(12))
-                    .onClicked { taps += 1 }
                     .onPressed { pressed = true }
                     .onReleased { pressed = false }
 
-                Button("Layout")
+                Button("Layout") { taps += 1 }
                     .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
                     .showsText(false)
                     .style(.iconButton)
@@ -52,7 +51,6 @@ struct IconButtonSample: SampleContent, ExampleContent {
                     .padding(12)
                     .background(Palette.accent)
                     .shape(.roundedRectangle(32))
-                    .onClicked { taps += 1 }
             }
             .spacing(12)
             .horizontalAlignment(.center)
@@ -63,13 +61,12 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             // Words and a picture: the picture on the side chosen, the gap
             // between them as the slider says - together, however wide.
-            Button("Media")
+            Button("Media") { taps += 1 }
                 .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
                 .showsText($words)
                 .iconSide(side)
                 .iconSpacing(gap)
                 .horizontalAlignment(wide ? .fill : .center)
-                .onClicked { taps += 1 }
 
             Picker(Self.sides, selection: $side) { "\($0)".titled }
                 .placeholder("Picture")
@@ -84,9 +81,9 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
             HStack {
-                Button("Save").icon(.platform(.download)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
-                Button("Add").icon(.platform(.add)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
-                Button("Info").icon(.platform(.info)).showsText(false).iconSize(toolSize).onClicked { taps += 1 }
+                Button("Save") { taps += 1 }.icon(.platform(.download)).showsText(false).iconSize(toolSize)
+                Button("Add") { taps += 1 }.icon(.platform(.add)).showsText(false).iconSize(toolSize)
+                Button("Info") { taps += 1 }.icon(.platform(.info)).showsText(false).iconSize(toolSize)
             }
             .spacing(8)
             .horizontalAlignment(.center)

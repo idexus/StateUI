@@ -64,7 +64,7 @@ final class GateTests: XCTestCase {
         let landed = State(wrappedValue: 0)
         let renders = Renders()
         let patch = renders.render(Text("Row").contextMenu {
-            Button("Save").onClicked(policy: .ignoreWhileRunning) {
+            Button("Save", policy: .ignoreWhileRunning) {
                 runs += 1
                 await latch.wait()
                 landed.wrappedValue += 1
@@ -88,7 +88,7 @@ final class GateTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(VStack {
             Text("Page").toolbar {
-                Button("Save").onClicked(policy: .ignoreWhileRunning) {
+                Button("Save", policy: .ignoreWhileRunning) {
                     runs += 1
                     await latch.wait()
                     landed.wrappedValue += 1
@@ -136,8 +136,8 @@ final class GateTests: XCTestCase {
         let document = Gate(.ignoreWhileRunning)
         var saves = 0, deletes = 0
         let (renders, save, delete) = twoButtons(
-            Button("Save").onClicked(gate: document) { saves += 1; await latch.wait() },
-            Button("Delete").onClicked(gate: document) { deletes += 1 })
+            Button("Save", gate: document) { saves += 1; await latch.wait() },
+            Button("Delete", gate: document) { deletes += 1 })
 
         renders.fire(save)
         renders.fire(delete)
@@ -149,13 +149,38 @@ final class GateTests: XCTestCase {
         XCTAssertEqual(deletes, 1, "a click after the run passes")
     }
 
+    /// A button whose words come from a state takes its action's gate as one of written words does: its policy its
+    /// own, or the gate it is given.
+    func testAButtonOfAStatesWordsTakesItsActionsGate() async throws {
+        let latch = Latch()
+        let title = State(wrappedValue: "Save")
+        let document = Gate(.ignoreWhileRunning)
+        var own = 0, shared = 0
+        let (renders, a, b) = twoButtons(
+            Button(title.projectedValue, policy: .ignoreWhileRunning) { own += 1; await latch.wait() },
+            Button(title.projectedValue, gate: document) { shared += 1; await latch.wait() })
+
+        renders.fire(a)
+        renders.fire(a)
+        XCTAssertEqual(own, 1, "its own policy lets its repeat go")
+        XCTAssertFalse(document.isBusy, "its own gate is not the document's")
+
+        renders.fire(b)
+        renders.fire(b)
+        XCTAssertEqual(shared, 1, "the gate's policy lets its repeat go")
+        XCTAssertTrue(document.isBusy, "its run goes through the gate it was given")
+
+        latch.open()
+        try await waitUntil { latch.waiting == 0 && !document.isBusy }
+    }
+
     /// Each handler's own gate stands apart: a run of one button holds no click of another back.
     func testEachHandlersOwnGateStandsApart() async throws {
         let latch = Latch()
         var first = 0, second = 0
         let (renders, a, b) = twoButtons(
-            Button("A").onClicked(policy: .ignoreWhileRunning) { first += 1; await latch.wait() },
-            Button("B").onClicked(policy: .ignoreWhileRunning) { second += 1; await latch.wait() })
+            Button("A", policy: .ignoreWhileRunning) { first += 1; await latch.wait() },
+            Button("B", policy: .ignoreWhileRunning) { second += 1; await latch.wait() })
 
         renders.fire(a)
         renders.fire(b)
@@ -189,9 +214,9 @@ final class GateTests: XCTestCase {
         func tree(_ both: Bool) -> Node {
             VStack {
                 if both {
-                    Button("First").onClicked(gate: uploads) { await latch.wait(); first.wrappedValue = 1 }
+                    Button("First", gate: uploads) { await latch.wait(); first.wrappedValue = 1 }
                 }
-                Button("Second").onClicked(gate: uploads) { await latch.wait(); second.wrappedValue = 1 }
+                Button("Second", gate: uploads) { await latch.wait(); second.wrappedValue = 1 }
             }.node
         }
         let patch = renders.render(tree(true))
@@ -614,14 +639,15 @@ final class GateTests: XCTestCase {
         XCTAssertEqual(ticker.ticks, 0)
     }
 
-    /// Two handlers of one event keep their own runs, each by its own word.
+    /// Two handlers of one event keep their own runs, each by its own word - a link's, the one control whose click
+    /// is heard beside what it does.
     func testEachHandlerOfAnEventKeepsItsOwnRuns() async throws {
         let latch = Latch()
         var ignoring = 0
         var overlapping = 0
         let renders = Renders()
         let patch = renders.render(
-            Button("Go")
+            Link("Go", address: "https://www.swift.org")
                 .onClicked(policy: .ignoreWhileRunning) {
                     ignoring += 1
                     await latch.wait()
@@ -775,7 +801,7 @@ final class GateTests: XCTestCase {
         let gate = Gate(.ignoreWhileRunning)
         var cancelled: Bool?
         let renders = Renders()
-        let patch = renders.render(Button("Leave").onClicked(gate: gate) {
+        let patch = renders.render(Button("Leave", gate: gate) {
             renders.render(Text("gone").node)
             await latch.wait()
             cancelled = Task.isCancelled
@@ -873,7 +899,7 @@ final class GateTests: XCTestCase {
         do {
             let gate = Gate(.ignoreWhileRunning)
             gone = gate
-            let id = renders.render(Button("Go").onClicked(gate: gate) { await latch.wait() }.node)
+            let id = renders.render(Button("Go", gate: gate) { await latch.wait() }.node)
                 .events?["clicked"] ?? -1
             renders.fire(id)
             let task = Task(gate: gate) {}
@@ -891,7 +917,7 @@ final class GateTests: XCTestCase {
     func testAStepRunsWholeEveryTime() throws {
         var runs = 0
         let renders = Renders()
-        let patch = renders.render(Button("Go").onClicked { runs += 1 }.node)
+        let patch = renders.render(Button("Go") { runs += 1 }.node)
         let id = try XCTUnwrap(patch.events?["clicked"])
 
         renders.fire(id)
@@ -1010,7 +1036,7 @@ final class GateTests: XCTestCase {
         let latch = Latch()
         let counts = Counts()
         func tree(_ value: Int) -> Node {
-            VStack { Button("Go").onClicked(policy: .runConcurrently) { await latch.wait() } }
+            VStack { Button("Go", policy: .runConcurrently) { await latch.wait() } }
                 .onChanged(value, policy: .runConcurrently) { await latch.wait() }
                 .node
         }
@@ -1036,7 +1062,7 @@ final class GateTests: XCTestCase {
         let latch = Latch()
         let count = State(wrappedValue: 0)
         count.storage.authorName = "countByTheUser"
-        let (renders, id) = rendered(Button("Go").onClicked { count.wrappedValue += 1 })
+        let (renders, id) = rendered(Button("Go") { count.wrappedValue += 1 })
 
         let caller = Task(gate: Gate(.runConcurrently)) {
             await latch.wait()
@@ -1053,12 +1079,12 @@ final class GateTests: XCTestCase {
 
     /// A button whose click runs `handler` under its own `policy`, rendered, and its click's id.
     private func button(_ policy: GatePolicy, _ handler: @escaping EventHandler) -> (Renders, Int) {
-        rendered(Button("Go").onClicked(policy: policy, handler))
+        rendered(Button("Go", policy: policy, action: handler))
     }
 
     /// A button whose click runs `handler` through `gate`, rendered, and its click's id.
     private func button(gate: Gate, _ handler: @escaping EventHandler) -> (Renders, Int) {
-        rendered(Button("Go").onClicked(gate: gate, handler))
+        rendered(Button("Go", gate: gate, action: handler))
     }
 
     /// `button` rendered, and its click's id.

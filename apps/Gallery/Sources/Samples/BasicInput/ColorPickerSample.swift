@@ -37,9 +37,8 @@ struct ColorPickerSample: SampleContent, ExampleContent {
 
             // A color the program writes is shown, and heard by nobody: the
             // count stays where it is.
-            Button("Back to steel blue")
+            Button("Back to steel blue") { tint = .steelBlue }
                 .horizontalAlignment(.center)
-                .onClicked { tint = .steelBlue }
         }
         .spacing(12)
     }

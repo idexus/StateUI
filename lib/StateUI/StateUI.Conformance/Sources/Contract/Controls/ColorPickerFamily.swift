@@ -21,7 +21,7 @@
                 s.start {
                     VStack {
                         ColorPicker(tint.projectedValue).onColorChanged { heard.values.append($0) }.id("picker")
-                        Button("Gold").onClicked { tint.wrappedValue = Color(hex: 0xFFD700) }.id("change")
+                        Button("Gold") { tint.wrappedValue = Color(hex: 0xFFD700) }.id("change")
                     }
                 }
                 let picker = try s.element("picker")

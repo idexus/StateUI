@@ -35,7 +35,7 @@ final class ButtonOnABarTests: XCTestCase {
     private var spellings: [(ToolbarButton, Button)] {
         [
             (ToolbarButton("Save"), Button("Save")),
-            (ToolbarButton("Save").onClicked {}.id("save"), Button("Save").onClicked {}.id("save")),
+            (ToolbarButton("Save").onClicked {}.id("save"), Button("Save") {}.id("save")),
             (ToolbarButton("Save").isEnabled(false), Button("Save").isEnabled(false)),
             (ToolbarButton("Delete").role(.destructive), Button("Delete").role(.destructive)),
             (ToolbarButton("Save").keyboardShortcut("s"), Button("Save").keyboardShortcut("s")),
@@ -44,7 +44,7 @@ final class ButtonOnABarTests: XCTestCase {
             (ToolbarButton().icon("save.png"), Button().icon("save.png")),
             (ToolbarButton("Sort").menu { Button("By name") }, Button("Sort").menu { Button("By name") }),
             (ToolbarButton("Save").onClicked {}.menu(.split) { Button("Save as") }.showsMenuArrow(false),
-             Button("Save").onClicked {}.menu(.split) { Button("Save as") }.showsMenuArrow(false)),
+             Button("Save") {}.menu(.split) { Button("Save as") }.showsMenuArrow(false)),
             (ToolbarButton("Share").background(.green).textColor(.blue).fontSize(15).padding(4),
              Button("Share").background(.green).textColor(.blue).fontSize(15).padding(4)),
             (ToolbarButton("Share").controlState(.hovered) { $0.textColor(.green) }.controlState(.pressed),

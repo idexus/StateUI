@@ -5,13 +5,13 @@
 /// The channel a state is shown on, as its movement is commanded - reached as
 /// `$width.motionChannel` while a view shows the state.
 ///
-///     Button("Wider").onClicked(policy: .cancelPrevious) {
+///     Button("Wider", policy: .cancelPrevious) {
 ///         guard let channel = $width.motionChannel else { return }
 ///         let run = try channel.move(to: 200, .eased(.milliseconds(260)))
 ///         guard case .reached = try await run.result() else { return }
 ///         try channel.move(to: 140)
 ///     }
-///     Button("Stop").onClicked { try $width.motionChannel?.stop() }
+///     Button("Stop") { try $width.motionChannel?.stop() }
 ///
 /// Every view showing the state travels together, whichever of them the
 /// command was written beside. The handle stands for the channel it was taken

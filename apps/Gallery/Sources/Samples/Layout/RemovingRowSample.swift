@@ -34,9 +34,8 @@ struct RemovingRowSample: SampleContent, ExampleContent {
                             .verticalAlignment(.center)
                             .gridColumn(0)
 
-                        Button("Delete")
+                        Button("Delete") { remove(row) }
                             .gridColumn(1)
-                            .onClicked { remove(row) }
                     }
                     .columns(.fill, .automatic)
                     .padding(horizontal: 14, vertical: 6)
@@ -52,7 +51,7 @@ struct RemovingRowSample: SampleContent, ExampleContent {
 
             SwitchRow("The row fades first", $slow)
 
-            Button("Bring them back").onClicked {
+            Button("Bring them back") {
                 gone.removeAll()
                 atOnce.removeAll()
             }

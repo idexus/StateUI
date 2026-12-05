@@ -166,17 +166,15 @@ private struct FadingPage: View {
                 .accessibilityIdentifier("fade.box")
             Text(said)
                 .accessibilityIdentifier("fade.said")
-            Button("Go")
-                .accessibilityIdentifier("fade.go")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    said = "moving"
-                    guard let channel = $fade.motionChannel else { return }
-                    let result = try await channel.move(to: 0, .eased(.milliseconds(200), curve: .linear)).result()
-                    said = result == .reached(.animated) ? "reached" : "\(result)"
-                }
-            Button("Stop")
+            Button("Go", policy: .ignoreWhileRunning) {
+                said = "moving"
+                guard let channel = $fade.motionChannel else { return }
+                let result = try await channel.move(to: 0, .eased(.milliseconds(200), curve: .linear)).result()
+                said = result == .reached(.animated) ? "reached" : "\(result)"
+            }
+            .accessibilityIdentifier("fade.go")
+            Button("Stop") { try $fade.motionChannel?.stop() }
                 .accessibilityIdentifier("fade.stop")
-                .onClicked { try $fade.motionChannel?.stop() }
         }
     }
 }

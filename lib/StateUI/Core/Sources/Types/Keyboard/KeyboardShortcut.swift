@@ -4,7 +4,7 @@
 /// A key pressed with the keys held with it, which acts as the control it is
 /// written on does when chosen.
 ///
-///     Button("Save").keyboardShortcut("s")
+///     Button("Save") { save() }.keyboardShortcut("s")
 ///
 /// Crosses as its key - a character as text, another key by its number - and
 /// its modifiers' bits.

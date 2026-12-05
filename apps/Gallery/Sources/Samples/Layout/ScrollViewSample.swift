@@ -243,11 +243,9 @@ private struct OffsetStrips: ExampleContent {
             .gridRow(0)
 
             HStack {
-                Button("Top")
-                    .onClicked(policy: .cancelPrevious) { try await move(to: 0) }
+                Button("Top", policy: .cancelPrevious) { try await move(to: 0) }
 
-                Button("Line 9")
-                    .onClicked(policy: .cancelPrevious) { try await move(to: 240) }
+                Button("Line 9", policy: .cancelPrevious) { try await move(to: 240) }
             }
             .spacing(16)
             .horizontalAlignment(.center)

@@ -22,10 +22,9 @@ private struct StackInASheet: ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Button("Present the stack")
+            Button("Present the stack") { presented = true }
                 .accessibilityIdentifier("sheets.stack")
                 .horizontalAlignment(.center)
-                .onClicked { presented = true }
                 .sheet(isPresented: $presented) {
                     DraftSheet(said: $said)
                 }
@@ -63,33 +62,28 @@ private struct DraftSheet: View {
                 Text(said)
                 Text(pinned ? "Pinned" : "Not pinned")
                     .textColor(Palette.subtle)
-                Button("Push a page")
+                Button("Push a page") { path.append(path.count + 1) }
                     .accessibilityIdentifier("sheets.push")
-                    .onClicked { path.append(path.count + 1) }
             }
             .spacing(16)
             .padding(24)
             .galleryPage("Draft")
             .toolbar {
-                Button("Undo")
+                Button("Undo") { said = "Undone." }
                     .id("sheet.undo")
                     .placement(at: .start)
-                    .onClicked { said = "Undone." }
 
                 ToolbarGroup {
-                    Button("Save")
+                    Button("Save") { said = "Saved." }
                         .id("sheet.save")
-                        .onClicked { said = "Saved." }
                         .menu(.split) {
-                            Button("Save a copy")
+                            Button("Save a copy") { said = "Saved a copy." }
                                 .id("sheet.saveCopy")
-                                .onClicked { said = "Saved a copy." }
                         }
 
-                    Button("Add")
+                    Button("Add") { said = "Added." }
                         .id("sheet.add")
                         .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                        .onClicked { said = "Added." }
                 }
 
                 ToolbarToggle("Pin", isOn: $pinned)
@@ -98,27 +92,24 @@ private struct DraftSheet: View {
                         ImageSource(light: "menu_star.png", dark: "menu_star_dark.png"),
                         on: ImageSource(light: "menu_star_on.png", dark: "menu_star_on_dark.png"))
 
-                Button("Delete")
+                Button("Delete") { said = "Deleted." }
                     .id("sheet.delete")
                     .placement(at: .overflow)
                     .role(.destructive)
-                    .onClicked { said = "Deleted." }
             }
         } destination: { number in
             Text("Page \(number)")
                 .padding(24)
                 .galleryPage("Page \(number)")
                 .toolbar {
-                    Button("Share")
+                    Button("Share") { said = "Shared page \(number)." }
                         .id("sheet.share")
-                        .onClicked { said = "Shared page \(number)." }
                 }
         }
         // The stack's own action, on the bar of every page it shows.
         .toolbar {
-            Button("Help")
+            Button("Help") { said = "Help for every page." }
                 .id("sheet.help")
-                .onClicked { said = "Help for every page." }
         }
     }
 }
@@ -136,10 +127,9 @@ private struct TabsInASheet: ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Button("Present the tabs")
+            Button("Present the tabs") { presented = true }
                 .accessibilityIdentifier("sheets.tabs")
                 .horizontalAlignment(.center)
-                .onClicked { presented = true }
                 .sheet(isPresented: $presented) {
                     MailSheet(said: $said)
                 }
@@ -178,9 +168,8 @@ private struct MailSheet: View {
                 NavigationStack($inbox) {
                     page("Inbox", path: $inbox)
                         .toolbar {
-                            Button("Refresh")
+                            Button("Refresh") { said = "Refreshed the inbox." }
                                 .id("tabs.refresh")
-                                .onClicked { said = "Refreshed the inbox." }
                         }
                 } destination: { number in
                     Text("Message \(number)").padding(24).galleryPage("Message \(number)")
@@ -193,13 +182,11 @@ private struct MailSheet: View {
                     page("Drafts", path: $drafts)
                         .toolbar {
                             ToolbarGroup {
-                                Button("New")
+                                Button("New") { said = "Started a draft." }
                                     .id("tabs.new")
                                     .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                    .onClicked { said = "Started a draft." }
-                                Button("Send all")
+                                Button("Send all") { said = "Sent every draft." }
                                     .id("tabs.send")
-                                    .onClicked { said = "Sent every draft." }
                             }
                         }
                 } destination: { number in
@@ -216,9 +203,8 @@ private struct MailSheet: View {
     private func page(_ name: String, path: Binding<[Int]>) -> some View {
         VStack {
             Text(said)
-            Button("Push a page")
+            Button("Push a page") { path.wrappedValue.append(path.wrappedValue.count + 1) }
                 .accessibilityIdentifier("tabs.push.\(name.lowercased())")
-                .onClicked { path.wrappedValue.append(path.wrappedValue.count + 1) }
         }
         .spacing(16)
         .padding(24)

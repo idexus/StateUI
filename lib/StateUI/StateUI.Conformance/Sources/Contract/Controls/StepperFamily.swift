@@ -28,7 +28,7 @@
                     VStack {
                         Stepper(count.projectedValue).minimum(0).maximum(10).step(1)
                             .onValueChanged { heard.values.append($0) }.id("stepper")
-                        Button("Too many").onClicked { count.wrappedValue = 20 }.id("more")
+                        Button("Too many") { count.wrappedValue = 20 }.id("more")
                     }
                 }
                 let stepper = try s.element("stepper")
@@ -69,7 +69,7 @@
                         // A motion of its own, so the write travels on every host, whatever the application's.
                         Stepper(count.projectedValue).minimum(0).maximum(10).step(2)
                             .motionLaw(.eased(.milliseconds(400), curve: .linear)).id("stepper")
-                        Button("Far").onClicked { count.wrappedValue = 9.2 }.id("far")
+                        Button("Far") { count.wrappedValue = 9.2 }.id("far")
                     }
                 }
                 let stepper = try s.element("stepper")
@@ -97,7 +97,7 @@
                 s.start(reducesMotion: true) {
                     VStack {
                         Stepper(count.projectedValue).minimum(0).maximum(10).step(2).id("stepper")
-                        Button("Far").onClicked { count.wrappedValue = 9.2 }.id("far")
+                        Button("Far") { count.wrappedValue = 9.2 }.id("far")
                     }
                 }
                 let stepper = try s.element("stepper")

@@ -65,7 +65,8 @@ an `Element`: what can hold a handler is something that exists on screen,
 never a bag of values. The typed event modifiers live on this tier, so a style
 is offered none after the dot; a style keeps only its values and states
 (`AnyStyle`), so nothing else written into its node reaches a control. Menu
-items, which are not views, take `onClicked` through `ClickElement`. The
+items, which are not views, and a link take `onClicked` through `ClickElement`;
+a `Button`'s action stands in its initializer. The
 key and the read-only bindings live on `VisualElement` and the handle on
 `View`, where only a control can reach them, and lifetime on
 `ModifiableElement`, where a control and a text run can.
@@ -161,7 +162,7 @@ own the items wear, `TextElement`, `IconElement`, `EnabledElement` and
 `ShortcutElement` - and an action adds `ActionElement`: a destructive look and
 `onClicked`. They are not views - none of the view tiers applies to them, and
 none of these applies to a view but where a control has the same capability.
-`Menu` stays outside the protocol: a menu has a caption and entries and is
-never clicked, so it wears `TextElement` and `EnabledElement` alone, and an
-icon or a destructive look on it would describe a capability the host
-contract does not apply.
+`Menu` stays outside the protocol: a menu has words, a picture and entries
+and is never clicked, so it wears `TextElement`, `IconElement` and
+`EnabledElement` alone, and a destructive look on it would describe a
+capability the host contract does not apply.

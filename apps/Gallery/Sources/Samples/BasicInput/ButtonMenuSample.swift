@@ -23,35 +23,33 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
 
             HStack {
                 Menu("Share") {
-                    Button("Mail").onClicked { last = "Share by mail" }
-                    Button("Message").onClicked { last = "Share by message" }
+                    Button("Mail") { last = "Share by mail" }
+                    Button("Message") { last = "Share by message" }
                     Separator()
-                    Button("Copy link").onClicked { last = "Link copied" }
+                    Button("Copy link") { last = "Link copied" }
                 }
                 .style(look)
 
-                Button("Save")
+                Button("Save") { last = "Saved" }
                     .style(look)
-                    .onClicked { last = "Saved" }
                     .menu {
-                        Button("Save as…").onClicked { last = "Saved as" }
-                        Button("Save a copy").onClicked { last = "Saved a copy" }
+                        Button("Save as…") { last = "Saved as" }
+                        Button("Save a copy") { last = "Saved a copy" }
                     }
 
-                Button("Open")
+                Button("Open") { last = "Opened" }
                     .style(look)
-                    .onClicked { last = "Opened" }
                     .menu(.longPress) {
-                        Button("Report.txt").onClicked { last = "Opened Report.txt" }
-                        Button("Notes.txt").onClicked { last = "Opened Notes.txt" }
+                        Button("Report.txt") { last = "Opened Report.txt" }
+                        Button("Notes.txt") { last = "Opened Notes.txt" }
                     }
             }
             .spacing(12)
 
             HStack {
                 Menu("More", icon: .platform(.more)) {
-                    Button("Rename").onClicked { last = "Renamed" }
-                    Button("Delete").onClicked { last = "Deleted" }
+                    Button("Rename") { last = "Renamed" }
+                    Button("Delete") { last = "Deleted" }
                 }
                 .showsText(false)
                 .style(look)

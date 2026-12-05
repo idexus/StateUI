@@ -95,8 +95,7 @@ private struct ChangesAcrossBranches: ExampleContent {
                     Text("Signed in")
                         .fontWeight(.bold)
                 } else {
-                    Button("Sign in")
-                        .onClicked { signedIn = true }
+                    Button("Sign in") { signedIn = true }
                 }
             }
             .horizontalAlignment(.center)

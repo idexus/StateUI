@@ -44,7 +44,7 @@ struct AccountBranch: View {
         VStack {
             AccountBadge()
             AccountEditor()
-            Button("Visit").onClicked { account.visits += 1 }
+            Button("Visit") { account.visits += 1 }
         }
         .environment(account)
     }
@@ -97,7 +97,7 @@ struct SavePanel: View {
     @Environment(\.device) private var device
 
     var body: some View {
-        Button("Save")
+        Button("Save") {}
             .isEnabled(device.connectivity.networkAccess == .internet)
     }
 }
@@ -223,7 +223,7 @@ struct SizeChooser: View {
             Picker([1, 2, 3], selection: $size) { "\($0)" }
                 .isOpen($showing)
             if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
-                Button("Open the list").onClicked { showing = true }
+                Button("Open the list") { showing = true }
             }
         }
     }

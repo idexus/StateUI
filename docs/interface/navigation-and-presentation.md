@@ -18,18 +18,18 @@ enum Route: Hashable {
 
 struct HomePage: View {
     @Binding var path: [Route]
-    var body: some View { Button("Open note 42").onClicked { path.append(.note(42)) } }
+    var body: some View { Button("Open note 42") { path.append(.note(42)) } }
 }
 
 struct NotePage: View {
     let id: Int
     @Binding var path: [Route]
-    var body: some View { Button("Settings").onClicked { path.append(.settings) } }
+    var body: some View { Button("Settings") { path.append(.settings) } }
 }
 
 struct SettingsPage: View {
     @Binding var path: [Route]
-    var body: some View { Button("Back to the start").onClicked { path = [] } }
+    var body: some View { Button("Back to the start") { path = [] } }
 }
 
 struct MainPage: View {
@@ -126,7 +126,7 @@ stack or tabs stand in its detail instead:
 ```swift
 struct MenuPage: View {
     @Binding var showsSidebar: Bool
-    var body: some View { Button("Close").onClicked { showsSidebar = false } }
+    var body: some View { Button("Close") { showsSidebar = false } }
 }
 
 struct MainPage: View { var body: some View { Text("Main") } }
@@ -181,7 +181,7 @@ struct MenuPage: View {
     @State private var section = Section.inbox
 
     var body: some View {
-        Button("Archive").onClicked {
+        Button("Archive") {
             section = .archive
             if overlays { showsSidebar = false }
         }
@@ -282,12 +282,11 @@ struct NotesPage: View {
     @State private var editing = false
 
     var body: some View {
-        Button("New note")
-            .onClicked { editing = true }
+        Button("New note") { editing = true }
             .sheet(isPresented: $editing) {
                 VStack {
                     Text("A new note")
-                    Button("Done").onClicked { editing = false }
+                    Button("Done") { editing = false }
                 }
                 .padding(24)
             }
@@ -320,8 +319,8 @@ struct Folders: View {
 
     var body: some View {
         VStack {
-            Button("Inbox").onClicked { opened = "Inbox" }
-            Button("Sent").onClicked { opened = "Sent" }
+            Button("Inbox") { opened = "Inbox" }
+            Button("Sent") { opened = "Sent" }
         }
         .sheet(item: $opened) { name in
             Text(name).padding(24)
@@ -341,12 +340,10 @@ struct SettingsButton: View {
     @State private var path: [String] = []
 
     var body: some View {
-        Button("Settings")
-            .onClicked { showsSettings = true }
+        Button("Settings") { showsSettings = true }
             .sheet(isPresented: $showsSettings) {
                 NavigationStack($path) {
-                    Button("Account")
-                        .onClicked { path.append("Account") }
+                    Button("Account") { path.append("Account") }
                         .pageTitle("Settings")
                 } destination: { name in
                     Text(name).pageTitle(name)
@@ -367,8 +364,7 @@ struct SignUpSheet: View {
 
     var body: some View {
         NavigationStack($path) {
-            Button("Finish")
-                .onClicked { shown = false }
+            Button("Finish") { shown = false }
                 .pageTitle("Sign up")
                 .showsCloseButton(false)
         } destination: { step in
@@ -397,12 +393,11 @@ struct FiltersButton: View {
     @State private var unreadOnly = false
 
     var body: some View {
-        Button("Filters")
-            .onClicked { filtering = true }
+        Button("Filters") { filtering = true }
             .popover(isPresented: $filtering) {
                 VStack {
                     Toggle("Unread only", isOn: $unreadOnly)
-                    Button("Done").onClicked { filtering = false }
+                    Button("Done") { filtering = false }
                 }
                 .spacing(12)
                 .padding(16)
@@ -427,8 +422,8 @@ struct Explanations: View {
 
     var body: some View {
         HStack {
-            Button("Sync").onClicked { explained = "Sync keeps your mail the same everywhere." }
-            Button("Backup").onClicked { explained = "Backup saves a copy every night." }
+            Button("Sync") { explained = "Sync keeps your mail the same everywhere." }
+            Button("Backup") { explained = "Backup saves a copy every night." }
         }
         .popover(item: $explained) { words in
             Text(words).padding(16)
@@ -453,7 +448,7 @@ struct OfflineNotice: View {
     var body: some View {
         HStack {
             Text("Working offline")
-            Button("Dismiss").onClicked { shown = false }
+            Button("Dismiss") { shown = false }
         }
         .spacing(12)
         .horizontalAlignment(.center)
@@ -498,7 +493,7 @@ enum SettingsRoute: Hashable { case account, privacy }
 
 struct SettingsHome: View {
     @Binding var path: [SettingsRoute]
-    var body: some View { Button("Account").onClicked { path.append(.account) } }
+    var body: some View { Button("Account") { path.append(.account) } }
 }
 
 struct SettingsDestination: View {
@@ -577,24 +572,22 @@ func delete() async throws {}
 
 VStack { … }
     .toolbar {
-        Button("Save")
+        Button("Save", policy: .ignoreWhileRunning) { try await save() }
             .id("save")
             .isEnabled(hasChanges)
-            .onClicked(policy: .ignoreWhileRunning) { try await save() }
-        Button("Delete")
+        Button("Delete", policy: .ignoreWhileRunning) { try await delete() }
             .id("delete")
             .placement(at: .overflow)
             .role(.destructive)
-            .onClicked(policy: .ignoreWhileRunning) { try await delete() }
     }
 ```
 
 A bar's item and a menu's entry are each an `ItemElement`: its words, its
 `.icon`, `.isEnabled` and `.keyboardShortcut` are said the same way on both.
 
-A `Button` written on the bar is the same action: `Button("Save")
-.onClicked { save() }` is the bar's Save, its words and being enabled from a
-state too (`Button($title).isEnabled($canSave)`), its picture, its own menu -
+A `Button` written on the bar is the same action: `Button("Save") { save() }`
+is the bar's Save, its words and being enabled from a state too
+(`Button($title) { save() }.isEnabled($canSave)`), its picture, its own menu -
 a split Save keeps its click and its menu - its look and the states it is in.
 `.placement` and `.hidesWithSidebar` make the bar's action at once, so an
 `.id` or a `.role` reads the same said before them or after. What a page
@@ -628,11 +621,11 @@ func share() {}
 VStack { … }
     .toolbar {
         ToolbarGroup {
-            Button("Bold").onClicked { bold() }
-            Button("Italic").onClicked { italic() }
+            Button("Bold") { bold() }
+            Button("Italic") { italic() }
         }
         .placement(at: .start)
-        Button("Share").onClicked { share() }
+        Button("Share") { share() }
     }
 ```
 
@@ -658,8 +651,8 @@ struct Library: View {
         }
         .showsSidebar($showsFolders)
         .toolbar {
-            Button("Add folder").placement(.sidebar).hidesWithSidebar(true).onClicked {}
-            Button("Account").onClicked {}
+            Button("Add folder") {}.placement(.sidebar).hidesWithSidebar(true)
+            Button("Account") {}
         }
     }
 }
@@ -681,10 +674,9 @@ func add() {}
 
 VStack { … }
     .toolbar {
-        Button("Add")
+        Button("Add") { add() }
             .icon("add.png")
             .showsText(true)
-            .onClicked { add() }
     }
 ```
 
@@ -714,10 +706,10 @@ bar's item does not - a form, a tint - is left out, said by name. An item
 given a picture or a keyboard shortcut is written `ToolbarToggle`.
 
 A `Button` on the bar holds a menu as it does on a page
-([A button's menu](interaction-and-actions.md#a-buttons-menu)): with no
-`.onClicked` its click opens it, an arrow saying so unless `showsMenuArrow(false)`;
-with one it splits, its click its own and its menu beside it; `.longPress` opens the
-menu on a long press of the button. Behind the overflow it is a submenu under its words,
+([A button's menu](interaction-and-actions.md#a-buttons-menu)): it splits, its
+click its own action and its menu beside it; `.longPress` opens the menu on a long
+press of the button. A `Menu` on the bar is the button whose click opens its menu,
+an arrow saying so unless `showsMenuArrow(false)`. Behind the overflow it is a submenu under its words,
 its own action first. A Mac draws the arrow on its toolbar's menu item, GTK and
 the Web on theirs; iOS, Android and WinUI draw none on a bar. A bar that has no
 split part - iOS and WinUI - opens a split item's menu held, and Android puts it
@@ -731,12 +723,11 @@ func saveCopy() {}
 VStack { … }
     .toolbar {
         Menu("Sort") {
-            Button("A to Z").onClicked { order = "A to Z" }
-            Button("Z to A").onClicked { order = "Z to A" }
+            Button("A to Z") { order = "A to Z" }
+            Button("Z to A") { order = "Z to A" }
         }
-        Button("Save")
-            .onClicked { save() }
-            .menu { Button("Save a copy").onClicked { saveCopy() } }
+        Button("Save") { save() }
+            .menu { Button("Save a copy") { saveCopy() } }
     }
 ```
 
@@ -770,8 +761,7 @@ VStack { … }
         Text("\(unread) unread")
             .placement(at: .start)
         Text($status)
-        Button("Compose")
-            .onClicked { compose() }
+        Button("Compose") { compose() }
     }
 ```
 
@@ -876,10 +866,10 @@ struct InboxPage: View {
         Text("Inbox")
             .toolbar {
                 ToolbarGroup {
-                    Button("Archive")
-                    Button("Move")
+                    Button("Archive") {}
+                    Button("Move") {}
                 }
-                Button("Sign out")
+                Button("Sign out") {}
                     .stroke(.gray)
                     .controlState(.hovered) { $0.stroke(.firebrick) }
             }
@@ -926,11 +916,10 @@ struct Conversation: View {
             HStack {
                 TextEditor($draft)
                     .growsWithText(true)
-                Button("Send")
-                    .onClicked {
-                        messages.append(Message(id: messages.count, words: draft))
-                        draft = ""
-                    }
+                Button("Send") {
+                    messages.append(Message(id: messages.count, words: draft))
+                    draft = ""
+                }
             }
             .spacing(8)
             .padding(12)
@@ -1010,15 +999,13 @@ func open(_ file: RecentFile) {}
 VStack { … }
     .menuBar {
         Menu("File") {
-            Button("Save")
+            Button("Save", policy: .ignoreWhileRunning) { try await save() }
                 .id("save")
                 .isEnabled(hasChanges)
-                .onClicked(policy: .ignoreWhileRunning) { try await save() }
             Menu("Recent") {
                 recent.map { file in
-                    Button(file.name)
+                    Button(file.name) { open(file) }
                         .id(file.id)
-                        .onClicked { open(file) }
                 }
             }
         }
@@ -1051,7 +1038,7 @@ SidebarView {
 .showsSidebar($sidebar)
 .menuBar {
     Menu("File") {
-        Button("Save")
+        Button("Save") {}
             .id("save")
             .isEnabled(false)
     }
@@ -1074,7 +1061,7 @@ bar's overflow, each a submenu after the actions. An iPhone shows no menu
 bar. `Menu` holds only `Button`, `Toggle`, `MenuToggle`, `Menu` and
 `Separator`, and a menu bar only `Menu`: anything else does not compile. A
 `Button` written in a menu is the menu's command: its words and being enabled,
-each from a state too - `Button($title).isEnabled($canSave)` - its picture,
+each from a state too - `Button($title) { save() }.isEnabled($canSave)` - its picture,
 its shortcut and its handlers go with it, and `.role(.destructive)` stays
 destructive; a window's role, a menu of its own or no words keep it out, said
 so - a command opening entries of its own is a `Menu`, and a list of
@@ -1106,11 +1093,10 @@ func delete(_ document: Document) {}
 
 Text(document.title)
     .contextMenu {
-        Button("Duplicate").onClicked { duplicate(document) }
+        Button("Duplicate") { duplicate(document) }
         Separator()
-        Button("Delete")
+        Button("Delete") { delete(document) }
             .role(.destructive)
-            .onClicked { delete(document) }
     }
 ```
 
@@ -1143,7 +1129,7 @@ struct Page: View {
 written on the toggle is the page's and is left out of a menu, said by name;
 a handle or a gesture keeps it out of the menu, said so too. An entry given a
 picture or a keyboard shortcut is written `MenuToggle`, which takes both.
-A `Button` acts: it shows no check, and choosing it runs its `onClicked`.
+A `Button` acts: it shows no check, and choosing it runs its action.
 
 On an item of an `ItemsView` the context menu is the item's actions, declared
 once: a platform that swipes a list's items - UIKit - offers its items the

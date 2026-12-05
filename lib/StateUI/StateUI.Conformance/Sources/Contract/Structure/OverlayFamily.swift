@@ -137,8 +137,8 @@ struct OverlaidPage: View {
                 .fill(.red)
                 .id("beneath")
             VStack {
-                Button("Show").onClicked { notice.wrappedValue = true }.id("show")
-                Button("Hide").onClicked { notice.wrappedValue = false }.id("hide")
+                Button("Show") { notice.wrappedValue = true }.id("show")
+                Button("Hide") { notice.wrappedValue = false }.id("hide")
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)

@@ -88,7 +88,7 @@ final class GTKMotionTests: XCTestCase {
             let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").background(fill.projectedValue).padding(room.projectedValue).fontSize(size.projectedValue)
-                    Button("Go").onClicked {
+                    Button("Go") {
                         let motion = MotionLaw.eased(.milliseconds(200), curve: .linear)
                         _ = try XCTUnwrap(fill.projectedValue.motionChannel).move(to: Color(red: 0, green: 0, blue: 255), motion)
                         _ = try XCTUnwrap(room.projectedValue.motionChannel).move(to: Insets(24), motion)
@@ -115,12 +115,11 @@ final class GTKMotionTests: XCTestCase {
             let bar = State(wrappedValue: Color(red: 255, green: 0, blue: 0))
             let host = GTKRuntime.running(clock: clock) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                    Button("Go")
-                        .onClicked {
-                            _ = try XCTUnwrap(bar.projectedValue.motionChannel).move(
-                                to: Color(red: 0, green: 0, blue: 255), .eased(.milliseconds(200), curve: .linear))
-                        }
-                        .pageTitle("Notes")
+                    Button("Go") {
+                        _ = try XCTUnwrap(bar.projectedValue.motionChannel).move(
+                            to: Color(red: 0, green: 0, blue: 255), .eased(.milliseconds(200), curve: .linear))
+                    }
+                    .pageTitle("Notes")
                 } destination: { _ in
                     Text("Note")
                 }
@@ -166,7 +165,7 @@ final class GTKMotionTests: XCTestCase {
                     Text(arrived.wrappedValue ? "arrived" : "away")
                     Slider(level.projectedValue)
                     Slider(level.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Go", policy: .ignoreWhileRunning) {
                         let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
                         arrived.wrappedValue = result == .reached(.animated)
                     }
@@ -199,7 +198,7 @@ final class GTKMotionTests: XCTestCase {
                 VStack {
                     Stepper(count.projectedValue).minimum(0).maximum(10).step(2)
                     Slider(count.projectedValue).minimum(0).maximum(10)
-                    Button("Far").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Far", policy: .ignoreWhileRunning) {
                         try await XCTUnwrap(count.projectedValue.motionChannel).move(to: 9.2, .eased(.milliseconds(400), curve: .linear))
                             .result()
                     }
@@ -261,7 +260,7 @@ final class GTKMotionTests: XCTestCase {
             let host = GTKRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Go", policy: .ignoreWhileRunning) {
                         try await XCTUnwrap(offset.projectedValue.motionChannel).move(to: 100, .eased(.milliseconds(200), curve: .linear)).result()
                     }
                 }

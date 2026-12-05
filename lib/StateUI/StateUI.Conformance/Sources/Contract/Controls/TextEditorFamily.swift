@@ -48,7 +48,7 @@
                             .onEvent(ViewContract.layoutFrameChanged) { growing.values.append($0) }.id("growing")
                         TextEditor(words.projectedValue).growsWithText(false).width(200)
                             .onEvent(ViewContract.layoutFrameChanged) { fixed.values.append($0) }.id("fixed")
-                        Button("More").onClicked { words.wrappedValue = "one\ntwo\nthree\nfour\nfive" }.id("change")
+                        Button("More") { words.wrappedValue = "one\ntwo\nthree\nfour\nfive" }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

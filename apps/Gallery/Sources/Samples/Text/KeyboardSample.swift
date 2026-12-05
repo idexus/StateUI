@@ -41,22 +41,19 @@ struct KeyboardSample: SampleContent, ExampleContent {
                 .placeholder("Note")
 
             HStack {
-                Button("Focus first")
+                Button("Focus first", policy: .ignoreWhileRunning) { try await first.focus() }
                     .horizontalAlignment(.fill)
-                    .onClicked(policy: .ignoreWhileRunning) { try await first.focus() }
 
-                Button("Unfocus first")
+                Button("Unfocus first", policy: .ignoreWhileRunning) { try await first.unfocus() }
                     .horizontalAlignment(.fill)
-                    .onClicked(policy: .ignoreWhileRunning) { try await first.unfocus() }
             }
             .spacing(8)
 
-            Button("Close keyboard")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    said = try await window.hideOnScreenKeyboard()
-                        ? "Focus released"
-                        : "Nothing was focused"
-                }
+            Button("Close keyboard", policy: .ignoreWhileRunning) {
+                said = try await window.hideOnScreenKeyboard()
+                    ? "Focus released"
+                    : "Nothing was focused"
+            }
 
             Text(said.isEmpty ? "Nothing said yet." : said)
                 .fontSize(12)

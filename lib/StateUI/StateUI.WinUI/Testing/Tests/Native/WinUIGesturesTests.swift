@@ -27,7 +27,7 @@ private struct TapsPage: View {
             HStack { Text("plain") }
                 .width(200)
                 .height(40)
-            Button("Hide").onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)
@@ -44,7 +44,7 @@ private struct TwoRowsPage: View {
             Text("taps \(taps)")
             if first { HStack { Text("first") }.width(200).height(40).onTapped { taps += 1 } }
             HStack { Text("second") }.width(200).height(40).onTapped { taps += 10 }
-            Button("Hide").onClicked { first = false }
+            Button("Hide") { first = false }
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)

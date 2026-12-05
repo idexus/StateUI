@@ -210,7 +210,7 @@ struct Studio: View {
         }
         .panelToolbar { group in
             if group.domain == .tool {
-                Button("Add Clock").onClicked { try layout.open(.clock, at: .group(group.id)) }
+                Button("Add Clock") { try layout.open(.clock, at: .group(group.id)) }
             }
         }
         .emptyPanel { group in
@@ -296,7 +296,7 @@ struct Studio: View {
         }
         .panelToolbar { group in
             if let tab = group.selected {
-                Button(layout.isMaximized(tab.id) ? "Restore" : "Maximize").onClicked {
+                Button(layout.isMaximized(tab.id) ? "Restore" : "Maximize") {
                     if layout.isMaximized(tab.id) { try layout.restore(tab.id) } else { try layout.maximize(tab.id) }
                 }
             }
@@ -454,10 +454,10 @@ struct Restorable: View {
         SplitWorkspace($layout) { tab in SplitTab(tab.item.rawValue) { Text("…") } }
             .toolbar {
                 ToolbarGroup {
-                    Button("Keep layout").onClicked { kept = layout }
-                    Button("Restore layout").isEnabled(kept != nil).onClicked {
+                    Button("Keep layout") { kept = layout }
+                    Button("Restore layout") {
                         if let kept { layout = kept }
-                    }
+                    }.isEnabled(kept != nil)
                 }
             }
     }

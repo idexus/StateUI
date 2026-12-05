@@ -171,7 +171,7 @@ as `any View` - goes in as an `AnyView`:
 ```swift
 let samples: [String: AnyView] = [
     "Text": AnyView(Text("Hello")),
-    "Button": AnyView(Button("Press")),
+    "Button": AnyView(Button("Press") {}),
 ]
 
 VStack {
@@ -219,7 +219,7 @@ allocation of a platform object:
 @State var log: [String] = []
 
 VStack {
-    Button(visible ? "Hide" : "Show").onClicked { visible.toggle() }
+    Button(visible ? "Hide" : "Show") { visible.toggle() }
 
     if visible {
         Text("Draft")
@@ -281,7 +281,7 @@ struct AccountPage: View {
             if signedIn {
                 Text("Signed in")
             } else {
-                Button("Sign in").onClicked { signedIn = true }
+                Button("Sign in") { signedIn = true }
             }
         }
         .onChanged(signedIn) { changes += 1 }
@@ -326,7 +326,7 @@ struct AccountPage: View {
             if signedIn {
                 Text("Signed in")
             } else {
-                Button("Sign in").onClicked { signedIn = true }
+                Button("Sign in") { signedIn = true }
             }
         }
         .sheet(isPresented: $showsHelp) { Text("Help") }
@@ -354,7 +354,7 @@ struct BuildProbe: View {
     var body: some View {
         VStack {
             Text(debugInfo())
-            Button("Build").onClicked { count += 1 }
+            Button("Build") { count += 1 }
             Text("\(count)")
         }
     }

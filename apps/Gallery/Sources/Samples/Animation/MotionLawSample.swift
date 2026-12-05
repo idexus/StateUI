@@ -59,9 +59,9 @@ struct MotionLawSample: SampleContent, ExampleContent {
             sized()
 
             HStack {
-                Button("Size").onClicked { wide.toggle() }
-                Button("Color").onClicked { warm.toggle() }
-                Button(Self.laws[law]).onClicked { law = (law + 1) % Self.laws.count }
+                Button("Size") { wide.toggle() }
+                Button("Color") { warm.toggle() }
+                Button(Self.laws[law]) { law = (law + 1) % Self.laws.count }
             }
             .spacing(8)
 
@@ -79,11 +79,11 @@ struct MotionLawSample: SampleContent, ExampleContent {
 
             HStack {
                 // The law given here is this move's alone...
-                Button("Slow move").onClicked {
+                Button("Slow move") {
                     try $reach.motionChannel?.move(to: 300, .eased(.milliseconds(2000), curve: .sineInOut))
                 }
                 // ...and a plain write travels on the spring declared below.
-                Button("Back").onClicked { reach = 120 }
+                Button("Back") { reach = 120 }
             }
             .spacing(8)
         }
@@ -185,17 +185,17 @@ struct ChangeAwaited: ExampleContent {
                 // THE WRITES RUN AT ONCE; what is awaited is what they
                 // started. Each press is a run of its own, so a press before
                 // the last has ended is heard beside it.
-                Button(shown ? "Hide" : "Show").onClicked(policy: .runConcurrently) {
+                Button(shown ? "Hide" : "Show", policy: .runConcurrently) {
                     try await watch(try panel.presentationChange { shown.toggle() })
                 }
                 .accessibilityIdentifier("change.toggle")
 
-                Button("Move").onClicked(policy: .runConcurrently) {
+                Button("Move", policy: .runConcurrently) {
                     try await watch(try panel.presentationChange { far.toggle() })
                 }
                 .accessibilityIdentifier("change.move")
 
-                Button("Slide").onClicked(policy: .runConcurrently) {
+                Button("Slide", policy: .runConcurrently) {
                     try await watch(try panel.presentationChange { shift = shift == 0 ? 60 : 0 })
                 }
                 .accessibilityIdentifier("change.slide")

@@ -27,9 +27,8 @@ struct WindowOverlaySample: SampleContent, ExampleContent {
         VStack {
             switchRow(nav.$windowNotice, "Over every page", id: "window.overlay")
             switchRow($onThisPage, "Over this page", id: "window.overlay.page")
-            Button("Open a sheet")
+            Button("Open a sheet") { sheetShown = true }
                 .accessibilityIdentifier("window.overlay.sheet")
-                .onClicked { sheetShown = true }
         }
         .spacing(10)
         .overlays {
@@ -81,9 +80,8 @@ struct WindowNotice: View {
             Text(words)
                 .textColor(.white)
                 .verticalAlignment(.center)
-            Button("Dismiss")
+            Button("Dismiss") { shown = false }
                 .accessibilityIdentifier("window.overlay.dismiss")
-                .onClicked { shown = false }
         }
         .spacing(12)
         .padding(horizontal: 16, vertical: 8)

@@ -61,19 +61,19 @@ struct TransitionSample: SampleContent, ExampleContent {
             .spacing(6)
 
             HStack {
-                Button("Add").onClicked {
+                Button("Add") {
                     cards.insert(next, at: 0)
                     next += 1
                 }
                 .accessibilityIdentifier("transition.add")
 
-                Button(Self.ways[way]).onClicked { way = (way + 1) % Self.ways.count }
+                Button(Self.ways[way]) { way = (way + 1) % Self.ways.count }
                     .accessibilityIdentifier("transition.way")
 
                 // A NOTE REMOVED is no more the stack's at once - the notes
                 // under it close over its place - and is drawn until it has
                 // gone where its transition says.
-                Button("Remove").onClicked {
+                Button("Remove") {
                     if !cards.isEmpty { removed.append(cards.removeFirst()) }
                 }
                 .accessibilityIdentifier("transition.remove")
@@ -84,12 +84,12 @@ struct TransitionSample: SampleContent, ExampleContent {
                 // THE SAME NOTE PUT BACK while it is still leaving goes on
                 // from where it is drawn. A list's item is known by its id
                 // - its number here - as a named view is by its name.
-                Button("Put back").onClicked {
+                Button("Put back") {
                     if let number = removed.popLast() { cards.insert(number, at: 0) }
                 }
                 .accessibilityIdentifier("transition.putBack")
 
-                Button("Clear").onClicked {
+                Button("Clear") {
                     cards.removeAll()
                     removed.removeAll()
                 }

@@ -4,7 +4,7 @@
 /// What an element draws of its own box - a layout's, a scroller's, a
 /// button's: the shape its background fills, and an outline on it.
 ///
-///     Button("Save")
+///     Button("Save") { save() }
 ///         .stroke(.cornflowerBlue)
 ///         .lineWidth(1)
 ///         .shape(.roundedRectangle(8))

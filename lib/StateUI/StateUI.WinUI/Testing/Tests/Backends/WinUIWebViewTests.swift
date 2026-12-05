@@ -54,8 +54,8 @@ final class WinUIWebViewTests: XCTestCase {
                     WebView(html: second.wrappedValue ? "<p>Second</p>" : "<p>First</p>").control(web)
                         .onNavigated { arrived.values.append("\($0.result)") }
                         .height(200)
-                    Button("Back").onClicked(policy: .ignoreWhileRunning) { try await web.goBack() }.id("back")
-                    Button("Ask").onClicked(policy: .ignoreWhileRunning) { said.values.append(try await web.evaluateJavaScript("document.body.innerText")) }
+                    Button("Back", policy: .ignoreWhileRunning) { try await web.goBack() }.id("back")
+                    Button("Ask", policy: .ignoreWhileRunning) { said.values.append(try await web.evaluateJavaScript("document.body.innerText")) }
                 }
             }
             Self.wait(host) { arrived.values.count == 1 }
@@ -175,7 +175,7 @@ final class WinUIWebViewTests: XCTestCase {
         let host = WinUIRuntime.running {
             VStack {
                 web().control(handle).onNavigated { _ in arrived.values.append(true) }.height(200)
-                Button("Ask").onClicked(policy: .ignoreWhileRunning) { said.values.append(try await handle.evaluateJavaScript(script)) }
+                Button("Ask", policy: .ignoreWhileRunning) { said.values.append(try await handle.evaluateJavaScript(script)) }
             }
         }
         wait(host) { !arrived.values.isEmpty }

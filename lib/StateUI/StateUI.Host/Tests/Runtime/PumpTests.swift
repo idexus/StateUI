@@ -259,13 +259,11 @@ private struct CountingPage: View {
     var body: some View {
         VStack {
             Text("count \(count)")
-            Button("Add")
-                .onClicked { count += 1 }
-            Button("Add and hide")
-                .onClicked(policy: .runConcurrently) {
-                    count += 1
-                    _ = try? await window.hideOnScreenKeyboard()
-                }
+            Button("Add") { count += 1 }
+            Button("Add and hide", policy: .runConcurrently) {
+                count += 1
+                _ = try? await window.hideOnScreenKeyboard()
+            }
         }
     }
 }
@@ -285,8 +283,7 @@ private struct DealingPage: View {
         let count = cards.count
 
         return VStack {
-            Button("Deal")
-                .onClicked { cards.append(cards.count) }
+            Button("Deal") { cards.append(cards.count) }
             MotionLayout(cards, parameters: State(wrappedValue: 0.0).projectedValue) { Text("\($0)") } placements: { _, _ in
                 dealtRuns += 1
                 return (0..<count).map { Placement(Rect(x: Double($0) * 20, y: 0, width: 10, height: 10)) }

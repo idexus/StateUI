@@ -40,7 +40,7 @@
                             .width(100)
                             .height(60)
                             .id("shape")
-                        Button("Square").onClicked { square.wrappedValue = true }.id("change")
+                        Button("Square") { square.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }
@@ -64,7 +64,7 @@
                             .width(100)
                             .height(60)
                             .id("shape")
-                        Button("Blue").onClicked { color.wrappedValue = .blue }.id("change")
+                        Button("Blue") { color.wrappedValue = .blue }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }
@@ -91,7 +91,7 @@
                             .height(60)
                             .id("shape")
                         Text(caption.wrappedValue)
-                        Button("Square").onClicked(policy: .ignoreWhileRunning) {
+                        Button("Square", policy: .ignoreWhileRunning) {
                             // The channel is there while the rectangle shows the state.
                             let run = try radius.projectedValue.motionChannel?.move(
                                 to: 0, .eased(.milliseconds(300), curve: .linear))
@@ -139,7 +139,7 @@
                             .height(60)
                             .motionLaw(.eased(.milliseconds(320), curve: .linear))
                             .id("shape")
-                        Button("Square").onClicked { square.wrappedValue = true }.id("change")
+                        Button("Square") { square.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }

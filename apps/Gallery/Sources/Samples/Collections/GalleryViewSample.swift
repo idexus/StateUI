@@ -126,15 +126,15 @@ struct GalleryViewSample: SampleContent, ExampleContent {
                 // A CARD JOINS AT THE END, or comes in at the front, fading in
                 // where the shape puts it; the front card leaves at once and
                 // the others close up.
-                Button("Add").onClicked {
+                Button("Add") {
                     if let next { cards.append(next) }
                 }
 
-                Button("Insert").onClicked {
+                Button("Insert") {
                     if let next { cards.insert(next, at: front) }
                 }
 
-                Button("Remove").onClicked {
+                Button("Remove") {
                     guard cards.count > 1 else { return }
                     cards.remove(at: front)
                     // The last card gone, the one before it comes to the front.
@@ -146,13 +146,11 @@ struct GalleryViewSample: SampleContent, ExampleContent {
             .gridRow(2)
 
             HStack {
-                Button("Back")
+                Button("Back") { shown -= 1 }
                     .isEnabled(shown > 0)
-                    .onClicked { shown -= 1 }
 
-                Button("Next")
+                Button("Next") { shown += 1 }
                     .isEnabled(shown < cards.count - 1)
-                    .onClicked { shown += 1 }
             }
             .spacing(8)
             .horizontalAlignment(.center)

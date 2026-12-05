@@ -66,9 +66,9 @@ struct AppearanceSample: SampleContent, ExampleContent {
             // writes words in - the color a panel's tools wear.
             SectionTitle("The words color")
             HStack {
-                Button("In the accent").icon(.platform(.info)).textColor(.accent)
+                Button("In the accent") {}.icon(.platform(.info)).textColor(.accent)
                     .background(.transparent).lineWidth(0)
-                Button("In the words color").icon(.platform(.info)).textColor(.text)
+                Button("In the words color") {}.icon(.platform(.info)).textColor(.text)
                     .background(.transparent).lineWidth(0)
             }
             .spacing(8)
@@ -167,10 +167,9 @@ private struct LookColumn: View {
 
             // Back to the look this gallery draws on this platform, whatever
             // it was when the user composed another.
-            Button("The gallery's own")
+            Button("The gallery's own") { style.wearOwnLook(dark: dark) }
                 .accessibilityIdentifier("appearance.\(name).own")
                 .isEnabled(composed.wrappedValue)
-                .onClicked { style.wearOwnLook(dark: dark) }
 
             SurfacePickers(
                 title: "The bars", label: "Bars", theme: name, part: .bar, composed: composed,

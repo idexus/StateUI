@@ -7,8 +7,8 @@
 /// A key a shortcut is pressed with: a character's - written as one, `"s"` -
 /// or one of the keys that write none.
 ///
-///     Button("Save").keyboardShortcut("s")
-///     Button("Send").keyboardShortcut(.return)
+///     Button("Save") { save() }.keyboardShortcut("s")
+///     Button("Send") { send() }.keyboardShortcut(.return)
 ///
 /// A letter is its key whatever its case: Shift is a modifier, so `"S"` is
 /// the key `"s"`.

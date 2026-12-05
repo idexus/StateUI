@@ -19,7 +19,7 @@ private struct RewrittenPage: View {
         return VStack {
             TextField($words).onTextChanged { heard.values.append("field \($0)") }
             TextEditor($words).onTextChanged { heard.values.append("editor \($0)") }
-            Button("Rewrite").onClicked { words = "two" }
+            Button("Rewrite") { words = "two" }
         }
     }
 }
@@ -319,7 +319,7 @@ final class GTKTextInputViewTests: XCTestCase {
                 VStack {
                     TextEditor(words.projectedValue).growsWithText(true).width(200)
                     TextEditor(words.projectedValue).width(200)
-                    Button("More").onClicked { words.wrappedValue = "one\ntwo\nthree\nfour\nfive" }
+                    Button("More") { words.wrappedValue = "one\ntwo\nthree\nfour\nfive" }
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

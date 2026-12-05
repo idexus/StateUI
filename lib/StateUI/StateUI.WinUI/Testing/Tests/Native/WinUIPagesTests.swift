@@ -487,7 +487,7 @@ final class WinUIPagesTests: XCTestCase {
                 Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                         Text("Draft").pageTitle("Draft").id("draft").toolbar {
-                            Button("Undo").placement(at: .start).onClicked { undone.wrappedValue += 1 }
+                            Button("Undo") { undone.wrappedValue += 1 }.placement(at: .start)
                             ToolbarGroup {
                                 Button("Save")
                                 Button("Add")
@@ -777,7 +777,7 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    Button("Save").onClicked {}.menu(.split) { Button("Save a copy") }
+                    Button("Save") {}.menu(.split) { Button("Save a copy") }
                     Button("Sort").menu { Button("A to Z") }
                 }
             }

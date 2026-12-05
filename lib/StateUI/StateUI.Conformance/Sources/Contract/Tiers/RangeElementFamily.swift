@@ -30,7 +30,7 @@
                 s.start {
                     VStack {
                         Slider(level.projectedValue).minimum(0).maximum(top.wrappedValue).id("slider")
-                        Button("Narrow").onClicked { top.wrappedValue = 8 }.id("narrow")
+                        Button("Narrow") { top.wrappedValue = 8 }.id("narrow")
                     }
                 }
                 let slider = try s.element("slider")
@@ -49,7 +49,7 @@
                 s.start {
                     VStack {
                         Slider(level.projectedValue).minimum(0).maximum(top.wrappedValue).id("control")
-                        Button("Widen").onClicked { top.wrappedValue = 20 }.id("widen")
+                        Button("Widen") { top.wrappedValue = 20 }.id("widen")
                     }
                 }
                 let control = try s.element("control")
@@ -72,11 +72,11 @@
                     VStack {
                         Slider(level.projectedValue).minimum(range.wrappedValue.lowerBound)
                             .maximum(range.wrappedValue.upperBound).onValueChanged { heard.values.append($0) }.id("slider")
-                        Button("Up").onClicked {
+                        Button("Up") {
                             range.wrappedValue = 20...30
                             level.wrappedValue = 25
                         }.id("up")
-                        Button("Down").onClicked {
+                        Button("Down") {
                             range.wrappedValue = -30 ... -20
                             level.wrappedValue = -25
                         }.id("down")
@@ -107,7 +107,7 @@
                 s.start(clock: clock) {
                     VStack {
                         Slider(level.projectedValue).onValueChanged { heard.values.append($0) }.id("slider")
-                        Button("Full").onClicked { level.wrappedValue = 1 }.id("full")
+                        Button("Full") { level.wrappedValue = 1 }.id("full")
                     }
                 }
                 let slider = try s.element("slider")
@@ -130,7 +130,7 @@
                     VStack {
                         Slider(level.projectedValue).onValueChanged { heard.values.append($0) }.id("slider")
                         Slider(level.projectedValue).id("beside")
-                        Button("Full").onClicked(policy: .ignoreWhileRunning) {
+                        Button("Full", policy: .ignoreWhileRunning) {
                             // The channel is there while a thumb shows the state.
                             let run = try level.projectedValue.motionChannel?.move(
                                 to: 1, .eased(.milliseconds(300), curve: .linear))
@@ -174,7 +174,7 @@
                             // What the thumb shows, read by its key: where it stands, on its way too.
                             .samples(\.value) { read.values.append($0) }
                             .id("slider")
-                        Button("Full").onClicked {
+                        Button("Full") {
                             let run = try level.projectedValue.motionChannel?.move(
                                 to: 1, .eased(.milliseconds(300), curve: .linear))
                             sent.values.append(run != nil)
@@ -251,7 +251,7 @@
                         .width(100).height(60)
                         Slider(lens.projectedValue.zoom).minimum(0).maximum(4)
                             .onValueChanged { moves.values.append($0) }.id("thumb")
-                        Button("Near").onClicked { lens.wrappedValue.zoom = 4 }.id("near")
+                        Button("Near") { lens.wrappedValue.zoom = 4 }.id("near")
                     }
                 }
                 let thumb = try s.element("thumb")
@@ -361,7 +361,7 @@
                 s.start {
                     VStack {
                         Stepper(level.projectedValue).minimum(0).maximum(top.wrappedValue).step(1).id("control")
-                        Button("Widen").onClicked { top.wrappedValue = 20 }.id("widen")
+                        Button("Widen") { top.wrappedValue = 20 }.id("widen")
                     }
                 }
                 let control = try s.element("control")
@@ -385,11 +385,11 @@
                         Stepper(count.projectedValue).minimum(range.wrappedValue.lowerBound)
                             .maximum(range.wrappedValue.upperBound).step(1)
                             .onValueChanged { heard.values.append($0) }.id("stepper")
-                        Button("Up").onClicked {
+                        Button("Up") {
                             range.wrappedValue = 20...30
                             count.wrappedValue = 25
                         }.id("up")
-                        Button("Down").onClicked {
+                        Button("Down") {
                             range.wrappedValue = -30 ... -20
                             count.wrappedValue = -25
                         }.id("down")

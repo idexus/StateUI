@@ -81,15 +81,14 @@ private struct Pulling: View {
                 .onPulled { pulls in said = "pulled \(pulls)" }
                 .control(lamp)
 
-            Button("Flash")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        try await lamp.flash()
-                        said = "flashed"
-                    } catch {
-                        said = "thrown: \(error)"
-                    }
+            Button("Flash", policy: .ignoreWhileRunning) {
+                do {
+                    try await lamp.flash()
+                    said = "flashed"
+                } catch {
+                    said = "thrown: \(error)"
                 }
+            }
 
             Text(said)
         }

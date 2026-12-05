@@ -11,7 +11,7 @@ extension Control where Target: ViewProperties {
     ///     @State private var panel = Control<Rectangle>()
     ///
     ///     Rectangle().translationX($offset).control(panel)
-    ///     Button("Where is it?").onClicked(policy: .ignoreWhileRunning) {
+    ///     Button("Where is it?", policy: .ignoreWhileRunning) {
     ///         let sample = try await panel.presentationSample()
     ///         log("drawn at \(sample.presentationFrame.x), \(sample.translation.x) from its place")
     ///     }

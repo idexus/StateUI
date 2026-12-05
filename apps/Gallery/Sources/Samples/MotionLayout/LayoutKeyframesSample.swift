@@ -61,9 +61,9 @@ struct LayoutKeyframesSample: SampleContent, ExampleContent {
 
             // A WRITE TRAVELS: from the ring to the pile, the cards pass the grid.
             HStack {
-                Button("Ring").onClicked { arrangement = 0 }
-                Button("Grid").onClicked { arrangement = 1 }
-                Button("Pile").onClicked { arrangement = 2 }
+                Button("Ring") { arrangement = 0 }
+                Button("Grid") { arrangement = 1 }
+                Button("Pile") { arrangement = 2 }
             }
             .spacing(8)
             .horizontalAlignment(.center)

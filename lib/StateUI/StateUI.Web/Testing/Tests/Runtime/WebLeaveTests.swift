@@ -108,7 +108,7 @@ final class WebLeaveTests: XCTestCase {
     func testASplitButtonsArrowAndAnEmptyMenuLeaveNothing() throws {
         WebRuntime.shared?.finish()
         let before = (WebDOMView.liveCount, WebRelay.listenerCount)
-        let host = WebRuntime.running { Button("Save").onClicked {}.menu(.split) { Button("Save as") } }
+        let host = WebRuntime.running { Button("Save") {}.menu(.split) { Button("Save as") } }
         host.step()
         host.finish()
         XCTAssertEqual(WebDOMView.liveCount, before.0, "a split button's arrow outlived it")
@@ -246,9 +246,9 @@ final class WebLeaveTests: XCTestCase {
                 } destination: { _ in
                     Text("Bars").toolbar {
                         if item.wrappedValue {
-                            Button("Sort").menu { Button("A to Z").onClicked {} }
+                            Button("Sort").menu { Button("A to Z") {} }
                         }
-                        if opens == "More" { Button("Clear").onClicked {}.placement(at: .overflow) }
+                        if opens == "More" { Button("Clear") {}.placement(at: .overflow) }
                     }
                 }
             }
@@ -629,7 +629,7 @@ final class WebLeaveTests: XCTestCase {
                 ScrollView { Text("Rows") }
                 if beside.wrappedValue { Text("Beside") }
             }
-            .toolbar(.bottom) { Button(beside.wrappedValue ? "Save all" : "Save").onClicked {} }
+            .toolbar(.bottom) { Button(beside.wrappedValue ? "Save all" : "Save") {} }
         }
         func settle() async { for _ in 0..<6 { host.step(); await Task.yield() } }
         await settle()
@@ -672,22 +672,22 @@ private struct FullBarStack: View {
             Text("Bars")
                 .toolbar {
                     ToolbarGroup {
-                        Button("Save").onClicked {}.menu(.split) { Button("Save as").onClicked {} }
-                        Button("Add").onClicked {}
+                        Button("Save") {}.menu(.split) { Button("Save as") {} }
+                        Button("Add") {}
                     }
                     Button("Sort").menu {
-                        Button("A to Z").onClicked {}
-                        Button("Z to A").onClicked {}
+                        Button("A to Z") {}
+                        Button("Z to A") {}
                     }
                     ToolbarToggle("Favorite", isOn: false)
-                    Button("Clear").onClicked {}.placement(at: .overflow)
+                    Button("Clear") {}.placement(at: .overflow)
                 }
                 .toolbar(.bottom) {
                     Text("No recent files").placement(at: .start)
-                    Button("Save").onClicked {}
+                    Button("Save") {}
                 }
                 .menuBar {
-                    Menu("File") { Button("Save").onClicked {} }
+                    Menu("File") { Button("Save") {} }
                 }
         }
     }

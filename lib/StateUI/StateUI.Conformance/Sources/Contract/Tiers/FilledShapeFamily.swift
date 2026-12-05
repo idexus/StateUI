@@ -59,7 +59,7 @@
                 Specimens.page(element, ShapeFamily.figure(element) + [
                     Write(FilledShapeContract.fill, Material.color(blue.wrappedValue ? .blue : .red)),
                     Write(VisualElementContract.width, 40), Write(VisualElementContract.height, 40),
-                ], beside: [Button("Blue").onClicked { blue.wrappedValue = true }.id("change")])
+                ], beside: [Button("Blue") { blue.wrappedValue = true }.id("change")])
             }
             let shape = try s.specimen(element)
             let inside = Point(x: 20, y: 20)
@@ -85,7 +85,7 @@
                 Specimens.page(element, ShapeFamily.figure(element) + [
                     Write(FilledShapeContract.fill, value.wrappedValue),
                     Write(VisualElementContract.width, 40), Write(VisualElementContract.height, 40),
-                ], beside: [Button("Change").onClicked { value.wrappedValue = changed }.id("change")])
+                ], beside: [Button("Change") { value.wrappedValue = changed }.id("change")])
             }
             let shape = try s.specimen(element)
             @MainActor func shows(_ wanted: Material) throws -> Bool {

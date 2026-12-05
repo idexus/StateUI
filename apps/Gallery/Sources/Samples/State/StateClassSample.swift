@@ -79,20 +79,17 @@ struct StateClassSample: SampleContent, ExampleContent {
                 .horizontalTextAlignment(.center)
 
             HStack {
-                Button("Add")
-                    .onClicked { basket.items.append("Item \(basket.items.count + 1)") }
+                Button("Add") { basket.items.append("Item \(basket.items.count + 1)") }
 
-                Button("Remove")
+                Button("Remove") { basket.items.removeLast() }
                     .isEnabled(!basket.items.isEmpty)
-                    .onClicked { basket.items.removeLast() }
             }
             .spacing(12)
             .horizontalAlignment(.center)
 
             NoteRow(basket: $basket)
 
-            Button("Tap a plain property (\(basket.plainTaps))")
-                .onClicked { basket.plainTaps += 1 }
+            Button("Tap a plain property (\(basket.plainTaps))") { basket.plainTaps += 1 }
 
         }
         .spacing(14)

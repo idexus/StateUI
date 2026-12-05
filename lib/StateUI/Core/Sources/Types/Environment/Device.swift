@@ -62,7 +62,7 @@ extension Device {
     /// there; another element wearing the tier may differ.
     ///
     ///     if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
-    ///         Button("Open the list").onClicked { showing = true }
+    ///         Button("Open the list") { showing = true }
     ///     }
     public func honors<Owner: Tier, Value, Element: ElementContract>(
         _ member: ElementProperty<Owner, Value>, on element: Element.Type
@@ -79,7 +79,7 @@ extension Device {
 
     /// Whether the platform the application runs on performs `act` - its host realizes it.
     ///
-    ///     if device.honors(MapContract.moveToRegion) { Button("Old Town").onClicked { … } }
+    ///     if device.honors(MapContract.moveToRegion) { Button("Old Town") { … } }
     public func honors<Owner: Contract, Arguments, Answer>(_ act: ElementAct<Owner, Arguments, Answer>) -> Bool {
         HostRealizations.honors(act.token.key, of: act.owner)
     }

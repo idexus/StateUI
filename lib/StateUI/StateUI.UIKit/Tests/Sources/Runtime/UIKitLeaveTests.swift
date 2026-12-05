@@ -17,8 +17,7 @@ private struct NotePage: View {
             if shown {
                 Text("note")
             }
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
     }
 }

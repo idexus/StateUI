@@ -18,11 +18,11 @@ private struct MenuPage: View {
 
     var body: some View {
         VStack {
-            Button("Today").onClicked {
+            Button("Today") {
                 section = "today"
                 menu = false
             }
-            Button("Archive").onClicked {
+            Button("Archive") {
                 section = "archive"
                 menu = false
             }

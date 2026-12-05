@@ -24,9 +24,9 @@ struct EngineAnimationSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             HStack {
-                Button("Left").onClicked { offset = -120 }
-                Button("Center").onClicked { offset = 0 }
-                Button("Right").onClicked { offset = 120 }
+                Button("Left") { offset = -120 }
+                Button("Center") { offset = 0 }
+                Button("Right") { offset = 120 }
             }
             .spacing(8)
             .horizontalAlignment(.center)

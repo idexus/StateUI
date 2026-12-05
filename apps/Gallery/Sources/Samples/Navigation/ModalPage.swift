@@ -47,20 +47,17 @@ struct ModalPage: View {
             .spacing(6)
             .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
-            Button("Close")
+            Button("Close") { shown = false }
                 .horizontalAlignment(.center)
-                .onClicked { shown = false }
 
-            Button("Present another")
+            Button("Present another") { presentsAnother = true }
                 .horizontalAlignment(.center)
-                .onClicked { presentsAnother = true }
                 .sheet(isPresented: $presentsAnother) {
                     ModalPage(shown: $presentsAnother, depth: depth + 1)
                 }
 
-            Button("Present a stack")
+            Button("Present a stack") { presentsStack = true }
                 .horizontalAlignment(.center)
-                .onClicked { presentsStack = true }
                 .sheet(isPresented: $presentsStack) {
                     StackSheet(shown: $presentsStack)
                 }
@@ -87,8 +84,8 @@ struct StackSheet: View {
         NavigationStack($path) {
             VStack {
                 Toggle("Close button", isOn: $offersClose).kind(.switch)
-                Button("Push").onClicked { path.append(path.count + 1) }
-                Button("Close").onClicked { shown = false }
+                Button("Push") { path.append(path.count + 1) }
+                Button("Close") { shown = false }
             }
             .spacing(16)
             .padding(24)

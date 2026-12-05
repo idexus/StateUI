@@ -14,7 +14,7 @@ private struct SplitPage: View {
     let enabled: State<Bool>
 
     var body: some View {
-        Button("Save").onClicked {}.menu(.split) { Button("Save as").onClicked {} }.isEnabled(enabled.projectedValue)
+        Button("Save") {}.menu(.split) { Button("Save as") {} }.isEnabled(enabled.projectedValue)
     }
 }
 
@@ -443,7 +443,7 @@ final class AppKitButtonViewTests: XCTestCase {
         let heard = Received<String>()
         let host = AppKitRuntime.running {
             HStack {
-                Button("Save").onClicked { heard.values.append("save") }.menu {
+                Button("Save") { heard.values.append("save") }.menu {
                     Button("Save as")
                     Button("Save a copy")
                 }
@@ -481,7 +481,7 @@ final class AppKitButtonViewTests: XCTestCase {
             language: "pl-PL", timeZone: before.timeZone, uses24HourClock: true,
             firstDayOfWeek: before.firstDayOfWeek, isMetric: true, writingDirection: .leftToRight))
         let host = AppKitRuntime.running {
-            HStack { Button("Save").onClicked {}.menu { Button("Save as") } }
+            HStack { Button("Save") {}.menu { Button("Save as") } }
         }
         defer { host.finish() }
 
@@ -495,10 +495,10 @@ final class AppKitButtonViewTests: XCTestCase {
     func testASplitButtonsWordsStandInTheMiddleBeforeItsArrow() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button("Save").onClicked {}.menu { Button("Save as") }
+                Button("Save") {}.menu { Button("Save as") }
                     .background(Color(hex: 0x8E6BF0)).textColor(Color(hex: 0xFF0000)).shape(.capsule)
                     .padding(horizontal: 16, vertical: 8)
-                Button("Save").onClicked {}.menu { Button("Save as") }.textColor(Color(hex: 0xFF0000))
+                Button("Save") {}.menu { Button("Save as") }.textColor(Color(hex: 0xFF0000))
             }
         }
         defer { host.finish() }
@@ -532,7 +532,7 @@ final class AppKitButtonViewTests: XCTestCase {
         let heard = Received<String>()
         let host = AppKitRuntime.running {
             HStack {
-                Button("Open").onClicked { heard.values.append("open") }.menu(.longPress) { Button("Report.txt") }
+                Button("Open") { heard.values.append("open") }.menu(.longPress) { Button("Report.txt") }
             }
         }
         defer { host.finish() }

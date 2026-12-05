@@ -49,7 +49,7 @@ final class GTKButtonViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     if shown.wrappedValue {
-                        Button("Keep").onClicked {}.menu(.longPress) { Button("Keep a copy") }
+                        Button("Keep") {}.menu(.longPress) { Button("Keep a copy") }
                     }
                     Button("Share")
                 }
@@ -71,8 +71,8 @@ final class GTKButtonViewTests: XCTestCase {
             let driver = GTKDriver()
             let tree = driver.start(clock: nil, reducesMotion: false) {
                 Button("Share")
-                    .menu { Button("Mail").onClicked { heard.append("mail") }.id("mail") }
-                    .contextMenu { Button("Delete").onClicked { heard.append("delete") }.id("delete") }
+                    .menu { Button("Mail") { heard.append("mail") }.id("mail") }
+                    .contextMenu { Button("Delete") { heard.append("delete") }.id("delete") }
             }
             let root = try XCTUnwrap(tree.root)
 
@@ -144,7 +144,7 @@ final class GTKButtonViewTests: XCTestCase {
                     Button("Share").menu { Button("Mail") }
                         .background(Color(hex: 0x0000FF))
                         .padding(horizontal: 16, vertical: 11)
-                    Button("Save").onClicked {}.menu { Button("Save as") }
+                    Button("Save") {}.menu { Button("Save as") }
                         .background(Color(hex: 0x0000FF))
                         .padding(horizontal: 16, vertical: 11)
                 }
@@ -174,15 +174,15 @@ final class GTKButtonViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 HStack {
-                    Button("Go").onClicked {}
+                    Button("Go") {}
                     Button("Share").menu { Button("Mail") }
-                    Button("Save").onClicked {}.menu { Button("Save as") }
-                    Button("Go").onClicked {}.background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
+                    Button("Save") {}.menu { Button("Save as") }
+                    Button("Go") {}.background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
                     Button("Share").menu { Button("Mail") }
                         .background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
-                    Button("Save").onClicked {}.menu { Button("Save as") }
+                    Button("Save") {}.menu { Button("Save as") }
                         .background(Color(hex: 0x0000FF)).lineWidth(0).shape(.roundedRectangle(10))
                         .padding(horizontal: 16, vertical: 11)
                 }

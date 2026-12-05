@@ -274,9 +274,9 @@ struct Fader: View {
     var body: some View {
         VStack {
             Text("Native motion").opacity($fade)
-            Button("Fade").onClicked { try $fade.motionChannel?.move(to: 0.15, .eased(.milliseconds(400))) }
-            Button("Restore").onClicked { try $fade.motionChannel?.move(to: 1, .none) }
-            Button("Stop").onClicked { try $fade.motionChannel?.stop() }
+            Button("Fade") { try $fade.motionChannel?.move(to: 0.15, .eased(.milliseconds(400))) }
+            Button("Restore") { try $fade.motionChannel?.move(to: 1, .none) }
+            Button("Stop") { try $fade.motionChannel?.stop() }
         }
     }
 }
@@ -314,7 +314,7 @@ struct ResizingPanel: View {
                 .cornerRadius(expanded ? 28 : 8)
                 .motionLaw(.spring(response: .milliseconds(320)))
 
-            Button("Resize").onClicked { expanded.toggle() }
+            Button("Resize") { expanded.toggle() }
         }
     }
 }
@@ -379,7 +379,7 @@ struct FallingDot: View {
                     return .again
                 }
 
-            Button("Drop").onClicked { y = y == 0 ? 300 : 0 }
+            Button("Drop") { y = y == 0 ? 300 : 0 }
         }
     }
 }

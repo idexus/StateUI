@@ -55,9 +55,8 @@ struct CounterPage: View {
     @State private var clicks = 0
 
     var body: some View {
-        Button("Clicked \(clicks) time\(clicks == 1 ? "" : "s")")
+        Button("Clicked \(clicks) time\(clicks == 1 ? "" : "s")") { clicks += 1 }
             .accessibilityIdentifier("counter.add")
-            .onClicked { clicks += 1 }
     }
 }
 

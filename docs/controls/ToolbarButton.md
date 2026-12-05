@@ -9,14 +9,12 @@ An action in the page's native navigation or toolbar surface.
 
 Text("\(count) items")
     .toolbar {
-        Button("Add")
+        Button("Add") { count += 1 }
             .icon("add.png")
             .showsText(true)
-            .onClicked { count += 1 }
-        Button("Clear")
+        Button("Clear") { count = 0 }
             .placement(at: .overflow)
             .role(.destructive)
-            .onClicked { count = 0 }
     }
 ```
 

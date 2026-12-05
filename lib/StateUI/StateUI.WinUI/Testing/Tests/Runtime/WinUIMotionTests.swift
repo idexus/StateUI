@@ -22,7 +22,7 @@ private struct CutPage: View {
                 .clipsContent(true)
                 .horizontalAlignment(.start)
                 .translationX(moved ? 50 : 0)
-            Button("Move").onClicked { moved = true }
+            Button("Move") { moved = true }
         }
         .width(100)
         .horizontalAlignment(.start)
@@ -120,7 +120,7 @@ final class WinUIMotionTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     Slider(level.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Go", policy: .ignoreWhileRunning) {
                         let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(100), curve: .linear)).result()
                         arrived.wrappedValue = result == .reached(.animated)
                     }
@@ -151,7 +151,7 @@ final class WinUIMotionTests: XCTestCase {
             let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Slider(level.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Go", policy: .ignoreWhileRunning) {
                         let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
                         arrived.wrappedValue = result == .reached(.animated)
                     }
@@ -178,7 +178,7 @@ final class WinUIMotionTests: XCTestCase {
                     Text(arrived.wrappedValue ? "arrived" : "away")
                     Slider(level.projectedValue)
                     Slider(level.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Go", policy: .ignoreWhileRunning) {
                         let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
                         arrived.wrappedValue = result == .reached(.animated)
                     }
@@ -236,7 +236,7 @@ final class WinUIMotionTests: XCTestCase {
             let host = WinUIRuntime.running(clock: clock) {
                 VStack {
                     Text("moving").translationX(offset.projectedValue)
-                    Button("Go").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Go", policy: .ignoreWhileRunning) {
                         try await XCTUnwrap(offset.projectedValue.motionChannel).move(to: 100, .eased(.milliseconds(200), curve: .linear)).result()
                     }
                 }

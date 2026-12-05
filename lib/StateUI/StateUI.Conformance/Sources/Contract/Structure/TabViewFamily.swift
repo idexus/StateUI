@@ -56,7 +56,7 @@
                 let tab = State(wrappedValue: 0)
                 s.start {
                     TabView([0, 1]) { number in
-                        VStack { Button("Next").onClicked { tab.wrappedValue = 1 }.id("next\(number)") }
+                        VStack { Button("Next") { tab.wrappedValue = 1 }.id("next\(number)") }
                     }
                     .selection(tab.projectedValue)
                 }

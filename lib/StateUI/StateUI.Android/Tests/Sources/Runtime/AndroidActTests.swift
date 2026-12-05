@@ -39,7 +39,7 @@ final class AndroidActTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     TextField(State(wrappedValue: "").projectedValue).inputPurpose(.numeric)
-                    Button("Ask").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Ask", policy: .ignoreWhileRunning) {
                         _ = try await WindowSession().prompt("How many?", accept: "OK", cancel: "No", inputPurpose: .numeric)
                     }
                 }
@@ -67,7 +67,7 @@ final class AndroidActTests: XCTestCase {
         try onMainActor {
             let answers = Received<String>()
             let host = AndroidRuntime.running {
-                Button("Ask").onClicked(policy: .ignoreWhileRunning) {
+                Button("Ask", policy: .ignoreWhileRunning) {
                     answers.values.append(
                         try await WindowSession().prompt("Name", accept: "OK", cancel: "No", maximumLength: 3) ?? "nothing")
                 }
@@ -117,7 +117,7 @@ private struct FocusPage: View {
         let field = self.field
         return VStack {
             TextField("").control(field)
-            Button("Focus").onClicked(policy: .ignoreWhileRunning) { answers.values.append(try await field.focus()) }
+            Button("Focus", policy: .ignoreWhileRunning) { answers.values.append(try await field.focus()) }
         }
     }
 }

@@ -11,7 +11,7 @@
 ///         @Binding var counter: Int
 ///
 ///         var body: some View {
-///             Button("Reset").onClicked { counter = 0 }
+///             Button("Reset") { counter = 0 }
 ///         }
 ///     }
 ///

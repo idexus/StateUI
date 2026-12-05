@@ -87,14 +87,12 @@ struct SheetsPage: View {
         return VStack {
             Text("beneath")
             if states.presents.wrappedValue {
-                Button("Present")
-                    .onClicked { states.shows.wrappedValue = true }
+                Button("Present") { states.shows.wrappedValue = true }
                     .id("present")
                     .sheet(isPresented: states.shows.projectedValue) {
                         VStack {
                             Text("Outer").id("outer")
-                            Button("Another")
-                                .onClicked { states.inner.wrappedValue = true }
+                            Button("Another") { states.inner.wrappedValue = true }
                                 .id("presentInner")
                                 .sheet(isPresented: states.inner.projectedValue) {
                                     Text("Inner").id("inner")

@@ -21,7 +21,7 @@
                 s.start {
                     VStack {
                         DatePicker(due.projectedValue).onDateChanged { heard.values.append($0) }.id("picker")
-                        Button("New Year").onClicked { due.wrappedValue = CalendarDate(year: 2027, month: 1, day: 1) }
+                        Button("New Year") { due.wrappedValue = CalendarDate(year: 2027, month: 1, day: 1) }
                             .id("change")
                     }
                 }
@@ -46,9 +46,9 @@
                     VStack {
                         DatePicker(due.projectedValue).maximum(CalendarDate(year: 2026, month: 6, day: 30))
                             .id("picker")
-                        Button("No such day").onClicked { due.wrappedValue = CalendarDate(year: 2026, month: 2, day: 31) }
+                        Button("No such day") { due.wrappedValue = CalendarDate(year: 2026, month: 2, day: 31) }
                             .id("impossible")
-                        Button("Christmas").onClicked { due.wrappedValue = CalendarDate(year: 2026, month: 12, day: 24) }
+                        Button("Christmas") { due.wrappedValue = CalendarDate(year: 2026, month: 12, day: 24) }
                             .id("late")
                     }
                 }

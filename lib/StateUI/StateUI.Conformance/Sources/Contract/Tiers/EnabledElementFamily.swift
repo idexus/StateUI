@@ -42,10 +42,10 @@
                 s.start {
                     VStack {
                         VStack {
-                            Button("Press").onClicked { heard.values.append("pressed") }.id("press")
+                            Button("Press") { heard.values.append("pressed") }.id("press")
                         }
                         .isEnabled(enabled.projectedValue)
-                        Button("Turn").onClicked {
+                        Button("Turn") {
                             enabled.wrappedValue.toggle()
                             heard.values.append(enabled.wrappedValue ? "on" : "off")
                         }

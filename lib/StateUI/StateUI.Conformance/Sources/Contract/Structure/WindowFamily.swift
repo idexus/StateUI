@@ -200,7 +200,7 @@
             let value = State(wrappedValue: Material.blur(.thick))
             let changed = Material.blur(.ultraThin)
             s.start {
-                WindowSessionPage(beside: [Button("Change").onClicked { value.wrappedValue = changed }.id("change")],
+                WindowSessionPage(beside: [Button("Change") { value.wrappedValue = changed }.id("change")],
                                   key: "\(value.wrappedValue)") { window in window.background = value.wrappedValue }
             }
             let window = try s.element(ofType: WindowContract.nodeType)
@@ -226,7 +226,7 @@
                 // The change is pressed on the sheet: what stands beneath a sheet takes no press.
                 WindowSessionPage(beside: [
                     Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
-                        VStack { Button("Change").onClicked { value.wrappedValue = changed }.id("change") }
+                        VStack { Button("Change") { value.wrappedValue = changed }.id("change") }
                     },
                 ], key: "\(value.wrappedValue)") { window in window.background = value.wrappedValue }
             }
@@ -251,7 +251,7 @@
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let value = State(wrappedValue: first)
             s.start {
-                WindowSessionPage(beside: [Button("Change").onClicked { value.wrappedValue = second }.id("change")],
+                WindowSessionPage(beside: [Button("Change") { value.wrappedValue = second }.id("change")],
                                   key: "\(value.wrappedValue)") { window in write(window, value.wrappedValue) }
             }
             let window = try s.element(ofType: WindowContract.nodeType)
@@ -332,8 +332,8 @@ struct NotesPage: View {
     var body: some View {
         let application = self.application
         return VStack {
-            Button("Open").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(NotesApplication.note, value: 7) }.id("open")
-            Button("Another").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(NotesApplication.other) }.id("another")
+            Button("Open", policy: .ignoreWhileRunning) { try await application.openWindow(NotesApplication.note, value: 7) }.id("open")
+            Button("Another", policy: .ignoreWhileRunning) { try await application.openWindow(NotesApplication.other) }.id("another")
         }
     }
 }
@@ -377,7 +377,7 @@ struct TitledPage: View {
         let application = self.application
         return VStack {
             Text("Notes").id("titled")
-            Button("Open").onClicked(policy: .ignoreWhileRunning) {
+            Button("Open", policy: .ignoreWhileRunning) {
                 try await application.openWindow(TitledWindowsApplication.untitled)
             }.id("open")
         }

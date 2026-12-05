@@ -108,11 +108,11 @@ private struct BarAndPage: View {
     var body: some View {
         VStack {
             Text("counted \(counted)")
-            Button("Count").onClicked { counted += 1 }
-            Button("Say").onClicked { said += 1 }
+            Button("Count") { counted += 1 }
+            Button("Say") { said += 1 }
         }
         .pageTitle("Page")
-        .toolbar { Button("Said \(said)").onClicked {} }
+        .toolbar { Button("Said \(said)") {} }
     }
 }
 
@@ -130,7 +130,7 @@ private struct AskingPage: View {
     var body: some View {
         VStack {
             Text(said)
-            Button("Confirm").onClicked(policy: .ignoreWhileRunning) {
+            Button("Confirm", policy: .ignoreWhileRunning) {
                 let deleting = try await window.confirm("Delete draft?", message: "", accept: "Delete", cancel: "Keep")
                 said = deleting ? "deleted" : "kept"
             }

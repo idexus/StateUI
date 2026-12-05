@@ -36,15 +36,15 @@ struct TextRoleSample: SampleContent, ExampleContent {
             Text("Stepped through the ramp").textRole($role)
 
             HStack {
-                Button("Larger").onClicked { role = TextRole(rawValue: role.rawValue - 1) ?? .display }
-                Button("Smaller").onClicked { role = TextRole(rawValue: role.rawValue + 1) ?? .caption }
+                Button("Larger") { role = TextRole(rawValue: role.rawValue - 1) ?? .display }
+                Button("Smaller") { role = TextRole(rawValue: role.rawValue + 1) ?? .caption }
             }
             .spacing(8)
 
             // With digits of their own width, the words after the number move as it counts.
             HStack {
                 Text("\(seconds) s left").fontAttributes(monospaced ? .monospacedDigits : [])
-                Button("Count down").onClicked(policy: .cancelPrevious) {
+                Button("Count down", policy: .cancelPrevious) {
                     seconds = 20
                     while seconds > 0 {
                         try await Task.sleep(for: .milliseconds(300))

@@ -96,7 +96,7 @@ struct ProfileCard: View {
         VStack {
             TextField(profile.$name)
             Text("\(profile.visits) visit(s)")
-            Button("Visit").onClicked { profile.visits += 1 }
+            Button("Visit") { profile.visits += 1 }
         }
     }
 }
@@ -324,9 +324,8 @@ struct Toolbar: View {
 
     var body: some View {
         HStack {
-            Button("Save")
+            Button("Save", gate: document.saving) { await document.save() }
                 .isEnabled(!document.saving.isBusy)
-                .onClicked(gate: document.saving) { await document.save() }
             SearchField($query)
                 .onTextChanged(policy: .cancelPrevious) { text in
                     try await Task.sleep(for: .milliseconds(250))

@@ -15,7 +15,7 @@ private struct TintedPage: View {
     var body: some View {
         VStack {
             Toggle(true).kind(.checkbox).tint(blue ? Color(hex: 0x0000FF) : Color(hex: 0xFF0000))
-            Button("Blue").onClicked { blue = true }
+            Button("Blue") { blue = true }
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)

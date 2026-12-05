@@ -6,7 +6,7 @@
 ///
 ///     @Environment(\.application) private var application
 ///
-///     Button("Copy the link").onClicked(policy: .ignoreWhileRunning) {
+///     Button("Copy the link", policy: .ignoreWhileRunning) {
 ///         try await application.clipboard.write(link)
 ///     }
 @MainActor

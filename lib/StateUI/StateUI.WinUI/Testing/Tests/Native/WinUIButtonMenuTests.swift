@@ -15,7 +15,7 @@ private struct MenuButtonsPage: View {
         VStack {
             Button("Share").menu { Button("Mail") }
             Button("More").menu { Button("Mail") }.showsMenuArrow(false)
-            Button("Save").onClicked {}.menu(.longPress) { Button("Save as") }
+            Button("Save") {}.menu(.longPress) { Button("Save as") }
         }
     }
 }
@@ -24,10 +24,10 @@ private struct MenuButtonsPage: View {
 private struct MenuActionsPage: View {
     var body: some View {
         Text("Actions").pageTitle("Actions").toolbar {
-            Button("Save").onClicked {}.menu(.split) { Button("Save a copy") }
+            Button("Save") {}.menu(.split) { Button("Save a copy") }
             Button("Sort").menu { Button("A to Z") }
             Button("Share").menu { Button("Mail") }.showsMenuArrow(false)
-            Button("Keep").onClicked {}.menu(.longPress) { Button("Keep a copy") }
+            Button("Keep") {}.menu(.longPress) { Button("Keep a copy") }
         }
     }
 }

@@ -168,7 +168,7 @@ final class EngineEchoTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(VStack {
             Rectangle().translationX(place.projectedValue)
-            Button("go").onClicked { place.wrappedValue = 5 }
+            Button("go") { place.wrappedValue = 5 }
             Text("at").engine(sampling: place.projectedValue) { _, _ in
                 if let handler = clicked {
                     clicked = nil

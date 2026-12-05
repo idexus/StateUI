@@ -70,18 +70,18 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("living.springy")
 
             HStack {
-                Button("Add").onClicked {
+                Button("Add") {
                     rows.insert(next, at: 0)
                     next += 1
                 }
                 .accessibilityIdentifier("living.add")
 
-                Button("Remove").onClicked {
+                Button("Remove") {
                     if !rows.isEmpty { rows.removeLast() }
                 }
                 .accessibilityIdentifier("living.remove")
 
-                Button("Shuffle").onClicked { rows.shuffle() }
+                Button("Shuffle") { rows.shuffle() }
                     .accessibilityIdentifier("living.shuffle")
             }
             .spacing(8)
@@ -106,7 +106,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
             .columnSpacing(8)
             .height(52)
 
-            Button("Widen the other end").onClicked { wide.toggle() }
+            Button("Widen the other end") { wide.toggle() }
         }
         .spacing(10)
     }
@@ -173,7 +173,7 @@ private struct GrowingWords: ExampleContent {
         VStack {
             // The box travels to the width the new words take; they show as
             // it arrives, never broken on the way. Shorter words show at once.
-            Button(long ? "Show every detail" : "Details")
+            Button(long ? "Show every detail" : "Details") { long.toggle() }
                 .horizontalAlignment(.center)
 
             SwitchRow("Longer words", $long)

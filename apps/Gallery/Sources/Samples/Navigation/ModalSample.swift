@@ -19,10 +19,9 @@ struct ModalSample: SampleContent, ExampleContent {
         VStack {
             DebugInfoLabel()
 
-            Button("Present native modal")
+            Button("Present native modal") { nav.presentsPage = true }
                 .accessibilityIdentifier("modal.present")
                 .horizontalAlignment(.center)
-                .onClicked { nav.presentsPage = true }
 
             Text(nav.presentsPage ? "Presented" : "Nothing presented")
                 .fontSize(13)

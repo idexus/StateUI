@@ -132,8 +132,8 @@ struct RevisionActions: View {
     var body: some View {
         VStack {
             Stack(vertical ? .vertical : .horizontal) {
-                Button("Previous change")
-                Button("Next change")
+                Button("Previous change") {}
+                Button("Next change") {}
             }
             .spacing(8)
 
@@ -150,8 +150,8 @@ VStack {
     Text("Account")
 
     HStack {
-        Button("Cancel")
-        Button("Save")
+        Button("Cancel") {}
+        Button("Save") {}
     }
     .spacing(8)
 }
@@ -220,7 +220,7 @@ VStack {
     HStack {
         Text("Draft")
         Spacer()
-        Button("Send")
+        Button("Send") {}
     }
 
     Separator()
@@ -291,7 +291,7 @@ struct Rows: View {
             ForEach(rows) { row in
                 Text(row)
             }
-            Button("Add").onClicked { rows.insert("New", at: 0) }
+            Button("Add") { rows.insert("New", at: 0) }
                 .layoutBody(.none)
         }
         .layoutBodies(.onChange(response: .milliseconds(320), damping: 0.7))
@@ -380,7 +380,7 @@ struct Review: View {
             Text("Source").id("source")
             Text("Preview").id("preview")
         }
-        .toolbar { Button("Reset sizes").onClicked { split = SplitViewLayout() } }
+        .toolbar { Button("Reset sizes") { split = SplitViewLayout() } }
     }
 }
 ```
@@ -463,7 +463,7 @@ Grid {
     TextField($name)
         .gridColumn(1)
 
-    Button("Save")
+    Button("Save") {}
         .gridRow(1)
         .gridColumnSpan(2)
 }
@@ -710,8 +710,8 @@ struct Card: View {
                 .height(80)
                 .scale(lifted ? 1.2 : 1)
                 .control(card)
-            Button("Lift").onClicked { lifted.toggle() }
-            Button("Where is it?").onClicked(policy: .ignoreWhileRunning) {
+            Button("Lift") { lifted.toggle() }
+            Button("Where is it?", policy: .ignoreWhileRunning) {
                 let sample = try await card.presentationSample()
                 said = "drawn \(Int(sample.presentationFrame.width)) wide, at \(sample.scaleX) times its size"
             }
@@ -1037,7 +1037,7 @@ struct Carousel: View {
                     .reversed(true).range(0...Double(names.count - 1)).snaps(.every(1)))
             .height(200)
 
-            Button("Next").onClicked { turn = min(turn + 1, Double(names.count - 1)) }
+            Button("Next") { turn = min(turn + 1, Double(names.count - 1)) }
         }
         .motionLaw(.spring(response: .milliseconds(240)), for: $turn)
     }
@@ -1196,11 +1196,11 @@ struct Hand: View {
             .layoutBodies(.onChange(response: .milliseconds(300), damping: 0.8))
             .height(160)
 
-            Button("Add").onClicked {
+            Button("Add") {
                 added += 1
                 names.append("Bloom \(added)")
             }
-            Button("Fan").onClicked { fanned.toggle() }
+            Button("Fan") { fanned.toggle() }
         }
     }
 }
@@ -1470,7 +1470,7 @@ struct Planets: View {
                     .reversed(true).range(0...Double(names.count - 1)).snaps(.every(1)))
             .height(160)
 
-            Button("Nearer").onClicked { orbit.zoom = orbit.zoom == 1 ? 2 : 1 }
+            Button("Nearer") { orbit.zoom = orbit.zoom == 1 ? 2 : 1 }
         }
         .motionLaw(.spring(response: .milliseconds(240)), for: $orbit)
     }
@@ -1677,8 +1677,8 @@ struct Rearranged: View {
             .height(300)
 
             HStack {
-                Button("Row").onClicked { arrangement = 0 }
-                Button("Column").onClicked { arrangement = 1 }
+                Button("Row") { arrangement = 0 }
+                Button("Column") { arrangement = 1 }
             }
         }
         .motionLaw(.eased(.milliseconds(700), curve: .cubicInOut), for: $arrangement)

@@ -166,6 +166,9 @@ struct ControlDictionary {
     /// The `on…` spellings each event is heard through.
     let spellings: [String: Set<String>]
 
+    /// The events an element takes in its initializer, by the element and the event: the initializer's label.
+    let initializerEvents: [String: [String: String]]
+
     /// Each surface's native counterpart on each host.
     let mapping: [String: [String: String]]
 
@@ -184,6 +187,7 @@ struct ControlDictionary {
         tiers = LibraryContracts.tiers
         self.columns = try columns ?? Self.columns()
         spellings = try Self.handlerSpellings()
+        initializerEvents = try Self.initializerEvents()
         mapping = try Self.nativeMapping()
         layers = try Self.layers()
 
@@ -228,7 +232,9 @@ struct ControlDictionary {
             var lines = ["<table>", Self.head(["Member", "Kind", "Value", "Layer"] + Self.platforms)]
 
             for member in contract.members {
-                var cells = describe(member).map { "<td>\(Self.html($0))</td>" }
+                var described = describe(member)
+                if let label = initializerEvents[name]?[member.name] { described[0] = "`\(label):` (`\(member.name)`)" }
+                var cells = described.map { "<td>\(Self.html($0))</td>" }
                 var notes: [String: String] = [:]
 
                 for platform in Self.platforms {
@@ -783,6 +789,43 @@ struct ControlDictionary {
         }
 
         return spellings
+    }
+
+    /// The events an element takes in its initializer, read from its source as `handlerSpellings` reads the
+    /// modifiers: a public initializer whose closure parameter's label names it - `action:` - and whose body registers
+    /// the event, by the element its file is named for: `["Button": ["clicked": "action"]]`.
+    static func initializerEvents() throws -> [String: [String: String]] {
+        let kinds = memberKinds()
+        let declared = try NSRegularExpression(pattern: #"(?m)^\s*public init\(([^{]*)\{"#)
+        let label = try NSRegularExpression(pattern: #"(\w+): @escaping"#)
+        let boundary = try NSRegularExpression(pattern: #"(?m)^\s*(?:@\w+(?:\(\w+\))? )*(?:public )?(?:func|init)\b"#)
+        let member = try NSRegularExpression(pattern: #"\baddHandler\(\s*(\w+)\.(\w+)"#)
+        var events: [String: [String: String]] = [:]
+
+        for source in try SourceTree.allSources() where source.path.hasPrefix("Views/") {
+            let text = uncommented(source.text)
+            let nsText = text as NSString
+            let whole = NSRange(location: 0, length: nsText.length)
+            let starts = boundary.matches(in: text, range: whole).map { $0.range.location }
+            let element = String(SourceTree.name(of: source.path).dropLast(".swift".count))
+
+            for initializer in declared.matches(in: text, range: whole) {
+                let signature = nsText.substring(with: initializer.range(at: 1))
+                guard let given = label.firstMatch(in: signature, range: NSRange(location: 0, length: (signature as NSString).length))
+                else { continue }
+                let end = starts.first { $0 >= NSMaxRange(initializer.range) } ?? nsText.length
+                let body = NSRange(location: initializer.range.location, length: end - initializer.range.location)
+                for match in member.matches(in: text, range: body) {
+                    let contract = nsText.substring(with: match.range(at: 1))
+                    let name = nsText.substring(with: match.range(at: 2))
+                    if kinds[contract]?[name] == .event {
+                        events[element, default: [:]][name] = (signature as NSString).substring(with: given.range(at: 1))
+                    }
+                }
+            }
+        }
+
+        return events
     }
 
     /// Each surface's native counterpart on each host, from the platform

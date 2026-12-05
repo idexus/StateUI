@@ -20,7 +20,7 @@
                     VStack {
                         Text(TextFamily.long).lineBreak(wraps.wrappedValue ? .wordWrap : .noWrap).width(100)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("label")
-                        Button("Wrap").onClicked { wraps.wrappedValue = true }.id("change")
+                        Button("Wrap") { wraps.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -41,7 +41,7 @@
                     VStack {
                         Button(TextFamily.long).lineBreak(wraps.wrappedValue ? .wordWrap : .noWrap).width(100)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("caption")
-                        Button("Wrap").onClicked { wraps.wrappedValue = true }.id("change")
+                        Button("Wrap") { wraps.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

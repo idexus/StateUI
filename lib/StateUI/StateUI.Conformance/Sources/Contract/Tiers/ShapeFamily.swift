@@ -65,7 +65,7 @@
                     Write(ContentModeElementContract.contentMode, stretched.wrappedValue ? ContentMode.stretch : .fit),
                     Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
                     Write(ViewContract.horizontalAlignment, Alignment.start),
-                ], beside: [Button("Stretch").onClicked { stretched.wrappedValue = true }.id("change")])
+                ], beside: [Button("Stretch") { stretched.wrappedValue = true }.id("change")])
             }
             let shape = try s.specimen(element)
             let stroked = element == "Line" || element == "Polyline"
@@ -102,7 +102,7 @@
                     Write(ShapeContract.geometryTransform, moved.wrappedValue
                           ? (line ? ViewTransform.translate(0, 12) : .translate(24, 0)) : .identity),
                     Write(VisualElementContract.width, 40), Write(VisualElementContract.height, 40),
-                ], beside: [Button("Move").onClicked { moved.wrappedValue = true }.id("change")])
+                ], beside: [Button("Move") { moved.wrappedValue = true }.id("change")])
             }
             let shape = try s.specimen(element)
             let before = line ? Point(x: 20, y: 20) : Point(x: 8, y: 20)

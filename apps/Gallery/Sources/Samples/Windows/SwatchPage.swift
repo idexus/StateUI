@@ -34,11 +34,9 @@ struct SwatchPage: View {
                 .accessibilityIdentifier("swatch.step")
 
             HStack {
-                Button("Next")
-                    .onClicked { number += 1 }
+                Button("Next") { number += 1 }
 
-                Button("Done")
-                    .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
+                Button("Done", policy: .ignoreWhileRunning) { try await window.close() }
             }
             .spacing(10)
             .horizontalAlignment(.center)

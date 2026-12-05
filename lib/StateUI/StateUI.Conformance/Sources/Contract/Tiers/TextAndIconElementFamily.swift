@@ -37,7 +37,7 @@
             s.start {
                 standing(
                     element, showsText: words.wrappedValue,
-                    beside: [Button("Picture alone").onClicked { words.wrappedValue = false }.id("change")])
+                    beside: [Button("Picture alone") { words.wrappedValue = false }.id("change")])
             }
             try s.settle { try s.held(TextAndIconElementContract.showsText, on: s.element("save")) == true }
             s.expect(try s.held(TextAndIconElementContract.showsText, on: s.element("save")), true, "words beside it")

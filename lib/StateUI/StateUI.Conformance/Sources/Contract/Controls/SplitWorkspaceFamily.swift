@@ -219,7 +219,7 @@ extension SplitWorkspaceFamily {
                     .width(316).height(200)
                     // A button a step, so no run still waiting on its act keeps the next press out.
                     ForEach([("two", WorkspaceSpecimen.two), ("one", .one), ("again", .two)], id: \.0) { step in
-                        Button("Focus \(step.0)").onClicked(policy: .ignoreWhileRunning) { _ = try await handles[step.1]!.focus() }
+                        Button("Focus \(step.0)", policy: .ignoreWhileRunning) { _ = try await handles[step.1]!.focus() }
                             .id(step.0)
                     }
                 }

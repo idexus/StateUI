@@ -17,8 +17,7 @@ struct NotePage: View {
             if shown {
                 Text("note")
             }
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
     }
 }
@@ -57,7 +56,7 @@ final class WinUILeaveTests: XCTestCase {
                     if shown.wrappedValue {
                         ScrollView { VStack { Text("one"); Text("two") } }
                     }
-                    Button("Toggle").onClicked { shown.wrappedValue.toggle() }
+                    Button("Toggle") { shown.wrappedValue.toggle() }
                 }
             }
             let toggle = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -84,7 +83,7 @@ final class WinUILeaveTests: XCTestCase {
                     if shown.wrappedValue {
                         ItemsView(0..<1_000) { Text("Item \($0)") }.height(300)
                     }
-                    Button("Toggle").onClicked { shown.wrappedValue.toggle() }
+                    Button("Toggle") { shown.wrappedValue.toggle() }
                 }
             }
             let toggle = try XCTUnwrap(host.views(WinUIButtonView.self).first)
@@ -140,8 +139,8 @@ private struct LeavingOpeningPage: View {
     var body: some View {
         let application = self.application
         return VStack {
-            Button("Open").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("leave.tool")) }
-            Button("Close").onClicked(policy: .ignoreWhileRunning) { try await application.closeWindow(WindowKind("leave.tool")) }
+            Button("Open", policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("leave.tool")) }
+            Button("Close", policy: .ignoreWhileRunning) { try await application.closeWindow(WindowKind("leave.tool")) }
         }
     }
 }

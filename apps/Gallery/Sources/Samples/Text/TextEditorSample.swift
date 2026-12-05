@@ -56,10 +56,9 @@ struct TextEditorSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
                 .horizontalTextAlignment(.center)
 
-            Button("Clear")
+            Button("Clear") { draft = "" }
                 .horizontalAlignment(.center)
                 .isEnabled(!draft.isEmpty)
-                .onClicked { draft = "" }
         }
         .spacing(12)
     }

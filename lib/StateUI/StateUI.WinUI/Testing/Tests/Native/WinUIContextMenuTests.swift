@@ -25,7 +25,7 @@ private struct MenuStacksPage: View {
                 .height(40)
                 .onTapped {}
                 .contextMenu { entries.wrappedValue.map { Button($0).id($0) } }
-            Button("Empty").onClicked { entries.wrappedValue = [] }
+            Button("Empty") { entries.wrappedValue = [] }
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)

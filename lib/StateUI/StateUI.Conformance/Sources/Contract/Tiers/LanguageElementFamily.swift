@@ -25,7 +25,7 @@
             s.start {
                 VStack {
                     Text("Dzień dobry").id("words")
-                    Button("English").onClicked { localization.language = .english }.id("change")
+                    Button("English") { localization.language = .english }.id("change")
                 }
                 .environment(localization)
             }

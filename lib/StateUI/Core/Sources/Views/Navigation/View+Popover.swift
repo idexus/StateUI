@@ -8,8 +8,7 @@ extension View {
     ///
     ///     @State private var filtering = false
     ///
-    ///     Button("Filters")
-    ///         .onClicked { filtering = true }
+    ///     Button("Filters") { filtering = true }
     ///         .popover(isPresented: $filtering) { FiltersPanel() }
     ///
     /// The content sizes the popover, and stands with the view whether it shows or not: its state lasts from one
@@ -31,8 +30,7 @@ extension View {
     ///
     ///     @State private var explained: String?
     ///
-    ///     Button("Why?")
-    ///         .onClicked { explained = "Sync" }
+    ///     Button("Why?") { explained = "Sync" }
     ///         .popover(item: $explained) { topic in Text(topic) }
     ///
     /// - Parameters:

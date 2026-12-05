@@ -68,7 +68,7 @@ final class WebFrameReportTests: XCTestCase {
                         .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                 }
                 .width(wide.wrappedValue ? 160 : 80)
-                Button("Wider").onClicked { wide.wrappedValue = true }
+                Button("Wider") { wide.wrappedValue = true }
             }
             .horizontalAlignment(.start)
         }
@@ -102,7 +102,7 @@ final class WebFrameReportTests: XCTestCase {
                         .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                 }
                 .padding(wide.wrappedValue ? Insets(start: 20, top: 12, end: 0, bottom: 0) : Insets(start: 10, top: 6, end: 0, bottom: 0))
-                Button("Wider").onClicked { wide.wrappedValue = true }
+                Button("Wider") { wide.wrappedValue = true }
             }
             .horizontalAlignment(.start)
             .verticalAlignment(.start)

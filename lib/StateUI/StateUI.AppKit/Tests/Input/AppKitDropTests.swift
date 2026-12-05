@@ -24,8 +24,7 @@ private struct SwappedTarget: View {
             Text("target \(number)")
                 .onDropped { [number, landed] words in landed.drops.append("\(number): \(words)") }
                 .id(number)
-            Button("Swap")
-                .onClicked { number += 1 }
+            Button("Swap") { number += 1 }
         }
     }
 }

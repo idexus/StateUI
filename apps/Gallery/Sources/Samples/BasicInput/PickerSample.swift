@@ -41,8 +41,7 @@ struct PickerSample: SampleContent, ExampleContent {
 
             // Only where the platform opens a list at the program's asking.
             if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
-                Button("Open the list")
-                    .onClicked { showing = true }
+                Button("Open the list") { showing = true }
                     .horizontalAlignment(.center)
             }
 

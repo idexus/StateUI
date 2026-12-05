@@ -71,14 +71,14 @@ private struct Holder: View {
 private struct Tally: View {
     @State private var count = 0
 
-    var body: some View { Button("\(count)").onClicked { count += 1 } }
+    var body: some View { Button("\(count)") { count += 1 } }
 }
 
 /// A view counting with a state of its own, held in a property by the view below.
 private struct Counted: View {
     @State private var count = 0
 
-    var body: some View { Button("counted \(count)").onClicked { count += 1 } }
+    var body: some View { Button("counted \(count)") { count += 1 } }
 }
 
 /// A view holding another in a property and placing it once: the holder's walk meets the held view's box before

@@ -29,7 +29,7 @@
                         .width(100)
                         .height(40)
                         .id("surface")
-                    Button("Cool").onClicked { warm.wrappedValue = false }.id("change")
+                    Button("Cool") { warm.wrappedValue = false }.id("change")
                 }
                 .horizontalAlignment(.start)
             }

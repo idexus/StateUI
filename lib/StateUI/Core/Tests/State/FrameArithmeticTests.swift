@@ -49,7 +49,7 @@ final class FrameArithmeticTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(VStack {
             Rectangle().opacity(shade.projectedValue)
-            Button("go").onClicked {
+            Button("go") {
                 do { _ = try shade.projectedValue.motionChannel?.move(to: 1) } catch { refusals.append("\(error)") }
             }
             MotionLayout([0], parameters: phase.projectedValue) { _ in Rectangle() } placements: { _, _ in

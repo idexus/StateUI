@@ -18,8 +18,7 @@ private struct NotePage: View {
             if shown {
                 Text("note")
             }
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
     }
 }
@@ -34,8 +33,7 @@ private struct DropPage: View {
                 Text("target")
                     .onDropped { _ in }
             }
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
     }
 }

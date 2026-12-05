@@ -21,8 +21,8 @@ VStack {
 
     // HStack is short for Stack(.horizontal).
     HStack {
-        Button("Save").onClicked { savedName = name }
-        Button("Revert").onClicked { name = savedName }
+        Button("Save") { savedName = name }
+        Button("Revert") { name = savedName }
     }
     .spacing(8)
 }

@@ -200,7 +200,7 @@ final class SplitWorkspaceTests: XCTestCase {
         let renders = Renders()
         let patch = renders.render(ZStack {
             SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
-                .panelToolbar { group in Button("Save").id("save").onClicked { saved.append(group.id) } }
+                .panelToolbar { group in Button("Save") { saved.append(group.id) }.id("save") }
         }.node)
         let holder = try surface(in: patch)
         var tools: [ElementID] = []
@@ -713,7 +713,7 @@ private struct Tally: View {
     var body: some View {
         VStack {
             Text("Counted \(count)")
-            Button("Count").onClicked { count += 1 }
+            Button("Count") { count += 1 }
         }
     }
 }

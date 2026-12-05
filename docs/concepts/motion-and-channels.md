@@ -82,7 +82,7 @@ struct MovingPanel: View {
                 .cornerRadius(expanded ? 28 : 8)
                 .motionLaw(.spring(response: .milliseconds(280)))
 
-            Button("Resize").onClicked { expanded.toggle() }
+            Button("Resize") { expanded.toggle() }
         }
     }
 }
@@ -165,7 +165,7 @@ struct PanelExample: View {
             .width($look.width)
             .background($look.background)
 
-            Button("Expand").onClicked(policy: .cancelPrevious) {
+            Button("Expand", policy: .cancelPrevious) {
                 guard let width = $look.width.motionChannel, let color = $look.background.motionChannel else { return }
                 let wider = try width.move(to: 200, .eased(.milliseconds(260), curve: .backOut))
                 let warmer = try color.move(to: .orange, .eased(.milliseconds(500)))
@@ -175,7 +175,7 @@ struct PanelExample: View {
                 try $look.fontSize.motionChannel?.move(to: 28, .eased(.milliseconds(400)))
             }
 
-            Button("Restore").onClicked {
+            Button("Restore") {
                 try $look.width.motionChannel?.move(to: 120, .none)
                 try $look.background.motionChannel?.move(to: .cornflowerBlue)
                 try $look.fontSize.motionChannel?.move(to: 17, .none)
@@ -244,7 +244,7 @@ struct Fader: View {
                     words = "\(Int(fade.value * 100))%"
                     return .wait
                 }
-            Button("Fade").onClicked { fade = 0.2 }
+            Button("Fade") { fade = 0.2 }
         }
     }
 }
@@ -303,13 +303,12 @@ struct Drawer: View {
     @State private var offset = 0.0
 
     var body: some View {
-        Button("Open")
-            .onClicked {
-                try $offset.motionChannel?.move(to: 300, .eased(.milliseconds(2000)))
-                offset = 0   // on the binding's spring, not the two seconds
-            }
-            .translationY($offset)
-            .motionLaw(.spring(), for: $offset)
+        Button("Open") {
+            try $offset.motionChannel?.move(to: 300, .eased(.milliseconds(2000)))
+            offset = 0   // on the binding's spring, not the two seconds
+        }
+        .translationY($offset)
+        .motionLaw(.spring(), for: $offset)
     }
 }
 ```
@@ -350,7 +349,7 @@ struct SharedWidth: View {
             Slider($width).minimum(100).maximum(300)
             Rectangle().fill(.indigo).width($width).height(12)
 
-            Button("Wider").onClicked { width = 260 }
+            Button("Wider") { width = 260 }
             Toggle("Slowly", isOn: $slow)
         }
         .motionLaw(.eased(.milliseconds(slow ? 1200 : 300)), for: $width)
@@ -401,14 +400,14 @@ struct CommandedTogether: View {
             Slider($width).minimum(100).maximum(300)
             Rectangle().fill(.indigo).width($width).height(12)
 
-            Button("Out and back").onClicked(policy: .cancelPrevious) {
+            Button("Out and back", policy: .cancelPrevious) {
                 guard let channel = $width.motionChannel else { return }
                 let out = try channel.move(to: 260)
                 guard case .reached = try await out.result() else { return }
                 try channel.move(to: 140, .eased(.milliseconds(900)))
             }
-            Button("Stop").onClicked { try $width.motionChannel?.stop() }
-            Button("Wide").onClicked { width = 260 }
+            Button("Stop") { try $width.motionChannel?.stop() }
+            Button("Wide") { width = 260 }
         }
         .motionLaw(.eased(.milliseconds(300)), for: $width)
     }
@@ -590,7 +589,7 @@ struct Details: View {
 
     var body: some View {
         VStack {
-            Button("Details").onClicked { expanded.toggle() }
+            Button("Details") { expanded.toggle() }
 
             if expanded {
                 Text("More to read")
@@ -814,7 +813,7 @@ struct Notice: View {
             .motionLaw(.eased(.milliseconds(300)))
             .control(panel)
 
-            Button("Hide").onClicked(policy: .ignoreWhileRunning) {
+            Button("Hide", policy: .ignoreWhileRunning) {
                 let hiding = try panel.presentationChange { shown = false }
                 if try await hiding.settled() == .settled { said = "hidden" }
             }
@@ -878,7 +877,7 @@ struct Caption: View {
                     if shade != next { shade = next }
                     return .wait
                 }
-            Button("Turn").onClicked { turn = turn == 0 ? 1 : 0 }
+            Button("Turn") { turn = turn == 0 ? 1 : 0 }
         }
         .motionLaw(.spring(response: .milliseconds(380), damping: 0.86), for: $turn)
     }
@@ -926,7 +925,7 @@ struct Ball: View {
 
     var body: some View {
         VStack {
-            Button("Drop").onClicked { y = y == 0 ? 160 : 0 }
+            Button("Drop") { y = y == 0 ? 160 : 0 }
 
             Rectangle()
                 .fill(.cornflowerBlue)

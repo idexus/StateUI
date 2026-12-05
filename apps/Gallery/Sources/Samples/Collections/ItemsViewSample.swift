@@ -11,11 +11,9 @@ private struct LongList: ExampleContent {
             // Every row one place down, or one place up: the list moves each
             // row it shows, and the selection goes with its row.
             HStack {
-                Button("Rotate +1")
-                    .onClicked { numbers.insert(numbers.removeLast(), at: 0) }
+                Button("Rotate +1") { numbers.insert(numbers.removeLast(), at: 0) }
 
-                Button("Rotate −1")
-                    .onClicked { numbers.append(numbers.removeFirst()) }
+                Button("Rotate −1") { numbers.append(numbers.removeFirst()) }
             }
             .spacing(10)
             .horizontalAlignment(.center)

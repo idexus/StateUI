@@ -83,7 +83,7 @@ private struct VisitButton: View {
     @Environment var session: Session
 
     var body: some View {
-        Button("visits \(session.visits)").onClicked { session.visits += 1 }
+        Button("visits \(session.visits)") { session.visits += 1 }
     }
 }
 
@@ -92,7 +92,7 @@ private struct NameButton: View {
     @Environment var session: Session
 
     var body: some View {
-        Button(session.name).onClicked { session.visits += 1 }
+        Button(session.name) { session.visits += 1 }
     }
 }
 
@@ -121,7 +121,7 @@ private struct RenameButton: View {
     @Environment var session: Session
 
     var body: some View {
-        Button("rename").onClicked {
+        Button("rename") {
             let name: Binding<String> = session.$name
             name.wrappedValue = "typed"
         }

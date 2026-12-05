@@ -5,7 +5,7 @@ extension StyleTarget {
     /// What changes while this control is in a state - the same thing a style
     /// says, said about one control.
     ///
-    ///     Button("Save")
+    ///     Button("Save") { save() }
     ///         .controlState(.disabled) { $0.textColor(Palette.disabled) }
     ///
     /// A state written here is written over the state of the same name in the
@@ -28,7 +28,7 @@ extension StyleTarget {
     /// A state of this control's that changes nothing - declared so the
     /// control can be heard entering it.
     ///
-    ///     Button("Save")
+    ///     Button("Save") { save() }
     ///         .controlState(.normal)
     ///         .controlState(.pressed) { $0.opacity(0.6) }
     ///

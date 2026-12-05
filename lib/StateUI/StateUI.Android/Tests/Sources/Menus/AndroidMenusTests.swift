@@ -25,13 +25,13 @@ final class AndroidMenusTests: XCTestCase {
             let heard = Received<String>()
             let host = AndroidRuntime.running {
                 Text("Row").contextMenu {
-                    Button("Duplicate").onClicked { heard.values.append("duplicate") }
+                    Button("Duplicate") { heard.values.append("duplicate") }
                     Menu("Move") {
-                        Button("To the top").isEnabled(false).onClicked { heard.values.append("top") }
+                        Button("To the top") { heard.values.append("top") }.isEnabled(false)
                     }
                     Separator()
-                    Button("Remove").role(.destructive).onClicked { heard.values.append("remove") }
-                    Button("Erase").role(.destructive).isEnabled(false).onClicked { heard.values.append("erase") }
+                    Button("Remove") { heard.values.append("remove") }.role(.destructive)
+                    Button("Erase") { heard.values.append("erase") }.role(.destructive).isEnabled(false)
                 }
             }
             let label = try XCTUnwrap(host.views(AndroidTextView.self).first)

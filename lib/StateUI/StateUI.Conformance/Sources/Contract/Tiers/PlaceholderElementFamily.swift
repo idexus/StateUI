@@ -20,7 +20,7 @@
                     VStack {
                         Picker(["S", "M", "L"], selection: size.projectedValue)
                             .placeholder(named.wrappedValue ? "Size" : "Pick").id("picker")
-                        Button("Name").onClicked { named.wrappedValue = true }.id("change")
+                        Button("Name") { named.wrappedValue = true }.id("change")
                     }
                 }
                 let picker = try s.element("picker")

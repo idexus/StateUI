@@ -49,9 +49,9 @@ final class SplitLayoutPublicationTests: XCTestCase {
         }
         let renders = Renders()
         let controls = renders.render(HStack {
-            Button("Move to documents").id("reject").onClicked { move(to: .group(docs)) }
-            Button("Keep in place").id("keep").onClicked { move(to: .group(bottom, before: tab)) }
-            Button("Move to side").id("move").onClicked { move(to: .group(side)) }
+            Button("Move to documents") { move(to: .group(docs)) }.id("reject")
+            Button("Keep in place") { move(to: .group(bottom, before: tab)) }.id("keep")
+            Button("Move to side") { move(to: .group(side)) }.id("move")
         }.node)
         func click(_ id: String) throws {
             let callback = try XCTUnwrap(controls.child(id)?.events?[ClickElementContract.clicked.token])

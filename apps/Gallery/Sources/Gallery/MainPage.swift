@@ -101,10 +101,9 @@ struct MainPage: View {
             // The menu's own: over the sidebar, and at the detail's start
             // while the sidebar is hidden.
             if bar.showsSurprise {
-                Button("Surprise me")
+                Button("Surprise me") { nav.surprise(from: catalog, on: device) }
                     .icon(ImageSource(light: "nav_surprise.png", dark: "nav_surprise_dark.png"))
                     .placement(.sidebar)
-                    .onClicked { nav.surprise(from: catalog, on: device) }
             }
         }
         // listing: end

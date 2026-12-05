@@ -7,7 +7,7 @@ extension View {
     ///     @State private var editor = Control<TextField>()
     ///
     ///     TextField($draft).control(editor)
-    ///     Button("Edit").onClicked(policy: .ignoreWhileRunning) { try await editor.focus() }
+    ///     Button("Edit", policy: .ignoreWhileRunning) { try await editor.focus() }
     ///
     /// A handle is not a key: a view wearing only a handle is still matched by where it was written, so rows keep
     /// wanting `.id()`, and the two compose - `.id("row-7").control(row)`. On a composed view, write it directly

@@ -19,7 +19,7 @@ private struct SaidPage: View {
             } else {
                 VStack { Text("Title") }.id("group")
             }
-            Button("Quiet").onClicked { said = false }
+            Button("Quiet") { said = false }
         }
     }
 }

@@ -315,7 +315,7 @@ private struct LengtheningPage: View {
     var body: some View {
         VStack {
             Text(long ? "Text & typing" : "Text").background(.red).horizontalAlignment(.start)
-            Button("Longer").onClicked { long = true }
+            Button("Longer") { long = true }
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear))
         .width(300)

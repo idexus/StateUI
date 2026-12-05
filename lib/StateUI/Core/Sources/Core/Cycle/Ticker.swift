@@ -11,8 +11,7 @@
 ///     VStack {
 ///         Text("\((ticker.limit ?? 0) - ticker.ticks)")
 ///
-///         Button(ticker.isRunning ? "Stop" : "Start")
-///             .onClicked { ticker.isRunning ? ticker.stop() : ticker.start() }
+///         Button(ticker.isRunning ? "Stop" : "Start") { ticker.isRunning ? ticker.stop() : ticker.start() }
 ///     }
 ///
 /// A tick asks for a render, so a view reading `ticks` follows it with nothing

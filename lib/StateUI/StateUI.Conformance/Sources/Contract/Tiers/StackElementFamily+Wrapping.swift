@@ -33,7 +33,7 @@ extension StackElementFamily {
                         .spacing(10)
                         .lineSpacing(step.wrappedValue == 0 ? 6 : 16)
                         .width(150)
-                        Button("Next").onClicked { step.wrappedValue += 1 }.id("change")
+                        Button("Next") { step.wrappedValue += 1 }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -75,7 +75,7 @@ extension StackElementFamily {
                         .spacing(10)
                         .lineSpacing(6)
                         .width(150)
-                        Button("End").onClicked { alignment.wrappedValue = .end }.id("end")
+                        Button("End") { alignment.wrappedValue = .end }.id("end")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -123,10 +123,10 @@ extension StackElementFamily {
             s.start {
                 VStack {
                     column()
-                    Button("Reduce spacing").onClicked { gap.wrappedValue = 4 }.id("reduce")
-                    Button("Override").onClicked { overridesLines.wrappedValue = true }.id("override")
-                    Button("Widen lines").onClicked { lines.wrappedValue = 12 }.id("widen")
-                    Button("Inherit").onClicked { overridesLines.wrappedValue = false }.id("inherit")
+                    Button("Reduce spacing") { gap.wrappedValue = 4 }.id("reduce")
+                    Button("Override") { overridesLines.wrappedValue = true }.id("override")
+                    Button("Widen lines") { lines.wrappedValue = 12 }.id("widen")
+                    Button("Inherit") { overridesLines.wrappedValue = false }.id("inherit")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

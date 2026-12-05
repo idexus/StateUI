@@ -62,20 +62,20 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
             HStack {
                 // A CARD JOINS AT THE END: it fades in where the arithmetic
                 // puts it, and the others make room.
-                Button("Add").onClicked {
+                Button("Add") {
                     if let next { cards.append(next) }
                 }
 
                 // A CARD COMES IN AT THE FRONT: it fades in where the front
                 // card stood, and the others move aside - the parameters stay
                 // where they were, so the new card is the one at the front.
-                Button("Insert").onClicked {
+                Button("Insert") {
                     if let next { cards.insert(next, at: min(front, cards.count)) }
                 }
 
                 // THE FRONT CARD LEAVES: at once, the others closing up, and
                 // the card behind it comes to the front.
-                Button("Remove").onClicked { try remove(cards[front].name) }
+                Button("Remove") { try remove(cards[front].name) }
             }
             .spacing(8)
             .horizontalAlignment(.center)
@@ -83,7 +83,7 @@ struct ChangingDeckSample: SampleContent, ExampleContent {
 
             HStack {
                 // A NEW ORDER: each card slides from where it stood.
-                Button("Reverse").onClicked { cards.reverse() }
+                Button("Reverse") { cards.reverse() }
 
                 SwitchRow("Spread", $spread)
             }

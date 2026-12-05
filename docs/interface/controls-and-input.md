@@ -7,22 +7,24 @@ in [Platform contract](../platform-contract.md).
 
 ## API shape
 
-The value that gives a control its purpose belongs in its initializer:
+The value that gives a control its purpose belongs in its initializer, and so
+does what it cannot be without - a button's action, what choosing it does:
 
 ```swift
+@State var saved = false
+
 Text("Account")
-Button("Save")
+Button("Save") { saved = true }
 Image("avatar.png")
 ```
 
 Optional capabilities are modifiers:
 
 ```swift
-Button("Save")
+Button("Save") { }
     .isEnabled(true)
     .padding(horizontal: 18, vertical: 10)
     .shape(.roundedRectangle(8))
-    .onClicked { }
 ```
 
 This keeps one spelling for a property whether it is authored inline, driven
@@ -61,7 +63,7 @@ A plain value is described when the body builds:
 ```swift
 @State var enabled = true
 
-Button(enabled ? "Enabled" : "Disabled")
+Button(enabled ? "Enabled" : "Disabled") { enabled.toggle() }
     .isEnabled(enabled)
 ```
 
@@ -398,12 +400,11 @@ answer and not a failure:
 @Environment(\.window) var window
 @State var said = ""
 
-Button("Close keyboard")
-    .onClicked(policy: .ignoreWhileRunning) {
-        said = try await window.hideOnScreenKeyboard()
-            ? "Focus released"
-            : "Nothing was focused"
-    }
+Button("Close keyboard", policy: .ignoreWhileRunning) {
+    said = try await window.hideOnScreenKeyboard()
+        ? "Focus released"
+        : "Nothing was focused"
+}
 ```
 
 ## Choices and ranges
@@ -599,7 +600,7 @@ Image(.platform(.star))
     .width(24)
     .height(24)
 
-Button("Share")
+Button("Share") {}
     .icon(.platform(.share))
 
 Image(ImageSource(bytes: downloaded))
@@ -611,11 +612,11 @@ words and leaves them out of sight with `showsText(false)` - they still name it
 to a screen reader:
 
 ```swift
-Button("Delete")
+Button("Delete") {}
     .icon("trash.png")
     .showsText(false)
 
-Button("Surprise me")
+Button("Surprise me") {}
     .icon("nav_surprise.png")
     .iconSide(.start)
     .iconSpacing(8)
@@ -642,7 +643,7 @@ some, stands at its own size on others - so a row of tools wanting one size
 on every platform writes it:
 
 ```swift
-Button("Save")
+Button("Save") {}
     .icon(.platform(.download))
     .showsText(false)
     .iconSize(14)
@@ -661,8 +662,7 @@ VStack {
     PositionDots(count: 4, position: step)
         .currentDotColor(.cornflowerBlue)
 
-    Button("Next")
-        .onClicked { step = (step + 1) % 4 }
+    Button("Next") { step = (step + 1) % 4 }
 }
 ```
 
@@ -737,13 +737,10 @@ is a page behind and ahead arrives in a binding:
 
 Grid {
     HStack {
-        Button("Back")
+        Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
             .isEnabled(canGoBack)
-            .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
-        Button("Reload")
-            .onClicked(policy: .ignoreWhileRunning) { try await browser.reload() }
-        Button("Title?")
-            .onClicked(policy: .ignoreWhileRunning) { title = try await browser.evaluateJavaScript("document.title") }
+        Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
+        Button("Title?", policy: .ignoreWhileRunning) { title = try await browser.evaluateJavaScript("document.title") }
     }
     WebView("https://example.com")
         .canGoBack(into: $canGoBack)
@@ -837,10 +834,9 @@ handle, which slides the map there:
 ```swift
 @State var map = Control<Map>()
 
-Button("Kraków")
-    .onClicked(policy: .cancelPrevious) {
-        try await map.show(MapRegion(center: MapLocation(latitude: 50.06, longitude: 19.94), radiusMeters: 2000))
-    }
+Button("Kraków", policy: .cancelPrevious) {
+    try await map.show(MapRegion(center: MapLocation(latitude: 50.06, longitude: 19.94), radiusMeters: 2000))
+}
 ```
 
 `showsUserLocation(true)` draws the user's own position. The platform asks
@@ -884,8 +880,7 @@ struct ContactsPage: View {
             .gridRow(0)
 
             if let first = contacts.first {
-                Button("Back to the top")
-                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: first.name, alignment: .start) }
+                Button("Back to the top", policy: .cancelPrevious) { try await list.scroll(to: first.name, alignment: .start) }
                     .gridRow(1)
             }
         }

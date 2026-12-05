@@ -16,23 +16,20 @@ struct IdentitySample: SampleContent, ExampleContent {
     var body: some View {
         VStack {
             HStack {
-                Button("Add")
-                    .onClicked {
-                        items.append("Item \(nextItem)")
-                        nextItem += 1
-                    }
+                Button("Add") {
+                    items.append("Item \(nextItem)")
+                    nextItem += 1
+                }
 
-                Button("Insert at the top")
-                    .onClicked {
-                        items.insert("Item \(nextItem)", at: 0)
-                        nextItem += 1
-                    }
+                Button("Insert at the top") {
+                    items.insert("Item \(nextItem)", at: 0)
+                    nextItem += 1
+                }
 
-                Button("Rotate")
-                    .isEnabled(items.count > 1)
-                    .onClicked {
-                        items = Array(items.dropFirst()) + [items[0]]
-                    }
+                Button("Rotate") {
+                    items = Array(items.dropFirst()) + [items[0]]
+                }
+                .isEnabled(items.count > 1)
             }
             .spacing(10)
 
@@ -95,11 +92,10 @@ private struct IdentityRow: View {
                 .placeholder("type here")
                 .gridColumn(1)
 
-            Button("Remove")
-                .onClicked {
-                    items = items.filter { $0 != item }
-                }
-                .gridColumn(2)
+            Button("Remove") {
+                items = items.filter { $0 != item }
+            }
+            .gridColumn(2)
         }
         .columns(.fixed(90), .fill, .automatic)
         .columnSpacing(10)

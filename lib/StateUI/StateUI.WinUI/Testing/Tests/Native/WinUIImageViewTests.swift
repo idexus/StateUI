@@ -235,7 +235,7 @@ extension WinUIImageViewTests {
             let host = WinUIRuntime.running {
                 VStack {
                     Image(icon.wrappedValue ? .platform(.add) : ImageSource("test_dot.png")).accessibilityLabel("Add")
-                    Button("Flip").onClicked { icon.wrappedValue.toggle() }
+                    Button("Flip") { icon.wrappedValue.toggle() }
                 }
             }
             let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
@@ -265,8 +265,8 @@ extension WinUIImageViewTests {
                     Image(other.wrappedValue ? .platform(.share) : .platform(.add))
                         .contentMode(filled.wrappedValue ? .fill : .fit)
                         .accessibilityLabel("Add")
-                    Button("Other").onClicked { other.wrappedValue.toggle() }
-                    Button("Fill").onClicked { filled.wrappedValue.toggle() }
+                    Button("Other") { other.wrappedValue.toggle() }
+                    Button("Fill") { filled.wrappedValue.toggle() }
                 }
             }
             let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
@@ -298,8 +298,8 @@ extension WinUIImageViewTests {
                         .accessibilityIdentifier("add")
                         .accessibilityHeading(.h2)
                         .accessibilityPresence(.hidden)
-                    Button("Other").onClicked { other.wrappedValue.toggle() }
-                    Button("Fill").onClicked { filled.wrappedValue.toggle() }
+                    Button("Other") { other.wrappedValue.toggle() }
+                    Button("Fill") { filled.wrappedValue.toggle() }
                 }
             }
             let image = try XCTUnwrap(host.views(WinUIImageView.self).first)
@@ -355,7 +355,7 @@ private struct PicturesPage: View {
         let application = self.application
         return VStack {
             if opens {
-                Button("Open").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("pictures.again")) }
+                Button("Open", policy: .ignoreWhileRunning) { try await application.openWindow(WindowKind("pictures.again")) }
             }
             ForEach(0..<17) { index in
                 Image(index.isMultiple(of: 2) ? "test_wide.svg" : "test_halves.svg").width(177).height(248)

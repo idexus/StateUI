@@ -5,9 +5,8 @@
 The keys that choose an element from the keyboard while its window is in front: a button, a menu's or a toolbar's item.
 
 ```swift
-Button("Save")
+Button("Save") { print("saved") }
     .keyboardShortcut("s")
-    .onClicked { print("saved") }
 ```
 
 Worn by: [Button](../Button.md) · [MenuItem](../MenuItem.md) · [MenuToggle](../MenuToggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarToggle](../ToolbarToggle.md)

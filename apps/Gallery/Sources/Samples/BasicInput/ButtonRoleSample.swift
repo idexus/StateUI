@@ -28,22 +28,19 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
 
             HStack {
                 // Marked as an action that destroys something.
-                Button("Delete")
+                Button("Delete") { last = "Delete" }
                     .style(look)
                     .role(.destructive)
-                    .onClicked { last = "Delete" }
 
                 // Escape presses the way out.
-                Button("Cancel")
+                Button("Cancel") { last = "Cancel" }
                     .style(look)
                     .role(.cancel)
-                    .onClicked { last = "Cancel" }
 
                 // Return presses the main action; an ordinary button has no key.
-                Button("Save")
+                Button("Save") { last = "Save" }
                     .style(look)
                     .role(saveIsMain ? .primary : .normal)
-                    .onClicked { last = "Save" }
             }
             .spacing(12)
 

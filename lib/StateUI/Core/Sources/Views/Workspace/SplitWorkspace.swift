@@ -63,7 +63,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     /// What the panel of an empty group shows below its header, such as a button opening content its region accepts.
     ///
     ///     .emptyPanel { group in
-    ///         Button("Open README.md").onClicked { try layout.open(.readme, at: .group(group.id)) }
+    ///         Button("Open README.md") { try layout.open(.readme, at: .group(group.id)) }
     ///     }
     public func emptyPanel<Shown: Views>(@ViewBuilder _ content: @escaping @MainActor (SplitGroupContext<Item>) -> Shown) -> Self {
         var copy = self
@@ -75,7 +75,7 @@ public struct SplitWorkspace<Item: SplitItem, Content: Views>: View {
     /// selected tab, so the tools can follow the tab the panel shows.
     ///
     ///     .panelToolbar { group in
-    ///         if group.selected != nil { Button("Save").onClicked { save(group.selected) } }
+    ///         if group.selected != nil { Button("Save") { save(group.selected) } }
     ///     }
     ///
     /// A control's `.id` is its own within its group, so two panels can each have a "save".

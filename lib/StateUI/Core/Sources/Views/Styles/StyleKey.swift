@@ -9,7 +9,7 @@
 ///     }
 ///
 ///     Style<Button>(.danger).background(.firebrick)
-///     Button("Delete").style(.danger)
+///     Button("Delete") { delete() }.style(.danger)
 public struct StyleKey<Target: StyleTarget>: Hashable, Sendable {
     /// The name the style is kept under.
     public var name: String { key.name }
@@ -32,7 +32,7 @@ extension StyleKey {
     /// The platform's own look: a control asking for it wears no style of the application's sheet - neither the one
     /// every control of its type wears nor one filed under a name.
     ///
-    ///     Button("Delete").style(.platform).role(.destructive)
+    ///     Button("Delete") { delete() }.style(.platform).role(.destructive)
     public static var platform: Self { Self(key: platformStyle) }
 }
 

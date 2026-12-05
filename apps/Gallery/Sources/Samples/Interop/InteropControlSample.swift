@@ -44,11 +44,10 @@ struct InteropControlSample: SampleContent, ExampleContent {
                 .fontSize(17)
                 .horizontalTextAlignment(.center)
 
-            Button("Advance")
-                .onClicked {
-                    let all = TrafficSignal.allCases
-                    signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
-                }
+            Button("Advance") {
+                let all = TrafficSignal.allCases
+                signal = all[(all.firstIndex(of: signal)! + 1) % all.count]
+            }
         }
         .spacing(8)
     }

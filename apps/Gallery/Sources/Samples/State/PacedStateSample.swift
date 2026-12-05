@@ -93,15 +93,13 @@ struct PacedStateSample: SampleContent, ExampleContent {
                 .opacity($fade)
 
             HStack {
-                Button("Fade")
+                Button("Fade") { try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(2000))) }
                     .accessibilityIdentifier("paced.fade")
                     .accessibilityLabel("Fade the box out")
-                    .onClicked { try $fade.motionChannel?.move(to: 0.1, .eased(.milliseconds(2000))) }
 
-                Button("Back")
+                Button("Back") { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(2000))) }
                     .accessibilityIdentifier("paced.back")
                     .accessibilityLabel("Bring the box back")
-                    .onClicked { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(2000))) }
             }
             .spacing(12)
             .horizontalAlignment(.center)

@@ -34,7 +34,7 @@
                             .isEnabled(false)
                             .onClicked { heard.values.append(true) }
                             .id("link")
-                        Button("After").onClicked { heard.values.append(false) }.id("after")
+                        Button("After") { heard.values.append(false) }.id("after")
                     }
                 }
 
@@ -52,7 +52,7 @@
                 s.start {
                     VStack {
                         Link("Swift", address: address.projectedValue).id("link")
-                        Button("Blog").onClicked { address.wrappedValue = "https://www.swift.org/blog" }.id("change")
+                        Button("Blog") { address.wrappedValue = "https://www.swift.org/blog" }.id("change")
                     }
                 }
 

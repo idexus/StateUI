@@ -247,8 +247,8 @@ private struct TravelPage: View {
     var body: some View {
         VStack {
             Slider($level).id("slider")
-            Button("Up").onClicked { level = 1 }.id("up")
-            Button("Down").onClicked { level = 0.25 }.id("down")
+            Button("Up") { level = 1 }.id("up")
+            Button("Down") { level = 0.25 }.id("down")
         }
         .motionLaw(.eased(.milliseconds(200), curve: .linear), for: $level)
     }
@@ -269,7 +269,7 @@ private struct ReadTravelPage: View {
         VStack {
             VStack {
                 Slider($level).id("slider")
-                Button("Up").onClicked { level = 1 }.id("up")
+                Button("Up") { level = 1 }.id("up")
             }
             .samples(\.layoutFrame, into: $room)
             .id("read")

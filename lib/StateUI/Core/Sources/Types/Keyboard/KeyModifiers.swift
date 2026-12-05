@@ -6,7 +6,7 @@
 
 /// The keys held with a shortcut's key.
 ///
-///     Button("Save As").keyboardShortcut("s", modifiers: [.primary, .shift])
+///     Button("Save As") {}.keyboardShortcut("s", modifiers: [.primary, .shift])
 public struct KeyModifiers: OptionSet, Hashable, Sendable {
     /// The flag bits.
     public let rawValue: Int32

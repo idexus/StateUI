@@ -10,16 +10,14 @@ struct RebuildSample: SampleContent, ExampleContent {
     @State private var left = 0
     @State private var right = 0
 
-    // Reads nothing - the buttons write in handlers, the panels are handed
+    // Reads nothing - the buttons write in their actions, the panels are handed
     // bindings - so this body is built once.
     var body: some View {
         VStack {
             HStack {
-                Button("Change left")
-                    .onClicked { left += 1 }
+                Button("Change left") { left += 1 }
 
-                Button("Change right")
-                    .onClicked { right += 1 }
+                Button("Change right") { right += 1 }
             }
             .spacing(8)
             .horizontalAlignment(.center)

@@ -427,7 +427,7 @@ private struct ScrolledPage: View {
             }
             Button("pad").onPressed { model.presses += 1 }
                 .opacity(model.opacity).motionLaw(.none).control(model.pad).id("pad")
-            Button("ask").onClicked(policy: .ignoreWhileRunning) { _ = try await model.pad.presentationSample() }
+            Button("ask", policy: .ignoreWhileRunning) { _ = try await model.pad.presentationSample() }
                 .id("ask")
             // A view the scroll makes as it crosses a line.
             if model.scrolled.y > 25 {

@@ -73,8 +73,8 @@ every `Color(light:dark:)` resolves against.
 ```swift
 @Environment(\.application) private var application
 
-Button("Dark").onClicked { application.theme = .dark }
-Button("As the system").onClicked { application.theme = nil }
+Button("Dark") { application.theme = .dark }
+Button("As the system") { application.theme = nil }
 ```
 
 `info.accentColor` is the accent the user chose for the system - on a
@@ -228,8 +228,8 @@ struct NotesPage: View {
 
     var body: some View {
         VStack {
-            Button("New editor").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.editor) }
-            Button("About").onClicked(policy: .ignoreWhileRunning) { try await application.openWindow(.about) }
+            Button("New editor", policy: .ignoreWhileRunning) { try await application.openWindow(.editor) }
+            Button("About", policy: .ignoreWhileRunning) { try await application.openWindow(.about) }
         }
     }
 }
@@ -240,8 +240,8 @@ struct EditorPage: View {
 
     var body: some View {
         VStack {
-            Button("Close").onClicked(policy: .ignoreWhileRunning) { try await window.close() }
-            Button("Close every editor").onClicked(policy: .ignoreWhileRunning) { try await scene.close() }
+            Button("Close", policy: .ignoreWhileRunning) { try await window.close() }
+            Button("Close every editor", policy: .ignoreWhileRunning) { try await scene.close() }
         }
     }
 }
@@ -682,9 +682,8 @@ struct EditorPage: View {
     var body: some View {
         TextEditor($text)
             .toolbar {
-                Button("Save")
+                Button("Save") { save() }
                     .isEnabled(dirty)
-                    .onClicked { save() }
             }
             .pageTitle(dirty ? "Draft - Edited" : "Draft")
     }
@@ -744,8 +743,8 @@ struct NotesPage: View {
             SearchField($query)
         }
         .toolbar {
-            Button("New folder").placement(.sidebar, at: .start)
-            Button("Account")
+            Button("New folder") { folder = "Untitled" }.placement(.sidebar, at: .start)
+            Button("Account") {}
         }
     }
 }

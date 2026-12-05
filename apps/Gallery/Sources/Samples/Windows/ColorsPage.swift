@@ -23,9 +23,8 @@ struct ColorsPage: View {
             }
 
             // The window closes itself, through its own session.
-            Button("Done")
+            Button("Done", policy: .ignoreWhileRunning) { try await window.close() }
                 .horizontalAlignment(.end)
-                .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
         }
         .spacing(10)
         .padding(16)
@@ -44,10 +43,9 @@ struct ColorsPage: View {
     private func choice(_ accent: AccentChoice) -> Button {
         let style = self.style
         let worn = style.look(dark: application.info.theme == .dark).bars.color
-        return Button(worn == accent ? "✓  \(accent.name)" : accent.name)
+        return Button(worn == accent ? "✓  \(accent.name)" : accent.name) { style.wearColor(accent) }
             .textColor(accent.carriesThemesWords ? Palette.text : .white)
             .background(accent.color(system: application.info.accentColor, for: .bar))
             .shape(.roundedRectangle(8))
-            .onClicked { style.wearColor(accent) }
     }
 }

@@ -20,21 +20,19 @@ struct ComplaintsSample: SampleContent, ExampleContent {
     // listing: ComplaintsSample
     var body: some View {
         VStack {
-            Button("Write past the end of a list")
-                .horizontalAlignment(.center)
-                .onClicked {
-                    // A binding to the third element of a list of two: the write is dropped.
-                    let third = $pair[2]
-                    third.wrappedValue = 3
-                }
+            Button("Write past the end of a list") {
+                // A binding to the third element of a list of two: the write is dropped.
+                let third = $pair[2]
+                third.wrappedValue = 3
+            }
+            .horizontalAlignment(.center)
 
             // The second press supersedes the first, whose write is refused.
-            Button("Press twice, quickly")
-                .horizontalAlignment(.center)
-                .onClicked(policy: .cancelPrevious) {
-                    try? await Task.sleep(for: .seconds(1))
-                    presses += 1
-                }
+            Button("Press twice, quickly", policy: .cancelPrevious) {
+                try? await Task.sleep(for: .seconds(1))
+                presses += 1
+            }
+            .horizontalAlignment(.center)
 
             Text("\(presses) press(es) landed")
                 .horizontalAlignment(.center)

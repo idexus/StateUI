@@ -81,7 +81,7 @@
             let purpose = State(wrappedValue: InputPurpose.username)
             s.start {
                 Specimens.page(element, [Write(TextInputContract.inputPurpose, purpose.wrappedValue)], beside: [
-                    Button("Change").onClicked {
+                    Button("Change") {
                         purpose.wrappedValue = purpose.wrappedValue == .username ? .newPassword : .oneTimeCode
                     }.id("change"),
                 ])
@@ -128,7 +128,7 @@
                         Write(EnabledElementContract.isEnabled, false),
                         Write(TextInputContract.isReadOnly, readOnly.wrappedValue),
                     ])
-                    Button("Open").onClicked { readOnly.wrappedValue = false }.id("open")
+                    Button("Open") { readOnly.wrappedValue = false }.id("open")
                 }
             }
             let view = try s.element("field")
@@ -198,7 +198,7 @@
             s.start {
                 VStack {
                     field(element, words, [Hear(TextInputContract.textChanged) { heard.values.append($0) }])
-                    Button("Ada").onClicked { words.wrappedValue = "Ada" }.id("ada")
+                    Button("Ada") { words.wrappedValue = "Ada" }.id("ada")
                 }
             }
             let view = try s.element("field")

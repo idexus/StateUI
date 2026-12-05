@@ -1118,11 +1118,11 @@ final class AppKitPageTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
-                        Button("Sort").menu { Button("A to Z").onClicked {} }
-                        Button("Save").onClicked { heard.values.append("save") }
-                            .menu(.split) { Button("Save as").onClicked {} }
+                        Button("Sort").menu { Button("A to Z") {} }
+                        Button("Save") { heard.values.append("save") }
+                            .menu(.split) { Button("Save as") {} }
                         ToolbarToggle("Pin", isOn: State(wrappedValue: true).projectedValue)
-                        Button("Share").menu { Button("Mail").onClicked {} }.placement(at: .overflow)
+                        Button("Share").menu { Button("Mail") {} }.placement(at: .overflow)
                     }
             } destination: { _ in Text("Pushed") }
         }
@@ -1182,8 +1182,8 @@ final class AppKitPageTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
-                        Button("Copy").onClicked { heard.values.append("copy") }
-                            .menu(.longPress) { Button("Copy as").onClicked {} }
+                        Button("Copy") { heard.values.append("copy") }
+                            .menu(.longPress) { Button("Copy as") {} }
                     }
             } destination: { _ in Text("Pushed") }
         }

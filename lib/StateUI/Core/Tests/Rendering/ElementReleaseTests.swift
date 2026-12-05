@@ -154,7 +154,7 @@ final class ElementReleaseTests: XCTestCase {
         XCTAssertTrue(released { renders in
             let taps = State(0)
 
-            renders.render(stack([Button("x").onClicked { taps.wrappedValue += 1 }.node], id: "root"))
+            renders.render(stack([Button("x") { taps.wrappedValue += 1 }.node], id: "root"))
             return taps.storage
         })
     }
@@ -171,14 +171,14 @@ final class ElementReleaseTests: XCTestCase {
         do {
             let held = Carried()
             first = held
-            renders.render(stack([Button("x").onClicked { _ = held }.node], id: "root"))
+            renders.render(stack([Button("x") { _ = held }.node], id: "root"))
         }
         XCTAssertNotNil(first, "the handler table holds the closure the element stands with")
 
         // The same element, described again with a handler that captures
         // something else.
         let other = Carried()
-        renders.render(stack([Button("x").onClicked { _ = other }.node], id: "root"))
+        renders.render(stack([Button("x") { _ = other }.node], id: "root"))
 
         withExtendedLifetime(renders) {
             XCTAssertNil(first, "the handler table kept the closure the last render replaced")

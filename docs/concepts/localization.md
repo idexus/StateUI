@@ -201,8 +201,7 @@ struct FilesPage: View {
                     .accessibilityPresence(.hidden)
             }
 
-            Button(res.showReport)
-                .onClicked { showsReport.toggle() }
+            Button(res.showReport) { showsReport.toggle() }
 
             if showsReport {
                 ReportPage(files: files)
@@ -331,11 +330,11 @@ struct ReportPage: View {
         VStack {
             Text(res.reportLanguage)
             HStack {
-                Button("English").onClicked {
+                Button("English") {
                     report.language = .english
                     report.formatLocale = "en-US"
                 }
-                Button("Polski").onClicked {
+                Button("Polski") {
                     report.language = .polish
                     report.formatLocale = "pl-PL"
                 }

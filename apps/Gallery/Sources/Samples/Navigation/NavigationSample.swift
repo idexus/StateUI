@@ -22,9 +22,8 @@ struct NavigationSample: SampleContent, ExampleContent {
         VStack {
             DebugInfoLabel()
 
-            Button("Push a page")
+            Button("Push a page") { nav.push(.level(1)) }
                 .horizontalAlignment(.center)
-                .onClicked { nav.push(.level(1)) }
 
             // No act, no await, no question asked of the host: the answer is
             // the state this page is reading.
@@ -34,20 +33,18 @@ struct NavigationSample: SampleContent, ExampleContent {
                 .textColor(Palette.accent)
                 .horizontalTextAlignment(.center)
 
-            Button("Go home, and count the visit")
-                .horizontalAlignment(.center)
-                .onClicked {
-                    nav.home()
-                    arrivals += 1
-                }
+            Button("Go home, and count the visit") {
+                nav.home()
+                arrivals += 1
+            }
+            .horizontalAlignment(.center)
 
             Text("Arrived home \(arrivals) time(s)")
                 .fontSize(13)
                 .horizontalTextAlignment(.center)
 
-            Button("Empty the stack")
+            Button("Empty the stack") { nav.path = [] }
                 .horizontalAlignment(.center)
-                .onClicked { nav.path = [] }
         }
         .spacing(12)
     }

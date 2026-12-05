@@ -7,8 +7,7 @@ What a control the user chooses reports: a button, a link, a menu's entry, a too
 ```swift
 @State var saved = false
 
-Button(saved ? "Saved" : "Save")
-    .onClicked { saved = true }
+Button(saved ? "Saved" : "Save") { saved = true }
 ```
 
 Worn by: [Button](../Button.md) · [Link](../Link.md) · [MenuItem](../MenuItem.md) · [ToolbarButton](../ToolbarButton.md)

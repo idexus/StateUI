@@ -28,7 +28,7 @@ private struct FramesPage: View {
             GeometryReader { frame in Text("reader \(Int(frame.width))") }
                 .width(90)
                 .height(20)
-            Button("Widen").onClicked { wide = true }
+            Button("Widen") { wide = true }
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)

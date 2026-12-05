@@ -27,21 +27,19 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                         .padding(horizontal: 14, vertical: 10)
                         .background(Palette.raised)
                         .contextMenu {
-                            Button("Duplicate")
-                                .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                                .onClicked {
-                                    items.insert(item + " copy", at: index + 1)
-                                    chosen = "duplicated \(item)"
-                                }
+                            Button("Duplicate") {
+                                items.insert(item + " copy", at: index + 1)
+                                chosen = "duplicated \(item)"
+                            }
+                            .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
 
                             Menu("Move", icon: .platform(.up)) {
-                                Button("To the top")
-                                    .isEnabled(index > 0)
-                                    .onClicked {
-                                        items.remove(at: index)
-                                        items.insert(item, at: 0)
-                                        chosen = "moved \(item) to the top"
-                                    }
+                                Button("To the top") {
+                                    items.remove(at: index)
+                                    items.insert(item, at: 0)
+                                    chosen = "moved \(item) to the top"
+                                }
+                                .isEnabled(index > 0)
                             }
 
                             // A setting: its check follows the state, and
@@ -50,13 +48,12 @@ struct ContextMenuSample: SampleContent, ExampleContent {
 
                             Separator()
 
-                            Button("Remove")
-                                .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
-                                .role(.destructive)
-                                .onClicked {
-                                    items.remove(at: index)
-                                    chosen = "removed \(item)"
-                                }
+                            Button("Remove") {
+                                items.remove(at: index)
+                                chosen = "removed \(item)"
+                            }
+                            .icon(ImageSource(light: "menu_remove.png", dark: "menu_remove_dark.png"))
+                            .role(.destructive)
                         }
                 }
             }
@@ -66,13 +63,12 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                 .fontSize(13)
                 .textColor(Palette.accent)
 
-            Button("Start again")
-                .horizontalAlignment(.start)
-                .onClicked {
-                    items = ["Alpha", "Beta", "Gamma"]
-                    chosen = "nothing yet"
-                    large = false
-                }
+            Button("Start again") {
+                items = ["Alpha", "Beta", "Gamma"]
+                chosen = "nothing yet"
+                large = false
+            }
+            .horizontalAlignment(.start)
         }
         .spacing(12)
     }

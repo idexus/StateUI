@@ -18,7 +18,7 @@
                 s.start {
                     VStack {
                         Text("count \(count.wrappedValue)").id("label")
-                        Button("Add").onClicked {
+                        Button("Add") {
                             count.wrappedValue += 1
                             heard.values.append(count.wrappedValue)
                         }.id("button")

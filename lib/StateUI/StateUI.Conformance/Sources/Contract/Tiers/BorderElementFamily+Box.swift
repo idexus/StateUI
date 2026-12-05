@@ -65,7 +65,7 @@ extension BorderElementFamily {
             s.start {
                 VStack {
                     Specimens.view(element, room + outline(width: wide.wrappedValue ? 8 : 2))
-                    Button("Widen").onClicked { wide.wrappedValue = true }.id("change")
+                    Button("Widen") { wide.wrappedValue = true }.id("change")
                 }
             }
             let layout = try s.specimen(element)
@@ -94,7 +94,7 @@ extension BorderElementFamily {
                         Write(ViewContract.horizontalAlignment, Alignment.start),
                         Write(BorderElementContract.shape, round.wrappedValue ? BoxShape.ellipse : .rectangle),
                     ])
-                    Button("Round").onClicked { round.wrappedValue = true }.id("change")
+                    Button("Round") { round.wrappedValue = true }.id("change")
                 }
             }
             let layout = try s.specimen(element)
@@ -127,7 +127,7 @@ extension BorderElementFamily {
                         Write(ViewContract.horizontalAlignment, Alignment.start),
                         Write(BorderElementContract.shape, BoxShape.capsule),
                     ])
-                    Button("Grow").onClicked { tall.wrappedValue = true }.id("change")
+                    Button("Grow") { tall.wrappedValue = true }.id("change")
                 }
             }
             let layout = try s.specimen(element)

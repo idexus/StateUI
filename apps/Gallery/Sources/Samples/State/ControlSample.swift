@@ -29,16 +29,13 @@ private struct SharedTextRows: ExampleContent {
             }
 
             HStack {
-                Button("Add a row")
+                Button("Add a row") { rows.append((rows.max() ?? 0) + 1) }
                     .accessibilityIdentifier("control.add")
-                    .onClicked { rows.append((rows.max() ?? 0) + 1) }
-                Button("Reverse")
+                Button("Reverse") { rows.reverse() }
                     .accessibilityIdentifier("control.reverse")
-                    .onClicked { rows.reverse() }
-                Button("Remove the last")
+                Button("Remove the last") { rows.removeLast() }
                     .accessibilityIdentifier("control.remove")
                     .isEnabled(rows.count > 1)
-                    .onClicked { rows.removeLast() }
             }
             .spacing(10)
             .wraps(true)
@@ -79,12 +76,11 @@ private struct SharedTextRow: View {
                 .control(editor)
 
             // The handle is the row's own, so the keyboard goes to this row's field.
-            Button("Edit \(row)")
-                .accessibilityIdentifier("control.edit.\(row)")
-                .gridColumn(1)
-                .onClicked(policy: .ignoreWhileRunning) {
-                    says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
-                }
+            Button("Edit \(row)", policy: .ignoreWhileRunning) {
+                says = try await editor.focus() ? "Row \(row) has the keyboard." : "Row \(row) declined it."
+            }
+            .accessibilityIdentifier("control.edit.\(row)")
+            .gridColumn(1)
         }
         .columns(.fill, .automatic)
         .columnSpacing(10)
@@ -110,23 +106,19 @@ private struct RowsHandedTheirHandles: ExampleContent {
             }
 
             HStack {
-                Button("Add a row")
+                Button("Add a row") { rows.append(HandedRow.Kept((rows.map(\.number).max() ?? 0) + 1)) }
                     .accessibilityIdentifier("control.handed.add")
-                    .onClicked { rows.append(HandedRow.Kept((rows.map(\.number).max() ?? 0) + 1)) }
-                Button("Reverse")
+                Button("Reverse") { rows.reverse() }
                     .accessibilityIdentifier("control.handed.reverse")
-                    .onClicked { rows.reverse() }
-                Button("Remove the last")
+                Button("Remove the last") { rows.removeLast() }
                     .accessibilityIdentifier("control.handed.remove")
                     .isEnabled(rows.count > 1)
-                    .onClicked { rows.removeLast() }
             }
             .spacing(10)
             .wraps(true)
 
-            Button("Edit the chosen row")
+            Button("Edit the chosen row", policy: .ignoreWhileRunning) { await edit() }
                 .accessibilityIdentifier("control.handed.edit")
-                .onClicked(policy: .ignoreWhileRunning) { await edit() }
 
             Text(says)
                 .accessibilityIdentifier("control.handed.says")
@@ -137,9 +129,8 @@ private struct RowsHandedTheirHandles: ExampleContent {
         .spacing(12)
         .toolbar {
             // The bar is the page's, and so are the handles: its button reaches the chosen row's field.
-            Button("Edit")
+            Button("Edit", policy: .ignoreWhileRunning) { await edit() }
                 .accessibilityIdentifier("control.handed.bar")
-                .onClicked(policy: .ignoreWhileRunning) { await edit() }
         }
     }
 
@@ -189,10 +180,9 @@ private struct HandedRow: View {
                 .id("editor")
                 .control(row.editor)
 
-            Button(chosen == row.number ? "Chosen" : "Choose \(row.number)")
+            Button(chosen == row.number ? "Chosen" : "Choose \(row.number)") { chosen = row.number }
                 .accessibilityIdentifier("control.handed.choose.\(row.number)")
                 .gridColumn(1)
-                .onClicked { chosen = row.number }
         }
         .columns(.fill, .automatic)
         .columnSpacing(10)
@@ -234,15 +224,14 @@ private struct OneHandleTwoFields: ExampleContent {
             }
 
             // On one field the call is performed; on none or on both it throws before anything is sent.
-            Button("Focus")
-                .accessibilityIdentifier("control.focus")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        says = try await editor.focus() ? "Focused." : "Declined."
-                    } catch {
-                        says = "\(error)"
-                    }
+            Button("Focus", policy: .ignoreWhileRunning) {
+                do {
+                    says = try await editor.focus() ? "Focused." : "Declined."
+                } catch {
+                    says = "\(error)"
                 }
+            }
+            .accessibilityIdentifier("control.focus")
 
             Text(says)
                 .accessibilityIdentifier("control.fields.says")
@@ -283,15 +272,14 @@ private struct FormKeepingItsHandle: ExampleContent {
             }
 
             // The model calls through the handle it keeps; the view only pins it.
-            Button("Begin editing")
-                .accessibilityIdentifier("control.form.begin")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
-                    } catch {
-                        says = "\(error)"
-                    }
+            Button("Begin editing", policy: .ignoreWhileRunning) {
+                do {
+                    says = try await form.beginEditing() ? "The form's field has the keyboard." : "Declined."
+                } catch {
+                    says = "\(error)"
                 }
+            }
+            .accessibilityIdentifier("control.form.begin")
 
             Text(says)
                 .accessibilityIdentifier("control.form.says")

@@ -7,10 +7,9 @@ A page the platform presents over the window in its native sheet while a state s
 ```swift
 @State var editing = false
 
-Button("Edit")
-    .onClicked { editing = true }
+Button("Edit") { editing = true }
     .sheet(isPresented: $editing) {
-        Button("Done").onClicked { editing = false }
+        Button("Done") { editing = false }
     }
 ```
 

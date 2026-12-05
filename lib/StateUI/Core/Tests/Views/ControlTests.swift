@@ -143,7 +143,7 @@ final class ControlTests: XCTestCase {
                     .style(StyleKey<Button>("panelMenu"))),
 
             ControlCase("Button", source: "Button.swift",
-                Button("Increment")
+                Button("Increment") {}
                     .stroke(.gray)
                     .lineWidth(1)
                     .shape(.roundedRectangle(8))
@@ -153,23 +153,20 @@ final class ControlTests: XCTestCase {
                     .iconSpacing(8)
                     .keyboardShortcut("i", modifiers: [.primary, .shift])
                     .role(.primary)
-                    .onClicked {}
                     .onPressed {}
                     .onReleased {}),
 
             ControlCase("MenuButton", source: "Button.swift",
-                Button("Save")
-                    .onClicked {}
+                Button("Save") {}
                     .menu(.longPress) { Button("Save as") }
                     .showsMenuArrow(false)),
 
             ControlCase("IconButton", source: "Button.swift",
-                Button("List")
+                Button("List") {}
                     .icon("tab_list.png")
                     .showsText(false)
                     .contentMode(.fit)
-                    .iconSize(14)
-                    .onClicked {}),
+                    .iconSize(14)),
 
             ControlCase("TextField", source: "TextField.swift",
                 TextField("Ada")
@@ -1308,7 +1305,7 @@ final class ControlTests: XCTestCase {
         XCTAssertEqual(stateAsTheHandlerRan, [true])
     }
 
-    /// A second handler for the same event runs beside the first - on a Button
+    /// A second handler for the same event runs beside the first - on a Link
     /// too, where the replacing primitive would run only the last one
     /// written.
     func testASecondHandlerRunsBesideTheFirst() {
@@ -1316,7 +1313,7 @@ final class ControlTests: XCTestCase {
 
         let renders = Renders()
         let patch = renders.render(
-            Button("Save")
+            Link("Terms", address: "https://www.swift.org/legal")
                 .onClicked { seen.append("first") }
                 .onClicked { seen.append("second") }
                 .node)
@@ -1337,7 +1334,7 @@ final class ControlTests: XCTestCase {
 
         let renders = Renders()
         let bar = renders.render(
-            Button("Save")
+            ToolbarButton("Save")
                 .onClicked { seen.append("first") }
                 .onClicked { seen.append("second") }
                 .node)

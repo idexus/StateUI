@@ -24,15 +24,14 @@ private struct SheetAndQuestion: View {
     @State private var second = false
 
     var body: some View {
-        Button("Ask")
-            .onClicked(policy: .ignoreWhileRunning) {
-                first = true
-                _ = try await window.confirm("Sure?", message: "Both come", accept: "Yes", cancel: "No")
-                second = true
-            }
-            .sheet(isPresented: $first) {
-                Text("On sheet 1").sheet(isPresented: $second) { Text("On sheet 2") }
-            }
+        Button("Ask", policy: .ignoreWhileRunning) {
+            first = true
+            _ = try await window.confirm("Sure?", message: "Both come", accept: "Yes", cancel: "No")
+            second = true
+        }
+        .sheet(isPresented: $first) {
+            Text("On sheet 1").sheet(isPresented: $second) { Text("On sheet 2") }
+        }
     }
 }
 
@@ -41,11 +40,10 @@ private struct ShareThenAsk: View {
     @Environment(\.window) private var window
 
     var body: some View {
-        Button("Share")
-            .onClicked(policy: .ignoreWhileRunning) {
-                _ = try await window.share(text: "Words")
-                _ = try await window.confirm("Again?", message: "After the share", accept: "Yes", cancel: "No")
-            }
+        Button("Share", policy: .ignoreWhileRunning) {
+            _ = try await window.share(text: "Words")
+            _ = try await window.confirm("Again?", message: "After the share", accept: "Yes", cancel: "No")
+        }
     }
 }
 

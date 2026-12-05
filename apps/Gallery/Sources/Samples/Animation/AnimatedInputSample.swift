@@ -193,8 +193,7 @@ struct AnimatedInputSample: SampleContent, ExampleContent {
 
     /// One of the buttons, all of which look the same.
     private func button(_ caption: String, _ act: @escaping EventHandler) -> Button {
-        Button(caption)
-            .onClicked(policy: .cancelPrevious, act)
+        Button(caption, policy: .cancelPrevious, action: act)
     }
     // listing: end
 }

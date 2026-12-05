@@ -23,7 +23,7 @@
                             if parted.wrappedValue { Separator() }
                             Button("Delete")
                         }.id("row")
-                        Button("Join").onClicked { parted.wrappedValue = false }.id("join")
+                        Button("Join") { parted.wrappedValue = false }.id("join")
                     }
                 }
                 let row = try s.element("row")
@@ -91,13 +91,13 @@
     @MainActor @MenuBuilder
     static func entries(_ heard: Received<String>, grown: Bool) -> MenuEntries {
         if grown { Button("Undo").id("undo") }
-        Button("Cut").onClicked { heard.values.append("cut") }.id("cut")
+        Button("Cut") { heard.values.append("cut") }.id("cut")
         Separator().id("line")
-        Button("Delete").onClicked { heard.values.append("delete") }.id("delete")
+        Button("Delete") { heard.values.append("delete") }.id("delete")
         Menu("More") {
-            Button("Mail").onClicked { heard.values.append("mail") }.id("mail")
+            Button("Mail") { heard.values.append("mail") }.id("mail")
             Separator()
-            Button("Print").onClicked { heard.values.append("print") }.id("print")
+            Button("Print") { heard.values.append("print") }.id("print")
         }.id("more")
     }
 }

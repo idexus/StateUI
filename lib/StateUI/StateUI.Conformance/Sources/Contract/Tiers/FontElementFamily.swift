@@ -35,7 +35,7 @@
             s.start {
                 Specimens.page(element, Words.on(element) + [Write(FontElementContract.fontWeight, weight.wrappedValue)],
                                beside: [
-                                   Button("Heavier").onClicked {
+                                   Button("Heavier") {
                                        weight.wrappedValue = FontWeight(rawValue: weight.wrappedValue.rawValue + 1) ?? .bold
                                    }.id("heavier"),
                                ])
@@ -63,7 +63,7 @@
             let step = State(wrappedValue: 0)
             s.start {
                 Specimens.page(element, Words.on(element) + [Write(FontElementContract.textRole, order[step.wrappedValue])],
-                               beside: [Button("Next").onClicked { step.wrappedValue += 1 }.id("next")])
+                               beside: [Button("Next") { step.wrappedValue += 1 }.id("next")])
             }
             let specimen = try s.specimen(element)
             var sizes: [TextRole: Double] = [:]

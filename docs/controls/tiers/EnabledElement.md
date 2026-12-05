@@ -7,7 +7,7 @@ Whether the user's hand reaches an element: a view, a menu, an entry in one, a t
 ```swift
 @State var name = ""
 
-Button("Send")
+Button("Send") { name = "" }
     .isEnabled(!name.isEmpty)
 ```
 

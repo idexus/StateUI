@@ -9,9 +9,8 @@ A view showing web content - a page fetched by URL, or HTML written here.
 @State var canGoBack = false
 
 Grid {
-    Button("Back")
+    Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
         .isEnabled(canGoBack)
-        .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
     WebView("https://example.com")
         .canGoBack(into: $canGoBack)
         .control(browser)

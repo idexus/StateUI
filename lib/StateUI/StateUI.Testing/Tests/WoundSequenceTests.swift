@@ -140,17 +140,17 @@ private struct BoardPage: View {
             }
             Text(saidFar).accessibilityIdentifier("board.saidFar")
             Text(saidNear).accessibilityIdentifier("board.saidNear")
-            Button("Far").accessibilityIdentifier("board.far").onClicked(policy: .cancelPrevious) {
+            Button("Far", policy: .cancelPrevious) {
                 try $fade.motionChannel?.move(to: 0.2, .eased(.milliseconds(120)))
                 guard let channel = $across.motionChannel else { return saidFar = "not shown" }
                 saidFar = "\(try await channel.move(to: 300, .eased(.milliseconds(250), curve: .cubicInOut)).result())"
-            }
-            Button("Near").accessibilityIdentifier("board.near").onClicked(policy: .cancelPrevious) {
+            }.accessibilityIdentifier("board.far")
+            Button("Near", policy: .cancelPrevious) {
                 try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(80), curve: .linear))
                 guard let channel = $across.motionChannel else { return saidNear = "not shown" }
                 saidNear = "\(try await channel.move(to: 40, .spring()).result())"
-            }
-            Button("Stop").accessibilityIdentifier("board.stop").onClicked { try $across.motionChannel?.stop() }
+            }.accessibilityIdentifier("board.near")
+            Button("Stop") { try $across.motionChannel?.stop() }.accessibilityIdentifier("board.stop")
             Toggle($shown).kind(.switch).accessibilityIdentifier("board.shown")
         }
     }

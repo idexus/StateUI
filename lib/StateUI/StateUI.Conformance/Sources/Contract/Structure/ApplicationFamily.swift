@@ -30,7 +30,7 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Alert").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Alert", policy: .ignoreWhileRunning) {
                                 try await window.alert("Saved", message: "The draft is kept", accept: "Fine")
                                 said.values.append("dismissed")
                             }.id("ask")
@@ -57,7 +57,7 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Confirm").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Confirm", policy: .ignoreWhileRunning) {
                                 said.values.append(try await window.confirm(
                                     "Delete draft?", message: "It goes for good", accept: "Delete", cancel: "Keep"))
                             }.id("ask")
@@ -87,7 +87,7 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Share").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Share", policy: .ignoreWhileRunning) {
                                 let chosen = try await window.chooseAction(
                                     "Share via", among: ["Mail", "Message", "Delete"], destructive: "Delete",
                                     cancel: "Cancel")
@@ -122,7 +122,7 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Rename").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Rename", policy: .ignoreWhileRunning) {
                                 let typed = try await window.prompt(
                                     "Rename", message: "A new name", accept: "Save", cancel: "Cancel",
                                     placeholder: "Name", initialValue: "Draft")
@@ -159,11 +159,11 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Alert").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Alert", policy: .ignoreWhileRunning) {
                                 try await window.alert("First", message: "")
                                 said.values.append("first")
                             }.id("first")
-                            Button("Confirm").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Confirm", policy: .ignoreWhileRunning) {
                                 let accepted = try await window.confirm("Second", message: "", accept: "Yes", cancel: "No")
                                 said.values.append("second \(accepted)")
                             }.id("second")
@@ -192,11 +192,11 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Save").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Save", policy: .ignoreWhileRunning) {
                                 let saved = try await window.saveFile(Array("Kept words".utf8), name: "note", types: [text])
                                 said.values.append(saved?.name ?? "nothing")
                             }.id("save")
-                            Button("Open").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Open", policy: .ignoreWhileRunning) {
                                 guard let file = try await window.openFile(types: [text]) else {
                                     return said.values.append("nothing")
                                 }
@@ -232,11 +232,11 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Save").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Save", policy: .ignoreWhileRunning) {
                                 let saved = try await window.saveFile(Array("Kept words".utf8), name: "start", types: [text])
                                 said.values.append(saved?.name ?? "nothing")
                             }.id("save")
-                            Button("Open").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Open", policy: .ignoreWhileRunning) {
                                 guard let file = try await window.openFile(types: [text]) else {
                                     return said.values.append("nothing")
                                 }
@@ -269,10 +269,10 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Save").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Save", policy: .ignoreWhileRunning) {
                                 said.values.append(try await window.saveFile([1], name: "file.txt")?.name ?? "nothing")
                             }.id("save")
-                            Button("Open").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Open", policy: .ignoreWhileRunning) {
                                 let names = try await window.openFiles().map(\.name).sorted()
                                 said.values.append(names.joined(separator: " "))
                             }.id("open")
@@ -301,10 +301,10 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Open").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Open", policy: .ignoreWhileRunning) {
                                 said.values.append("opened \(try await window.openFiles().count)")
                             }.id("open")
-                            Button("Save").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Save", policy: .ignoreWhileRunning) {
                                 let saved = try await window.saveFile([1], name: "never.txt")
                                 said.values.append("saved \(saved?.name ?? "nothing")")
                             }.id("save")
@@ -332,7 +332,7 @@
                 s.start {
                     WithSessions { _, application in
                         VStack {
-                            Button("Send").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Send", policy: .ignoreWhileRunning) {
                                 let response = try await application.send(HTTPRequest(
                                     address + "/parcels", method: .post, headers: ["X-Asked": "kept"],
                                     body: Array("Kept words".utf8)))
@@ -357,7 +357,7 @@
                 s.start {
                     WithSessions { _, application in
                         VStack {
-                            Button("Send").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Send", policy: .ignoreWhileRunning) {
                                 let missing = try await application.send(HTTPRequest(address + "/missing"))
                                 said.values.append(String(missing.status))
                                 do {
@@ -386,7 +386,7 @@
                 s.start {
                     WithSessions { _, application in
                         VStack {
-                            Button("Sign in").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Sign in", policy: .ignoreWhileRunning) {
                                 _ = try await application.send(HTTPRequest(address + "/session"))
                                 let next = try await application.send(HTTPRequest(address + "/notes"))
                                 said.values.append(next.header("X-Cookie") ?? "-")
@@ -411,7 +411,7 @@
                     WithSessions { _, application in
                         VStack {
                             // The first press asks for what the server holds; the second ends the first's run.
-                            Button("Send").onClicked(policy: .cancelPrevious) {
+                            Button("Send", policy: .cancelPrevious) {
                                 presses.values.append(presses.values.count)
                                 let path = presses.values.count == 1 ? "/held" : "/parcels"
                                 let response = try await application.send(HTTPRequest(address + path))
@@ -439,7 +439,7 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Launch").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Launch", policy: .ignoreWhileRunning) {
                                 said.values.append(try await application.launch("https://www.swift.org"))
                                 if let saved = try await window.saveFile(Array("<p>Report</p>".utf8), name: "report.html") {
                                     said.values.append(try await saved.launch())
@@ -463,7 +463,7 @@
                 s.start {
                     WithSessions { window, application in
                         VStack {
-                            Button("Say").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Say", policy: .ignoreWhileRunning) {
                                 try await application.announce("Saved the draft")
                                 said.values.append("announced")
                             }.id("say")
@@ -483,7 +483,7 @@
                 s.start {
                     WithSessions { _, application in
                         VStack {
-                            Button("Copy").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Copy", policy: .ignoreWhileRunning) {
                                 try await application.clipboard.write("Copied with StateUI")
                                 read.values.append(try await application.clipboard.read() ?? "nothing")
                             }.id("copy")
@@ -501,7 +501,7 @@
                 s.start {
                     WithSessions { window, _ in
                         VStack {
-                            Button("Share").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Share", policy: .ignoreWhileRunning) {
                                 said.values.append(try await window.share(text: "Notes", address: "https://www.swift.org"))
                             }.id("share")
                         }
@@ -572,7 +572,7 @@
                 s.start {
                     WithSessions { _, application in
                         VStack {
-                            Button("Time").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Time", policy: .ignoreWhileRunning) {
                                 said.values.append((try await application.clock.today(), try await application.clock.now()))
                             }.id("ask")
                         }
@@ -593,7 +593,7 @@
                 s.start {
                     WithSessions { _, application in
                         VStack {
-                            Button("Here").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Here", policy: .ignoreWhileRunning) {
                                 said.values.append(try await application.clock.utcOffset().components.seconds / 60)
                             }.id("ask")
                         }
@@ -611,7 +611,7 @@
                 s.start {
                     WithSessions { _, application in
                         VStack {
-                            Button("Offsets").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Offsets", policy: .ignoreWhileRunning) {
                                 let tokyo = try await application.clock.utcOffset(of: "Asia/Tokyo")
                                 let winter = try await application.clock.utcOffset(
                                     of: "Europe/Warsaw", on: CalendarDate(year: 2026, month: 1, day: 15))
@@ -634,7 +634,7 @@
                 s.start {
                     WithSessions { _, application in
                         VStack {
-                            Button("Nowhere").onClicked(policy: .ignoreWhileRunning) {
+                            Button("Nowhere", policy: .ignoreWhileRunning) {
                                 do {
                                     _ = try await application.clock.utcOffset(of: "Nowhere/Else")
                                     said.values.append("answered")
@@ -658,7 +658,7 @@
                     WithSessions { window, application in
                         VStack {
                             TextField("").id("field")
-                            Button("Done").onClicked(policy: .ignoreWhileRunning) { said.values.append(try await window.hideOnScreenKeyboard()) }.id("done")
+                            Button("Done", policy: .ignoreWhileRunning) { said.values.append(try await window.hideOnScreenKeyboard()) }.id("done")
                         }
                     }
                 }
@@ -675,7 +675,7 @@
                 VerdictSubject(ApplicationContract.persistValue),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let name = State(wrappedValue: "", persistentKey: PersistentKey<String>("conformance.name"))
-                s.start { VStack { Button("Ada").onClicked { name.wrappedValue = "Ada" }.id("write") } }
+                s.start { VStack { Button("Ada") { name.wrappedValue = "Ada" }.id("write") } }
                 s.expect(try s.kept("conformance.name"), nil, "nothing kept before the case wrote it")
 
                 try s.perform(.activate, on: s.element("write"))
@@ -697,7 +697,7 @@
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 s.start {
                     VStack {
-                        Button("Fail").onClicked { throw DeliberateFailure(message: "the draft could not be saved") }
+                        Button("Fail") { throw DeliberateFailure(message: "the draft could not be saved") }
                             .id("fail")
                     }
                 }
@@ -718,7 +718,7 @@ struct SectionPage: View {
 
     var body: some View {
         let section = $section
-        return VStack { Button("Second").onClicked { section.wrappedValue = 2 }.id("write") }
+        return VStack { Button("Second") { section.wrappedValue = 2 }.id("write") }
     }
 }
 
@@ -736,8 +736,8 @@ private struct AccentChoices: View {
         let application = self.application
         return VStack {
             Text(application.info.accentColor == .firebrick ? "brick" : "own").id("inForce")
-            Button("Brick").onClicked { application.accentColor = .firebrick }.id("brick")
-            Button("Platform").onClicked { application.accentColor = nil }.id("platform")
+            Button("Brick") { application.accentColor = .firebrick }.id("brick")
+            Button("Platform") { application.accentColor = nil }.id("platform")
         }
     }
 }
@@ -750,9 +750,9 @@ private struct ThemeChoices: View {
         let application = self.application
         return VStack {
             Text("\(application.info.theme)").id("inForce")
-            Button("Dark").onClicked { application.theme = .dark }.id("dark")
-            Button("Light").onClicked { application.theme = .light }.id("light")
-            Button("System").onClicked { application.theme = nil }.id("system")
+            Button("Dark") { application.theme = .dark }.id("dark")
+            Button("Light") { application.theme = .light }.id("light")
+            Button("System") { application.theme = nil }.id("system")
         }
     }
 }

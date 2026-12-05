@@ -36,7 +36,7 @@
                         Picker(sizes, selection: size.projectedValue)
                             .onSelectionChanged { written.values.append(size.wrappedValue) }
                             .id("picker")
-                        Button("Small").onClicked { size.wrappedValue = "S" }.id("small")
+                        Button("Small") { size.wrappedValue = "S" }.id("small")
                     }
                 }
                 let picker = try s.element("picker")
@@ -61,7 +61,7 @@
                     VStack {
                         Picker(more.wrappedValue ? ["S", "M", "L", "XL"] : ["S", "M"], selection: size.projectedValue)
                             .id("picker")
-                        Button("More").onClicked { more.wrappedValue = true }.id("change")
+                        Button("More") { more.wrappedValue = true }.id("change")
                     }
                 }
                 let picker = try s.element("picker")
@@ -93,7 +93,7 @@
                         .onSelectionChanged { heard.values.append(size.wrappedValue) }
                         .kind(kind)
                         .id("picker")
-                    Button("Reverse").onClicked { reversed.wrappedValue = true }.id("reverse")
+                    Button("Reverse") { reversed.wrappedValue = true }.id("reverse")
                 }
             }
             let picker = try s.element("picker")
@@ -122,7 +122,7 @@
             s.start {
                 VStack {
                     Picker(["S", "M", "L"], selection: size.projectedValue).kind(kind).id("picker")
-                    Button("Small").onClicked { size.wrappedValue = "S" }.id("small")
+                    Button("Small") { size.wrappedValue = "S" }.id("small")
                 }
             }
             let picker = try s.element("picker")

@@ -4,7 +4,7 @@
 /// What a button and a bar's item share: whether their words stand beside
 /// their picture.
 ///
-///     Button("Delete")
+///     Button("Delete") { delete() }
 ///         .icon("trash.png")
 ///         .showsText(false)
 public protocol TextAndIconElement: PropertyContainer {}

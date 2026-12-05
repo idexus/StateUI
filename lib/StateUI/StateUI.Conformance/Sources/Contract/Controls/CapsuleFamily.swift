@@ -23,7 +23,7 @@
                             .width(tall.wrappedValue ? 40 : 100)
                             .height(tall.wrappedValue ? 100 : 40)
                             .id("shape")
-                        Button("Stand").onClicked { tall.wrappedValue = true }.id("change")
+                        Button("Stand") { tall.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }

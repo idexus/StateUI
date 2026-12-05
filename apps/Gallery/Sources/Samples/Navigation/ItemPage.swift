@@ -32,9 +32,8 @@ struct ItemPage: View {
                     .textColor(Palette.subtle)
                     .horizontalTextAlignment(.center)
 
-                Button("Back")
+                Button("Back") { path.removeLast() }
                     .horizontalAlignment(.center)
-                    .onClicked { path.removeLast() }
             }
             .spacing(16)
         }

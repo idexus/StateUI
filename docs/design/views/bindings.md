@@ -188,10 +188,10 @@ A control's purpose value - a switch's state, a slider's value, a field's text,
 a picker's selection - is given in its initializer alone, as a value or as a
 state: `Toggle($wifi)`, `TextField($name)`, `Slider(0.5)`,
 `Picker(sizes, selection: $size)`, and a text's words or its runs,
-`Text { TextSpan("let ") }`. No modifier writes it a second way, and no
-control is made without it but `Surface()`, `Map()`, and
-`Button()`, which an icon stands for - each with a
-meaning of its own; `Toggle($a).isOn($b)` does not compile. One
+`Text { TextSpan("let ") }`, and what a control cannot be without - a
+button's action, `Button("Save") { save() }`. No modifier writes it a second
+way, and no control is made without it but `Surface()` and `Map()`, each with
+a meaning of its own; `Toggle($a).isOn($b)` does not compile. One
 control's purpose value is a member every view has: a surface is made of its
 background, so `Surface(.gray)` and `Surface().background(.gray)` write one
 member, and a later `.background` value replaces a value the surface was
@@ -203,7 +203,7 @@ initializer of a state builds on an internal modifier, so there is one body.
 A control's caption is its initializer's too - a button's, a switch's, a check
 box's, a link's, a bar's or a menu's item's - so a control says its words one
 way. A button, a switch and a check box take it from a value or a state
-(`Button($caption)`, `Toggle($label, isOn: $wifi)`); a link, a bar's item and a
+(`Button($caption) { … }`, `Toggle($label, isOn: $wifi)`); a link, a bar's item and a
 menu's item from a value, and a link's address from either
 (`Link("Docs", address: $address)`). A factory of one takes the words as an
 argument (`ToolbarButton.debugInspector(window, text:)`). Everything else about a

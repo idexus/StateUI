@@ -12,7 +12,7 @@ ViewScope {
     if signedIn {
         Text("Welcome")
     } else {
-        Button("Sign in").onClicked { signedIn = true }
+        Button("Sign in") { signedIn = true }
     }
 }
 .sheet(isPresented: $showsHelp) {

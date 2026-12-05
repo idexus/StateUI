@@ -24,7 +24,7 @@ extension Button {
     /// and there is no other stack anywhere to go stale - the page the user
     /// was looking at does not linger under the group it came from.
     static func home(_ nav: Navigation) -> Button {
-        Button("Home")
+        Button("Home") { nav.home() }
             .id("home")
             // THE ONE CONTROL ON EVERY PAGE, and the only way back from a
             // sample that does not go through the sidebar - so it is the handle
@@ -33,7 +33,6 @@ extension Button {
             // by; this is the platform's own.
             .accessibilityIdentifier("chrome.home")
             .icon(ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
-            .onClicked { nav.home() }
     }
 
 }

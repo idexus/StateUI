@@ -18,14 +18,13 @@ struct ButtonSample: SampleContent, ExampleContent {
             // The count is read here, so a click builds this closure again.
             DebugInfoLabel()
 
-            Button("Increment")
+            Button("Increment") { counter += 1 }
                 .horizontalAlignment(.center)
-                .onClicked { counter += 1 }
 
             Text("Clicked \(counter) time(s)")
                 .horizontalTextAlignment(.center)
 
-            Button("Outlined")
+            Button("Outlined") { counter += 1 }
                 .background(.transparent)
                 .textColor(Palette.accent)
                 .stroke(Palette.accent)
@@ -33,9 +32,8 @@ struct ButtonSample: SampleContent, ExampleContent {
                 .shape(.capsule)   // listing: keep
                 .padding(horizontal: 20, vertical: 10)
                 .horizontalAlignment(.center)
-                .onClicked { counter += 1 }
 
-            Button("Disabled")
+            Button("Disabled") { counter += 1 }
                 .isEnabled(false)
                 .horizontalAlignment(.center)
 
@@ -43,11 +41,10 @@ struct ButtonSample: SampleContent, ExampleContent {
                 .horizontalAlignment(.center)
 
             // Wrapped, the words stand on as many lines as the width leaves them; else they are cut short.
-            Button("Words enough to stand on more than one line")
+            Button("Words enough to stand on more than one line") { counter += 1 }
                 .lineBreak(wraps ? .wordWrap : .tailTruncation)
                 .width(180)
                 .horizontalAlignment(.center)
-                .onClicked { counter += 1 }
         }
         .spacing(12)
     }

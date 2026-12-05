@@ -15,7 +15,7 @@ private struct ChangingRunPage: View {
     var body: some View {
         VStack {
             Text { TextSpan("word").textColor(red ? Color(hex: 0xFF0000) : Color(hex: 0x0000FF)) }
-            Button("Blue").onClicked { red = false }
+            Button("Blue") { red = false }
         }
     }
 }
@@ -31,7 +31,7 @@ private struct SpannedPage: View {
             } else {
                 Text("own").id("words")
             }
-            Button("Plain").onClicked { spanned = false }
+            Button("Plain") { spanned = false }
         }
     }
 }

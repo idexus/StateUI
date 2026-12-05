@@ -295,9 +295,8 @@ extension Control where Target == WebView {
     ///         .control(browser)
     ///         .canGoBack(into: $hasBack)
     ///
-    ///     Button("Back")
+    ///     Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
     ///         .isEnabled(hasBack)
-    ///         .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
     ///
     /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` before anything is sent, and
     ///   `.notPerformed` where its view left before the host performed it.

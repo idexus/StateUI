@@ -85,7 +85,7 @@
                         Image(wide.wrappedValue ? "test_wide.svg" : "test_dot.png")
                             .horizontalAlignment(.start)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
-                        Button("Wide").onClicked { wide.wrappedValue = true }.id("change")
+                        Button("Wide") { wide.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -121,7 +121,7 @@
                         Image(gone.wrappedValue ? "nowhere.png" : "test_dot.png")
                             .horizontalAlignment(.start)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
-                        Button("Gone").onClicked { gone.wrappedValue = true }.id("change")
+                        Button("Gone") { gone.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

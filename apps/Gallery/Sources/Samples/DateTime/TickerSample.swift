@@ -31,22 +31,19 @@ struct TickerSample: SampleContent, ExampleContent {
                 .tint(Palette.accent)
 
             HStack {
-                Button(ticker.isRunning ? "Stop" : "Start")
-                    .onClicked { ticker.isRunning ? ticker.stop() : ticker.start() }
+                Button(ticker.isRunning ? "Stop" : "Start") { ticker.isRunning ? ticker.stop() : ticker.start() }
 
-                Button("Reset")
-                    .onClicked { ticker.reset() }
+                Button("Reset") { ticker.reset() }
             }
             .spacing(10)
             .horizontalAlignment(.center)
 
             HStack {
                 ForEach([10, 30, 60]) { length in
-                    Button("\(length)s")
-                        .onClicked {
-                            ticker.reset()
-                            ticker.limit = length
-                        }
+                    Button("\(length)s") {
+                        ticker.reset()
+                        ticker.limit = length
+                    }
                 }
             }
             .spacing(8)

@@ -15,8 +15,7 @@ struct CounterPage: View {
     var body: some View {
         VStack {
             Text("count \(count)")
-            Button("Add")
-                .onClicked { count += 1 }
+            Button("Add") { count += 1 }
         }
     }
 }

@@ -28,7 +28,7 @@
             let words = State(wrappedValue: "Some words")
             s.start {
                 Specimens.page(element, [Write(TextElementContract.text, words.wrappedValue)], beside: [
-                    Button("Change").onClicked { words.wrappedValue = "Other words" }.id("change"),
+                    Button("Change") { words.wrappedValue = "Other words" }.id("change"),
                 ])
             }
             let view = try s.specimen(element)

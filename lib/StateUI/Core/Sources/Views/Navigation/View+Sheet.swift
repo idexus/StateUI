@@ -11,10 +11,9 @@ extension View {
     ///
     ///     @State private var editing = false
     ///
-    ///     Button("Edit")
-    ///         .onClicked { editing = true }
+    ///     Button("Edit") { editing = true }
     ///         .sheet(isPresented: $editing) {
-    ///             Button("Done").onClicked { editing = false }
+    ///             Button("Done") { editing = false }
     ///         }
     ///
     /// A sheet has no bar of its own - a `NavigationStack` in it brings one, in the look of the bar over the view
@@ -38,8 +37,7 @@ extension View {
     ///
     ///     @State private var editing: String?
     ///
-    ///     Button("Edit Inbox")
-    ///         .onClicked { editing = "Inbox" }
+    ///     Button("Edit Inbox") { editing = "Inbox" }
     ///         .sheet(item: $editing) { folder in
     ///             Text(folder)
     ///         }

@@ -38,7 +38,7 @@ private struct RowsPage: View {
 
     var body: some View {
         VStack {
-            Button("Turn").onClicked { rows.append(rows.removeFirst()) }.id("turn")
+            Button("Turn") { rows.append(rows.removeFirst()) }.id("turn")
             ForEach(rows) { number in
                 Row(number: number)
             }

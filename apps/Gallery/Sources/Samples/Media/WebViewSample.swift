@@ -39,16 +39,13 @@ private struct WebBrowserPart: ExampleContent {
                 DebugInfoLabel()
 
                 HStack {
-                    Button("Back")
+                    Button("Back", policy: .ignoreWhileRunning) { try await browser.goBack() }
                         .isEnabled(hasBack)
-                        .onClicked(policy: .ignoreWhileRunning) { try await browser.goBack() }
 
-                    Button("Forward")
+                    Button("Forward", policy: .ignoreWhileRunning) { try await browser.goForward() }
                         .isEnabled(hasForward)
-                        .onClicked(policy: .ignoreWhileRunning) { try await browser.goForward() }
 
-                    Button("Reload")
-                        .onClicked(policy: .ignoreWhileRunning) { try await browser.reload() }
+                    Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                 }
                 .spacing(8)
                 .horizontalAlignment(.center)
@@ -84,12 +81,11 @@ private struct WebBrowserPart: ExampleContent {
                 .textColor(Palette.accent)
                 .gridRow(2)
 
-            Button("Title?")
-                .horizontalAlignment(.center)
-                .onClicked(policy: .ignoreWhileRunning) {
-                    answer = try await browser.evaluateJavaScript("document.title")
-                }
-                .gridRow(3)
+            Button("Title?", policy: .ignoreWhileRunning) {
+                answer = try await browser.evaluateJavaScript("document.title")
+            }
+            .horizontalAlignment(.center)
+            .gridRow(3)
 
             Text(answer)
                 .fontSize(12)

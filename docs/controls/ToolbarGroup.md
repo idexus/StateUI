@@ -11,14 +11,12 @@ A group of actions a page or a sidebar view declares for its bar - one shared ba
 TextEditor($notes)
     .onTextChanged { _ in edited = true }
     .toolbar {
-        Button("New").placement(at: .start)
+        Button("New") { notes = "" }.placement(at: .start)
         ToolbarGroup {
-            Button("Save")
+            Button("Save") { edited = false }
                 .isEnabled(edited)
-                .onClicked { edited = false }
-            Button("Revert")
+            Button("Revert") { edited = false }
                 .isEnabled(edited)
-                .onClicked { edited = false }
         }
         .placement(order: 1)
     }

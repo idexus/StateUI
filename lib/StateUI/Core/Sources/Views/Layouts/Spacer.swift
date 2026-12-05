@@ -7,7 +7,7 @@
 ///     HStack {
 ///         Text("Draft")
 ///         Spacer()
-///         Button("Send")
+///         Button("Send") { send() }
 ///     }
 ///
 /// The button stands at the row's far end. A spacer measures as no room of its own, so a stack sized by its

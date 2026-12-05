@@ -18,8 +18,7 @@ struct NotePage: View {
             if shown {
                 Text("note")
             }
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
         }
     }
 }
@@ -110,7 +109,7 @@ final class GTKLeaveTests: XCTestCase {
             let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
-                } destination: { number in VStack { Text("Page \(number)"); Button("Go \(number)").onClicked {} } }
+                } destination: { number in VStack { Text("Page \(number)"); Button("Go \(number)") {} } }
             }
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             host.settle { navigation.stack.count == 3 }
@@ -150,7 +149,7 @@ final class GTKLeaveTests: XCTestCase {
             let host = GTKRuntime.running {
                 NavigationStack(path.projectedValue) {
                     Text("Root")
-                } destination: { number in VStack { Text("Page \(number)"); Button("Go").onClicked {} } }
+                } destination: { number in VStack { Text("Page \(number)"); Button("Go") {} } }
             }
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
             _ = host.runtime.core.runJobs()

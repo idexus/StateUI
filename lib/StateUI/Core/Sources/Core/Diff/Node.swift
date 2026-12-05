@@ -203,7 +203,7 @@ extension [MemberValue] {
 /// What a handler that awaits runs - through a gate, or once by `.onCreated`
 /// and `.onDestroying`:
 ///
-///     Button("Save").onClicked(policy: .ignoreWhileRunning) { try await model.save() }
+///     Button("Save", policy: .ignoreWhileRunning) { try await model.save() }
 ///
 /// It runs on `@MainActor`, up to its first `await` inside its event; what it
 /// throws is reported to the host.

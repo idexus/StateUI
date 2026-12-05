@@ -22,16 +22,14 @@ struct FontsPage: View {
 
             ForEach(FontsPage.families) { family in
                 let name = family.isEmpty ? "The platform's own" : family
-                let button = Button(style.font == family ? "✓  \(name)" : name)
-                    .onClicked { style.font = family }
+                let button = Button(style.font == family ? "✓  \(name)" : name) { style.font = family }
 
                 return family.isEmpty ? button : button.fontFamily(family)
             }
 
             // The window closes itself, through its own session.
-            Button("Done")
+            Button("Done", policy: .ignoreWhileRunning) { try await window.close() }
                 .horizontalAlignment(.end)
-                .onClicked(policy: .ignoreWhileRunning) { try await window.close() }
         }
         .spacing(10)
         .padding(16)

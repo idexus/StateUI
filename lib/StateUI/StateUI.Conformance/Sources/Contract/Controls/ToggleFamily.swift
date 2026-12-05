@@ -41,7 +41,7 @@
                     VStack {
                         Toggle("Wi-Fi", isOn: on.projectedValue).kind(form.wrappedValue)
                             .onToggled { heard.values.append($0) }.id("toggle")
-                        Button("Box").onClicked { form.wrappedValue = .checkbox }.id("box")
+                        Button("Box") { form.wrappedValue = .checkbox }.id("box")
                     }
                 }
                 try s.perform(.toggle, on: s.element("toggle"))

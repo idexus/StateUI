@@ -117,28 +117,25 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 ToolbarGroup {
                     // Its click its own, its menu apart: from an arrow of its
                     // own, or on a long press.
-                    Button("Save")
+                    Button("Save") { saved += 1 }
                         .id("save")
-                        .onClicked { saved += 1 }
                         .menu(saveMenuOnLongPress ? .longPress : .split) {
-                            Button("Save a copy")
-                                .id("saveCopy")
-                                .onClicked {
-                                    saved += 1
-                                    added += 1
-                                    recent.append("copy\(added).txt")
-                                }
+                            Button("Save a copy") {
+                                saved += 1
+                                added += 1
+                                recent.append("copy\(added).txt")
+                            }
+                            .id("saveCopy")
                         }
 
                     // A picture alone, unless it asks for its words beside it.
-                    Button("Add")
-                        .id("add")
-                        .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                        .showsText(addWords)
-                        .onClicked {
-                            added += 1
-                            recent.append("file\(added).txt")
-                        }
+                    Button("Add") {
+                        added += 1
+                        recent.append("file\(added).txt")
+                    }
+                    .id("add")
+                    .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
+                    .showsText(addWords)
                 }
                 .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
                 .hidesWithSidebar(hidesWithSidebar)
@@ -160,27 +157,24 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 // Behind More, each group a section of its menu: these two
                 // together, Clear apart.
                 ToolbarGroup {
-                    Button("Duplicate")
-                        .id("duplicate")
-                        .isEnabled(!recent.isEmpty)
-                        .onClicked {
-                            added += 1
-                            recent.append("copy\(added).txt")
-                        }
+                    Button("Duplicate") {
+                        added += 1
+                        recent.append("copy\(added).txt")
+                    }
+                    .id("duplicate")
+                    .isEnabled(!recent.isEmpty)
 
-                    Button("Forget last")
+                    Button("Forget last") { recent.removeLast() }
                         .id("forgetLast")
                         .isEnabled(!recent.isEmpty)
-                        .onClicked { recent.removeLast() }
                 }
                 .placement(at: .overflow)
 
-                Button("Clear")
+                Button("Clear") { saved = 0 }
                     .id("clear")
                     .placement(at: .overflow)
                     .role(.destructive)
                     .isEnabled(saved > 0)
-                    .onClicked { saved = 0 }
 
                 // Words behind More: an entry nobody chooses.
                 Text("Saved \(saved) time(s)")
@@ -212,19 +206,17 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                     // In the bar's overflow, its menu a submenu there.
                     Menu("Export") {
-                        Button("As text")
-                            .id("foot.export.text")
-                            .onClicked {
-                                added += 1
-                                recent.append("export\(added).txt")
-                            }
+                        Button("As text") {
+                            added += 1
+                            recent.append("export\(added).txt")
+                        }
+                        .id("foot.export.text")
 
-                        Button("As PDF")
-                            .id("foot.export.pdf")
-                            .onClicked {
-                                added += 1
-                                recent.append("export\(added).pdf")
-                            }
+                        Button("As PDF") {
+                            added += 1
+                            recent.append("export\(added).pdf")
+                        }
+                        .id("foot.export.pdf")
                     }
                     .id("foot.export")
                     .placement(at: .overflow)
@@ -234,9 +226,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
             // the recent files following the state.
             .menuBar {
                 Menu("File") {
-                    Button("Save")
+                    Button("Save") { saved += 1 }
                         .id("save")
-                        .onClicked { saved += 1 }
 
                     // The menu's own line, parting Save from what follows.
                     Separator()
@@ -247,18 +238,16 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
                     Menu("Recent") {
                         recent.map { file in
-                            Button(file)
+                            Button(file) { recent.removeAll { $0 == file } }
                                 .id(file)
-                                .onClicked { recent.removeAll { $0 == file } }
                         }
 
                         // A line with an id: the files before it come and go.
                         Separator()
                             .id("recent.line")
 
-                        Button("Forget all")
+                        Button("Forget all") { recent.removeAll() }
                             .id("recent.forgetAll")
-                            .onClicked { recent.removeAll() }
                     }
                     .id("recent")
                     .isEnabled(!recent.isEmpty)
@@ -279,8 +268,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
     /// Sort: a menu its click opens, an arrow saying so.
     private var sort: Menu {
         Menu("Sort") {
-            Button("A to Z").id("sort.up").onClicked { recent.sort() }
-            Button("Z to A").id("sort.down").onClicked { recent.sort(by: >) }
+            Button("A to Z") { recent.sort() }.id("sort.up")
+            Button("Z to A") { recent.sort(by: >) }.id("sort.down")
         }
         .id("sort")
         .showsMenuArrow(sortArrow)
@@ -288,22 +277,18 @@ struct ToolbarSample: SampleContent, ExampleContent {
 
     /// The foot's Save: its click its own, its menu apart, a submenu in it.
     private var footSave: Button {
-        Button("Save")
+        Button("Save") { saved += 1 }
             .id("foot.save")
-            .onClicked { saved += 1 }
             .menu(.split) {
-                Button("Save a copy")
+                Button("Save a copy") { saved += 1 }
                     .id("foot.save.copy")
-                    .onClicked { saved += 1 }
 
                 Menu("Save as") {
-                    Button("Text")
+                    Button("Text") { saved += 1 }
                         .id("foot.save.text")
-                        .onClicked { saved += 1 }
 
-                    Button("PDF")
+                    Button("PDF") { saved += 1 }
                         .id("foot.save.pdf")
-                        .onClicked { saved += 1 }
                 }
             }
     }

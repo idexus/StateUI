@@ -67,8 +67,8 @@ final class GTKScrollViewTests: XCTestCase {
             let offset = State(wrappedValue: Point(x: 0, y: 0))
             let host = GTKRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Down").onClicked { offset.wrappedValue = Point(x: 0, y: 300) }
-                    Button("Past").onClicked { offset.wrappedValue = Point(x: 0, y: 5000) }
+                    Button("Down") { offset.wrappedValue = Point(x: 0, y: 300) }
+                    Button("Past") { offset.wrappedValue = Point(x: 0, y: 5000) }
                     ScrollView { Text("tall").height(2000) }
                         .scrollOffset(offset.projectedValue)
                         .height(500)
@@ -131,7 +131,7 @@ final class GTKScrollViewTests: XCTestCase {
             let shown = State(wrappedValue: true)
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Hide").onClicked { shown.wrappedValue = false }
+                    Button("Hide") { shown.wrappedValue = false }
                     if shown.wrappedValue {
                         ScrollView { Text("inside").height(400) }.height(100)
                     }

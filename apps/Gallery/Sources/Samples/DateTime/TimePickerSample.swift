@@ -28,14 +28,11 @@ struct TimePickerSample: SampleContent, ExampleContent {
                 .horizontalTextAlignment(.center)
 
             HStack {
-                Button("Morning")
-                    .onClicked { alarm = ClockTime(hour: 7, minute: 30) }
+                Button("Morning") { alarm = ClockTime(hour: 7, minute: 30) }
 
-                Button("Lunch")
-                    .onClicked { alarm = ClockTime(hour: 12, minute: 0) }
+                Button("Lunch") { alarm = ClockTime(hour: 12, minute: 0) }
 
-                Button("Evening")
-                    .onClicked { alarm = ClockTime(hour: 21, minute: 5) }
+                Button("Evening") { alarm = ClockTime(hour: 21, minute: 5) }
             }
             .spacing(10)
             .horizontalAlignment(.center)

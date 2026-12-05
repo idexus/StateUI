@@ -26,9 +26,8 @@ struct MainPage: View {
                 .maximumLength(40)
                 .width(240)
 
-            Button(Self.caption(clicks: count))
+            Button(Self.caption(clicks: count)) { count += 1 }
                 .accessibilityIdentifier("main.click")
-                .onClicked { count += 1 }
                 .horizontalAlignment(.center)
                 .margin(20)
         }

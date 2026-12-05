@@ -19,7 +19,7 @@
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let count = State(wrappedValue: 3)
                 s.start {
-                    Self.page(beside: [Button("Add").onClicked { count.wrappedValue += 1 }.id("add")],
+                    Self.page(beside: [Button("Add") { count.wrappedValue += 1 }.id("add")],
                               key: "\(count.wrappedValue)") {
                         [ToolbarLabel(Text("\(count.wrappedValue) items").id("count"))]
                     }

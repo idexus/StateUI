@@ -69,7 +69,7 @@ public struct ScrollView: ElementView, PaddingElement, BorderElement, ScrollView
     ///
     ///     ScrollView { VStack { … } }.scrollOffset($offset)
     ///
-    ///     Button("Top").onClicked { offset = .zero }
+    ///     Button("Top") { offset = .zero }
     ///
     /// `offset` is where it is going, and `.samples(\.scrollOffset) { … }` reads
     /// where the scroller stands. A write animates under the state's law, and

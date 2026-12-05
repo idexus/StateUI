@@ -17,7 +17,7 @@ private struct Greeting: View {
         VStack {
             Text(name.isEmpty ? "Hello" : "Hello, \(name)")
             TextField($name).maximumLength(5)
-            Button("Clicked \(count)").onClicked { count += 1 }
+            Button("Clicked \(count)") { count += 1 }
         }
         .pageTitle("Greeting")
     }
@@ -43,7 +43,7 @@ private struct KeptNote: View {
     var body: some View {
         VStack {
             Text("note \(number), section \(section)")
-            Button("Three").onClicked { section = 3 }
+            Button("Three") { section = 3 }
         }
     }
 }

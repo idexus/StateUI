@@ -28,7 +28,7 @@ extension StackFamily {
                                     .id(name)
                             }
                         }
-                        Button("Swap").onClicked { swapped.wrappedValue = true }.id("change")
+                        Button("Swap") { swapped.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -87,9 +87,9 @@ extension StackFamily {
                                 }
                             }
                         }
-                        Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }
+                        Button("Focus", policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }
                             .id("focus")
-                        Button("Rotate").onClicked {
+                        Button("Rotate") {
                             order.wrappedValue = Array(order.wrappedValue.dropFirst()) + [order.wrappedValue[0]]
                         }
                         .id("rotate")

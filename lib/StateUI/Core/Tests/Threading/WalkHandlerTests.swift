@@ -48,7 +48,7 @@ final class WalkHandlerTests: XCTestCase {
     func testRemovingANativeEventCancelsItsRunningHandler() async throws {
         let gate = Gate(.runConcurrently)
         let renders = Renders()
-        let patch = renders.render(Button("same").onClicked(gate: gate) {
+        let patch = renders.render(Button("same", gate: gate) {
             try await Task.sleep(for: .seconds(60))
         }.node)
         let clicked = try XCTUnwrap(patch.events?["clicked"])

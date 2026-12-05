@@ -7,8 +7,7 @@ A button with a caption, and a handler for the press.
 ```swift
 @State var count = 0
 
-Button("Pressed \(count) times")
-    .onClicked { count += 1 }
+Button("Pressed \(count) times") { count += 1 }
 ```
 
 Layer: `native`. Every base host presents it with its native toolkit.
@@ -286,7 +285,7 @@ What a control the user chooses reports: a button, a link, a menu's entry, a too
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td><code>onClicked</code> (<code>clicked</code>)</td><td>event</td><td></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>action:</code> (<code>clicked</code>)</td><td>event</td><td></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [HoverElement](tiers/HoverElement.md)

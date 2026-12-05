@@ -114,18 +114,18 @@ private struct Acting: View {
             ItemsView(0..<1_000) { Text("Row \($0)") }.control(rows).height(200)
             WebView(html: "<html><body><script>var count = 0</script>counter</body></html>")
                 .control(browser).onNavigated { _ in loaded = true }.height(60)
-            Button("Focus").onClicked(policy: .ignoreWhileRunning) {
+            Button("Focus", policy: .ignoreWhileRunning) {
                 answer = try await editor.focus() ? "took" : "refused"
             }
-            Button("Unfocus").onClicked(policy: .ignoreWhileRunning) {
+            Button("Unfocus", policy: .ignoreWhileRunning) {
                 try await editor.unfocus()
                 answer = "released"
             }
-            Button("Row 500").onClicked(policy: .ignoreWhileRunning) {
+            Button("Row 500", policy: .ignoreWhileRunning) {
                 try await rows.scroll(to: 500, alignment: .start)
                 answer = "scrolled"
             }
-            Button("Count").onClicked(policy: .ignoreWhileRunning) {
+            Button("Count", policy: .ignoreWhileRunning) {
                 do {
                     answer = "counted " + (try await browser.evaluateJavaScript("count += 1; count"))
                 } catch {
@@ -162,30 +162,30 @@ private struct Rehandled: View {
             } else {
                 TextField($name).id("editor").isEnabled(enabled).onTextChanged { kept.typed = $0 }
             }
-            Button("Focus").onClicked(policy: .ignoreWhileRunning) {
+            Button("Focus", policy: .ignoreWhileRunning) {
                 do {
                     answer = try await editor.focus() ? "took" : "refused"
                 } catch {
                     answer = "\(error)"
                 }
             }
-            Button("Another handle").onClicked {
+            Button("Another handle") {
                 kept.first = editor
                 editor = Control<TextField>()
                 answer = "rehandled"
             }
-            Button("Focus through the first").onClicked(policy: .ignoreWhileRunning) {
+            Button("Focus through the first", policy: .ignoreWhileRunning) {
                 do {
                     answer = try await kept.first?.focus() == true ? "took through the first" : "refused"
                 } catch {
                     answer = "\(error)"
                 }
             }
-            Button("Disable").onClicked {
+            Button("Disable") {
                 enabled = false
                 answer = "disabled"
             }
-            Button("Take the handle off").onClicked {
+            Button("Take the handle off") {
                 enabled = true
                 worn = false
                 answer = "bare"

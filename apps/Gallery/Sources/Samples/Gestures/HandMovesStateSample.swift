@@ -47,11 +47,11 @@ struct HandMovesStateSample: SampleContent, ExampleContent {
 
             HStack {
                 // THE PROGRAM WRITES THE SAME VALUE: caught on its way, the panel goes on from under the hand.
-                Button("Start").onClicked { offset = 0 }
+                Button("Start") { offset = 0 }
 
-                Button("Middle").onClicked { offset = 120 }
+                Button("Middle") { offset = 120 }
 
-                Button("End").onClicked { offset = 240 }
+                Button("End") { offset = 240 }
             }
             .spacing(8)
             .horizontalAlignment(.center)

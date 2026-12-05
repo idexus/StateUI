@@ -207,8 +207,7 @@ private struct RowPage: View {
 
     var body: some View {
         VStack {
-            Button("Longer")
-                .onClicked { words[0] = "aaaa" }
+            Button("Longer") { words[0] = "aaaa" }
             if saysItsSize {
                 row.measure(Self.rowSize)
             } else {

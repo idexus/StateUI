@@ -45,9 +45,8 @@ struct SidebarViewSample: SampleContent, ExampleContent {
             }
             .spacing(10)
 
-            Button("Go there anyway")
+            Button("Go there anyway") { nav.open(.hidden) }
                 .horizontalAlignment(.center)
-                .onClicked { nav.open(.hidden) }
         }
         .spacing(12)
     }

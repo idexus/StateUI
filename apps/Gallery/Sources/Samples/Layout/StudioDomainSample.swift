@@ -262,7 +262,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                 .width(260)
                 .height(220)
                 .accessibilityIdentifier("studio.preview")
-            Button("Open workspace").onClicked { nav.push(.workspace) }
+            Button("Open workspace") { nav.push(.workspace) }
         }
         .spacing(12)
     }
@@ -302,39 +302,33 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         .dividerStyle(.dots)
         .panelToolbar { group in
             if case .source(let file)? = group.selected?.item {
-                Button("Save").icon(.platform(.download)).showsText(false).id("save")
-                    .onClicked { documents[file]?.save() }
-                Button("Open beside").icon(.platform(.add)).showsText(false).id("beside")
-                    .onClicked { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }
-                Button("Open preview").icon(.platform(.info)).showsText(false).id("preview")
-                    .onClicked { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }
+                Button("Save") { documents[file]?.save() }.icon(.platform(.download)).showsText(false).id("save")
+                Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).showsText(false).id("beside")
+                Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).showsText(false).id("preview")
             }
             if case .preview(let file)? = group.selected?.item {
-                Button("Open source").icon(.platform(.edit)).showsText(false).id("source")
-                    .onClicked { show([.source(file)], in: layout) }
+                Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).showsText(false).id("source")
             }
             if group.domain == .tool {
-                Button("Add Tasks").icon(.platform(.checkmark)).showsText(false).id("addTasks")
-                    .onClicked { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }
+                Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.checkmark)).showsText(false).id("addTasks")
             }
             if let tab = group.selected {
                 let maximized = layout.wrappedValue.isMaximized(tab.id)
-                Button(maximized ? "Restore" : "Maximize").icon(.platform(maximized ? .down : .up)).showsText(false)
-                    .id("maximize")
-                    .onClicked {
-                        if layout.wrappedValue.isMaximized(tab.id) {
-                            try layout.wrappedValue.restore(tab.id)
-                        } else {
-                            try layout.wrappedValue.maximize(tab.id)
-                        }
+                Button(maximized ? "Restore" : "Maximize") {
+                    if layout.wrappedValue.isMaximized(tab.id) {
+                        try layout.wrappedValue.restore(tab.id)
+                    } else {
+                        try layout.wrappedValue.maximize(tab.id)
                     }
+                }.icon(.platform(maximized ? .down : .up)).showsText(false)
+                    .id("maximize")
             }
         }
         .emptyPanel { group in
             if group.domain == .document {
-                Button("Open README.md").onClicked { try layout.wrappedValue.open(.source(17), at: .group(group.id)) }
+                Button("Open README.md") { try layout.wrappedValue.open(.source(17), at: .group(group.id)) }
             } else {
-                Button("Open Files").onClicked { try layout.wrappedValue.open(.tool(.files), at: .group(group.id)) }
+                Button("Open Files") { try layout.wrappedValue.open(.tool(.files), at: .group(group.id)) }
             }
         }
         .externalAddress { StudioLink.address(of: $0) }

@@ -62,7 +62,7 @@ private struct CartPage: View {
     @State var cart = Cart()
 
     var body: some View {
-        Button("Items: \(cart.items.count)").onClicked { cart.items.append("one") }
+        Button("Items: \(cart.items.count)") { cart.items.append("one") }
     }
 }
 

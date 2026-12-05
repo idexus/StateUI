@@ -7,7 +7,7 @@ What every drawn element has: its size and its bounds, how it is shown and turne
 ```swift
 @State var busy = false
 
-Button("Send")
+Button("Send") { busy = true }
     .isEnabled(!busy)
     .opacity(busy ? 0.5 : 1)
     .width(120)

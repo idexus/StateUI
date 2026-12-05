@@ -3,8 +3,8 @@
 
 /// What an element chosen from the keyboard shares - a button, a menu's or a toolbar's item: the keys that choose it.
 ///
-///     Button("Save").keyboardShortcut("s")
-///     Button("Copy").keyboardShortcut("c")
+///     Button("Save") { save() }.keyboardShortcut("s")
+///     Button("Copy") { copy() }.keyboardShortcut("c")
 public protocol ShortcutElement: PropertyContainer {}
 
 extension ShortcutElement {
@@ -13,8 +13,8 @@ extension ShortcutElement {
     /// said otherwise. A button, a bar's item and a menu bar's entry are chosen
     /// by them; a context menu's entry shows them beside its words.
     ///
-    ///     Button("Send").keyboardShortcut(.return, modifiers: [])
-    ///     Button("Share").keyboardShortcut("s", modifiers: [.primary, .shift])
+    ///     Button("Send") { send() }.keyboardShortcut(.return, modifiers: [])
+    ///     Button("Share") { share() }.keyboardShortcut("s", modifiers: [.primary, .shift])
     public func keyboardShortcut(_ key: Key, modifiers: KeyModifiers = .primary) -> Modified {
         setValue(ShortcutElementContract.keyboardShortcut, KeyboardShortcut(key, modifiers: modifiers))
     }

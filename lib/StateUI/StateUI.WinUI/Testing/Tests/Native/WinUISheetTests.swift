@@ -19,7 +19,7 @@ private struct SheetsPage: View {
         let first = self.first
         return VStack {
             Text("beneath")
-            Button("Present").onClicked { first.wrappedValue = true }
+            Button("Present") { first.wrappedValue = true }
         }
         .loggingPhases(log, as: "beneath")
         .sheet(isPresented: first.projectedValue) { SheetPage(presents: second) }
@@ -34,7 +34,7 @@ private struct SheetPage: View {
         let presents = self.presents
         return VStack {
             Text("on first")
-            Button("Another").onClicked { presents.wrappedValue = true }
+            Button("Another") { presents.wrappedValue = true }
         }
         .pageTitle("first")
         .sheet(isPresented: presents.projectedValue) { Text("on second").pageTitle("second") }

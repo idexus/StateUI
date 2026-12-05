@@ -338,7 +338,7 @@ extension Control where Target == Map {
     ///     Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
     ///         .control(map)
     ///
-    ///     Button("Old Town").onClicked(policy: .cancelPrevious) {
+    ///     Button("Old Town", policy: .cancelPrevious) {
     ///         try await map.show(
     ///             MapRegion(center: MapLocation(latitude: 52.2497, longitude: 21.0135), radiusMeters: 800))
     ///     }

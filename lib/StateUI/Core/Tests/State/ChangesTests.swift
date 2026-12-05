@@ -14,7 +14,7 @@ private struct Watcher: View {
 
     var body: some View {
         VStack {
-            Button("Bump").onClicked { count += 1 }
+            Button("Bump") { count += 1 }
         }
         .onChanged(count) { log.lines.append("moved") }
     }

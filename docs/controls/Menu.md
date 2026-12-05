@@ -11,8 +11,8 @@ Text("Sorted by \(order)")
     .menuBar {
         Menu("View") {
             Menu("Sort by") {
-                Button("Name").onClicked { order = "Name" }
-                Button("Date").onClicked { order = "Date" }
+                Button("Name") { order = "Name" }
+                Button("Date") { order = "Date" }
             }
         }
     }

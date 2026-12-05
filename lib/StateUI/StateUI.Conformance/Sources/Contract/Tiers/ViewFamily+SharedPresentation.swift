@@ -26,7 +26,7 @@ extension ViewFamily {
             let placed = Received<[Double]>()
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     Specimens.holding(
                         element, Swapped(detailed: detailed.projectedValue, drawn: drawn, placed: placed), [])
                 }
@@ -63,7 +63,7 @@ extension ViewFamily {
             let detailed = State(wrappedValue: false)
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.layout(element, detailed: detailed.wrappedValue)
                 }
                 .horizontalAlignment(.start)
@@ -104,7 +104,7 @@ extension ViewFamily {
             let detailed = State(wrappedValue: false)
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.layout(element, detailed: detailed.wrappedValue)
                 }
                 .horizontalAlignment(.start)
@@ -145,7 +145,7 @@ extension ViewFamily {
             let detailed = State(wrappedValue: false)
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.layout(element, detailed: detailed.wrappedValue)
                 }
                 .horizontalAlignment(.start)
@@ -169,7 +169,7 @@ extension ViewFamily {
             let detailed = State(wrappedValue: false)
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.halved(detailed: detailed.wrappedValue)
                 }
                 .horizontalAlignment(.start)
@@ -220,7 +220,7 @@ extension ViewFamily {
             let detailed = State(wrappedValue: false)
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.layout(element, detailed: detailed.wrappedValue)
                 }
                 .horizontalAlignment(.start)
@@ -265,7 +265,7 @@ extension ViewFamily {
             let (first, second) = (Received<[Double]>(), Received<[Double]>())
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     SettingOut.pairs(element, detailed: detailed.wrappedValue, first: first, second: second)
                 }
                 .horizontalAlignment(.start)

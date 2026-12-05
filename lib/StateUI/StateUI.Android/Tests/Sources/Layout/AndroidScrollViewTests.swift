@@ -71,8 +71,8 @@ final class AndroidScrollViewTests: XCTestCase {
             let offset = State(wrappedValue: Point(x: 0, y: 0))
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Down").onClicked { offset.wrappedValue = Point(x: 0, y: 300) }
-                    Button("Past").onClicked { offset.wrappedValue = Point(x: 0, y: 5000) }
+                    Button("Down") { offset.wrappedValue = Point(x: 0, y: 300) }
+                    Button("Past") { offset.wrappedValue = Point(x: 0, y: 5000) }
                     ScrollView { Text("tall").height(2000) }
                         .scrollOffset(offset.projectedValue)
                         .height(500)

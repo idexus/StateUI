@@ -21,7 +21,7 @@ final class WebDriverAimTests: XCTestCase {
         let driver = WebDriver()
         let tree = driver.start(clock: nil, reducesMotion: false) {
             Text("beneath").sheet(isPresented: shows.projectedValue) {
-                Button("Another").onClicked {}.id("another")
+                Button("Another") {}.id("another")
             }
         }
         defer { driver.runtime?.finish() }

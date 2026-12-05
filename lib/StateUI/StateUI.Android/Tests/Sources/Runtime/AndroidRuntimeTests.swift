@@ -14,8 +14,7 @@ struct CounterPage: View {
     var body: some View {
         VStack {
             Text("count \(count)")
-            Button("Add")
-                .onClicked { count += 1 }
+            Button("Add") { count += 1 }
         }
     }
 }
@@ -36,8 +35,7 @@ struct KeptSectionPage: View {
     var body: some View {
         VStack {
             Text("section \(section)")
-            Button("Two")
-                .onClicked { section = 2 }
+            Button("Two") { section = 2 }
         }
     }
 }
@@ -180,7 +178,7 @@ final class AndroidRuntimeTests: XCTestCase {
         try onMainActor {
             let answers = Received<Bool>()
             let first = AndroidRuntime.running {
-                Button("Ask").onClicked(policy: .ignoreWhileRunning) {
+                Button("Ask", policy: .ignoreWhileRunning) {
                     answers.values.append(try await WindowSession().confirm("Sure?", message: "Both", accept: "Yes", cancel: "No"))
                 }
             }
@@ -227,7 +225,7 @@ final class AndroidRuntimeTests: XCTestCase {
             let heard = Heard()
             let written = Received<Bool>()
             let host = AndroidRuntime.running {
-                Button("Ask").onClicked(policy: .ignoreWhileRunning) {
+                Button("Ask", policy: .ignoreWhileRunning) {
                     do {
                         let answer = try await WindowSession()
                             .confirm("Sure?", message: "", accept: "Yes", cancel: "No")

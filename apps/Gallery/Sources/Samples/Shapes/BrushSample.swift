@@ -37,9 +37,8 @@ struct BrushSample: SampleContent, ExampleContent {
                 .contentMode(.stretch)   // fills the room, proportions and all
                 .height(80)
 
-            Button("to: \(Self.ends[end].name)")
+            Button("to: \(Self.ends[end].name)") { end = (end + 1) % Self.ends.count }
                 .horizontalAlignment(.center)
-                .onClicked { end = (end + 1) % Self.ends.count }
 
             SectionTitle("Out from a point")
 

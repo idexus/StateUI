@@ -9,15 +9,12 @@ private struct PickList: ExampleContent {
     var body: some View {
         Grid {
             HStack {
-                Button("Top")
-                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
+                Button("Top", policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
 
-                Button("Row 500")
-                    .onClicked(policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
+                Button("Row 500", policy: .cancelPrevious) { try await list.scroll(to: 500, alignment: .start) }
 
-                Button("Clear")
+                Button("Clear") { selectedRowIDs = [] }
                     .isEnabled(!selectedRowIDs.isEmpty)
-                    .onClicked { selectedRowIDs = [] }
             }
             .spacing(10)
             .horizontalAlignment(.center)

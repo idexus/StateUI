@@ -240,8 +240,7 @@ final class UIKitPagesTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             Text("Document").menuBar {
                 Menu("File") {
-                    Button("Save").keyboardShortcut("s", modifiers: shifted.wrappedValue ? [.primary, .shift] : .primary)
-                        .onClicked { heard.values.append(1) }.id("save")
+                    Button("Save") { heard.values.append(1) }.keyboardShortcut("s", modifiers: shifted.wrappedValue ? [.primary, .shift] : .primary).id("save")
                 }
                 .id("file")
             }
@@ -393,7 +392,7 @@ final class UIKitPagesTests: XCTestCase {
                 Text("Root").toolbar {
                     if shown.wrappedValue {
                         Button("Add")
-                        Button("Save").onClicked {}.menu(.split) { Button("Save as") }
+                        Button("Save") {}.menu(.split) { Button("Save as") }
                     }
                 }
             } destination: { _ in Text("Pushed") }

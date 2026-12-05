@@ -282,6 +282,17 @@ final class ControlDictionaryTests: XCTestCase {
         }
     }
 
+    /// An event an element takes in its initializer is named on its page by the initializer's label, never by a
+    /// modifier the element does not offer: a button's `clicked` is its `action:`, a link's its `onClicked`.
+    func testAnEventTakenInTheInitializerIsNamedByItsLabel() throws {
+        let dictionary = try ControlDictionary()
+        let button = dictionary.page(of: ButtonContract.self).text
+        XCTAssertTrue(button.contains("<code>action:</code> (<code>clicked</code>)"), "a button's action")
+        XCTAssertFalse(button.contains("<code>onClicked</code>"), "a button offers no onClicked")
+        let link = dictionary.page(of: LinkContract.self).text
+        XCTAssertTrue(link.contains("<code>onClicked</code> (<code>clicked</code>)"), "a link's onClicked")
+    }
+
     // MARK: - Support
 
     /// Every page the dictionary holds, by its path under docs/controls - the

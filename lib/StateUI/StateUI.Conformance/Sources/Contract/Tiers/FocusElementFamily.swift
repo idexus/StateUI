@@ -32,8 +32,8 @@
                     ViewDressing.wearing(Specimens.view(element, [
                         Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
                     ]), handle)
-                    Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }.id("focus")
-                    Button("Unfocus").onClicked(policy: .ignoreWhileRunning) { try await handle.unfocus() }.id("unfocus")
+                    Button("Focus", policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }.id("focus")
+                    Button("Unfocus", policy: .ignoreWhileRunning) { try await handle.unfocus() }.id("unfocus")
                 }
             }
             let view = try s.element("specimen")
@@ -86,7 +86,7 @@
                         .isVisible(byItsHolder || shown.wrappedValue)
                     }
                     .isVisible(!byItsHolder || shown.wrappedValue)
-                    Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }.id("focus")
+                    Button("Focus", policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }.id("focus")
                 }
             }
             let view = try s.element("specimen")

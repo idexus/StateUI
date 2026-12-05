@@ -25,15 +25,13 @@ struct ScenesSample: SampleContent, ExampleContent {
     // listing: ScenesSample
     var body: some View {
         VStack {
-            Button("New scratchpad")
+            Button("New scratchpad", policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
                 .horizontalAlignment(.center)
                 .accessibilityIdentifier("scene.scratchpad")
-                .onClicked(policy: .ignoreWhileRunning) { await open(.scratchpad, "New scratchpad") }
 
-            Button("About")
+            Button("About", policy: .ignoreWhileRunning) { await open(.about, "About") }
                 .horizontalAlignment(.center)
                 .accessibilityIdentifier("scene.about")
-                .onClicked(policy: .ignoreWhileRunning) { await open(.about, "About") }
 
             VStack {
                 DebugInfoLabel()

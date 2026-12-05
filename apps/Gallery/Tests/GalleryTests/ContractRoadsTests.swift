@@ -178,7 +178,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a style key of another control",
             closed: #"_ = Text("x").style(StyleKey<Button>("Cta"))"#,
-            open: #"_ = Button("x").style(StyleKey<Button>("Cta"))"#),
+            open: #"_ = Button("x") {}.style(StyleKey<Button>("Cta"))"#),
         Road(
             name: "a node of a type named by hand",
             closed: #"_ = Node(type: "Maps.Beacon")"#,
@@ -209,24 +209,24 @@ final class ContractRoadsTests: XCTestCase {
             open: "_ = Beacon().onEvent(BeaconContract.tapped) { _ in }"),
         Road(
             name: "a control state by a name of the author's own",
-            closed: #"_ = Button("Save").controlState(ControlState("Hovered")) { $0.opacity(0.5) }"#,
-            open: #"_ = Button("Save").controlState(.hovered) { $0.opacity(0.5) }"#),
+            closed: #"_ = Button("Save") {}.controlState(ControlState("Hovered")) { $0.opacity(0.5) }"#,
+            open: #"_ = Button("Save") {}.controlState(.hovered) { $0.opacity(0.5) }"#),
         Road(
             name: "a dragging state on what the hand takes by no drag",
-            closed: #"_ = Text("Notes").toolbar { Button("Save").placement(at: .end).controlState(.dragging) { $0.opacity(0.5) } }"#,
+            closed: #"_ = Text("Notes").toolbar { Button("Save") {}.placement(at: .end).controlState(.dragging) { $0.opacity(0.5) } }"#,
             open: #"_ = Rectangle().interaction(.drag(.all)).controlState(.dragging) { $0.scale(1.1) }"#),
         Road(
             name: "an action given a place on a bar standing in a stack",
-            closed: #"_ = VStack { Button("Save").placement(at: .end) }"#,
-            open: #"_ = VStack { Text("Notes") }.toolbar { Button("Save").placement(at: .end) }"#),
+            closed: #"_ = VStack { Button("Save") {}.placement(at: .end) }"#,
+            open: #"_ = VStack { Text("Notes") }.toolbar { Button("Save") {}.placement(at: .end) }"#),
         Road(
             name: "a bar's action written as the element a host is handed",
             closed: #"_ = Text("Notes").toolbar { ToolbarButton("Save") }"#,
-            open: #"_ = Text("Notes").toolbar { Button("Save") }"#),
+            open: #"_ = Text("Notes").toolbar { Button("Save") {} }"#),
         Road(
             name: "a field standing on a bar as its action",
             closed: #"_ = Text("Notes").toolbar { TextField("Find") }"#,
-            open: #"_ = Text("Notes").toolbar { Button("Find") }"#),
+            open: #"_ = Text("Notes").toolbar { Button("Find") {} }"#),
         Road(
             name: "words given a place on a bar standing in a stack",
             closed: #"_ = VStack { Text("Ready").placement(at: .start) }"#,
@@ -234,27 +234,65 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a menu's command written as the element a host is handed",
             closed: #"_ = Text("Row").contextMenu { MenuItem("Copy") }"#,
-            open: #"_ = Text("Row").contextMenu { Button("Copy") }"#),
+            open: #"_ = Text("Row").contextMenu { Button("Copy") {} }"#),
         Road(
             name: "a setting given a place on a bar standing in a stack",
             closed: #"_ = VStack { Toggle("Ruler", isOn: true).placement(at: .end) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Toggle("Ruler", isOn: true).placement(at: .end) }"#),
         Road(
             name: "a menu's button given an action of its own",
-            closed: #"_ = Menu("Sort") { Button("By name") }.onClicked {}"#,
-            open: #"_ = Button("Sort").onClicked {}.menu { Button("By name") }"#),
+            closed: #"_ = Menu("Sort") { Button("By name") {} }.onClicked {}"#,
+            open: #"_ = Button("Sort") {}.menu { Button("By name") {} }"#),
+        Road(
+            name: "a button's action written beside its initializer",
+            closed: #"_ = Button("Save") {}.onClicked {}"#,
+            open: #"_ = Button("Save") {}"#),
+        Road(
+            name: "a button's awaited action written beside its initializer under a policy",
+            closed: #"_ = Button("Save") {}.onClicked(policy: .ignoreWhileRunning) { try await Task.sleep(for: .seconds(1)) }"#,
+            open: #"_ = Button("Save", policy: .ignoreWhileRunning) { try await Task.sleep(for: .seconds(1)) }"#),
+        Road(
+            name: "a button's awaited action written beside its initializer through a gate",
+            closed: """
+                let saving = Gate(.ignoreWhileRunning)
+                _ = Button("Save") {}.onClicked(gate: saving) { try await Task.sleep(for: .seconds(1)) }
+                """,
+            open: """
+                let saving = Gate(.ignoreWhileRunning)
+                _ = Button("Save", gate: saving) { try await Task.sleep(for: .seconds(1)) }
+                """),
+        Road(
+            name: "a button whose words come from a state with nothing to do",
+            closed: """
+                @State var title = "Save"
+                func save() {}
+                _ = Button($title)
+                """,
+            open: """
+                @State var title = "Save"
+                func save() {}
+                _ = Button($title, action: save)
+                """),
+        Road(
+            name: "a button with nothing to do",
+            closed: #"_ = Text("Row").contextMenu { Button("Copy") }"#,
+            open: #"_ = Text("Row").contextMenu { Button("Copy") {} }"#),
+        Road(
+            name: "a button with no words",
+            closed: #"_ = Button().icon(.platform(.add))"#,
+            open: #"_ = Button("Add") {}.icon(.platform(.add)).showsText(false)"#),
         Road(
             name: "a menu given a menu of its own",
-            closed: #"_ = Menu("Sort") { Button("By name") }.menu { Button("By date") }"#,
-            open: #"_ = Menu("Sort") { Button("By name"); Button("By date") }"#),
+            closed: #"_ = Menu("Sort") { Button("By name") {} }.menu { Button("By date") {} }"#,
+            open: #"_ = Menu("Sort") { Button("By name") {}; Button("By date") {} }"#),
         Road(
             name: "a menu's picture given beside its initializer",
-            closed: #"_ = Menu("Move") { Button("Up") }.icon(.platform(.more))"#,
-            open: #"_ = Menu("Move", icon: .platform(.more)) { Button("Up") }"#),
+            closed: #"_ = Menu("Move") { Button("Up") {} }.icon(.platform(.more))"#,
+            open: #"_ = Menu("Move", icon: .platform(.more)) { Button("Up") {} }"#),
         Road(
             name: "a menu given a button's role",
-            closed: #"_ = Menu("Sort") { Button("By name") }.role(.destructive)"#,
-            open: #"_ = Menu("Sort") { Button("Delete").role(.destructive) }"#),
+            closed: #"_ = Menu("Sort") { Button("By name") {} }.role(.destructive)"#,
+            open: #"_ = Menu("Sort") { Button("Delete") {}.role(.destructive) }"#),
         Road(
             name: "a style written for a menu as a control of its own",
             closed: #"_ = Style<Menu>()"#,
@@ -282,11 +320,11 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a bar's group made with no items",
             closed: #"_ = ToolbarGroup()"#,
-            open: #"_ = ToolbarGroup { Button("Bold") }"#),
+            open: #"_ = ToolbarGroup { Button("Bold") {} }"#),
         Road(
             name: "a group inside a group",
-            closed: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarGroup { Button("Bold") } } }"#,
-            open: #"_ = Text("Notes").toolbar { ToolbarGroup { Button("Bold") } }"#),
+            closed: #"_ = Text("Notes").toolbar { ToolbarGroup { ToolbarGroup { Button("Bold") {} } } }"#,
+            open: #"_ = Text("Notes").toolbar { ToolbarGroup { Button("Bold") {} } }"#),
         Road(
             name: "a view scope taken as what a style names",
             closed: "_ = Style<ViewScope<Text>>()",
@@ -317,8 +355,8 @@ final class ContractRoadsTests: XCTestCase {
             open: "struct Notes: Application { var body: some Scene { WindowGroup { Text(\"a\") }; Window(.debugInspector) { Text(\"b\") } } }"),
         Road(
             name: "two views in the title's place",
-            closed: #"_ = Text("Notes").titleView { Button("Back"); Button("Next") }"#,
-            open: #"_ = Text("Notes").titleView { HStack { Button("Back"); Button("Next") } }"#),
+            closed: #"_ = Text("Notes").titleView { Button("Back") {}; Button("Next") {} }"#,
+            open: #"_ = Text("Notes").titleView { HStack { Button("Back") {}; Button("Next") {} } }"#),
         Road(
             name: "two views as a composed view's content",
             closed: "struct Pair: View { var body: some View { Text(\"a\"); Text(\"b\") } }",
@@ -344,11 +382,11 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a view standing on the menu bar",
             closed: #"_ = Text("Notes").menuBar { Text("File") }"#,
-            open: #"_ = Text("Notes").menuBar { Menu("File") { Button("New") } }"#),
+            open: #"_ = Text("Notes").menuBar { Menu("File") { Button("New") {} } }"#),
         Road(
             name: "a view standing in a menu",
             closed: #"_ = Menu("File") { Text("New") }"#,
-            open: #"_ = Menu("File") { Button("New") }"#),
+            open: #"_ = Menu("File") { Button("New") {} }"#),
         Road(
             name: "keys taken by a view that never holds the keyboard",
             closed: #"_ = Text("Row").onKeyPressed([.upArrow]) { _ in }"#,
@@ -402,7 +440,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a name for automation on a style",
             closed: #"_ = Style<Button>().accessibilityIdentifier("save")"#,
-            open: #"_ = Button("Save").accessibilityIdentifier("save")"#),
+            open: #"_ = Button("Save") {}.accessibilityIdentifier("save")"#),
         Road(
             name: "a drop of files that does not say files",
             closed: #"_ = Text("x").onDropped { (files: [ChosenFile]) in }"#,
@@ -410,7 +448,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a state handed to a style",
             closed: #"_ = Style<Button>().tooltip(State(wrappedValue: "Saves").projectedValue)"#,
-            open: #"_ = Button("Save").tooltip(State(wrappedValue: "Saves").projectedValue)"#),
+            open: #"_ = Button("Save") {}.tooltip(State(wrappedValue: "Saves").projectedValue)"#),
         Road(
             name: "a layout body by a shortcut",
             closed: #"_ = Text("a").followsLayout(response: .milliseconds(420))"#,
@@ -466,7 +504,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a control's words given by a style",
             closed: #"_ = Style<Button>().text("Save")"#,
-            open: #"_ = Button("Save")"#),
+            open: #"_ = Button("Save") {}"#),
         Road(
             name: "a control's words given beside its initializer",
             closed: #"_ = Toggle(true).text("Sound")"#,
@@ -475,11 +513,11 @@ final class ContractRoadsTests: XCTestCase {
             name: "a control's words from a state beside its initializer",
             closed: """
                 @State var caption = "Save"
-                _ = Button().text($caption)
+                _ = Button("Save") {}.text($caption)
                 """,
             open: """
                 @State var caption = "Save"
-                _ = Button($caption)
+                _ = Button($caption) {}
                 """),
         Road(
             name: "a field's cursor placed by a style",
@@ -508,7 +546,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "an outline around a check box",
             closed: #"_ = Toggle("Small", isOn: true).stroke(.gray)"#,
-            open: #"_ = Button("Small").stroke(.gray)"#),
+            open: #"_ = Button("Small") {}.stroke(.gray)"#),
         Road(
             name: "an event among the properties a view takes together",
             closed: """

@@ -48,7 +48,7 @@
                                 showing.wrappedValue = false
                             }
                             .id("picker")
-                        Button("Open").onClicked { showing.wrappedValue = true }.id("open")
+                        Button("Open") { showing.wrappedValue = true }.id("open")
                     }
                 }
                 let picker = try s.element("picker")
@@ -103,7 +103,7 @@
                                 showing.wrappedValue = false
                             }
                             .id("picker")
-                        Button("Open").onClicked { showing.wrappedValue = true }.id("open")
+                        Button("Open") { showing.wrappedValue = true }.id("open")
                     }
                 }
                 let picker = try s.element("picker")
@@ -155,7 +155,7 @@
                                 showing.wrappedValue = false
                             }
                             .id("picker")
-                        Button("Open").onClicked { showing.wrappedValue = true }.id("open")
+                        Button("Open") { showing.wrappedValue = true }.id("open")
                     }
                 }
                 let picker = try s.element("picker")

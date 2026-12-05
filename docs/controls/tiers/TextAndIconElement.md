@@ -6,8 +6,9 @@ What an element showing words and a picture has - a button, a bar's item: whethe
 
 ```swift
 @State var wordsShown = false
+@State var deleted = false
 
-Button("Delete")
+Button("Delete") { deleted = true }
     .icon("trash.png")
     .showsText($wordsShown)
 ```

@@ -100,14 +100,14 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             // line, ends where the room does.
             HStack {
                 Text("A title longer than the row has room for beside its button")
-                Button("Open")
+                Button("Open") {}
             }
             .spacing(8)
 
             HStack {
                 Text("A title longer than the row has room for beside its button")
                     .maximumLines(1)
-                Button("Open")
+                Button("Open") {}
             }
             .spacing(8)
 
@@ -137,12 +137,10 @@ struct StackLayoutSample: SampleContent, ExampleContent {
             // The platform's own line, across its stack: what stands on
             // either side of it acts as it would without it.
             VStack {
-                Button("Inbox")
-                    .onClicked { opened = "Inbox" }
+                Button("Inbox") { opened = "Inbox" }
                     .accessibilityIdentifier("stackLayout.inbox")
                 Separator()
-                Button("Archive")
-                    .onClicked { opened = "Archive" }
+                Button("Archive") { opened = "Archive" }
                     .accessibilityIdentifier("stackLayout.archive")
             }
             .spacing(8)

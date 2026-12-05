@@ -958,10 +958,10 @@ private struct SheetedOpeningPage: View {
     var body: some View {
         let application = self.application
         return VStack {
-            Button("Open").onClicked(policy: .ignoreWhileRunning) {
+            Button("Open", policy: .ignoreWhileRunning) {
                 try await application.openWindow(WindowKind("pages.sheeted"))
             }
-            Button("Close").onClicked(policy: .ignoreWhileRunning) {
+            Button("Close", policy: .ignoreWhileRunning) {
                 try await application.closeWindow(WindowKind("pages.sheeted"))
             }
         }

@@ -35,7 +35,7 @@ private struct Pressed: View {
 
     var body: some View {
         builds.count += 1
-        return Button(text).onClicked { tapped() }
+        return Button(text) { tapped() }
     }
 }
 

@@ -134,23 +134,22 @@ private struct PulsingPage: View {
 
         VStack {
             Text("Saved").opacity($flash).accessibilityIdentifier("caption")
-            Button("Save")
+            Button("Save") {}
                 .isEnabled(!busy)
                 .controlState(.disabled) { $0.scale(0.8) }
                 .motionLaw(glide)
                 .accessibilityIdentifier("save")
             Text(said).accessibilityIdentifier("said")
-            Button("Pulse")
-                .accessibilityIdentifier("pulse")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    guard let channel = $flash.motionChannel else { return }
-                    busy = true
-                    let out = try await channel.move(to: 0.2, glide).result()
-                    busy = false
-                    let back = try await channel.move(to: 1, glide).result()
-                    said = [out, back].map { if case .reached = $0 { "reached" } else { "\($0)" } }
-                        .joined(separator: ", ")
-                }
+            Button("Pulse", policy: .ignoreWhileRunning) {
+                guard let channel = $flash.motionChannel else { return }
+                busy = true
+                let out = try await channel.move(to: 0.2, glide).result()
+                busy = false
+                let back = try await channel.move(to: 1, glide).result()
+                said = [out, back].map { if case .reached = $0 { "reached" } else { "\($0)" } }
+                    .joined(separator: ", ")
+            }
+            .accessibilityIdentifier("pulse")
         }
     }
 }
@@ -165,9 +164,8 @@ private struct DescribedPage: View {
                 .opacity(faded ? 0.2 : 1)
                 .motionLaw(.eased(.milliseconds(200), curve: .linear))
                 .accessibilityIdentifier("card")
-            Button("Fade")
+            Button("Fade") { faded = true }
                 .accessibilityIdentifier("card.fade")
-                .onClicked { faded = true }
         }
     }
 }
@@ -187,28 +185,24 @@ private struct FadingPage: View {
                     .accessibilityIdentifier("card")
             }
             Text(said).accessibilityIdentifier("card.said")
-            Button("Fade")
-                .accessibilityIdentifier("card.fade")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    guard let channel = $fade.motionChannel else { return }
-                    let result = try await channel.move(to: 0.2, .eased(.milliseconds(200), curve: .linear)).result()
-                    said = switch result {
-                    case .reached: "reached"
-                    case .superseded: "superseded"
-                    case .stopped: "stopped"
-                    case .detached: "detached"
-                    case .notStarted: "not started"
-                    }
+            Button("Fade", policy: .ignoreWhileRunning) {
+                guard let channel = $fade.motionChannel else { return }
+                let result = try await channel.move(to: 0.2, .eased(.milliseconds(200), curve: .linear)).result()
+                said = switch result {
+                case .reached: "reached"
+                case .superseded: "superseded"
+                case .stopped: "stopped"
+                case .detached: "detached"
+                case .notStarted: "not started"
                 }
-            Button("Show")
+            }
+            .accessibilityIdentifier("card.fade")
+            Button("Show") { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(200), curve: .linear)) }
                 .accessibilityIdentifier("card.show")
-                .onClicked { try $fade.motionChannel?.move(to: 1, .eased(.milliseconds(200), curve: .linear)) }
-            Button("Stop")
+            Button("Stop") { try $fade.motionChannel?.stop() }
                 .accessibilityIdentifier("card.stop")
-                .onClicked { try $fade.motionChannel?.stop() }
-            Button("Hide")
+            Button("Hide") { shown = false }
                 .accessibilityIdentifier("card.hide")
-                .onClicked { shown = false }
         }
     }
 }

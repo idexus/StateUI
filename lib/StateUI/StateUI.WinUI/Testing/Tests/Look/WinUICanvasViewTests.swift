@@ -24,8 +24,8 @@ private struct PressPage: View {
                 .height(20)
                 .horizontalAlignment(.start)
             }
-            Button("Widen").onClicked { wide = true }
-            Button("Hide").onClicked { shown = false }
+            Button("Widen") { wide = true }
+            Button("Hide") { shown = false }
         }
         .width(300)
         .horizontalAlignment(.start)
@@ -47,7 +47,7 @@ private struct ShowingPage: View {
                 .width(100)
                 .height(20)
             }
-            Button("Show").onClicked { shown = true }
+            Button("Show") { shown = true }
         }
         .horizontalAlignment(.start)
         .verticalAlignment(.start)

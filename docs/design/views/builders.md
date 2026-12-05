@@ -28,7 +28,7 @@ held as `any View` goes in as `AnyView(view)`, and a list of them is no
 `Views` (below). Everything a container holds is `Views`: every view is one,
 and so is each of these. A composed view's `body` and a one-view slot
 take a `View`, so two statements or an `if` with no `else` there do not compile,
-and neither does `VStack { Button("Save").placement(at: .end) }`: a bar's action, a run of text
+and neither does `VStack { Button("Save") { save() }.placement(at: .end) }`: a bar's action, a run of text
 and a marker each go where they belong; an arrangement of pages compiles there
 but is left out, and said once (pages.md). A modifier on a view
 gives back a view (`View where Modified: View`), so a chain goes on on
@@ -286,7 +286,7 @@ A `Menu` is the button opening it: its node is the very patch a button holding
 a menu and no action of its own gives, so in a page's content - whichever way
 content reaches it, a list, a choice, an erased view, a view's body - the
 hosts are handed nothing new (`MenuAsAViewTests`). Its members are a page's
-button's but for what would give it a click: no `.onClicked`, no `.menu` of
+button's but for what would give it a click: no action, no `.menu` of
 its own, no role. Its style is a button's, since that is what stands on the
 page: `Style<Button>()` dresses it and its key is a `StyleKey<Button>`; there
 is no `Style<Menu>`.

@@ -5,9 +5,11 @@
 What a control held down and let go of reports: a button, a slider, a bar's button.
 
 ```swift
+@State var signedIn = true
+
 Text("Inbox")
     .toolbar {
-        Button("Sign out")
+        Button("Sign out") { signedIn = false }
             .shape(.roundedRectangle(12))
             .controlState(.pressed) { $0.background(.lightGray) }
     }

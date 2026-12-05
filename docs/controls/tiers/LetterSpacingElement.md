@@ -5,7 +5,9 @@
 The space between the letters of words an element draws as written - a text, a button's caption, a run.
 
 ```swift
-Button("Continue")
+@State var step = 1
+
+Button("Continue") { step += 1 }
     .letterSpacing(1.5)
 ```
 

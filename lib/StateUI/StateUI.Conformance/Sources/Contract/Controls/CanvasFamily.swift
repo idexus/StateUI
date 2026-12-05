@@ -69,7 +69,7 @@
                             Draw.fillRectangle(x: 0, y: 0, width: 40, height: 40)
                         }
                         .width(40).height(40).id("canvas")
-                        Button("Blue").onClicked { blue.wrappedValue = true }.id("change")
+                        Button("Blue") { blue.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)
@@ -94,7 +94,7 @@
                             }
                         }
                         .width(40).height(40).id("canvas")
-                        Button("Clear").onClicked { drawn.wrappedValue = false }.id("change")
+                        Button("Clear") { drawn.wrappedValue = false }.id("change")
                     }
                     .horizontalAlignment(.start)
                     .verticalAlignment(.start)

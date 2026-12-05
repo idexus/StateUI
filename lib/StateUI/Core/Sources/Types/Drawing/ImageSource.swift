@@ -8,7 +8,7 @@
 /// platform's own, or an encoded picture's bytes.
 ///
 ///     Image("tab_list.png")
-///     Button("Media").icon("tab_list.png")
+///     Button("Media") { media() }.icon("tab_list.png")
 ///     Image(ImageSource(light: "tab_list.png", dark: "tab_list_dark.png"))
 ///     Image(.platform(.share))
 ///     Image(ImageSource(bytes: downloaded))
@@ -63,7 +63,7 @@ public struct ImageSource: Equatable, Sendable, ExpressibleByStringLiteral, Host
     /// The platform's own icon for `icon`, drawn in the color of the words
     /// around it where the platform tints its icons.
     ///
-    ///     Button("Share").icon(.platform(.share))
+    ///     Button("Share") { share() }.icon(.platform(.share))
     public static func platform(_ icon: PlatformIcon) -> ImageSource {
         ImageSource(.icon(icon))
     }

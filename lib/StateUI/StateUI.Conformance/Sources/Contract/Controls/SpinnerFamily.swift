@@ -18,7 +18,7 @@
                 s.start {
                     VStack {
                         Spinner(running.wrappedValue).id("spinner")
-                        Button("Stop").onClicked { running.wrappedValue = false }.id("stop")
+                        Button("Stop") { running.wrappedValue = false }.id("stop")
                     }
                 }
                 let spinner = try s.element("spinner")

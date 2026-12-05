@@ -215,7 +215,7 @@ final class IdentityTests: XCTestCase {
         func tree(_ numbers: [Int]) -> Node {
             VStack {
                 ForEach(numbers.map { Collision(number: $0) }) { key in
-                    Button("\(key.number)").onClicked { heard.append(key.number) }
+                    Button("\(key.number)") { heard.append(key.number) }
                 }
             }.node
         }
@@ -259,7 +259,7 @@ final class IdentityTests: XCTestCase {
         let renders = Renders()
         var heard: [String] = []
         func tree(_ name: String) -> Node {
-            VStack { Button("Open").id("button").transitionID(name).onClicked { heard.append(name) } }.node
+            VStack { Button("Open") { heard.append(name) }.id("button").transitionID(name) }.node
         }
         let first = try XCTUnwrap(renders.render(tree("thumbnail")).child("button"))
         let handler = try XCTUnwrap(first.events?[.clicked])
@@ -280,7 +280,7 @@ final class IdentityTests: XCTestCase {
         func tree(_ generation: Int?) -> Node {
             VStack {
                 if let generation {
-                    Button("Go").id("action").control(handle).onClicked { heard.append(generation) }
+                    Button("Go") { heard.append(generation) }.id("action").control(handle)
                 }
             }.node
         }

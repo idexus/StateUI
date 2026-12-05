@@ -19,8 +19,7 @@ struct TurningRow: View {
             .spacing(4)
             .padding(horizontal: 6, vertical: 0)
 
-            Button("Turn")
-                .onClicked { rightToLeft.toggle() }
+            Button("Turn") { rightToLeft.toggle() }
         }
         .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
     }
@@ -114,7 +113,7 @@ final class AndroidStackViewTests: XCTestCase {
             let count = State(wrappedValue: 0)
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button(count.wrappedValue == 0 ? "Go" : "Gone a long way").onClicked { count.wrappedValue += 1 }
+                    Button(count.wrappedValue == 0 ? "Go" : "Gone a long way") { count.wrappedValue += 1 }
                         .horizontalAlignment(.center)
                 }
             }

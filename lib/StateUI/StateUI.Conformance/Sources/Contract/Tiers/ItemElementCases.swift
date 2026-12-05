@@ -74,7 +74,7 @@ enum ItemElementCases {
             let enabled = State(wrappedValue: false)
             s.start {
                 Chosen.branch(element, enabled: enabled.wrappedValue,
-                              beside: Button("Enable").onClicked { enabled.wrappedValue = true }.id("change")) {
+                              beside: Button("Enable") { enabled.wrappedValue = true }.id("change")) {
                     heard.values.append("item")
                 }
             }
@@ -123,7 +123,7 @@ enum ItemElementCases {
             let enabled = State(wrappedValue: true)
             s.start {
                 Chosen.following(element, named, enabled.projectedValue,
-                                 beside: Button("Turn").onClicked { enabled.wrappedValue.toggle() }.id("change")) {
+                                 beside: Button("Turn") { enabled.wrappedValue.toggle() }.id("change")) {
                     heard.values.append("item")
                 }
             }
@@ -278,7 +278,7 @@ enum Shortcuts {
             TextField("").id("field")
             if element == "MenuItem" {
                 Text("Row").contextMenu {
-                    Button("Copy").keyboardShortcut("c").onClicked { heard.values.append("copy") }.id("copy")
+                    Button("Copy") { heard.values.append("copy") }.keyboardShortcut("c").id("copy")
                 }
                 .id("row")
             }
@@ -328,12 +328,9 @@ enum Shortcuts {
                         MenuToggle("One", isOn: false).keyboardShortcut("1", modifiers: [])
                             .onToggled { _ in heard.values.append("one") }.id("one")
                     } else {
-                        Button("Save").keyboardShortcut("s", modifiers: [.primary, .shift])
-                            .onClicked { heard.values.append("save") }.id("save")
-                        Button("Open").keyboardShortcut("o").isEnabled(false)
-                            .onClicked { heard.values.append("open") }.id("open")
-                        Button("One").keyboardShortcut("1", modifiers: [])
-                            .onClicked { heard.values.append("one") }.id("one")
+                        Button("Save") { heard.values.append("save") }.keyboardShortcut("s", modifiers: [.primary, .shift]).id("save")
+                        Button("Open") { heard.values.append("open") }.keyboardShortcut("o").isEnabled(false).id("open")
+                        Button("One") { heard.values.append("one") }.keyboardShortcut("1", modifiers: []).id("one")
                     }
                 }
             }
@@ -388,8 +385,8 @@ enum Chosen {
         }
         return VStack {
             Text("Row").contextMenu {
-                Button(on.0).onClicked { on.1() }.id(on.0)
-                Button(off.0).isEnabled(false).onClicked { off.1() }.id(off.0)
+                Button(on.0) { on.1() }.id(on.0)
+                Button(off.0) { off.1() }.isEnabled(false).id(off.0)
             }.id("row")
         }
     }
@@ -409,7 +406,7 @@ enum Chosen {
         case "ToolbarToggle":
             VStack { Text("Branch") }.toolbar { ToolbarToggle("Item", isOn: false).onToggled { _ in heard() }.id("item") }
         default:
-            VStack { Text("Row").contextMenu { Button("Item").onClicked { heard() }.id("item") }.id("row") }
+            VStack { Text("Row").contextMenu { Button("Item") { heard() }.id("item") }.id("row") }
         }
         let page = VStack { Beside([Text("Page"), AnyView(branch).isEnabled(enabled), beside]) }
         guard element.hasPrefix("Toolbar") else { return AnyView(page) }
@@ -437,7 +434,7 @@ enum Chosen {
                 case .inAGroup: page.toolbar { ToolbarGroup { toggle } }
                 }
             } else {
-                let button = Button("Item").isEnabled(enabled).onClicked { heard() }.id("item")
+                let button = Button("Item") { heard() }.isEnabled(enabled).id("item")
                 bar = switch BarItemPlace.allCases.first(where: { $0.name == named }) ?? .onTheBar {
                 case .onTheBar: page.toolbar { button }
                 case .behindTheOverflow: page.toolbar { button.placement(at: .overflow) }
@@ -455,7 +452,7 @@ enum Chosen {
             }, beside: beside)
         }
         return place.holding({
-            MenuBuilder.buildExpression(Button("Item").isEnabled(enabled).onClicked { heard() }.id("item"))
+            MenuBuilder.buildExpression(Button("Item") { heard() }.isEnabled(enabled).id("item"))
         }, beside: beside)
     }
 }

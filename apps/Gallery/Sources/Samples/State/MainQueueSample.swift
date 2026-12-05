@@ -16,7 +16,7 @@ private struct SummedOffTheUIThread: ExampleContent {
                 .fontSize(15)
                 .textColor(Palette.accent)
 
-            Button("Sum a million on another thread").onClicked {
+            Button("Sum a million on another thread") {
                 result = "Summing…"
                 let shown = $result
                 #if os(WASI)

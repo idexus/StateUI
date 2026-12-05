@@ -64,8 +64,8 @@
                 let offset = State(wrappedValue: Point(x: 0, y: 0))
                 s.start(reducesMotion: true) {
                     VStack {
-                        Button("Down").onClicked { offset.wrappedValue = Point(x: 0, y: 300) }.id("down")
-                        Button("Past").onClicked { offset.wrappedValue = Point(x: 0, y: 5000) }.id("past")
+                        Button("Down") { offset.wrappedValue = Point(x: 0, y: 300) }.id("down")
+                        Button("Past") { offset.wrappedValue = Point(x: 0, y: 5000) }.id("past")
                         ScrollView {
                             Rectangle()
                                 .fill(.red)
@@ -94,7 +94,7 @@
                 let shown = State(wrappedValue: Point(x: -1, y: -1))
                 s.start(reducesMotion: true) {
                     VStack {
-                        Button("Past").onClicked { offset.wrappedValue = Point(x: 0, y: 5000) }.id("past")
+                        Button("Past") { offset.wrappedValue = Point(x: 0, y: 5000) }.id("past")
                         ScrollView {
                             Rectangle()
                                 .fill(.red)
@@ -125,7 +125,7 @@
                 let (sent, ended, cut) = (Received<Bool>(), Received<MotionResult>(), Received<String>())
                 s.start(clock: clock) {
                     VStack {
-                        Button("Down").onClicked(policy: .ignoreWhileRunning) {
+                        Button("Down", policy: .ignoreWhileRunning) {
                             // The channel is there while the scroller shows the state.
                             let run = try offset.projectedValue.motionChannel?.move(
                                 to: Point(x: 0, y: 300), .eased(.milliseconds(300), curve: .linear))

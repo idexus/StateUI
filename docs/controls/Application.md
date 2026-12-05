@@ -13,8 +13,7 @@ struct NotesPage: View {
     @Environment(\.window) private var window
 
     var body: some View {
-        Button("About")
-            .onClicked(policy: .ignoreWhileRunning) { try await window.alert("Notes", message: "Version 1.0") }
+        Button("About", policy: .ignoreWhileRunning) { try await window.alert("Notes", message: "Version 1.0") }
     }
 }
 ```

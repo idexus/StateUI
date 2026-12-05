@@ -41,7 +41,7 @@
                             .verticalAlignment(.start)
                             .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
                     }
-                    Button("Wider").onClicked { wide.wrappedValue = true }.id("change")
+                    Button("Wider") { wide.wrappedValue = true }.id("change")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

@@ -5,7 +5,9 @@
 What an element the platform's automation meets has - a drawn element, a menu's entry or a bar's item, an arrangement of pages: the name automation finds it by.
 
 ```swift
-Button("Save")
+@State var saved = false
+
+Button("Save") { saved = true }
     .accessibilityIdentifier("editor.save")
 ```
 

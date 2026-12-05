@@ -52,9 +52,8 @@ struct HostTimeSample: SampleContent, ExampleContent {
                 .spacing(12)
             }
 
-            Button("Read again")
+            Button("Read again", policy: .ignoreWhileRunning) { try await read() }
                 .horizontalAlignment(.center)
-                .onClicked(policy: .ignoreWhileRunning) { try await read() }
         }
         .spacing(10)
         .onCreated { try await read() }

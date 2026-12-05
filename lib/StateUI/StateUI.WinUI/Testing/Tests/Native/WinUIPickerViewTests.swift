@@ -20,7 +20,7 @@ final class WinUIPickerViewTests: XCTestCase {
                     if shown.wrappedValue {
                         Picker(["Stays", "Follows"], selection: mode.projectedValue).kind(.segmented)
                     }
-                    Button("Hide").onClicked { shown.wrappedValue = false }
+                    Button("Hide") { shown.wrappedValue = false }
                 }
             }
             let picker = try XCTUnwrap(host.views(WinUIPickerView.self).first)

@@ -9,11 +9,11 @@ What a button that holds a menu has - a button's, a toolbar button's: how its me
 
 Text(sorted)
     .toolbar {
-        Button("Sort")
+        Button("Sort") { sorted = sorted == "By name" ? "By date" : "By name" }
             .icon("sort.png")
             .menu {
-                Button("By name").onClicked { sorted = "By name" }
-                Button("By date").onClicked { sorted = "By date" }
+                Button("By name") { sorted = "By name" }
+                Button("By date") { sorted = "By date" }
             }
     }
 ```

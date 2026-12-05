@@ -262,7 +262,7 @@ private struct BoundBranchPage: View {
                 Text(bindingReads ? (enabled ? "Hold me" : "Disabled") : "Hold me")
                     .onTapped { @MainActor in heard.append("inner tapped") }
                     .id("inner")
-                Button("Press").onClicked { @MainActor in heard.append("clicked") }.id("press")
+                Button("Press") { @MainActor in heard.append("clicked") }.id("press")
             }
             .isEnabled($enabled)
             Text("Turn").onTapped { @MainActor in

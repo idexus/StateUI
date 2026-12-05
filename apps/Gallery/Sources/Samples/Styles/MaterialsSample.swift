@@ -92,13 +92,11 @@ struct MaterialsSample: SampleContent, ExampleContent {
             SwitchRow("Tinted blur", $tinted)
             SwitchRow("Clear glass", $clear)
             SwitchRow("Glass answers the touch", $interactive)
-            Button("Change the color")
+            Button("Change the color") { wash = wash == Palette.accent ? Palette.brand : Palette.accent }
                 .horizontalAlignment(.center)
-                .onClicked { wash = wash == Palette.accent ? Palette.brand : Palette.accent }
-            Button("Blur, color, none")
+            Button("Blur, color, none") { ground = (ground + 1) % 3 }
                 .horizontalAlignment(.center)
                 .accessibilityIdentifier("materials.ground")
-                .onClicked { ground = (ground + 1) % 3 }
         }
         .spacing(10)
     }

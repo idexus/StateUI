@@ -60,7 +60,7 @@ struct LightTableSample: SampleContent, ExampleContent {
 
             // THE PROGRAM MOVES ONE COORDINATE: the zoom travels, the pan and
             // the turn stay as they stand - no model of its own for each.
-            Button("Closer").onClicked { table.zoom = 1 }
+            Button("Closer") { table.zoom = 1 }
                 .horizontalAlignment(.center)
                 .gridRow(2)
 

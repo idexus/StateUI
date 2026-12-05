@@ -7,7 +7,7 @@
 ///
 ///     .menuBar {
 ///         Menu("File") {
-///             Button("Export…").onClicked { export() }
+///             Button("Export…") { export() }
 ///         }
 ///         .joins(.file)
 ///     }

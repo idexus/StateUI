@@ -46,7 +46,7 @@ final class AndroidInputTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 Grid {
-                    Button("behind").onClicked {}
+                    Button("behind") {}
                     VStack {
                         ZStack { Text("over") }.onTapped {}
                     }
@@ -78,7 +78,7 @@ extension AndroidInputTests {
             for (scale, cardTakes) in [(0.0, false), (1.0, true)] {
                 let host = AndroidRuntime.running {
                     Grid {
-                        Button("behind").onClicked {}
+                        Button("behind") {}
                         ZStack { Text("over") }.onTapped {}.scale(scale)
                     }
                     .width(200)
@@ -127,7 +127,7 @@ extension AndroidInputTests {
         onMainActor {
             let heard = Received<String>()
             let host = AndroidRuntime.running {
-                Button("Send").keyboardShortcut(.return, modifiers: []).onClicked { heard.values.append("send") }
+                Button("Send") { heard.values.append("send") }.keyboardShortcut(.return, modifiers: [])
             }
             // KEYCODE_NUMPAD_ENTER, writing a new line.
             XCTAssertTrue(host.pressed(code: 160, character: 10, meta: 0), "the shortcut took the key")

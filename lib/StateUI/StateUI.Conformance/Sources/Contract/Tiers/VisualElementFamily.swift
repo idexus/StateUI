@@ -131,8 +131,8 @@
                 VStack {
                     Rectangle().fill(.red).width(80).height(40).isVisible(shown.wrappedValue)
                         .motionLaw(.eased(.seconds(5), curve: .linear)).id("fading")
-                    Button("Hide").onClicked { shown.wrappedValue = false }.id("hide")
-                    Button("Show").onClicked { shown.wrappedValue = true }.id("show")
+                    Button("Hide") { shown.wrappedValue = false }.id("hide")
+                    Button("Show") { shown.wrappedValue = true }.id("show")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -173,7 +173,7 @@
             let changed = Material.glass(.clear)
             s.start {
                 Specimens.page(element, Words.on(element) + [Write(BackgroundElementContract.background, value.wrappedValue)],
-                               beside: [Button("Change").onClicked { value.wrappedValue = changed }.id("change")])
+                               beside: [Button("Change") { value.wrappedValue = changed }.id("change")])
             }
             let specimen = try s.specimen(element)
             @MainActor func shows(_ wanted: Material) throws -> Bool {
@@ -198,7 +198,7 @@
             let value = State(wrappedValue: first)
             s.start {
                 VStack {
-                    Button("Change").onClicked { value.wrappedValue = second }.id("change")
+                    Button("Change") { value.wrappedValue = second }.id("change")
                     VStack { Text("Box") }.background(value.projectedValue).id("specimen")
                 }
             }
@@ -273,7 +273,7 @@
             let shown = State(wrappedValue: true)
             s.start(reducesMotion: true) {
                 Specimens.page(element, [Write(VisualElementContract.isVisible, shown.wrappedValue)], beside: [
-                    Button("Hide").onClicked { shown.wrappedValue = false }.id("change"),
+                    Button("Hide") { shown.wrappedValue = false }.id("change"),
                 ])
             }
             let view = try s.specimen(element)
@@ -302,7 +302,7 @@
                             .id("cover")
                     }
                     .width(120).height(80).id("layers")
-                    Button("Lower").onClicked { depth.wrappedValue = -1 }.id("change")
+                    Button("Lower") { depth.wrappedValue = -1 }.id("change")
                 }
             }
             let (layers, specimen, cover) = (try s.element("layers"), try s.specimen(element), try s.element("cover"))
@@ -323,7 +323,7 @@
             let opacity = State(wrappedValue: 0.5)
             s.start(reducesMotion: true) {
                 Specimens.page(element, [Write(VisualElementContract.opacity, opacity.wrappedValue)], beside: [
-                    Button("Fade").onClicked { opacity.wrappedValue = 0.25 }.id("change"),
+                    Button("Fade") { opacity.wrappedValue = 0.25 }.id("change"),
                 ])
             }
             let view = try s.specimen(element)
@@ -368,7 +368,7 @@
                         Write(EnabledElementContract.isEnabled, enabled.wrappedValue),
                         HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
-                    Button("Enable").onClicked { enabled.wrappedValue = true }.id("change")
+                    Button("Enable") { enabled.wrappedValue = true }.id("change")
                 }
                 .horizontalAlignment(.start)
             }
@@ -400,7 +400,7 @@
                         Write(EnabledElementContract.isEnabled, enabled.wrappedValue),
                         Write(VisualElementContract.height, 60),
                     ])
-                    Button("Enable").onClicked { enabled.wrappedValue = true }.id("change")
+                    Button("Enable") { enabled.wrappedValue = true }.id("change")
                 }
             }
             let inside = try s.element("inside")
@@ -436,7 +436,7 @@
                             Write(VisualElementContract.layoutDirection, direction.wrappedValue),
                             Write(VisualElementContract.width, 200), Write(VisualElementContract.height, 100),
                         ])
-                    Button("Turn").onClicked { direction.wrappedValue = .rightToLeft }.id("change")
+                    Button("Turn") { direction.wrappedValue = .rightToLeft }.id("change")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -459,7 +459,7 @@
             let enabled = State(wrappedValue: false)
             s.start(reducesMotion: true) {
                 Specimens.page(element, [Write(EnabledElementContract.isEnabled, enabled.wrappedValue)], beside: [
-                    Button("Change").onClicked { enabled.wrappedValue.toggle() }.id("change"),
+                    Button("Change") { enabled.wrappedValue.toggle() }.id("change"),
                 ])
             }
             let view = try s.specimen(element)
@@ -608,7 +608,7 @@
                         Write(BackgroundElementContract.background, Material.color(.red)),
                         Write(VisualElementContract.ignoresInput, ignores.wrappedValue),
                     ])
-                    Button("Ignore").onClicked { ignores.wrappedValue = true }.id("change")
+                    Button("Ignore") { ignores.wrappedValue = true }.id("change")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -661,7 +661,7 @@
                         Write(VisualElementContract.width, wide.wrappedValue ? 90 : 60), Write(VisualElementContract.height, 30),
                         Write(ViewContract.horizontalAlignment, Alignment.start),
                     ]), into: room.projectedValue)
-                    Button("Widen").onClicked { wide.wrappedValue = true }.id("change")
+                    Button("Widen") { wide.wrappedValue = true }.id("change")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

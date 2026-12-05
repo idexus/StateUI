@@ -57,7 +57,7 @@ final class AndroidSliderViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     Slider(level.projectedValue).minimum(0).maximum(top.wrappedValue)
-                    Button("Narrow").onClicked { top.wrappedValue = 8 }
+                    Button("Narrow") { top.wrappedValue = 8 }
                 }
             }
             let slider = try XCTUnwrap(host.views(AndroidSliderView.self).first)
@@ -78,7 +78,7 @@ final class AndroidSliderViewTests: XCTestCase {
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     Slider(level.projectedValue).onValueChanged { heard.values.append($0) }
-                    Button("Full").onClicked { level.wrappedValue = 1 }
+                    Button("Full") { level.wrappedValue = 1 }
                 }
             }
             let slider = try XCTUnwrap(host.views(AndroidSliderView.self).first)

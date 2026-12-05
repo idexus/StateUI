@@ -19,7 +19,7 @@ private struct SpannedPage: View {
             } else {
                 Text("own").id("words")
             }
-            Button("Plain").onClicked { spanned = false }
+            Button("Plain") { spanned = false }
         }
     }
 }

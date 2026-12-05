@@ -69,7 +69,7 @@
                     SidebarView {
                         Text("Sidebar")
                     } detail: {
-                        WideDetail(VStack { Button("Hide").onClicked { open.wrappedValue = false }.id("hide") })
+                        WideDetail(VStack { Button("Hide") { open.wrappedValue = false }.id("hide") })
                     }
                     .showsSidebar(open.projectedValue)
                 }
@@ -85,12 +85,12 @@
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(SheetContract.self)]) { s in
                 let (presented, open) = (State(wrappedValue: false), State(wrappedValue: true))
                 s.start {
-                    VStack { Button("Open").onClicked { presented.wrappedValue = true }.id("open") }
+                    VStack { Button("Open") { presented.wrappedValue = true }.id("open") }
                         .sheet(isPresented: presented.projectedValue) {
                             SidebarView {
                                 Text("Sidebar")
                             } detail: {
-                                WideDetail(VStack { Button("Hide").onClicked { open.wrappedValue = false }.id("hide") })
+                                WideDetail(VStack { Button("Hide") { open.wrappedValue = false }.id("hide") })
                             }
                             .showsSidebar(open.projectedValue)
                         }
@@ -141,7 +141,7 @@
                 let split = SidebarView {
                     Text("Sidebar")
                 } detail: {
-                    WideDetail(VStack { Button("Offer").onClicked { offered.wrappedValue = true }.id("offer") })
+                    WideDetail(VStack { Button("Offer") { offered.wrappedValue = true }.id("offer") })
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue)
                 return fromAState
@@ -202,7 +202,7 @@
                 write(SidebarView {
                     Text("Sidebar")
                 } detail: {
-                    WideDetail(VStack { Button("Change").onClicked { value.wrappedValue = changed }.id("change") })
+                    WideDetail(VStack { Button("Change") { value.wrappedValue = changed }.id("change") })
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue), value.projectedValue)
             }
@@ -256,7 +256,7 @@
                 write(SidebarView {
                     Text("Sidebar")
                 } detail: {
-                    WideDetail(VStack { Button("Change").onClicked { value.wrappedValue = changed }.id("change") })
+                    WideDetail(VStack { Button("Change") { value.wrappedValue = changed }.id("change") })
                 }
                 .showsSidebar(State(wrappedValue: true).projectedValue), value.wrappedValue)
             }
@@ -278,7 +278,7 @@ private struct NarrowingButton: View {
 
     var body: some View {
         let window = self.window
-        return VStack { Button("Narrow").onClicked { window.width = 360 }.id("narrow") }
+        return VStack { Button("Narrow") { window.width = 360 }.id("narrow") }
     }
 }
 
@@ -290,7 +290,7 @@ private struct GroundingDetail: View {
 
     var body: some View {
         let (window, first, changed) = (self.window, first, changed)
-        return WideDetail(VStack { Button("Change").onClicked { window.background = changed }.id("change") })
+        return WideDetail(VStack { Button("Change") { window.background = changed }.id("change") })
             .onCreated { window.background = first }
     }
 }

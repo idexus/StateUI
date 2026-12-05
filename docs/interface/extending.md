@@ -224,7 +224,7 @@ struct Dashboard: View {
                 .samples(\.level, into: $shown, .every(.milliseconds(100)))
             Text($shown.convert { "\(Int(($0 * 100).rounded()))%" })
 
-            Button("Fill").onClicked {
+            Button("Fill") {
                 try $level.motionChannel?.move(to: 1, .eased(.milliseconds(600)))
             }
         }
@@ -367,7 +367,7 @@ struct ExportPage: View {
 
     var body: some View {
         VStack {
-            Button("Export").onClicked(policy: .ignoreWhileRunning) {
+            Button("Export", policy: .ignoreWhileRunning) {
                 said = try await application.call(NotesContract.exportDocument, "draft-7")
             }
             Text(said)

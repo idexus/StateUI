@@ -17,7 +17,7 @@
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let on = State(wrappedValue: false)
                 s.start {
-                    Self.page(beside: [Button("Change").onClicked { on.wrappedValue.toggle() }.id("change")],
+                    Self.page(beside: [Button("Change") { on.wrappedValue.toggle() }.id("change")],
                               key: "\(on.wrappedValue)") {
                         [ToolbarToggle("Ruler", isOn: on.wrappedValue).id("ruler")]
                     }
@@ -35,7 +35,7 @@
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let on = State(wrappedValue: false)
                 s.start {
-                    Self.page(beside: [Button("Change").onClicked { on.wrappedValue.toggle() }.id("change")],
+                    Self.page(beside: [Button("Change") { on.wrappedValue.toggle() }.id("change")],
                               key: "\(on.wrappedValue)") {
                         [ToolbarToggle("Ruler", isOn: on.wrappedValue).icon("test_dot.png", on: "test_wide.png").id("ruler")]
                     }

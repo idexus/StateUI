@@ -26,18 +26,15 @@ private struct ShortcutKeys: ExampleContent {
 
             HStack {
                 // Command on Apple's platforms, Control elsewhere.
-                Button("Save")
+                Button("Save") { pressed("Save") }
                     .keyboardShortcut("s")
-                    .onClicked { pressed("Save") }
 
-                Button("Save As")
+                Button("Save As") { pressed("Save As") }
                     .keyboardShortcut("s", modifiers: [.primary, .shift])
-                    .onClicked { pressed("Save As") }
 
                 // A key alone is a shortcut too.
-                Button("First")
+                Button("First") { pressed("First") }
                     .keyboardShortcut("1", modifiers: [])
-                    .onClicked { pressed("First") }
             }
             .spacing(12)
 
@@ -50,24 +47,21 @@ private struct ShortcutKeys: ExampleContent {
                 .textColor(Palette.accent)
                 // A context menu shows the shortcut; the menu bar's entry acts on it.
                 .contextMenu {
-                    Button("Export…")
+                    Button("Export…") { pressed("Export from the context menu") }
                         .keyboardShortcut("e", modifiers: [.primary, .shift])
-                        .onClicked { pressed("Export from the context menu") }
                 }
         }
         .spacing(16)
         .menuBar {
             Menu("File") {
-                Button("Export…")
+                Button("Export…") { pressed("Export") }
                     .keyboardShortcut("e", modifiers: [.primary, .shift])
-                    .onClicked { pressed("Export") }
             }
             .joins(.file)
         }
         .toolbar {
-            Button("Mark")
+            Button("Mark") { pressed("Mark") }
                 .keyboardShortcut("2", modifiers: [])
-                .onClicked { pressed("Mark") }
         }
     }
 
@@ -97,9 +91,8 @@ private struct SidebarShortcut: ExampleContent {
             Text("Open the sidebar view, hide its sidebar and press 3.")
                 .fontSize(14)
 
-            Button("Open the sidebar view")
+            Button("Open the sidebar view") { open = true }
                 .accessibilityIdentifier("shortcut.split.open")
-                .onClicked { open = true }
 
             Text("Last pressed: \(last)")
                 .fontSize(13)
@@ -109,26 +102,23 @@ private struct SidebarShortcut: ExampleContent {
         .sheet(isPresented: $open) {
             SidebarView {
                 VStack {
-                    Button("The sidebar's 3")
+                    Button("The sidebar's 3") { last = "the sidebar's" }
                         .keyboardShortcut("3", modifiers: [])
-                        .onClicked { last = "the sidebar's" }
                 }
                 .padding(16)
                 .pageTitle("Sidebar")
             } detail: {
                 VStack {
-                    Button("The detail's 3")
+                    Button("The detail's 3") { last = "the detail's" }
                         .keyboardShortcut("3", modifiers: [])
-                        .onClicked { last = "the detail's" }
 
                     Toggle("Sidebar", isOn: $showsSidebar).kind(.switch)
                         .accessibilityIdentifier("shortcut.split.sidebar")
 
                     Text("Last pressed: \(last)")
 
-                    Button("Done")
+                    Button("Done") { open = false }
                         .accessibilityIdentifier("shortcut.split.done")
-                        .onClicked { open = false }
                 }
                 .spacing(12)
                 .padding(16)

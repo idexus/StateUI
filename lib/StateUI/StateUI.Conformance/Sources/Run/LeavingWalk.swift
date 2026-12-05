@@ -133,9 +133,8 @@ struct ComingAndGoing: View {
             if shown {
                 Specimens.view(element, worn)
             }
-            Button("Toggle")
+            Button("Toggle") { shown.toggle() }
                 .id("toggle")
-                .onClicked { shown.toggle() }
         }
     }
 }
@@ -149,7 +148,7 @@ struct ComingAndGoingOnTheBar: View {
 
     var body: some View {
         let (element, dressed, shown) = (element, dressed, shown)
-        let toggle = Button("Toggle").id("toggle").onClicked { self.shown.toggle() }
+        let toggle = Button("Toggle") { self.shown.toggle() }.id("toggle")
         return NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
             DeclaringPage(beside: [toggle], key: "\(shown)") {
                 guard shown, element == "ToolbarButton" else { return [] }

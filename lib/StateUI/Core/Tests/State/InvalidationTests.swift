@@ -115,7 +115,7 @@ private struct TapCounter: View {
     @State var count = 0
 
     var body: some View {
-        Button("Count: \(count)").onClicked { count += 1 }
+        Button("Count: \(count)") { count += 1 }
     }
 }
 
@@ -129,7 +129,7 @@ private struct Switcher: View {
 
     var body: some View {
         if editing {
-            Button("done").onClicked { taps += 1 }
+            Button("done") { taps += 1 }
         } else {
             Text("view \(taps)")
         }

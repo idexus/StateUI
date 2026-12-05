@@ -17,13 +17,12 @@ private struct BarredPage: View {
         Text("one")
             .toolbar {
                 ToolbarGroup {
-                    Button("Save")
+                    Button("Save") {}
                         .id("save")
                         .text("Save")
                         .icon("nav_media.png")
                         .showsText(true)
                         .isEnabled(true)
-                        .onClicked {}
 
                     Button("Delete")
                         .id("delete")
@@ -48,13 +47,12 @@ private struct BarredPage: View {
             }
             .menuBar(order: 1) {
                 Menu("File") {
-                    Button("New")
+                    Button("New") {}
                         .id("new")
                         .text("New")
                         .icon("nav_media.png")
                         .role(.normal)
                         .isEnabled(true)
-                        .onClicked {}
                     MenuToggle("Ruler", isOn: false)
                         .id("ruler")
                         .onToggled { _ in }

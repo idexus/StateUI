@@ -79,7 +79,7 @@
                         .onTextChanged { heard.values.append($0) }
                         .onSubmitted { heard.values.append("submitted") }
                         .control(handle).id("field")
-                    Button("Focus").onClicked(policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }
+                    Button("Focus", policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }
                         .id("focus")
                 }
             }

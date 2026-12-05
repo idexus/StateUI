@@ -13,8 +13,7 @@ struct LeavingPage: View {
 
     var body: some View {
         VStack {
-            Button("Hide")
-                .onClicked { shown = false }
+            Button("Hide") { shown = false }
             if shown {
                 Button("Leaving")
             }

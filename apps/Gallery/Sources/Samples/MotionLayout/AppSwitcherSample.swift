@@ -77,7 +77,7 @@ struct AppSwitcherSample: SampleContent, ExampleContent {
             .gridRow(0)
             .clipsContent(true)
 
-            Button("Open all again").onClicked {
+            Button("Open all again") {
                 apps = Self.all
                 try put(2)
             }

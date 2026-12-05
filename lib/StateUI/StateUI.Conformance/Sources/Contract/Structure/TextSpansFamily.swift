@@ -22,7 +22,7 @@
                         } else {
                             Text("own").id("words")
                         }
-                        Button("Plain").onClicked { spanned.wrappedValue = false }.id("change")
+                        Button("Plain") { spanned.wrappedValue = false }.id("change")
                     }
                 }
                 s.expect(try s.held(TextElementContract.text, on: s.element("words")), "runs")

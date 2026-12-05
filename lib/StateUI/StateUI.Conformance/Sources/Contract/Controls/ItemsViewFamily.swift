@@ -99,7 +99,7 @@
                 let heard = Received<[String]>()
                 s.start(reducesMotion: true) {
                     VStack {
-                        Button("Five").onClicked { selected.wrappedValue = 5 }.id("five")
+                        Button("Five") { selected.wrappedValue = 5 }.id("five")
                         numbers().selection(selected.projectedValue)
                             .onEvent(ItemsViewContract.selectedItemsChanged) { heard.values.append($0) }
                             .width(300).height(400).id("list")
@@ -178,7 +178,7 @@
                 let heard = Received<Int>()
                 s.start {
                     VStack {
-                        Button("Start over").onClicked { count.wrappedValue = 30 }.id("again")
+                        Button("Start over") { count.wrappedValue = 30 }.id("again")
                         ItemsView(0..<count.wrappedValue) { Text("Item \($0)").padding(12) }
                             .onEndReached(within: 5) {
                                 heard.values.append(count.wrappedValue)
@@ -205,7 +205,7 @@
                 let handle = Control<ItemsView<Int>>()
                 s.start(reducesMotion: true) {
                     VStack {
-                        Button("To 80").onClicked(policy: .ignoreWhileRunning) { try await handle.scroll(to: 80, alignment: .start) }.id("go")
+                        Button("To 80", policy: .ignoreWhileRunning) { try await handle.scroll(to: 80, alignment: .start) }.id("go")
                         numbers().control(handle).width(300).height(300).id("list")
                     }
                 }

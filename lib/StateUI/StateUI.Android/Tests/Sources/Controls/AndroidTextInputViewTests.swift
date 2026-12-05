@@ -124,7 +124,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     TextField(name.projectedValue).onTextChanged { typed.values.append($0) }
-                    Button("Ada").onClicked { name.wrappedValue = "Ada" }
+                    Button("Ada") { name.wrappedValue = "Ada" }
                 }
             }
             let field = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
@@ -144,7 +144,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     TextField(name.projectedValue).isPassword(hidden.wrappedValue).fontWeight(.bold)
-                    Button("Hide").onClicked { hidden.wrappedValue = true }
+                    Button("Hide") { hidden.wrappedValue = true }
                 }
             }
             let field = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
@@ -170,7 +170,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     TextField(name.projectedValue).isPassword(true).isReadOnly(readOnly.wrappedValue).fontWeight(.bold)
-                    Button("Lock").onClicked { readOnly.wrappedValue.toggle() }
+                    Button("Lock") { readOnly.wrappedValue.toggle() }
                 }
             }
             let field = try XCTUnwrap(host.views(AndroidTextInputView.self).first)

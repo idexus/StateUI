@@ -20,9 +20,8 @@ struct SameInputsSample: SampleContent, ExampleContent {
             // each view's own question.
             DebugInfoLabel()
 
-            Button("Count \(counter)")
+            Button("Count \(counter)") { counter += 1 }
                 .horizontalAlignment(.center)
-                .onClicked { counter += 1 }
 
             // CARRIED: built with a constant, reading nothing.
             Block(caption: "a constant", value: "fixed", tint: Palette.accent)

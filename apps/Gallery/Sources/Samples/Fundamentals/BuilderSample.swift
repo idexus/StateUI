@@ -64,9 +64,8 @@ struct BuilderSample: SampleContent, ExampleContent {
                         .fontWeight(.bold)
                         .textColor(Palette.accent)
                 } else {
-                    Button("turn \(turn)")
+                    Button("turn \(turn)") { chosen = turn }
                         .horizontalAlignment(.start)
-                        .onClicked { chosen = turn }
                 }
             }
 

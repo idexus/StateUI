@@ -303,7 +303,7 @@
                     }
                     .width(200).height(40)
                     // The place leaps a hundred on.
-                    Button("Leap").onClicked { phase.wrappedValue = 1 }.id("leap")
+                    Button("Leap") { phase.wrappedValue = 1 }.id("leap")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -352,7 +352,7 @@
             let under = Received<[Double]>()
             s.start(clock: clock) {
                 VStack {
-                    Button("Drop").onClicked { shown.wrappedValue = false }.id("drop")
+                    Button("Drop") { shown.wrappedValue = false }.id("drop")
                     if shown.wrappedValue {
                         reporting(element, placed, [
                             Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
@@ -411,7 +411,7 @@
             let drawn = Received<[Double]>()
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { shown.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { shown.wrappedValue.toggle() }.id("toggle")
                     if shown.wrappedValue {
                         Specimens.view(element, [
                             Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
@@ -478,7 +478,7 @@
             let drawn = Received<[Double]>()
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     if detailed.wrappedValue {
                         HStack {
                             Specimens.view(element, [
@@ -528,7 +528,7 @@
             let drawn = Received<[Double]>()
             s.start(clock: clock) {
                 VStack {
-                    Button("Toggle").onClicked { detailed.wrappedValue.toggle() }.id("toggle")
+                    Button("Toggle") { detailed.wrappedValue.toggle() }.id("toggle")
                     if detailed.wrappedValue {
                         HStack {
                             Specimens.view(element, [
@@ -580,7 +580,7 @@
             let placed = Received<[Double]>()
             s.start {
                 VStack {
-                    Button("Show").onClicked { shown.wrappedValue = true }.id("show")
+                    Button("Show") { shown.wrappedValue = true }.id("show")
                     if shown.wrappedValue {
                         reporting(element, placed, [
                             Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
@@ -615,7 +615,7 @@
             let drawn = Received<[Double]>()
             s.start(clock: clock) {
                 VStack {
-                    Button("Show").onClicked { shown.wrappedValue = true }.id("show")
+                    Button("Show") { shown.wrappedValue = true }.id("show")
                     if shown.wrappedValue {
                         reporting(element, placed, [
                             Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
@@ -738,7 +738,7 @@
                         Write(VisualElementContract.scale, 1.5), Write(VisualElementContract.translationX, 10),
                         Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
                     ]), handle)
-                    Button("Read").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Read", policy: .ignoreWhileRunning) {
                         if let sample = try await handle.presentation() { read.values.append(sample) }
                     }
                     .id("read")
@@ -781,7 +781,7 @@
             s.start(clock: clock) {
                 VStack {
                     Carried(far: far.projectedValue, placed: placed, drawn: drawn, handle: layout)
-                    Button("Move").onClicked(policy: .ignoreWhileRunning) {
+                    Button("Move", policy: .ignoreWhileRunning) {
                         let change = try layout.presentationChange { far.wrappedValue = true }
                         settled.values.append(try await change.settled())
                     }
@@ -901,7 +901,7 @@
                     }
                     .width(200).height(200)
                     .layoutDirection(step.wrappedValue == 3 ? .rightToLeft : .leftToRight)
-                    Button("Next").onClicked { step.wrappedValue += 1 }.id("change")
+                    Button("Next") { step.wrappedValue += 1 }.id("change")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -1081,7 +1081,7 @@
             let long = State(wrappedValue: false)
             s.start {
                 VStack {
-                    Button("Longer").onClicked { long.wrappedValue = true }.id("change")
+                    Button("Longer") { long.wrappedValue = true }.id("change")
                     Specimens.view(element, [
                         Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
                         Write(ViewContract.longPressDuration, long.wrappedValue ? 900 : 700), HearBare(ViewContract.longPressed) {},

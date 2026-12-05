@@ -149,7 +149,7 @@ final class AndroidImageViewTests: XCTestCase {
                     if shown.wrappedValue {
                         Image("test_wide.png").contentMode(.fill).width(10).height(5)
                     }
-                    Button("Flip").onClicked { shown.wrappedValue.toggle() }
+                    Button("Flip") { shown.wrappedValue.toggle() }
                 }
             }
             let flip = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -175,7 +175,7 @@ final class AndroidImageViewTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
                     Image(ImageSource(bytes: bytes)).width(side.wrappedValue).height(side.wrappedValue)
-                    Button("Grow").onClicked { side.wrappedValue = 20 }
+                    Button("Grow") { side.wrappedValue = 20 }
                 }
             }
             host.layOut()
@@ -206,8 +206,8 @@ final class AndroidImageViewTests: XCTestCase {
                     if shown.wrappedValue {
                         Image(ImageSource(bytes: bytes)).width(side.wrappedValue).height(side.wrappedValue)
                     }
-                    Button("Grow").onClicked { side.wrappedValue = 20 }
-                    Button("Hide").onClicked { shown.wrappedValue = false }
+                    Button("Grow") { side.wrappedValue = 20 }
+                    Button("Hide") { shown.wrappedValue = false }
                 }
             }
             host.layOut()

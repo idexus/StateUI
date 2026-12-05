@@ -12,7 +12,7 @@ extension WindowSession {
     ///
     ///     @Environment(\.window) private var window
     ///
-    ///     Button("Inspect").onClicked { window.debugInspector = .side }
+    ///     Button("Inspect") { window.debugInspector = .side }
     ///
     /// Design: docs/design/views/inspector.md#where-it-docks
     public var debugInspector: DebugInspector.Place? {

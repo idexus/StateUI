@@ -10,9 +10,9 @@
 ///     }
 ///
 ///     Menu("File") {
-///         Button("New").onClicked { create() }
+///         Button("New") { create() }
 ///         Separator()
-///         Button("Close").onClicked { close() }
+///         Button("Close") { close() }
 ///     }
 ///
 /// In a stack the line runs across the stack's axis, as thick as the platform draws one, and takes what a view

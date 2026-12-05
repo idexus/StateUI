@@ -67,7 +67,7 @@ extension ViewProperties {
     /// How the view uses the width its parent offers - filling it, or sitting at
     /// one end of it.
     ///
-    ///     Button("Save").horizontalAlignment(.center)
+    ///     Button("Save") { save() }.horizontalAlignment(.center)
     public func horizontalAlignment(_ value: Alignment) -> Modified {
         setValue(ViewContract.horizontalAlignment, value)
     }
@@ -83,9 +83,9 @@ extension View {
     ///
     ///     Text(item.name)
     ///         .contextMenu {
-    ///             Button("Rename").onClicked { rename(item) }
+    ///             Button("Rename") { rename(item) }
     ///             Separator()
-    ///             Button("Delete").role(.destructive).onClicked { remove(item) }
+    ///             Button("Delete") { remove(item) }.role(.destructive)
     ///         }
     ///
     /// The same entries a menu bar takes - `Button`, `Toggle`, `Menu`

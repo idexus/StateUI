@@ -6,14 +6,14 @@
 ///
 ///     .menuBar {
 ///         Menu("File") {
-///             Button("New").onClicked { create() }
+///             Button("New") { create() }
 ///             Menu("Recent") {
 ///                 recent.map { file in
-///                     Button(file).onClicked { open(file) }
+///                     Button(file) { open(file) }
 ///                 }
 ///             }
 ///             Separator()
-///             Button("Close").onClicked { close() }
+///             Button("Close") { close() }
 ///         }
 ///         .joins(.file)
 ///     }
@@ -23,8 +23,8 @@
 /// level down. A button with an action of its own and a menu beside it is a `Button` given a `.menu`.
 ///
 ///     Menu("Sort") {
-///         Button("By name").onClicked { sort(.name) }
-///         Button("By date").onClicked { sort(.date) }
+///         Button("By name") { sort(.name) }
+///         Button("By date") { sort(.date) }
 ///     }
 public struct Menu: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
     TextAndIconElement, FocusElement, PressElement, LineBreakElement {

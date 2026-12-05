@@ -37,25 +37,23 @@ private struct Calling: View {
 
     var body: some View {
         VStack {
-            Button("Ask")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        let doubled = try await application.call(InteropTestContract.doubled, 21)
-                        answer = "\(doubled)"
-                    } catch {
-                        answer = "thrown: \(error)"
-                    }
+            Button("Ask", policy: .ignoreWhileRunning) {
+                do {
+                    let doubled = try await application.call(InteropTestContract.doubled, 21)
+                    answer = "\(doubled)"
+                } catch {
+                    answer = "thrown: \(error)"
                 }
+            }
 
-            Button("Ask nobody")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        try await application.call(InteropTestContract.unregistered)
-                        answer = "that should have thrown"
-                    } catch {
-                        answer = "thrown: \(error)"
-                    }
+            Button("Ask nobody", policy: .ignoreWhileRunning) {
+                do {
+                    try await application.call(InteropTestContract.unregistered)
+                    answer = "that should have thrown"
+                } catch {
+                    answer = "thrown: \(error)"
                 }
+            }
 
             Text(answer)
         }
@@ -145,15 +143,14 @@ private struct Pulling: View {
                 .onPulled { pulls in said = "pulled \(pulls)" }
                 .control(lamp)
 
-            Button("Flash")
-                .onClicked(policy: .ignoreWhileRunning) {
-                    do {
-                        try await lamp.flash()
-                        said = "flashed"
-                    } catch {
-                        said = "thrown: \(error)"
-                    }
+            Button("Flash", policy: .ignoreWhileRunning) {
+                do {
+                    try await lamp.flash()
+                    said = "flashed"
+                } catch {
+                    said = "thrown: \(error)"
                 }
+            }
 
             Text(said)
         }

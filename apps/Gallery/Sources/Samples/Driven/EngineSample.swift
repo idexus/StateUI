@@ -74,11 +74,10 @@ private struct EngineClock: ExampleContent {
                 .horizontalAlignment(.center)
 
             HStack {
-                Button($caption)
-                    .onClicked {
-                        running.toggle()
-                        caption = running ? "Stop" : "Start"
-                    }
+                Button($caption) {
+                    running.toggle()
+                    caption = running ? "Stop" : "Start"
+                }
 
                 button("Lap") { lap = reading }
 
@@ -130,7 +129,7 @@ private struct EngineClock: ExampleContent {
 
             Text("`Text($reading)` takes its words off a driven state the engine writes "
                 + "on the display's own frame, and the button's caption is driven the same "
-                + "way by the handler that toggles the clock: one tap starts the clock and "
+                + "way by the action that toggles the clock: one tap starts the clock and "
                 + "renames the button, and neither is a render. Driven text is written onto "
                 + "the control only when its bytes change, so a reading that lands on the "
                 + "same tenth writes nothing - which matters because setting a label's "
@@ -141,7 +140,7 @@ private struct EngineClock: ExampleContent {
             Text("`running` and `elapsed` are ordinary `@State` that no view reads, so "
                 + "writing them renders nothing - a step, a running total, whatever the sum "
                 + "needs, kept across renders like any state. The engine names `$running` "
-                + "in `tracking:`, which is why tapping Start - a handler writing it - "
+                + "in `tracking:`, which is why tapping Start - an action writing it - "
                 + "wakes the engine; the engine's own writes wake nothing. Answering "
                 + "`.again` holds the frame clock, because a clock is moved by time rather "
                 + "than by anything being written; `.wait` lets the display go back to "
@@ -155,8 +154,7 @@ private struct EngineClock: ExampleContent {
     // listing: EngineClock
     /// The buttons whose caption is their own rather than a driven state's.
     private func button(_ caption: String, _ act: @escaping @MainActor () throws -> Void) -> Button {
-        Button(caption)
-            .onClicked(act)
+        Button(caption, action: act)
     }
     // listing: end
 }
@@ -189,9 +187,8 @@ struct EngineOrder: ExampleContent {
             Toggle("Words first", isOn: $wordsFirst).kind(.switch)
                 .accessibilityIdentifier("engine.words.first")
 
-            Button("Tap")
+            Button("Tap") { taps += 1 }
                 .accessibilityIdentifier("engine.tap")
-                .onClicked { taps += 1 }
         }
         .spacing(12)
         // Counts the taps.

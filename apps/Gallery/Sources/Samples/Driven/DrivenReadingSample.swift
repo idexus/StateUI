@@ -75,20 +75,17 @@ struct DrivenReadingSample: SampleContent, ExampleContent {
             HStack {
                 // A command goes to the width's channel, which is there
                 // while the bar shows the width.
-                Button("Grow")
-                    .onClicked {
-                        try $width.motionChannel?.move(to: 300, .eased(.milliseconds(1600)))
-                    }
+                Button("Grow") {
+                    try $width.motionChannel?.move(to: 300, .eased(.milliseconds(1600)))
+                }
 
-                Button("Shrink")
-                    .onClicked {
-                        try $width.motionChannel?.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
-                    }
+                Button("Shrink") {
+                    try $width.motionChannel?.move(to: 60, .eased(.milliseconds(1600), curve: .cubicIn))
+                }
 
                 // Stopping leaves the value where it stands, and the state
                 // takes that as where it is going - so both readings agree again.
-                Button("Stop")
-                    .onClicked { try $width.motionChannel?.stop() }
+                Button("Stop") { try $width.motionChannel?.stop() }
             }
             .spacing(10)
         }

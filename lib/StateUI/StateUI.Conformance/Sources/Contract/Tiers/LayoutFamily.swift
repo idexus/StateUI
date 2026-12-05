@@ -43,7 +43,7 @@
                         }
                     }
                     .width(100).height(100).id("room")
-                    Button("Clip").onClicked { clips.wrappedValue = true }.id("change")
+                    Button("Clip") { clips.wrappedValue = true }.id("change")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -82,7 +82,7 @@
                         }
                     }
                     .width(100).height(100)
-                    Button("Through").onClicked { through.wrappedValue = true }.id("change")
+                    Button("Through") { through.wrappedValue = true }.id("change")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -202,7 +202,7 @@ extension LayoutFamily {
             s.start(clock: clock) {
                 VStack {
                     Shifting(element: element, bodies: bodies, law: .none, far: far.projectedValue)
-                    Button("Move").onClicked { far.wrappedValue = true }.id("move")
+                    Button("Move") { far.wrappedValue = true }.id("move")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -245,7 +245,7 @@ extension LayoutFamily {
                     Shifting(
                         element: element, bodies: LayoutBody.none, law: .eased(.milliseconds(600), curve: .linear),
                         far: far.projectedValue)
-                    Button("Move").onClicked { far.wrappedValue = true }.id("move")
+                    Button("Move") { far.wrappedValue = true }.id("move")
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)

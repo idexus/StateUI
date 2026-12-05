@@ -5,7 +5,9 @@
 What every element drawing its words itself has: the case they are drawn in, their color, and the words.
 
 ```swift
-Button("Continue")
+@State var step = 1
+
+Button("Continue") { step += 1 }
     .textCase(.uppercase)
 ```
 

@@ -162,14 +162,13 @@ struct HomePage: View {
 
                     // The library's home, at the panel's top right; the whole panel opens it too.
                     VStack {
-                        Button("Open on GitHub")
+                        Button("Open on GitHub", gate: opening) { try await application.launch(Self.repository) }
                             .fontSize(13)
                             .textColor(Palette.onBrand)
                             .background(Color(hex: 0xFFFFFF, opacity: 0.2))
                             .stroke(.transparent)
                             .shape(.capsule)
                             .padding(horizontal: 14, vertical: 6)
-                            .onClicked(gate: opening) { try await application.launch(Self.repository) }
                     }
                     .padding(14)
                     .horizontalAlignment(.end)
@@ -650,9 +649,8 @@ private struct Steps: View {
 
     /// One arrow: where it goes, and whether there is anything there.
     private func step(_ caption: String, to: Int) -> some View {
-        Button(caption)
+        Button(caption) { position = to }
             .isEnabled(to >= 0 && to < count)
-            .onClicked { position = to }
     }
 }
 

@@ -33,15 +33,13 @@ struct LifetimeSample: SampleContent, ExampleContent {
             SwitchRow("Show the card", $shown)
 
             HStack {
-                Button("A new card")
+                Button("A new card") { identity += 1 }
                     .fontSize(13)
                     .padding(horizontal: 16, vertical: 6)
-                    .onClicked { identity += 1 }
 
-                Button("Build this again · \(builds)")
+                Button("Build this again · \(builds)") { builds += 1 }
                     .fontSize(13)
                     .padding(horizontal: 16, vertical: 6)
-                    .onClicked { builds += 1 }
             }
             .spacing(10)
 
@@ -103,7 +101,7 @@ private struct LifetimeCard: View {
 
     var body: some View {
         // A card, not one more button: taller, and an outline alone.
-        Button("Card \(number) · tapped \(taps)")
+        Button("Card \(number) · tapped \(taps)") { taps += 1 }
             .fontSize(15)
             .textColor(Palette.accent)
             .background(.transparent)
@@ -112,7 +110,6 @@ private struct LifetimeCard: View {
             .shape(.roundedRectangle(14))
             .padding(horizontal: 32, vertical: 36)
             .horizontalAlignment(.center)
-            .onClicked { taps += 1 }
             // Once, as the render that brings the card in has walked the
             // tree - its state and its environment are there to use.
             .onCreated {

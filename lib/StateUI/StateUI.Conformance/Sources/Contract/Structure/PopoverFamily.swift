@@ -50,11 +50,11 @@ struct FiltersAnchor: View {
 
     var body: some View {
         VStack {
-            Button("Filters").onClicked { shown.wrappedValue = true }
+            Button("Filters") { shown.wrappedValue = true }
                 .popover(isPresented: shown) {
                     VStack {
                         Text("Unread only").id("inside")
-                        Button("Done").onClicked { shown.wrappedValue = false }.id("done")
+                        Button("Done") { shown.wrappedValue = false }.id("done")
                     }
                     .padding(12)
                 }
@@ -69,7 +69,7 @@ struct TopicAnchor: View {
 
     var body: some View {
         VStack {
-            Button("Why?").onClicked { topic.wrappedValue = "Sync" }
+            Button("Why?") { topic.wrappedValue = "Sync" }
                 .popover(item: topic) { topic in
                     Text(topic).padding(12).id(topic)
                 }

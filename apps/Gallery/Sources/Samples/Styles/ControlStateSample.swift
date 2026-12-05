@@ -34,7 +34,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
                 // Written on the CONTROL rather than in a style. The states after
                 // the dot are the ones a Button actually enters: .pressed is there,
                 // and .on - which is a Toggle's - does not compile.
-                Button(enabled ? "Hold me" : "Disabled")
+                Button(enabled ? "Hold me" : "Disabled") { presses += 1 }
                     // THE SCALE IS A RULE OF EACH STATE: smaller while held,
                     // its own size again let go - and disabled under a press,
                     // its own size too, as .disabled comes first.
@@ -56,19 +56,17 @@ struct ControlStateSample: SampleContent, ExampleContent {
                         guard case .reached = try await up.result() else { return }
                         try channel.move(to: 1, .eased(.milliseconds(140)))
                     }
-                    .onClicked { presses += 1 }
 
                 // THE SAME STATES, ARRIVING, so the two can be held down side by
                 // side: a control state travels under the control's own motion, and
                 // `.motionLaw(.none)` is what none of it looks like.
-                Button(enabled ? "Hold me too" : "Disabled")
+                Button(enabled ? "Hold me too" : "Disabled") { presses += 1 }
                     .motionLaw(.none)
                     .controlState(.pressed) { $0.background(Palette.brand) }
                     .controlState(.disabled) { $0
                         .background(Palette.outline)
                         .textColor(Palette.disabled)
                     }
-                    .onClicked { presses += 1 }
             }
             // The switch below enables the pair as one branch, through its
             // state: each button takes its disabled look from the branch.

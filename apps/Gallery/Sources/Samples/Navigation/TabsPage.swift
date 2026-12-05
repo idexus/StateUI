@@ -29,9 +29,8 @@ struct TabsPage: View {
                     .fontSize(13)
                     .textColor(Palette.subtle)
 
-                Button("Push a page onto this tab")
+                Button("Push a page onto this tab") { path.append(.level(1)) }
                     .horizontalAlignment(.center)
-                    .onClicked { path.append(.level(1)) }
 
                 Text("Depth here: \(path.count)")
                     .fontSize(13)
@@ -44,9 +43,8 @@ struct TabsPage: View {
                 // One move, landing where it says: the section becomes home
                 // and the group is pushed onto it, so the back button leads
                 // home from there.
-                Button("Back to the Navigation samples")
+                Button("Back to the Navigation samples") { nav.openGroup("navigation") }
                     .horizontalAlignment(.center)
-                    .onClicked { nav.openGroup("navigation") }
             }
             .spacing(14)
             .padding(24)

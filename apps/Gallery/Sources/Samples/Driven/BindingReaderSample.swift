@@ -80,11 +80,9 @@ private struct Knob: View {
                 .motionLaw(.eased(.milliseconds(600)), for: $level)
 
             HStack {
-                Button("Full")
-                    .onClicked { level = 1 }
+                Button("Full") { level = 1 }
 
-                Button("Empty")
-                    .onClicked { level = 0 }
+                Button("Empty") { level = 0 }
             }
             .spacing(10)
         }

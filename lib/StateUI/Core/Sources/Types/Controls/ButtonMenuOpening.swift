@@ -6,9 +6,8 @@
 
 /// How a button's menu opens: by the button's click, by an arrow of its own, or by a long press.
 ///
-///     Button("Save")
-///         .onClicked { save() }
-///         .menu(.longPress) { Button("Save as…").onClicked { saveAs() } }
+///     Button("Save") { save() }
+///         .menu(.longPress) { Button("Save as…") { saveAs() } }
 public enum ButtonMenuOpening: Int32, Sendable, CaseIterable {
     /// A click opens the menu where the button has no click of its own, an arrow pointing down saying so; else the
     /// button splits, as `.split`.

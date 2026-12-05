@@ -21,7 +21,7 @@
                                 ? [Point(x: 40, y: 0), Point(x: 40, y: 40), Point(x: 0, y: 40)]
                                 : [Point(x: 0, y: 0), Point(x: 40, y: 0), Point(x: 0, y: 40)])
                             .fill(.blue).contentMode(.center).width(40).height(40).id("shape")
-                        Button("Move").onClicked { moved.wrappedValue = true }.id("change")
+                        Button("Move") { moved.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }
@@ -41,7 +41,7 @@
                     VStack {
                         Polygon(PolygonFamily.woundTwice).fillRule(rule.wrappedValue).fill(.blue).contentMode(.center)
                             .width(40).height(40).id("shape")
-                        Button("Nonzero").onClicked { rule.wrappedValue = .nonzero }.id("change")
+                        Button("Nonzero") { rule.wrappedValue = .nonzero }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }
@@ -62,7 +62,7 @@
                         // Down the two sides, the figure as tall as its room, and across at the height read.
                         Polyline(moved.wrappedValue ? PolylineFamily.across(at: 30) : PolylineFamily.across(at: 10))
                             .stroke(.red).lineWidth(4).contentMode(.center).width(40).height(40).id("shape")
-                        Button("Move").onClicked { moved.wrappedValue = true }.id("change")
+                        Button("Move") { moved.wrappedValue = true }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }
@@ -84,7 +84,7 @@
                     VStack {
                         Polyline(PolygonFamily.woundTwice).fillRule(rule.wrappedValue).fill(.blue).contentMode(.center)
                             .width(40).height(40).id("shape")
-                        Button("Nonzero").onClicked { rule.wrappedValue = .nonzero }.id("change")
+                        Button("Nonzero") { rule.wrappedValue = .nonzero }.id("change")
                     }
                     .horizontalAlignment(.start)
                 }

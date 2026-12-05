@@ -28,9 +28,9 @@ final class MenuShapesTests: XCTestCase {
             ("a menu bar's menus", NavigationStack(place.projectedValue) {
                 Text("Page").menuBar {
                     Menu("File") {
-                        Button("New").onClicked {}
+                        Button("New") {}
                         Separator()
-                        Menu("Recent") { Button("a.txt").onClicked {} }
+                        Menu("Recent") { Button("a.txt") {} }
                     }
                     Menu("Edit") { Button("Undo").isEnabled(false) }.isEnabled(false)
                 }
@@ -41,18 +41,18 @@ final class MenuShapesTests: XCTestCase {
                         .id("file")
                 }
             } destination: { _ in Text("Pushed") }.menuBar {
-                Menu("File") { Button("Open").onClicked {} }.id("file")
+                Menu("File") { Button("Open") {} }.id("file")
             }.node),
             ("a submenu in a context menu", Text("Row").contextMenu {
-                Button("Copy").onClicked {}
-                Menu("Share") { Button("Mail").onClicked {}; Button("Print").onClicked {} }.id("share")
+                Button("Copy") {}
+                Menu("Share") { Button("Mail") {}; Button("Print") {} }.id("share")
             }.node),
             ("submenus from a list", Text("Row").contextMenu {
-                ["Work", "Home"].map { name in Menu(name) { Button("Open").onClicked {} }.id(name) }
+                ["Work", "Home"].map { name in Menu(name) { Button("Open") {} }.id(name) }
             }.node),
-            ("a submenu in a button's menu", Button("Export").onClicked {}.menu(.split) {
-                Button("As text").onClicked {}
-                Menu("More") { Button("As PDF").onClicked {} }
+            ("a submenu in a button's menu", Button("Export") {}.menu(.split) {
+                Button("As text") {}
+                Menu("More") { Button("As PDF") {} }
             }.node),
         ]
     }

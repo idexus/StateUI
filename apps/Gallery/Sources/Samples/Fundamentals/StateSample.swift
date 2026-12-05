@@ -35,12 +35,10 @@ struct StateSample: SampleContent, ExampleContent {
                     .horizontalTextAlignment(.center)
 
                 HStack {
-                    Button("Increment")
-                        .onClicked { counter += 1 }
+                    Button("Increment") { counter += 1 }
 
-                    Button("Reset")
+                    Button("Reset") { counter = 0 }
                         .isEnabled(counter != 0)
-                        .onClicked { counter = 0 }
                 }
                 .spacing(12)
                 .horizontalAlignment(.center)
