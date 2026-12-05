@@ -38,9 +38,28 @@ public struct Text: ElementView, TextualElement, FontElement, TextAlignmentEleme
     /// The node this control describes.
     public var node: Node
 
-    /// Text with no words of its own, which `.spans` gives it.
-    public init() {
+    /// Text with no words of its own, made by a host or a conformance case; an application gives a text its words or
+    /// its runs.
+    @_spi(Host) public init() {
         node = Node(contract: TextContract.self)
+    }
+
+    /// Text made of runs, each with a look of its own.
+    ///
+    ///     Text {
+    ///         TextSpan("let ").textColor(.purple)
+    ///         TextSpan("counter").textColor(.steelBlue)
+    ///         TextSpan(" = 0")
+    ///     }
+    ///
+    /// The one way to color part of the words: text in two colors is two runs. A list of runs goes in whole, each
+    /// matched by where it sits, since two tokens may read the same:
+    ///
+    ///     let tokens = [(text: "let ", color: Color.purple), (text: "counter", color: Color.steelBlue)]
+    ///     Text { tokens.map { TextSpan($0.text).textColor($0.color) } }
+    public init(@TextSpanBuilder _ spans: () -> [TextSpan]) {
+        node = Node(contract: TextContract.self, children: [Node(contract: TextSpansContract.self,
+            children: spans().map { $0.node })])
     }
 
     /// Words showing `text`.
@@ -59,32 +78,6 @@ public struct Text: ElementView, TextualElement, FontElement, TextAlignmentEleme
     /// - Parameter state: the state the words are read from.
     public init(_ state: Binding<String>) {
         self = Text().text(state)
-    }
-
-    /// Text made of runs, each with a look of its own.
-    ///
-    ///     Text()
-    ///         .spans {
-    ///             TextSpan("let ").textColor(.purple)
-    ///             TextSpan("counter").textColor(.steelBlue)
-    ///             TextSpan(" = 0")
-    ///         }
-    ///
-    /// The one way to color part of the words: text in two colors is two runs.
-    /// A list of runs goes in whole, each matched by where it sits, since two
-    /// tokens may read the same:
-    ///
-    ///     Text().spans {
-    ///         highlighted(code).map { TextSpan($0.text).textColor($0.color) }
-    ///     }
-    ///
-    /// A Text given both runs and a `text` shows the runs.
-    public func spans(@TextSpanBuilder _ spans: () -> [TextSpan]) -> Modified {
-        // The runs it had give way, and nothing else: a menu or a toolbar written on it stays.
-        modified {
-            $0.children.removeAll { $0.type == TextSpansContract.nodeType }
-            $0.children.insert(Node(contract: TextSpansContract.self, children: spans().map { $0.node }), at: 0)
-        }
     }
 }
 
@@ -111,7 +104,7 @@ public struct TextSpan: ModifiableElement, TextualElement, FontElement, LetterSp
     ///
     ///     @State private var status = "Saved"
     ///
-    ///     Text().spans {
+    ///     Text {
     ///         TextSpan("Status: ")
     ///         TextSpan($status).fontWeight(.semibold)
     ///     }

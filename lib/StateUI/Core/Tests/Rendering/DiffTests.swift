@@ -65,8 +65,7 @@ final class DiffTests: XCTestCase {
     /// them: none is a value said, not nothing said.
     func testARunGivenNoSpacingOrLinesSaysSo() throws {
         let patch = Renders().render(
-            Text()
-                .spans { TextSpan("plain").letterSpacing(0).textDecorations([]) }
+            Text { TextSpan("plain").letterSpacing(0).textDecorations([]) }
                 .letterSpacing(4)
                 .textDecorations(.underline)
                 .node)
@@ -80,8 +79,7 @@ final class DiffTests: XCTestCase {
         let renders = Renders()
 
         func code(_ name: Color) -> Node {
-            Text()
-                .spans {
+            Text {
                     TextSpan("let ").textColor(.purple)
                     TextSpan("counter").textColor(name)
                 }
@@ -111,8 +109,7 @@ final class DiffTests: XCTestCase {
         let renders = Renders()
 
         func line(_ sold: Bool) -> Node {
-            Text()
-                .spans {
+            Text {
                     TextSpan("Sold")
 
                     if sold {

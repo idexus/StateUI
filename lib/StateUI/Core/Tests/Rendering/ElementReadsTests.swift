@@ -163,7 +163,7 @@ final class ElementReadsTests: XCTestCase {
     func testARunReadsItsWords() {
         let second = State(wrappedValue: "x")
         assertTheParentStands("TextSpan", root: { Handing(builds: $0) {
-                                  AnyView(Text().spans { TextSpan("let "); TextSpan(second.projectedValue) })
+                                  AnyView(Text { TextSpan("let "); TextSpan(second.projectedValue) })
                               } },
                               write: { second.wrappedValue = "y" }) { patch in
             XCTAssertEqual(patch.subtree.filter { $0.type == TextSpanContract.nodeType }

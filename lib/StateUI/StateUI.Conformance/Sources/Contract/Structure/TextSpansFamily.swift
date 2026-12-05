@@ -4,21 +4,21 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `TextSpansContract` on a host: a label given spans shows their words in place of its own, and its own again once the
-/// tree takes them away; assistive technology meets and names it as it does a label of the same words.
+/// `TextSpansContract` on a host: a label made of runs shows their words, and words of its own once the tree makes it
+/// of them instead; assistive technology meets and names it as it does a label of the same words.
 @_spi(Host) public enum TextSpansFamily: ConformanceFamily {
     public static let name = "TextSpans"
 
     public static var cases: [ConformanceCase] {
         [
-            ConformanceCase("aTextsSpansStandInPlaceOfItsOwnWords", proves: [
+            ConformanceCase("aTextTurnsBetweenItsRunsAndItsWords", proves: [
                 VerdictSubject(TextSpansContract.self),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let spanned = State(wrappedValue: true)
                 s.start {
                     VStack {
                         if spanned.wrappedValue {
-                            Text("own").spans { TextSpan("runs") }.id("words")
+                            Text { TextSpan("runs") }.id("words")
                         } else {
                             Text("own").id("words")
                         }
@@ -36,7 +36,7 @@
                 s.start {
                     VStack {
                         Text("Sold out").id("plain")
-                        Text().spans {
+                        Text {
                             TextSpan("Sold ")
                             TextSpan("out").fontWeight(.bold)
                         }

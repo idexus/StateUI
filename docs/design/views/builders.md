@@ -225,9 +225,8 @@ Words read from a state - `Text($status)` - are read as the differ describes
 the label (`readsWhenDescribed`), the road a bar's toggle takes for its value:
 the label is the state's reader, so a write describes the label alone again
 and the body declaring the bar is not rebuilt. A state the bar cannot read as
-it is described, and a text with no words of its own - `Text()` or spans -
-show nothing on a bar, which is said. Words given runs beside them show the
-runs on a page; on a bar they show the words, and the runs are left out.
+it is described, and a text of runs, which has no words of its own, shows
+nothing on a bar, which is said.
 
 `.icon`, `.placement` and `.hidesWithSidebar` on a `Text` answer a
 `ToolbarLabel`, which only a bar's builder takes: a text so written in a stack

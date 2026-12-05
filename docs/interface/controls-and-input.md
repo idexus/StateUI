@@ -129,8 +129,7 @@ caused by the user. Do not duplicate the assignment in the handler.
 `Text` displays either one text value or a formatted sequence of runs:
 
 ```swift
-Text()
-    .spans {
+Text {
         TextSpan("let ").textColor(.purple)
         TextSpan("count").fontWeight(.bold)
         TextSpan(" = 0")
@@ -148,7 +147,7 @@ write changes that run's words and builds no view again:
 ```swift
 @State var status = "Saved"
 
-Text().spans {
+Text {
     TextSpan("Status: ")
     TextSpan($status).fontWeight(.semibold)
 }
@@ -164,13 +163,13 @@ struct Token {
 
 let tokens = [Token(text: "let ", color: .purple), Token(text: "total", color: .black)]
 
-Text().spans {
+Text {
     tokens.map { TextSpan($0.text).textColor($0.color) }
 }
 ```
 
-Plain text and formatted text are mutually exclusive descriptions of one
-label. A label given both a `text` and runs shows the runs.
+A text is made of its words or of its runs, never both: `Text("Total")` or
+`Text { … }`.
 
 Text properties distinguish their semantic tier; [Text](../controls/Text.md)
 and the tier pages it links list each with its mark per host:

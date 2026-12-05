@@ -147,7 +147,7 @@
         let others: [any View] = beside
         switch element {
         case "TextSpan":
-            return VStack { Beside([Text().spans { dressing.wear(TextSpan("Some words")) }] + others) }
+            return VStack { Beside([Text { dressing.wear(TextSpan("Some words")) }] + others) }
         case "MenuItem":
             return VStack {
                 Beside([Text("Row").contextMenu { dressing.wear(MenuItem("Copy")).id(dressing.id) }.id("row")] + others)

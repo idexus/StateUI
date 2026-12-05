@@ -5,8 +5,7 @@
 The runs a label is made of, in order.
 
 ```swift
-Text()
-    .spans {
+Text {
         TextSpan("let ").textColor(.purple)
         TextSpan("count").fontWeight(.bold)
         TextSpan(" = 0")

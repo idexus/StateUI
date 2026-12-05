@@ -19,7 +19,7 @@
             ], needs: [VerdictSubject(TextElementContract.text, on: "TextSpan")]) { s in
                 s.start {
                     VStack {
-                        Text().spans {
+                        Text {
                             TextSpan("let ")
                             TextSpan("x")
                             TextSpan(" = 1")
@@ -38,7 +38,7 @@
                 let changed = State(wrappedValue: false)
                 s.start {
                     VStack {
-                        Text().spans {
+                        Text {
                             TextSpan("let ")
                             TextSpan(changed.wrappedValue ? "y" : "x")
                         }.id("label")
@@ -62,7 +62,7 @@
                 let shows = State(wrappedValue: true)
                 s.start {
                     VStack {
-                        Text().spans {
+                        Text {
                             TextSpan("📌").fontWeight(.regular)
                             if shows.wrappedValue {
                                 TextSpan(second.projectedValue).fontWeight(.bold)

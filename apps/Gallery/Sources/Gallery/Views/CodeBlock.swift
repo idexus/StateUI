@@ -50,8 +50,7 @@ struct CodeBlock: View {
     /// per block rather than once per render.
     private var snippet: some View {
         VStack {
-            Text()
-                .spans {
+            Text {
                     // Matched by where each run sits: two runs may be the same
                     // words in the same color, and the snippet never changes.
                     // The size goes on every run rather than on the Text. A

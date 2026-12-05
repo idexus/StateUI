@@ -1,7 +1,7 @@
 // Coloring a listing, in the language it is written in.
 //
 // A Text has one text color, so text in six colors is six spans - which is
-// what `Text.spans` is for. This file turns a snippet into those runs.
+// what a `Text` of runs is for. This file turns a snippet into those runs.
 //
 // ASCII only, on purpose. Deciding what is a letter with `Character.isLetter`
 // would work, but the whole question of which Unicode tables that reaches is one

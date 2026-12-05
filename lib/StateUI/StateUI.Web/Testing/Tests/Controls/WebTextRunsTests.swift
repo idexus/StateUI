@@ -80,12 +80,11 @@ final class WebTextRunsTests: XCTestCase {
         let lines = State(wrappedValue: TextDecorations.underline)
         let host = WebRuntime.running {
             VStack {
-                Text("")
-                    .textDecorations(lines.projectedValue)
-                    .spans {
-                        TextSpan("takes")
-                        TextSpan("plain").textDecorations([])
-                    }
+                Text {
+                    TextSpan("takes")
+                    TextSpan("plain").textDecorations([])
+                }
+                .textDecorations(lines.projectedValue)
             }
         }
         defer { host.finish() }

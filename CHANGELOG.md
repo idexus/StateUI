@@ -13,9 +13,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   Castle")`; `MapMarker(at:)` is a pin with no words, and `.subtitle` stays. A row of dots is made of how many there
   are and which one is current, each a value or a state: `PositionDots(count: 4, position: step)` and
   `PositionDots(cards, position: $shown) { _ in … }`; `PositionDots()` is gone, and the row's count and position are
-  no longer modifiers, so a count can no longer stand beside the items that give it.
+  no longer modifiers, so a count can no longer stand beside the items that give it. A text of runs is made of them,
+  `Text { TextSpan("let ").textColor(.purple); TextSpan("x") }`, where it was `Text().spans { … }`: a text is its
+  words or its runs, never both, so one text no longer shows words on a bar and runs on a page, and a text of runs
+  on a bar shows nothing, which is said.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars) ·
-  [Maps](docs/interface/controls-and-input.md#maps) · [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence)
+  [Maps](docs/interface/controls-and-input.md#maps) · [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence) ·
+  [Text display](docs/interface/controls-and-input.md#text-display)
 
 - **An action on a bar is a `Button`.** `ToolbarButton("Save").onClicked { save() }` is `Button("Save").onClicked {
   save() }` written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its

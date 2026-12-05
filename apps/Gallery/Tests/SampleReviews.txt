@@ -143,7 +143,7 @@ TextEditorSample.swift 9cc806f939101a0a
 TextFieldSample.swift d0b51a288be37424
 TextRoleSample.swift 8bce037d8b923df0
 TextSample.swift 84780d2ad296c2c5
-TextSpanSample.swift 656d0a481168bdd0
+TextSpanSample.swift 4c624555c9e5d803
 TickerSample.swift ecca16670e47a404
 TimePickerSample.swift d379ec1a41803822
 ToggleSample.swift 99d41915b830ce84

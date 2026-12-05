@@ -5,8 +5,7 @@
 One run of text inside a label, with its own color, size and weight.
 
 ```swift
-Text()
-    .spans {
+Text {
         TextSpan("Sold out")
             .textColor(.firebrick)
             .background(.yellow)

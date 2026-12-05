@@ -14,7 +14,7 @@ private struct ChangingRunPage: View {
 
     var body: some View {
         VStack {
-            Text().spans { TextSpan("word").textColor(red ? Color(hex: 0xFF0000) : Color(hex: 0x0000FF)) }
+            Text { TextSpan("word").textColor(red ? Color(hex: 0xFF0000) : Color(hex: 0x0000FF)) }
             Button("Blue").onClicked { red = false }
         }
     }
@@ -27,7 +27,7 @@ private struct SpannedPage: View {
     var body: some View {
         VStack {
             if spanned {
-                Text("own").spans { TextSpan("runs") }.id("words")
+                Text { TextSpan("runs") }.id("words")
             } else {
                 Text("own").id("words")
             }
@@ -187,8 +187,7 @@ final class GTKTextViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Text()
-                        .spans {
+                    Text {
                             TextSpan("let ").textColor(Color(hex: 0xFF0000))
                             TextSpan("x").fontSize(20).fontWeight(.bold).fontAttributes([.italic, .monospacedDigits])
                             TextSpan(" = 1").textDecorations(.underline).background(Color(hex: 0xFFFF00))

@@ -9,7 +9,7 @@ private struct Rebuilt: View {
     let second: State<String>
 
     var body: some View {
-        Text().spans {
+        Text {
             TextSpan("📌")
             TextSpan(second.wrappedValue)
         }
@@ -22,7 +22,7 @@ private struct Bound: View {
     var shows = State(wrappedValue: true)
 
     var body: some View {
-        Text().spans {
+        Text {
             TextSpan("📌")
             if shows.wrappedValue {
                 TextSpan(second.projectedValue)

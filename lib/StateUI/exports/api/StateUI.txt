@@ -1923,7 +1923,7 @@ swift.init Surface.init(_:): @MainActor init(_ material: Material)
 swift.init Surface.init(_:): @MainActor init(_ state: Binding<Color>)
 swift.init Surface.init(_:): @MainActor init(_ state: Binding<Material>)
 swift.init TabView.init(_:destination:): @MainActor init<Tabs, Destination>(_ tabs: Tabs, @ViewBuilder destination: (Tab) -> Destination) where Tab == Tabs.Element, Tabs : RandomAccessCollection, Destination : View
-swift.init Text.init(): @MainActor init()
+swift.init Text.init(_:): @MainActor init(@TextSpanBuilder _ spans: () -> [TextSpan])
 swift.init Text.init(_:): @MainActor init(_ state: Binding<String>)
 swift.init Text.init(_:): @MainActor init(_ text: String)
 swift.init TextEditor.init(_:): @MainActor init(_ state: Binding<String>)
@@ -11133,7 +11133,6 @@ swift.method Text.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ s
 swift.method Text.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
 swift.method Text.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Text.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
-swift.method Text.spans(_:): @MainActor func spans(@TextSpanBuilder _ spans: () -> [TextSpan]) -> Text.Modified
 swift.method Text.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Text.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Text.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement

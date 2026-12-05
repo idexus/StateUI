@@ -15,7 +15,7 @@ private struct SpannedPage: View {
     var body: some View {
         VStack {
             if spanned {
-                Text("own").spans { TextSpan("runs") }.id("words")
+                Text { TextSpan("runs") }.id("words")
             } else {
                 Text("own").id("words")
             }
@@ -94,7 +94,7 @@ final class WinUITextViewTests: XCTestCase {
             let host = WinUIRuntime.running {
                 VStack {
                     Text("Spaced").letterSpacing(1e300)
-                    Text("Run").spans { TextSpan("spaced").letterSpacing(-1e300) }
+                    Text { TextSpan("spaced").letterSpacing(-1e300) }
                     Text("Lines").maximumLines(3_000_000_000)
                     Text("Padded").padding(Insets(1e300))
                     Button("Pressed").letterSpacing(1e300)

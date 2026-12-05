@@ -211,18 +211,9 @@ final class TextOnABarTests: XCTestCase {
         }
     }
 
-    /// Words given runs too show the runs on a page; a bar shows the words and leaves the runs out, which is said.
-    func testRunsWrittenBesideWordsAreLeftOut() throws {
-        let text = Text("Ready").spans { TextSpan("Re").fontWeight(.bold); TextSpan("ady") }
-        let label = try XCTUnwrap(bar(Text("Page").toolbar { text }).first?.children.first)
-        XCTAssertEqual(label.properties[TextElementContract.text.token], .string("Ready"))
-        XCTAssertTrue(label.children.isEmpty, "no runs on the bar")
-        XCTAssertEqual(text.barWords(on: Node(contract: ToolbarLabelContract.self)).leftOut, ["spans"])
-    }
-
     /// Words made of spans, or none, give the bar no words: said, never silent.
     func testWordsOfSpansOrNoneAreSaid() throws {
-        let spans = try XCTUnwrap(bar(Text("Page").toolbar { Text().spans { TextSpan("Ready") } }).first?.children.first)
+        let spans = try XCTUnwrap(bar(Text("Page").toolbar { Text { TextSpan("Ready") } }).first?.children.first)
         let none = try XCTUnwrap(bar(Text("Page").toolbar { Text() }).first?.children.first)
         XCTAssertNil(spans.properties[TextElementContract.text.token])
         XCTAssertNil(none.properties[TextElementContract.text.token])

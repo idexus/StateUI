@@ -117,23 +117,24 @@ final class ControlTests: XCTestCase {
                     .maximumLines(2)
                     .verticalTextAlignment(.end)
                     .isSelectable(true)
-                    .textDecorations([.underline, .strikethrough])
-                    // The runs go here rather than in a case of their own: a
-                    // TextSpan is not a view, so it has no case, and Text.swift
-                    // is the file that declares it.
-                    .spans {
-                        TextSpan("let ")
-                            .textColor(.purple)
-                            .background(.whiteSmoke)
-                            .fontSize(13)
-                            .fontFamily("Menlo")
-                            .fontWeight(.bold)
-                            .isFontAutoScalingEnabled(false)
-                            .letterSpacing(0.5)
-                            .textDecorations(.underline)
+                    .textDecorations([.underline, .strikethrough])),
 
-                        TextSpan("counter").textColor(.steelBlue)
-                    }),
+            // A text of runs: a TextSpan is not a view, so it has no case of
+            // its own, and Text.swift is the file that declares it.
+            ControlCase("Text", source: "Text.swift",
+                Text {
+                    TextSpan("let ")
+                        .textColor(.purple)
+                        .background(.whiteSmoke)
+                        .fontSize(13)
+                        .fontFamily("Menlo")
+                        .fontWeight(.bold)
+                        .isFontAutoScalingEnabled(false)
+                        .letterSpacing(0.5)
+                        .textDecorations(.underline)
+
+                    TextSpan("counter").textColor(.steelBlue)
+                }),
 
             ControlCase("Button", source: "Button.swift",
                 Button("Increment")
@@ -718,9 +719,9 @@ final class ControlTests: XCTestCase {
         XCTAssertFalse(then.replace, "no new button")
     }
 
-    /// Runs written on a text replace the runs it had and nothing else: a menu written on it first stays.
-    func testRunsWrittenAfterAMenuLeaveTheMenu() {
-        let node = Text().contextMenu { Button("Copy") }.spans { TextSpan("let ") }.node
+    /// A text of runs keeps a menu written on it beside its runs.
+    func testATextOfRunsKeepsAMenuWrittenOnIt() {
+        let node = Text { TextSpan("let ") }.contextMenu { Button("Copy") }.node
 
         XCTAssertEqual(node.children.map(\.type), [TextSpansContract.nodeType, ContextMenuContract.nodeType])
     }

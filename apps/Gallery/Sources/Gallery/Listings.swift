@@ -14303,8 +14303,7 @@ enum Listings {
 
                 // Three colors in one line, which is what runs are FOR: a label
                 // has one `textColor`, so this is the only way.
-                Text()
-                    .spans {
+                Text {
                         TextSpan("let ").textColor(Palette.brand)
                         TextSpan("counter").textColor(Palette.accent)
                         TextSpan(" = 0")
@@ -14312,8 +14311,7 @@ enum Listings {
                     .fontSize(17)
                     .fontFamily("Menlo")
 
-                Text()
-                    .spans {
+                Text {
                         TextSpan("Sold ")
                             .fontSize(17)
                             .textColor(Palette.text)
@@ -14325,8 +14323,7 @@ enum Listings {
                             .background(Palette.accent)
                     }
 
-                Text()
-                    .spans {
+                Text {
                         words.enumerated().map { index, word in
                             TextSpan(word + " ")
                                 .fontSize(17)
@@ -14341,8 +14338,7 @@ enum Listings {
                 // Two runs of the same words, each its own look. The second
                 // reads its words from `second` itself, so changing them builds
                 // nothing here; `showsSecond` is read here, so the switch does.
-                Text()
-                    .spans {
+                Text {
                         TextSpan("📌").textColor(Palette.brand)
                         if showsSecond {
                             TextSpan($second)
@@ -14361,24 +14357,14 @@ enum Listings {
                 // A run takes what its label wears unless it says otherwise:
                 // no decorations and no letter spacing, said, stand against the
                 // label's underline and spacing.
-                Text("")
-                    .textDecorations(.underline)
-                    .letterSpacing(3)
-                    .spans {
-                        TextSpan("spaced and underlined, ")
-                        TextSpan("then plain")
-                            .textDecorations([])
-                            .letterSpacing(0)
-                    }
-
-                // `text` and `spans` are MUTUALLY EXCLUSIVE: a label
-                // given both shows the runs.
-                Text("this text never appears")
-                    .spans {
-                        TextSpan("the runs win")
-                            .fontSize(17)
-                            .textColor(Palette.text)
-                    }
+                Text {
+                    TextSpan("spaced and underlined, ")
+                    TextSpan("then plain")
+                        .textDecorations([])
+                        .letterSpacing(0)
+                }
+                .textDecorations(.underline)
+                .letterSpacing(3)
 
             }
             .spacing(12)

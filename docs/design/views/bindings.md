@@ -187,8 +187,9 @@ was written; the user's next choice lands the value shown.
 A control's purpose value - a switch's state, a slider's value, a field's text,
 a picker's selection - is given in its initializer alone, as a value or as a
 state: `Toggle($wifi)`, `TextField($name)`, `Slider(0.5)`,
-`Picker(sizes, selection: $size)`. No modifier writes it a second way, and no
-control is made without it but `Text()` of runs, `Surface()`, `Map()`, and
+`Picker(sizes, selection: $size)`, and a text's words or its runs,
+`Text { TextSpan("let ") }`. No modifier writes it a second way, and no
+control is made without it but `Surface()`, `Map()`, and
 `Button()`, which an icon stands for - each with a
 meaning of its own; `Toggle($a).isOn($b)` does not compile. One
 control's purpose value is a member every view has: a surface is made of its

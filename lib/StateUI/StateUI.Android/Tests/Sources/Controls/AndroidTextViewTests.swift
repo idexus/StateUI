@@ -90,8 +90,7 @@ final class AndroidTextViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Text()
-                        .spans {
+                    Text {
                             TextSpan("small ").textColor(.red).fontSize(12)
                             TextSpan("large").fontSize(36).fontWeight(.bold)
                         }

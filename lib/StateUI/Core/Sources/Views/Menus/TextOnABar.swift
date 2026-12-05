@@ -10,12 +10,6 @@ extension Text {
         let words = TextElementContract.text.token
         var made = node.projected(onto: fresh, by: ProjectionRules(
             own: [words], carried: Self.barLook, refusing: Self.barBehavior, passedChildren: [TextSpansContract.nodeType]))
-        // Its runs are left out where its words stand beside them.
-        if node.children.contains(where: { $0.type == TextSpansContract.nodeType }),
-           node.properties[words] != nil || node.driven[words] != nil {
-            made.leftOut.append("spans")
-        }
-
         switch made.carry(words, of: node) {
         case .carried: break
         case .unread: complain(Self.unreadOnABar)

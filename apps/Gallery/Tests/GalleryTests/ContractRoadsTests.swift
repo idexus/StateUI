@@ -240,6 +240,14 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = VStack { Toggle("Ruler", isOn: true).placement(at: .end) }"#,
             open: #"_ = VStack { Text("Notes") }.toolbar { Toggle("Ruler", isOn: true).placement(at: .end) }"#),
         Road(
+            name: "a text's runs given beside its initializer",
+            closed: #"_ = Text().spans { TextSpan("let ").textColor(.purple); TextSpan("x") }"#,
+            open: #"_ = Text { TextSpan("let ").textColor(.purple); TextSpan("x") }"#),
+        Road(
+            name: "a text given words and runs at once",
+            closed: #"_ = Text("own").spans { TextSpan("runs") }"#,
+            open: #"_ = Text("own")"#),
+        Road(
             name: "a row of dots given its count beside its initializer",
             closed: #"_ = PositionDots().count(3).position(1)"#,
             open: #"_ = PositionDots(count: 3, position: 1)"#),
@@ -270,7 +278,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a run of text standing in a stack",
             closed: #"_ = VStack { TextSpan("Hi") }"#,
-            open: #"_ = VStack { Text().spans { TextSpan("Hi") } }"#),
+            open: #"_ = VStack { Text { TextSpan("Hi") } }"#),
         Road(
             name: "a window that may show nothing",
             closed: "struct Lone: Scene { var body: some Scene { WindowGroup { if Bool.random() { Text(\"a\") } } } }",
@@ -297,8 +305,8 @@ final class ContractRoadsTests: XCTestCase {
             open: "struct Pair: View { var body: some View { VStack { Text(\"a\"); Text(\"b\") } } }"),
         Road(
             name: "a view standing among a label's runs",
-            closed: #"_ = Text().spans { Text("Hi") }"#,
-            open: #"_ = Text().spans { TextSpan("Hi") }"#),
+            closed: #"_ = Text { Text("Hi") }"#,
+            open: #"_ = Text { TextSpan("Hi") }"#),
         Road(
             name: "a view standing among a map's markers",
             closed: #"_ = Map(region: MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 500)).markers { Text("Castle") }"#,
@@ -365,12 +373,12 @@ final class ContractRoadsTests: XCTestCase {
             open: "_ = Rectangle().lineJoin(.round)"),
         Road(
             name: "a line's height on a run of text",
-            closed: #"_ = Text().spans { TextSpan("Hi").lineHeight(1.2) }"#,
-            open: #"_ = Text().spans { TextSpan("Hi") }.lineHeight(1.2)"#),
+            closed: #"_ = Text { TextSpan("Hi").lineHeight(1.2) }"#,
+            open: #"_ = Text { TextSpan("Hi") }.lineHeight(1.2)"#),
         Road(
             name: "a name for automation on a run of text",
-            closed: #"_ = Text().spans { TextSpan("Hi").accessibilityIdentifier("greeting") }"#,
-            open: #"_ = Text().spans { TextSpan("Hi") }.accessibilityIdentifier("greeting")"#),
+            closed: #"_ = Text { TextSpan("Hi").accessibilityIdentifier("greeting") }"#,
+            open: #"_ = Text { TextSpan("Hi") }.accessibilityIdentifier("greeting")"#),
         Road(
             name: "a name for automation on a style",
             closed: #"_ = Style<Button>().accessibilityIdentifier("save")"#,

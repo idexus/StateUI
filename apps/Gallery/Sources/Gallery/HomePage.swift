@@ -268,8 +268,7 @@ struct HomePage: View {
             VStack {
                 // ON THE WEB a page anyone may open says whose it is.
                 #if WEB
-                Text()
-                    .spans {
+                Text {
                         TextSpan("Copyright © 2026 Paweł Krzywdziński and Contributors · ")
                             .fontSize(11).textColor(Palette.subtle)
                         TextSpan("StateUI").fontWeight(.bold).fontSize(11).textColor(Palette.subtle)

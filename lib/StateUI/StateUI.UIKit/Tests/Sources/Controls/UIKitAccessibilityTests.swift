@@ -54,7 +54,7 @@ final class UIKitAccessibilityTests: XCTestCase {
     func testATextOfRunsIsMetWithItsWords() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Text().spans {
+                Text {
                     TextSpan("Sold ")
                     TextSpan("out").fontWeight(.bold)
                 }

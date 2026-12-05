@@ -491,8 +491,7 @@ extension ControlDictionary {
             """#),
 
         (TextSpanContract.self, #"""
-            Text()
-                .spans {
+            Text {
                     TextSpan("Sold out")
                         .textColor(.firebrick)
                         .background(.yellow)
@@ -501,8 +500,7 @@ extension ControlDictionary {
             """#),
 
         (TextSpansContract.self, #"""
-            Text()
-                .spans {
+            Text {
                     TextSpan("let ").textColor(.purple)
                     TextSpan("count").fontWeight(.bold)
                     TextSpan(" = 0")
