@@ -31,7 +31,7 @@ public struct ToolbarLabel: PlacedToolbarItem, BarItemElement, BorderElement, Te
     /// The label `text` is on a bar: its words, who it is and the look a bar's words wear.
     @_spi(Host) public init(_ text: Text) {
         let words = text.barWords(on: Node(contract: ToolbarLabelContract.self))
-        node = words.label
+        node = words.made
         refused = words.refused
     }
 

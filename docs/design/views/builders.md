@@ -183,10 +183,28 @@ which is another node type. A line takes no menu key either: the key by which
 the entries of joined menus replace one another names a command, and a line is
 none (`Differ.prepare`).
 
+## A view written in another context
+
+A view an author writes where a menu or a bar takes it - a separator among a
+menu's entries, words on a bar - stands there as a node of the context's own
+kind built fresh for it (`Node.projected(onto:by:)`, its `Projection`). The
+walk gives every field of the node one fate, by the context's
+`ProjectionRules`: what the made node's contract wears is carried as written;
+who the view is - its `.id()` - goes with it; a flag the context follows from
+a state is read as the made node is described; a member's being shown as a
+value is honored, so false places nothing. What the context cannot show is
+left out and said by name, and a behavior it cannot honor - a handle, a
+gesture, a handler of an event it does not raise, a sheet or a menu of the
+view's own - keeps the item off, said by name too. The caller carries what is
+its own - a bar's words, a setting's value - and says what the walk returned.
+One walk serves every such view, so a field a node gains has a fate in every
+context at once: `TextOnABarTests` holds the walk against the node's fields.
+
 ## A text on a bar
 
 A `Text` written in a bar's builder is the bar's words, a node of
-`ToolbarLabelContract` built fresh for it (`Text.barWords`), as a separator in
+`ToolbarLabelContract` built fresh for it (`Text.barWords`, on the walk of a
+view written in another context), as a separator in
 a menu is the menu's line. It carries the text's words, who it is - its
 `.id()` - and the look a bar's item wears: the words' color and font, a
 background, a border, padding - the members the label's contract wears, read
@@ -199,9 +217,7 @@ left out, and said by name. A behavior no bar honors - a handler, a handle,
 being enabled, a name for automation, being shown as a state says - refuses
 the item: nothing stands on the bar or in its group, and what refused it is
 said by name (`ToolbarItem.standingAlone` and `held` give nothing for an item
-refused). Being shown given as a value is honored: false places nothing. The
-projection reads every field of the node, which `TextOnABarTests` holds
-against the node's fields.
+refused). Being shown given as a value is honored: false places nothing.
 
 Words read from a state - `Text($status)` - are read as the differ describes
 the label (`readsWhenDescribed`), the road a bar's toggle takes for its value:

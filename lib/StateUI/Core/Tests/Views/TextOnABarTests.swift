@@ -183,7 +183,7 @@ final class TextOnABarTests: XCTestCase {
             XCTAssertEqual(made.leftOut, [], "\(text.node)")
             XCTAssertEqual(made.refusing, [], "\(text.node)")
             XCTAssertFalse(made.refused)
-            XCTAssertEqual(made.label.properties.keys.filter { $0 != words }, [], "its words alone")
+            XCTAssertEqual(made.made.properties.keys.filter { $0 != words }, [], "its words alone")
         }
     }
 
@@ -197,14 +197,14 @@ final class TextOnABarTests: XCTestCase {
                 text.node.properties[key] = .bool(true)
                 let made = text.barWords(on: Node(contract: ToolbarLabelContract.self))
                 let fates = [
-                    made.label.properties[key] != nil, made.leftOut.contains(member.name),
+                    made.made.properties[key] != nil, made.leftOut.contains(member.name),
                     made.refusing.contains(member.name),
                 ].filter { $0 }.count
                 let honored = key == VisualElementContract.isVisible.token || key == TextElementContract.text.token
                 XCTAssertEqual(fates, honored ? (key == TextElementContract.text.token ? 1 : 0) : 1, "\(key.name)")
             }
         }
-        let source = try SourceTree.text(in: "TextOnABar.swift")
+        let source = try SourceTree.text(in: "Projection.swift")
         let whoItIs: Set<String> = ["type", "contract", "identity", "key", "branch"]
         for field in Set(Mirror(reflecting: Text("Ready").node).children.compactMap(\.label)).subtracting(whoItIs) {
             XCTAssertTrue(source.contains("node.\(field)"), "barWords does not read \(field)")

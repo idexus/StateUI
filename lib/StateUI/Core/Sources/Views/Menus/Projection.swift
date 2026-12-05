@@ -1,0 +1,106 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// What a context - a menu, a bar - makes of a view written there: the node it stands as, and what written on the
+/// view was left out or keeps it from standing there, each by name.
+/// Design: docs/design/views/builders.md#a-view-written-in-another-context
+struct Projection {
+    /// The node the view stands as.
+    var made: Node
+
+    /// The names of what was written on the view and left out.
+    var leftOut: [String] = []
+
+    /// The names of what was written on the view that keeps it from standing there.
+    var refusing: [String] = []
+
+    /// Whether it was given not to be shown, as a value.
+    var hidden = false
+
+    /// Whether the view stands nowhere there.
+    var refused: Bool { hidden || !refusing.isEmpty }
+}
+
+extension Node {
+    /// What a context makes of this view on `fresh`, by `rules`: who the view is and what the made node takes are
+    /// its; the rest is left out, and a behavior the context cannot honor keeps it off - each by name.
+    func projected(onto fresh: Node, by rules: ProjectionRules) -> Projection {
+        let node = self
+        var made = Projection(made: fresh)
+        made.made.identity = node.identity
+
+        for (key, value) in node.properties where !rules.own.contains(key) {
+            if key == VisualElementContract.isVisible.token {
+                made.hidden = value == .bool(false)
+            } else if rules.refusing.contains(key) {
+                made.refusing.append(Self.memberName(key.name))
+            } else if key != StyledElementContract.style.token, rules.carried.contains(key.key) {
+                made.made.properties[key] = value
+            } else {
+                made.leftOut.append(Self.memberName(key.name))
+            }
+        }
+        // A member from a state - carried, or read as the view is described - is read so where the context follows
+        // it, else refuses what refuses, else is left out.
+        for (key, attachment) in node.driven where !rules.own.contains(key) {
+            if rules.flagsFromAState.contains(key), let current = attachment.current {
+                made.made.readsWhenDescribed(writing: key) { entry in
+                    if case .lanes(let lanes) = current(), let first = lanes.first { entry.properties[key] = .bool(first != 0) }
+                }
+            } else if Self.refusesFromAState(key, rules) {
+                made.refusing.append(Self.memberName(key.name))
+            } else {
+                made.leftOut.append(Self.memberName(key.name))
+            }
+        }
+        for read in node.describedReads {
+            guard let key = read.property, !rules.own.contains(key) else { continue }
+            if rules.flagsFromAState.contains(key) {
+                made.made.describedReads.append(read)
+            } else if Self.refusesFromAState(key, rules) {
+                made.refusing.append(Self.memberName(key.name))
+            } else {
+                made.leftOut.append(Self.memberName(key.name))
+            }
+        }
+        for (key, handlers) in node.events {
+            if rules.carriedEvents.contains(key) {
+                made.made.events[key, default: []] += handlers
+            } else {
+                made.refusing.append(Self.memberName(key.name))
+            }
+        }
+        for key in node.programs.keys {
+            if key == ViewContract.interaction.key { made.refusing.append("interaction") } else { made.leftOut.append("\(key)") }
+        }
+        // What stands in the view's slots: a sheet, a menu or a bar of its own refuses it.
+        for child in node.children where !rules.passedChildren.contains(child.type) {
+            made.refusing.append(child.type.name)
+        }
+        for (field, written) in [
+            ("control", node.control != nil), ("onChanged", !node.watches.isEmpty), ("onCreated", !node.created.isEmpty),
+            ("onDestroying", !node.destroying.isEmpty), ("onHostEvent", !node.hostEvents.isEmpty),
+            ("engine", !node.engines.isEmpty), ("samples", !node.shownReadings.isEmpty),
+            ("onControlStateChanged", !node.controlStateListeners.isEmpty),
+        ] where written { made.refusing.append(field) }
+        for (field, written) in [
+            ("motionLaw", node.motion != nil || !node.motionDeclarations.isEmpty),
+            ("environment", !node.environments.isEmpty), ("controlState", !node.controlStates.isEmpty),
+            ("composed", node.composed != nil), ("page", node.pageValues != nil), ("producer", node.producer != nil),
+            ("split", node.split != nil), ("items", node.itemIdentities != nil),
+        ] where written { made.leftOut.append(field) }
+        return made
+    }
+
+    /// Whether `key` from a state keeps the view off: its being shown or presented, or a behavior the context cannot
+    /// honor.
+    private static func refusesFromAState(_ key: PropertyKey, _ rules: ProjectionRules) -> Bool {
+        key == VisualElementContract.isVisible.token || key == PresentedElementContract.isPresented.token
+            || rules.refusing.contains(key)
+    }
+
+    /// A member's own name, its contract's left off.
+    static func memberName(_ name: String) -> String {
+        name.split(separator: ".").last.map(String.init) ?? name
+    }
+}
