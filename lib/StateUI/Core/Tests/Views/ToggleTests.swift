@@ -50,6 +50,30 @@ final class ToggleTests: XCTestCase {
         }
     }
 
+    /// One style reaches every form of a toggle - a sheet's `Style<Toggle>()` answers a switch and a check box alike -
+    /// and a look for one form is a named style the toggle wears.
+    func testAStyleReachesEveryFormAndANamedOneTheToggleWearingIt() {
+        let agreement = StyleKey<Toggle>("Agreement")
+        let sheet = StyleSheet {
+            Style<Toggle>().tint(.green)
+            Style(agreement).tint(.red)
+        }
+        let tint = TintElementContract.tint.token
+
+        for form in [ToggleKind.switch, .checkbox, .automatic] {
+            XCTAssertEqual(sheet.style(for: Toggle(true).kind(form).node)?.properties[tint], Color.green.memberValue)
+        }
+        XCTAssertEqual(
+            sheet.style(for: Toggle(true).kind(.checkbox).style(agreement).node)?.properties[tint], Color.red.memberValue,
+            "the one form's look, worn by name")
+    }
+
+    /// The last of two forms said is the form.
+    func testTheLastFormSaidIsTheForm() {
+        let node = Toggle(true).kind(.switch).kind(.checkbox).node
+        XCTAssertEqual(node.properties[ToggleContract.kind.token], ToggleKind.checkbox.memberValue)
+    }
+
     func testNoFormSaidWritesNone() {
         let unsaid = Renders().render(toggle(nil, on: State(false))).subtree.first { $0.id == .named("toggle") }
         XCTAssertNil(unsaid?.properties[ToggleContract.kind.token], "the host's own form, nothing written")

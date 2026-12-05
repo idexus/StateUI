@@ -505,8 +505,8 @@ final class DrivenPatchTests: XCTestCase {
         let changed: [(Node, PropertyKey, String)] = [
             (Slider(number.projectedValue).node, RangeElementContract.value.token, "Slider"),
             (Stepper(number.projectedValue).node, RangeElementContract.value.token, "Stepper"),
-            (Toggle(flag.projectedValue).kind(.switch).node, ToggleElementContract.isOn.token, "Switch"),
-            (Toggle(flag.projectedValue).kind(.checkbox).node, ToggleElementContract.isOn.token, "CheckBox"),
+            (Toggle(flag.projectedValue).kind(.switch).node, ToggleElementContract.isOn.token, "Toggle(switch)"),
+            (Toggle(flag.projectedValue).kind(.checkbox).node, ToggleElementContract.isOn.token, "Toggle(checkbox)"),
             (TextField(text.projectedValue).node, TextElementContract.text.token, "TextField"),
             (TextEditor(text.projectedValue).node, TextElementContract.text.token, "TextEditor"),
             (SearchField(text.projectedValue).node, TextElementContract.text.token, "SearchField"),

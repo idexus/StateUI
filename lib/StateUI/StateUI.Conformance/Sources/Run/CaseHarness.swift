@@ -173,8 +173,14 @@
               let held = try? driver.held(ToggleContract.kind.token, on: element),
               let form = ToggleKind(memberValue: held)
         else { return plain }
-        let formed = "\(doing) \(Specimens.name(ToggleContract.kind, form))"
-        return driver.byHost(formed) == driver.byHost(plain) ? plain : formed
+        return Self.said(plain: plain, formed: "\(doing) \(Specimens.name(ToggleContract.kind, form))", by: driver.byHost)
+    }
+
+    /// The one of `plain` and `formed` a note says: `formed` where the driver answers it with a road of its own -
+    /// one `plain` does not have - else `plain`, so a road the driver keys by the element alone is never lost.
+    static func said(plain: String, formed: String, by byHost: (String) -> String?) -> String {
+        guard let own = byHost(formed), own != byHost(plain) else { return plain }
+        return formed
     }
 
     /// What `element`'s words are for, as its platform fills them in - a name it keeps, a new password, a code it

@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A Switch: a `GtkSwitch` and the words it says beside it, in a row - the words at its start, the switch at its
+/// A toggle as a switch: a `GtkSwitch` and the words it says beside it, in a row - the words at its start, the switch at its
 /// end - where a click on the words turns it too.
 /// Design: docs/design/platforms/gtk/controls.md#a-switchs-words
 @MainActor

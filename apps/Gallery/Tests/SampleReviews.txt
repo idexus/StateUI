@@ -31,7 +31,7 @@ ConcurrentStateSample.swift ea26ba1bc9d59073
 ConnectivitySample.swift d5469d9ba6d3b6ab
 ContextMenuSample.swift 15f300bc936f0173
 ControlSample.swift 33d405f5bb7b0659
-ControlStateSample.swift e40dfb2af2daad4c
+ControlStateSample.swift bba54a9a17b68f7c
 ConverterSample.swift 259aab3dc55e1bb1
 Cube3DSample.swift 73371bbb6deec94e
 DatePickerSample.swift 82ff486bed5d3d98

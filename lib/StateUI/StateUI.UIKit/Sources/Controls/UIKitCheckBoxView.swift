@@ -6,7 +6,7 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A CheckBox: UIKit has none, so a button of its own showing the system's symbol for a box, ticked or not, before
+/// A toggle as a check box: UIKit has none, so a button of its own showing the system's symbol for a box, ticked or not, before
 /// the words it says. A tap on the box or its words turns it either way, and VoiceOver names it by its words.
 @MainActor
 final class UIKitCheckBoxView: UIButton {

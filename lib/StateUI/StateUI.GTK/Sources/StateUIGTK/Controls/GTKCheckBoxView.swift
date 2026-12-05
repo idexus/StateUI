@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A CheckBox: a `GtkCheckButton`, its words beside its box.
+/// A toggle as a check box: a `GtkCheckButton`, its words beside its box.
 /// Design: docs/design/platforms/gtk/controls.md#on-or-off
 @MainActor
 final class GTKCheckBoxView: GTKToggleView {

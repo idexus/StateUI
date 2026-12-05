@@ -4,10 +4,10 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A Switch: the browser's checkbox with the role of a switch, drawn as one; a CheckBox: the checkbox as it is. Each
-/// stands in a `<label>` that takes the view's frame, so a click anywhere in the frame turns it, and says when the
-/// user turns it: alone, at its own size in the middle; with words, a switch at the end after them, a box at the
-/// start before them.
+/// A toggle as a switch: the browser's checkbox with the role of a switch, drawn as one; as a check box: the checkbox
+/// as it is. Each stands in a `<label>` that takes the view's frame, so a click anywhere in the frame turns it, and
+/// says when the user turns it: alone, at its own size in the middle; with words, a switch at the end after them,
+/// a box at the start before them.
 /// Design: docs/design/platforms/web/controls.md#toggles
 @MainActor
 final class WebToggleView: WebDOMView {

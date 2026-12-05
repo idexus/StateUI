@@ -14,6 +14,9 @@ another. An unkeyed style applies implicitly to
 every control of its target type. A keyed style is selected with `.style(...)`
 and its key: a `StyleKey` typed by the control it is for and declared once, so
 a key misspelled, or asked of another kind of control, does not compile. A
+control's form is no other kind of control: `Style<Toggle>()` reaches a
+toggle in every form, a switch and a check box alike, and a look for one form
+is a keyed style the toggles of that form wear. A
 sheet describes the interface, so it is built on `MainActor`, as a body is:
 
 ```swift

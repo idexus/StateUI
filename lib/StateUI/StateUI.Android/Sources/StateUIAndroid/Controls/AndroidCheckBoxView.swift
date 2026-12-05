@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 import CStateUIAndroid
 
-/// A CheckBox: an `android.widget.CheckBox`, its words beside its box.
+/// A toggle as a check box: an `android.widget.CheckBox`, its words beside its box.
 @MainActor
 final class AndroidCheckBoxView: AndroidToggleView {
     private var madeTint: JavaObject??

@@ -12,9 +12,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   $agreed).kind(.checkbox)`; unsaid, a toggle is the form the platform gives a setting - the check box on the Mac and
   the Web, the switch on iOS, Android, Windows and GNOME. Another kind makes the toggle anew, keeping its state and
   its words. Every initializer and modifier stays as it was, `Style<Toggle>().controlState(.on)` and `.off` included;
-  a member one form does not take is marked so in the toggle's page of the control dictionary. A host registers
-  `ToggleContract` and makes the control `ToggleForm(made:platform:)` says. `Switch`, `CheckBox`, `SwitchContract` and
-  `CheckBoxContract` are gone. [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
+  `Style<Switch>` and `Style<CheckBox>` are one `Style<Toggle>`, which reaches every form, so a look for one form
+  alone is a keyed style, `StyleKey<Toggle>`, its toggles wear; a member one form does not take is marked so in the
+  toggle's page of the control dictionary. A host registers `ToggleContract` and makes the control
+  `ToggleForm(made:platform:)` says. `Switch`, `CheckBox`, `SwitchContract` and `CheckBoxContract` are gone. [Choices
+  and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
 
 - **An act goes through a control's handle.** `@Aim(TextField.self) private var field` and `.aim(field)` are
   `@State private var field = Control<TextField>()` and `.control(field)`. The acts keep their names -

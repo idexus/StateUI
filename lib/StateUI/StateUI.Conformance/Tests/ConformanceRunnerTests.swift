@@ -146,6 +146,21 @@ final class ConformanceRunnerTests: XCTestCase {
                        ["Toggle(switch)", "Toggle(checkbox)"])
     }
 
+    /// A note names a toggle's form only where the driver answers that form with a road of its own: the same road for
+    /// the element and the form, or one keyed by the element alone, is said by the element - and never lost.
+    func testANoteNamesAFormOnlyWhereItsRoadIsItsOwn() {
+        let plain = "read isOn of Toggle", formed = "read isOn of Toggle(checkbox)"
+        func said(_ roads: [String: String]) -> String {
+            CaseHarness.said(plain: plain, formed: formed) { roads[$0] }
+        }
+
+        XCTAssertEqual(said([formed: "the host's own flag"]), formed, "the form's own road")
+        XCTAssertEqual(said([plain: "a copy", formed: "a copy"]), plain, "one road for both")
+        XCTAssertEqual(said([plain: "a copy"]), plain, "keyed by the element alone: still the host's")
+        XCTAssertEqual(said([plain: "a copy", formed: "the box's"]), formed, "the form's road differs")
+        XCTAssertEqual(said([:]), plain, "no road of the host's")
+    }
+
     /// A member a passing case reached only through the host's own entry or record is proven by the host's own,
     /// ✓ with which and why - the member of the read alone, every member of the element acted on - and one the toolkit
     /// served is ✅.

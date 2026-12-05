@@ -291,5 +291,60 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         XCTAssertTrue(on.wrappedValue, "the state takes the new control's flip")
         XCTAssertEqual(heard.values, [true], "once")
     }
+
+    /// A handle pinned on a toggle stays the toggle's as its form changes: its focus reaches the control made anew.
+    /// The keyboard focus the old control held does not pass to the new one - a control made anew starts unfocused,
+    /// as one of another type does.
+    @MainActor
+    func testAHandleReachesAToggleMadeAnewInAnotherForm() throws {
+        let host = AppKitRuntime.running { HandledToggle() }
+        defer { host.finish() }
+        let settle = { (done: () -> Bool) in
+            for _ in 0..<200 {
+                guard !done() else { break }
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.01))
+                host.runtime.pump.turn()
+            }
+        }
+        let press = { (title: String) in host.nativeViews(AppKitButtonView.self).first { $0.title == title }?.clickForTesting() }
+        let said = { host.nativeViews(AppKitTextView.self).last?.textForTesting.string ?? "" }
+        let holds = { (view: NSView) in AppKitFocus.holds(view, view.window?.firstResponder) }
+
+        let box = try XCTUnwrap(host.nativeViews(AppKitCheckBoxView.self).first)
+        press("Focus")
+        settle { said() == "took 1" }
+        XCTAssertTrue(holds(box), "the check box focused through its handle")
+
+        press("Switch")
+        settle { !host.nativeViews(AppKitSwitchView.self).isEmpty }
+        let toggle = try XCTUnwrap(host.nativeViews(AppKitSwitchView.self).first, "made anew as a switch")
+        XCTAssertFalse(holds(toggle), "a control made anew starts unfocused")
+
+        press("Focus")
+        settle { said() == "took 2" }
+        XCTAssertEqual(said(), "took 2", "the same handle's act answered")
+        XCTAssertTrue(holds(toggle), "and focused the switch")
+    }
+}
+
+/// A toggle wearing a handle, with buttons that focus it through the handle and make it a switch.
+private struct HandledToggle: View {
+    @State private var handle = Control<Toggle>()
+    @State private var form = ToggleKind.checkbox
+    @State private var answer = "-"
+    @State private var acts = 0
+
+    var body: some View {
+        VStack {
+            Toggle("Wi-Fi", isOn: true).kind(form).control(handle)
+            Button("Focus").onClicked(policy: .ignoreWhileRunning) {
+                acts += 1
+                let act = acts
+                do { answer = try await handle.focus() ? "took \(act)" : "refused \(act)" } catch { answer = "\(error) \(act)" }
+            }
+            Text(answer)
+            Button("Switch").onClicked { form = .switch }
+        }
+    }
 }
 #endif

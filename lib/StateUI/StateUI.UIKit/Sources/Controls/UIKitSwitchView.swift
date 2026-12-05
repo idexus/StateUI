@@ -6,7 +6,7 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A Switch: UIKit's own, and the words it says beside it - the words at its start, the switch at its end, as iOS
+/// A toggle as a switch: UIKit's own, and the words it says beside it - the words at its start, the switch at its end, as iOS
 /// stands a switch in its settings. A tap on the words flips it, and the switch carries them as its name. The user's
 /// turn is reported; the program's is only shown.
 /// Design: docs/design/platforms/uikit/controls.md#a-switchs-words

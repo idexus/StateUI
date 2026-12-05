@@ -4,7 +4,7 @@
 import StateUI
 
 /// An ability as a driver names it, taken apart: "tap on Text" is the act "tap" done on a Text; a read - "read isOn
-/// of Switch" - stays whole as its act, and is of a Switch.
+/// of Toggle(checkbox)" - stays whole as its act, and is of a toggle in the form of a check box.
 @_spi(Host) public struct Ability: Equatable, Sendable {
     /// The act, or the whole of a read.
     public let act: String

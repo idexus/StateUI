@@ -33,7 +33,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
             HStack {
                 // Written on the CONTROL rather than in a style. The states after
                 // the dot are the ones a Button actually enters: .pressed is there,
-                // and .on - which is a Switch's - does not compile.
+                // and .on - which is a Toggle's - does not compile.
                 Button(enabled ? "Hold me" : "Disabled")
                     // THE SCALE IS A RULE OF EACH STATE: smaller while held,
                     // its own size again let go - and disabled under a press,
