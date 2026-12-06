@@ -35,8 +35,15 @@ final class WebButtonMenu {
         asked: @escaping () -> Void
     ) {
         self.opening = opening
-        button.attribute("aria-haspopup", "menu")
         button.attribute("data-menu", opening == .click ? "opens" : opening == .arrow ? "splits" : "held")
+        // A split's arrow is a button of its own beside it, opening the menu as any button is pressed - the keyboard's
+        // Enter and Space too.
+        if opening == .arrow, let own = (button as? WebButtonView)?.arrow {
+            own.listen("click") { open() }
+            button.listenForMenu { asked() }
+            return
+        }
+        button.attribute("aria-haspopup", "menu")
         if opening == .click {
             opensMenu = open
             return

@@ -33,7 +33,7 @@ extension WebRegistrations {
         }
 
         registry.add(ButtonContract.self, create: { reports in
-            let button = WebButtonView()
+            let button = WebButtonView(split: ButtonMenu.opening(made: reports.made) == .arrow)
             button.onClicked = { reports.raise(ClickElementContract.clicked) }
             button.listenForHolding(
                 pressed: { reports.raise(PressElementContract.pressed) }, released: { reports.raise(PressElementContract.released) })
@@ -72,8 +72,8 @@ extension WebRegistrations {
             button.applies(ShortcutElementContract.keyboardShortcut, ButtonContract.role) { view, values in
                 let role = values[ButtonContract.role]
                 let shortcut = KeyboardShortcuts.pressing(stated: values[ShortcutElementContract.keyboardShortcut], role: role)
-                view.attribute("aria-keyshortcuts", shortcut.map { WebShortcuts.spelled($0, onApple: WebRelay.onApple) })
-                view.attribute("type", role == .primary ? "submit" : "button")
+                view.setShortcut(shortcut.map { WebShortcuts.spelled($0, onApple: WebRelay.onApple) })
+                view.setSubmits(role == .primary)
                 view.attribute("data-role", role.flatMap { role in
                     switch role {
                     case .primary: "primary"

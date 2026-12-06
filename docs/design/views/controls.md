@@ -251,9 +251,9 @@ finger or a pen held still - and on AppKit and GTK a held mouse button opens a
 page's button's too, as their buttons open a held menu
 (`ButtonMenu.opensContextMenuHeld`). A split button offers its context menu
 beside its own: the button's menu is its arrow's, the context menu the view's.
-A screen reader reaches no part of a press, so every split offers its arrow to
-a reader by a road of its own, named by the platform's word for more
-(`ButtonMenu.arrowWords`): a menu button met beside the button where the
+A screen reader reaches no part of a press, so every split on a page offers
+its arrow to a reader by a road of its own, named by the platform's word for
+more (`ButtonMenu.arrowWords`): a button met beside the button where the
 platform meets a split as two, an action of the button's where it meets one.
 It stands beside the reader's ask for a menu, which a context menu takes where
 the button holds one.

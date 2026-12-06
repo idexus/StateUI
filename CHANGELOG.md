@@ -909,6 +909,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   bare on a desktop whatever `barButtonStyle` said; a style written for the bar - rounded, on glass - now stands its
   foot's buttons too, a new style reaching them as it changes, and a desktop's foot stays bare only where nothing is
   said.
+- **In a browser, a split button's arrow is a button of its own.** Its arrow was a part inside the button, which no
+  keyboard reached and no screen reader met; a page's split is now two buttons standing as one - the arrow beside the
+  button, named by the platform's word for more, opened by Enter, Space or a click - and looks as it did.
 - **In a browser, a disabled split button's arrow opens nothing.** The browser told the arrow's part a click though
   its button was disabled, and the split's menu opened.
 - **On a Mac, VoiceOver meets a split button's arrow and its context menu.** The arrow, a part inside the button, was

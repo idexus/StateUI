@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 @testable import StateUIWeb
 import XCTest
 
@@ -95,6 +96,61 @@ final class WebScreenReaderTests: XCTestCase {
         entries.wrappedValue = ["One", "Two", "Three"]
         for _ in 0..<5 { host.step() }
         XCTAssertEqual(try met(list), "", "a list left out, its entries changed")
+    }
+
+    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: a split is two buttons side by side, as a platform's split
+    /// is met - the button by its words alone, and its arrow a button of its own, in no other, named by the platform's
+    /// word for more: the keyboard reaches it, and Enter on it opens the split's menu. Asked for a menu, the button
+    /// opens its context menu where it holds one, else the split's. A role the author gives it leaves both met.
+    func testAScreenReaderReachesASplitsMenuByItsArrow() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Button("Save") {}.menu { Button("As PDF") {} }.contextMenu { Button("Copy") {} }
+                Button("Share") {}.menu { Button("Mail") {} }.accessibilityRole(.button)
+            }
+        }
+        for _ in 0..<5 { host.step() }
+        let buttons = host.views(WebButtonView.self)
+        let more = CoreLink().chromeWords.more
+        let arrow = "e.querySelector('.stateui-split-arrow')"
+        // The entries of the menu open now; nothing where none is.
+        let shown = {
+            try WebBrowser.evaluate(
+                "[...document.querySelectorAll('.stateui-menu:popover-open > button')].map((b) => b.textContent).join(',')",
+                on: 0) ?? ""
+        }
+        let closed = {
+            WebBrowser.ask([("key", .words("Escape"))])
+            for _ in 0..<3 { host.step() }
+        }
+        for (button, words) in zip(buttons, ["Save", "Share"]) {
+            XCTAssertEqual(try met(button.named), "button \(words)", "\(words), by its words alone")
+            try WebBrowser.run("\(arrow).dataset.stateuiAsked = ''", on: button.node)
+            let arrowMet = WebBrowser.ask([("accessible", .words("[data-stateui-asked]"))]) ?? "nothing"
+            try WebBrowser.run("delete \(arrow).dataset.stateuiAsked", on: button.node)
+            XCTAssertEqual(arrowMet, "button \(more)", "\(words)'s arrow, by the platform's word")
+            XCTAssertEqual(try WebBrowser.evaluate("\(arrow).tagName", on: button.node), "BUTTON", "a button of its own")
+            XCTAssertFalse(try WebBrowser.truth("!!\(arrow).parentElement.closest('button')", on: button.node), "in no other")
+        }
+
+        try WebBrowser.run("e.focus()", on: buttons[0].named.node)
+        WebBrowser.ask([("key", .words("Tab"))])
+        for _ in 0..<3 { host.step() }
+        XCTAssertTrue(try WebBrowser.truth("document.activeElement === \(arrow)", on: buttons[0].node), "the keyboard reaches it")
+        WebBrowser.ask([("key", .words("Enter"))])
+        for _ in 0..<3 { host.step() }
+        let opened = try shown()
+        XCTAssertTrue(opened.contains("As PDF"), "Enter opens the split's menu: \(opened)")
+        closed()
+
+        for (button, entry) in zip(buttons, ["Copy", "Mail"]) {
+            try WebBrowser.run("e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))",
+                               on: button.named.node)
+            for _ in 0..<3 { host.step() }
+            let asked = try shown()
+            XCTAssertTrue(asked.contains(entry), "asked for a menu, \(entry)'s: \(asked)")
+            closed()
+        }
     }
 
     /// The role and name the browser's accessibility tree holds of `view`'s element; nothing where it leaves the

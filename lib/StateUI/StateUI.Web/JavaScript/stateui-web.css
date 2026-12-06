@@ -784,6 +784,44 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   border-inline-start: 1px solid color-mix(in srgb, currentColor 35%, transparent);
 }
 .stateui-split-arrow::before { content: "▾"; }
+/* A split button: the button and its arrow, two of the browser's buttons standing as one in an element wearing the
+   button's look - each part its whole height, every point of the box one of them, the arrow's line between them; it
+   dims whole once, disabled. */
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button {
+  display: inline-flex;
+  align-items: stretch;
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 550;
+  min-height: 36px;
+  border: 1px solid var(--stateui-line-strong);
+  border-radius: var(--stateui-radius);
+  background: var(--stateui-raised);
+  color: var(--stateui-text);
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > button {
+  font: inherit;
+  color: inherit;
+  min-height: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > .stateui-button {
+  flex: 1 1 auto;
+  padding: 7px 10px 7px 14px;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > .stateui-split-arrow {
+  padding: 0 14px 0 8px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button[data-role="primary"] {
+  background: var(--stateui-accent); border-color: transparent; color: white;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button[data-role="destructive"] { color: #d92d20; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button:has(> button:disabled) { opacity: 0.45; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-split-button > button:disabled { opacity: 1; filter: none; }
 @media (hover: hover) {
   :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) button:where(:not(.stateui-bottom-toolbar button)):hover { filter: brightness(0.97); border-color: color-mix(in srgb, currentColor 30%, transparent); }
 }

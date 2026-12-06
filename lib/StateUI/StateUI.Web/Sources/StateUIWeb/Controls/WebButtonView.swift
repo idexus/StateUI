@@ -5,11 +5,21 @@
 @_spi(Host) import StateUIHost
 
 /// A Button: the browser's `<button>` holding its words and its picture beside them, its look the browser's own until
-/// the application gives its box a fill, an outline or a shape.
+/// the application gives its box a fill, an outline or a shape. A split is two buttons standing as one - the button,
+/// and its arrow beside it opening its menu - in an element wearing the box.
 /// Design: docs/design/platforms/web/controls.md#a-button
 @MainActor
 final class WebButtonView: WebDOMView, WebWordsView {
     var onClicked: () -> Void = {}
+
+    /// A split's button, beside its arrow; nil where the view is the button itself.
+    private let inner: WebDOMView?
+
+    /// A split's arrow: a button of its own beside the button, opening the split's menu; nil for any other button.
+    let arrow: WebDOMView?
+
+    /// The browser's button holding the words and the picture and taking the click.
+    private var control: WebDOMView { inner ?? self }
 
     private let words = WebDOMView(tag: "span")
     private var picture: WebImageView?
@@ -22,15 +32,37 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// How the button opens its menu; nil for a button holding none.
     private var menu: WebButtonMenu?
 
-    init() {
-        super.init(tag: "button")
-        attribute("type", "button")
-        attribute("class", "stateui-button")
-        WebRelay.insert(words.node, into: node, at: 0)
-        listen("click") { [weak self] in
+    /// A button, or a split - its arrow beside it, which a split's view is made with, as the patch it is made from says.
+    init(split: Bool = false) {
+        inner = split ? WebDOMView(tag: "button") : nil
+        arrow = split ? WebDOMView(tag: "button") : nil
+        super.init(tag: split ? "span" : "button")
+        if let inner, let arrow {
+            attribute("class", "stateui-split-button")
+            WebRelay.insert(inner.node, into: node, at: 0)
+            WebRelay.insert(arrow.node, into: node, at: 1)
+            arrow.attribute("type", "button")
+            arrow.attribute("class", "stateui-split-arrow")
+            arrow.attribute("aria-haspopup", "menu")
+            arrow.attribute("aria-label", ButtonMenu.arrowWords(for: .arrow))
+        }
+        control.attribute("type", "button")
+        control.attribute("class", "stateui-button")
+        WebRelay.insert(words.node, into: control.node, at: 0)
+        control.listen("click") { [weak self] in
             guard let self, menu?.takes() != true else { return }
             onClicked()
         }
+    }
+
+    /// Whether the button submits its page's form - the main action's - rather than standing alone.
+    func setSubmits(_ submits: Bool) {
+        control.attribute("type", submits ? "submit" : "button")
+    }
+
+    /// The keys the page holds for the button, as assistive technology is told them; nil for none.
+    func setShortcut(_ spelled: String?) {
+        control.attribute("aria-keyshortcuts", spelled)
     }
 
     /// Makes the button open its menu - by `open` - as `opening` says, `asked` answering the user's asking for a menu
@@ -77,7 +109,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
 
     /// The picture alone where there is one and the words show not.
     private func showAlone() {
-        attribute("data-alone", picture != nil && (text.isEmpty || !showsWords) ? "" : nil)
+        control.attribute("data-alone", picture != nil && (text.isEmpty || !showsWords) ? "" : nil)
     }
 
     /// How the words break across lines and where they stop; nil for one line, the browser's own.
@@ -102,7 +134,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
             return
         }
         let shown = picture ?? WebImageView()
-        if picture == nil { WebRelay.insert(shown.node, into: node, at: 0) }
+        if picture == nil { WebRelay.insert(shown.node, into: control.node, at: 0) }
         picture = shown
         shown.apply(picture: source, aspect: aspect)
         let room = PictureArithmetic.iconRoom(size)
@@ -126,8 +158,8 @@ final class WebButtonView: WebDOMView, WebWordsView {
         case .top: "column"
         case .bottom: "column-reverse"
         }
-        style("flex-direction", direction)
-        style("gap", WebCSS.pixels(spacing ?? 8))
+        control.style("flex-direction", direction)
+        control.style("gap", WebCSS.pixels(spacing ?? 8))
         showAlone()
     }
 
@@ -136,10 +168,17 @@ final class WebButtonView: WebDOMView, WebWordsView {
 
     override var isControl: Bool { true }
 
+    /// A split's button names it, and bears its role - the element around the two none, so both stay met.
+    override var named: WebDOMView { control }
+
+    override var roleBearer: WebDOMView { control }
+
     override func release() {
         menu?.release()
         picture?.release()
         words.release()
+        inner?.release()
+        arrow?.release()
         super.release()
     }
 
@@ -148,7 +187,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
 
     override func setEnabled(_ enabled: Bool) {
         isEnabled = enabled
-        attribute("disabled", enabled ? nil : "")
+        for part in [control, arrow].compactMap({ $0 }) { part.attribute("disabled", enabled ? nil : "") }
     }
 
     /// The box the application draws in place of the browser's: its fill, its outline and its shape; with none of
@@ -157,5 +196,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
         let box = WebBox(fill: fill, stroke: stroke, lineWidth: lineWidth, shape: shape, borderless: "none")
         setBox(box)
         if box.isDrawn, fill == nil { style("background", "transparent") }
+        // A split's two buttons bare while the application draws the box around them.
+        if inner != nil { attribute("data-boxed", box.isDrawn ? "" : nil) }
     }
 }

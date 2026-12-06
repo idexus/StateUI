@@ -107,14 +107,22 @@ it while the finger is down, on every screen.
 ## A button's menu
 
 A button opening a menu says so (`aria-haspopup`) and wears a `▾` after its
-words. The browser draws no split button, so a split button is one `<button>`
-whose last part, its arrow - a `▾` set off by a line - opens the menu; a click
-there is the arrow's, never the button's. A right click or a finger held opens
-the menu too, as on any view offering one - the button's context menu instead
-where it holds one: the button hears the asking itself and hands it on, one
-listener on its node (`ButtonMenu.opensContextMenuHeld`, asked as it comes). A bar's button holding a menu opens
-it the same way - one opener for both - and is made again where its item comes
-to open its menu another way.
+words. The browser draws no split button, so a page's split is made, as its
+patch says, two of the browser's buttons standing as one in an element
+wearing the button's look: the button, holding its words and picture and
+naming the whole, and beside it the arrow - a `▾` set off by a line - a button
+of its own named by the platform's word for more (`ButtonMenu.arrowWords`),
+which the keyboard reaches and a screen reader meets apart, as a platform's
+split is met: a press of it - Enter, Space, a click - opens the menu, never the
+button's action. A button nested in a button is met by no reader, and names
+the outer one with its words. Each part takes its whole height, so every point
+of the box is one of them; disabled, the two dim once, as one, and neither
+takes a press. A right click or a finger held opens the menu too, as on any
+view offering one - the button's context menu instead where it holds one: the
+button hears the asking itself and hands it on, one listener on its node
+(`ButtonMenu.opensContextMenuHeld`, asked as it comes). A bar's button holding
+a menu opens it the same way - one opener for both, its arrow a part inside it
+still - and is made again where its item comes to open its menu another way.
 
 ## A link
 

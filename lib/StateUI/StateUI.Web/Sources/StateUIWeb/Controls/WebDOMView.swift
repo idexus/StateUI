@@ -440,7 +440,7 @@ class WebDOMView {
         spoken = (description.headingLevel > 0, !says, description.role)
         writeRole()
         attribute("aria-valuetext", says ? description.value : nil)
-        attribute("aria-level", spoken.heading && says ? String(description.headingLevel) : nil)
+        roleBearer.attribute("aria-level", spoken.heading && says ? String(description.headingLevel) : nil)
         let whole = description.presence == .hiddenWithContents || (!says && holdsItsOwn)
         attribute("aria-hidden", whole ? "true" : nil)
     }
@@ -452,6 +452,9 @@ class WebDOMView {
 
     /// The element assistive technology names the view by: its own, or the browser's control it stands around.
     var named: WebDOMView { self }
+
+    /// The element the view's role stands on: its own, or the browser's button a split stands around.
+    var roleBearer: WebDOMView { self }
 
     /// Whether the view is a control of the browser's own, which takes taps, the keyboard and a role of itself.
     var isControl: Bool { false }
@@ -478,7 +481,7 @@ class WebDOMView {
     /// The one writer of the view's role, from all it is: skipped, else a heading, else the kind it says, else its
     /// own (`role`) - a container the user taps a button.
     func writeRole() {
-        attribute("role", spoken.skipped ? "none" : spoken.heading ? "heading" : spoken.kind.map(Self.role) ?? role)
+        roleBearer.attribute("role", spoken.skipped ? "none" : spoken.heading ? "heading" : spoken.kind.map(Self.role) ?? role)
     }
 
     /// The document's role for a kind the view says it is.
