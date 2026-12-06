@@ -57,6 +57,41 @@ final class WebFootBarTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(Self.grounds, on: 0), "foot bare")
     }
 
+    /// A STYLE THE PAGE'S BAR IS WRITTEN WITH REACHES ITS FOOT: the buttons at a page's foot stand as `barButtonStyle`
+    /// says - rounded, on glass - and bare on a desktop only where it says nothing; a new style reaches them with
+    /// their actions unchanged.
+    func testAStyleWrittenForTheBarReachesItsFoot() throws {
+        let style = State(wrappedValue: BarButtonStyle.rounded)
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Files")
+                    .toolbar(.bottom) { Button("Print") {} }
+            } destination: { _ in Text("Pushed") }
+            .barButtonStyle(style.projectedValue)
+        }
+        // How the foot's Print stands - on the group holding it, which draws a group's glass, or on its own: its
+        // corners and whether it draws an edge.
+        let print = """
+            (() => {
+              const b = [...document.querySelectorAll('.stateui-bottom-toolbar button')]
+                .find((b) => b.innerText.trim() === 'Print' && b.getBoundingClientRect().width > 0);
+              if (!b) return '';
+              const s = getComputedStyle(b.closest('.stateui-bar-group') ?? b);
+              return s.borderTopLeftRadius + '/' + (s.boxShadow === 'none' ? 'flat' : 'edged');
+            })()
+            """
+        let stands = { (try? WebBrowser.evaluate(print, on: 0)) ?? "" }
+
+        host.settle { stands() == "8px/flat" }
+        XCTAssertEqual(stands(), "8px/flat", "rounded")
+        style.wrappedValue = .glass
+        host.settle { stands() == "999px/edged" }
+        XCTAssertEqual(stands(), "999px/edged", "on glass")
+        style.wrappedValue = .automatic
+        host.settle { stands() == "6px/flat" }
+        XCTAssertEqual(stands(), "6px/flat", "a desktop's bare, where nothing is said")
+    }
+
     /// WORDS LONGER THAN THE FOOT'S ROOM STAND BESIDE ITS ACTIONS: on a window as narrow as a phone the words end short
     /// in an ellipsis - their whole words still said - and Save stands on the bar, nothing beyond the window or over
     /// another part.

@@ -122,10 +122,12 @@ A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand in a
 one holder over the page's foot: the page stands clear of their height
 together, and they stand on the page while nothing passes under them and on
 the bar's blur while rows do. Its groups and buttons are the window bar's -
-each item keeping its button across renders - bare on a desktop, in the Web's
-own look for a bar's buttons (plain: no fill at rest, one under the pointer),
-and on their glass on a touch screen, as the host tells the two apart for
-`formFactor` (`WebFootBarTests`, `WebTouchFootBarTests`); its leading
+each item keeping its button across renders - standing as the
+`barButtonStyle` written for the page's bar says, read from the page's path
+as its top bar's colors are, and where nothing is said bare on a desktop, in
+the Web's own look for a bar's buttons (plain: no fill at rest, one under the
+pointer), and on their glass on a touch screen, as the host tells the two
+apart for `formFactor` (`WebFootBarTests`, `WebTouchFootBarTests`); its leading
 groups at its start and the rest at its end, as many as fit by the window
 bar's rule (`BarFit`), the rest behind a More at its end. It stands as wide as
 its room - a grid's item would grow to its words - and its words take the room

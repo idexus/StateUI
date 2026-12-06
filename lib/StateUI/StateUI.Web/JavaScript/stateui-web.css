@@ -397,7 +397,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 }
 :is(.stateui-bar, .stateui-bottom-toolbar) button img { width: 22px; height: 22px; }
 /* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons, a desktop's
-   bar at a page's foot wearing it too. */
+   bar at a page's foot wearing it where its page says no other. */
 :is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
   background: transparent;
   box-shadow: none;
@@ -412,7 +412,7 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 /* Rounded buttons: a flat rounded rectangle behind each, a group of them sharing one. */
-.stateui-bar[data-bar-button-style="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
   border-radius: 8px;
   box-shadow: none;
 }

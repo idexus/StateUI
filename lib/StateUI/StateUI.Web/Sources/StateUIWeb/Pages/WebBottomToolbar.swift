@@ -34,8 +34,6 @@ final class WebBottomToolbar: WebDOMView {
         attribute("role", "toolbar")
         for part in [leading, trailing] { part.attribute("class", "stateui-bar-actions") }
         leading.attribute("data-edge", "start")
-        // A desktop's foot stands its buttons bare, in the Web's own look for a bar's buttons; a touch screen's on glass.
-        if WebRelay.touchScreen == 0 { attribute("data-bar-button-style", "plain") }
         let said = CoreLink().chromeWords.more
         more.attribute("type", "button")
         more.attribute("aria-label", said)
@@ -52,6 +50,14 @@ final class WebBottomToolbar: WebDOMView {
         WebRelay.insert(trailing.node, into: node, at: 1)
         followSize { [weak self] in self?.fit() }
         setShown(false)
+    }
+
+    /// Stands its buttons as `style` says - the style written for the page's bar - and, where nothing is said, a
+    /// desktop's bare, in the Web's own look for a bar's buttons, a touch screen's on glass.
+    /// Design: docs/design/platforms/web/pages.md#the-bar-at-the-foot
+    func wear(_ style: BarButtonStyle) {
+        attribute("data-bar-button-style",
+                  style == .automatic ? (WebRelay.touchScreen == 0 ? "plain" : nil) : WebWindowBar.look(of: style))
     }
 
     /// Whether it holds anything to show.

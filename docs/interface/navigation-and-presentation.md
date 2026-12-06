@@ -739,9 +739,10 @@ VStack { … }
 
 `.toolbar(.bottom) { }` stands its items on a bar at the page's foot - a
 phone's bottom toolbar, a desktop's thin status bar - by the same rules:
-groups, positions, order and the overflow. A desktop's foot stands its buttons
-bare, each lit under the pointer and no group on a ground, whatever
-`barButtonStyle` says of the bar at the top; a phone's are its toolkit's. Words nobody chooses are a
+groups, positions, order and the overflow. Where StateUI draws the bar's
+buttons - the Web - its foot's stand as `barButtonStyle` says for the bar
+at its top, and where nothing is said a desktop's stand bare, each lit under
+the pointer and no group on a ground; a phone's are its toolkit's. Words nobody chooses are a
 `Text`, on either bar, and words with a picture before them a `Label`;
 behind the overflow each is an entry nobody can choose. Given a place
 (`.placement`) or `.hidesWithSidebar`, either is a `ToolbarLabel`, which only a

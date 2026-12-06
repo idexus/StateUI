@@ -16,7 +16,7 @@ extension WebElement {
         guard shown != nil || !actions.isEmpty || bottomView != nil else { return }
         let bar = bottomView ?? WebBottomView(in: view) { [weak self] in self?.standInTheSafeArea() }
         bottomView = bar
-        bar.show(shown, toolbar: actions)
+        bar.show(shown, toolbar: actions, buttons: element.barButtonStyle)
         standInTheSafeArea()
     }
 

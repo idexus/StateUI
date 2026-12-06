@@ -43,10 +43,11 @@ final class WebBottomView {
     /// The bar's element, whose values stand its view.
     private weak var bar: WebElement?
 
-    /// Shows `bar` - the page's bottom view - and `actions` on the bar at the foot in place of what they showed; nil
-    /// for no bar.
-    func show(_ bar: WebElement?, toolbar actions: ChromeActions) {
+    /// Shows `bar` - the page's bottom view - and `actions` on the bar at the foot in place of what they showed, its
+    /// buttons standing as `buttons` says; nil for no bar.
+    func show(_ bar: WebElement?, toolbar actions: ChromeActions, buttons: BarButtonStyle) {
         toolbar.show(actions)
+        toolbar.wear(buttons)
         let view = bar?.view
         if view !== shown {
             (self.bar, shown) = (bar, view)

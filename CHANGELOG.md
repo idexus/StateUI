@@ -897,6 +897,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A page's foot wears the button style written for its bar.** On the Web the bar at a page's foot stood its buttons
+  bare on a desktop whatever `barButtonStyle` said; a style written for the bar - rounded, on glass - now stands its
+  foot's buttons too, a new style reaching them as it changes, and a desktop's foot stays bare only where nothing is
+  said.
 - **On a Mac, VoiceOver meets a picture once, as it is told.** An `Image`'s words, being left out and its steps
   reached the view around the picture while VoiceOver met the image inside it, named by an icon's own words: a
   picture hidden from the screen reader was still read, and one given words was read twice. The view around it is
