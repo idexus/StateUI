@@ -16,7 +16,7 @@ final class WinUIElement: NativeElement {
 
     weak var host: WinUIRuntime?
 
-    /// Whether a label shows its spans' runs in place of its own words.
+    /// Whether a text shows its spans' runs in place of its own words.
     var hasRuns = false
 
     /// Whether the view was last given a context menu, and whether its menu changed in this patch.

@@ -34,7 +34,7 @@ horizontal alignment fills its slot across, but a link, which stands at its
 words' size at the slot's start - read and clicked on its words, as every
 platform's own link is (`NodeType.unsaidHorizontal`). The toolkit supplies only
 what it alone knows: whether the child is shown, and how big its view is for a
-width it is offered - a label wraps, an image keeps its ratio. The arithmetic
+width it is offered - a text wraps, an image keeps its ratio. The arithmetic
 is pure, so a host calls it from its own layout pass - `layout()` on AppKit, a
 `ViewGroup`'s layout on Android - and a test calls it with plain values.
 
@@ -222,7 +222,7 @@ stands (`StackArithmetic.firstBaseline`), so a column holding a label rests on
 a row's line by that label. In a column, and in a grid, a ZStack or one child's
 room, it reads as the near edge. Each host reads a child's own from its
 toolkit: AppKit a control's `firstBaselineOffsetFromTop` (a label below its
-padding), UIKit a label's font's rise below its padding, Android `getBaseline`
+padding), UIKit a text's font's rise below its padding, Android `getBaseline`
 once measured, WinUI a text block's `BaselineOffset` below its border, GTK a
 widget's natural baseline as `gtk_widget_measure` answers it; the Web lays a
 row out as the browser's flexbox, `align-self: first baseline`.

@@ -7,7 +7,7 @@ value and reports the user's change back ([patches](../../host/patches.md)).
 
 ## Words
 
-A label's words are a `GtkLabel`'s, and how they look is one list of Pango
+A text's words are a `GtkLabel`'s, and how they look is one list of Pango
 attributes written whole whenever any of it changes: the font's size in
 logical pixels, its weight, slant and family, the color, the space between
 the letters, a line's height as a multiple of the font's own, and the lines
@@ -110,7 +110,7 @@ inside the program's write, which reports nothing.
 
 ## Runs of words
 
-A label's spans are its words, run by run: the label's text is their words
+A text's spans are its words, run by run: the label's text is their words
 joined, and each run's look - its color, size, weight, slant, lines and
 background - covers its own bytes of it, the label's look where the run says
 nothing. The runs stand in place of the label's own words; a label whose

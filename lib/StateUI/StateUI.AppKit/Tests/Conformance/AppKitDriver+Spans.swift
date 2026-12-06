@@ -8,7 +8,7 @@ import AppKit
 @testable import StateUIAppKit
 @_spi(Host) import StateUIConformance
 
-/// What the AppKit driver reads of a run of a text's words: the part of its label's words the run stands over
+/// What the AppKit driver reads of a run of a text's words: the part of its text's words the run stands over
 /// (`TextRunPlace`), and the attributes AppKit draws there.
 /// Design: docs/design/platforms/appkit/conformance.md#what-the-driver-reads
 extension AppKitDriver {

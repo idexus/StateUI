@@ -35,7 +35,7 @@ final class GTKPixelBoundsTests: XCTestCase {
         XCTAssertEqual(GTKPixels.margin(Double(Int16.max) + 1), 0, "GTK refuses a margin past 16 bits")
     }
 
-    /// Numbers past what GTK counts - its 32-bit pixels, Pango's 1024ths of a point, a label's lines - stop nothing:
+    /// Numbers past what GTK counts - its 32-bit pixels, Pango's 1024ths of a point, a text's lines - stop nothing:
     /// each stands as none, or at what GTK holds.
     func testNumbersPastWhatGTKCountsStopNothing() throws {
         onUIThread {

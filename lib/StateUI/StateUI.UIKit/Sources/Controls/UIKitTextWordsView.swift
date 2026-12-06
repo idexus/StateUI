@@ -8,7 +8,7 @@ import UIKit
 
 /// What a Text shows: its words in their case, or its spans' runs each in its own look over the label's, where they
 /// stand across and down its room, and how they break - the same whether the user can select them or not.
-/// Design: docs/design/platforms/uikit/controls.md#a-labels-words
+/// Design: docs/design/platforms/uikit/controls.md#a-texts-words
 struct UIKitLabelWords {
     var text = ""
     var look = TextLook()

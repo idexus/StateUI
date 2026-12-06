@@ -16,10 +16,10 @@ what it is drawn over.
 
 A label is a `TextBlock` standing in a `Border`: a text block draws nothing
 behind its words and stands them at its top whatever its height, so the
-border draws the label's background and stands the text block at the label's
+border draws the label's background and stands the text block at the text's
 top, middle or bottom, the text block's room around the words inside it. With
-no background the border is drawn clear, so a label is hit across its bounds
-as its text block was. What assistive technology meets of a label is its text
+no background the border is drawn clear, so a text is hit across its bounds
+as its text block was. What assistive technology meets of a text is its text
 block - a border has no automation peer - so its identifier, name, hint and
 heading level are the text block's.
 
@@ -150,7 +150,7 @@ first.
 
 ## Runs of words
 
-A label's spans are its words, run by run: each a `Run` among the text
+A text's spans are its words, run by run: each a `Run` among the text
 block's inlines, taking the color, size, weight, slant, lines and family its
 span says and the label's own where it says nothing. The space between a
 run's letters is WinUI's thousandths of an em of the run's own size - its

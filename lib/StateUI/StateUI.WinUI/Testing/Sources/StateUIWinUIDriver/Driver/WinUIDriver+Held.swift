@@ -526,7 +526,7 @@ extension WinUIDriver {
         return (try tabs.showsOwnRow ? tabs.row : window(of: element).tabRow, index)
     }
 
-    /// A span's run of its label's words.
+    /// A span's run of its text's words.
     private func spanHolds(_ name: String, _ element: MountedElement) throws -> MemberValue? {
         guard let spans = element.parent, let index = spans.children.firstIndex(where: { $0 === element }),
               let label = (spans.parent?.native as? WinUIElement)?.view as? WinUITextView

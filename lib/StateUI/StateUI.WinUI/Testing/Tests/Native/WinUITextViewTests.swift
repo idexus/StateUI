@@ -86,7 +86,7 @@ final class WinUITextViewTests: XCTestCase {
         }
     }
 
-    /// Numbers past what WinUI counts - its thousandths of an em between letters, a label's lines, the floats its
+    /// Numbers past what WinUI counts - its thousandths of an em between letters, a text's lines, the floats its
     /// layout places by - stop nothing: the words stand with no room between their letters and no bound on their
     /// lines, and a stack a padding past a pixel's reach widens places its stepper as none.
     func testNumbersPastWhatWinUICountsStopNothing() throws {

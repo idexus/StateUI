@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `TextSpanContract` on a host: a span is its label's words, run by run, each changing as the tree changes it, behind
+/// `TextSpanContract` on a host: a span is its text's words, run by run, each changing as the tree changes it, behind
 /// the color the tree gives it.
 @_spi(Host) public enum TextSpanFamily: ConformanceFamily {
     public static let name = "TextSpan"

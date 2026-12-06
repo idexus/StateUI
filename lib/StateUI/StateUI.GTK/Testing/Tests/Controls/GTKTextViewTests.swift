@@ -38,7 +38,7 @@ private struct SpannedPage: View {
 
 @MainActor
 final class GTKTextViewTests: XCTestCase {
-    /// A label's words take the font, the color, the spacing, the lines and the alignment the tree gives them - its
+    /// A text's words take the font, the color, the spacing, the lines and the alignment the tree gives them - its
     /// size in typographic points the desktop's text scale applies to, in pixels where the words do not scale.
     func testATextTakesItsFontColorLinesAndAlignment() throws {
         try onUIThread {
@@ -181,7 +181,7 @@ final class GTKTextViewTests: XCTestCase {
         }
     }
 
-    /// A label's spans are its words, run by run, each in its own color, size, weight, slant, digits, lines and
+    /// A text's spans are its words, run by run, each in its own color, size, weight, slant, digits, lines and
     /// background.
     func testATextsSpansAreItsWordsRunByRun() throws {
         try onUIThread {

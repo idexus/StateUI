@@ -251,7 +251,7 @@ extension AppKitElement {
         value(property)?.enumeration
     }
 
-    /// A label's words: its spans as runs over the label's own look (`MountedElement.textRuns`), else its own words
+    /// A text's words: its spans as runs over the label's own look (`MountedElement.textRuns`), else its own words
     /// in its case.
     /// Design: docs/design/host/tree.md#runs-of-words
     func attributedLabelText() -> NSAttributedString {
@@ -269,7 +269,7 @@ extension AppKitElement {
         return result
     }
 
-    /// The most lines a label's words stand on, by the host layer's rule; none for no bound.
+    /// The most lines a text's words stand on, by the host layer's rule; none for no bound.
     func maximumLines() -> Int {
         lineBreak.lines(maximum: element.whole(.maximumLines)) ?? 0
     }

@@ -48,7 +48,7 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual(native.verticalTextAlignment, .end)
     }
 
-    /// Where a label's words LAND, which is a different question from which
+    /// Where a text's words LAND, which is a different question from which
     /// alignment the view was handed: a cell draws attributed text by the
     /// paragraph style inside that text, so a stored `.center` proves nothing
     /// on its own.
@@ -164,7 +164,7 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual(label.layoutsForTesting, 1, "ten strips drawn from one layout")
     }
 
-    /// Where a label's words sit DOWN the height it was given. This one moves
+    /// Where a text's words sit DOWN the height it was given. This one moves
     /// the native field's frame rather than the text inside it, so it answers a
     /// different question from the alignment across the width - and it is
     /// measured the same way, as ink.
@@ -329,7 +329,7 @@ final class AppKitTextViewTests: XCTestCase {
         XCTAssertEqual(view.fittingContentSize(width: 100).height, 60, accuracy: 1)
     }
 
-    /// A label's font family reaches its native text.
+    /// A text's font family reaches its native text.
     @MainActor
     func testATextsFontFamilyComesThroughTheHost() throws {
         let host = AppKitRuntime.running { Text("Ada").fontFamily("Menlo") }

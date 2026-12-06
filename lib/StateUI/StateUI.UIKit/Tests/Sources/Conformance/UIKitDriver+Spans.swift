@@ -7,7 +7,7 @@ import UIKit
 @testable import StateUIUIKit
 @_spi(Host) import StateUIConformance
 
-/// What the UIKit driver reads of a run of a text's words: the part of its label's words the run stands over
+/// What the UIKit driver reads of a run of a text's words: the part of its text's words the run stands over
 /// (`TextRunPlace`), and the attributes UIKit draws there - the label's own font and color where the run has none.
 /// Design: docs/design/platforms/uikit/conformance.md#what-the-driver-reads
 extension UIKitDriver {

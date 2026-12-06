@@ -90,7 +90,7 @@
     }
 }
 
-/// One run of a label's words: the words in their case, and their own look.
+/// One run of a text's words: the words in their case, and their own look.
 @_spi(Host) public struct TextRun: Equatable, Sendable {
     /// The words.
     public let text: String
@@ -126,7 +126,7 @@ extension MountedElement {
         return look
     }
 
-    /// A label's spans as runs of its words, each in its case - its own, else the label's - and its look; nil
+    /// A text's spans as runs of its words, each in its case - its own, else the label's - and its look; nil
     /// where the label holds no spans.
     public var textRuns: [TextRun]? {
         guard let spans = children.first(where: { $0.type == .textSpans }) else { return nil }

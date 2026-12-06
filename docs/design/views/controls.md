@@ -17,7 +17,7 @@ and acts it declares, and the binding twins of its values.
   extension Control where Target == Map { … }   a control's acts, through call(member)
 ```
 
-What gives a control its purpose - a label's text, a picker's options, a
+What gives a control its purpose - a text's words, a picker's options, a
 path's outline, an image's source - goes in the initializer; everything else is
 a modifier (composition.md, what goes in the initializer). A control's purpose
 value, a value or a state, goes in its initializer alone; a picker takes its

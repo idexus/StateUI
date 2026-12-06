@@ -81,7 +81,7 @@ A tier's member - a view's opacity, its being shown - is the contract's on
 every element wearing the tier, and each element's ✅ is proven apart. A
 tier's case is written once and made for each element: every element
 wearing a tier has a specimen, the smallest of its kind standing where an
-application puts one - a control in a stack, a span in a label's words, a
+application puts one - a control in a stack, a span in a text's words, a
 menu's item in a view's menu, a toolbar's on its page's bar, an arrangement
 as the page - which the case dresses with the
 members it writes, through the element's own `setValue`, and finds by its id

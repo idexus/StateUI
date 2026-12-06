@@ -64,7 +64,7 @@ extension WinUIElement {
         travelingLayout != nil
     }
 
-    /// A label's spans as runs of its words (`MountedElement.textRuns`); without spans, its own words, once the runs
+    /// A text's spans as runs of its words (`MountedElement.textRuns`); without spans, its own words, once the runs
     /// are gone.
     private func arrangeRuns(of label: WinUITextView) {
         guard let runs = element.textRuns else {

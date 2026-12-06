@@ -16,7 +16,7 @@ final class GTKElement: NativeElement {
 
     weak var host: GTKRuntime?
 
-    /// Whether a label shows its spans' runs in place of its own words.
+    /// Whether a text shows its spans' runs in place of its own words.
     var hasRuns = false
 
     init(_ element: MountedElement, host: GTKRuntime) {

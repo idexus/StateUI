@@ -156,7 +156,7 @@ toolbar item AppKit holds as no view - the element's own record says so,
 ToolbarButtonContract.self, why:)`, and stands over the tier's: the member's
 case does not run there and its cell stays empty. Only an element's record
 says unrealized, which its type keeps. A text span has no view of its own on
-any host - it is a run of its label's words - so no tier's record reaches it
+any host - it is a run of its text's words - so no tier's record reaches it
 (`HostRegister.viewless`): only its own records speak for it.
 
 ### A form never having a member

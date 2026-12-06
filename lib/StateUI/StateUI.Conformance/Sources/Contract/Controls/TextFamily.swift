@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `TextContract` on a host: a label shows its words, wraps or cuts them as the tree says, shows no more lines than
+/// `TextContract` on a host: a text shows its words, wraps or cuts them as the tree says, shows no more lines than
 /// its maximum, and stands its words down its room where the tree aligns them.
 @_spi(Host) public enum TextFamily: ConformanceFamily {
     public static let name = "Text"

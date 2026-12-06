@@ -105,7 +105,7 @@ and the layout's arrangement gives the child the place it keeps.
 
 A label or a button whose place travels is arranged at the frame the host
 layer gives it, never narrower than its words need ([words on the
-way](../../host/motion.md#words-on-the-way)). WinUI would keep a label's
+way](../../host/motion.md#words-on-the-way)). WinUI would keep a text's
 words on one line anyway - it arranges nothing smaller than it measured -
 but it cuts an element to the place it is arranged in, so the words' ends
 would not be drawn until the place arrived.

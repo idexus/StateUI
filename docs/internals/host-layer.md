@@ -451,7 +451,7 @@ host that draws them.
   its words in their case, where the words or the case changed (`words`), and
   the look its font and color give them, where one of those changed (`look`).
 - **`TextLook`**, **`TextRun`** and **`MountedElement.textRuns`** give a look
-  in the contract's terms and a label's spans as runs of words, each run's
+  in the contract's terms and a text's spans as runs of words, each run's
   look standing over its label's. `letterSpacing(inEmsOf:)` hands a toolkit
   that spaces letters in ems its share of the font's size.
 - **`LineBreak`** says whether words wrap (`wraps`) or are cut with an

@@ -164,7 +164,7 @@ application's own `@State` properties are named by reflection once, as it is
 made, because the application is never walked like a view.
 
 Until an application registers, the tree is an application with one scene,
-one window and a page holding a label, in the shape a real one produces, so a
+one window and a page holding a text, in the shape a real one produces, so a
 host has one thing to read.
 
 ## Ending an application

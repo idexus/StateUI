@@ -596,7 +596,7 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(log.arranged, [], "drawn over them alone")
     }
 
-    /// A row says what it holds in reading order: each element's words apart by commas, a label's runs whole, a label
+    /// A row says what it holds in reading order: each element's words apart by commas, a text's runs whole, a label
     /// of its own standing for all it holds, and nothing of what is hidden.
     @MainActor
     func testARowSaysWhatItHoldsInReadingOrder() throws {
@@ -1040,7 +1040,7 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(tree.root?.first(id: .named("plain"))?.drawingTransform, .identity)
     }
 
-    /// A label's spans are runs of its words, each in its own case else the label's, with its own look; a label
+    /// A text's spans are runs of its words, each in its own case else the label's, with its own look; a label
     /// with no spans has no runs.
     @MainActor
     func testATextsSpansAreRunsOfItsWords() {

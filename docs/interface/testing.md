@@ -75,7 +75,7 @@ shows every change at once. The window
 acts as the user can: an act on a disabled view, words typed into a
 read-only field, a step past a stepper's range, a slide to no number, a day
 its calendar leaves out or a choice the picker does not offer fails and says
-why, as does an act the view does not take - a toggle of a label; words typed
+why, as does an act the view does not take - a toggle of a text; words typed
 are held as the field holds them - in its case, within its bound - a slider
 let go past an end stands at that end, and a color picked keeps its opacity
 only where the picker chooses it.

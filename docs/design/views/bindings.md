@@ -186,7 +186,8 @@ was written; the user's next choice lands the value shown.
 
 A control's purpose value - a switch's state, a slider's value, a field's text,
 a picker's selection - is given in its initializer alone, as a value or as a
-state: `Toggle($wifi)`, `TextField($name)`, `Slider(0.5)`,
+state - a picker's selection as a state alone, the one its user's choice lands
+in: `Toggle($wifi)`, `TextField($name)`, `Slider(0.5)`,
 `Picker(sizes, selection: $size)`, and a text's words or its runs,
 `Text { TextSpan("let ") }`, and what a control cannot be without - a
 button's action, `Button("Save") { save() }`. No modifier writes it a second

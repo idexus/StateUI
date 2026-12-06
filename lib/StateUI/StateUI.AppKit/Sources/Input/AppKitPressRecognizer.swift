@@ -9,7 +9,7 @@ import AppKit
 /// A press on a view that hears taps, followed as a button follows one: from the mouse's press to its release, each
 /// phase told with where the pointer stands in the view. It recognizes nothing, so it keeps no other gesture from the
 /// press; one begun on a control inside that a click works - a button, a field - or on a view hearing its own taps is
-/// that one's, while one on a label's words or a picture, which only show, is the view's.
+/// that one's, while one on a text's words or a picture, which only show, is the view's.
 /// Design: docs/design/platforms/appkit/input.md#a-press-as-a-button-takes-it
 @MainActor
 final class AppKitPressRecognizer: NSGestureRecognizer {
@@ -88,7 +88,7 @@ final class AppKitPressRecognizer: NSGestureRecognizer {
     }
 
     /// Whether `inner` takes a press of its own: a view hearing its own taps, or an enabled control a click works -
-    /// not a label's text field nor a picture, which AppKit makes controls though they only show.
+    /// not a text's field nor a picture, which AppKit makes controls though they only show.
     private static func takesItsOwnPress(_ inner: NSView) -> Bool {
         if inner.gestureRecognizers.contains(where: { $0 is AppKitPressRecognizer }) { return true }
         guard let control = inner as? NSControl, control.isEnabled else { return false }

@@ -27,7 +27,7 @@ private struct OverlaidPage: View {
     }
 }
 
-/// The overlaid page presenting a sheet of a label while `shows`.
+/// The overlaid page presenting a sheet of a text while `shows`.
 @MainActor
 private func sheetsOver(_ shows: State<Bool>, menus: State<Bool>, windows: Received<WindowSession>) -> some View {
     OverlaidPage(menus: menus, windows: windows)

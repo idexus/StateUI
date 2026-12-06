@@ -24,7 +24,7 @@ own.
   ContextMenu                        the menu a view offers where the user asks for one
   ToolbarGroup, ToolbarButton      a page's actions in its bar or toolbar
   TitleView                          the view a page shows in its bar in place of its title
-  TextSpans, TextSpan                the runs of text a label is made of
+  TextSpans, TextSpan                the runs of text a text is made of
   MapMarker                          a marker on a map, which stands only among its map's markers
 ```
 

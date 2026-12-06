@@ -152,7 +152,7 @@ turns the nodes into the patch.
   [modifiers](../design/views/modifiers.md))
 - **The binding twins**, the `Binding` form of a value modifier - most have
   one; a few, `Text.isSelectable` among them, take a value alone - stand
-  beside their value forms; `Bindings/` holds the driven words of a label, the
+  beside their value forms; `Bindings/` holds the driven words of a text, the
   feeds the platform reports into a state, the described two-way form, and
   `setValue(_:on:as:)`, which carries an application's own property.
   *Application.* ([Bindings](../design/views/bindings.md);

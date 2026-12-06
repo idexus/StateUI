@@ -8,7 +8,7 @@ import UIKit
 
 /// A Text: a `UILabel` showing its words - or its spans' runs, each its own look over the label's - with their
 /// look as attributes, standing across and down its room within its padding as the tree says.
-/// Design: docs/design/platforms/uikit/controls.md#a-labels-words
+/// Design: docs/design/platforms/uikit/controls.md#a-texts-words
 @MainActor
 final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable, UIKitAccessibilityAuthoring {
     /// What a reader's step performs, while the element says it is adjustable.
@@ -45,7 +45,7 @@ final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable, UIKitAcc
 
     /// The size the words were last drawn for: UIKit does not always draw a label again when its width alone
     /// changes, and its old drawing stands stretched to the new box until something else has it drawn.
-    /// Design: docs/design/platforms/uikit/controls.md#a-labels-words
+    /// Design: docs/design/platforms/uikit/controls.md#a-texts-words
     private var drawnSize: CGSize?
 
     init() {

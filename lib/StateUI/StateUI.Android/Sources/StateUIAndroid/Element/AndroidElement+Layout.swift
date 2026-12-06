@@ -66,7 +66,7 @@ extension AndroidElement {
         travelingLayout != nil
     }
 
-    /// A label's spans as runs of its words, as the host layer reads them; without spans, its own words, once they
+    /// A text's spans as runs of its words, as the host layer reads them; without spans, its own words, once they
     /// are gone.
     private func arrangeRuns(of label: AndroidTextView) {
         guard let runs = element.textRuns else {

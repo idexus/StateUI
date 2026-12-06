@@ -52,7 +52,7 @@ no placeholder of its own, so an editor shows one in a label over itself; an
 editor that grows with its words asks for their whole height instead of
 scrolling them.
 
-## A label's words
+## A text's words
 
 A Text is UIKit's label showing its words - or its spans' runs, each its
 own look over the label's - as attributed text: the font, the color, what
@@ -158,7 +158,7 @@ thing to the user, though UIKit offers VoiceOver the parts inside it: hidden,
 it hides them too. A layout hidden from VoiceOver keeps its children met; only
 a layout hidden with its children hides them.
 
-A Text is a label, which UIKit meets while it shows words - and a label's
+A Text is a `UILabel`, which UIKit meets while it shows words - and a text's
 words often come after it is made: its runs mount after it, its words from a
 state may begin empty. Whether it is met is therefore never read once and
 kept: the text view keeps what the tree says (`UIKitAuthoredAccessibility`)

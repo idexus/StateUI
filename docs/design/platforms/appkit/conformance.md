@@ -78,7 +78,7 @@ stays unread, with why: AppKit marks a heading, not its level. What the driver
 cannot read or do yet it says with why, and the case stays empty in AppKit's
 column rather than failing.
 
-A label's words are read from the text field it lays out, a field's from its
+A text's words are read from the text field it lays out, a field's from its
 text field, an editor's from its text view; a button's and a scroller's
 outline from their layer, which holds the radius it draws - at most half the
 box's shorter side, where a radius past that is not read. What AppKit holds

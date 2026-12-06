@@ -311,10 +311,10 @@ private final class TurnRuntime: TurnPresenter, FramePresenter, FrameClock {
     private(set) var pump: Pump!
     private var displayCycle: DisplayCycle!
 
-    /// The label's words at each render.
+    /// The text's words at each render.
     private(set) var shown: [String] = []
 
-    /// Each act performed, and the label's words when it was.
+    /// Each act performed, and the text's words when it was.
     private(set) var performed: [String] = []
 
     /// What an element's native half does as a patch reaches it.

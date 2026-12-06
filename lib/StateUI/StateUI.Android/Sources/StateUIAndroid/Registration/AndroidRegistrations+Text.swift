@@ -6,7 +6,7 @@
 
 extension AndroidRegistrations {
     /// A Text: a `TextView` - its words, how they break and stand, and the space between the letters.
-    /// Runs of words in a label's spans are its element's to lay down, as its children.
+    /// Runs of words in a text's spans are its element's to lay down, as its children.
     static func text(_ registry: Registry<AndroidView>) {
         registry.add(TextContract.self, create: { _ in AndroidTextView() }) { label in
             label.applies(TextMembers.members) { view, values in applyText(view, values) }

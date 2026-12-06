@@ -19,7 +19,7 @@
     /// platform has none of its own.
     public let byApplication: Set<NodeType>
 
-    /// The elements every host presents with no view of their own - a span is a run of its label's words - which no
+    /// The elements every host presents with no view of their own - a span is a run of its text's words - which no
     /// tier's record reaches: only a member an element's own records name is realized there.
     public static let viewless: Set<NodeType> = [TextSpanContract.nodeType]
 

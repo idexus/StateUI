@@ -2,7 +2,7 @@
 
 # TextSpans
 
-The runs a label is made of, in order.
+The runs a text is made of, in order.
 
 ```swift
 Text {

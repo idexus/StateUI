@@ -6,11 +6,11 @@
 import CStateUIAndroid
 
 /// A Text: a `TextView` - its words, or runs of them each in its own color, size and weight.
-/// Design: docs/design/platforms/android/controls.md#a-labels-words
+/// Design: docs/design/platforms/android/controls.md#a-texts-words
 @MainActor
 final class AndroidTextView: AndroidTextualView {
     /// A `TextView` in the theme's primary words color, which its own text appearance leaves secondary.
-    /// Design: docs/design/platforms/android/controls.md#a-labels-words
+    /// Design: docs/design/platforms/android/controls.md#a-texts-words
     init() {
         super.init { _ in
             let label = Java.new(JavaAPI.textView, JavaAPI.newTextView, .object(AndroidRuntime.context))

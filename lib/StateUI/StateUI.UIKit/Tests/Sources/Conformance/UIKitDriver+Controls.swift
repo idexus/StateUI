@@ -7,7 +7,7 @@ import UIKit
 @testable import StateUIUIKit
 @_spi(Host) import StateUIConformance
 
-/// What the UIKit driver reads of a control's own: a label's lines, a field's and an editor's, a button's
+/// What the UIKit driver reads of a control's own: a text's lines, a field's and an editor's, a button's
 /// configuration, a layout's box and a shape's paint on their layers, a picture's mode - each from UIKit itself.
 /// Design: docs/design/platforms/uikit/conformance.md#what-the-driver-reads
 extension UIKitDriver {

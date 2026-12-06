@@ -8,7 +8,7 @@ import CStateUIGTK
 @testable import StateUIGTK
 @_spi(Host) import StateUIConformance
 
-/// What GTK holds of a member, read from the widget: a field's words and keys, a label's runs, a font as GTK's own
+/// What GTK holds of a member, read from the widget: a field's words and keys, a text's runs, a font as GTK's own
 /// style gives it, a scroller's adjustments, a tab's page, and what assistive technology meets - each through GTK's
 /// own reading of it.
 /// Design: docs/design/host/conformance.md#the-driver
@@ -259,7 +259,7 @@ extension GTKDriver {
         return tabular
     }
 
-    /// What a label holds: its runs' look over all its words, its lines and where they stand.
+    /// What a text holds: its runs' look over all its words, its lines and where they stand.
     private func labelHolds(_ property: PropertyKey, _ label: OpaquePointer, _ widget: GTKWidget) -> MemberValue?? {
         let run = PangoRun(gtk_label_get_attributes(label), at: 0)
         switch property {
@@ -279,7 +279,7 @@ extension GTKDriver {
         }
     }
 
-    /// What a span of a label holds: its words, and the look its run of them wears.
+    /// What a span of a text holds: its words, and the look its run of them wears.
     private func spanHolds(_ property: PropertyKey, _ span: MountedElement) -> MemberValue?? {
         guard let (label, start, end) = Self.run(of: span) else { return nil }
         if property == .text {
@@ -450,7 +450,7 @@ extension GTKDriver {
     }
 }
 
-/// The look a label's runs give the words at one place, as Pango holds it: read from Pango's copy of the
+/// The look a text's runs give the words at one place, as Pango holds it: read from Pango's copy of the
 /// attributes, every one of which it destroys, with the list, as it goes.
 final class PangoRun {
     private var attributes: [UnsafeMutablePointer<PangoAttribute>] = []

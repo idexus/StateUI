@@ -2,7 +2,7 @@
 
 # TextSpan
 
-One run of text inside a label, with its own color, size and weight.
+One run of text inside a text, with its own color, size and weight.
 
 ```swift
 Text {

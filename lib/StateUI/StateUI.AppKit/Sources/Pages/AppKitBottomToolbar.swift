@@ -86,7 +86,7 @@ final class AppKitBottomToolbar: NSView {
         return stack
     }
 
-    /// The control standing for `action`: words for a label, a button for an action or a setting - its menu opened by
+    /// The control standing for `action`: words for a text, a button for an action or a setting - its menu opened by
     /// its click where it has no click of its own (an arrow after its words where it says so), from an arrow beside it
     /// where its click is its own, or by a long press with no arrow - each an accessory bar control bare at rest, its
     /// ground under the pointer, as a desktop's thin bar stands its buttons.

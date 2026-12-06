@@ -43,7 +43,7 @@ final class AppKitGestureTests: XCTestCase {
             native.gestureRecognizers.compactMap { $0 as? AppKitPointerRecognizer }.isEmpty)
     }
 
-    /// A press on a row's words is the row's: a label's text field only shows, and leaves the press to the view
+    /// A press on a row's words is the row's: a text's field only shows, and leaves the press to the view
     /// around it; a press on a button inside the row is the button's.
     @MainActor
     func testAPressOnARowsWordsIsTheRows() throws {

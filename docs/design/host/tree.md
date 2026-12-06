@@ -389,7 +389,7 @@ window alike.
 
 ## Runs of words
 
-A label's spans are runs of its words, put together once
+A text's spans are runs of its words, put together once
 (`MountedElement.textRuns`): each span's words in its own case, else the
 label's, and its own look - size, weight and slant, color, what stands
 behind it, its lines, whether it follows the user's text size - in the
@@ -401,7 +401,7 @@ no space between its letters or no lines stands so in a label that gives them
 attributes and nothing more. A label shown with no runs and given none
 writes nothing again: its own words stand already.
 
-An element showing words - a label, a button - reads the
+An element showing words - a text, a button - reads the
 text tiers the same way on every host (`TextMembers`): its words in their
 case where the words or the case changed, and the look its font, its
 scaling and its color give them where one of those did - the members a look
@@ -458,7 +458,7 @@ leaves out all its toolkit draws of it.
 
 Where a toolkit's screen reader reads a row by its name alone - a list's
 container - the row is named by what its entry says (`spokenWords`): an
-element's label stands for all it holds; else its own words, a label's runs
+element's label stands for all it holds; else its own words, a text's runs
 whole, then its children's, apart by commas; what is left out says nothing,
 and an element hidden by itself says nothing of its own - not its label, not
 its words - while what it holds still speaks, as it is still met.

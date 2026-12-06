@@ -303,7 +303,7 @@ final class LifetimeTests: XCTestCase {
             "the step there was no pass left for ran after the message, and asks for the next")
     }
 
-    /// Every label's text under a node, depth first.
+    /// Every text's words under a node, depth first.
     private func labels(in patch: HostPatch) -> [String] {
         var own: [String] = []
 

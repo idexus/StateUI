@@ -431,7 +431,7 @@ final class ContractRoadsTests: XCTestCase {
             closed: "struct Pair: View { var body: some View { Text(\"a\"); Text(\"b\") } }",
             open: "struct Pair: View { var body: some View { VStack { Text(\"a\"); Text(\"b\") } } }"),
         Road(
-            name: "a view standing among a label's runs",
+            name: "a view standing among a text's runs",
             closed: #"_ = Text { Text("Hi") }"#,
             open: #"_ = Text { TextSpan("Hi") }"#),
         Road(

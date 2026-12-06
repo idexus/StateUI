@@ -31,6 +31,26 @@ This keeps one spelling for a property whether it is authored inline, driven
 by a binding, supplied by a style, or animated by the host. A control-specific
 modifier appears only on controls for which the semantic capability is honest.
 
+An action longer than its button's line, followed by modifiers, reads better
+as a function of its own, so the modifiers read as the button's:
+
+```swift
+struct Document: View {
+    @State private var kept: String?
+    @State private var text = ""
+
+    var body: some View {
+        Button("Restore", action: restore)
+            .isEnabled(kept != nil)
+    }
+
+    private func restore() {
+        guard let kept else { return }
+        text = kept
+    }
+}
+```
+
 Common view modifiers are grouped by meaning:
 
 - identity and a control's handle;
@@ -138,7 +158,7 @@ Text {
     }
 ```
 
-A label's runs are written as statements, which a `TextSpanBuilder` collects.
+A text's runs are written as statements, which a `TextSpanBuilder` collects.
 `TextSpan` is structural text content, not a `View`: it stands among a label's
 runs and nowhere else. It can carry text, font, letter spacing, decoration,
 foreground, and run background properties, but it has no independent frame,
@@ -176,11 +196,11 @@ A text is made of its words or of its runs, never both: `Text("Total")` or
 Text properties distinguish their semantic tier; [Text](../controls/Text.md)
 and the tier pages it links list each with its mark per host:
 
-- text-bearing controls - a label, a button, a check box, a switch, the
+- text-bearing controls - a text, a button, a check box, a switch, the
   fields, a span - take `textCase`, which draws the words `.uppercase` or `.lowercase`
   while the text stays as written; a field turns what is typed into the case
   and reports it so;
-- text-styled controls take `textColor`; a label, a button and a span take
+- text-styled controls take `textColor`; a text, a button and a span take
   `letterSpacing`, the space between letters, too; those in a font take
   `textRole` - `.display`, `.title`, `.subtitle`, `.headline`, `.body` or
   `.caption`, each the platform's own size and weight - `fontSize` and
@@ -257,7 +277,7 @@ button take theirs, and `.textRole($role)` hands one over from a state.
 
 ### Words the user selects
 
-A label's words are read, not selected - unless they are something the user
+A text's words are read, not selected - unless they are something the user
 will copy: an address, a code, an error to report. `isSelectable(true)` lets
 them select and copy the words with the platform's own selection:
 
@@ -268,7 +288,7 @@ VStack {
 }
 ```
 
-A platform may show selectable words in another control than a label, so
+A platform may show selectable words in another control than a text, so
 another value makes the text anew rather than changing it in place.
 
 ### Words with a picture

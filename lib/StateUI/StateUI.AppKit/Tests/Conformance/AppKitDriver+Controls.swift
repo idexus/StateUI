@@ -8,7 +8,7 @@ import AppKit
 @testable import StateUIAppKit
 @_spi(Host) import StateUIConformance
 
-/// What the AppKit driver reads of a control's own: a label's words as its text field lays them out, a field's and
+/// What the AppKit driver reads of a control's own: a text's words as its text field lays them out, a field's and
 /// an editor's, a box's outline on its layer, a scroller's and a picture's - each from the view AppKit holds.
 /// Design: docs/design/platforms/appkit/conformance.md#what-the-driver-reads
 extension AppKitDriver {
@@ -40,7 +40,7 @@ extension AppKitDriver {
         }
     }
 
-    /// A label's words as its text field holds and places them.
+    /// A text's words as its text field holds and places them.
     private static func labelHolds(_ property: PropertyKey, _ label: AppKitTextView) -> MemberValue? {
         guard let field = label.subviews.lazy.compactMap({ $0 as? NSTextField }).first else { return nil }
         let words = field.attributedStringValue

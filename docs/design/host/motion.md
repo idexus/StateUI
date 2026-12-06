@@ -358,7 +358,7 @@ stands, telling nothing more, whatever host showed it.
 
 ## Words on the way
 
-A child that lays out words - a label, a button (`NodeType.laidOutWords`,
+A child that lays out words - a text, a button (`NodeType.laidOutWords`,
 `LayoutValues.words`) - travels its size as any child does, but never
 stands narrower than its words need where it is bound: their natural size,
 measured with no width offered as its place sets out, or the destination's
@@ -379,7 +379,7 @@ Words that shrink show at once, and a place that merely arrives forgets the
 former words.
 
 The trap is a view laying out words held at its whole destination while its
-place travels: a label shows nothing of it, but a button's box is what the
+place travels: a text shows nothing of it, but a button's box is what the
 eye follows, and it jumps to its end while only its corner travels.
 
 ## A layout bound for a size

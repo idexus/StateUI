@@ -488,7 +488,7 @@ final class GTKDriver: HostDriver {
             ? (first ? .start : .end) : (first ? .top : .bottom)
     }
 
-    /// How a label's words break, as it wraps them or cuts them.
+    /// How a text's words break, as it wraps them or cuts them.
     static func lineBreak(of label: OpaquePointer) -> LineBreak {
         if gtk_label_get_wrap(label) != 0 {
             return gtk_label_get_wrap_mode(label) == PANGO_WRAP_CHAR ? .characterWrap : .wordWrap

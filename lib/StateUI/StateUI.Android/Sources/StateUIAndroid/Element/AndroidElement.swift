@@ -16,7 +16,7 @@ final class AndroidElement: NativeElement {
 
     weak var host: AndroidRuntime?
 
-    /// Whether a label shows its spans' runs rather than its own words.
+    /// Whether a text shows its spans' runs rather than its own words.
     var hasRuns = false
 
     /// A menu item's or an action's place among the items of the menu it last stood in - its Android item's id,

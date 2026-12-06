@@ -308,7 +308,7 @@ final class SceneTests: XCTestCase {
         return patch.children.lazy.compactMap { self.button(caption, in: $0) }.first
     }
 
-    /// Every label's text under a patch, in walk order.
+    /// Every text's words under a patch, in walk order.
     private func texts(in patch: HostPatch) -> [String] {
         let own = patch.type == .text ? [patch.properties[.text]?.string].compactMap { $0 } : []
         return own + patch.children.flatMap { texts(in: $0) }

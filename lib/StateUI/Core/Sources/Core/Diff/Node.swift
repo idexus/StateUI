@@ -9,7 +9,7 @@
 /// A value in StateUI's tree and at the host boundary. `.themed` stays in the
 /// renderer until it picks the half in force.
 public enum MemberValue: Equatable, Sendable {
-    /// Text someone wrote - a label's words, a placeholder, a url, an SVG path. A
+    /// Text someone wrote - a text's words, a placeholder, a url, an SVG path. A
     /// closed vocabulary is `.enumeration`, a name is `.name`, and a value with
     /// parts is `.values`.
     case string(String)

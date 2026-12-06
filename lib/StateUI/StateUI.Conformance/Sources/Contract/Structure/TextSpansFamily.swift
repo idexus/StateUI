@@ -31,7 +31,7 @@
                 try s.settle { try s.held(TextElementContract.text, on: s.element("words")) == "own" }
                 s.expect(try s.held(TextElementContract.text, on: s.element("words")), "own", "its own words again")
             },
-            // The runs bring the label's words after it is made: assistive technology meets it all the same.
+            // The runs bring the text's words after it is made: assistive technology meets it all the same.
             ConformanceCase("aTextOfRunsIsMetAsATextOfItsWordsIs", proves: [VerdictSubject(TextSpansContract.self)]) { s in
                 s.start {
                     VStack {
