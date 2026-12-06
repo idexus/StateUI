@@ -50,6 +50,56 @@ final class UIKitImageViewTests: XCTestCase {
         XCTAssertNotEqual(images[1].tintColor, .label)
     }
 
+    /// An icon given a tint is drawn in it and, the tint taken away, in the words' color again.
+    @MainActor
+    func testAnIconsTintTakenAwayLeavesTheWordsColor() throws {
+        let tinted = State(wrappedValue: true)
+        let host = UIKitRuntime.running {
+            VStack {
+                let icon = Image(.platform(.add))
+                tinted.wrappedValue ? icon.tint(Color(hex: 0xFF0000)) : icon
+            }
+        }
+        defer { host.finish() }
+        let image = try XCTUnwrap(host.views(UIKitImageView.self).first)
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        image.tintColor.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        XCTAssertEqual([red, green, blue], [1, 0, 0], "in its tint")
+
+        tinted.wrappedValue = false
+        host.settle { host.views(UIKitImageView.self).first?.tintColor == .label }
+        XCTAssertEqual(host.views(UIKitImageView.self).first?.tintColor, .label, "the words' color again")
+    }
+
+    /// A picture hidden from a screen reader is met by none, though the author names it; one the author names is met
+    /// once, by those words; one left to the platform is met once at most.
+    @MainActor
+    func testAPictureHiddenFromAScreenReaderIsMetByNone() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Image(.platform(.home)).accessibilityPresence(.hidden)
+                Image(.platform(.share)).accessibilityLabel("Share")
+                Image(.platform(.home))
+                Image(.platform(.share)).accessibilityLabel("Share").accessibilityPresence(.hidden)
+            }
+        }
+        defer { host.finish() }
+        let images = host.views(UIKitImageView.self)
+        XCTAssertEqual(images.count, 4)
+        // What VoiceOver meets of a view: the view where it is an element, else the elements among what it holds -
+        // nothing where it hides them.
+        func met(_ view: UIView) -> [String] {
+            guard !view.accessibilityElementsHidden, !view.isHidden else { return [] }
+            if view.isAccessibilityElement { return [view.accessibilityLabel ?? ""] }
+            return view.subviews.flatMap(met)
+        }
+
+        XCTAssertEqual(met(images[0]), [], "hidden")
+        XCTAssertEqual(met(images[1]), ["Share"], "met once, by the author's words")
+        XCTAssertLessThanOrEqual(met(images[2]).count, 1, "met once at most: \(met(images[2]))")
+        XCTAssertEqual(met(images[3]), [], "hidden, though named")
+    }
+
     /// A button's icon is drawn in its words' color where the tree writes one - with its words or alone.
     @MainActor
     func testAButtonsIconTakesItsWordsColor() throws {

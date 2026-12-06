@@ -19,6 +19,7 @@ final class AndroidImageViewTests: XCTestCase {
             ("testEveryIconIsADrawableOfTheApplications", testEveryIconIsADrawableOfTheApplications),
             ("testAnIconIsDrawnInTheWordsColor", testAnIconIsDrawnInTheWordsColor),
             ("testAnIconsTintTakenAwayLeavesTheWordsColor", testAnIconsTintTakenAwayLeavesTheWordsColor),
+            ("testAPictureHiddenFromAScreenReaderIsMetByNone", testAPictureHiddenFromAScreenReaderIsMetByNone),
             ("testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt", testAPictureThatArrivesIsPlacedAgainByTheLayoutMeasuringIt),
             ("testAnIconImageWithAWrittenSideHoldsItsLiveArea", testAnIconImageWithAWrittenSideHoldsItsLiveArea),
             ("testAnIconImagesMarginStandsWholePastItsSquare", testAnIconImagesMarginStandsWholePastItsSquare),
@@ -284,6 +285,26 @@ final class AndroidImageViewTests: XCTestCase {
                 XCTAssertLessThanOrEqual(abs(drawn - given), 4, "\(String(ink(), radix: 16)) for \(String(color, radix: 16))")
             }
             XCTAssertEqual(ink() >> 24, color >> 24, "\(String(ink(), radix: 16)) for \(String(color, radix: 16))")
+        }
+    }
+
+    /// A picture hidden from a screen reader is met by none, though the author names it; one the author names is met,
+    /// by those words; one left to the platform is as its image view is of itself. The image view is what TalkBack
+    /// meets: no layout stands around it.
+    func testAPictureHiddenFromAScreenReaderIsMetByNone() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    Image(.platform(.home)).accessibilityPresence(.hidden)
+                    Image(.platform(.share)).accessibilityLabel("Share")
+                    Image(.platform(.home))
+                    Image(.platform(.share)).accessibilityLabel("Share").accessibilityPresence(.hidden)
+                }
+            }
+            let images = host.views(AndroidImageView.self)
+            XCTAssertEqual(images.count, 4)
+
+            XCTAssertEqual(images.map(TestAccessibility.describe), ["hidden", "label Share, met", "", "label Share, hidden"])
         }
     }
 
