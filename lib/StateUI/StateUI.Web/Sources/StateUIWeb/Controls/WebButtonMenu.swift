@@ -51,7 +51,9 @@ final class WebButtonMenu {
         arrow.attribute("aria-hidden", "true")
         // Last, after the words and a picture put before them.
         WebRelay.insert(arrow.node, into: button.node, at: .max)
-        arrow.listen("click") { [weak self] in
+        // A disabled button's arrow opens nothing, though the browser still tells its part the click.
+        arrow.listen("click") { [weak self, weak button] in
+            guard (button as? WebButtonView)?.isEnabled ?? true else { return }
             self?.arrowClicked = true
             open()
         }

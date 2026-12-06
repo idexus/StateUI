@@ -4,6 +4,7 @@
 @_spi(Host) @testable import StateUI
 @_spi(Host) import StateUIHost
 @testable import StateUIWeb
+@_spi(Host) import StateUIConformance
 import XCTest
 
 /// A control wears the page's stylesheet wherever it stands - in the window's room, on a sheet, over every page, in a
@@ -13,6 +14,65 @@ import XCTest
 final class WebLookTests: XCTestCase {
     override func setUp() async throws {
         WebTestLoop.started
+    }
+
+    /// A SPLIT BUTTON STANDS AS ONE BUTTON: as tall and as wide as a plain one beside it, its words where the padding
+    /// starts them, its arrow's line after them by its gap, within the button; every point just inside its edges runs
+    /// its action or opens its menu - none falls between; disabled, it dims whole and neither part takes a press.
+    func testASplitButtonStandsAsOneButton() throws {
+        let (heard, enabled) = (Received<String>(), State(wrappedValue: true))
+        let host = WebRuntime.running {
+            VStack {
+                Button("Save") { heard.values.append("save") }.menu { Button("As PDF") {} }.isEnabled(enabled.projectedValue)
+                Button("Save") {}
+            }
+            .horizontalAlignment(.start)
+        }
+        for _ in 0..<5 { host.step() }
+        let (split, plain) = (host.views(WebButtonView.self)[0], host.views(WebButtonView.self)[1])
+        let box = { (node: Int32, selector: String?) throws -> [Double] in
+            let target = selector.map { "e.querySelector('\($0)')" } ?? "e"
+            return try WebBrowser.evaluate(
+                "((b) => [b.left, b.top, b.right, b.bottom].join(' '))(\(target).getBoundingClientRect())", on: node
+            )?.split(separator: " ").compactMap { Double($0) } ?? []
+        }
+        let (outer, words, arrow) = (try box(split.node, nil), try box(split.node, "span"), try box(split.node, ".stateui-split-arrow"))
+        let same = try box(plain.node, nil)
+        XCTAssertEqual(outer[3] - outer[1], same[3] - same[1], accuracy: 0.5, "as tall as a plain button")
+        XCTAssertEqual(outer[2] - outer[0], same[2] - same[0], accuracy: 0.5, "as wide, in one column")
+        XCTAssertEqual(words[0] - outer[0], 15, accuracy: 1, "the words where the padding starts them")
+        XCTAssertEqual(arrow[0] - words[2], 10, accuracy: 1, "the arrow after them by its gap")
+        XCTAssertLessThanOrEqual(arrow[2], outer[2] + 0.5, "the arrow within the button")
+
+        // What a click at a point did: the action heard, the menu open - taken down again - or nothing.
+        let clicked = { (x: Double, y: Double) -> String in
+            let before = heard.values.count
+            for type in ["mousePressed", "mouseReleased"] {
+                WebBrowser.ask([("mouse", .words(type)), ("x", .number(x)), ("y", .number(y))])
+            }
+            for _ in 0..<3 { host.step() }
+            let opened = (try? WebBrowser.truth("!!document.querySelector('.stateui-menu:popover-open')", on: 0)) ?? false
+            if opened {
+                WebBrowser.ask([("key", .words("Escape"))])
+                for _ in 0..<3 { host.step() }
+            }
+            return heard.values.count > before ? "action" : opened ? "menu" : "nothing"
+        }
+        let (left, top, right, bottom) = (outer[0], outer[1], outer[2], outer[3])
+        let (middle, wordsX, arrowX) = ((top + bottom) / 2, (words[0] + words[2]) / 2, (arrow[0] + arrow[2]) / 2)
+        let edges = [(left + 2, middle), (right - 2, middle), (wordsX, top + 2), (wordsX, bottom - 2),
+                     (arrowX, top + 2), (arrowX, bottom - 2)]
+        for (x, y) in edges {
+            XCTAssertNotEqual(clicked(x, y), "nothing", "a click just inside an edge at \(x), \(y)")
+        }
+        XCTAssertEqual(clicked(wordsX, middle), "action", "its words run its action")
+        XCTAssertEqual(clicked(arrowX, middle), "menu", "its arrow opens its menu")
+
+        enabled.wrappedValue = false
+        for _ in 0..<5 { host.step() }
+        XCTAssertLessThan(try WebBrowser.number("Number(getComputedStyle(e).opacity)", on: split.node) ?? 1, 0.6, "dimmed whole")
+        XCTAssertEqual(clicked(wordsX, middle), "nothing", "disabled, its words take no press")
+        XCTAssertEqual(clicked(arrowX, middle), "nothing", "nor its arrow")
     }
 
     func testAControlOnASheetWearsTheStylesheet() throws {

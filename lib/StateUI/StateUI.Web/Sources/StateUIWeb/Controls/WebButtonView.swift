@@ -143,7 +143,11 @@ final class WebButtonView: WebDOMView, WebWordsView {
         super.release()
     }
 
+    /// Whether the button takes presses - its arrow's with it.
+    private(set) var isEnabled = true
+
     override func setEnabled(_ enabled: Bool) {
+        isEnabled = enabled
         attribute("disabled", enabled ? nil : "")
     }
 
