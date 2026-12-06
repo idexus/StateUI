@@ -108,9 +108,10 @@ final class AndroidButtonView: AndroidTextualView {
 
     override var readerArrow: String? { ButtonMenu.arrowWords(for: opening) }
 
-    /// A screen reader asked for the split's menu by its arrow's action: shown as the arrow shows it; whether it was.
+    /// A screen reader asked for the split's menu by its arrow's action: shown as the arrow shows it, none while the
+    /// button takes no press - a disabled branch's; whether it was.
     func arrowAsked() -> Bool {
-        guard opening == .arrow else { return false }
+        guard opening == .arrow, Java.callBool(reference, JavaAPI.isEnabled) else { return false }
         showMenu()
         return true
     }

@@ -294,8 +294,9 @@ line: where the finger went down on it, the click opens the menu rather than
 being the button's, and a long press opens it too - its context menu's
 instead where it holds one. TalkBack takes no part of a press, so the arrow is
 an action of the button's own node, named by the platform's word for more
-(`ButtonMenu.arrowWords`), with an id no author's action takes: performed, it
-opens the split's menu, and the application hears nothing of it. It goes
+(`ButtonMenu.arrowWords`), with an id no author's action takes: performed on a
+button taking presses, it opens the split's menu - on a disabled one nothing -
+and the application hears nothing of it. It goes
 through the one writer of what a reader meets, beside the element's actions.
 A held menu opens with a long press. The arrow and the line are layers of the
 button's foreground, which an icon standing alone shares.

@@ -271,7 +271,7 @@ final class AndroidButtonViewTests: XCTestCase {
     /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: TalkBack takes no part of a press, so a split button offers
     /// its arrow as an action of its own, named by the platform's word for more, opening the split's menu - beside a
     /// context menu, which a long press opens, too; the application hears nothing of it, and an action of its own of
-    /// the same word is heard as before. A button with no split offers none.
+    /// the same word is heard as before. A button with no split offers none, and a disabled split opens nothing.
     /// Design: docs/design/platforms/android/controls.md#a-buttons-menu
     func testAScreenReaderReachesASplitsMenuByItsArrow() {
         onMainActor {
@@ -282,6 +282,7 @@ final class AndroidButtonViewTests: XCTestCase {
                     Button("Share") {}.menu { Button("Mail") }
                         .accessibilityAction(CoreLink().chromeWords.more) { heard.values.append("the author's") }
                     Button("Plain") {}
+                    Button("Off") {}.menu { Button("Off as") }.isEnabled(false)
                 }
             }
             host.layOut()
@@ -307,6 +308,8 @@ final class AndroidButtonViewTests: XCTestCase {
             XCTAssertEqual(heard.values, ["the author's"], "of which the application hears nothing")
 
             XCTAssertFalse(TestAccessibility.actionWords(of: buttons[2]).contains(more), "no split, no arrow")
+            XCTAssertFalse(TestAccessibility.perform(more, on: buttons[3]), "a disabled split takes no ask")
+            XCTAssertEqual(shown, ["Save", "Share"], "and opens nothing")
         }
     }
 
