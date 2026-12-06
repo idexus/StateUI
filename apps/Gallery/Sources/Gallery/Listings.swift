@@ -14569,18 +14569,12 @@ enum Listings {
                 // stands its buttons bare there.
                 .toolbar(.bottom) {
                     if atFoot {
-                        // Words nobody chooses: the count with its picture, a
-                        // label, built as `recent` changes, and the words typed
-                        // above, which the bar reads from their state - typing
-                        // builds nothing - semibold where the bar is drawn in the
-                        // application's look.
-                        Label(
-                            recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)",
-                            icon: ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                            .id("foot.files")
-                            .placement(at: .start)
-
-                        Text($footWords)
+                        // Words nobody chooses, with their picture: the words
+                        // typed above, which the bar reads from their state -
+                        // typing builds nothing - semibold where the bar is drawn
+                        // in the application's look. One, so a phone's bar keeps
+                        // room for Save.
+                        Label($footWords, icon: ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                             .fontWeight(.semibold)
                             .id("foot.words")
                             .placement(at: .start)
