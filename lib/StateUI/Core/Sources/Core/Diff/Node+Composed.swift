@@ -49,15 +49,22 @@ extension Node {
         func expand(over written: Node) -> Node {
             var node = build()
             node.branch = node.branch ?? (node.identity == nil ? node.key : nil)
-            node.land(written)
-            if node.type == .anchor, let identity = written.identity {
-                node.identifyHeld(identity)
-            } else {
-                node.identity = written.identity ?? node.identity
-            }
-            node.key = written.key ?? node.key
-            return node
+            return node.landing(written)
         }
+    }
+
+    /// This node, a view's body as built, with everything `written` on the view landed on it: its members, who it
+    /// is and its key.
+    func landing(_ written: Node) -> Node {
+        var node = self
+        node.land(written)
+        if node.type == .anchor, let identity = written.identity {
+            node.identifyHeld(identity)
+        } else {
+            node.identity = written.identity ?? node.identity
+        }
+        node.key = written.key ?? node.key
+        return node
     }
 
     /// This node with every placeholder built, recursively, with no state carried

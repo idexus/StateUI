@@ -17,11 +17,7 @@ struct WrittenOnView {
 
     /// `node` with everything written on the view landed on it, as the view's body is when it is built.
     func landed(on node: Node) -> Node {
-        var node = node
-        node.land(written)
-        node.identity = written.identity ?? node.identity
-        node.key = written.key ?? node.key
-        return node
+        node.landing(written)
     }
 
     /// What a modifier wrote as `property`; nil where none did.
