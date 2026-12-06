@@ -93,6 +93,18 @@ namespace {
         if (sidebar && sidebar.Visibility() != visibility) sidebar.Visibility(visibility);
     }
 
+    /// The columns of a bar's start and end: its end as wide as what it holds, its start the rest - its command bar
+    /// bounded there, so what it holds past that room steps behind its own "more", the end and its actions standing
+    /// inside the room the bar is given.
+    /// Design: docs/design/platforms/winui/pages.md#the-bar-at-the-foot
+    void standApart(controls::Grid const &bar) {
+        controls::ColumnDefinition start, end;
+        start.Width(xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star));
+        end.Width(xaml::GridLengthHelper::Auto());
+        bar.ColumnDefinitions().Append(start);
+        bar.ColumnDefinitions().Append(end);
+    }
+
     /// A sidebar view's pane: a head over the sidebar page holding the actions of the sidebar's part of the bar, at its
     /// start and at its end with "more" - a press chosen on `view` by its place - as a Windows application's
     /// navigation pane holds its commands over what it lists.
@@ -101,18 +113,12 @@ namespace {
         auto column = rows({true, false});
         controls::Grid head;
         head.Tag(winrt::box_value(view));
-        auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);
-        auto fitting = xaml::GridLengthHelper::Auto();
-        for (auto width : {fitting, star, fitting}) {
-            controls::ColumnDefinition each;
-            each.Width(width);
-            head.ColumnDefinitions().Append(each);
-        }
+        standApart(head);
         head.Padding({4, 4, 4, 0});
         head.Visibility(xaml::Visibility::Collapsed);
         auto leading = actionBar(), trailing = actionBar();
         leading.Visibility(xaml::Visibility::Collapsed);
-        controls::Grid::SetColumn(trailing, 2);
+        controls::Grid::SetColumn(trailing, 1);
         head.Children().Append(leading);
         head.Children().Append(trailing);
         column.Children().Append(head);
@@ -715,16 +721,10 @@ extern "C" StateUIObjectRef stateui_winui_bottom_toolbar_make(int64_t view) {
         // A row of its own beneath the page: its leading actions at its start, the rest at its end.
         controls::Grid foot;
         foot.Tag(winrt::box_value(view));
-        auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);
-        auto fitting = xaml::GridLengthHelper::Auto();
-        for (auto width : {fitting, star, fitting}) {
-            controls::ColumnDefinition each;
-            each.Width(width);
-            foot.ColumnDefinitions().Append(each);
-        }
+        standApart(foot);
         foot.Padding({4, 0, 4, 0});
         auto leading = actionBar(), trailing = actionBar();
-        controls::Grid::SetColumn(trailing, 2);
+        controls::Grid::SetColumn(trailing, 1);
         foot.Children().Append(leading);
         foot.Children().Append(trailing);
         return detach(foot);

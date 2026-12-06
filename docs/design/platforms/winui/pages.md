@@ -151,6 +151,14 @@ start, the rest and "more" on one at its end, as a sidebar view's pane's head
 holds them - drawn as the title bar's buttons are, but bare: no group stands
 on a capsule there (`CapsulePlace` at the foot), each button clear at rest and
 filled under the pointer, its groups told apart by room alone.
+The end stands as wide as what it holds and the start takes the rest, its
+command bar bounded there: what the start holds past its room - words longer
+than the window, many buttons - steps behind the start's own "more", so the
+end and its actions stay inside the window. A command bar measures its items
+with no bound, so words standing in one never end short in an ellipsis;
+behind that "more" they are an entry nobody chooses, and while the start
+holds more than its room the bar shows two "more" buttons, the start's and
+the end's (`WinUIPagesTests`, a sidebar's pane's head the same).
 It stands under the page's bottom view (`.bottomView`), beside the content as
 Windows' bars stand, the line along their top shown while rows go on past
 them. Words on a bar (`ToolbarLabel`), on either bar, stand as a control

@@ -37,6 +37,25 @@ namespace {
         return words;
     }
 
+    /// How the items of a bar's two command bars stand in the room the bar's holder gives `head`: the room, then each
+    /// item - "L" or "T" for its edge, its right edge in that room, "o" where it stands behind its bar's own "more".
+    std::string fitIn(ActionEdges const &edges, controls::Grid const &head) {
+        auto holder = xaml::Media::VisualTreeHelper::GetParent(head).try_as<xaml::FrameworkElement>();
+        auto room = holder ? holder : head.as<xaml::FrameworkElement>();
+        std::string said = "room " + number(room.ActualWidth());
+        for (auto const &[side, bar] : {std::pair{"L", edges.leading}, std::pair{"T", edges.trailing}}) {
+            for (auto const &command : bar.PrimaryCommands()) {
+                auto element = command.as<xaml::FrameworkElement>();
+                bool behind = command.as<controls::ICommandBarElement>().IsInOverflow();
+                auto right = behind || element.ActualWidth() <= 0
+                    ? -1.0f
+                    : element.TransformToVisual(room).TransformPoint({static_cast<float>(element.ActualWidth()), 0}).X;
+                said += std::string(" ") + side + ":" + number(right) + (behind ? "o" : "");
+            }
+        }
+        return said;
+    }
+
     std::string flag(bool value) {
         return value ? "1" : "0";
     }
@@ -595,6 +614,8 @@ namespace {
             sheet && winrt::unbox_value_or<winrt::hstring>(sheet.Tag(), L"") == L"sheet") {
             return sheetHead(sheet, what);
         }
+        // How the items of a page's bar at its foot stand in the room its page gives it.
+        if (auto foot = object.try_as<controls::Grid>(); foot && what == "fit") return fitIn(footActionEdges(foot), foot);
         // A page's bar at its foot, read as a title bar's "bar".
         if (auto foot = object.try_as<controls::Grid>(); foot && what == "bottomToolbar") {
             return actions(footActionEdges(foot), [](auto const &button) {
@@ -611,6 +632,11 @@ namespace {
             return actions(paneActionEdges(split), [](auto const &button) {
                 return std::to_string(winrt::unbox_value<int32_t>(button.Tag()));
             }, " ", ",");
+        }
+        // How the items of the sidebar's part of the bar stand in the room the pane gives the head holding them.
+        if (auto split = object.try_as<controls::SplitView>(); split && what == "paneFit") {
+            auto head = split.Pane().as<controls::Grid>().Children().GetAt(0).as<controls::Grid>();
+            return fitIn(paneActionEdges(split), head);
         }
         if (auto split = object.try_as<controls::SplitView>(); split && what == "paneLength") {
             return number(split.OpenPaneLength());

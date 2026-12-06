@@ -897,6 +897,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **On Windows a bar's long words leave its actions in the window.** Words at the start of a page's foot or of a
+  sidebar's part of the bar longer than its room - or many buttons there - pushed Save and More past the window's
+  edge; the start is now bounded by the room its end leaves, and what it holds past that room steps behind its own
+  More, the words an entry nobody chooses there.
 - **A page's foot wears the button style written for its bar.** On the Web the bar at a page's foot stood its buttons
   bare on a desktop whatever `barButtonStyle` said; a style written for the bar - rounded, on glass - now stands its
   foot's buttons too, a new style reaching them as it changes, and a desktop's foot stays bare only where nothing is

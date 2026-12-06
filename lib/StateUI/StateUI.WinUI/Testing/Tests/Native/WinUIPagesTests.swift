@@ -710,6 +710,92 @@ final class WinUIPagesTests: XCTestCase {
         }
     }
 
+    /// How the items of a bar's start and end stand in the room its holder gives it, as `what` reads them: the room,
+    /// then each item's edge, its right edge in the room, and whether it stands behind its part's own More.
+    @MainActor
+    private static func fit(
+        _ handle: StateUIObjectRef, _ what: String
+    ) -> (room: Double, items: [(edge: String, right: Double, behind: Bool)]) {
+        let said = WinUIStrings.read { stateui_winui_read(handle, what, $0, $1) }.split(separator: " ")
+        guard said.count >= 2, said[0] == "room" else { return (0, []) }
+        let items = said.dropFirst(2).map { part in
+            let pieces = part.split(separator: ":")
+            let behind = pieces[1].hasSuffix("o")
+            return (String(pieces[0]), Double(behind ? pieces[1].dropLast() : pieces[1]) ?? -1, behind)
+        }
+        return (Double(said[1]) ?? 0, items)
+    }
+
+    /// Holds a bar's items to their room: each one standing ends inside it, Save stands, and what its start holds
+    /// past the room - `stepping` - steps behind that part's More while some of it stands where `some` says.
+    private static func expect(
+        _ fit: (room: Double, items: [(edge: String, right: Double, behind: Bool)]), allBehind: Bool,
+        _ case: String
+    ) {
+        let standing = fit.items.filter { !$0.behind }
+        XCTAssertGreaterThan(fit.room, 0, "\(`case`): laid out")
+        XCTAssertTrue(standing.allSatisfy { $0.right <= fit.room + 0.5 }, "\(`case`): inside \(fit.room): \(fit.items)")
+        XCTAssertTrue(fit.items.contains { $0.edge == "T" && !$0.behind }, "\(`case`): Save stands: \(fit.items)")
+        let start = fit.items.filter { $0.edge == "L" }
+        XCTAssertTrue(start.contains { $0.behind }, "\(`case`): what is past the room steps behind More: \(fit.items)")
+        if !allBehind {
+            XCTAssertTrue(start.contains { !$0.behind }, "\(`case`): what fits stands: \(fit.items)")
+        }
+    }
+
+    /// WHAT THE FOOT'S START HOLDS PAST ITS ROOM STEPS BEHIND ITS MORE: the foot stands as wide as its page, words
+    /// longer than its room or many buttons at its start step behind that part's own More - the words an entry
+    /// nobody chooses there - and Save stands inside the window.
+    func testWhatTheFootsStartHoldsPastItsRoomStepsBehindItsMore() throws {
+        try onUIThread {
+            let long = String(repeating: "Synced every file in the list to the server ", count: 4)
+            for buttons in [false, true] {
+                let host = WinUIRuntime.running {
+                    Text("Notes").pageTitle("Notes")
+                        .toolbar(.bottom) {
+                            if buttons {
+                                (1...12).map { Button("Tool \($0)") {}.placement(at: .start) }
+                            } else {
+                                Text(long).placement(at: .start)
+                            }
+                            Button("Save") {}
+                        }
+                }
+                defer { host.finish() }
+                let page = try XCTUnwrap(host.runtime.tree.root?.first(type: .page))
+                let foot = try XCTUnwrap(((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar)
+                host.settle { Self.fit(foot.handle, "fit").items.contains { $0.edge == "T" && $0.right > 0 } }
+                WinUITestHost.pump(0.4)
+                Self.expect(Self.fit(foot.handle, "fit"), allBehind: !buttons, buttons ? "buttons" : "words")
+            }
+        }
+    }
+
+    /// The same of the sidebar's part of the bar, on the head over the sidebar's page: its start's long words step
+    /// behind its own More, and Save stands inside the pane.
+    func testWhatTheSidebarsBarHoldsPastThePanesRoomStepsBehindItsMore() throws {
+        try onUIThread {
+            let long = String(repeating: "Synced every file in the list to the server ", count: 4)
+            let host = WinUIRuntime.running {
+                SidebarView {
+                    Text("Menu words").pageTitle("Menu")
+                        .toolbar {
+                            Text(long).placement(at: .start)
+                            Button("Save") {}
+                        }
+                } detail: {
+                    Text("Detail words")
+                }
+                .showsSidebar(State(wrappedValue: true).projectedValue)
+            }
+            defer { host.finish() }
+            let split = try XCTUnwrap(host.views(WinUISidebarView.self).first)
+            host.settle { Self.fit(split.sidebar.handle, "paneFit").items.contains { $0.edge == "T" && $0.right > 0 } }
+            WinUITestHost.pump(0.4)
+            Self.expect(Self.fit(split.sidebar.handle, "paneFit"), allBehind: true, "the pane")
+        }
+    }
+
     /// AT THE PAGE'S FOOT EVERY BUTTON STANDS BARE: the groups the title bar stands on capsules - a group of one too -
     /// stand at the foot on none, each button clear at rest and filled under the pointer, told apart by room alone.
     func testAtThePagesFootEveryButtonStandsBare() throws {
