@@ -33,6 +33,12 @@ role, from all the element is: skipped, else a heading, else the kind it says
 container the user taps a button - so a tap coming or going leaves a heading
 a heading. An element left out alone says nothing of its own - no label, hint,
 value or level - as ARIA meets an element with words whatever its role says.
+A control of the browser's own - a button, a field, a toggle's box, a slider,
+a bar's progress - takes focus and a role of itself, and a view saying a state
+of its own - a spinner busy - carries ARIA the browser meets it by, whatever
+role the page gives either; left out, such a view is hidden whole
+(`aria-hidden`), all it holds being its own, and the keyboard still reaches a
+control.
 Its identifier, which a driver finds it by, is `data-identifier`.
 
 ## Words

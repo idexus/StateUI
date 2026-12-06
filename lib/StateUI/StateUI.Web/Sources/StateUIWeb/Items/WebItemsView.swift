@@ -22,6 +22,8 @@ final class WebItemsView: WebDOMView {
     private var shape = ItemsLayout.list()
     private var mode = SelectionMode.none
 
+    override var role: String? { mode == .none ? "list" : "listbox" }
+
     /// The entries near the view now, which the end reached is told from.
     private var near: Set<String> = []
 
@@ -53,7 +55,7 @@ final class WebItemsView: WebDOMView {
         let entriesChanged = holders.takeEntries() != nil
         if entriesChanged { writeEntries() }
         if entriesChanged || turned { writeRoles() }
-        attribute("role", mode == .none ? "list" : "listbox")
+        writeRole()
         attribute("aria-multiselectable", mode == .multiple ? "true" : nil)
         let selected = Set(holders.selected)
         for cell in order where holders.isItem(cell.entry) {

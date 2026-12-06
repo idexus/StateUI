@@ -441,8 +441,14 @@ class WebDOMView {
         writeRole()
         attribute("aria-valuetext", says ? description.value : nil)
         attribute("aria-level", spoken.heading && says ? String(description.headingLevel) : nil)
-        attribute("aria-hidden", description.presence == .hiddenWithContents ? "true" : nil)
+        let whole = description.presence == .hiddenWithContents || (!says && holdsItsOwn)
+        attribute("aria-hidden", whole ? "true" : nil)
     }
+
+    /// Whether all the view's element holds is its own, no element of the tree standing in it - a control of the
+    /// browser's own, a view named through an element of its own: left out alone, it is hidden whole, as the browser
+    /// meets a control, or a view saying a state of its own, whatever role it is given.
+    var holdsItsOwn: Bool { isControl || named !== self }
 
     /// The element assistive technology names the view by: its own, or the browser's control it stands around.
     var named: WebDOMView { self }
@@ -469,9 +475,9 @@ class WebDOMView {
     /// words last said.
     private var spoken: (heading: Bool, skipped: Bool, kind: AccessibilityRole?) = (false, false, nil)
 
-    /// The one writer of the view's role, from all it is: a heading, else skipped, else the kind it says, else its
+    /// The one writer of the view's role, from all it is: skipped, else a heading, else the kind it says, else its
     /// own (`role`) - a container the user taps a button.
-    private func writeRole() {
+    func writeRole() {
         attribute("role", spoken.skipped ? "none" : spoken.heading ? "heading" : spoken.kind.map(Self.role) ?? role)
     }
 

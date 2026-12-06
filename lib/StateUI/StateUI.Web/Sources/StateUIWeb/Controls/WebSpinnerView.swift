@@ -14,13 +14,15 @@ final class WebSpinnerView: WebDOMView {
     init() {
         super.init(tag: "div")
         attribute("class", "stateui-indicator")
-        attribute("role", "progressbar")
+        writeRole()
         ring.attribute("class", "stateui-activity")
         WebRelay.insert(ring.node, into: node, at: 0)
         setRunning(false)
     }
 
     override var role: String? { "progressbar" }
+
+    override var holdsItsOwn: Bool { true }
 
     func setRunning(_ running: Bool) {
         ring.attribute("data-running", running ? "" : nil)

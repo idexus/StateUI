@@ -916,6 +916,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   as it stood, as whether it is a heading does.
 - **In a browser, an element left out alone says nothing.** A picture given words, a heading or words with a hint,
   left out of what a screen reader meets, was still met by its words; such an element now carries none of its own.
+  A control - a button, a field, a toggle, a slider, a progress bar - or a spinner left out was met all the same,
+  the browser meeting what takes focus or says a state whatever its role; it is now hidden whole. A list left out
+  was met again once its entries changed; it now stays out.
 - **On a Mac, VoiceOver meets a picture once, as it is told.** An `Image`'s words, being left out and its steps
   reached the view around the picture while VoiceOver met the image inside it, named by an icon's own words: a
   picture hidden from the screen reader was still read, and one given words was read twice. The view around it is

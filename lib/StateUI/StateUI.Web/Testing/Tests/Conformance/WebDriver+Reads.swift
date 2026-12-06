@@ -291,11 +291,26 @@ extension WebDriver {
             let level = try WebBrowser.number("e.getAttribute('role') === 'heading' ? Number(e.ariaLevel) : 0", on: e) ?? 0
             return AccessibilityHeadingLevel(rawValue: Int32(level))?.memberValue ?? AccessibilityHeadingLevel.none.memberValue
         case .accessibilityPresence:
-            if try WebBrowser.truth("e.ariaHidden === 'true'", on: e) { return AccessibilityPresence.hiddenWithContents.memberValue }
-            let hidden = try WebBrowser.truth("e.getAttribute('role') === 'none'", on: e)
-            return (hidden ? AccessibilityPresence.hidden : .element).memberValue
+            // As the browser's accessibility tree holds the view: met where it or the element naming it is met, whatever
+            // the page wrote; left out alone where its role is none, with what it holds where it is hidden whole.
+            let skipped = try WebBrowser.truth("e.getAttribute('role') === 'none'", on: e)
+            let whole = try WebBrowser.truth("e.ariaHidden === 'true'", on: e)
+            guard skipped || whole, try !readerMeets(e), try !readerMeets(named) else {
+                return AccessibilityPresence.element.memberValue
+            }
+            return (skipped ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
         default: return nil
         }
+    }
+
+    /// Whether a screen reader meets the element `e`: the browser's accessibility tree holds it with a role or words
+    /// of its own (the controller's `accessible`, run-in-browser.mjs) - a container with neither, `generic`, is one a
+    /// screen reader passes through, saying nothing of it.
+    private func readerMeets(_ e: Int32) throws -> Bool {
+        try WebBrowser.run("e.dataset.stateuiAsked = ''", on: e)
+        defer { try? WebBrowser.run("delete e.dataset.stateuiAsked", on: e) }
+        let met = WebBrowser.ask([("accessible", .words("[data-stateui-asked]"))]) ?? ""
+        return !met.isEmpty && met != "generic"
     }
 
     // MARK: - Words
