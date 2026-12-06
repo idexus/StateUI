@@ -43,9 +43,9 @@ final class MenuAsAViewTests: XCTestCase {
         let key = StyleKey<Button>("panelMenu")
         return [
             (Menu("Sort") { Button("By name") }, Self.opening(Button("Sort")) { Button("By name") }),
-            (Menu("More", icon: "more.png") { Button("Mail") }.showsText(false).style(key).showsMenuArrow(false)
+            (Menu("More", icon: "more.png") { Button("Mail") }.shows(.iconOnly).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more"),
-             Self.opening(Button("More").icon("more.png").showsText(false).style(key).showsMenuArrow(false)
+             Self.opening(Button("More").icon("more.png").shows(.iconOnly).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more")) { Button("Mail") }),
             (Menu("Tab") { Button("Close") }.onPanUpdated { _ in }.isEnabled(false),
              Self.opening(Button("Tab").onPanUpdated { _ in }.isEnabled(false)) { Button("Close") }),

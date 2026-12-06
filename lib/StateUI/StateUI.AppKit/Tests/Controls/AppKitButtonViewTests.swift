@@ -261,7 +261,7 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button("Info").icon(.platform(.info)).showsText(false).iconSize(14).textColor(Color(hex: 0xFF0000))
+                Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
                 Image(.platform(.info)).width(14).height(14)
             }
             .horizontalAlignment(.start)

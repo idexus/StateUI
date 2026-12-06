@@ -16,7 +16,7 @@ Button
   padding
   role
   shape
-  showsText
+  shows
   stroke
   text
   textCase

@@ -38,7 +38,7 @@ struct GTKToolbarAction {
         let entry = MenuEntry.entry(of: item)
         self.item = item
         title = entry.title
-        icon = entry.icon
+        icon = item.showsActionPicture ? entry.icon : nil
         showsTitle = item.showsActionWords
         isEnabled = entry.isEnabled
         isDestructive = entry.isDestructive

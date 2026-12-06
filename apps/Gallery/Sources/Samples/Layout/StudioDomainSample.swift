@@ -302,15 +302,15 @@ struct StudioDomainSample: SampleContent, ExampleContent {
         .dividerStyle(.dots)
         .panelToolbar { group in
             if case .source(let file)? = group.selected?.item {
-                Button("Save") { documents[file]?.save() }.icon(.platform(.download)).showsText(false).id("save")
-                Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).showsText(false).id("beside")
-                Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).showsText(false).id("preview")
+                Button("Save") { documents[file]?.save() }.icon(.platform(.download)).shows(.iconOnly).id("save")
+                Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).shows(.iconOnly).id("beside")
+                Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).shows(.iconOnly).id("preview")
             }
             if case .preview(let file)? = group.selected?.item {
-                Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).showsText(false).id("source")
+                Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).shows(.iconOnly).id("source")
             }
             if group.domain == .tool {
-                Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.checkmark)).showsText(false).id("addTasks")
+                Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.checkmark)).shows(.iconOnly).id("addTasks")
             }
             if let tab = group.selected {
                 let maximized = layout.wrappedValue.isMaximized(tab.id)
@@ -320,7 +320,7 @@ struct StudioDomainSample: SampleContent, ExampleContent {
                     } else {
                         try layout.wrappedValue.maximize(tab.id)
                     }
-                }.icon(.platform(maximized ? .down : .up)).showsText(false)
+                }.icon(.platform(maximized ? .down : .up)).shows(.iconOnly)
                     .id("maximize")
             }
         }

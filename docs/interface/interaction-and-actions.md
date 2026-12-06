@@ -1060,7 +1060,7 @@ rests on it:
 ```swift
 Button("Delete") {}
     .icon("trash.png")
-    .showsText(false)
+    .shows(.iconOnly)
     .tooltip("Moves the file to the bin")
 ```
 

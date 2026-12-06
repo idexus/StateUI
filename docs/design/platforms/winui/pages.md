@@ -35,9 +35,10 @@ for - a tab selected, the sidebar shown:
   action with a picture - the first of the files its
   name stands for that the application's pictures hold
   ([pictures](controls.md#pictures)) - shows its words at the picture's
-  right where it `showsText`, as a command bar places them, and
-  otherwise the picture alone, its words naming it to Narrator and in its
-  tip (`MountedElement.showsActionWords`); a destructive one stands in the theme's critical color
+  right where it `shows` them, as a command bar places them, its words
+  alone where it shows no picture, and otherwise the picture alone, its words
+  naming it to Narrator and in its tip (`MountedElement.showsActionWords`,
+  `showsActionPicture`); a destructive one stands in the theme's critical color
   ([a destructive entry](#a-destructive-entry)); one that cannot be chosen
   fades its picture as far as the theme fades its words - the bar's
   disabled brush's alpha over its own - since WinUI fades a glyph with the

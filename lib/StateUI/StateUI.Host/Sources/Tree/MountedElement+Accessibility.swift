@@ -87,10 +87,15 @@ extension MountedElement {
             actions: actions, headingLevel: headingLevel, presence: presence)
     }
 
+    /// Whether the element says its picture alone stands (`TextAndIconElement`).
+    private var saysIconOnly: Bool {
+        value(.shows).flatMap(TextAndIconShown.init(memberValue:)) == .iconOnly
+    }
+
     /// The words an element showing words and a picture leaves out of sight (`TextAndIconArithmetic`), which name it;
     /// nil where they show, or it has none.
     var wordsOutOfSight: String? {
-        guard value(.showsText)?.bool == false, HostPicture(value(.icon)) != nil, let words = string(.text),
+        guard saysIconOnly, HostPicture(value(.icon)) != nil, let words = string(.text),
               !words.isEmpty
         else { return nil }
         return words
@@ -101,8 +106,8 @@ extension MountedElement {
     /// its picture, or - its words out of sight naming it - to its words or its picture.
     public func changesAccessibility(_ changed: Set<PropertyKey>) -> Bool {
         (type == .splitDivider && changed.contains(.after)) || !changed.isDisjoint(with: Self.accessibilityProperties)
-            || changed.contains(.showsText)
-            || (value(.showsText)?.bool == false && !changed.isDisjoint(with: [.text, .icon]))
+            || changed.contains(.shows)
+            || (saysIconOnly && !changed.isDisjoint(with: [.text, .icon]))
     }
 
     /// What assistive technology says for this element and all it holds, in reading order - the name of a row a

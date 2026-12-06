@@ -130,7 +130,7 @@ extension UIKitDriver {
         case .icon: return configuration.image?.accessibilityIdentifier.map { .string($0) }
         case .lineBreak: return lineBreak(configuration.titleLineBreakMode).memberValue
         case .showsMenuArrow: return button.showsMenuMark.memberValue
-        case .showsText: return button.showsWordsForTesting.memberValue
+        case .shows: return TextAndIconReading.said(text: button.showsWordsForTesting, icon: configuration.image != nil)
         case ButtonContract.role.token:
             let roles: [UIButton.Role: ButtonRole] = [.primary: .primary, .cancel: .cancel, .destructive: .destructive]
             return roles[button.role].map(\.memberValue) ?? MemberValue.nothing

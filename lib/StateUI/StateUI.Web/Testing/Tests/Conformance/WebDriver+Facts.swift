@@ -245,7 +245,10 @@ extension WebDriver {
         if let button = try barButtons().first(where: { $0.item === element }) {
             let e = button.node
             switch property {
-            case .showsText: return try WebBrowser.truth("!e.querySelector('span').hidden", on: e).memberValue
+            case .shows:
+                return TextAndIconReading.said(
+                    text: try WebBrowser.truth("!e.querySelector('span').hidden", on: e),
+                    icon: try WebBrowser.truth("((i) => !!i && !i.hidden)(e.querySelector('img'))", on: e))
             case .isOn: return try WebBrowser.truth("e.getAttribute('aria-pressed') === 'true'", on: e).memberValue
             case .showsMenuArrow:
                 let shows = "e.dataset.menu === 'opens' && !e.hasAttribute('data-bare')"

@@ -665,12 +665,13 @@ A part said on a page that stands in no sidebar view changes nothing. Give stabl
 identities to items whose list can change.
 
 An item given an `icon` shows the picture alone on the bar; its words stay its
-name to assistive technology and its tip. `showsText(true)` asks for the words
+name to assistive technology and its tip. `shows(.textAndIcon)` asks for the words
 beside the picture where the platform's bar shows both - WinUI and GTK for each
 item, Android where the bar has room. A Mac leaves that choice to the user,
 through the toolbar's own display mode, and an iPhone's bar shows a picture or
-words, so there the item keeps its picture alone. An item with no picture
-always shows its words.
+words, so there the item keeps its picture alone. `shows(.textOnly)` asks for
+its words alone, its picture left out - WinUI, GTK, Android and the Web. An
+item with no picture always shows its words.
 
 ```swift
 func add() {}
@@ -679,7 +680,7 @@ VStack { … }
     .toolbar {
         Button("Add") { add() }
             .icon("add.png")
-            .showsText(true)
+            .shows(.textAndIcon)
     }
 ```
 

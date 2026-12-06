@@ -10,7 +10,7 @@ extension VisualElementProperties {
     ///
     ///     Button("Delete") { delete() }
     ///         .icon("bin.png")
-    ///         .showsText(false)
+    ///         .shows(.iconOnly)
     ///         .tooltip("Moves the file to the bin")
     ///
     /// Each platform shows them its own way - while the pointer rests, or

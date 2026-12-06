@@ -652,7 +652,7 @@ final class WinUIPagesTests: XCTestCase {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     Button("Add").icon("test_wide.png")
-                    Button("Scan").icon("test_wide.png").showsText(true)
+                    Button("Scan").icon("test_wide.png").shows(.textAndIcon)
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -759,7 +759,7 @@ final class WinUIPagesTests: XCTestCase {
                         Button("Share").icon("test_wide.png")
                     }
                     Button("Sort").icon("test_wide.png")
-                    Button("Scan").icon("test_wide.png").showsText(true)
+                    Button("Scan").icon("test_wide.png").shows(.textAndIcon)
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar

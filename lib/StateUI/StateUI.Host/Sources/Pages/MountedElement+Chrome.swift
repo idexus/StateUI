@@ -106,11 +106,13 @@ extension MountedElement {
         ChromeMenus(declared(.menuBar))
     }
 
-    /// Whether this action's words stand on its bar: beside its picture where it says so, and always where it has none.
-    public var showsActionWords: Bool {
-        TextAndIconArithmetic.showsText(value(.showsText)?.bool, hasPicture: HostPicture(value(.icon)) != nil,
-            byDefault: false)
-    }
+    /// Whether this action's words stand on its bar: beside its picture or alone where it says so, and always where
+    /// it has no picture.
+    public var showsActionWords: Bool { textAndIconShown(onABar: true).text }
+
+    /// Whether this action's picture stands on its bar: unless it says its words alone, and always where it has no
+    /// words.
+    public var showsActionPicture: Bool { textAndIconShown(onABar: true).icon }
 
     /// The colors this element's bar is painted in - its material as a host that blurs nothing paints it - and what
     /// stands on it in: each the nearest declared on its path, itself included.

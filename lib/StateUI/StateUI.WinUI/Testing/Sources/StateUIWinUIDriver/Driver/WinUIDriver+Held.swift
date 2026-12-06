@@ -407,7 +407,8 @@ extension WinUIDriver {
         case ("kind", is WinUISwitchView): return ToggleForm.switch.kind.memberValue
         case ("kind", is WinUICheckBoxView): return ToggleForm.checkbox.kind.memberValue
         case ("showsMenuArrow", let button as WinUIButtonView): return (try read(button, "showsMenuArrow") == "1").memberValue
-        case ("showsText", let button as WinUIButtonView): return (!button.text.isEmpty).memberValue
+        case ("shows", let button as WinUIButtonView):
+            return TextAndIconReading.said(text: !button.text.isEmpty, icon: !(try read(button, "icon")).isEmpty)
         case ("value", let slider as WinUISliderView): return slider.value.memberValue
         case ("minimum", let slider as WinUISliderView): return slider.minimum.memberValue
         case ("maximum", let slider as WinUISliderView): return slider.maximum.memberValue
@@ -616,7 +617,8 @@ extension WinUIDriver {
                 : Self.picture(shown, named: element)
         case "isOn": return (try action("checked") == "1").memberValue
         case "role": return (try action("destructive") == "1" ? ActionRole.destructive : .normal).memberValue
-        case "showsText": return (try action("wordsShown") == "1").memberValue
+        case "shows":
+            return TextAndIconReading.said(text: try action("wordsShown") == "1", icon: !(try action("icon")).isEmpty)
         case "accessibilityIdentifier": return .string(try action("identifier"))
         case "keyboardShortcut": return Self.shortcut(try action("shortcut"))
         case "showsMenuArrow": return (try action("menuOpens") == "arrow").memberValue

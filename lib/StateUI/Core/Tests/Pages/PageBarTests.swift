@@ -21,7 +21,7 @@ private struct BarredPage: View {
                         .id("save")
                         .text("Save")
                         .icon("nav_media.png")
-                        .showsText(true)
+                        .shows(.textAndIcon)
                         .isEnabled(true)
 
                     Button("Delete")
@@ -41,7 +41,7 @@ private struct BarredPage: View {
                 ToolbarToggle("Ruler", isOn: true)
                     .id("ruler")
                     .icon("ruler.png", on: "ruler_on.png")
-                    .showsText(true)
+                    .shows(.textAndIcon)
                     .placement(at: .start)
                     .onToggled { _ in }
             }

@@ -39,7 +39,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                     // and still name it to anybody not looking at it.
                     Button("Media") { taps += 1 }
                         .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                        .showsText(false)
+                        .shows(.iconOnly)
                         .style(.iconButton)
                         .accessibilityIdentifier("semantics.picture")
                         .contentMode(.fit)
@@ -216,7 +216,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
     private var describedButton: some View {
         let button = Button("Layout") { taps += 1 }
             .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-            .showsText(false)
+            .shows(.iconOnly)
             .style(.iconButton)
             .accessibilityIdentifier("semantics.described")
             .contentMode(.fit)

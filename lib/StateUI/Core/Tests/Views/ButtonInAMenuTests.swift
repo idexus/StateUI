@@ -163,7 +163,7 @@ final class ButtonInAMenuTests: XCTestCase {
         let title = State(wrappedValue: "Pin")
         let enabled = State(wrappedValue: false)
         var clicks = 0
-        let tool = Button(title.projectedValue) { clicks += 1 }.isEnabled(enabled.projectedValue).showsText(false).style(.panelMenu)
+        let tool = Button(title.projectedValue) { clicks += 1 }.isEnabled(enabled.projectedValue).shows(.iconOnly).style(.panelMenu)
             .keyboardShortcut("p").accessibilityIdentifier("pin").id("pin")
         let renders = Renders()
         let mirrored = try XCTUnwrap(MenuItem(mirroring: tool.node))

@@ -34,7 +34,7 @@ extension AppKitRegistrations {
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
                 FontElementContract.fontWeight, FontElementContract.textRole,
                 LetterSpacingElementContract.letterSpacing,
-                ButtonContract.role, TextAndIconElementContract.showsText) { view, values in
+                ButtonContract.role, TextAndIconElementContract.shows) { view, values in
                 // Each value is read into a name of its own: twelve arguments
                 // of `flatMap` and `??` in one call is more than the type
                 // checker will take.
@@ -46,12 +46,14 @@ extension AppKitRegistrations {
                     PictureArithmetic.iconRoom(values[ButtonContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
                         ?? image
                 }
-                // Words left out of sight stay the title, which names the button to assistive technology.
-                let alone = caption.isEmpty || !TextAndIconArithmetic.showsText(
-                    values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true)
-                let position: NSControl.ImagePosition = alone
-                    ? .imageOnly
-                    : Self.imagePosition(values[ButtonContract.iconSide] ?? .start)
+                // Words left out of sight stay the title, which names the button to assistive technology; a picture
+                // left out stands nowhere.
+                let shown = TextAndIconArithmetic.shown(
+                    values[TextAndIconElementContract.shows], hasText: !caption.isEmpty, hasPicture: icon != nil,
+                    onABar: false)
+                let alone = caption.isEmpty || !shown.text
+                let position: NSControl.ImagePosition = alone ? .imageOnly
+                    : shown.icon ? Self.imagePosition(values[ButtonContract.iconSide] ?? .start) : .noImage
                 // Beside words a picture stands at its own size, smaller where the button is; so does an icon alone.
                 let scaling: NSImageScaling = if alone, case .icon? = source {
                     .scaleProportionallyDown
@@ -75,7 +77,7 @@ extension AppKitRegistrations {
 
                 view.apply(
                     text: caption,
-                    image: icon,
+                    image: shown.icon ? icon : nil,
                     imagePosition: position,
                     imageScaling: scaling,
                     font: Self.font(values),

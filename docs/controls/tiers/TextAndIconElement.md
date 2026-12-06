@@ -2,15 +2,15 @@
 
 # TextAndIconElement
 
-What an element showing words and a picture has - a button, a bar's item: whether its words stand beside its picture.
+What an element showing words and a picture has - a button, a bar's item: which of them show.
 
 ```swift
-@State var wordsShown = false
+@State var shown = TextAndIconShown.iconOnly
 @State var deleted = false
 
 Button("Delete") { deleted = true }
     .icon("trash.png")
-    .showsText($wordsShown)
+    .shows($shown)
 ```
 
 Worn by: [Button](../Button.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarToggle](../ToolbarToggle.md)
@@ -21,4 +21,4 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `showsText` | property | `Bool` | adaptive |
+| `shows` | property | `TextAndIconShown` | adaptive |

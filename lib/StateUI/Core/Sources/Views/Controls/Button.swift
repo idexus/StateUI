@@ -10,7 +10,7 @@ extension ButtonProperties {
     /// alone keeps its words, which name it to assistive technology:
     ///
     ///     Button("Surprise me") { surprise() }.icon("nav_surprise.png")
-    ///     Button("Delete") { delete() }.icon("trash.png").showsText(false)
+    ///     Button("Delete") { delete() }.icon("trash.png").shows(.iconOnly)
     public func icon(_ value: ImageSource) -> Modified {
         setValue(IconElementContract.icon, value)
     }
@@ -35,7 +35,7 @@ extension ButtonProperties {
     /// The side of the square the icon stands in, in points: a platform's glyph is drawn to fit it and a picture is
     /// fitted in it as its content mode says; the platform's own size unless set.
     ///
-    ///     Button("Save") { save() }.icon(.platform(.download)).showsText(false).iconSize(14)
+    ///     Button("Save") { save() }.icon(.platform(.download)).shows(.iconOnly).iconSize(14)
     public func iconSize(_ value: Double) -> Modified {
         precondition(value > 0 && value.isFinite, "an icon's size is a finite number of points above nought")
         return setValue(ButtonContract.iconSize, value)
@@ -53,7 +53,7 @@ extension ButtonProperties {
 /// An action runs on the main actor. One that awaits passes through a gate, which says what a click does while it
 /// runs - `Button("Load", policy: .ignoreWhileRunning) { items = try await load() }` - and the interface goes on
 /// updating while it is suspended. A button that only opens a menu is a `Menu`; a picture standing for the words is
-/// `.icon(…)` with `.showsText(false)`, the words still naming it to assistive technology.
+/// `.icon(…)` with `.shows(.iconOnly)`, the words still naming it to assistive technology.
 public struct Button: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
     ContentModeElement, ButtonProperties, ButtonMenuElement, TextAndIconElement, FocusElement, PressElement,
     ShortcutElement, LineBreakElement {

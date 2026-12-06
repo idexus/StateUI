@@ -28,7 +28,10 @@ extension AppKitDriver {
             throw DriverCannot("read a heading's level", because: "AppKit marks a heading, not its level")
         case .tooltip: return view.toolTip.memberValue
         case .isSelectable where view is AppKitTextView: return (view as! AppKitTextView).isSelectable.memberValue
-        case .showsText where view is NSButton: return ((view as! NSButton).imagePosition != .imageOnly).memberValue
+        case .shows where view is NSButton:
+            let button = view as! NSButton
+            return TextAndIconReading.said(
+                text: button.imagePosition != .imageOnly, icon: button.image != nil && button.imagePosition != .noImage)
         case .keyboardShortcut where view is NSButton:
             let button = view as! NSButton
             return AppKitShortcuts.shortcut(key: button.keyEquivalent, modifiers: button.keyEquivalentModifierMask)?.memberValue

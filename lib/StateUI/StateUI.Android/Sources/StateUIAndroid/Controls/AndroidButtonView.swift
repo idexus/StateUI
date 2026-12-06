@@ -26,6 +26,9 @@ final class AndroidButtonView: AndroidTextualView {
     /// The icon, where it stands, how it fills the room, and the picture held for it.
     private var icon = Icon()
 
+    /// Whether a picture is handed to the native button, which draws it.
+    var showsPictureForTesting: Bool { icon.picture != nil }
+
     /// Whether the button has words in sight: without them its icon stands alone in the middle.
     private var hasWords = false
 
@@ -242,10 +245,10 @@ final class AndroidButtonView: AndroidTextualView {
     /// there are none, filling its room as `aspect` says; in a square `size` points across where one is written.
     func setIcon(
         _ source: HostPicture?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
-        showsText: Bool
+        showsWords: Bool
     ) {
-        if showsText != showsWords {
-            showsWords = showsText
+        if showsWords != self.showsWords {
+            self.showsWords = showsWords
             showWords()
         }
         if source != icon.source {

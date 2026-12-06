@@ -95,10 +95,10 @@ final class UIKitButtonLookTests: XCTestCase {
         }
         let host = UIKitRuntime.running {
             VStack {
-                Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0x00FF00))
-                Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0x00FF00)).iconSize(15)
-                Button("Dot").icon(ImageSource(bytes: Array(dot))).showsText(false).textColor(Color(hex: 0x0000FF))
-                Button("Dot").icon(ImageSource(bytes: Array(dot))).showsText(false).textColor(Color(hex: 0x0000FF))
+                Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0x00FF00))
+                Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0x00FF00)).iconSize(15)
+                Button("Dot").icon(ImageSource(bytes: Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
+                Button("Dot").icon(ImageSource(bytes: Array(dot))).shows(.iconOnly).textColor(Color(hex: 0x0000FF))
                     .iconSize(15)
             }
             .horizontalAlignment(.start)
@@ -119,7 +119,7 @@ final class UIKitButtonLookTests: XCTestCase {
     func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Button("Info").icon(.platform(.info)).showsText(false).iconSize(14)
+                Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(14)
                 Image(.platform(.info)).width(14).height(14)
             }
             .horizontalAlignment(.start)

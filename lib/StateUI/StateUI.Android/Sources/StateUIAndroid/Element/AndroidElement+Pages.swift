@@ -184,6 +184,8 @@ extension AndroidElement {
             var action = item.android.menuItem
             action.onBar = onBar.contains { $0 === item }
             action.withText = action.onBar && item.showsActionWords
+            // Its words alone on the bar: no picture beside them (`TextAndIconArithmetic`).
+            if action.onBar, !item.showsActionPicture { action.picture = nil }
             action.group = groups.firstIndex { $0.contains { $0 === item } } ?? groups.count
             // Words nobody chooses: a label on the bar, drawn whole; behind its overflow an entry drawn dimmed. The
             // menu makes a label no choice wherever Android stands it (`StateUIMenus`).

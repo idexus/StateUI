@@ -24,7 +24,7 @@ struct TooltipSample: SampleContent, ExampleContent {
                 // to the eye under the pointer.
                 Button("Media") {}
                     .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                    .showsText(false)
+                    .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
                     .width(48)
@@ -34,7 +34,7 @@ struct TooltipSample: SampleContent, ExampleContent {
 
                 Button("Layout") {}
                     .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                    .showsText(false)
+                    .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
                     .width(48)

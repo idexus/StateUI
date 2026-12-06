@@ -42,14 +42,15 @@ extension WebRegistrations {
             button.applies(TextMembers.members) { view, values in applyWords(view, values) }
             button.applies(
                 IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
-                ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
+                ContentModeElementContract.contentMode, TextAndIconElementContract.shows) { view, values in
+                // A button's words are its face, always written.
+                let shown = TextAndIconArithmetic.shown(
+                    values[TextAndIconElementContract.shows], hasText: true,
+                    hasPicture: HostPicture(values[IconElementContract.icon], dark: false) != nil, onABar: false)
                 view.setIcon(
-                    values[IconElementContract.icon], side: values[ButtonContract.iconSide] ?? .start,
+                    shown.icon ? values[IconElementContract.icon] : nil, side: values[ButtonContract.iconSide] ?? .start,
                     spacing: values[ButtonContract.iconSpacing], size: values[ButtonContract.iconSize],
-                    aspect: values[ContentModeElementContract.contentMode] ?? .fit,
-                    showsText: TextAndIconArithmetic.showsText(
-                        values[TextAndIconElementContract.showsText],
-                        hasPicture: HostPicture(values[IconElementContract.icon], dark: false) != nil, byDefault: true))
+                    aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }
             button.property(LineBreakElementContract.lineBreak) { view, lineBreak in view.setLines(lineBreak) }
             button.property(LetterSpacingElementContract.letterSpacing) { view, spacing in

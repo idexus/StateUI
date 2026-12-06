@@ -624,7 +624,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barScrollEdge`, `barButtonStyle`, `barItemSpacing` | 5 |
 | [ActionElement](controls/tiers/ActionElement.md) | `role` | 1 |
 | [ButtonMenuElement](controls/tiers/ButtonMenuElement.md) | `menuOpening`, `showsMenuArrow` | 2 |
-| [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `showsText` | 1 |
+| [TextAndIconElement](controls/tiers/TextAndIconElement.md) | `shows` | 1 |
 | [PageElement](controls/tiers/PageElement.md) | `title` | 1 |
 | [OpenedLinkElement](controls/tiers/OpenedLinkElement.md) | `onLinkOpened` (`linkOpened`) | 1 |
 
@@ -734,18 +734,17 @@ realizes the element and each of its members.
 `progress`, `region`, `role`, `rotation`, `rotationX`, `rotationY`, `rows`,
 `rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,
 `selectedIndex`, `selectedItems`, `selectedTab`, `selectionLength`,
-`selectionMode`, `shape`, `showsBackButton`, `showsClearButton`,
+`selectionMode`, `shape`, `shows`, `showsBackButton`, `showsClearButton`,
 `showsCloseButton`, `showsMenuArrow`, `showsNavigationBar`, `showsSidebar`,
-`showsSidebarToggle`, `showsText`, `showsTitle`, `showsTraffic`,
-`showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
-`sidebarOverlays`, `source`, `spacing`, `splitLength`, `standsAlone`, `step`,
-`stroke`, `style`, `submitLabel`, `subtitle`, `swipeDirections`,
-`swipeThreshold`, `tapCount`, `text`, `textCase`, `textColor`,
-`textDecorations`, `textRole`, `time`, `tint`, `title`, `to`, `tooltip`,
-`transition`, `transitionID`, `transitionScope`, `translationX`, `translationY`,
-`userAgent`, `value`, `verticalAlignment`, `verticalScrollIndicator`,
-`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
-`y`, `zIndex`.
+`showsSidebarToggle`, `showsTitle`, `showsTraffic`, `showsUserLocation`,
+`sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays`, `source`,
+`spacing`, `splitLength`, `standsAlone`, `step`, `stroke`, `style`,
+`submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`, `tapCount`,
+`text`, `textCase`, `textColor`, `textDecorations`, `textRole`, `time`, `tint`,
+`title`, `to`, `tooltip`, `transition`, `transitionID`, `transitionScope`,
+`translationX`, `translationY`, `userAgent`, `value`, `verticalAlignment`,
+`verticalScrollIndicator`, `verticalTextAlignment`, `width`, `windowKind`,
+`windowValue`, `wraps`, `x`, `y`, `zIndex`.
 
 ### Events
 

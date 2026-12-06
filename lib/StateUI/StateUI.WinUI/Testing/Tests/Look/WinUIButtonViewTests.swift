@@ -120,7 +120,7 @@ final class WinUIButtonViewTests: XCTestCase {
     func testAPictureAloneStandsAtItsOwnSize() throws {
         try onUIThread {
             let host = WinUIRuntime.running {
-                VStack { Button("Go").icon("test_wide.png").showsText(false).horizontalAlignment(.start) }
+                VStack { Button("Go").icon("test_wide.png").shows(.iconOnly).horizontalAlignment(.start) }
             }
             let button = try XCTUnwrap(host.views(WinUIButtonView.self).first)
             host.settle { button.frame.width > 0 }
@@ -401,7 +401,7 @@ final class WinUIButtonViewTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
-                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(14).textColor(Color(hex: 0xFF0000))
+                    Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
                         .horizontalAlignment(.start)
                     Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start)
                 }

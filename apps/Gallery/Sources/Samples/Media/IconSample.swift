@@ -45,7 +45,7 @@ struct IconSample: SampleContent, ExampleContent {
 
                 Button("Settings") {}
                     .icon(.platform(.settings))
-                    .showsText(false)
+                    .shows(.iconOnly)
             }
             .spacing(12)
 

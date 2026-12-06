@@ -1,28 +1,31 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// What a button and a bar's item share: whether their words stand beside
-/// their picture.
+/// What a button and a bar's item share: which of their words and picture show.
 ///
 ///     Button("Delete") { delete() }
 ///         .icon("trash.png")
-///         .showsText(false)
+///         .shows(.iconOnly)
 public protocol TextAndIconElement: PropertyContainer {}
 
 extension TextAndIconElement {
-    /// Whether its words stand beside its picture. Unsaid, a button shows
-    /// them and a bar's item shows its picture alone. Left out, the words
-    /// still name it to assistive technology - a bar's item's stand in its tip
-    /// too; one with no picture always shows its words.
-    public func showsText(_ value: Bool) -> Modified {
-        setValue(TextAndIconElementContract.showsText, value)
+    /// Which of its words and picture show. `.automatic`, as unsaid, shows a button's words beside its picture and a
+    /// bar's item's picture alone. Words out of sight still name it to assistive technology - a bar's item's stand
+    /// in its tip too; one with no picture always shows its words.
+    public func shows(_ value: TextAndIconShown) -> Modified {
+        guard value == .automatic else { return setValue(TextAndIconElementContract.shows, value) }
+        // `.automatic` is what an element says by saying nothing: a state given before it, given up.
+        WornMembers.takes(node.contract, TextAndIconElementContract.shows)
+        return modified {
+            $0.givesUp(TextAndIconElementContract.shows.token)
+            $0.properties[TextAndIconElementContract.shows.token] = nil
+        }
     }
 }
 
 extension TextAndIconElement where Self: VisualElement {
-    /// `showsText` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func showsText(_ state: Binding<Bool>) -> Modified {
-        twin(TextAndIconElementContract.showsText, by: state)
+    /// `shows` from a state, `$x`: the host sets each new value as it stands, and no view is rebuilt for it.
+    public func shows(_ state: Binding<TextAndIconShown>) -> Modified {
+        twin(TextAndIconElementContract.shows, by: state)
     }
 }

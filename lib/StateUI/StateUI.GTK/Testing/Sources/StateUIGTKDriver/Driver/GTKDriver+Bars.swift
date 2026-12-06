@@ -111,11 +111,11 @@ extension GTKDriver {
             // Its own picture, or a setting's on picture.
             let names = [element.value(.icon), element.value(.onIcon)].compactMap { $0?.string }
             return ImageSource(names.first { PictureArithmetic.files(for: $0).contains(shown) } ?? shown).memberValue
-        case .showsText:
-            let shown = child.map { GTKTestHost.descendants(of: $0) } ?? []
+        case .shows:
+            let shown = child.map { [$0] + GTKTestHost.descendants(of: $0) } ?? []
             let picture = shown.contains { GTKTestHost.holds($0, gtk_image_get_type()) }
             let words = shown.contains { GTKTestHost.holds($0, gtk_label_get_type()) }
-            return (picture && words).memberValue
+            return TextAndIconReading.said(text: words, icon: picture)
         default: throw DriverCannot(reading: property, of: element)
         }
     }

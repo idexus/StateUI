@@ -417,7 +417,12 @@ final class GTKDriver: HostDriver {
         case (.text, let editor as GTKTextEditorView): return editor.text.memberValue
         case (.text, let button as GTKButtonView): return button.text.memberValue
         case (.showsMenuArrow, let button as GTKButtonView): return button.showsArrow.memberValue
-        case (.showsText, let button as GTKButtonView): return (button.captionLabel != nil).memberValue
+        case (.shows, let button as GTKButtonView):
+            // Its picture is a panel StateUI draws: shown where GTK holds it in the button, visible.
+            let pictured = button.picture.map {
+                gtk_widget_is_ancestor($0.widget, button.widget) != 0 && gtk_widget_get_visible($0.widget) != 0
+            } ?? false
+            return TextAndIconReading.said(text: button.captionLabel != nil, icon: pictured)
         case (.icon, let button as GTKButtonView), (ImageContract.source.token, let button as GTKButtonView):
             return button.picture.flatMap { $0.found ? $0.picture?.value : nil }
         case (.iconSide, let button as GTKButtonView): return Self.side(in: button)?.memberValue

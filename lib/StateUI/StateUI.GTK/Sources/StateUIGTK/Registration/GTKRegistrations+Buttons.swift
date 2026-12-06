@@ -30,14 +30,15 @@ extension GTKRegistrations {
             }
             button.applies(
                 IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
-                ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
+                ContentModeElementContract.contentMode, TextAndIconElementContract.shows) { view, values in
                 let picture = HostPicture(values[IconElementContract.icon], dark: false)
+                // A button's words are its face, always written.
+                let shown = TextAndIconArithmetic.shown(
+                    values[TextAndIconElementContract.shows], hasText: true, hasPicture: picture != nil, onABar: false)
                 view.setPicture(
-                    picture, side: values[ButtonContract.iconSide] ?? .start,
+                    shown.icon ? picture : nil, side: values[ButtonContract.iconSide] ?? .start,
                     spacing: values[ButtonContract.iconSpacing], size: values[ButtonContract.iconSize],
-                    aspect: values[ContentModeElementContract.contentMode] ?? .fit,
-                    showsText: TextAndIconArithmetic.showsText(
-                        values[TextAndIconElementContract.showsText], hasPicture: picture != nil, byDefault: true))
+                    aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }
             button.property(LineBreakElementContract.lineBreak) { view, lineBreak in view.setLineBreak(lineBreak) }
             // GTK's own shortcut - the one stated, else the role's - and the role's look, libadwaita's classes for the

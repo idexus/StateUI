@@ -1790,7 +1790,7 @@ enum Listings {
                         Button("Rename") { last = "Renamed" }
                         Button("Delete") { last = "Deleted" }
                     }
-                    .showsText(false)
+                    .shows(.iconOnly)
                     .style(look)
                     .showsMenuArrow(showsArrow)
 
@@ -6125,10 +6125,11 @@ enum Listings {
         @State private var side = IconSide.start
         @State private var gap = 8.0
         @State private var wide = false
-        @State private var words = true
+        @State private var shown = TextAndIconShown.textAndIcon
         @State private var toolSize = 14.0
 
         static let sides: [IconSide] = [.start, .top, .end, .bottom]
+        static let showings: [TextAndIconShown] = [.textAndIcon, .textOnly, .iconOnly]
 
         var body: some View {
             VStack {
@@ -6139,7 +6140,7 @@ enum Listings {
                     // Its words name it to a screen reader; the picture stands alone.
                     Button("Media") { taps += 1 }
                         .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                        .showsText(false)
+                        .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
                         .width(64)
@@ -6151,7 +6152,7 @@ enum Listings {
 
                     Button("Layout") { taps += 1 }
                         .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                        .showsText(false)
+                        .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
                         .width(64)
@@ -6166,7 +6167,7 @@ enum Listings {
                 // between them as the slider says - together, however wide.
                 Button("Media") { taps += 1 }
                     .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                    .showsText($words)
+                    .shows($shown)
                     .iconSide(side)
                     .iconSpacing(gap)
                     .horizontalAlignment(wide ? .fill : .center)
@@ -6179,14 +6180,17 @@ enum Listings {
                     .minimum(0)
                     .maximum(24)
 
+                Picker(Self.showings, selection: $shown) { "\($0)".titled }
+                    .placeholder("Shows")
+                    .horizontalAlignment(.center)
+
                 SwitchRow("Full width", $wide)
-                SwitchRow("Its words", $words)
 
                 // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
                 HStack {
-                    Button("Save") { taps += 1 }.icon(.platform(.download)).showsText(false).iconSize(toolSize)
-                    Button("Add") { taps += 1 }.icon(.platform(.add)).showsText(false).iconSize(toolSize)
-                    Button("Info") { taps += 1 }.icon(.platform(.info)).showsText(false).iconSize(toolSize)
+                    Button("Save") { taps += 1 }.icon(.platform(.download)).shows(.iconOnly).iconSize(toolSize)
+                    Button("Add") { taps += 1 }.icon(.platform(.add)).shows(.iconOnly).iconSize(toolSize)
+                    Button("Info") { taps += 1 }.icon(.platform(.info)).shows(.iconOnly).iconSize(toolSize)
                 }
                 .horizontalAlignment(.center)
 
@@ -6233,7 +6237,7 @@ enum Listings {
 
                     Button("Settings") {}
                         .icon(.platform(.settings))
-                        .showsText(false)
+                        .shows(.iconOnly)
                 }
 
                 SectionTitle("Made as bytes")
@@ -11675,7 +11679,7 @@ enum Listings {
                         // and still name it to anybody not looking at it.
                         Button("Media") { taps += 1 }
                             .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                            .showsText(false)
+                            .shows(.iconOnly)
                             .style(.iconButton)
                             .contentMode(.fit)
                             .width(64)
@@ -11806,7 +11810,7 @@ enum Listings {
         private var describedButton: some View {
             let button = Button("Layout") { taps += 1 }
                 .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                .showsText(false)
+                .shows(.iconOnly)
                 .style(.iconButton)
                 .contentMode(.fit)
                 .width(64)
@@ -13226,15 +13230,15 @@ enum Listings {
             .dividerStyle(.dots)
             .panelToolbar { group in
                 if case .source(let file)? = group.selected?.item {
-                    Button("Save") { documents[file]?.save() }.icon(.platform(.download)).showsText(false).id("save")
-                    Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).showsText(false).id("beside")
-                    Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).showsText(false).id("preview")
+                    Button("Save") { documents[file]?.save() }.icon(.platform(.download)).shows(.iconOnly).id("save")
+                    Button("Open beside") { try layout.wrappedValue.open(.source(file), at: .edge(of: group.id, .end)) }.icon(.platform(.add)).shows(.iconOnly).id("beside")
+                    Button("Open preview") { try layout.wrappedValue.open(.preview(file), at: .edge(of: group.id, .end)) }.icon(.platform(.info)).shows(.iconOnly).id("preview")
                 }
                 if case .preview(let file)? = group.selected?.item {
-                    Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).showsText(false).id("source")
+                    Button("Open source") { show([.source(file)], in: layout) }.icon(.platform(.edit)).shows(.iconOnly).id("source")
                 }
                 if group.domain == .tool {
-                    Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.checkmark)).showsText(false).id("addTasks")
+                    Button("Add Tasks") { try layout.wrappedValue.open(.tool(.tasks), at: .group(group.id)) }.icon(.platform(.checkmark)).shows(.iconOnly).id("addTasks")
                 }
                 if let tab = group.selected {
                     let maximized = layout.wrappedValue.isMaximized(tab.id)
@@ -13244,7 +13248,7 @@ enum Listings {
                         } else {
                             try layout.wrappedValue.maximize(tab.id)
                         }
-                    }.icon(.platform(maximized ? .down : .up)).showsText(false)
+                    }.icon(.platform(maximized ? .down : .up)).shows(.iconOnly)
                         .id("maximize")
                 }
             }
@@ -14482,7 +14486,7 @@ enum Listings {
                         }
                         .id("add")
                         .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                        .showsText(addWords)
+                        .shows(addWords ? .textAndIcon : .automatic)
                     }
                     .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
                     .hidesWithSidebar(hidesWithSidebar)
@@ -14657,7 +14661,7 @@ enum Listings {
                     // to the eye under the pointer.
                     Button("Media") {}
                         .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                        .showsText(false)
+                        .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
                         .width(48)
@@ -14666,7 +14670,7 @@ enum Listings {
 
                     Button("Layout") {}
                         .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                        .showsText(false)
+                        .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
                         .width(48)

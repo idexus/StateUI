@@ -9,17 +9,23 @@ import XCTest
 /// letters, words typed past their bound, a selection in a toolkit's units, and a picker's selection.
 @MainActor
 final class TextRulesTests: XCTestCase {
-    /// Words stand beside a picture as the element says - unsaid, a button's do and a bar's item's do not - and
-    /// always where there is no picture.
-    func testWordsStandBesideAPictureAsTheElementSays() {
-        XCTAssertTrue(TextAndIconArithmetic.showsText(nil, hasPicture: true, byDefault: true),
-            "a button's words, unsaid")
-        XCTAssertFalse(TextAndIconArithmetic.showsText(nil, hasPicture: true, byDefault: false),
-            "a bar's item's, unsaid")
-        XCTAssertFalse(TextAndIconArithmetic.showsText(false, hasPicture: true, byDefault: true))
-        XCTAssertTrue(TextAndIconArithmetic.showsText(true, hasPicture: true, byDefault: false))
-        XCTAssertTrue(TextAndIconArithmetic.showsText(false, hasPicture: false, byDefault: true),
-            "no picture to stand alone")
+    /// Words and a picture show as the element says - unsaid or `.automatic`, a button's both and a bar's item's its
+    /// picture alone - its words always where there is no picture, its picture always where there are no words.
+    func testWordsAndAPictureShowAsTheElementSays() {
+        func shown(_ said: TextAndIconShown?, text: Bool = true, icon: Bool = true, onABar: Bool = false) -> String {
+            let shown = TextAndIconArithmetic.shown(said, hasText: text, hasPicture: icon, onABar: onABar)
+            return (shown.text ? "text" : "") + (shown.icon ? "icon" : "")
+        }
+        XCTAssertEqual(shown(nil), "texticon", "a button's, unsaid")
+        XCTAssertEqual(shown(nil, onABar: true), "icon", "a bar's item's, unsaid")
+        XCTAssertEqual(shown(.automatic), "texticon")
+        XCTAssertEqual(shown(.automatic, onABar: true), "icon")
+        XCTAssertEqual(
+            TextAndIconShown.allCases.map { shown($0, onABar: false) }, ["texticon", "texticon", "text", "icon"])
+        XCTAssertEqual(TextAndIconShown.allCases.map { shown($0, onABar: true) }, ["icon", "texticon", "text", "icon"])
+        XCTAssertEqual(shown(.iconOnly, icon: false), "text", "no picture to stand alone")
+        XCTAssertEqual(shown(.textOnly, text: false), "icon", "no words to stand alone")
+        XCTAssertEqual(shown(nil, text: false, onABar: false), "icon")
     }
 
     /// The words are given in their case where the words or the case changed, and the look where the font or the

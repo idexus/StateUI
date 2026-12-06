@@ -12,6 +12,7 @@ final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
             ("testADrawerStandsAtTheEdgeTheLanguageStartsFrom", testADrawerStandsAtTheEdgeTheLanguageStartsFrom),
+            ("testABarsActionShowingItsWordsAloneStandsWithoutItsPicture", testABarsActionShowingItsWordsAloneStandsWithoutItsPicture),
             ("testAStackShowsItsTopPageUnderItsBarAndGoesBack", testAStackShowsItsTopPageUnderItsBarAndGoesBack),
             ("testAPageStandsOnTheThemesGroundWhereTheWindowPaintsNone", testAPageStandsOnTheThemesGroundWhereTheWindowPaintsNone),
             ("testAPageStandsOnItsWindowsColor", testAPageStandsOnItsWindowsColor),
@@ -273,6 +274,27 @@ final class AndroidPagesTests: XCTestCase {
     }
 
     /// A sidebar in a language written right to left is a drawer at the right edge, the edge that language starts
+    /// A bar's action showing its words alone stands with no picture beside them: read from the bar as it is laid out
+    /// - its words shown, none of its picture's pixels - as the driver reads it.
+    func testABarsActionShowingItsWordsAloneStandsWithoutItsPicture() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            let tree = driver.start(clock: nil, reducesMotion: false) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Page").pageTitle("Page").toolbar {
+                        Button("Save") {}.icon("test_dot.png").shows(.textOnly).id("save")
+                    }
+                } destination: { _ in Text("Pushed") }
+            }
+            defer { driver.close() }
+            for _ in 0..<5 { driver.step() }
+            let save = try XCTUnwrap(tree.root?.first(id: .named("save")))
+
+            XCTAssertEqual(try driver.held(TextAndIconElementContract.shows.token, on: save),
+                           TextAndIconShown.textOnly.memberValue)
+        }
+    }
+
     /// from.
     func testADrawerStandsAtTheEdgeTheLanguageStartsFrom() throws {
         try onMainActor {

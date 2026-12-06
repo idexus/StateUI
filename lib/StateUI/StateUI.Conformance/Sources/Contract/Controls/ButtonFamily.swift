@@ -26,7 +26,7 @@
             // not in the button's room.
             MemberCases.holds(ButtonContract.iconSize, on: "Button", 14, then: 22, with: [
                 Write(TextElementContract.text, "Go"), Write(IconElementContract.icon, ImageSource.platform(.info)),
-                Write(TextAndIconElementContract.showsText, false), Write(VisualElementContract.height, 60.0),
+                Write(TextAndIconElementContract.shows, TextAndIconShown.iconOnly), Write(VisualElementContract.height, 60.0),
             ]),
             MemberCases.holds(ButtonContract.role, on: "Button", .primary, then: .destructive,
                           with: [Write(TextElementContract.text, "Go")]),

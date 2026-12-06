@@ -20,14 +20,15 @@ extension AndroidRegistrations {
             }
             button.applies(
                 IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
-                ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
+                ContentModeElementContract.contentMode, TextAndIconElementContract.shows) { view, values in
                 let icon = HostPicture(values[IconElementContract.icon], dark: false)
+                // A button's words are its face, always written.
+                let shown = TextAndIconArithmetic.shown(
+                    values[TextAndIconElementContract.shows], hasText: true, hasPicture: icon != nil, onABar: false)
                 view.setIcon(
-                    icon, side: values[ButtonContract.iconSide] ?? .start,
+                    shown.icon ? icon : nil, side: values[ButtonContract.iconSide] ?? .start,
                     spacing: values[ButtonContract.iconSpacing], size: values[ButtonContract.iconSize],
-                    aspect: values[ContentModeElementContract.contentMode] ?? .fit,
-                    showsText: TextAndIconArithmetic.showsText(
-                        values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true))
+                    aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }
             button.applies(
                 BorderElementContract.shape, BorderElementContract.stroke,

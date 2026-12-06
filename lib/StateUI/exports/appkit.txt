@@ -14,7 +14,7 @@ Button
   lineWidth
   role
   shape
-  showsText
+  shows
   stroke
   text
   textCase

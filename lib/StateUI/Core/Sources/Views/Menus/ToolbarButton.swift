@@ -20,7 +20,7 @@
 ///
 /// An application writes a `Button` on its bar; this is the bar's own action, which a host is handed. Its words are
 /// always its name - to assistive technology, in its tip and in the overflow - and one given an `icon` shows the
-/// picture alone unless `showsText` says otherwise. Standing alone it says where it stands with `.placement`; in a
+/// picture alone unless `shows` says otherwise. Standing alone it says where it stands with `.placement`; in a
 /// `ToolbarGroup` it stands where its group does.
 public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, ButtonMenuElement, TextAndIconElement,
     BarButtonElement, BorderElement, TextColorElement, FontElement, PaddingElement {

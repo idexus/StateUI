@@ -595,7 +595,7 @@ extension ControlDictionary {
                 .toolbar {
                     Button("Add") { count += 1 }
                         .icon("add.png")
-                        .showsText(true)
+                        .shows(.textAndIcon)
                     Button("Clear") { count = 0 }
                         .placement(at: .overflow)
                         .role(.destructive)
@@ -833,7 +833,7 @@ extension ControlDictionary {
 
             Button("Delete") { deleted = true }
                 .icon("trash.png")
-                .showsText(false)
+                .shows(.iconOnly)
                 .contentMode(.fit)
             """#),
 
@@ -1092,12 +1092,12 @@ extension ControlDictionary {
             """#),
 
         (TextAndIconElementContract.self, #"""
-            @State var wordsShown = false
+            @State var shown = TextAndIconShown.iconOnly
             @State var deleted = false
 
             Button("Delete") { deleted = true }
                 .icon("trash.png")
-                .showsText($wordsShown)
+                .shows($shown)
             """#),
 
         (PageElementContract.self, #"""

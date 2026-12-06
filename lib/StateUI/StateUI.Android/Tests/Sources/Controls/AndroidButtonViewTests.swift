@@ -16,6 +16,7 @@ final class AndroidButtonViewTests: XCTestCase {
             ("testAWideButtonWhosePaddingGoesStandsAsItsTwin", testAWideButtonWhosePaddingGoesStandsAsItsTwin),
             ("testALongPressOpensASplitButtonsMenuThoughItCanBeDragged", testALongPressOpensASplitButtonsMenuThoughItCanBeDragged),
             ("testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne", testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne),
+            ("testAButtonShowingItsWordsAloneDrawsNoPicture", testAButtonShowingItsWordsAloneDrawsNoPicture),
             ("testAnIconAloneFitsTheRoomInsideThePadding", testAnIconAloneFitsTheRoomInsideThePadding),
             ("testAnIconBesideWordsStandsWhereItsPositionSays", testAnIconBesideWordsStandsWhereItsPositionSays),
             ("testAWideButtonsIconStandsBesideItsWords", testAWideButtonsIconStandsBesideItsWords),
@@ -266,6 +267,25 @@ final class AndroidButtonViewTests: XCTestCase {
         }
     }
 
+    /// A button showing its words alone draws no picture: Android's button holds none beside its words, where one
+    /// showing both holds its picture there.
+    func testAButtonShowingItsWordsAloneDrawsNoPicture() {
+        onMainActor {
+            let host = AndroidRuntime.running {
+                VStack {
+                    Button("Add") {}.icon(.platform(.add)).shows(.textAndIcon)
+                    Button("Add") {}.icon(.platform(.add)).shows(.textOnly)
+                }
+            }
+            host.layOut()
+            let buttons = host.views(AndroidButtonView.self)
+
+            XCTAssertTrue(Self.besideWords(of: buttons[0]).contains(true), "its picture beside its words")
+            XCTAssertEqual(Self.besideWords(of: buttons[1]), [false, false, false, false], "its words alone")
+            XCTAssertEqual(buttons[1].text, "Add")
+        }
+    }
+
     @MainActor private static let performLongClick = Java.method(JavaAPI.view, "performLongClick", "()Z")
 
     /// A finger on a split button's arrow opens its menu rather than clicking it; anywhere else it clicks it.
@@ -299,7 +319,7 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 HStack {
                     Menu("Share") { Button("Mail") }.padding(horizontal: 16, vertical: 8)
-                    Menu("More", icon: .platform(.more)) { Button("Mail") }.showsText(false).padding(horizontal: 16, vertical: 8)
+                    Menu("More", icon: .platform(.more)) { Button("Mail") }.shows(.iconOnly).padding(horizontal: 16, vertical: 8)
                 }
                 .horizontalAlignment(.start)
             }
@@ -562,9 +582,9 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(15).textColor(Color(hex: 0xFF0000))
-                    Button("Add").icon(.platform(.add)).showsText(false).iconSize(15).textColor(Color(hex: 0xFF0000))
-                    Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0xFF0000))
+                    Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(15).textColor(Color(hex: 0xFF0000))
+                    Button("Add").icon(.platform(.add)).shows(.iconOnly).iconSize(15).textColor(Color(hex: 0xFF0000))
+                    Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                 }
                 .horizontalAlignment(.start)
                 .verticalAlignment(.start)
@@ -592,10 +612,10 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     if sized.wrappedValue {
-                        Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0xFF0000))
+                        Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                             .iconSize(15).id("changing")
                     } else {
-                        Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0xFF0000))
+                        Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                             .id("changing")
                     }
                 }

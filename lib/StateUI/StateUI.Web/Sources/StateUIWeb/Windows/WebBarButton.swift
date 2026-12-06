@@ -71,7 +71,7 @@ final class WebBarButton: WebDOMView {
         // Read as a menu's entry is (`MenuEntry`).
         let entry = MenuEntry.entry(of: item)
         picture.apply(picture: entry.icon, aspect: .fit)
-        picture.setShown(entry.icon != nil)
+        picture.setShown(entry.icon != nil && item.showsActionPicture)
         WebRelay.setText(words.node, entry.title)
         words.setShown(isLabel || item.showsActionWords)
         showBarLook { item.value($0) }

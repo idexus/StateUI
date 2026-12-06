@@ -92,9 +92,9 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// words alone.
     func setIcon(
         _ source: ImageSource?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
-        showsText: Bool
+        showsWords: Bool
     ) {
-        showsWords = showsText
+        self.showsWords = showsWords
         guard let source = HostPicture(source, dark: false) else {
             picture?.release()
             picture = nil

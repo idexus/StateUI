@@ -965,13 +965,13 @@ final class MountedTreeTests: XCTestCase {
         }
         var root = HostPatch(id: .named("root"), type: .stack)
         root.children = .arranged([
-            button("alone", [.text: .string("Delete"), .icon: .string("trash.png"), .showsText: .bool(false)]),
+            button("alone", [.text: .string("Delete"), .icon: .string("trash.png"), .shows: TextAndIconShown.iconOnly.memberValue]),
             button("named", [
-                .text: .string("Delete"), .icon: .string("trash.png"), .showsText: .bool(false),
+                .text: .string("Delete"), .icon: .string("trash.png"), .shows: TextAndIconShown.iconOnly.memberValue,
                 .accessibilityLabel: .string("Bin"),
             ]),
             button("beside", [.text: .string("Delete"), .icon: .string("trash.png")]),
-            button("bare", [.text: .string("Delete"), .showsText: .bool(false)]),
+            button("bare", [.text: .string("Delete"), .shows: TextAndIconShown.iconOnly.memberValue]),
         ])
         tree.apply(root, complete: true)
         func element(_ id: String) throws -> MountedElement { try XCTUnwrap(tree.root?.first(id: .named(id))) }
@@ -981,7 +981,7 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertNil(try element("beside").accessibilityDescription.label, "words in sight name it themselves")
         XCTAssertNil(try element("bare").accessibilityDescription.label, "with no picture its words show")
         XCTAssertTrue(try element("alone").changesAccessibility([.text]))
-        XCTAssertTrue(try element("beside").changesAccessibility([.showsText]))
+        XCTAssertTrue(try element("beside").changesAccessibility([.shows]))
         XCTAssertFalse(try element("beside").changesAccessibility([.text]), "words in sight change nothing of it")
     }
 

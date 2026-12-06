@@ -206,7 +206,7 @@ final class WinUIWindowController {
         let entry = MenuEntry.entry(of: item)
         return WinUIToolbarAction(
             title: entry.title, isEnabled: entry.isEnabled, identifier: entry.identifier,
-            icon: WinUIPictures.lines(entry.icon), isDestructive: entry.isDestructive,
+            icon: item.showsActionPicture ? WinUIPictures.lines(entry.icon) : [], isDestructive: entry.isDestructive,
             showsWords: item.showsActionWords, shortcut: entry.keyboardShortcut, mount: item.mount,
             perform: { [weak item] in item?.winUI.choose() },
             isOn: item.type == .toolbarToggle ? entry.isOn == true : nil, menu: menu(of: item),

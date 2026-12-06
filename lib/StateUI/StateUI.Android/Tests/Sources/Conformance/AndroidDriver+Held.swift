@@ -55,7 +55,8 @@ extension AndroidDriver {
         case (LanguageElementContract.language.token, let words as AndroidTextualView): return Self.textLocale(of: words)
         case (.isPresented, let popover as AndroidPopoverView): return popover.windowShows.memberValue
         case (ButtonContract.role.token, let button as AndroidButtonView): return button.role.map(\.memberValue) ?? MemberValue.nothing
-        case (.showsText, let button as AndroidButtonView): return (!button.text.isEmpty).memberValue
+        case (.shows, let button as AndroidButtonView):
+            return TextAndIconReading.said(text: !button.text.isEmpty, icon: button.showsPictureForTesting)
         case (ButtonContract.iconSize.token, let button as AndroidButtonView):
             // The picture standing alone, as its layer is laid out: its side, the larger, in the driver's points.
             return Java.frame { () -> MemberValue? in

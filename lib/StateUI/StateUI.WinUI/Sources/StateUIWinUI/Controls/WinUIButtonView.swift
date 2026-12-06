@@ -103,9 +103,9 @@ final class WinUIButtonView: WinUIView {
     /// where it stands, how far from the words (nil for WinUI's own gap), the square it stands in where a size is
     /// written, how it fills the button alone, and whether the caption stands beside it.
     func setIcon(
-        _ icon: [String], side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode, showsText: Bool
+        _ icon: [String], side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode, showsWords: Bool
     ) {
-        showsWords = showsText
+        self.showsWords = showsWords
         look.icon = icon
         look.side = side
         look.spacing = spacing

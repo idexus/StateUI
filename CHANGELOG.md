@@ -7,12 +7,17 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
+- **Which of a button's words and picture show is one choice, `shows`.** `.shows(.iconOnly)` replaces
+  `.showsText(false)` and `.shows(.textAndIcon)` `.showsText(true)`; `.shows(.textOnly)` shows the words alone, its
+  picture left out, and `.shows(.automatic)` is what saying nothing does - a button's words beside its picture, a
+  bar's item's picture alone. It takes a state, `.shows($shown)`, of a `TextAndIconShown`. Words out of sight still
+  name the button to assistive technology. [Images and media providers](docs/interface/controls-and-input.md#images-and-media-providers)
 - **What an element cannot be without stands in its initializer.** A `Button` is made of its words and its action,
   `Button("Save") { save() }`, where it was `Button("Save").onClicked { save() }`: an action that awaits names its
   gate there, `Button("Load", policy: .ignoreWhileRunning) { … }` or `Button("Save", gate: saving) { … }`, words from
   a state are `Button($title) { … }`, and a function is `Button("Save", action: save)`. A `Button` takes no
   `.onClicked` - a link keeps it, hearing that it was chosen - and `Button()` is gone, as is a button with nothing
-  to do: a picture alone is its words with `.showsText(false)`, which still name it to assistive technology, and a
+  to do: a picture alone is its words with `.shows(.iconOnly)`, which still name it to assistive technology, and a
   button that only opens a menu is a `Menu`. A button's `.menu { … }` stands beside its action, an arrow of its
   own, and a menu the user asks for away from its click - a held press, the other mouse button - is its
   `.contextMenu { … }`, beside a split's menu too and on a bar its held menu; `.menu(.longPress)`, `.menu(.split)`

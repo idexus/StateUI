@@ -32,17 +32,18 @@ extension UIKitRegistrations {
             }
             button.applies(
                 IconElementContract.icon, ButtonContract.iconSide, ButtonContract.iconSpacing, ButtonContract.iconSize,
-                ContentModeElementContract.contentMode, TextAndIconElementContract.showsText) { view, values in
+                ContentModeElementContract.contentMode, TextAndIconElementContract.shows) { view, values in
                 let aspect = values[ContentModeElementContract.contentMode] ?? .fit
                 let icon = HostPicture(values[IconElementContract.icon], dark: false).flatMap(UIKitRuntime.image).map {
                     image in PictureArithmetic.iconRoom(values[ButtonContract.iconSize]).map { Self.fitted(image, in: $0, aspect) }
                         ?? image
                 }
+                // A button's words are its face, always written.
+                let shown = TextAndIconArithmetic.shown(
+                    values[TextAndIconElementContract.shows], hasText: true, hasPicture: icon != nil, onABar: false)
                 view.setIcon(
-                    icon, side: values[ButtonContract.iconSide] ?? .start,
-                    spacing: values[ButtonContract.iconSpacing],
-                    showsText: TextAndIconArithmetic.showsText(
-                        values[TextAndIconElementContract.showsText], hasPicture: icon != nil, byDefault: true))
+                    shown.icon ? icon : nil, side: values[ButtonContract.iconSide] ?? .start,
+                    spacing: values[ButtonContract.iconSpacing], showsWords: shown.text)
             }
             // The box, and the role's look where the tree draws nothing of its own: the main action filled in the
             // tint, a destructive one's words in the system's red.

@@ -17,7 +17,7 @@ BottomViewSample.swift 3b11a18e63837402
 BoundPropertiesSample.swift 5f798e00d67602c1
 BrushSample.swift 4e29a0bfc1e47055
 BuilderSample.swift d8bb6c467b3688e9
-ButtonMenuSample.swift de01453f5bc1e7a2
+ButtonMenuSample.swift 02d8d71f2b01daf3
 ButtonRoleSample.swift 003ed8b6c5145c5e
 ButtonSample.swift e39b4e32e669a4a6
 CanvasSample.swift 834746e280fa8476
@@ -56,8 +56,8 @@ HandMovesStateSample.swift cef3d33c14fa8ada
 HandOnViewSample.swift 2095bcfc94c3fc4c
 HomeScreenSample.swift 245a074261da99dc
 HostTimeSample.swift 65664d961eebd1a3
-IconButtonSample.swift 9db4c58cad982e7d
-IconSample.swift 6ffd0b30f76fa7c0
+IconButtonSample.swift e370843006813f5b
+IconSample.swift 88efe577304c88e7
 IdentitySample.swift 592d1cb2fb2095b3
 ImageSample.swift 258dcb5670063f88
 InteropActsSample.swift be8376e3d0cf94b3
@@ -118,7 +118,7 @@ SearchFieldSample.swift c5041834cee967f1
 SearchSample.swift b26a75105a3bfbca
 SelectableTextSample.swift 3650704192751d7d
 SelectingItemsSample.swift b95112055548d207
-SemanticsSample.swift c3d1f29333db1d68
+SemanticsSample.swift 2e547b3a012a0a38
 ShapesSample.swift 14c007e33e00c722
 ShareSample.swift 7cc4566d4765e2f4
 SheetsSample.swift 5129513db187560c
@@ -132,7 +132,7 @@ StackLayoutSample.swift b3cad0d5078880df
 StateClassSample.swift 453b37109a38896d
 StateSample.swift 847c7333d241c5ea
 StepperSample.swift 4f0349bf609efb4c
-StudioDomainSample.swift 90530c35f85ee0e4
+StudioDomainSample.swift 1977e62a6379632e
 StyleSample.swift 848c77ea501a3c37
 SurfaceSample.swift 8539cc2620abebae
 SwipeSample.swift a47e2a0994f2b8f9
@@ -148,8 +148,8 @@ TickerSample.swift 6b61e3b9506bb056
 TimePickerSample.swift a00faec539857ad0
 ToggleSample.swift 99d41915b830ce84
 ToolbarLayersSample.swift eab6bddc50b2872e
-ToolbarSample.swift ef1788e2a0867bd0
-TooltipSample.swift cfcaf417b2a3d7f3
+ToolbarSample.swift 3a28a1e5b0c14980
+TooltipSample.swift 844339b29db1b01d
 TouchThroughSample.swift 3adbc78563d37bc9
 TransformSample.swift 42f89ce8b8c4c513
 TransitionSample.swift 80e53ca243ed4118

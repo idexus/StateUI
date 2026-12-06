@@ -3,14 +3,33 @@
 
 @_spi(Host) import StateUI
 
-/// Whether an element's words stand beside its picture (`TextAndIconElement`), alike on every host: always where it
-/// has no picture; else as it says, and unsaid as its kind shows them - a button's words do, a bar's item's do not.
-/// Words left out still name it to assistive technology.
+/// Which of an element's words and picture show (`TextAndIconElement`), alike on every host: as it says - unsaid, or
+/// `.automatic`, as its place shows them: a button among views both, a bar's item its picture alone - its words always
+/// where it has no picture, its picture always where it has no words. Words out of sight still name it to assistive
+/// technology.
 /// Design: docs/design/host/pages.md#words-beside-a-picture
 @_spi(Host) public enum TextAndIconArithmetic {
-    /// Whether the words show, `said` what the element says, `hasPicture` whether it shows a picture, and
-    /// `byDefault` what its kind shows unsaid.
-    public static func showsText(_ said: Bool?, hasPicture: Bool, byDefault: Bool) -> Bool {
-        !hasPicture || (said ?? byDefault)
+    /// Whether its words and its picture show: `said` what the element says, `hasText` whether it has words,
+    /// `hasPicture` whether it has a picture, `onABar` whether it stands on a bar.
+    public static func shown(
+        _ said: TextAndIconShown?, hasText: Bool, hasPicture: Bool, onABar: Bool
+    ) -> (text: Bool, icon: Bool) {
+        guard hasPicture else { return (true, false) }
+        guard hasText else { return (false, true) }
+        switch said ?? .automatic {
+        case .automatic: return (!onABar, true)
+        case .textAndIcon: return (true, true)
+        case .textOnly: return (true, false)
+        case .iconOnly: return (false, true)
+        }
+    }
+}
+
+extension MountedElement {
+    /// Which of this element's words and picture show where it stands: among views, or on a bar where `onABar`.
+    public func textAndIconShown(onABar: Bool) -> (text: Bool, icon: Bool) {
+        TextAndIconArithmetic.shown(
+            value(.shows).flatMap(TextAndIconShown.init(memberValue:)), hasText: !(string(.text) ?? "").isEmpty,
+            hasPicture: HostPicture(value(.icon)) != nil, onABar: onABar)
     }
 }

@@ -608,13 +608,13 @@ Image(ImageSource(bytes: downloaded))
 
 A button's picture is its `icon`, beside its words, placed by `iconSide` and
 set apart by `iconSpacing`. A button standing for its picture alone keeps its
-words and leaves them out of sight with `showsText(false)` - they still name it
+words and leaves them out of sight with `shows(.iconOnly)` - they still name it
 to a screen reader:
 
 ```swift
 Button("Delete") {}
     .icon("trash.png")
-    .showsText(false)
+    .shows(.iconOnly)
 
 Button("Surprise me") {}
     .icon("nav_surprise.png")
@@ -625,8 +625,11 @@ Button("Surprise me") {}
 `.start`, the default, is the side a line of text starts from, so the icon
 follows the layout direction. A button showing its picture alone is the same
 control as one with words beside it - the same outline, shape and pressed
-state - with `contentMode` for how its picture fills it. `showsText` takes a
-state too, `.showsText($wordsShown)`.
+state - with `contentMode` for how its picture fills it. `shows` says which
+of its words and picture show: `.automatic`, as unsaid - its words beside its
+picture among views, its picture alone on a bar - `.textAndIcon`, `.textOnly`
+or `.iconOnly`; it takes a state too, `.shows($shown)`. A button with no
+picture shows its words whatever it says.
 
 `iconSize` stands the icon in a square that many points across, alone or
 beside the words: a platform's glyph is drawn to fit it and a picture is
@@ -645,7 +648,7 @@ on every platform writes it:
 ```swift
 Button("Save") {}
     .icon(.platform(.download))
-    .showsText(false)
+    .shows(.iconOnly)
     .iconSize(14)
 ```
 

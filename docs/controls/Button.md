@@ -425,9 +425,9 @@ What a button that holds a menu has - a button's, a toolbar button's: how its me
 
 ## From [TextAndIconElement](tiers/TextAndIconElement.md)
 
-What an element showing words and a picture has - a button, a bar's item: whether its words stand beside its picture.
+What an element showing words and a picture has - a button, a bar's item: which of them show.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td><code>showsText</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>shows</code></td><td>property</td><td><code>TextAndIconShown</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>

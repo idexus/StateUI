@@ -328,15 +328,17 @@ and keeps the first that crowds nothing.
 ## Words beside a picture
 
 A button and a bar's item show words and may show a picture
-(`TextAndIconElement`); whether the words stand beside the picture is one
-rule on every host (`TextAndIconArithmetic.showsText`): always where there is no
-picture, else as the element says - unsaid, a button's words show and a bar's
-item's do not, as each platform's bar shows its items' pictures alone. Words
-left out still name the element to assistive technology, and a bar's item's
-stand in its tip. A host puts the words on again where
-`MountedElement.changesAccessibility` says, asking it of everything that
-changed: the words, the picture and `showsText` are its registration's to
-show, and asked of what is left over they never name the button.
+(`TextAndIconElement`); which of them show is one rule on every host
+(`TextAndIconArithmetic.shown`): the words always where there is no picture,
+the picture always where there are no words, else as the element says -
+unsaid or `.automatic`, a button both and a bar's item its picture alone, as
+each platform's bar shows its items' pictures alone; `.textAndIcon`,
+`.textOnly` or `.iconOnly` wherever it stands. Words left out still name the
+element to assistive technology, and a bar's item's stand in its tip. A host
+puts the words on again where `MountedElement.changesAccessibility` says,
+asking it of everything that changed: the words, the picture and `shows` are
+its registration's to show, and asked of what is left over they never name the
+button.
 
 ## A bar's capsules
 

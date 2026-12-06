@@ -103,9 +103,9 @@ final class UIKitButtonView: UIButton {
     }
 
     /// The icon, where it stands beside the words, the room between them, and whether the words stand beside it.
-    func setIcon(_ icon: UIImage?, side: IconSide, spacing: Double?, showsText: Bool) {
+    func setIcon(_ icon: UIImage?, side: IconSide, spacing: Double?, showsWords: Bool) {
         configuration?.image = icon
-        showsWords = showsText
+        self.showsWords = showsWords
         showWords()
         configuration?.imagePlacement = switch side {
         case .start: .leading

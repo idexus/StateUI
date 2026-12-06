@@ -392,13 +392,21 @@ final class PagesTests: XCTestCase {
             node("items", .toolbarGroup, children: [
                 node("words", .toolbarButton, [.text: .string("Words")]),
                 node("picture", .toolbarButton, [.text: .string("Picture"), .icon: .string("add")]),
-                node("both", .toolbarButton, [.text: .string("Both"), .icon: .string("add"), .showsText: .bool(true)]),
-                node("hidden", .toolbarButton, [.text: .string("Hidden"), .showsText: .bool(false)]),
+                node("both", .toolbarButton, [
+                    .text: .string("Both"), .icon: .string("add"), .shows: TextAndIconShown.textAndIcon.memberValue,
+                ]),
+                node("hidden", .toolbarButton, [
+                    .text: .string("Hidden"), .shows: TextAndIconShown.iconOnly.memberValue,
+                ]),
+                node("words alone", .toolbarButton, [
+                    .text: .string("Words"), .icon: .string("add"), .shows: TextAndIconShown.textOnly.memberValue,
+                ]),
             ]),
         ])) { _ in }
         let page = try XCTUnwrap(runtime.tree.root)
 
-        XCTAssertEqual(page.chromeActions.primary.map(\.showsActionWords), [true, false, true, true])
+        XCTAssertEqual(page.chromeActions.primary.map(\.showsActionWords), [true, false, true, true, true])
+        XCTAssertEqual(page.chromeActions.primary.map(\.showsActionPicture), [false, true, true, false, false])
     }
 
     /// Choosing a setting's entry turns it in one transaction of the user's: its state and its own handler's write

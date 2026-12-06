@@ -87,7 +87,7 @@ private struct SummaryPage: View {
             Text("Parcels: \(parcels.count)").gridRow(2)
         }
         .rows(.automatic, .fill, .automatic)
-        .toolbar { Button("Report").showsText(true) }
+        .toolbar { Button("Report").shows(.textAndIcon) }
         .pageTitle("Summary")
         .onAppearing(policy: .cancelPrevious) { await load() }
         .onChanged(range, policy: .cancelPrevious) { await load() }

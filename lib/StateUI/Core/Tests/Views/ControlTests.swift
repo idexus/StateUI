@@ -164,7 +164,7 @@ final class ControlTests: XCTestCase {
             ControlCase("IconButton", source: "Button.swift",
                 Button("List") {}
                     .icon("tab_list.png")
-                    .showsText(false)
+                    .shows(.iconOnly)
                     .contentMode(.fit)
                     .iconSize(14)),
 

@@ -36,7 +36,7 @@ private struct EveryPropertyPage: View {
                 Button("Save") {}
                     .accessibilityIdentifier("bar.save")
                     .icon(ImageSource("mark.png"))
-                    .showsText(true)
+                    .shows(.textAndIcon)
                     .role(.destructive)
                     .isEnabled(false)
                     .placement(.sidebar, at: .overflow, order: 2)
@@ -746,7 +746,7 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(item.properties, [
             "accessibilityIdentifier": .string("bar.save"), "icon": .string("mark.png"),
             "isEnabled": .bool(false), "ActionElement.role": ActionRole.destructive.memberValue,
-            "showsText": .bool(true), "text": .string("Save"),
+            "shows": TextAndIconShown.textAndIcon.memberValue, "text": .string("Save"),
         ])
         XCTAssertEqual(item.eventNames, ["clicked"])
 

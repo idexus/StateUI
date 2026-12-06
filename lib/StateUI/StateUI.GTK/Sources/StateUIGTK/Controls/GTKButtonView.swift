@@ -280,9 +280,9 @@ final class GTKButtonView: GTKView {
     /// says; none shows the caption alone.
     func setPicture(
         _ source: HostPicture?, side: IconSide, spacing: Double?, size: Double? = nil, aspect: ContentMode,
-        showsText: Bool = true
+        showsWords: Bool = true
     ) {
-        showsWords = showsText
+        self.showsWords = showsWords
         guard let source else {
             guard picture != nil else { return }
             picture = nil

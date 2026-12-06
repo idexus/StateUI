@@ -17,9 +17,9 @@ final class WebIconTests: XCTestCase {
     func testASizedIconsLiveAreaFillsItsSquare() throws {
         let host = WebRuntime.running {
             VStack {
-                Button("Info").icon(.platform(.info)).showsText(false).iconSize(48).textColor(Color(hex: 0xFF0000))
+                Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(48).textColor(Color(hex: 0xFF0000))
                     .horizontalAlignment(.start)
-                Button("Info").icon(.platform(.info)).showsText(false).textColor(Color(hex: 0xFF0000))
+                Button("Info").icon(.platform(.info)).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                     .horizontalAlignment(.start)
             }
             .horizontalAlignment(.start)

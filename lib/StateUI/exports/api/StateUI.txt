@@ -961,6 +961,11 @@ swift.conformance TextAlignmentElementContract: Swift.Sendable
 swift.conformance TextAndIconElementContract: StateUI.Tier
 swift.conformance TextAndIconElementContract: StateUI.WornContract
 swift.conformance TextAndIconElementContract: Swift.Sendable
+swift.conformance TextAndIconShown: Swift.CaseIterable
+swift.conformance TextAndIconShown: Swift.Equatable
+swift.conformance TextAndIconShown: Swift.Hashable
+swift.conformance TextAndIconShown: Swift.RawRepresentable
+swift.conformance TextAndIconShown: Swift.Sendable
 swift.conformance TextCase: Swift.Equatable
 swift.conformance TextCase: Swift.Hashable
 swift.conformance TextCase: Swift.RawRepresentable
@@ -1331,6 +1336,7 @@ swift.enum TabViewContract: enum TabViewContract
 swift.enum TextAlignment: enum TextAlignment
 swift.enum TextAlignmentElementContract: enum TextAlignmentElementContract
 swift.enum TextAndIconElementContract: enum TextAndIconElementContract
+swift.enum TextAndIconShown: enum TextAndIconShown
 swift.enum TextCase: enum TextCase
 swift.enum TextColorElementContract: enum TextColorElementContract
 swift.enum TextContract: enum TextContract
@@ -1694,6 +1700,10 @@ swift.enum.case SubmitLabel.send: case send
 swift.enum.case TextAlignment.center: case center
 swift.enum.case TextAlignment.end: case end
 swift.enum.case TextAlignment.start: case start
+swift.enum.case TextAndIconShown.automatic: case automatic
+swift.enum.case TextAndIconShown.iconOnly: case iconOnly
+swift.enum.case TextAndIconShown.textAndIcon: case textAndIcon
+swift.enum.case TextAndIconShown.textOnly: case textOnly
 swift.enum.case TextCase.lowercase: case lowercase
 swift.enum.case TextCase.none: case none
 swift.enum.case TextCase.uppercase: case uppercase
@@ -2569,6 +2579,7 @@ swift.method Button.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>)
 swift.method Button.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Button.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Button.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Button.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
 swift.method Button.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
 swift.method Button.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
@@ -2576,7 +2587,6 @@ swift.method Button.showsCloseButton(_:): @MainActor func showsCloseButton(_ val
 swift.method Button.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
 swift.method Button.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
 swift.method Button.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
-swift.method Button.showsText(_:): @MainActor func showsText(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Button.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Button.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
@@ -5957,6 +5967,7 @@ swift.method Menu.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -
 swift.method Menu.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
 swift.method Menu.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method Menu.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
+swift.method Menu.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method Menu.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
 swift.method Menu.showsBackButton(_:): @MainActor func showsBackButton(_ value: Bool) -> Self.Modified
 swift.method Menu.showsCloseButton(_:): @MainActor func showsCloseButton(_ state: Binding<Bool>) -> Self.Modified
@@ -5964,7 +5975,6 @@ swift.method Menu.showsCloseButton(_:): @MainActor func showsCloseButton(_ value
 swift.method Menu.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Menu
 swift.method Menu.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ state: Binding<Bool>) -> Self.Modified
 swift.method Menu.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ value: Bool) -> Self.Modified
-swift.method Menu.showsText(_:): @MainActor func showsText(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method Menu.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method Menu.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Menu.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
@@ -7132,8 +7142,8 @@ swift.method PlacedButton.scale(_:): @MainActor func scale(_ state: Binding<Doub
 swift.method PlacedButton.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedButton.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedButton.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method PlacedButton.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
-swift.method PlacedButton.showsText(_:): @MainActor func showsText(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedButton.style(_:): @MainActor func style(_ key: StyleKey<ToolbarButton>?) -> PlacedButton
 swift.method PlacedButton.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
@@ -7224,8 +7234,8 @@ swift.method PlacedMenu.scale(_:): @MainActor func scale(_ state: Binding<Double
 swift.method PlacedMenu.scaleX(_:): @MainActor func scaleX(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedMenu.scaleY(_:): @MainActor func scaleY(_ state: Binding<Double>) -> Self.Modified
 swift.method PlacedMenu.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method PlacedMenu.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> PlacedMenu
-swift.method PlacedMenu.showsText(_:): @MainActor func showsText(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method PlacedMenu.style(_:): @MainActor func style(_ key: StyleKey<ToolbarButton>?) -> PlacedMenu
 swift.method PlacedMenu.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
@@ -10723,9 +10733,9 @@ swift.method Styling.scale(_:): @MainActor func scale(_ value: Double) -> Self.M
 swift.method Styling.scaleX(_:): @MainActor func scaleX(_ value: Double) -> Self.Modified
 swift.method Styling.scaleY(_:): @MainActor func scaleY(_ value: Double) -> Self.Modified
 swift.method Styling.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method Styling.shows(_:): @MainActor func shows(_ value: TextAndIconShown) -> Self.Modified
 swift.method Styling.showsClearButton(_:): @MainActor func showsClearButton(_ value: Bool) -> Self.Modified
 swift.method Styling.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
-swift.method Styling.showsText(_:): @MainActor func showsText(_ value: Bool) -> Self.Modified
 swift.method Styling.showsTraffic(_:): @MainActor func showsTraffic(_ value: Bool) -> Self.Modified
 swift.method Styling.showsUserLocation(_:): @MainActor func showsUserLocation(_ value: Bool) -> Self.Modified
 swift.method Styling.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
@@ -11369,8 +11379,8 @@ swift.method Text.width(_:): @MainActor func width(_ state: Binding<Double>) -> 
 swift.method Text.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method TextAlignmentElement.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextAlignmentElement.horizontalTextAlignment(_:): @MainActor func horizontalTextAlignment(_ value: TextAlignment) -> Self.Modified
-swift.method TextAndIconElement.showsText(_:): @MainActor func showsText(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
-swift.method TextAndIconElement.showsText(_:): @MainActor func showsText(_ value: Bool) -> Self.Modified
+swift.method TextAndIconElement.shows(_:): @MainActor func shows(_ state: Binding<TextAndIconShown>) -> Self.Modified in extension where Self : VisualElement
+swift.method TextAndIconElement.shows(_:): @MainActor func shows(_ value: TextAndIconShown) -> Self.Modified
 swift.method TextColorElement.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextColorElement.textColor(_:): @MainActor func textColor(_ value: Color) -> Self.Modified
 swift.method TextDecorationsElement.textDecorations(_:): @MainActor func textDecorations(_ state: Binding<TextDecorations>) -> Self.Modified in extension where Self : VisualElement
@@ -12339,8 +12349,8 @@ swift.method ToolbarButton.padding(start:top:end:bottom:): @MainActor func paddi
 swift.method ToolbarButton.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarButton.Modified
 swift.method ToolbarButton.role(_:): @MainActor func role(_ role: ActionRole) -> Self.Modified
 swift.method ToolbarButton.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
+swift.method ToolbarButton.shows(_:): @MainActor func shows(_ value: TextAndIconShown) -> Self.Modified
 swift.method ToolbarButton.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
-swift.method ToolbarButton.showsText(_:): @MainActor func showsText(_ value: Bool) -> Self.Modified
 swift.method ToolbarButton.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method ToolbarButton.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
 swift.method ToolbarButton.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
@@ -12426,7 +12436,7 @@ swift.method ToolbarToggle.padding(horizontal:vertical:): @MainActor func paddin
 swift.method ToolbarToggle.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
 swift.method ToolbarToggle.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarToggle.Modified
 swift.method ToolbarToggle.shape(_:): @MainActor func shape(_ value: BoxShape) -> Self.Modified
-swift.method ToolbarToggle.showsText(_:): @MainActor func showsText(_ value: Bool) -> Self.Modified
+swift.method ToolbarToggle.shows(_:): @MainActor func shows(_ value: TextAndIconShown) -> Self.Modified
 swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method ToolbarToggle.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
 swift.method ToolbarToggle.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
@@ -14468,7 +14478,7 @@ swift.type.property TabViewContract.selectedTabChanged: static let selectedTabCh
 swift.type.property TextAlignmentElementContract.horizontalTextAlignment: static let horizontalTextAlignment: ElementProperty<TextAlignmentElementContract, TextAlignment>
 swift.type.property TextAlignmentElementContract.name: static let name: String
 swift.type.property TextAndIconElementContract.name: static let name: String
-swift.type.property TextAndIconElementContract.showsText: static let showsText: ElementProperty<TextAndIconElementContract, Bool>
+swift.type.property TextAndIconElementContract.shows: static let shows: ElementProperty<TextAndIconElementContract, TextAndIconShown>
 swift.type.property TextColorElementContract.name: static let name: String
 swift.type.property TextColorElementContract.textColor: static let textColor: ElementProperty<TextColorElementContract, Color>
 swift.type.property TextContract.isSelectable: static let isSelectable: ElementProperty<TextContract, Bool>

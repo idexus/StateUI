@@ -68,7 +68,7 @@ final class PlacedShapesTests: XCTestCase {
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
             ("isEnabled from a state", { $0.isEnabled(enabled.projectedValue) }, { $0.isEnabled(enabled.projectedValue) }),
             ("icon", { $0.icon(.platform(.delete)) }, { $0.icon(.platform(.delete)) }),
-            ("showsText", { $0.showsText(false) }, { $0.showsText(false) }),
+            ("shows", { $0.shows(.iconOnly) }, { $0.shows(.iconOnly) }),
             ("keyboardShortcut", { $0.keyboardShortcut("s") }, { $0.keyboardShortcut("s") }),
             ("accessibilityLabel", { $0.accessibilityLabel("Clear all") }, { $0.accessibilityLabel("Clear all") }),
             ("role", { $0.role(.destructive) }, { $0.role(.destructive) }),
@@ -84,7 +84,7 @@ final class PlacedShapesTests: XCTestCase {
         }
         let menus: [(String, (Menu) -> Menu, (PlacedMenu) -> PlacedMenu)] = [
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
-            ("showsText", { $0.showsText(false) }, { $0.showsText(false) }),
+            ("shows", { $0.shows(.iconOnly) }, { $0.shows(.iconOnly) }),
             ("showsMenuArrow", { $0.showsMenuArrow(false) }, { $0.showsMenuArrow(false) }),
             ("contextMenu", { $0.contextMenu { Button("By date") {} } }, { $0.contextMenu { Button("By date") {} } }),
             ("id", { $0.id("sort") }, { $0.id("sort") }),

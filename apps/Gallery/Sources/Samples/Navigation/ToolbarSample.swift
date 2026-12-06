@@ -137,7 +137,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     }
                     .id("add")
                     .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
-                    .showsText(addWords)
+                    .shows(addWords ? .textAndIcon : .automatic)
                 }
                 .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
                 .hidesWithSidebar(hidesWithSidebar)
@@ -321,7 +321,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .fontSize(12)
                 .textColor(Palette.subtle)
 
-            Text("Add shows its picture alone, its words in its tip; `.showsText(true)` "
+            Text("Add shows its picture alone, its words in its tip; `.shows(.textAndIcon)` "
                 + "puts them beside it where the platform's bar can.")
                 .fontSize(12)
                 .textColor(Palette.subtle)

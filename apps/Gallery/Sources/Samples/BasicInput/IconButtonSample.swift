@@ -9,10 +9,11 @@ struct IconButtonSample: SampleContent, ExampleContent {
     @State private var side = IconSide.start
     @State private var gap = 8.0
     @State private var wide = false
-    @State private var words = true
+    @State private var shown = TextAndIconShown.textAndIcon
     @State private var toolSize = 14.0
 
     static let sides: [IconSide] = [.start, .top, .end, .bottom]
+    static let showings: [TextAndIconShown] = [.textAndIcon, .textOnly, .iconOnly]
     // listing: end
 
     static let id = "iconButton"
@@ -29,7 +30,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
                 // Its words name it to a screen reader; the picture stands alone.
                 Button("Media") { taps += 1 }
                     .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                    .showsText(false)
+                    .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
                     .width(64)
@@ -43,7 +44,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
                 Button("Layout") { taps += 1 }
                     .icon(ImageSource(light: "nav_layout.png", dark: "nav_layout_dark.png"))
-                    .showsText(false)
+                    .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
                     .width(64)
@@ -63,7 +64,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
             // between them as the slider says - together, however wide.
             Button("Media") { taps += 1 }
                 .icon(ImageSource(light: "nav_media.png", dark: "nav_media_dark.png"))
-                .showsText($words)
+                .shows($shown)
                 .iconSide(side)
                 .iconSpacing(gap)
                 .horizontalAlignment(wide ? .fill : .center)
@@ -76,14 +77,17 @@ struct IconButtonSample: SampleContent, ExampleContent {
                 .minimum(0)
                 .maximum(24)
 
+            Picker(Self.showings, selection: $shown) { "\($0)".titled }
+                .placeholder("Shows")
+                .horizontalAlignment(.center)
+
             SwitchRow("Full width", $wide)
-            SwitchRow("Its words", $words)
 
             // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
             HStack {
-                Button("Save") { taps += 1 }.icon(.platform(.download)).showsText(false).iconSize(toolSize)
-                Button("Add") { taps += 1 }.icon(.platform(.add)).showsText(false).iconSize(toolSize)
-                Button("Info") { taps += 1 }.icon(.platform(.info)).showsText(false).iconSize(toolSize)
+                Button("Save") { taps += 1 }.icon(.platform(.download)).shows(.iconOnly).iconSize(toolSize)
+                Button("Add") { taps += 1 }.icon(.platform(.add)).shows(.iconOnly).iconSize(toolSize)
+                Button("Info") { taps += 1 }.icon(.platform(.info)).shows(.iconOnly).iconSize(toolSize)
             }
             .spacing(8)
             .horizontalAlignment(.center)
@@ -98,7 +102,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("A button standing for its picture keeps its words: `.showsText(false)` leaves "
+            Text("A button standing for its picture keeps its words: `.shows(.iconOnly)` leaves "
                 + "them out of sight, and they still name it to a screen reader. Its picture can "
                 + "be drawn once per theme, like any other, which is what these two are.")
                 .fontSize(12)

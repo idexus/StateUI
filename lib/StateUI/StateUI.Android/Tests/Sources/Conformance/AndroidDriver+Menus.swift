@@ -92,7 +92,7 @@ extension AndroidDriver {
 
     /// What a menu's entry or a bar's action holds, as Android's item holds it.
     func itemHolds(_ property: PropertyKey, _ element: MountedElement) throws -> MemberValue? {
-        if property == .showsText {
+        if property == .shows {
             var root = element
             while let parent = root.parent { root = parent }
             guard let bar = Self.bars(in: root).first(where: { $0.items.contains { $0 === element } }),
@@ -104,7 +104,8 @@ extension AndroidDriver {
                     "read an action's words beside its picture",
                     because: "Android shows them on a screen 480 points wide or more, and this one is narrower")
             }
-            return entry.words.memberValue
+            let pictured = try itemHolds(.icon, element).map { $0 != MemberValue.nothing } ?? false
+            return TextAndIconReading.said(text: entry.words, icon: pictured)
         }
         let (menu, id) = try nativeItem(element)
         let held = Java.frame {

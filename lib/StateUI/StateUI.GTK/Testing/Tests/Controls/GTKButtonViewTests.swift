@@ -265,7 +265,7 @@ final class GTKButtonViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Media").icon(ImageSource("test_dot.png")).showsText(false)
+                    Button("Media").icon(ImageSource("test_dot.png")).shows(.iconOnly)
                     Button("Layout").icon(ImageSource("test_dot.png"))
                 }
             }
@@ -300,7 +300,7 @@ final class GTKButtonViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Info").icon(.platform(.info)).showsText(false).iconSize(14).textColor(Color(hex: 0xFF0000))
+                    Button("Info").icon(.platform(.info)).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
                         .horizontalAlignment(.start)
                     Image(.platform(.info)).width(14).height(14).horizontalAlignment(.start)
                 }

@@ -329,7 +329,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a button with no words",
             closed: #"_ = Button().icon(.platform(.add))"#,
-            open: #"_ = Button("Add") {}.icon(.platform(.add)).showsText(false)"#),
+            open: #"_ = Button("Add") {}.icon(.platform(.add)).shows(.iconOnly)"#),
         Road(
             name: "a menu given a menu of its own",
             closed: #"_ = Menu("Sort") { Button("By name") {} }.menu { Button("By date") {} }"#,

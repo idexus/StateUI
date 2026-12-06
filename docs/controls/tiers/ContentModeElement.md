@@ -9,7 +9,7 @@ How what an element draws fills the room it was given: a picture, a shape.
 
 Button("Delete") { deleted = true }
     .icon("trash.png")
-    .showsText(false)
+    .shows(.iconOnly)
     .contentMode(.fit)
 ```
 

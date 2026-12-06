@@ -1219,6 +1219,10 @@ swift.conformance TextAlignmentElement: StateUI.VisualElementProperties
 swift.conformance TextAlignmentElementContract: StateUI.Contract
 swift.conformance TextAndIconElement: StateUI.PropertyContainer
 swift.conformance TextAndIconElementContract: StateUI.Contract
+swift.conformance TextAndIconShown: StateUI.CarriedValue
+swift.conformance TextAndIconShown: StateUI.HostRepresentable
+swift.conformance TextAndIconShown: StateUI.LaneValue
+swift.conformance TextAndIconShown: StateUI.StateChoice
 swift.conformance TextCase: StateUI.CarriedValue
 swift.conformance TextCase: StateUI.HostRepresentable
 swift.conformance TextCase: StateUI.LaneValue
@@ -1728,6 +1732,9 @@ swift.init SubmitLabel.init(rawValue:): init?(rawValue: Int32)
 swift.init TextAlignment.init(carried:): init?(carried: CarriedForm)
 swift.init TextAlignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TextAlignment.init(rawValue:): init?(rawValue: Int32)
+swift.init TextAndIconShown.init(carried:): init?(carried: CarriedForm)
+swift.init TextAndIconShown.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init TextAndIconShown.init(rawValue:): init?(rawValue: Int32)
 swift.init TextCase.init(carried:): init?(carried: CarriedForm)
 swift.init TextCase.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init TextCase.init(rawValue:): init?(rawValue: Int32)
@@ -2642,6 +2649,8 @@ swift.property Text.node: @MainActor var node: Node
 swift.property Text.nodes: @MainActor var nodes: [Node] { get }
 swift.property TextAlignment.carried: var carried: CarriedForm { get }
 swift.property TextAlignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property TextAndIconShown.carried: var carried: CarriedForm { get }
+swift.property TextAndIconShown.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TextCase.carried: var carried: CarriedForm { get }
 swift.property TextCase.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property TextDecorations.carried: var carried: CarriedForm { get }
@@ -2957,6 +2966,8 @@ swift.type.method SubmitLabel.list(from:): static func list(from value: MemberVa
 swift.type.method SubmitLabel.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method TextAlignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method TextAndIconShown.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method TextAndIconShown.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextCase.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method TextCase.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method TextDecorations.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3529,6 +3540,9 @@ swift.type.property TextAlignmentElementContract.tiers: static let tiers: [any T
 swift.type.property TextAlignmentElementContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property TextAndIconElementContract.members: static let members: [any ContractMember]
 swift.type.property TextAndIconElementContract.tiers: static var tiers: [any Tier.Type] { get }
+swift.type.property TextAndIconShown.laneKind: static var laneKind: LaneKind { get }
+swift.type.property TextAndIconShown.lanes: static var lanes: Int { get }
+swift.type.property TextAndIconShown.moving: static var moving: MotionValues { get }
 swift.type.property TextCase.laneKind: static var laneKind: LaneKind { get }
 swift.type.property TextCase.lanes: static var lanes: Int { get }
 swift.type.property TextCase.moving: static var moving: MotionValues { get }

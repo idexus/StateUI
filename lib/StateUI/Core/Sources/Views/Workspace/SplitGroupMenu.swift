@@ -42,7 +42,7 @@ struct SplitGroupMenu: View {
             if let tabTargets { Menu(words.moveTabTo) { tabTargets } }
             if let panelTargets { Menu(words.movePanelTo) { panelTargets } }
         }
-        .showsText(false)
+        .shows(.iconOnly)
         .style(.panelMenu)
         .showsMenuArrow(false)
     }

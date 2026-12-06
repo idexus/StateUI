@@ -11,7 +11,7 @@ Text("\(count) items")
     .toolbar {
         Button("Add") { count += 1 }
             .icon("add.png")
-            .showsText(true)
+            .shows(.textAndIcon)
         Button("Clear") { count = 0 }
             .placement(at: .overflow)
             .role(.destructive)
@@ -235,10 +235,10 @@ What a button that holds a menu has - a button's, a toolbar button's: how its me
 
 ## From [TextAndIconElement](tiers/TextAndIconElement.md)
 
-What an element showing words and a picture has - a button, a bar's item: whether its words stand beside its picture.
+What an element showing words and a picture has - a button, a bar's item: which of them show.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>showsText</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">–</td><td align="center">–</td><td align="center">·</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>shows</code></td><td>property</td><td><code>TextAndIconShown</code></td><td>adaptive</td><td align="center">–</td><td align="center">–</td><td align="center">·</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: A Mac shows a toolbar's words as its user sets the whole toolbar, not item by item.<br>UIKit: A UIKit bar button shows its picture or its words, never both.<br>Android Views: cannot read an action's words beside its picture - Android shows them on a screen 480 points wide or more, and this one is narrower</td></tr></tbody>
 </table>
