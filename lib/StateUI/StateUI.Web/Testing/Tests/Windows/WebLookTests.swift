@@ -75,6 +75,63 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(clicked(arrowX, middle), "nothing", "nor its arrow")
     }
 
+    /// A SPLIT WEARS WHAT A PLAIN BUTTON WEARS: the padding the application writes stands around its words as around a
+    /// plain button's - their offset, its height - and every point just inside its edges is one of its parts, no ring
+    /// of padding between; the main action's role colors it whole, as a plain button; its keys are its button's.
+    func testASplitWearsWhatAPlainButtonWears() throws {
+        let heard = Received<String>()
+        let host = WebRuntime.running {
+            VStack {
+                Button("Save") { heard.values.append("save") }.menu { Button("As PDF") {} }
+                    .padding(horizontal: 20, vertical: 12).horizontalAlignment(.start)
+                Button("Save") {}.padding(horizontal: 20, vertical: 12).horizontalAlignment(.start)
+                Button("Send") {}.menu { Button("Later") {} }.role(.primary).keyboardShortcut(.f10)
+                Button("Send") {}.role(.primary).keyboardShortcut(.f10)
+            }
+        }
+        for _ in 0..<5 { host.step() }
+        let buttons = host.views(WebButtonView.self)
+        let box = { (view: WebDOMView, selector: String?) throws -> [Double] in
+            let target = selector.map { "e.querySelector('\($0)')" } ?? "e"
+            return try WebBrowser.evaluate(
+                "((b) => [b.left, b.top, b.right, b.bottom].join(' '))(\(target).getBoundingClientRect())", on: view.node
+            )?.split(separator: " ").compactMap { Double($0) } ?? []
+        }
+        let (split, plain) = (try box(buttons[0], nil), try box(buttons[1], nil))
+        let (splitWords, plainWords) = (try box(buttons[0], "span"), try box(buttons[1], "span"))
+        XCTAssertEqual(splitWords[0] - split[0], plainWords[0] - plain[0], accuracy: 1, "the words where its padding starts them")
+        XCTAssertEqual(splitWords[1] - split[1], plainWords[1] - plain[1], accuracy: 1, "and from its top")
+        XCTAssertEqual(split[3] - split[1], plain[3] - plain[1], accuracy: 1, "as tall")
+        // What a click at a point did: the action heard, the menu open - taken down again - or nothing.
+        let clicked = { (x: Double, y: Double) -> String in
+            let before = heard.values.count
+            for type in ["mousePressed", "mouseReleased"] {
+                WebBrowser.ask([("mouse", .words(type)), ("x", .number(x)), ("y", .number(y))])
+            }
+            for _ in 0..<3 { host.step() }
+            let opened = (try? WebBrowser.truth("!!document.querySelector('.stateui-menu:popover-open')", on: 0)) ?? false
+            if opened {
+                WebBrowser.ask([("key", .words("Escape"))])
+                for _ in 0..<3 { host.step() }
+            }
+            return heard.values.count > before ? "action" : opened ? "menu" : "nothing"
+        }
+        let middle = (split[1] + split[3]) / 2
+        for (x, y) in [(split[0] + 2, middle), (split[2] - 2, middle), (splitWords[0], split[1] + 2), (splitWords[0], split[3] - 2)] {
+            XCTAssertNotEqual(clicked(x, y), "nothing", "a click just inside an edge at \(x), \(y)")
+        }
+
+        let look = { (view: WebDOMView, property: String) in
+            try WebBrowser.evaluate("getComputedStyle(e).\(property)", on: view.node) ?? ""
+        }
+        XCTAssertEqual(try look(buttons[2], "backgroundColor"), try look(buttons[3], "backgroundColor"), "the main action's fill")
+        XCTAssertEqual(try look(buttons[2].named, "color"), try look(buttons[3].named, "color"), "its words' color")
+        let keys = "e.getAttribute('aria-keyshortcuts')"
+        XCTAssertEqual(try WebBrowser.evaluate(keys, on: buttons[2].named.node), try WebBrowser.evaluate(keys, on: buttons[3].node),
+                       "its keys, its button's")
+        XCTAssertNotNil(try WebBrowser.evaluate(keys, on: buttons[3].node))
+    }
+
     func testAControlOnASheetWearsTheStylesheet() throws {
         let host = WebRuntime.running {
             Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {

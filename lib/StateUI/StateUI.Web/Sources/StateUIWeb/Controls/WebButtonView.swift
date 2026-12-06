@@ -55,6 +55,16 @@ final class WebButtonView: WebDOMView, WebWordsView {
         }
     }
 
+    /// The padding the application writes: around a split's words and arrow as around a plain button's - its start
+    /// before the words, its end after the arrow, its top and bottom on both parts, every point of the box a part's;
+    /// the gap from the words to the arrow's line stays its own.
+    override func setPadding(_ padding: Insets?) {
+        guard let inner, let arrow else { return super.setPadding(padding) }
+        let sides = Dictionary(uniqueKeysWithValues: WebCSS.sides(padding).map { ($0.side, $0.length) })
+        for side in ["inline-start", "block-start", "block-end"] { inner.style("padding-\(side)", sides[side] ?? nil) }
+        for side in ["inline-end", "block-start", "block-end"] { arrow.style("padding-\(side)", sides[side] ?? nil) }
+    }
+
     /// Whether the button submits its page's form - the main action's - rather than standing alone.
     func setSubmits(_ submits: Bool) {
         control.attribute("type", submits ? "submit" : "button")
