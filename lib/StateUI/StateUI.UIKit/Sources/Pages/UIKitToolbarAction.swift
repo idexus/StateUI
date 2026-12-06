@@ -29,6 +29,10 @@ struct UIKitToolbarAction {
     /// The menu its button opens; nil for an action holding none.
     var menu: UIKitToolbarMenu? = nil
 
+    /// Whether its picture stands on the bar (`MountedElement.showsActionPicture`); behind the overflow, an entry of
+    /// its menu, it shows its picture as every entry there.
+    var showsPicture = true
+
     /// How tall a picture stands on a bar - the size a glass circle holds its symbol at, room around it - and on a
     /// bar made low by a phone on its side.
     static let glyphHeight = 20.0
@@ -52,13 +56,15 @@ struct UIKitToolbarAction {
         var opening: ResolvedButtonMenuOpening = .none
         var menu: [MenuEntry.Said] = []
         var inOverflow: [MenuEntry.Said]?
+        var showsPicture = true
     }
 
     var said: Said {
         Said(
             title: title, icon: icon, isEnabled: isEnabled, isDestructive: isDestructive, identifier: identifier,
             mount: element?.element.mount, isOn: isOn, isLabel: isLabel, opening: menu?.opening ?? .none,
-            menu: menu?.entries.map(\.said) ?? [], inOverflow: menu?.inOverflow?.map(\.said))
+            menu: menu?.entries.map(\.said) ?? [], inOverflow: menu?.inOverflow?.map(\.said),
+            showsPicture: showsPicture)
     }
 
     /// A button of the bar, in `tint` - a painted bar's words, nil for the bar's own - or red where it destroys
@@ -72,12 +78,13 @@ struct UIKitToolbarAction {
             // Design: docs/design/platforms/uikit/pages.md#the-bar
             let opened = UIKitMenus.menu(menu.entries, identifier: element?.menuIdentifier)
             item = menu.opening == .click
-                ? UIBarButtonItem(title: title, image: image, primaryAction: nil, menu: opened)
-                : UIBarButtonItem(primaryAction: menuAction, menu: opened)
+                ? UIBarButtonItem(title: title, image: showsPicture ? image : nil, primaryAction: nil, menu: opened)
+                : UIBarButtonItem(primaryAction: barAction, menu: opened)
         } else {
-            item = UIBarButtonItem(primaryAction: menuAction)
+            item = UIBarButtonItem(primaryAction: barAction)
         }
-        item.landscapeImagePhone = icon.flatMap { UIKitRuntime.glyph($0, height: Self.lowGlyphHeight) }
+        item.landscapeImagePhone = showsPicture
+            ? icon.flatMap { UIKitRuntime.glyph($0, height: Self.lowGlyphHeight) } : nil
         item.isEnabled = isEnabled
         item.accessibilityIdentifier = identifier
         item.tintColor = self.tint(tint)
@@ -117,7 +124,13 @@ struct UIKitToolbarAction {
 
     /// An entry of a menu. Its handler takes `perform` alone: the element keeps the action, which would keep the element
     /// and its menu's entries taking the whole action.
-    var menuAction: UIAction {
+    var menuAction: UIAction { action(image: image) }
+
+    /// The action its button on the bar takes: its picture there only where it shows one.
+    private var barAction: UIAction { action(image: showsPicture ? image : nil) }
+
+    /// The action of its words and `image`, as a menu's entry or the bar's button takes it.
+    private func action(image: UIImage?) -> UIAction {
         let action = UIAction(title: title, image: image, identifier: element?.actionIdentifier) { [perform] _ in
             perform()
         }

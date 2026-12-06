@@ -129,9 +129,10 @@ final class AppKitBottomToolbar: NSView {
     /// `button` dressed as `action`'s: its words or its picture, its click choosing it, its state where it is a
     /// setting; an accessory bar control, small, bare at rest.
     private func dressed<Button: NSButton>(_ button: Button, as action: AppKitToolbarAction) -> Button {
-        (button.title, button.target, button.action) = (action.image == nil ? action.title : "", self, #selector(choose(_:)))
-        button.image = action.image
-        button.imagePosition = action.image == nil ? .noImage : .imageOnly
+        let image = action.barImage
+        (button.title, button.target, button.action) = (image == nil ? action.title : "", self, #selector(choose(_:)))
+        button.image = image
+        button.imagePosition = image == nil ? .noImage : .imageOnly
         button.bezelStyle = .accessoryBarAction
         button.controlSize = .small
         button.showsBorderOnlyWhileMouseInside = true

@@ -99,7 +99,9 @@ extension AndroidDriver {
                   let place = (element.native as? AndroidElement)?.menuPlace,
                   let entry = Self.laidOut(bar).first(where: { $0.id == Int32(place + 1) })
             else { throw DriverCannot(reading: property, of: element) }
-            if !entry.words, element.value(.icon) != nil, Self.screenWidth() < 480 {
+            // Words beside a picture, asked on a narrow screen, which Android leaves out.
+            if !entry.words, element.value(.shows).flatMap(TextAndIconShown.init(memberValue:)) == .textAndIcon,
+               element.value(.icon) != nil, Self.screenWidth() < 480 {
                 throw DriverCannot(
                     "read an action's words beside its picture",
                     because: "Android shows them on a screen 480 points wide or more, and this one is narrower")

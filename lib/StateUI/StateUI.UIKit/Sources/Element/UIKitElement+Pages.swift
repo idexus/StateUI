@@ -86,7 +86,7 @@ extension UIKitElement {
             title: entry.title, icon: entry.icon, isEnabled: entry.isEnabled, isDestructive: entry.isDestructive,
             identifier: entry.identifier, perform: { [weak item] in item?.uiKit.choose() }, element: item.uiKit,
             isOn: item.type == .toolbarToggle ? entry.isOn == true : nil, isLabel: item.type == .toolbarLabel,
-            menu: menu(of: item))
+            menu: menu(of: item), showsPicture: item.showsActionPicture)
     }
 
     /// The menu a bar's button opens, read as a button's is (`ButtonMenu`); nil for one holding none.

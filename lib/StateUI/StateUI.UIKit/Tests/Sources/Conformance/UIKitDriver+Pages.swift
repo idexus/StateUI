@@ -68,6 +68,16 @@ extension UIKitDriver {
             case ActionElementContract.role.token: return (action.attributes.contains(.destructive) ? ActionRole.destructive : .normal).memberValue
             case .isOn: return (action.state == .on).memberValue
             case .accessibilityIdentifier: return action.accessibilityIdentifier.map { .string($0) }
+            case .shows where [.toolbarButton, .toolbarToggle].contains(element.type):
+                // Words beside its picture: a UIKit bar button shows one or the other.
+                if element.value(.shows).flatMap(TextAndIconShown.init(memberValue:)) == .textAndIcon {
+                    throw DriverCannot(
+                        "show an item's words beside its picture",
+                        because: "a UIKit bar button shows its picture or its words, never both")
+                }
+                guard let button = barButton(answering: action) else { break }
+                return TextAndIconReading.said(
+                    text: button.image == nil && !(button.title ?? "").isEmpty, icon: button.image != nil)
             default: break
             }
         }
@@ -291,7 +301,10 @@ extension UIKitDriver {
     private func barButton(answering action: UIAction) -> UIBarButtonItem? {
         guard let window = runtime?.roster.windows.first?.1.window else { return nil }
         func search(_ controller: UIViewController) -> UIBarButtonItem? {
-            if let item = Self.barItems(of: controller).first(where: { $0.primaryAction === action }) { return item }
+            // By the action's identifier: the bar's button may take an action of its own - its words alone, no picture.
+            if let item = Self.barItems(of: controller).first(where: { $0.primaryAction?.identifier == action.identifier }) {
+                return item
+            }
             return controller.children.lazy.compactMap(search).first
         }
         return window.rootViewController.flatMap(search)

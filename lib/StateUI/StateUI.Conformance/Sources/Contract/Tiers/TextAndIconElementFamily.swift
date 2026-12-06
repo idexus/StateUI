@@ -31,36 +31,38 @@
     /// Its words stand beside its picture, then the picture stands alone.
     @MainActor
     static func besidePicture(_ element: String) -> ConformanceCase {
-        turning(element, "itsWordsStandBesideItsPictureAsItSays", from: .textAndIcon, to: .iconOnly, "the picture alone")
+        turning(element, "itsWordsStandBesideItsPictureAsItSays", from: (.textAndIcon, "words beside it"),
+                to: (.iconOnly, "the picture alone"))
     }
 
-    /// Its words stand beside its picture, then the words stand alone.
+    /// Its picture stands alone, then its words stand alone - neither beside the other.
     @MainActor
     static func wordsAlone(_ element: String) -> ConformanceCase {
-        turning(element, "itsWordsStandAloneAsItSays", from: .textAndIcon, to: .textOnly, "the words alone")
+        turning(element, "itsWordsStandAloneAsItSays", from: (.iconOnly, "the picture alone"),
+                to: (.textOnly, "the words alone"))
     }
 
     /// `element` shows `first`, then - a button beside it pressed - `then`, as the host shows them.
     @MainActor
     static func turning(
-        _ element: String, _ name: String, from first: TextAndIconShown, to then: TextAndIconShown, _ said: String
+        _ element: String, _ name: String, from first: (TextAndIconShown, String), to then: (TextAndIconShown, String)
     ) -> ConformanceCase {
         ConformanceCase("\(element).\(name)", proves: [
             VerdictSubject(TextAndIconElementContract.shows, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-            let shown = State(wrappedValue: first)
+            let shown = State(wrappedValue: first.0)
             s.start {
                 standing(
                     element, shows: shown.wrappedValue,
-                    beside: [Button("Change") { shown.wrappedValue = then }.id("change")])
+                    beside: [Button("Change") { shown.wrappedValue = then.0 }.id("change")])
             }
             let held = { try s.held(TextAndIconElementContract.shows, on: s.element("save")) }
-            try s.settle { try held() == first }
-            s.expect(try held(), first, "words beside it")
+            try s.settle { try held() == first.0 }
+            s.expect(try held(), first.0, first.1)
 
             try s.perform(.activate, on: s.element("change"))
-            try s.settle { try held() == then }
-            s.expect(try held(), then, said)
+            try s.settle { try held() == then.0 }
+            s.expect(try held(), then.0, then.1)
         }
     }
 

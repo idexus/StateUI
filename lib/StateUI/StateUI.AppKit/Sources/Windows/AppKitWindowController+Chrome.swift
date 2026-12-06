@@ -99,7 +99,8 @@ extension AppKitWindowController {
             isOn: isOn,
             standsOut: isOn == true && item.value(.onIcon) == nil,
             menu: menu(of: item),
-            isLabel: item.type == .toolbarLabel)
+            isLabel: item.type == .toolbarLabel,
+            showsPicture: item.showsActionPicture)
     }
 
     /// The menu a toolbar's button opens, read as a button's is (`ButtonMenu`); nil for one holding none.

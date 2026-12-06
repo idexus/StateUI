@@ -77,7 +77,10 @@ what it holds as it comes, and a layout again at every render; a control -
 a search field - keeps the width the bar gives it, since a fit to its words
 at every render would cut it as the user types and the bar would widen it
 again. An action that destroys something is marked destructive in the menu
-and tinted red on the bar. A setting is UIKit's two-state bar button
+and tinted red on the bar. A bar button shows its picture or its words, never
+both: one showing its words alone (`showsActionPicture`) takes an action of no
+image on the bar, its title, and keeps its picture as an entry of the
+overflow's menu. A setting is UIKit's two-state bar button
 (`changesSelectionAsPrimaryAction`), selected while on, and checked
 (`UIAction.state`) behind the overflow. A clear bar is UIKit's transparent bar: nothing
 under it and no line - an opaque bar of a clear color would draw its line

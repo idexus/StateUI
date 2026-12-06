@@ -1,4 +1,4 @@
-# revision 3.1
+# revision 4.1
 Button.shows: ✅
-ToolbarButton.shows: – A UIKit bar button shows its picture or its words, never both.
-ToolbarToggle.shows: – A UIKit bar button shows its picture or its words, never both.
+ToolbarButton.shows: ☑️ A UIKit bar button shows its picture or its words, never both.
+ToolbarToggle.shows: ☑️ A UIKit bar button shows its picture or its words, never both.

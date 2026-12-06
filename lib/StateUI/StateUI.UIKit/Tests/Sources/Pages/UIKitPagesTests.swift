@@ -295,6 +295,33 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertTrue(bar.leftItemsSupplementBackButton, "the leading group beside the way back")
     }
 
+    /// An item showing its words alone stands on the bar as a button of words, no picture; behind the overflow, an
+    /// entry of its menu, it keeps its picture as every entry there.
+    func testAnItemShowingItsWordsAloneStandsWithoutItsPicture() throws {
+        let host = UIKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root")
+                    .toolbar {
+                        Button("Save") {}.icon(.platform(.download)).shows(.textOnly).accessibilityIdentifier("save")
+                        Button("Share") {}.icon(.platform(.add)).shows(.textOnly).placement(at: .overflow)
+                    }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let item = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement)?.controller?.navigationItem }
+        host.settle { item().map { !$0.trailingItemGroups.isEmpty } ?? false }
+        let items = try XCTUnwrap(item()).trailingItemGroups.flatMap(\.barButtonItems)
+        let save = try XCTUnwrap(items.first { $0.accessibilityIdentifier == "save" })
+        func actions(_ menu: UIMenu) -> [UIAction] {
+            menu.children.flatMap { ($0 as? UIMenu).map(actions) ?? [$0 as? UIAction].compactMap { $0 } }
+        }
+        let entries = items.compactMap(\.menu).flatMap(actions)
+
+        XCTAssertNil(save.image, "on the bar, no picture")
+        XCTAssertEqual(save.title, "Save", "its words")
+        XCTAssertNotNil(entries.first { $0.title == "Share" }?.image, "behind the overflow, its picture")
+    }
+
     /// The overflow's button, a picture on the bar, is named More: UIKit's own menu of the items a narrow bar has no
     /// room for, and VoiceOver, say its title.
     @MainActor

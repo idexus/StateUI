@@ -670,8 +670,9 @@ beside the picture where the platform's bar shows both - WinUI and GTK for each
 item, Android where the bar has room. A Mac leaves that choice to the user,
 through the toolbar's own display mode, and an iPhone's bar shows a picture or
 words, so there the item keeps its picture alone. `shows(.textOnly)` asks for
-its words alone, its picture left out - WinUI, GTK, Android and the Web. An
-item with no picture always shows its words.
+its words alone, its picture left out, on every platform; behind the overflow
+the item is an entry of its menu and shows its picture as every entry there.
+An item with no picture always shows its words.
 
 ```swift
 func add() {}

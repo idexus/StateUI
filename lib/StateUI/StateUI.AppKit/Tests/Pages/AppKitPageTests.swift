@@ -1173,6 +1173,28 @@ final class AppKitPageTests: XCTestCase {
         }
     }
 
+    /// An item showing its words alone stands on the window's bar with no picture, its words in its button; behind
+    /// the overflow, an entry of its menu, it keeps its picture as every entry there.
+    @MainActor
+    func testAnItemShowingItsWordsAloneStandsWithoutItsPicture() throws {
+        let host = AppKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Files").toolbar {
+                    Button("Save") {}.icon(.platform(.download)).shows(.textOnly)
+                    Button("Share") {}.icon(.platform(.add)).shows(.textOnly).placement(at: .overflow)
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        let toolbar = try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting
+        let save = try XCTUnwrap(toolbar.itemForTesting(titled: "Save"))
+        let more = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.overflow) as? NSMenuToolbarItem)
+
+        XCTAssertNil(save.image, "on the bar, no picture")
+        XCTAssertEqual(save.title, "Save", "its words in its button")
+        XCTAssertNotNil(more.menu.items.first { $0.title == "Share" }?.image, "behind the overflow, its picture")
+    }
+
     /// A held menu on the bar at the page's foot is held as on the window's: no arrow and no split, its click its own,
     /// and assistive technology asking for its menu opens it - bare at rest as its neighbors.
     @MainActor

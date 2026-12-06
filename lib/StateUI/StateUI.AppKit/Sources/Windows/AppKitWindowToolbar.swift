@@ -22,6 +22,12 @@ struct AppKitToolbarAction {
     var menu: AppKitToolbarMenu? = nil
     /// Whether it is words nobody chooses (`ToolbarLabel`).
     var isLabel = false
+    /// Whether its picture stands on the bar (`MountedElement.showsActionPicture`); behind the overflow, an entry of
+    /// its menu, it shows its picture as every entry there.
+    var showsPicture = true
+
+    /// The picture its button on the bar shows: none where it shows its words alone.
+    var barImage: NSImage? { showsPicture ? image : nil }
 
     /// Whether two actions draw the same toolbar item. What an action
     /// performs is taken again on every composition.
@@ -34,6 +40,7 @@ struct AppKitToolbarAction {
             && standsOut == other.standsOut
             && menu?.said == other.menu?.said
             && isLabel == other.isLabel
+            && showsPicture == other.showsPicture
     }
 }
 
@@ -434,8 +441,8 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         item.label = action.title
         item.paletteLabel = action.title
         item.toolTip = action.title
-        item.image = action.image
-        item.title = action.image == nil ? action.title : ""
+        item.image = action.barImage
+        item.title = action.barImage == nil ? action.title : ""
         item.isBordered = true
         item.isNavigational = identifier == Self.back
         item.target = self

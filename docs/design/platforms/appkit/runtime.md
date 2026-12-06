@@ -159,7 +159,10 @@ actions a run of items with a space between it and the next, and the
 overflow's button apart after the last, so each keeps a background of its
 own, the leading groups before the flexible space and the trailing ones
 after it. macOS shares a background only among items with a picture: an
-item of words alone stands in one of its own. A layout the
+item of words alone stands in one of its own. An item showing its words alone
+(`showsActionPicture`) takes no image on the bar - its title stands in its
+bordered button - and keeps its picture as an entry of the overflow's menu;
+words beside a picture are the whole toolbar's display mode, the user's. A layout the
 tree stands in it - a page's title view - is held in a slot at the size
 StateUI measures it at: AppKit
 measures a toolbar item's view by its constraints and warns of any it

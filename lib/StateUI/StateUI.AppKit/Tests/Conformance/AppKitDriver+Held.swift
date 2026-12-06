@@ -211,6 +211,14 @@ extension AppKitDriver {
             case .keyboardShortcut: return element.value(.keyboardShortcut)
             case .isOn: return item.menuFormRepresentation.map { ($0.state == .on).memberValue }
             case .showsMenuArrow: return ((item as? NSMenuToolbarItem)?.showsIndicator == true).memberValue
+            case .shows:
+                // Words beside its picture: a Mac's toolbar shows them as its user sets the whole toolbar.
+                if element.value(.shows).flatMap(TextAndIconShown.init(memberValue:)) == .textAndIcon {
+                    throw DriverCannot(
+                        "show an item's words beside its picture",
+                        because: "a Mac shows a toolbar's words beside its pictures as its user sets the whole toolbar")
+                }
+                return TextAndIconReading.said(text: item.image == nil && !item.title.isEmpty, icon: item.image != nil)
             default: break
             }
         }
