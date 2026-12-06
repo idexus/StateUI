@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The `…` at the end of a group's header: the panel's tools that are buttons, then the group's own commands - and,
+/// The `…` at the end of a group's header: the panel's tools - their overflow - then the group's own commands - and,
 /// in its twin that stands where neither the tabs nor their button fit, every tab first.
 /// Design: docs/design/host/workspace.md#a-headers-tabs
 struct SplitGroupMenu: View {
@@ -23,7 +23,7 @@ struct SplitGroupMenu: View {
             let action = command.action
             return MenuItem(command.title).onClicked { perform(action) }
         }
-        let mirrored = tools.compactMap(MenuItem.init(mirroring:))
+        let mirrored = MenuEntries(tools.flatMap(Self.overflowEntries(of:)))
         let words = LibraryWords.inSystemLanguage.workspace
         func items(_ moves: [(title: String, action: SplitWorkspaceAction)]) -> [MenuItem]? {
             moves.isEmpty ? nil : moves.map { move in
@@ -45,6 +45,48 @@ struct SplitGroupMenu: View {
         .showsText(false)
         .style(.panelMenu)
         .showsMenuArrow(false)
+    }
+}
+
+extension SplitGroupMenu {
+    /// The entries standing for a panel's tool in its group's `…`, the panel's tools' overflow: a button its command; a
+    /// button holding a menu a submenu under its words - its own action first where its click is its own, a line, its
+    /// menu's entries - or its command alone where the menu holds nothing; a separator a line, none hidden for good;
+    /// nothing for anything else. What names the tool and its entries stays theirs, where they stand.
+    /// Design: docs/design/host/workspace.md#a-headers-tabs
+    @MainActor
+    static func overflowEntries(of tool: Node) -> [Node] {
+        if tool.type == SeparatorContract.nodeType {
+            var separator = Separator()
+            separator.node = tool
+            return separator.hiddenForGood ? [] : [Node(contract: MenuSeparatorContract.self)]
+        }
+        guard tool.type == ButtonContract.nodeType else { return [] }
+        let held = tool.children.first { $0.type == ButtonMenuContract.nodeType }?.children ?? []
+        let opensMenu = tool.buttonMenuOpening == .click
+        var command = tool
+        command.children.removeAll { $0.type == ButtonMenuContract.nodeType }
+        let item = opensMenu ? nil : MenuItem(mirroring: command)?.node
+        guard !held.isEmpty else { return item.map { [$0] } ?? [] }
+
+        var opener = tool
+        opener.events = [:]
+        let submenu = Menu.entry(of: opener)
+        guard !submenu.hidden, !submenu.wordless, opensMenu || item != nil else { return [] }
+        var made = submenu.made
+        made.children = (item.map { [$0, Node(contract: MenuSeparatorContract.self)] } ?? []) + held.map(apart)
+        return [apart(made)]
+    }
+
+    /// `entry` - one of a tool's, or the submenu standing for it - in the `…`: who it is by its place there, its
+    /// shortcut and its name for automation left where the tool stands; its own entries alike.
+    private static func apart(_ entry: Node) -> Node {
+        var node = entry
+        node.identity = nil
+        node.properties[ShortcutElementContract.keyboardShortcut.token] = nil
+        node.properties[AutomationElementContract.accessibilityIdentifier.token] = nil
+        node.children = node.children.map(apart)
+        return node
     }
 }
 

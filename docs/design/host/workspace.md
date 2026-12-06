@@ -87,7 +87,15 @@ narrowed: a platform's button given less than its words breaks them over
 lines; else neither stands, and the menu stands as its twin that lists the
 tabs first. The plain menu lists none:
 what the header shows is never named twice. The tools stand only beside
-every tab, where they fit too, and the menu names those that are buttons.
+every tab, where they fit too, and the menu is their overflow
+(`SplitGroupMenu.overflowEntries`): a button its command; one holding a menu a
+submenu under its words - its own action first where its click is its own, a
+line, then its menu's entries - or its command alone where the menu holds
+nothing, as a bar's button behind its overflow (`ButtonMenu.inOverflow`); a
+separator a line. A toggle among the tools stands in the header alone: a
+menu's checked entry carries a toggle's state from the toggle itself, and a
+tool reaches the menu as its node. What names a tool and its entries - an id,
+a shortcut, a name for automation - stays theirs where they stand.
 As the room narrows the header gives up its tools, then its tabs for their
 button, then the button for the twin - in that order, never back; the
 decision is `SplitTabStrip.form`, the host layer's, the menus and the button

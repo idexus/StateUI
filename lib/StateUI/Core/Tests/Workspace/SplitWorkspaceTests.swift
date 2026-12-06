@@ -282,6 +282,49 @@ final class SplitWorkspaceTests: XCTestCase {
                        "a write after it is built enables it there")
     }
 
+    /// The panel's `…` is its tools' overflow: a tool holding a menu is a submenu under its words - its own action
+    /// first where its click is its own, a line, its menu's entries; a `Menu` its entries alone; one whose menu holds
+    /// nothing its command alone - and a separator between tools a line, one hidden for good none. What names a tool
+    /// and its entries - an id, a shortcut - stays theirs where they stand.
+    func testThePanelsMenuIsItsToolsOverflow() throws {
+        let state = State(F.studio())
+        var saved = 0
+        let renders = Renders()
+        let patch = renders.render(ZStack {
+            SplitWorkspace(state.projectedValue) { tab in SplitTab(tab.item.name) { Text(tab.item.name) } }
+                .panelToolbar { _ in
+                    Button("Save") { saved += 1 }.id("save")
+                        .menu { Button("Save as") {}.id("saveAs").keyboardShortcut("s") }
+                    Separator()
+                    Menu("Sort") { Button("By name") {} }
+                    Button("Pin") {}.menu {}
+                    Separator().isVisible(false)
+                }
+        }.node)
+        let holder = try surface(in: patch)
+        var menus: [ElementID] = []
+        walk(try arrangement(of: holder).root) { if let menu = $0.menu { menus.append(menu) } }
+        let menu = try XCTUnwrap(holder.subtree.first { $0.id == menus.last })
+        let entries = try XCTUnwrap(menu.children.first { $0.type == ButtonMenuContract.nodeType }).children
+        func said(_ entry: HostPatch) -> String {
+            switch entry.type {
+            case MenuSeparatorContract.nodeType: "-"
+            case MenuContract.nodeType:
+                "\(entry.properties[.text]?.string ?? "")[\(entry.children.map(said).joined(separator: ";"))]"
+            default: entry.properties[.text]?.string ?? "?"
+            }
+        }
+        XCTAssertEqual(Array(entries.map(said).prefix(4)), ["Save[Save;-;Save as]", "-", "Sort[By name]", "Pin"])
+
+        let save = entries[0]
+        XCTAssertNotEqual(save.id, .named("save"), "the tool's id stays the tool's")
+        let saveAs = try XCTUnwrap(save.children.last)
+        XCTAssertNotEqual(saveAs.id, .named("saveAs"), "and its entry's")
+        XCTAssertNil(saveAs.properties[ShortcutElementContract.keyboardShortcut.token], "and the entry's shortcut")
+        XCTAssertTrue(renders.fire(save.children[0].events?[ClickElementContract.clicked.token] ?? -1))
+        XCTAssertEqual(saved, 1, "its own action, first in its submenu")
+    }
+
     /// A group's tabs stand three ways, and each names them once: the button of its tabs shows the selected one and
     /// chooses any; the `…` twin standing where the button does not fit lists them; the `…` that stands beside the
     /// tabs or their button lists none. An empty group has neither the button nor the twin.

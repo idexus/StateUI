@@ -122,8 +122,12 @@ A control acts on the panel where it stands, and its `.id` is its own within
 that panel. `emptyPanel` describes what a panel with no tabs shows. Where the
 tabs do not all fit their header, one button stands in their place, showing
 the selected tab and choosing among every tab; where that button finds no
-room either, the `…` menu lists the tabs. The `…` menu offers splitting the
-panel and closing its tab. The `…` button, the picker of a narrow room, the
+room either, the `…` menu lists the tabs. The `…` menu lists the panel's
+tools too, as their overflow: a button its command, a button holding a menu
+a submenu under its words - its own action first, a line, then its menu - and
+a separator a line. A toggle among the tools stands in the header alone, so
+where the header gives its tools up for room, it is out of reach. The `…`
+offers splitting the panel and closing its tab. The `…` button, the picker of a narrow room, the
 button of a panel's tabs and every button a panel's
 tools hold that asks for no look of its own are plain on every platform - no
 frame, no background at rest, a faint one under the pointer, their words and

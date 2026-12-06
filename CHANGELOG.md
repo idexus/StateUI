@@ -884,6 +884,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Fixed
 
+- **A workspace panel's `…` lists its tools as their overflow.** A tool holding a menu is a submenu under its words -
+  its own action first, a line, then its menu - a `Menu` among the tools its submenu, and a `Separator` between
+  tools a line; before, a tool's menu was lost there, a `Menu` stood as an entry choosing nothing, and separators
+  were dropped. A `Toggle` among the tools still stands in the header alone. [Tabs, tools and empty panels](docs/interface/workspace-layout.md#tabs-tools-and-empty-panels)
 - **A bar's button whose menu holds nothing keeps its action behind the overflow.** On the Mac, an iPhone or iPad and
   Android it stood there as a submenu of nothing, its action out of reach; it is now its own entry there, on every host.
 - **A separator hidden in a menu is gone from it.** `Separator().isVisible(false)` in a menu, a context menu or a

@@ -72,6 +72,11 @@ public enum MenuBuilder {
         MenuEntries(expression.hiddenForGood ? [] : [expression.menuLine])
     }
 
+    /// Entries the library made itself, standing as made.
+    static func buildExpression(_ expression: MenuEntries) -> MenuEntries {
+        expression
+    }
+
     /// Several entries a host or a conformance case made, from something that already produced a list.
     @_spi(Host) public static func buildExpression(_ expression: [MenuItem]) -> MenuEntries {
         MenuEntries(expression.map(\.node))
