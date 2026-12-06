@@ -189,14 +189,15 @@ struct ToolbarSample: SampleContent, ExampleContent {
             // stands its buttons bare there.
             .toolbar(.bottom) {
                 if atFoot {
-                    // Words nobody chooses: the count, built as `recent`
-                    // changes, its picture before it, and the words typed
+                    // Words nobody chooses: the count with its picture, a
+                    // label, built as `recent` changes, and the words typed
                     // above, which the bar reads from their state - typing
                     // builds nothing - semibold where the bar is drawn in the
                     // application's look.
-                    Text(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
+                    Label(
+                        recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)",
+                        icon: ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                         .id("foot.files")
-                        .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                         .placement(at: .start)
 
                     Text($footWords)
@@ -351,8 +352,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("The bar at the foot is `.toolbar(.bottom)`: a phone's bottom toolbar, a desktop's thin "
-                + "status bar. A `Text` there is words nobody chooses: one counts the recent files beside its "
-                + "picture, the other shows what is typed in the field, read from its state without building "
+                + "status bar. Words there are nobody's to choose: a `Label` counts the recent files beside its "
+                + "picture, a `Text` shows what is typed in the field, read from its state without building "
                 + "the page again, semibold where the bar is the application's own and in the platform's look "
                 + "elsewhere. Its Save saves as the top one does: a click its own, its arrow a menu holding "
                 + "Save as, a submenu. Export stands in the bar's overflow, its menu a submenu there.")

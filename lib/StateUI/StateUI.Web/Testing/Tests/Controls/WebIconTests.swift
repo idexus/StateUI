@@ -45,6 +45,21 @@ final class WebIconTests: XCTestCase {
                           "the view after it in reach")
     }
 
+    /// An icon of the platform's, given no size, stands at the Web's own: its 24-point square, drawn.
+    func testAnUnsizedIconStandsAtItsOwnSize() throws {
+        let host = WebRuntime.running {
+            VStack { Image(.platform(.home)) }
+                .horizontalAlignment(.start)
+                .verticalAlignment(.start)
+        }
+        for _ in 0..<5 { host.step() }
+        let image = try XCTUnwrap(host.views(WebImageView.self).first)
+        let box = { (side: String) in try WebBrowser.number("e.getBoundingClientRect().\(side)", on: image.node) ?? 0 }
+
+        XCTAssertEqual(try box("width"), 24, accuracy: 0.5)
+        XCTAssertEqual(try box("height"), 24, accuracy: 0.5)
+    }
+
     func testASizedIconsLiveAreaFillsItsSquare() throws {
         let host = WebRuntime.running {
             VStack {

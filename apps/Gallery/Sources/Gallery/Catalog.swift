@@ -227,6 +227,7 @@ final class Catalog {
             samples: [
                 Sample(TextSample()),
                 Sample(TextRoleSample()),
+                Sample(LabelSample()),
                 Sample(SelectableTextSample()),
                 Sample(TextSpanSample()),
                 Sample(TextFieldSample()),

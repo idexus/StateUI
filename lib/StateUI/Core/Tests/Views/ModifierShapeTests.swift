@@ -120,7 +120,8 @@ final class ModifierShapeTests: XCTestCase {
     private static let entry = "an entry of a menu, a bar or a map that wears no tier, so has no `Modified`"
 
     private static let configuresItself: [String: String] = [
-        "GalleryView": composed, "ItemsView": composed, "MotionLayout": composed, "PositionDots": composed,
+        "GalleryView": composed, "ItemsView": composed, "Label": composed, "MotionLayout": composed,
+        "PositionDots": composed,
         "SplitWorkspace": composed, "SplitTab": "a workspace tab's description, which is no view",
         "ItemsSection": "a list's group, which is no view",
         "Window": scene, "WindowGroup": scene,

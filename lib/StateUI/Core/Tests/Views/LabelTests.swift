@@ -1,0 +1,80 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+
+/// Among views a `Label` is its picture before its words, in a row: the picture left to the words for a screen
+/// reader, at its own size or in the square `iconSize` writes, 8 points from the words or as `iconSpacing` says; the
+/// words wear their look, the row the rest.
+@MainActor
+final class LabelTests: XCTestCase {
+    override func setUp() async throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+    }
+
+    /// The row a label is built as.
+    private func row(_ label: Label) -> Node { label.node.built }
+
+    func testALabelIsItsPictureBeforeItsWordsInARow() throws {
+        let row = row(Label("Home", icon: .platform(.home)))
+
+        XCTAssertEqual(row.type, StackContract.nodeType)
+        XCTAssertEqual(row.properties[StackContract.orientation.token], Orientation.horizontal.memberValue)
+        XCTAssertEqual(row.properties[StackElementContract.spacing.token], .number(8), "8 points apart")
+        XCTAssertEqual(row.children.map(\.type), [ImageContract.nodeType, TextContract.nodeType])
+        let picture = row.children[0]
+        XCTAssertEqual(picture.properties[ImageContract.source.token], ImageSource.platform(.home).memberValue)
+        XCTAssertEqual(picture.properties[VisualElementContract.accessibilityPresence.token],
+                       AccessibilityPresence.hidden.memberValue, "left to the words for a screen reader")
+        XCTAssertNil(picture.properties[VisualElementContract.width.token], "at its own size")
+        XCTAssertNil(picture.properties[VisualElementContract.height.token], "at its own size")
+        XCTAssertEqual(row.children[1].properties[TextElementContract.text.token], .string("Home"))
+    }
+
+    func testItsPictureStandsInTheSquareWrittenAsFarFromItsWordsAsWritten() throws {
+        let row = row(Label("Inbox", icon: "inbox.png").iconSize(20).iconSpacing(12))
+        let picture = row.children[0]
+
+        XCTAssertEqual(picture.properties[VisualElementContract.width.token], .number(20))
+        XCTAssertEqual(picture.properties[VisualElementContract.height.token], .number(20))
+        XCTAssertEqual(picture.properties[ContentModeElementContract.contentMode.token], ContentMode.fit.memberValue)
+        XCTAssertEqual(row.properties[StackElementContract.spacing.token], .number(12))
+    }
+
+    /// A size and a gap from a state are handed to the picture and the row, which the host sets as they stand: the
+    /// label reads neither.
+    func testItsSizeAndGapFromAStateAreHandedOn() throws {
+        let side = State(wrappedValue: 20.0), gap = State(wrappedValue: 6.0)
+        let row = row(Label("Inbox", icon: "inbox.png").iconSize(side.projectedValue).iconSpacing(gap.projectedValue))
+
+        XCTAssertNotNil(row.driven[StackElementContract.spacing.token], "the row's gap carried")
+        XCTAssertNotNil(row.children[0].driven[VisualElementContract.width.token], "the picture's side carried")
+        XCTAssertNotNil(row.children[0].driven[VisualElementContract.height.token], "the picture's side carried")
+    }
+
+    /// The words wear their look; a padding, a background and a border stand around the whole row.
+    func testTheWordsWearTheirLookAndTheRowTheRest() throws {
+        let row = row(Label("Home", icon: .platform(.home))
+            .textColor(.red).fontWeight(.bold).padding(4).background(Color.yellow).lineWidth(1))
+        let (picture, words) = (row.children[0], row.children[1])
+
+        XCTAssertEqual(words.properties[TextColorElementContract.textColor.token], Color.red.memberValue)
+        XCTAssertEqual(words.properties[FontElementContract.fontWeight.token], FontWeight.bold.memberValue)
+        XCTAssertNil(picture.properties[TextColorElementContract.textColor.token])
+        XCTAssertNotNil(row.properties[PaddingElementContract.padding.token])
+        XCTAssertNotNil(row.properties[BackgroundElementContract.background.token])
+        XCTAssertEqual(row.properties[BorderElementContract.lineWidth.token], .number(1))
+        XCTAssertNil(words.properties[PaddingElementContract.padding.token])
+    }
+
+    /// On a bar the bar sizes its item: a size and a gap written on the label are left out there, by name.
+    func testABarLeavesItsSizeAndGapOutByName() throws {
+        let page = VStack { Text("Page") }.toolbar { Label("Saved", icon: "saved.png").iconSize(20).iconSpacing(4) }
+        let label = try XCTUnwrap(page.node.children.first { $0.type == ToolbarGroupContract.nodeType }?.children.first)
+
+        XCTAssertEqual(Set(label.properties.keys.map(\.name)), ["IconElement.icon", "TextElement.text"])
+        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["iconSize", "iconSpacing"], of: "Label")))
+    }
+}

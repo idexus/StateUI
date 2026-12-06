@@ -160,8 +160,9 @@ struct ComingAndGoingOnTheBar: View {
                 return [dressed ? setting.onToggled { _ in } : setting]
             } labels: {
                 guard shown, element == "ToolbarLabel" else { return [] }
-                let label = ToolbarLabel(Text("Saved").id("specimen"))
-                return [dressed ? label.icon("test_dot.png") : label]
+                return [dressed
+                    ? Label("Saved", icon: "test_dot.png").placement().id("specimen")
+                    : ToolbarLabel(Text("Saved").id("specimen"))]
             }
         } destination: { _ in Text("Pushed") }
     }

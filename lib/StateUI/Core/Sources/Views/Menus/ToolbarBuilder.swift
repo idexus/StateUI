@@ -92,6 +92,16 @@ public enum ToolbarBuilder {
         ToolbarContent(groups: expression.flatMap { ToolbarLabel($0).standingAlone })
     }
 
+    /// Words with their picture standing alone: the bar's own, nobody chooses them.
+    public static func buildExpression(_ expression: Label) -> ToolbarContent {
+        ToolbarContent(groups: expression.barLabel.standingAlone)
+    }
+
+    /// Words with their pictures, each standing alone.
+    public static func buildExpression(_ expression: [Label]) -> ToolbarContent {
+        ToolbarContent(groups: expression.flatMap(\.barLabel.standingAlone))
+    }
+
     /// A group.
     public static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent {
         ToolbarContent(groups: expression.node.children.isEmpty ? [] : [expression.node])
@@ -200,6 +210,16 @@ public enum ToolbarGroupBuilder {
     /// Words, several, from something that already produced a list.
     public static func buildExpression(_ expression: [Text]) -> ToolbarGroupContent {
         ToolbarGroupContent(items: expression.flatMap { ToolbarLabel($0).held })
+    }
+
+    /// Words with their picture in the group: the bar's own, nobody chooses them.
+    public static func buildExpression(_ expression: Label) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.barLabel.held)
+    }
+
+    /// Words with their pictures, several, from something that already produced a list.
+    public static func buildExpression(_ expression: [Label]) -> ToolbarGroupContent {
+        ToolbarGroupContent(items: expression.flatMap(\.barLabel.held))
     }
 
     /// The statements of the closure, in the order they are written.

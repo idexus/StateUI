@@ -271,6 +271,34 @@ VStack {
 A platform may show selectable words in another control than a label, so
 another value makes the text anew rather than changing it in place.
 
+### Words with a picture
+
+A `Label` is words with a picture before them that nobody chooses - what a
+row holds, a section, a status. The picture is what makes it a label, so it
+stands in the initializer beside the words, which may come from a state:
+
+```swift
+@State var status = "Synced"
+
+VStack {
+    Label("Home", icon: .platform(.home))
+    Label($status, icon: .platform(.refresh))
+    Label("Inbox", icon: "inbox.png").iconSize(20).iconSpacing(12)
+}
+```
+
+StateUI composes it, the same on every platform: its picture before its words
+in a row, the words naming it to a screen reader. A platform's glyph stands
+at the platform's own size and a file at its own pixels, unless `iconSize`
+writes the square the picture is fitted in - a row of pictures from files
+wants one; the two stand 8 points apart unless `iconSpacing` says otherwise.
+Its words take a text's look - `textColor`, `fontWeight`, `textRole` - and a
+padding, a border or a background stand around the whole label. On a page's
+bar it is the bar's own words with their picture
+([toolbars](navigation-and-presentation.md#toolbars)). A `Text` has no picture,
+and a button's or a menu's picture is a look of theirs, `.icon(x)`: they are
+what they are without one.
+
 ## Text entry, caret, and selection
 
 `TextField` is single-line and `TextEditor` is multiline. Both share two-way

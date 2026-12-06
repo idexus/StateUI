@@ -6591,6 +6591,35 @@ enum Listings {
             }
         }
         """#,
+        "LabelSample": #"""
+        // Sources/Samples/Text/LabelSample.swift
+        /// What the status line says, and whether the rows' pictures stand larger.
+        @State private var status = "Synced"
+        @State private var large = false
+
+        var body: some View {
+            VStack {
+                Label("Home", icon: .platform(.home))
+                Label("Favorites", icon: .platform(.star)).textColor(.orange).fontWeight(.semibold)
+
+                // Words from a state: the label shows each new text, and nothing is built again.
+                HStack {
+                    Label($status, icon: .platform(.refresh))
+                    Button("Sync") { status = status == "Synced" ? "Syncing…" : "Synced" }
+                }
+
+                // A sidebar's rows: every picture in one square, as far from its words.
+                VStack {
+                    Label("Inbox", icon: .platform(.mail)).iconSize(large ? 28 : 20).iconSpacing(12)
+                    Label("Calendar", icon: .platform(.calendar)).iconSize(large ? 28 : 20).iconSpacing(12)
+                    Label("Gallery", icon: ImageSource(light: "nav_home.png", dark: "nav_home_dark.png"))
+                        .iconSize(large ? 28 : 20).iconSpacing(12)
+                }
+
+                Toggle("Larger pictures", isOn: $large).kind(.switch)
+            }
+        }
+        """#,
         "LayerCost": #"""
         // Sources/Samples/Fundamentals/TwoLayersSample.swift
         /// The value the two blocks show, one reading it and one handed it.
@@ -14538,14 +14567,15 @@ enum Listings {
                 // stands its buttons bare there.
                 .toolbar(.bottom) {
                     if atFoot {
-                        // Words nobody chooses: the count, built as `recent`
-                        // changes, its picture before it, and the words typed
+                        // Words nobody chooses: the count with its picture, a
+                        // label, built as `recent` changes, and the words typed
                         // above, which the bar reads from their state - typing
                         // builds nothing - semibold where the bar is drawn in the
                         // application's look.
-                        Text(recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)")
+                        Label(
+                            recent.isEmpty ? "No recent files" : "\(recent.count) recent file(s)",
+                            icon: ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                             .id("foot.files")
-                            .icon(ImageSource(light: "menu_duplicate.png", dark: "menu_duplicate_dark.png"))
                             .placement(at: .start)
 
                         Text($footWords)

@@ -367,6 +367,22 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = MapMarker(at: MapLocation(latitude: 52, longitude: 21)).title("Castle")"#,
             open: #"_ = MapMarker("Castle", at: MapLocation(latitude: 52, longitude: 21)).subtitle("Plac Zamkowy")"#),
         Road(
+            name: "words given their picture by a modifier",
+            closed: #"_ = Text("Notes").toolbar { Text("Saved").icon("saved.png") }"#,
+            open: #"_ = Text("Notes").toolbar { Label("Saved", icon: "saved.png") }"#),
+        Road(
+            name: "a bar's words given their picture after their place",
+            closed: #"_ = Text("Notes").toolbar { Text("Saved").placement(at: .start).icon("saved.png") }"#,
+            open: #"_ = Text("Notes").toolbar { Label("Saved", icon: "saved.png").placement(at: .start) }"#),
+        Road(
+            name: "a label given a place on a bar among views",
+            closed: #"_ = VStack { Label("Saved", icon: "saved.png").placement(at: .start) }"#,
+            open: #"_ = VStack { Label("Saved", icon: "saved.png") }"#),
+        Road(
+            name: "a label among a menu's entries",
+            closed: #"_ = Text("Row").contextMenu { Label("Copy", icon: "copy.png") }"#,
+            open: #"_ = Text("Row").contextMenu { Button("Copy") {} }"#),
+        Road(
             name: "a bar's group made with no items",
             closed: #"_ = ToolbarGroup()"#,
             open: #"_ = ToolbarGroup { Button("Bold") {} }"#),

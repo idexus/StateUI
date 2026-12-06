@@ -157,7 +157,7 @@ below it against a different one. An entry standing beside a conditional, and
 each of a list of entries that changes, wants an id. `MenuBarBuilder`, `TextSpanBuilder` and `MapMarkerBuilder`
 collect one type each - a `Menu`, a `TextSpan`, a `MapMarker` - and
 `ToolbarBuilder` a bar's items - a `Button` or a `Menu`, placed or not, a
-`Toggle`, a `Text` or the `ToolbarLabel` a `Text` given a picture or a place
+`Toggle`, a `Text` or a `Label`, or the `ToolbarLabel` either given a place
 is - and its `ToolbarGroup`s, the same way, an array of them standing for a
 loop.
 
@@ -232,10 +232,36 @@ and the body declaring the bar is not rebuilt. A state the bar cannot read as
 it is described, and a text of runs, which has no words of its own, shows
 nothing on a bar, which is said.
 
-`.icon`, `.placement` and `.hidesWithSidebar` on a `Text` answer a
-`ToolbarLabel`, which only a bar's builder takes: a text so written in a stack
-does not compile. A `Style<Text>` styles a page's texts and reaches no bar's
-words, which are another node type; `Style<ToolbarLabel>` styles them.
+`.placement` and `.hidesWithSidebar` on a `Text` answer a `ToolbarLabel`,
+which only a bar's builder takes: a text so written in a stack does not
+compile. A `Style<Text>` styles a page's texts and reaches no bar's words,
+which are another node type; `Style<ToolbarLabel>` styles them. A text has no
+picture: words with one are a `Label`.
+
+## A label on a bar
+
+A `Label` is a composition among views - its picture before its words in a
+row - and on a bar the same bar's words a `Text` is, with its picture
+(`Label.barLabel`). What is written on a label lands on its words as its body
+takes it among views (`WrittenOnView.landed`), and that text goes through the
+text's projection: the bar's label carries what a text's would, leaves out and
+refuses what a text's would, and says so of a `Label`. One projection decides
+both, so a label and a text on a bar cannot drift apart. The words' look -
+their color and font - is the label's own modifiers, written on its words; a
+padding, a border and a background are written on the whole label, which on a
+bar is the bar's item.
+
+## A label among views
+
+Among views a `Label` is StateUI's composition, the same on every platform: a
+row of its picture and its words. The picture is left to the words for a
+screen reader - the words name the label - and stands at the platform's own
+size for a glyph, at its own pixels for a file, as an `Image` does, unless
+`iconSize` writes the square it is fitted in. The gap between the two is 8
+points unless `iconSpacing` writes another (`Label.spacing`): a composition
+cannot read the gap a platform's button keeps, which differs from host to host,
+so the core says one. A label on a bar is the bar's item, sized by the bar:
+`iconSize` and `iconSpacing` are left out there, by name.
 
 ## A button in a menu
 

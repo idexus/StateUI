@@ -29,8 +29,8 @@ final class AppKitBarLabelTests: XCTestCase {
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
-                    .toolbar { Text("Synced").icon(large) }
-                    .toolbar(.bottom) { Text("Saved").icon(large) }
+                    .toolbar { Label("Synced", icon: large) }
+                    .toolbar(.bottom) { Label("Saved", icon: large) }
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
@@ -59,7 +59,7 @@ final class AppKitBarLabelTests: XCTestCase {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files")
                     .toolbar(.bottom) {
-                        Text("2 recent files").icon(ImageSource(bytes: Self.png(side: 64))).placement(at: .start)
+                        Label("2 recent files", icon: ImageSource(bytes: Self.png(side: 64))).placement(at: .start)
                         Text(long).placement(at: .start)
                         Button("Save") {}
                         Button("Export") {}.placement(at: .overflow)

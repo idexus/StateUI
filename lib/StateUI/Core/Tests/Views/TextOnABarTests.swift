@@ -44,9 +44,9 @@ final class TextOnABarTests: XCTestCase {
         XCTAssertEqual(one.first?.children.first?.properties, other.first?.children.first?.properties)
     }
 
-    /// A picture given to the words stands before them on the bar.
-    func testAPictureStandsBeforeTheWords() throws {
-        let label = try XCTUnwrap(bar(Text("Page").toolbar { Text("Saved").icon("saved.png") }).first?.children.first)
+    /// A label's picture stands before its words on the bar.
+    func testALabelsPictureStandsBeforeItsWords() throws {
+        let label = try XCTUnwrap(bar(Text("Page").toolbar { Label("Saved", icon: "saved.png") }).first?.children.first)
         XCTAssertEqual(label.properties[IconElementContract.icon.token], ImageSource("saved.png").memberValue)
         XCTAssertEqual(label.properties[TextElementContract.text.token], .string("Saved"))
     }
@@ -217,7 +217,7 @@ final class TextOnABarTests: XCTestCase {
         let none = try XCTUnwrap(bar(Text("Page").toolbar { Text() }).first?.children.first)
         XCTAssertNil(spans.properties[TextElementContract.text.token])
         XCTAssertNil(none.properties[TextElementContract.text.token])
-        XCTAssertTrue(hasComplained(Text.wordlessOnABar))
+        XCTAssertTrue(hasComplained(Text.wordlessOnABar()))
     }
 
     /// Words from a state the bar cannot read as it is described show nothing there - no words written beneath
@@ -231,7 +231,7 @@ final class TextOnABarTests: XCTestCase {
 
         XCTAssertNil(label.properties[words], "no words beneath the state's")
         XCTAssertTrue(label.describedReads.isEmpty, "nothing read")
-        XCTAssertTrue(hasComplained(Text.unreadOnABar))
+        XCTAssertTrue(hasComplained(Text.unreadOnABar()))
     }
 
     /// A style of `Text` styles a page's words, not a bar's label.

@@ -110,10 +110,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   described as keeps its name, `MenuSeparatorContract`, and so does its page in the control dictionary.
   `MenuSeparator` is gone.
 
-- **Words on a bar are a `Text`.** `ToolbarLabel("3 items")` is `Text("3 items")`, written in `.toolbar { }`
-  or a `ToolbarGroup` as before. `.icon(_:)`, `.placement(_:at:order:)` and `.hidesWithSidebar(_:)` on a `Text`
-  answer a `ToolbarLabel`, which only a bar takes; it keeps those three, `.id(_:)` and the look modifiers, and has
-  no initializer of its own. A bar's `Text` keeps its words, its `.id(_:)` and the look a bar's item wears - the
+- **Words on a bar are a `Text`, and words with a picture a `Label`.** `ToolbarLabel("3 items")` is
+  `Text("3 items")`, written in `.toolbar { }` or a `ToolbarGroup` as before, and
+  `ToolbarLabel("3 items").icon("box.png")` is `Label("3 items", icon: "box.png")`. `.placement(_:at:order:)` and
+  `.hidesWithSidebar(_:)` on either answer a `ToolbarLabel`, which only a bar takes; it keeps those two, `.id(_:)`
+  and the look modifiers, and has no initializer of its own. A bar's `Text` keeps its words, its `.id(_:)` and the look a bar's item wears - the
   words' color and font, a background, a border, padding - shown where StateUI draws the bar, the Web's, and left
   to the platform's own look elsewhere, as a bar's buttons are; `Style<ToolbarLabel>` styles it, and a style of
   `Text` reaches no bar. What a bar cannot show - a line limit, a look from a state, a style key of `Text` - is left
@@ -633,6 +634,13 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### New
 
+- **`Label` is words with a picture before them that nobody chooses.** `Label("Home", icon: .platform(.home))`, its
+  words from a state too, `Label($status, icon: …)`: among views StateUI composes it the same on every platform, its
+  picture before its words in a row, the words naming it to a screen reader; on a page's bar it is the bar's own
+  words with their picture. A glyph stands at the platform's size and a file at its pixels unless `.iconSize(_:)`
+  writes the square; the two stand 8 points apart unless `.iconSpacing(_:)` says otherwise - both left out on a bar,
+  by name. Its words take a text's look, its row a padding, a border and a background.
+  [Words with a picture](docs/interface/controls-and-input.md#words-with-a-picture)
 - **A setting in a menu or on a bar is a `Toggle`.** `Toggle("Show Ruler", isOn: $showsRuler)` written in a menu is
   the menu's entry for it, checked as the state is, and on a bar - in a group of one or of several - its two-state
   item; `.placement` and `.hidesWithSidebar` place it there. A choice writes the state once, before `.onToggled` hears

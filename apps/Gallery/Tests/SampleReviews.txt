@@ -67,6 +67,7 @@ ItemActionsSample.swift df769b3de25238ca
 ItemsViewSample.swift a6fd5a8042cad1de
 KeyPressSample.swift ad88b26f05db34d4
 KeyboardSample.swift 81f538dac2c66704
+LabelSample.swift 55403e5c0c63757b
 LayoutAxesSample.swift 1a2c85b4927d5b73
 LayoutDirectionSample.swift 39109bcddac88519
 LayoutKeyframesSample.swift bb9b70350eba673a
@@ -148,7 +149,7 @@ TickerSample.swift 6b61e3b9506bb056
 TimePickerSample.swift a00faec539857ad0
 ToggleSample.swift 99d41915b830ce84
 ToolbarLayersSample.swift eab6bddc50b2872e
-ToolbarSample.swift 3a28a1e5b0c14980
+ToolbarSample.swift cc320055ea6ce9f3
 TooltipSample.swift 844339b29db1b01d
 TouchThroughSample.swift 3adbc78563d37bc9
 TransformSample.swift 42f89ce8b8c4c513

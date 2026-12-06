@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Words on its page's bar that nobody chooses, as a `Text` on a bar is - most often on the bar at the page's foot, a
-/// desktop's thin status bar or a phone's bottom toolbar. A `Text` given a picture or a place on a bar is one.
+/// Words on its page's bar that nobody chooses, as a `Text` or a `Label` on a bar is - most often on the bar at the
+/// page's foot, a desktop's thin status bar or a phone's bottom toolbar. A `Text` or a `Label` given a place on a bar
+/// is one.
 ///
 ///     struct InboxPage: View {
 ///         let unread: Int
@@ -30,14 +31,19 @@ public struct ToolbarLabel: PlacedToolbarItem, BarItemElement, BorderElement, Te
 
     /// The label `text` is on a bar: its words, who it is and the look a bar's words wear.
     @_spi(Host) public init(_ text: Text) {
-        let words = text.barWords(on: Node(contract: ToolbarLabelContract.self))
+        self.init(text, named: "Text")
+    }
+
+    /// The same, `text` written as the view `named` says, which what is said of it names, with the members
+    /// `leaving` names written on the view and left out too.
+    init(_ text: Text, named view: String, leaving unshown: [String] = []) {
+        let words = text.barWords(on: Node(contract: ToolbarLabelContract.self), of: view, leaving: unshown)
         node = words.made
         refused = words.refused
     }
 
-    /// The picture before its words, resolved from the application's image
-    /// resources.
-    public func icon(_ value: ImageSource) -> Modified {
+    /// The picture before its words.
+    func picture(_ value: ImageSource) -> Self {
         setValue(IconElementContract.icon, value)
     }
 

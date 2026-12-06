@@ -220,20 +220,6 @@ extension PositionDots {
     }
 }
 
-/// A value the tree gives as it stands, or from a state the row reads.
-@MainActor
-private enum Given<Value> {
-    case value(Value)
-    case state(Binding<Value>)
-
-    var current: Value {
-        switch self {
-        case .value(let value): value
-        case .state(let state): state.wrappedValue
-        }
-    }
-}
-
 /// The items' own marks, behind a class so the walk for state stops here.
 private final class Marks {
     let nodes: [Node]

@@ -558,7 +558,7 @@ there that declares none of its own; the innermost declaration wins.
 
 A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each item - a `Button`, an action, a
-`Toggle`, a setting, or a `Text`, words standing where an action would -
+`Toggle`, a setting, or a `Text` or a `Label`, words standing where an action would -
 stands alone or in a `ToolbarGroup`; placed, an action is a `PlacedButton`,
 a menu a `PlacedMenu`, a setting a `ToolbarToggle` and words a `ToolbarLabel`;
 the bar's own elements are each a `ToolbarItem`, which an extension's own item
@@ -742,10 +742,11 @@ phone's bottom toolbar, a desktop's thin status bar - by the same rules:
 groups, positions, order and the overflow. A desktop's foot stands its buttons
 bare, each lit under the pointer and no group on a ground, whatever
 `barButtonStyle` says of the bar at the top; a phone's are its toolkit's. Words nobody chooses are a
-`Text`, on either bar; behind the overflow it is an entry nobody can choose.
-Given a picture before its words (`.icon`), a place (`.placement`) or
-`.hidesWithSidebar`, it is a `ToolbarLabel`, which only a bar takes. A bar's
-`Text` keeps its words, its id and the look a bar's item wears - the words'
+`Text`, on either bar, and words with a picture before them a `Label`;
+behind the overflow each is an entry nobody can choose. Given a place
+(`.placement`) or `.hidesWithSidebar`, either is a `ToolbarLabel`, which only a
+bar takes. A bar's `Text` or `Label` keeps its words, its id and the look a
+bar's item wears - the words'
 color and font, a background, a border, padding, or a `Style<ToolbarLabel>` -
 which a bar the application draws shows and a platform's own bar draws in its
 own look, as it does a bar's buttons. What a bar cannot show, a line limit
@@ -764,12 +765,15 @@ func compose() {}
 
 VStack { … }
     .toolbar(.bottom) {
-        Text("\(unread) unread")
+        Label("\(unread) unread", icon: .platform(.mail))
             .placement(at: .start)
         Text($status)
         Button("Compose") { compose() }
     }
 ```
+
+A label's `iconSize` and `iconSpacing` are its row's among views; on a bar the
+bar sizes its items, so they are left out there, by name.
 
 On AppKit a page's furniture is its window's toolbar: the top page's title
 names the window, the way back is the system's back item, the actions are

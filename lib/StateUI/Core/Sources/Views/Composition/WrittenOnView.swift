@@ -15,6 +15,15 @@ struct WrittenOnView {
         return node
     }
 
+    /// `node` with everything written on the view landed on it, as the view's body is when it is built.
+    func landed(on node: Node) -> Node {
+        var node = node
+        node.land(written)
+        node.identity = written.identity ?? node.identity
+        node.key = written.key ?? node.key
+        return node
+    }
+
     /// What a modifier wrote as `property`; nil where none did.
     func value(_ property: PropertyKey) -> MemberValue? {
         (written.type == .anchor ? written.children.first : written)?.properties[property]
