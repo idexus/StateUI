@@ -16,6 +16,7 @@ final class AndroidButtonViewTests: XCTestCase {
             ("testAWideButtonWhosePaddingGoesStandsAsItsTwin", testAWideButtonWhosePaddingGoesStandsAsItsTwin),
             ("testALongPressOpensASplitButtonsMenuThoughItCanBeDragged", testALongPressOpensASplitButtonsMenuThoughItCanBeDragged),
             ("testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne", testALongPressOnASplitButtonIsItsContextMenusWhereItHoldsOne),
+            ("testAScreenReaderReachesASplitsMenuByItsArrow", testAScreenReaderReachesASplitsMenuByItsArrow),
             ("testAButtonShowingItsWordsAloneDrawsNoPicture", testAButtonShowingItsWordsAloneDrawsNoPicture),
             ("testAnIconAloneFitsTheRoomInsideThePadding", testAnIconAloneFitsTheRoomInsideThePadding),
             ("testAnIconBesideWordsStandsWhereItsPositionSays", testAnIconBesideWordsStandsWhereItsPositionSays),
@@ -264,6 +265,48 @@ final class AndroidButtonViewTests: XCTestCase {
             offered.wrappedValue = false
             host.runtime.pump.turn()
             XCTAssertTrue(save.longClicked(), "no context menu, the split's menu")
+        }
+    }
+
+    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: TalkBack takes no part of a press, so a split button offers
+    /// its arrow as an action of its own, named by the platform's word for more, opening the split's menu - beside a
+    /// context menu, which a long press opens, too; the application hears nothing of it, and an action of its own of
+    /// the same word is heard as before. A button with no split offers none.
+    /// Design: docs/design/platforms/android/controls.md#a-buttons-menu
+    func testAScreenReaderReachesASplitsMenuByItsArrow() {
+        onMainActor {
+            let heard = Received<String>()
+            let host = AndroidRuntime.running {
+                VStack {
+                    Button("Save") {}.menu { Button("Save as") }.contextMenu { Button("Copy") }
+                    Button("Share") {}.menu { Button("Mail") }
+                        .accessibilityAction(CoreLink().chromeWords.more) { heard.values.append("the author's") }
+                    Button("Plain") {}
+                }
+            }
+            host.layOut()
+            var shown: [String] = []
+            let showing = AndroidButtonView.showsMenu
+            AndroidButtonView.showsMenu = { shown.append($0.text) }
+            defer { AndroidButtonView.showsMenu = showing }
+            let buttons = host.views(AndroidButtonView.self)
+            let more = CoreLink().chromeWords.more
+
+            XCTAssertEqual(TestAccessibility.actionWords(of: buttons[0]).filter { $0 == more }.count, 1, "its arrow")
+            XCTAssertTrue(TestAccessibility.perform(more, on: buttons[0]))
+            XCTAssertEqual(shown, ["Save"], "the split's menu, beside its context menu")
+
+            XCTAssertEqual(TestAccessibility.actionWords(of: buttons[1]).filter { $0 == more }.count, 2, "the author's and its arrow")
+            XCTAssertTrue(TestAccessibility.perform(more, at: 0, on: buttons[1]))
+            host.runtime.pump.turn()
+            XCTAssertEqual(heard.values, ["the author's"], "the author's action heard")
+            XCTAssertEqual(shown, ["Save"])
+            XCTAssertTrue(TestAccessibility.perform(more, at: 1, on: buttons[1]))
+            host.runtime.pump.turn()
+            XCTAssertEqual(shown, ["Save", "Share"], "its arrow opens the split's menu")
+            XCTAssertEqual(heard.values, ["the author's"], "of which the application hears nothing")
+
+            XCTAssertFalse(TestAccessibility.actionWords(of: buttons[2]).contains(more), "no split, no arrow")
         }
     }
 

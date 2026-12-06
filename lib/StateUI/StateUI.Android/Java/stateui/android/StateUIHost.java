@@ -44,6 +44,9 @@ final class StateUIHost {
     /** A screen reader performed one of a view's actions, by its words: whether the view took it. */
     static native boolean accessibilityActed(long view, String action);
 
+    /** A screen reader asked for a split button's menu by its arrow's action: whether the button opened it. */
+    static native boolean arrowAsked(long view);
+
     /** A screen reader stepped a view up or down: whether the view took the step. */
     static native boolean accessibilityStepped(long view, boolean up);
 

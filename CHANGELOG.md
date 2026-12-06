@@ -909,6 +909,9 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   bare on a desktop whatever `barButtonStyle` said; a style written for the bar - rounded, on glass - now stands its
   foot's buttons too, a new style reaching them as it changes, and a desktop's foot stays bare only where nothing is
   said.
+- **On Android, TalkBack reaches a split button's menu by its arrow.** TalkBack takes no part of a press, so a split
+  button's menu opened only by a long press - which its context menu takes where it holds one; the button now offers
+  its arrow as an action of its own, named by the platform's word for more, which the application does not hear.
 - **On Linux, an element left out of what a screen reader meets stays out.** GTK takes a widget's hidden state for
   whether it is shown, so an element written `.accessibilityPresence(.hidden)` from the start was met by Orca once
   its window showed, and a switch's words were read beside it; such an element now takes GTK's role for what is not

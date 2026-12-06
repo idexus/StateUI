@@ -278,6 +278,21 @@ class AndroidView {
     /// Design: docs/design/platforms/android/controls.md#what-assistive-technology-meets
     func setAccessibility(_ description: AccessibilityDescription, heard: @escaping (HeardInput) -> Bool) {
         readerHeard = heard
+        accessibility = description
+        writeAccessibility()
+    }
+
+    /// The element's words for assistive technology, as it last said them; nil while it said none.
+    private(set) var accessibility: AccessibilityDescription?
+
+    /// The words of the view's own road for a screen reader to its menu - a split button's arrow; nil for none.
+    var readerArrow: String? { nil }
+
+    /// Puts on the view what assistive technology meets of it: the element's words, as it last said them, and the
+    /// view's own road for a reader.
+    func writeAccessibility() {
+        let description = accessibility
+            ?? AccessibilityDescription(identifier: nil, label: nil, hint: nil, headingLevel: 0, presence: nil)
         let own = ownPresence ?? Java.callInt(reference, JavaAPI.getImportantForAccessibility)
         ownPresence = own
         // Android numbers a view's presence: met 1, hidden 2, hidden with everything in it 4.
@@ -294,6 +309,7 @@ class AndroidView {
                 .object(description.hint.flatMap(Java.string)),
                 .object(description.role.flatMap(Self.accessibilityClass).flatMap(Java.string)),
                 .object(description.value.flatMap(Java.string)), .object(Java.strings(description.actions)),
+                .object(readerArrow.flatMap(Java.string)),
                 .bool(description.role == .adjustable), .bool(description.headingLevel > 0), .int(presence))
         }
     }

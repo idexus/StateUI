@@ -188,23 +188,29 @@ final class StateUIViews {
      * heading, and whether it is met at all.
      */
     static void setAccessibility(View view, long number, String identifier, String label, String hint, String kind,
-                                 String value, String[] actions, boolean adjustable, boolean heading, int importance) {
+                                 String value, String[] actions, String arrow, boolean adjustable, boolean heading,
+                                 int importance) {
         view.setContentDescription(label);
         view.setImportantForAccessibility(importance);
         if (Build.VERSION.SDK_INT >= 28) view.setAccessibilityHeading(heading);
         if (Build.VERSION.SDK_INT >= 30) view.setStateDescription(value);
-        boolean words = identifier != null || hint != null || kind != null || actions.length > 0 || adjustable;
-        view.setAccessibilityDelegate(words ? new Words(number, identifier, hint, kind, actions, adjustable) : null);
+        boolean words = identifier != null || hint != null || kind != null || actions.length > 0 || arrow != null
+                || adjustable;
+        view.setAccessibilityDelegate(words ? new Words(number, identifier, hint, kind, actions, arrow, adjustable) : null);
     }
 
     /** The first id of a reader's actions on a view, one after another in their order: no id of Android's own. */
     // Swift: none
     private static final int ACTIONS = 0x5A7E0000;
 
+    /** The id of a split button's arrow as a reader's action, opening the split's menu: no id of Android's own. */
+    // Swift: none
+    private static final int ARROW = 0x5A7D0000;
+
     /**
      * The words a view's accessibility node carries beyond the view's own - its name, its hint and its kind - and
-     * what a reader does to it: its actions, and its steps where it is adjustable, which TalkBack takes as a
-     * slider's scrolls.
+     * what a reader does to it: its actions, a split button's arrow, and its steps where it is adjustable, which
+     * TalkBack takes as a slider's scrolls.
      */
     private static final class Words extends View.AccessibilityDelegate {
         private final long number;
@@ -212,14 +218,17 @@ final class StateUIViews {
         private final String hint;
         private final String kind;
         private final String[] actions;
+        private final String arrow;
         private final boolean adjustable;
 
-        Words(long number, String identifier, String hint, String kind, String[] actions, boolean adjustable) {
+        Words(long number, String identifier, String hint, String kind, String[] actions, String arrow,
+              boolean adjustable) {
             this.number = number;
             this.identifier = identifier;
             this.hint = hint;
             this.kind = kind;
             this.actions = actions;
+            this.arrow = arrow;
             this.adjustable = adjustable;
         }
 
@@ -232,6 +241,7 @@ final class StateUIViews {
             for (int place = 0; place < actions.length; place++) {
                 info.addAction(new AccessibilityNodeInfo.AccessibilityAction(ACTIONS + place, actions[place]));
             }
+            if (arrow != null) info.addAction(new AccessibilityNodeInfo.AccessibilityAction(ARROW, arrow));
             if (adjustable) {
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD);
                 info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD);
@@ -242,6 +252,7 @@ final class StateUIViews {
         public boolean performAccessibilityAction(View host, int action, Bundle arguments) {
             int place = action - ACTIONS;
             if (place >= 0 && place < actions.length) return StateUIHost.accessibilityActed(number, actions[place]);
+            if (arrow != null && action == ARROW) return StateUIHost.arrowAsked(number);
             if (adjustable && action == AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) {
                 return StateUIHost.accessibilityStepped(number, true);
             }

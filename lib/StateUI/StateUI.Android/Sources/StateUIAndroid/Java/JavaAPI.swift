@@ -568,7 +568,7 @@ enum JavaAPI {
     static let setAccessibility = Java.staticMethod(
         views, "setAccessibility",
         "(Landroid/view/View;JLjava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;"
-            + "[Ljava/lang/String;ZZI)V")
+            + "[Ljava/lang/String;Ljava/lang/String;ZZI)V")
     static let textColors = Java.staticMethod(
         views, "textColors", "(Landroid/content/Context;I)Landroid/content/res/ColorStateList;")
     static let coloredBackground = Java.staticMethod(

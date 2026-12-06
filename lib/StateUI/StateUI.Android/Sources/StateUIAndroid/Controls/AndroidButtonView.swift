@@ -94,7 +94,9 @@ final class AndroidButtonView: AndroidTextualView {
         writeMenu = opening == .none ? nil : write
         let showsArrow = opening == .click && showsArrow
         guard opening != self.opening || showsArrow != self.showsArrow else { return }
+        let arrowed = (opening == .arrow) != (self.opening == .arrow)
         self.opening = opening
+        if arrowed { writeAccessibility() }
         longPressChanged()
         self.showsArrow = showsArrow
         rightRoom = opening == .arrow ? pixels(Self.arrowWidth)
@@ -102,6 +104,15 @@ final class AndroidButtonView: AndroidTextualView {
         paddingSet()
         shownIcon = nil
         showIcon(room: placedSize)
+    }
+
+    override var readerArrow: String? { ButtonMenu.arrowWords(for: opening) }
+
+    /// A screen reader asked for the split's menu by its arrow's action: shown as the arrow shows it; whether it was.
+    func arrowAsked() -> Bool {
+        guard opening == .arrow else { return false }
+        showMenu()
+        return true
     }
 
     /// Whether a finger went down `x` pixels across the button on a split button's arrow.
@@ -125,8 +136,15 @@ final class AndroidButtonView: AndroidTextualView {
         opening == .arrow || opening == .longPress || super.takesLongPress
     }
 
-    /// Android's menu popping up at the button, its entries written as it opens.
+    /// Shows the button's menu (`popUpMenu`); a test replaces it to see a menu asked for without one popping up.
+    static var showsMenu: @MainActor (AndroidButtonView) -> Void = { $0.popUpMenu() }
+
     private func showMenu() {
+        Self.showsMenu(self)
+    }
+
+    /// Android's menu popping up at the button, its entries written as it opens.
+    private func popUpMenu() {
         guard let writeMenu else { return }
         Java.frame {
             guard let popup = Java.callStaticObject(JavaAPI.menus, JavaAPI.popUpMenu, .object(reference)),

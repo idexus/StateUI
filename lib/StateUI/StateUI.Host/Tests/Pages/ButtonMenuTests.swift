@@ -29,6 +29,19 @@ final class ButtonMenuTests: XCTestCase {
         return button
     }
 
+    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: every split offers its arrow as a button of its own,
+    /// named by the platform's word for more - a reader reaches no part of a press; a button opening its menu by its
+    /// click, a held one and a button with no menu offer none.
+    /// Design: docs/design/views/controls.md#a-buttons-menu
+    func testAScreenReaderReachesASplitsMenuByItsArrow() {
+        let more = CoreLink().chromeWords.more
+        XCTAssertFalse(more.isEmpty)
+        XCTAssertEqual(ButtonMenu.arrowWords(for: .arrow), more)
+        for opening in ResolvedButtonMenuOpening.allCases where opening != .arrow {
+            XCTAssertNil(ButtonMenu.arrowWords(for: opening), "\(opening)")
+        }
+    }
+
     /// A button holding a menu splits unless its patch says otherwise; whether its click is heard decides nothing.
     func testAButtonIsMadeToOpenItsMenuAsItsPatchSays() {
         XCTAssertEqual(ButtonMenu.opening(made: button(menu: false, clicks: true)), .none)

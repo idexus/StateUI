@@ -108,6 +108,9 @@ enum AndroidCallbacks {
                 return heard(.accessibilityAction(Java.text(action))) ? 1 : 0
             }
         }
+        let arrowAsked: @convention(c) (Environment, jclass?, jlong) -> jboolean = { _, _, number in
+            MainActor.assumeIsolated { (AndroidView.find(number) as? AndroidButtonView)?.arrowAsked() == true ? 1 : 0 }
+        }
         let accessibilityStepped: @convention(c) (Environment, jclass?, jlong, jboolean) -> jboolean = { _, _, number, up in
             MainActor.assumeIsolated {
                 guard let heard = AndroidView.find(number)?.readerHeard else { return 0 }
@@ -432,6 +435,7 @@ enum AndroidCallbacks {
             ("clicked", "(J)V", unsafeBitCast(clicked, to: UnsafeMutableRawPointer.self)),
             ("longClicked", "(J)Z", unsafeBitCast(longClicked, to: UnsafeMutableRawPointer.self)),
             ("accessibilityActed", "(JLjava/lang/String;)Z", unsafeBitCast(accessibilityActed, to: UnsafeMutableRawPointer.self)),
+            ("arrowAsked", "(J)Z", unsafeBitCast(arrowAsked, to: UnsafeMutableRawPointer.self)),
             ("accessibilityStepped", "(JZ)Z", unsafeBitCast(accessibilityStepped, to: UnsafeMutableRawPointer.self)),
             ("dividerAdjusted", "(JD)Z", unsafeBitCast(dividerAdjusted, to: UnsafeMutableRawPointer.self)),
             ("menuChose", "(JI)V", unsafeBitCast(menuChose, to: UnsafeMutableRawPointer.self)),

@@ -94,6 +94,25 @@ enum TestAccessibility {
 
     private static let performing = Java.staticMethod(owner, "perform", "(Landroid/view/View;Ljava/lang/String;)Z")
 
+    /// Performs the action of `view`'s node named `name` standing `index` among those so named; whether it took it.
+    static func perform(_ name: String, at index: Int, on view: AndroidView) -> Bool {
+        Java.frame {
+            Java.callStaticBool(owner, performingAt, .object(view.reference), .object(Java.string(name)), .int(Int32(index)))
+        }
+    }
+
+    private static let performingAt = Java.staticMethod(owner, "perform", "(Landroid/view/View;Ljava/lang/String;I)Z")
+
+    /// The words of the actions `view`'s node offers a reader, in their order.
+    static func actionWords(of view: AndroidView) -> [String] {
+        Java.frame {
+            guard let words = Java.callStaticObject(owner, wordsOfActions, .object(view.reference)) else { return [] }
+            return Java.texts(words)
+        }
+    }
+
+    private static let wordsOfActions = Java.staticMethod(owner, "actionWords", "(Landroid/view/View;)[Ljava/lang/String;")
+
     /// Presses `view` as TalkBack's double tap does, by the click its node offers; whether the view took it.
     static func press(_ view: AndroidView) -> Bool {
         Java.frame { Java.callStaticBool(owner, pressing, .object(view.reference)) }

@@ -38,6 +38,26 @@ public final class TestAccessibility {
         return false;
     }
 
+    /** The words of the actions the view's node offers a reader, in their order: Android's own name none. */
+    public static String[] actionWords(View view) {
+        List<String> words = new ArrayList<>();
+        for (AccessibilityNodeInfo.AccessibilityAction action : view.createAccessibilityNodeInfo().getActionList()) {
+            if (action.getLabel() != null) words.add(action.getLabel().toString());
+        }
+        return words.toArray(new String[0]);
+    }
+
+    /** Performs the action of the view's node named `label` standing `index` among those so named: whether it took it. */
+    public static boolean perform(View view, String label, int index) {
+        int seen = 0;
+        for (AccessibilityNodeInfo.AccessibilityAction action : view.createAccessibilityNodeInfo().getActionList()) {
+            CharSequence named = action.getLabel();
+            if (named == null || !label.contentEquals(named)) continue;
+            if (seen++ == index) return view.performAccessibilityAction(action.getId(), null);
+        }
+        return false;
+    }
+
     /** Presses the view as TalkBack's double tap does, by the click its node offers: whether the view took it. */
     public static boolean press(View view) {
         AccessibilityNodeInfo.AccessibilityAction click = AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK;
