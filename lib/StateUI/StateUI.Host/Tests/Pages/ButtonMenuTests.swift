@@ -29,9 +29,9 @@ final class ButtonMenuTests: XCTestCase {
         return button
     }
 
-    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: every split offers its arrow as a button of its own,
-    /// named by the platform's word for more - a reader reaches no part of a press; a button opening its menu by its
-    /// click, a held one and a button with no menu offer none.
+    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: every split offers its arrow a road of its own, named by
+    /// the platform's word for more - a reader reaches no part of a press; a button opening its menu by its click, a
+    /// held one and a button with no menu offer none.
     /// Design: docs/design/views/controls.md#a-buttons-menu
     func testAScreenReaderReachesASplitsMenuByItsArrow() {
         let more = CoreLink().chromeWords.more

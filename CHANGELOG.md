@@ -909,6 +909,10 @@ over. StateUI is before 1.0: a release may break what the one before it promised
   bare on a desktop whatever `barButtonStyle` said; a style written for the bar - rounded, on glass - now stands its
   foot's buttons too, a new style reaching them as it changes, and a desktop's foot stays bare only where nothing is
   said.
+- **On a Mac, VoiceOver meets a split button's arrow and its context menu.** The arrow, a part inside the button, was
+  met by no one, and asking the button for a menu always opened the split's; the arrow is now met beside the button
+  as a menu button named by the platform's word for more, as AppKit's own split button is met as two, and asking for
+  a menu opens the button's context menu where it holds one.
 - **On Android, TalkBack reaches a split button's menu by its arrow.** TalkBack takes no part of a press, so a split
   button's menu opened only by a long press - which its context menu takes where it holds one; the button now offers
   its arrow as an action of its own, named by the platform's word for more, which the application does not hear.

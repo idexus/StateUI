@@ -572,6 +572,55 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertFalse(button.opensContextMenuHeld(), "emptied, its context menu takes no press")
     }
 
+    /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: VoiceOver meets a split button's arrow as a menu button of
+    /// its own, named by the platform's word for more, beside the button met by its words, and pressing it opens the
+    /// split's menu; the reader's ask for a menu on the button opens its context menu where it holds one, else the
+    /// split's - AppKit's own answer never asked, which pops a view's menu up late.
+    /// Design: docs/design/platforms/appkit/views.md#a-buttons-menu
+    @MainActor
+    func testAScreenReaderReachesASplitsMenuByItsArrow() throws {
+        var shown: [[String]] = []
+        let showing = AppKitButtonView.showsMenu
+        AppKitButtonView.showsMenu = { menu, _, _ in shown.append(menu.items.map(\.title)) }
+        defer { AppKitButtonView.showsMenu = showing }
+        let host = AppKitRuntime.running {
+            VStack {
+                Button("Save") {}.menu { Button("As PDF") {} }.contextMenu { Button("Copy") {} }
+                Button("Share") {}.menu { Button("Mail") {} }
+            }
+        }
+        defer { host.finish() }
+        let buttons = host.nativeViews(AppKitButtonView.self)
+        let content = try XCTUnwrap(buttons.first?.window?.contentView)
+        let more = CoreLink().chromeWords.more
+        // What VoiceOver walks from the window's content: each element met, its role and words, and what it holds.
+        func met(_ node: Any) -> [(role: NSAccessibility.Role?, words: String, element: NSAccessibilityProtocol)] {
+            guard let element = node as? NSAccessibilityProtocol else { return [] }
+            let own = element.isAccessibilityElement()
+                ? [(element.accessibilityRole(), element.accessibilityLabel() ?? element.accessibilityTitle() ?? "", element)]
+                : []
+            return own + (element.accessibilityChildren() ?? []).flatMap(met)
+        }
+        let arrows = met(content).filter { $0.role == .menuButton && $0.words == more }
+        XCTAssertEqual(arrows.count, 2, "each split's arrow met: \(met(content).map { "\($0.role?.rawValue ?? "") \($0.words)" })")
+        XCTAssertEqual(met(content).filter { $0.role == .button }.map(\.words), ["Save", "Share"], "each button by its words")
+
+        _ = arrows.first?.element.accessibilityPerformPress()
+        XCTAssertEqual(shown.last.map { $0.contains("As PDF") }, true, "the arrow opens the split's menu: \(shown)")
+
+        let cells = buttons.compactMap { $0.cell }
+        buttons[0].isEnabled = false
+        let opened = shown.count
+        _ = arrows.first?.element.accessibilityPerformPress()
+        XCTAssertEqual(shown.count, opened, "a disabled split's arrow opens nothing")
+        buttons[0].isEnabled = true
+
+        XCTAssertTrue(cells[0].accessibilityPerformShowMenu())
+        XCTAssertEqual(shown.last, ["Copy"], "the reader's ask, beside a context menu: the context menu")
+        XCTAssertTrue(cells[1].accessibilityPerformShowMenu())
+        XCTAssertEqual(shown.last.map { $0.contains("Mail") }, true, "no context menu: the split's")
+    }
+
     /// A button whose click opens its menu holds its context menu apart, as AppKit's own `menu` for the other mouse
     /// button: its press stays its menu's.
     @MainActor

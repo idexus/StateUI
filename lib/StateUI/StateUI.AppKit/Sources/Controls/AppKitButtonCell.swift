@@ -44,11 +44,14 @@ final class AppKitButtonCell: NSButtonCell {
         (controlView as? AppKitButtonView)?.opening == .click ? .menuButton : super.accessibilityRole()
     }
 
-    /// Assistive technology asks for the menu of a button holding one, however it opens.
+    /// Assistive technology asks for a menu: the button's context menu where a held press opens it, as the other
+    /// mouse button's - a split's own menu then reached by its arrow - else the menu the button holds, however it
+    /// opens. AppKit's own answer is never asked of a button holding a menu: it pops a view's menu up late.
+    /// Design: docs/design/platforms/appkit/views.md#a-buttons-menu
     override func accessibilityPerformShowMenu() -> Bool {
-        guard let button = controlView as? AppKitButtonView, button.opening != .none else {
-            return super.accessibilityPerformShowMenu()
-        }
+        guard let button = controlView as? AppKitButtonView else { return super.accessibilityPerformShowMenu() }
+        if button.opensContextMenuHeld(), button.showContextMenu() { return true }
+        guard button.opening != .none else { return super.accessibilityPerformShowMenu() }
         button.showMenu()
         return true
     }

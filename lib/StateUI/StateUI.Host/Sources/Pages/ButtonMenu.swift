@@ -36,9 +36,9 @@
         opening(of: button) == .click && button.value(.showsMenuArrow)?.bool != false
     }
 
-    /// The words a screen reader meets a split button's arrow by - a button of its own beside the split's, opening
-    /// the split's menu, as a reader reaches no part of a press - the platform's word for more; nil for a button
-    /// opening its menu any other way, or holding none.
+    /// The words a screen reader meets a split button's arrow by - its own road to the split's menu, a menu button
+    /// beside the button or an action of the button's, as a reader reaches no part of a press - the platform's word
+    /// for more; nil for a button opening its menu any other way, or holding none.
     /// Design: docs/design/views/controls.md#a-buttons-menu
     public static func arrowWords(for opening: ResolvedButtonMenuOpening) -> String? {
         opening == .arrow ? CoreLink().chromeWords.more : nil

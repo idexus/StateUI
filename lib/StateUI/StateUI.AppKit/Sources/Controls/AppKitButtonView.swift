@@ -285,6 +285,21 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         Self.showsMenu(offered, NSPoint(x: 0, y: isFlipped ? bounds.maxY + 2 : bounds.minY - 2), self)
     }
 
+    /// Opens the button's context menu under it, as a held press opens it - none where it holds none; whether it did.
+    func showContextMenu() -> Bool {
+        guard let menu else { return false }
+        Self.showsMenu(menu, NSPoint(x: 0, y: isFlipped ? bounds.maxY + 2 : bounds.minY - 2), self)
+        return true
+    }
+
+    /// What VoiceOver meets of the button: its cell, and beside it a split's arrow, a menu button of its own - as
+    /// AppKit's own split button (`NSComboButton`) is met as two.
+    /// Design: docs/design/platforms/appkit/views.md#a-buttons-menu
+    override func accessibilityChildren() -> [Any]? {
+        guard let part = arrow?.line == nil ? nil : arrow?.view else { return super.accessibilityChildren() }
+        return (super.accessibilityChildren() ?? []) + NSAccessibility.unignoredChildren(from: [part])
+    }
+
     /// How a button's menu is shown: AppKit's own pop-up, which a test replaces to count what opens.
     static var showsMenu: @MainActor (NSMenu, NSPoint, NSView) -> Void = { menu, point, view in
         menu.popUp(positioning: nil, at: point, in: view)
@@ -355,8 +370,7 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
         pressed {
             switch AppKitMenuPress.follow(self) {
             case .click: onClicked?()
-            case .longPressed:
-                if let menu { Self.showsMenu(menu, NSPoint(x: 0, y: isFlipped ? bounds.maxY + 2 : bounds.minY - 2), self) }
+            case .longPressed: _ = showContextMenu()
             case .away: break
             }
         }
